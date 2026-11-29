@@ -313,14 +313,8 @@ theorem threadBundle (hpre : Pre L A B N x mem0) : ThreadBundle L A B N mem0 whe
       cases d <;> simp only [code, next] at hn <;> (repeat' split at hn) <;>
         (try cases hn) <;> simp only [rank] <;> omega)
     2 (fun _ _ => by simp only [code]; split <;> simp [rank])
-  progress := progress_of_plain_simple (C := code L A B N) (by rfl) (by rfl) (by rfl)
-    (fun _ hg => sound hpre hg) (fun _ _ => tracked)
-    (fun _ hX _ _ _ _ hb => by
-      rcases (threadFacts hpre hX).kinds hb with ⟨_, _, h⟩ | ⟨_, _, h⟩ | h | ⟨_, h⟩ <;> simp at h)
-    (fun g _ _ hc => by
-      simp only [code] at hc; by_cases hgN : g < N <;> simp only [hgN, ↓reduceIte, Site.pc] at hc
-      · rw [code_load_0] at hc; cases hc; rfl
-      · rw [code_exit_0] at hc; cases hc; rfl)
+  progress := progress_of_plain_flags (C := code L A B N) (by rfl) (by rfl) (by rfl)
+    (by decide +kernel) (fun _ hg => sound hpre hg) (fun _ _ => tracked)
     (fun X _ hX e r he a ha => by
       simp only [List.mem_singleton] at ha; subst ha
       exact ncReadOnly_wf_snoc (hX.asm Assumptions.ncInput (by simp)) fun a bs hk _ => he a bs hk)

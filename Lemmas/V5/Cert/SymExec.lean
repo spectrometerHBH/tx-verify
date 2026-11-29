@@ -2,6 +2,7 @@
 module
 
 public import Lemmas.V5.Cert.CodeCert
+public import Lemmas.Assumption.Facts
 public import Lemmas.Flow.Code
 public import Lemmas.Flow.SegChain
 public import Lemmas.Flow.Local
@@ -91,6 +92,83 @@ theorem execLocalA_of_noSeg_noRule {A : List Assumption} {L : Launch} {g : Nat} 
     (hloc : ∀ a ∈ A, a.localRule L g t op = none) :
     execLocalA A L g t op = execLocal L g t op := by
   rw [execLocalA_noSegment hseg, execLocalRule_of_none hloc]
+
+/-! ### Fast `Assumption` (`idealReal`, `approxExact`, `clusterScopeMbarAt`) dispatch & bypass -/
+
+@[simp] theorem floatForm_ofOp_int (i : IntInstr) :
+    Assumption.FloatForm.ofOp (.int i) = none := rfl
+@[simp] theorem floatForm_ofOp_move (m : MoveInstr) :
+    Assumption.FloatForm.ofOp (.move m) = none := rfl
+@[simp] theorem floatForm_ofOp_addr (c : AddrInstr) :
+    Assumption.FloatForm.ofOp (.addr c) = none := rfl
+@[simp] theorem floatForm_ofOp_misc (m : MiscInstr) :
+    Assumption.FloatForm.ofOp (.misc m) = none := rfl
+@[simp] theorem floatForm_ofOp_bra (target : Nat) (u : Bool) :
+    Assumption.FloatForm.ofOp (.bra target u) = none := rfl
+@[simp] theorem floatForm_ofOp_brx (x : Opnd) (ts : List Nat) (u : Bool) :
+    Assumption.FloatForm.ofOp (.brx x ts u) = none := rfl
+@[simp] theorem floatForm_ofOp_mem (m : MemAccess) :
+    Assumption.FloatForm.ofOp (.mem m) = none := rfl
+@[simp] theorem floatForm_ofOp_prefetchTensorMap (gen : Bool) (w : Nat) (a : Opnd) :
+    Assumption.FloatForm.ofOp (.prefetchTensorMap gen w a) = none := rfl
+
+@[simp] theorem approxForm_ofOp_int (i : IntInstr) :
+    Assumption.ApproxForm.ofOp (.int i) = none := rfl
+@[simp] theorem approxForm_ofOp_move (m : MoveInstr) :
+    Assumption.ApproxForm.ofOp (.move m) = none := rfl
+@[simp] theorem approxForm_ofOp_addr (c : AddrInstr) :
+    Assumption.ApproxForm.ofOp (.addr c) = none := rfl
+@[simp] theorem approxForm_ofOp_misc (m : MiscInstr) :
+    Assumption.ApproxForm.ofOp (.misc m) = none := rfl
+@[simp] theorem approxForm_ofOp_bra (target : Nat) (u : Bool) :
+    Assumption.ApproxForm.ofOp (.bra target u) = none := rfl
+@[simp] theorem approxForm_ofOp_brx (x : Opnd) (ts : List Nat) (u : Bool) :
+    Assumption.ApproxForm.ofOp (.brx x ts u) = none := rfl
+@[simp] theorem approxForm_ofOp_mem (m : MemAccess) :
+    Assumption.ApproxForm.ofOp (.mem m) = none := rfl
+@[simp] theorem approxForm_ofOp_cvt (c : CvtInstr) :
+    Assumption.ApproxForm.ofOp (.cvt c) = none := rfl
+@[simp] theorem approxForm_ofOp_prefetchTensorMap (gen : Bool) (w : Nat) (a : Opnd) :
+    Assumption.ApproxForm.ofOp (.prefetchTensorMap gen w a) = none := rfl
+
+@[simp] theorem idealReal_localRule_of_none {name why : String} {s : Assumption.IdealScope}
+    {L : Launch} {g : Nat} {t : TState} {op : Op} (h : Assumption.FloatForm.ofOp op = none) :
+    (Assumption.idealReal name s why).localRule L g t op = none := by
+  simp [Assumption.idealReal, h]
+
+@[simp] theorem approxExact_localRule_of_none {name why : String}
+    {fs : List Assumption.ApproxForm} {L : Launch} {g : Nat} {t : TState} {op : Op}
+    (h : Assumption.ApproxForm.ofOp op = none) :
+    (Assumption.approxExact name fs why).localRule L g t op = none := by
+  simp [Assumption.approxExact, h]
+
+@[simp] theorem clusterScopeMbarAt_localRule {name why : String} {sites : List Nat}
+    {L : Launch} {g : Nat} {t : TState} {op : Op} :
+    (Assumption.clusterScopeMbarAt name sites why).localRule L g t op = none := rfl
+
+/-- Peel off a head assumption that claims neither a segment nor a local rule at `op`. -/
+theorem execLocalA_cons_skip {a : Assumption} {A : List Assumption} {L : Launch} {g : Nat}
+    {t : TState} {op : Op}
+    (hseg : a.segmentRule L g t = none) (hloc : a.localRule L g t op = none) :
+    execLocalA (a :: A) L g t op = execLocalA A L g t op := by
+  simp [execLocalA, execLocalRule, hseg, hloc]
+
+/-- Head `approxExact` decides `execLocalA` on a form it names when `A'` is segment-free and
+`execApproxExact` accepts the operands. -/
+theorem execLocalA_approxExact {name why : String} {fs : List Assumption.ApproxForm}
+    {A' : List Assumption} {L : Launch} {g : Nat} {t : TState} {op : Op}
+    {f : Assumption.ApproxForm} (hf : Assumption.ApproxForm.ofOp op = some f) (hs : f ∈ fs)
+    (hA' : ∀ a ∈ A', a.segmentRule L g t = none) {e : Exec TState}
+    (he : Assumption.execApproxExact t op = some e) :
+    execLocalA (Assumption.approxExact name fs why :: A') L g t op = e := by
+  have hseg : ∀ a ∈ Assumption.approxExact name fs why :: A', a.segmentRule L g t = none := by
+    intro a ha
+    rcases List.mem_cons.mp ha with rfl | ha
+    · rfl
+    · exact hA' a ha
+  rw [execLocalA_noSegment hseg]
+  simp only [execLocalRule, List.findSome?_cons,
+    Assumption.approxExact_localRule_of hf hs, he]
 
 /-- Kernel-checked exhaustiveness witness: every `execLocal` branch that does not return `noRule`
 is covered by our dispatch lemmas above. -/
@@ -592,6 +670,27 @@ theorem runPathOutcome_sound {K : Kernel} {A : List Assumption} {L : Launch} {g 
             obtain ⟨u, htu, hou⟩ := ih
             exact ⟨u, .head htau htu, hou⟩
     · simp at hev
+
+/-- **Footprint-scoped `execPathOutcome`**: evaluate `execPathOutcome` over ONLY the read
+registers `init` (`toRegsOver init t.regs`), handling both `.ok t'` and `.ub f` without touching
+other live registers. -/
+theorem runPathOutcome_footprint {K : Kernel} {A : List Assumption} {L : Launch}
+    {g startPc : Nat} {path : List (Nat × Instr)} {t : TState} {init : List (Nat × Value)}
+    {res : PathOutcome}
+    (htbl : checkCodeTable K path)
+    (hpc : t.pc = startPc) (hf : t.fault = none) (hinit : Holds t.regs init)
+    (hev : execPathOutcome A L g path
+        ⟨startPc, toRegsOver init t.regs, t.cf, t.sub, t.acc, none⟩ = some res) :
+    match res with
+    | .ok t' => Relation.ReflTransGen (Tau K A L g) t t'
+    | .ub f => ∃ u, Relation.ReflTransGen (Tau K A L g) t u ∧ out K A L g u = .ev (.ub f) := by
+  have ht_eq : t = ⟨startPc, toRegsOver init t.regs, t.cf, t.sub, t.acc, none⟩ := by
+    rcases t with ⟨pc, regs, cf, sub, acc, fault⟩
+    simp only at hpc hf hinit
+    subst hpc hf
+    rw [toRegsOver_eq_of_holds hinit]
+  have h := runPathOutcome_sound htbl (ht_eq.symm ▸ hev)
+  cases res <;> exact h
 
 /-- Execute a contiguous list of unguarded local instructions using Core's `execLocalA`. -/
 def execSlice (A : List Assumption) (L : Launch) (g : Nat) :

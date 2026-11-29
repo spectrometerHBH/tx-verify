@@ -138,6 +138,31 @@ theorem checkCodeTable_of_chunk_extractAt {K : Kernel} {chunks : List (List Inst
     simp only [Option.map_some]
     exact congrArg some (chunk_extractAt_getElem? hpart hch hlo hex (List.mem_of_getElem? hi))
 
+/-- Zero-hub shard extraction: extract `(pc, ins)` from a contiguous slice `ch` of `K.code`
+starting at `lo` (`(K.code.drop lo).take ch.length = ch`) without any shared `Partition` module. -/
+theorem checkCodeTable_of_slice_extractAt {K : Kernel} {lo : Nat} {ch : List Instr}
+    (hslice : checkCodeSlice K lo ch) {pcs : List Nat} {entries : List (Nat × Instr)}
+    (hex : extractAt lo ch pcs = entries) : checkCodeTable K entries := by
+  unfold checkCodeTable
+  apply List.ext_getElem?
+  intro i
+  simp only [List.getElem?_map]
+  cases hi : entries[i]? with
+  | none => rfl
+  | some e =>
+    simp only [Option.map_some]
+    obtain ⟨hle, hget⟩ := extractAt_mem_getElem? (hex ▸ List.mem_of_getElem? hi)
+    have hcode := codeSlice_at hslice hget
+    rw [show lo + (e.1 - lo) = e.1 by omega] at hcode
+    exact congrArg some hcode
+
+/-- Bridge a `checkCodeTable` certificate proved over `Decoded.kernel` to `Spec.kernel` via
+`hcode : K₁.code = K₂.code`. -/
+theorem checkCodeTable_of_code_eq {K₁ K₂ : Kernel} (hcode : K₁.code = K₂.code)
+    {entries : List (Nat × Instr)} (h : checkCodeTable K₁ entries) :
+    checkCodeTable K₂ entries := by
+  simpa [checkCodeTable, hcode] using h
+
 theorem codeTable_getElem? {K : Kernel} {entries : List (Nat × Instr)}
     (h : checkCodeTable K entries) {pc : Nat} {ins : Instr} (hm : (pc, ins) ∈ entries) :
     K.code[pc]? = some ins := by

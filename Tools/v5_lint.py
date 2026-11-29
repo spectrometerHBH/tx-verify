@@ -104,9 +104,28 @@ def check_kernel(kernel: str, graph: modcost.Graph) -> list[str]:
                     )
                 if RAW_INSTR_LIT_RE.search(txt):
                     errs.append(f"{kernel}: {rel} embeds hand-written `Instr` literal")
+                for imp in graph.imports.get(mod, []):
+                    if imp.public and (
+                        imp.module == f"{prefix}Cert"
+                        or imp.module.startswith(f"{prefix}Cert.")
+                    ):
+                        errs.append(
+                            f"{kernel}: {rel} uses `public import {imp.module}` "
+                            f"(Ref must import Cert privately)"
+                        )
 
             if rel == "Cert.lean" or top == "Cert":
+                if rel == "Cert/Partition.lean":
+                    errs.append(
+                        f"{kernel}: Cert/Partition.lean is forbidden "
+                        f"(use zero-hub Cert/Shard*.lean + Cert/Exhaustive.lean)"
+                    )
                 for imp in graph.imports.get(mod, []):
+                    if imp.module == f"Kernels.{kernel}.Spec":
+                        errs.append(
+                            f"{kernel}: {rel} imports heavy {imp.module} "
+                            f"(use Kernels.{kernel}.Data.Decoded instead)"
+                        )
                     if imp.module == "Lemmas.V5.Cert.SymExec" or imp.module.startswith(
                         "Lemmas.Flow."
                     ):
@@ -116,7 +135,7 @@ def check_kernel(kernel: str, graph: modcost.Graph) -> list[str]:
                 if rel == "Cert.lean" and txt.count("\n") > 1500:
                     errs.append(
                         f"{kernel}: monolithic Cert.lean exceeds 1500 lines "
-                        f"(use sharded Proof/Cert/Partition.lean + Proof/Cert/<Role>.lean)"
+                        f"(use zero-hub Proof/Cert/Exhaustive.lean + Proof/Cert/Shard*.lean)"
                     )
 
     # 2. Zero cross-phase / upper rebuild leakage for Ref/<Phase> internals

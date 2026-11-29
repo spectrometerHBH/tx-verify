@@ -325,11 +325,8 @@ theorem threadBundle (hpre : Pre L A x mem0) : ThreadBundle L A mem0 where
   facts := fun _ hX => threadFacts hpre hX
   bound := bound_of_noTma_rank (C := code L A) (by rfl) (fun _ hg => sound hpre hg)
     (fun _ _ => tracked) (fun _ => rank) (fun _ _ _ _ _ hn => rank_step hn) 2 (fun _ _ => le_refl 2)
-  progress := progress_of_plain_simple (C := code L A) (by rfl) (by rfl) (by rfl)
-    (fun _ hg => sound hpre hg) (fun _ _ => tracked)
-    (fun _ hX _ _ _ _ hb => by
-      rcases (threadFacts hpre hX).kinds hb with ⟨_, _, h⟩ | ⟨_, _, h⟩ | h | ⟨_, h⟩ <;> simp at h)
-    (fun _ _ _ hc => by simp only [code, Site.pc] at hc; rw [code_load_0] at hc; cases hc; rfl)
+  progress := progress_of_plain_flags (C := code L A) (by rfl) (by rfl) (by rfl)
+    (by decide +kernel) (fun _ hg => sound hpre hg) (fun _ _ => tracked)
     (fun _ _ _ => by simp [Execution.ExtWf])
 
 end

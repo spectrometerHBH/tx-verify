@@ -54,10 +54,6 @@ def test_sym_cert_freshness_v5_kernels(tmp_path):
                 sys.executable,
                 str(TOOLS / "ptx_cert" / "sym_cert.py"),
                 str(ROOT / "Kernels" / kernel / ptx_name),
-                "--kernel-spec",
-                f"Kernels.{kernel}.Spec",
-                "--kernel-val",
-                f"PTX.Kernels.{kernel}.kernel",
                 "--namespace",
                 f"PTX.Kernels.{kernel}.Proof",
                 "--lean",
@@ -248,9 +244,19 @@ def test_v5_2_big_kernel_sharded_scale(tmp_path):
         text=True,
     )
     assert r.returncode == 0, r.stdout + r.stderr
-    assert (sh_dir / "Partition.lean").exists()
+    assert not (sh_dir / "Partition.lean").exists(), "Zero-hub sharding must not emit Partition.lean"
+    assert (sh_dir / "Exhaustive.lean").exists()
     assert (sh_dir / "Shard0.lean").exists()
     assert (sh_dir / "Shard2.lean").exists()
+    # Compile Shard0 standalone (imports ONLY Data.Decoded + CodeCert + KernelRfl)
+    r_sh = subprocess.run(
+        ["lake", "env", "lean", str(sh_dir / "Shard0.lean")],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+        env=_lean_env(),
+    )
+    assert r_sh.returncode == 0, f"Standalone Shard0 failed:\n{r_sh.stderr}\n{r_sh.stdout}"
 
     # 2. Verify O(N) checkSiteExhaustiveLinear + scanStaticFlags on 9,206-instr TmlFa4Fwd in Lean
     rep = sym_cert.analyze_ptx(ROOT / "Kernels" / "TmlFa4Fwd" / "full_p16_s1.ptx")
@@ -322,3 +328,86 @@ def test_repo_has_no_dead_proof_or_orphan_flow_files():
         if flow_dir.is_dir() and not list(flow_dir.rglob("*.lean")):
             orphan_flows.append(str(flow_dir.relative_to(ROOT)))
     assert not orphan_flows, f"Orphan Flow/ directories with no Lean files: {orphan_flows}"
+
+
+def test_v5_3_blackwell_ideal_approx_typed_and_cert_isolation():
+    """Verify v5.3 Blackwell readiness:
+    1. Every Pure-PCC Cert.lean imports Data.Decoded (<= 26 transitive upstream modules, not 138).
+    2. TypedRun's `checkTypedIdealPath` checks packed `.pack`/`.unpack`, `fma.rn.f32x2`,
+       `ex2.approx.f32`, and `cvt.rn.f16x2.f32` in one `decide +kernel` call.
+    3. `pcc_run` steps non-float instructions seamlessly under `[idealReal, approxExact,
+       clusterScopeMbarAt]`.
+    """
+    sys.path.insert(0, str(TOOLS))
+    modcost = importlib.import_module("modcost")
+    g = modcost.Graph.from_tree(ROOT)
+    for k in ("AddOne", "CopyDynamic", "CopyLdg", "TmaCopy"):
+        cert_mod = f"Kernels.{k}.Proof.Cert"
+        # Count transitive upstream local modules
+        seen: set[str] = set()
+        stack = [imp.module for imp in g.imports.get(cert_mod, [])]
+        while stack:
+            m = stack.pop()
+            if m in seen or m not in g.imports:
+                continue
+            seen.add(m)
+            for imp in g.imports.get(m, []):
+                if imp.module not in seen:
+                    stack.append(imp.module)
+        assert len(seen) <= 26, f"{cert_mod} pulls {len(seen)} upstream modules (expected <= 26)"
+
+    # Compile a live Lean stress test exercising TypedRun ideal/approx/packed + ExecRun non-float
+    src = """import Lemmas.V5.Cert.TypedRun
+import Tactics.ExecRun
+open PTX PTX.Proof PTX.V5.Cert PTX.V5.Tactics
+
+def insPack : Instr :=
+  { guard := none,
+    op := .move { kind := .pack, ty := .int .b 64, dsts := [some 10], srcs := [.reg 1, .reg 2] } }
+def insFma2 : Instr :=
+  { guard := none,
+    op := .float { op := .fma, ty := { fmt := .f32, lanes := 2 }, rnd := some .rn,
+                   dsts := [some 11], srcs := [.reg 10, .reg 10, .reg 10] } }
+def insUnpack : Instr :=
+  { guard := none,
+    op := .move { kind := .unpack, ty := .int .b 64,
+                  dsts := [some 12, some 13], srcs := [.reg 11] } }
+def insEx2 : Instr :=
+  { guard := none,
+    op := .float { op := .ex2, ty := { fmt := .f32, lanes := 1 }, mode := .approx, ftz := true,
+                   dsts := [some 14], srcs := [.reg 12] } }
+
+def bwPath : List (Nat × Instr) := [(0, insPack), (1, insFma2), (2, insUnpack), (3, insEx2)]
+def bwIdeal : List Assumption.FloatForm := [.fmaRnF32x2]
+def bwApprox : List Assumption.ApproxForm := [.ex2 .f32]
+
+theorem bw_typed_ok :
+    checkTypedIdealPath bwIdeal bwApprox
+      [(1, .float .f32), (2, .float .f32)] bwPath [10, 11, 12, 13, 14]
+      [(11, .floatPair .f32), (14, .float .f32)] = true := by
+  decide +kernel
+
+def insAdd : Instr :=
+  { guard := none,
+    op := .int { op := .add, ty := .int .u 32, dsts := [some 2], srcs := [.reg 1, .imm 4] } }
+noncomputable def bwAsm : List Assumption :=
+  [Assumption.idealReal "id" { float := bwIdeal } "test",
+   Assumption.approxExact "ap" bwApprox "test",
+   Assumption.clusterScopeMbarAt "cl" [] "test"]
+
+theorem bw_pcc_bypass (L : Launch) (g : Nat) :
+    ∃ t', execPath bwAsm L g [(0, insAdd)] ⟨0, toRegs [(1, b32 8)], none, 0, [], none⟩ = some t' ∧
+      t'.regs 2 = some (b32 12) := by
+  refine ⟨_, by dsimp only [insAdd, bwAsm]; pcc_run, ?_⟩
+  simp [b32]
+  decide
+"""
+    r = subprocess.run(
+        ["lake", "env", "lean", "--stdin"],
+        input=src,
+        text=True,
+        capture_output=True,
+        cwd=ROOT,
+        env=_lean_env(),
+    )
+    assert r.returncode == 0, f"Blackwell v5.3 stress test failed:\n{r.stderr}\n{r.stdout}"

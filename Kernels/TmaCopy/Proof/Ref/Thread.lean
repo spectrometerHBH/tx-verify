@@ -147,8 +147,8 @@ private theorem start (hpre : Pre L A B x mem0) (hg : g < L.threads) :
         rw [PTX.V5.Cert.init_tstate_toRegs]
         pcc_step [hsr]; pcc_step [hsr]
         apply execPath_step rfl (execInstr_guarded_take rfl
-          (by simp only [PTX.V5.Tactics.reduceToRegs]; exact congrArg (some ∘ Value.pred)
-                (decide_eq_true hne))
+          (by simp only [PTX.V5.Tactics.reduceToRegs]
+              exact congrArg (some ∘ Value.pred) (decide_eq_true hne))
           rfl (by rw [execLocalA_nil, execLocal_bra]; rfl))
         rfl
       · exact ⟨rfl, rfl, rfl, rfl, trivial⟩
@@ -278,63 +278,55 @@ include hpre
 
 private theorem tmpl_init (h : At t (pcsVal.pc .init) (facts L A B .init)) :
     (code L A B 0).tmpl (some .init) t = .mbInit (mbar L.sharedBase) 1 (PTX.next t) := by
-  have hS := hpre.sharedRange
-  have hm := h.2.2.2.2.1
-  simp only [Code.tmpl, code, SitePcs.pc, pcsVal, code_mbarInit_0, instr_mbarInit_0, eventTmpl]
-  rw [show ∀ p m, widenMbarScope [] p m = m from fun _ _ => rfl]
-  exact (tma_mbarInit (n := 1) hm (by omega) (by have := hpre.sharedAlign; omega)
-    (by decide) (by decide)).trans (by simp [mbar, Nat.zero_div])
+  have hS := hpre.sharedRange; have hA16 := hpre.sharedAlign
+  simp only [Code.tmpl, code, SitePcs.pc, pcsVal, kernel, code_mbarInit_0]
+  simpa [mbar, Nat.zero_div] using tmpl_mbar_init (A := []) (L := L) (g := 0) code_mbarInit_0
+    code_mbarInit_0 h.2.2.2.2.1 (by omega) (by omega) (by decide) (by decide)
 
 omit hpre in
 private theorem tmpl_fence :
     (code L A B 0).tmpl (some .fence) t =
       .fenceProxy (.async (some (.shared .cta))) none (PTX.next t) := by
-  simp only [Code.tmpl, code, SitePcs.pc, pcsVal, code_fence_0, instr_fence_0, eventTmpl]; rfl
+  simp only [Code.tmpl, code, SitePcs.pc, pcsVal, kernel, code_fence_0]
+  exact tmpl_fence_proxy code_fence_0 code_fence_0
 
 private theorem tmpl_arrive (h : At t (pcsVal.pc .arrive) (facts L A B .arrive)) :
     (code L A B 0).tmpl (some .arrive) t = .arrive (mbar L.sharedBase) 16 (PTX.next t) := by
-  have hS := hpre.sharedRange
-  have hm := h.2.2.2.2.1
-  simp only [Code.tmpl, code, SitePcs.pc, pcsVal, code_mbarArrive_0, instr_mbarArrive_0, eventTmpl]
-  rw [show ∀ p m, widenMbarScope [] p m = m from fun _ _ => rfl]
-  exact (tma_arrive (n := 16) hm (by omega) (by have := hpre.sharedAlign; omega)
-    (by decide)).trans (by simp [mbar, Nat.zero_div])
+  have hS := hpre.sharedRange; have hA16 := hpre.sharedAlign
+  simp only [Code.tmpl, code, SitePcs.pc, pcsVal, kernel, code_mbarArrive_0, instr_mbarArrive_0,
+    eventTmpl, widenMbarScope]
+  exact (tma_arrive (n := 16) h.2.2.2.2.1 (by omega) (by omega) (by decide)).trans
+    (by simp [mbar, Nat.zero_div])
 
 private theorem tmpl_bulk (h : At t (pcsVal.pc .bulk) (facts L A B .bulk)) :
     (code L A B 0).tmpl (some .bulk) t =
       .copy (bulkSpec { loc := gA A, size := 16 } { loc := buf L.sharedBase, size := 16 }
         (.mbarrier (mbar L.sharedBase)) .whole none) (PTX.next t) := by
-  have hS := hpre.sharedRange; have hS16 := hpre.sharedAlign
+  have hS := hpre.sharedRange; have hS16 := hpre.sharedAlign; have hA := hpre.rangeA
   obtain ⟨hm, hb, ha, -⟩ := h.2.2.2.2
-  simp only [Code.tmpl, code, SitePcs.pc, pcsVal, code_bulkCopy_0, instr_bulkCopy_0, eventTmpl]
-  rw [show ∀ p m, widenMbarScope [] p m = m from fun _ _ => rfl]
-  exact (tma_cpBulk (n := 16) hb (by omega) ha (by have := hpre.rangeA; omega) hm (by omega)
-    (by omega) (by decide) (by decide) (by decide) hS16 hpre.alignA
-    (by simp only [bulkRangeOk, bulkSpaceEnd]; have := hpre.rangeA; omega)).trans
-    (by simp [mbar, buf, gA, Nat.zero_div])
+  simp only [Code.tmpl, code, SitePcs.pc, pcsVal, kernel, code_bulkCopy_0]
+  simpa [mbar, buf, gA, Nat.zero_div] using tmpl_cp_bulk_g2s (A := []) (L := L) (g := 0)
+    code_bulkCopy_0 code_bulkCopy_0 hb (by omega) ha (by omega) hm (by omega) (by omega)
+    (by decide) (by decide) (by decide) hS16 hpre.alignA
+    (by simp only [bulkRangeOk, bulkSpaceEnd]; omega)
 
 private theorem tmpl_wait (h : At t (pcsVal.pc .wait) (facts L A B .wait)) :
     (code L A B 0).tmpl (some .wait) t =
       .wait (mbar L.sharedBase) 0
         (fun ok => PTX.next (setReg t reg_mbarWait_0_dst (.pred ok))) := by
-  have hS := hpre.sharedRange
-  have hm := h.2.2.2.2.1
-  simp only [Code.tmpl, code, SitePcs.pc, pcsVal, code_mbarWait_0, instr_mbarWait_0, eventTmpl]
-  rw [show ∀ p m, widenMbarScope [] p m = m from fun _ _ => rfl,
-    tma_tryWait hm (by omega) (by have := hpre.sharedAlign; omega), Nat.zero_div]
-  rfl
+  have hS := hpre.sharedRange; have hA16 := hpre.sharedAlign
+  simp only [Code.tmpl, code, SitePcs.pc, pcsVal, kernel, code_mbarWait_0, instr_mbarWait_0,
+    eventTmpl, widenMbarScope]
+  rw [tma_tryWait h.2.2.2.2.1 (by omega) (by omega), Nat.zero_div]; rfl
 
 private theorem tmpl_load (h : At t (pcsVal.pc .load) (facts L A B .load)) :
     (code L A B 0).tmpl (some .load) t =
       .read { loc := buf L.sharedBase, size := 4 } (afterLoad t [reg_load_0_dst]) := by
-  have hS := hpre.sharedRange
-  have hb := h.2.2.2.2.1
-  simp only [Code.tmpl, code, SitePcs.pc, pcsVal, code_load_0, instr_load_0, eventTmpl]
-  rw [memTmpl_load rfl rfl rfl rfl (by decide)]
-  change loadTmpl [] L 0 t .shared false 32 [reg_load_0_dst] reg_bulkCopy_0_addr0 0 = _
-  rw [loadTmpl_shared h.2.1 hb (by omega) (by decide)
-    (by have := hpre.sharedAlign; omega), Nat.zero_div]
-  rfl
+  have hS := hpre.sharedRange; have hA16 := hpre.sharedAlign
+  simp only [Code.tmpl, code, SitePcs.pc, pcsVal, kernel, code_load_0]
+  simpa [buf, Nat.zero_div, DType.width] using tmpl_load_shared (A := []) (L := L) (g := 0)
+    code_load_0 code_load_0 (hsub := h.2.1) (hreg := h.2.2.2.2.1) (ha := by omega)
+    (hal := by change L.sharedBase % 4 = 0; omega)
 
 private theorem tmpl_store {v : Value} (h : At t (pcsVal.pc (.store v)) (facts L A B (.store v))) :
     (code L A B 0).tmpl (some (.store v)) t =
@@ -342,18 +334,17 @@ private theorem tmpl_store {v : Value} (h : At t (pcsVal.pc (.store v)) (facts L
       | .error f => .ub f
       | .ok v' => .write { loc := gB B, size := 4 } v'.toBytes
           (afterStore t [.reg reg_load_0_dst]) := by
-  obtain ⟨hv, hBreg, -⟩ := h.2.2.2.2
-  simp only [Code.tmpl, code, SitePcs.pc, pcsVal, code_store_0, instr_store_0, eventTmpl]
-  rw [memTmpl_store rfl rfl rfl rfl (by decide)]
-  change storeTmpl L 0 t .global 32 reg_store_0_addr 0 [.reg reg_load_0_dst] = _
-  rw [storeTmpl_global h.2.1 hBreg (by have := hpre.rangeB; omega) (by decide)
-    (by have := hpre.alignB; omega) hv]
+  obtain ⟨hv, hBreg, -⟩ := h.2.2.2.2; have hB := hpre.rangeB
+  simp only [Code.tmpl, code, SitePcs.pc, pcsVal, kernel, code_store_0]
+  rw [tmpl_store_global (A := []) (L := L) (g := 0) code_store_0 code_store_0
+    (hsub := h.2.1) (hreg := hBreg) (ha := by omega) (hal := hpre.alignB) (hv := hv)]
   rfl
 
 end
 
 private theorem tmpl_exit {t : TState} : (code L A B g).tmpl (some .exit) t = .exit := by
-  simp only [Code.tmpl, code, SitePcs.pc, pcsVal, code_exit_0, instr_exit_0, eventTmpl]
+  simp only [Code.tmpl, code, SitePcs.pc, pcsVal, kernel, code_exit_0]
+  exact tmpl_ret code_exit_0 code_exit_0
 
 private abbrev refStateAt (L : Launch) (A B : Nat) (X : Execution) (g k : Nat) :
     Option (Option Site) :=

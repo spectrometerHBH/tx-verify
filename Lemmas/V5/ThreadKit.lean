@@ -7,6 +7,7 @@ public import Lemmas.Kernel.Fragment
 public import Lemmas.Kernel.Descent
 public import Lemmas.Kernel.Bound
 public import Lemmas.Execution.NoTma
+public import Lemmas.V5.SafetyKit
 
 @[expose] public section
 
@@ -112,6 +113,33 @@ theorem progress_of_plain_simple {K : Kernel} {A : List Assumption} {L : Launch}
     (hsafe : SafeGoal K A L mem0) :
     ProgressGoal K A L mem0 :=
   Descent.progress_of_plain hK hS hR hC hsafe ht hnb hinit hwf
+
+private theorem bar_flag_imp_not_isBar (op : Op)
+    (h : (match op with | .barSync .. | .barSyncN .. | .barArrive .. => false | _ => true) = true) :
+    op.isBar = false := by
+  cases op <;> simp_all [Op.isBar]
+
+/-- One-call `SafeGoal → ProgressGoal` builder using `(scanStaticFlags K.code).noBar = true`,
+discharging both `¬ X.IsBarrier` and `ins.op.isBar = false` automatically. -/
+theorem progress_of_plain_flags {K : Kernel} {A : List Assumption} {L : Launch} {mem0 : Mem0}
+    {C : (g : Nat) → Code K A L g}
+    (hK : K.NoTma) (hS : K.NoShfl) (hR : K.NoAtomic)
+    (hnoBar : (PTX.V5.Cert.scanStaticFlags K.code).noBar = true)
+    (hC : ∀ g < L.threads, (C g).Sound)
+    (ht : ∀ X, Consistent L K A mem0 X → Frame.Tracked C X)
+    (hwf : ∀ X g, Consistent L K A mem0 X → X.ExtWf A L mem0 g)
+    (hsafe : SafeGoal K A L mem0) :
+    ProgressGoal K A L mem0 :=
+  Descent.progress_of_plain hK hS hR hC hsafe ht
+    (fun _ hX => noBar_of_flags hX hnoBar)
+    (fun _ _ ins hc => by
+      have hall := PTX.V5.Cert.scanStaticFlags_mem
+        (proj := PTX.V5.Cert.StaticFlags.noBar)
+        (p := fun ins => match ins.op with
+          | .barSync .. | .barSyncN .. | .barArrive .. => false | _ => true)
+        (fun _ _ => rfl) rfl hnoBar
+      exact bar_flag_imp_not_isBar ins.op (List.all_eq_true.mp hall ins (List.mem_of_getElem? hc)))
+    hwf
 
 end
 end PTX.V5

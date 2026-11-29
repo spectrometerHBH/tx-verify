@@ -301,16 +301,8 @@ theorem threadBundle (hpre : Pre L A B N x mem0) : ThreadBundle L A B N mem0 whe
       | store => simp only [code, next] at hn; split at hn <;> cases hn; simp only [rank]; omega
       | exit => simp [code, next] at hn)
     2 (fun _ _ => by simp only [code]; split <;> simp [rank])
-  progress := progress_of_plain_simple (C := code L A B N) rfl rfl rfl (fun _ hg => sound hpre hg)
-    (fun _ _ => tracked)
-    (fun _ hX _ _ _ _ hb => by
-      rcases (threadFacts hpre hX).kinds hb with ⟨_, _, h⟩ | ⟨_, _, h⟩ | h | ⟨_, h⟩ <;> simp at h)
-    (fun g _ _ hc => by
-      simp only [code] at hc
-      by_cases hgN : g < N
-      · simp only [hgN, ↓reduceIte, Site.pc] at hc; rw [code_load_0] at hc; cases hc; rfl
-      · simp only [hgN, ↓reduceIte, Site.pc] at hc; rw [code_exit_0] at hc; cases hc; rfl)
-    (by simp [Execution.ExtWf])
+  progress := progress_of_plain_flags (C := code L A B N) rfl rfl rfl (by decide +kernel)
+    (fun _ hg => sound hpre hg) (fun _ _ => tracked) (by simp [Execution.ExtWf])
 
 end
 

@@ -12,8 +12,9 @@ public import Lemmas.Flow.NotMatrix
 /-! # Single-pass `StaticFlags` safety combinators (`SafetyKit`)
 
 Connects `scanStaticFlags K.code` from `CodeCert` directly to the static UB-elimination lemmas in
-`StaticSafe`, `StaticTc`, and `PlainSafety`, plus a one-call `plain_not_unsafe_of_flags` wrapper
-around `Execution.NoTma.not_unsafe`. -/
+`StaticSafe`, `StaticTc`, and `PlainSafety`, plus one-call `plain_not_unsafe_of_flags` and
+`noBar_at_pc_of_flags` wrappers. All `Op`-predicate equivalences are factored into zero-context
+`rfl` helpers so this module compiles in < 2s. -/
 
 namespace PTX.V5
 open PTX PTX.Flow PTX.V5.Cert
@@ -22,6 +23,73 @@ noncomputable section
 
 variable {K : Kernel} {A : List Assumption} {L : Launch} {mem0 : Mem0} {X : Execution}
 
+/-! ## Zero-context `Op` predicate equivalences (`cases op <;> rfl`) -/
+
+private theorem not_isTcOp_eq (op : Op) : (!isTcOp op) = (!tcAnyOp op) := by
+  cases op <;> rfl
+
+private theorem clc_flag_imp (op : Op)
+    (h : (match op with | .clcTryCancel .. | .clcQuery .. => false | _ => true) = true) :
+    (!clcOp op) = true := by
+  cases op <;> simp_all [clcOp]
+
+private theorem cluster_flag_eq (op : Op) :
+    (match op with | .cluster .. => false | _ => true) = (!clusterOp op) := by
+  cases op <;> rfl
+
+private theorem setMaxReg_flag_eq (op : Op) :
+    (match op with | .setMaxReg .. => false | _ => true) = (!setMaxRegOp op) := by
+  cases op <;> rfl
+
+private theorem bulk_rel_imp_not_bulkOp (op : Op)
+    (hR : (match op with
+      | .mem m => m.sem != .release
+      | .asyncStore _ => false
+      | _ => true) = true)
+    (hB : !isBulkOp op = true) :
+    (!bulkOp op) = true := by
+  cases op with
+  | mem m => cases m.sem <;> simp_all [bulkOp]
+  | _ => cases hB; try rfl
+         all_goals simp_all
+
+private theorem mbarInval_flag_eq (op : Op) :
+    (match op with | .mbarInval .. => false | _ => true) = (!invalOp op) := by
+  cases op <;> rfl
+
+private theorem tensorPrefetch_flag_imp (op : Op)
+    (h : (match op with | .prefetchTensor .. | .prefetchBulk .. => false | _ => true) = true) :
+    (!tensorPrefetchOp op) = true := by
+  cases op <;> simp_all [tensorPrefetchOp]
+
+private theorem barArrive_flag_eq (op : Op) :
+    (match op with | .barArrive .. => false | _ => true) = (!op.isBarArrive) := by
+  cases op <;> rfl
+
+private theorem bar_flag_eq (op : Op) :
+    (match op with | .barSync .. | .barSyncN .. | .barArrive .. => false | _ => true) =
+      (!barOp op) := by
+  cases op <;> rfl
+
+private theorem reuseMma_flag_eq (op : Op) :
+    (match op with | .tcMma m => !m.collectorA.reuses && !m.collectorB.reuses | _ => true) =
+      noReuseOp op := by
+  cases op <;> rfl
+
+private theorem packedTcSt_flag_eq (op : Op) :
+    (match op with | .tcSt _ _ (.packed16 _) => false | _ => true) = notPackedTcSt op := by
+  cases op with
+  | tcSt _ _ sh => cases sh <;> rfl
+  | _ => rfl
+
+private theorem not_aligned_imp_not_matrix (op : Op) (h : (!op.aligned) = true) :
+    (!matrixOp op) = true := by
+  cases op <;> simp_all [Op.aligned, matrixOp]
+
+private theorem not_aligned_imp_not_setMaxReg (op : Op) (h : (!op.aligned) = true) :
+    (!setMaxRegOp op) = true := by
+  cases op <;> simp_all [Op.aligned, setMaxRegOp]
+
 /-! ## Individual flag bridges -/
 
 theorem noTc_of_flags (hX : Consistent L K A mem0 X)
@@ -29,8 +97,8 @@ theorem noTc_of_flags (hX : Consistent L K A mem0 X)
   have hall := scanStaticFlags_mem (proj := StaticFlags.noTc)
     (p := fun ins => !isTcOp ins.op) (fun _ _ => rfl) rfl hf
   refine noTc_of_scan hX (List.all_eq_true.mpr fun ⟨_, op⟩ hm => ?_)
-  have h := List.all_eq_true.mp hall _ hm
-  cases op <;> simp_all [isTcOp, tcAnyOp]
+  rw [← not_isTcOp_eq]
+  exact List.all_eq_true.mp hall _ hm
 
 theorem noClc_of_flags (hX : Consistent L K A mem0 X)
     (hf : (scanStaticFlags K.code).noClc = true) : ¬ ClcUnsafe L X := by
@@ -38,8 +106,7 @@ theorem noClc_of_flags (hX : Consistent L K A mem0 X)
     (p := fun ins => match ins.op with | .clcTryCancel .. | .clcQuery .. => false | _ => true)
     (fun _ _ => rfl) rfl hf
   refine noClcUnsafe_of_scan hX (List.all_eq_true.mpr fun ⟨_, op⟩ hm => ?_)
-  have h := List.all_eq_true.mp hall _ hm
-  cases op <;> simp_all [clcOp]
+  exact clc_flag_imp op (List.all_eq_true.mp hall _ hm)
 
 theorem noCluster_of_flags (hX : Consistent L K A mem0 X)
     (hf : (scanStaticFlags K.code).noCluster = true) : ¬ ClusterFault L X := by
@@ -47,8 +114,8 @@ theorem noCluster_of_flags (hX : Consistent L K A mem0 X)
     (p := fun ins => match ins.op with | .cluster .. => false | _ => true)
     (fun _ _ => rfl) rfl hf
   refine noClusterFault_of_scan hX (List.all_eq_true.mpr fun ⟨_, op⟩ hm => ?_)
-  have h := List.all_eq_true.mp hall _ hm
-  cases op <;> simp_all [clusterOp]
+  rw [← cluster_flag_eq]
+  exact List.all_eq_true.mp hall _ hm
 
 theorem noSetMaxReg_of_flags (hX : Consistent L K A mem0 X)
     (hf : (scanStaticFlags K.code).noSetMaxReg = true) : ¬ SetMaxNReg.UnsafeAt A L X := by
@@ -56,8 +123,8 @@ theorem noSetMaxReg_of_flags (hX : Consistent L K A mem0 X)
     (p := fun ins => match ins.op with | .setMaxReg .. => false | _ => true)
     (fun _ _ => rfl) rfl hf
   refine noRegisterUnsafe_of_scan hX (List.all_eq_true.mpr fun ⟨_, op⟩ hm => ?_)
-  have h := List.all_eq_true.mp hall _ hm
-  cases op <;> simp_all [setMaxRegOp]
+  rw [← setMaxReg_flag_eq]
+  exact List.all_eq_true.mp hall _ hm
 
 theorem noCopy_of_flags (hX : Consistent L K A mem0 X)
     (hbulk : (scanStaticFlags K.code).noBulk = true)
@@ -70,9 +137,8 @@ theorem noCopy_of_flags (hX : Consistent L K A mem0 X)
       | .mem m => m.sem != .release | .asyncStore _ => false | _ => true)
     (fun _ _ => rfl) rfl hrel
   refine noCopy_of_scan hX (List.all_eq_true.mpr fun ⟨_, op⟩ hm => ?_) hc
-  have hB := List.all_eq_true.mp hallB _ hm
-  have hR := List.all_eq_true.mp hallR _ hm
-  cases op <;> simp_all [isBulkOp, bulkOp]
+  exact bulk_rel_imp_not_bulkOp op
+    (List.all_eq_true.mp hallR _ hm) (List.all_eq_true.mp hallB _ hm)
 
 theorem noMbarInval_of_flags (hX : Consistent L K A mem0 X)
     (hf : (scanStaticFlags K.code).noMbarInval = true)
@@ -81,8 +147,8 @@ theorem noMbarInval_of_flags (hX : Consistent L K A mem0 X)
     (p := fun ins => match ins.op with | .mbarInval .. => false | _ => true)
     (fun _ _ => rfl) rfl hf
   refine noMbarInval_of_scan hX (List.all_eq_true.mpr fun ⟨_, op⟩ hm => ?_) hi
-  have h := List.all_eq_true.mp hall _ hm
-  cases op <;> simp_all [invalOp]
+  rw [← mbarInval_flag_eq]
+  exact List.all_eq_true.mp hall _ hm
 
 theorem noTensorPrefetch_of_flags (hX : Consistent L K A mem0 X)
     (hf : (scanStaticFlags K.code).noTensorPrefetch = true)
@@ -93,8 +159,7 @@ theorem noTensorPrefetch_of_flags (hX : Consistent L K A mem0 X)
       | .prefetchTensor .. | .prefetchBulk .. => false | _ => true)
     (fun _ _ => rfl) rfl hf
   refine noTensorPrefetch_of_scan hX (List.all_eq_true.mpr fun ⟨_, op⟩ hm => ?_) hp
-  have h := List.all_eq_true.mp hall _ hm
-  cases op <;> simp_all [tensorPrefetchOp]
+  exact tensorPrefetch_flag_imp op (List.all_eq_true.mp hall _ hm)
 
 theorem noBarArrive_of_flags (hf : (scanStaticFlags K.code).noBarArrive = true) :
     K.NoBarArrive := by
@@ -102,8 +167,8 @@ theorem noBarArrive_of_flags (hf : (scanStaticFlags K.code).noBarArrive = true) 
     (p := fun ins => match ins.op with | .barArrive .. => false | _ => true)
     (fun _ _ => rfl) rfl hf
   refine List.all_eq_true.mpr fun ⟨_, op⟩ hm => ?_
-  have h := List.all_eq_true.mp hall _ hm
-  cases op <;> simp_all [Op.isBarArrive]
+  rw [← barArrive_flag_eq]
+  exact List.all_eq_true.mp hall _ hm
 
 theorem noBar_of_flags (hX : Consistent L K A mem0 X)
     (hf : (scanStaticFlags K.code).noBar = true) :
@@ -114,8 +179,7 @@ theorem noBar_of_flags (hX : Consistent L K A mem0 X)
     (fun _ _ => rfl) rfl hf
   have hbar : K.code.all (fun ins => !barOp ins.op) = true :=
     List.all_eq_true.mpr fun ⟨_, op⟩ hm => by
-      have h := List.all_eq_true.mp hall _ hm
-      cases op <;> simp_all [barOp]
+      rw [← bar_flag_eq]; exact List.all_eq_true.mp hall _ hm
   intro e id count pc hb
   exact no_kind_of_code hX barOp (fun k => ∃ id c m, k = .bar id c m)
     (fun _ ⟨_, _, _, h⟩ => by cases h)
@@ -156,8 +220,8 @@ theorem collectorSafe_of_flags (hX : Consistent L K A mem0 X)
       | .tcMma m => !m.collectorA.reuses && !m.collectorB.reuses | _ => true)
     (fun _ _ => rfl) rfl hf
   refine collectorSafe_of_scan hX (List.all_eq_true.mpr fun ⟨_, op⟩ hm => ?_)
-  have h := List.all_eq_true.mp hall _ hm
-  cases op <;> simp_all [noReuseOp]
+  rw [← reuseMma_flag_eq]
+  exact List.all_eq_true.mp hall _ hm
 
 theorem tcSt_value_bytes_of_flags (hX : Consistent L K A mem0 X)
     (hf : (scanStaticFlags K.code).noPackedTcSt = true)
@@ -167,10 +231,8 @@ theorem tcSt_value_bytes_of_flags (hX : Consistent L K A mem0 X)
     (p := fun ins => match ins.op with | .tcSt _ _ (.packed16 _) => false | _ => true)
     (fun _ _ => rfl) rfl hf
   refine tcSt_value_bytes_of_scan hX (List.all_eq_true.mpr fun ⟨_, op⟩ hm => ?_) hs hv
-  have h := List.all_eq_true.mp hall _ hm
-  cases op with
-  | tcSt _ _ sh => cases sh <;> simp_all [notPackedTcSt]
-  | _ => simp [notPackedTcSt]
+  rw [← packedTcSt_flag_eq]
+  exact List.all_eq_true.mp hall _ hm
 
 theorem noTma_of_flags (hX : Consistent L K A mem0 X) (hK : K.NoTma) : X.NoTma :=
   noTma_of_consistent hK hX
@@ -186,13 +248,11 @@ theorem noAlignedMismatch_of_flags (hX : Consistent L K A mem0 X)
     (p := fun ins => !ins.op.aligned) (fun _ _ => rfl) rfl hal
   have hnoTc := noTc_of_flags hX htc
   have hnoMat : K.code.all (fun ins => !matrixOp ins.op) = true :=
-    List.all_eq_true.mpr fun ⟨_, op⟩ hm => by
-      have h := List.all_eq_true.mp hallA _ hm
-      cases op <;> simp_all [Op.aligned, matrixOp]
+    List.all_eq_true.mpr fun ⟨_, op⟩ hm =>
+      not_aligned_imp_not_matrix op (List.all_eq_true.mp hallA _ hm)
   have hnoReg : K.code.all (fun ins => !setMaxRegOp ins.op) = true :=
-    List.all_eq_true.mpr fun ⟨_, op⟩ hm => by
-      have h := List.all_eq_true.mp hallA _ hm
-      cases op <;> simp_all [Op.aligned, setMaxRegOp]
+    List.all_eq_true.mpr fun ⟨_, op⟩ hm =>
+      not_aligned_imp_not_setMaxReg op (List.all_eq_true.mp hallA _ hm)
   have hbar_not_al : ∀ {e : EvId} {pc : Nat} {k : Kind},
       X.get e = some ⟨pc, k⟩ → Execution.isBar ⟨pc, k⟩ = true →
       K.alignedAt pc = false := by

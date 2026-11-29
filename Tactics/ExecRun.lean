@@ -124,19 +124,27 @@ macro "pcc_dispatch_local" : tactic =>
 
 /-- Evaluate a single `execLocalA A L g t op = .ok _` goal through Core's 10 local rules and
 zero-overhead `toRegs`/`toRegsOver`/`insReg` `dsimproc`s. Works for both `A = []` and arbitrary
-non-empty `A : List Assumption` (via user rules or `execLocalA_of_noSeg_noRule`). -/
+non-empty `A : List Assumption` (including `idealReal`, `approxExact`, `clusterScopeMbarAt`,
+and custom kernel assumptions). -/
 macro "pcc_local_eval" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
   `(tactic| (
     (first
       | rw [PTX.Proof.execLocalA_nil]
       | (simp only [$ts,*])
+      | ((repeat rw [PTX.V5.Cert.execLocalA_cons_skip
+           (by simp [PTX.Assumption.idealReal, PTX.Assumption.approxExact, $ts,*])
+           (by simp [PTX.Assumption.idealReal, PTX.Assumption.approxExact, $ts,*])]);
+         rw [PTX.Proof.execLocalA_nil])
       | (rw [PTX.V5.Cert.execLocalA_of_noSeg_noRule
-          (fun _ ha => by simp_all) (fun _ ha => by simp_all)])
+          (fun _ ha => by simp_all [$ts,*]) (fun _ ha => by simp_all [$ts,*])])
       | skip)
     (try pcc_dispatch_local)
     simp only [PTX.execMove, PTX.execInt, PTX.execCvta, PTX.execCvt, PTX.execFloat,
       PTX.execBranch, PTX.execSharedAddress, PTX.execPrefetch, PTX.execMisc,
-      PTX.execTensorMapPrefetch, PTX.MemAccess.regs, PTX.MemExt.extendBits, PTX.DType.width,
+      PTX.execTensorMapPrefetch, PTX.Assumption.execIdealFloat, PTX.Assumption.execApproxExact,
+      PTX.Assumption.readERealOpnd, PTX.Assumption.readEReal, PTX.Assumption.addEReal,
+      PTX.Assumption.mulEReal, PTX.Assumption.erealValue, PTX.Assumption.bindRead,
+      PTX.MemAccess.regs, PTX.MemExt.extendBits, PTX.DType.width,
       PTX.DType.kind?, Option.getD, PTX.SReg.width, PTX.Value.bytes, PTX.compare,
       PTX.Proof.b32, PTX.Proof.b64, PTX.Proof.truncBits_idem,
       PTX.readValue, PTX.readBits, PTX.readPred, PTX.readReg,
@@ -170,8 +178,9 @@ macro "pcc_step" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
          simp only [PTX.V5.Tactics.reduceToRegs, PTX.V5.Tactics.reduceToRegsOver,
            PTX.V5.Cert.toRegs_nil, PTX.V5.Cert.toRegs_cons,
            PTX.V5.Cert.toRegsOver_nil, PTX.V5.Cert.toRegsOver_cons,
-           Nat.reduceBEq, Bool.false_eq_true, beq_self_eq_true, ↓reduceIte, $ts,*]
-         (try rfl)
+           Nat.reduceBEq, Bool.false_eq_true, Bool.not_true, Bool.not_false,
+           beq_self_eq_true, ↓reduceIte, $ts,*]
+         (try (first | rfl | decide))
          done)
       | (apply PTX.V5.Cert.execInstr_guarded_take
          (on_goal 1 => first | rfl | (simp only [PTX.next, PTX.skip, PTX.setReg, $ts,*]; try rfl))
@@ -181,7 +190,7 @@ macro "pcc_step" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
              PTX.V5.Cert.toRegsOver_nil, PTX.V5.Cert.toRegsOver_cons,
              Nat.reduceBEq, Bool.false_eq_true, Bool.not_true, Bool.not_false,
              beq_self_eq_true, ↓reduceIte, $ts,*]
-           (try rfl)
+           (try (first | rfl | decide))
            done)
          (on_goal 1 => rfl)
          pcc_local_eval [$ts,*]))))
