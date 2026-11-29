@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumSum
 
-@[expose] public section
+public section
 
 /-! # The row maximum against the extended reals
 
@@ -21,11 +21,13 @@ noncomputable section
 set_option linter.unusedSimpArgs false
 
 /-- The register of sum pair `j`. -/
+@[expose]
 def w0SumReg (j : Nat) : Nat :=
   [3242, 3247, 3252, 3256, 3260, 3264, 3268, 3272, 3276, 3280, 3284, 3288, 3292, 3296, 3300,
     3304].getD j 0
 
 /-- The fold of `max` over `n` columns from column `a`, from `-inf`. -/
+@[expose]
 def w0Fold (S : Nat → EReal) (a : Nat) : Nat → EReal
   | 0 => ⊥
   | n + 1 => max (w0Fold S a n) (S (a + n))

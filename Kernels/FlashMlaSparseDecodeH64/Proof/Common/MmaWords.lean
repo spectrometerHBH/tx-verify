@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Machine
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Nc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The MMA lane's length words are the launch's
 -- domain: consistent
@@ -34,6 +34,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat}
 
 /-- The trap's total test: the padded total of the recorded lengths is not above 63. -/
+@[expose]
 def TrapC (x : Mma.D) : Prop :=
   x.site = .trap → Arith32.scmpi .gt .s (Mma.r27 x.l0 x.l1) 63 = false
 
@@ -89,6 +90,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat} {e : Event}
 
 /-- **The words an MMA state after the election has recorded.** -/
+@[expose]
 def mmaWordsOk (P : Params) (L : Launch) (g : Nat) (d : Mma.D) : Prop :=
   match d.site with
   | .loadTopk => d.l1 = pw P.extra_topk
@@ -98,6 +100,7 @@ def mmaWordsOk (P : Params) (L : Launch) (g : Nat) (d : Mma.D) : Prop :=
   | _ => d.l0 = lenWA P L (g / L.block) ∧ d.l1 = lenWB P L (g / L.block)
 
 /-- The MMA states after the election with their words. -/
+@[expose]
 def MmaWordsR : (thread P L g).D → Prop :=
   SubR .mma fun d => Mma.Post d.site ∧ mmaWordsOk P L g d
 

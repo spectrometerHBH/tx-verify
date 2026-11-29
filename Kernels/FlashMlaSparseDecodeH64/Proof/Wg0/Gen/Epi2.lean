@@ -5,10 +5,11 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.GenRules2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,392 +18,553 @@ noncomputable section
 
 /-! ## `es2`: pcs 1521–1648 -/
 
+@[expose]
 def es2_v1521 (V : Nat → Value) : Value :=
   joinValue (V 2086) (V 2087)
+@[expose]
 def es2_v1522 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3705), (.reg 3577)])) [es2_v1521 V, V 3577])
+@[expose]
 def es2_v1523_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1522 V)).1
+@[expose]
 def es2_v1523_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1522 V)).2
+@[expose]
 def es2_v1524 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1523_1 V, es2_v1523_0 V])
+@[expose]
 def es2_v1525 (V : Nat → Value) : Value :=
   joinValue (V 2088) (V 2089)
+@[expose]
 def es2_v1526 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3707), (.reg 3577)])) [es2_v1525 V, V 3577])
+@[expose]
 def es2_v1527_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1526 V)).1
+@[expose]
 def es2_v1527_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1526 V)).2
+@[expose]
 def es2_v1528 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1527_1 V, es2_v1527_0 V])
+@[expose]
 def es2_v1529 (V : Nat → Value) : Value :=
   joinValue (V 2090) (V 2091)
+@[expose]
 def es2_v1530 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3709), (.reg 3577)])) [es2_v1529 V, V 3577])
+@[expose]
 def es2_v1531_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1530 V)).1
+@[expose]
 def es2_v1531_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1530 V)).2
+@[expose]
 def es2_v1532 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1531_1 V, es2_v1531_0 V])
+@[expose]
 def es2_v1533 (V : Nat → Value) : Value :=
   joinValue (V 2092) (V 2093)
+@[expose]
 def es2_v1534 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3711), (.reg 3577)])) [es2_v1533 V, V 3577])
+@[expose]
 def es2_v1535_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1534 V)).1
+@[expose]
 def es2_v1535_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1534 V)).2
+@[expose]
 def es2_v1536 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1535_1 V, es2_v1535_0 V])
+@[expose]
 def es2_v1537 (V : Nat → Value) : Value :=
   joinValue (V 2094) (V 2095)
+@[expose]
 def es2_v1538 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3713), (.reg 3577)])) [es2_v1537 V, V 3577])
+@[expose]
 def es2_v1539_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1538 V)).1
+@[expose]
 def es2_v1539_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1538 V)).2
+@[expose]
 def es2_v1540 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1539_1 V, es2_v1539_0 V])
+@[expose]
 def es2_v1541 (V : Nat → Value) : Value :=
   joinValue (V 2096) (V 2097)
+@[expose]
 def es2_v1542 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3715), (.reg 3577)])) [es2_v1541 V, V 3577])
+@[expose]
 def es2_v1543_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1542 V)).1
+@[expose]
 def es2_v1543_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1542 V)).2
+@[expose]
 def es2_v1544 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1543_1 V, es2_v1543_0 V])
+@[expose]
 def es2_v1545 (V : Nat → Value) : Value :=
   joinValue (V 2098) (V 2099)
+@[expose]
 def es2_v1546 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3717), (.reg 3577)])) [es2_v1545 V, V 3577])
+@[expose]
 def es2_v1547_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1546 V)).1
+@[expose]
 def es2_v1547_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1546 V)).2
+@[expose]
 def es2_v1548 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1547_1 V, es2_v1547_0 V])
+@[expose]
 def es2_v1549 (V : Nat → Value) : Value :=
   joinValue (V 2100) (V 2101)
+@[expose]
 def es2_v1550 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3719), (.reg 3577)])) [es2_v1549 V, V 3577])
+@[expose]
 def es2_v1551_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1550 V)).1
+@[expose]
 def es2_v1551_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1550 V)).2
+@[expose]
 def es2_v1552 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1551_1 V, es2_v1551_0 V])
+@[expose]
 def es2_v1553 (V : Nat → Value) : Value :=
   joinValue (V 2102) (V 2103)
+@[expose]
 def es2_v1554 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3721), (.reg 3577)])) [es2_v1553 V, V 3577])
+@[expose]
 def es2_v1555_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1554 V)).1
+@[expose]
 def es2_v1555_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1554 V)).2
+@[expose]
 def es2_v1556 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1555_1 V, es2_v1555_0 V])
+@[expose]
 def es2_v1557 (V : Nat → Value) : Value :=
   joinValue (V 2104) (V 2105)
+@[expose]
 def es2_v1558 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3723), (.reg 3577)])) [es2_v1557 V, V 3577])
+@[expose]
 def es2_v1559_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1558 V)).1
+@[expose]
 def es2_v1559_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1558 V)).2
+@[expose]
 def es2_v1560 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1559_1 V, es2_v1559_0 V])
+@[expose]
 def es2_v1561 (V : Nat → Value) : Value :=
   joinValue (V 2106) (V 2107)
+@[expose]
 def es2_v1562 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3725), (.reg 3577)])) [es2_v1561 V, V 3577])
+@[expose]
 def es2_v1563_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1562 V)).1
+@[expose]
 def es2_v1563_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1562 V)).2
+@[expose]
 def es2_v1564 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1563_1 V, es2_v1563_0 V])
+@[expose]
 def es2_v1565 (V : Nat → Value) : Value :=
   joinValue (V 2108) (V 2109)
+@[expose]
 def es2_v1566 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3727), (.reg 3577)])) [es2_v1565 V, V 3577])
+@[expose]
 def es2_v1567_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1566 V)).1
+@[expose]
 def es2_v1567_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1566 V)).2
+@[expose]
 def es2_v1568 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1567_1 V, es2_v1567_0 V])
+@[expose]
 def es2_v1569 (V : Nat → Value) : Value :=
   joinValue (V 2110) (V 2111)
+@[expose]
 def es2_v1570 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3729), (.reg 3577)])) [es2_v1569 V, V 3577])
+@[expose]
 def es2_v1571_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1570 V)).1
+@[expose]
 def es2_v1571_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1570 V)).2
+@[expose]
 def es2_v1572 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1571_1 V, es2_v1571_0 V])
+@[expose]
 def es2_v1573 (V : Nat → Value) : Value :=
   joinValue (V 2112) (V 2113)
+@[expose]
 def es2_v1574 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3731), (.reg 3577)])) [es2_v1573 V, V 3577])
+@[expose]
 def es2_v1575_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1574 V)).1
+@[expose]
 def es2_v1575_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1574 V)).2
+@[expose]
 def es2_v1576 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1575_1 V, es2_v1575_0 V])
+@[expose]
 def es2_v1577 (V : Nat → Value) : Value :=
   joinValue (V 2114) (V 2115)
+@[expose]
 def es2_v1578 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3733), (.reg 3577)])) [es2_v1577 V, V 3577])
+@[expose]
 def es2_v1579_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1578 V)).1
+@[expose]
 def es2_v1579_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1578 V)).2
+@[expose]
 def es2_v1580 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1579_1 V, es2_v1579_0 V])
+@[expose]
 def es2_v1581 (V : Nat → Value) : Value :=
   joinValue (V 2116) (V 2117)
+@[expose]
 def es2_v1582 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3735), (.reg 3577)])) [es2_v1581 V, V 3577])
+@[expose]
 def es2_v1583_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1582 V)).1
+@[expose]
 def es2_v1583_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1582 V)).2
+@[expose]
 def es2_v1584 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1583_1 V, es2_v1583_0 V])
+@[expose]
 def es2_v1585 (V : Nat → Value) : Value :=
   joinValue (V 2118) (V 2119)
+@[expose]
 def es2_v1586 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3737), (.reg 3577)])) [es2_v1585 V, V 3577])
+@[expose]
 def es2_v1587_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1586 V)).1
+@[expose]
 def es2_v1587_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1586 V)).2
+@[expose]
 def es2_v1588 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1587_1 V, es2_v1587_0 V])
+@[expose]
 def es2_v1589 (V : Nat → Value) : Value :=
   joinValue (V 2120) (V 2121)
+@[expose]
 def es2_v1590 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3739), (.reg 3577)])) [es2_v1589 V, V 3577])
+@[expose]
 def es2_v1591_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1590 V)).1
+@[expose]
 def es2_v1591_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1590 V)).2
+@[expose]
 def es2_v1592 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1591_1 V, es2_v1591_0 V])
+@[expose]
 def es2_v1593 (V : Nat → Value) : Value :=
   joinValue (V 2122) (V 2123)
+@[expose]
 def es2_v1594 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3741), (.reg 3577)])) [es2_v1593 V, V 3577])
+@[expose]
 def es2_v1595_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1594 V)).1
+@[expose]
 def es2_v1595_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1594 V)).2
+@[expose]
 def es2_v1596 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1595_1 V, es2_v1595_0 V])
+@[expose]
 def es2_v1597 (V : Nat → Value) : Value :=
   joinValue (V 2124) (V 2125)
+@[expose]
 def es2_v1598 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3743), (.reg 3577)])) [es2_v1597 V, V 3577])
+@[expose]
 def es2_v1599_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1598 V)).1
+@[expose]
 def es2_v1599_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1598 V)).2
+@[expose]
 def es2_v1600 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1599_1 V, es2_v1599_0 V])
+@[expose]
 def es2_v1601 (V : Nat → Value) : Value :=
   joinValue (V 2126) (V 2127)
+@[expose]
 def es2_v1602 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3745), (.reg 3577)])) [es2_v1601 V, V 3577])
+@[expose]
 def es2_v1603_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1602 V)).1
+@[expose]
 def es2_v1603_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1602 V)).2
+@[expose]
 def es2_v1604 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1603_1 V, es2_v1603_0 V])
+@[expose]
 def es2_v1605 (V : Nat → Value) : Value :=
   joinValue (V 2128) (V 2129)
+@[expose]
 def es2_v1606 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3747), (.reg 3577)])) [es2_v1605 V, V 3577])
+@[expose]
 def es2_v1607_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1606 V)).1
+@[expose]
 def es2_v1607_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1606 V)).2
+@[expose]
 def es2_v1608 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1607_1 V, es2_v1607_0 V])
+@[expose]
 def es2_v1609 (V : Nat → Value) : Value :=
   joinValue (V 2130) (V 2131)
+@[expose]
 def es2_v1610 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3749), (.reg 3577)])) [es2_v1609 V, V 3577])
+@[expose]
 def es2_v1611_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1610 V)).1
+@[expose]
 def es2_v1611_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1610 V)).2
+@[expose]
 def es2_v1612 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1611_1 V, es2_v1611_0 V])
+@[expose]
 def es2_v1613 (V : Nat → Value) : Value :=
   joinValue (V 2132) (V 2133)
+@[expose]
 def es2_v1614 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3751), (.reg 3577)])) [es2_v1613 V, V 3577])
+@[expose]
 def es2_v1615_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1614 V)).1
+@[expose]
 def es2_v1615_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1614 V)).2
+@[expose]
 def es2_v1616 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1615_1 V, es2_v1615_0 V])
+@[expose]
 def es2_v1617 (V : Nat → Value) : Value :=
   joinValue (V 2134) (V 2135)
+@[expose]
 def es2_v1618 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3753), (.reg 3577)])) [es2_v1617 V, V 3577])
+@[expose]
 def es2_v1619_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1618 V)).1
+@[expose]
 def es2_v1619_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1618 V)).2
+@[expose]
 def es2_v1620 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1619_1 V, es2_v1619_0 V])
+@[expose]
 def es2_v1621 (V : Nat → Value) : Value :=
   joinValue (V 2136) (V 2137)
+@[expose]
 def es2_v1622 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3755), (.reg 3577)])) [es2_v1621 V, V 3577])
+@[expose]
 def es2_v1623_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1622 V)).1
+@[expose]
 def es2_v1623_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1622 V)).2
+@[expose]
 def es2_v1624 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1623_1 V, es2_v1623_0 V])
+@[expose]
 def es2_v1625 (V : Nat → Value) : Value :=
   joinValue (V 2138) (V 2139)
+@[expose]
 def es2_v1626 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3757), (.reg 3577)])) [es2_v1625 V, V 3577])
+@[expose]
 def es2_v1627_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1626 V)).1
+@[expose]
 def es2_v1627_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1626 V)).2
+@[expose]
 def es2_v1628 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1627_1 V, es2_v1627_0 V])
+@[expose]
 def es2_v1629 (V : Nat → Value) : Value :=
   joinValue (V 2140) (V 2141)
+@[expose]
 def es2_v1630 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3759), (.reg 3577)])) [es2_v1629 V, V 3577])
+@[expose]
 def es2_v1631_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1630 V)).1
+@[expose]
 def es2_v1631_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1630 V)).2
+@[expose]
 def es2_v1632 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1631_1 V, es2_v1631_0 V])
+@[expose]
 def es2_v1633 (V : Nat → Value) : Value :=
   joinValue (V 2142) (V 2143)
+@[expose]
 def es2_v1634 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3761), (.reg 3577)])) [es2_v1633 V, V 3577])
+@[expose]
 def es2_v1635_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1634 V)).1
+@[expose]
 def es2_v1635_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1634 V)).2
+@[expose]
 def es2_v1636 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1635_1 V, es2_v1635_0 V])
+@[expose]
 def es2_v1637 (V : Nat → Value) : Value :=
   joinValue (V 2144) (V 2145)
+@[expose]
 def es2_v1638 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3763), (.reg 3577)])) [es2_v1637 V, V 3577])
+@[expose]
 def es2_v1639_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1638 V)).1
+@[expose]
 def es2_v1639_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1638 V)).2
+@[expose]
 def es2_v1640 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1639_1 V, es2_v1639_0 V])
+@[expose]
 def es2_v1641 (V : Nat → Value) : Value :=
   joinValue (V 2146) (V 2147)
+@[expose]
 def es2_v1642 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3765), (.reg 3577)])) [es2_v1641 V, V 3577])
+@[expose]
 def es2_v1643_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1642 V)).1
+@[expose]
 def es2_v1643_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1642 V)).2
+@[expose]
 def es2_v1644 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1643_1 V, es2_v1643_0 V])
+@[expose]
 def es2_v1645 (V : Nat → Value) : Value :=
   joinValue (V 2148) (V 2149)
+@[expose]
 def es2_v1646 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3767), (.reg 3577)])) [es2_v1645 V, V 3577])
+@[expose]
 def es2_v1647_0 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1646 V)).1
+@[expose]
 def es2_v1647_1 (V : Nat → Value) : Value :=
   (splitValue 64 (es2_v1646 V)).2
+@[expose]
 def es2_v1648 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [es2_v1647_1 V, es2_v1647_0 V])
 
 /-- The facts at pc 1521. -/
+@[expose]
 def es2_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (2086, V 2086),
   (2087, V 2087),
@@ -472,6 +634,7 @@ def es2_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 1553. -/
+@[expose]
 def es2_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (2102, V 2102),
   (2103, V 2103),
@@ -533,6 +696,7 @@ def es2_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 1585. -/
+@[expose]
 def es2_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (2118, V 2118),
   (2119, V 2119),
@@ -586,6 +750,7 @@ def es2_facts2 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 1617. -/
+@[expose]
 def es2_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (2134, V 2134),
   (2135, V 2135),
@@ -631,6 +796,7 @@ def es2_facts3 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 1649. -/
+@[expose]
 def es2_facts4 (V : Nat → Value) : List (Nat × Value) := [
   (2151, es2_v1524 V),
   (2154, es2_v1528 V),
@@ -666,6 +832,7 @@ def es2_facts4 (V : Nat → Value) : List (Nat × Value) := [
   (2244, es2_v1648 V)
 ]
 
+@[expose]
 def es2_items0 : List XItem := [
   .base (.pack 3705 2086 2087),
   .fn ((PTX.Flow.fOp PTX.Flow.mul2NI 3704 [(.reg 3705), (.reg 3577)])) 3704 [3705, 3577]
@@ -821,6 +988,7 @@ theorem es2_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
+@[expose]
 def es2_items1 : List XItem := [
   .base (.pack 3721 2102 2103),
   .fn ((PTX.Flow.fOp PTX.Flow.mul2NI 3720 [(.reg 3721), (.reg 3577)])) 3720 [3721, 3577]
@@ -976,6 +1144,7 @@ theorem es2_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
+@[expose]
 def es2_items2 : List XItem := [
   .base (.pack 3737 2118 2119),
   .fn ((PTX.Flow.fOp PTX.Flow.mul2NI 3736 [(.reg 3737), (.reg 3577)])) 3736 [3737, 3577]
@@ -1131,6 +1300,7 @@ theorem es2_piece2 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
+@[expose]
 def es2_items3 : List XItem := [
   .base (.pack 3753 2134 2135),
   .fn ((PTX.Flow.fOp PTX.Flow.mul2NI 3752 [(.reg 3753), (.reg 3577)])) 3752 [3753, 3577]
@@ -1287,6 +1457,7 @@ theorem es2_piece3 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `es2`: each piece's outcomes are no fault. -/
+@[expose]
 def es2_cond (V : Nat → Value) : Prop :=
   (((xCond (lookupD (es2_facts0 V)) es2_items0) ∧ (xCond (lookupD (es2_facts1 V)) es2_items1)) ∧
       (xCond (lookupD (es2_facts2 V)) es2_items2)) ∧ (xCond (lookupD (es2_facts3 V)) es2_items3)

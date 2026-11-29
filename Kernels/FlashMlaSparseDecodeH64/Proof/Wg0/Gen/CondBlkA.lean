@@ -9,7 +9,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.CondMask
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.CondPeer
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.CondSum
 
-@[expose] public section
+public section
 
 /-! # The conditions of the runs of a valid block: mask, peer packs, peer sums
 

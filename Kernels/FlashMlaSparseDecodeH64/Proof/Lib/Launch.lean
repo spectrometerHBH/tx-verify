@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Seg
 public import Lemmas.Flow.Arith32Norm
 
-@[expose] public section
+public section
 
 /-! # A thread's place in the launch, and the local steps no assumption names
 
@@ -23,33 +23,42 @@ set_option maxRecDepth 100000
 
 
 /-- The thread's CTA. -/
+@[expose]
 def ctaOf (L : Launch) (g : Nat) : Nat := g / L.block
 
 /-- The thread's linear thread index in its CTA (`%tid.x`). -/
+@[expose]
 def tidOf (L : Launch) (g : Nat) : Nat := (L.tidOf g).x
 
 /-- The thread's warpgroup (`%tid.x / 128`): the value of the first shuffle. -/
+@[expose]
 def wgOf (L : Launch) (g : Nat) : Nat := tidOf L g / 128
 
 /-- The thread's warp (`%tid.x / 32`): the value of the second shuffle. -/
+@[expose]
 def warpOf (L : Launch) (g : Nat) : Nat := tidOf L g / 32
 
 /-- The thread's lane in its warp (`%tid.x % 32`). -/
+@[expose]
 def laneOf (L : Launch) (g : Nat) : Nat := tidOf L g % 32
 
 /-- `%ctaid.x` of the thread's CTA: the query index of the kernel's `(s_q, b, 1)` grid. -/
+@[expose]
 def ctaidX (L : Launch) (g : Nat) : Nat := (L.ctaidOf (ctaOf L g)).x % 2 ^ 32
 
 /-- `%ctaid.y` of the thread's CTA: the batch of the kernel's `(s_q, b, 1)` grid. -/
+@[expose]
 def ctaidY (L : Launch) (g : Nat) : Nat := (L.ctaidOf (ctaOf L g)).y % 2 ^ 32
 
 /-- A shared address `off` bytes above the dynamic shared base, as the kernel's 32-bit
 registers hold it. -/
+@[expose]
 def sb (L : Launch) (off : Nat) : Value := b32 (L.sharedBase + off)
 
 /-- The registers read but never written in the program: `%r492` and `%r1257` are packed with
 a written word into a `b64` register and discarded when it is unpacked, so their value is
 immaterial and the startup does not track it. -/
+@[expose]
 def skipRegs : List Nat := [950, 1715]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}

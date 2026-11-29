@@ -3,11 +3,10 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Steps.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LdParam
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part040
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part041
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part056
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's obligation at its `setmaxnreg` (pcs 2606–2630)
 

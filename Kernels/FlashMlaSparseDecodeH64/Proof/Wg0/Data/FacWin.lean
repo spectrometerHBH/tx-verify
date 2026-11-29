@@ -4,9 +4,9 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.EldWin
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Fac
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part018
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
 
-@[expose] public section
+public section
 
 /-! # The strict window after the fence before the zero-sum test (pcs 1188 to 1201)
 
@@ -71,6 +71,7 @@ theorem facJoin (hp : Pre P L m) (d : Control.D) (V : Nat → Value) (pe K : Val
 
 /-- The condition of the window after the fence: the zero-sum test, the factor's run on a
 non-zero sum, and the pair. -/
+@[expose]
 def facCond (V : Nat → Value) (pe : Value) : Prop :=
   Gen.e5_cond (lookupD (f_ew V pe)) ∧
     (predOf (Gen.e5_v1189 (lookupD (f_ew V pe))) = false → Gen.e6_cond (lookupD (f_ew V pe))) ∧

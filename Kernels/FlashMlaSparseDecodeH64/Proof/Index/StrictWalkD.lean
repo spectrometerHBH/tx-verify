@@ -2,7 +2,7 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StrictWalkC
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
 
 public section
 

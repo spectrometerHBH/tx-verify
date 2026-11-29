@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.RefArith
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Slots
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's local time
 
@@ -30,9 +30,11 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- An output chunk's first place in the epilogue. -/
+@[expose]
 def chunkBase (c : Fin 4) : Nat := 7 + 38 * c.val
 
 /-- A site's place in its region: the set-up's order, its block's, the epilogue's. -/
+@[expose]
 def Site.ord : Site → Nat
   | .smr => 0 | .sink => 1 | .lenA => 2 | .lenB => 3 | .bwait => 4 | .arrL => w0ArrL
   | .bar0 => 0 | .wv => w0Wv | .wq => w0Wq | .tcfa => 3 | .sld _ k => 4 + k.val | .sldw => 6
@@ -49,6 +51,7 @@ def Site.ord : Site → Nat
 
 /-- The element of a vector access read so far (`pld`: at most `1`; `ost`, `ost2`: at most
 `3`); `0` elsewhere. -/
+@[expose]
 def elOff (d : D) : Nat :=
   match d.site with
   | .pld _ => min d.el 1
@@ -56,9 +59,11 @@ def elOff (d : D) : Nat :=
   | _ => 0
 
 /-- The local place of barrier 12: glued `endSlot`. -/
+@[expose]
 def endPlace : Nat := endSlot - wg0Org
 
 /-- The place of a state of region `k` at site order `o`. -/
+@[expose]
 def regPlace (d : D) : Reg → Nat
   | .setup => d.site.ord
   | .loop => wg0Blk0 + stride * (d.bi.toNat - 1) + d.site.ord + elOff d
@@ -66,6 +71,7 @@ def regPlace (d : D) : Reg → Nat
   | .fin => endPlace
 
 /-- **The place of a state** in the role's order. -/
+@[expose]
 def place (d : D) : Nat :=
   match d.site with
   | .ebar => endPlace
@@ -74,9 +80,11 @@ def place (d : D) : Nat :=
   | s => regPlace d s.reg
 
 /-- **The local time of a state**: its place. -/
+@[expose]
 def time (d : D) : Nat := place d
 
 /-- The largest place: the return. -/
+@[expose]
 def top : Nat := endPlace + 2
 
 /-- The block count is below `2 ^ 26`. -/

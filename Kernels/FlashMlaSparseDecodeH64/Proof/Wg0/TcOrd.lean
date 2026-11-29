@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.RefBar
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Time
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's warp-collective `tcgen05` events and votes by state
 
@@ -30,27 +30,33 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat} {w : BitVec 64}
 
 /-- The sites of the collective events. -/
+@[expose]
 def Site.isTc : Site → Bool
   | .sld _ _ | .sldw | .rld _ | .rldw _ | .rst _ | .rstw _ | .old _ | .oldw _ | .dealloc => true
   | _ => false
 
 /-- The sites of the rescale arm. -/
+@[expose]
 def Site.isArm : Site → Bool
   | .rsf | .rld _ | .rldw _ | .rst _ | .rstw _ | .rsfb => true
   | _ => false
 
 /-- The block's arm runs (`afterOst`): the block is not the first and its vote is true. -/
+@[expose]
 def armV (d : D) : Bool := !(scmpi .eq .b d.bi 1 || !d.vt)
 
 /-- A block's collectives before order `o`: the score loads and wait (orders 4–6), and the arm's
 (orders 56–71) if it runs. -/
+@[expose]
 def locL (o : Nat) (v : Bool) : Nat := min (o - 4) 3 + if v then min (o - 56) 16 else 0
 
 /-- The epilogue's collectives before order `o`: chunk `c`'s load and wait at `7 + 38 c`,
 `8 + 38 c`. -/
+@[expose]
 def locE (o : Nat) : Nat := min 4 ((o + 30) / 38) + min 4 ((o + 29) / 38)
 
 /-- **The collective events before a state** of warp word `w`, with `H r` arms below block `r`. -/
+@[expose]
 def tcOrd (w : BitVec 64) (d : D) (H : Nat → Nat) : Nat :=
   match d.site with
   | .ebar => 3 * rounds d.l0 d.l1 + 16 * H (rounds d.l0 d.l1) + 8
@@ -64,6 +70,7 @@ def tcOrd (w : BitVec 64) (d : D) (H : Nat → Nat) : Nat :=
     | _ => 3 * rounds d.l0 d.l1 + 16 * H (rounds d.l0 d.l1) + locE (s.ord + elOff d)
 
 /-- **The votes before a state**: one per block. -/
+@[expose]
 def vOrd (d : D) : Nat :=
   match d.site.reg with
   | .setup => 0
@@ -71,13 +78,16 @@ def vOrd (d : D) : Nat :=
   | _ => rounds d.l0 d.l1
 
 /-- Past the block's vote the vote word is `V` of the block. -/
+@[expose]
 def VtOk (d : D) (V : Nat → Bool) : Prop :=
   d.site.reg = .loop → 38 < d.site.ord → d.vt = V (d.bi.toNat - 1)
 
 /-- In the arm the arm runs. -/
+@[expose]
 def ArmOk (d : D) : Prop := d.site.isArm = true → armV d = true
 
 /-- The result of a mode vote (`false` for any other event). -/
+@[expose]
 def vres (e : Event) : Bool :=
   match e.kind with
   | .voteMode _ _ _ r => r
@@ -85,6 +95,7 @@ def vres (e : Event) : Bool :=
 
 /-- **The votes along a step**: one more at the vote site; the vote word is kept off the vote site
 and is the vote's result after it; the arm's decision holds in the arm. -/
+@[expose]
 def VoteStep (V : Nat → Bool) (d d' : D) (e : Event) : Prop :=
   vOrd d' = vOrd d + (if d.site = .vote then 1 else 0) ∧
     (d.site ≠ .vote → VtOk d V → VtOk d' V) ∧

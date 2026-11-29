@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
 
-@[expose] public section
+public section
 
 /-! # The input of warpgroup 0's rescale vote
 
@@ -19,6 +19,7 @@ open PTX PTX.Assumption
 noncomputable section
 
 /-- The vote's predicate of a block with words `w`, scale `sc` and carried maximum `m`. -/
+@[expose]
 def w0VoteArg (sc : ℝ) (w : W0Words) (m : ℝ) : Bool :=
   erealCompare .gt (max (w0Loc sc w) (w0FE w.pm) + -(m : EReal)) ((6 : ℝ) : EReal)
 
@@ -31,6 +32,7 @@ theorem w0VoteArg_of_max {sc : ℝ} {w w' : W0Words} {m : ℝ}
 
 /-- The vote's predicate at the end of the trace `l`: the block in progress against the maximum
 the finished blocks carried. -/
+@[expose]
 def w0VoteIn (sc : ℝ) (l : List Event) : Bool :=
   w0VoteArg sc (w0Words (w0Fin l).2) (w0Carry sc (w0Fin l).1).1
 

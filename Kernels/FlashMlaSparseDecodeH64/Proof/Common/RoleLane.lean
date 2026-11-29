@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.PollCommit
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 
-@[expose] public section
+public section
 
 /-! # A lane's synchronizing events are its role's
 

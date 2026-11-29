@@ -12,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Mem
 
-@[expose] public section
+public section
 
 /-! # The memory rows of every role, and what they give
 

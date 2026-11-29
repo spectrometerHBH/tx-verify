@@ -2,9 +2,11 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Ev
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Lemmas.Flow.Step.TcCpWs
 import Lemmas.Flow.CommitSelf
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
 public section
 

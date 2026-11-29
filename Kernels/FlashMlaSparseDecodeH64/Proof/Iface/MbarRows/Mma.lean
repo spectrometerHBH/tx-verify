@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's mbarrier row
 
@@ -31,9 +31,11 @@ noncomputable section
 namespace MbarRow
 
 /-- Thread `g` is in warp 4 and `pc` is in the MMA code. -/
+@[expose]
 def MmaAt (L : Launch) (g pc : Nat) : Prop := warp L g = 4 ∧ 1850 ≤ pc ∧ pc < 2162
 
 /-- The pcs of the query's eight tensor loads. -/
+@[expose]
 def qLoadPcs : List Nat := [1906, 1909, 1912, 1915, 1918, 1921, 1924, 1927]
 
 /-- **The mbarrier uses of the MMA lane**, event `e` of lane `g` at index `k` on `l`. -/
@@ -59,6 +61,7 @@ inductive MmaUse (L : Launch) (X : Execution) (g k : Nat) (e : Event) (l : Loc) 
       (hk : Commit e l)
 
 /-- The MMA code's mbarrier sites. -/
+@[expose]
 def mmaSites : List (Nat × Shape) :=
   qLoadPcs.map (fun pc => (pc, .issue .tile)) ++
     [(1929, .arrive none), (1931, .wait), (1982, .commit), (1983, .wait), (2012, .wait),
@@ -71,6 +74,7 @@ end MbarRow
 
 /-- **Row `MbarRow.Mma`**: every event of a warp-4 lane at a pc of the MMA code that names an
 mbarrier is one of `MmaUse`. -/
+@[expose]
 def MbarRow.Mma (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event} {l : Loc}, g < L.threads → X.get (g, k) = some e →
     MmaAt L g e.pc → Frame.MbarOf e l → MmaUse L X g k e l

@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.SuccPc
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.CarryBase
 
-@[expose] public section
+public section
 
 /-! # The pcs of a block in progress stay below the machine's site
 
@@ -24,6 +24,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat}
 
 /-- **The pcs of the block in progress** are at most the pc of the machine's site. -/
+@[expose]
 def PcBound (l : List Event) (d : D) : Prop :=
   ∀ a ∈ (w0Fin l).2, 103 ≤ a.pc → a.pc ≤ d.c.site.pc
 
@@ -68,6 +69,7 @@ theorem pcBound_step {l : List Event} {d : D} {c' : Control.D} {ev : Event} (hb 
 /-- **The exchange load and the epilogue's are seen**: in a state past the exchange load (pc 572,
 up to the arrival) the block in progress has an event at pc 572; in a state of the epilogue past
 its row-sum load (pc 1157) an event at pc 1157. -/
+@[expose]
 def PcSeen (l : List Event) (d : D) : Prop :=
   (572 < d.c.site.pc → d.c.site.pc ≤ 1122 → ∃ e ∈ (w0Fin l).2, e.pc = 572) ∧
     (1157 < d.c.site.pc → d.c.site.pc < 1840 → ∃ e ∈ (w0Fin l).2, e.pc = 1157)

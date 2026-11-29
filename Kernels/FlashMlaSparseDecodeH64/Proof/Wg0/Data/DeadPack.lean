@@ -6,8 +6,9 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.DataFacts
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.GenRules
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CtlSteps
 public import Lemmas.Flow.EmuStep
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
 
-@[expose] public section
+public section
 
 /-! # The dead pack of the scale factor (pc 712)
 
@@ -26,6 +27,7 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- The pack at pc 712. -/
+@[expose]
 def pack712 : Op :=
   .move ⟨.pack, .int .b 64, [some 3565], [.reg 2951, .reg 1715]⟩
 

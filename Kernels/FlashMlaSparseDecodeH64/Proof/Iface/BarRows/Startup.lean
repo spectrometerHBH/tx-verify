@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.BarRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Startup
 
-@[expose] public section
+public section
 
 /-! # The startup: named-barrier row
 
@@ -27,6 +27,7 @@ theorem startup_sites : regionOk kernel.code 0 103 [(97, .cta)] = true := by
 end BarRow
 
 /-- **Row `BarRow.Startup`**: a barrier event of the startup is the `bar.sync 0` at 97. -/
+@[expose]
 def BarRow.Startup (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event}, g < L.threads → X.get (g, k) = some e → StartupAt e.pc →
     Execution.isBar e = true → e.pc = 97 ∧ BarRow.Cta e

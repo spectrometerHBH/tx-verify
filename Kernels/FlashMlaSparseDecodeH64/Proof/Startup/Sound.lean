@@ -9,8 +9,9 @@ public import Lemmas.Flow.SegChain
 public import Lemmas.Flow.Step.Alloc
 public import Lemmas.Flow.Step.SiteIte
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ValHelpers
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 /-! # The startup's obligations at every state that is not an exit -/
 
@@ -51,6 +52,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The facts after the prefetches: the generic pointer and the three descriptor addresses. -/
+@[expose]
 def leaderFacts (P : Params) (F : List (Nat × Value)) : List (Nat × Value) :=
   (3021, .bits 64 (BitVec.ofNat 64 (P.param1Base + 768))) ::
   (3020, .bits 64 (BitVec.ofNat 64 (P.param1Base + 512))) ::

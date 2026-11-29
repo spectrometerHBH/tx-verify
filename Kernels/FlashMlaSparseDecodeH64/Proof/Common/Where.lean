@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows
 public import Lemmas.Kernel.UbLast
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # Where the states are: a state of the thread machine by its pc
 

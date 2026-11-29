@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
 
-@[expose] public section
+public section
 
 /-! # The writers of a Tensor Memory cell, by column class
 
@@ -29,21 +29,25 @@ noncomputable section
 namespace TmRace
 
 /-- A QK MMA of the MMA lane. -/
+@[expose]
 def QkW (L : Launch) (X : Execution) (x : EvId) (k : Nat) : Prop :=
   ∃ pc s, k < 16 ∧ X.get x = some ⟨pc, .tc (.mma 400 s (k != 0) [0, 0, 0, 0])⟩ ∧
     MmaOn L x.1 pc ∧ TmemRow.MmaOps L x.1 s (some (256 + 8 * k)) TmemRow.qkIdesc
 
 /-- A PV MMA of the MMA lane with D at column `b`. -/
+@[expose]
 def PvW (L : Launch) (X : Execution) (x : EvId) (b : Nat) : Prop :=
   ∃ pc s acc, X.get x = some ⟨pc, .tc (.mma b s acc [0, 0, 0, 0])⟩ ∧ MmaOn L x.1 pc ∧
     TmemRow.MmaOps L x.1 s none TmemRow.pvIdesc
 
 /-- Copy `k` of the MMA lane. -/
+@[expose]
 def CpW (L : Launch) (X : Execution) (x : EvId) (k : Nat) : Prop :=
   ∃ pc c, k < 16 ∧ X.get x = some ⟨pc, .tc (.cp c)⟩ ∧ MmaOn L x.1 pc ∧
     c.address = 256 + 8 * k ∧ c.shape = .s128x256b
 
 /-- A `32x32b` store of warpgroup 0. -/
+@[expose]
 def StW (L : Launch) (X : Execution) (x : EvId) : Prop :=
   ∃ pc a vals, X.get x = some ⟨pc, .tc (.st a vals .s32x32b)⟩ ∧ warp L x.1 < 4
 

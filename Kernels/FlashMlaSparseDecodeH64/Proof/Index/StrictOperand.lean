@@ -5,9 +5,9 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StrictQt
 public import Lemmas.Flow.ShflReg
 public import Lemmas.Flow.ShflRegImm
 public import Lemmas.Flow.Step.SiteShape
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 /-! # The index warp's shuffles send the words their facts name
 
@@ -20,6 +20,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Index
 open PTX PTX.Proof PTX.Flow PTX.Flow.Havoc PTX.Flow.Tagged
 
 /-- The register a shuffle site sends. -/
+@[expose]
 def sendReg : IxSite → Nat
   | .sA1 => 606
   | .sA2 => 609
@@ -27,6 +28,7 @@ def sendReg : IxSite → Nat
   | _ => 648
 
 /-- The butterfly distance of a shuffle site. -/
+@[expose]
 def sendDist : IxSite → Nat
   | .sA1 | .sB1 => 1
   | _ => 2

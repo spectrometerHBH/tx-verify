@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Kinds
 
-@[expose] public section
+public section
 
 /-! # The chain's sites keep the data flag, site by site
 
@@ -22,6 +22,7 @@ set_option maxRecDepth 4000
 
 variable {P : Params} {L : Launch} {g : Nat} {w : BitVec 64}
 
+@[expose]
 def innerSite (s : Site) : Bool := onChain s && !isStart s
 
 /-- Direct sites. -/

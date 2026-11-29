@@ -14,7 +14,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StrictDataSteps0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StrictEpiSites
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.StepAt
 public import Lemmas.Flow.DataStepE
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part003
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
 
 public section
 

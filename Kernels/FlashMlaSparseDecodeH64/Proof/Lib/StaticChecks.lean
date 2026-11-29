@@ -115,7 +115,7 @@ theorem no_clcGet (hX : Consistent l kernel A m X) {i : EvId} {pc : Nat} {sp : C
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 end
 
-@[expose] public section
+public section
 -- Merged from NoBarArrive.lean
 /-! # The kernel has no `bar.arrive`
 
@@ -130,6 +130,7 @@ theorem kernel_noBarArrive : kernel.NoBarArrive := by
   unfold Kernel.NoBarArrive
   decide +kernel
 
+@[expose]
 instance : Fact kernel.NoBarArrive := ⟨kernel_noBarArrive⟩
 
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof

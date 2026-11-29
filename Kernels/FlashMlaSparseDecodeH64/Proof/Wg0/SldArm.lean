@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.OutSeq
 
-@[expose] public section
+public section
 
 /-! # The stage of warpgroup 0's score loads
 
@@ -20,6 +20,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat} {w : BitVec 64}
 
 /-- The `arm` of a score-load site is the warp word's comparison. -/
+@[expose]
 def SldOk (w : BitVec 64) (d : D) : Prop :=
   ∀ a k, d.site = .sld a k → a = scmpi .gt .s w 1
 

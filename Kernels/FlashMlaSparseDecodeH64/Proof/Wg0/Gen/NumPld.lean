@@ -6,7 +6,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumBlockLib
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumChain2
 
-@[expose] public section
+public section
 
 /-! # The facts of the peer stages of a valid block
 

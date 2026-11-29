@@ -5,14 +5,12 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Loop.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Loop.StepsPeer
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Loop.StepsRescale
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Loop.StepsSetup
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part004
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part005
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part009
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part011
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part017
 import Lemmas.Flow.IssueNext
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's obligations in the Loop half
 

@@ -10,7 +10,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Use
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Use
 
-@[expose] public section
+public section
 
 /-! # The TMA coordinates are ordered
 
@@ -29,10 +29,12 @@ open PTX PTX.Flow PTX.MbarRing
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The ring slot of a byte of `tmaCoord`. -/
+@[expose]
 def coordSlotOf (L : Launch) (l : Loc) : Fin 4 :=
   ⟨(l.addr - L.sharedBase - 221728) / 256 % 4, Nat.mod_lt _ (by decide)⟩
 
 /-- The index lane writing a byte of `tmaCoord`, as its lane in the warp. -/
+@[expose]
 def coordLaneOf (L : Launch) (l : Loc) : Nat := (l.addr - L.sharedBase - 221728) % 256 / 8
 
 section

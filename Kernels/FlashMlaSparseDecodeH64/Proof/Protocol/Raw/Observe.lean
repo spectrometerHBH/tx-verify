@@ -9,7 +9,7 @@ public import Lemmas.Protocol.UnitItems
 public import Lemmas.Protocol.PairTmaRing.Order
 public import Lemmas.Order.WaitOrderEnables
 
-@[expose] public section
+public section
 
 /-! # What the raw ring's waits observe
 
@@ -111,6 +111,7 @@ theorem rawSlot_polF {c : Nat} {s : Fin 2} {x : Fin 17 × Nat}
     exact ⟨len_of_get hget, by simp only at hcnt; omega⟩
 
 /-- **Slot `s` of the raw ring of CTA `c`** as a ring of kinds. -/
+@[expose]
 def rawSlot (c : Nat) (s : Fin 2) : KRing L kernel X 1 128 17 :=
   have o := rawReady_obj hp hX hFw hR hI hB hN.tmaOne c s
   have N := rawFree_obj hp hX hFw hR hI hB c s

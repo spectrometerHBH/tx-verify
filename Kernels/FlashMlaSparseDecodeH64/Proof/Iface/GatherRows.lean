@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Tma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.GatherVocab
 
-@[expose] public section
+public section
 
 /-! # The coordinate words of a gather
 
@@ -27,6 +27,7 @@ noncomputable section
 
 /-- **A good row word** of a gather `s`: `-1`, or the physical row of a selected slot of the
 cache that is `s`'s map. -/
+@[expose]
 def GoodRow (P : Params) (s : TensorCopy.Spec) (y : Int) : Prop :=
   y = -1 ∨ ∃ e < P.b, ∃ q < P.s_q, ∃ extra j, slotValid P e q extra j ∧
     (⟨s.outer, s.descriptor⟩ : Σ n, TensorDescriptor.Descriptor n) = gatherMap P extra ∧
@@ -34,6 +35,7 @@ def GoodRow (P : Params) (s : TensorCopy.Spec) (y : Int) : Prop :=
 
 /-- **The coordinate words of the gathers** (the leaf `noUb.dequant` is narrowed to): every
 gather of a TMA lane has origin column `0` and four good row words. -/
+@[expose]
 def GatherRowsGood (P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k pc a : Nat} {s : TensorCopy.Spec}, X.get (g, k) = some ⟨pc, .tensorIssue a s⟩ →
     MbarRow.TmaAt L g pc → s.origin 0 = 0 ∧

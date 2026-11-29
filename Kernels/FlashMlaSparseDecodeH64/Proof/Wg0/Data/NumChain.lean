@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumFrame
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumBase
 
-@[expose] public section
+public section
 
 /-! # The chain of data facts, link by link
 
@@ -23,6 +23,7 @@ variable {x : BitVec 64} {m l mx sk : Value} {lo hi : List Value} {mw : Value}
   {p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value} {pm : Value} {vt : Bool}
 
 /-- The statistics and the scale. -/
+@[expose]
 def w0KeepSc : List Nat := [467, 3243, 2950, 2955, 2885, 2880]
 
 theorem w0c_sc_mvm : ∀ r ∈ w0KeepSc,
@@ -35,6 +36,7 @@ theorem w0c_sc_mvm : ∀ r ∈ w0KeepSc,
 
 /-- The registers the peer sum `0` still reads: masked columns from `2`, the
 statistics and the scale. -/
+@[expose]
 def w0KeepW0 : List Nat :=
   [1011, 1012, 1013, 1014, 1015, 1016, 1018, 1019, 1020, 1021, 1022, 1023, 1024, 1025,
    1027, 1028, 1029, 1030, 1031, 1032, 1033, 1034, 1036, 1037, 1038, 1039, 1040, 1041,
@@ -53,6 +55,7 @@ theorem w0c_toS0 : ∀ r ∈ w0KeepW0,
     w0c_fr_pst1 r (hp r hr), w0c_fr_pst0 r (hp r hr)]
 /-- The registers the peer sum `1` still reads: masked columns from `6`, the
 statistics and the scale. -/
+@[expose]
 def w0KeepW1 : List Nat :=
   [1015, 1016, 1018, 1019, 1020, 1021, 1022, 1023, 1024, 1025, 1027, 1028, 1029, 1030,
    1031, 1032, 1033, 1034, 1036, 1037, 1038, 1039, 1040, 1041, 1042, 1043, 467, 3243,
@@ -69,6 +72,7 @@ theorem w0c_toS1 : ∀ r ∈ w0KeepW1,
     w0c_toS0 r (hs' r hr)]
 /-- The registers the peer sum `2` still reads: masked columns from `10`, the
 statistics and the scale. -/
+@[expose]
 def w0KeepW2 : List Nat :=
   [1020, 1021, 1022, 1023, 1024, 1025, 1027, 1028, 1029, 1030, 1031, 1032, 1033, 1034,
    1036, 1037, 1038, 1039, 1040, 1041, 1042, 1043, 467, 3243, 2950, 2955, 2885, 2880]
@@ -84,6 +88,7 @@ theorem w0c_toS2 : ∀ r ∈ w0KeepW2,
     w0c_toS1 r (hs' r hr)]
 /-- The registers the peer sum `3` still reads: masked columns from `14`, the
 statistics and the scale. -/
+@[expose]
 def w0KeepW3 : List Nat :=
   [1024, 1025, 1027, 1028, 1029, 1030, 1031, 1032, 1033, 1034, 1036, 1037, 1038, 1039,
    1040, 1041, 1042, 1043, 467, 3243, 2950, 2955, 2885, 2880]
@@ -100,6 +105,7 @@ theorem w0c_toS3 : ∀ r ∈ w0KeepW3,
     w0c_toS2 r (hs' r hr)]
 /-- The registers the peer sum `4` still reads: masked columns from `18`, the
 statistics and the scale. -/
+@[expose]
 def w0KeepW4 : List Nat :=
   [1029, 1030, 1031, 1032, 1033, 1034, 1036, 1037, 1038, 1039, 1040, 1041, 1042, 1043,
    467, 3243, 2950, 2955, 2885, 2880]
@@ -116,6 +122,7 @@ theorem w0c_toS4 : ∀ r ∈ w0KeepW4,
     w0c_toS3 r (hs' r hr)]
 /-- The registers the peer sum `5` still reads: masked columns from `22`, the
 statistics and the scale. -/
+@[expose]
 def w0KeepW5 : List Nat :=
   [1033, 1034, 1036, 1037, 1038, 1039, 1040, 1041, 1042, 1043, 467, 3243, 2950, 2955,
    2885, 2880]
@@ -132,6 +139,7 @@ theorem w0c_toS5 : ∀ r ∈ w0KeepW5,
     w0c_toS4 r (hs' r hr)]
 /-- The registers the peer sum `6` still reads: masked columns from `26`, the
 statistics and the scale. -/
+@[expose]
 def w0KeepW6 : List Nat :=
   [1038, 1039, 1040, 1041, 1042, 1043, 467, 3243, 2950, 2955, 2885, 2880]
 
@@ -147,6 +155,7 @@ theorem w0c_toS6 : ∀ r ∈ w0KeepW6,
     w0c_toS5 r (hs' r hr)]
 /-- The registers the peer sum `7` still reads: masked columns from `30`, the
 statistics and the scale. -/
+@[expose]
 def w0KeepW7 : List Nat :=
   [1042, 1043, 467, 3243, 2950, 2955, 2885, 2880]
 
@@ -160,6 +169,7 @@ theorem w0c_toS7 : ∀ r ∈ w0KeepW7,
   rw [w0c_sn_pld7 r (hne r hr).1 (hne r hr).2,
     w0c_fr_pld7 r (hs r hr),
     w0c_toS6 r (hs' r hr)]
+@[expose]
 def w0KeepU7 : List Nat :=
   [3242, 3247, 3252, 3256, 3260, 3264, 3268, 3272, 3276, 3280, 3284, 3288, 3292, 3296,
    3300, 3304, 2880]
@@ -169,6 +179,7 @@ theorem w0c_up7 : ∀ r ∈ w0KeepU7,
       lookupD (f_pld8 x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7) r :=
   fun _ _ => rfl
 
+@[expose]
 def w0KeepU6 : List Nat :=
   [3242, 3247, 3252, 3256, 3260, 3264, 3268, 3272, 3276, 3280, 3284, 3288, 3292, 3296, 2880]
 
@@ -182,6 +193,7 @@ theorem w0c_up6 : ∀ r ∈ w0KeepU6,
   rw [w0c_up7 r (h1 r hr), w0c_fr_pld8 r (h2 r hr),
     w0c_sn_pld7 r (h3 r hr).1 (h3 r hr).2]
 
+@[expose]
 def w0KeepU5 : List Nat :=
   [3242, 3247, 3252, 3256, 3260, 3264, 3268, 3272, 3276, 3280, 3284, 3288, 2880]
 
@@ -195,6 +207,7 @@ theorem w0c_up5 : ∀ r ∈ w0KeepU5,
   rw [w0c_up6 r (h1 r hr), w0c_fr_pld7 r (h2 r hr),
     w0c_sn_pld6 r (h3 r hr).1 (h3 r hr).2]
 
+@[expose]
 def w0KeepU4 : List Nat :=
   [3242, 3247, 3252, 3256, 3260, 3264, 3268, 3272, 3276, 3280, 2880]
 
@@ -208,6 +221,7 @@ theorem w0c_up4 : ∀ r ∈ w0KeepU4,
   rw [w0c_up5 r (h1 r hr), w0c_fr_pld6 r (h2 r hr),
     w0c_sn_pld5 r (h3 r hr).1 (h3 r hr).2]
 
+@[expose]
 def w0KeepU3 : List Nat :=
   [3242, 3247, 3252, 3256, 3260, 3264, 3268, 3272, 2880]
 
@@ -221,6 +235,7 @@ theorem w0c_up3 : ∀ r ∈ w0KeepU3,
   rw [w0c_up4 r (h1 r hr), w0c_fr_pld5 r (h2 r hr),
     w0c_sn_pld4 r (h3 r hr).1 (h3 r hr).2]
 
+@[expose]
 def w0KeepU2 : List Nat :=
   [3242, 3247, 3252, 3256, 3260, 3264, 2880]
 
@@ -234,6 +249,7 @@ theorem w0c_up2 : ∀ r ∈ w0KeepU2,
   rw [w0c_up3 r (h1 r hr), w0c_fr_pld4 r (h2 r hr),
     w0c_sn_pld3 r (h3 r hr).1 (h3 r hr).2]
 
+@[expose]
 def w0KeepU1 : List Nat :=
   [3242, 3247, 3252, 3256, 2880]
 
@@ -247,6 +263,7 @@ theorem w0c_up1 : ∀ r ∈ w0KeepU1,
   rw [w0c_up2 r (h1 r hr), w0c_fr_pld3 r (h2 r hr),
     w0c_sn_pld2 r (h3 r hr).1 (h3 r hr).2]
 
+@[expose]
 def w0KeepU0 : List Nat :=
   [3242, 3247, 2880]
 

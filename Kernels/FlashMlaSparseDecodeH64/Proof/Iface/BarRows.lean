@@ -10,7 +10,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.BarRows.Tma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.BarRows.Index
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.BarRows.Dequant
 
-@[expose] public section
+public section
 
 /-! # The named-barrier classification rows of every role
 
@@ -43,6 +43,7 @@ end BarRow
 
 /-- **Row `BarRow.Place`**: a barrier event of a launched lane is at a pc of a role's code, and
 the lane is of that role. -/
+@[expose]
 def BarRow.Place (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event}, g < L.threads → X.get (g, k) = some e →
     Execution.isBar e = true →

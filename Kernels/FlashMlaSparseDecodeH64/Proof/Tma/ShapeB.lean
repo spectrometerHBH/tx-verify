@@ -3,7 +3,8 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Ev
 public import Lemmas.Flow.Step.ShapeClasses
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
 public section
 

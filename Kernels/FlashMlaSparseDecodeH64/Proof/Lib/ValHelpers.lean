@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaFoot
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TensorIn
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 
-@[expose] public section
+public section
 -- Merged from W0Sum.lean
 /-! # The carried sum is the sum of the weights
 
@@ -20,13 +20,16 @@ open PTX
 noncomputable section
 
 /-- The weight of a score: `2 ^ (sc s)`, zero for a dropped column. -/
+@[expose]
 def w0Wt (sc : ℝ) (s : EReal) : ℝ := if s = ⊥ then 0 else (2 : ℝ) ^ (sc * s.toReal)
 
 /-- The weights of the 32 columns of a block. -/
+@[expose]
 def w0BlockWt (sc : ℝ) (seg : List Event) : ℝ :=
   ∑ i ∈ Finset.range 32, w0Wt sc (w0Score (w0Words seg) i)
 
 /-- The weights of the columns of finished blocks. -/
+@[expose]
 def w0SumWt (sc : ℝ) (bs : List (List Event)) : ℝ := (bs.map (w0BlockWt sc)).sum
 
 theorem w0Prob_mul (sc m : ℝ) (s : EReal) : w0Prob sc m s * (2 : ℝ) ^ m = w0Wt sc s := by
@@ -128,7 +131,7 @@ theorem copy_byteLoc {B k cta idx : Nat} (hidx : idx < 4096) :
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.MmaFoot
 end
 
-@[expose] public section
+public section
 -- Merged from KvMapAt.lean
 /-! # The cache map a gather names
 
@@ -139,6 +142,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 open PTX TensorDescriptor
 
 /-- **The cache map of parameter slot `x`**. -/
+@[expose]
 def KvMapAt (P : Params) (x : Nat) (y : Σ n, Descriptor n) : Prop :=
   (x = 768 ∧ y = ⟨1, mapKv P.kvBase P.numBlocks P.blockStride P.kvClass⟩) ∨
     (x = 896 ∧ P.extra_topk ≠ 0 ∧

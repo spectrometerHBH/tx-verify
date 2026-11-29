@@ -5,19 +5,13 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Epi.StepsHead
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Loop.StepsSetup
 public import Lemmas.Flow.ElectU
 public import Lemmas.Flow.Step.SegSym
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part018
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part020
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part021
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part023
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part024
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part025
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part026
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part028
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part056
 import Lemmas.Flow.IssueNext
 import Lemmas.Flow.RoleTemplates
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's obligations in the epilogue
 

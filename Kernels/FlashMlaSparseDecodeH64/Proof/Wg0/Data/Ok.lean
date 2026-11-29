@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.OkSite
 
-@[expose] public section
+public section
 
 /-! # The data flag holds at every inner site of the loop
 
@@ -20,6 +20,7 @@ noncomputable section
 
 variable {P : Params} {L : Launch} {g : Nat} {w : BitVec 64}
 
+@[expose]
 def OkInv (d : D) : Prop := innerSite d.c.site = true → d.ok = true
 
 theorem okInv_next {d d' : D} {e : Event} (hd : OkInv d)

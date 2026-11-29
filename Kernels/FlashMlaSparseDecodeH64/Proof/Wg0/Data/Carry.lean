@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.CarryBase
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.ScalStore
 
-@[expose] public section
+public section
 
 /-! # The carried statistics along the trace
 
@@ -51,6 +51,7 @@ theorem w0_rd_lI : Rd lI ((0 : ℝ) : EReal) := by
 theorem w0_rd_mxI : Rd mxI ⊥ := rd_negInf
 
 /-- The carried statistics of a state (valid rows). -/
+@[expose]
 def CarryW (sc : ℝ) (l : List Event) (d : D) : Prop :=
   d.ok = true → earlyS d.c.site = false →
     Rd d.b.m ((w0Carry sc (w0Fin l).1).1 : EReal) ∧ Rd d.b.l ((w0Carry sc (w0Fin l).1).2 : EReal) ∧

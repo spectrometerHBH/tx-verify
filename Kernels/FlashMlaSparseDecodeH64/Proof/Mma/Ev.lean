@@ -8,7 +8,7 @@ public import Lemmas.Flow.Step.ShapeRegs
 public import Lemmas.Flow.Step.TcFields
 public import Lemmas.Flow.Step.TcDesc
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's events by state: the table
 
@@ -46,11 +46,13 @@ abbrev svW (L : Launch) (pha : BitVec 64) : BitVec 64 := addi (bb L pha) 222936
 abbrev parW (par : BitVec 64) : BitVec 64 := andi (zext16 par) 255
 
 /-- A poll of the word `x` with the parity of the word `q`, or undefined behaviour. -/
+@[expose]
 def PollEv (L : Launch) (g : Nat) (x q : BitVec 64) (e : Event) : Prop :=
   (∃ ok, e.kind = .wait (smLoc L g x 0) ((truncBits 32 q).toNat % 2) ok true .cta) ∨
     ∃ f, e.kind = .ub f
 
 /-- A Tensor Core commit to the word `x`, its only target, or undefined behaviour. -/
+@[expose]
 def CommitEv (L : Launch) (g : Nat) (x : BitVec 64) (e : Event) : Prop :=
   (∃ s, e.kind = .tc (.commit s) ∧ s.mbar = smLoc L g x 0 ∧ s.group = .one ∧
     ∀ rank l, TcCommit.target s rank = some l → l = s.mbar) ∨ ∃ f, e.kind = .ub f
@@ -70,13 +72,18 @@ abbrev pvIdesc : Nat := 71369872
 /-- The shared descriptor words: QK MMA `k`'s B (`%rd88` advanced by `qkOff k`), PV MMA `k`'s B
 (`%rd105` advanced by `pvOff k`), PV MMA `k`'s A (`%rd104` advanced by `pvAOff k`) and copy `k`'s
 source (`%rd87` with `cpOff k`). -/
+@[expose]
 def pvAOff (k : Nat) : Int := [0, 0, 128, 128, 256, 256, 384, 384].getD k 0
+@[expose]
 def qkBW (L : Launch) (pha : BitVec 64) (k : Nat) : BitVec 64 :=
   if k = 0 then kd L pha else join (addi (lo32 (kd L pha)) (qkOff k)) (hi32 (kd L pha))
+@[expose]
 def pvBW (L : Launch) (pha : BitVec 64) (k : Nat) : BitVec 64 :=
   if k = 0 then vd L pha else join (addi (lo32 (vd L pha)) (pvOff k)) (hi32 (vd L pha))
+@[expose]
 def pvAW (L : Launch) (k : Nat) : BitVec 64 :=
   if k / 2 = 0 then rd104 L else join (addi (lo32 (rd104 L)) (pvAOff k)) (hi32 (rd104 L))
+@[expose]
 def cpW (L : Launch) (k : Nat) : BitVec 64 :=
   if k = 0 then ori64 (rd87 L) (cpOff 0) else addi64 (rd87 L) (cpOff k)
 
@@ -84,6 +91,7 @@ def cpW (L : Launch) (k : Nat) : BitVec 64 :=
 memory), the descriptor of the word `i`, the issuing CTA's group, accumulate flag `acc`, every
 output lane enabled and the shared descriptors of the words `aw`, `bw`; or undefined
 behaviour. -/
+@[expose]
 def MmaEv (L : Launch) (g c : Nat) (aT : Option Nat) (i : Nat) (acc : Bool) (aw bw : Nat)
     (e : Event) : Prop :=
   (∃ s, e.kind = .tc (.mma c s acc [0, 0, 0, 0]) ∧ s.aTmem = aT ∧
@@ -93,15 +101,18 @@ def MmaEv (L : Launch) (g c : Nat) (aT : Option Nat) (i : Nat) (acc : Bool) (aw 
     TcShared.decode aw = some s.a ∧ TcShared.decode bw = some s.b) ∨ ∃ f, e.kind = .ub f
 
 /-- PV MMA `k`'s accumulate flag: the block counter is nonzero for the first two, set after. -/
+@[expose]
 def pvAcc (cnt : BitVec 64) (k : Nat) : Bool :=
   if k < 2 then scmpi .ne .b (sel (scmpi .ne .b cnt 0) (i32 1) (i32 0)) 0 else true
 
 /-- The query map's box: 64 two-byte columns by 64 rows, 128-byte swizzle. -/
+@[expose]
 def QBox {n : Nat} (d : TensorDescriptor.Descriptor n) : Prop :=
   TensorTile.count d.box 0 = 64 ∧ TensorTile.rows d.box = 64 ∧ d.format.bytes = 2 ∧
     d.swizzle = .b128
 
 /-- The event kind of each site. -/
+@[expose]
 def EvK (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .elect => (∃ inst ld, e.kind = .elect (2 ^ 32 - 1) inst ld) ∨ ∃ f, e.kind = .ub f
@@ -137,6 +148,7 @@ def EvK (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   | .leave _ => True
 
 /-- **The event-shape table of the MMA warp**: the site's pc and kind. -/
+@[expose]
 def Ev (L : Launch) (g : Nat) (d : D) (e : Event) : Prop := e.pc = d.site.pc ∧ EvK L g d e
 
 variable {P : Params} {L : Launch} {m : Mem0} {g : Nat}

@@ -4,16 +4,15 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.StepForBase
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Steps.Entry
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LdParam
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part040
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part041
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part056
 import Lemmas.Flow.CtlStepsU
 import Lemmas.Flow.IssueNext
 import Lemmas.Flow.RoleTemplates
 import Lemmas.Flow.Step.Combinators
-import Kernels.FlashMlaSparseDecodeH64.Gen.StepDequant
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code6
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's strict step at its `setmaxnreg` (pcs 2606-2630)
 

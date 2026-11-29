@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Mask
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
 
-@[expose] public section
+public section
 
 /-! # Core's value of the valid-mask chain's integer instructions
 
@@ -23,14 +23,17 @@ noncomputable section
 set_option linter.unusedSimpArgs false
 
 /-- `cvt.u16.u32`. -/
+@[expose]
 def w0mCvtU16 (dd a : Nat) : Op :=
   .cvt { dst := .int .u 16, src := .int .u 32, d := dd, srcs := [.reg a] }
 
 /-- `cvt.s8.s32` with a 16-bit sign extension. -/
+@[expose]
 def w0mCvtS8 (dd a : Nat) : Op :=
   .cvt { dst := .int .s 8, src := .int .s 32, d := dd, ext := MemExt.sign 16, srcs := [.reg a] }
 
 /-- The 16-bit sign extension of a byte. -/
+@[expose]
 def w0mSx (z : Nat) : Nat := if z < 128 then z else z + 65280
 
 theorem w0m_cvt_u16 {dd a y : Nat} :

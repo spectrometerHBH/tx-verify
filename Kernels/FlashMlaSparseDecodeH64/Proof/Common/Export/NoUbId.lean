@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 

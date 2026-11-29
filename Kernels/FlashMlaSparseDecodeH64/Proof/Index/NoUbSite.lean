@@ -6,10 +6,12 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Shape
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.NcRead
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Addr
 public import Lemmas.Flow.UbFreeIx
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Mod8
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The index warp's states fire no undefined behaviour
 
@@ -30,6 +32,7 @@ variable {P : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- **What a store of the index warp writes**: the bytes of a 32-bit value (a coordinate) or of an
 8-bit one (the validity byte). -/
+@[expose]
 def Bits (d : D) (e : Event) : Prop :=
   match d.site with
   | .stA | .stB => ∃ a z, e.kind = .wr a (Value.bits 32 z).toBytes
@@ -38,6 +41,7 @@ def Bits (d : D) (e : Event) : Prop :=
 
 /-- The obligation of a site's state: the event is no fault and its stores write the bytes of
 their values. -/
+@[expose]
 def NoUbQ (P : Params) (L : Launch) (g : Nat) (d : D) : Prop :=
   ∀ (t : TState) (ins : Instr) (e : Event) (o : Option TState), (code P L g).AtD d t →
     (code P L g).inv d → kernel.code[(code P L g).pc d]? = some ins → QT ixQt t →
@@ -78,6 +82,7 @@ theorem noUbq_shfl (hp : Pre P L m) (d : D) {s : IxSite} (hs : d.site = s)
     exact ⟨fun f h => (by cases h), trivial⟩
 
 /-- The address a pair load reads at. -/
+@[expose]
 def ldAddr (P : Params) (L : Launch) (g : Nat) (d : D) : BitVec 64 :=
   match d.site with
   | .pre => ixAddr0 P L g

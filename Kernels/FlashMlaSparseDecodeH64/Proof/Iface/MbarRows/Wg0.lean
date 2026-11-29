@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's mbarrier row
 
@@ -32,6 +32,7 @@ noncomputable section
 namespace MbarRow
 
 /-- Thread `g` is a warpgroup-0 lane and `pc` is in warpgroup 0's code. -/
+@[expose]
 def Wg0At (L : Launch) (g pc : Nat) : Prop := warp L g < 4 ∧ 103 ≤ pc ∧ pc < 1842
 
 /-- **The mbarrier uses of warpgroup 0**, event `e` of lane `g` at index `k` on `l`. -/
@@ -54,6 +55,7 @@ inductive Wg0Use (L : Launch) (X : Execution) (g k : Nat) (e : Event) (l : Loc) 
       (hk : Wait e l ((polls2 L g .qkDone ((X.tr g).take k) - 1) / 2 % 2))
 
 /-- Warpgroup 0's mbarrier sites. -/
+@[expose]
 def wg0Sites : List (Nat × Shape) :=
   [(200, .arrive (some 0)), (264, .wait), (272, .wait), (571, .arrive (some 0)),
     (1122, .arrive (some 0)), (1184, .wait)]
@@ -65,6 +67,7 @@ end MbarRow
 
 /-- **Row `MbarRow.Wg0`**: every event of a warpgroup-0 lane at a pc of its code that names an
 mbarrier is one of `Wg0Use`. -/
+@[expose]
 def MbarRow.Wg0 (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event} {l : Loc}, g < L.threads → X.get (g, k) = some e →
     Wg0At L g e.pc → Frame.MbarOf e l → Wg0Use L X g k e l

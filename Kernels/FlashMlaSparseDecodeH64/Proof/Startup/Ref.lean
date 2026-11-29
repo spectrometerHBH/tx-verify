@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Shape
 public import Lemmas.Tmem.PairProtocol
 import Lemmas.Flow.AllocTmpl
 
-@[expose] public section
+public section
 -- Merged from Ref.lean
 /-! # The startup's reference invariant
 
@@ -21,6 +21,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
 open PTX
 
 /-- **The startup's reference invariant.** -/
+@[expose]
 def Ref (d : D) (mi b0 : Nat) : Prop :=
   match d.site with
   | .sh _ | .elect _ => mi = 0 ∧ b0 = 0
@@ -34,6 +35,7 @@ it. At shuffle `j` the thread made `j` shuffles, and the first returned the laun
 word (`wgW`); after the second both recorded words are the launch's (`wgW`, `warpW`), and on the
 path of the elections (`x2 = 0`) the thread is in warp 0. The words are what the shuffles' source
 lane sent (`Common/Recv.lean`), which the following premise owes. -/
+@[expose]
 def RefW (L : Launch) (g : Nat) (d : D) (sh : Nat) : Prop :=
   match d.site with
   | .sh j => sh = j.val ∧ (j.val = 1 → d.x1 = wgW L g)
@@ -43,7 +45,7 @@ def RefW (L : Launch) (g : Nat) (d : D) (sh : Nat) : Prop :=
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
 end
 
-@[expose] public section
+public section
 -- Merged from RefT.lean
 /-! # The startup's paired Tensor Memory operations
 
@@ -57,6 +59,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
 open PTX PTX.Flow.Arith32
 
 /-- **The startup's count of paired Tensor Memory operations.** -/
+@[expose]
 def RefT (d : D) (t : Nat) : Prop :=
   match d.site with
   | .sh _ => t = 0
@@ -167,7 +170,7 @@ theorem refT_next {d d' : D} {e : Event} {t : Nat} (hT : RefT d t) (hev : Ev L g
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
 end
 
-@[expose] public section
+public section
 -- Merged from RefNext.lean
 /-! # The startup's reference invariant is kept by every step
 

@@ -32,7 +32,7 @@ import Lemmas.Order.OrderBaseCausality
 import Lemmas.Tcgen05.MmaOperandObservations
 import Lemmas.Tcgen05.TcMmaIdealEval
 
-@[expose] public section
+public section
 
 /-! # Every completed MMA has its result, by induction on the tcgen05 order
 
@@ -52,6 +52,7 @@ noncomputable section
 /-- **The operand elements of a completed MMA are numbers**: every contraction element of the A row
 (the datapath row of the output row) and the B column of a result cell decodes (`valFloat` of the
 rebuilt bytes). -/
+@[expose]
 def MmaElemAt (X : Execution) (i : EvId) : Prop :=
   ∀ d s acc mask ops row col cell, X.MmaIssue i d s acc mask → X.async.mmaDone i = true →
     X.async.mmaOperands i = some ops → TcMma.writeCell s d mask row col = some cell →
@@ -60,9 +61,11 @@ def MmaElemAt (X : Execution) (i : EvId) : Prop :=
     (∀ k < 16, ∃ y, Assumption.idealMmaElement (.f16 .bf16 .f32) .b ops.b col k = .ok y)
 
 /-- **The operand elements of every completed MMA are numbers.** -/
+@[expose]
 def MmaElements (X : Execution) : Prop := ∀ i, MmaElemAt X i
 
 /-- **The operand elements of the QK MMAs** (the MMAs into column 400) are numbers. -/
+@[expose]
 def QkElements (X : Execution) : Prop :=
   ∀ g i pc s acc mask, X.get (g, i) = some ⟨pc, .tc (.mma 400 s acc mask)⟩ → MmaElemAt X (g, i)
 
@@ -130,6 +133,7 @@ include hp hX hFw hT hO hPS hG ht hmd hR hI hB hN hBr
 
 /-- **The words of an event**: every cell of a done MMA has a single-precision result, and every
 word a store writes is a number. -/
+@[expose]
 def TmClaim (L : Launch) (X : Execution) (w : EvId) : Prop :=
   (∀ d s acc mask row col cell, X.MmaIssue w d s acc mask → X.async.mmaDone w = true →
       TcMma.writeCell s d mask row col = some cell →

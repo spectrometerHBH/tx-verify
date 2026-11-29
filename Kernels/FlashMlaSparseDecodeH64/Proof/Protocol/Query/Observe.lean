@@ -10,7 +10,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.MbarUse.TmaObj
 public import Lemmas.Protocol.PairTmaRing.Order
 public import Lemmas.Protocol.UnitNotify
 
-@[expose] public section
+public section
 
 /-! # What the query waits observe
 
@@ -134,6 +134,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The waiter kinds of `qUtccp`: the lane's pc range and site. -/
+@[expose]
 def QWaiter (L : Launch) (g pc : Nat) : Prop :=
   (MbarRow.MmaAt L g pc ∧ pc = 1983) ∨ (MbarRow.TmaAt L g pc ∧ pc = 2205) ∨
     (MbarRow.DequantAt L g pc ∧ pc = 2644)

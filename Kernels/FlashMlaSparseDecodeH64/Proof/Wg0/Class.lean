@@ -4,9 +4,13 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Poll
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Objs
 public import Lemmas.Kernel.Progress.WaitSite
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's events by pc class
 
@@ -28,6 +32,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {g : Nat} {e : Event}
 
 /-- The pc classes of the role's events, `es` the lane's events before. -/
+@[expose]
 def PcClass (L : Launch) (g : Nat) (es : List Event) (e : Event) : Prop :=
   (e.pc = 264 ∧ Wait e (loc L g (.coordReady (slot4 (polls4 L g .coordReady es))))
       (okPolls (loc L g (.coordReady (slot4 (polls4 L g .coordReady es)))) es % 2)) ∨

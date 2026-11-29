@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Startup
 
-@[expose] public section
+public section
 
 /-! # The startup: Tensor Memory row
 
@@ -31,6 +31,7 @@ end TmemRow
 
 /-- **Row `TmemRow.Startup`**: a `tcgen05` event of the startup is warp 0's allocation of 512
 columns or its relinquishment. -/
+@[expose]
 def TmemRow.Startup (_P : Params) (L : Launch) (X : Execution) : Prop :=
   TmemRow.TcRow L X (fun _ pc => StartupAt pc) fun g e => warp L g = 0 ∧
     ((∃ dst, e.kind = .tc (.resource .one (some dst) (.alloc 512))) ∨

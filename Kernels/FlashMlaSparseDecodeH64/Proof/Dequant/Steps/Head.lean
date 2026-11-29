@@ -2,11 +2,10 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Steps.Base
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part040
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part041
 import Lemmas.Flow.NcLoadU
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's obligations in its set-up (pcs 2620–2676)
 

@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.SubWon
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Won
 
-@[expose] public section
+public section
 
 /-! # The MMA lane won its election
 
@@ -92,6 +92,7 @@ theorem mma_won (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X)
   exact mma_won_of hp hX hFw hσ (Mma.elect_one (hR (state_ub hX hσ he) hu) (not_elect hE hr.1))
 
 /-- The MMA states after the election: no hand-back. -/
+@[expose]
 def PostR : (thread P L g).D → Prop := SubR .mma fun d => Mma.Post d.site
 
 /-- **The thread machine stays in the MMA code after the election.** -/

@@ -4,9 +4,9 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Loop.StepsSetup
 public import Lemmas.Flow.StoreU
 public import Lemmas.Flow.BranchJoinU
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part018
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's obligations at the head of the epilogue (pcs 1154–1200)
 

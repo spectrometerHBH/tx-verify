@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.RefStep
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.RefArith
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's reference invariant is kept by every step
 

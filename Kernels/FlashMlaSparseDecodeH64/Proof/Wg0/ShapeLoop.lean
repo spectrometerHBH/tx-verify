@@ -2,10 +2,14 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Ev
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Lemmas.Flow.Step.ShapeTc
 import Lemmas.Flow.CtlStepsU
 import Lemmas.Flow.VoteAnyMask
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
 public section
 

@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumOps
 
-@[expose] public section
+public section
 
 /-! # The valid-mask chain against the mask word
 
@@ -251,6 +251,7 @@ theorem w0m_col31 (V : Nat → Value) (n : Nat) (hn : n < 2 ^ 32)
   w0m_colD hn h (by decide) hv
 
 /-- The register of column `i` in the mask chain's facts. -/
+@[expose]
 def w0mReg (i : Nat) : Nat := 1009 + i + i / 8
 
 /-- **The mask chain's facts** (`Gen.mask_facts4`): column `i`'s register holds the high-half word

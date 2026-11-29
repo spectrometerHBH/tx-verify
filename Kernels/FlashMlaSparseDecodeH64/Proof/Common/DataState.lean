@@ -6,7 +6,7 @@ public import Lemmas.Flow.Erase
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.Machine
 
-@[expose] public section
+public section
 
 /-! # The value thread machine `threadD`
 
@@ -34,11 +34,12 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- **Slot `Dequant` (values)**: warpgroup 2's data machine. -/
-@[reducible] def dequantDCode (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
+@[expose, reducible] def dequantDCode (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
     Code kernel Assumptions.all L g :=
   Dequant.Data.code P L g w
 
 /-- **Slot `Dequant` (values)**: the erasure to the control state. -/
+@[expose]
 def dequantErase (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
     (dequantDCode P L g w).D → (dequantCode P L g w).D := Dequant.Data.D.c
 
@@ -47,11 +48,12 @@ theorem dequant_erases (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
   Dequant.Data.erases P L g w
 
 /-- **Slot `Wg0` (values)**: warpgroup 0's data machine. -/
-@[reducible] def wg0DCode (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
+@[expose, reducible] def wg0DCode (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
     Code kernel Assumptions.all L g :=
   Wg0.Data.code P L g w
 
 /-- **Slot `Wg0` (values)**: the erasure to the control state. -/
+@[expose]
 def wg0Erase (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
     (wg0DCode P L g w).D → (wg0Code P L g w).D := Wg0.Data.D.c
 
@@ -60,13 +62,14 @@ theorem wg0_erases (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
   Wg0.Data.erases P L g w
 
 /-- The value fragment of each entry of the startup's dispatch (warpgroup 1 has no values). -/
-@[reducible] def fragD (P : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def fragD (P : Params) (L : Launch) (g : Nat) :
     Entry → Code kernel Assumptions.all L g
   | .wg0 => wg0DCode P L g (warpW L g)
   | .wg1 => wg1Code P L g
   | .dequant => dequantDCode P L g (warpW L g)
 
 /-- The erasure of a value fragment's state. -/
+@[expose]
 def eraseFrag (P : Params) (L : Launch) (g : Nat) : ∀ r, (fragD P L g r).D → (frag P L g r).D
   | .wg0 => wg0Erase P L g (warpW L g)
   | .wg1 => id
@@ -79,11 +82,12 @@ theorem frag_erases (P : Params) (L : Launch) (g : Nat) :
   | .dequant => dequant_erases P L g _
 
 /-- **The value thread machine**: `thread` with the value fragments. -/
-@[reducible] def threadD (P : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def threadD (P : Params) (L : Launch) (g : Nat) :
     Code kernel Assumptions.all L g :=
   Code.roleThread (startupCode P L g) (fragD P L g) Entry.pc (startupEnter P L g) (sel P L g) cls
 
 /-- The erasure of a value thread state. -/
+@[expose]
 def eraseThread (P : Params) (L : Launch) (g : Nat) (s : (threadD P L g).D) :
     (thread P L g).D :=
   (Code.eraseSum (Code.eraseStubs (eraseFrag P L g)) s.1, s.2)

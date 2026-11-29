@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Dequant
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2: memory classification row
 
@@ -35,9 +35,11 @@ namespace MemRow
 
 /-- Lane `i`'s 16-byte column in a dequantized tile (`%r58`): row group `i / 8`, swizzled by the
 lane's index `i % 8` within its group. -/
+@[expose]
 def dqCol (i : Nat) : Nat := i / 8 % 8 * 128 + i / 64 % 2 * 1024 + (i / 8 % 8 ^^^ i % 8) * 16
 
 /-- Chunk `s` of row `r` of lane `i`, from the tile's first byte (`chunkW`). -/
+@[expose]
 def dqChunk (i r s : Nat) : Nat := dqCol i + 2048 * r + 8192 * s
 
 /-- The columns of the 128 lanes are distinct, 16-aligned and below 2048. -/
@@ -71,6 +73,7 @@ end MemRow
 /-- **Row `MemRow.Dequant`**: a memory event of a lane of warpgroup 2 at a pc of its code is a
 non-coherent read, a shared read in a raw buffer of its CTA, or a 16-byte write of one of its
 chunks in a dequantized tile of its CTA. -/
+@[expose]
 def MemRow.Dequant (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event}, g < L.threads → X.get (g, k) = some e → DequantAt L g e.pc →
     MemRow.MemEvent e →

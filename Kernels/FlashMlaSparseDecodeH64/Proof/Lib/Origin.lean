@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Core.Async.Tensor.TensorTransfer
 
-@[expose] public section
+public section
 
 /-! # The box origin of a tile access of the query and output maps
 
@@ -17,6 +17,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 open PTX TensorDescriptor
 
 /-- The origin `o` of a tensor access has the coordinates `xs` (missing ones are `0`). -/
+@[expose]
 def BoxOrigin {n : Nat} (o : Fin (n + 1) → Int) (xs : List Nat) : Prop :=
   ∀ i : Fin (n + 1), o i = ((xs.getD i.val 0 : Nat) : Int)
 

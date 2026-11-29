@@ -4,7 +4,7 @@ module
 
 public import Lemmas.Flow.Facts
 
-@[expose] public section
+public section
 
 /-! # The reads of one block of warpgroup 0's loop
 
@@ -36,10 +36,13 @@ structure Blk where
   pe : Value := .pred false
 
 /-- The registers of the words of rescale chunk `c` (64 from `%r741`; chunks 129 apart). -/
+@[expose]
 def oRegs (c : Nat) : List Nat := List.range' (1199 + 129 * c) 64
 
 /-- The registers of the low and the high half of the score words. -/
+@[expose]
 def loRegs : List Nat := List.range' 2886 32
+@[expose]
 def hiRegs : List Nat := List.range' 2918 32
 
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data

@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Trace
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumBlk
 
-@[expose] public section
+public section
 
 /-! # The carried statistics: the sites and the initial words
 
@@ -20,6 +20,7 @@ open PTX PTX.Flow PTX.Proof PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 noncomputable section
 
 /-- The set-up sites, before the loop's first block. -/
+@[expose]
 def earlyS (s : Site) : Bool := decide (s ∈ [.smr, .sink, .lenA, .lenB, .bwait, .arrL])
 
 theorem site_pc_200 {s : Site} (h : s.pc = w0ArrLPc) : s = .arrL := by

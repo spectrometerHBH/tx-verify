@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Cnt
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 public import Lemmas.Flow.Arith32Norm
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's reference invariant
 
@@ -46,12 +46,12 @@ abbrev slotW (L : Launch) (v : BitVec 64) (c : Int) : BitVec 64 := addi (add32 (
 section
 variable (L : Launch) (g : Nat)
 
-@[irreducible] def lastL : Loc := smLoc L g (arrW L) 0
-@[irreducible] def vReadyL (j : Nat) : Loc := smLoc L g (slotW L (W j) 222840) 0
-@[irreducible] def vFreeL (j : Nat) : Loc := smLoc L g (slotW L (W j) 222872) 0
-@[irreducible] def qkL (j : Nat) : Loc := smLoc L g (slotW L (W j) 222904) 0
-@[irreducible] def soL (j : Nat) : Loc := smLoc L g (slotW L (W j) 222920) 0
-@[irreducible] def svL (j : Nat) : Loc := smLoc L g (slotW L (W j) 222936) 0
+@[expose, irreducible] def lastL : Loc := smLoc L g (arrW L) 0
+@[expose, irreducible] def vReadyL (j : Nat) : Loc := smLoc L g (slotW L (W j) 222840) 0
+@[expose, irreducible] def vFreeL (j : Nat) : Loc := smLoc L g (slotW L (W j) 222872) 0
+@[expose, irreducible] def qkL (j : Nat) : Loc := smLoc L g (slotW L (W j) 222904) 0
+@[expose, irreducible] def soL (j : Nat) : Loc := smLoc L g (slotW L (W j) 222920) 0
+@[expose, irreducible] def svL (j : Nat) : Loc := smLoc L g (slotW L (W j) 222936) 0
 end
 
 /-- The role's objects as parameters of the counts. -/
@@ -64,6 +64,7 @@ structure Objs where
   sv : Nat → Loc
 
 /-- The launch's objects. -/
+@[expose]
 def objs (L : Launch) (g : Nat) : Objs :=
   ⟨lastL L g, vReadyL L g, vFreeL L g, qkL L g, soL L g, svL L g⟩
 
@@ -74,12 +75,14 @@ abbrev ind (p : Prop) [Decidable p] : Nat := if p then 1 else 0
 
 /-- The uses of slot `j` of an `S`-slot ring before block `r` at place `i`, the block's use being
 at place `k`. -/
+@[expose]
 def use (S j r i k : Nat) : Nat := ringUses S j r + ind (r % S = j ∧ k ≤ i)
 
 section
 variable (O : Objs)
 
 /-- The successful polls of `l` before place `i` of block `r` (`sv`: the SV slot polled). -/
+@[expose]
 def acqCnt (r i : Nat) (sv : Option Nat) (l : Loc) : Nat :=
   ind (l = O.vReady 0) * use 4 0 r i 1 + ind (l = O.vReady 1) * use 4 1 r i 1 +
     ind (l = O.vReady 2) * use 4 2 r i 1 + ind (l = O.vReady 3) * use 4 3 r i 1 +
@@ -87,6 +90,7 @@ def acqCnt (r i : Nat) (sv : Option Nat) (l : Loc) : Nat :=
     match sv with | some j => ind (l = O.sv j) | none => 0
 
 /-- The arrivals on `l` before place `i` of block `r` (`a`: after the last-store arrival). -/
+@[expose]
 def arrCnt (a : Bool) (r i : Nat) (l : Loc) : Nat :=
   (if a then ind (l = O.last) else 0) +
     ind (l = O.vFree 0) * use 4 0 r i 3 + ind (l = O.vFree 1) * use 4 1 r i 3 +
@@ -94,6 +98,7 @@ def arrCnt (a : Bool) (r i : Nat) (l : Loc) : Nat :=
     ind (l = O.so 0) * ringUses 2 0 r + ind (l = O.so 1) * ringUses 2 1 r
 
 /-- **The counts at a place.** -/
+@[expose]
 def Counts (n : Cnt → Nat) (a : Bool) (r i : Nat) (sv : Option Nat) : Prop :=
   (∀ l, n (.acq l) = acqCnt O r i sv l) ∧ ∀ l, n (.arrive l) = arrCnt O a r i l
 end
@@ -106,6 +111,7 @@ inductive Reg where
   deriving DecidableEq
 
 /-- The region of a site. -/
+@[expose]
 def Site.reg : Site → Reg
   | .smr | .sink | .lenA | .lenB | .bwait | .arrL => .setup
   | .ebar0 | .est | .ebar1 | .eld | .lse | .wsv | .efa | .old _ | .oldw _ | .ost2 _ _ | .ofpx _
@@ -115,6 +121,7 @@ def Site.reg : Site → Reg
 
 /-- The place of a site in a block (the block's mbarrier events before it), or in the epilogue
 (after the SV poll). -/
+@[expose]
 def Site.idx : Site → Nat
   | .wq => 1
   | .tcfa | .sld _ _ | .sldw | .tcfb | .vm | .pst _ | .bar1 | .pld _ | .mst | .bar2 | .arrV => 2
@@ -135,13 +142,16 @@ structure Words where
   sl : BitVec 64
   ps : BitVec 64
 
+@[expose]
 def Control.D.words (d : D) : Words := ⟨d.l0, d.l1, d.cnt, d.bi, d.vs, d.pv, d.sl, d.ps⟩
 
 /-- The blocks the two lengths give (none for a padded total below 64). -/
+@[expose]
 def rounds (l0 l1 : BitVec 64) : Nat :=
   if scmpi .lt .s (r15 l0 l1) 64 then 0 else (nblk l0 l1).toNat
 
 /-- The words are block `r`'s. -/
+@[expose]
 def LoopOk (w : Words) (r : Nat) : Prop :=
   scmpi .lt .s (r15 w.l0 w.l1) 64 = false ∧ rounds w.l0 w.l1 < 2 ^ 26 ∧
     r < rounds w.l0 w.l1 ∧ w.bi = W (r + 1) ∧
@@ -149,13 +159,16 @@ def LoopOk (w : Words) (r : Nat) : Prop :=
     w.vs = W (r % 4) ∧ w.pv = W (r / 4 % 2) ∧ w.sl = W (r % 2) ∧ w.ps = W (r / 2 % 2)
 
 /-- The score ring's words are the last block's. -/
+@[expose]
 def EpiOk (w : Words) : Prop :=
   w.sl = W ((rounds w.l0 w.l1 - 1) % 2) ∧ w.ps = W ((rounds w.l0 w.l1 - 1) / 2 % 2)
 
 /-- The SV slot the epilogue polls. -/
+@[expose]
 def svSlot (w : Words) : Nat := (rounds w.l0 w.l1 - 1) % 2
 
 /-- The place facts and counts of region `k`, place `i`, words `w`. -/
+@[expose]
 def RefAt (O : Objs) (k : Reg) (i : Nat) (w : Words) (n : Cnt → Nat) : Prop :=
   match k with
   | .setup => Counts O n false 0 0 none
@@ -165,11 +178,13 @@ def RefAt (O : Objs) (k : Reg) (i : Nat) (w : Words) (n : Cnt → Nat) : Prop :=
   | .fin => EpiOk w ∧ Counts O n true (rounds w.l0 w.l1) 0 (some (svSlot w))
 
 /-- The role's place facts and counts at a state, before undefined behaviour. -/
+@[expose]
 def RefCore (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) : Prop :=
   RefAt (objs L g) d.site.reg d.site.idx d.words n
 
 /-- How many of the two length words a site has loaded: none up to the first length load, the
 first at the second length load, both after. -/
+@[expose]
 def Site.lens : Site → Nat
   | .smr | .sink | .lenA => 0
   | .lenB => 1
@@ -177,6 +192,7 @@ def Site.lens : Site → Nat
 
 /-- **The launch facts of a state**: at a length load the length's pointer is set, and the length
 words loaded are the launch's (`lenWA`, `lenWB` of the lane's CTA, `Lib/Rounds.lean`). -/
+@[expose]
 def LaunchOk (P : Params) (L : Launch) (g : Nat) (d : D) : Prop :=
   (d.site = .lenA → eqz64 (pw8 (P.topkLenBase.getD 0)) = false) ∧
     (d.site = .lenB → eqz64 (pw8 (P.extraTopkLenBase.getD 0)) = false) ∧
@@ -187,11 +203,13 @@ def LaunchOk (P : Params) (L : Launch) (g : Nat) (d : D) : Prop :=
 
 /-- The sites of the barrier events: barrier 9 (`bar0`, `bar2`, `ebar0`, `ebar1`, `obar c`), the
 warp pair's barrier (`bar1`), barrier 12 (`ebar`). -/
+@[expose]
 def Site.isBar : Site → Bool
   | .bar0 | .bar1 | .bar2 | .ebar0 | .ebar1 | .obar _ | .ebar => true
   | _ => false
 
 /-- The barrier events of a site's block (or of the epilogue) before it. -/
+@[expose]
 def Site.bidx : Site → Nat
   | .wv | .wq | .tcfa | .sld _ _ | .sldw | .tcfb | .vm | .pst _ | .bar1 => 1
   | .pld _ | .mst | .bar2 => 2
@@ -207,6 +225,7 @@ def Site.bidx : Site → Nat
 
 /-- **The barrier ordinal of a state**: the role's barrier events before it, three per block
 (block `bi - 1`), then seven in the epilogue and the end after the `R` blocks. -/
+@[expose]
 def barOrd (d : D) : Nat :=
   (match d.site.reg with
     | .setup => 0
@@ -214,15 +233,18 @@ def barOrd (d : D) : Nat :=
     | _ => 3 * rounds d.l0 d.l1) + d.site.bidx
 
 /-- The role's barrier events counted by the ledger. -/
+@[expose]
 def barTot (n : Cnt → Nat) : Nat := n (.bar 9) + n (.bar 10) + n (.bar 11) + n (.bar 12)
 
 /-- **The barrier facts of a state**: the role's barrier events are on barriers 9 to 12, as many
 as the state's ordinal. -/
+@[expose]
 def BarOk (d : D) (n : Cnt → Nat) : Prop :=
   (∀ id, id ≠ 9 → id ≠ 10 → id ≠ 11 → id ≠ 12 → n (.bar id) = 0) ∧ barTot n = barOrd d
 
 /-- **Warpgroup 0's reference invariant**: before undefined behaviour, the place facts and
 counts, the launch facts and the barrier facts. -/
+@[expose]
 def Ref (P : Params) (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) : Prop :=
   n .ub = 0 → RefCore L g d n ∧ LaunchOk P L g d ∧ BarOk d n
 

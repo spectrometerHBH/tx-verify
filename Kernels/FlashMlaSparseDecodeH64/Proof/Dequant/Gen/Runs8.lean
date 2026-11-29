@@ -5,10 +5,10 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.CoreRules
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,63 +17,79 @@ noncomputable section
 
 /-! ## `dr2955`: pcs 2955–2961 -/
 
+@[expose]
 def dr2955_op2955 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 232, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3885] }
+@[expose]
 def dr2955_op2956 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3886], srcs := [PTX.Opnd.reg 3885, PTX.Opnd.imm 16] }
+@[expose]
 def dr2955_op2957 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 233, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3886] }
+@[expose]
 def dr2955_op2958 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3887], srcs := [PTX.Opnd.reg 3885, PTX.Opnd.imm 32] }
+@[expose]
 def dr2955_op2959 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 234, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3887] }
+@[expose]
 def dr2955_op2960 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3888], srcs := [PTX.Opnd.reg 3885, PTX.Opnd.imm 48] }
+@[expose]
 def dr2955_op2961 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 235, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3888] }
+@[expose]
 def dr2955_v2955 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2955_op2955 [3885] [V 3885])
+@[expose]
 def dr2955_v2956 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2955_op2956 [3885] [V 3885])
+@[expose]
 def dr2955_v2957 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2955_op2957 [3886] [dr2955_v2956 V])
+@[expose]
 def dr2955_v2958 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2955_op2958 [3885] [V 3885])
+@[expose]
 def dr2955_v2959 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2955_op2959 [3887] [dr2955_v2958 V])
+@[expose]
 def dr2955_v2960 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2955_op2960 [3885] [V 3885])
+@[expose]
 def dr2955_v2961 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2955_op2961 [3888] [dr2955_v2960 V])
 
 /-- The facts at pc 2955. -/
+@[expose]
 def dr2955_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (3885, V 3885)
 ]
 
 /-- The facts at pc 2962. -/
+@[expose]
 def dr2955_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (232, dr2955_v2955 V),
   (233, dr2955_v2957 V),
@@ -81,6 +97,7 @@ def dr2955_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (235, dr2955_v2961 V)
 ]
 
+@[expose]
 def dr2955_items0 : List XItem := [
   .fn dr2955_op2955 232 [3885] (coreF dr2955_op2955 [3885]),
   .fn dr2955_op2956 3886 [3885] (coreF dr2955_op2956 [3885]),
@@ -139,6 +156,7 @@ theorem dr2955_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `dr2955`: each piece's outcomes are no fault. -/
+@[expose]
 def dr2955_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (dr2955_facts0 V)) dr2955_items0
 

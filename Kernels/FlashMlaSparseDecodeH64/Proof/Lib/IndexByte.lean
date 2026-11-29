@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexVal
 
-@[expose] public section
+public section
 
 /-! # The validity byte of a quad of lanes
 

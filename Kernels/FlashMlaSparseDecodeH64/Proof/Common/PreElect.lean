@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowFeed
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowHead
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Recv
 
-@[expose] public section
+public section
 
 /-! # A lane of warp 4 or 5 before its election
 
@@ -32,24 +32,28 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The warp of an electing sub-role's lanes. -/
+@[expose]
 def ElWarp (L : Launch) (g : Nat) : SubEntry → Prop
   | .mma => warpOf L g = 4
   | .tma => warpOf L g = 5
   | _ => False
 
 /-- The pc of an electing sub-role's election. -/
+@[expose]
 def elPc : SubEntry → Nat
   | .mma => 1853
   | .tma => 2165
   | _ => 0
 
 /-- The glued time of an electing sub-role's first state. -/
+@[expose]
 def elTime : SubEntry → Nat
   | .mma => idleBase
   | .tma => idleBase + 29
   | _ => 0
 
 /-- A sub-role's state at its election site. -/
+@[expose]
 def AtEl : (i : SubEntry) → (subFrag P L g i).D → Prop
   | .mma, d => d.site = .elect
   | .tma, d => d.site = .elect
@@ -57,6 +61,7 @@ def AtEl : (i : SubEntry) → (subFrag P L g i).D → Prop
 
 /-- **The states after the election** of sub-role `r`: its code past the election site, or the
 idle code. -/
+@[expose]
 def PostE (r : SubEntry) : (thread P L g).D → Prop
   | (.inr ⟨.inl .wg1, .inr ⟨.inl .idle, _⟩⟩, _) => True
   | (.inr ⟨.inl .wg1, .inr ⟨.inl i, d⟩⟩, _) => i = r ∧ ¬ AtEl i d

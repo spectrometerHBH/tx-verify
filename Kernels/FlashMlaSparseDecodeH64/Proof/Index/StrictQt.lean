@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexSites
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexVal
 public import Lemmas.Flow.HavocTyped
 
-@[expose] public section
+public section
 
 /-! # The tags of the index warp's data registers by program counter
 
@@ -27,17 +27,20 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Index
 open PTX PTX.Flow PTX.Flow.Tagged
 
 /-- The tag of a data register by its id. -/
+@[expose]
 def ixTag (r : Nat) : Tag :=
   if r < 139 then .pred else if 3000 ≤ r then .bits 64 else .bits 32
 
 /-- The divisors' nonzero tags at `pc`: `%r497` while live from its load, `%r502` while live in the
 extra loop. -/
+@[expose]
 noncomputable def ixNz (pc : Nat) : Env :=
   (if 2350 ≤ pc ∧ (Flow.live pc).contains 497 then [(497, .nz 32)] else []) ++
   (if 2504 ≤ pc ∧ (Flow.live pc).contains 502 then [(502, .nz 32)] else [])
 
 /-- **The tags the index warp's registers hold before `pc`**: its live data registers, and the
 divisors' nonzero tags. -/
+@[expose]
 noncomputable def ixQt (pc : Nat) : Env :=
   ((Flow.live pc).filter fun r => !ixCtl r).map (fun r => (r, ixTag r)) ++ ixNz pc
 

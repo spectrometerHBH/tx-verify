@@ -5,10 +5,10 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.GenRules2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,22 +17,29 @@ noncomputable section
 
 /-! ## `mld`: pcs 573–577 -/
 
+@[expose]
 def mld_op577 : Op :=
   PTX.Op.move
       { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 1112],
         srcs := [PTX.Opnd.imm (-1)] }
+@[expose]
 def mld_v573 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1109), (.reg 1110)])) [V 1109, V 1110])
+@[expose]
 def mld_v574 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 2885), (.reg 479)])) [V 2885, mld_v573 V])
+@[expose]
 def mld_v575 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (subE true (mld_v573 V) (V 2950))
+@[expose]
 def mld_v576 (V : Nat → Value) : Value :=
   .pred (okPred (setpE (.ord .gt) true (mld_v575 V) (.bits 32 (BitVec.ofNat 64 1086324736))))
+@[expose]
 def mld_v577 (_V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mld_op577 [] [])
 
 /-- The facts at pc 573. -/
+@[expose]
 def mld_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1109, V 1109),
   (1110, V 1110),
@@ -41,6 +48,7 @@ def mld_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 578. -/
+@[expose]
 def mld_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (109, mld_v576 V),
   (479, mld_v573 V),
@@ -48,6 +56,7 @@ def mld_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (2885, mld_v574 V)
 ]
 
+@[expose]
 def mld_items0 : List XItem := [
   .fn ((PTX.Flow.fOp PTX.Flow.maxFI 479 [(.reg 1109), (.reg 1110)])) 479 [1109, 1110]
       ((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1109), (.reg 1110)])),
@@ -83,6 +92,7 @@ theorem mld_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `mld`: each piece's outcomes are no fault. -/
+@[expose]
 def mld_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (mld_facts0 V)) mld_items0
 
@@ -94,27 +104,34 @@ theorem mld_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `vt`: pcs 582–585 -/
 
+@[expose]
 def vt_v582 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 479), (.reg 2950)])) [V 479, V 2950])
+@[expose]
 def vt_v583 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (subE true (V 2950) (vt_v582 V))
+@[expose]
 def vt_v584 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (vt_v583 V))
+@[expose]
 def vt_v585 (V : Nat → Value) : Value :=
   vt_v582 V
 
 /-- The facts at pc 582. -/
+@[expose]
 def vt_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (479, V 479),
   (2950, V 2950)
 ]
 
 /-- The facts at pc 586. -/
+@[expose]
 def vt_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (2950, vt_v585 V),
   (2951, vt_v584 V)
 ]
 
+@[expose]
 def vt_items0 : List XItem := [
   .fn ((PTX.Flow.fOp PTX.Flow.maxFI 480 [(.reg 479), (.reg 2950)])) 480 [479, 2950]
       ((PTX.Flow.fF PTX.Flow.maxFL [(.reg 479), (.reg 2950)])),
@@ -144,6 +161,7 @@ theorem vt_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `vt`: each piece's outcomes are no fault. -/
+@[expose]
 def vt_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (vt_facts0 V)) vt_items0
 

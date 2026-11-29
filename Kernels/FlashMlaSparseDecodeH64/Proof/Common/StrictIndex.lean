@@ -8,7 +8,7 @@ public import Lemmas.Flow.StepForQ
 public import Lemmas.Flow.StepForQPc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The index warp's strict window
 
@@ -111,6 +111,7 @@ variable {P : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- **The events' well-formedness in the window**: the index warp's (`IxWf`), and the head's
 shuffle received the word `7`. -/
+@[expose]
 def IxWfT (P : Params) (e : Event) : Prop :=
   IxWf P e ∧ ∀ md av bv cv recv ok, e.pc = 1843 → e.kind = .shfl md av bv cv recv ok →
     ∃ x, recv = .bits 32 x ∧ scmpi .eq .b x 7 = true
@@ -126,6 +127,7 @@ abbrev idxState (P : Params) (L : Launch) (g : Nat) (d : Index.D) (n : Cls → N
 
 /-- **The states of the window**: the head's shuffle of an index lane, and the index warp's states
 that satisfy `IxInv`. -/
+@[expose]
 def IxOk (P : Params) (L : Launch) (g : Nat) (σ : (thread P L g).D) : Prop :=
   (subOk L g .index = true ∧ ∃ n, σ = hshState P L g n) ∨
     ∃ d n, σ = idxState P L g d n ∧ IxInv P d

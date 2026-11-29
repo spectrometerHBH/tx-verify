@@ -12,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Commit
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Wait
 
-@[expose] public section
+public section
 
 /-! # The score's progress row (`qk_done`, wait at 272)
 
@@ -40,11 +40,13 @@ variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The producer of `qkDone j` of CTA `c` while it lags: the CTA's MMA producer short of the uses
 of the slot. -/
+@[expose]
 def QkProd (P : Params) (L : Launch) (X : Execution) (c : Nat) (j : Fin 2) (y : Nat) : Prop :=
   MmaProd P L X c y ∧
     (X.tr y).countP (commitsTo (mbarLoc L c (.qkDone j))) < ringUses 2 j.val (blocksOf P L c)
 
 /-- Lane `g`'s next event is the wait at 272 on `qkDone j` of CTA `c`. -/
+@[expose]
 def QkCons (L : Launch) (m : Mem0) (X : Execution) (c : Nat) (j : Fin 2) (g : Nat) : Prop :=
   ∃ p ok acq sc, Sched.NextEv L kernel Assumptions.all m X g
     ⟨272, .wait (mbarLoc L c (.qkDone j)) p ok acq sc⟩

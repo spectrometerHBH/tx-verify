@@ -8,7 +8,7 @@ public import Lemmas.Flow.OutLit
 public import Lemmas.Flow.FloatOutcome
 public import Lemmas.Flow.CoreNumeric
 
-@[expose] public section
+public section
 
 /-! # The dequantizer's readings for generated runs
 
@@ -36,6 +36,7 @@ theorem dqSegFree (pc : Nat) : Assumption.SegFreePc Assumptions.all pc :=
 /-! ### Outcome functions on values -/
 
 /-- `readBits` of a register holding `v`. -/
+@[expose]
 def bitsV (w : Nat) (v : Value) : Exec (BitVec 64) :=
   match v with
   | .bits _ x => pure (truncBits w x)
@@ -50,12 +51,14 @@ theorem readBits_reg {t : TState} {r w : Nat} {v : Value} (h : t.regs r = some v
   cases v <;> rfl
 
 /-- What `cvt.rn.bf16x2.e4m3x2` writes: Core's exact widening. -/
+@[expose]
 def e4E : List Value → Exec Value
   | [v] => coreCvtPair8 .e4m3 v
   | _ => throw .noRule
 
 /-- What `cvt.rn.bf16x2.ue8m0x2` writes: a pair with a byte `0` (and no `0xff`) by the kernel's
 reading `2^-127`, else Core's conversion. -/
+@[expose]
 def ue8E : List Value → Exec Value
   | [v] => match bitsV 16 v with
     | .ok n =>
@@ -67,6 +70,7 @@ def ue8E : List Value → Exec Value
   | _ => throw .noRule
 
 /-- The two bf16 numbers of a packed register value, as `pairValue` reads them. -/
+@[expose]
 def pairV (v : Value) : Option (ℝ × ℝ) :=
   match v with
   | .pair lo hi => do
@@ -81,6 +85,7 @@ theorem pairValue_reg {t : TState} {r : Nat} {v : Value} (h : t.regs r = some v)
   cases v <;> rfl
 
 /-- What `mul.bf16x2` writes: the exact product of two bf16 pairs, else Core's rule. -/
+@[expose]
 def mulE : List Value → Exec Value
   | [va, vb] => match pairV va, pairV vb with
     | some (x0, x1), some (y0, y1) => .ok (Assumptions.bf16Pair (x0 * y0) (x1 * y1))
@@ -90,12 +95,15 @@ def mulE : List Value → Exec Value
 /-! ### The instructions of a generated run -/
 
 /-- `cvt.rn.bf16x2.e4m3x2 d, a`. -/
+@[expose]
 def e4Op (d : Nat) (s : List Nat) : Op := .cvt (cvtPair8I .e4m3 (s.getD 0 0) d)
 
 /-- `cvt.rn.bf16x2.ue8m0x2 d, a`. -/
+@[expose]
 def ue8Op (d : Nat) (s : List Nat) : Op := .cvt (cvtPair8I .ue8m0 (s.getD 0 0) d)
 
 /-- `mul.bf16x2 d, a, b`. -/
+@[expose]
 def mulOp (d : Nat) (s : List Nat) : Op := .float (mulBf16x2I (s.getD 0 0) (s.getD 1 0) d)
 
 /-- **The reading of `cvt.rn.bf16x2.e4m3x2`** at a pc of the role. -/

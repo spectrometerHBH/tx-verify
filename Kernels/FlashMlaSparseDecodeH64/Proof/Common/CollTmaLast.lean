@@ -13,7 +13,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The collectives of warp 5: after a blocking event
 
@@ -34,6 +34,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {x : Nat}
 
 /-- The lanes of warp 5. -/
+@[expose]
 def TmaLane (L : Launch) (y : Nat) : Prop := y < L.threads ∧ warpOf L y = 5
 
 theorem collList_five : collList 5 = [6, 9, 1843, 2165] := by decide
@@ -47,6 +48,7 @@ theorem ncW_five (pc : Nat) : ncW 5 pc = (if 6 < pc then 1 else 0) + (if 9 < pc 
   all_goals simp_all
 
 /-- The slots of warp 5's collectives. -/
+@[expose]
 def tmaSlot (n : Nat) : Nat :=
   if n < 2 then (([6, 9] : List Nat)[n]?).getD 0 + 2 else if n = 2 then 101 else 132
 
@@ -160,8 +162,9 @@ theorem tmaw_after (hw : warpOf L x = 5) {d : Tma.D} {n : Cls → Nat} {e : Even
         Code.enter_some (gate_idle ⟨by omega, by omega⟩)]
       have := pc_idleLate (P := P) (L := L) (x := x) (idleFirst P L x) (Code.bump cls n e)
       exact ⟨lt_of_lt_of_le (by norm_num) this, .inr this⟩
-    · rw [Code.backEnter_none
-        (by show subBack P L x .tma d' = none; simp [subBack, hl])]
+    · rw [Code.backEnter_none (by
+        show subBack P L x .tma d' = none
+        simp only [subBack]; cases hs : d'.site <;> simp [hs] at hl ⊢; exact hl)]
       have hne := tma_succ_ne_elect hsu
       rcases tma_pc_cases d'.site with ⟨h, -⟩ | ⟨-, h1, h2⟩
       · exact absurd h hne
@@ -399,6 +402,7 @@ theorem tmaw_last (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X
       absurd (lt_of_le_of_lt (h2 σ' hn) (collPcs_lt _ (collAt_iff.mp hc))) (by norm_num)⟩
 
 /-- **The collectives of the lanes of warp 5.** -/
+@[expose]
 def tmaCls (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X) (hFw : Follow P L X)
     (hub : ¬ HasUb X) : CollCls P L X (TmaLane L) (collS P L) where
   cn n := ([6, 9, 1843, 2165] : List Nat)[n]?

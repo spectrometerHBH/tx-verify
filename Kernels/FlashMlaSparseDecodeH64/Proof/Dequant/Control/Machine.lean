@@ -2,7 +2,7 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Sites
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.Sites
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Sites
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Arith
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Entry
@@ -10,7 +10,7 @@ public import Lemmas.Flow.Arith32Wide
 public import Lemmas.Flow.CodeU
 public import Lemmas.Flow.NcLoadU
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2 as a control machine
 
@@ -49,6 +49,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Control
 open PTX
 
 /-- The data registers of warpgroup 2 (ranges of register ids). -/
+@[expose]
 def dataRanges : List (Nat × Nat) :=
   [(191, 350), (353, 448), (2463, 2471), (2473, 2481), (2483, 2491), (2493, 2501), (2503, 2511),
    (2513, 2521), (2523, 2531), (2533, 2541), (2543, 2551), (2553, 2561), (2563, 2571),
@@ -59,9 +60,11 @@ def dataRanges : List (Nat × Nat) :=
    (4039, 4070)]
 
 /-- A control register: not a data register. -/
+@[expose]
 def ctl (r : Nat) : Bool := !dataRanges.any fun (a, b) => Nat.ble a r && Nat.ble r b
 
 /-- The control registers live at program counter `pc`. -/
+@[expose]
 noncomputable def ctlLive (pc : Nat) : List Nat :=
   (PTX.Kernels.FlashMlaSparseDecodeH64.Flow.live pc).filter ctl
 
@@ -109,10 +112,10 @@ abbrev r59W (L : Launch) (g : Nat) : BitVec 64 := shl (r55W L g) 3
 abbrev r60W (L : Launch) (g : Nat) : BitVec 64 := mul32 (r54W L g) (i32 576)
 
 /-- The slot and parity words. -/
-@[reducible] def slW : Bool → BitVec 64
+@[expose, reducible] def slW : Bool → BitVec 64
   | true => i32 1
   | false => i32 0
-@[reducible] def parB : Bool → BitVec 64
+@[expose, reducible] def parB : Bool → BitVec 64
   | true => i16 1
   | false => i16 0
 /-- `%r2330`: the slot's barrier word base (pcs 2671–2673). -/
@@ -132,12 +135,14 @@ section
 variable (P : Params) (L : Launch) (g : Nat)
 
 /-- After the first length: the second length's load if its pointer is set, else the Q poll. -/
+@[expose]
 def afterA (d : D) : D :=
   if eqz64 (pw8 (P.extraTopkLenBase.getD 0)) then { d with site := .wq }
   else { d with site := .lenB }
 
 /-- After `setmaxnreg` (pcs 2607–2617): the end for a CTA beyond the batch, else the length
 loads the set pointers ask for; the lengths start as the parameters. -/
+@[expose]
 def afterSmr (d : D) : D :=
   let d1 : D := { d with l0 := pw P.topk, l1 := pw P.extra_topk }
   if scmp .ge .s (r2W L g) (pw P.b) then { d1 with site := .exit }
@@ -147,48 +152,58 @@ end
 
 /-- After the Q poll (pcs 2647–2666): the closing barrier when there is no block, else the first
 block with the ring at slot 0, parity 0. -/
+@[expose]
 def loopEntry (d : D) : D :=
   if scmpi .lt .s (r57 d.l0 d.l1) 64 then { d with site := .bar }
   else { d with site := .wraw, cnt := neg32 (nblk d.l0 d.l1), sb := false, pb := false }
 
 /-- After the arrivals (pcs 3600–3607): the counter advances, the slot flips and the parity flips
 after slot 1; the next block unless the counter reached `0`. -/
+@[expose]
 def advance (d : D) : D :=
   let d1 : D := { d with cnt := addi d.cnt 1, sb := !d.sb, pb := d.pb != d.sb }
   if scmpi .ne .b d1.cnt 0 then { d1 with site := .wraw } else { d1 with site := .bar }
 
 /-- The next row's scale load after row `r`, or the fence. -/
+@[expose]
 def rowNext (r : Fin 4) : Site := [Site.scale 1, .scale 2, .scale 3].getD r.val .fpx
 /-- The site after raw load `s` of row `r`. -/
+@[expose]
 def rawNext (r : Fin 4) (s : Fin 8) : Site :=
   [Site.raw r 1, .store r 0, .store r 1, .store r 2, .store r 3, .store r 4, .store r 5,
     .store r 6].getD s.val .fpx
 /-- The site after store `s` of row `r`. -/
+@[expose]
 def storeNext (r : Fin 4) (s : Fin 8) : Site :=
   [Site.raw r 2, .raw r 3, .raw r 4, .raw r 5, .raw r 6, .raw r 7, .store r 7].getD s.val
     (rowNext r)
 
 /-- The elements of a vector access read so far. -/
+@[expose]
 def D.acc (d : D) : List Value := if d.el = 0 then [] else d.ac
 
 /-- An element of the scale load: the next element, after the last the row's first raw load. -/
+@[expose]
 def scaleNext (r : Fin 4) (d : D) (v : Value) : D :=
   if d.el + 1 < 4 then { d with el := d.el + 1, ac := d.acc ++ [v] }
   else { d with site := .raw r 0, el := 0, ac := [] }
 
 /-- A data read: any payload continues. -/
+@[expose]
 def dataRd (e : Event) (d : D) : Option (Option D) :=
   match e.kind with
   | .rd _ _ => some (some d)
   | _ => none
 
 /-- A poll: on success the next site, else the poll again. -/
+@[expose]
 def poll (e : Event) (d : D) (s : Site) : Option (Option D) :=
   match e.kind with
   | .wait _ _ ok _ _ => some (some (if ok then { d with site := s } else d))
   | _ => none
 
 /-- **The successor after event `e`.** -/
+@[expose]
 def succ (P : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   match d.site with
   | .smr => some (some (afterSmr P L g d))
@@ -219,6 +234,7 @@ def succ (P : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Optio
   | .exit => none
 
 /-- The number of elements of a site's access. -/
+@[expose]
 def elems : Site → Nat
   | .scale _ => 4
   | _ => 1
@@ -230,6 +246,7 @@ variable (P : Params) (L : Launch) (g : Nat) (d : D)
 
 /-- The launch's registers and the set-up's: the thread's words, the parameter pointers and
 their tests, the length words, the Q barrier's word and the loop's per-thread offsets. -/
+@[expose]
 def valuesSetup : List (Nat × Value) :=
   [(460, w32 (r2W L g)), (461, w32 (tw L g)), (463, w32 (r5W L g)),
    (2991, .ptr 64 false (.param (param "0")) 0),
@@ -249,6 +266,7 @@ def valuesSetup : List (Nat × Value) :=
    (2878, w32 (i32 12)), (2879, w32 (i32 384))]
 
 /-- The first chunk offsets of the 31 chunks after the first, by register (`%r2024`, …). -/
+@[expose]
 def chunkOffs : List (Nat × Int) :=
   [(2482, 8192), (2492, 16384), (2502, 24576), (2512, 32768), (2522, 40960), (2532, 49152),
    (2542, 57344), (2552, 2048), (2562, 10240), (2572, 18432), (2582, 26624), (2592, 34816),
@@ -259,6 +277,7 @@ def chunkOffs : List (Nat × Int) :=
 
 /-- The block loop's registers: counter, slot and parity, the polls' words, the slot's bases and
 the chunk addresses, the arrivals' words and the back-edge's test. -/
+@[expose]
 def valuesLoop : List (Nat × Value) :=
   [(2987, w32 d.cnt), (2988, w32 (slW d.sb)), (457, .bits 16 (parB d.pb)),
    (351, .bits 16 (truncBits 16 (parB d.pb) &&& i16 255)),
@@ -278,9 +297,11 @@ def valuesLoop : List (Nat × Value) :=
   chunkOffs.map fun (r, c) => (r, w32 (addi (r2014W L g d.sb) c))
 
 /-- **The value table.** -/
+@[expose]
 def values : List (Nat × Value) := valuesLoop L g d ++ valuesSetup P L g d
 
 /-- The value of register `r` at state `d`. -/
+@[expose]
 def valueOf (r : Nat) : Value := ((values P L g d).lookup r).getD (.pred false)
 
 /-- The facts at state `d`: the control registers live at its pc. -/
@@ -288,7 +309,7 @@ abbrev facts : List (Nat × Value) := factsFrom (ctlLive d.site.pc) (valueOf P L
 end
 
 /-- **Warpgroup 2 as a control machine** (for the warp word `_w`, not read). -/
-@[reducible] def code (P : Params) (L : Launch) (g : Nat) (_w : BitVec 64) :
+@[expose, reducible] def code (P : Params) (L : Launch) (g : Nat) (_w : BitVec 64) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := { site := .smr }

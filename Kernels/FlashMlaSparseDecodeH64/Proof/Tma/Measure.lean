@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Time
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's termination measure
 
@@ -22,6 +22,7 @@ variable {P : Params} {L : Launch} {g : Nat}
 attribute [local simp] tmaBlk0 endPlace endSlot tmaOrg loopBase tmaOff stride blockCap
 
 /-- **The TMA warp's measure.** -/
+@[expose]
 def measure (d : D) : Nat := min (place d) top
 
 theorem measure_le (d : D) : measure d ≤ top := Nat.min_le_right _ _

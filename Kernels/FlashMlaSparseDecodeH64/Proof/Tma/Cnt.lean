@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Machine
 public import Lemmas.Flow.Counted
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's ledger classes
 
@@ -37,9 +37,11 @@ inductive Cnt where
   deriving DecidableEq, Repr
 
 /-- An event at a pc of the TMA code. -/
+@[expose]
 def inRole (e : Event) : Bool := decide (2165 ≤ e.pc ∧ e.pc ≤ 2330)
 
 /-- The class of an event's kind, if any (a failed poll and a length read are in none). -/
+@[expose]
 def kindOf (e : Event) : Option Cnt :=
   match e.kind with
   | .tensorIssue _ s => some (.gather s.mbar)
@@ -52,6 +54,7 @@ def kindOf (e : Event) : Option Cnt :=
   | _ => none
 
 /-- **An event's classes**: the class of its kind, when it is at a pc of the TMA code. -/
+@[expose]
 def cls (c : Cnt) (e : Event) : Bool := inRole e && decide (kindOf e = some c)
 
 /-- No class holds an event at a pc outside the TMA code. -/

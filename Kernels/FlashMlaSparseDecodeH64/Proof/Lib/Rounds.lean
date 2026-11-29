@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Arith
 public import Lemmas.Flow.Arith32Wide
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LaunchReads
 
-@[expose] public section
+public section
 
 /-! # The block count of a CTA, as a function of the launch
 
@@ -25,15 +25,18 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
 noncomputable section
 
 /-- The row (`%ctaid.y`) of CTA `c`. -/
+@[expose]
 def rowOf (L : Launch) (c : Nat) : Nat := (L.ctaidOf c).y % 2 ^ 32
 
 theorem rowOf_cta (L : Launch) (g : Nat) : rowOf L (g / L.block) = ctaidY L g := rfl
 
 /-- The top-k length word of CTA `c`: the parameter unless the pointer is set. -/
+@[expose]
 def lenWA (P : Params) (L : Launch) (c : Nat) : BitVec 64 :=
   if eqz64 (pw8 (P.topkLenBase.getD 0)) then pw P.topk else W (P.topkLen (rowOf L c))
 
 /-- The extra top-k length word of CTA `c`: the parameter unless the pointer is set. -/
+@[expose]
 def lenWB (P : Params) (L : Launch) (c : Nat) : BitVec 64 :=
   if eqz64 (pw8 (P.extraTopkLenBase.getD 0)) then pw P.extra_topk
   else W (P.extraTopkLen (rowOf L c))
@@ -49,6 +52,7 @@ abbrev nblkL (a b : BitVec 64) : BitVec 64 :=
   shrs (add32 (totL a b) (shru (shrs (totL a b) 31) 26)) 6
 
 /-- The blocks two length words give (none for a padded total below 64). -/
+@[expose]
 def roundsOf (a b : BitVec 64) : Nat :=
   if scmpi .lt .s (totL a b) 64 then 0 else (nblkL a b).toNat
 
@@ -70,6 +74,7 @@ theorem totL_eq (a b : BitVec 64) : totL a b = add32 (padL b) (max32 (padL a) (i
   add32_sub32 _ _ _
 
 /-- **The block count of CTA `c`**: the blocks of its row's two length words. -/
+@[expose]
 def blocksOf (P : Params) (L : Launch) (c : Nat) : Nat := roundsOf (lenWA P L c) (lenWB P L c)
 
 /-- **Every CTA is inside the batch**: the code's test `%ctaid.y >= b` (the early return of each

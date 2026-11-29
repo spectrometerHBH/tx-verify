@@ -187,14 +187,20 @@ theorem wg1_steps (hp : Pre P L m) : ∀ d, (wg1Code P L g).StepAtU d := by
   · cases i with
     | mma =>
       simp only [subBack] at hb
-      split_ifs at hb with hl
-      cases hb
-      exact ⟨mmaLeave d t hl hat, trivial⟩
+      split at hb
+      · rename_i p' hs
+        split_ifs at hb with hl
+        cases hb
+        exact ⟨mmaLeave d t (by rw [hs, hl]) hat, trivial⟩
+      · cases hb
     | tma =>
       simp only [subBack] at hb
-      split_ifs at hb with hl
-      cases hb
-      exact ⟨tmaLeave d t hl hat, trivial⟩
+      split at hb
+      · rename_i p' hs
+        split_ifs at hb with hl
+        cases hb
+        exact ⟨tmaLeave d t (by rw [hs, hl]) hat, trivial⟩
+      · cases hb
     | _ => cases hb
   · cases i <;> rfl
 

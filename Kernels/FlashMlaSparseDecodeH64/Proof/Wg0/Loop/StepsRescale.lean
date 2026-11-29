@@ -2,17 +2,12 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Loop.Base
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part011
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part012
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part013
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part014
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part015
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part016
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part017
 import Lemmas.Flow.TensorStoreU
 import Lemmas.Flow.RoleTemplates
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's obligations at the rescale arm and the proxy fence (pcs 711–1120)
 

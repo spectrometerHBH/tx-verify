@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Tma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.MbarUse.Kinds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's mbarrier uses are its elected lane's
 
@@ -45,6 +45,7 @@ variable {P : Params} {m : Mem0}
 
 open Classical in
 /-- The TMA lane of CTA `c`, or thread 160 of the CTA when no lane has a `TmaOn` event. -/
+@[expose]
 def tmaThread (L : Launch) (X : Execution) (c : Nat) : Nat :=
   if ∃ y k e, X.get (y, k) = some e ∧ (∀ f, e.kind ≠ .ub f) ∧ TmaOn L y e.pc ∧
       y / L.block = c then tmaLane L X c

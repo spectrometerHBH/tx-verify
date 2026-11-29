@@ -19,7 +19,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Shape
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Ref
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.TmemAt
 
-@[expose] public section
+public section
 
 /-! # The role table of the thread machine
 
@@ -48,59 +48,72 @@ variable {P : Params} {L : Launch}
 /-! ### The slots -/
 
 /-- **Slot `Startup`**: the startup's reference invariant. -/
+@[expose]
 def startupJ (P : Params) (L : Launch) (g : Nat) : (startupCode P L g).D → (Cls → Nat) → Prop :=
   fun d n => Startup.Ref d (n .mbInit) (n .bar0) ∧ Startup.RefW L g d (n .shfl) ∧
     Startup.RefT d (n .tmem)
 
 /-- **Slot `Startup`**: the startup's shape table (`Startup/Shape.lean`). -/
+@[expose]
 def startupEv (P : Params) (L : Launch) (g : Nat) : (startupCode P L g).D → Event → Prop :=
   Startup.Ev L g
 
 /-- **Slot `Wg0`**: warpgroup 0's reference invariant (`Wg0/Ref.lean`). -/
+@[expose]
 def wg0J (P : Params) (L : Launch) (g : Nat) :
     (wg0Code P L g (warpW L g)).D → (Cls → Nat) → Prop :=
   fun d n => (n .ub = 0 → Wg0.Ref P L g d (fun c => n (.wg0 c))) ∧
     (n .ub = 0 → Wg0.TmemAt (warpW L g) d (n .tmem))
 
 /-- **Slot `Wg0`**: warpgroup 0's shape table (`Wg0/Shape.lean`). -/
+@[expose]
 def wg0Ev (P : Params) (L : Launch) (g : Nat) : (wg0Code P L g (warpW L g)).D → Event → Prop :=
   Wg0.Ev P L g (warpW L g)
 
 /-- **Slot `Dequant`**: warpgroup 2's reference invariant at its counts (`Dequant/Ref.lean`) and
 shape table (`Dequant/Shape.lean`). -/
+@[expose]
 def dequantJ (P : Params) (L : Launch) (g : Nat) :
     (dequantCode P L g (warpW L g)).D → (Cls → Nat) → Prop :=
   fun d n => n .ub = 0 → Dequant.Ref L g d (fun c => n (.dequant c))
 
+@[expose]
 def dequantEv (P : Params) (L : Launch) (g : Nat) :
     (dequantCode P L g (warpW L g)).D → Event → Prop :=
   Dequant.Ev L g
 
 /-- **Slot `Mma`**: the MMA warp's reference invariant and shape table. -/
+@[expose]
 def mmaJ (P : Params) (L : Launch) (g : Nat) : (mmaCode P L g).D → (Cls → Nat) → Prop :=
   fun d n => (n .ub = 0 → Mma.Ref L g d (fun c => n (.mma c))) ∧ Mma.SiteOk P L g d
 
+@[expose]
 def mmaEv (P : Params) (L : Launch) (g : Nat) : (mmaCode P L g).D → Event → Prop :=
   Mma.Ev L g
 
 /-- **Slot `Tma`**: the TMA warp's reference invariant and shape table. -/
+@[expose]
 def tmaJ (P : Params) (L : Launch) (g : Nat) : (tmaCode P L g).D → (Cls → Nat) → Prop :=
   fun d n => (n .ub = 0 → Tma.Ref L g d (fun c => n (.tma c))) ∧ Tma.SiteOk P L g d
 
 
+@[expose]
 def tmaEv (P : Params) (L : Launch) (g : Nat) : (tmaCode P L g).D → Event → Prop :=
   Tma.Ev L g
 
 /-- **Slot `Index`**: the index warp's reference invariant (`Index/Ref.lean`) and shape table
 (`Index/Ev.lean`). -/
+@[expose]
 def indexJ (P : Params) (L : Launch) (g : Nat) : (indexCode P L g).D → (Cls → Nat) → Prop :=
   fun d n => n .ub = 0 → Index.Ref P L g d (fun c => n (.index c))
 
+@[expose]
 def indexEv (P : Params) (L : Launch) (g : Nat) : (indexCode P L g).D → Event → Prop :=
   Index.Ev P L g
 
 /-- **Slot `Wg1`** (with the sub-roles `Mma`, `Tma`, `Index` and the idle code): none at a stub
 of the dispatch level. -/
+@[expose]
 def wg1J (P : Params) (L : Launch) (g : Nat) : (wg1Code P L g).D → (Cls → Nat) → Prop
   | .inl s, n => Wg1.HRef L g s (n .shfl)
   | .inr ⟨.inl .mma, d⟩, n => 3 ≤ n .shfl ∧ subOk L g .mma ∧ mmaJ P L g d n ∧
@@ -113,6 +126,7 @@ def wg1J (P : Params) (L : Launch) (g : Nat) : (wg1Code P L g).D → (Cls → Na
 
 /-- The head's and the idle code's tables (`Wg1/Shape.lean`), the MMA warp's slot, none at a
 stub. -/
+@[expose]
 def wg1Ev (P : Params) (L : Launch) (g : Nat) : (wg1Code P L g).D → Event → Prop
   | .inl s => Wg1.Ev L g s
   | .inr ⟨.inl .idle, s⟩ => Wg1.IEv s
@@ -124,6 +138,7 @@ def wg1Ev (P : Params) (L : Launch) (g : Nat) : (wg1Code P L g).D → Event → 
 /-! ### The table -/
 
 /-- The warpgroup of each entry. -/
+@[expose]
 def Entry.wg : Entry → Nat
   | .wg0 => 0
   | .wg1 => 1
@@ -131,6 +146,7 @@ def Entry.wg : Entry → Nat
 
 /-- The reference invariant of each warpgroup's fragment: its slot's, after barrier 0 and the
 startup's two shuffles, in the launch's warpgroup (the gate `sel` passed). -/
+@[expose]
 def fragJ (P : Params) (L : Launch) (g : Nat) :
     (i : Entry) → (frag P L g i).D → (Cls → Nat) → Prop
   | .wg0 => fun d n => 1 ≤ n .bar0 ∧ wg0J P L g d n ∧ 2 ≤ n .shfl ∧ wgOf L g = Entry.wg .wg0
@@ -139,12 +155,14 @@ def fragJ (P : Params) (L : Launch) (g : Nat) :
       1 ≤ n .bar0 ∧ dequantJ P L g d n ∧ 2 ≤ n .shfl ∧ wgOf L g = Entry.wg .dequant
 
 /-- The shape table of each warpgroup's fragment. -/
+@[expose]
 def fragEv (P : Params) (L : Launch) (g : Nat) : (i : Entry) → (frag P L g i).D → Event → Prop
   | .wg0 => wg0Ev P L g
   | .wg1 => wg1Ev P L g
   | .dequant => dequantEv P L g
 
 /-- **The role table of the thread machine.** -/
+@[expose]
 def table (P : Params) (L : Launch) : Frame.RoleTable (thread P L) where
   J g := Code.roleJ (P := startupCode P L g) (R := frag P L g) (pcOf := Entry.pc)
     (enterOf := startupEnter P L g) (sel := sel P L g) (cls := cls) (startupJ P L g) (fragJ P L g)
@@ -171,6 +189,7 @@ theorem wg1_shape {m : Mem0} (hp : Pre P L m) {g : Nat} (σ : (wg1Code P L g).D)
 
 /-- **The hand-back of an MMA lane that lost its election**: a concrete state of the MMA warp's
 state at the idle code's first event (`leave (idleFirst P L g)`) is one of the head's idle exit. -/
+@[expose]
 def MmaLeave (P : Params) (L : Launch) (g : Nat) : Prop :=
   ∀ d t, d.site = Mma.Site.leave (idleFirst P L g) → (Mma.code P L g).AtD d t →
     (Wg1.code P L g).AtD Wg1.Site.idle t
@@ -189,6 +208,7 @@ theorem mmaLeave {g : Nat} : MmaLeave P L g := by
   exact h5
 
 /-- **The hand-back of a TMA lane that lost its election** (as `MmaLeave`). -/
+@[expose]
 def TmaLeave (P : Params) (L : Launch) (g : Nat) : Prop :=
   ∀ d t, d.site = Tma.Site.leave (idleFirst P L g) → (Tma.code P L g).AtD d t →
     (Wg1.code P L g).AtD Wg1.Site.idle t

@@ -4,6 +4,9 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.DataSteps0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
 
 public section
 

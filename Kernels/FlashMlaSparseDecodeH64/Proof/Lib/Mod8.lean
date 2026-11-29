@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Entry
 
-@[expose] public section
+public section
 
 /-! # Words that are multiples of 8
 
@@ -16,6 +16,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 open PTX PTX.Flow PTX.Flow.Arith32
 
 /-- The word is a multiple of 8. -/
+@[expose]
 def M8 (x : BitVec 64) : Prop := x.toNat % 8 = 0
 
 theorem m8_sbw {P : Params} {L : Launch} {m : Mem0} (hp : Pre P L m) : M8 (sbw L) := by

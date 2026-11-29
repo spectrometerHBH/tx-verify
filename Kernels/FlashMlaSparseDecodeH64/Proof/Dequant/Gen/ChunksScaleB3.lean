@@ -12,7 +12,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.Runs24
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.Chunk
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.CoreVals
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant
 open PTX PTX.Flow PTX.Proof PTX.Kernels.FlashMlaSparseDecodeH64
@@ -21,6 +21,7 @@ open PTX PTX.Flow PTX.Proof PTX.Kernels.FlashMlaSparseDecodeH64
 noncomputable section
 
 /-- The registers at the start of `Gen.dr3283`. -/
+@[expose]
 def scale15_3283_V (p : Bool) (lo hi w : Nat) (a : Value) (r : Nat) : Value :=
   if r = 134 then .pred p
   else if r = 292 then bits16 (byteAt w 0 + 256 * byteAt w 1)
@@ -101,6 +102,7 @@ theorem scale15_3283 {L : Launch} {g : Nat} {w lo hi : Nat} (p : Bool) (hw : Raw
   exact hr
 
 /-- The registers at the start of `Gen.dr3307`. -/
+@[expose]
 def scale15_3307_V (p : Bool) (lo hi w : Nat) (a : Value) (r : Nat) : Value :=
   if r = 134 then .pred p
   else if r = 297 then bits16 (byteAt w 0 + 256 * byteAt w 1)
@@ -181,6 +183,7 @@ theorem scale15_3307 {L : Launch} {g : Nat} {w lo hi : Nat} (p : Bool) (hw : Raw
   exact hr
 
 /-- The registers at the start of `Gen.dr3331`. -/
+@[expose]
 def scale15_3331_V (p : Bool) (lo hi w : Nat) (a : Value) (r : Nat) : Value :=
   if r = 134 then .pred p
   else if r = 302 then bits16 (byteAt w 0 + 256 * byteAt w 1)
@@ -261,6 +264,7 @@ theorem scale15_3331 {L : Launch} {g : Nat} {w lo hi : Nat} (p : Bool) (hw : Raw
   exact hr
 
 /-- The registers at the start of `Gen.dr3436`. -/
+@[expose]
 def scale15_3436_V (p : Bool) (lo hi w : Nat) (a : Value) (r : Nat) : Value :=
   if r = 134 then .pred p
   else if r = 317 then bits16 (byteAt w 0 + 256 * byteAt w 1)
@@ -341,6 +345,7 @@ theorem scale15_3436 {L : Launch} {g : Nat} {w lo hi : Nat} (p : Bool) (hw : Raw
   exact hr
 
 /-- The registers at the start of `Gen.dr3460`. -/
+@[expose]
 def scale15_3460_V (p : Bool) (lo hi w : Nat) (a : Value) (r : Nat) : Value :=
   if r = 134 then .pred p
   else if r = 322 then bits16 (byteAt w 0 + 256 * byteAt w 1)

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 
-@[expose] public section
+public section
 
 /-! # Lanes of a warp at one barrier ordinal agree on the barrier
 
@@ -50,6 +50,7 @@ structure BarInputs (L : Launch) (X : Execution) : Prop where
     e.pc = e'.pc
 
 /-- The three classes of a barrier event. -/
+@[expose]
 def BarCls (L : Launch) (g : Nat) (e : Event) : Prop :=
   (StartupAt e.pc ∧ BarRow.Cta e) ∨ (Wg0At L g e.pc ∧ BarRow.Wg0Use L g e) ∨
     (4 ≤ warp L g ∧ 103 ≤ e.pc ∧ e.kind = .bar 12 none .sync)
@@ -94,6 +95,7 @@ theorem bar0_count (hR : BarRows P L X) {e : EvId} {pc : Nat} {cnt : Option Nat}
 
 /-- The thread count of barrier `id`: none for barrier 0, 128 for `wg0_sync` (9), 64 for the
 warp-pair barriers (10, 11), none for `everyone_sync` (12: all 384 threads, `BarRow.recCnt`). -/
+@[expose]
 def barCnt : Nat → Option Nat
   | 0 => none
   | 9 => some 128

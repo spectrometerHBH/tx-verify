@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Seg
 public import Lemmas.Flow.OutLit
 
-@[expose] public section
+public section
 
 /-! # The peer exchange's readings for generated runs (spike)
 
@@ -28,13 +28,16 @@ theorem w0SegFree (pc : Nat) : Assumption.SegFreePc Assumptions.all pc :=
   noSegments.segFreePc
 
 /-- `cvt.u64.u32 d, a`. -/
+@[expose]
 def extC (d a : Nat) : CvtInstr :=
   { dst := .int .u 64, src := .int .u 32, d := d, srcs := [.reg a] }
 
+@[expose]
 def extOp (d : Nat) (s : List Nat) : Op := .cvt (extC d (s.getD 0 0))
 
 /-- Core's `cvt.u64.u32` of a register holding `v` (THREAD-CVT): a non-generic 32-bit pointer
 widens, any other value's low 32 bits are zero-extended. -/
+@[expose]
 def coreExt (v : Value) : Exec Value :=
   match v with
   | .ptr w generic sp off =>
@@ -47,6 +50,7 @@ def coreExt (v : Value) : Exec Value :=
 
 /-- `scoreHalf` as a Boolean the kernel evaluates (the assumption's own decision procedure is
 built with a private splitter that importing modules cannot reduce). -/
+@[expose]
 def halfB : Value → Bool
   | .float .f32 _ => true
   | .bits 32 b => decide (b.toNat < 2 ^ 32)
@@ -57,6 +61,7 @@ theorem halfB_iff (v : Value) : halfB v = true ↔ Assumptions.scoreHalf v := by
   split <;> split <;> simp_all
 
 /-- What the peer pack's widening writes: a score half paired with the zero word, else Core's. -/
+@[expose]
 def extE : List Value → Exec Value
   | [v] => if halfB v then .ok (.pair v Assumptions.peerPackZero) else coreExt v
   | _ => .error .noRule

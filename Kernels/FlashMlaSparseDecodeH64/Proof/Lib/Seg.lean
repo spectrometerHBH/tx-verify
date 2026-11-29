@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 public import Lemmas.Flow.Hooks
 
-@[expose] public section
+public section
 
 /-! # No assumption of the kernel takes a segment
 

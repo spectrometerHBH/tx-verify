@@ -5,10 +5,10 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.CoreRules
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,52 +17,70 @@ noncomputable section
 
 /-! ## `dr2738`: pcs 2738–2751 -/
 
+@[expose]
 def dr2738_op2738 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 369], srcs := [PTX.Opnd.reg 368, PTX.Opnd.reg 367, PTX.Opnd.reg 134] }
+@[expose]
 def dr2738_op2739 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16, sat := false,
         dsts := [some 191], srcs := [PTX.Opnd.reg 369, PTX.Opnd.imm 257] }
+@[expose]
 def dr2738_op2751 : Op :=
   PTX.Op.move
       { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4039],
         srcs := [PTX.Opnd.reg 3843, PTX.Opnd.reg 3842] }
+@[expose]
 def dr2738_v2738 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2738_op2738 [368, 367, 134] [V 368, V 367, V 134])
+@[expose]
 def dr2738_v2739 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2738_op2739 [369] [dr2738_v2738 V])
+@[expose]
 def dr2738_v2740 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.ue8E [dr2738_v2739 V])
+@[expose]
 def dr2738_v2741 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 192])
+@[expose]
 def dr2738_v2742 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr2738_v2741 V, dr2738_v2740 V])
+@[expose]
 def dr2738_v2743 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 193])
+@[expose]
 def dr2738_v2744 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr2738_v2743 V, dr2738_v2740 V])
+@[expose]
 def dr2738_v2745 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 194])
+@[expose]
 def dr2738_v2746 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr2738_v2745 V, dr2738_v2740 V])
+@[expose]
 def dr2738_v2747 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 195])
+@[expose]
 def dr2738_v2748 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr2738_v2747 V, dr2738_v2740 V])
+@[expose]
 def dr2738_v2749 (V : Nat → Value) : Value :=
   joinValue (dr2738_v2746 V) (dr2738_v2748 V)
+@[expose]
 def dr2738_v2750 (V : Nat → Value) : Value :=
   joinValue (dr2738_v2742 V) (dr2738_v2744 V)
+@[expose]
 def dr2738_v2751 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2738_op2751 [3843, 3842] [dr2738_v2750 V, dr2738_v2749 V])
 
 /-- The facts at pc 2738. -/
+@[expose]
 def dr2738_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (134, V 134),
   (192, V 192),
@@ -75,11 +93,13 @@ def dr2738_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 2752. -/
+@[expose]
 def dr2738_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (2472, V 2472),
   (4039, dr2738_v2751 V)
 ]
 
+@[expose]
 def dr2738_items0 : List XItem := [
   .fn dr2738_op2738 369 [368, 367, 134] (coreF dr2738_op2738 [368, 367, 134]),
   .fn dr2738_op2739 191 [369] (coreF dr2738_op2739 [369]),
@@ -163,6 +183,7 @@ theorem dr2738_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `dr2738`: each piece's outcomes are no fault. -/
+@[expose]
 def dr2738_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (dr2738_facts0 V)) dr2738_items0
 
@@ -186,63 +207,79 @@ theorem dr2738_seg (L : Launch) (g : Nat) (V : Nat → Value)
 
 /-! ## `dr2753`: pcs 2753–2759 -/
 
+@[expose]
 def dr2753_op2753 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 197, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3841] }
+@[expose]
 def dr2753_op2754 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3844], srcs := [PTX.Opnd.reg 3841, PTX.Opnd.imm 16] }
+@[expose]
 def dr2753_op2755 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 198, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3844] }
+@[expose]
 def dr2753_op2756 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3845], srcs := [PTX.Opnd.reg 3841, PTX.Opnd.imm 32] }
+@[expose]
 def dr2753_op2757 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 199, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3845] }
+@[expose]
 def dr2753_op2758 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3846], srcs := [PTX.Opnd.reg 3841, PTX.Opnd.imm 48] }
+@[expose]
 def dr2753_op2759 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 200, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3846] }
+@[expose]
 def dr2753_v2753 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2753_op2753 [3841] [V 3841])
+@[expose]
 def dr2753_v2754 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2753_op2754 [3841] [V 3841])
+@[expose]
 def dr2753_v2755 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2753_op2755 [3844] [dr2753_v2754 V])
+@[expose]
 def dr2753_v2756 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2753_op2756 [3841] [V 3841])
+@[expose]
 def dr2753_v2757 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2753_op2757 [3845] [dr2753_v2756 V])
+@[expose]
 def dr2753_v2758 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2753_op2758 [3841] [V 3841])
+@[expose]
 def dr2753_v2759 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2753_op2759 [3846] [dr2753_v2758 V])
 
 /-- The facts at pc 2753. -/
+@[expose]
 def dr2753_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (3841, V 3841)
 ]
 
 /-- The facts at pc 2760. -/
+@[expose]
 def dr2753_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (197, dr2753_v2753 V),
   (198, dr2753_v2755 V),
@@ -250,6 +287,7 @@ def dr2753_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (200, dr2753_v2759 V)
 ]
 
+@[expose]
 def dr2753_items0 : List XItem := [
   .fn dr2753_op2753 197 [3841] (coreF dr2753_op2753 [3841]),
   .fn dr2753_op2754 3844 [3841] (coreF dr2753_op2754 [3841]),
@@ -308,6 +346,7 @@ theorem dr2753_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `dr2753`: each piece's outcomes are no fault. -/
+@[expose]
 def dr2753_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (dr2753_facts0 V)) dr2753_items0
 
@@ -319,58 +358,78 @@ theorem dr2753_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `dr2761`: pcs 2761–2775 -/
 
+@[expose]
 def dr2761_op2761 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 370], srcs := [PTX.Opnd.reg 366, PTX.Opnd.reg 365, PTX.Opnd.reg 134] }
+@[expose]
 def dr2761_op2762 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16, sat := false,
         dsts := [some 196], srcs := [PTX.Opnd.reg 370, PTX.Opnd.imm 257] }
+@[expose]
 def dr2761_op2774 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
         dsts := [some 2482], srcs := [PTX.Opnd.reg 2472, PTX.Opnd.imm 8192] }
+@[expose]
 def dr2761_op2775 : Op :=
   PTX.Op.move
       { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4040],
         srcs := [PTX.Opnd.reg 3849, PTX.Opnd.reg 3848] }
+@[expose]
 def dr2761_v2761 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2761_op2761 [366, 365, 134] [V 366, V 365, V 134])
+@[expose]
 def dr2761_v2762 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2761_op2762 [370] [dr2761_v2761 V])
+@[expose]
 def dr2761_v2763 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.ue8E [dr2761_v2762 V])
+@[expose]
 def dr2761_v2764 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 197])
+@[expose]
 def dr2761_v2765 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr2761_v2764 V, dr2761_v2763 V])
+@[expose]
 def dr2761_v2766 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 198])
+@[expose]
 def dr2761_v2767 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr2761_v2766 V, dr2761_v2763 V])
+@[expose]
 def dr2761_v2768 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 199])
+@[expose]
 def dr2761_v2769 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr2761_v2768 V, dr2761_v2763 V])
+@[expose]
 def dr2761_v2770 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 200])
+@[expose]
 def dr2761_v2771 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr2761_v2770 V, dr2761_v2763 V])
+@[expose]
 def dr2761_v2772 (V : Nat → Value) : Value :=
   joinValue (dr2761_v2769 V) (dr2761_v2771 V)
+@[expose]
 def dr2761_v2773 (V : Nat → Value) : Value :=
   joinValue (dr2761_v2765 V) (dr2761_v2767 V)
+@[expose]
 def dr2761_v2774 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2761_op2774 [2472] [V 2472])
+@[expose]
 def dr2761_v2775 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2761_op2775 [3849, 3848] [dr2761_v2773 V, dr2761_v2772 V])
 
 /-- The facts at pc 2761. -/
+@[expose]
 def dr2761_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (134, V 134),
   (197, V 197),
@@ -383,11 +442,13 @@ def dr2761_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 2776. -/
+@[expose]
 def dr2761_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (2482, dr2761_v2774 V),
   (4040, dr2761_v2775 V)
 ]
 
+@[expose]
 def dr2761_items0 : List XItem := [
   .fn dr2761_op2761 370 [366, 365, 134] (coreF dr2761_op2761 [366, 365, 134]),
   .fn dr2761_op2762 196 [370] (coreF dr2761_op2762 [370]),
@@ -477,6 +538,7 @@ theorem dr2761_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `dr2761`: each piece's outcomes are no fault. -/
+@[expose]
 def dr2761_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (dr2761_facts0 V)) dr2761_items0
 

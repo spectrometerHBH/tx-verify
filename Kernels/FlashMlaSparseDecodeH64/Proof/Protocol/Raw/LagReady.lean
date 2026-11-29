@@ -13,7 +13,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Wait
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Time
 
-@[expose] public section
+public section
 
 /-! # The raw ring's ready side: progress row (`raw_ready`, wait at 2677)
 
@@ -43,6 +43,7 @@ variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 /-- **The TMA producer of CTA `c`** (the statement of `tma_producer`): a lane of warp 5 of the CTA
 that every lane with a `TmaOn` event is, before its election (no exit, time at most `electSlot`)
 or with its won election. -/
+@[expose]
 def TmaProducer (P : Params) (L : Launch) (X : Execution) (c y : Nat) : Prop :=
   y / L.block = c ∧ y < L.threads ∧ MbarRow.warp L y = 5 ∧
     (∀ g k e, g / L.block = c → X.get (g, k) = some e → (∀ f, e.kind ≠ .ub f) →

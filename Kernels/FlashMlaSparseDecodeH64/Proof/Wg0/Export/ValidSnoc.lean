@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
 
-@[expose] public section
+public section
 
 /-! # An event that reads no word keeps a lane's trace valid
 

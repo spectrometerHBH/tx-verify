@@ -19,7 +19,7 @@ import Lemmas.Flow.NthEv
 import Lemmas.Tmem.AllocResultDependency
 import Lemmas.Tmem.AllocWordOrder
 
-@[expose] public section
+public section
 
 /-! # The read-back of the allocation word reads `0`
 

@@ -10,7 +10,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The index warp's collectives: the state at a collective, and the times
 
@@ -27,6 +27,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {x : Nat}
 
 /-- The slots of warp 7's collectives. -/
+@[expose]
 def ixSlot (n : Nat) : Nat :=
   if n < 3 then idleSlot n else idleBase + ixBlk0 + stride * ((n - 3) / 2) + 7 + (n - 3) % 2
 

@@ -4,7 +4,6 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.PendAt
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Roles
-import all Kernels.FlashMlaSparseDecodeH64.Proof.Common.PendAt
 
 public section
 

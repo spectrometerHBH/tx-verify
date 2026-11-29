@@ -7,10 +7,9 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.Stage
 public import Lemmas.Flow.PointerReg
 public import Lemmas.Flow.Step.SiteShape
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ParamSteps
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part001
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part002
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 /-! # The staging pointers (pcs 104–145)
 

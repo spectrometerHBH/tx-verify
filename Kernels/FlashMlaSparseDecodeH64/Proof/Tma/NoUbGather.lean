@@ -4,7 +4,6 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Ev
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.NcRead
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Geometry.Maps
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.PollNoUb
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TensorOk
@@ -14,8 +13,10 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefStep
 import Lemmas.Flow.Step.ElectFull
 import Lemmas.Flow.Step.RdNoUb
 import Lemmas.Flow.TensorIssueCopy
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's gathers fire no undefined behaviour
 
@@ -48,12 +49,15 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- A 32-bit word. -/
+@[expose]
 def Bits32 (v : Value) : Prop := ∃ z, v = .bits 32 z
 
 /-- A quadruple of 32-bit words. -/
+@[expose]
 def QuadBits (q : Quad) : Prop := Bits32 q.w0 ∧ Bits32 q.w1 ∧ Bits32 q.w2 ∧ Bits32 q.w3
 
 /-- **The coordinate words are 32-bit words** where the machine reads them. -/
+@[expose]
 def CoordInv (d : D) : Prop :=
   match d.site with
   | .coord0 k => 1 ≤ k.val → QuadBits d.cq
@@ -111,6 +115,7 @@ theorem electNext_succ {d a : D} {e : Event} (h : electNext P L g d e = some (so
   · cases h
 
 /-- A state whose invariant is vacuous: no gather and no load past the first quadruple's. -/
+@[expose]
 def Free (d : D) : Prop :=
   match d.site with
   | .coord0 k => k.val = 0
@@ -123,6 +128,7 @@ theorem coordInv_of_free {d : D} (h : Free d) : CoordInv d := by
   split <;> simp_all
 
 /-- A coordinate load's site. -/
+@[expose]
 def IsCoord (s : Site) : Prop :=
   ∃ k, s = .coord0 k ∨ s = .coord1 k ∨ s = .coord2 k ∨ s = .coord3 k
 

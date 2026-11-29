@@ -15,7 +15,7 @@ public import Lemmas.TensorStore.TensorStoreThread
 public import Lemmas.Flow.TensorIssueCopy
 public import Lemmas.Flow.Step.GenericShared
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's events by state: the table
 
@@ -74,13 +74,16 @@ abbrev pstW (L : Launch) (g : Nat) (w : BitVec 64) (k : Fin 8) : BitVec 64 :=
 
 /-- The offset of output chunk `c`'s TMA source from the warp's staging tile (`%r1455`,
 `%r1624`, `%r1793`, `%r1963`). -/
+@[expose]
 def otmaOff (c : Fin 4) : Int := [65536, 73728, 98304, 106496].getD c.val 0
 
 /-- The first output column of chunk `c` of the warp `w` (`w ≤ 1`): `128 w + otmaCol c`, the
 coordinate registers `%r1914`, `%r2083`, `%r2252`, `%r2422`. -/
+@[expose]
 def otmaCol (c : Fin 4) : Nat := [0, 64, 256, 320].getD c.val 0
 
 /-- The offset of output chunk `c`'s staging stores from the staging pointers. -/
+@[expose]
 def ost2Off (c : Fin 4) : Nat := [0, 8192, 32768, 40960].getD c.val 0
 
 /-- Output chunk `c`'s TMA source word. -/
@@ -89,29 +92,35 @@ abbrev otmaW (L : Launch) (w : BitVec 64) (c : Fin 4) : BitVec 64 := addi (r25W 
 /-! ### The event classes -/
 
 /-- A poll of the word `x` with the parity of the word `q`, or undefined behaviour. -/
+@[expose]
 def PollEv (L : Launch) (g : Nat) (x q : BitVec 64) (e : Event) : Prop :=
   (∃ ok, e.kind = .wait (smLoc L g x 0) ((truncBits 32 q).toNat % 2) ok true .cta) ∨
     ∃ f, e.kind = .ub f
 
 /-- One release arrival on the word `x`, expecting no bytes, or undefined behaviour. -/
+@[expose]
 def ArrEv (L : Launch) (g : Nat) (x : BitVec 64) (e : Event) : Prop :=
   e.kind = .arrive (smLoc L g x 0) 0 1 true .cta ∨ ∃ f, e.kind = .ub f
 
 /-- A `32x32b` Tensor Memory load at column `a`, or undefined behaviour. -/
+@[expose]
 def TcLdEv (a : Nat) (e : Event) : Prop :=
   (∃ vals, e.kind = .tc (.ld a vals .s32x32b)) ∨ ∃ f, e.kind = .ub f
 
 /-- A `32x32b` Tensor Memory store at column `a`, or undefined behaviour. -/
+@[expose]
 def TcStEv (a : Nat) (e : Event) : Prop :=
   (∃ vals, e.kind = .tc (.st a vals .s32x32b)) ∨ ∃ f, e.kind = .ub f
 
 /-- A non-coherent read, or undefined behaviour. -/
+@[expose]
 def NcEv (e : Event) : Prop := (∃ a bs, e.kind = .nc a bs) ∨ ∃ f, e.kind = .ub f
 
 /-- The proxy fence of the output (`fence.proxy.async.shared::cta`). -/
 abbrev proxyK : ProxyFence := .async (some (.shared .cta))
 
 /-- **The event kind of each site** (for the warp word `w`). -/
+@[expose]
 def EvK (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) (d : D) (e : Event) : Prop :=
   match d.site with
   | .smr => ∃ inst, e.kind = .setMaxReg true 224 inst
@@ -154,6 +163,7 @@ def EvK (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) (d : D) (e : Event) 
   | .exit => e.kind = .exit
 
 /-- **The event-shape table of warpgroup 0**: the site's pc and kind. -/
+@[expose]
 def Ev (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) (d : D) (e : Event) : Prop :=
   e.pc = d.site.pc ∧ EvK P L g w d e
 
@@ -177,7 +187,7 @@ theorem fires_arrive_reg {t : TState} {base pc : Nat} {e : Event} {o : Option TS
     (hf : Fires pc (eventTmpl A L g t
       (.mbarArrive base 0 (.imm 0) (.imm 1) false true .cta none)) e o) :
     e.kind = .arrive (smLoc L g x 0) 0 1 true .cta ∨ ∃ f, e.kind = .ub f := by
-  simp only [eventTmpl, widenMbarScope, hA, Bool.false_eq_true, ↓reduceIte, tmaTmpl, mbarLoc,
+  simp only [eventTmpl, widenMbarScope, hA, Bool.false_eq_true, ↓reduceIte, tmaTmpl, PTX.mbarLoc,
     effAddr, sharedEffAddr, readReg, hb, readBits, bind, Except.bind, pure, Except.pure,
     ofExec] at hf
   split_ifs at hf with h

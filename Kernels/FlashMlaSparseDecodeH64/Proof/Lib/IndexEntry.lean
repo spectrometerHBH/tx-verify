@@ -4,9 +4,16 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexWalk
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LdParam
 public import Lemmas.Flow.Step.SegSym
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code6
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The index warp's parameter prefix
 

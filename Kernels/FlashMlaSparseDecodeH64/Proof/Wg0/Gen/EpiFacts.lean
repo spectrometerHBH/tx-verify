@@ -11,7 +11,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Epi3
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Blk
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Sites
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data
 open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashMlaSparseDecodeH64
@@ -21,36 +21,43 @@ noncomputable section
 /-- The facts at the epilogue's first barrier (pc 1154) from the block's end values: the
 zero-maximum predicate `%p138`, the masked maximum `%r23`, the masked sum `%r1269` (the run `e1`)
 and the sink word. -/
+@[expose]
 def f_exit (V : Nat → Value) : List (Nat × Value) :=
   Gen.e1_facts1 V ++ [(2880, V 2880)]
 
 /-- The values at the row-sum read's end (pc 1158): the facts of the barriers and the peer's
 word (`%r1270`, id 1728). -/
+@[expose]
 def f_ex1 (V : Nat → Value) (pe : Value) : Nat → Value :=
   lookupD (f_exit V ++ [(1728, pe)])
 
 /-- The facts after the row sum `%r24 = %r1269 + %r1270` (pc 1158): the sum (id 482), the
 masked maximum (`%r23`, id 481) and the sink word. -/
+@[expose]
 def f_ew (V : Nat → Value) (pe : Value) : List (Nat × Value) :=
   Gen.e3_facts1 (f_ex1 V pe) ++ [(481, f_ex1 V pe 481), (2880, f_ex1 V pe 2880)]
 
 /-- The facts at the LSE store (pc 1178): the LSE word `%r1275` (id 1733, the run `e4`: `lg2` of
 the sum times `ln 2`, plus the maximum times `ln 2`, `+inf` where that is `-inf`) with the
 intermediate words, and the facts of the final sum. -/
+@[expose]
 def f_lse (V : Nat → Value) (pe : Value) : List (Nat × Value) :=
   Gen.e4_facts1 (lookupD (f_ew V pe)) ++ f_ew V pe
 
 /-- The factor word `%r2498` (id 2956) at the join of the zero-sum test (pc 1197): zero when the
 sum is zero (the branch at pc 1191), else `1 / (sum + 2^(sink - maximum))` (the run `e6`). -/
+@[expose]
 def f_zj (V : Nat → Value) (pe : Value) : Value :=
   if predOf (Gen.e5_v1189 (lookupD (f_ew V pe))) then Gen.e5_v1190 (lookupD (f_ew V pe))
   else Gen.e6_v1196 (lookupD (f_ew V pe))
 
 /-- The facts at the first output load (pc 1201): the factor, as the pair `%rd588`. -/
+@[expose]
 def f_fac (V : Nat → Value) (pe : Value) : List (Nat × Value) :=
   Gen.e7_facts1 (lookupD [(2956, f_zj V pe)])
 
 /-- The registers of the words of output chunk `c` (the load's 64 destinations). -/
+@[expose]
 def eRegs : Nat → List Nat
   | 0 => List.range' 1745 64
   | 1 => List.range' 1916 64
@@ -58,10 +65,12 @@ def eRegs : Nat → List Nat
   | _ => List.range' 2255 64
 
 /-- The facts after output chunk `c`'s load (its wait): the factor pair and the loaded words `o`. -/
+@[expose]
 def f_ow (c : Nat) (V : Nat → Value) (pe : Value) (o : List Value) : List (Nat × Value) :=
   f_fac V pe ++ factsFrom (eRegs c) (lookupD ((eRegs c).zip o))
 
 /-- The scaled words of output chunk `c` (its run's end facts: 32 packed bf16 pairs). -/
+@[expose]
 def es_out (c : Nat) (W : Nat → Value) : List (Nat × Value) :=
   match c with
   | 0 => Gen.es0_facts4 W
@@ -70,11 +79,13 @@ def es_out (c : Nat) (W : Nat → Value) : List (Nat × Value) :=
   | _ => Gen.es3_facts4 W
 
 /-- The facts at the staging stores of output chunk `c`: the packed words and the factor pair. -/
+@[expose]
 def f_os (c : Nat) (V : Nat → Value) (pe : Value) (o : List Value) : List (Nat × Value) :=
   es_out c (lookupD (f_ow c V pe o)) ++ f_fac V pe
 
 /-- **The facts of the epilogue's sites** from the facts of the loop's end `V` and the block's
 reads. -/
+@[expose]
 def wFe (V : Nat → Value) (s : Site) (b : Blk) : List (Nat × Value) :=
   match s with
   | .ebar0 => f_exit V

@@ -16,18 +16,15 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DataSound
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Pre103
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Ok
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part008
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part018
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.WordsExt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumBlk
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part020
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part023
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part025
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part028
 import Lemmas.Flow.RoleStep
 import Lemmas.Flow.StoreElem
 import Lemmas.Kernel.FrameU
 import Lemmas.Kernel.UbLast
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
 
 public section
 

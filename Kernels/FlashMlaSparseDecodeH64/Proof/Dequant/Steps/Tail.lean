@@ -2,13 +2,13 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Steps.Base
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part041
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part056
 import Lemmas.Flow.IssueNext
 import Lemmas.Flow.RoleTemplates
 import Lemmas.Flow.Step.Combinators
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's obligations at the block's polls and after its stores
 
@@ -103,7 +103,7 @@ theorem stepAt_exit (d : D) (hs : d.site = .exit) : (code P L g w).StepAtU d := 
   have hp : (code P L g w).pc d = 3611 := by show d.site.pc = 3611; rw [hs]; rfl
   refine ⟨fun _ => ⟨⟨none, .ret⟩, by rw [hp]; exact Flow.code_3611, rfl, trivial⟩,
     fun ins _ _ hc hf => ?_⟩
-  rw [hp, Flow.code_3611] at hc
+  rw [hp, show kernel.code[3611]? = _ from Flow.code_3611] at hc
   obtain rfl := Option.some.inj hc
   simp [eventTmpl, Fires] at hf
 

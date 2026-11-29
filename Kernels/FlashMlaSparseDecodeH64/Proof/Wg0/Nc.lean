@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.RefStep
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LenRead
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.NcRead
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's two length loads read the row's lengths
 
@@ -26,6 +26,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {g : Nat} {w : BitVec 64}
 
 /-- **The length reads of a step**: a `.nc` read at a length load returns the launch's word. -/
+@[expose]
 def LenOk (P : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   ∀ a bs, e.kind = .nc a bs →
     (d.site = .lenA → rebuild 3 bs = .ok (b32 (P.topkLen (ctaidY L g)))) ∧

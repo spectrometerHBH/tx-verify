@@ -10,7 +10,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DataSound
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Roles
 import Lemmas.Kernel.StrictSite
 
-@[expose] public section
+public section
 
 /-! # The strict chain of a lane of warpgroup 0
 
@@ -30,6 +30,7 @@ namespace Wg0
 open Wg0.Data
 
 /-- The side conditions of the strict step of warpgroup 0's data machine at a state and event. -/
+@[expose]
 def StepConds (L : Launch) (g : Nat) (dd : D) (ej : Event) : Prop :=
   (onChain dd.c.site = true → isStart dd.c.site = false → dd.ok = true) ∧ EvNcOk ej ∧
     WinCond L g dd ej

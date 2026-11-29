@@ -4,7 +4,6 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Table
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Time
-import all Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 
 public section
 

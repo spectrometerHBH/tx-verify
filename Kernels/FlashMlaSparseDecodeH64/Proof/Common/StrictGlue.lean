@@ -53,14 +53,20 @@ theorem wg1_hback : ∀ i d p t, subBack P L g i d = some p → (subFrag P L g i
   cases i with
   | mma =>
     simp only [subBack] at hb
-    split_ifs at hb with hl
-    obtain rfl := Option.some.inj hb
-    exact ⟨mmaLeave d t hl hat, trivial⟩
+    split at hb
+    · rename_i p' hs
+      split_ifs at hb with hl
+      obtain rfl := Option.some.inj hb
+      exact ⟨mmaLeave d t (by rw [hs, hl]) hat, trivial⟩
+    · cases hb
   | tma =>
     simp only [subBack] at hb
-    split_ifs at hb with hl
-    obtain rfl := Option.some.inj hb
-    exact ⟨tmaLeave d t hl hat, trivial⟩
+    split at hb
+    · rename_i p' hs
+      split_ifs at hb with hl
+      obtain rfl := Option.some.inj hb
+      exact ⟨tmaLeave d t (by rw [hs, hl]) hat, trivial⟩
+    · cases hb
   | _ => cases hb
 
 theorem wg1_hinit : ∀ i, subBack P L g i (subFrag P L g i).init = none := by

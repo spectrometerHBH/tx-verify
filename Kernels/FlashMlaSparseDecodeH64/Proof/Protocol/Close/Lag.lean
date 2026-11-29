@@ -14,7 +14,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Count
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Bar
 
-@[expose] public section
+public section
 
 /-! # The last store's barrier: progress row (`last_store_done`, wait at 2209)
 
@@ -45,10 +45,12 @@ theorem wg0Lane_at (hp : Pre P L m) (c : Nat) (b : Fin 128) :
 
 /-- The producers of `lastStoreDone` of CTA `c` while they lag: its warpgroup-0 lanes that have
 not arrived. -/
+@[expose]
 def LastProd (L : Launch) (X : Execution) (c : Nat) (y : Nat) : Prop :=
   (∃ b, y = wg0Lane L c b) ∧ arrivals (mbarLoc L c .lastStoreDone) (X.tr y) = 0
 
 /-- Lane `g`'s next event is the wait at 2209 on `lastStoreDone` of CTA `c`. -/
+@[expose]
 def LastCons (L : Launch) (m : Mem0) (X : Execution) (c : Nat) (g : Nat) : Prop :=
   ∃ p ok acq sc, Sched.NextEv L kernel Assumptions.all m X g
     ⟨2209, .wait (mbarLoc L c .lastStoreDone) p ok acq sc⟩

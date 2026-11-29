@@ -13,7 +13,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Time
 import Lemmas.Kernel.FrameU
 
-@[expose] public section
+public section
 
 /-! # The collectives of two lanes of a warp, from a classification of its states
 

@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Ev
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Cnt
 public import Lemmas.Flow.Arith32Norm
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's reference invariant
 
@@ -34,12 +34,12 @@ noncomputable section
 section
 variable (L : Launch) (g : Nat)
 
-@[irreducible] def qTmaL : Loc := smLoc L g (qTmaW L) 0
-@[irreducible] def qUtL : Loc := smLoc L g (qUtccpW L) 0
-@[irreducible] def readyL (b : Nat) : Loc := smLoc L g (readyW L (W b)) 0
-@[irreducible] def qkL (b : Nat) : Loc := smLoc L g (qkW L (W b)) 0
-@[irreducible] def soL (b : Nat) : Loc := smLoc L g (soW L (W b)) 0
-@[irreducible] def svL (b : Nat) : Loc := smLoc L g (svW L (W b)) 0
+@[expose, irreducible] def qTmaL : Loc := smLoc L g (qTmaW L) 0
+@[expose, irreducible] def qUtL : Loc := smLoc L g (qUtccpW L) 0
+@[expose, irreducible] def readyL (b : Nat) : Loc := smLoc L g (readyW L (W b)) 0
+@[expose, irreducible] def qkL (b : Nat) : Loc := smLoc L g (qkW L (W b)) 0
+@[expose, irreducible] def soL (b : Nat) : Loc := smLoc L g (soW L (W b)) 0
+@[expose, irreducible] def svL (b : Nat) : Loc := smLoc L g (svW L (W b)) 0
 end
 
 /-- The role's objects as parameters of the counts: the count lemmas see them as variables. -/
@@ -52,6 +52,7 @@ structure Objs where
   sv : Nat → Loc
 
 /-- The launch's objects. -/
+@[expose]
 def objs (L : Launch) (g : Nat) : Objs :=
   ⟨qTmaL L g, qUtL L g, readyL L g, qkL L g, soL L g, svL L g⟩
 
@@ -61,6 +62,7 @@ def objs (L : Launch) (g : Nat) : Objs :=
 abbrev ind (p : Prop) [Decidable p] : Nat := if p then 1 else 0
 
 /-- The place of a site in the prologue: the events before it. -/
+@[expose]
 def Site.pro : Site → Nat
   | .elect => 0
   | .loadTopk | .loadExtra | .trap | .leave _ => 1
@@ -75,6 +77,7 @@ def Site.pro : Site → Nat
   | _ => 31
 
 /-- The place of a site in a block: the block's events before it. -/
+@[expose]
 def Site.idx : Site → Nat
   | .kvFence => 1
   | .qk k => 2 + k.val
@@ -86,6 +89,7 @@ def Site.idx : Site → Nat
   | _ => 0
 
 /-- The MMAs of a block before place `i`. -/
+@[expose]
 def mmaIn (i : Nat) : Nat :=
   if i < 2 then 0 else if i ≤ 18 then i - 2 else if i ≤ 20 then 16 else i - 5
 
@@ -93,6 +97,7 @@ section
 variable (O : Objs)
 
 /-- The prologue's counts before place `j`. -/
+@[expose]
 def proCnt (j : Nat) : Cnt → Nat
   | .tma => min (j - 1) 8
   | .arrive l => ind (l = O.qTma ∧ 10 ≤ j)
@@ -103,9 +108,11 @@ def proCnt (j : Nat) : Cnt → Nat
   | _ => 0
 
 /-- The uses of stage `b` among blocks before block `r`, place `i`, from place `k` of a block. -/
+@[expose]
 def useAt (b r i k : Nat) : Nat := ringUses 2 b r + ind (r % 2 = b ∧ k ≤ i)
 
 /-- The blocks' counts before place `i` of block `r`. -/
+@[expose]
 def loopCnt (r i : Nat) : Cnt → Nat
   | .acq l =>
     ind (l = O.ready 0) * useAt 0 r i 1 + ind (l = O.ready 1) * useAt 1 r i 1 +
@@ -118,6 +125,7 @@ def loopCnt (r i : Nat) : Cnt → Nat
 
 /-- **The counts at a place**: prologue place `j`, block `r` at place `i`, and the CTA barrier
 when `fin`. -/
+@[expose]
 def cntAt (j r i : Nat) (fin : Bool) (c : Cnt) : Nat :=
   proCnt O j c + loopCnt O r i c + if fin then ind (c = .bar 12) else 0
 end
@@ -125,10 +133,12 @@ end
 /-! ### The block loop -/
 
 /-- The blocks the two lengths give (none for a total below 64). -/
+@[expose]
 def rounds (l0 l1 : BitVec 64) : Nat :=
   if scmpi .lt .s (r27 l0 l1) 64 then 0 else (nblk l0 l1).toNat
 
 /-- The loop registers are block `r`'s words. -/
+@[expose]
 def LoopOk (d : D) : Prop :=
   let R := rounds d.l0 d.l1
   let r := d.cnt.toNat
@@ -136,11 +146,13 @@ def LoopOk (d : D) : Prop :=
     d.pha = W (r % 2) ∧ d.par = W (r / 2 % 2) ∧ d.neg = W ((2 ^ 32 - R + r) % 2 ^ 32)
 
 /-- A loop site. -/
+@[expose]
 def Site.inLoop : Site → Bool
   | .kvWait | .kvFence | .qk _ | .qkCommit | .soWait | .soFence | .pv _ | .pvCommit => true
   | _ => false
 
 /-- The role's place facts and counts at a state, before undefined behaviour. -/
+@[expose]
 def RefCore (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) : Prop :=
   match d.site with
   | .exit =>
@@ -153,10 +165,12 @@ def RefCore (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) : Prop :=
 
 /-- **The MMA warp's reference invariant**: before undefined behaviour, the place facts and
 counts. -/
+@[expose]
 def Ref (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) : Prop := n .ub = 0 → RefCore L g d n
 
 /-- **The sites' launch facts**: a length load's pointer is set, and the hand-back state is the
 idle code's first event. -/
+@[expose]
 def SiteOk (P : Params) (L : Launch) (g : Nat) (d : D) : Prop :=
   (d.site = .loadTopk → eqz64 (pw8 (P.topkLenBase.getD 0)) = false) ∧
     (d.site = .loadExtra → eqz64 (pw8 (P.extraTopkLenBase.getD 0)) = false) ∧

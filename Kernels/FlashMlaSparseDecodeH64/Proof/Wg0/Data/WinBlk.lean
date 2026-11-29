@@ -12,7 +12,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.CondEs1
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.CondEs2
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.CondEs3
 
-@[expose] public section
+public section
 
 /-! # The conditions of the windows at the sink, the mask, the stores of the peer packs
 
@@ -31,6 +31,7 @@ open PTX PTX.Flow PTX.Proof PTX.Assumption PTX.Kernels.FlashMlaSparseDecodeH64.P
 noncomputable section
 
 /-- The condition of output chunk `c`'s run. -/
+@[expose]
 def EsCond (c : Fin 4) (V : Nat → Value) : Prop :=
   match c with
   | 0 => es0_cond V

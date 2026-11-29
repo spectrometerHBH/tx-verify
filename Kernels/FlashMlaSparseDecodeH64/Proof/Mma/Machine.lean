@@ -2,7 +2,7 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Sites
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.Sites
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ParamObj
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Arith
@@ -11,7 +11,7 @@ public import Lemmas.Flow.Code
 public import Lemmas.Flow.Facts
 public import Lemmas.Flow.Arith32Wide
 
-@[expose] public section
+public section
 
 /-! # The MMA warp as a control machine
 
@@ -76,6 +76,7 @@ inductive Site where
   | leave (s : IdleSite)
   deriving DecidableEq
 
+@[expose]
 def Site.pc : Site → Nat
   | .elect => 1853
   | .loadTopk => 1876
@@ -154,9 +155,12 @@ abbrev kd (L : Launch) (pha : BitVec 64) : BitVec 64 := ori64 (rd116 L pha) 4611
 abbrev vd (L : Launch) (pha : BitVec 64) : BitVec 64 := ori64 (rd116 L pha) 4611756662083026944
 
 /-- The descriptor offsets of the sixteen QK MMAs and of the eight PV MMAs. -/
+@[expose]
 def qkOff (k : Nat) : Int := 1024 * (k / 4 : Nat) + 2 * (k % 4 : Nat)
+@[expose]
 def pvOff (k : Nat) : Int := [0, 2048, 128, 2176, 256, 2304, 384, 2432].getD k 0
 /-- The copy descriptor offsets of the sixteen `tcgen05.cp` (from `%rd87`). -/
+@[expose]
 def cpOff (k : Nat) : Int := 4611756662049538048 + qkOff k
 
 /-- The parity word after a block (pcs 2149–2152). -/
@@ -171,18 +175,21 @@ variable (P : Params) (L : Launch) (g : Nat)
 
 /-- After the two lengths `a`, `b` (pcs 1887–1895): the trap for a total below 64, else the
 first Q load. -/
+@[expose]
 def lensD (d : D) (a b : BitVec 64) : D :=
   if scmpi .gt .s (r27 a b) 63 then { d with site := .qLoad 0, l0 := a, l1 := b }
   else { d with site := .trap, l0 := a, l1 := b }
 
 /-- After the first length `a` (pcs 1877–1883): the second length's load if its pointer is
 set. -/
+@[expose]
 def afterTopk (d : D) (a : BitVec 64) : D :=
   if eqz64 (pw8 (P.extraTopkLenBase.getD 0)) then lensD d a d.l1
   else { d with site := .loadExtra, l0 := a }
 
 /-- The elected lane after its parameters (pcs 1854–1873): the return for a CTA beyond the
 batch, else the length loads the set pointers ask for. -/
+@[expose]
 def leadNext (d : D) : D :=
   if scmp .ge .s (r2W L g) (pw P.b) then
     { d with site := .exit, l0 := pw P.topk, l1 := pw P.extra_topk }
@@ -192,6 +199,7 @@ def leadNext (d : D) : D :=
 end
 
 /-- The block loop's entry (pcs 1987–2011): none for a total below 64, else block 0. -/
+@[expose]
 def loopEntry (d : D) : D :=
   if scmpi .lt .s (r27 d.l0 d.l1) 64 then { d with site := .outBar }
   else
@@ -199,12 +207,14 @@ def loopEntry (d : D) : D :=
         site := .kvWait, neg := neg32 (nblk d.l0 d.l1), cnt := i32 0, pha := i32 0, par := i16 0 }
 
 /-- The end of a block (pcs 2149–2157): the next block or the CTA barrier. -/
+@[expose]
 def loopEnd (d : D) : D :=
   let d' := { d with
     par := parNext d, pha := andi (not32 d.pha) 1, cnt := addi d.cnt 1, neg := addi d.neg 1 }
   if scmpi .ne .b (addi d.neg 1) 0 then { d' with site := .kvWait } else { d' with site := .outBar }
 
 /-- A length load: a 32-bit word continues, any other value stops the machine. -/
+@[expose]
 def ncWord (e : Event) (f : BitVec 64 → D) : Option (Option D) :=
   match e.kind with
   | .nc _ bs =>
@@ -216,12 +226,14 @@ def ncWord (e : Event) (f : BitVec 64 → D) : Option (Option D) :=
   | _ => none
 
 /-- A poll: the successful one continues to `s`, the failed one stays. -/
+@[expose]
 def poll (d : D) (e : Event) (s : Site) : Option (Option D) :=
   match e.kind with
   | .wait _ _ ok _ _ => some (some (if ok then { d with site := s } else d))
   | _ => none
 
 /-- The successor after event `e`. -/
+@[expose]
 def succ (P : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   match d.site with
   | .elect =>
@@ -260,11 +272,13 @@ section
 variable (P : Params) (L : Launch) (g : Nat) (d : D)
 
 /-- The launch registers the role keeps: `%ctaid.x`, `%ctaid.y` and the parameter pointers. -/
+@[expose]
 def valuesLaunch : List (Nat × Value) :=
   [(459, w32 (r1W L g)), (460, w32 (r2W L g)),
    (2990, .ptr 64 false (.param (param "1")) 0), (2991, .ptr 64 false (.param (param "0")) 0)]
 
 /-- The registers of the length loads (pcs 1854–1895). -/
+@[expose]
 def valuesLens : List (Nat × Value) :=
   [(793, w32 (i32 0)), (794, w32 (i32 (-1))), (2957, w32 d.l0), (2958, w32 d.l1),
    (3004, b64v (pw8 (P.topkLenBase.getD 0))),
@@ -274,6 +288,7 @@ def valuesLens : List (Nat × Value) :=
    (3093, b64v (rd104 L)), (484, w32 (pad d.l0)), (485, w32 (r27 d.l0 d.l1))]
 
 /-- The registers of the query's TMA loads and Tensor-Memory copies (pcs 1897–1986). -/
+@[expose]
 def valuesQ : List (Nat × Value) :=
   [(62, .pred (scmpi .lt .s (r27 d.l0 d.l1) 64)), (485, w32 (r27 d.l0 d.l1)),
    (810, w32 (sbw L)), (811, w32 (addi (sbw L) 222776)), (812, w32 (i32 0)),
@@ -302,6 +317,7 @@ def valuesQ : List (Nat × Value) :=
    (841, w32 (i32 368)), (842, w32 (i32 376)), (843, w32 (addi (sbw L) 222784))]
 
 /-- The block loop's registers that keep one value through a block (pcs 2003–2148). -/
+@[expose]
 def valuesLoop : List (Nat × Value) :=
   let b := bb L d.pha
   let k := kd L d.pha
@@ -323,6 +339,7 @@ def valuesLoop : List (Nat × Value) :=
 
 /-- The registers of QK MMA `k` (`k ≥ 1`): its A column, its B descriptor and its accumulate
 predicate. -/
+@[expose]
 def valuesQk (k : Nat) : List (Nat × Value) :=
   let x := kd L d.pha
   [(if k = 1 then 861 else 861 + k, w32 (i32 (256 + 8 * k))),
@@ -330,8 +347,10 @@ def valuesQk (k : Nat) : List (Nat × Value) :=
    (4091 + k, .pred true)]
 
 /-- The registers of PV MMA `k`: its B descriptor and accumulate predicate. -/
+@[expose]
 def pvReg (k : Nat) : Nat := [3094, 3095, 3097, 3098, 3100, 3101, 3103, 3104].getD k 0
 
+@[expose]
 def valuesPv (k : Nat) : List (Nat × Value) :=
   let x := vd L d.pha
   [(pvReg k, if k = 0 then b64v x else b64v (join (addi (lo32 x) (pvOff k)) (hi32 x))),
@@ -339,6 +358,7 @@ def valuesPv (k : Nat) : List (Nat × Value) :=
      else true))]
 
 /-- The registers at state `d`. -/
+@[expose]
 def values : List (Nat × Value) :=
   match d.site with
   | .elect => valuesLens P L g d
@@ -355,6 +375,7 @@ def values : List (Nat × Value) :=
 end
 
 /-- The value of register `r` at state `d`. -/
+@[expose]
 def valueOf (P : Params) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
   ((values P L g d).lookup r).getD (((valuesLaunch L g).lookup r).getD (.pred false))
 
@@ -368,10 +389,11 @@ theorem facts_leave (P : Params) (L : Launch) (g : Nat) (s : IdleSite)
   cases s <;> rfl
 
 /-- The first state: the election. -/
+@[expose]
 def init : D := { site := .elect }
 
 /-- **The MMA warp as a code machine.** -/
-@[reducible] def code (P : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def code (P : Params) (L : Launch) (g : Nat) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := init

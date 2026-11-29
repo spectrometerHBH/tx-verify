@@ -10,9 +10,10 @@ public import Lemmas.Kit.CountAt
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.DqValue
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.WfStep
 public import Lemmas.Quiet.StoreDrainAppend
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 -- Merged from AccessRef.lean
 /-! # The two kinds of access reference
 
@@ -27,7 +28,7 @@ abbrev AccessRef : Type := PTX.AsyncCopy.Ref
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 end
 
-@[expose] public section
+public section
 -- Merged from BlocksOf.lean
 /-! # The block count of a CTA is the reference's
 
@@ -50,7 +51,7 @@ theorem blocksOf_eq (hp : Pre P L m) (c : Nat) :
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 end
 
-@[expose] public section
+public section
 -- Merged from IdleEvent.lean
 /-! # The idle code's events are unguarded event instructions
 
@@ -72,7 +73,7 @@ theorem idle_event (s : IdleSite) : ∃ ins, kernel.code[s.pc]? = some ins ∧
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 end
 
-@[expose] public section
+public section
 -- Merged from IdxEvent.lean
 /-! # The index lane's stores by their count
 
@@ -105,7 +106,7 @@ theorem idxWr_event_before {gl ia m : Nat} (h : m < ((X.tr gl).take ia).countP i
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 end
 
-@[expose] public section
+public section
 -- Merged from LastAt.lean
 /-! # A thread's last events at a pc, one event on
 
@@ -145,7 +146,7 @@ theorem lastAt_succ_ne (hg : (X.tr g)[i]? = some f) (h : f.pc ≠ p) (n : Nat) :
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 end
 
-@[expose] public section
+public section
 -- Merged from WfAppend.lean
 /-! # The assumptions' constraints survive a collective's events on several lanes
 

@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's loads: the words read and valid data
 
@@ -26,37 +26,46 @@ open PTX
 noncomputable section
 
 /-- The pc of row `r`'s scale load (`ld.shared.v4.b32`, four elements). -/
+@[expose]
 def dqScalePc (r : Nat) : Nat := 2695 + 225 * r
 /-- The pc of row `r`'s raw load `s` (`ld.shared.b64`). -/
+@[expose]
 def dqRawPc (r s : Nat) : Nat :=
   if s = 0 then 2729 + 225 * r else if s = 1 then 2737 + 225 * r else 2760 + 225 * r + 24 * (s - 2)
 /-- The pc of row `r`'s chunk store `s` (`st.shared.b128`). -/
+@[expose]
 def dqStorePc (r s : Nat) : Nat := 2752 + 225 * r + 24 * s - (if s = 7 then 1 else 0)
 
 /-- The `n`-bit word a value is. -/
+@[expose]
 def bitsWord (n : Nat) : Value → Option Nat
   | .bits m x => if m = n ∧ x.toNat < 2 ^ n then some x.toNat else none
   | _ => none
 
 /-- The `n`-bit word the bytes of a read event rebuild to. -/
+@[expose]
 def readWord (n : Nat) (e : Event) : Option Nat :=
   match e.kind with
   | .rd _ bs => (rebuild 3 bs).toOption.bind (bitsWord n)
   | _ => none
 
 /-- The last `n` elements of a list. -/
+@[expose]
 def lastN {α : Type} (n : Nat) (l : List α) : List α := l.drop (l.length - n)
 
 /-- The last `n` events of thread `g` at pc `p` before its event `k`, in trace order. -/
+@[expose]
 def lastAt (X : Execution) (g k p n : Nat) : List Event :=
   lastN n (((X.tr g).take k).filter fun e => decide (e.pc = p))
 
 /-- The raw word one load read. -/
+@[expose]
 def rawWordOf : List Event → Nat
   | [e] => (readWord 64 e).getD 0
   | _ => 0
 
 /-- The sixteen scale bytes four loads read, element 0 lowest. -/
+@[expose]
 def scaleWordOf : List Event → Nat
   | [e0, e1, e2, e3] =>
     (readWord 32 e0).getD 0 + 256 ^ 4 * ((readWord 32 e1).getD 0 +
@@ -65,6 +74,7 @@ def scaleWordOf : List Event → Nat
 
 /-- **Valid data** before event `k` of thread `g`: each raw load read a 64-bit word of e4m3 bytes
 other than NaN, each scale load a 32-bit word of bytes below 255. -/
+@[expose]
 def DqValid (X : Execution) (g k : Nat) : Prop :=
   ∀ j < k, ∀ e, X.get (g, j) = some e →
     (∀ r s, r < 4 → s < 8 → e.pc = dqRawPc r s →

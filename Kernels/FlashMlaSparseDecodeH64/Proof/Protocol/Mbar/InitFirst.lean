@@ -11,7 +11,7 @@ public import Lemmas.Protocol.InitFirst
 public import Lemmas.Protocol.ObjectSource
 public import Lemmas.Flow.CountTake
 
-@[expose] public section
+public section
 
 /-! # Every object is initialized first
 

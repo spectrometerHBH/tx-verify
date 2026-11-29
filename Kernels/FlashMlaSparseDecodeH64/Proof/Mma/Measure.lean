@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Time
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's termination measure
 
@@ -21,11 +21,13 @@ variable {P : Params} {L : Launch} {g : Nat}
 attribute [local simp] mmaSo mmaPvc mmaBlk0 endPlace endSlot mmaOrg loopBase mmaOff stride blockCap
 
 /-- **The MMA warp's measure.** -/
+@[expose]
 def measure (d : D) : Nat := min (place d) top
 
 theorem measure_le (d : D) : measure d ≤ top := Nat.min_le_right _ _
 
 /-- The place obligation of a step from site `s`. -/
+@[expose]
 def PlaceStep (P : Params) (L : Launch) (g : Nat) (s : Site) : Prop :=
   ∀ (l0 l1 neg cnt pha par : BitVec 64) (n : Cnt → Nat) (e : Event) (d' : D),
     RefCore L g ⟨s, l0, l1, neg, cnt, pha, par⟩ n →

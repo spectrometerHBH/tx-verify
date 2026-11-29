@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefStep
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's reference invariant is kept by every step
 
@@ -34,6 +34,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat}
 
 /-- The step obligation of the reference invariant at site `s`. -/
+@[expose]
 def StepOk (P : Params) (L : Launch) (g : Nat) (s : Site) : Prop :=
   ∀ (d d' : D) (n : Cnt → Nat) (e : Event), d.site = s → inRole e = true →
     (∀ f, e.kind ≠ .ub f) → RefCore L g d n → EvK L g d e → succ P L g d e = some (some d') →
@@ -366,6 +367,7 @@ theorem ref_init : Ref L g init fun _ => 0 := fun _ =>
 /-! ### The sites' launch facts -/
 
 /-- The sites that `SiteOk` asks nothing of. -/
+@[expose]
 def Site.free : Site → Bool
   | .loadTopk | .loadExtra | .leave _ => false
   | _ => true

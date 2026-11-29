@@ -1,12 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Contracts
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
 public import Lemmas.Flow.Roles
 public import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The sites of warpgroup 0
 
@@ -38,18 +39,7 @@ region `Common/Sites.lean` names `wg0`, by evaluation of the decoded program). -
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0
 open PTX PTX.Flow
 
-inductive Site where
-  | smr | sink | lenA | lenB | bwait | arrL
-  | bar0 | wv | wq | tcfa | sld (arm : Bool) (k : Fin 2) | sldw | tcfb | vm
-  | pst (k : Fin 8) | bar1 | pld (k : Fin 8) | mst | bar2 | arrV | mld | vote | ost (k : Fin 4)
-  | rsf | rld (c : Fin 4) | rldw (c : Fin 4) | rst (c : Fin 4) | rstw (c : Fin 4) | rsfb
-  | fpx | arrS
-  | ebar0 | est | ebar1 | eld | lse | wsv | efa
-  | old (c : Fin 4) | oldw (c : Fin 4) | ost2 (c : Fin 4) (k : Fin 8) | ofpx (c : Fin 4)
-  | obar (c : Fin 4) | oel (c : Fin 4) | otma (c : Fin 4)
-  | commit | ebar | dealloc | exit
-  deriving DecidableEq
-
+@[expose]
 def Site.pc : Site → Nat
   | .smr => 103 | .sink => 156 | .lenA => 168 | .lenB => 181 | .bwait => 198 | .arrL => 200
   | .bar0 => 256 | .wv => 264 | .wq => 272 | .tcfa => 275
@@ -76,15 +66,19 @@ def Site.pc : Site → Nat
   | .commit => 1832 | .ebar => 1835 | .dealloc => 1840 | .exit => 3611
 
 /-- The sites of the Loop half of the proof (pcs 103–1146); the others are the epilogue's. -/
+@[expose]
 def Site.inLoop (s : Site) : Bool := s.pc < 1147
 
 /-- Every chunk's sites of the rescale arm and of the output. -/
+@[expose]
 def rsSites (c : Fin 4) : List Site := [Site.rld c, Site.rldw c, Site.rst c, Site.rstw c]
+@[expose]
 def outSites (c : Fin 4) : List Site :=
   [Site.old c, Site.oldw c] ++ (List.finRange 8).map (Site.ost2 c) ++
     [Site.ofpx c, Site.obar c, Site.oel c, Site.otma c]
 
 /-- Every site, by family, in program order (the two score-load orders interleaved by pc). -/
+@[expose]
 def allSites : List Site :=
   let a : List Site := [Site.smr, Site.sink, Site.lenA, Site.lenB, Site.bwait, Site.arrL,
     Site.bar0, Site.wv, Site.wq, Site.tcfa, Site.sld false 0, Site.sld false 1, Site.sld true 0,
@@ -99,6 +93,7 @@ def allSites : List Site :=
   a ++ b ++ c ++ d
 
 /-- The role's region (the region `Common/Sites.lean` names `wg0`). -/
+@[expose]
 def region : RoleDecl := ⟨[(103, 1842), (3611, 3612)], [3611]⟩
 
 /-- **The sites are the region's event instructions**, in program order. -/

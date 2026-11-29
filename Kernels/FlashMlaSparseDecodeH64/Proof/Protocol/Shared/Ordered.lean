@@ -8,7 +8,7 @@ import Lemmas.Order.Order
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Async
 
-@[expose] public section
+public section
 
 /-! # Memory is ordered region by region
 
@@ -33,6 +33,7 @@ variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- **The per-region family**: conflicting accesses at a byte of region `r` of any CTA's
 workspace are ordered, but for two writes of one value. -/
+@[expose]
 def RegionOrdered (L : Launch) (X : Execution) (r : Region) : Prop :=
   ByteOrdered L X fun l => ∃ c, MemRow.LocIn L c r l
 

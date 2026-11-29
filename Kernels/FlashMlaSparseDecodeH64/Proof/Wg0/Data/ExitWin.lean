@@ -6,9 +6,9 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StepArrS
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Arr
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Epi
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.EpiFacts
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part017
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
 
-@[expose] public section
+public section
 
 /-! # The strict window of the loop's exit (pcs 1147 to 1153)
 
@@ -78,15 +78,18 @@ theorem arrS_vconst (d : Control.D) :
     rfl
 
 /-- The facts the first run of the epilogue reads: the ring parity and the carried words. -/
+@[expose]
 def exitFacts (L : Launch) (c : Control.D) (b : Blk) : List (Nat × Value) :=
   (452, .bits 16 c.ps) :: wF (scX L) .bar0 (arrNext L b)
 
 /-- The condition of the exit's window. -/
+@[expose]
 def exitCond (L : Launch) (c : Control.D) (b : Blk) : Prop :=
   Gen.e1_cond (lookupD (exitFacts L c b))
 
 /-- The registers of the control table that are live at the epilogue's first barrier and
 untouched by the run. -/
+@[expose]
 def exitKeep : List Nat :=
   [459, 460, 463, 465, 469, 471, 472, 2953, 2991, 2992, 2993, 2994, 2995, 2996, 2997, 2998,
     2999, 3001]

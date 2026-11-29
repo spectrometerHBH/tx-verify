@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.CarryBase
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Pre103
 
-@[expose] public section
+public section
 
 /-! # The epilogue's reads along the trace
 

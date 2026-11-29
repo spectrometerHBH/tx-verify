@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Ev
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Cnt
 public import Lemmas.Flow.Arith32Norm
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's reference invariant
 
@@ -35,15 +35,15 @@ noncomputable section
 section
 variable (L : Launch) (g : Nat)
 
-@[irreducible] def qUtL : Loc := smLoc L g (qUtW L) 0
-@[irreducible] def lastL : Loc := smLoc L g (lastW L) 0
-@[irreducible] def readyL (b : Nat) : Loc :=
+@[expose, irreducible] def qUtL : Loc := smLoc L g (qUtW L) 0
+@[expose, irreducible] def lastL : Loc := smLoc L g (lastW L) 0
+@[expose, irreducible] def readyL (b : Nat) : Loc :=
   smLoc L g (addi (add32 (sbw L) (shl (W b) 3)) 222840) 0
-@[irreducible] def freeL (b : Nat) : Loc :=
+@[expose, irreducible] def freeL (b : Nat) : Loc :=
   smLoc L g (addi (add32 (sbw L) (shl (W b) 3)) 222824) 0
-@[irreducible] def rawL (b : Nat) : Loc :=
+@[expose, irreducible] def rawL (b : Nat) : Loc :=
   smLoc L g (addi (add32 (sbw L) (shl (W b) 3)) 222808) 0
-@[irreducible] def cfreeL (b : Nat) : Loc :=
+@[expose, irreducible] def cfreeL (b : Nat) : Loc :=
   smLoc L g (addi (mad32 (W b) (i32 (-248)) (mad32 (W b) (i32 248)
     (add32 (sbw L) (shl (W b) 3)))) 222872) 0
 end
@@ -58,6 +58,7 @@ structure Objs where
   cfree : Nat → Loc
 
 /-- The launch's objects. -/
+@[expose]
 def objs (L : Launch) (g : Nat) : Objs :=
   ⟨qUtL L g, lastL L g, readyL L g, freeL L g, rawL L g, cfreeL L g⟩
 
@@ -67,6 +68,7 @@ def objs (L : Launch) (g : Nat) : Objs :=
 abbrev ind (p : Prop) [Decidable p] : Nat := if p then 1 else 0
 
 /-- The place of a site in the prologue: the prologue's events before it. -/
+@[expose]
 def Site.pro : Site → Nat
   | .elect => 0
   | .loadTopk | .loadExtra | .qWait | .leave _ => 1
@@ -75,6 +77,7 @@ def Site.pro : Site → Nat
 
 /-- A block's mbarrier events before a site: the ring's poll, the tile's poll, the tile's
 arrival. -/
+@[expose]
 def Site.stage : Site → Nat
   | .rawWait => 1
   | .coord0 _ | .coord1 _ | .coord2 _ | .coord3 _ | .gather _ | .rawArrive => 2
@@ -82,6 +85,7 @@ def Site.stage : Site → Nat
   | _ => 0
 
 /-- A block's coordinate reads before a site. -/
+@[expose]
 def Site.rdN : Site → Nat
   | .coord0 k => 4 * k.val
   | .coord1 k => 4 * k.val + 1
@@ -92,6 +96,7 @@ def Site.rdN : Site → Nat
   | _ => 0
 
 /-- A block's gathers before a site. -/
+@[expose]
 def Site.gN : Site → Nat
   | .coord0 k | .coord1 k | .coord2 k | .coord3 k => k.val - 1
   | .gather k => k.val
@@ -102,6 +107,7 @@ section
 variable (O : Objs)
 
 /-- The prologue's counts before place `j`. -/
+@[expose]
 def proCnt (j : Nat) : Cnt → Nat
   | .acq l => ind (l = O.qUt ∧ 2 ≤ j) + ind (l = O.last ∧ 3 ≤ j)
   | .elect => ind (1 ≤ j)
@@ -109,9 +115,11 @@ def proCnt (j : Nat) : Cnt → Nat
 
 /-- The uses of slot `b` of a ring of `S` among blocks before block `r` at stage `i`, counting
 block `r`'s from stage `k`. -/
+@[expose]
 def useAt (S b r i k : Nat) : Nat := ringUses S b r + ind (r % S = b ∧ k ≤ i)
 
 /-- The blocks' counts before stage `i`, read `rd` and gather `gs` of block `r`. -/
+@[expose]
 def loopCnt (r i rd gs : Nat) : Cnt → Nat
   | .acq l =>
     ind (l = O.ready 0) * useAt 4 0 r i 1 + ind (l = O.ready 1) * useAt 4 1 r i 1 +
@@ -129,6 +137,7 @@ def loopCnt (r i rd gs : Nat) : Cnt → Nat
 
 /-- **The counts at a place**: prologue place `j`, block `r` at stage `i` after `rd` reads and
 `gs` gathers, and the CTA barrier when `fin`. -/
+@[expose]
 def cntAt (j r i rd gs : Nat) (fin : Bool) (c : Cnt) : Nat :=
   proCnt O j c + loopCnt O r i rd gs c + if fin then ind (c = .bar 12) else 0
 end
@@ -136,10 +145,12 @@ end
 /-! ### The block loop -/
 
 /-- The blocks the two lengths give (none for a total below 64). -/
+@[expose]
 def rounds (l0 l1 : BitVec 64) : Nat :=
   if scmpi .lt .s (tot l0 l1) 64 then 0 else (nblk l0 l1).toNat
 
 /-- The loop registers are block `r`'s words. -/
+@[expose]
 def LoopOk (d : D) : Prop :=
   let R := rounds d.l0 d.l1
   let r := d.cnt.toNat
@@ -148,12 +159,14 @@ def LoopOk (d : D) : Prop :=
     d.neg = W ((2 ^ 32 - R + r) % 2 ^ 32)
 
 /-- A loop site. -/
+@[expose]
 def Site.inLoop : Site → Bool
   | .coordWait | .rawWait | .coord0 _ | .coord1 _ | .coord2 _ | .coord3 _ | .gather _
   | .rawArrive | .coordFree => true
   | _ => false
 
 /-- The role's place facts and counts at a state, before undefined behaviour. -/
+@[expose]
 def RefCore (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) : Prop :=
   match d.site with
   | .exit =>
@@ -166,10 +179,12 @@ def RefCore (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) : Prop :=
 
 /-- **The TMA warp's reference invariant**: before undefined behaviour, the place facts and
 counts. -/
+@[expose]
 def Ref (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) : Prop := n .ub = 0 → RefCore L g d n
 
 /-- **The sites' launch facts**: a length load's pointer is set, and the hand-back state is the
 idle code's first event. -/
+@[expose]
 def SiteOk (P : Params) (L : Launch) (g : Nat) (d : D) : Prop :=
   (d.site = .loadTopk → eqz64 (pw8 (P.topkLenBase.getD 0)) = false) ∧
     (d.site = .loadExtra → eqz64 (pw8 (P.extraTopkLenBase.getD 0)) = false) ∧

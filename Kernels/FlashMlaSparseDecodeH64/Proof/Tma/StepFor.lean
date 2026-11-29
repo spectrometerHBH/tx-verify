@@ -9,10 +9,10 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.StepsCoord
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.StepsElect
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.StepsLens
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.StepsLoop
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
-import Kernels.FlashMlaSparseDecodeH64.Gen.StepTma
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's strict steps
 

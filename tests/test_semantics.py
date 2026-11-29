@@ -239,7 +239,6 @@ def test_production_tensor_maps(production_validation):
 
 
 FLOW = {
-    "FlashMlaSparseDecodeH64": "v41_h64_no_split_plain",
     "TmlFa4Fwd": "full_p16_s1",
 }
 
@@ -338,7 +337,6 @@ def test_tmlfa4_local_loop_and_async_sites():
 
 
 CODE_TABLE = [
-    "FlashMlaSparseDecodeH64",
     "TmlFa4Fwd",
 ]
 # Kernels whose lookups are stated over the decoder cache (`Data/Decoded.lean`) instead of
@@ -346,7 +344,6 @@ CODE_TABLE = [
 CODE_OVER_DECODED = {"TmlFa4Fwd"}
 PRUNED_CODE_TABLE = {
     "TmlFa4Fwd",
-    "FlashMlaSparseDecodeH64",
 }
 
 

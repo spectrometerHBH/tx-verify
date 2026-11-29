@@ -7,10 +7,11 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Seg
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Machine
 public import Lemmas.Flow.Step.SiteCases
 public import Lemmas.Flow.Step.TcCpWs
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
-import Kernels.FlashMlaSparseDecodeH64.Gen.StepMma
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The landing at the first Q load
 

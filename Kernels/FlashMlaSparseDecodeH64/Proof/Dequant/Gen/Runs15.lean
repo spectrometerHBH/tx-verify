@@ -5,10 +5,10 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.CoreRules
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code6
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,63 +17,79 @@ noncomputable section
 
 /-! ## `dr3180`: pcs 3180–3186 -/
 
+@[expose]
 def dr3180_op3180 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 272, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3933] }
+@[expose]
 def dr3180_op3181 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3934], srcs := [PTX.Opnd.reg 3933, PTX.Opnd.imm 16] }
+@[expose]
 def dr3180_op3182 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 273, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3934] }
+@[expose]
 def dr3180_op3183 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3935], srcs := [PTX.Opnd.reg 3933, PTX.Opnd.imm 32] }
+@[expose]
 def dr3180_op3184 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 274, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3935] }
+@[expose]
 def dr3180_op3185 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3936], srcs := [PTX.Opnd.reg 3933, PTX.Opnd.imm 48] }
+@[expose]
 def dr3180_op3186 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 275, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3936] }
+@[expose]
 def dr3180_v3180 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3180_op3180 [3933] [V 3933])
+@[expose]
 def dr3180_v3181 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3180_op3181 [3933] [V 3933])
+@[expose]
 def dr3180_v3182 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3180_op3182 [3934] [dr3180_v3181 V])
+@[expose]
 def dr3180_v3183 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3180_op3183 [3933] [V 3933])
+@[expose]
 def dr3180_v3184 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3180_op3184 [3935] [dr3180_v3183 V])
+@[expose]
 def dr3180_v3185 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3180_op3185 [3933] [V 3933])
+@[expose]
 def dr3180_v3186 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3180_op3186 [3936] [dr3180_v3185 V])
 
 /-- The facts at pc 3180. -/
+@[expose]
 def dr3180_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (3933, V 3933)
 ]
 
 /-- The facts at pc 3187. -/
+@[expose]
 def dr3180_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (272, dr3180_v3180 V),
   (273, dr3180_v3182 V),
@@ -81,6 +97,7 @@ def dr3180_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (275, dr3180_v3186 V)
 ]
 
+@[expose]
 def dr3180_items0 : List XItem := [
   .fn dr3180_op3180 272 [3933] (coreF dr3180_op3180 [3933]),
   .fn dr3180_op3181 3934 [3933] (coreF dr3180_op3181 [3933]),
@@ -139,6 +156,7 @@ theorem dr3180_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `dr3180`: each piece's outcomes are no fault. -/
+@[expose]
 def dr3180_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (dr3180_facts0 V)) dr3180_items0
 

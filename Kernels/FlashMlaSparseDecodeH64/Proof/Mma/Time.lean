@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.RefNext
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Slots
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's local time
 
@@ -26,6 +26,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat}
 
 /-- The prologue's order (a loop site at its block place). -/
+@[expose]
 def Site.ord : Site → Nat
   | .elect => 0
   | .loadTopk | .leave _ => 1
@@ -43,6 +44,7 @@ def Site.ord : Site → Nat
 
 /-- A loop site's place in its block: its events before it up to the commit to `qk_done`, the
 wait on `so_ready` and its successors from the pad `mmaSo` on. -/
+@[expose]
 def Site.off : Site → Nat
   | .soWait => mmaSo
   | .soFence => mmaSo + 1
@@ -51,9 +53,11 @@ def Site.off : Site → Nat
   | s => s.idx
 
 /-- The local place of the CTA barrier: glued `endSlot`. -/
+@[expose]
 def endPlace : Nat := endSlot - mmaOrg
 
 /-- **The place of a state** in the role's order. -/
+@[expose]
 def place (d : D) : Nat :=
   match d.site with
   | .outBar => endPlace
@@ -61,9 +65,11 @@ def place (d : D) : Nat :=
   | s => if s.inLoop then mmaBlk0 + stride * d.cnt.toNat + s.off else s.ord
 
 /-- The largest place: the exit. -/
+@[expose]
 def top : Nat := endPlace + 1
 
 /-- **The local time of a state**: its place. -/
+@[expose]
 def time (d : D) : Nat := place d
 
 theorem idx_le (s : Site) : s.idx ≤ 29 := by

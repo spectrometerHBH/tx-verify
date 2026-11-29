@@ -178,7 +178,8 @@ theorem mma_exit_full (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all
     obtain ⟨site, l0, l1, neg, cnt, pha, par⟩ := d
     cases site <;> simp [Mma.EvK, Mma.PollEv, Mma.CommitEv, Mma.MmaEv] at hk' ⊢
     case leave i => exact hl' i rfl
-  have hR := mma_rounds hp hX hFw he hu hr hk hσ (by rw [hs]; decide) (by rw [hs]; decide)
+  have hR := mma_rounds hp hX hFw he hu hr hk hσ
+    (by rw [hs]; intro h; cases h) (by rw [hs]; intro h; cases h)
   rw [← hR]
   exact mma_exit_counts hp hX hFw he hu hr hk hσ hs
     ((state_count hσ .ub).symm.trans (state_ub hX hσ hx)) (take_noUb hX hx)

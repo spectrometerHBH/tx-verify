@@ -7,7 +7,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
 
-@[expose] public section
+public section
 
 /-! # The MMA warp: memory classification row
 
@@ -28,12 +28,14 @@ open PTX MbarRow
 noncomputable section
 
 /-- **Row `MemRow.Mma`**: a memory event of the MMA warp is a non-coherent read. -/
+@[expose]
 def MemRow.Mma (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event}, g < L.threads → X.get (g, k) = some e → MmaAt L g e.pc →
     MemRow.MemEvent e → ∃ a bs, e.kind = .nc a bs
 
 /-- **Row `MemRow.MmaFoot`**: a shared byte an MMA or copy of the MMA warp reads lies in a
 dequantized tile or the P tile of the issuing CTA. -/
+@[expose]
 def MemRow.MmaFoot (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event}, g < L.threads → X.get (g, k) = some e → MmaAt L g e.pc →
     ∀ {isB : Bool} {idx : Nat} {l : Loc}, X.MmaFootprint (g, k) isB idx l →
@@ -43,6 +45,7 @@ def MemRow.MmaFoot (_P : Params) (L : Launch) (X : Execution) : Prop :=
 /-- **Row `MemRow.MmaLoad`**: a tensor load of the MMA warp reads through the query map
 (`Pre.mapQBind`), and a shared byte it writes lies in the issuing CTA's stage-0 dequantized tile
 (the query tile). -/
+@[expose]
 def MemRow.MmaLoad (P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event}, g < L.threads → X.get (g, k) = some e → MmaAt L g e.pc →
     ∀ {a : Nat} {s : TensorCopy.Spec}, e.kind = .tensorIssue a s →

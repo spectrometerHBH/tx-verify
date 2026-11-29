@@ -138,7 +138,10 @@ theorem thread_prev (hp : Pre P L m) {dj σ : (thread P L g).D} {e : Event}
                   exact hT ⟨d3, by rw [hs1, hb3 hb]⟩
                 · have hl : d3.site = .leave (idleFirst P L g) := by
                     by_contra hne
-                    exact hb (by simp [subBack, hne])
+                    exact hb (by
+                      simp only [subBack]
+                      cases hs : d3.site <;> simp [hs] at hne ⊢
+                      exact hne)
                   have hel := tma_leave_elect (P := P) (L := L) (g := g) hd3 hl
                   exact thread_wg1_stepFor (wg1_inr_stepFor fun _ =>
                     (Tma.stepAt_elect hp d2 hel).stepFor e) ins hat hinv hc hf

@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.BarRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Index
 
-@[expose] public section
+public section
 
 /-! # The index lanes: named-barrier row
 
@@ -29,6 +29,7 @@ theorem index_sites : regionOk kernel.code 2332 2587 [(2585, .sync false)] = tru
 end BarRow
 
 /-- **Row `BarRow.Index`**: a barrier event of a lane of the role is `everyone_sync` at 2585. -/
+@[expose]
 def BarRow.Index (_P : Params) (L : Launch) (X : Execution) : Prop :=
   BarRow.EveryoneRow L X (IndexAt L) 2585
 

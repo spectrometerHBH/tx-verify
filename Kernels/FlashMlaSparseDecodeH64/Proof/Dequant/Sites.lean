@@ -1,11 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Contracts
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Lemmas.Flow.Roles
 public import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The sites of warpgroup 2 (the dequantizer)
 
@@ -31,15 +32,11 @@ region `Common/Sites.lean` names `dequant`, by evaluation of the decoded program
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant
 open PTX PTX.Flow
 
-inductive Site where
-  | smr | lenA | lenB | wq | wraw | wsv
-  | scale (r : Fin 4) | raw (r : Fin 4) (s : Fin 8) | store (r : Fin 4) (s : Fin 8)
-  | fpx | arrD | arrF | bar | exit
-  deriving DecidableEq
-
 /-- The first raw load of row `r`. -/
+@[expose]
 def rowBase (r : Nat) : Nat := 2729 + 225 * r
 
+@[expose]
 def Site.pc : Site → Nat
   | .smr => 2606 | .lenA => 2620 | .lenB => 2630 | .wq => 2644 | .wraw => 2677 | .wsv => 2684
   | .scale r => rowBase r.val - 34
@@ -49,17 +46,20 @@ def Site.pc : Site → Nat
   | .fpx => 3595 | .arrD => 3597 | .arrF => 3599 | .bar => 3610 | .exit => 3611
 
 /-- A row's sites in program order. -/
+@[expose]
 def rowSites (r : Fin 4) : List Site :=
   [.scale r, .raw r 0, .raw r 1, .store r 0, .raw r 2, .store r 1, .raw r 3, .store r 2,
     .raw r 4, .store r 3, .raw r 5, .store r 4, .raw r 6, .store r 5, .raw r 7, .store r 6,
     .store r 7]
 
 /-- Every site, in program order. -/
+@[expose]
 def allSites : List Site :=
   [Site.smr, Site.lenA, Site.lenB, Site.wq, Site.wraw, Site.wsv] ++
     (List.finRange 4).flatMap rowSites ++ [Site.fpx, Site.arrD, Site.arrF, Site.bar, Site.exit]
 
 /-- The role's region (the region `Common/Sites.lean` names `dequant`). -/
+@[expose]
 def region : RoleDecl := ⟨[(2606, 3612)], [3611]⟩
 
 /-- **The sites are the region's event instructions**, in program order. -/

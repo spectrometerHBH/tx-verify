@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.GatherRows
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Reads
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 
-@[expose] public section
+public section
 
 /-! # The slot a gather row names
 
@@ -22,6 +22,7 @@ noncomputable section
 
 /-- **A row word of a block's slot**: `-1`, or the physical row of the slot, which is selected;
 and the word of a selected slot is its row. -/
+@[expose]
 def SlotRowWord (P : Params) (e q : Nat) (extra : Bool) (pos : Nat) (y : Int) : Prop :=
   (y = -1 ∨ (slotValid P e q extra pos ∧ y = (slotRow P e q extra pos : Int))) ∧
     (slotValid P e q extra pos → y = (slotRow P e q extra pos : Int))
@@ -29,6 +30,7 @@ def SlotRowWord (P : Params) (e q : Nat) (extra : Bool) (pos : Nat) (y : Int) : 
 /-- **The slot of every gather row**: gather `q` of block `r` has column origin `0`, the map of the
 block's cache, and four row words, row `i` of which is `-1` or the row of the selected slot at
 position `4 q + i` of the block. -/
+@[expose]
 def GatherSlot (P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k pc a : Nat} {s : TensorCopy.Spec}, X.get (g, k) = some ⟨pc, .tensorIssue a s⟩ →
     MbarRow.TmaAt L g pc → ∃ q < 16, ∃ r, pc = gatherPc q ∧

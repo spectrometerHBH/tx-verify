@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Sites
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.Sites
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 
-@[expose] public section
+public section
 
 /-! # The control registers of warpgroup 0
 
@@ -24,6 +24,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control
 open PTX
 
 /-- The data registers of warpgroup 0 (ranges of register ids). -/
+@[expose]
 def dataRanges : List (Nat × Nat) :=
   [(77, 109), (119, 120), (138, 138), (155, 185), (467, 467), (479, 482), (932, 932), (950, 950),
    (1002, 1111), (1114, 1262), (1264, 1391), (1393, 1520), (1522, 1649), (1651, 1716),
@@ -35,13 +36,17 @@ def dataRanges : List (Nat × Nat) :=
 /-- The sink word `%r2422` (id 2880): `-inf` from the start-up (pc 101) until the sink's load at
 pc 156 can overwrite it (pc 157). Up to there the control machine states it, so the data machine
 starts its chain with it; later it is a data register (the loop carries it). -/
+@[expose]
 def sinkReg : Nat := 2880
+@[expose]
 def sinkPc : Nat := 156
 
 /-- A control register: not a data register. -/
+@[expose]
 def ctl (r : Nat) : Bool := !dataRanges.any fun (a, b) => Nat.ble a r && Nat.ble r b
 
 /-- The control registers live at program counter `pc`. -/
+@[expose]
 noncomputable def ctlLive (pc : Nat) : List Nat :=
   (PTX.Kernels.FlashMlaSparseDecodeH64.Flow.live pc).filter fun r =>
     ctl r || (r == sinkReg && Nat.blt pc sinkPc)

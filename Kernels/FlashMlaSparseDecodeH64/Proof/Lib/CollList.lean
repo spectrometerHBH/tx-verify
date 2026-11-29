@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-@[expose] public section
+public section
 
 /-! # The warp collectives of a warp, in order
 
@@ -13,6 +13,7 @@ of collectives a state at pc `pc` has made is `ncW w pc`, the list's entries bel
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 
 /-- **The pcs of warp `w`'s warp collectives**, in order. -/
+@[expose]
 def collList (w : Nat) : List Nat :=
   if w = 0 then [6, 9, 16, 31, 1350, 1507, 1664, 1822]
   else if w = 1 then [6, 9, 1350, 1507, 1664, 1822]
@@ -22,6 +23,7 @@ def collList (w : Nat) : List Nat :=
   else [6, 9]
 
 /-- The collectives of warp `w` before pc `pc`. -/
+@[expose]
 def ncW (w pc : Nat) : Nat := ((collList w).filter (· < pc)).length
 
 theorem collList_sorted (w : Nat) : (collList w).Pairwise (· < ·) := by

@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Lemmas.Flow.Regs
 
-@[expose] public section
+public section
 
 /-! # The startup's read-back of the allocated address reads `0`
 
@@ -25,6 +25,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 open PTX PTX.Proof
 
 /-- **Row `AllocRead`**: the read at pc 92 of every launched lane reads the bytes of `b32 0`. -/
+@[expose]
 def AllocRead (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {a : Acc} {bs : List (Option Byte)}, g < L.threads →
     X.get (g, k) = some ⟨92, .rd a bs⟩ → bs = (b32 0).toBytes.map some

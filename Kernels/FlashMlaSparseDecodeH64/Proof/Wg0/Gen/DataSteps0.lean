@@ -7,6 +7,8 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Kinds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.DataSites2
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Setup
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Arr
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
 
 public section
 

@@ -15,7 +15,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The collectives of warp 6
 
@@ -32,6 +32,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {x : Nat}
 
 /-- The lanes of warp 6. -/
+@[expose]
 def IdleLane (L : Launch) (y : Nat) : Prop := y < L.threads ∧ warpOf L y = 6
 
 theorem collList_six : collList 6 = [6, 9, 1843] := by decide
@@ -45,6 +46,7 @@ theorem ncW_idle (pc : Nat) : ncW 6 pc =
   all_goals simp_all
 
 /-- The slots of warp 6's collectives: the startup's, then the head's shuffle. -/
+@[expose]
 def idleSlot (n : Nat) : Nat := if n < 2 then (([6, 9] : List Nat)[n]?).getD 0 + 2 else 101
 
 /-- **A state of a lane of warp 6** is a startup state before its hand-over, a state of the
@@ -353,6 +355,7 @@ theorem idw_last (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X)
     exact absurd (lt_of_le_of_lt h3 (collPcs_lt _ (collAt_iff.mp hc))) (by norm_num)
 
 /-- **The collectives of the lanes of warp 6.** -/
+@[expose]
 def idleCls (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X) (hFw : Follow P L X)
     (hub : ¬ HasUb X) : CollCls P L X (IdleLane L) (collS P L) where
   cn n := ([6, 9, 1843] : List Nat)[n]?

@@ -9,7 +9,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Arith
 public import Lemmas.Flow.CodeU
 public import Lemmas.Flow.Arith32Wide
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0 as a control machine
 
@@ -118,11 +118,14 @@ abbrev stRow (L : Launch) (g : Nat) : BitVec 64 :=
 abbrev stQuad (L : Launch) (g : Nat) : BitVec 64 := mulWide .u (stRow L g) 2
 /-- The unswizzled byte of the thread's staging chunk `k` (`%rd125`, `%rd128`, ..., `%rd146`): the
 shared base, the row's offset, the region's `65536` and the chunk's 16 bytes. -/
+@[expose]
 def stP (L : Launch) (g : Nat) (k : Nat) : Nat :=
   L.sharedBase + (stQuad L g).toNat + (65536 + 16 * k)
 /-- The swizzle's mask of chunk `k` (`(address / 8) & 112`, pcs 115–116, ...). -/
+@[expose]
 def stM (L : Launch) (g : Nat) (k : Nat) : Nat := stP L g k / 8 &&& 112
 /-- The swizzled byte of chunk `k`: the byte of the staging pointer `%rd3 + k`. -/
+@[expose]
 def stW (L : Launch) (g : Nat) (k : Nat) : Nat := stM L g k ^^^ stP L g k
 /-- A generic pointer to byte `x` of the thread's CTA's shared memory. -/
 abbrev shP (L : Launch) (g : Nat) (x : Nat) : Value :=
@@ -149,6 +152,7 @@ abbrev nps (sl ps : BitVec 64) : BitVec 64 := sel (psc sl ps) (i16 1) (i16 0)
 
 /-- The loop's registers after a block: the counters advance, and the rings unless the block is
 the last (`%r2426 = 0`, pc 1123). -/
+@[expose]
 def advance (d : D) : D :=
   let d1 : D := { d with cnt := addi d.cnt 1, bi := addi d.bi 1 }
   if scmpi .eq .b d.cnt 0 then d1
@@ -161,23 +165,27 @@ section
 variable (P : Params) (L : Launch) (g : Nat) (w : BitVec 64)
 
 /-- The end of the warpgroup (pcs 1836–1837): warp 0 deallocates, the others return. -/
+@[expose]
 def finish (d : D) : D :=
   if scmpi .ne .b w 0 then { d with site := .exit } else { d with site := .dealloc }
 
 /-- After the block loop's set-up (pcs 201–255): the epilogue when there is no block, else the
 first block with the rings at zero. -/
+@[expose]
 def loopEntry (d : D) : D :=
   if scmpi .lt .s (r15 d.l0 d.l1) 64 then { d with site := .ebar0, sl := i32 0, ps := i16 0 }
   else { d with site := .bar0, cnt := sub32 (i32 1) (nblk d.l0 d.l1), bi := i32 1,
                 vs := i32 0, pv := i16 0, sl := i32 0, ps := i16 0 }
 
 /-- After the first length: the second length's load if its pointer is set, else the bulk wait. -/
+@[expose]
 def afterA (d : D) : D :=
   if eqz64 (pw8 (P.extraTopkLenBase.getD 0)) then { d with site := .bwait, l1 := pw P.extra_topk }
   else { d with site := .lenB }
 
 /-- After the sink (pcs 158–165): the end for a CTA beyond the batch, else the length loads the
 set pointers ask for. -/
+@[expose]
 def afterSink (d : D) : D :=
   if scmp .ge .s (r2W L g) (pw P.b) then finish w d
   else if eqz64 (pw8 (P.topkLenBase.getD 0)) then afterA P { d with l0 := pw P.topk }
@@ -185,28 +193,34 @@ def afterSink (d : D) : D :=
 
 /-- After `setmaxnreg` (pcs 146–153): the sink's load when its pointer is set and the head is
 below the heads. -/
+@[expose]
 def afterSmr (d : D) : D :=
   if eqz64 (pw8 (P.sinkBase.getD 0)) || scmp .ge .s (r10W L g) (pw 64) then afterSink P L g w d
   else { d with site := .sink }
 
 /-- The next chunk of the output after chunk `k`. -/
+@[expose]
 def nextChunk (k : Fin 4) (d : D) : D :=
   { d with site := [.old 1, .old 2, .old 3, .commit].getD k.val .commit }
 
 /-- After an output chunk's named barrier: warps 2 and 3 go on, warps 0 and 1 elect. -/
+@[expose]
 def afterObar (k : Fin 4) (d : D) : D :=
   if scmpi .gt .s w 1 then nextChunk k d else { d with site := .oel k }
 
 /-- After the epilogue's row-sum read: the LSE store unless the head is beyond the heads. -/
+@[expose]
 def afterEld (d : D) : D :=
   if scmp .ge .s (r5W L g) (pw 64) then { d with site := .wsv } else { d with site := .lse }
 end
 
 /-- The next element of a vector access of `n` elements, or the site after it. -/
+@[expose]
 def elemNext (d : D) (n : Nat) (s : Site) : D :=
   if d.el + 1 < n then { d with el := d.el + 1 } else { d with site := s, el := 0 }
 
 /-- A length load: a 32-bit word continues, another value stops the machine. -/
+@[expose]
 def ncWord (e : Event) (f : BitVec 64 → D) : Option (Option D) :=
   match e.kind with
   | .nc _ bs =>
@@ -217,18 +231,21 @@ def ncWord (e : Event) (f : BitVec 64 → D) : Option (Option D) :=
   | _ => none
 
 /-- A data read: any payload continues. -/
+@[expose]
 def dataRd (e : Event) (d : D) : Option (Option D) :=
   match e.kind with
   | .nc _ _ | .rd _ _ => some (some d)
   | _ => none
 
 /-- A poll: on success the next site, else the poll again. -/
+@[expose]
 def poll (e : Event) (d : D) (s : Site) : Option (Option D) :=
   match e.kind with
   | .wait _ _ ok _ _ => some (some (if ok then { d with site := s } else d))
   | _ => none
 
 /-- A Tensor Memory load: any words continue. -/
+@[expose]
 def tcLoad (e : Event) (d : D) (s : Site) : Option (Option D) :=
   match e.kind with
   | .tc (.ld ..) => some (some { d with site := s })
@@ -236,10 +253,12 @@ def tcLoad (e : Event) (d : D) (s : Site) : Option (Option D) :=
 
 /-- After the P stores of the block: the rescale arm unless the block is the first or the vote
 is false (pcs 708–710). -/
+@[expose]
 def afterOst (d : D) : Site :=
   if scmpi .eq .b d.bi 1 || !d.vt then .fpx else .rsf
 
 /-- **The successor after event `e`.** -/
+@[expose]
 def succ (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) (d : D) (e : Event) :
     Option (Option D) :=
   match d.site with
@@ -315,6 +334,7 @@ def succ (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) (d : D) (e : Event)
   | .exit => none
 
 /-- The number of elements of a site's access. -/
+@[expose]
 def elems : Site → Nat
   | .pld _ => 2
   | .ost _ | .ost2 _ _ => 4
@@ -326,6 +346,7 @@ section
 variable (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) (d : D)
 
 /-- The launch's and the startup's registers. -/
+@[expose]
 def valuesLaunch : List (Nat × Value) :=
   [(459, w32 (BitVec.ofNat 64 (ctaidX L g))), (460, w32 (r2W L g)), (461, w32 (tw L g)),
    (463, w32 (r5W L g)), (465, w32 w), (466, w32 (r8W L g)),
@@ -334,12 +355,14 @@ def valuesLaunch : List (Nat × Value) :=
 /-- The registers that read the lengths or the vote: the words (`%r2423`, `%r2424`), the first
 padded (`%r12`), the padded total (`%r15`), the vote (`%p1`) and its negation (`%p110`), the
 no-block test (`%p74`). -/
+@[expose]
 def valuesLen : List (Nat × Value) :=
   [(2881, w32 d.l0), (2882, w32 d.l1), (470, w32 (pad d.l0)), (473, w32 (r15 d.l0 d.l1)),
    (1, .pred d.vt), (110, .pred (!d.vt)), (74, .pred (scmpi .lt .s (r15 d.l0 d.l1) 64))]
 
 /-- The set-up's registers: parameter pointers and their tests, the exchange and P-tile
 addresses, the named-barrier word, the TMA stores' sources and coordinates. -/
+@[expose]
 def valuesSetup : List (Nat × Value) :=
   [(469, w32 (shl w 1)), (2880, w32 (BitVec.ofNat 64 4286578688)),
    (940, w32 (sbw L)), (981, w32 (sbw L)), (938, w32 (addi (sbw L) 222768)),
@@ -380,6 +403,7 @@ def valuesSetup : List (Nat × Value) :=
 
 /-- The constants moved into registers before an event: barrier ids and counts, the polls'
 suspend bound, Tensor Memory columns, the elections' masks and flags, the TMA coordinates. -/
+@[expose]
 def valuesConst : List (Nat × Value) :=
   [(972, w32 (i32 9)), (973, w32 (i32 128)), (997, w32 (i32 64)), (998, w32 (i32 9)),
    (999, w32 (i32 128)), (1725, w32 (i32 9)), (1726, w32 (i32 128)), (1906, w32 (i32 9)),
@@ -396,6 +420,7 @@ def valuesConst : List (Nat × Value) :=
    (2419, w32 (i32 0)), (2420, w32 (i32 (-1))), (2423, w32 (i32 0))]
 
 /-- The block loop's registers. -/
+@[expose]
 def valuesLoop : List (Nat × Value) :=
   [(2883, w32 d.bi), (2884, w32 d.cnt), (2952, w32 d.vs), (2953, w32 d.sl),
    (451, .bits 16 d.pv), (452, .bits 16 d.ps),
@@ -412,6 +437,7 @@ def valuesLoop : List (Nat × Value) :=
 (925–930), the base word and its generic pointer (3110, 3111), the row's offset and its pointer
 (3112, 3113), and per chunk `k` its unswizzled pointer, eighth and mask (`3114 + 3 k`, `+ 1`,
 `+ 2`). -/
+@[expose]
 def valuesStage : List (Nat × Value) :=
   [(2992, shP L g (stW L g 0)), (2993, shP L g (stW L g 1)), (2994, shP L g (stW L g 2)),
    (2995, shP L g (stW L g 3)), (2996, shP L g (stW L g 4)), (2997, shP L g (stW L g 5)),
@@ -438,11 +464,13 @@ def valuesStage : List (Nat × Value) :=
    (3137, .bits 64 (BitVec.ofNat 64 (stM L g 7)))]
 
 /-- **The value table.** -/
+@[expose]
 def values : List (Nat × Value) :=
   valuesLen d ++ valuesLoop L w d ++ valuesConst ++ valuesSetup P L g w ++ valuesLaunch L g w ++
     valuesStage L g
 
 /-- The value of register `r` at state `d`. -/
+@[expose]
 def valueOf (r : Nat) : Value := ((values P L g w d).lookup r).getD (.pred false)
 
 /-- The facts at state `d`: the control registers live at its pc. -/
@@ -450,13 +478,14 @@ abbrev facts : List (Nat × Value) := factsFrom (ctlLive d.site.pc) (valueOf P L
 end
 
 /-- The element sub-step and the accumulator of a vector access. -/
+@[expose]
 def D.acc (d : D) : List Value := if d.el = 0 then [] else
   match d.site with
   | .pld _ => [d.a0]
   | _ => []
 
 /-- **Warpgroup 0 as a control machine** (for the warp word `w`). -/
-@[reducible] def code (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
+@[expose, reducible] def code (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := { site := .smr }

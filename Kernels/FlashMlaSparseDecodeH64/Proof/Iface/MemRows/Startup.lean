@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Startup
 
-@[expose] public section
+public section
 
 /-! # The startup: memory classification row
 
@@ -24,6 +24,7 @@ noncomputable section
 
 /-- **Row `MemRow.Startup`**: a memory event of the startup is warp 0's store of four bytes at
 `Region.tmemWord`, or warp 0's read of the same four bytes at pc 92. -/
+@[expose]
 def MemRow.Startup (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event}, g < L.threads → X.get (g, k) = some e → StartupAt e.pc →
     MemRow.MemEvent e → warp L g = 0 ∧

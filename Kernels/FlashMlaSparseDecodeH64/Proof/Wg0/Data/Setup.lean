@@ -8,6 +8,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.GenRules
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Loop.StepsSetup
 public import Lemmas.Flow.BranchU
 public import Tactics.KernelRfl
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
 
 public section
 

@@ -3,10 +3,10 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CtlSteps
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
-import Kernels.FlashMlaSparseDecodeH64.Gen.StepTma
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The landing at a block's first gather
 

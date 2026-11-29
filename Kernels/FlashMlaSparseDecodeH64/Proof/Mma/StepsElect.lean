@@ -3,10 +3,11 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ParamLoad
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.SegQ
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
-import Kernels.FlashMlaSparseDecodeH64.Gen.StepMma
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's obligation at the election
 
@@ -52,19 +53,23 @@ theorem lead_params (hp : Pre P L m) (neg cnt pha par : BitVec 64) :
       (valueOf P L g ⟨.elect, pw P.topk, pw P.extra_topk, neg, cnt, pha, par⟩) :=
     mem_factsFrom (r := 2990) (by decide)
   refine ⟨_, (seg_ldParam0 (g := g) (pc := 1861) (w := 64) (off := 80) (d := 3004)
-    (x := P.topkLenBase.getD 0) (ty := .int .b 64) hp (by rw [Flow.code_1861]; rfl)
+    (x := P.topkLenBase.getD 0) (ty := .int .b 64) hp
+      (by rw [show kernel.code[1861]? = _ from Flow.code_1861]; rfl)
     (by simp [p0fields]) h0 (by fact_free) (by decide) (by decide) (by decide) (by decide)
     (by decide) rfl rfl).comp ((seg_ldParam0 (g := g) (pc := 1862) (w := 32) (off := 40)
-    (d := 2957) (x := P.topk) (ty := .int .b 32) hp (by rw [Flow.code_1862]; rfl)
+    (d := 2957) (x := P.topk) (ty := .int .b 32) hp
+      (by rw [show kernel.code[1862]? = _ from Flow.code_1862]; rfl)
     (by simp [p0fields]) (List.mem_cons_of_mem _ h0) (fresh_cons (by decide) (by fact_free))
     (by decide) (by decide) (by decide) (by decide) (by decide) rfl rfl).comp
     ((seg_ldParam0 (g := g) (pc := 1863) (w := 64) (off := 144) (d := 3005)
-    (x := P.extraTopkLenBase.getD 0) (ty := .int .b 64) hp (by rw [Flow.code_1863]; rfl)
+    (x := P.extraTopkLenBase.getD 0) (ty := .int .b 64) hp
+      (by rw [show kernel.code[1863]? = _ from Flow.code_1863]; rfl)
     (by simp [p0fields]) (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ h0))
     (fresh_cons (by decide) (fresh_cons (by decide) (by fact_free)))
     (by decide) (by decide) (by decide) (by decide) (by decide) rfl rfl).comp
     ((seg_ldParam0 (g := g) (pc := 1864) (w := 32) (off := 120) (d := 2958)
-    (x := P.extra_topk) (ty := .int .b 32) hp (by rw [Flow.code_1864]; rfl)
+    (x := P.extra_topk) (ty := .int .b 32) hp
+      (by rw [show kernel.code[1864]? = _ from Flow.code_1864]; rfl)
     (by simp [p0fields])
     (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ h0)))
     (fresh_cons (by decide) (fresh_cons (by decide) (fresh_cons (by decide) (by fact_free))))
@@ -109,7 +114,8 @@ theorem lead_b (hp : Pre P L m) (l0 l1 neg cnt pha par : BitVec 64) (ld : Nat) :
     (valueOf P L g ⟨.elect, l0, l1, neg, cnt, pha, par⟩)) ?_ ⟨1, ?_⟩
   · seg_auto using mma_seg
   · exact seg_ldParam0 (g := g) (pc := 1858) (w := 32) (off := 0) (d := 795) (x := P.b)
-      (ty := .int .b 32) hp (by rw [Flow.code_1858]; rfl) (by simp [p0fields])
+      (ty := .int .b 32) hp
+      (by rw [show kernel.code[1858]? = _ from Flow.code_1858]; rfl) (by simp [p0fields])
       (mem_factsFrom (r := 2991) (by decide)) (by fact_free) (by decide) (by decide)
       (by decide) (by decide) (by decide) rfl rfl
 

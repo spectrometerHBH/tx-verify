@@ -5,7 +5,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumFrame
 
-@[expose] public section
+public section
 
 /-! # The low half's words along the peer packs
 
@@ -49,6 +49,7 @@ theorem w0c_lo_mvm : ∀ r ∈ loRegs,
     (by simp only [mask_facts4, List.map_cons, List.map_nil]; decide) hr
 
 /-- The words of the low half from `2890` on, kept by the peer pack `0`. -/
+@[expose]
 def w0KeepLo0 : List Nat := List.range' 2890 28
 
 theorem w0c_lo_pst0 : ∀ r ∈ w0KeepLo0,
@@ -59,6 +60,7 @@ theorem w0c_lo_pst0 : ∀ r ∈ w0KeepLo0,
     (by simp only [pk394_facts1, List.map_cons, List.map_nil]; decide) hr
 
 /-- The words of the low half from `2894` on, kept by the peer pack `1`. -/
+@[expose]
 def w0KeepLo1 : List Nat := List.range' 2894 24
 
 theorem w0c_lo_pst1 : ∀ r ∈ w0KeepLo1,
@@ -69,6 +71,7 @@ theorem w0c_lo_pst1 : ∀ r ∈ w0KeepLo1,
     (by simp only [pk404_facts1, List.map_cons, List.map_nil]; decide) hr
 
 /-- The words of the low half from `2898` on, kept by the peer pack `2`. -/
+@[expose]
 def w0KeepLo2 : List Nat := List.range' 2898 20
 
 theorem w0c_lo_pst2 : ∀ r ∈ w0KeepLo2,
@@ -79,6 +82,7 @@ theorem w0c_lo_pst2 : ∀ r ∈ w0KeepLo2,
     (by simp only [pk414_facts1, List.map_cons, List.map_nil]; decide) hr
 
 /-- The words of the low half from `2902` on, kept by the peer pack `3`. -/
+@[expose]
 def w0KeepLo3 : List Nat := List.range' 2902 16
 
 theorem w0c_lo_pst3 : ∀ r ∈ w0KeepLo3,
@@ -89,6 +93,7 @@ theorem w0c_lo_pst3 : ∀ r ∈ w0KeepLo3,
     (by simp only [pk424_facts1, List.map_cons, List.map_nil]; decide) hr
 
 /-- The words of the low half from `2906` on, kept by the peer pack `4`. -/
+@[expose]
 def w0KeepLo4 : List Nat := List.range' 2906 12
 
 theorem w0c_lo_pst4 : ∀ r ∈ w0KeepLo4,
@@ -99,6 +104,7 @@ theorem w0c_lo_pst4 : ∀ r ∈ w0KeepLo4,
     (by simp only [pk434_facts1, List.map_cons, List.map_nil]; decide) hr
 
 /-- The words of the low half from `2910` on, kept by the peer pack `5`. -/
+@[expose]
 def w0KeepLo5 : List Nat := List.range' 2910 8
 
 theorem w0c_lo_pst5 : ∀ r ∈ w0KeepLo5,
@@ -109,6 +115,7 @@ theorem w0c_lo_pst5 : ∀ r ∈ w0KeepLo5,
     (by simp only [pk444_facts1, List.map_cons, List.map_nil]; decide) hr
 
 /-- The words of the low half from `2914` on, kept by the peer pack `6`. -/
+@[expose]
 def w0KeepLo6 : List Nat := List.range' 2914 4
 
 theorem w0c_lo_pst6 : ∀ r ∈ w0KeepLo6,

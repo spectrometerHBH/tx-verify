@@ -19,7 +19,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Writers
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvAVal
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvBSlot
 
-@[expose] public section
+public section
 
 /-! # The chain of a block is the sum of the blocks' weighted values
 
@@ -42,6 +42,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0}
 
 /-- **The epilogue reads of the lanes of a pair**: each has a read at pc 1157 with all of the
 CTA's blocks finished. -/
+@[expose]
 def PairEpi (P : Params) (L : Launch) (X : Execution) (g : Nat) : Prop :=
   ∀ y, (y = g ∨ y = w0Partner L g) → ∃ K e1, X.get (y, K) = some e1 ∧ e1.pc = 1157 ∧
     (w0Fin ((X.tr y).take K)).1.length = blocksOf P L (g / L.block)

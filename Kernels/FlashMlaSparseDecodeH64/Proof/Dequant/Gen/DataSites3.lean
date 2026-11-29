@@ -19,6 +19,8 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.ScaleWords
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.GenRules
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RulesFrame
 public import Tactics.KernelRfl
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code6
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
 public section
 

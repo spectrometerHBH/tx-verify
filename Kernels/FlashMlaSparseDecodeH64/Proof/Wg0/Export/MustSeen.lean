@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PrevPc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.ValidSnoc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 
-@[expose] public section
+public section
 
 /-! # What a block has read before an event of its body
 
@@ -21,10 +21,12 @@ open PTX PTX.Proof PTX.Flow MbarRow
 noncomputable section
 
 /-- The groups of the peer pairs `0` to `n - 1`. -/
+@[expose]
 def w0PldGroups (n : Nat) : List (List Nat) := (List.range n).map fun i => [477 + 5 * i]
 
 /-- The groups of pcs a block has behind an event at the body pc `p`: each group has an event of
 the block at one of its pcs. -/
+@[expose]
 def w0Must (p : Nat) : List (List Nat) :=
   if p = 278 then [[278]] else if p = 280 then [[278], [280]]
   else if p = 283 then [[283]] else if p = 285 then [[283], [285]]

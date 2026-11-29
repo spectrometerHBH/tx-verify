@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.Chunk
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.ScaleVals
 public import Lemmas.Flow.DataOver
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2 as a data machine
 
@@ -35,11 +35,13 @@ open Classical
 noncomputable section
 
 /-- Every scale byte of the row is below 255 (no NaN scale). -/
+@[expose]
 def ScOk (sc : Nat) : Prop := ∀ i < 16, byteAt sc i < 255
 
 theorem scOk_zero : ScOk 0 := fun i _ => by simp [byteAt]
 
 /-- A raw word: valid e4m3 bytes, 64 bits. -/
+@[expose]
 def WordOk (x : Nat) : Prop := RawOk x ∧ x < 2 ^ 64
 
 theorem wordOk_zero : WordOk 0 := ⟨fun i _ => by simp [byteAt], by norm_num⟩
@@ -53,14 +55,17 @@ structure D where
   wsOk : ∀ i, WordOk (ws i)
 
 /-- The bits of a loaded value of `n` bits. -/
+@[expose]
 def wordOf (n : Nat) : Value → Option Nat
   | .bits m x => if m = n ∧ x.toNat < 2 ^ n then some x.toNat else none
   | _ => none
 
 /-- The value a load's bytes rebuild to (as the control machine reads it). -/
+@[expose]
 def loadVal (bs : List (Option Byte)) : Value := (rebuild 3 bs).toOption.getD (.pred false)
 
 /-- The scale word of four loaded elements, if each is a 32-bit word and the bytes are valid. -/
+@[expose]
 def scaleOf : List Value → Option {sc // ScOk sc}
   | [v0, v1, v2, v3] =>
     match wordOf 32 v0, wordOf 32 v1, wordOf 32 v2, wordOf 32 v3 with
@@ -70,6 +75,7 @@ def scaleOf : List Value → Option {sc // ScOk sc}
   | _ => none
 
 /-- The raw word of a load, if it is a 64-bit word of valid bytes. -/
+@[expose]
 def rawOf (v : Value) : Option {x // WordOk x} :=
   match wordOf 64 v with
   | some x => if h : WordOk x then some ⟨x, h⟩ else none
@@ -82,6 +88,7 @@ theorem update_ok {ws : Nat → Nat} (h : ∀ i, WordOk (ws i)) (s : Nat) (x : {
   · rw [Function.update_of_ne e]; exact h i
 
 /-- The data after the control step to `c'` on event `e` (`none`: no longer followed). -/
+@[expose]
 def dataNext (d : D) (c' : Control.D) (e : Event) : Option D :=
   match d.c.site, e.kind with
   | .scale _, .rd _ bs =>
@@ -104,6 +111,7 @@ theorem dataNext_c {d : D} {c' : Control.D} {e : Event} {d' : D}
   · cases h; rfl
 
 /-- **The successor**: the control successor, with the data. -/
+@[expose]
 def succ (P : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   match Control.succ P L g d.c e with
   | none => none
@@ -113,16 +121,21 @@ def succ (P : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Optio
 /-! ### The data facts -/
 
 /-- The first scale halfword register of row `r` (`%rs214` for row 0). -/
+@[expose]
 def scBase (r : Nat) : Nat := 353 + 24 * r
 /-- The halfword registers of raw word `s` of row `r`. -/
+@[expose]
 def halfReg (r s k : Nat) : Nat := 192 + 40 * r + 5 * s + k
 /-- The register of raw word `s` of row `r`. -/
+@[expose]
 def rawReg (r s : Nat) : Nat :=
   if s = 0 then 3837 + 48 * r else if s = 1 then 3841 + 48 * r else 3847 + 6 * (s - 2) + 48 * r
 /-- The chunk register of step `s` of row `r`. -/
+@[expose]
 def chunkReg (r s : Nat) : Nat := 4039 + 8 * r + s
 
 /-- The halfword facts of a raw word. -/
+@[expose]
 def halfFacts (r s w : Nat) : List (Nat × Value) :=
   [(halfReg r s 0, bits16 (byteAt w 0 + 256 * byteAt w 1)),
     (halfReg r s 1, bits16 (byteAt w 2 + 256 * byteAt w 3)),
@@ -130,17 +143,21 @@ def halfFacts (r s w : Nat) : List (Nat × Value) :=
     (halfReg r s 3, bits16 (byteAt w 6 + 256 * byteAt w 7))]
 
 /-- The lane's selector of the scale byte (`%p134`: lanes `4–7` of eight take the odd byte). -/
+@[expose]
 def hiSel (L : Launch) (g : Nat) : Bool := scmpi .gt .u (Control.r55W L g) 3
 
 /-- The scale byte step `s` of a lane multiplies by. -/
+@[expose]
 def selByte (L : Launch) (g : Nat) (sc s : Nat) : Nat :=
   if hiSel L g then byteAt sc (2 * s + 1) else byteAt sc (2 * s)
 
 /-- The chunk a lane stores at step `s` of a row. -/
+@[expose]
 def chunkVal (L : Launch) (g : Nat) (d : D) (s : Nat) : Value :=
   dequantChunk (d.ws s) (selByte L g d.sc s)
 
 /-- **The data facts** of a state, by site. -/
+@[expose]
 def dF (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   match d.c.site with
   | .raw r s =>
@@ -154,7 +171,7 @@ def dF (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   | _ => []
 
 /-- **Warpgroup 2 as a data machine** (for the warp word `w`, not read). -/
-@[reducible] def code (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
+@[expose, reducible] def code (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := ⟨(Control.code P L g w).init, 0, fun _ => 0, scOk_zero, fun _ => wordOk_zero⟩

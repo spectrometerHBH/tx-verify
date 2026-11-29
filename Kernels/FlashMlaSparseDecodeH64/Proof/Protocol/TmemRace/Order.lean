@@ -9,7 +9,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.CpOnce
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
 public import Lemmas.Tcgen05.TcProgramOrder
 
-@[expose] public section
+public section
 
 /-! # Tensor Memory writes and MMA reads are ordered, given the PV/rescale order
 
@@ -38,6 +38,7 @@ namespace TmRace
 /-- **The PV/rescale order**: a PV MMA (D below column 256) and a `32x32b` store of one CTA are
 ordered: the store completes before the MMA is issued, or the MMA's completion is observed
 before the store. -/
+@[expose]
 def PvStoreOrder (L : Launch) (X : Execution) : Prop :=
   ∀ (x y : EvId) (pc pc' b : Nat) (s : TcMma.OperandSpec) (acc : Bool) (mask : List Nat) (a : Nat)
     (vals : List Value), X.get x = some ⟨pc, .tc (.mma b s acc mask)⟩ → b < 256 →

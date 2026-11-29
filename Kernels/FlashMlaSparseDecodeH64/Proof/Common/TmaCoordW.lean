@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmaLen
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.CoordLoad
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TraceHelpers
 
-@[expose] public section
+public section
 
 /-! # The coordinate words in the TMA lane's state are 32-bit words
 
@@ -37,6 +37,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The TMA states after the election with `Q` at index `i`. -/
+@[expose]
 def TmaIdxR (Q : Nat → Tma.D → Prop) (i : Nat) : (thread P L g).D → Prop :=
   fun σ => ∃ d n, σ = (.inr ⟨.inl .wg1, .inr ⟨.inl .tma, d⟩⟩, n) ∧ Tma.Post d.site ∧ Q i d
 
@@ -94,6 +95,7 @@ open PTX PTX.Proof PTX.Flow MbarRow
 noncomputable section
 
 /-- The words the state keeps are the lane's last reads. -/
+@[expose]
 def CoordInv (X : Execution) (g i : Nat) (d : Tma.D) : Prop :=
   match d.site with
   | .coord0 k => 1 ≤ k.val → d.cq.list = coordWords X g i (k.val - 1)
@@ -148,12 +150,14 @@ private theorem words_stay (hg : (X.tr g)[i]? = some f) {q : Nat} (h : f.pc ≠ 
 
 /-- A site that is no coordinate element and no gather (the first element is the loop's
 entry). -/
+@[expose]
 def Tma.Site.Plain : Tma.Site → Prop
   | .coord0 k => k.val = 0
   | .coord1 _ | .coord2 _ | .coord3 _ | .gather _ => False
   | _ => True
 
 /-- A site outside the block's loads and gathers. -/
+@[expose]
 def Tma.Site.Other : Tma.Site → Prop
   | .coord0 _ | .coord1 _ | .coord2 _ | .coord3 _ | .gather _ => False
   | _ => True
@@ -361,9 +365,11 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- A value that is a 32-bit word. -/
+@[expose]
 def IsW32 (v : Value) : Prop := ∃ z, v = .bits 32 z
 
 /-- The words the state keeps are 32-bit words. -/
+@[expose]
 def CoordW (d : Tma.D) : Prop :=
   match d.site with
   | .coord0 k => 1 ≤ k.val → ∀ v ∈ d.cq.list, IsW32 v

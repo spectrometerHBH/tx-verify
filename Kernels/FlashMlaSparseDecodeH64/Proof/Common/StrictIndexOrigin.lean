@@ -80,19 +80,21 @@ theorem next_into_index {σ σ' : (thread P L g).D} {e : Event}
                    split at ha
                    · rename_i p hp
                      first
-                       | (simp only [subBack] at hp; simp at hp; done)
+                       | (simp only [subBack] at hp; simp at hp)
                        | (simp only [subBack] at hp
-                          split_ifs at hp
-                          obtain rfl := Option.some.inj hp
-                          unfold Code.enter at ha
-                          simp [Code.gatedExit, wg1Enter, Wg1.exitOf] at ha
-                          split at ha
-                          · rename_i hs
-                            obtain ⟨h5, -⟩ := ha
-                            obtain rfl := Sum.inl.inj h5
-                            simp only [subSel] at hs
-                            split_ifs at hs; simp at hs
-                          · simp at ha)
+                          split at hp
+                          · split_ifs at hp
+                            obtain rfl := Option.some.inj hp
+                            unfold Code.enter at ha
+                            simp [Code.gatedExit, wg1Enter, Wg1.exitOf] at ha
+                            split at ha
+                            · rename_i hs
+                              obtain ⟨h5, -⟩ := ha
+                              obtain rfl := Sum.inl.inj h5
+                              simp only [subSel] at hs
+                              split_ifs at hs; simp at hs
+                            · simp at ha
+                          · cases hp)
                    · simp at ha)
             obtain rfl := hk j dj hd2
             exact .inl ⟨dj, n, rfl⟩

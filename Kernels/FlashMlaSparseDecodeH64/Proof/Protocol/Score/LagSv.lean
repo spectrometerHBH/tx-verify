@@ -15,7 +15,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Wait
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Wait
 import Lemmas.Protocol.KindRingBlock
 
-@[expose] public section
+public section
 
 /-! # The PV channel's progress rows (`sv_done`, waits at 2684 and 1184)
 
@@ -48,11 +48,13 @@ variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The producer of `svDone j` of CTA `c` while it lags: the CTA's MMA producer short of the uses
 of the slot. -/
+@[expose]
 def SvProd (P : Params) (L : Launch) (X : Execution) (c : Nat) (j : Fin 2) (y : Nat) : Prop :=
   MmaProd P L X c y ∧
     (X.tr y).countP (commitsTo (mbarLoc L c (.svDone j))) < ringUses 2 j.val (blocksOf P L c)
 
 /-- Lane `g`'s next event is a dequant lane's wait at 2684 on `svDone j` of CTA `c`. -/
+@[expose]
 def SvCons (L : Launch) (m : Mem0) (X : Execution) (c : Nat) (j : Fin 2) (g : Nat) : Prop :=
   ∃ p ok acq sc, Sched.NextEv L kernel Assumptions.all m X g
     ⟨2684, .wait (mbarLoc L c (.svDone j)) p ok acq sc⟩

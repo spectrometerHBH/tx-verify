@@ -10,7 +10,7 @@ public import Lemmas.Flow.WaitU
 public import Lemmas.Flow.BranchU
 public import Lemmas.Flow.SegJump
 
-@[expose] public section
+public section
 
 /-! # Helpers for the dequantizer's step obligations
 

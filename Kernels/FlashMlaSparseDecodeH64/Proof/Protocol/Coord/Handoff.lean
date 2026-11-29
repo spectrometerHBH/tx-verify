@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Coord.Observe
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.Ring
 
-@[expose] public section
+public section
 
 /-! # The index ring's handoffs
 
@@ -21,9 +21,11 @@ open PTX PTX.Flow PTX.MbarRing
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The index lanes of CTA `c` among the launch's threads. -/
+@[expose]
 def IdxOf (L : Launch) (c g : Nat) : Prop := g < L.threads ∧ ∃ a, g = idxLane L c a
 
 /-- The consumers of the index ring of CTA `c` among the launch's threads. -/
+@[expose]
 def ConsOf (L : Launch) (X : Execution) (c h : Nat) : Prop :=
   h < L.threads ∧ ∃ b, h = coordCons L X c b
 

@@ -4,9 +4,9 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.EldWin
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StepKinds
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part018
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
 
-@[expose] public section
+public section
 
 /-! # The strict step of the row-sum read (pc 1157)
 
@@ -22,6 +22,7 @@ set_option maxRecDepth 100000
 variable {P : Params} {L : Launch} {g : Nat} {w : BitVec 64} {m : Mem0}
 
 /-- The condition of the window after the row-sum read of the word `v`. -/
+@[expose]
 def eldCond (b : Blk) (v : Value) : Prop :=
   Gen.e3_cond (f_ex1 (lookupD (f_car (scX L) b.m b.l b.mx b.sk)) v) ∧
     (scmp .ge .s (Control.r5W L g) (pw 64) = false →

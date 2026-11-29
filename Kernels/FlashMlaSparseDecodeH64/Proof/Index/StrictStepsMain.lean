@@ -7,10 +7,10 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StrictEntry
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StrictStepsBase
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StrictWalkHead
 public import Lemmas.Flow.ShflRecvQ
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LaunchReads
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 /-! # The index warp's strict steps: the main loop
 

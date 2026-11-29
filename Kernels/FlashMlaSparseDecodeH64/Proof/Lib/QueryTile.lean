@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TensorIn
 import Lemmas.Tensor.TensorSwizzle
 import Lemmas.Tensor.BoxWrite
 
-@[expose] public section
+public section
 
 /-! # The geometry of the query tile
 
@@ -22,9 +22,11 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.QueryTile
 open PTX TensorDescriptor MmaFoot
 
 /-- The linear (unswizzled) byte of feature `f` of head `h` of the tile at `B`. -/
+@[expose]
 def linear (B h f z : Nat) : Nat := B + 128 * h + 8192 * (f / 64) + 2 * (f % 64) + z
 
 /-- The query feature of contraction element `t` of the A row `r` of QK MMA `k`. -/
+@[expose]
 def feature (k r t : Nat) : Nat := 128 * (k / 4) + 64 * (r / 64) + 16 * (k % 4) + t
 
 /-- **The shared byte a query copy reads**: source byte `2 t + z` of row `r` of copy `k`. -/

@@ -7,8 +7,8 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.BarRows
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part056
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
 public section
 
@@ -47,7 +47,7 @@ private theorem event_place (hp : Pre P L m) (hX : Consistent L kernel Assumptio
   · exfalso
     obtain ⟨t, ins, o, -, -, hc, hf⟩ :=
       Frame.fired_siteU (C := thread P L) (fun _ _ => thread_sound hp) hX he hσ hub
-    rw [h, Flow.code_3611] at hc
+    rw [h, show kernel.code[3611]? = _ from Flow.code_3611] at hc
     cases hc
     rw [h] at hf
     simp only [eventTmpl, Fires] at hf

@@ -5,10 +5,10 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.CoreRules
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code6
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,238 +17,305 @@ noncomputable section
 
 /-! ## `dr3371`: pcs 3371–3403 -/
 
+@[expose]
 def dr3371_op3371 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 2862], srcs := [PTX.Opnd.reg 2861, PTX.Opnd.imm 0, PTX.Opnd.imm 30578] }
+@[expose]
 def dr3371_op3372 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 425, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 2862] }
+@[expose]
 def dr3371_op3373 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 2863], srcs := [PTX.Opnd.reg 2861, PTX.Opnd.imm 0, PTX.Opnd.imm 30579] }
+@[expose]
 def dr3371_op3374 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 426, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 2863] }
+@[expose]
 def dr3371_op3375 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 2864], srcs := [PTX.Opnd.reg 2861, PTX.Opnd.imm 0, PTX.Opnd.imm 30576] }
+@[expose]
 def dr3371_op3376 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 427, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 2864] }
+@[expose]
 def dr3371_op3377 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 2865], srcs := [PTX.Opnd.reg 2861, PTX.Opnd.imm 0, PTX.Opnd.imm 30577] }
+@[expose]
 def dr3371_op3378 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 428, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 2865] }
+@[expose]
 def dr3371_op3379 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 2866], srcs := [PTX.Opnd.reg 2860, PTX.Opnd.imm 0, PTX.Opnd.imm 30578] }
+@[expose]
 def dr3371_op3380 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 429, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 2866] }
+@[expose]
 def dr3371_op3381 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 2867], srcs := [PTX.Opnd.reg 2860, PTX.Opnd.imm 0, PTX.Opnd.imm 30579] }
+@[expose]
 def dr3371_op3382 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 430, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 2867] }
+@[expose]
 def dr3371_op3383 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 2868], srcs := [PTX.Opnd.reg 2860, PTX.Opnd.imm 0, PTX.Opnd.imm 30576] }
+@[expose]
 def dr3371_op3384 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 431, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 2868] }
+@[expose]
 def dr3371_op3385 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 2869], srcs := [PTX.Opnd.reg 2860, PTX.Opnd.imm 0, PTX.Opnd.imm 30577] }
+@[expose]
 def dr3371_op3386 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 432, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 2869] }
+@[expose]
 def dr3371_op3387 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 2870], srcs := [PTX.Opnd.reg 2859, PTX.Opnd.imm 0, PTX.Opnd.imm 30578] }
+@[expose]
 def dr3371_op3388 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 433, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 2870] }
+@[expose]
 def dr3371_op3389 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 2871], srcs := [PTX.Opnd.reg 2859, PTX.Opnd.imm 0, PTX.Opnd.imm 30579] }
+@[expose]
 def dr3371_op3390 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 434, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 2871] }
+@[expose]
 def dr3371_op3391 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 2872], srcs := [PTX.Opnd.reg 2859, PTX.Opnd.imm 0, PTX.Opnd.imm 30576] }
+@[expose]
 def dr3371_op3392 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 435, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 2872] }
+@[expose]
 def dr3371_op3393 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 2873], srcs := [PTX.Opnd.reg 2859, PTX.Opnd.imm 0, PTX.Opnd.imm 30577] }
+@[expose]
 def dr3371_op3394 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 436, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 2873] }
+@[expose]
 def dr3371_op3395 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 2874], srcs := [PTX.Opnd.reg 2858, PTX.Opnd.imm 0, PTX.Opnd.imm 30578] }
+@[expose]
 def dr3371_op3396 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 437, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 2874] }
+@[expose]
 def dr3371_op3397 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 2875], srcs := [PTX.Opnd.reg 2858, PTX.Opnd.imm 0, PTX.Opnd.imm 30579] }
+@[expose]
 def dr3371_op3398 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 438, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 2875] }
+@[expose]
 def dr3371_op3399 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 2876], srcs := [PTX.Opnd.reg 2858, PTX.Opnd.imm 0, PTX.Opnd.imm 30576] }
+@[expose]
 def dr3371_op3400 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 439, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 2876] }
+@[expose]
 def dr3371_op3401 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 2877], srcs := [PTX.Opnd.reg 2858, PTX.Opnd.imm 0, PTX.Opnd.imm 30577] }
+@[expose]
 def dr3371_op3402 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 440, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 2877] }
+@[expose]
 def dr3371_op3403 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
         dsts := [some 2712], srcs := [PTX.Opnd.reg 2472, PTX.Opnd.imm 6144] }
+@[expose]
 def dr3371_v3371 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3371 [2861] [V 2861])
+@[expose]
 def dr3371_v3372 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3372 [2862] [dr3371_v3371 V])
+@[expose]
 def dr3371_v3373 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3373 [2861] [V 2861])
+@[expose]
 def dr3371_v3374 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3374 [2863] [dr3371_v3373 V])
+@[expose]
 def dr3371_v3375 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3375 [2861] [V 2861])
+@[expose]
 def dr3371_v3376 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3376 [2864] [dr3371_v3375 V])
+@[expose]
 def dr3371_v3377 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3377 [2861] [V 2861])
+@[expose]
 def dr3371_v3378 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3378 [2865] [dr3371_v3377 V])
+@[expose]
 def dr3371_v3379 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3379 [2860] [V 2860])
+@[expose]
 def dr3371_v3380 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3380 [2866] [dr3371_v3379 V])
+@[expose]
 def dr3371_v3381 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3381 [2860] [V 2860])
+@[expose]
 def dr3371_v3382 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3382 [2867] [dr3371_v3381 V])
+@[expose]
 def dr3371_v3383 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3383 [2860] [V 2860])
+@[expose]
 def dr3371_v3384 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3384 [2868] [dr3371_v3383 V])
+@[expose]
 def dr3371_v3385 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3385 [2860] [V 2860])
+@[expose]
 def dr3371_v3386 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3386 [2869] [dr3371_v3385 V])
+@[expose]
 def dr3371_v3387 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3387 [2859] [V 2859])
+@[expose]
 def dr3371_v3388 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3388 [2870] [dr3371_v3387 V])
+@[expose]
 def dr3371_v3389 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3389 [2859] [V 2859])
+@[expose]
 def dr3371_v3390 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3390 [2871] [dr3371_v3389 V])
+@[expose]
 def dr3371_v3391 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3391 [2859] [V 2859])
+@[expose]
 def dr3371_v3392 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3392 [2872] [dr3371_v3391 V])
+@[expose]
 def dr3371_v3393 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3393 [2859] [V 2859])
+@[expose]
 def dr3371_v3394 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3394 [2873] [dr3371_v3393 V])
+@[expose]
 def dr3371_v3395 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3395 [2858] [V 2858])
+@[expose]
 def dr3371_v3396 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3396 [2874] [dr3371_v3395 V])
+@[expose]
 def dr3371_v3397 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3397 [2858] [V 2858])
+@[expose]
 def dr3371_v3398 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3398 [2875] [dr3371_v3397 V])
+@[expose]
 def dr3371_v3399 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3399 [2858] [V 2858])
+@[expose]
 def dr3371_v3400 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3400 [2876] [dr3371_v3399 V])
+@[expose]
 def dr3371_v3401 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3401 [2858] [V 2858])
+@[expose]
 def dr3371_v3402 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3402 [2877] [dr3371_v3401 V])
+@[expose]
 def dr3371_v3403 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3371_op3403 [2472] [V 2472])
 
 /-- The facts at pc 3371. -/
+@[expose]
 def dr3371_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (2472, V 2472),
   (2817, V 2817),
@@ -259,6 +326,7 @@ def dr3371_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 3403. -/
+@[expose]
 def dr3371_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (425, dr3371_v3372 V),
   (426, dr3371_v3374 V),
@@ -281,6 +349,7 @@ def dr3371_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 3404. -/
+@[expose]
 def dr3371_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (425, dr3371_v3372 V),
   (426, dr3371_v3374 V),
@@ -302,6 +371,7 @@ def dr3371_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (2817, V 2817)
 ]
 
+@[expose]
 def dr3371_items0 : List XItem := [
   .fn dr3371_op3371 2862 [2861] (coreF dr3371_op3371 [2861]),
   .fn dr3371_op3372 425 [2862] (coreF dr3371_op3372 [2862]),
@@ -521,6 +591,7 @@ theorem dr3371_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
+@[expose]
 def dr3371_items1 : List XItem := [
   .fn dr3371_op3403 2712 [2472] (coreF dr3371_op3403 [2472])
 ]
@@ -539,6 +610,7 @@ theorem dr3371_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `dr3371`: each piece's outcomes are no fault. -/
+@[expose]
 def dr3371_cond (V : Nat → Value) : Prop :=
   (xCond (lookupD (dr3371_facts0 V)) dr3371_items0) ∧
       (xCond (lookupD (dr3371_facts1 V)) dr3371_items1)

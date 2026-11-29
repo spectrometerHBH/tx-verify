@@ -9,7 +9,7 @@ import Lemmas.Tcgen05.AccumulateStored
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvChain
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Order
 
-@[expose] public section
+public section
 
 /-! # What the value chains of the Tensor Memory need, in one place
 

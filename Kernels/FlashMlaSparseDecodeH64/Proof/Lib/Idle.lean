@@ -1,13 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Sites
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.Sites
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Entry
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LdParam
 public import Lemmas.Flow.Step.SiteIte
-public import Kernels.FlashMlaSparseDecodeH64.Gen.StepWg1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The idle code's first event, and the walk to it
 
@@ -32,6 +34,7 @@ inductive IdleSite where
   | ldA | ldB | bar | ret
   deriving DecidableEq
 
+@[expose]
 def IdleSite.pc : IdleSite → Nat
   | .ldA => 2596 | .ldB => 2601 | .bar => 2604 | .ret => 3611
 
@@ -39,15 +42,18 @@ section
 variable (P : Params) (L : Launch) (g : Nat)
 
 /-- After the top-k length's test: the extra length's load, or the barrier. -/
+@[expose]
 def idleAfterA : IdleSite :=
   if eqz64 (pw8 (P.extraTopkLenBase.getD 0)) then .bar else .ldB
 
 /-- **The idle code's first event.** -/
+@[expose]
 def idleFirst : IdleSite :=
   if scmp .ge .s (r2W L g) (pw P.b) then .ret
   else if eqz64 (pw8 (P.topkLenBase.getD 0)) then idleAfterA P else .ldA
 
 /-- The idle code's registers beyond the entry table. -/
+@[expose]
 def idleVals : List (Nat × Value) :=
   [(920, w32 (pw P.b)), (3015, .bits 64 (pw8 (P.topkLenBase.getD 0))),
    (3016, .bits 64 (pw8 (P.extraTopkLenBase.getD 0))),
@@ -56,6 +62,7 @@ def idleVals : List (Nat × Value) :=
    (923, w32 (i32 12)), (924, w32 (i32 384))]
 
 /-- **The idle code's register table.** -/
+@[expose]
 def idleVal (r : Nat) : Value := ((idleVals P L g).lookup r).getD (entryVal L g r)
 
 /-- The facts at an event of the idle code. -/

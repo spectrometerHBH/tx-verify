@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.Machine
 
-@[expose] public section
+public section
 
 /-! # The control machine never goes back, except from the softmax-ready arrival
 
@@ -62,6 +62,7 @@ theorem site_afterOst (d : D) : afterOst d = .fpx ∨ afterOst d = .rsf := by
 
 /-- The pcs of a step: forward, and no jump over the exchange load (pc 572) but to the
 epilogue (pc 1154, no block) or the end, none over the epilogue's (pc 1157) but to the end. -/
+@[expose]
 def PcStepN (p p' : Nat) : Prop :=
   p ≤ p' ∧ (p < 572 → p' ≤ 572 ∨ 1154 ≤ p') ∧ (p < 1157 → p' ≤ 1157 ∨ 1840 ≤ p')
 

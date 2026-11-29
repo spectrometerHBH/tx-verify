@@ -19,7 +19,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Order
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CellGeom
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.CpOnce
 
-@[expose] public section
+public section
 
 /-! # The A reads of the QK MMAs have a source
 
@@ -37,6 +37,7 @@ noncomputable section
 
 /-- **The words of a done copy are defined**: every cell of a copy that is done has the word of
 its bytes (they are the query tile's, read once the load that wrote them is observed). -/
+@[expose]
 def CpDefined (X : Execution) : Prop :=
   ∀ (cp : EvId) (c : TcCopy.Spec) (cell : TcMma.Cell), X.CpIssue cp c →
     X.async.mmaDone cp = true → TcMma.CpCell X cp cell → ∃ v, TcMma.CpValue X cp cell v

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.Machine
 public import Lemmas.Flow.Counted
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's ledger classes
 
@@ -39,9 +39,11 @@ inductive Cnt where
   deriving DecidableEq, Repr
 
 /-- An event at a pc of the role's code (pcs 103–1841; the shared `ret` is no class's). -/
+@[expose]
 def inRole (e : Event) : Bool := decide (103 ≤ e.pc ∧ e.pc ≤ 1841)
 
 /-- The class of an event's kind, if any (a wait is also in `wait`: see `cls`). -/
+@[expose]
 def kindOf (e : Event) : Option Cnt :=
   match e.kind with
   | .arrive m .. => some (.arrive m)
@@ -55,12 +57,14 @@ def kindOf (e : Event) : Option Cnt :=
   | _ => none
 
 /-- The object an event polls, if it is a poll. -/
+@[expose]
 def waitOf (e : Event) : Option Loc :=
   match e.kind with
   | .wait m .. => some m
   | _ => none
 
 /-- **The classes of an event**: its kind class or its poll's object, at a pc of the role. -/
+@[expose]
 def cls : Cnt → Event → Bool
   | .wait l, e => inRole e && decide (waitOf e = some l)
   | c, e => inRole e && decide (kindOf e = some c)

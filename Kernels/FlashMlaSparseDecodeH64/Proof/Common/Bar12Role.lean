@@ -11,7 +11,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefStep
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Measure
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Measure
 
-@[expose] public section
+public section
 
 /-! # Barrier 12 in the roles of warps 4–11
 
@@ -260,26 +260,31 @@ theorem ix_place {d : Index.D} {n : Index.Cnt → Nat} (hB : Index.Body P L g d 
 
 /-! ### The phases -/
 
+@[expose]
 def mmaPh : Mma.Site → Nat
   | .outBar => 1
   | .exit => 2
   | _ => 0
 
+@[expose]
 def tmaPh : Tma.Site → Nat
   | .outBar => 1
   | .exit => 2
   | _ => 0
 
+@[expose]
 def ixPh : IxSite → Nat
   | .bar => 1
   | .exit => 2
   | _ => 0
 
+@[expose]
 def idlePh : IdleSite → Nat
   | .bar => 1
   | .ret => 2
   | _ => 0
 
+@[expose]
 def deqPh : Dequant.Site → Nat
   | .bar => 1
   | .exit => 2

@@ -11,7 +11,7 @@ public import Lemmas.Protocol.NamedBarLedger
 public import Lemmas.Protocol.NamedBarSources
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.ObjNe
 
-@[expose] public section
+public section
 
 /-! # The dequantized buffer's progress row (`dequant_ready`, wait at 2012)
 
@@ -75,12 +75,14 @@ theorem deqLane_cta (hp : Pre P L m) (c : Nat) (a : Fin 128) : deqLane L c a / L
 
 /-- The producers of `dequantReady j` of CTA `c` while they lag: its dequant lanes short of the
 uses of the slot. -/
+@[expose]
 def DrProd (L : Launch) (X : Execution) (R : Nat → Nat) (c : Nat) (j : Fin 2) (y : Nat) :
     Prop :=
   (∃ a, y = deqLane L c a) ∧
     arrivals (mbarLoc L c (.dequantReady j)) (X.tr y) < ringUses 2 j.val (R c)
 
 /-- Lane `g`'s next event is the wait at 2012 on `dequantReady j` of CTA `c`. -/
+@[expose]
 def DrCons (L : Launch) (m : Mem0) (X : Execution) (c : Nat) (j : Fin 2) (g : Nat) : Prop :=
   ∃ p ok acq sc, Sched.NextEv L kernel Assumptions.all m X g
     ⟨2012, .wait (mbarLoc L c (.dequantReady j)) p ok acq sc⟩

@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumRd
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Row
 
-@[expose] public section
+public section
 
 /-! # The peer sums against the extended reals
 
@@ -22,9 +22,11 @@ noncomputable section
 set_option linter.unusedSimpArgs false
 
 /-- The pair of two extended reals as `f32` words. -/
+@[expose]
 def w0SumV (a b : EReal) : Value := .pair (erealValue .f32 a) (erealValue .f32 b)
 
 /-- A peer pair that reads as the finite reals `y0`, `y1`. -/
+@[expose]
 def W0PairIs (v : Value) (y0 y1 : ℝ) : Prop := pairRead v = some (.ok ((y0 : EReal), (y1 : EReal)))
 
 theorem w0s_add2 {r1 r2 : Nat} (hne : r1 ≠ r2) {va vb : Value} {x0 x1 : EReal} {y0 y1 : ℝ}

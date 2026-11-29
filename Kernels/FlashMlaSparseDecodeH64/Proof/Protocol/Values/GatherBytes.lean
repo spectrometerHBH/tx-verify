@@ -10,7 +10,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Gather
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.TensorSrc
 import Lemmas.Tensor.TensorReadSources
 
-@[expose] public section
+public section
 
 /-! # The bytes a gather writes
 
@@ -27,6 +27,7 @@ open PTX TensorDescriptor GatherBox
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The byte `k` of row `r` of a cache, as the byte the tensor load copies. -/
+@[expose]
 def rowByte (P : Params) (extra : Bool) (r k : Nat) : Byte :=
   (.bits 8 (BitVec.ofNat 64 (cacheByte P extra r k)), 0)
 

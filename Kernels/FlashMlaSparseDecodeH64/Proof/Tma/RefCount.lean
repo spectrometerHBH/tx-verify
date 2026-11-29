@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Ref
 public import Lemmas.Flow.Counted
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's counts along its order
 
@@ -22,6 +22,7 @@ set_option linter.unusedSimpArgs false
 variable {O : Objs}
 
 /-- The counts `A` after an event of class `X` (`none`: of no class). -/
+@[expose]
 def plus (A : Cnt → Nat) (X : Option Cnt) (c : Cnt) : Nat :=
   A c + (X.map fun x => ind (c = x)).getD 0
 

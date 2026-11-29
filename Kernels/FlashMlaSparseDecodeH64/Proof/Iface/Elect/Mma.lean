@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
 
-@[expose] public section
+public section
 
 /-! # One MMA lane per CTA (election fact, producer B)
 
@@ -25,10 +25,12 @@ open PTX
 noncomputable section
 
 /-- Lane `g` at `pc` is in the MMA code after the election. -/
+@[expose]
 def MmaOn (L : Launch) (g pc : Nat) : Prop := MbarRow.MmaAt L g pc ∧ 1853 < pc
 
 /-- **One MMA lane per CTA**: two lanes of one CTA with events (not undefined behaviour) at MMA
 pcs after the election are one lane. -/
+@[expose]
 def MmaOne (L : Launch) (X : Execution) : Prop := OneLane L X (MmaOn L)
 
 /-- The MMA lane of CTA `c`. -/

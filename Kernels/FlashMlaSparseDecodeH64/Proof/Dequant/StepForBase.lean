@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ParamSteps
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Seg
 public import Lemmas.Flow.Step.SiteCases
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's strict step tactics
 
@@ -29,6 +29,7 @@ scoped macro_rules
       | exact Bool.eq_false_iff.mpr (by assumption))
 
 /-- Follow a 32-bit word. -/
+@[expose]
 def word32 (v : Value) (f : BitVec 64 → D) : Option (Option D) :=
   match v with
   | .bits 32 x => some (some (f x))

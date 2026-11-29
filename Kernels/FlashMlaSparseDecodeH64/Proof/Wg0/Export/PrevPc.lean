@@ -13,7 +13,7 @@ import Lemmas.Kernel.UbLast
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.SuccRst
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.OkSite
 
-@[expose] public section
+public section
 
 /-! # The event before an event of a block's body
 
@@ -27,6 +27,7 @@ open PTX PTX.Proof PTX.Flow MbarRow
 noncomputable section
 
 /-- The pcs of the sites of a block's body: from the score loads to the closing arrival. -/
+@[expose]
 def w0BodyPcs : List Nat :=
   [278, 280, 283, 285, 286, 287, 289, 403, 413, 423, 433, 443, 453, 463, 473, 475,
     477, 482, 487, 492, 497, 502, 507, 512, 566, 569, 571, 572, 578, 704, 705, 706, 707, 711,
@@ -34,9 +35,11 @@ def w0BodyPcs : List Nat :=
     1119, 1120, 1122]
 
 /-- Whether `p` is a pc of the body. -/
+@[expose]
 def w0Body (p : Nat) : Bool := p ∈ w0BodyPcs
 
 /-- **The lane's events up to `N` are no undefined behaviour** (an alive prefix). -/
+@[expose]
 def LaneAlive (X : Execution) (g N : Nat) : Prop :=
   ∀ j f, X.get (g, j) = some f → j ≤ N → ∀ x, f.kind ≠ .ub x
 
@@ -53,6 +56,7 @@ theorem LaneAlive.of_get {X : Execution} {g k : Nat} {e : Event} (hal : LaneUbFr
       exact hub x
 
 /-- The pcs of the events that can come right before an event of the body at pc `p`. -/
+@[expose]
 def w0Prev (p : Nat) : List Nat :=
   if p = 278 ∨ p = 283 then [275]
   else if p = 280 then [278] else if p = 285 then [283]

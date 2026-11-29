@@ -12,7 +12,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.TraceE
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Loaded
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Payloads
 
-@[expose] public section
+public section
 
 /-! # A canonical valid block behind the words a state has loaded
 

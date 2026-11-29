@@ -11,7 +11,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.AsyncDq
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Async
 
-@[expose] public section
+public section
 
 /-! # The accesses of a dequantized tile, by kind
 

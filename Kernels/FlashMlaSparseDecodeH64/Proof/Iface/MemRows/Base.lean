@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Regions
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 
-@[expose] public section
+public section
 
 /-! # The memory classification rows: vocabulary
 
@@ -26,22 +26,26 @@ noncomputable section
 namespace MemRow
 
 /-- The event touches memory. -/
+@[expose]
 def MemEvent (e : Event) : Prop :=
   (∃ a bs, e.kind = .rd a bs) ∨ (∃ a bs, e.kind = .nc a bs) ∨ (∃ a bs, e.kind = .wr a bs) ∨
     ∃ a o n, e.kind = .rmw a o n
 
 /-- Access `a` lies in region `r` of CTA `cta`'s shared workspace. -/
+@[expose]
 def SharedIn (L : Launch) (cta : Nat) (r : Region) (a : Acc) : Prop :=
   a.loc.space = .shared ∧ a.loc.cta = cta ∧ L.sharedBase + r.lo ≤ a.loc.addr ∧
     a.loc.addr + a.size ≤ L.sharedBase + r.lo + r.size
 
 /-- Byte `l` lies in region `r` of CTA `cta`'s shared workspace (an asynchronous footprint's
 byte). -/
+@[expose]
 def LocIn (L : Launch) (cta : Nat) (r : Region) (l : Loc) : Prop :=
   l.space = .shared ∧ l.cta = cta ∧ L.sharedBase + r.lo ≤ l.addr ∧
     l.addr < L.sharedBase + r.lo + r.size
 
 /-- Access `a` is the `n` bytes at offset `off` of CTA `cta`'s shared workspace. -/
+@[expose]
 def WsAcc (L : Launch) (cta off n : Nat) (a : Acc) : Prop := a.loc = wsLoc L cta off ∧ a.size = n
 
 /-- An exact access of a region is in it. -/

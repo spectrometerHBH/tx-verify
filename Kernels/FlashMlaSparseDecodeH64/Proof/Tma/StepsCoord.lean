@@ -7,7 +7,8 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CtlSteps
 public import Lemmas.Flow.CtlStepsU
 public import Lemmas.Flow.CtlStepsDU
 public import Lemmas.Flow.TensorIssue
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
 public section
 

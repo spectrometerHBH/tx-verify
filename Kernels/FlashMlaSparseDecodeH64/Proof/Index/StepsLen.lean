@@ -2,8 +2,9 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Base
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
-import Kernels.FlashMlaSparseDecodeH64.Gen.StepIndex
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
 public section
 

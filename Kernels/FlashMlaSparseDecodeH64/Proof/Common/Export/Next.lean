@@ -7,7 +7,7 @@ public import Lemmas.Kernel.Progress.NextEv
 public import Lemmas.Kernel.Goals
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 
-@[expose] public section
+public section
 
 /-! # A released lane steps or polls and fails: the one case split of the progress classes
 
@@ -47,12 +47,14 @@ open PTX PTX.Flow MbarRow
 noncomputable section
 
 /-- Lane `g`'s next event can be a failed poll at `pc`. -/
+@[expose]
 def FailsAt (L : Launch) (m : Mem0) (X : Execution) (g pc : Nat) : Prop :=
   ∃ l q sc, Sched.NextEv L kernel Assumptions.all m X g ⟨pc, .wait l q false true sc⟩
 
 /-- **The quiet row of a role** (`At`: its pcs and lane condition): a pending released lane of a
 maximal execution of a safe launch, whose next event is at a pc of the role where no failed poll
 is a next event, steps. -/
+@[expose]
 def NextRow.Quiet (P : Params) (L : Launch) (m : Mem0) (X : Execution)
     (At : Nat → Nat → Prop) : Prop :=
   SafeGoal kernel Assumptions.all L m → Maximal L kernel Assumptions.all m X →
@@ -63,6 +65,7 @@ def NextRow.Quiet (P : Params) (L : Launch) (m : Mem0) (X : Execution)
 /-- **A pending released lane steps or has a next event**, for one execution: a maximal
 execution of a safe launch, a pending released lane steps, or has a next event without undefined
 behaviour. -/
+@[expose]
 def NextRow.Next (P : Params) (L : Launch) (m : Mem0) (X : Execution) : Prop :=
   SafeGoal kernel Assumptions.all L m → Maximal L kernel Assumptions.all m X →
     ∀ {g : Nat}, Frame.Pending L X g → Step.Released L X g →
@@ -72,6 +75,7 @@ def NextRow.Next (P : Params) (L : Launch) (m : Mem0) (X : Execution) : Prop :=
 /-- **The wait-step row of a role** (`lane-rules`, rule 2 (b)): a pending released lane of a
 maximal execution of a safe launch, whose next event is a failed poll of `l` with parity `q` at a
 pc of the role, steps when the channel blocks it as `Sched.WaitBlk` states. -/
+@[expose]
 def NextRow.Wait (P : Params) (L : Launch) (m : Mem0) (X : Execution)
     (At : Nat → Nat → Prop) : Prop :=
   SafeGoal kernel Assumptions.all L m → Maximal L kernel Assumptions.all m X →

@@ -8,7 +8,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollElect
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollSite
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollW0
 
-@[expose] public section
+public section
 
 /-! # The mask register of a state at an election
 
@@ -24,6 +24,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat}
 
 /-- The program counters of the eight elections. -/
+@[expose]
 def ElectPc (pc : Nat) : Prop :=
   pc = 16 ∨ pc = 31 ∨ pc = 1350 ∨ pc = 1507 ∨ pc = 1664 ∨ pc = 1822 ∨ pc = 1853 ∨ pc = 2165
 

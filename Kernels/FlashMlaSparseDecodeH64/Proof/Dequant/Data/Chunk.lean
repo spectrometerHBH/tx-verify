@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.GenRules
 
-@[expose] public section
+public section
 
 /-! # The values of one dequantized chunk
 
@@ -22,6 +22,7 @@ open PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Numeric.Dequant
 noncomputable section
 
 /-- A state at a pc of the role with the registers `regs`. -/
+@[expose]
 def probe (regs : Nat → Option Value) : TState := { pc := 2740, regs := regs }
 
 theorem probe_pc (R : Nat → Option Value) : 2696 ≤ (probe R).pc := by
@@ -78,6 +79,7 @@ theorem mulE_val (L : Launch) (x y s : Nat) :
     (fun r _ => rfl) hx
 
 /-- No byte of the raw word is an e4m3 NaN pattern. -/
+@[expose]
 def RawOk (w : Nat) : Prop := ∀ i < 8, byteAt w i ≠ 127 ∧ byteAt w i ≠ 255
 
 theorem e4E_byte (L : Launch) {w : Nat} (hw : RawOk w) (k : Nat) (hk : k < 4) :

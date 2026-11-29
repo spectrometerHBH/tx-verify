@@ -3,10 +3,10 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 public import Lemmas.Kernel.Progress.Rank
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Table
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Time
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Table
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Time
 
-@[expose] public section
+public section
 
 /-! # The following premise of one execution
 
@@ -21,12 +21,14 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 open PTX
 
 /-- **The thread machine follows every launched thread of `X`.** -/
-@[no_expose] def Follow (P : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose]
+def Follow (P : Params) (L : Launch) (X : Execution) : Prop :=
   (table P L).Followed X (fun g => g < L.threads)
 
 /-- **The glued time table** of the progress layer: the thread machine with the time of each
 state (`Common/Time.lean`), by name only (its body is `Common/FollowView.lean`'s `timed_eq`). -/
-@[no_expose] noncomputable def timed (P : Params) (L : Launch) :
+@[expose]
+noncomputable def timed (P : Params) (L : Launch) :
     Sched.Timed kernel Assumptions.all L :=
   ⟨thread P L, time P L⟩
 

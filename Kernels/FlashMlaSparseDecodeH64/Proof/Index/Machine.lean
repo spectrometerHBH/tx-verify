@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexVal
 public import Lemmas.Flow.CodeU
 public import Lemmas.Flow.NcLoadU
 
-@[expose] public section
+public section
 
 /-! # The index warp as a control machine
 
@@ -43,17 +43,20 @@ structure D where
 abbrev ofC (p : IxSite × IxCtl) : D := ⟨p.1, 0, [], p.2⟩
 
 /-- The index pairs' loads, the only sites that accumulate elements. -/
+@[expose]
 def isLd : IxSite → Bool
   | .pre | .pf | .xpre | .xpf => true
   | _ => false
 
 /-- The first word of an index pair's load, as the accumulator keeps it (`0` if it keeps none). -/
+@[expose]
 def D.w0 (d : D) : BitVec 64 :=
   match d.ac with
   | [.bits _ y] => y
   | _ => 0
 
 /-- The elements of an index pair read so far: the first word, a 32-bit one. -/
+@[expose]
 def D.acc (d : D) : List Value :=
   match d.el with
   | 0 => []
@@ -67,43 +70,45 @@ theorem IxSite.elems_pos (s : IxSite) : 0 < s.elems := by
 
 /-- The main loop's head (pcs 2426–2428): the counter advances; the next block's pair is loaded
 unless this is the last block. -/
-@[irreducible] def mainTop (c : IxCtl) : IxSite × IxCtl :=
+@[expose, irreducible] def mainTop (c : IxCtl) : IxSite × IxCtl :=
   let c1 := { c with cnt := addi c.cnt 1 }
   if scmp .ge .s c1.cnt (ixNmin c1.l0 c1.l1) then (.wA, c1) else (.pf, c1)
 
 /-- The main loop's entry (pcs 2414–2425): counters, slot and parity at zero, the next pair is
 the current one. -/
-@[irreducible] def mainEntry (P : Params) (L : Launch) (g : Nat) (c : IxCtl) : IxSite × IxCtl :=
+@[expose, irreducible] def mainEntry (P : Params) (L : Launch) (g : Nat) (c : IxCtl) :
+    IxSite × IxCtl :=
   mainTop { c with
     neg := neg32 (ixNmin c.l0 c.l1), par := false, cnt := i32 0, slot := 0, wpos := ixPos0 L g,
     aptr := ixAp0 P L g, n0 := c.m0, n1 := c.m1 }
 
 /-- After the first pair (pcs 2404–2409): the main loop, or past it (the code tests again). -/
-@[irreducible] def afterPre (P : Params) (L : Launch) (g : Nat) (c : IxCtl) : IxSite × IxCtl :=
+@[expose, irreducible] def afterPre (P : Params) (L : Launch) (g : Nat) (c : IxCtl) :
+    IxSite × IxCtl :=
   if scmpi .lt .s (ixNmin c.l0 c.l1) 1 then ixNoMain c else mainEntry P L g c
 
 /-- The end of a main block (pcs 2477–2494): parity, slot and counter advance; the next pair
 becomes the current one. -/
-@[irreducible] def mainEnd (c : IxCtl) : IxSite × IxCtl :=
+@[expose, irreducible] def mainEnd (c : IxCtl) : IxSite × IxCtl :=
   let c1 := { c with
     par := ixParNext c.par c.slot, slot := c.slot + 1, neg := addi c.neg 1,
     wpos := addi c.wpos 64, aptr := addi64 c.aptr 256, m0 := c.n0, m1 := c.n1 }
   if scmpi .ne .b c1.neg 0 then mainTop c1 else ixMainDone c1
 
 /-- The extra loop's head (pcs 2512–2514). -/
-@[irreducible] def xTop (c : IxCtl) : IxSite × IxCtl :=
+@[expose, irreducible] def xTop (c : IxCtl) : IxSite × IxCtl :=
   let c1 := { c with xb := addi c.xb 1 }
   if scmp .ge .s c1.xb (ixNblk c1.l0 c1.l1) then (.wB, c1) else (.xpf, c1)
 
 /-- After the extra cache's first pair (pcs 2502–2511): the barrier (the code tests again), or the
 extra loop with its negative counter. -/
-@[irreducible] def afterXpre (L : Launch) (g : Nat) (c : IxCtl) : IxSite × IxCtl :=
+@[expose, irreducible] def afterXpre (L : Launch) (g : Nat) (c : IxCtl) : IxSite × IxCtl :=
   if scmp .ge .s c.xb (ixNblk c.l0 c.l1) then (.bar, c)
   else xTop { c with
     xn := sub32 c.xb (ixNblk c.l0 c.l1), xa := ixXa0 L g, f0 := c.e0, f1 := c.e1 }
 
 /-- The end of an extra block (pcs 2566–2582). -/
-@[irreducible] def xEnd (c : IxCtl) : IxSite × IxCtl :=
+@[expose, irreducible] def xEnd (c : IxCtl) : IxSite × IxCtl :=
   let c1 := { c with
     par := ixParNext c.par c.slot, slot := c.slot + 1, xn := addi c.xn 1, xa := addi c.xa 64,
     e0 := c.f0, e1 := c.f1 }
@@ -113,11 +118,13 @@ extra loop with its negative counter. -/
 
 /-- An element of an index pair (a 32-bit word `y`): the next element, keeping the word;
 after the last the state `n` of the pair's two words. -/
+@[expose]
 def ldNext (d : D) (y : BitVec 64) (n : BitVec 64 → BitVec 64 → D) : D :=
   if d.el + 1 < 2 then { d with el := d.el + 1, ac := [.bits 32 y] } else n d.w0 y
 
 /-- An index pair's element: a 32-bit word continues, another value ends the machine, bytes that
 do not rebuild fault. -/
+@[expose]
 def ncPair (e : Event) (d : D) (n : BitVec 64 → BitVec 64 → D) : Option (Option D) :=
   match e.kind with
   | .nc _ bs =>
@@ -128,31 +135,36 @@ def ncPair (e : Event) (d : D) (n : BitVec 64 → BitVec 64 → D) : Option (Opt
   | _ => none
 
 /-- An element of a coordinate pair's store. -/
+@[expose]
 def stNext (d n : D) : D := if d.el + 1 < 2 then { d with el := d.el + 1, ac := [] } else n
 
 /-- A poll: on success the site `s`, else the poll again. -/
+@[expose]
 def poll (e : Event) (d : D) (s : IxSite) : Option (Option D) :=
   match e.kind with
   | .wait _ _ ok _ _ => some (some (if ok then { d with site := s } else d))
   | _ => none
 
 /-- A shuffle: the received word `r` (any value) goes to the successor `f r`. -/
+@[expose]
 def shflNext (e : Event) (f : Value → D) : Option (Option D) :=
   match e.kind with
   | .shfl _ _ _ _ r _ => some (some (f r))
   | _ => none
 
 /-- A length load: a 32-bit word continues to `f`. -/
+@[expose]
 def lenNext (e : Event) (f : BitVec 64 → D) : Option (Option D) :=
   match e.kind with
   | .nc _ bs => Code.ncNext f bs
   | _ => none
 
 /-- After a coordinate pair: the validity byte on lanes `0 mod 4`, else the arrival. -/
-@[irreducible] def afterSt (L : Launch) (g : Nat) (b a : IxSite) : IxSite :=
+@[expose, irreducible] def afterSt (L : Launch) (g : Nat) (b a : IxSite) : IxSite :=
   if ixSkipB L g then a else b
 
 /-- **The successor after event `e`.** -/
+@[expose]
 def succ (P : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   match d.site with
   | .lenA => lenNext e fun x => ofC (ixAfterA P { d.c with l0 := x })
@@ -177,7 +189,7 @@ def succ (P : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Optio
   | .exit => none
 
 /-- **The index warp as a control machine.** -/
-@[reducible] def code (P : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def code (P : Params) (L : Launch) (g : Nat) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := ofC (ixFirst P L g)

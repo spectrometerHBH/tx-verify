@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Nc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's length words are the launch's
 -- domain: consistent
@@ -26,11 +26,13 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- A set-up site of warpgroup 2 (before the Q poll). -/
+@[expose]
 def deqSetup : Dequant.Site → Bool
   | .smr | .lenA | .lenB => true
   | _ => false
 
 /-- **The words a warpgroup-2 state has recorded.** -/
+@[expose]
 def deqWordsOk (P : Params) (L : Launch) (g : Nat) (d : Dequant.Control.D) : Prop :=
   match d.site with
   | .smr => True
@@ -143,6 +145,7 @@ theorem setup_step (hp : Pre P L m) {d a : Dequant.Control.D} {f : Event}
     exact ok_of_words h3 (h1.trans w0) (h2.trans w1)
 
 /-- The warpgroup-2 states with their recorded words. -/
+@[expose]
 def DeqWordsR (P : Params) (L : Launch) (g : Nat) (σ : (thread P L g).D) : Prop :=
   ∀ d n, σ = (.inr ⟨.inl .dequant, d⟩, n) → deqWordsOk P L g d
 

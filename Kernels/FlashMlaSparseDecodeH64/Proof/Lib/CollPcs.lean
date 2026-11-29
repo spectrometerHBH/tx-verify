@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CollKey
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 
-@[expose] public section
+public section
 
 /-! # The warp collectives of the code
 
@@ -18,6 +18,7 @@ open PTX PTX.Flow
 noncomputable section
 
 /-- An instruction that fires a warp collective of the count. -/
+@[expose]
 def collOp : Op → Bool
   | .warp w => match w.kind with
     | .shfl _ | .elect | .barWarp | .vote .ballot _ => true
@@ -27,14 +28,17 @@ def collOp : Op → Bool
 /-- The pcs of the code's warp collectives: shuffles (startup 6, 9; warp 6's head 1843; the index
 warp's 2464, 2467, 2553, 2556) and elections (startup 16, 31; warpgroup 0's epilogue 1350, 1507,
 1664, 1822; the MMA warp's 1853; the TMA warp's 2165). -/
+@[expose]
 def collPcs : List Nat :=
   [6, 9, 16, 31, 1350, 1507, 1664, 1822, 1843, 1853, 2165, 2464, 2467, 2553, 2556]
 
 /-- Decidable form of `CollIns`. -/
+@[expose]
 def collInsB (ins : Instr) : Bool := (opShape ins.op).isSome || electOp ins.op
 
 /-- The static part of the instruction at a pc: its immediate shuffle operands, or the full-mask
 election's. -/
+@[expose]
 def pcShape (pc : Nat) : Sched.CollShape :=
   ((kernel.code[pc]?).bind fun ins => opShape ins.op).getD (.elect 4294967295)
 

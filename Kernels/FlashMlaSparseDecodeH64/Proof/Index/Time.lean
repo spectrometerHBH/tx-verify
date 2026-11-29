@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Ref
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Slots
 
-@[expose] public section
+public section
 
 /-! # The index warp's local time
 
@@ -28,11 +28,13 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- **The block of the counts**: the arrivals on the four slots of `valid_coord_ready`. -/
+@[expose]
 def blockOf (L : Launch) (g : Nat) (n : Cnt → Nat) : Nat :=
   n (.arrive (MbarRow.loc L g (.coordReady 0))) + n (.arrive (MbarRow.loc L g (.coordReady 1))) +
     n (.arrive (MbarRow.loc L g (.coordReady 2))) + n (.arrive (MbarRow.loc L g (.coordReady 3)))
 
 /-- A site's order in its block. -/
+@[expose]
 def ord : IxSite → Nat
   | .pre => 0
   | .xpre => 2
@@ -46,12 +48,15 @@ def ord : IxSite → Nat
   | .lenA | .lenB | .bar | .exit => 0
 
 /-- The local place of the CTA barrier: glued `endSlot`. -/
+@[expose]
 def ixEndPlace : Nat := endSlot - ixOrg
 
 /-- The barrier's place after block `i`: `ixEndPlace`, or past the block if it is later. -/
+@[expose]
 def endAt (i : Nat) : Nat := max ixEndPlace (ixBlk0 + stride * i + ixSpan)
 
 /-- The place of site `s` at element `el` in block `i`. -/
+@[expose]
 def placeAt (i : Nat) (s : IxSite) (el : Nat) : Nat :=
   match s with
   | .lenA => 0
@@ -61,10 +66,12 @@ def placeAt (i : Nat) (s : IxSite) (el : Nat) : Nat :=
   | s => ixBlk0 + stride * i + ord s + min el 1
 
 /-- **The place of a state** with counts `n`: its site's in the block of the counts. -/
+@[expose]
 def place (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) : Nat :=
   placeAt (blockOf L g n) d.site d.el
 
 /-- **The local time of a state**: its place. -/
+@[expose]
 def time (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) : Nat := place L g d n
 
 /-- **Under the reference invariant the block of the counts is the invariant's block.** -/

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.RefArith
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Slots
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's local time
 
@@ -23,11 +23,14 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32 Control
 noncomputable section
 
 /-- A raw load's place in its row after the scale load. -/
+@[expose]
 def rawI (s : Fin 8) : Nat := if s.val = 0 then 0 else 2 * s.val - 1
 /-- A store's place in its row after the scale load. -/
+@[expose]
 def storeI (s : Fin 8) : Nat := if s.val = 7 then 15 else 2 * s.val + 2
 
 /-- A loop site's place in its block. -/
+@[expose]
 def Site.idx : Site → Nat
   | .wraw => 0
   | .wsv => 1
@@ -40,23 +43,28 @@ def Site.idx : Site → Nat
   | _ => 0
 
 /-- A loop site (not a set-up site, the barrier or the exit). -/
+@[expose]
 def Site.inLoop : Site → Bool
   | .smr | .lenA | .lenB | .wq | .bar | .exit => false
   | _ => true
 
 /-- The element of a scale load read so far (at most `3`); `0` elsewhere. -/
+@[expose]
 def elOff (d : D) : Nat :=
   match d.site with
   | .scale _ => min d.el 3
   | _ => 0
 
 /-- The block of a loop state: its counter plus the block count, modulo `2 ^ 32`. -/
+@[expose]
 def blk (d : D) : Nat := (d.cnt.toNat + rounds d.l0 d.l1) % 2 ^ 32
 
 /-- The local place of the closing barrier: glued `endSlot`. -/
+@[expose]
 def endPlace : Nat := endSlot - deqOrg
 
 /-- **The place of a state** in the role's order. -/
+@[expose]
 def place (d : D) : Nat :=
   match d.site with
   | .smr => 0
@@ -68,6 +76,7 @@ def place (d : D) : Nat :=
   | _ => deqBlk0 + stride * blk d + d.site.idx + elOff d
 
 /-- **The local time of a state**: its place. -/
+@[expose]
 def time (d : D) : Nat := place d
 
 theorem idx_le (s : Site) : s.idx ≤ 84 := by

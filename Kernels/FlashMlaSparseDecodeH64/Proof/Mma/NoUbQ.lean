@@ -5,7 +5,6 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TensorOk
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Ev
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Nc
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Objs
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Geometry.Maps
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Grid
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaFoot
@@ -16,8 +15,11 @@ import Lemmas.Flow.CommitSelf
 import Lemmas.Flow.Step.ElectFull
 import Lemmas.Flow.Step.TcCpWs
 import Lemmas.Flow.TensorIssueCopy
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's query loads fire no undefined behaviour
 

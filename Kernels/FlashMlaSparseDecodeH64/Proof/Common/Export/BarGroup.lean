@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 
-@[expose] public section
+public section
 
 /-! # The named barriers' participant warps
 
@@ -16,12 +16,14 @@ of the CTA (warps 0–11) in the startup's barrier 0 and in `everyone_sync` (bar
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 
 /-- **Warp `w` takes part in named barrier `id`.** -/
+@[expose]
 def barIn (id w : Nat) : Bool :=
   if id = 9 then decide (w < 4)
   else if id = 10 ∨ id = 11 then decide (w < 4 ∧ w % 2 = id - 10)
   else decide (w < 12)
 
 /-- The participant warps of named barrier `id`. -/
+@[expose]
 def barWarps (id : Nat) : Finset Nat := (Finset.range 12).filter fun w => barIn id w = true
 
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof

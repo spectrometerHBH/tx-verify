@@ -69,7 +69,7 @@ private theorem mma_no_trap (hp : Pre P L m) (hX : Consistent L kernel Assumptio
     (hσ : Frame.stateAt (thread P L) X g k =
       some (some (.inr ⟨.inl .wg1, .inr ⟨.inl .mma, d⟩⟩, n)))
     (hcore : Mma.RefCore L g d fun c => n (.mma c)) (ht : d.site = .trap) : False := by
-  have h1 := Mma.elect_one hcore (by rw [ht]; decide)
+  have h1 := Mma.elect_one hcore (by rw [ht]; intro h; cases h)
   obtain ⟨j, hjk, inst, hj⟩ := mma_won_of hp hX hFw hσ h1
   obtain ⟨d', n', heq, -, hok⟩ := mma_words_of hp hX hFw hj hjk hσ
   simp only [Prod.mk.injEq, Sum.inr.injEq, Sigma.mk.inj_iff, heq_eq_eq, true_and] at heq

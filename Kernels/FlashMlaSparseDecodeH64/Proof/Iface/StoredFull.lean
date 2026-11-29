@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.GatherVocab
 
-@[expose] public section
+public section
 
 /-! # The stored coordinate word, with its converse
 
@@ -19,6 +19,7 @@ noncomputable section
 
 /-- **A stored coordinate word, exactly**: `StoredWord`, and the word of a selected slot is its
 physical row. -/
+@[expose]
 def StoredWordFull (P : Params) (e q : Nat) (extra : Bool) (pos : Nat) (z : BitVec 64) : Prop :=
   StoredWord P e q extra pos z ∧
     (slotValid P e q extra pos → wordInt (.bits 32 z) = (slotRow P e q extra pos : Int))

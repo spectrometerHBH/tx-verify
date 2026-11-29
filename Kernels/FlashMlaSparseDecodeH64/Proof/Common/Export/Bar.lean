@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.BarRows
 
-@[expose] public section
+public section
 
 /-! # Every named-barrier event, by role
 

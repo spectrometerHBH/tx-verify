@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
 
-@[expose] public section
+public section
 
 /-! # The number of finished blocks of a trace
 
@@ -16,9 +16,11 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 open PTX
 
 /-- The events of `l` at pc 1122 (the blocks closed so far). -/
+@[expose]
 def w0Closed (l : List Event) : Nat := l.countP fun e => e.pc = w0ArrSPc
 
 /-- No block is closed before an arrival at pc 200. -/
+@[expose]
 def W0NoEarlyClose (l : List Event) : Prop :=
   ∀ i (hi : i < l.length), (l[i]'hi).pc = w0ArrLPc → w0Closed (l.take i) = 0
 

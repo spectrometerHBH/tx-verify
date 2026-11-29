@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 
-@[expose] public section
+public section
 
 /-! # The A elements of the PV MMAs
 
@@ -18,6 +18,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 open PTX
 
 /-- **The A elements of the completed PV MMAs are numbers.** -/
+@[expose]
 def PvAElements (X : Execution) : Prop :=
   ∀ i d s acc mask ops row col cell, X.MmaIssue i d s acc mask → X.async.mmaDone i = true →
     X.async.mmaOperands i = some ops → TcMma.writeCell s d mask row col = some cell → d < 256 →

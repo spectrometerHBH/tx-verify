@@ -10,7 +10,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantAt
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowStep
 public import Lemmas.Flow.NotRegister
 
-@[expose] public section
+public section
 
 /-! # The register requests on the time table
 
@@ -33,6 +33,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The time of a warp's register request: `100` (warpgroups 0 and 1), `132` (warpgroup 2). -/
+@[expose]
 def regT (L : Launch) (g : Nat) : Nat := if wgOf L g = 2 then 132 else 100
 
 /-! ### The sites at place 0 -/

@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 
-@[expose] public section
+public section
 
 /-! # What warpgroup 0's reads deliver: the typing of the words
 
@@ -37,6 +37,7 @@ noncomputable section
 
 /-- **The typing of the word event `e` delivers**, after the events `l` of its lane (the scale
 `sc` fixes the carried maximum the row-sum field speaks of). -/
+@[expose]
 def W0EvPayload (sc : ℝ) (l : List Event) (e : Event) : Prop :=
   (∀ vals, w0TcVals e = some vals → (e.pc = 278 ∨ e.pc = 285) →
     vals.length = 32 ∧ ∀ c < 32,
@@ -62,6 +63,7 @@ def W0EvPayload (sc : ℝ) (l : List Event) (e : Event) : Prop :=
 
 /-- **The payloads of warpgroup 0**: every event of a lane of warps 0 to 3 (the startup's, the
 warpgroup's) carries the typed words, given the events of its lane before it. -/
+@[expose]
 def W0Payloads (P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ g k e, g < L.threads → MbarRow.warp L g < 4 → X.get (g, k) = some e →
     W0EvPayload P.scale ((X.tr g).take k) e

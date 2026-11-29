@@ -134,7 +134,7 @@ theorem tcTrans_nonUb (hX : Consistent L kernel Assumptions.all m X) {a b : EvId
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 end
 
-@[expose] public section
+public section
 -- Merged from RunClass.lean
 /-! # The elements of a vector access and the pcs that are not quiet
 
@@ -204,11 +204,13 @@ theorem runStart (X : Execution) (g k : Nat) :
   exact Nat.find_min hex hj ⟨hjk, Or.inr hs⟩
 
 /-- A run element is a memory access, unless the run is the single event. -/
+@[expose]
 def RunIn (X : Execution) (g s m j : Nat) : Prop :=
   s ≤ j ∧ j ≤ m ∧ (j = s ∨ SameAccess X (g, s) (g, j))
 
 /-- **The claim `Q`**: the lane's prefix is valid through every element of the run at `w` that is
 no undefined behaviour. -/
+@[expose]
 def W0Run (P : Params) (L : Launch) (X : Execution) (w : EvId) : Prop :=
   warp L w.1 < 4 → ∀ m, w.2 ≤ m → (m = w.2 ∨ SameAccess X w (w.1, m)) → NonUbAt X (w.1, m) →
     W0Valid P.scale ((X.tr w.1).take (m + 1))
@@ -650,7 +652,7 @@ theorem w0Valid_snoc_pm (hp : Pre P L mem0) (hIn : Top.Inputs P L mem0)
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Top
 end
 
-@[expose] public section
+public section
 -- Merged from PeCarry.lean
 /-! # The two lanes of a pair carry the same maximum, from valid prefixes
 
@@ -777,6 +779,7 @@ open PTX PTX.Flow MbarRow
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : Nat}
 
 /-- **The events below an event are valid**: the induction hypothesis of the trace's proof. -/
+@[expose]
 def W0Under (P : Params) (L : Launch) (X : Execution) (g k : Nat) : Prop :=
   ∀ y j f, X.get (y, j) = some f → warp L y < 4 →
     Relation.TransGen (TcMma.TcStep L X) (y, j) (g, k) → W0Valid P.scale ((X.tr y).take (j + 1))

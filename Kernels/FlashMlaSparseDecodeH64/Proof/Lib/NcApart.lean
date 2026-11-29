@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LaunchReads
 
-@[expose] public section
+public section
 
 /-! # The bytes of a `.nc` read are inputs
 
@@ -17,6 +17,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 open PTX
 
 /-- **The byte lies in neither output**: not in the output tensor, not in the LSE output. -/
+@[expose]
 def NcApart (P : Params) (l : Loc) : Prop :=
   ¬ (l.space = .global ∧ l.cta = 0 ∧ P.outBase ≤ l.addr ∧ l.addr < P.outBase + tensorBytes P) ∧
   ¬ (l.space = .global ∧ l.cta = 0 ∧ P.lseBase ≤ l.addr ∧ l.addr < P.lseBase + lseBytes P)

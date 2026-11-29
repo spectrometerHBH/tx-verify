@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumRow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Vote
 public import Lemmas.Flow.Recip
 
-@[expose] public section
+public section
 
 /-! # The peer maximum, the vote and the lazy maximum against the extended reals
 
@@ -23,6 +23,7 @@ noncomputable section
 set_option linter.unusedSimpArgs false
 
 /-- The maximum after the vote moved it: the real `max r21 m`. -/
+@[expose]
 def w0Moved (r21 : EReal) (m : ℝ) : ℝ := (max r21 (m : EReal)).toReal
 
 theorem w0Moved_eq {r21 : EReal} (h : SK.ni.Lane r21) (m : ℝ) :

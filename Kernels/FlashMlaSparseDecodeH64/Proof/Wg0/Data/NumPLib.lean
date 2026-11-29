@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumVote
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.P
 
-@[expose] public section
+public section
 
 /-! # The lemmas of the probabilities
 
@@ -24,12 +24,15 @@ noncomputable section
 set_option linter.unusedSimpArgs false
 
 /-- The running sum of the first `n` terms. -/
+@[expose]
 def w0Se (f : Nat → ℝ) : Nat → ℝ
   | 0 => 0
   | n + 1 => w0Se f n + f n
 
 /-- The probabilities of the even and the odd columns. -/
+@[expose]
 def w0Pe (sc m : ℝ) (S : Nat → EReal) (i : Nat) : ℝ := w0Prob sc m (S (2 * i))
+@[expose]
 def w0Po (sc m : ℝ) (S : Nat → EReal) (i : Nat) : ℝ := w0Prob sc m (S (2 * i + 1))
 
 theorem w0Se_sum32 (sc m : ℝ) (S : Nat → EReal) :

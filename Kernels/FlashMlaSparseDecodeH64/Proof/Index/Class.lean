@@ -4,10 +4,12 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Ev
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Objs
 public import Lemmas.Kernel.Progress.WaitSite
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Lemmas.Flow.Step.SegSym
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The index warp's events by pc class
 
@@ -65,6 +67,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {g : Nat} {e : Event}
 
 /-- The pc classes of the role's events. -/
+@[expose]
 def PcClass (L : Launch) (g : Nat) (e : Event) : Prop :=
   (e.pc = 2446 ∧ ∃ b q ok, e.kind = .wait (MbarRow.loc L g (.coordFree b)) q ok true .cta) ∨
     (e.pc = 2534 ∧ ∃ b q ok, e.kind = .wait (MbarRow.loc L g (.coordFree b)) q ok true .cta) ∨

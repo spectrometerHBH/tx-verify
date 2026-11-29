@@ -11,7 +11,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 
-@[expose] public section
+public section
 
 /-! # The votes of the lanes of warps 0 to 3
 
@@ -29,6 +29,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g h y : Nat}
 
 /-- **A thread state at the vote of warpgroup 0.** -/
+@[expose]
 def VoteAt (P : Params) (L : Launch) (g : Nat) (σ : (thread P L g).D) : Prop :=
   warpOf L g < 4 ∧ ∃ d n, σ = w0S P L g d n ∧ d.site = .vote
 

@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows
 
-@[expose] public section
+public section
 
 /-! # Every mbarrier use, by role
 

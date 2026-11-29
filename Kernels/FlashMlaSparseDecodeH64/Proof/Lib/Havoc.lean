@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Seg
 public import Lemmas.Flow.Havoc
 
-@[expose] public section
+public section
 
 /-! # The havoc hook table of the kernel
 
@@ -18,6 +18,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.KernelHavoc
 open PTX PTX.Flow
 
 /-- No pc of the kernel starts an assumption segment. -/
+@[expose]
 def hooks (_ : Nat) : Option Havoc.Hook := none
 
 theorem hooks_ok {L : Launch} {g : Nat} : Havoc.Hooks Assumptions.all L g hooks := by

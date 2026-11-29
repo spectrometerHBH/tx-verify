@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Grid
 public import Lemmas.Flow.Regs
 import Lemmas.Flow.LoadShared
 
-@[expose] public section
+public section
 
 /-! # The length words a `.nc` load reads
 
@@ -49,6 +49,7 @@ theorem lenAddr_eq {x e : Nat} (hx : x + 4 * e < 2 ^ 64) (he : e < 2 ^ 32) :
   omega
 
 /-- A `.nc` read of the four bytes at `addr` at one of the read-only sites. -/
+@[expose]
 def ReadsLaunchWord (e : Event) (addr : Nat) (bs : List (Option Byte)) : Prop :=
   e.kind = .nc {loc := ⟨.global, 0, addr⟩, size := 4} bs ∧ ncLoads.contains e.pc = true
 

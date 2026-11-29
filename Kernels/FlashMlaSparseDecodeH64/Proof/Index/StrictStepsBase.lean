@@ -8,7 +8,7 @@ public import Lemmas.Flow.StepsQLd
 public import Lemmas.Flow.StepsQD
 public import Lemmas.Flow.SegQJump
 
-@[expose] public section
+public section
 
 /-! # Helpers for the index warp's strict steps
 

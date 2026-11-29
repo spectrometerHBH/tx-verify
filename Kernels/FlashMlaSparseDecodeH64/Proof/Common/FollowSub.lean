@@ -206,9 +206,11 @@ theorem sub_good {i : SubEntry} {d : (subFrag P L g i).D} {n : Cls → Nat} {e :
       cases i with
       | mma | tma =>
         simp only [subBack] at hk
-        split_ifs at hk
-        cases hk
-        rfl
+        split at hk
+        · split_ifs at hk
+          cases hk
+          rfl
+        · cases hk
       | index | idle => cases hk
     subst hs'
     simp only [Code.backEnter, hk, Code.enter, Code.gatedExit, wg1Enter, Wg1.exitOf,

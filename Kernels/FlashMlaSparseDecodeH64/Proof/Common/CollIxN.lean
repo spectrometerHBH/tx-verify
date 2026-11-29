@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.RefStep
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Time
 
-@[expose] public section
+public section
 
 /-! # The index warp's shuffle count
 
@@ -23,12 +23,14 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The shuffles of the current block made before a site. -/
+@[expose]
 def soff : IxSite → Nat
   | .sA2 | .sB2 => 1
   | .stA | .bA | .arrA | .stB | .bB | .arrB => 2
   | _ => 0
 
 /-- **The shuffles a state has made.** -/
+@[expose]
 def ixN (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) : Nat :=
   3 + 2 * blockOf L g n + soff d.site
 

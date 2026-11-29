@@ -7,6 +7,8 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataSites0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataSites1
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataSites2
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataSites3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code6
 
 public section
 

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.RefStep
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LenRead
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Addr
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
 
 public section
 

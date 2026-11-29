@@ -7,7 +7,7 @@ public import Lemmas.Flow.SegChain
 public import Lemmas.Flow.ParamObject
 public import Lemmas.Flow.Local
 
-@[expose] public section
+public section
 
 /-! # `ld.param` of `param_0` through its pointer register, as one segment step
 
@@ -32,6 +32,7 @@ theorem atHolds {t : TState} {pc : Nat} {F : List (Nat × Value)} (h : At t pc F
   exact hF
 
 /-- The `ld.param` access of a by-value parameter object through a 64-bit pointer register. -/
+@[expose]
 def paramLoad (ty : DType) (off r d : Nat) : MemAccess :=
   { kind := .load, space := some .param, sem := .weak, elem := ty, vec := 1, ext := .same,
     addr := { base := .reg r 64, off := (off : Int) }, dsts := [some d] }

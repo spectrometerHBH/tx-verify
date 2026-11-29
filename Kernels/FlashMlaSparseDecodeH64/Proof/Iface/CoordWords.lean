@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Tma
 
-@[expose] public section
+public section
 
 /-! # The coordinate words the TMA lane reads: vocabulary
 
@@ -15,6 +15,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 open PTX
 
 /-- **The TMA warp's reads rebuild 32-bit words.** -/
+@[expose]
 def CoordWordsBits (L : Launch) (X : Execution) : Prop :=
   ∀ {g k pc : Nat} {a : Acc} {bs : List (Option Byte)},
     X.get (g, k) = some ⟨pc, .rd a bs⟩ → MbarRow.TmaAt L g pc →

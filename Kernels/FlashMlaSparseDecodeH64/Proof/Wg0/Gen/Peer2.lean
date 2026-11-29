@@ -5,10 +5,10 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.PeerRules
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,34 +17,45 @@ noncomputable section
 
 /-! ## `pk464`: pcs 464–472 -/
 
+@[expose]
 def pk464_op472 : Op :=
   PTX.Op.move
       { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4038],
         srcs := [PTX.Opnd.reg 3239, PTX.Opnd.reg 3240] }
+@[expose]
 def pk464_v464 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2917])
+@[expose]
 def pk464_v465 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.upperE 3234 [3233])) [pk464_v464 V])
+@[expose]
 def pk464_v466 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2916])
+@[expose]
 def pk464_v467 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2915])
+@[expose]
 def pk464_v468 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.upperE 3237 [3236])) [pk464_v467 V])
+@[expose]
 def pk464_v469 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2914])
+@[expose]
 def pk464_v470 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.mergeE 3239 [3237, 3238])) [
         pk464_v468 V, pk464_v469 V])
+@[expose]
 def pk464_v471 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.mergeE 3240 [3235, 3234])) [
         pk464_v466 V, pk464_v465 V])
+@[expose]
 def pk464_v472 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF pk464_op472 [3239, 3240] [pk464_v470 V, pk464_v471 V])
 
 /-- The facts at pc 464. -/
+@[expose]
 def pk464_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (2914, V 2914),
   (2915, V 2915),
@@ -53,10 +64,12 @@ def pk464_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 473. -/
+@[expose]
 def pk464_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (4038, pk464_v472 V)
 ]
 
+@[expose]
 def pk464_items0 : List XItem := [
   .fn (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extOp 3233 [2917]) 3233
       [2917] PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE,
@@ -114,6 +127,7 @@ theorem pk464_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `pk464`: each piece's outcomes are no fault. -/
+@[expose]
 def pk464_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (pk464_facts0 V)) pk464_items0
 
@@ -125,24 +139,29 @@ theorem pk464_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `pk474`: pcs 474–474 -/
 
+@[expose]
 def pk474_op474 : Op :=
   PTX.Op.move
       { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 997],
         srcs := [PTX.Opnd.imm 64] }
+@[expose]
 def pk474_v474 (_V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF pk474_op474 [] [])
 
 /-- The facts at pc 474. -/
+@[expose]
 def pk474_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (996, V 996)
 ]
 
 /-- The facts at pc 475. -/
+@[expose]
 def pk474_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (996, V 996),
   (997, pk474_v474 V)
 ]
 
+@[expose]
 def pk474_items0 : List XItem := [
   .fn pk474_op474 997 [] (coreF pk474_op474 [])
 ]
@@ -160,6 +179,7 @@ theorem pk474_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `pk474`: each piece's outcomes are no fault. -/
+@[expose]
 def pk474_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (pk474_facts0 V)) pk474_items0
 
@@ -171,20 +191,24 @@ theorem pk474_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `pk476`: pcs 476–476 -/
 
+@[expose]
 def pk476_v476 (V : Nat → Value) : Value :=
   joinValue (V 1009) (V 1010)
 
 /-- The facts at pc 476. -/
+@[expose]
 def pk476_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1009, V 1009),
   (1010, V 1010)
 ]
 
 /-- The facts at pc 477. -/
+@[expose]
 def pk476_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3145, pk476_v476 V)
 ]
 
+@[expose]
 def pk476_items0 : List XItem := [
   .base (.pack 3145 1009 1010)
 ]
@@ -201,6 +225,7 @@ theorem pk476_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `pk476`: each piece's outcomes are no fault. -/
+@[expose]
 def pk476_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (pk476_facts0 V)) pk476_items0
 

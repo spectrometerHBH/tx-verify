@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumBlk
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.TraceE
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Pre103
 
-@[expose] public section
+public section
 
 /-! # The sink word along the trace
 

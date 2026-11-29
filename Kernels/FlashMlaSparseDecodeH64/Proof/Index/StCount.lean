@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Cnt
 
-@[expose] public section
+public section
 
 /-! # The index warp's stores per block
 
@@ -18,9 +18,11 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
 noncomputable section
 
 /-- The validity byte's stores of the lane in a block: one on lanes `0 mod 4`. -/
+@[expose]
 def sgB (L : Launch) (g : Nat) : Nat := if ixSkipB L g then 0 else 1
 
 /-- The stores of the state's own block made before the state. -/
+@[expose]
 def stDone (L : Launch) (g : Nat) : IxSite → Nat → Nat
   | .stA, el | .stB, el => el
   | .bA, _ | .bB, _ => 2
@@ -29,6 +31,7 @@ def stDone (L : Launch) (g : Nat) : IxSite → Nat → Nat
 
 /-- **The stores of the state**: `i` finished blocks and the state's own, with the element
 below the site's and the byte sites only on the lanes that store the byte. -/
+@[expose]
 def StEq (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) (i : Nat) : Prop :=
   n .st = (2 + sgB L g) * i + stDone L g d.site d.el ∧ d.el < d.site.elems ∧
     ((d.site = .bA ∨ d.site = .bB) → ixSkipB L g = false)

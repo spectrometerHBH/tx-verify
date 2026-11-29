@@ -12,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Bar
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's barrier events by barrier
 
@@ -33,10 +33,12 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {y : Nat}
 
 /-- The role's barrier events of lane `y`'s prefix `i` (its ledger's barriers 9 to 12). -/
+@[expose]
 def w0BarCnt (X : Execution) (y i : Nat) : Nat :=
   Wg0.barTot fun c => ((X.tr y).take i).countP (Wg0.cls c)
 
 /-- The ordinals below `B` whose barrier is `id`. -/
+@[expose]
 def w0IdCnt (R p id B : Nat) : Nat :=
   ((List.range B).filter fun o => Wg0.idAt R p o = id).length
 

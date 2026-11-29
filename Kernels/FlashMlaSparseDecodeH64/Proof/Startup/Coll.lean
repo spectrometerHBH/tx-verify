@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Shape
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Time
 public import Lemmas.Kernel.Progress.Warp
 
-@[expose] public section
+public section
 
 /-! # The startup's warp collectives
 
@@ -19,9 +19,11 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
 noncomputable section
 
 /-- Whether the recorded warp word is nonzero, as the code's comparison at pc 12 reads it. -/
+@[expose]
 def notWarp0 (x2 : BitVec 64) : Bool := scmpi .ne .b x2 0
 
 /-- **The collectives a startup state has made.** -/
+@[expose]
 def ncS (d : D) : Nat :=
   match d.site with
   | .sh j => j.val

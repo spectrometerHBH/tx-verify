@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Machine
 public import Lemmas.Flow.Counted
 
-@[expose] public section
+public section
 
 /-! # The index warp's ledger classes
 
@@ -33,9 +33,11 @@ inductive Cnt where
   deriving DecidableEq, Repr
 
 /-- An event at a pc of the index code. -/
+@[expose]
 def inRole (e : Event) : Bool := decide (2332 ≤ e.pc ∧ e.pc ≤ 2586)
 
 /-- The class of an event's kind, if any (a failed poll, a load and a shuffle are in none). -/
+@[expose]
 def kindOf (e : Event) : Option Cnt :=
   match e.kind with
   | .arrive m .. => some (.arrive m)
@@ -46,6 +48,7 @@ def kindOf (e : Event) : Option Cnt :=
   | _ => none
 
 /-- **An event's classes**: the class of its kind, when it is at a pc of the index code. -/
+@[expose]
 def cls (c : Cnt) (e : Event) : Bool := inRole e && decide (kindOf e = some c)
 
 /-- No class holds an event at a pc outside the index code. -/

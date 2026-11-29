@@ -5,10 +5,10 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.GenRules2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,296 +17,425 @@ noncomputable section
 
 /-! ## `rs1`: pcs 819–914 -/
 
+@[expose]
 def rs1_v819 (V : Nat → Value) : Value :=
   joinValue (V 1328) (V 1329)
+@[expose]
 def rs1_v820 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3374), (.reg 3312)])) [rs1_v819 V, V 3312])
+@[expose]
 def rs1_v821_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v820 V)).1
+@[expose]
 def rs1_v821_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v820 V)).2
+@[expose]
 def rs1_v822 (V : Nat → Value) : Value :=
   joinValue (V 1330) (V 1331)
+@[expose]
 def rs1_v823 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3376), (.reg 3312)])) [rs1_v822 V, V 3312])
+@[expose]
 def rs1_v824_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v823 V)).1
+@[expose]
 def rs1_v824_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v823 V)).2
+@[expose]
 def rs1_v825 (V : Nat → Value) : Value :=
   joinValue (V 1332) (V 1333)
+@[expose]
 def rs1_v826 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3378), (.reg 3312)])) [rs1_v825 V, V 3312])
+@[expose]
 def rs1_v827_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v826 V)).1
+@[expose]
 def rs1_v827_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v826 V)).2
+@[expose]
 def rs1_v828 (V : Nat → Value) : Value :=
   joinValue (V 1334) (V 1335)
+@[expose]
 def rs1_v829 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3380), (.reg 3312)])) [rs1_v828 V, V 3312])
+@[expose]
 def rs1_v830_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v829 V)).1
+@[expose]
 def rs1_v830_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v829 V)).2
+@[expose]
 def rs1_v831 (V : Nat → Value) : Value :=
   joinValue (V 1336) (V 1337)
+@[expose]
 def rs1_v832 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3382), (.reg 3312)])) [rs1_v831 V, V 3312])
+@[expose]
 def rs1_v833_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v832 V)).1
+@[expose]
 def rs1_v833_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v832 V)).2
+@[expose]
 def rs1_v834 (V : Nat → Value) : Value :=
   joinValue (V 1338) (V 1339)
+@[expose]
 def rs1_v835 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3384), (.reg 3312)])) [rs1_v834 V, V 3312])
+@[expose]
 def rs1_v836_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v835 V)).1
+@[expose]
 def rs1_v836_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v835 V)).2
+@[expose]
 def rs1_v837 (V : Nat → Value) : Value :=
   joinValue (V 1340) (V 1341)
+@[expose]
 def rs1_v838 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3386), (.reg 3312)])) [rs1_v837 V, V 3312])
+@[expose]
 def rs1_v839_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v838 V)).1
+@[expose]
 def rs1_v839_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v838 V)).2
+@[expose]
 def rs1_v840 (V : Nat → Value) : Value :=
   joinValue (V 1342) (V 1343)
+@[expose]
 def rs1_v841 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3388), (.reg 3312)])) [rs1_v840 V, V 3312])
+@[expose]
 def rs1_v842_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v841 V)).1
+@[expose]
 def rs1_v842_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v841 V)).2
+@[expose]
 def rs1_v843 (V : Nat → Value) : Value :=
   joinValue (V 1344) (V 1345)
+@[expose]
 def rs1_v844 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3390), (.reg 3312)])) [rs1_v843 V, V 3312])
+@[expose]
 def rs1_v845_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v844 V)).1
+@[expose]
 def rs1_v845_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v844 V)).2
+@[expose]
 def rs1_v846 (V : Nat → Value) : Value :=
   joinValue (V 1346) (V 1347)
+@[expose]
 def rs1_v847 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3392), (.reg 3312)])) [rs1_v846 V, V 3312])
+@[expose]
 def rs1_v848_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v847 V)).1
+@[expose]
 def rs1_v848_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v847 V)).2
+@[expose]
 def rs1_v849 (V : Nat → Value) : Value :=
   joinValue (V 1348) (V 1349)
+@[expose]
 def rs1_v850 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3394), (.reg 3312)])) [rs1_v849 V, V 3312])
+@[expose]
 def rs1_v851_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v850 V)).1
+@[expose]
 def rs1_v851_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v850 V)).2
+@[expose]
 def rs1_v852 (V : Nat → Value) : Value :=
   joinValue (V 1350) (V 1351)
+@[expose]
 def rs1_v853 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3396), (.reg 3312)])) [rs1_v852 V, V 3312])
+@[expose]
 def rs1_v854_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v853 V)).1
+@[expose]
 def rs1_v854_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v853 V)).2
+@[expose]
 def rs1_v855 (V : Nat → Value) : Value :=
   joinValue (V 1352) (V 1353)
+@[expose]
 def rs1_v856 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3398), (.reg 3312)])) [rs1_v855 V, V 3312])
+@[expose]
 def rs1_v857_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v856 V)).1
+@[expose]
 def rs1_v857_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v856 V)).2
+@[expose]
 def rs1_v858 (V : Nat → Value) : Value :=
   joinValue (V 1354) (V 1355)
+@[expose]
 def rs1_v859 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3400), (.reg 3312)])) [rs1_v858 V, V 3312])
+@[expose]
 def rs1_v860_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v859 V)).1
+@[expose]
 def rs1_v860_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v859 V)).2
+@[expose]
 def rs1_v861 (V : Nat → Value) : Value :=
   joinValue (V 1356) (V 1357)
+@[expose]
 def rs1_v862 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3402), (.reg 3312)])) [rs1_v861 V, V 3312])
+@[expose]
 def rs1_v863_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v862 V)).1
+@[expose]
 def rs1_v863_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v862 V)).2
+@[expose]
 def rs1_v864 (V : Nat → Value) : Value :=
   joinValue (V 1358) (V 1359)
+@[expose]
 def rs1_v865 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3404), (.reg 3312)])) [rs1_v864 V, V 3312])
+@[expose]
 def rs1_v866_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v865 V)).1
+@[expose]
 def rs1_v866_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v865 V)).2
+@[expose]
 def rs1_v867 (V : Nat → Value) : Value :=
   joinValue (V 1360) (V 1361)
+@[expose]
 def rs1_v868 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3406), (.reg 3312)])) [rs1_v867 V, V 3312])
+@[expose]
 def rs1_v869_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v868 V)).1
+@[expose]
 def rs1_v869_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v868 V)).2
+@[expose]
 def rs1_v870 (V : Nat → Value) : Value :=
   joinValue (V 1362) (V 1363)
+@[expose]
 def rs1_v871 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3408), (.reg 3312)])) [rs1_v870 V, V 3312])
+@[expose]
 def rs1_v872_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v871 V)).1
+@[expose]
 def rs1_v872_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v871 V)).2
+@[expose]
 def rs1_v873 (V : Nat → Value) : Value :=
   joinValue (V 1364) (V 1365)
+@[expose]
 def rs1_v874 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3410), (.reg 3312)])) [rs1_v873 V, V 3312])
+@[expose]
 def rs1_v875_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v874 V)).1
+@[expose]
 def rs1_v875_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v874 V)).2
+@[expose]
 def rs1_v876 (V : Nat → Value) : Value :=
   joinValue (V 1366) (V 1367)
+@[expose]
 def rs1_v877 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3412), (.reg 3312)])) [rs1_v876 V, V 3312])
+@[expose]
 def rs1_v878_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v877 V)).1
+@[expose]
 def rs1_v878_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v877 V)).2
+@[expose]
 def rs1_v879 (V : Nat → Value) : Value :=
   joinValue (V 1368) (V 1369)
+@[expose]
 def rs1_v880 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3414), (.reg 3312)])) [rs1_v879 V, V 3312])
+@[expose]
 def rs1_v881_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v880 V)).1
+@[expose]
 def rs1_v881_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v880 V)).2
+@[expose]
 def rs1_v882 (V : Nat → Value) : Value :=
   joinValue (V 1370) (V 1371)
+@[expose]
 def rs1_v883 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3416), (.reg 3312)])) [rs1_v882 V, V 3312])
+@[expose]
 def rs1_v884_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v883 V)).1
+@[expose]
 def rs1_v884_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v883 V)).2
+@[expose]
 def rs1_v885 (V : Nat → Value) : Value :=
   joinValue (V 1372) (V 1373)
+@[expose]
 def rs1_v886 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3418), (.reg 3312)])) [rs1_v885 V, V 3312])
+@[expose]
 def rs1_v887_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v886 V)).1
+@[expose]
 def rs1_v887_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v886 V)).2
+@[expose]
 def rs1_v888 (V : Nat → Value) : Value :=
   joinValue (V 1374) (V 1375)
+@[expose]
 def rs1_v889 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3420), (.reg 3312)])) [rs1_v888 V, V 3312])
+@[expose]
 def rs1_v890_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v889 V)).1
+@[expose]
 def rs1_v890_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v889 V)).2
+@[expose]
 def rs1_v891 (V : Nat → Value) : Value :=
   joinValue (V 1376) (V 1377)
+@[expose]
 def rs1_v892 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3422), (.reg 3312)])) [rs1_v891 V, V 3312])
+@[expose]
 def rs1_v893_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v892 V)).1
+@[expose]
 def rs1_v893_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v892 V)).2
+@[expose]
 def rs1_v894 (V : Nat → Value) : Value :=
   joinValue (V 1378) (V 1379)
+@[expose]
 def rs1_v895 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3424), (.reg 3312)])) [rs1_v894 V, V 3312])
+@[expose]
 def rs1_v896_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v895 V)).1
+@[expose]
 def rs1_v896_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v895 V)).2
+@[expose]
 def rs1_v897 (V : Nat → Value) : Value :=
   joinValue (V 1380) (V 1381)
+@[expose]
 def rs1_v898 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3426), (.reg 3312)])) [rs1_v897 V, V 3312])
+@[expose]
 def rs1_v899_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v898 V)).1
+@[expose]
 def rs1_v899_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v898 V)).2
+@[expose]
 def rs1_v900 (V : Nat → Value) : Value :=
   joinValue (V 1382) (V 1383)
+@[expose]
 def rs1_v901 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3428), (.reg 3312)])) [rs1_v900 V, V 3312])
+@[expose]
 def rs1_v902_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v901 V)).1
+@[expose]
 def rs1_v902_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v901 V)).2
+@[expose]
 def rs1_v903 (V : Nat → Value) : Value :=
   joinValue (V 1384) (V 1385)
+@[expose]
 def rs1_v904 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3430), (.reg 3312)])) [rs1_v903 V, V 3312])
+@[expose]
 def rs1_v905_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v904 V)).1
+@[expose]
 def rs1_v905_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v904 V)).2
+@[expose]
 def rs1_v906 (V : Nat → Value) : Value :=
   joinValue (V 1386) (V 1387)
+@[expose]
 def rs1_v907 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3432), (.reg 3312)])) [rs1_v906 V, V 3312])
+@[expose]
 def rs1_v908_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v907 V)).1
+@[expose]
 def rs1_v908_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v907 V)).2
+@[expose]
 def rs1_v909 (V : Nat → Value) : Value :=
   joinValue (V 1388) (V 1389)
+@[expose]
 def rs1_v910 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3434), (.reg 3312)])) [rs1_v909 V, V 3312])
+@[expose]
 def rs1_v911_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v910 V)).1
+@[expose]
 def rs1_v911_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v910 V)).2
+@[expose]
 def rs1_v912 (V : Nat → Value) : Value :=
   joinValue (V 1390) (V 1391)
+@[expose]
 def rs1_v913 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3436), (.reg 3312)])) [rs1_v912 V, V 3312])
+@[expose]
 def rs1_v914_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v913 V)).1
+@[expose]
 def rs1_v914_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rs1_v913 V)).2
 
 /-- The facts at pc 819. -/
+@[expose]
 def rs1_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1328, V 1328),
   (1329, V 1329),
@@ -376,6 +505,7 @@ def rs1_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 851. -/
+@[expose]
 def rs1_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (1350, V 1350),
   (1351, V 1351),
@@ -444,6 +574,7 @@ def rs1_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 883. -/
+@[expose]
 def rs1_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (1372, V 1372),
   (1373, V 1373),
@@ -512,6 +643,7 @@ def rs1_facts2 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 915. -/
+@[expose]
 def rs1_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (1393, rs1_v821_0 V),
   (1394, rs1_v821_1 V),
@@ -579,6 +711,7 @@ def rs1_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (1456, rs1_v914_1 V)
 ]
 
+@[expose]
 def rs1_items0 : List XItem := [
   .base (.pack 3374 1328 1329),
   .fn ((PTX.Flow.fOp PTX.Flow.mul2NI 3373 [(.reg 3374), (.reg 3312)])) 3373 [3374, 3312]
@@ -729,6 +862,7 @@ theorem rs1_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
+@[expose]
 def rs1_items1 : List XItem := [
   .base (.unpack 1413 1414 3393),
   .base (.pack 3396 1350 1351),
@@ -878,6 +1012,7 @@ theorem rs1_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
+@[expose]
 def rs1_items2 : List XItem := [
   .fn ((PTX.Flow.fOp PTX.Flow.mul2NI 3415 [(.reg 3416), (.reg 3312)])) 3415 [3416, 3312]
       ((PTX.Flow.fF PTX.Flow.mul2NL [(.reg 3416), (.reg 3312)])),
@@ -1029,6 +1164,7 @@ theorem rs1_piece2 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `rs1`: each piece's outcomes are no fault. -/
+@[expose]
 def rs1_cond (V : Nat → Value) : Prop :=
   ((xCond (lookupD (rs1_facts0 V)) rs1_items0) ∧ (xCond (lookupD (rs1_facts1 V)) rs1_items1)) ∧
       (xCond (lookupD (rs1_facts2 V)) rs1_items2)

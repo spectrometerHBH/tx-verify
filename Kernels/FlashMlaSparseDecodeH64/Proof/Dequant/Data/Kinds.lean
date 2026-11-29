@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.Machine
 public import Lemmas.Flow.DataLoad
 
-@[expose] public section
+public section
 
 /-! # The data steps of warpgroup 2, by kind
 
@@ -42,6 +42,7 @@ theorem next_ctl {d d' : D} {e : Event} (h : (code P L g w).next d e = some (som
   · rename_i c' hc; exact ⟨c', hc, Option.some.inj h⟩
 
 /-- A site without data facts. -/
+@[expose]
 def Quiet : Site → Prop
   | .raw _ _ => False
   | .store _ _ => False
@@ -59,6 +60,7 @@ theorem ds_quiet {d : D} (h : ∀ e c', Control.succ P L g d.c e = some (some c'
     exact dF_quiet (dataNext_c hd ▸ h e c' hc)
 
 /-- The words of four elements. -/
+@[expose]
 def words (l : List Nat) : List Value := l.map fun x => .bits 32 (BitVec.ofNat 64 x)
 
 theorem wordOf_some {n x : Nat} {v : Value} (h : wordOf n v = some x) :
@@ -307,6 +309,7 @@ theorem ds_store6 {d : D} {r : Fin 4} {a : MemAccess} (hs : d.c.site = .store r 
 /-! ### Quiet successors and the registers a load writes -/
 
 /-- A site whose successors have no data facts. -/
+@[expose]
 def QuietSrc : Site → Prop
   | .scale _ => False
   | .raw _ _ => False

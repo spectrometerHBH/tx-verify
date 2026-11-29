@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Time
 public import Lemmas.Kernel.FailCounts
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's termination measure
 
@@ -22,6 +22,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat} {w : BitVec 64}
 
 /-- **Warpgroup 0's measure.** -/
+@[expose]
 def measure (d : D) : Nat := min (place d) top
 
 theorem measure_le (d : D) : measure d ≤ top := Nat.min_le_right _ _

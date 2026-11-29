@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.BarRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Wg0
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0: named-barrier row
 
@@ -30,9 +30,11 @@ noncomputable section
 namespace BarRow
 
 /-- The `wg0_sync` sites. -/
+@[expose]
 def wg0NineSites : List Nat := [256, 569, 1154, 1156, 1342, 1502, 1659, 1817]
 
 /-- Warpgroup 0's barrier sites. -/
+@[expose]
 def wg0Sites : List (Nat × Shape) :=
   (475, .sync true) :: (1835, .sync false) :: wg0NineSites.map fun pc => (pc, .sync true)
 
@@ -41,6 +43,7 @@ theorem wg0_sites : regionOk kernel.code 103 1842 wg0Sites = true := by
   decide +kernel
 
 /-- **The barrier uses of warpgroup 0**, event `e` of lane `g`. -/
+@[expose]
 def Wg0Use (L : Launch) (g : Nat) (e : Event) : Prop :=
   (e.pc ∈ wg0NineSites ∧ Sync e 9 128) ∨ (e.pc = 475 ∧ Sync e (10 + warp L g % 2) 64) ∨
     Everyone e 1835
@@ -48,6 +51,7 @@ def Wg0Use (L : Launch) (g : Nat) (e : Event) : Prop :=
 end BarRow
 
 /-- **Row `BarRow.Wg0`**: a barrier event of a lane of warpgroup 0 is one of `Wg0Use`. -/
+@[expose]
 def BarRow.Wg0 (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event}, g < L.threads → X.get (g, k) = some e → Wg0At L g e.pc →
     Execution.isBar e = true → BarRow.Wg0Use L g e

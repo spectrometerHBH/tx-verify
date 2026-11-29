@@ -6,9 +6,11 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegReq
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # Every thread makes one register request
 
@@ -48,6 +50,7 @@ theorem request_exit (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all 
 
 /-- **The direction and count of a warp's request**: `inc 224` (warpgroup 0), `dec 72`
 (warpgroup 1), `inc 208` (warpgroup 2). -/
+@[expose]
 def regCount (w : Nat) : Bool × Nat :=
   if w < 4 then (true, 224) else if w < 8 then (false, 72) else (true, 208)
 
@@ -59,17 +62,17 @@ theorem request_value (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all
   have hpc := request_pc hp hX hFw hnu he
   obtain ⟨ins, hc, hop⟩ := req_op hX he
   rcases hpc with ⟨rfl, hw⟩ | ⟨rfl, hw, hw'⟩ | ⟨rfl, hw, hw'⟩
-  · rw [Flow.code_103, Option.some.injEq] at hc
+  · rw [show kernel.code[103]? = _ from Flow.code_103, Option.some.injEq] at hc
     subst hc
     simp only [Op.setMaxReg.injEq] at hop
     obtain ⟨rfl, rfl⟩ := hop
     simp only [regCount, hw, ite_true]
-  · rw [Flow.code_1842, Option.some.injEq] at hc
+  · rw [show kernel.code[1842]? = _ from Flow.code_1842, Option.some.injEq] at hc
     subst hc
     simp only [Op.setMaxReg.injEq] at hop
     obtain ⟨rfl, rfl⟩ := hop
     simp only [regCount, show ¬ warp L g < 4 by omega, hw', ite_true, ite_false]
-  · rw [Flow.code_2606, Option.some.injEq] at hc
+  · rw [show kernel.code[2606]? = _ from Flow.code_2606, Option.some.injEq] at hc
     subst hc
     simp only [Op.setMaxReg.injEq] at hop
     obtain ⟨rfl, rfl⟩ := hop

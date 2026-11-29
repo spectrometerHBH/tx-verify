@@ -8,9 +8,11 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Seg
 public import Lemmas.Flow.HavocTyped
 public import Lemmas.Flow.SegQCtl
 public import Lemmas.Flow.SegQOps
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The strict index walks: the tactics
 

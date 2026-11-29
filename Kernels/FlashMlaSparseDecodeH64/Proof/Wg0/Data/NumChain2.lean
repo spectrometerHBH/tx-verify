@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumChain
 
-@[expose] public section
+public section
 
 /-! # The later links of the chain
 
@@ -85,6 +85,7 @@ theorem w0c_sc_join : ∀ r ∈ [467, 3243, 2955],
   have h : ∀ r ∈ [467, 3243, 2955], r ∈ w0KeepJoin := by decide
   rw [w0c_fr_join r (h r hr), w0c_sc_vh r (by revert hr; revert r; decide)]
 
+@[expose]
 def w0KeepSums : List Nat :=
   [3242, 3247, 3252, 3256, 3260, 3264, 3268, 3272, 3276, 3280, 3284, 3288, 3292, 3296,
    3300, 3304, 2880]

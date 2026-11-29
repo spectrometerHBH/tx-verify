@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Index
 
-@[expose] public section
+public section
 
 /-! # The index warp: memory classification row
 
@@ -26,6 +26,7 @@ namespace MemRow
 
 /-- **The index warp's write places**: lane `g`'s coordinate pair element `j` or validity byte
 in slot `s` of its CTA. -/
+@[expose]
 def IxWr (L : Launch) (g : Nat) (a : Acc) : Prop :=
   (∃ s < 4, ∃ j < 2, WsAcc L (g / L.block)
     (221728 + 256 * s + 8 * ((L.tidOf g).x % 32) + 4 * j) 4 a) ∨
@@ -52,6 +53,7 @@ end MemRow
 
 /-- **Row `MemRow.Index`**: a memory event of the index warp is a non-coherent read, or a shared
 write at the lane's pair or validity places (`IxWr`). -/
+@[expose]
 def MemRow.Index (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event}, g < L.threads → X.get (g, k) = some e → IndexAt L g e.pc →
     MemRow.MemEvent e → (∃ a bs, e.kind = .nc a bs) ∨

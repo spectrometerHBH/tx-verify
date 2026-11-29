@@ -5,10 +5,10 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.CoreRules
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,63 +17,79 @@ noncomputable section
 
 /-! ## `dr2730`: pcs 2730–2736 -/
 
+@[expose]
 def dr2730_op2730 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 192, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3837] }
+@[expose]
 def dr2730_op2731 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3838], srcs := [PTX.Opnd.reg 3837, PTX.Opnd.imm 16] }
+@[expose]
 def dr2730_op2732 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 193, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3838] }
+@[expose]
 def dr2730_op2733 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3839], srcs := [PTX.Opnd.reg 3837, PTX.Opnd.imm 32] }
+@[expose]
 def dr2730_op2734 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 194, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3839] }
+@[expose]
 def dr2730_op2735 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3840], srcs := [PTX.Opnd.reg 3837, PTX.Opnd.imm 48] }
+@[expose]
 def dr2730_op2736 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 195, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3840] }
+@[expose]
 def dr2730_v2730 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2730_op2730 [3837] [V 3837])
+@[expose]
 def dr2730_v2731 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2730_op2731 [3837] [V 3837])
+@[expose]
 def dr2730_v2732 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2730_op2732 [3838] [dr2730_v2731 V])
+@[expose]
 def dr2730_v2733 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2730_op2733 [3837] [V 3837])
+@[expose]
 def dr2730_v2734 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2730_op2734 [3839] [dr2730_v2733 V])
+@[expose]
 def dr2730_v2735 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2730_op2735 [3837] [V 3837])
+@[expose]
 def dr2730_v2736 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr2730_op2736 [3840] [dr2730_v2735 V])
 
 /-- The facts at pc 2730. -/
+@[expose]
 def dr2730_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (3837, V 3837)
 ]
 
 /-- The facts at pc 2737. -/
+@[expose]
 def dr2730_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (192, dr2730_v2730 V),
   (193, dr2730_v2732 V),
@@ -81,6 +97,7 @@ def dr2730_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (195, dr2730_v2736 V)
 ]
 
+@[expose]
 def dr2730_items0 : List XItem := [
   .fn dr2730_op2730 192 [3837] (coreF dr2730_op2730 [3837]),
   .fn dr2730_op2731 3838 [3837] (coreF dr2730_op2731 [3837]),
@@ -139,6 +156,7 @@ theorem dr2730_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `dr2730`: each piece's outcomes are no fault. -/
+@[expose]
 def dr2730_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (dr2730_facts0 V)) dr2730_items0
 

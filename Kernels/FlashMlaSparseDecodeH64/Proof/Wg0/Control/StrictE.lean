@@ -2,15 +2,10 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.StrictLib
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part012
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part013
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part014
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part015
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part016
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part017
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part018
 import Lemmas.Flow.IssueNext
 import Lemmas.Flow.CtlStepsU
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
 
 public section
 

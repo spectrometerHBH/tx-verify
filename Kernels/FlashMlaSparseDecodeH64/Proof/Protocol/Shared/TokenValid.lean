@@ -10,7 +10,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Use
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Use
 
-@[expose] public section
+public section
 
 /-! # The token-validity bytes are ordered
 
@@ -29,10 +29,12 @@ open PTX PTX.Flow PTX.MbarRing
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The ring slot of a byte of `tokenValid`. -/
+@[expose]
 def validSlotOf (L : Launch) (l : Loc) : Fin 4 :=
   ⟨(l.addr - L.sharedBase - 221696) / 8 % 4, Nat.mod_lt _ (by decide)⟩
 
 /-- The index lane writing a byte of `tokenValid`, as its lane in the warp. -/
+@[expose]
 def validLaneOf (L : Launch) (l : Loc) : Nat := 4 * ((l.addr - L.sharedBase - 221696) % 8)
 
 /-- A read of warpgroup 0 covering a validity byte is the validity read at 289. -/

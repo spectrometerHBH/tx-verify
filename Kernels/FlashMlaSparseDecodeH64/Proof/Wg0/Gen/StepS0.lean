@@ -12,6 +12,10 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.SegS3
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.SegS4
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.SegS5
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.SegS6
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
 
 public section
 

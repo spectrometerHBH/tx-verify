@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.PredArr
 
-@[expose] public section
+public section
 
 /-! # The states before the rescale arm
 
@@ -31,6 +31,7 @@ theorem getD_site (l : List Site) (n : Nat) (x s : Site) (h : l.getD n x = s) :
     exact .inr (h ▸ List.mem_of_getElem? hx)
 
 /-- The block index and the vote word of two states agree. -/
+@[expose]
 def ArmSame (d d' : D) : Prop := d.vt = d'.vt ∧ d.bi = d'.bi
 
 theorem ArmSame.trans {a b c : D} (h1 : ArmSame a b) (h2 : ArmSame b c) : ArmSame a c :=

@@ -7,10 +7,9 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.StrictSink
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.GenRules
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Loop.Stage
 public import Lemmas.Flow.SegFrameSet
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part001
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part002
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's strict window after the `setmaxnreg` (pcs 104 to the next site)
 
@@ -149,6 +148,7 @@ local macro "ldp_at " c:term:max ty:term:max off:term:max d:term:max n:term:max 
     (by simp only [List.map_cons, factsFrom_keys]; decide +kernel) ?_))
 
 /-- The positions of the stretches after the sink's tests (the staging's data frame). -/
+@[expose]
 def smrS : List Nat :=
   [147, 148, 149, 150, 151, 152, 153, 154, 155, 158, 159, 160,
    161, 162, 163, 164, 165, 166, 167, 170, 171, 172, 173, 174,
@@ -156,6 +156,7 @@ def smrS : List Nat :=
    189, 190, 191, 192, 193, 194, 195, 196, 197, 1836, 1837, 1838, 1839]
 
 /-- The scale word and the sink word `-inf`. -/
+@[expose]
 def smrData (L : Launch) : List (Nat × Value) :=
   [(467, .bits 32 (BitVec.ofNat 64 (leNat (scaleBits L) 0 4))),
    (2880, w32 (BitVec.ofNat 64 4286578688))]

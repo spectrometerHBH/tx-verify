@@ -6,7 +6,7 @@ public import Lemmas.Flow.Step.SiteShape
 public import Lemmas.Flow.Step.ShapeRegs
 public import Lemmas.Flow.UbFree
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's events by state: the table
 
@@ -38,11 +38,13 @@ abbrev rawPar (p : Bool) : BitVec 64 := andi (zext16w (truncBits 16 (parB p))) 2
 abbrev svPar (p : Bool) : BitVec 64 := andi (zext16w (xor16 (parB p))) 255
 /-- The word of chunk `s` of row `r` (slot `b`): `%r2014`, and its 31 offsets `2048 r + 8192 s`
 (`chunkOffs`). -/
+@[expose]
 def chunkW (L : Launch) (g : Nat) (b : Bool) (r : Fin 4) (s : Fin 8) : BitVec 64 :=
   if r.val = 0 ∧ s.val = 0 then r2014W L g b
   else addi (r2014W L g b) (Int.ofNat (2048 * r.val + 8192 * s.val))
 
 /-- A poll of the word `x` with the parity of the word `q`, or undefined behaviour. -/
+@[expose]
 def PollEv (L : Launch) (g : Nat) (x q : BitVec 64) (e : Event) : Prop :=
   (∃ ok, e.kind = .wait (smLoc L g x 0) ((truncBits 32 q).toNat % 2) ok true .cta) ∨
     ∃ f, e.kind = .ub f
@@ -51,20 +53,25 @@ def PollEv (L : Launch) (g : Nat) (x q : BitVec 64) (e : Event) : Prop :=
 abbrev rawRowW (L : Launch) (g : Nat) (b : Bool) : BitVec 64 := add32 (r2338W L g b) (r59W L g)
 /-- The offsets of row `r`'s scale vector (from `%r2338`) and of its raw word `s` (from
 `%r2359`). -/
+@[expose]
 def scaleOff (r : Fin 4) : Int := 512 + 9216 * r.val
+@[expose]
 def rawOff (r : Fin 4) (s : Fin 8) : Int := 9216 * r.val + 64 * s.val
 
 /-- A shared read of `n` bytes, element `j` of the access at the word `x` plus `off`, or undefined
 behaviour. -/
+@[expose]
 def LoadEv (L : Launch) (g : Nat) (x : BitVec 64) (off : Int) (n j : Nat) (e : Event) : Prop :=
   (∃ a bs, e.kind = .rd a bs ∧ a.loc = (smLoc L g x off).at (n * j) ∧ a.size = n) ∨
     ∃ f, e.kind = .ub f
 
 /-- A 16-byte write at the word `x`, or undefined behaviour. -/
+@[expose]
 def StoreEv (L : Launch) (g : Nat) (x : BitVec 64) (e : Event) : Prop :=
   (∃ a bs, e.kind = .wr a bs ∧ a.loc = smLoc L g x 0 ∧ a.size = 16) ∨ ∃ f, e.kind = .ub f
 
 /-- The event kind of each site. -/
+@[expose]
 def EvK (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .smr => ∃ inst, e.kind = .setMaxReg true 208 inst
@@ -82,6 +89,7 @@ def EvK (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   | .exit => e.kind = .exit
 
 /-- **The event-shape table of warpgroup 2**: the site's pc and kind. -/
+@[expose]
 def Ev (L : Launch) (g : Nat) (d : D) (e : Event) : Prop := e.pc = d.site.pc ∧ EvK L g d e
 
 variable {A : List Assumption} {L : Launch} {g : Nat}

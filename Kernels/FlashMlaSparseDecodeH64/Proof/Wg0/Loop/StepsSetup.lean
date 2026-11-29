@@ -6,12 +6,10 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LdParam
 public import Lemmas.Flow.NcLoadU
 public import Lemmas.Flow.NcLoadAnyU
 public import Lemmas.Flow.Selp
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part001
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part002
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part003
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part028
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's obligations in the set-up (pcs 103–255)
 

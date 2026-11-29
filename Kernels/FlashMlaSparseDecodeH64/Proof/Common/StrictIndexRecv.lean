@@ -12,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Nc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StrictOperand
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The words an index lane's shuffles receive are 32-bit
 
@@ -95,6 +95,7 @@ variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- **The receive facts below `c`**: a shuffle of an index lane's window, with fewer than `c`
 shuffles before it, receives a 32-bit word. -/
+@[expose]
 def ShRecv (P : Params) (L : Launch) (X : Execution) (c : Nat) : Prop :=
   ∀ (h k0 i : Nat) (n0 : Cls → Nat) (e : Event) (md : ShflMode) (a : Value) (b cc : Nat)
     (r : Value) (ok : Bool), h < L.threads → warpOf L h = 7 →
@@ -103,6 +104,7 @@ def ShRecv (P : Params) (L : Launch) (X : Execution) (c : Nat) : Prop :=
     ((X.tr h).take i).countP Execution.isShfl < c → ∃ y, r = .bits 32 y
 
 /-- **The window of lane `h` up to position `i`** is well formed. -/
+@[expose]
 def IxWin (P : Params) (X : Execution) (h k0 i : Nat) : Prop :=
   ∀ e ∈ ((X.tr h).drop k0).take (i - k0), IxWfT P e
 

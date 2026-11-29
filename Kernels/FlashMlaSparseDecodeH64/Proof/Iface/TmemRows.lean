@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Wg0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Mma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Quiet
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory rows
 
@@ -22,6 +22,7 @@ noncomputable section
 
 /-- **Row `TmemRow.Place`**: a `tcgen05` event of a launched lane is at a pc of a role's code,
 and the lane is of that role. -/
+@[expose]
 def TmemRow.Place (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event} {c : TcKind}, g < L.threads → X.get (g, k) = some e →
     e.kind = .tc c →

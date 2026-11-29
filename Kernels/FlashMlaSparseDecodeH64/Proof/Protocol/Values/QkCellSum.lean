@@ -44,7 +44,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaSum
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.QkAElem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.QkSource
 
-@[expose] public section
+public section
 
 /-! # The result of QK MMA 15 at a cell is the sum of the products of the lane's features
 
@@ -79,6 +79,7 @@ noncomputable section
 /-- **One term of the chain**: QK MMA `k` at event `(g, j)` has the operand snapshot `ops`, the
 cell is its output `(row, col)`, and `a` is the sum of the sixteen products of the decoded
 elements of its A row and its B column. -/
+@[expose]
 def QkTerm (X : Execution) (g j k : Nat) (cell : TcMma.Cell) (a : ℝ) : Prop :=
   ∃ (s : TcMma.OperandSpec) (ops : AsyncCopy.MmaOperands) (row col : Nat) (x y : Nat → ℝ),
     X.get (g, j) = some ⟨TmemRow.qkPc k, .tc (.mma 400 s (k != 0) [0, 0, 0, 0])⟩ ∧
@@ -92,6 +93,7 @@ def QkTerm (X : Execution) (g j k : Nat) (cell : TcMma.Cell) (a : ℝ) : Prop :=
 /-- **The chain of a result**: the events `j 0 < … < j k = i` of the lane (the MMA issues
 `24 r + 0 … 24 r + k` of one block `r`), their terms `a k'`, and the value
 `Σ_{k' ≤ k} a k'`. -/
+@[expose]
 def QkChain (X : Execution) (g i k : Nat) (cell : TcMma.Cell) (v : Value) : Prop :=
   ∃ (j : Nat → Nat) (a : Nat → ℝ), j k = i ∧ (∀ k' ≤ k, QkTerm X g (j k') k' cell (a k')) ∧
     (∀ k' < k, j k' < j (k' + 1)) ∧

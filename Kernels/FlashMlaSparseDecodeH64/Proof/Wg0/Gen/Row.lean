@@ -5,10 +5,11 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.GenRules2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,17 +18,22 @@ noncomputable section
 
 /-! ## `sum0`: pcs 478–481 -/
 
+@[expose]
 def sum0_v478 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3145), (.reg 3146)])) [V 3145, V 3146])
+@[expose]
 def sum0_v479 (V : Nat → Value) : Value :=
   joinValue (V 1011) (V 1012)
+@[expose]
 def sum0_v480 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3147), (.reg 3148)])) [sum0_v479 V, V 3148])
+@[expose]
 def sum0_v481 (V : Nat → Value) : Value :=
   joinValue (V 1013) (V 1014)
 
 /-- The facts at pc 478. -/
+@[expose]
 def sum0_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1011, V 1011),
   (1012, V 1012),
@@ -39,6 +45,7 @@ def sum0_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 482. -/
+@[expose]
 def sum0_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3147, sum0_v479 V),
   (3149, sum0_v481 V),
@@ -46,6 +53,7 @@ def sum0_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3247, sum0_v480 V)
 ]
 
+@[expose]
 def sum0_items0 : List XItem := [
   .fn ((PTX.Flow.fOp PTX.Flow.add2NI 3242 [(.reg 3145), (.reg 3146)])) 3242 [3145, 3146]
       ((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3145), (.reg 3146)])),
@@ -76,6 +84,7 @@ theorem sum0_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `sum0`: each piece's outcomes are no fault. -/
+@[expose]
 def sum0_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (sum0_facts0 V)) sum0_items0
 
@@ -87,17 +96,22 @@ theorem sum0_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `sum1`: pcs 483–486 -/
 
+@[expose]
 def sum1_v483 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3149), (.reg 3150)])) [V 3149, V 3150])
+@[expose]
 def sum1_v484 (V : Nat → Value) : Value :=
   joinValue (V 1015) (V 1016)
+@[expose]
 def sum1_v485 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3151), (.reg 3152)])) [sum1_v484 V, V 3152])
+@[expose]
 def sum1_v486 (V : Nat → Value) : Value :=
   joinValue (V 1018) (V 1019)
 
 /-- The facts at pc 483. -/
+@[expose]
 def sum1_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1015, V 1015),
   (1016, V 1016),
@@ -109,6 +123,7 @@ def sum1_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 487. -/
+@[expose]
 def sum1_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3151, sum1_v484 V),
   (3153, sum1_v486 V),
@@ -116,6 +131,7 @@ def sum1_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3256, sum1_v485 V)
 ]
 
+@[expose]
 def sum1_items0 : List XItem := [
   .fn ((PTX.Flow.fOp PTX.Flow.add2NI 3252 [(.reg 3149), (.reg 3150)])) 3252 [3149, 3150]
       ((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3149), (.reg 3150)])),
@@ -146,6 +162,7 @@ theorem sum1_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `sum1`: each piece's outcomes are no fault. -/
+@[expose]
 def sum1_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (sum1_facts0 V)) sum1_items0
 
@@ -157,17 +174,22 @@ theorem sum1_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `sum2`: pcs 488–491 -/
 
+@[expose]
 def sum2_v488 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3153), (.reg 3154)])) [V 3153, V 3154])
+@[expose]
 def sum2_v489 (V : Nat → Value) : Value :=
   joinValue (V 1020) (V 1021)
+@[expose]
 def sum2_v490 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3155), (.reg 3156)])) [sum2_v489 V, V 3156])
+@[expose]
 def sum2_v491 (V : Nat → Value) : Value :=
   joinValue (V 1022) (V 1023)
 
 /-- The facts at pc 488. -/
+@[expose]
 def sum2_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1020, V 1020),
   (1021, V 1021),
@@ -179,6 +201,7 @@ def sum2_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 492. -/
+@[expose]
 def sum2_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3155, sum2_v489 V),
   (3157, sum2_v491 V),
@@ -186,6 +209,7 @@ def sum2_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3264, sum2_v490 V)
 ]
 
+@[expose]
 def sum2_items0 : List XItem := [
   .fn ((PTX.Flow.fOp PTX.Flow.add2NI 3260 [(.reg 3153), (.reg 3154)])) 3260 [3153, 3154]
       ((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3153), (.reg 3154)])),
@@ -216,6 +240,7 @@ theorem sum2_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `sum2`: each piece's outcomes are no fault. -/
+@[expose]
 def sum2_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (sum2_facts0 V)) sum2_items0
 
@@ -227,17 +252,22 @@ theorem sum2_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `sum3`: pcs 493–496 -/
 
+@[expose]
 def sum3_v493 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3157), (.reg 3158)])) [V 3157, V 3158])
+@[expose]
 def sum3_v494 (V : Nat → Value) : Value :=
   joinValue (V 1024) (V 1025)
+@[expose]
 def sum3_v495 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3159), (.reg 3160)])) [sum3_v494 V, V 3160])
+@[expose]
 def sum3_v496 (V : Nat → Value) : Value :=
   joinValue (V 1027) (V 1028)
 
 /-- The facts at pc 493. -/
+@[expose]
 def sum3_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1024, V 1024),
   (1025, V 1025),
@@ -249,6 +279,7 @@ def sum3_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 497. -/
+@[expose]
 def sum3_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3159, sum3_v494 V),
   (3161, sum3_v496 V),
@@ -256,6 +287,7 @@ def sum3_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3272, sum3_v495 V)
 ]
 
+@[expose]
 def sum3_items0 : List XItem := [
   .fn ((PTX.Flow.fOp PTX.Flow.add2NI 3268 [(.reg 3157), (.reg 3158)])) 3268 [3157, 3158]
       ((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3157), (.reg 3158)])),
@@ -286,6 +318,7 @@ theorem sum3_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `sum3`: each piece's outcomes are no fault. -/
+@[expose]
 def sum3_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (sum3_facts0 V)) sum3_items0
 
@@ -297,17 +330,22 @@ theorem sum3_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `sum4`: pcs 498–501 -/
 
+@[expose]
 def sum4_v498 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3161), (.reg 3162)])) [V 3161, V 3162])
+@[expose]
 def sum4_v499 (V : Nat → Value) : Value :=
   joinValue (V 1029) (V 1030)
+@[expose]
 def sum4_v500 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3163), (.reg 3164)])) [sum4_v499 V, V 3164])
+@[expose]
 def sum4_v501 (V : Nat → Value) : Value :=
   joinValue (V 1031) (V 1032)
 
 /-- The facts at pc 498. -/
+@[expose]
 def sum4_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1029, V 1029),
   (1030, V 1030),
@@ -319,6 +357,7 @@ def sum4_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 502. -/
+@[expose]
 def sum4_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3163, sum4_v499 V),
   (3165, sum4_v501 V),
@@ -326,6 +365,7 @@ def sum4_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3280, sum4_v500 V)
 ]
 
+@[expose]
 def sum4_items0 : List XItem := [
   .fn ((PTX.Flow.fOp PTX.Flow.add2NI 3276 [(.reg 3161), (.reg 3162)])) 3276 [3161, 3162]
       ((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3161), (.reg 3162)])),
@@ -356,6 +396,7 @@ theorem sum4_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `sum4`: each piece's outcomes are no fault. -/
+@[expose]
 def sum4_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (sum4_facts0 V)) sum4_items0
 
@@ -367,17 +408,22 @@ theorem sum4_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `sum5`: pcs 503–506 -/
 
+@[expose]
 def sum5_v503 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3165), (.reg 3166)])) [V 3165, V 3166])
+@[expose]
 def sum5_v504 (V : Nat → Value) : Value :=
   joinValue (V 1033) (V 1034)
+@[expose]
 def sum5_v505 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3167), (.reg 3168)])) [sum5_v504 V, V 3168])
+@[expose]
 def sum5_v506 (V : Nat → Value) : Value :=
   joinValue (V 1036) (V 1037)
 
 /-- The facts at pc 503. -/
+@[expose]
 def sum5_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1033, V 1033),
   (1034, V 1034),
@@ -389,6 +435,7 @@ def sum5_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 507. -/
+@[expose]
 def sum5_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3167, sum5_v504 V),
   (3169, sum5_v506 V),
@@ -396,6 +443,7 @@ def sum5_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3288, sum5_v505 V)
 ]
 
+@[expose]
 def sum5_items0 : List XItem := [
   .fn ((PTX.Flow.fOp PTX.Flow.add2NI 3284 [(.reg 3165), (.reg 3166)])) 3284 [3165, 3166]
       ((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3165), (.reg 3166)])),
@@ -426,6 +474,7 @@ theorem sum5_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `sum5`: each piece's outcomes are no fault. -/
+@[expose]
 def sum5_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (sum5_facts0 V)) sum5_items0
 
@@ -437,17 +486,22 @@ theorem sum5_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `sum6`: pcs 508–511 -/
 
+@[expose]
 def sum6_v508 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3169), (.reg 3170)])) [V 3169, V 3170])
+@[expose]
 def sum6_v509 (V : Nat → Value) : Value :=
   joinValue (V 1038) (V 1039)
+@[expose]
 def sum6_v510 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3171), (.reg 3172)])) [sum6_v509 V, V 3172])
+@[expose]
 def sum6_v511 (V : Nat → Value) : Value :=
   joinValue (V 1040) (V 1041)
 
 /-- The facts at pc 508. -/
+@[expose]
 def sum6_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1038, V 1038),
   (1039, V 1039),
@@ -459,6 +513,7 @@ def sum6_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 512. -/
+@[expose]
 def sum6_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3171, sum6_v509 V),
   (3173, sum6_v511 V),
@@ -466,6 +521,7 @@ def sum6_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3296, sum6_v510 V)
 ]
 
+@[expose]
 def sum6_items0 : List XItem := [
   .fn ((PTX.Flow.fOp PTX.Flow.add2NI 3292 [(.reg 3169), (.reg 3170)])) 3292 [3169, 3170]
       ((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3169), (.reg 3170)])),
@@ -496,6 +552,7 @@ theorem sum6_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `sum6`: each piece's outcomes are no fault. -/
+@[expose]
 def sum6_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (sum6_facts0 V)) sum6_items0
 
@@ -507,15 +564,19 @@ theorem sum6_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `sum7`: pcs 513–515 -/
 
+@[expose]
 def sum7_v513 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3173), (.reg 3174)])) [V 3173, V 3174])
+@[expose]
 def sum7_v514 (V : Nat → Value) : Value :=
   joinValue (V 1042) (V 1043)
+@[expose]
 def sum7_v515 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3175), (.reg 3176)])) [sum7_v514 V, V 3176])
 
 /-- The facts at pc 513. -/
+@[expose]
 def sum7_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1042, V 1042),
   (1043, V 1043),
@@ -525,12 +586,14 @@ def sum7_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 516. -/
+@[expose]
 def sum7_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3175, sum7_v514 V),
   (3300, sum7_v513 V),
   (3304, sum7_v515 V)
 ]
 
+@[expose]
 def sum7_items0 : List XItem := [
   .fn ((PTX.Flow.fOp PTX.Flow.add2NI 3300 [(.reg 3173), (.reg 3174)])) 3300 [3173, 3174]
       ((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3173), (.reg 3174)])),
@@ -557,6 +620,7 @@ theorem sum7_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `sum7`: each piece's outcomes are no fault. -/
+@[expose]
 def sum7_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (sum7_facts0 V)) sum7_items0
 
@@ -568,174 +632,241 @@ theorem sum7_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `rmax`: pcs 516–565 -/
 
+@[expose]
 def rmax_v516_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3242)).1
+@[expose]
 def rmax_v516_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3242)).2
+@[expose]
 def rmax_v517 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1044), (.f32imm 4286578688)])) [rmax_v516_0 V])
+@[expose]
 def rmax_v518 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1046), (.reg 1045)])) [rmax_v517 V, rmax_v516_1 V])
+@[expose]
 def rmax_v519_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3247)).1
+@[expose]
 def rmax_v519_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3247)).2
+@[expose]
 def rmax_v520 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1047), (.reg 1048)])) [rmax_v518 V, rmax_v519_0 V])
+@[expose]
 def rmax_v521 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1050), (.reg 1049)])) [rmax_v520 V, rmax_v519_1 V])
+@[expose]
 def rmax_v522_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3252)).1
+@[expose]
 def rmax_v522_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3252)).2
+@[expose]
 def rmax_v523 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1051), (.reg 1052)])) [rmax_v521 V, rmax_v522_0 V])
+@[expose]
 def rmax_v524 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1054), (.reg 1053)])) [rmax_v523 V, rmax_v522_1 V])
+@[expose]
 def rmax_v525_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3256)).1
+@[expose]
 def rmax_v525_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3256)).2
+@[expose]
 def rmax_v526 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1055), (.reg 1056)])) [rmax_v524 V, rmax_v525_0 V])
+@[expose]
 def rmax_v527 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1058), (.reg 1057)])) [rmax_v526 V, rmax_v525_1 V])
+@[expose]
 def rmax_v528_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3260)).1
+@[expose]
 def rmax_v528_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3260)).2
+@[expose]
 def rmax_v529 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1059), (.reg 1060)])) [rmax_v527 V, rmax_v528_0 V])
+@[expose]
 def rmax_v530 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1062), (.reg 1061)])) [rmax_v529 V, rmax_v528_1 V])
+@[expose]
 def rmax_v531_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3264)).1
+@[expose]
 def rmax_v531_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3264)).2
+@[expose]
 def rmax_v532 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1063), (.reg 1064)])) [rmax_v530 V, rmax_v531_0 V])
+@[expose]
 def rmax_v533 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1066), (.reg 1065)])) [rmax_v532 V, rmax_v531_1 V])
+@[expose]
 def rmax_v534_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3268)).1
+@[expose]
 def rmax_v534_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3268)).2
+@[expose]
 def rmax_v535 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1067), (.reg 1068)])) [rmax_v533 V, rmax_v534_0 V])
+@[expose]
 def rmax_v536 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1070), (.reg 1069)])) [rmax_v535 V, rmax_v534_1 V])
+@[expose]
 def rmax_v537_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3272)).1
+@[expose]
 def rmax_v537_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3272)).2
+@[expose]
 def rmax_v538 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1071), (.reg 1072)])) [rmax_v536 V, rmax_v537_0 V])
+@[expose]
 def rmax_v539 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1074), (.reg 1073)])) [rmax_v538 V, rmax_v537_1 V])
+@[expose]
 def rmax_v540_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3276)).1
+@[expose]
 def rmax_v540_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3276)).2
+@[expose]
 def rmax_v541 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1076), (.f32imm 4286578688)])) [rmax_v540_0 V])
+@[expose]
 def rmax_v542 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1078), (.reg 1077)])) [rmax_v541 V, rmax_v540_1 V])
+@[expose]
 def rmax_v543_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3280)).1
+@[expose]
 def rmax_v543_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3280)).2
+@[expose]
 def rmax_v544 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1079), (.reg 1080)])) [rmax_v542 V, rmax_v543_0 V])
+@[expose]
 def rmax_v545 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1082), (.reg 1081)])) [rmax_v544 V, rmax_v543_1 V])
+@[expose]
 def rmax_v546_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3284)).1
+@[expose]
 def rmax_v546_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3284)).2
+@[expose]
 def rmax_v547 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1083), (.reg 1084)])) [rmax_v545 V, rmax_v546_0 V])
+@[expose]
 def rmax_v548 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1086), (.reg 1085)])) [rmax_v547 V, rmax_v546_1 V])
+@[expose]
 def rmax_v549_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3288)).1
+@[expose]
 def rmax_v549_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3288)).2
+@[expose]
 def rmax_v550 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1087), (.reg 1088)])) [rmax_v548 V, rmax_v549_0 V])
+@[expose]
 def rmax_v551 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1090), (.reg 1089)])) [rmax_v550 V, rmax_v549_1 V])
+@[expose]
 def rmax_v552_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3292)).1
+@[expose]
 def rmax_v552_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3292)).2
+@[expose]
 def rmax_v553 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1091), (.reg 1092)])) [rmax_v551 V, rmax_v552_0 V])
+@[expose]
 def rmax_v554 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1094), (.reg 1093)])) [rmax_v553 V, rmax_v552_1 V])
+@[expose]
 def rmax_v555_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3296)).1
+@[expose]
 def rmax_v555_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3296)).2
+@[expose]
 def rmax_v556 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1095), (.reg 1096)])) [rmax_v554 V, rmax_v555_0 V])
+@[expose]
 def rmax_v557 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1098), (.reg 1097)])) [rmax_v556 V, rmax_v555_1 V])
+@[expose]
 def rmax_v558_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3300)).1
+@[expose]
 def rmax_v558_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3300)).2
+@[expose]
 def rmax_v559 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1099), (.reg 1100)])) [rmax_v557 V, rmax_v558_0 V])
+@[expose]
 def rmax_v560 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1102), (.reg 1101)])) [rmax_v559 V, rmax_v558_1 V])
+@[expose]
 def rmax_v561_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3304)).1
+@[expose]
 def rmax_v561_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 3304)).2
+@[expose]
 def rmax_v562 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1103), (.reg 1104)])) [rmax_v560 V, rmax_v561_0 V])
+@[expose]
 def rmax_v563 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1106), (.reg 1105)])) [rmax_v562 V, rmax_v561_1 V])
+@[expose]
 def rmax_v564 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1075), (.reg 1107)])) [rmax_v539 V, rmax_v563 V])
+@[expose]
 def rmax_v565 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF (PTX.Flow.mulL true) [(.reg 1108), (.reg 467)])) [rmax_v564 V, V 467])
 
 /-- The facts at pc 516. -/
+@[expose]
 def rmax_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (467, V 467),
   (3242, V 3242),
@@ -757,6 +888,7 @@ def rmax_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 548. -/
+@[expose]
 def rmax_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (467, V 467),
   (1075, rmax_v539 V),
@@ -770,10 +902,12 @@ def rmax_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 566. -/
+@[expose]
 def rmax_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (1109, rmax_v565 V)
 ]
 
+@[expose]
 def rmax_items0 : List XItem := [
   .base (.unpack 1044 1045 3242),
   .fn ((PTX.Flow.fOp PTX.Flow.maxFI 1046 [(.reg 1044), (.f32imm 4286578688)])) 1046 [1044]
@@ -934,6 +1068,7 @@ theorem rmax_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
+@[expose]
 def rmax_items1 : List XItem := [
   .fn ((PTX.Flow.fOp PTX.Flow.maxFI 1087 [(.reg 1086), (.reg 1085)])) 1087 [1086, 1085]
       ((PTX.Flow.fF PTX.Flow.maxFL [(.reg 1086), (.reg 1085)])),
@@ -1031,6 +1166,7 @@ theorem rmax_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `rmax`: each piece's outcomes are no fault. -/
+@[expose]
 def rmax_cond (V : Nat → Value) : Prop :=
   (xCond (lookupD (rmax_facts0 V)) rmax_items0) ∧ (xCond (lookupD (rmax_facts1 V)) rmax_items1)
 

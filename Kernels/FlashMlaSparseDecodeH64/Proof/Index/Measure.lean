@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.RefNext
 public import Lemmas.Flow.Arith32Interval
 public import Lemmas.Kernel.FailCounts
 
-@[expose] public section
+public section
 
 /-! # The index warp's termination measure
 
@@ -28,9 +28,11 @@ attribute [local simp] placeAt ord endAt ixEndPlace endSlot ixOrg ixBlk0 loopBas
   ixSpan blockCap
 
 /-- The largest place before the cap. -/
+@[expose]
 def top : Nat := ixEndPlace + 1
 
 /-- **The index warp's measure.** -/
+@[expose]
 def measure (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) : Nat := min (place L g d n) top
 
 theorem measure_le (d : D) (n : Cnt → Nat) : measure L g d n ≤ top := Nat.min_le_right _ _
@@ -240,6 +242,7 @@ raises it (`bplace_step`), with no invariant. -/
 
 open PTX.Flow.Arith32 in
 /-- The counter of a block, as a number below `2 ^ 32`. -/
+@[expose]
 def ctr (x : BitVec 64) : Nat := (r32 x).toNat
 
 theorem ctr_lt (x : BitVec 64) : ctr x < 2 ^ 32 := by
@@ -255,12 +258,15 @@ theorem ctr_next {x : BitVec 64} (h : scmpi .ne .b (addi x 1) 0 = true) :
   omega
 
 /-- The first place of the extra loop's region. -/
+@[expose]
 def xBase : Nat := 4 + 16 * 2 ^ 32
 
 /-- The barrier's bound place. -/
+@[expose]
 def bEnd : Nat := xBase + 16 * 2 ^ 32 + 2
 
 /-- **The bound place of a state.** -/
+@[expose]
 def bplace (d : D) : Nat :=
   match d.site with
   | .lenA => 0
@@ -274,6 +280,7 @@ def bplace (d : D) : Nat :=
   | .exit => bEnd + 1
 
 /-- The largest bound place. -/
+@[expose]
 def btop : Nat := bEnd + 1
 
 /-- The bound places' constants, for `omega`. -/

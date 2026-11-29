@@ -5,6 +5,8 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.DataSites1
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.DeadPack
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
 
 public section
 

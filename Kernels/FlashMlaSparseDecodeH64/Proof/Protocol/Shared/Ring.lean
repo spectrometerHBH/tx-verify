@@ -11,7 +11,7 @@ import Lemmas.Order.WaitOrderEnables
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Async
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Region
 
-@[expose] public section
+public section
 
 /-! # A ring region of thread accesses is ordered
 

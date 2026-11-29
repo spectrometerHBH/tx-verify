@@ -5,10 +5,10 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.GenRules2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,668 +17,874 @@ noncomputable section
 
 /-! ## `mask`: pcs 290–393 -/
 
+@[expose]
 def mask_op290 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.s) 8, src := PTX.DType.int (PTX.IType.s) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 155, ext := PTX.MemExt.sign 16,
         srcs := [PTX.Opnd.reg 1002] }
+@[expose]
 def mask_op291 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 156, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 1002] }
+@[expose]
 def mask_op292 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 32, sat := false,
         dsts := [some 1003], srcs := [PTX.Opnd.reg 1002, PTX.Opnd.imm 8] }
+@[expose]
 def mask_op294 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.s) 8, src := PTX.DType.int (PTX.IType.s) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 157, ext := PTX.MemExt.sign 16,
         srcs := [PTX.Opnd.reg 1004] }
+@[expose]
 def mask_op295 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 158, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 1003] }
+@[expose]
 def mask_op296 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 32, sat := false,
         dsts := [some 1005], srcs := [PTX.Opnd.reg 1002, PTX.Opnd.imm 16] }
+@[expose]
 def mask_op298 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.s) 8, src := PTX.DType.int (PTX.IType.s) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 159, ext := PTX.MemExt.sign 16,
         srcs := [PTX.Opnd.reg 1006] }
+@[expose]
 def mask_op300 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 32, sat := false,
         dsts := [some 1007], srcs := [PTX.Opnd.reg 1002, PTX.Opnd.imm 24] }
+@[expose]
 def mask_op301 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 161, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 1007] }
+@[expose]
 def mask_op302 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1008], srcs := [PTX.Opnd.reg 1002, PTX.Opnd.imm 1] }
+@[expose]
 def mask_op303 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 77], srcs := [PTX.Opnd.reg 1008, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op304 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1009],
         srcs := [PTX.Opnd.reg 2918, PTX.Opnd.imm (-8388608), PTX.Opnd.reg 77] }
+@[expose]
 def mask_op305 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 162],
         srcs := [PTX.Opnd.reg 156, PTX.Opnd.imm 2] }
+@[expose]
 def mask_op306 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 78], srcs := [PTX.Opnd.reg 162, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op307 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1010],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2919, PTX.Opnd.reg 78] }
+@[expose]
 def mask_op308 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 163],
         srcs := [PTX.Opnd.reg 156, PTX.Opnd.imm 4] }
+@[expose]
 def mask_op309 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 79], srcs := [PTX.Opnd.reg 163, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op310 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1011],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2920, PTX.Opnd.reg 79] }
+@[expose]
 def mask_op311 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 164],
         srcs := [PTX.Opnd.reg 156, PTX.Opnd.imm 8] }
+@[expose]
 def mask_op312 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 80], srcs := [PTX.Opnd.reg 164, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op313 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1012],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2921, PTX.Opnd.reg 80] }
+@[expose]
 def mask_op314 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 165],
         srcs := [PTX.Opnd.reg 156, PTX.Opnd.imm 16] }
+@[expose]
 def mask_op315 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 81], srcs := [PTX.Opnd.reg 165, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op316 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1013],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2922, PTX.Opnd.reg 81] }
+@[expose]
 def mask_op317 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 166],
         srcs := [PTX.Opnd.reg 156, PTX.Opnd.imm 32] }
+@[expose]
 def mask_op318 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 82], srcs := [PTX.Opnd.reg 166, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op319 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1014],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2923, PTX.Opnd.reg 82] }
+@[expose]
 def mask_op320 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 167],
         srcs := [PTX.Opnd.reg 156, PTX.Opnd.imm 64] }
+@[expose]
 def mask_op321 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 83], srcs := [PTX.Opnd.reg 167, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op322 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1015],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2924, PTX.Opnd.reg 83] }
+@[expose]
 def mask_op323 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.gt) none, ty := PTX.DType.int (PTX.IType.s) 16, sat := false,
         dsts := [some 84], srcs := [PTX.Opnd.reg 155, PTX.Opnd.imm (-1)] }
+@[expose]
 def mask_op324 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1016],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2925, PTX.Opnd.reg 84] }
+@[expose]
 def mask_op325 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1017], srcs := [PTX.Opnd.reg 1003, PTX.Opnd.imm 1] }
+@[expose]
 def mask_op326 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 85], srcs := [PTX.Opnd.reg 1017, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op327 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1018],
         srcs := [PTX.Opnd.reg 2926, PTX.Opnd.imm (-8388608), PTX.Opnd.reg 85] }
+@[expose]
 def mask_op328 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 168],
         srcs := [PTX.Opnd.reg 158, PTX.Opnd.imm 2] }
+@[expose]
 def mask_op329 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 86], srcs := [PTX.Opnd.reg 168, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op330 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1019],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2927, PTX.Opnd.reg 86] }
+@[expose]
 def mask_op331 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 169],
         srcs := [PTX.Opnd.reg 158, PTX.Opnd.imm 4] }
+@[expose]
 def mask_op332 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 87], srcs := [PTX.Opnd.reg 169, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op333 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1020],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2928, PTX.Opnd.reg 87] }
+@[expose]
 def mask_op334 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 170],
         srcs := [PTX.Opnd.reg 158, PTX.Opnd.imm 8] }
+@[expose]
 def mask_op335 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 88], srcs := [PTX.Opnd.reg 170, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op336 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1021],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2929, PTX.Opnd.reg 88] }
+@[expose]
 def mask_op337 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 171],
         srcs := [PTX.Opnd.reg 158, PTX.Opnd.imm 16] }
+@[expose]
 def mask_op338 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 89], srcs := [PTX.Opnd.reg 171, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op339 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1022],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2930, PTX.Opnd.reg 89] }
+@[expose]
 def mask_op340 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 172],
         srcs := [PTX.Opnd.reg 158, PTX.Opnd.imm 32] }
+@[expose]
 def mask_op341 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 90], srcs := [PTX.Opnd.reg 172, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op342 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1023],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2931, PTX.Opnd.reg 90] }
+@[expose]
 def mask_op343 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 173],
         srcs := [PTX.Opnd.reg 158, PTX.Opnd.imm 64] }
+@[expose]
 def mask_op344 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 91], srcs := [PTX.Opnd.reg 173, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op345 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1024],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2932, PTX.Opnd.reg 91] }
+@[expose]
 def mask_op346 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.gt) none, ty := PTX.DType.int (PTX.IType.s) 16, sat := false,
         dsts := [some 92], srcs := [PTX.Opnd.reg 157, PTX.Opnd.imm (-1)] }
+@[expose]
 def mask_op347 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1025],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2933, PTX.Opnd.reg 92] }
+@[expose]
 def mask_op348 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1026], srcs := [PTX.Opnd.reg 1005, PTX.Opnd.imm 1] }
+@[expose]
 def mask_op349 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 93], srcs := [PTX.Opnd.reg 1026, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op350 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1027],
         srcs := [PTX.Opnd.reg 2934, PTX.Opnd.imm (-8388608), PTX.Opnd.reg 93] }
+@[expose]
 def mask_op351 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 174],
         srcs := [PTX.Opnd.reg 160, PTX.Opnd.imm 2] }
+@[expose]
 def mask_op352 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 94], srcs := [PTX.Opnd.reg 174, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op353 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1028],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2935, PTX.Opnd.reg 94] }
+@[expose]
 def mask_op354 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 175],
         srcs := [PTX.Opnd.reg 160, PTX.Opnd.imm 4] }
+@[expose]
 def mask_op355 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 95], srcs := [PTX.Opnd.reg 175, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op356 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1029],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2936, PTX.Opnd.reg 95] }
+@[expose]
 def mask_op357 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 176],
         srcs := [PTX.Opnd.reg 160, PTX.Opnd.imm 8] }
+@[expose]
 def mask_op358 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 96], srcs := [PTX.Opnd.reg 176, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op359 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1030],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2937, PTX.Opnd.reg 96] }
+@[expose]
 def mask_op360 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 177],
         srcs := [PTX.Opnd.reg 160, PTX.Opnd.imm 16] }
+@[expose]
 def mask_op361 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 97], srcs := [PTX.Opnd.reg 177, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op362 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1031],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2938, PTX.Opnd.reg 97] }
+@[expose]
 def mask_op363 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 178],
         srcs := [PTX.Opnd.reg 160, PTX.Opnd.imm 32] }
+@[expose]
 def mask_op364 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 98], srcs := [PTX.Opnd.reg 178, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op365 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1032],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2939, PTX.Opnd.reg 98] }
+@[expose]
 def mask_op366 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 179],
         srcs := [PTX.Opnd.reg 160, PTX.Opnd.imm 64] }
+@[expose]
 def mask_op367 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 99], srcs := [PTX.Opnd.reg 179, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op368 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1033],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2940, PTX.Opnd.reg 99] }
+@[expose]
 def mask_op369 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.gt) none, ty := PTX.DType.int (PTX.IType.s) 16, sat := false,
         dsts := [some 100], srcs := [PTX.Opnd.reg 159, PTX.Opnd.imm (-1)] }
+@[expose]
 def mask_op370 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1034],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2941, PTX.Opnd.reg 100] }
+@[expose]
 def mask_op371 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1035], srcs := [PTX.Opnd.reg 1007, PTX.Opnd.imm 1] }
+@[expose]
 def mask_op372 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 101], srcs := [PTX.Opnd.reg 1035, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op373 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1036],
         srcs := [PTX.Opnd.reg 2942, PTX.Opnd.imm (-8388608), PTX.Opnd.reg 101] }
+@[expose]
 def mask_op374 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 180],
         srcs := [PTX.Opnd.reg 161, PTX.Opnd.imm 2] }
+@[expose]
 def mask_op375 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 102], srcs := [PTX.Opnd.reg 180, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op376 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1037],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2943, PTX.Opnd.reg 102] }
+@[expose]
 def mask_op377 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 181],
         srcs := [PTX.Opnd.reg 161, PTX.Opnd.imm 4] }
+@[expose]
 def mask_op378 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 103], srcs := [PTX.Opnd.reg 181, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op379 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1038],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2944, PTX.Opnd.reg 103] }
+@[expose]
 def mask_op380 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 182],
         srcs := [PTX.Opnd.reg 161, PTX.Opnd.imm 8] }
+@[expose]
 def mask_op381 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 104], srcs := [PTX.Opnd.reg 182, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op382 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1039],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2945, PTX.Opnd.reg 104] }
+@[expose]
 def mask_op383 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 183],
         srcs := [PTX.Opnd.reg 161, PTX.Opnd.imm 16] }
+@[expose]
 def mask_op384 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 105], srcs := [PTX.Opnd.reg 183, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op385 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1040],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2946, PTX.Opnd.reg 105] }
+@[expose]
 def mask_op386 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 184],
         srcs := [PTX.Opnd.reg 161, PTX.Opnd.imm 32] }
+@[expose]
 def mask_op387 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 106], srcs := [PTX.Opnd.reg 184, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op388 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1041],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2947, PTX.Opnd.reg 106] }
+@[expose]
 def mask_op389 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false, dsts := [some 185],
         srcs := [PTX.Opnd.reg 161, PTX.Opnd.imm 64] }
+@[expose]
 def mask_op390 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 107], srcs := [PTX.Opnd.reg 185, PTX.Opnd.imm 0] }
+@[expose]
 def mask_op391 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1042],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2948, PTX.Opnd.reg 107] }
+@[expose]
 def mask_op392 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.setp (PTX.Cmp.gt) none, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
         dsts := [some 108], srcs := [PTX.Opnd.reg 1002, PTX.Opnd.imm (-1)] }
+@[expose]
 def mask_op393 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 1043],
         srcs := [PTX.Opnd.imm (-8388608), PTX.Opnd.reg 2949, PTX.Opnd.reg 108] }
+@[expose]
 def mask_v290 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op290 [1002] [V 1002])
+@[expose]
 def mask_v291 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op291 [1002] [V 1002])
+@[expose]
 def mask_v292 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op292 [1002] [V 1002])
+@[expose]
 def mask_v293 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (
       ((fun vs => PTX.Flow.bfeW .s 32 (.reg 1002) (.imm (8)) (.imm (8)) (PTX.Flow.lk [1002] vs)))
       [V 1002])
+@[expose]
 def mask_v294 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op294 [1004] [mask_v293 V])
+@[expose]
 def mask_v295 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op295 [1003] [mask_v292 V])
+@[expose]
 def mask_v296 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op296 [1002] [V 1002])
+@[expose]
 def mask_v297 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (
       ((fun vs => PTX.Flow.bfeW .s 32 (.reg 1002) (.imm (16)) (.imm (8)) (PTX.Flow.lk [1002] vs)))
       [V 1002])
+@[expose]
 def mask_v298 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op298 [1006] [mask_v297 V])
+@[expose]
 def mask_v299 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) ((fun vs => sinkW 32 false 1002 (lk [1002] vs)) [V 1002])
+@[expose]
 def mask_v300 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op300 [1002] [V 1002])
+@[expose]
 def mask_v301 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op301 [1007] [mask_v300 V])
+@[expose]
 def mask_v302 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op302 [1002] [V 1002])
+@[expose]
 def mask_v303 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op303 [1008] [mask_v302 V])
+@[expose]
 def mask_v304 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op304 [2918, 77] [V 2918, mask_v303 V])
+@[expose]
 def mask_v305 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op305 [156] [mask_v291 V])
+@[expose]
 def mask_v306 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op306 [162] [mask_v305 V])
+@[expose]
 def mask_v307 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op307 [2919, 78] [V 2919, mask_v306 V])
+@[expose]
 def mask_v308 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op308 [156] [mask_v291 V])
+@[expose]
 def mask_v309 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op309 [163] [mask_v308 V])
+@[expose]
 def mask_v310 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op310 [2920, 79] [V 2920, mask_v309 V])
+@[expose]
 def mask_v311 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op311 [156] [mask_v291 V])
+@[expose]
 def mask_v312 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op312 [164] [mask_v311 V])
+@[expose]
 def mask_v313 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op313 [2921, 80] [V 2921, mask_v312 V])
+@[expose]
 def mask_v314 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op314 [156] [mask_v291 V])
+@[expose]
 def mask_v315 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op315 [165] [mask_v314 V])
+@[expose]
 def mask_v316 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op316 [2922, 81] [V 2922, mask_v315 V])
+@[expose]
 def mask_v317 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op317 [156] [mask_v291 V])
+@[expose]
 def mask_v318 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op318 [166] [mask_v317 V])
+@[expose]
 def mask_v319 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op319 [2923, 82] [V 2923, mask_v318 V])
+@[expose]
 def mask_v320 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op320 [156] [mask_v291 V])
+@[expose]
 def mask_v321 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op321 [167] [mask_v320 V])
+@[expose]
 def mask_v322 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op322 [2924, 83] [V 2924, mask_v321 V])
+@[expose]
 def mask_v323 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op323 [155] [mask_v290 V])
+@[expose]
 def mask_v324 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op324 [2925, 84] [V 2925, mask_v323 V])
+@[expose]
 def mask_v325 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op325 [1003] [mask_v292 V])
+@[expose]
 def mask_v326 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op326 [1017] [mask_v325 V])
+@[expose]
 def mask_v327 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op327 [2926, 85] [V 2926, mask_v326 V])
+@[expose]
 def mask_v328 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op328 [158] [mask_v295 V])
+@[expose]
 def mask_v329 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op329 [168] [mask_v328 V])
+@[expose]
 def mask_v330 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op330 [2927, 86] [V 2927, mask_v329 V])
+@[expose]
 def mask_v331 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op331 [158] [mask_v295 V])
+@[expose]
 def mask_v332 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op332 [169] [mask_v331 V])
+@[expose]
 def mask_v333 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op333 [2928, 87] [V 2928, mask_v332 V])
+@[expose]
 def mask_v334 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op334 [158] [mask_v295 V])
+@[expose]
 def mask_v335 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op335 [170] [mask_v334 V])
+@[expose]
 def mask_v336 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op336 [2929, 88] [V 2929, mask_v335 V])
+@[expose]
 def mask_v337 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op337 [158] [mask_v295 V])
+@[expose]
 def mask_v338 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op338 [171] [mask_v337 V])
+@[expose]
 def mask_v339 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op339 [2930, 89] [V 2930, mask_v338 V])
+@[expose]
 def mask_v340 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op340 [158] [mask_v295 V])
+@[expose]
 def mask_v341 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op341 [172] [mask_v340 V])
+@[expose]
 def mask_v342 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op342 [2931, 90] [V 2931, mask_v341 V])
+@[expose]
 def mask_v343 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op343 [158] [mask_v295 V])
+@[expose]
 def mask_v344 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op344 [173] [mask_v343 V])
+@[expose]
 def mask_v345 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op345 [2932, 91] [V 2932, mask_v344 V])
+@[expose]
 def mask_v346 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op346 [157] [mask_v294 V])
+@[expose]
 def mask_v347 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op347 [2933, 92] [V 2933, mask_v346 V])
+@[expose]
 def mask_v348 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op348 [1005] [mask_v296 V])
+@[expose]
 def mask_v349 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op349 [1026] [mask_v348 V])
+@[expose]
 def mask_v350 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op350 [2934, 93] [V 2934, mask_v349 V])
+@[expose]
 def mask_v351 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op351 [160] [mask_v299 V])
+@[expose]
 def mask_v352 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op352 [174] [mask_v351 V])
+@[expose]
 def mask_v353 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op353 [2935, 94] [V 2935, mask_v352 V])
+@[expose]
 def mask_v354 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op354 [160] [mask_v299 V])
+@[expose]
 def mask_v355 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op355 [175] [mask_v354 V])
+@[expose]
 def mask_v356 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op356 [2936, 95] [V 2936, mask_v355 V])
+@[expose]
 def mask_v357 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op357 [160] [mask_v299 V])
+@[expose]
 def mask_v358 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op358 [176] [mask_v357 V])
+@[expose]
 def mask_v359 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op359 [2937, 96] [V 2937, mask_v358 V])
+@[expose]
 def mask_v360 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op360 [160] [mask_v299 V])
+@[expose]
 def mask_v361 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op361 [177] [mask_v360 V])
+@[expose]
 def mask_v362 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op362 [2938, 97] [V 2938, mask_v361 V])
+@[expose]
 def mask_v363 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op363 [160] [mask_v299 V])
+@[expose]
 def mask_v364 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op364 [178] [mask_v363 V])
+@[expose]
 def mask_v365 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op365 [2939, 98] [V 2939, mask_v364 V])
+@[expose]
 def mask_v366 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op366 [160] [mask_v299 V])
+@[expose]
 def mask_v367 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op367 [179] [mask_v366 V])
+@[expose]
 def mask_v368 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op368 [2940, 99] [V 2940, mask_v367 V])
+@[expose]
 def mask_v369 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op369 [159] [mask_v298 V])
+@[expose]
 def mask_v370 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op370 [2941, 100] [V 2941, mask_v369 V])
+@[expose]
 def mask_v371 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op371 [1007] [mask_v300 V])
+@[expose]
 def mask_v372 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op372 [1035] [mask_v371 V])
+@[expose]
 def mask_v373 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op373 [2942, 101] [V 2942, mask_v372 V])
+@[expose]
 def mask_v374 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op374 [161] [mask_v301 V])
+@[expose]
 def mask_v375 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op375 [180] [mask_v374 V])
+@[expose]
 def mask_v376 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op376 [2943, 102] [V 2943, mask_v375 V])
+@[expose]
 def mask_v377 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op377 [161] [mask_v301 V])
+@[expose]
 def mask_v378 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op378 [181] [mask_v377 V])
+@[expose]
 def mask_v379 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op379 [2944, 103] [V 2944, mask_v378 V])
+@[expose]
 def mask_v380 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op380 [161] [mask_v301 V])
+@[expose]
 def mask_v381 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op381 [182] [mask_v380 V])
+@[expose]
 def mask_v382 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op382 [2945, 104] [V 2945, mask_v381 V])
+@[expose]
 def mask_v383 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op383 [161] [mask_v301 V])
+@[expose]
 def mask_v384 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op384 [183] [mask_v383 V])
+@[expose]
 def mask_v385 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op385 [2946, 105] [V 2946, mask_v384 V])
+@[expose]
 def mask_v386 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op386 [161] [mask_v301 V])
+@[expose]
 def mask_v387 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op387 [184] [mask_v386 V])
+@[expose]
 def mask_v388 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op388 [2947, 106] [V 2947, mask_v387 V])
+@[expose]
 def mask_v389 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op389 [161] [mask_v301 V])
+@[expose]
 def mask_v390 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op390 [185] [mask_v389 V])
+@[expose]
 def mask_v391 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op391 [2948, 107] [V 2948, mask_v390 V])
+@[expose]
 def mask_v392 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op392 [1002] [V 1002])
+@[expose]
 def mask_v393 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op393 [2949, 108] [V 2949, mask_v392 V])
 
 /-- The facts at pc 290. -/
+@[expose]
 def mask_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1002, V 1002),
   (2918, V 2918),
@@ -716,6 +922,7 @@ def mask_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 322. -/
+@[expose]
 def mask_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (83, mask_v321 V),
   (155, mask_v290 V),
@@ -763,6 +970,7 @@ def mask_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 354. -/
+@[expose]
 def mask_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (159, mask_v298 V),
   (160, mask_v299 V),
@@ -804,6 +1012,7 @@ def mask_facts2 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 386. -/
+@[expose]
 def mask_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (161, mask_v301 V),
   (1002, V 1002),
@@ -842,6 +1051,7 @@ def mask_facts3 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 394. -/
+@[expose]
 def mask_facts4 (V : Nat → Value) : List (Nat × Value) := [
   (1009, mask_v304 V),
   (1010, mask_v307 V),
@@ -877,6 +1087,7 @@ def mask_facts4 (V : Nat → Value) : List (Nat × Value) := [
   (1043, mask_v393 V)
 ]
 
+@[expose]
 def mask_items0 : List XItem := [
   .fn mask_op290 155 [1002] (coreF mask_op290 [1002]),
   .fn mask_op291 156 [1002] (coreF mask_op291 [1002]),
@@ -1056,6 +1267,7 @@ theorem mask_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
+@[expose]
 def mask_items1 : List XItem := [
   .fn mask_op322 1015 [2924, 83] (coreF mask_op322 [2924, 83]),
   .fn mask_op323 84 [155] (coreF mask_op323 [155]),
@@ -1227,6 +1439,7 @@ theorem mask_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
+@[expose]
 def mask_items2 : List XItem := [
   .fn mask_op354 175 [160] (coreF mask_op354 [160]),
   .fn mask_op355 95 [175] (coreF mask_op355 [175]),
@@ -1398,6 +1611,7 @@ theorem mask_piece2 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
+@[expose]
 def mask_items3 : List XItem := [
   .fn mask_op386 184 [161] (coreF mask_op386 [161]),
   .fn mask_op387 106 [184] (coreF mask_op387 [184]),
@@ -1450,6 +1664,7 @@ theorem mask_piece3 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `mask`: each piece's outcomes are no fault. -/
+@[expose]
 def mask_cond (V : Nat → Value) : Prop :=
   (((xCond (lookupD (mask_facts0 V)) mask_items0) ∧ (xCond (lookupD (mask_facts1 V)) mask_items1)) ∧
       (xCond (lookupD (mask_facts2 V)) mask_items2)) ∧ (xCond (lookupD (mask_facts3 V)) mask_items3)

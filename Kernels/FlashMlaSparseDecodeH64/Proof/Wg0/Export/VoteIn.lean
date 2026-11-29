@@ -14,11 +14,11 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumVoteIn
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.WordsExt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FollowW
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.VoteCmp
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part009
 import Lemmas.Flow.RoleStep
 import Lemmas.Flow.VoteIn
 import Lemmas.Kernel.FrameU
 import Lemmas.Kernel.UbLast
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
 
 public section
 
@@ -119,7 +119,8 @@ theorem w0_vote_input (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all
   have hreg := holds_of_mem hF' hmem
   rw [w0_vote_pred hw0 hx hbhi hbmw hbpw hbpm hm hl hmx] at hreg
   change kernel.code[d.c.site.pc]? = _ at hcode
-  rw [hsite, show Site.pc .vote = 578 from rfl, Flow.code_578] at hcode
+  rw [hsite, show Site.pc .vote = 578 from rfl,
+    show kernel.code[578]? = _ from Flow.code_578] at hcode
   cases hcode
   obtain ⟨m', r', hev⟩ := fires_voteAnyU_in hub hreg hf
   obtain ⟨pc', kd⟩ := e

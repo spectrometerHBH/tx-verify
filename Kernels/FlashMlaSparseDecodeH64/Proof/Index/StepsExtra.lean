@@ -3,8 +3,9 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.WalkVal
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
-import Kernels.FlashMlaSparseDecodeH64.Gen.StepIndex
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
 public section
 
@@ -108,7 +109,7 @@ theorem stepAt_exit (d : D) (hs : d.site = .exit) : (code P L g).StepAtU d := by
   have hp : (code P L g).pc d = 3611 := by show d.site.pc = 3611; rw [hs]; rfl
   refine ⟨fun _ => ⟨⟨none, .ret⟩, by rw [hp]; exact Flow.code_3611, rfl, trivial⟩,
     fun ins _ _ hc hf => ?_⟩
-  rw [hp, Flow.code_3611] at hc
+  rw [hp, show kernel.code[3611]? = _ from Flow.code_3611] at hc
   obtain rfl := Option.some.inj hc
   simp [eventTmpl, Fires] at hf
 

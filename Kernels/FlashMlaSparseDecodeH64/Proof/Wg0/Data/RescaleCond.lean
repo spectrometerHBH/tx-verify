@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.RescaleFacts
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StrictEpi
 
-@[expose] public section
+public section
 
 /-! # The conditions of the rescale runs
 
@@ -20,6 +20,7 @@ open PTX PTX.Flow PTX.Proof PTX.Assumption PTX.Kernels.FlashMlaSparseDecodeH64.P
 noncomputable section
 
 /-- The condition of rescale chunk `c`'s run. -/
+@[expose]
 def RsCond (c : Fin 4) (V : Nat → Value) : Prop :=
   match c with
   | 0 => rs0_cond V

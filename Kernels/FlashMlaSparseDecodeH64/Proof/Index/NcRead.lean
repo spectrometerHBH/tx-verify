@@ -3,8 +3,8 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LenRead
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Lemmas.Flow.Step.SiteShape
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
 
 public section
 

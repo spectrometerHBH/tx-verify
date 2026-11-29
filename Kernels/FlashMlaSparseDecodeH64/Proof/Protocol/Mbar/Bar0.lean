@@ -9,7 +9,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Mbar
 public import Lemmas.Kernel.BarUpTo
 public import Lemmas.Protocol.NamedBarSources
 
-@[expose] public section
+public section
 
 /-! # N3: barrier 0 publishes what a thread did before it
 

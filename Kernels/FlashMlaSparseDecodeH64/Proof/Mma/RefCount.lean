@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Ref
 public import Lemmas.Flow.Counted
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's counts along its order
 
@@ -22,6 +22,7 @@ set_option linter.unusedSimpArgs false
 variable {L : Launch} {g : Nat} {O : Objs}
 
 /-- The counts after an event of class `X` (or of no class, `X = none`). -/
+@[expose]
 def plus (A : Cnt → Nat) (X : Option Cnt) (c : Cnt) : Nat :=
   A c + match X with | some x => ind (c = x) | none => 0
 

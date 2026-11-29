@@ -12,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Time
 
-@[expose] public section
+public section
 
 /-! # The index ring's free side: progress row (`coordFree`, waits at 2446 and 2534)
 
@@ -42,12 +42,14 @@ variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The producers of `coordFree j` of CTA `c` while they lag: warpgroup 0's lanes and the TMA
 producer, short of the uses of the slot. -/
+@[expose]
 def CfProd (P : Params) (L : Launch) (X : Execution) (c : Nat) (j : Fin 4) (y : Nat) : Prop :=
   ((∃ b < 128, y = c * L.block + b) ∨ TmaProd P L X c y) ∧
     arrivals (mbarLoc L c (.coordFree j)) (X.tr y) < ringUses 4 j.val (blocksOf P L c)
 
 /-- Lane `g`'s next event is an index lane's wait (pc 2446 or 2534) on `coordFree j` of CTA
 `c`. -/
+@[expose]
 def CfCons (L : Launch) (m : Mem0) (X : Execution) (c : Nat) (j : Fin 4) (g : Nat) : Prop :=
   ∃ pc p ok acq sc, (pc = 2446 ∨ pc = 2534) ∧ Sched.NextEv L kernel Assumptions.all m X g
     ⟨pc, .wait (mbarLoc L c (.coordFree j)) p ok acq sc⟩

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Time
 public import Lemmas.Kernel.FailCounts
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's termination measure
 
@@ -23,14 +23,17 @@ variable {P : Params} {L : Launch} {g : Nat}
 attribute [local simp] deqBlk0 endPlace endSlot deqOrg loopBase deqOff stride blockCap
 
 /-- The largest place: the exit. -/
+@[expose]
 def top : Nat := endPlace + 1
 
 /-- **Warpgroup 2's measure.** -/
+@[expose]
 def measure (d : D) : Nat := min (place d) top
 
 theorem measure_le (d : D) : measure d ≤ top := Nat.min_le_right _ _
 
 /-- A lower bound of the place by the site: the set-up's order, `4` after it. -/
+@[expose]
 def Site.lo : Site → Nat
   | .smr => 0
   | .lenA => 1

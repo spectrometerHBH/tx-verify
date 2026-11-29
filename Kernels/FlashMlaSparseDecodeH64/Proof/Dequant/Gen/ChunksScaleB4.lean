@@ -10,7 +10,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.Runs27
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.Chunk
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.CoreVals
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant
 open PTX PTX.Flow PTX.Proof PTX.Kernels.FlashMlaSparseDecodeH64
@@ -19,6 +19,7 @@ open PTX PTX.Flow PTX.Proof PTX.Kernels.FlashMlaSparseDecodeH64
 noncomputable section
 
 /-- The registers at the start of `Gen.dr3484`. -/
+@[expose]
 def scale15_3484_V (p : Bool) (lo hi w : Nat) (a : Value) (r : Nat) : Value :=
   if r = 134 then .pred p
   else if r = 327 then bits16 (byteAt w 0 + 256 * byteAt w 1)
@@ -99,6 +100,7 @@ theorem scale15_3484 {L : Launch} {g : Nat} {w lo hi : Nat} (p : Bool) (hw : Raw
   exact hr
 
 /-- The registers at the start of `Gen.dr3508`. -/
+@[expose]
 def scale15_3508_V (p : Bool) (lo hi w : Nat) (a : Value) (r : Nat) : Value :=
   if r = 134 then .pred p
   else if r = 332 then bits16 (byteAt w 0 + 256 * byteAt w 1)
@@ -179,6 +181,7 @@ theorem scale15_3508 {L : Launch} {g : Nat} {w lo hi : Nat} (p : Bool) (hw : Raw
   exact hr
 
 /-- The registers at the start of `Gen.dr3532`. -/
+@[expose]
 def scale15_3532_V (p : Bool) (lo hi w : Nat) (a : Value) (r : Nat) : Value :=
   if r = 134 then .pred p
   else if r = 337 then bits16 (byteAt w 0 + 256 * byteAt w 1)
@@ -259,6 +262,7 @@ theorem scale15_3532 {L : Launch} {g : Nat} {w lo hi : Nat} (p : Bool) (hw : Raw
   exact hr
 
 /-- The registers at the start of `Gen.dr3556`. -/
+@[expose]
 def scale15_3556_V (p : Bool) (lo hi w : Nat) (a : Value) (r : Nat) : Value :=
   if r = 134 then .pred p
   else if r = 342 then bits16 (byteAt w 0 + 256 * byteAt w 1)

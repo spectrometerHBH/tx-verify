@@ -11,7 +11,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Time
 
-@[expose] public section
+public section
 
 /-! # The raw ring's free side: progress row (`raw_free`, wait at 2245)
 
@@ -40,11 +40,13 @@ variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The producers of `rawFree j` of CTA `c` while they lag: its dequant lanes short of the
 uses of the slot. -/
+@[expose]
 def FreeProd (P : Params) (L : Launch) (X : Execution) (c : Nat) (j : Fin 2) (y : Nat) : Prop :=
   (∃ a, y = deqLane L c a) ∧
     arrivals (mbarLoc L c (.rawFree j)) (X.tr y) < ringUses 2 j.val (blocksOf P L c)
 
 /-- Lane `g`'s next event is the wait at 2245 on `rawFree j` of CTA `c`. -/
+@[expose]
 def FreeCons (L : Launch) (m : Mem0) (X : Execution) (c : Nat) (j : Fin 2) (g : Nat) : Prop :=
   ∃ p ok acq sc, Sched.NextEv L kernel Assumptions.all m X g
     ⟨2245, .wait (mbarLoc L c (.rawFree j)) p ok acq sc⟩

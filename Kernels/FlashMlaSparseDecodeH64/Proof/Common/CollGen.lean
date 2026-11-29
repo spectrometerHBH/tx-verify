@@ -10,7 +10,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CollList
 public import Lemmas.Kernel.CountClosed
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The collectives a state has made, from its pc
 
@@ -29,6 +29,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {x : Nat}
 
 /-- **The collectives a state has made**: its warp's list entries below its pc. -/
+@[expose]
 def ncT (P : Params) (L : Launch) (x : Nat) (σ : (thread P L x).D) : Nat :=
   ncW (warpOf L x) ((thread P L x).pc σ)
 

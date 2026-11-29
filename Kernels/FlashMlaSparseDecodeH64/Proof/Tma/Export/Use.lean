@@ -13,7 +13,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.CoordLoc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.ObjCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefStep
 
-@[expose] public section
+public section
 
 /-! # The use of a coordinate read
 
@@ -31,6 +31,7 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32 RoleView
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The conclusion of `tma_rdUse`. -/
+@[expose]
 def TmaRdUse (L : Launch) (X : Execution) (g k : Nat) (a : Acc) : Prop :=
   ∃ s : Fin 4, (∃ q < 16, ∃ j < 4, MemRow.WsAcc L (g / L.block)
       (221728 + 256 * s.val + 16 * q + 4 * j) 4 a) ∧

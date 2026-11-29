@@ -32,7 +32,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvSource
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaSum
 
-@[expose] public section
+public section
 
 /-! # The PV chain of a block: the result of PV MMA `k` is the base plus the products of its slices
 
@@ -51,6 +51,7 @@ noncomputable section
 /-- **One term of the chain**: PV MMA `k` at event `(g, j)` has the operand snapshot `ops`, the
 cell is its output `(row, col)`, and `a` is the sum of the sixteen products of the decoded
 elements of its A row and its B column. -/
+@[expose]
 def PvTerm (X : Execution) (g j k : Nat) (cell : TcMma.Cell) (a : ℝ) : Prop :=
   ∃ (s : TcMma.OperandSpec) (acc : Bool) (ops : AsyncCopy.MmaOperands) (row col : Nat)
     (x y : Nat → ℝ),
@@ -64,6 +65,7 @@ def PvTerm (X : Execution) (g j k : Nat) (cell : TcMma.Cell) (a : ℝ) : Prop :=
 
 /-- **The base of a chain**: PV MMA `p` at event `(g, j)` overwrites (base `0`) or accumulates the
 number the word of its accumulator source reads as. -/
+@[expose]
 def PvBase (L : Launch) (X : Execution) (g j p : Nat) (cell : TcMma.Cell) (base : ℝ) : Prop :=
   ∃ (s : TcMma.OperandSpec) (acc : Bool) (mask : List Nat),
     X.get (g, j) = some ⟨TmemRow.pvPc p, .tc (.mma (128 * (p % 2)) s acc mask)⟩ ∧
@@ -74,6 +76,7 @@ def PvBase (L : Launch) (X : Execution) (g j p : Nat) (cell : TcMma.Cell) (base 
 
 /-- **The chain of a result**: the events `j 0 < … < j (k / 2) = i` of the lane (the MMA issues
 `24 r + 16 + k % 2 + 2 m` of one block `r`), their terms `a m` and the base. -/
+@[expose]
 def PvChain (L : Launch) (X : Execution) (g i k : Nat) (cell : TcMma.Cell) (v : Value) : Prop :=
   ∃ (j : Nat → Nat) (a : Nat → ℝ) (base : ℝ), j (k / 2) = i ∧
     PvBase L X g (j 0) (k % 2) cell base ∧

@@ -16,7 +16,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The shuffles of warp 7 (the index warp), from the ghost count
 
@@ -33,6 +33,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {x : Nat}
 
 /-- The lanes of warp 7 of CTA `c`. -/
+@[expose]
 def IxLane (L : Launch) (c y : Nat) : Prop := y < L.threads ∧ warpOf L y = 7 ∧ y / L.block = c
 
 /-- An index state of the thread machine. -/

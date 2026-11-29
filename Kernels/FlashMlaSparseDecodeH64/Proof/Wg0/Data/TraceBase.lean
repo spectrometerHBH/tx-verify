@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.OkSite
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
 
-@[expose] public section
+public section
 
 /-! # The data machine along the trace: the invariant
 
@@ -35,6 +35,7 @@ theorem succOk_pldSite {c c' : Control.D} {k' : Fin 8} (h : succOk c c' = true)
 
 /-! ### The trace's side -/
 
+@[expose]
 def w0Pf (seg : List Event) (k : Nat) : List Event :=
   seg.filter fun e => e.pc = 477 + 5 * k && (w0RdVal e).isSome
 
@@ -81,6 +82,7 @@ theorem w0PldEnter {c c' : Control.D} {e : Event} {k' : Fin 8}
     · cases hc
 
 /-- The watched pcs: the pcs of the sites that record or are read as a block's words. -/
+@[expose]
 def w0Watched (p : Nat) : Bool :=
   p == 278 || p == 280 || p == 283 || p == 285 || p == 289 || p == 572 || p == 578 ||
     p == 1122 || (477 ≤ p && p ≤ 512 && (p - 477) % 5 == 0)
@@ -95,6 +97,7 @@ theorem w0Site_watched (s : Site) (h : w0Watched s.pc = true) :
     | (rename_i c k; fin_cases c <;> fin_cases k <;>
         (exfalso; revert h; simp [Site.pc, ost2Base, w0Watched]))
 
+@[expose]
 def w0PeerOf (p : List Event) : Value × Value :=
   match lastN 2 (p.take (2 * (p.length / 2))) with
   | [e0, e1] => (w0A0 e0, (w0RdVal e1).getD (.pred false))

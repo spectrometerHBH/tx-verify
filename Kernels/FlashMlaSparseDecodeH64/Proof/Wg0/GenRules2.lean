@@ -8,7 +8,7 @@ public import Lemmas.Flow.Lg2Core
 public import Lemmas.Flow.CvtBf
 public import Lemmas.Flow.MaxCore
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's numeric readings for generated runs (softmax loop and epilogue)
 
@@ -48,6 +48,7 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- A pc of warpgroup 0's numeric runs: the loop body outside the peer pack, and after it. -/
+@[expose]
 def w0Pc (pc : Nat) : Bool :=
   (decide (253 ≤ pc ∧ pc < 394) || decide (474 ≤ pc) || decide (pc = 157)) && pc != 712 &&
     !paramAdds.contains pc
@@ -196,6 +197,7 @@ theorem w0Approx {t : TState} {f : ApproxForm} (hf : f = .ex2 .f32 ∨ f = .div 
 
 /-- What `lg2.approx.ftz.f32` writes: the exact base-2 logarithm of a positive finite operand,
 else Core's table value. -/
+@[expose]
 def lg2E : List Value → Exec Value
   | [v] => match (valFloat .f32 v).toOption with
     | some x => if 0 < x then .ok (.float .f32 (Real.log x / Real.log 2))
@@ -204,6 +206,7 @@ def lg2E : List Value → Exec Value
   | _ => .error .noRule
 
 /-- `lg2.approx.ftz.f32 d, a`. -/
+@[expose]
 def lg2Op (d : Nat) (s : List Nat) : Op := fOp (lg2I true) d [.reg (s.getD 0 0)]
 
 theorem rule_lg2 {d a : Nat} (pc : Nat) (hp : w0Pc pc = true) :
@@ -231,6 +234,7 @@ theorem rule_lg2 {d a : Nat} (pc : Nat) (hp : w0Pc pc = true) :
 
 /-- What `cvt.rn.bf16x2.f32` writes: two finite `f32` numbers as their exact `bf16` values (the
 second source's in the low half), else Core's conversion. -/
+@[expose]
 def bfE : List Value → Exec Value
   | [va, vb] => match (valFloat .f32 va).toOption, (valFloat .f32 vb).toOption with
     | some x, some y => .ok (Assumptions.bf16Pair y x)
@@ -238,6 +242,7 @@ def bfE : List Value → Exec Value
   | _ => .error .noRule
 
 /-- `cvt.rn.bf16x2.f32 d, a, b`. -/
+@[expose]
 def bfOp (d : Nat) (s : List Nat) : Op := .cvt (cvtBfInstr d (s.getD 0 0) (s.getD 1 0))
 
 theorem rule_bf {d a b : Nat} (pc : Nat) (hp : w0Pc pc = true) :

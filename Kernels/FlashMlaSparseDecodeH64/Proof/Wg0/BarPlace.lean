@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.BarSite
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Time
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's barriers by ordinal: barrier and place
 
@@ -28,10 +28,12 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat}
 
 /-- **The barrier of the role's `o`-th barrier event**, with `R` blocks and warp parity `p`. -/
+@[expose]
 def idAt (R p o : Nat) : Nat :=
   if o < 3 * R then (if o % 3 = 1 then 10 + p else 9) else if o < 3 * R + 6 then 9 else 12
 
 /-- **The place of the role's `o`-th barrier site**, with `R` blocks. -/
+@[expose]
 def barPlace (R o : Nat) : Nat :=
   if o < 3 * R then
     wg0Blk0 + stride * (o / 3) + (if o % 3 = 0 then 0 else if o % 3 = 1 then 17 else 35)

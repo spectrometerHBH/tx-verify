@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.DqValue
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.Kinds
 
-@[expose] public section
+public section
 
 /-! # The data machine along the trace
 
@@ -24,6 +24,7 @@ variable {P : Params} {L : Launch} {g : Nat}
 
 /-! ### Trace words and the data machine's words -/
 
+@[expose]
 def readVal (e : Event) : Value :=
   match e.kind with
   | .rd _ bs => loadVal bs
@@ -47,6 +48,7 @@ theorem bitsWord_lt {n x : Nat} {v : Value} (h : wordOf n v = some x) : x < 2 ^ 
     · cases h
   · cases h
 
+@[expose]
 def atPc (l : List Event) (p : Nat) : List Event := l.filter fun e => decide (e.pc = p)
 
 theorem atPc_snoc (l : List Event) (e : Event) (p : Nat) :
@@ -75,21 +77,25 @@ theorem lastN_length {α : Type} {n : Nat} {l : List α} (h : n ≤ l.length) :
 
 /-! ### The invariant -/
 
+@[expose]
 def InRow : Site → Fin 4 → Bool
   | .raw r' _, r => r' = r
   | .store r' _, r => r' = r
   | _, _ => false
 
+@[expose]
 def Done : Site → Fin 4 → Fin 8 → Bool
   | .raw r' s', r, i => r' = r ∧ i.val < s'.val
   | .store r' s', r, i => r' = r ∧ i.val ≤ s'.val + 1
   | _, _, _ => false
 
 /-- An event of a row of a block: a scale load, a raw load or a chunk store. -/
+@[expose]
 def RowPc (e : Event) : Prop := 2695 ≤ e.pc ∧ e.pc ≤ 3594
 
 /-- The last `n` events at pc `p` all come after a point from which every event is a row event
 (no poll, no arrival among them). -/
+@[expose]
 def Since (l : List Event) (p n : Nat) : Prop :=
   ∃ l1 l2, l = l1 ++ l2 ∧ n ≤ (atPc l2 p).length ∧ ∀ x ∈ l2, RowPc x
 

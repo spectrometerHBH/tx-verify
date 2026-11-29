@@ -8,7 +8,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Lemmas.Kernel.Progress.NextEv
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Time
 
-@[expose] public section
+public section
 
 /-! # The query channels' progress rows
 
@@ -37,6 +37,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- Lane `g` of CTA `c` waits next on `qUtccp` at one of its waiter sites. -/
+@[expose]
 def QWaitNext (L : Launch) (m : Mem0) (X : Execution) (c g : Nat) : Prop :=
   g < L.threads ∧ g / L.block = c ∧ ∃ pc p ok acq sc, QWaiter L g pc ∧
     Sched.NextEv L kernel Assumptions.all m X g ⟨pc, .wait (mbarLoc L c .qUtccp) p ok acq sc⟩
@@ -55,12 +56,14 @@ structure QueryTime (P : Params) (L : Launch) (m : Mem0) (X : Execution) : Prop 
 
 /-- Lane `y` has an event of the MMA code from the arrival on `qTma` (pc 1929) on that is neither
 undefined behaviour nor its exit. -/
+@[expose]
 def MmaPast (L : Launch) (X : Execution) (y : Nat) : Prop :=
   ∃ j e0, X.get (y, j) = some e0 ∧ (∀ f, e0.kind ≠ .ub f) ∧ e0.kind ≠ .exit ∧
     MbarRow.MmaAt L y e0.pc ∧ 1929 ≤ e0.pc
 
 /-- The producer of `qUtccp` while it lags: the MMA lane of the CTA past its arrival, before its
 commit. -/
+@[expose]
 def QProd (L : Launch) (X : Execution) (c y : Nat) : Prop :=
   y = mmaLane L X c ∧ y / L.block = c ∧ MmaPast L X y ∧
     (X.tr y).countP (commitsTo (mbarLoc L c .qUtccp)) = 0

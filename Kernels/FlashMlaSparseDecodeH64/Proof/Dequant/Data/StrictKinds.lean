@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.StrictBase
 public import Lemmas.Flow.Step.VecLoad
 
-@[expose] public section
+public section
 
 /-! # The strict steps of warpgroup 2's data machine, by kind
 
@@ -31,6 +31,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat} {w : BitVec 64}
 
 /-- An event that, when it reads, reads bytes that rebuild to a value. -/
+@[expose]
 def WfE (e : Event) : Prop := ∀ x bs, e.kind = .rd x bs → ∃ v, rebuild 3 bs = .ok v
 
 theorem elems_pos (s : Site) : 0 < Control.elems s := by

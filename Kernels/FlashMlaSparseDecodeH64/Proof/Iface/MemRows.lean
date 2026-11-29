@@ -10,7 +10,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Tma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Index
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Dequant
 
-@[expose] public section
+public section
 
 /-! # The memory rows
 
@@ -25,6 +25,7 @@ noncomputable section
 
 /-- **Row `MemRow.Place`**: a memory event of a launched lane is at a pc of a role's code, and
 the lane is of that role. -/
+@[expose]
 def MemRow.Place (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event}, g < L.threads → X.get (g, k) = some e → MemRow.MemEvent e →
     StartupAt e.pc ∨ Wg0At L g e.pc ∨ Wg1At L g e.pc ∨ MmaAt L g e.pc ∨ TmaAt L g e.pc ∨

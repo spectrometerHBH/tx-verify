@@ -11,9 +11,13 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.WinEpi
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.WinRes
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PstPack
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.SuccRst
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The payload registers of the epilogue's stores
 
@@ -46,6 +50,7 @@ open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0
 noncomputable section
 
 /-- The registers an operand list names. -/
+@[expose]
 def regsOf : List Opnd → List Nat :=
   List.filterMap fun o => match o with
     | .reg r => some r
@@ -63,6 +68,7 @@ theorem mem_regsOf {r : Nat} {l : List Opnd} : r ∈ regsOf l ↔ Opnd.reg r ∈
     exact ⟨_, h, rfl⟩
 
 /-- The registers (with byte widths) a store or tensor store of the instruction reads. -/
+@[expose]
 def needsOf (ins : Instr) : List (Nat × Nat) :=
   match ins.op with
   | .mem a => (regsOf a.srcs).map fun r => (r, a.elem.width / 8)
@@ -70,6 +76,7 @@ def needsOf (ins : Instr) : List (Nat × Nat) :=
   | _ => []
 
 /-- The registers of a vote's predicate. -/
+@[expose]
 def predNeeds (ins : Instr) : List Nat :=
   match ins.op with
   | .warp wi => regsOf wi.srcs
@@ -85,11 +92,13 @@ theorem payAll_of_needs {t : TState} {ins : Instr}
   · exact h2 r (by simp [predNeeds, hop, mem_regsOf.mpr hr])
 
 /-- A site that reads a payload. -/
+@[expose]
 def paySite : Site → Bool
   | .pst _ | .mst | .vote | .ost _ | .rst _ | .est | .lse | .ost2 _ _ => true
   | _ => false
 
 /-- Whether the instruction at a pc reads no payload. -/
+@[expose]
 def freeB (p : Nat) : Bool :=
   match kernel.code[p]? with
   | some ins => (needsOf ins).isEmpty && (predNeeds ins).isEmpty

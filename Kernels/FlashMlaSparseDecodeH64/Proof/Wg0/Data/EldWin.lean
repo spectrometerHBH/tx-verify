@@ -8,7 +8,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.StrictEld
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.EpiFacts
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Epi
 public import Lemmas.Flow.SegFrameSet
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part018
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
 
 public section
 

@@ -159,7 +159,7 @@ theorem Prog.tail (hp : Pre P L m) (hpub : Prog.StorePub P L m) (X : Execution) 
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Top
 end
 
-@[expose] public section
+public section
 -- Merged from QuietRows.lean
 /-! # The quiet rows of the roles
 
@@ -178,11 +178,13 @@ open PTX PTX.Flow
 variable {P : Params} {L : Launch} {m : Mem0}
 
 /-- The instructions a released lane performs without a partner. -/
+@[expose]
 def quietOp (op : Op) : Bool :=
   !(Descent.opKind op).Rest || Descent.otherOp op || Sched.tcStoreOp op || Sched.regOp op
 
 /-- `quietOp`, or an instruction at which no next event without undefined behaviour is: a local
 instruction or `trap`. -/
+@[expose]
 def quietOk (op : Op) : Bool :=
   quietOp op || op.isLocal || match op with | .trap => true | _ => false
 

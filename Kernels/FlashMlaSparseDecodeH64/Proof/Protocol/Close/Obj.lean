@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.MbarUse.UnitObj
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 
-@[expose] public section
+public section
 
 /-! # The last store's barrier as an object
 
@@ -29,6 +29,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- Lane `b` of warpgroup 0 of CTA `c`. -/
+@[expose]
 def wg0Lane (L : Launch) (c : Nat) (b : Fin 128) : Nat := c * L.block + b.val
 
 theorem wg0Lane_inj (L : Launch) (c : Nat) : Function.Injective (wg0Lane L c) := by

@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Ref
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's counts: the steps
 
@@ -22,6 +22,7 @@ noncomputable section
 variable {O : Objs} {n n' : Cnt → Nat} {e : Event}
 
 /-- An arrival or a successful poll. -/
+@[expose]
 def isMb (k : Kind) : Bool :=
   match k with
   | .arrive .. => true

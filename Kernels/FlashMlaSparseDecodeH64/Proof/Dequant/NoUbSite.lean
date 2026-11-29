@@ -16,26 +16,12 @@ import Lemmas.Flow.UbStop
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.ChunkLoc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Dequant
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Numeric.Dequant
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part040
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part041
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part042
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part043
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part044
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part045
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part046
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part047
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part048
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part049
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part050
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part051
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part052
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part053
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part054
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part055
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part056
 import Lemmas.Flow.Step.SiteShape
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code6
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's states fire no undefined behaviour: the control sites
 
@@ -56,6 +42,7 @@ set_option maxRecDepth 100000
 variable {P : Params} {L : Launch} {m : Mem0} {g : Nat} {w : BitVec 64}
 
 /-- The set-up's pointers are set at the length loads. -/
+@[expose]
 def LenOk (P : Params) (d : D) : Prop :=
   (d.site = .lenA → eqz64 (pw8 (P.topkLenBase.getD 0)) = false) ∧
     (d.site = .lenB → eqz64 (pw8 (P.extraTopkLenBase.getD 0)) = false)
@@ -105,9 +92,18 @@ theorem noUbAt_polls (hp : Pre P L m) (d : D)
     (hs : d.site = .wq ∨ d.site = .wraw ∨ d.site = .wsv) : NoUbAt P L g w d := by
   obtain ⟨s, el, ac, l0, l1, cnt, sb, pb⟩ := d
   rcases hs with hs | hs | hs <;> cases hs <;> dq_open
-  · exact poll_nonub (by rw [hpc]; decide) (rg 2434) (rg 2435) (ringQ_m8 hp) hf
-  · exact poll_nonub (by rw [hpc]; decide) (rg 2458) (rg 2459) (ring_m8 hp sb (by decide)) hf
-  · exact poll_nonub (by rw [hpc]; decide) (rg 2461) (rg 2462) (ring_m8 hp sb (by decide)) hf
+  · exact poll_nonub (A := Assumptions.all) (by rw [hpc]; decide)
+      (regs_of_factsFrom hF (r := 2434) (by decide +kernel))
+      (regs_of_factsFrom hF (r := 2435) (by decide +kernel))
+      (ringQ_m8 hp) hf
+  · exact poll_nonub (A := Assumptions.all) (by rw [hpc]; decide)
+      (regs_of_factsFrom hF (r := 2458) (by decide +kernel))
+      (regs_of_factsFrom hF (r := 2459) (by decide +kernel))
+      (ring_m8 hp sb (by decide)) hf
+  · exact poll_nonub (A := Assumptions.all) (by rw [hpc]; decide)
+      (regs_of_factsFrom hF (r := 2461) (by decide +kernel))
+      (regs_of_factsFrom hF (r := 2462) (by decide +kernel))
+      (ring_m8 hp sb (by decide)) hf
 
 theorem noUbAt_len (hp : Pre P L m) (d : D) (hl : LenOk P d)
     (hs : d.site = .lenA ∨ d.site = .lenB) : NoUbAt P L g w d := by
@@ -236,6 +232,7 @@ theorem chunk_al (hp : Pre P L m) (g : Nat) (b : Bool) (r : Fin 4) (s : Fin 8) :
   omega
 
 /-- The register a store site stores. -/
+@[expose]
 def chunkRegOf (d : D) : Nat :=
   match d.site with
   | .store r s => chunkReg r.val s.val

@@ -3,10 +3,10 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StrictWalkD
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexEntry
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LaunchReads
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 /-! # The strict parameter prefix of the index warp
 
@@ -48,6 +48,7 @@ theorem pw_nz {x : Nat} (h0 : 0 < x) (h1 : x < 2 ^ 32) : (pw x).toNat % 2 ^ 32 â
   omega
 
 /-- The invariant at pc 2350 without the page size's nonzero tag. -/
+@[expose]
 noncomputable def ixQtP (pc : Nat) : Env := if pc = 2350 then (ixQt 2350).dropLast else ixQt pc
 
 theorem ixQt_2350 : ixQt 2350 = (ixQt 2350).dropLast ++ [(497, .nz 32)] := by

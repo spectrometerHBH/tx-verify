@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Ref
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.RefStepAt
 import Lemmas.Flow.AllocTmpl
 
-@[expose] public section
+public section
 
 /-! # The following, step by step: the startup and its hand-offs
 
@@ -34,6 +34,7 @@ variable {P : Params} {L : Launch} {m : Mem0} {g : Nat}
 /-! ### The extra fact -/
 
 /-- The role classes of the ledger count nothing. -/
+@[expose]
 def RoleZero (n : Cls → Nat) : Prop :=
   (fun c => n (.mma c)) = (fun _ => 0) ∧ (fun c => n (.tma c)) = (fun _ => 0) ∧
     (fun c => n (.index c)) = (fun _ => 0) ∧ (fun c => n (.dequant c)) = (fun _ => 0) ∧
@@ -42,6 +43,7 @@ def RoleZero (n : Cls → Nat) : Prop :=
 /-- Before a role starts the role classes count nothing: at the startup, and at warpgroup 1's
 head before undefined behaviour; a sub-role's state of the machine does not return to the head
 (its return state is the head's, `subBack`). -/
+@[expose]
 def fresh : (thread P L g).D → Prop
   | (.inl _, n) => RoleZero n
   | (.inr ⟨.inl .wg1, .inl _⟩, n) => n .ub = 0 → RoleZero n
@@ -49,6 +51,7 @@ def fresh : (thread P L g).D → Prop
   | _ => True
 
 /-- **The invariant of the following induction**: the role table's and `fresh`. -/
+@[expose]
 def JF (P : Params) (L : Launch) (g : Nat) (σ : (thread P L g).D) : Prop :=
   (table P L).J g σ ∧ fresh σ
 
@@ -108,6 +111,7 @@ theorem wg0_ref0 : Wg0.Ref P L g (Wg0.Control.code P L g (warpW L g)).init (fun 
     Wg0.Site.bidx]
 
 /-- The warpgroup an entry's barrier exit passes to, by the launch's warpgroup. -/
+@[expose]
 def entryOfWg (L : Launch) (g : Nat) : Entry :=
   if wgOf L g = 1 then .wg1 else if wgOf L g = 2 then .dequant else .wg0
 

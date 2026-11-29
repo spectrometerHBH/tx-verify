@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.RefArith
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StrictEntry
 
-@[expose] public section
+public section
 
 /-! # The index machine's invariant
 
@@ -91,6 +91,7 @@ theorem r32_eq_zero_iff (x : BitVec 64) : r32 x = 0 ↔ x.toNat % 2 ^ 32 = 0 := 
 variable {P : Params} {L : Launch} {m : Mem0}
 
 /-- **The extra length word of the control words**: nonzero only when `extra_topk` is positive. -/
+@[expose]
 def ExtraOk (P : Params) (c : IxCtl) : Prop :=
   c.l1.toNat % 2 ^ 32 ≠ 0 → 0 < P.extra_topk
 
@@ -113,6 +114,7 @@ theorem extra_nz (hp : Pre P L m) {c : IxCtl} (hxb : c.xb = ixNmain c.l0) (hx : 
   exact pw_nz h2 (by have := hp.extraBlockStrideRange; omega)
 
 /-- The words a transition keeps. -/
+@[expose]
 def Keep (c c' : IxCtl) : Prop := c'.l0 = c.l0 ∧ c'.l1 = c.l1 ∧ c'.xb = c.xb
 
 theorem Keep.refl (c : IxCtl) : Keep c c := ⟨rfl, rfl, rfl⟩
@@ -180,6 +182,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0}
 
 /-- The sites before the extra loop's entry: the extra loop's counter is the main cache's count. -/
+@[expose]
 def mainSite : IxSite → Bool
   | .pre | .pf | .wA | .sA1 | .sA2 | .stA | .bA | .arrA | .xpre => true
   | _ => false

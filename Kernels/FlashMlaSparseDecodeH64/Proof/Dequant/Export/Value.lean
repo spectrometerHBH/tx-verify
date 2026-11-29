@@ -14,20 +14,6 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantWords
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DataSound
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.FollowD
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part043
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part044
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part045
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part046
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part047
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part048
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part049
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part050
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part051
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part052
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part053
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part054
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part055
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part056
 import Lemmas.Flow.RoleStep
 import Lemmas.Flow.StoreSrc
 import Lemmas.Kernel.FrameU
@@ -36,6 +22,9 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Objs
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Pred
 import Lemmas.Flow.CountTake
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code6
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
 public section
 -- Merged from WrSite.lean

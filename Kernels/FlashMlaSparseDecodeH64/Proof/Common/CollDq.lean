@@ -11,7 +11,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The collectives of warps 8-11
 
@@ -26,6 +26,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {x : Nat}
 
 /-- The lanes of warps 8-11. -/
+@[expose]
 def DqLane (L : Launch) (y : Nat) : Prop := y < L.threads ∧ 8 ≤ warpOf L y ∧ warpOf L y < 12
 
 /-- **A state of a lane of warps 8-11** is a startup state before its hand-over or a
@@ -226,6 +227,7 @@ theorem dq_last (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X)
           exact dq_noColl d' _ (collAt_iff.mp hc)
 
 /-- **The collectives of the lanes of warps 8-11.** -/
+@[expose]
 def dqCls (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X) (hFw : Follow P L X)
     (hub : ¬ HasUb X) : CollCls P L X (DqLane L) (collS P L) where
   cn n := ([6, 9] : List Nat)[n]?

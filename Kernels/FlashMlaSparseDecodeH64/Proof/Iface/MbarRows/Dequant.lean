@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's mbarrier row
 
@@ -30,6 +30,7 @@ noncomputable section
 namespace MbarRow
 
 /-- Thread `g` is a warpgroup-2 lane and `pc` is in warpgroup 2's code. -/
+@[expose]
 def DequantAt (L : Launch) (g pc : Nat) : Prop :=
   8 ≤ warp L g ∧ warp L g < 12 ∧ 2606 ≤ pc ∧ pc < 3611
 
@@ -51,6 +52,7 @@ inductive DequantUse (L : Launch) (X : Execution) (g k : Nat) (e : Event) (l : L
       (hk : Arrive e l 0)
 
 /-- Warpgroup 2's mbarrier sites. -/
+@[expose]
 def dequantSites : List (Nat × Shape) :=
   [(2644, .wait), (2677, .wait), (2684, .wait), (3597, .arrive (some 0)),
     (3599, .arrive (some 0))]
@@ -62,6 +64,7 @@ end MbarRow
 
 /-- **Row `MbarRow.Dequant`**: every event of a warpgroup-2 lane at a pc of its code that names
 an mbarrier is one of `DequantUse`. -/
+@[expose]
 def MbarRow.Dequant (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event} {l : Loc}, g < L.threads → X.get (g, k) = some e →
     DequantAt L g e.pc → Frame.MbarOf e l → DequantUse L X g k e l

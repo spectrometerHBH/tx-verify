@@ -12,7 +12,7 @@ public import Lemmas.Flow.SegJump
 public import Lemmas.Flow.IssueNext
 public import Lemmas.Flow.Step.Combinators
 
-@[expose] public section
+public section
 
 /-! # Helpers for the index warp's step obligations
 

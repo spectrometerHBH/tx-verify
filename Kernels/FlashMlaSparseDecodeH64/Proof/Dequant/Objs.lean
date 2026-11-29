@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Ev
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's mbarrier words as the named objects
 
@@ -20,6 +20,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The ring slot of the slot bit. -/
+@[expose]
 def slotF (b : Bool) : Fin 2 := if b then 1 else 0
 
 /-- A slot's word `c` bytes above the slot's barrier base names the object at `c + 8 b`. -/

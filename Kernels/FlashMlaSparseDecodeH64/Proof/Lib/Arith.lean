@@ -3,7 +3,7 @@ module
 
 public import Lemmas.Flow.Arith32Wide
 
-@[expose] public section
+public section
 
 /-! # Integer forms of the code the library vocabulary does not have
 

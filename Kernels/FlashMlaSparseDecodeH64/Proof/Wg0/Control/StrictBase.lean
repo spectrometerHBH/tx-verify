@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ParamSteps
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Seg
 public import Lemmas.Flow.Step.SiteCases
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's strict step tactics
 

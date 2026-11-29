@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 
-@[expose] public section
+public section
 
 /-! # The kernel's shared-memory regions: vocabulary
 
@@ -48,6 +48,7 @@ inductive Region where
 namespace Region
 
 /-- The first byte, from the dynamic shared base. -/
+@[expose]
 def lo : Region → Nat
   | dequant b => 65536 * b.val
   | raw b => 131072 + 36864 * b.val
@@ -59,6 +60,7 @@ def lo : Region → Nat
   | mbars => 222768
 
 /-- The number of bytes. -/
+@[expose]
 def size : Region → Nat
   | dequant _ => 65536
   | raw _ => 36864
@@ -70,12 +72,15 @@ def size : Region → Nat
   | mbars => 184
 
 /-- The byte offset `off` lies in the region. -/
+@[expose]
 def Mem (r : Region) (off : Nat) : Prop := r.lo ≤ off ∧ off < r.lo + r.size
 
 /-- The end of the mapped workspace: the last mbarrier's word ends here. -/
+@[expose]
 def top : Nat := 222952
 
 /-- All regions, in the order of their offsets. -/
+@[expose]
 def all : List Region :=
   [dequant 0, dequant 1, raw 0, raw 1, pExchange, rowMax, tokenValid, tmaCoord, tmemWord, mbars]
 
@@ -93,6 +98,7 @@ theorem fits (r : Region) : r.lo + r.size ≤ sharedBytes := by
 end Region
 
 /-- **The region of a byte offset** of the mapped workspace. -/
+@[expose]
 def regionOf (off : Nat) : Region :=
   if off < 65536 then .dequant 0
   else if off < 131072 then .dequant 1
@@ -131,10 +137,12 @@ theorem le_top (r : Region) : r.lo + r.size ≤ top := by
 end Region
 
 /-- **The LSE output's bytes**: a global access inside `[lseBase, lseBase + lseBytes P)`. -/
+@[expose]
 def LseIn (P : Params) (a : Acc) : Prop :=
   a.loc.space = .global ∧ P.lseBase ≤ a.loc.addr ∧ a.loc.addr + a.size ≤ P.lseBase + lseBytes P
 
 /-- The shared location of byte `off` of the workspace in CTA `cta`. -/
+@[expose]
 def wsLoc (L : Launch) (cta off : Nat) : Loc := ⟨.shared, cta, L.sharedBase + off⟩
 
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof

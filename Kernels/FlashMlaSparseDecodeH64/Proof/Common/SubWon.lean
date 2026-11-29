@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleLane
 
-@[expose] public section
+public section
 
 /-! # A lane with an event of a sub-role's code after its election won it
 
@@ -24,6 +24,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat} {e : Event}
 
 /-- The idle region of the thread machine: warpgroup 1's idle code or a stub. -/
+@[expose]
 def IdleR : (thread P L g).D → Prop
   | (.inr ⟨.inl .wg1, .inr ⟨.inl .idle, _⟩⟩, _) => True
   | (.inr ⟨.inl .wg1, .inr ⟨.inr _, _⟩⟩, _) => True
@@ -105,6 +106,7 @@ theorem get_lt_of_mem_take {f : Event} (hf : f ∈ (X.tr g).take k) :
   rw [← List.getElem?_take_of_lt hjk, List.getElem?_eq_getElem hj, hfj]
 
 /-- **A region of sub-role `j`**: its states with `Q`. -/
+@[expose]
 def SubR (j : SubEntry) (Q : (subFrag P L g j).D → Prop) (σ : (thread P L g).D) : Prop :=
   ∃ d n, σ = (.inr ⟨.inl .wg1, .inr ⟨.inl j, d⟩⟩, n) ∧ Q d
 

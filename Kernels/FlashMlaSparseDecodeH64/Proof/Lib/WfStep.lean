@@ -6,7 +6,7 @@ public import Lemmas.Quiet.StoreDrain
 public import Lemmas.Step.CommitOrderExtend
 public import Lemmas.Kernel.PlainStep
 
-@[expose] public section
+public section
 
 /-! # The assumptions' constraints on the extensions of the progress layer
 

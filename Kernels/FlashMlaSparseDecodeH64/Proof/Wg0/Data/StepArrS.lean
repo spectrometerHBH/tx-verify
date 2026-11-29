@@ -6,11 +6,10 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.StrictF
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.ArrLWin
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StepKinds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.GenRules
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part009
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part010
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part017
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
 
-@[expose] public section
+public section
 
 /-! # The strict step of the softmax-ready arrival (pc 1122)
 
@@ -34,9 +33,11 @@ set_option maxRecDepth 100000
 variable {P : Params} {L : Launch} {g : Nat} {w : BitVec 64}
 
 /-- The registers the stretch reads. -/
+@[expose]
 def arrSIn : List Nat := [2884, 2883, 2953, 452, 451, 2952, 465]
 
 /-- The ring registers' values after the advance (pcs 1125-1142) with the counters (1143-1146). -/
+@[expose]
 def arrSLitB (d : Control.D) : List (Nat × Value) :=
   [(452, .bits 16 (sel (psc d.sl d.ps) (i16 1) (i16 0))),
    (451, .bits 16 (sel (pvc d.vs d.pv) (i16 1) (i16 0))),
@@ -86,6 +87,7 @@ theorem arrSCoreB (d : Control.D) (h0 : scmpi .eq .b d.cnt 0 = false)
   exact ⟨_, h1.comp (hb.comp (h2.comp (hb2.comp h3)))⟩
 
 /-- The facts after the counters when the block is the last (no ring advance). -/
+@[expose]
 def arrSLitA (d : Control.D) : List (Nat × Value) :=
   (2884, w32 (addi d.cnt 1)) :: (2883, w32 (addi d.bi 1)) ::
     (117, .pred (scmpi .ne .b (addi d.cnt 1) 1)) ::
@@ -147,11 +149,13 @@ theorem arrSCoreE (d : Control.D) (h0 : scmpi .eq .b d.cnt 0 = true)
   exact ⟨_, h1.comp hb2⟩
 
 /-- The registers the stretch leaves alone, of the control table. -/
+@[expose]
 def arrSKeep : List Nat :=
   [459, 460, 463, 465, 469, 471, 472, 474, 475, 476, 988, 989, 990, 991, 992, 993, 994, 995, 996,
     2991, 2992, 2993, 2994, 2995, 2996, 2997, 2998, 2999, 3001]
 
 /-- The positions of the stretch (the epilogue's masked moves included). -/
+@[expose]
 def arrSS : List Nat := [253, 254, 255] ++ List.range' 1123 31
 
 theorem arrS_keep_eq (d d' : Control.D) : ∀ r ∈ arrSKeep,
@@ -293,6 +297,7 @@ set_option maxRecDepth 100000
 variable {P : Params} {L : Launch} {g : Nat} {w : BitVec 64} {m : Mem0}
 
 /-- The carried statistics after the block: its end values. -/
+@[expose]
 def arrNext (L : Launch) (b : Blk) : Blk :=
   { m := lookupD (wF (scX L) .arrS b) 2950, l := lookupD (wF (scX L) .arrS b) 2955,
     mx := lookupD (wF (scX L) .arrS b) 2885, sk := lookupD (wF (scX L) .arrS b) 2880 }

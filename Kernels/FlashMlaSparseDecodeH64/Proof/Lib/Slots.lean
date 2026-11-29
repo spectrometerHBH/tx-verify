@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-@[expose] public section
+public section
 
 /-! # The slots of the glued time table
 
@@ -57,29 +57,43 @@ dequantizer's `sv_done` blocks 0, 1) pass at once (parity `okPolls + 1`). -/
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 
 /-- The slot of the commit to `bar_q_utccp`: the time of the MMA lane's wait at pc 1983. -/
+@[expose]
 def qUtccpSlot : Nat := 135
 
 /-! ### Stride, origins, blocks -/
 
 /-- **The block stride** shared by every role. -/
+@[expose]
 def stride : Nat := 128
 /-- The first block's frame. -/
+@[expose]
 def loopBase : Nat := 140
 /-- Block `r`'s frame. -/
+@[expose]
 def frame (r : Nat) : Nat := loopBase + stride * r
 
 /-- The glued time of a role's local place `0`. -/
+@[expose]
 def wg0Org : Nat := 100
+@[expose]
 def mmaOrg : Nat := 103
+@[expose]
 def ixOrg : Nat := 103
+@[expose]
 def tmaOrg : Nat := 132
+@[expose]
 def deqOrg : Nat := 132
 
 /-- A role's block offset in the frame. -/
+@[expose]
 def ixOff : Nat := 0
+@[expose]
 def tmaOff : Nat := 16
+@[expose]
 def deqOff : Nat := 104
+@[expose]
 def mmaOff : Nat := 192
+@[expose]
 def wg0Off : Nat := 212
 
 /-! ### Site offsets in a role's block -/
@@ -87,97 +101,151 @@ def wg0Off : Nat := 212
 /-- Index warp: the wait on `valid_coord_free`, the arrival on `valid_coord_ready`; the block's
 places `0 .. ixSpan - 1` (the two index pairs' loads of two elements each come first: the first
 pair 0–1, the extra cache's first pair 2–3, the next pair 4–5; `Index/Time.lean`). -/
+@[expose]
 def ixWait : Nat := 6
+@[expose]
 def ixArr : Nat := 12
+@[expose]
 def ixSpan : Nat := 13
 /-- TMA lane: the waits on `valid_coord_ready`, `raw_free`, the arrivals on `raw_ready`,
 `valid_coord_free` (its `Site.idx`). -/
+@[expose]
 def tmaCw : Nat := 0
+@[expose]
 def tmaRw : Nat := 1
+@[expose]
 def tmaRa : Nat := 82
+@[expose]
 def tmaCf : Nat := 83
 /-- Dequantizer: the waits on `raw_ready`, `sv_done`, the arrivals on `dequant_ready`,
 `raw_free` (its `Site.idx`). -/
+@[expose]
 def deqWraw : Nat := 0
+@[expose]
 def deqWsv : Nat := 1
+@[expose]
 def deqArrD : Nat := 83
+@[expose]
 def deqArrF : Nat := 84
 /-- MMA lane: the wait on `dequant_ready`, the commit to `qk_done`, the wait on `so_ready` (after
 the pad), the commit to `sv_done`. -/
+@[expose]
 def mmaKv : Nat := 0
+@[expose]
 def mmaQkc : Nat := 18
+@[expose]
 def mmaSo : Nat := 104
+@[expose]
 def mmaPvc : Nat := 114
 /-- Warpgroup 0: the waits on `valid_coord_ready`, `qk_done`, the arrivals on
 `valid_coord_free`, `so_ready` (from its block's first site, barrier 9 at pc 256). -/
+@[expose]
 def w0Wv : Nat := 1
+@[expose]
 def w0Wq : Nat := 2
+@[expose]
 def w0ArrV : Nat := 36
+@[expose]
 def w0ArrS : Nat := 74
 /-- Warpgroup 0's epilogue after `R` blocks starts at `frame R + w0Epi`; its wait on `sv_done` is
 `w0Wsv` later. -/
+@[expose]
 def w0Epi : Nat := 176
+@[expose]
 def w0Wsv : Nat := 5
 /-- Warpgroup 0's set-up: the arrival on `last_store_done` at local place 5. -/
+@[expose]
 def w0ArrL : Nat := 5
 /-- The TMA lane's wait on `last_store_done` at local place 4. -/
+@[expose]
 def tmaLastW : Nat := 4
 
 /-- **The slot before the elections of warps 4 and 5**: a lane of either warp without its
 election event (pc 1853, 2165) is at its startup, warpgroup 1's head (glued times below
 `idleBase = 103`) or its role's first state at the election site (`mmaOrg`, `tmaOrg`). -/
+@[expose]
 def electSlot : Nat := tmaOrg
 
 /-- The bound on the block count (`2 ^ 26`, `blockCap_eq`). -/
+@[expose]
 def blockCap : Nat := 67108864
 
 /-- **Barrier 12's slot**, the same for every role. -/
+@[expose]
 def endSlot : Nat := loopBase + stride * (blockCap + 4)
 
 /-- Warpgroup 0's epilogue frame after `R` blocks. -/
+@[expose]
 def epi (R : Nat) : Nat := frame R + w0Epi
 
 /-! ### Local block bases (`<role>Org + <role>Blk0 = loopBase + <role>Off`) -/
 
+@[expose]
 def ixBlk0 : Nat := loopBase + ixOff - ixOrg
+@[expose]
 def tmaBlk0 : Nat := loopBase + tmaOff - tmaOrg
+@[expose]
 def deqBlk0 : Nat := loopBase + deqOff - deqOrg
+@[expose]
 def mmaBlk0 : Nat := loopBase + mmaOff - mmaOrg
+@[expose]
 def wg0Blk0 : Nat := loopBase + wg0Off - wg0Org
+@[expose]
 def wg0EpiBlk0 : Nat := loopBase + w0Epi - wg0Org
 
 /-! ### The channel slots (glued times) -/
 
 /-- `last_store_done`: warpgroup 0's arrival, the TMA lane's wait. -/
+@[expose]
 def lastArr : Nat := wg0Org + w0ArrL
+@[expose]
 def lastWait : Nat := tmaOrg + tmaLastW
 /-- `valid_coord_ready[r % 4]`. -/
+@[expose]
 def crArr (r : Nat) : Nat := frame r + ixOff + ixArr
+@[expose]
 def crWaitW0 (r : Nat) : Nat := frame r + wg0Off + w0Wv
+@[expose]
 def crWaitT (r : Nat) : Nat := frame r + tmaOff + tmaCw
 /-- `valid_coord_free[r % 4]`: block `r`'s arrivals, block `r`'s wait (of block `r - 4`'s). -/
+@[expose]
 def cfArrW0 (r : Nat) : Nat := frame r + wg0Off + w0ArrV
+@[expose]
 def cfArrT (r : Nat) : Nat := frame r + tmaOff + tmaCf
+@[expose]
 def cfWait (r : Nat) : Nat := frame r + ixOff + ixWait
 /-- `raw_ready[r % 2]`. -/
+@[expose]
 def rrArr (r : Nat) : Nat := frame r + tmaOff + tmaRa
+@[expose]
 def rrWait (r : Nat) : Nat := frame r + deqOff + deqWraw
 /-- `raw_free[r % 2]`: block `r`'s arrival, block `r`'s wait (of block `r - 2`'s). -/
+@[expose]
 def rfArr (r : Nat) : Nat := frame r + deqOff + deqArrF
+@[expose]
 def rfWait (r : Nat) : Nat := frame r + tmaOff + tmaRw
 /-- `dequant_ready[r % 2]`. -/
+@[expose]
 def drArr (r : Nat) : Nat := frame r + deqOff + deqArrD
+@[expose]
 def drWait (r : Nat) : Nat := frame r + mmaOff + mmaKv
 /-- `qk_done[r % 2]`. -/
+@[expose]
 def qkCommit (r : Nat) : Nat := frame r + mmaOff + mmaQkc
+@[expose]
 def qkWait (r : Nat) : Nat := frame r + wg0Off + w0Wq
 /-- `so_ready[r % 2]`. -/
+@[expose]
 def soArr (r : Nat) : Nat := frame r + wg0Off + w0ArrS
+@[expose]
 def soWait (r : Nat) : Nat := frame r + mmaOff + mmaSo
 /-- `sv_done[r % 2]`: block `r`'s commit, the dequantizer's block-`r` wait (of block `r - 2`'s),
 warpgroup 0's wait after `R` blocks (of block `R - 1`'s). -/
+@[expose]
 def svCommit (r : Nat) : Nat := frame r + mmaOff + mmaPvc
+@[expose]
 def svWaitD (r : Nat) : Nat := frame r + deqOff + deqWsv
+@[expose]
 def svWaitW0 (R : Nat) : Nat := epi R + w0Wsv
 
 /-! ### The required inequalities: producer place `<` waiter place -/

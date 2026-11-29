@@ -5,10 +5,10 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.CoreRules
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code6
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,63 +17,79 @@ noncomputable section
 
 /-! ## `dr3405`: pcs 3405–3411 -/
 
+@[expose]
 def dr3405_op3405 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 312, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3981] }
+@[expose]
 def dr3405_op3406 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3982], srcs := [PTX.Opnd.reg 3981, PTX.Opnd.imm 16] }
+@[expose]
 def dr3405_op3407 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 313, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3982] }
+@[expose]
 def dr3405_op3408 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3983], srcs := [PTX.Opnd.reg 3981, PTX.Opnd.imm 32] }
+@[expose]
 def dr3405_op3409 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 314, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3983] }
+@[expose]
 def dr3405_op3410 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3984], srcs := [PTX.Opnd.reg 3981, PTX.Opnd.imm 48] }
+@[expose]
 def dr3405_op3411 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 315, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3984] }
+@[expose]
 def dr3405_v3405 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3405_op3405 [3981] [V 3981])
+@[expose]
 def dr3405_v3406 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3405_op3406 [3981] [V 3981])
+@[expose]
 def dr3405_v3407 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3405_op3407 [3982] [dr3405_v3406 V])
+@[expose]
 def dr3405_v3408 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3405_op3408 [3981] [V 3981])
+@[expose]
 def dr3405_v3409 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3405_op3409 [3983] [dr3405_v3408 V])
+@[expose]
 def dr3405_v3410 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3405_op3410 [3981] [V 3981])
+@[expose]
 def dr3405_v3411 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3405_op3411 [3984] [dr3405_v3410 V])
 
 /-- The facts at pc 3405. -/
+@[expose]
 def dr3405_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (3981, V 3981)
 ]
 
 /-- The facts at pc 3412. -/
+@[expose]
 def dr3405_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (312, dr3405_v3405 V),
   (313, dr3405_v3407 V),
@@ -81,6 +97,7 @@ def dr3405_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (315, dr3405_v3411 V)
 ]
 
+@[expose]
 def dr3405_items0 : List XItem := [
   .fn dr3405_op3405 312 [3981] (coreF dr3405_op3405 [3981]),
   .fn dr3405_op3406 3982 [3981] (coreF dr3405_op3406 [3981]),
@@ -139,6 +156,7 @@ theorem dr3405_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `dr3405`: each piece's outcomes are no fault. -/
+@[expose]
 def dr3405_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (dr3405_facts0 V)) dr3405_items0
 

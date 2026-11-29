@@ -33,7 +33,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Rescale
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Guarded
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Dealloc
 
-@[expose] public section
+public section
 -- Merged from NoTmemInstruction.lean
 /-! # ERR-TC-MMA: MMA and copy instances are valid
 
@@ -332,7 +332,7 @@ theorem Safe.noTma (hp : Pre P L mem0) (hIn : Inputs P L mem0) {X : Execution}
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Top
 end
 
-@[expose] public section
+public section
 -- Merged from TmEnv.lean
 /-! # The facts the values of the Tensor Memory words are built on
 

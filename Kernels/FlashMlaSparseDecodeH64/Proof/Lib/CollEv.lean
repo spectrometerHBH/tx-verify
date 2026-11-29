@@ -9,7 +9,7 @@ public import Lemmas.Flow.NotClc
 public import Lemmas.Flow.NotWarpColl
 public import Lemmas.Kernel.Progress.WarpNoBallotOp
 
-@[expose] public section
+public section
 
 /-! # The warp-collective events of a trace are at the collective pcs
 
@@ -24,6 +24,7 @@ open PTX PTX.Flow PTX.Sched
 noncomputable section
 
 /-- A template of a shuffle, an election or a fault. -/
+@[expose]
 def CollOrUb : Tmpl → Prop
   | .shfl .. | .elect .. | .ub _ => True
   | _ => False
@@ -70,6 +71,7 @@ theorem fires_notColl {pc : Nat} {m : Tmpl} {e : Event} {o : Option TState} (hn 
     | (obtain ⟨rfl, -⟩ := hf; rfl)
 
 /-- A shuffle or an election. -/
+@[expose]
 def shflOrElect : Op → Bool
   | .warp w => match w.kind with
     | .shfl _ | .elect => true

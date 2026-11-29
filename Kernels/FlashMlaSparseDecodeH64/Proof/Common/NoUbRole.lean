@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Roles
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.NoUbId
 
-@[expose] public section
+public section
 
 /-! # The role of a state of the thread machine, by constructor
 

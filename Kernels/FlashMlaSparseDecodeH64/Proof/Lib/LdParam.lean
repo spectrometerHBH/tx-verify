@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ParamSteps
 public import Lemmas.Isa.Rule
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ParamLoad
 
-@[expose] public section
+public section
 
 /-! # A scalar `ld.param` through the parameter pointer, as one step
 

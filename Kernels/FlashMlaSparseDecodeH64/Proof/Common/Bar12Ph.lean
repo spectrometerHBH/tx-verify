@@ -9,7 +9,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowHead
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowSub
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.LastTime
 
-@[expose] public section
+public section
 
 /-! # The phase of a state relative to barrier 12
 
@@ -30,6 +30,7 @@ variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 /-! ### The phase -/
 
 /-- The phase of a sub-role's state. -/
+@[expose]
 def subPh (P : Params) (L : Launch) (g : Nat) : (j : SubEntry) → (subFrag P L g j).D → Nat
   | .mma => fun d => mmaPh d.site
   | .tma => fun d => tmaPh d.site
@@ -37,17 +38,20 @@ def subPh (P : Params) (L : Launch) (g : Nat) : (j : SubEntry) → (subFrag P L 
   | .idle => fun s => idlePh s
 
 /-- The phase of a state of warpgroup 1. -/
+@[expose]
 def wg1Ph (P : Params) (L : Launch) (g : Nat) : (wg1Code P L g).D → Nat
   | .inr ⟨.inl j, d⟩ => subPh P L g j d
   | _ => 0
 
 /-- The phase of a warpgroup's state. -/
+@[expose]
 def fragPh (P : Params) (L : Launch) (g : Nat) : (i : Entry) → (frag P L g i).D → Nat
   | .wg0 => fun _ => 0
   | .wg1 => wg1Ph P L g
   | .dequant => fun d => deqPh d.site
 
 /-- **The phase of a state** relative to barrier 12. -/
+@[expose]
 def ph (P : Params) (L : Launch) (g : Nat) : (thread P L g).D → Nat
   | (.inr ⟨.inl i, d⟩, _) => fragPh P L g i d
   | _ => 0

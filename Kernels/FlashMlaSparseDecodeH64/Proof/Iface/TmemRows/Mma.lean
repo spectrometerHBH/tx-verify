@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
 
-@[expose] public section
+public section
 
 /-! # The MMA warp: Tensor Memory row
 
@@ -40,9 +40,12 @@ end TmemRow
 namespace TmemRow
 
 /-- The pc of copy `k` of the query (`k < 16`). -/
+@[expose]
 def cpPc (k : Nat) : Nat := if k < 8 then 1936 + 3 * k else 1935 + 3 * k
 /-- The pc of QK MMA `k` (`k < 16`) and of PV MMA `k` (`k < 8`). -/
+@[expose]
 def qkPc (k : Nat) : Nat := if k = 0 then 2027 else 2028 + 5 * k
+@[expose]
 def pvPc (k : Nat) : Nat := if k = 0 then 2117 else 2118 + 4 * k
 
 /-- The descriptor words of the QK MMAs (M 64, N 128) and of the PV MMAs (M 64, N 256). -/
@@ -52,6 +55,7 @@ abbrev pvIdesc : Nat := 71369872
 /-- An MMA's operands beyond its D column: A at `aT` (none: shared memory), the `.ws`
 `cta_group::1` `kind::f16` descriptor of the word `i`, and the low and high CTA of the issuing
 CTA's group. -/
+@[expose]
 def MmaOps (L : Launch) (g : Nat) (s : TcMma.OperandSpec) (aT : Option Nat) (i : Nat) : Prop :=
   s.aTmem = aT ∧ TcMma.decode .one true .f16 i = some s.descriptor ∧
     ∃ ctas, L.ctaGroup (g / L.block) s.descriptor.group = some ctas ∧
@@ -65,6 +69,7 @@ commit of group one; QK MMA `k` (`k < 16`, at `qkPc k`): D at column 400, A at `
 accumulating iff `k ≠ 0`; PV MMA `k` (`k < 8`, at `pvPc k`): D at column `128 (k % 2)`, A in
 shared memory, accumulating from `k = 2` (the first two accumulate unless it is the first block).
 Every MMA enables every output lane. -/
+@[expose]
 def TmemRow.MmaTc (L : Launch) (g : Nat) (e : Event) : Prop :=
   e.kind = .tc .fenceAfter ∨
     (∃ s k, k < 16 ∧ e.pc = TmemRow.cpPc k ∧ e.kind = .tc (.cp s) ∧ s.shape = .s128x256b ∧
@@ -77,6 +82,7 @@ def TmemRow.MmaTc (L : Launch) (g : Nat) (e : Event) : Prop :=
       TmemRow.MmaOps L g s none TmemRow.pvIdesc
 
 /-- **Row `TmemRow.Mma`**: a `tcgen05` event of the MMA warp is one of `MmaTc`. -/
+@[expose]
 def TmemRow.Mma (_P : Params) (L : Launch) (X : Execution) : Prop :=
   TmemRow.TcRow L X (MmaAt L) fun g e => TmemRow.MmaTc L g e
 

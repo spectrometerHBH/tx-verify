@@ -5,10 +5,10 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.CoreRules
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code6
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,58 +17,78 @@ noncomputable section
 
 /-! ## `dr3484`: pcs 3484–3498 -/
 
+@[expose]
 def dr3484_op3484 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 444], srcs := [PTX.Opnd.reg 434, PTX.Opnd.reg 433, PTX.Opnd.reg 134] }
+@[expose]
 def dr3484_op3485 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16, sat := false,
         dsts := [some 326], srcs := [PTX.Opnd.reg 444, PTX.Opnd.imm 257] }
+@[expose]
 def dr3484_op3497 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
         dsts := [some 2742], srcs := [PTX.Opnd.reg 2472, PTX.Opnd.imm 30720] }
+@[expose]
 def dr3484_op3498 : Op :=
   PTX.Op.move
       { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4066],
         srcs := [PTX.Opnd.reg 4005, PTX.Opnd.reg 4004] }
+@[expose]
 def dr3484_v3484 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3484_op3484 [434, 433, 134] [V 434, V 433, V 134])
+@[expose]
 def dr3484_v3485 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3484_op3485 [444] [dr3484_v3484 V])
+@[expose]
 def dr3484_v3486 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.ue8E [dr3484_v3485 V])
+@[expose]
 def dr3484_v3487 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 327])
+@[expose]
 def dr3484_v3488 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr3484_v3487 V, dr3484_v3486 V])
+@[expose]
 def dr3484_v3489 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 328])
+@[expose]
 def dr3484_v3490 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr3484_v3489 V, dr3484_v3486 V])
+@[expose]
 def dr3484_v3491 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 329])
+@[expose]
 def dr3484_v3492 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr3484_v3491 V, dr3484_v3486 V])
+@[expose]
 def dr3484_v3493 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 330])
+@[expose]
 def dr3484_v3494 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr3484_v3493 V, dr3484_v3486 V])
+@[expose]
 def dr3484_v3495 (V : Nat → Value) : Value :=
   joinValue (dr3484_v3492 V) (dr3484_v3494 V)
+@[expose]
 def dr3484_v3496 (V : Nat → Value) : Value :=
   joinValue (dr3484_v3488 V) (dr3484_v3490 V)
+@[expose]
 def dr3484_v3497 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3484_op3497 [2472] [V 2472])
+@[expose]
 def dr3484_v3498 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3484_op3498 [4005, 4004] [dr3484_v3496 V, dr3484_v3495 V])
 
 /-- The facts at pc 3484. -/
+@[expose]
 def dr3484_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (134, V 134),
   (327, V 327),
@@ -81,11 +101,13 @@ def dr3484_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 3499. -/
+@[expose]
 def dr3484_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (2742, dr3484_v3497 V),
   (4066, dr3484_v3498 V)
 ]
 
+@[expose]
 def dr3484_items0 : List XItem := [
   .fn dr3484_op3484 444 [434, 433, 134] (coreF dr3484_op3484 [434, 433, 134]),
   .fn dr3484_op3485 326 [444] (coreF dr3484_op3485 [444]),
@@ -175,6 +197,7 @@ theorem dr3484_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `dr3484`: each piece's outcomes are no fault. -/
+@[expose]
 def dr3484_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (dr3484_facts0 V)) dr3484_items0
 
@@ -186,63 +209,79 @@ theorem dr3484_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `dr3500`: pcs 3500–3506 -/
 
+@[expose]
 def dr3500_op3500 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 332, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 4003] }
+@[expose]
 def dr3500_op3501 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 4006], srcs := [PTX.Opnd.reg 4003, PTX.Opnd.imm 16] }
+@[expose]
 def dr3500_op3502 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 333, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 4006] }
+@[expose]
 def dr3500_op3503 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 4007], srcs := [PTX.Opnd.reg 4003, PTX.Opnd.imm 32] }
+@[expose]
 def dr3500_op3504 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 334, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 4007] }
+@[expose]
 def dr3500_op3505 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 4008], srcs := [PTX.Opnd.reg 4003, PTX.Opnd.imm 48] }
+@[expose]
 def dr3500_op3506 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 335, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 4008] }
+@[expose]
 def dr3500_v3500 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3500_op3500 [4003] [V 4003])
+@[expose]
 def dr3500_v3501 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3500_op3501 [4003] [V 4003])
+@[expose]
 def dr3500_v3502 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3500_op3502 [4006] [dr3500_v3501 V])
+@[expose]
 def dr3500_v3503 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3500_op3503 [4003] [V 4003])
+@[expose]
 def dr3500_v3504 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3500_op3504 [4007] [dr3500_v3503 V])
+@[expose]
 def dr3500_v3505 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3500_op3505 [4003] [V 4003])
+@[expose]
 def dr3500_v3506 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3500_op3506 [4008] [dr3500_v3505 V])
 
 /-- The facts at pc 3500. -/
+@[expose]
 def dr3500_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (4003, V 4003)
 ]
 
 /-- The facts at pc 3507. -/
+@[expose]
 def dr3500_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (332, dr3500_v3500 V),
   (333, dr3500_v3502 V),
@@ -250,6 +289,7 @@ def dr3500_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (335, dr3500_v3506 V)
 ]
 
+@[expose]
 def dr3500_items0 : List XItem := [
   .fn dr3500_op3500 332 [4003] (coreF dr3500_op3500 [4003]),
   .fn dr3500_op3501 4006 [4003] (coreF dr3500_op3501 [4003]),
@@ -308,6 +348,7 @@ theorem dr3500_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `dr3500`: each piece's outcomes are no fault. -/
+@[expose]
 def dr3500_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (dr3500_facts0 V)) dr3500_items0
 
@@ -319,58 +360,78 @@ theorem dr3500_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `dr3508`: pcs 3508–3522 -/
 
+@[expose]
 def dr3508_op3508 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 445], srcs := [PTX.Opnd.reg 432, PTX.Opnd.reg 431, PTX.Opnd.reg 134] }
+@[expose]
 def dr3508_op3509 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16, sat := false,
         dsts := [some 331], srcs := [PTX.Opnd.reg 445, PTX.Opnd.imm 257] }
+@[expose]
 def dr3508_op3521 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
         dsts := [some 2752], srcs := [PTX.Opnd.reg 2472, PTX.Opnd.imm 38912] }
+@[expose]
 def dr3508_op3522 : Op :=
   PTX.Op.move
       { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4067],
         srcs := [PTX.Opnd.reg 4011, PTX.Opnd.reg 4010] }
+@[expose]
 def dr3508_v3508 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3508_op3508 [432, 431, 134] [V 432, V 431, V 134])
+@[expose]
 def dr3508_v3509 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3508_op3509 [445] [dr3508_v3508 V])
+@[expose]
 def dr3508_v3510 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.ue8E [dr3508_v3509 V])
+@[expose]
 def dr3508_v3511 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 332])
+@[expose]
 def dr3508_v3512 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr3508_v3511 V, dr3508_v3510 V])
+@[expose]
 def dr3508_v3513 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 333])
+@[expose]
 def dr3508_v3514 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr3508_v3513 V, dr3508_v3510 V])
+@[expose]
 def dr3508_v3515 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 334])
+@[expose]
 def dr3508_v3516 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr3508_v3515 V, dr3508_v3510 V])
+@[expose]
 def dr3508_v3517 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 335])
+@[expose]
 def dr3508_v3518 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr3508_v3517 V, dr3508_v3510 V])
+@[expose]
 def dr3508_v3519 (V : Nat → Value) : Value :=
   joinValue (dr3508_v3516 V) (dr3508_v3518 V)
+@[expose]
 def dr3508_v3520 (V : Nat → Value) : Value :=
   joinValue (dr3508_v3512 V) (dr3508_v3514 V)
+@[expose]
 def dr3508_v3521 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3508_op3521 [2472] [V 2472])
+@[expose]
 def dr3508_v3522 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3508_op3522 [4011, 4010] [dr3508_v3520 V, dr3508_v3519 V])
 
 /-- The facts at pc 3508. -/
+@[expose]
 def dr3508_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (134, V 134),
   (332, V 332),
@@ -383,11 +444,13 @@ def dr3508_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 3523. -/
+@[expose]
 def dr3508_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (2752, dr3508_v3521 V),
   (4067, dr3508_v3522 V)
 ]
 
+@[expose]
 def dr3508_items0 : List XItem := [
   .fn dr3508_op3508 445 [432, 431, 134] (coreF dr3508_op3508 [432, 431, 134]),
   .fn dr3508_op3509 331 [445] (coreF dr3508_op3509 [445]),
@@ -477,6 +540,7 @@ theorem dr3508_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `dr3508`: each piece's outcomes are no fault. -/
+@[expose]
 def dr3508_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (dr3508_facts0 V)) dr3508_items0
 

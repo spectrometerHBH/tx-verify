@@ -9,7 +9,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowStep
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 
-@[expose] public section
+public section
 
 /-! # The collective events and votes of a lane of warps 0–3, by state
 
@@ -27,20 +27,25 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {y : Nat}
 
 /-- The collectives of lane `y`'s prefix `i`. -/
+@[expose]
 def tcCnt (X : Execution) (y i : Nat) : Nat := ((X.tr y).take i).countP isTcColl
 
 /-- The full-mask votes of lane `y`'s prefix `i`. -/
+@[expose]
 def vCnt (X : Execution) (y i : Nat) : Nat := ((X.tr y).take i).countP (voteWith (2 ^ 32 - 1))
 
 /-- The result of lane `y`'s `n`-th full-mask vote (`false` if it has none). -/
+@[expose]
 def voteRes (X : Execution) (y n : Nat) : Bool :=
   ((((X.tr y).filter (voteWith (2 ^ 32 - 1)))[n]?).map Wg0.vres).getD false
 
 /-- The arms of lane `y`'s blocks below `r`: the blocks but the first whose vote is true. -/
+@[expose]
 def armH (X : Execution) (y r : Nat) : Nat :=
   ((List.range r).filter fun r' => r' != 0 && voteRes X y r').length
 
 /-- Warp 0's allocation and relinquishment. -/
+@[expose]
 def tcBase (L : Launch) (y : Nat) : Nat := if scmpi .ne .b (warpW L y) 0 then 0 else 2
 
 theorem armH_succ (r : Nat) :
@@ -64,6 +69,7 @@ theorem voteRes_of {i n : Nat} {e : Event} (he : (X.tr y)[i]? = some e)
   rfl
 
 /-- **The facts at a state** of a lane of warps 0–3 at prefix `i`. -/
+@[expose]
 def W0Tc (P : Params) (L : Launch) (X : Execution) (y i : Nat) : (thread P L y).D → Prop
   | (.inl _, _) => tcCnt X y i = ((X.tr y).take i).countP Tmem.Pair.isTmemOp ∧ vCnt X y i = 0
   | (.inr ⟨.inl .wg0, d⟩, _) =>

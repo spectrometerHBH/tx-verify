@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Lemmas.Flow.ParamObject
 
-@[expose] public section
+public section
 
 /-! # The launch with the bytes of `param_0` explicit
 
@@ -23,6 +23,7 @@ noncomputable section
 
 /-- The scale's bit pattern: the four bytes of `param_0` at offset 28 (`Pre.paramScale` says such a
 pattern exists). -/
+@[expose]
 def scaleBits (L : Launch) : Nat :=
   open Classical in
   if h : ∃ b < 2 ^ 32, ∀ k < 4, L.paramBytes (param "0") (28 + k) = some (leByte b k) then
@@ -40,6 +41,7 @@ theorem scaleBits_spec {P : Params} {L : Launch} {m : Mem0} (hp : Pre P L m) :
   exact Classical.choose_spec hex
 
 /-- The fields of `param_0` the kernel reads: offset, value and byte count. -/
+@[expose]
 def p0fields (P : Params) (L : Launch) : List (Nat × Nat × Nat) :=
   [(0, P.b, 4), (8, 64, 4), (28, scaleBits L, 4), (36, P.page, 4), (40, P.topk, 4),
     (72, P.indicesBase, 8), (88, P.sinkBase.getD 0, 8),
@@ -95,6 +97,7 @@ theorem p0_eq {P : Params} {L : Launch} {m : Mem0} (hp : Pre P L m) :
 
 /-- The little-endian number of the `n` bytes of `x` from byte `k`, as the explicit launch's
 `ld.param` evaluates it. -/
+@[expose]
 def leNat (x : Nat) : Nat → Nat → Nat
   | _, 0 => 0
   | k, n + 1 => (leByteOf x k).toNat + 256 * leNat x (k + 1) n

@@ -5,7 +5,7 @@ module
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Core
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.SubWon
 
-@[expose] public section
+public section
 
 /-! # The idle code's length loads have their pointers set
 
@@ -22,6 +22,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- **The pointer a length load of the idle code reads through is set.** -/
+@[expose]
 def idleOk (P : Params) : IdleSite → Prop
   | .ldA => eqz64 (pw8 (P.topkLenBase.getD 0)) = false
   | .ldB => eqz64 (pw8 (P.extraTopkLenBase.getD 0)) = false
@@ -65,6 +66,7 @@ theorem idleOk_step {s s' : IdleSite} {e : Event} (h : Wg1.isucc P s e = some (s
   · cases h
 
 /-- The idle states with `idleOk`. -/
+@[expose]
 def IdleOkR (P : Params) (L : Launch) (g : Nat) (σ : (thread P L g).D) : Prop :=
   ∀ s n, σ = (.inr ⟨.inl .wg1, .inr ⟨.inl .idle, s⟩⟩, n) → idleOk P s
 

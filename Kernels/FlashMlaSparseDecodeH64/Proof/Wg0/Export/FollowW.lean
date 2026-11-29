@@ -21,13 +21,13 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.TraceE
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.TraceSk
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.NoUbAt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.NoUbView
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part011
 import Lemmas.Flow.RoleStep
 import Lemmas.Flow.StoreElem
 import Lemmas.Kernel.FrameU
 import Lemmas.Kernel.UbLast
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
 
-@[expose] public section
+public section
 
 /-! # The data thread machine follows a lane of warpgroup 0
 
@@ -49,6 +49,7 @@ open Wg0.Data
 
 /-- **The step into a state**: on the chain, the state reached by event `j` follows a state at the
 pc of event `j - 1` (or that event closes a block). -/
+@[expose]
 def PrevPc (P : Params) (L : Launch) (X : Execution) (g j : Nat) (d : D) : Prop :=
   ∀ i, j = i + 1 → (d.c.site = .smr ∧ ∀ f ∈ (X.tr g).take j, f.pc < 103) ∨
     ∃ f c, (X.tr g)[i]? = some f ∧ c.site.pc = f.pc ∧
@@ -259,6 +260,7 @@ theorem w0_scale_rd (hp : Pre P L m) : Rd (.bits 32 (scX L)) (P.scale : EReal) :
 open Wg0 Wg0.Data in
 /-- The lane's data machine is, at every event up to `k`, in a startup state or in warpgroup 0's
 with the invariants of the trace so far. -/
+@[expose]
 def FollowW (P : Params) (L : Launch) (X : Execution) (g k : Nat) (sc : ℝ) : Prop :=
   ∀ j ≤ k, ∃ s, Frame.stateAt (threadD P L) X g j = some (some s) ∧
     ((∃ b, s.1 = .inl b) ∨ ∃ d, s.1 = .inr ⟨.inl .wg0, d⟩) ∧
@@ -272,6 +274,7 @@ def FollowW (P : Params) (L : Launch) (X : Execution) (g k : Nat) (sc : ℝ) : P
 
 open Wg0 Wg0.Data in
 /-- **The thread machine is alive before event `k`** (at a state of any role). -/
+@[expose]
 def ThreadLive (P : Params) (L : Launch) (X : Execution) (g k : Nat) : Prop :=
   ∃ σ, Frame.stateAt (thread P L) X g k = some (some σ)
 

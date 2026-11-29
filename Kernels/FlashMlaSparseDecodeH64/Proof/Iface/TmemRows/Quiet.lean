@@ -11,7 +11,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Tma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Index
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Dequant
 
-@[expose] public section
+public section
 
 /-! # The roles without Tensor Memory: their rows
 
@@ -29,18 +29,22 @@ namespace TmemRow
 end TmemRow
 
 /-- **Row `TmemRow.Wg1`**: warpgroup 1 fires no `tcgen05` event. -/
+@[expose]
 def TmemRow.Wg1 (_P : Params) (L : Launch) (X : Execution) : Prop :=
   TmemRow.TcRow L X (Wg1At L) fun _ _ => False
 
 /-- **Row `TmemRow.Tma`**: the TMA lane fires no `tcgen05` event. -/
+@[expose]
 def TmemRow.Tma (_P : Params) (L : Launch) (X : Execution) : Prop :=
   TmemRow.TcRow L X (TmaAt L) fun _ _ => False
 
 /-- **Row `TmemRow.Index`**: the index warp fires no `tcgen05` event. -/
+@[expose]
 def TmemRow.Index (_P : Params) (L : Launch) (X : Execution) : Prop :=
   TmemRow.TcRow L X (IndexAt L) fun _ _ => False
 
 /-- **Row `TmemRow.Dequant`**: warpgroup 2 fires no `tcgen05` event. -/
+@[expose]
 def TmemRow.Dequant (_P : Params) (L : Launch) (X : Execution) : Prop :=
   TmemRow.TcRow L X (DequantAt L) fun _ _ => False
 

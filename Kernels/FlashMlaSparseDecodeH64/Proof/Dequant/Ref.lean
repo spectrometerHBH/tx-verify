@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Objs
 public import Lemmas.Flow.Arith32Word
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's reference invariant
 
@@ -32,44 +32,54 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32 Control
 noncomputable section
 
 /-- The blocks before block `i` that used slot `b`. -/
+@[expose]
 def uses (b : Fin 2) (i : Nat) : Nat := (i + 1 - b.val) / 2
 
 /-- The barrier uses of the block a site has passed (`0` or `1` each): the raw-ready poll
 (`incR`), the SV-done poll (`incS`), the dequant-ready arrival (`incD`), the raw-free arrival
 (`incF`). -/
+@[expose]
 def incR : Site → Nat
   | .wraw => 0
   | _ => 1
+@[expose]
 def incS : Site → Nat
   | .wraw | .wsv => 0
   | _ => 1
+@[expose]
 def incD : Site → Nat
   | .arrF => 1
   | _ => 0
+@[expose]
 def incF (_ : Site) : Nat := 0
 
 /-- The blocks the two lengths give (none for a padded total below 64). -/
+@[expose]
 def rounds (l0 l1 : BitVec 64) : Nat :=
   if scmpi .lt .s (r57 l0 l1) 64 then 0 else (nblk l0 l1).toNat
 
 /-- The block counter of block `i`: `i - R` modulo `2 ^ 32`, with `i < R < 2 ^ 26`. -/
+@[expose]
 def LoopWords (d : D) (i : Nat) : Prop :=
   i < rounds d.l0 d.l1 ∧ rounds d.l0 d.l1 < 2 ^ 26 ∧
     d.cnt = W ((2 ^ 32 - rounds d.l0 d.l1 + i) % 2 ^ 32)
 
 /-- The four barrier counts of slot `b` are the uses `a`, `s`, `r`, `f`. -/
+@[expose]
 def SlotCounts (L : Launch) (g : Nat) (n : Cnt → Nat) (b : Fin 2) (a s r f : Nat) : Prop :=
   n (.acq (MbarRow.loc L g (.rawReady b))) = a ∧ n (.acq (MbarRow.loc L g (.svDone b))) = s ∧
     n (.arrive (MbarRow.loc L g (.dequantReady b))) = r ∧
     n (.arrive (MbarRow.loc L g (.rawFree b))) = f
 
 /-- The loop's counts at block `i`. -/
+@[expose]
 def LoopCounts (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) (i : Nat) : Prop :=
   d.sb = decide (i % 2 = 1) ∧ d.pb = decide (i / 2 % 2 = 1) ∧
     ∀ b, SlotCounts L g n b (uses b (i + incR d.site)) (uses b (i + incS d.site))
       (uses b (i + incD d.site)) (uses b (i + incF d.site))
 
 /-- **The reference invariant** of a state with counts `n`, before undefined behaviour. -/
+@[expose]
 def Ref (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) : Prop :=
   n .ub = 0 →
     match d.site with

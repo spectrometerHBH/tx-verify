@@ -3,16 +3,18 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Idle
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexVal
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Sites
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.Sites
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 public import Lemmas.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ParamSteps
 public import Lemmas.Flow.Step.SiteIte
-public import Kernels.FlashMlaSparseDecodeH64.Gen.StepWg1
 public import Lemmas.Flow.Step.SiteShape
 public import Lemmas.Flow.Step.ShapeClasses
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 -- Merged from Machine.lean
 /-! # Warpgroup 1's head and idle code as site machines
 
@@ -43,6 +45,7 @@ variable (P : Params) (L : Launch) (g : Nat)
 
 /-- After a length load: the next site, unless the loaded bytes make no value (the thread
 faults). -/
+@[expose]
 def afterNc (e : Event) (s : IdleSite) : Option (Option IdleSite) :=
   match e.kind with
   | .nc _ bs =>
@@ -52,6 +55,7 @@ def afterNc (e : Event) (s : IdleSite) : Option (Option IdleSite) :=
   | _ => none
 
 /-- The successor after an event of the idle code. -/
+@[expose]
 def isucc (s : IdleSite) (e : Event) : Option (Option IdleSite) :=
   match s with
   | .ldA => afterNc e (idleAfterA P)
@@ -62,7 +66,7 @@ def isucc (s : IdleSite) (e : Event) : Option (Option IdleSite) :=
 end
 
 /-- The idle code as a code machine. -/
-@[reducible] def idle (P : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def idle (P : Params) (L : Launch) (g : Nat) :
     Flow.Code kernel Assumptions.all L g where
   D := IdleSite
   init := idleFirst P L g
@@ -85,12 +89,14 @@ inductive Exit where
 section
 variable (P : Params) (L : Launch) (g : Nat)
 
+@[expose]
 def Site.pc : Site → Nat
   | .smr => 1842 | .hsh => 1843 | .mma => 1853 | .tma => 2165
   | .index => (ixFirst P L g).1.pc
   | .idle => (idleFirst P L g).pc
 
 /-- The registers' values: the idle code's table at its first event, else the entry table. -/
+@[expose]
 def headVal : Site → Nat → Value
   | .idle => idleVal P L g
   | _ => entryVal L g
@@ -106,6 +112,7 @@ abbrev headFacts : Site → List (Nat × Value)
   | .idle => Flow.factsFrom (Flow.live (idleFirst P L g).pc) (idleVal P L g)
 
 /-- The dispatch on the shuffled word (pcs 1844–1849). -/
+@[expose]
 def dispatch (v : Value) : Option (Option Site) :=
   match v with
   | .bits 32 x =>
@@ -115,6 +122,7 @@ def dispatch (v : Value) : Option (Option Site) :=
   | _ => some none
 
 /-- The successor after event `e`; the exits have none (the sub-roles follow them). -/
+@[expose]
 def succ (s : Site) (e : Event) : Option (Option Site) :=
   match s with
   | .smr => some (some .hsh)
@@ -125,6 +133,7 @@ def succ (s : Site) (e : Event) : Option (Option Site) :=
   | _ => none
 
 /-- The exits. -/
+@[expose]
 def exitOf : Site → Option Exit
   | .mma => some .mma
   | .tma => some .tma
@@ -135,7 +144,7 @@ def exitOf : Site → Option Exit
 end
 
 /-- Warpgroup 1's head as a code machine. -/
-@[reducible] def code (P : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def code (P : Params) (L : Launch) (g : Nat) :
     Flow.Code kernel Assumptions.all L g where
   D := Site
   init := .smr
@@ -148,7 +157,7 @@ end
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg1
 end
 
-@[expose] public section
+public section
 -- Merged from Seg.lean
 /-! # Warpgroup 1's segment tactics
 
@@ -180,7 +189,7 @@ macro "w1_seg" : tactic => `(tactic| (intro t h; seg_fp h using first | rfl | sy
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg1
 end
 
-@[expose] public section
+public section
 -- Merged from Shape.lean
 /-! # Warpgroup 1's head and idle code: their events by state
 
@@ -197,6 +206,7 @@ set_option maxRecDepth 100000
 set_option linter.unusedTactic false
 
 /-- The event-shape table of the head. -/
+@[expose]
 def Ev (L : Launch) (g : Nat) (s : Site) (e : Event) : Prop :=
   match s with
   | .smr => ∃ inst, e.kind = .setMaxReg false 72 inst
@@ -204,6 +214,7 @@ def Ev (L : Launch) (g : Nat) (s : Site) (e : Event) : Prop :=
   | _ => True
 
 /-- The event-shape table of the idle code. -/
+@[expose]
 def IEv (s : IdleSite) (e : Event) : Prop :=
   match s with
   | .ldA | .ldB => (∃ a bs, e.kind = .nc a bs) ∨ ∃ f, e.kind = .ub f
@@ -245,7 +256,7 @@ end
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg1
 end
 
-@[expose] public section
+public section
 -- Merged from Ref.lean
 /-! # Warpgroup 1's head: its reference invariant
 
@@ -260,6 +271,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg1
 open PTX
 
 /-- **The head's reference invariant.** -/
+@[expose]
 def HRef (L : Launch) (g : Nat) (s : Site) (sh : Nat) : Prop :=
   match s with
   | .smr | .hsh => sh = 2 ∧ wgOf L g = 1
@@ -271,7 +283,7 @@ def HRef (L : Launch) (g : Nat) (s : Site) (sh : Nat) : Prop :=
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg1
 end
 
-@[expose] public section
+public section
 -- Merged from Time.lean
 /-! # Warpgroup 1's local times
 
@@ -283,12 +295,14 @@ idle code at `idleBase`. -/
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg1
 
 /-- **The head's local time.** -/
+@[expose]
 def time : Site → Nat
   | .smr => 0
   | .hsh => 1
   | _ => 2
 
 /-- **The idle code's local time.** -/
+@[expose]
 def itime : IdleSite → Nat
   | .ldA => 0
   | .ldB => 1

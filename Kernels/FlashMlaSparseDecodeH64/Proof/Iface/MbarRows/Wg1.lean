@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 1's head and idle code: mbarrier row
 
@@ -20,6 +20,7 @@ noncomputable section
 namespace MbarRow
 
 /-- Thread `g` is a warpgroup-1 lane and `pc` is in the head or the idle code. -/
+@[expose]
 def Wg1At (L : Launch) (g pc : Nat) : Prop :=
   4 ≤ warp L g ∧ warp L g < 8 ∧ ((1842 ≤ pc ∧ pc < 1850) ∨ (2587 ≤ pc ∧ pc < 2606))
 
@@ -31,6 +32,7 @@ theorem wg1_sites :
 end MbarRow
 
 /-- **Row `MbarRow.Wg1`**: no event of the head or the idle code names an mbarrier. -/
+@[expose]
 def MbarRow.Wg1 (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event} {l : Loc}, g < L.threads → X.get (g, k) = some e →
     Wg1At L g e.pc → Frame.MbarOf e l → False

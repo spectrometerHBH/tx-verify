@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Core.Async.Tensor.TensorMemory
 import Lemmas.Tensor.TensorSwizzle
 
-@[expose] public section
+public section
 
 /-! # The box of a gather4 load of a cache map
 
@@ -23,6 +23,7 @@ open PTX TensorDescriptor
 noncomputable section
 
 /-- A gather tile covers four rows of the selected cache. -/
+@[expose]
 def box (base blocks stride : Nat) (cls : AllocationClass) (dst : Loc) (origin : Fin 2 → Int)
     (rows : Option (Fin 4 → Int)) : TensorBox :=
   ⟨1, (encodeKv base blocks stride cls).fourRows, origin, dst, rows⟩
@@ -34,6 +35,7 @@ theorem shape (base blocks stride : Nat) (cls : AllocationClass) :
     TensorTile.rowsOf, Fin.cases, Format.bytes]
 
 /-- The slot of column `x`, box row `row` and byte `b`. -/
+@[expose]
 def slot (base blocks stride : Nat) (cls : AllocationClass) (row : Fin 4) (x : Fin 144)
     (b : Fin 4) : TensorTransfer.Slot (encodeKv base blocks stride cls).fourRows :=
   have hs := shape base blocks stride cls

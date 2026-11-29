@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Raw.Observe
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.Ring
 
-@[expose] public section
+public section
 
 /-! # The raw ring's handoff
 
@@ -21,9 +21,11 @@ open PTX PTX.Flow PTX.MbarRing
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The TMA lane of CTA `c` among the launch's threads. -/
+@[expose]
 def RawTma (L : Launch) (X : Execution) (c g : Nat) : Prop := g < L.threads ∧ g = tmaThread L X c
 
 /-- The dequant lanes of CTA `c` among the launch's threads. -/
+@[expose]
 def RawDeq (L : Launch) (c h : Nat) : Prop := h < L.threads ∧ ∃ y, h = deqLane L c y
 
 /-- The TMA lane is a thread of its CTA. -/

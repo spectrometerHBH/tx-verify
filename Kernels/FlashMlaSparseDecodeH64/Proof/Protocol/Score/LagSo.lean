@@ -11,7 +11,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Bar
 
-@[expose] public section
+public section
 
 /-! # The softmax output's progress row (`so_ready`, wait at 2107)
 
@@ -38,11 +38,13 @@ variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The producers of `soReady j` of CTA `c` while they lag: its warpgroup-0 lanes short of the
 uses of the slot. -/
+@[expose]
 def SoProd (P : Params) (L : Launch) (X : Execution) (c : Nat) (j : Fin 2) (y : Nat) : Prop :=
   (∃ b, y = wg0Lane L c b) ∧
     arrivals (mbarLoc L c (.soReady j)) (X.tr y) < ringUses 2 j.val (blocksOf P L c)
 
 /-- Lane `g`'s next event is the wait at 2107 on `soReady j` of CTA `c`. -/
+@[expose]
 def SoCons (L : Launch) (m : Mem0) (X : Execution) (c : Nat) (j : Fin 2) (g : Nat) : Prop :=
   ∃ p ok acq sc, Sched.NextEv L kernel Assumptions.all m X g
     ⟨2107, .wait (mbarLoc L c (.soReady j)) p ok acq sc⟩

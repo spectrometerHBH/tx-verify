@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.NoUbTma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Machine
 
-@[expose] public section
+public section
 
 /-! # The event fired from a state of warpgroup 0's data machine is no fault
 
@@ -30,6 +30,7 @@ structure W0State (P : Params) (d : Control.D) : Prop where
   ptr : PtrOk P d
 
 /-- The payload registers of the instruction a store, a vote or a Tensor Memory store fires. -/
+@[expose]
 def PayAll (t : TState) (ins : Instr) : Prop := PayMem t ins ∧ PayTc t ins ∧ PayVote t ins
 
 /-- The control state's concrete state of a data state's. -/

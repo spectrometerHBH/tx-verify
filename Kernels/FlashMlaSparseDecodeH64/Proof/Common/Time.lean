@@ -11,7 +11,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Time
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Time
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Slots
 
-@[expose] public section
+public section
 
 /-! # The time table of the thread machine
 
@@ -30,46 +30,55 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- The first time of the warpgroups' states: after every startup state. -/
+@[expose]
 def roleBase : Nat := 100
 
 /-- The first time of the idle code: after the head. -/
+@[expose]
 def idleBase : Nat := roleBase + 3
 
 /-! ### The slots -/
 
 /-- **Slot `Wg0`**: warpgroup 0's time, its place (`Wg0/Time.lean`) from `roleBase` on. -/
+@[expose]
 def wg0Time (P : Params) (L : Launch) (g : Nat) :
     (wg0Code P L g (warpW L g)).D → (Cls → Nat) → Nat :=
   fun d _ => roleBase + Wg0.time d
 
 /-- **Slot `Dequant`**: warpgroup 2's time, its place (`Dequant/Time.lean`) from `idleBase + 29`
 on: its wait on `bar_q_utccp` (place 3) is at the slot of the MMA lane's commit. -/
+@[expose]
 def dequantTime (P : Params) (L : Launch) (g : Nat) :
     (dequantCode P L g (warpW L g)).D → (Cls → Nat) → Nat :=
   fun d _ => idleBase + 29 + Dequant.time d
 
 /-- **Slot `Mma`**: the MMA warp's time, its place in the role's order (`Mma/Time.lean`). -/
+@[expose]
 def mmaTime (P : Params) (L : Launch) (g : Nat) : (mmaCode P L g).D → (Cls → Nat) → Nat :=
   fun d _ => idleBase + Mma.time d
 
 /-- **Slot `Tma`**: the TMA warp's time, its place in the role's order (`Tma/Time.lean`) from
 `idleBase + 29` on: its wait on `bar_q_utccp` (place 3) is at the slot of the MMA lane's commit
 (`idleBase + 32`), every later state above it. -/
+@[expose]
 def tmaTime (P : Params) (L : Launch) (g : Nat) : (tmaCode P L g).D → (Cls → Nat) → Nat :=
   fun d _ => idleBase + 29 + Tma.time d
 
 /-- **Slot `Index`**: the index warp's time, its place (`Index/Time.lean`, read from its counts)
 from `idleBase = ixOrg` on: block `r`'s site at `frame r + ord`. -/
+@[expose]
 def indexTime (P : Params) (L : Launch) (g : Nat) : (indexCode P L g).D → (Cls → Nat) → Nat :=
   fun d n => idleBase + Index.time L g d (fun c => n (.index c))
 
 /-- The idle code's time: its loads after the head, barrier 12 at `endSlot`, the return after. -/
+@[expose]
 def idleTime : IdleSite → Nat
   | .bar => endSlot
   | .ret => endSlot + 1
   | s => idleBase + Wg1.itime s
 
 /-- **Slot `Wg1`**: the head, then its sub-roles; a stub of the dispatch level at `idleBase`. -/
+@[expose]
 def wg1Time (P : Params) (L : Launch) (g : Nat) : (wg1Code P L g).D → (Cls → Nat) → Nat
   | .inl s, _ => roleBase + Wg1.time s
   | .inr ⟨.inl .mma, d⟩, n => mmaTime P L g d n
@@ -81,6 +90,7 @@ def wg1Time (P : Params) (L : Launch) (g : Nat) : (wg1Code P L g).D → (Cls →
 /-! ### The table -/
 
 /-- The time of each warpgroup's state. -/
+@[expose]
 def fragTime (P : Params) (L : Launch) (g : Nat) :
     (i : Entry) → (frag P L g i).D → (Cls → Nat) → Nat
   | .wg0 => wg0Time P L g
@@ -88,6 +98,7 @@ def fragTime (P : Params) (L : Launch) (g : Nat) :
   | .dequant => dequantTime P L g
 
 /-- **The time of a state of the thread machine**; a stub's is `roleBase`. -/
+@[expose]
 def time (P : Params) (L : Launch) (g : Nat) : (thread P L g).D → Nat
   | (.inl d, _) => Startup.time d
   | (.inr ⟨.inl i, d⟩, n) => fragTime P L g i d n

@@ -108,9 +108,15 @@ theorem ph_step (hp : Pre P L m) {σ σ' : (thread P L g).D} {e : Event}
           cases hb : subBack P L g .mma d' with
           | some p =>
             have hp' : p = .idle := by
-              simp only [subBack] at hb; split_ifs at hb; exact (Option.some.inj hb).symm
+              simp only [subBack] at hb
+              split at hb
+              · split_ifs at hb; exact (Option.some.inj hb).symm
+              · cases hb
             have hl : ∃ i, d'.site = .leave i := by
-              simp only [subBack] at hb; split_ifs at hb with h; exact ⟨_, h⟩
+              simp only [subBack] at hb
+              split at hb
+              · rename_i i hi; exact ⟨i, hi⟩
+              · cases hb
             simp only [Code.backEnter, hb]
             refine ⟨fun _ => head_enter_ph hp p _, fun h1 => ?_⟩
             obtain ⟨i, hi⟩ := hl
@@ -132,7 +138,10 @@ theorem ph_step (hp : Pre P L m) {σ σ' : (thread P L g).D} {e : Event}
           cases hb : subBack P L g .tma d' with
           | some p =>
             have hl : ∃ i, d'.site = .leave i := by
-              simp only [subBack] at hb; split_ifs at hb with h; exact ⟨_, h⟩
+              simp only [subBack] at hb
+              split at hb
+              · rename_i i hi; exact ⟨i, hi⟩
+              · cases hb
             simp only [Code.backEnter, hb]
             refine ⟨fun _ => head_enter_ph hp p _, fun h1 => ?_⟩
             obtain ⟨i, hi⟩ := hl

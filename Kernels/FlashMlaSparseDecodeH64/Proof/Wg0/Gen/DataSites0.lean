@@ -9,6 +9,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RulesFrame
 public import Lemmas.Flow.ReachFrame
 public import Lemmas.Flow.DataElems
 public import Tactics.KernelRfl
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
 
 public section
 

@@ -9,7 +9,7 @@ public import Lemmas.Flow.Step.Record
 public import Lemmas.Flow.Next
 public import Lemmas.Flow.Step.SegSym
 
-@[expose] public section
+public section
 
 /-! # Helpers for warpgroup 2's shape obligations
 

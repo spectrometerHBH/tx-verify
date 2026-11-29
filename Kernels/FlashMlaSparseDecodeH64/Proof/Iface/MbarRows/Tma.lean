@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's mbarrier row
 
@@ -35,9 +35,11 @@ noncomputable section
 namespace MbarRow
 
 /-- Thread `g` is in warp 5 and `pc` is in the TMA code. -/
+@[expose]
 def TmaAt (L : Launch) (g pc : Nat) : Prop := warp L g = 5 ∧ 2162 ≤ pc ∧ pc < 2332
 
 /-- The pcs of a block's sixteen gather4 loads. -/
+@[expose]
 def rawLoadPcs : List Nat :=
   [2259, 2262, 2265, 2268, 2271, 2274, 2277, 2280, 2283, 2286, 2289, 2292, 2295, 2298, 2301,
     2303]
@@ -65,6 +67,7 @@ inductive TmaUse (L : Launch) (X : Execution) (g k : Nat) (e : Event) (l : Loc) 
       (hk : Arrive e l 0)
 
 /-- The TMA code's mbarrier sites. -/
+@[expose]
 def tmaSites : List (Nat × Shape) :=
   [(2205, .wait), (2209, .wait), (2234, .wait), (2245, .wait)] ++
     rawLoadPcs.map (fun pc => (pc, .issue .fourRows)) ++
@@ -77,6 +80,7 @@ end MbarRow
 
 /-- **Row `MbarRow.Tma`**: every event of a warp-5 lane at a pc of the TMA code that names an
 mbarrier is one of `TmaUse`. -/
+@[expose]
 def MbarRow.Tma (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event} {l : Loc}, g < L.threads → X.get (g, k) = some e →
     TmaAt L g e.pc → Frame.MbarOf e l → TmaUse L X g k e l

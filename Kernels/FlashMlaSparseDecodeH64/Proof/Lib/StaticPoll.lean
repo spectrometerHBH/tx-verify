@@ -2,7 +2,7 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Spec
-import Kernels.FlashMlaSparseDecodeH64.Flow.Sites
+import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.Sites
 import Lemmas.Flow.NotBulk
 import Lemmas.Execution.ShapeExecution
 import Lemmas.Flow.OpPcsFast

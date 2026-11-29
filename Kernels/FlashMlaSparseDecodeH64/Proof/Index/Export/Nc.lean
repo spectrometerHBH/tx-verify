@@ -20,7 +20,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LaunchReads
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Nc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LenAlloc
 
-@[expose] public section
+public section
 -- Merged from Addr.lean
 /-! # The index warp's pair loads read the row's index words
 
@@ -49,6 +49,7 @@ variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- **The blocks a lane of the index warp has finished**: its arrivals on the four slots of
 `valid_coord_ready`, over a trace prefix. -/
+@[expose]
 def ixBlocksDone (L : Launch) (g : Nat) (tr : List Event) : Nat :=
   arrivals (mbarLoc L (g / L.block) (.coordReady 0)) tr +
     arrivals (mbarLoc L (g / L.block) (.coordReady 1)) tr +

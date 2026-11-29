@@ -12,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 1's lanes: the states of the head and the dispatch
 

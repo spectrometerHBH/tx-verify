@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StrictLib
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Peer0
 
-@[expose] public section
+public section
 
 /-! # Conditions of the peer packs
 
@@ -23,9 +23,11 @@ abbrev PkZ : Value := PTX.Kernels.FlashMlaSparseDecodeH64.Assumptions.peerPackZe
 
 
 /-- A half word of the peer pack. -/
+@[expose]
 def PkExt (x : Value) : Value := okVal (.bits 32 0) (extE [x])
 
 /-- The shifted half word. -/
+@[expose]
 def PkUp (d : Nat) (s : List Nat) (x : Value) : Value :=
   okVal (.bits 32 0) (upperE d s [PkExt x])
 

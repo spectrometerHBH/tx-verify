@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.RefStep
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's reference invariant is kept by every step
 
@@ -35,6 +35,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat}
 
 /-- The step obligation of the reference invariant at site `s`. -/
+@[expose]
 def StepRef (P : Params) (L : Launch) (g : Nat) (s : Site) : Prop :=
   ∀ (l0 l1 neg cnt pha par : BitVec 64) (n : Cnt → Nat) (e : Event) (d' : D),
     inRole e = true → (∀ f, e.kind ≠ .ub f) → RefCore L g ⟨s, l0, l1, neg, cnt, pha, par⟩ n →
@@ -390,6 +391,7 @@ theorem ref_step {d d' : D} {n : Cnt → Nat} {e : Event} (hJ : Ref L g d n) (he
   · exact core_step hpc (fun f h => hu ⟨f, h⟩) (hJ hn0) hev.2 hn
 
 /-- The sites that `SiteOk` asks nothing of. -/
+@[expose]
 def Site.plain : Site → Bool
   | .loadTopk | .loadExtra | .leave _ => false
   | _ => true

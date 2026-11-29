@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Objs
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.RefArith
 
-@[expose] public section
+public section
 
 /-! # The index warp's reference invariant
 
@@ -40,6 +40,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat}
 
 /-- The poll of the current block has succeeded (the sites after it, up to the arrival). -/
+@[expose]
 def incW : IxSite → Nat
   | .sA1 | .sA2 | .stA | .bA | .arrA | .sB1 | .sB2 | .stB | .bB | .arrB => 1
   | _ => 0
@@ -49,6 +50,7 @@ theorem stDone_incW {s : IxSite} (h : incW s = 0) (el : Nat) : stDone L g s el =
   cases s <;> first | rfl | exact absurd h (by decide)
 
 /-- The sites before the loops. -/
+@[expose]
 def preSite : IxSite → Bool
   | .lenA | .lenB | .pre => true
   | _ => false
@@ -56,6 +58,7 @@ def preSite : IxSite → Bool
 /-- Block `i` of the main loop: below the main loop's count, the counter `i + 1`, the negative
 counter `i - min M R`, the extra loop's counter at the main cache's blocks and the next pair's
 address `256 (i + 1)` bytes above the lane's first pair's (`ixApB`). -/
+@[expose]
 def MainW (P : Params) (L : Launch) (g : Nat) (c : IxCtl) (i : Nat) : Prop :=
   i < nMin c.l0 c.l1 ∧ c.cnt = W (i + 1) ∧
     c.neg = W ((2 ^ 32 - nMin c.l0 c.l1 + i) % 2 ^ 32) ∧ c.xb = W (nMain c.l0) ∧
@@ -64,6 +67,7 @@ def MainW (P : Params) (L : Launch) (g : Nat) (c : IxCtl) (i : Nat) : Prop :=
 /-- Block `i` of the extra loop: between the main cache's blocks and the total, the counter
 `i + 1`, the negative counter `i - R` and the next pair's position word `64 (i - M)` above its
 first value (`ixXa0`). -/
+@[expose]
 def XW (L : Launch) (g : Nat) (c : IxCtl) (i : Nat) : Prop :=
   nMain c.l0 < roundsOf c.l0 c.l1 ∧ nMain c.l0 ≤ i ∧ i < roundsOf c.l0 c.l1 ∧
     c.xb = W (i + 1) ∧ c.xn = W ((2 ^ 32 - roundsOf c.l0 c.l1 + i) % 2 ^ 32) ∧
@@ -71,6 +75,7 @@ def XW (L : Launch) (g : Nat) (c : IxCtl) (i : Nat) : Prop :=
 
 /-- **The loops' counters at site `s` in block `i`**; a pair load of the next block (`pf`,
 `xpf`) is made only below the loop's count. -/
+@[expose]
 def Ctr (P : Params) (L : Launch) (g : Nat) : IxSite → IxCtl → Nat → Prop
   | .lenA, _, _ | .lenB, _, _ => True
   | .pre, c, _ => c.xb = W (nMain c.l0)
@@ -84,17 +89,20 @@ def Ctr (P : Params) (L : Launch) (g : Nat) : IxSite → IxCtl → Nat → Prop
     XW L g c i
 
 /-- The ring's counts at block `i` (`w`: the current poll's success). -/
+@[expose]
 def RingCounts (L : Launch) (g : Nat) (n : Cnt → Nat) (i w : Nat) : Prop :=
   ∀ s : Fin 4, n (.acq (MbarRow.loc L g (.coordFree s))) = ringUses 4 s.val (i + w) ∧
     n (.arrive (MbarRow.loc L g (.coordReady s))) = ringUses 4 s.val i
 
 /-- The invariant's body: block `i`, its ring words, the counts and the loops' counters. -/
+@[expose]
 def Body (P : Params) (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) : Prop :=
   ∃ i, (preSite d.site = true → i = 0) ∧ d.c.slot = MbarRow.slot4 i ∧
     d.c.par = decide (i / 4 % 2 = 1) ∧ RingCounts L g n i (incW d.site) ∧ Ctr P L g d.site d.c i ∧
     StEq L g d n i
 
 /-- **The reference invariant** of a state with counts `n`, before undefined behaviour. -/
+@[expose]
 def Ref (P : Params) (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) : Prop :=
   n .ub = 0 → Body P L g d n
 
@@ -133,6 +141,7 @@ theorem par_succ (i : Nat) :
 /-! ### The transitions' ring words -/
 
 /-- A transition result keeps the words' ring `c` and leads to a site before a poll. -/
+@[expose]
 def Keeps (c : IxCtl) (p : IxSite × IxCtl) : Prop :=
   p.2.slot = c.slot ∧ p.2.par = c.par ∧ incW p.1 = 0 ∧ preSite p.1 = false
 
@@ -164,6 +173,7 @@ theorem keeps_xEnd (c : IxCtl) :
   · exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-- A set-up result: the zero ring, before a poll. -/
+@[expose]
 def Zero (p : IxSite × IxCtl) : Prop := p.2.slot = 0 ∧ p.2.par = false ∧ incW p.1 = 0
 
 theorem zero_noMain (c : IxCtl) : Zero (ixNoMain c) := by

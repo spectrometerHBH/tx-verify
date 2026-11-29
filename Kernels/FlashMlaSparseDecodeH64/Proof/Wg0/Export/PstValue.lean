@@ -16,12 +16,11 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FollowW
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PstPack
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MiscB
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.PstSite
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part006
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part007
 import Lemmas.Flow.RoleStep
 import Lemmas.Flow.StoreElem
 import Lemmas.Kernel.FrameU
 import Lemmas.Kernel.UbLast
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
 
 public section
 

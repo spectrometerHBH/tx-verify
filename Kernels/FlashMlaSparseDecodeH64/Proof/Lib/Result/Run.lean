@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Result.Softmax
 public import Lemmas.Real.BlockSums
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
-@[expose] public section
+public section
 
 /-!
 # The blockwise online softmax of one sparse-decode row
@@ -59,27 +59,33 @@ noncomputable section
 
 /-- `B_TOPK` (`config.h:48`): the number of sparse indices one block covers.
 (Mirror of `Data/Indices.topkBlock`.) -/
+@[expose]
 def topkBlock : Nat := 64
 
 /-- `ku::ceil(a, b) = (a + b - 1) / b * b` (`kerutils/common/common.h:36-39`). Mirror of
 `Data/Indices.ceilToMultiple`. -/
+@[expose]
 def ceilToMultiple (n d : Nat) : Nat := (n + d - 1) / d * d
 
 /-- `orig_topk_padded = max(ku::ceil(topk_length, B_TOPK), B_TOPK)` (`kernel.cuh:122`). Mirror of
 `Data/Indices.origPadded`. -/
+@[expose]
 def origPadded (len : Nat) : Nat := max (ceilToMultiple len topkBlock) topkBlock
 
 /-- `orig_topk_padded / B_TOPK` (`kernel.cuh:142`). Mirror of
 `Data/Indices.numOrigBlocks`. -/
+@[expose]
 def numOrigBlocks (len : Nat) : Nat := origPadded len / topkBlock
 
 /-- `total_topk_padded / B_TOPK` (`kernel.cuh:124,132`). Mirror of
 `Data/Indices.totalBlocks`. -/
+@[expose]
 def totalBlocks (len extraLen : Nat) : Nat :=
   (origPadded len + ceilToMultiple extraLen topkBlock) / topkBlock
 
 /-- `block_idx >= num_orig_kv_blocks` (`kv_cache_utils.cuh:12-27`, `kernel.cuh:555,563`).
 Mirror of `Data/Indices.isExtraBlock`. -/
+@[expose]
 def isExtraBlock (b len : Nat) : Bool := decide (numOrigBlocks len ≤ b)
 
 theorem le_ceilToMultiple {n d : Nat} (hd : 0 < d) : n ≤ ceilToMultiple n d := by
@@ -143,10 +149,12 @@ block_idx < end_block_idx; ++block_idx)` with `start_block_idx = 0` and `end_blo
 total_topk_padded / B_TOPK` in the no-split instance (`kernel.cuh:131-133,195,600,610`), main
 cache's blocks first and extra cache's after them. The count uses the row's *runtime* lengths
 `P.topkLen e` / `P.extraTopkLen e`, not the declared budgets `P.topk` / `P.extra_topk`. -/
+@[expose]
 def blocks (P : Params) (e : Nat) : Nat :=
   totalBlocks (P.topkLen e) (P.extraTopkLen e)
 
 /-- The row's main-cache block count, `orig_topk_padded / B_TOPK` (`kernel.cuh:142`). -/
+@[expose]
 def origBlocks (P : Params) (e : Nat) : Nat :=
   numOrigBlocks (P.topkLen e)
 
@@ -170,11 +178,13 @@ theorem origBlocks_le_blocks (P : Params) (e : Nat) : origBlocks P e ≤ blocks 
   numOrigBlocks_le_totalBlocks (P.topkLen e) (P.extraTopkLen e)
 
 /-- Whether block `τ` reads the extra cache (`IS_EXTRA_BLOCK`, `kernel.cuh:555,563`). -/
+@[expose]
 def blockExtra (P : Params) (e τ : Nat) : Bool :=
   isExtraBlock τ (P.topkLen e)
 
 /-- Position of slot `j` of block `τ` in its own cache's index array: `block_idx*B_TOPK + j`,
 rebased on the main-cache block count for an extra block (`kernel.cuh:563`). -/
+@[expose]
 def blockSlot (P : Params) (e τ j : Nat) : Nat :=
   if blockExtra P e τ then (τ - origBlocks P e) * topkBlock + j
   else τ * topkBlock + j
@@ -203,10 +213,12 @@ theorem blockSlot_true {P : Params} {e τ j : Nat} (h : blockExtra P e τ = true
 
 /-- The unnormalized weight of slot `j` of block `τ`: `weight` at the block's cache tag and
 position. An invalid slot has weight `0`. -/
+@[expose]
 def blockWeight (P : Params) (e q h : Nat) (τ j : Nat) : ℝ :=
   weight P e q h (blockExtra P e τ) (blockSlot P e τ j)
 
 /-- The value of channel `d` of slot `j` of block `τ`. -/
+@[expose]
 def blockValue (P : Params) (e q : Nat) (τ j d : Nat) : ℝ :=
   slotValue P e q (blockExtra P e τ) (blockSlot P e τ j) d
 
@@ -384,6 +396,7 @@ theorem sum_blockWeight_mul_value_eq_numerator (P : Params) (e q h d : Nat)
 
 /-- The base-2 sink exponent uses the binary32 multiplier compiled from `kernel.cuh:183`.
 An absent sink contributes zero weight through `Run.final_noSink`. -/
+@[expose]
 def sinkLog2 (P : Params) (h : Nat) : ℝ :=
   match P.sink h with
   | some s => s * sinkLog2Factor

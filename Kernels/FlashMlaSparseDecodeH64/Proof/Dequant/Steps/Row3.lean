@@ -2,11 +2,8 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Steps.Base
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part052
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part053
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part054
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part055
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part056
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code6
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
 public section
 

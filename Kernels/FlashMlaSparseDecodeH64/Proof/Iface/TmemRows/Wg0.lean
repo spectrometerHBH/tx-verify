@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Wg0
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0: Tensor Memory row
 
@@ -40,6 +40,7 @@ end TmemRow
 
 /-- The `tcgen05` events of warpgroup 0: fences, waits, `32x32b` loads at the score columns
 `400 + 32 k` and at the chunk columns `64 c`, stores at `64 c`, the deallocation at 1840. -/
+@[expose]
 def TmemRow.Wg0Tc (e : Event) : Prop :=
   e.kind = .tc .fenceAfter ∨ e.kind = .tc .fenceBefore ∨ e.kind = .tc .waitLd ∨
     e.kind = .tc .waitSt ∨
@@ -49,6 +50,7 @@ def TmemRow.Wg0Tc (e : Event) : Prop :=
     (e.pc = 1840 ∧ ∃ dst act, e.kind = .tc (.resource .one dst act))
 
 /-- **Row `TmemRow.Wg0`**: a `tcgen05` event of warpgroup 0 is one of `Wg0Tc`. -/
+@[expose]
 def TmemRow.Wg0 (_P : Params) (L : Launch) (X : Execution) : Prop :=
   TmemRow.TcRow L X (Wg0At L) fun _ e => TmemRow.Wg0Tc e
 

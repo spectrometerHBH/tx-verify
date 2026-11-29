@@ -16,7 +16,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 import Lemmas.Kernel.ElectSource
 import Lemmas.Flow.ElectActor
 
-@[expose] public section
+public section
 
 /-! # The producer lane of warp 4 and of warp 5
 
@@ -163,11 +163,13 @@ private theorem leader_core (hp : Pre P L m) (hX : Consistent L kernel Assumptio
     exact (hE ⟨g, k0, _, hgc, hk0, rfl⟩).elim
 
 /-- A producer lane short of every channel event: no `exit` event, time at most `electSlot`. -/
+@[expose]
 def PreProd (P : Params) (L : Launch) (X : Execution) (y : Nat) : Prop :=
   (∀ k pc, X.get (y, k) ≠ some ⟨pc, .exit⟩) ∧ Sched.threadTime (timed P L) X y ≤ electSlot
 
 /-- **The TMA producer of CTA `c`**: a lane of warp 5 of the CTA, short of every channel event
 (`PreProd`) or with its won election at pc 2165 (the hypothesis of `tma_*Early`, `tma_*Exit`). -/
+@[expose]
 def TmaProd (P : Params) (L : Launch) (X : Execution) (c y : Nat) : Prop :=
   y / L.block = c ∧ MbarRow.warp L y = 5 ∧ (PreProd P L X y ∨
     ∃ k inst, X.get (y, k) = some ⟨2165, .elect (2 ^ 32 - 1) inst (PTX.laneOf L y)⟩)
@@ -175,6 +177,7 @@ def TmaProd (P : Params) (L : Launch) (X : Execution) (c y : Nat) : Prop :=
 /-- **The MMA producer of CTA `c`**: a lane of warp 4 of the CTA, short of every channel event
 (`PreProd`) or with an event of the MMA code after the election (the hypothesis of
 `mma_*Early`, `mma_*Exit`). -/
+@[expose]
 def MmaProd (P : Params) (L : Launch) (X : Execution) (c y : Nat) : Prop :=
   y / L.block = c ∧ MbarRow.warp L y = 4 ∧ (PreProd P L X y ∨
     ∃ k e, X.get (y, k) = some e ∧ (∀ f, e.kind ≠ .ub f) ∧ MmaOn L y e.pc)

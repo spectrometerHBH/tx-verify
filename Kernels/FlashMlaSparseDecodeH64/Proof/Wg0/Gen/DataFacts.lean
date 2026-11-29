@@ -19,7 +19,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Rescale2
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Rescale3
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.EpiFacts
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data
 open PTX PTX.Proof PTX.Flow PTX.Flow.Code PTX.Kernels.FlashMlaSparseDecodeH64
@@ -27,35 +27,44 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Code PTX.Kernels.FlashMlaSparseDecodeH64
 noncomputable section
 
 /-- The scale's pair (`%rd254`, pcs 208–210): the low half of the dead pack of `%r9`, twice. -/
+@[expose]
 def scPair (x : BitVec 64) : Value :=
   joinValue (.bits (64 / 2) (truncBits (64 / 2) (x ||| (0 <<< 32))))
     (.bits (64 / 2) (truncBits (64 / 2) (x ||| (0 <<< 32))))
 
 /-! The links of the chain's data facts, in chain order. -/
 
+@[expose]
 def f_set (x : BitVec 64) (sk : Value) : List (Nat × Value) :=
   [(467, .bits 32 x), (2880, sk)]
 
+@[expose]
 def s_sink (x : BitVec 64) (sk v : Value) : List (Nat × Value) :=
   f_set x sk ++ [932].zip [v]
 
+@[expose]
 def f_car (x : BitVec 64) (m l mx sk : Value) : List (Nat × Value) :=
   [(467, .bits 32 x), (3243, scPair x), (2950, m), (2955, l), (2885, mx),
     (2880, sk)]
 
+@[expose]
 def f_sld1F (x : BitVec 64) (m l mx sk : Value) (hi : List Value) : List (Nat × Value) :=
   f_car x m l mx sk ++ factsFrom hiRegs (lookupD (hiRegs.zip hi))
 
+@[expose]
 def f_sld1T (x : BitVec 64) (m l mx sk : Value) (lo : List Value) : List (Nat × Value) :=
   factsFrom loRegs (lookupD (loRegs.zip lo)) ++ f_car x m l mx sk
 
+@[expose]
 def f_sldw (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) : List (Nat × Value) :=
   factsFrom loRegs (lookupD (loRegs.zip lo)) ++ f_sld1F x m l mx sk hi
 
+@[expose]
 def s_vm (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value) :
     List (Nat × Value) :=
   f_sldw x m l mx sk lo hi ++ [1002].zip [mw]
 
+@[expose]
 def m_vm (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value) :
     List (Nat × Value) :=
   Gen.mask_facts4 (lookupD (s_vm x m l mx sk lo hi mw)) ++
@@ -66,6 +75,7 @@ def m_vm (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value) :
       2916, 2917, 467, 3243, 2950, 2955, 2885, 2880]
       (lookupD (s_vm x m l mx sk lo hi mw))
 
+@[expose]
 def f_pst0 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value) :
     List (Nat × Value) :=
   Gen.pk394_facts1 (lookupD (m_vm x m l mx sk lo hi mw)) ++
@@ -79,6 +89,7 @@ def f_pst0 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       467, 3243, 2950, 2955, 2885, 2880]
       (lookupD (m_vm x m l mx sk lo hi mw))
 
+@[expose]
 def f_pst1 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value) :
     List (Nat × Value) :=
   Gen.pk404_facts1 (lookupD (f_pst0 x m l mx sk lo hi mw)) ++
@@ -92,6 +103,7 @@ def f_pst1 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       2885, 2880]
       (lookupD (f_pst0 x m l mx sk lo hi mw))
 
+@[expose]
 def f_pst2 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value) :
     List (Nat × Value) :=
   Gen.pk414_facts1 (lookupD (f_pst1 x m l mx sk lo hi mw)) ++
@@ -104,6 +116,7 @@ def f_pst2 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       2916, 2917, 467, 3243, 2950, 2955, 2885, 2880]
       (lookupD (f_pst1 x m l mx sk lo hi mw))
 
+@[expose]
 def f_pst3 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value) :
     List (Nat × Value) :=
   Gen.pk424_facts1 (lookupD (f_pst2 x m l mx sk lo hi mw)) ++
@@ -116,6 +129,7 @@ def f_pst3 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       2950, 2955, 2885, 2880]
       (lookupD (f_pst2 x m l mx sk lo hi mw))
 
+@[expose]
 def f_pst4 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value) :
     List (Nat × Value) :=
   Gen.pk434_facts1 (lookupD (f_pst3 x m l mx sk lo hi mw)) ++
@@ -127,6 +141,7 @@ def f_pst4 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       2914, 2915, 2916, 2917, 467, 3243, 2950, 2955, 2885, 2880]
       (lookupD (f_pst3 x m l mx sk lo hi mw))
 
+@[expose]
 def f_pst5 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value) :
     List (Nat × Value) :=
   Gen.pk444_facts1 (lookupD (f_pst4 x m l mx sk lo hi mw)) ++
@@ -138,6 +153,7 @@ def f_pst5 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       467, 3243, 2950, 2955, 2885, 2880]
       (lookupD (f_pst4 x m l mx sk lo hi mw))
 
+@[expose]
 def f_pst6 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value) :
     List (Nat × Value) :=
   Gen.pk454_facts1 (lookupD (f_pst5 x m l mx sk lo hi mw)) ++
@@ -149,6 +165,7 @@ def f_pst6 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       2885, 2880]
       (lookupD (f_pst5 x m l mx sk lo hi mw))
 
+@[expose]
 def f_pst7 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value) :
     List (Nat × Value) :=
   Gen.pk464_facts1 (lookupD (f_pst6 x m l mx sk lo hi mw)) ++
@@ -159,6 +176,7 @@ def f_pst7 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       1042, 1043, 467, 3243, 2950, 2955, 2885, 2880]
       (lookupD (f_pst6 x m l mx sk lo hi mw))
 
+@[expose]
 def f_pld0 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value) :
     List (Nat × Value) :=
   Gen.pk476_facts1 (lookupD (f_pst7 x m l mx sk lo hi mw)) ++
@@ -169,11 +187,13 @@ def f_pld0 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       467, 3243, 2950, 2955, 2885, 2880]
       (lookupD (f_pst7 x m l mx sk lo hi mw))
 
+@[expose]
 def s_pld0 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 : Value × Value) :
     List (Nat × Value) :=
   (f_pld0 x m l mx sk lo hi mw) ++ [(3146, p0.1), (3148, p0.2)]
 
+@[expose]
 def f_pld1 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 : Value × Value) :
     List (Nat × Value) :=
@@ -185,11 +205,13 @@ def f_pld1 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       2885, 2880]
       (lookupD (s_pld0 x m l mx sk lo hi mw p0))
 
+@[expose]
 def s_pld1 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 : Value × Value) :
     List (Nat × Value) :=
   (f_pld1 x m l mx sk lo hi mw p0) ++ [(3150, p1.1), (3152, p1.2)]
 
+@[expose]
 def f_pld2 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 : Value × Value) :
     List (Nat × Value) :=
@@ -200,11 +222,13 @@ def f_pld2 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       1040, 1041, 1042, 1043, 467, 3243, 2950, 2955, 2885, 2880]
       (lookupD (s_pld1 x m l mx sk lo hi mw p0 p1))
 
+@[expose]
 def s_pld2 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 : Value × Value) :
     List (Nat × Value) :=
   (f_pld2 x m l mx sk lo hi mw p0 p1) ++ [(3154, p2.1), (3156, p2.2)]
 
+@[expose]
 def f_pld3 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 : Value × Value) :
     List (Nat × Value) :=
@@ -215,11 +239,13 @@ def f_pld3 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       1042, 1043, 467, 3243, 2950, 2955, 2885, 2880]
       (lookupD (s_pld2 x m l mx sk lo hi mw p0 p1 p2))
 
+@[expose]
 def s_pld3 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 : Value × Value) :
     List (Nat × Value) :=
   (f_pld3 x m l mx sk lo hi mw p0 p1 p2) ++ [(3158, p3.1), (3160, p3.2)]
 
+@[expose]
 def f_pld4 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 : Value × Value) :
     List (Nat × Value) :=
@@ -230,11 +256,13 @@ def f_pld4 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       467, 3243, 2950, 2955, 2885, 2880]
       (lookupD (s_pld3 x m l mx sk lo hi mw p0 p1 p2 p3))
 
+@[expose]
 def s_pld4 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 : Value × Value) :
     List (Nat × Value) :=
   (f_pld4 x m l mx sk lo hi mw p0 p1 p2 p3) ++ [(3162, p4.1), (3164, p4.2)]
 
+@[expose]
 def f_pld5 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 : Value × Value) :
     List (Nat × Value) :=
@@ -245,11 +273,13 @@ def f_pld5 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       2950, 2955, 2885, 2880]
       (lookupD (s_pld4 x m l mx sk lo hi mw p0 p1 p2 p3 p4))
 
+@[expose]
 def s_pld5 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 : Value × Value) :
     List (Nat × Value) :=
   (f_pld5 x m l mx sk lo hi mw p0 p1 p2 p3 p4) ++ [(3166, p5.1), (3168, p5.2)]
 
+@[expose]
 def f_pld6 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 : Value × Value) :
     List (Nat × Value) :=
@@ -260,11 +290,13 @@ def f_pld6 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       2885, 2880]
       (lookupD (s_pld5 x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5))
 
+@[expose]
 def s_pld6 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 : Value × Value) :
     List (Nat × Value) :=
   (f_pld6 x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5) ++ [(3170, p6.1), (3172, p6.2)]
 
+@[expose]
 def f_pld7 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 : Value × Value) :
     List (Nat × Value) :=
@@ -274,11 +306,13 @@ def f_pld7 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       3242, 3247, 1042, 1043, 467, 3243, 2950, 2955, 2885, 2880]
       (lookupD (s_pld6 x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6))
 
+@[expose]
 def s_pld7 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) :
     List (Nat × Value) :=
   (f_pld7 x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6) ++ [(3174, p7.1), (3176, p7.2)]
 
+@[expose]
 def f_pld8 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) :
     List (Nat × Value) :=
@@ -288,6 +322,7 @@ def f_pld8 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       3252, 3256, 3242, 3247, 467, 3243, 2950, 2955, 2885, 2880]
       (lookupD (s_pld7 x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7))
 
+@[expose]
 def f_mst (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) :
     List (Nat × Value) :=
@@ -298,11 +333,13 @@ def f_mst (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       2885, 2880]
       (lookupD (f_pld8 x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7))
 
+@[expose]
 def s_mld (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) (pm : Value) :
     List (Nat × Value) :=
   (f_mst x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7) ++ [1110].zip [pm]
 
+@[expose]
 def f_vote (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) (pm : Value) :
     List (Nat × Value) :=
@@ -313,6 +350,7 @@ def f_vote (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       2880]
       (lookupD (s_mld x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm))
 
+@[expose]
 def f_vh (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) (pm : Value) :
     List (Nat × Value) :=
@@ -323,6 +361,7 @@ def f_vh (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       467, 3243, 2950, 2955, 2880]
       (lookupD (f_vote x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm))
 
+@[expose]
 def f_vt (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) (pm : Value) :
     List (Nat × Value) :=
@@ -333,6 +372,7 @@ def f_vt (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       2880]
       (lookupD (f_vh x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm))
 
+@[expose]
 def f_join (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) (pm : Value) (vt : Bool) :
     List (Nat × Value) :=
@@ -345,6 +385,7 @@ def f_join (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       2880]
       V
 
+@[expose]
 def f_ost (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) (pm : Value) (vt : Bool) :
     List (Nat × Value) :=
@@ -353,6 +394,7 @@ def f_ost (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       [2950, 2951, 2885, 467, 3243, 2880]
       (lookupD (f_join x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm vt))
 
+@[expose]
 def f_fin (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) (pm : Value) (vt : Bool) :
     List (Nat × Value) :=
@@ -360,6 +402,7 @@ def f_fin (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       [2951, 467, 3243, 2950, 2955, 2885, 2880]
     (lookupD (f_ost x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm vt))
 
+@[expose]
 def f_a0 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) (pm : Value) (vt : Bool) :
     List (Nat × Value) :=
@@ -367,54 +410,63 @@ def f_a0 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
       (.bits 32 0)) ::
     (f_fin x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm vt)
 
+@[expose]
 def f_blk (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) (pm : Value) (vt : Bool) :
     List (Nat × Value) :=
   Gen.alpha_facts1 (lookupD (f_a0 x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm vt)) ++
     (f_fin x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm vt)
 
+@[expose]
 def f_rldw0 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) (pm : Value) (vt : Bool) (o : List Value) :
     List (Nat × Value) :=
   (f_blk x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm vt) ++
     factsFrom (oRegs 0) (lookupD ((oRegs 0).zip o))
 
+@[expose]
 def f_rs0 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) (pm : Value) (vt : Bool) (o : List Value) :
     List (Nat × Value) :=
   Gen.rs0_facts3 (lookupD (f_rldw0 x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm vt o)) ++
     (f_blk x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm vt)
 
+@[expose]
 def f_rldw1 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) (pm : Value) (vt : Bool) (o : List Value) :
     List (Nat × Value) :=
   (f_blk x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm vt) ++
     factsFrom (oRegs 1) (lookupD ((oRegs 1).zip o))
 
+@[expose]
 def f_rs1 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) (pm : Value) (vt : Bool) (o : List Value) :
     List (Nat × Value) :=
   Gen.rs1_facts3 (lookupD (f_rldw1 x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm vt o)) ++
     (f_blk x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm vt)
 
+@[expose]
 def f_rldw2 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) (pm : Value) (vt : Bool) (o : List Value) :
     List (Nat × Value) :=
   (f_blk x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm vt) ++
     factsFrom (oRegs 2) (lookupD ((oRegs 2).zip o))
 
+@[expose]
 def f_rs2 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) (pm : Value) (vt : Bool) (o : List Value) :
     List (Nat × Value) :=
   Gen.rs2_facts3 (lookupD (f_rldw2 x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm vt o)) ++
     (f_blk x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm vt)
 
+@[expose]
 def f_rldw3 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) (pm : Value) (vt : Bool) (o : List Value) :
     List (Nat × Value) :=
   (f_blk x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm vt) ++
     factsFrom (oRegs 3) (lookupD ((oRegs 3).zip o))
 
+@[expose]
 def f_rs3 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (p0 p1 p2 p3 p4 p5 p6 p7 : Value × Value) (pm : Value) (vt : Bool) (o : List Value) :
     List (Nat × Value) :=
@@ -422,6 +474,7 @@ def f_rs3 (x : BitVec 64) (m l mx sk : Value) (lo hi : List Value) (mw : Value)
     (f_blk x m l mx sk lo hi mw p0 p1 p2 p3 p4 p5 p6 p7 pm vt)
 
 /-- The facts of a class of sites from the block's reads. -/
+@[expose]
 def wFc (x : BitVec 64) : Site → Blk → List (Nat × Value)
   | s, b => match s with
     | .sink => f_set x b.sk
@@ -479,6 +532,7 @@ def wFc (x : BitVec 64) : Site → Blk → List (Nat × Value)
 
 /-- The class of a site: the set-up sites share the scale, the loop head's sites the carried
 statistics. -/
+@[expose]
 def wcls : Site → Site
   | .lenA | .lenB | .bwait | .arrL => .sink
   | .wv | .wq | .tcfa | .sld _ 0 => .bar0
@@ -494,6 +548,7 @@ def wcls : Site → Site
   | s => s
 
 /-- **The facts of a site** from the scale's bits and the block's reads. -/
+@[expose]
 def wF (x : BitVec 64) (s : Site) (b : Blk) : List (Nat × Value) := wFc x (wcls s) b
 
 end

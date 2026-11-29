@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Arith
 public import Lemmas.Flow.DivStep
 public import Lemmas.Flow.OrRaw
 
-@[expose] public section
+public section
 
 /-! # The index warp's control words, register table and first event
 
@@ -84,7 +84,7 @@ byte (`%p20`, `%p35`: not `0 mod 4`). -/
 abbrev ixLane (L : Launch) (g : Nat) : BitVec 64 := andi (tw L g) 31
 abbrev ixRowB (L : Launch) (g : Nat) : BitVec 64 := add32 (sbw L) (shl (ixLane L g) 3)
 abbrev ixSlotW (s : Fin 4) : BitVec 64 := i32 (s.val : Int)
-@[reducible] def ixParB : Bool → BitVec 64
+@[expose, reducible] def ixParB : Bool → BitVec 64
   | true => i16 1
   | false => i16 0
 abbrev ixSlotB (L : Launch) (s : Fin 4) : BitVec 64 := add32 (sbw L) (shl (ixSlotW s) 3)
@@ -116,6 +116,7 @@ abbrev ixXa0 (L : Launch) (g : Nat) : BitVec 64 := or32 (ixLane2 L g) (i32 64)
 
 /-- The ring's parity after a block (pcs 2477–2481): it flips after slot 3. The slot advances
 mod 4 (pcs 2482–2487). -/
+@[expose]
 def ixParNext (p : Bool) (s : Fin 4) : Bool := p != decide (s = 3)
 
 /-! ### The register table -/
@@ -125,6 +126,7 @@ variable (P : Params) (L : Launch) (g : Nat) (c : IxCtl)
 
 /-- The launch's and the set-up's control registers: the lane's words, the length pointers and
 addresses, the lengths and block counts, and the branch predicates on them. -/
+@[expose]
 def ixSetup : List (Nat × Value) :=
   [(460, w32 (r2W L g)), (466, w32 (ixLane L g)), (2991, .ptr 64 false (.param (param "0")) 0),
    (459, w32 (BitVec.ofNat 64 (ctaidX L g))), (461, w32 (tw L g)), (559, w32 (pw P.b)),
@@ -156,6 +158,7 @@ def ixSetup : List (Nat × Value) :=
 
 /-- The loops' control registers: counters, slot and parity, the waits' and arrivals' words, the
 store addresses and the back-edges' tests. -/
+@[expose]
 def ixLoop : List (Nat × Value) :=
   [(456, .bits 16 (ixParB c.par)), (2977, w32 (ixSlotW c.slot)), (2970, w32 c.neg),
    (2972, w32 c.cnt),
@@ -179,6 +182,7 @@ def ixLoop : List (Nat × Value) :=
 abbrev ixXad (x : BitVec 64) : BitVec 64 := add64 (ixRow1 P L g) (mulWide .u x 4)
 
 /-- The loops' position words and next pairs' addresses. -/
+@[expose]
 def ixMainW : List (Nat × Value) :=
   [(2971, w32 c.wpos), (4029, .bits 64 c.aptr), (3043, .bits 64 (ixXad P L g c.xa))]
 
@@ -195,6 +199,7 @@ abbrev ixOk (x p len : BitVec 64) : Bool := scmpi .ne .b x (-1) && scmp .lt .s p
 /-- The index pairs' words and what the code computes from them across an event: the positions
 below the lengths (`%r588`, `%r626`), the quotients and remainders by the page size (pcs
 2432-2437, 2520-2525) and the two stored coordinates (`%r142`, `%r146` and their extra twins). -/
+@[expose]
 def ixPairs : List (Nat × Value) :=
   [(2974, w32 c.m0), (2973, w32 c.m1), (2976, w32 c.n0), (2975, w32 c.n1),
    (2982, w32 c.e0), (2981, w32 c.e1), (2984, w32 c.f0), (2983, w32 c.f1),
@@ -230,6 +235,7 @@ abbrev ixQuadW (L : Launch) (g : Nat) (a b : Bool) : BitVec 64 :=
 (`%r605`, `%r644`), the word its first shuffle sends (`cvt.s32.s8` of it: `%r606`, `%r645`), the
 word after the first received word (`%r608`, `%r647`) and the word its second shuffle sends
 (`%r609`, `%r648`), and the byte the quad's lane stores (`%r508`, `%r511`). -/
+@[expose]
 def ixQuad : List (Nat × Value) :=
   let a := ixQuadW L g (okM0 c) (okM1 c)
   let x := ixQuadW L g (okE0 c) (okE1 c)
@@ -243,11 +249,13 @@ def ixQuad : List (Nat × Value) :=
    (648, cvts8 (or32 (rvw c.rv1) x)), (511, w32 (or32 (or32 (rvw c.rv1) x) (rvw c.rv2)))]
 
 /-- **The register table.** -/
+@[expose]
 def ixVals : List (Nat × Value) :=
   ixLoop L g c ++ ixSetup P L g c ++ ixMainW P L g c ++ ixPairs P c ++ ixQuad L g c
 
 /-- The value of register `r` for the control words `c`. A `match` rather than `Option.getD`: two
 tables' values are compared after the lookups reduce, not by their lists' remaining entries. -/
+@[expose]
 def ixVal (r : Nat) : Value :=
   match (ixVals P L g c).lookup r with
   | some v => v
@@ -262,23 +270,23 @@ end
 /-- After the main cache's blocks (pcs 2495–2503; the extra loop's current pair is zeroed at
 pcs 2496-2497): named barrier 12 when the extra cache has no block, else the extra cache's first
 index pair. -/
-@[irreducible] def ixMainDone (c : IxCtl) : IxSite × IxCtl :=
+@[expose, irreducible] def ixMainDone (c : IxCtl) : IxSite × IxCtl :=
   let c1 := { c with e0 := 0, e1 := 0 }
   if scmp .ge .s c.xb (ixNblk c.l0 c.l1) then (.bar, c1) else (.xpre, c1)
 
 /-- The main loop skipped (pcs 2406–2409): the ring at slot 0, parity 0. -/
-@[irreducible] def ixNoMain (c : IxCtl) : IxSite × IxCtl :=
+@[expose, irreducible] def ixNoMain (c : IxCtl) : IxSite × IxCtl :=
   ixMainDone { c with slot := 0, par := false }
 
 /-- After the lengths (pcs 2366–2398): the extra loop's counter starts as the main cache's block
 count, the main loop's current pair is zero (pcs 2396-2397); the first index pair when the main
 loop has a block. -/
-@[irreducible] def ixLens (c : IxCtl) : IxSite × IxCtl :=
+@[expose, irreducible] def ixLens (c : IxCtl) : IxSite × IxCtl :=
   let c1 := { c with xb := ixNmain c.l0, m0 := 0, m1 := 0 }
   if scmpi .lt .s (ixNmin c1.l0 c1.l1) 1 then ixNoMain c1 else (.pre, c1)
 
 /-- After the first length (pcs 2361–2362): the second length's load if its pointer is set. -/
-@[irreducible] def ixAfterA (P : Params) (c : IxCtl) : IxSite × IxCtl :=
+@[expose, irreducible] def ixAfterA (P : Params) (c : IxCtl) : IxSite × IxCtl :=
   if eqz64 (pw8 (P.extraTopkLenBase.getD 0)) then ixLens c else (.lenB, c)
 
 /-- The control words at the first event: the lengths are the parameters. -/
@@ -288,7 +296,7 @@ abbrev ixCtl0 (P : Params) : IxCtl where
 
 /-- **The index warp's first event** (pcs 2332–2359): the return beyond the batch, else the
 length loads the set pointers ask for; the lengths start as the parameters. -/
-@[irreducible] def ixFirst (P : Params) (L : Launch) (g : Nat) : IxSite × IxCtl :=
+@[expose, irreducible] def ixFirst (P : Params) (L : Launch) (g : Nat) : IxSite × IxCtl :=
   let c : IxCtl := ixCtl0 P
   if scmp .ge .s (r2W L g) (pw P.b) then (.exit, c)
   else if eqz64 (pw8 (P.topkLenBase.getD 0)) then ixAfterA P c else (.lenA, c)

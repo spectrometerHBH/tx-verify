@@ -8,10 +8,9 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.DeadPack
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Loop.StepsSetup
 public import Lemmas.Flow.Selp
 public import Lemmas.Flow.SegFrameSet
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part002
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part003
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data
 open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32 PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control
@@ -22,6 +21,7 @@ set_option maxRecDepth 100000
 variable {P : Params} {L : Launch} {g : Nat} {w : BitVec 64} {m : Mem0}
 
 /-- The scale pair's pack at pc 208. -/
+@[expose]
 def pack208 : Op :=
   .move ⟨.pack, .int .b 64, [some 3144], [.reg 467, .reg 950]⟩
 
@@ -209,10 +209,12 @@ theorem arrL_valueOf_off {d d' : Control.D} {r : Nat}
   rw [arrL_lookup_off h1, arrL_lookup_off h2, arrL_lookup_off h3, arrL_lookup_off h4]
 
 /-- The registers the set-up leaves alone (and the epilogue entry's), of the control table. -/
+@[expose]
 def arrLKeep : List Nat :=
   [459, 460, 463, 465, 469, 471, 472, 2991, 2992, 2993, 2994, 2995, 2996, 2997, 2998, 2999, 3001]
 
 /-- The positions the set-up's two arms cross (the epilogue's masked moves included). -/
+@[expose]
 def arrLS : List Nat := List.range' 201 55 ++ [1150, 1151, 1152, 1153]
 
 /-- The registers `arrLKeep` have the same value before and after the set-up. -/

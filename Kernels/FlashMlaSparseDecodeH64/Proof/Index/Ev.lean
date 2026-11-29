@@ -8,7 +8,7 @@ public import Lemmas.Flow.Step.ShapeRegs
 public import Lemmas.Flow.Step.ShapeAsync
 public import Lemmas.Flow.UbFree
 
-@[expose] public section
+public section
 
 /-! # The index warp's events by state: the table
 
@@ -39,10 +39,12 @@ abbrev byteW (L : Launch) (g : Nat) (c : IxCtl) : BitVec 64 :=
   add32 (ixSlotB L c.slot) (shru (ixLane L g) 2)
 
 /-- A `.nc` load, or undefined behaviour. -/
+@[expose]
 def NcEv (e : Event) : Prop := (∃ a bs, e.kind = .nc a bs) ∨ ∃ f, e.kind = .ub f
 
 /-- A `.nc` read of element `el` (4 bytes) of the access at the global word `x`, or undefined
 behaviour. -/
+@[expose]
 def NcAt (x : BitVec 64) (el : Nat) (e : Event) : Prop :=
   (∃ a bs, e.kind = .nc a bs ∧
     a.loc = (⟨.global, 0, (truncBits 64 x + BitVec.ofInt 64 0).toNat⟩ : Loc).at (4 * el) ∧
@@ -51,19 +53,23 @@ def NcAt (x : BitVec 64) (el : Nat) (e : Event) : Prop :=
 attribute [simp] NcAt
 
 /-- A poll of the word `x` with the parity of the word `q`, or undefined behaviour. -/
+@[expose]
 def PollEv (L : Launch) (g : Nat) (x q : BitVec 64) (e : Event) : Prop :=
   (∃ ok, e.kind = .wait (smLoc L g x 0) ((truncBits 32 q).toNat % 2) ok true .cta) ∨
     ∃ f, e.kind = .ub f
 
 /-- A butterfly shuffle, or undefined behaviour. -/
+@[expose]
 def ShflEv (e : Event) : Prop :=
   (∃ a b c r ok, e.kind = .shfl .bfly a b c r ok) ∨ ∃ f, e.kind = .ub f
 
 /-- An `n`-byte write at `j` bytes above the word `x` plus `off`, or undefined behaviour. -/
+@[expose]
 def StoreEv (L : Launch) (g : Nat) (x : BitVec 64) (off : Int) (j n : Nat) (e : Event) : Prop :=
   (∃ a bs, e.kind = .wr a bs ∧ a.loc = (smLoc L g x off).at j ∧ a.size = n) ∨ ∃ f, e.kind = .ub f
 
 /-- The event kind of each site. -/
+@[expose]
 def EvK (P : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .lenA | .lenB => NcEv e
@@ -80,6 +86,7 @@ def EvK (P : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   | .exit => e.kind = .exit
 
 /-- **The event-shape table of the index warp**: the site's pc and kind. -/
+@[expose]
 def Ev (P : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   e.pc = d.site.pc ∧ EvK P L g d e
 

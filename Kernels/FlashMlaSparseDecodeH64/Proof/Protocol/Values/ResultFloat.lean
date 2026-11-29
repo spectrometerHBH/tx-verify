@@ -16,7 +16,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaResults
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaSum
 import Lemmas.Tcgen05.ValuesByTcOrder
 
-@[expose] public section
+public section
 
 /-! # A done MMA's result is a number
 
@@ -33,6 +33,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- **The results of a done MMA read as numbers**: the claim of `result_float` at one event. -/
+@[expose]
 def RfClaim (L : Launch) (X : Execution) (w : EvId) : Prop :=
   ∀ cell old, X.async.mmaDone w = true → TcMma.Result L Assumptions.all X w cell old →
     ∃ r : ℝ, valFloat .f32 old = .ok r

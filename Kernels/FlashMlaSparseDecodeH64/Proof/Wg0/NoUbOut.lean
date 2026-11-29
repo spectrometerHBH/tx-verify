@@ -5,12 +5,16 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.NoUbMem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.Stage
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Addr
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Lemmas.Flow.Step.GenericShared
 import Lemmas.Flow.UbStop
 import Lemmas.Flow.TmplOkMore
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's states fire no undefined behaviour: the staging stores, the rescale stores,
 the vote, the output
@@ -322,6 +326,7 @@ theorem noUbAt_ost2 (hp : Pre P L m) (hg : g < L.threads ∧ g / L.block < L.gri
 /-! ### The rescale arm's stores -/
 
 /-- What a Tensor Memory store's payload needs: its sources hold 4-byte values. -/
+@[expose]
 def PayTc (t : TState) (ins : Instr) : Prop :=
   ∀ ta ss sh, ins.op = .tcSt ta ss sh → ∀ r, Opnd.reg r ∈ ss →
     ∃ v, t.regs r = some v ∧ v.bytes = 4
@@ -397,6 +402,7 @@ theorem warpSize_eq (hp : Pre P L m) : warpSize L g = 32 := by
   omega
 
 /-- What the vote's payload needs: its predicate register holds a predicate. -/
+@[expose]
 def PayVote (t : TState) (ins : Instr) : Prop :=
   ∀ wi, ins.op = .warp wi → ∀ r, Opnd.reg r ∈ wi.srcs → ∃ p, t.regs r = some (.pred p)
 

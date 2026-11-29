@@ -7,10 +7,13 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Ev
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Ev
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Ev
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.Stage
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Lemmas.Flow.Step.ShapeClasses
 import Lemmas.Flow.Step.ElectFull
 import Lemmas.Flow.Step.ShapeNc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
 
 public section
 -- Merged from CollElect.lean
@@ -135,7 +138,7 @@ end
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Tma
 end
 
-@[expose] public section
+public section
 -- Merged from CollElectW0.lean
 /-! # Warpgroup 0's elections wait with the full mask (`w0_elect_tmpl`) -/
 

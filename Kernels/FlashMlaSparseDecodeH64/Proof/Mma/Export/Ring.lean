@@ -137,12 +137,12 @@ private theorem mma_step {Q : Nat → Prop}
       simp only at hb
       subst hb
       exact hR
-    rw [hrd (by rw [hb]; decide) (by rw [hb]; decide)] at hc
+    rw [hrd (by rw [hb]; intro h; cases h) (by rw [hb]; intro h; cases h)] at hc
     exact (hend i hi fun c h1 _ => hc c h1).elim
   by_cases hx : d.site = .exit
   · have hc := mma_exit_counts hp hX hFw he0 hu0 hr0 hki hσ hx
       (noUbG hnu i) (noUbM hnu i)
-    rw [hrd (by rw [hx]; decide) (by rw [hx]; decide)] at hc
+    rw [hrd (by rw [hx]; intro h; cases h) (by rw [hx]; intro h; cases h)] at hc
     refine (hend i hi fun c h1 h2 => ?_).elim
     rw [hc c h1]
     simp [Mma.cntAt, h2]

@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumChain
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumP
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Trace
 
-@[expose] public section
+public section
 
 /-! # The words of a valid block as extended reals
 
@@ -25,6 +25,7 @@ theorem w0F_of_valFloat {v : Value} {r : ℝ} (h : valFloat .f32 v = .ok r) : w0
   simp [w0F, h, Except.toOption]
 
 /-- The masked high word of column `c` as an extended real. -/
+@[expose]
 def w0A (w : W0Words) (c : Nat) : EReal :=
   if w0Bit w.mw c then ((w0F (w.hi.getD c (.pred false)) : ℝ) : EReal) else ⊥
 

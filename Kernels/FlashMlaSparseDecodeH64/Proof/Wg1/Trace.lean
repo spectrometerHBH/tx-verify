@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Core
 
-@[expose] public section
+public section
 -- Merged from RefNext.lean
 /-! # The head's reference invariant is kept by every step
 
@@ -61,7 +61,7 @@ theorem hrefNext (hp : Pre P L m) {s s' : Site} {e : Event} {sh : Nat} (hR : HRe
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg1
 end
 
-@[expose] public section
+public section
 -- Merged from Measure.lean
 /-! # Warpgroup 1's termination measures
 
@@ -73,9 +73,11 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg1
 open PTX
 
 /-- **The head's measure.** -/
+@[expose]
 def measure (s : Site) : Nat := time s
 
 /-- **The idle code's measure.** -/
+@[expose]
 def imeasure (s : IdleSite) : Nat := itime s
 
 /-- **Every head transition raises the measure.** -/

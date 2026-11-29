@@ -8,7 +8,7 @@ public import Lemmas.Flow.NotTensor
 public import Lemmas.Flow.NotTensorPrefetch
 public import Lemmas.Protocol.Region
 
-@[expose] public section
+public section
 
 /-! # The asynchronous accessors of shared memory, from the code
 

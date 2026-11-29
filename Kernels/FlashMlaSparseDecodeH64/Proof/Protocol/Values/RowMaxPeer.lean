@@ -20,7 +20,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Ord
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Sync9
 import Lemmas.Protocol.ClusterTrace
 
-@[expose] public section
+public section
 
 /-! # The partner lane's row-maximum store
 
@@ -38,11 +38,13 @@ variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 /-- **Below an event**: the events of lane `h` before the event `(g, k)` in the tcgen05 order are no
 undefined behaviour and have a valid prefix of warpgroup 0's trace through them (what the
 induction on that order gives). -/
+@[expose]
 def W0Below (P : Params) (L : Launch) (X : Execution) (h g k : Nat) : Prop :=
   ∀ j e, X.get (h, j) = some e → Relation.TransGen (TcMma.TcStep L X) (h, j) (g, k) →
     W0Valid P.scale ((X.tr h).take (j + 1)) ∧ ∀ u, e.kind ≠ .ub u
 
 /-- The partner lane of `g`: the lane `tid ^ 64` of its CTA. -/
+@[expose]
 def w0Partner (L : Launch) (g : Nat) : Nat := g - g % L.block + ((g % L.block) ^^^ 64)
 
 theorem w0Partner_facts (hp : Pre P L m) {g : Nat} (hw : warp L g < 4) (hg : g < L.threads) :

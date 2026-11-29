@@ -25,7 +25,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The words an index lane receives are its partners' validity bits
 
@@ -170,6 +170,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- **The tests of a state in the main cache's blocks.** -/
+@[expose]
 def MainOk (P : Params) (L : Launch) (g : Nat) (d : Index.D) (b : Nat) : Prop :=
   b < FlashMlaSparseDecodeH64.numOrigBlocks (P.topkLen (ctaidY L g)) ∧
     (okM0 d.c = true ↔ slotValid P (ctaidY L g) (ctaidX L g) false
@@ -178,6 +179,7 @@ def MainOk (P : Params) (L : Launch) (g : Nat) (d : Index.D) (b : Nat) : Prop :=
       (64 * b + Index.lane2 L g + 1))
 
 /-- **The tests of a state in the extra cache's blocks.** -/
+@[expose]
 def ExtraOk (P : Params) (L : Launch) (g : Nat) (d : Index.D) (b : Nat) : Prop :=
   FlashMlaSparseDecodeH64.numOrigBlocks (P.topkLen (ctaidY L g)) ≤ b ∧
     (okE0 d.c = true ↔ slotValid P (ctaidY L g) (ctaidX L g) true
@@ -295,6 +297,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The validity of the slot of lane `y`'s position `e` in block `b`. -/
+@[expose]
 def vbit (P : Params) (L : Launch) (y b e : Nat) : Bool :=
   if b < FlashMlaSparseDecodeH64.numOrigBlocks (P.topkLen (ctaidY L y)) then
     decide (slotValid P (ctaidY L y) (ctaidX L y) false (64 * b + Index.lane2 L y + e))

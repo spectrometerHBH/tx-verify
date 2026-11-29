@@ -20,7 +20,7 @@ public import Lemmas.Flow.Roles
 public import Lemmas.Tmem.PairProtocol
 public import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The roles of the FlashMLA kernel and the thread machine glued from them
 
@@ -94,25 +94,34 @@ events the launch reaches (`idleFirst`, `Lib/Idle.lean`). -/
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Sites
 open PTX PTX.Flow
 
+@[expose]
 def startup : RoleDecl := ⟨[(0, 104), (1842, 1843), (2606, 2607)], [103, 1842, 2606]⟩
 
+@[expose]
 def wg0 : RoleDecl := ⟨[(103, 1842), (3611, 3612)], [3611]⟩
 
+@[expose]
 def wg1Head : RoleDecl :=
   ⟨[(1842, 1851), (2162, 2163), (2332, 2333), (2587, 2588)], [1850, 2162, 2332, 2587]⟩
 
+@[expose]
 def mma : RoleDecl :=
   ⟨[(1850, 2163), (2332, 2333), (2587, 2588), (3611, 3612)], [2162, 2332, 2587, 3611]⟩
 
+@[expose]
 def tma : RoleDecl := ⟨[(2162, 2333), (2587, 2588), (3611, 3612)], [2332, 2587, 3611]⟩
 
+@[expose]
 def index : RoleDecl := ⟨[(2332, 2588), (3611, 3612)], [2587, 3611]⟩
 
+@[expose]
 def wg1Idle : RoleDecl := ⟨[(2587, 2606), (3611, 3612)], [3611]⟩
 
+@[expose]
 def dequant : RoleDecl := ⟨[(2606, 3612)], [3611]⟩
 
 /-- All fragments. -/
+@[expose]
 def all : List RoleDecl := [startup, wg0, wg1Head, mma, tma, index, wg1Idle, dequant]
 
 /-- **Every region is closed up to its exits.** -/
@@ -148,9 +157,11 @@ inductive RoleName where
   deriving DecidableEq, Repr
 
 /-- The roles. -/
+@[expose]
 def RoleName.all : List RoleName := [.startup, .wg1, .index, .tma, .mma, .dequant, .wg0]
 
 /-- The regions of each role's code (`Common/Sites.lean`). -/
+@[expose]
 def RoleName.decls : RoleName → List RoleDecl
   | .startup => [Sites.startup]
   | .wg1 => [Sites.wg1Head, Sites.wg1Idle]
@@ -164,6 +175,7 @@ def RoleName.decls : RoleName → List RoleDecl
 and 5, whether the lane won its warp's election: warps 0–3 run warpgroup 0, the elected lane of
 warp 4 the MMA code and of warp 5 the TMA code, warp 7 the index code, warps 8–11 warpgroup 2,
 and warp 6 and the other lanes of warps 4 and 5 the idle code of warpgroup 1. -/
+@[expose]
 def roleOfWarp (w : Nat) (elected : Bool) : RoleName :=
   if w < 4 then .wg0
   else if w = 4 then (if elected then .mma else .wg1)
@@ -173,6 +185,7 @@ def roleOfWarp (w : Nat) (elected : Bool) : RoleName :=
   else .dequant
 
 /-- The role of thread `g` after the startup. -/
+@[expose]
 def roleOf (L : Launch) (g : Nat) (elected : Bool) : RoleName := roleOfWarp (warpOf L g) elected
 
 /-! ### Entries -/
@@ -185,6 +198,7 @@ inductive Entry where
   deriving DecidableEq, Repr
 
 /-- The first pc of an entry: its warpgroup's `setmaxnreg`. -/
+@[expose]
 def Entry.pc : Entry → Nat
   | .wg0 => 103
   | .wg1 => 1842
@@ -201,6 +215,7 @@ inductive SubEntry where
 /-- The first pc of a sub-entry: the sub-role's first event instruction (the head walks the
 local prefix before it). The idle code's and the index warp's depend on the launch
 (`idleFirst`, `ixFirst`). -/
+@[expose]
 def SubEntry.pc (P : Params) (L : Launch) (g : Nat) : SubEntry → Nat
   | .mma => 1853
   | .tma => 2165
@@ -211,11 +226,12 @@ def SubEntry.pc (P : Params) (L : Launch) (g : Nat) : SubEntry → Nat
 and TMA warps, the index warp, and warpgroups 0 and 2 are real) -/
 
 /-- **Slot `Startup`**: the startup's fragment. -/
-@[reducible] def startupCode (_P : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def startupCode (_P : Params) (L : Launch) (g : Nat) :
     Code kernel Assumptions.all L g :=
   Startup.code L g
 
 /-- **Slot `Startup`**: the startup's exit states and the entry each passes to. -/
+@[expose]
 def startupEnter (_P : Params) (L : Launch) (g : Nat) :
     (startupCode _P L g).D → Option Entry :=
   fun d => (Startup.exitOf d).map fun
@@ -226,22 +242,23 @@ def startupEnter (_P : Params) (L : Launch) (g : Nat) :
 /-- **Slot `Wg0`**: warpgroup 0's fragment, entered with the warp word `w`: the word the
 startup's second shuffle recorded, which the gate `sel` checks to be the launch's (`warpW L g`),
 so `frag` passes `warpW L g`: warpgroup 0's control machine (`Wg0/Control/Machine.lean`). -/
-@[reducible] def wg0Code (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
+@[expose, reducible] def wg0Code (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
     Code kernel Assumptions.all L g :=
   Wg0.Control.code P L g w
 
 /-- **Slot `Dequant`**: warpgroup 2's fragment (`Dequant/Control/Machine.lean`), entered with
 the warp word `w` (as `wg0Code`). -/
-@[reducible] def dequantCode (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
+@[expose, reducible] def dequantCode (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
     Code kernel Assumptions.all L g :=
   Dequant.Control.code P L g w
 
 /-- **Slot `Wg1`**: warpgroup 1's head (the dispatch on the warp index). -/
-@[reducible] def wg1HeadCode (P : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def wg1HeadCode (P : Params) (L : Launch) (g : Nat) :
     Code kernel Assumptions.all L g :=
   Wg1.code P L g
 
 /-- **Slot `Wg1`**: the head's exit states and the sub-entry each passes to. -/
+@[expose]
 def wg1Enter (P : Params) (L : Launch) (g : Nat) :
     (wg1HeadCode P L g).D → Option SubEntry :=
   fun d => (Wg1.exitOf d).map fun
@@ -251,32 +268,32 @@ def wg1Enter (P : Params) (L : Launch) (g : Nat) :
     | .idle => .idle
 
 /-- **Slot `Wg1`**: the idle code. -/
-@[reducible] def idleCode (P : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def idleCode (P : Params) (L : Launch) (g : Nat) :
     Code kernel Assumptions.all L g :=
   Wg1.idle P L g
 
 /-- **Slot `Mma`**: the MMA warp's fragment (`Mma/Machine.lean`), from its election at pc 1853:
 the head runs the three moves at 1850–1852 before it. -/
-@[reducible] def mmaCode (P : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def mmaCode (P : Params) (L : Launch) (g : Nat) :
     Code kernel Assumptions.all L g :=
   Mma.code P L g
 
 /-- **Slot `Tma`**: the TMA warp's fragment (`Tma/Machine.lean`), from its election at pc 2165:
 the head runs the three moves at 2162–2164 before it. -/
-@[reducible] def tmaCode (P : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def tmaCode (P : Params) (L : Launch) (g : Nat) :
     Code kernel Assumptions.all L g :=
   Tma.code P L g
 
 /-- **Slot `Index`**: the index warp's fragment (`Index/Machine.lean`), from its first event
 `ixFirst`: the head walks the parameter prefix (pcs 2332–2359) before it. -/
-@[reducible] def indexCode (P : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def indexCode (P : Params) (L : Launch) (g : Nat) :
     Code kernel Assumptions.all L g :=
   Index.code P L g
 
 /-! ### The glue -/
 
 /-- The sub-roles of warpgroup 1. -/
-@[reducible] def subFrag (P : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def subFrag (P : Params) (L : Launch) (g : Nat) :
     SubEntry → Code kernel Assumptions.all L g
   | .mma => mmaCode P L g
   | .tma => tmaCode P L g
@@ -286,6 +303,7 @@ the head runs the three moves at 2162–2164 before it. -/
 /-- The launch's warp for each sub-role: the head's word (the warp index lane 0 sent) is `4` at
 the MMA exit, `5` at the TMA exit and `7` for the index code; the idle exit is reached on any
 other word of warpgroup 1 (warp 6) or by a lane of warp 4 or 5 that lost its election. -/
+@[expose]
 def subOk (L : Launch) (g : Nat) : SubEntry → Bool
   | .mma => warpOf L g == 4
   | .tma => warpOf L g == 5
@@ -295,6 +313,7 @@ def subOk (L : Launch) (g : Nat) : SubEntry → Bool
 /-- The gates of warpgroup 1's dispatch: the sub-role each exit state enters, when the launch's
 warp is the one the head's word selected (`subOk`). In an execution the gate passes: the head's
 shuffle returns the launch's warp word (`Common/Recv.lean`). -/
+@[expose]
 def subSel (P : Params) (L : Launch) (g : Nat) :
     SubEntry → (wg1HeadCode P L g).D → Option SubEntry :=
   fun r _ => if subOk L g r then some r else none
@@ -302,20 +321,25 @@ def subSel (P : Params) (L : Launch) (g : Nat) :
 /-- The returns to the head: an MMA or TMA lane that lost its election, at the idle code's first
 event (`Mma.Site.leave (idleFirst P L g)`, `Tma.Site.leave …`), enters the idle code through the
 head's idle exit. -/
+@[expose]
 def subBack (P : Params) (L : Launch) (g : Nat) :
     (i : SubEntry) → (subFrag P L g i).D → Option (wg1HeadCode P L g).D
-  | .mma => fun d => if d.site = .leave (idleFirst P L g) then some Wg1.Site.idle else none
-  | .tma => fun d => if d.site = .leave (idleFirst P L g) then some Wg1.Site.idle else none
+  | .mma => fun d => match d.site with
+    | .leave p => if p = idleFirst P L g then some Wg1.Site.idle else none
+    | _ => none
+  | .tma => fun d => match d.site with
+    | .leave p => if p = idleFirst P L g then some Wg1.Site.idle else none
+    | _ => none
   | _ => fun _ => none
 
 /-- **Warpgroup 1**: its head, then the sub-role its exit selects. -/
-@[reducible] def wg1Code (P : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def wg1Code (P : Params) (L : Launch) (g : Nat) :
     Code kernel Assumptions.all L g :=
   Code.roleLoop (wg1HeadCode P L g) (subFrag P L g) (SubEntry.pc P L g) (wg1Enter P L g)
     (subSel P L g) (subBack P L g)
 
 /-- The fragment of each entry of the startup's dispatch. -/
-@[reducible] def frag (P : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def frag (P : Params) (L : Launch) (g : Nat) :
     Entry → Code kernel Assumptions.all L g
   | .wg0 => wg0Code P L g (warpW L g)
   | .wg1 => wg1Code P L g
@@ -325,6 +349,7 @@ def subBack (P : Params) (L : Launch) (g : Nat) :
 the startup's shuffles recorded are the launch's (`wgW`, `warpW`); the fragments are entered with
 the launch's warp word. In an execution the gate passes (`Common/Recv.lean`): a shuffle returns
 the word its source lane sent. -/
+@[expose]
 def sel (P : Params) (L : Launch) (g : Nat) :
     Entry → (startupCode P L g).D → Option Entry :=
   fun r d => if d.x1 = wgW L g ∧ d.x2 = warpW L g then some r else none
@@ -357,6 +382,7 @@ inductive Cls where
   deriving DecidableEq, Repr
 
 /-- The events of each class. -/
+@[expose]
 def cls : Cls → Event → Bool
   | .all => fun _ => true
   | .shfl => Execution.isShfl
@@ -372,7 +398,7 @@ def cls : Cls → Event → Bool
 
 /-- **The thread machine**: the startup, then the role its exit selects (or a stub), with the
 ghost ledger. -/
-@[reducible] def thread (P : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def thread (P : Params) (L : Launch) (g : Nat) :
     Code kernel Assumptions.all L g :=
   Code.roleThread (startupCode P L g) (frag P L g) Entry.pc (startupEnter P L g) (sel P L g) cls
 

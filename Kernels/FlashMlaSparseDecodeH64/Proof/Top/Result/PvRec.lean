@@ -25,7 +25,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Rescale
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.RldRst
 
-@[expose] public section
+public section
 
 /-! # One block of the accumulator recursion
 
@@ -288,6 +288,7 @@ open PTX PTX.Flow MbarRow
 variable {P : Params} {L : Launch} {mem0 : Mem0}
 
 /-- The maximum lane `g` carries after `n` blocks. -/
+@[expose]
 noncomputable def carryM (P : Params) (X : Execution) (g n : Nat) : ℝ :=
   (w0Carry P.scale ((w0Fin (X.tr g)).1.take n)).1
 

@@ -2,9 +2,9 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.StrictF
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part002
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's strict segment after the sink's load
 

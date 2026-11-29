@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.GenRules
 public import Lemmas.Flow.OutCoreRules
 
-@[expose] public section
+public section
 
 /-! # The peer pack's shifts and merges as run items, and the stretch's moves
 
@@ -90,11 +90,13 @@ theorem rule_pack {d a b : Nat} (pc : Nat) (hp : 394 ≤ pc ∧ pc < 477 := by d
 /-! ### The shifts -/
 
 /-- `shl.b64 d, a, 32`. -/
+@[expose]
 def upOp (d : Nat) (s : List Nat) : Op :=
   .int ⟨.shl, .int .b 64, false, [some d], [.reg (s.getD 0 0), .imm 32]⟩
 
 /-- What the pack's shift writes: a score half paired with the zero word moves to the high half;
 otherwise Core's value. -/
+@[expose]
 def upperE (d : Nat) (s : List Nat) : List Value → Exec Value
   | [.pair x z] => if z = Assumptions.peerPackZero ∧ halfB x = true then
       .ok (.pair Assumptions.peerPackZero x) else coreF (upOp d s) s [.pair x z]
@@ -131,17 +133,20 @@ theorem rule_upper {d a : Nat} (pc : Nat) (hp : Assumptions.peerPack pc = some (
 /-! ### The merges -/
 
 /-- `or.b64 d, x, y`. -/
+@[expose]
 def mgOp (d : Nat) (s : List Nat) : Op :=
   .int ⟨.or, .int .b 64, false, [some d], [.reg (s.getD 0 0), .reg (s.getD 1 0)]⟩
 
 /-- The pack's step of a merge with sources `s`: the high pair first when its register is the
 smaller. -/
+@[expose]
 def mergeStep (d : Nat) (s : List Nat) : Assumptions.PeerPack :=
   if s.getD 0 0 < s.getD 1 0 then .merge d (s.getD 1 0) (s.getD 0 0) true
   else .merge d (s.getD 0 0) (s.getD 1 0) false
 
 /-- The merged pair of a low pair `l` and a high pair `h`, if both carry a score half beside the
 zero word. -/
+@[expose]
 def mergeOf (l h : Value) : Option Value :=
   match l, h with
   | .pair lo zl, .pair zh hi =>
@@ -150,6 +155,7 @@ def mergeOf (l h : Value) : Option Value :=
   | _, _ => none
 
 /-- What the pack's merge writes: the merged pair, else Core's value. -/
+@[expose]
 def mergeE (d : Nat) (s : List Nat) : List Value → Exec Value
   | [va, vb] =>
     let r := if s.getD 0 0 < s.getD 1 0 then mergeOf vb va else mergeOf va vb

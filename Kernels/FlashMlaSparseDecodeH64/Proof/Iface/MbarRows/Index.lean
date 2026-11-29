@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 
-@[expose] public section
+public section
 
 /-! # The index warp's mbarrier row
 
@@ -25,6 +25,7 @@ noncomputable section
 namespace MbarRow
 
 /-- Thread `g` is in warp 7 and `pc` is in the index code. -/
+@[expose]
 def IndexAt (L : Launch) (g pc : Nat) : Prop := warp L g = 7 ∧ 2332 ≤ pc ∧ pc < 2587
 
 /-- **The mbarrier uses of an index lane**, event `e` of lane `g` at index `k` on `l`. -/
@@ -37,6 +38,7 @@ inductive IndexUse (L : Launch) (X : Execution) (g k : Nat) (e : Event) (l : Loc
       (hk : Arrive e l 0)
 
 /-- The index code's mbarrier sites. -/
+@[expose]
 def indexSites : List (Nat × Shape) :=
   [(2446, .wait), (2476, .arrive (some 0)), (2534, .wait), (2565, .arrive (some 0))]
 
@@ -47,6 +49,7 @@ end MbarRow
 
 /-- **Row `MbarRow.Index`**: every event of a warp-7 lane at a pc of the index code that names
 an mbarrier is one of `IndexUse`. -/
+@[expose]
 def MbarRow.Index (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event} {l : Loc}, g < L.threads → X.get (g, k) = some e →
     IndexAt L g e.pc → Frame.MbarOf e l → IndexUse L X g k e l

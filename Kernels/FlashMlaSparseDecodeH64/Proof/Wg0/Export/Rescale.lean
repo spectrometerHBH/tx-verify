@@ -26,7 +26,7 @@ import Lemmas.Flow.RoleStep
 import Lemmas.Kernel.FrameU
 import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 
 /-! # What warpgroup 0's rescale stores write
 
@@ -47,6 +47,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- Chunk `c`'s store: 64 source registers, from `1264 + 129 c`. -/
+@[expose]
 def rstOk (c : Nat) : Bool :=
   match (kernel.code[[814, 915, 1016, 1117].getD c 0]?).map (·.op) with
   | some (PTX.Op.tcSt _ ss TcShape.s32x32b) =>
@@ -65,6 +66,7 @@ theorem code_tcSt_pcs : (kernel.code.zip (List.range kernel.code.length)).all (f
   decide +kernel
 
 /-- Chunk `c`'s load: 64 destination registers, unreduced. -/
+@[expose]
 def rldOk (c : Nat) : Bool :=
   match (kernel.code[[716, 817, 918, 1019].getD c 0]?).map (·.op) with
   | some (PTX.Op.tcLd ds _ TcShape.s32x32b none) => ds.length == 64

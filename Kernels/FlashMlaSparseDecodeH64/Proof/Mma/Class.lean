@@ -5,9 +5,11 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Ev
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Objs
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.RefStep
 public import Lemmas.Kernel.Progress.WaitSite
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's events by pc class
 
@@ -65,9 +67,11 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {g : Nat} {e : Event}
 
 /-- The stage of a block. -/
+@[expose]
 def stage (r : Nat) : Fin 2 := ⟨r % 2, Nat.mod_lt _ (by decide)⟩
 
 /-- The pc classes of the role's events. -/
+@[expose]
 def PcClass (L : Launch) (g : Nat) (e : Event) : Prop :=
   (e.pc = 1931 ∧ ∃ ok, e.kind = .wait (MbarRow.loc L g .qTma) 0 ok true .cta) ∨
     (e.pc = 1983 ∧ ∃ ok, e.kind = .wait (MbarRow.loc L g .qUtccp) 0 ok true .cta) ∨

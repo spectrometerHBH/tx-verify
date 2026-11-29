@@ -15,7 +15,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Grid
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticCommit
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Lse
 
-@[expose] public section
+public section
 
 /-! # The accesses outside shared memory, by kind
 
@@ -31,10 +31,12 @@ open PTX
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- A byte of the output tensor. -/
+@[expose]
 def OutByte (P : Params) (l : Loc) : Prop :=
   l.space = .global ∧ l.cta = 0 ∧ P.outBase ≤ l.addr ∧ l.addr < P.outBase + tensorBytes P
 
 /-- A byte of the LSE output. -/
+@[expose]
 def LseByte (P : Params) (l : Loc) : Prop :=
   l.space = .global ∧ l.cta = 0 ∧ P.lseBase ≤ l.addr ∧ l.addr < P.lseBase + lseBytes P
 

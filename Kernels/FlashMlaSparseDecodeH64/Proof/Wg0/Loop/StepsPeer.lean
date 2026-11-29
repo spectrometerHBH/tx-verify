@@ -2,13 +2,12 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Loop.Base
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part006
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part007
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part008
 import Lemmas.Flow.IssueNext
 import Lemmas.Flow.StoreU
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's obligations at the peer exchange (pcs 403–572)
 

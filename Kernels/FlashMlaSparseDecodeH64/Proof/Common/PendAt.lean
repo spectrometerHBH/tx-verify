@@ -5,9 +5,9 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CollKey
 public import Lemmas.Kernel.Frame
 public import Kernels.FlashMlaSparseDecodeH64.Spec
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Roles
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Roles
 
-@[expose] public section
+public section
 
 /-! # A lane at a thread state of a class
 
@@ -24,13 +24,15 @@ noncomputable section
 
 /-- **The lane's machine is at a warp collective with a static part** after the lane's whole
 trace. -/
-@[no_expose] def PendAtColl (P : Params) (L : Launch) (X : Execution) (g : Nat) : Prop :=
+@[expose]
+def PendAtColl (P : Params) (L : Launch) (X : Execution) (g : Nat) : Prop :=
   ∃ σ : (thread P L g).D, Frame.stateAt (thread P L) X g (X.tr g).length = some (some σ) ∧
     ∃ ins, kernel.code[(thread P L g).pc σ]? = some ins ∧ CollIns ins
 
 /-- **The lane's machine is at the instruction at `pc`**, at a state that meets the thread
 machine's invariant, after the lane's whole trace. -/
-@[no_expose] def PendAtPc (P : Params) (L : Launch) (X : Execution) (g pc : Nat) : Prop :=
+@[expose]
+def PendAtPc (P : Params) (L : Launch) (X : Execution) (g pc : Nat) : Prop :=
   ∃ σ : (thread P L g).D, Frame.stateAt (thread P L) X g (X.tr g).length = some (some σ) ∧
     (thread P L g).inv σ ∧ (thread P L g).pc σ = pc
 

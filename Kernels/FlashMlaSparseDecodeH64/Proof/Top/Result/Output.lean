@@ -41,7 +41,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.SinkRd
 import Lemmas.Flow.OutKinds
 import Lemmas.Tcgen05.AccumulateStored
 
-@[expose] public section
+public section
 
 /-! # The stored output values and the untouched global bytes
 
@@ -445,11 +445,13 @@ open PTX
 variable {P : Params} {L : Launch} {mem0 : Mem0}
 
 /-- The first conjunct of `Post`: element `(e, q, h, d)` of O is `attn`. -/
+@[expose]
 def Res.OutValues (P : Params) (mf : FinalMem) : Prop :=
   ∀ e < P.b, ∀ q < P.s_q, ∀ h < 64, ∀ d < 512,
     memFloat .bf16 mf (oLoc P e q h d) = .ok (attn P e q h d)
 
 /-- The fourth conjunct of `Post`: every global byte outside O and LSE is preserved. -/
+@[expose]
 def Res.OutFrame (P : Params) (mem0 : Mem0) (mf : FinalMem) : Prop :=
   ∀ l, l.space = .global →
     ¬ (P.outBase ≤ l.addr ∧ l.addr < P.outBase + tensorBytes P) →

@@ -15,7 +15,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.VmBlk
 import Lemmas.Order.ReadLast
 import Lemmas.Protocol.UnitHandoff
 
-@[expose] public section
+public section
 
 /-! # The word a validity read returns is the index lanes' bytes
 
@@ -227,6 +227,7 @@ variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The validity of the slot of byte place `o`, bit `c` of block `r`: the main cache's below the
 main cache's blocks, the extra cache's from them on. -/
+@[expose]
 def maskBit (P : Params) (L : Launch) (g r o c : Nat) : Prop :=
   if r < FlashMlaSparseDecodeH64.numOrigBlocks (P.topkLen (ctaidY L g)) then
     slotValid P (ctaidY L g) (ctaidX L g) false (64 * r + 8 * o + c)

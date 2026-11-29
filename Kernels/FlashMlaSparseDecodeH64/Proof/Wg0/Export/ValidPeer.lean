@@ -11,7 +11,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.TraceBase
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PldEl
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 
-@[expose] public section
+public section
 
 /-! # A peer read keeps warpgroup 0's early words valid
 
@@ -109,6 +109,7 @@ theorem w0Peer_second_ok {seg : List Event} {k0 : Nat} {x : Event} {a0 a1 : Acc}
 
 
 /-- A block's words with the pair `k0` replaced. -/
+@[expose]
 def W0Words.setPw (w : W0Words) (k0 : Nat) (p : Value × Value) : W0Words :=
   { w with pw := fun k => if k = k0 then p else w.pw k }
 

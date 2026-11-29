@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefNext
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Slots
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's local time
 
@@ -28,9 +28,11 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- A block's events before a site. -/
+@[expose]
 def Site.idx (s : Site) : Nat := s.stage + s.rdN + s.gN
 
 /-- The prologue's order (a loop site at its block place). -/
+@[expose]
 def Site.ord : Site → Nat
   | .elect => 0
   | .loadTopk | .leave _ => 1
@@ -40,10 +42,12 @@ def Site.ord : Site → Nat
   | s => 5 + s.idx
 
 /-- The local place of the CTA barrier: glued `endSlot`. -/
+@[expose]
 def endPlace : Nat := endSlot - tmaOrg
 
 /-- **The place of a state** in the role's order: a prologue site at its order, a loop site at
 its block's place, the barrier and the exit after the last block. -/
+@[expose]
 def place (d : D) : Nat :=
   match d.site with
   | .outBar => endPlace
@@ -51,9 +55,11 @@ def place (d : D) : Nat :=
   | s => if s.inLoop then tmaBlk0 + stride * d.cnt.toNat + s.idx else s.ord
 
 /-- **The local time of a state**: its place. -/
+@[expose]
 def time (d : D) : Nat := place d
 
 /-- The largest place: the exit. -/
+@[expose]
 def top : Nat := endPlace + 1
 
 /-- A block's place before its end. -/

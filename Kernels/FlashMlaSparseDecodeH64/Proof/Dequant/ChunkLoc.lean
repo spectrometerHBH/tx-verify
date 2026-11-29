@@ -8,7 +8,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Objs
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantWords
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's lane constants and the chunk store's location
 
@@ -26,10 +26,13 @@ variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 namespace Dequant
 
 /-- `%r58`, `%r59`, `%r60` of the thread index word `x`. -/
+@[expose]
 def f58 (x : BitVec 64) : BitVec 64 :=
   or32 (or32 (andi (shl (shru (andi x 127) 3) 7) 896) (andi (shl x 4) 1024))
     (shl (xor32 (andi (shru (andi x 127) 3) 7) (andi x 7)) 4)
+@[expose]
 def f59 (x : BitVec 64) : BitVec 64 := shl (andi x 7) 3
+@[expose]
 def f60 (x : BitVec 64) : BitVec 64 := mul32 (shru (andi x 127) 3) (i32 576)
 
 theorem lane_tab : ∀ t < 384, (f58 (BitVec.ofNat 64 t)).toNat = dqCol (t % 128) ∧

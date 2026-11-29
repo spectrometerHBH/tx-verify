@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 
-@[expose] public section
+public section
 
 /-! # The kinds of the kernel's mbarrier events
 
@@ -22,6 +22,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {X : Execution}
 
 /-- The five kinds of an mbarrier event. -/
+@[expose]
 def MbarKind (e : Event) (l : Loc) : Prop :=
   (∃ c, e.kind = .mbInit l c) ∨ (∃ tx, MbarRow.Arrive e l tx) ∨ (∃ q, MbarRow.Wait e l q) ∨
     MbarRow.Commit e l ∨ ∃ n, MbarRow.Issue e l n

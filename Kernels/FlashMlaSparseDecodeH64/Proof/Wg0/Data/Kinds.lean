@@ -12,7 +12,7 @@ public import Lemmas.Flow.IssueNext
 public import Lemmas.Flow.ReachSegU
 public import Lemmas.Flow.DataLoadNcV
 
-@[expose] public section
+public section
 
 /-! # The kinds of data steps of warpgroup 0
 
@@ -153,6 +153,7 @@ theorem at_load {t : TState} {p : Nat} {F : List (Nat × Value)} {ds : List Nat}
     ⟨holds_setRegs_off hF hoff, holds_setRegs_zip t ds _ hnd⟩⟩
 
 /-- The sites of the block's chain (the sources of its steps). -/
+@[expose]
 def onChain : Site → Bool
   | .smr | .sink | .lenA | .lenB | .bwait | .arrL | .bar0 | .wv | .wq | .tcfa => true
   | .sld _ _ | .sldw | .tcfb | .vm | .pst _ | .bar1 | .pld _ | .mst | .bar2 | .arrV | .mld => true

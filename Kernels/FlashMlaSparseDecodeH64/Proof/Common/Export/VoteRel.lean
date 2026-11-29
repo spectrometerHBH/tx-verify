@@ -29,7 +29,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.VoteCmp
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticCode
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # A released lane at the vote steps
 
@@ -49,7 +49,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat} {e : Event}
 
 /-- **The kernel's vote facts** for one execution. -/
-@[no_expose] def VoteRel (P : Params) (L : Launch) (m : Mem0) (X : Execution) : Prop :=
+def VoteRel (P : Params) (L : Launch) (m : Mem0) (X : Execution) : Prop :=
   Sched.WarpVoteRel m ⟨thread P L, time P L⟩ X (warpKey L) (VoteAt P L) 578 (2 ^ 32 - 1) .any
 
 /-- A lane's warp is below 4 as its key says. -/

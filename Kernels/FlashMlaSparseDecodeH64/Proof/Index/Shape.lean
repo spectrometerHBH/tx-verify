@@ -9,9 +9,11 @@ public import Lemmas.Flow.Step.Record
 public import Lemmas.Flow.Next
 public import Lemmas.Flow.Step.SegSym
 public import Lemmas.Flow.LoadNcAt
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The index warp's events by state
 

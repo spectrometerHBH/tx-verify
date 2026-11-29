@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.Trace
 
-@[expose] public section
+public section
 
 /-! # Valid data keeps the data machine following
 
@@ -21,6 +21,7 @@ variable {P : Params} {L : Launch} {g : Nat}
 /-! ### Valid data keeps the data machine following -/
 
 /-- A load event of valid data (`DqValid`'s clause). -/
+@[expose]
 def GoodEv (f : Event) : Prop :=
   (∀ r s, r < 4 → s < 8 → f.pc = dqRawPc r s →
       ∃ x, readWord 64 f = some x ∧ ∀ i < 8, byteAt x i ≠ 127 ∧ byteAt x i ≠ 255) ∧

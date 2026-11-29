@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 public import Lemmas.Kernel.GlueStrict
 public import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # Every startup event is its site's event
 

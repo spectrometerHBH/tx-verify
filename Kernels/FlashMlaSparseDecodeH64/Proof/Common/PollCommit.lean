@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 
 /-! # Synchronizing event predicate and prefix no-UB lemma
 
@@ -21,11 +21,13 @@ noncomputable section
 variable {L : Launch} {m : Mem0} {X : Execution} {g : Nat} {f : Event}
 
 /-- A successful poll, a commit, a tensor copy or an mbarrier arrival. -/
+@[expose]
 def PollCommitK (K : Kind) : Prop :=
   (∃ l q a sc, K = .wait l q true a sc) ∨ (∃ s, K = .tc (.commit s)) ∨
     (∃ a s, K = .tensorIssue a s) ∨ ∃ l tx c r sc, K = .arrive l tx c r sc
 
 /-- An event of `PollCommitK`. -/
+@[expose]
 def PollCommit (f : Event) : Prop := PollCommitK f.kind
 
 /-- An exit synchronizes nothing. -/

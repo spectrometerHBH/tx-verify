@@ -4,13 +4,13 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ParamSteps
 public import Lemmas.Flow.Step.SiteCases
-public import Kernels.FlashMlaSparseDecodeH64.Gen.StepStartup
 public import Lemmas.Flow.Step.SiteShape
 public import Lemmas.Flow.Step.ShapeClasses
 public import Lemmas.Flow.Step.ElectFull
 public import Lemmas.Flow.Step.GenericShared
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
 
-@[expose] public section
+public section
 -- Merged from Seg.lean
 /-! # The startup's segment tactic
 
@@ -38,7 +38,7 @@ macro_rules
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
 end
 
-@[expose] public section
+public section
 -- Merged from Shape.lean
 /-! # The startup's events by state
 
@@ -60,6 +60,7 @@ set_option maxRecDepth 100000
 abbrev tmemWordLoc (L : Launch) (g : Nat) : Loc := ⟨.shared, g / L.block, L.sharedBase + 222752⟩
 
 /-- The event-shape table of the startup. -/
+@[expose]
 def Ev (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .sh 0 => ∃ r ok, e.kind = .shfl .idx (w32 (BitVec.ofNat 64 (tidOf L g / 128))) 0 31 r ok
@@ -129,6 +130,7 @@ theorem shapeAt_ld (x1 x2 : BitVec 64) :
   exact h
 
 /-- The address and count registers of initialization `n`. -/
+@[expose]
 def initRegs (n : Fin 23) : Nat × Nat :=
   [(527, 526), (529, 528), (530, 528), (531, 526), (532, 528), (533, 526), (534, 528),
     (535, 526), (536, 528), (537, 526), (538, 528), (539, 526), (540, 528), (541, 526),

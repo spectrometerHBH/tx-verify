@@ -10,7 +10,7 @@ public import Lemmas.Flow.Facts
 public import Lemmas.Flow.Regs
 public import Lemmas.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The registers a role finds at its entry
 
@@ -46,6 +46,7 @@ abbrev r2W (L : Launch) (g : Nat) : BitVec 64 := BitVec.ofNat 64 (ctaidY L g)
 
 /-- **The entry registers**: the launch reads of the ABI prefix and the election masks of
 warpgroup 1's dispatch. -/
+@[expose]
 def entryVals (L : Launch) (g : Nat) : List (Nat × Value) :=
   [(2990, .ptr 64 false (.param (param "1")) 0), (2991, .ptr 64 false (.param (param "0")) 0),
    (459, w32 (BitVec.ofNat 64 (ctaidX L g))), (460, w32 (r2W L g)),
@@ -55,6 +56,7 @@ def entryVals (L : Launch) (g : Nat) : List (Nat × Value) :=
    (661, w32 (i32 0)), (662, w32 (i32 0)), (663, w32 (i32 (-1)))]
 
 /-- The value of an entry register. -/
+@[expose]
 def entryVal (L : Launch) (g : Nat) (r : Nat) : Value :=
   ((entryVals L g).lookup r).getD (b32 0)
 

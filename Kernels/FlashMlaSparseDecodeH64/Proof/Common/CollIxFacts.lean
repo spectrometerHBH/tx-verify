@@ -12,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The collectives of an index lane, by its CTA's blocks
 
@@ -183,10 +183,12 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {x : Nat}
 
 /-- The main loop's block count of CTA `c`. -/
+@[expose]
 def ixM (P : Params) (L : Launch) (c : Nat) : Nat :=
   Index.nMin (lenWA P L c) (lenWB P L c)
 
 /-- **The pc of the index warp's `n`-th collective** in CTA `c`. -/
+@[expose]
 def ixCn (P : Params) (L : Launch) (c n : Nat) : Option Nat :=
   if n < 3 then ([6, 9, 1843] : List Nat)[n]?
   else if (n - 3) / 2 < blocksOf P L c then

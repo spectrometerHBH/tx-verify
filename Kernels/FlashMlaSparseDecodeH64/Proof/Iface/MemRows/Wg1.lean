@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Wg1
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 1's head and idle code: memory classification row
 
@@ -20,6 +20,7 @@ open PTX MbarRow
 noncomputable section
 
 /-- **Row `MemRow.Wg1`**: a memory event of the head or the idle code is a non-coherent read. -/
+@[expose]
 def MemRow.Wg1 (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event}, g < L.threads → X.get (g, k) = some e → Wg1At L g e.pc →
     MemRow.MemEvent e → ∃ a bs, e.kind = .nc a bs

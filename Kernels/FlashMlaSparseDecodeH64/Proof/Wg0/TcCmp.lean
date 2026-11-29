@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.TcOrd
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.BarPlace
 
-@[expose] public section
+public section
 
 /-! # Comparing warpgroup 0's collective counts by place
 

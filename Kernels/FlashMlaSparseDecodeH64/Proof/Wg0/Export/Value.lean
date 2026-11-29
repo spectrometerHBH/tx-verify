@@ -18,13 +18,13 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DataSound
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Pre103
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Ok
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FollowW
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part011
 import Lemmas.Flow.RoleStep
 import Lemmas.Flow.StoreElem
 import Lemmas.Kernel.FrameU
 import Lemmas.Kernel.UbLast
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's softmax statistics against the reference
 
@@ -52,6 +52,7 @@ open PTX PTX.Proof PTX.Flow MbarRow
 noncomputable section
 
 /-- The weight of a column: `2 ^ (sc s)` for a kept column, zero for a dropped one. -/
+@[expose]
 def w0Weight (sc : ℝ) (s : EReal) : ℝ := if s = ⊥ then 0 else (2 : ℝ) ^ (sc * s.toReal)
 
 theorem w0Prob_eq (sc m : ℝ) (s : EReal) : w0Prob sc m s = w0Weight sc s * (2 : ℝ) ^ (-m) := by

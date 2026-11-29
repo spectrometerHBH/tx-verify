@@ -3,10 +3,11 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.WalkHead
 public import Lemmas.Flow.SelpReg
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
-import Kernels.FlashMlaSparseDecodeH64.Gen.StepIndex
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The index warp's stored coordinates and validity bits: the values after the wait
 

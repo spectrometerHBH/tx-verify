@@ -9,7 +9,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.MbarUse.TmaObj
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.MbarUse.UnitObj
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 
-@[expose] public section
+public section
 
 /-! # The raw KV ring's barriers as objects
 
@@ -37,6 +37,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- Dequant lane `b` of CTA `c` (warpgroup 2, threads 256–383). -/
+@[expose]
 def deqLane (L : Launch) (c : Nat) (b : Fin 128) : Nat := c * L.block + 256 + b.val
 
 theorem deqLane_inj (L : Launch) (c : Nat) : Function.Injective (deqLane L c) := by

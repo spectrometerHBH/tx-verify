@@ -10,7 +10,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Index
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Dequant
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Wg0
 
-@[expose] public section
+public section
 
 /-! # The mbarrier classification rows of every role
 
@@ -48,6 +48,7 @@ end MbarRow
 
 /-- **Row `MbarRow.Place`**: an event of a launched lane that names an mbarrier is at a pc of a
 role's code, and the lane is of that role. -/
+@[expose]
 def MbarRow.Place (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event} {l : Loc}, g < L.threads → X.get (g, k) = some e →
     Frame.MbarOf e l →

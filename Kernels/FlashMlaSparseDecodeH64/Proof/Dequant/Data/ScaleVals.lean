@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Numeric.Dequant
 public import Lemmas.Flow.OutCore
 public import Lemmas.Flow.Regs
 
-@[expose] public section
+public section
 
 /-! # The scale bytes of a row
 
@@ -57,6 +57,7 @@ theorem cvt16w_val {d a b : Nat} (hb : b < 256) :
   omega
 
 /-- The sixteen scale bytes of a row, from the four words of its scale load. -/
+@[expose]
 def scWord (w0 w1 w2 w3 : Nat) : Nat := w0 + 256 ^ 4 * (w1 + 256 ^ 4 * (w2 + 256 ^ 4 * w3))
 
 theorem byteAt_high (a b m k : Nat) (ha : a < 256 ^ m) :
@@ -73,6 +74,7 @@ theorem byteAt_low (a b m k : Nat) (hk : k < m) : byteAt (a + 256 ^ m * b) k = b
   rw [e, Nat.add_mul_div_left _ _ (by positivity), Nat.add_mul_mod_self_left]
 
 /-- The halfword facts of the scale registers from `b`, in the code's order. -/
+@[expose]
 def scaleFacts (b sc : Nat) : List (Nat × Value) :=
   [(b, bits16 (byteAt sc 14)), (b + 1, bits16 (byteAt sc 15)),
     (b + 2, bits16 (byteAt sc 12)), (b + 3, bits16 (byteAt sc 13)),

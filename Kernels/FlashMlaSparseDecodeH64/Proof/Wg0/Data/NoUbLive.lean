@@ -8,7 +8,6 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.ValidUpto
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Ref
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.StepCondsOf
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.StrictChain
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DataSound
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.SubWon
@@ -19,8 +18,13 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.SuccRst
 import Lemmas.Flow.NotNc
 import Lemmas.Kernel.FrameU
 import Lemmas.Kernel.StrictSite
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The steps before a live event of warpgroup 0 are strict
 
@@ -52,6 +56,7 @@ noncomputable section
 variable {L : Launch} {g : Nat} {sc : ℝ} {l : List Event} {d : D} {e : Event}
 
 /-- The registers an instruction reads for its payload and its predicate. -/
+@[expose]
 def needsPair (ins : Instr) : List (Nat × Nat) × List Nat := (needsOf ins, predNeeds ins)
 
 theorem needs_pst : ∀ k < 8, (kernel.code[403 + 10 * k]?).map needsPair =

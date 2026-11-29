@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 
-@[expose] public section
+public section
 
 /-! # The MMA lane's issue count: vocabulary
 
@@ -15,6 +15,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 open PTX
 
 /-- An MMA event at a pc of the MMA warp's code. -/
+@[expose]
 def isMmaIssue (e : Event) : Bool :=
   decide (1853 ≤ e.pc ∧ e.pc ≤ 2160) &&
     match e.kind with
@@ -22,6 +23,7 @@ def isMmaIssue (e : Event) : Bool :=
     | _ => false
 
 /-- The number of MMA issues in a prefix of a lane's trace. -/
+@[expose]
 def mmaIssues (xs : List Event) : Nat := xs.countP isMmaIssue
 
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof

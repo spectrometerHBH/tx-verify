@@ -48,7 +48,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.TmaCoord
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.TokenValid
 import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.Core
 
-@[expose] public section
+public section
 -- Merged from W0Hq.lean
 /-! # The step of warpgroup 0's valid trace
 
@@ -145,11 +145,13 @@ noncomputable section
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- At a read of the exchange word the word read is not the default. -/
+@[expose]
 def W0Flag (L : Launch) (X : Execution) (w : EvId) : Prop :=
   warp L w.1 < 4 → ∀ a bs, X.get w = some ⟨572, .rd a bs⟩ →
     (w0Words (w0Fin ((X.tr w.1).take (w.2 + 1))).2).pm ≠ .pred false
 
 /-- **The claim of the trace's induction.** -/
+@[expose]
 def W0Q (P : Params) (L : Launch) (X : Execution) (w : EvId) : Prop :=
   W0Run P L X w ∧ W0Flag L X w
 

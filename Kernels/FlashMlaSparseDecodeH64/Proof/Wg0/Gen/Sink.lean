@@ -5,10 +5,10 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.GenRules2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,20 +17,24 @@ noncomputable section
 
 /-! ## `sk`: pcs 157–157 -/
 
+@[expose]
 def sk_v157 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF (PTX.Flow.mulL true) [(.reg 932), (.f32imm 1069066811)])) [V 932])
 
 /-- The facts at pc 157. -/
+@[expose]
 def sk_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (932, V 932)
 ]
 
 /-- The facts at pc 158. -/
+@[expose]
 def sk_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (2880, sk_v157 V)
 ]
 
+@[expose]
 def sk_items0 : List XItem := [
   .fn ((PTX.Flow.fOp (PTX.Flow.mulI true) 2880 [(.reg 932), (.f32imm 1069066811)])) 2880 [932]
       ((PTX.Flow.fF (PTX.Flow.mulL true) [(.reg 932), (.f32imm 1069066811)]))
@@ -48,6 +52,7 @@ theorem sk_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `sk`: each piece's outcomes are no fault. -/
+@[expose]
 def sk_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (sk_facts0 V)) sk_items0
 

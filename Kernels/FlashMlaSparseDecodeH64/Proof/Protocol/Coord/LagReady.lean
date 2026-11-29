@@ -17,7 +17,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Time
 
-@[expose] public section
+public section
 
 /-! # The index ring's ready side: progress row (`valid_coord_ready`, waits at 264 and 2234)
 
@@ -61,11 +61,13 @@ theorem idxLane_lt (hp : Pre P L m) {g : Nat} (hg : g < L.threads) (a : Fin 32) 
 
 /-- The producers of `coordReady j` of CTA `c` while they lag: its index lanes short of the
 uses of the slot. -/
+@[expose]
 def CrProd (P : Params) (L : Launch) (X : Execution) (c : Nat) (j : Fin 4) (y : Nat) : Prop :=
   (∃ a, y = idxLane L c a) ∧
     arrivals (mbarLoc L c (.coordReady j)) (X.tr y) < ringUses 4 j.val (blocksOf P L c)
 
 /-- Lane `g`'s next event is a consumer's wait (pc 264 or 2234) on `coordReady j` of CTA `c`. -/
+@[expose]
 def CrCons (L : Launch) (m : Mem0) (X : Execution) (c : Nat) (j : Fin 4) (g : Nat) : Prop :=
   ∃ pc p ok acq sc, (pc = 264 ∨ pc = 2234) ∧ Sched.NextEv L kernel Assumptions.all m X g
     ⟨pc, .wait (mbarLoc L c (.coordReady j)) p ok acq sc⟩

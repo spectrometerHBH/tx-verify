@@ -6,17 +6,8 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Steps.Entry
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Steps.Head
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Steps.Row3
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Steps.Tail
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part042
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part043
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part044
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part045
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part046
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part047
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part048
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part049
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part050
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part051
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part052
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code6
 
 public section
 

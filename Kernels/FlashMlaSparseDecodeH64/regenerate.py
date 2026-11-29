@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Regenerate the Lean files and flow table from the frozen FlashMLA PTX."""
+"""Regenerate the Lean files and Pure-PCC v5.3 certificates from the frozen FlashMLA PTX."""
 
 import argparse
 import os
@@ -17,12 +17,11 @@ MODULE = f"Kernels.{KERNEL.name}"
 NAMESPACE = f"PTX.{MODULE}"
 GENERATED = f"PTX.Generated.{KERNEL.name}"
 PTX = KERNEL / "v41_h64_no_split_plain.ptx"
+TRAP_SITE_PCS = (95, 1896)
 
 sys.path.insert(0, str(TOOLS))
-from code_table import generate as generate_code  # noqa: E402
 from decode_chunks import SOURCE_PARTS, Layout  # noqa: E402
 from export_lean import export  # noqa: E402
-from flow_gen import generate as generate_flow  # noqa: E402
 from parse_ptx import parse  # noqa: E402
 
 
@@ -71,6 +70,53 @@ def decode_ptx(function):
         return output.read_text(encoding="utf-8")
 
 
+def normalize_exhaustive(text: str) -> str:
+    """Include non-local `trap` site PCs and wrap `sitePcs` to <= 100 columns."""
+    m = re.search(r"def sitePcs : List Nat := \[(.*?)\]", text, re.S)
+    if not m:
+        return text
+    pcs = sorted({int(x.strip()) for x in m.group(1).split(",") if x.strip()} | set(TRAP_SITE_PCS))
+    lines = ["def sitePcs : List Nat := ["]
+    cur = "    "
+    for i, pc in enumerate(pcs):
+        tok = str(pc) + ("," if i + 1 < len(pcs) else "]")
+        if len(cur) + len(tok) + 1 > 98:
+            lines.append(cur.rstrip())
+            cur = "    " + tok + " "
+        else:
+            cur += tok + " "
+    lines.append(cur.rstrip())
+    return text[: m.start()] + "\n".join(lines) + text[m.end() :]
+
+
+def generate_certs():
+    with tempfile.TemporaryDirectory(dir=ROOT / ".lake") as temporary:
+        out_dir = Path(temporary) / "Cert"
+        subprocess.run(
+            [
+                sys.executable,
+                str(TOOLS / "ptx_cert" / "sym_cert.py"),
+                str(PTX),
+                "--namespace",
+                f"{NAMESPACE}.Proof",
+                "--sharded-dir",
+                str(out_dir),
+                "--chunk-size",
+                "512",
+            ],
+            cwd=ROOT,
+            check=True,
+        )
+        cert_dir = KERNEL / "Proof" / "Cert"
+        files = {}
+        for p in sorted(out_dir.glob("*.lean")):
+            text = p.read_text(encoding="utf-8")
+            if p.name == "Exhaustive.lean":
+                text = normalize_exhaustive(text)
+            files[cert_dir / p.name] = text
+        return files
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="compare without rewriting sources")
@@ -100,25 +146,13 @@ def main():
         previous_audit,
     )
 
-    flow = KERNEL / "Flow"
-    flow_json = flow / "flow.json"
-    sites, paths = generate_flow(PTX, f"{NAMESPACE}.Flow")
-    emit(
-        {flow_json: paths, **{flow / name: text for name, text in sites.items()}},
-        args.check,
-        (flow / "Sites").glob("Part[0-9]*.lean"),
-    )
-    code = generate_code(
-        decoded,
-        flow_json,
-        f"{NAMESPACE}.Flow",
-        f"{NAMESPACE}.kernel",
-        f"{MODULE}.Spec",
-        flow / "Code.lean",
-    )
-    previous_code = list((flow / "Code").glob("Part[0-9]*.lean"))
-    previous_code.extend(flow.glob("CvtRuns.lean"))
-    emit(code, args.check, previous_code)
+    cert_dir = KERNEL / "Proof" / "Cert"
+    previous_certs = [
+        path
+        for path in cert_dir.glob("*.lean")
+        if re.fullmatch(r"(Shard\d+|Exhaustive)\.lean", path.name)
+    ]
+    emit(generate_certs(), args.check, previous_certs)
 
 
 if __name__ == "__main__":

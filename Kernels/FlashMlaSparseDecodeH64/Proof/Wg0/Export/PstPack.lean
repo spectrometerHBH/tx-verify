@@ -5,7 +5,7 @@ module
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.CondPeer
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.NumLo
 
-@[expose] public section
+public section
 
 /-! # The words a peer store writes
 

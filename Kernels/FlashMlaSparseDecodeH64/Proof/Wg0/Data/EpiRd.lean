@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.NumEs
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.EpiFacts
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumLk
 
-@[expose] public section
+public section
 
 /-! # The epilogue's words at the staging stores
 
@@ -21,9 +21,11 @@ open PTX PTX.Flow PTX.Proof PTX.Assumption PTX.Kernels.FlashMlaSparseDecodeH64.P
 noncomputable section
 
 /-- The first register of the scaled words of output chunk `c`. -/
+@[expose]
 def eStart (c : Fin 4) : Nat := [1810, 1981, 2151, 2320].getD c.val 0
 
 /-- The first register of the loaded words of output chunk `c`. -/
+@[expose]
 def eLoad (c : Fin 4) : Nat := [1745, 1916, 2086, 2255].getD c.val 0
 
 /-- A site at the pc of a staging store is that store's site. -/

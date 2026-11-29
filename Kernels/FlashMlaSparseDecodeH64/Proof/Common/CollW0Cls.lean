@@ -12,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Lane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The collectives of warps 0 to 3
 
@@ -36,6 +36,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {x : Nat}
 
 /-- **The slot of the `n`-th collective** of warp `w` in a CTA of `R` blocks. -/
+@[expose]
 def w0Slot (w R n : Nat) : Nat :=
   if n < 2 then (if n = 0 then 8 else 11)
   else if w = 0 ∧ n < 4 then (if n = 2 then 18 else 33)
@@ -101,6 +102,7 @@ theorem w0_time_at (hp : Pre P L m) (hFw : Follow P L X) (hub : ¬ HasUb X)
         split_ifs <;> omega
 
 /-- The most an element adds to a site's place. -/
+@[expose]
 def elMax : Wg0.Site → Nat
   | .ost _ | .ost2 _ _ => 3
   | .pld _ => 1
@@ -426,6 +428,7 @@ theorem w0_exit (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X)
   exact hn'
 
 /-- **The collectives of the lanes of warp `w < 4` of CTA `c`.** -/
+@[expose]
 def w0Cls (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X) (hFw : Follow P L X)
     (hub : ¬ HasUb X) (w c : Nat) (hw4 : w < 4) :
     CollCls P L X (W0Lane L w c) (collS P L) where

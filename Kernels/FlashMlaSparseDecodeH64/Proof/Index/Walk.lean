@@ -5,10 +5,11 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.WalkHead
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexWalk
 public import Mathlib.Tactic.FinCases
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
-import Kernels.FlashMlaSparseDecodeH64.Gen.StepIndex
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The index warp's walks inside its loops
 

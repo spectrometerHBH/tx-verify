@@ -12,7 +12,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Lemmas.Flow.Arith32Norm
 public import Lemmas.Flow.DivStep
 
-@[expose] public section
+public section
 
 /-! # The index words and the coordinate words as numbers
 
@@ -40,6 +40,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 
 /-- The coordinate row the code computes from the index word `w`, the page size `pg` and the
 block's token rows `s`: `w / pg * s + (w - w / pg * pg)`. -/
+@[expose]
 def coordRow (w pg s : Nat) : Nat := w / pg * s + (w - w / pg * pg)
 
 /-- The index word of a nonnegative index below `2 ^ 32` is its natural number. -/
@@ -117,10 +118,12 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The word a main pair load returns for position `pos` of the lane's row. -/
+@[expose]
 def ixWdM (P : Params) (L : Launch) (g pos : Nat) : BitVec 64 :=
   W (i32Bits (P.idx (ctaidY L g) (ctaidX L g) pos))
 
 /-- The word an extra pair load returns for position `pos` of the lane's row. -/
+@[expose]
 def ixWdX (P : Params) (L : Launch) (g pos : Nat) : BitVec 64 :=
   W (i32Bits (P.extraIdx (ctaidY L g) (ctaidX L g) pos))
 

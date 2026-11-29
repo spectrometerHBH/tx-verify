@@ -2,19 +2,11 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.StrictBase
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part020
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part021
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part022
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part023
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part024
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part025
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part026
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part027
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part028
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part029
 import Lemmas.Flow.IssueNext
 import Lemmas.Flow.CtlStepsU
 import Lemmas.Flow.Step.TcSteps
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
 
 public section
 

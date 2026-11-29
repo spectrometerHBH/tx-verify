@@ -9,7 +9,7 @@ public import Lemmas.Protocol.KindRing
 public import Lemmas.Protocol.PairTmaRing.Order
 public import Lemmas.Protocol.UnitCounted
 
-@[expose] public section
+public section
 
 /-! # What the index ring's waits observe
 
@@ -66,9 +66,11 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- Index lane `a` of CTA `c` (warp 7). -/
+@[expose]
 def idxLane (L : Launch) (c : Nat) (a : Fin 32) : Nat := c * L.block + 224 + a.val
 
 /-- Consumer `b` of the index ring of CTA `c`: lane `b` of warpgroup 0, or the TMA thread. -/
+@[expose]
 def coordCons (L : Launch) (X : Execution) (c : Nat) (b : Fin 129) : Nat :=
   if b.val < 128 then c * L.block + b.val else tmaThread L X c
 
@@ -94,6 +96,7 @@ theorem idx_lane (hp : Pre P L m) {g pc : Nat} (hw : MbarRow.IndexAt L g pc) :
   omega
 
 /-- The consumer lanes of the index ring: warpgroup 0, or the TMA row's lane. -/
+@[expose]
 def CoordConsAt (L : Launch) (X : Execution) (g k : Nat) (e : Event) (l : Loc) : Prop :=
   MbarRow.Wg0At L g e.pc ∨ MbarRow.TmaAt L g e.pc ∧ MbarRow.TmaUse L X g k e l
 
@@ -261,6 +264,7 @@ variable (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X) (hFw : 
 include hp hX hFw hR hI hB hN
 
 /-- **Slot `s` of the index ring of CTA `c`** as a ring of kinds. -/
+@[expose]
 def coordSlot (c : Nat) (s : Fin 4) : KRing L kernel X 32 129 32 :=
   have O := coordReady_obj hp hX hFw hR hI hB c s
   have N := coordFree_obj hp hX hFw hR hI hB hN.tmaOne c s

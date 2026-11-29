@@ -4,10 +4,11 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Ref
 public import Lemmas.Flow.TensorIssueCopy
 public import Lemmas.Tensor.TensorMulticast
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefArith
 import Lemmas.Flow.Step.SiteShape
 import Lemmas.Flow.Step.SegSym
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
 public section
 

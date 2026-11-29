@@ -4,7 +4,8 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StrictBase
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StrictWalkHead
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Walk
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
 
 public section
 

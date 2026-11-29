@@ -4,9 +4,10 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Gather
 public import Lemmas.Tensor.LoadBox
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ValHelpers
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Objs
 import Lemmas.Flow.Step.SiteShape
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
 public section
 

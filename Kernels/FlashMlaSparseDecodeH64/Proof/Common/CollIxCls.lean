@@ -11,7 +11,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 
-@[expose] public section
+public section
 
 /-! # The collectives of warp 7 (the index warp)
 
@@ -136,6 +136,7 @@ theorem ix_last (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X)
       simp at this
 
 /-- **The collectives of the lanes of warp 7 of CTA `c`.** -/
+@[expose]
 def ixCls (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X) (hFw : Follow P L X)
     (hub : ¬ HasUb X) (c : Nat) : CollCls P L X (IxLane L c) (collS P L) where
   cn := ixCn P L c

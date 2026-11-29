@@ -8,7 +8,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's loads "read as" the reference's numbers
 
@@ -39,36 +39,45 @@ open PTX
 noncomputable section
 
 /-- The batch (`%ctaid.y`) of lane `g`. -/
+@[expose]
 def w0Batch (L : Launch) (g : Nat) : Nat := (L.ctaidOf (g / L.block)).y % 2 ^ 32
 
 /-- The query (`%ctaid.x`) of lane `g`. -/
+@[expose]
 def w0Query (L : Launch) (g : Nat) : Nat := (L.ctaidOf (g / L.block)).x % 2 ^ 32
 
 /-- The head of lane `g` (`%tid.x % 64`). -/
+@[expose]
 def w0Head (L : Launch) (g : Nat) : Nat := (L.tidOf g).x % 64
 
 /-- The half of lane `g` (`%tid.x / 64`): its columns of a block are `32 half + i`. -/
+@[expose]
 def w0Half (L : Launch) (g : Nat) : Nat := (L.tidOf g).x / 64
 
 /-- The main cache's block count of batch `e` (`orig_topk_padded / 64`, at least one). -/
+@[expose]
 def w0OrigBlocks (P : Params) (e : Nat) : Nat := max ((P.topkLen e + 63) / 64) 1
 
 /-- The cache tag of block `t` of batch `e`: the extra cache after the main cache's blocks. -/
+@[expose]
 def w0BlockExtra (P : Params) (e t : Nat) : Bool := decide (w0OrigBlocks P e ≤ t)
 
 /-- The position of column `j` of block `t` in its cache's index array. -/
+@[expose]
 def w0BlockSlot (P : Params) (e t j : Nat) : Nat :=
   if w0BlockExtra P e t then (t - w0OrigBlocks P e) * 64 + j else t * 64 + j
 
 /-- **The valid rows**: the words of every lane of warpgroup 0 (`%tid.x < 128`) are valid
 (`W0Trace`: finite numbers at the end of every prefix). The guard of `ScoreRead` and
 `MaskRead`. -/
+@[expose]
 def W0Rows (P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ g, g < L.threads → (L.tidOf g).x < 128 → W0Trace P X g
 
 /-- **The scores a lane read** (valid rows): at the lane's epilogue, every finished block `t`
 keeps the column `i` that its mask word keeps, and there the high score word plus the peer's word
 reads as the QK product `score` of the block's slot. -/
+@[expose]
 def ScoreRead (P : Params) (L : Launch) (X : Execution) (_hvalid : W0Rows P L X) : Prop :=
   ∀ g k e, g < L.threads → X.get (g, k) = some e → e.pc = 1157 →
     ∀ t seg, (w0Fin ((X.tr g).take k)).1[t]? = some seg → ∀ i < 32, w0Bit (w0Words seg).mw i →
@@ -78,6 +87,7 @@ def ScoreRead (P : Params) (L : Launch) (X : Execution) (_hvalid : W0Rows P L X)
 
 /-- **The masks a lane read** (valid rows): bit `i` of the mask word of every finished block `t`
 is `slotValid` of the block's slot `32 half + i`. -/
+@[expose]
 def MaskRead (P : Params) (L : Launch) (X : Execution) (_hvalid : W0Rows P L X) : Prop :=
   ∀ g k e, g < L.threads → X.get (g, k) = some e → e.pc = 1157 →
     ∀ t seg, (w0Fin ((X.tr g).take k)).1[t]? = some seg → ∀ i < 32,
@@ -86,6 +96,7 @@ def MaskRead (P : Params) (L : Launch) (X : Execution) (_hvalid : W0Rows P L X) 
           (w0BlockSlot P (w0Batch L g) t (32 * w0Half L g + i)))
 
 /-- The sink word the reference gives head `h`: `s * sinkLog2Factor`, `-inf` for none. -/
+@[expose]
 def w0SinkE (P : Params) (h : Nat) : EReal :=
   match P.sink h with
   | some s => ((s * sinkLog2Factor : ℝ) : EReal)
@@ -96,6 +107,7 @@ accumulator words (the last chunk load) are 64, the sink word reads as `w0SinkE`
 reads as a number `O` with `O 2 ^ m` the sum over the finished blocks `t` and their 64 slots `j'`
 of `weight * value` of the output column `128 half + [0, 64, 256, 320][c] + i`, where `m` is the
 maximum the finished blocks carry. -/
+@[expose]
 def OutRead (P : Params) (L : Launch) (X : Execution) (_hvalid : W0Rows P L X) : Prop :=
   ∀ g k e (c : Fin 4) (j : Fin 8), g < L.threads → X.get (g, k) = some e →
     e.pc = Wg0.ost2Base c + j.val →

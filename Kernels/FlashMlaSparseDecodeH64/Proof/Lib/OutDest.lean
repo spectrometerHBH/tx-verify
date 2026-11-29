@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Origin
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TensorIn
 import Mathlib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-! # The global byte of an output store's slot
 

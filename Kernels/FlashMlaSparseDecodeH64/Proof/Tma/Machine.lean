@@ -2,7 +2,7 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Sites
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.Sites
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ParamObj
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Arith
@@ -11,7 +11,7 @@ public import Lemmas.Flow.Code
 public import Lemmas.Flow.Facts
 public import Lemmas.Flow.Arith32Wide
 
-@[expose] public section
+public section
 
 /-! # The TMA warp as a control machine
 
@@ -76,9 +76,11 @@ inductive Site where
   deriving DecidableEq
 
 /-- The pc of the load of coordinate quadruple `k`. -/
+@[expose]
 def coordPc (k : Fin 16) : Nat :=
   if k.val = 0 then 2250 else if k.val = 1 then 2254 else 2254 + 3 * k.val
 
+@[expose]
 def Site.pc : Site → Nat
   | .elect => 2165
   | .loadTopk => 2181
@@ -96,6 +98,7 @@ def Site.pc : Site → Nat
   | .leave s => s.pc
 
 /-- An element of a coordinate load is its instruction's `e`-th step. -/
+@[expose]
 def Site.sub : Site → Nat
   | .coord1 _ => 1
   | .coord2 _ => 2
@@ -110,6 +113,7 @@ structure Quad where
   w3 : Value := .pred false
 
 /-- The words of a quadruple, in order. -/
+@[expose]
 def Quad.list (q : Quad) : List Value := [q.w0, q.w1, q.w2, q.w3]
 
 /-- A state: the site, the two lengths, the loop's registers and a coordinate load's elements. -/
@@ -171,6 +175,7 @@ abbrev isMain : Bool := scmp .lt .u d.cnt (nmain d.l0)
 end
 
 /-- The registers of quadruple `k`'s four words. -/
+@[expose]
 def ldRegs : Nat → List Nat
   | 0 => [692, 693, 694, 695]
   | 1 => [698, 699, 700, 701]
@@ -191,14 +196,17 @@ def ldRegs : Nat → List Nat
   | _ => []
 
 /-- The registers of the 16 coordinate quadruples. -/
+@[expose]
 def crdRegs : List Nat := (List.range 16).flatMap ldRegs
 
 /-- The registers whose values the facts at `pc` name: the live ones, the coordinate words
 among them (at the pcs from the second quadruple's load to the last gather, 2254-2303). -/
+@[expose]
 def tmaLive (pc : Nat) : List Nat := Flow.live pc
 
 /-- The destination addresses of the 16 gathers: the raw tile's base plus 2304 bytes per gather
 (`%r690`, `%r697`, ...). -/
+@[expose]
 def dstVals (b : BitVec 64) : List (Nat × Value) :=
   [(690, w32 (addi b 131072)), (697, w32 (addi b 133376)), (702, w32 (addi b 135680)),
    (707, w32 (addi b 137984)), (712, w32 (addi b 140288)), (717, w32 (addi b 142592)),
@@ -210,16 +218,19 @@ def dstVals (b : BitVec 64) : List (Nat × Value) :=
 /-! ### Transitions -/
 
 /-- After the two lengths (pcs 2192–2204): the wait on `bar_q_utccp`. -/
+@[expose]
 def lensD (d : D) (a b : BitVec 64) : D := { d with site := .qWait, l0 := a, l1 := b }
 
 /-- After the first length `a` (pcs 2182–2190): the second length's load if its pointer is
 set. -/
+@[expose]
 def afterTopk (P : Params) (d : D) (a : BitVec 64) : D :=
   if eqz64 (pw8 (P.extraTopkLenBase.getD 0)) then lensD d a d.l1
   else { d with site := .loadExtra, l0 := a }
 
 /-- The elected lane after its parameters (pcs 2166–2178): the return for a CTA beyond the
 batch, else the length loads the set pointers ask for. -/
+@[expose]
 def leadNext (P : Params) (L : Launch) (g : Nat) (d : D) : D :=
   if scmp .ge .s (r2W L g) (pw P.b) then
     { d with site := .exit, l0 := pw P.topk, l1 := pw P.extra_topk }
@@ -229,6 +240,7 @@ def leadNext (P : Params) (L : Launch) (g : Nat) (d : D) : D :=
 
 /-- The loop's entry after the set-up waits (pcs 2212–2224): the CTA barrier for a total below
 64, else the first block with the counters, slots and parities at zero. -/
+@[expose]
 def loopEntry (d : D) : D :=
   if scmpi .lt .s (tot d.l0 d.l1) 64 then { d with site := .outBar }
   else
@@ -249,6 +261,7 @@ abbrev slotNext (s : BitVec 64) : BitVec 64 :=
   sub32 (addi s 1) (andi (add32 (addi s 1) (shru (shrs (addi s 1) 31) 30)) (-4))
 
 /-- The end of a block (pcs 2309–2327): the next block or the CTA barrier. -/
+@[expose]
 def loopEnd (d : D) : D :=
   let d' := { d with
     pf := pfNext d, buf := andi (not32 d.buf) 1, pr := prNext d, slot := slotNext d.slot,
@@ -258,11 +271,13 @@ def loopEnd (d : D) : D :=
 
 /-- The site after the load of quadruple `k`: the second quadruple's load after the first, else
 the gather of the quadruple before. -/
+@[expose]
 def afterCoord (k : Fin 16) : Site :=
   if k.val = 0 then .coord0 1 else .gather ⟨k.val - 1, by omega⟩
 
 /-- The state after the fourth word `v` of quadruple `k`: its words are the last loaded, the
 ones before them the last but one. -/
+@[expose]
 def afterQuad (d : D) (k : Fin 16) (v : Value) : D :=
   { d with site := afterCoord k, cp := d.cq, cq := { d.ac with w3 := v } }
 
@@ -271,16 +286,19 @@ def afterQuad (d : D) (k : Fin 16) (v : Value) : D :=
 
 /-- The site after gather `k`: the load of quadruple `k + 2`, the last gather, or the arrival on
 the raw tile's barrier. -/
+@[expose]
 def afterGather (k : Fin 16) : Site :=
   if k.val = 15 then .rawArrive else if k.val = 14 then .gather 15 else .coord0 (k + 2)
 
 /-- Follow a 32-bit word. -/
+@[expose]
 def word32 (v : Value) (f : BitVec 64 → D) : Option (Option D) :=
   match v with
   | .bits 32 x => some (some (f x))
   | _ => some none
 
 /-- A length load: a 32-bit word continues, any other value stops the machine. -/
+@[expose]
 def ncWord (e : Event) (f : BitVec 64 → D) : Option (Option D) :=
   match e.kind with
   | .nc _ bs =>
@@ -291,18 +309,21 @@ def ncWord (e : Event) (f : BitVec 64 → D) : Option (Option D) :=
 
 /-- A coordinate element: any payload continues (a payload that does not rebuild faults the
 thread; the machine goes on with the default value). -/
+@[expose]
 def rdAny (e : Event) (f : Value → D) : Option (Option D) :=
   match e.kind with
   | .rd _ bs => some (some (f ((rebuild 3 bs).toOption.getD (.pred false))))
   | _ => none
 
 /-- A poll: the successful one continues to `d'`, the failed one stays. -/
+@[expose]
 def poll (d : D) (e : Event) (d' : D) : Option (Option D) :=
   match e.kind with
   | .wait _ _ ok _ _ => some (some (if ok then d' else d))
   | _ => none
 
 /-- The election: the elected lane continues with its parameters, the others leave. -/
+@[expose]
 def electNext (P : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   match e.kind with
   | .elect _ _ ld =>
@@ -311,6 +332,7 @@ def electNext (P : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (
   | _ => none
 
 /-- The successor after event `e`. -/
+@[expose]
 def succ (P : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   match d.site with
   | .qWait => poll d e { d with site := .storeWait }
@@ -337,11 +359,13 @@ section
 variable (P : Params) (L : Launch) (g : Nat) (d : D)
 
 /-- The launch registers the role keeps: `%ctaid.y` and the parameter pointers. -/
+@[expose]
 def valuesLaunch : List (Nat × Value) :=
   [(460, w32 (r2W L g)), (2990, .ptr 64 false (.param (param "1")) 0),
    (2991, .ptr 64 false (.param (param "0")) 0)]
 
 /-- The registers of the election, the lengths and the set-up waits (pcs 2165–2224). -/
+@[expose]
 def valuesPre : List (Nat × Value) :=
   [(662, w32 (i32 0)), (663, w32 (i32 (-1))), (2962, w32 d.l0), (2963, w32 d.l1),
    (3007, .bits 64 (pw8 (P.topkLenBase.getD 0))),
@@ -354,6 +378,7 @@ def valuesPre : List (Nat × Value) :=
    (790, w32 (i32 12)), (791, w32 (i32 384))]
 
 /-- The loop's registers. -/
+@[expose]
 def valuesLoop : List (Nat × Value) :=
   [(2964, w32 d.neg), (2965, w32 d.cnt), (2966, w32 d.buf), (2967, w32 d.slot),
    (489, w32 (nmain d.l0)), (52, .pred (isMain d)), (454, .bits 16 d.pf),
@@ -370,6 +395,7 @@ def valuesLoop : List (Nat × Value) :=
    (773, w32 (addi (mad32 d.slot (i32 (-248)) (crdB L d)) 222872))]
 
 /-- The registers at state `d`. -/
+@[expose]
 def values : List (Nat × Value) :=
   match d.site with
   | .leave _ => idleVals P L g
@@ -378,6 +404,7 @@ end
 
 /-- The quadruple that quadruple `j`'s registers hold at `d`: the last loaded (`cq`), but for the
 one before it while its gather is to come (`cp`). -/
+@[expose]
 def crdSrc (d : D) (j : Nat) : Quad :=
   match d.site with
   | .gather k => if j = k.val ∧ k.val < 15 then d.cp else d.cq
@@ -385,18 +412,21 @@ def crdSrc (d : D) (j : Nat) : Quad :=
 
 /-- The quadruple and element a coordinate register holds (`ldRegs`): quadruple `0` in `692` ..
 `695`, quadruple `j` in `698 + 5 (j - 1)` ..  `+ 3`. -/
+@[expose]
 def crdSlot (r : Nat) : Option (Nat × Nat) :=
   if 692 ≤ r ∧ r < 696 then some (0, r - 692)
   else if 698 ≤ r ∧ r < 773 ∧ (r - 698) % 5 < 4 then some (1 + (r - 698) / 5, (r - 698) % 5)
   else none
 
 /-- The coordinate word register `r` holds at `d`. -/
+@[expose]
 def crdWord (d : D) (r : Nat) : Value :=
   match crdSlot r with
   | some (j, i) => (crdSrc d j).list.getD i (.pred false)
   | none => .pred false
 
 /-- The value of register `r` at state `d`: the tables', else the coordinate word it holds. -/
+@[expose]
 def valueOf (P : Params) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
   ((values P L g d).lookup r).getD (((valuesLaunch L g).lookup r).getD (crdWord d r))
 
@@ -411,6 +441,7 @@ theorem facts_leave (P : Params) (L : Launch) (g : Nat) (d : D) (s : IdleSite)
   cases s <;> rfl
 
 /-- The elements of a coordinate load that already fired, in order. -/
+@[expose]
 def accOf (d : D) : List Value :=
   match d.site with
   | .coord1 _ => [d.ac.w0]
@@ -419,10 +450,11 @@ def accOf (d : D) : List Value :=
   | _ => []
 
 /-- The first state: the election. -/
+@[expose]
 def init : D := { site := .elect }
 
 /-- **The TMA warp as a code machine.** -/
-@[reducible] def code (P : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def code (P : Params) (L : Launch) (g : Nat) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := init

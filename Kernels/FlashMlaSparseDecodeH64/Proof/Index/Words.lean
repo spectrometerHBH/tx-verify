@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.RefNext
 
-@[expose] public section
+public section
 
 /-! # The index warp keeps its length words
 
@@ -19,6 +19,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat}
 
 /-- A transition result keeps the length words of `c` and is not at a length load. -/
+@[expose]
 def KeepW (c : IxCtl) (p : IxSite × IxCtl) : Prop :=
   p.2.l0 = c.l0 ∧ p.2.l1 = c.l1 ∧ p.1 ≠ .lenA ∧ p.1 ≠ .lenB
 

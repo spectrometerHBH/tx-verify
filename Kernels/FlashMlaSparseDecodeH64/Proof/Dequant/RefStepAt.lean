@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.RefNext
 public import Lemmas.Flow.NcLoadU
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's reference invariant is kept by every step
 
@@ -42,6 +42,7 @@ theorem slot_congr {n n' : Cnt → Nat} (h : ∀ l, n' (.acq l) = n (.acq l) ∧
   exact ⟨(h _).1.trans h1, (h _).1.trans h2, (h _).2.trans h3, (h _).2.trans h4⟩
 
 /-- A site of a row's body (after the polls, before the arrivals). -/
+@[expose]
 def Site.body : Site → Bool
   | .scale _ | .raw _ _ | .store _ _ | .fpx | .arrD => true
   | _ => false

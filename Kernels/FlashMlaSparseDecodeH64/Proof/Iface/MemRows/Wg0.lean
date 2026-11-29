@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Wg0
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0: memory classification row
 
@@ -74,6 +74,7 @@ namespace MemRow
 /-- The shared reads of warpgroup 0's lane `g` at pc `pc`, by site family (`t` the thread's index,
 `w = t / 32` its warp, `t % 32` its lane): the valid-mask word of a slot `v`, the peer read `k`'s
 element `el`, the other warp pair's row. -/
+@[expose]
 def Wg0Rd (L : Launch) (g pc : Nat) (a : Acc) : Prop :=
   (pc = 289 ∧ ∃ v < 4, WsAcc L (g / L.block)
     (221696 + 8 * v + 4 * ((L.tidOf g).x / 32 / 2)) 4 a) ∨
@@ -83,6 +84,7 @@ def Wg0Rd (L : Launch) (g pc : Nat) (a : Acc) : Prop :=
 
 /-- The shared writes of warpgroup 0's lane `g` at pc `pc`, by site family: the peer store `k`
 (the other warp pair's quadrant), the row maximum or sum, the P store `k`'s element `el`. -/
+@[expose]
 def Wg0Wr (L : Launch) (g pc : Nat) (a : Acc) : Prop :=
   (∃ k < 8, pc = 403 + 10 * k ∧ WsAcc L (g / L.block)
     (204800 + 4096 * ((L.tidOf g).x / 32 ^^^ 2) + 16 * ((L.tidOf g).x % 32) + 512 * k) 16 a) ∨
@@ -93,11 +95,13 @@ def Wg0Wr (L : Launch) (g pc : Nat) (a : Acc) : Prop :=
 
 /-- The offset of output chunk `c`'s 8192-byte staging tile from the warp's (the TMA store's
 source, `[0, 8192, 32768, 40960]`). -/
+@[expose]
 def wg0OutOff (c : Nat) : Nat := [0, 8192, 32768, 40960].getD c 0
 
 /-- The staging stores of lane `g` at pc `pc`: chunk `c`'s store `k`, element `el`, at its row
 of the warp quadrant `t / 64` (`t` the thread's index), its 16-byte chunk swizzled by the row's
 three low bits (SW128). -/
+@[expose]
 def Wg0Stage (L : Launch) (g pc : Nat) (a : Acc) : Prop :=
   ∃ c < 4, ∃ k < 8, ∃ el < 4, pc = [1331, 1491, 1649, 1806].getD c 0 + k ∧
     WsAcc L (g / L.block) (65536 + 16384 * ((L.tidOf g).x / 64) + 128 * ((L.tidOf g).x % 64) +
@@ -105,6 +109,7 @@ def Wg0Stage (L : Launch) (g pc : Nat) (a : Acc) : Prop :=
 
 /-- The LSE's global write of lane `g` (pc 1178): the 4-byte word of row
 `64 (s_q ctaid.y + ctaid.x) + t` of the LSE output, as the 64-bit address word wraps it. -/
+@[expose]
 def Wg0Lse (P : Params) (L : Launch) (g pc : Nat) (a : Acc) : Prop :=
   pc = 1178 ∧ a.loc = ⟨.global, 0, (P.lseBase + 4 * (((L.ctaidOf (g / L.block)).y % 2 ^ 32 *
     P.s_q + (L.ctaidOf (g / L.block)).x % 2 ^ 32) * 64 + (L.tidOf g).x % 128)) % 2 ^ 64⟩ ∧
@@ -247,6 +252,7 @@ end MemRow
 /-- **Row `MemRow.Wg0`**: a memory event of warpgroup 0 is a non-coherent read, a shared read or
 write at its exact place, the LSE's global write at its word or a staging store at its swizzled
 place; never a read-modify-write. -/
+@[expose]
 def MemRow.Wg0 (P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event}, g < L.threads → X.get (g, k) = some e → Wg0At L g e.pc →
     MemRow.MemEvent e → (∃ a bs, e.kind = .nc a bs) ∨

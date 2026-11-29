@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CollPcs
 public import Lemmas.Kernel.Progress.WarpCollPair
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Time
 
-@[expose] public section
+public section
 
 /-! # The warp collectives of the thread machine
 
@@ -19,10 +19,12 @@ open PTX PTX.Flow
 noncomputable section
 
 /-- A thread state at a warp collective. -/
+@[expose]
 def CollAt (P : Params) (L : Launch) (g : Nat) (σ : (thread P L g).D) : Prop :=
   ∃ ins, kernel.code[(thread P L g).pc σ]? = some ins ∧ CollIns ins
 
 /-- **The static part of a state's collective**: the instruction's at its pc. -/
+@[expose]
 def collS (P : Params) (L : Launch) (g : Nat) (σ : (thread P L g).D) : Sched.CollShape :=
   pcShape ((thread P L g).pc σ)
 

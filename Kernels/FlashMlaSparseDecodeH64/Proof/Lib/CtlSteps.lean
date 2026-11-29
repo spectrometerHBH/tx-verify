@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Havoc
 public import Lemmas.Flow.AdvanceU
 public import Lemmas.Flow.SegCtl
 
-@[expose] public section
+public section
 
 /-! # The kernel's facts for control-machine steps
 

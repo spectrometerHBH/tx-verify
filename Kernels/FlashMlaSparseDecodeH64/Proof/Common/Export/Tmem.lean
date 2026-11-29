@@ -12,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Misc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Misc
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory rows of every role, and what they give
 

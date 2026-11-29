@@ -12,7 +12,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Pex
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.Ring
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Region
 
-@[expose] public section
+public section
 
 /-! # The P exchange's thread accesses are ordered
 

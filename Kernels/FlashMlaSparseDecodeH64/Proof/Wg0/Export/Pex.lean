@@ -20,7 +20,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Region
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's accesses of the P exchange between the barriers' events
 
@@ -44,6 +44,7 @@ variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- **One access of the P exchange**: the lane `t` of the CTA (its thread index), a write or a
 read of the byte at offset `o` of the region, after `n9` barrier-9 events and `np` of its pair's. -/
+@[expose]
 def PexUse (t : Nat) (w : Bool) (o r n9 np : Nat) : Prop :=
   (w = true ∧ n9 = 2 * r + 1 ∧ np = r ∧ ∃ j < 8,
     4096 * (t / 32 ^^^ 2) + 16 * (t % 32) + 512 * j ≤ o ∧
@@ -58,12 +59,14 @@ def PexUse (t : Nat) (w : Bool) (o r n9 np : Nat) : Prop :=
 /-- **The score ring's uses at block `r`'s exchange sites**: the lane's successful polls of
 `qkDone j` are the uses of slot `j` among blocks `0 … r`, its arrivals on `soReady j` those
 among blocks `0 … r - 1`. -/
+@[expose]
 def PexBlk (L : Launch) (X : Execution) (g k r : Nat) : Prop :=
   ∀ j : Fin 2, okPolls (mbarLoc L (g / L.block) (.qkDone j)) ((X.tr g).take k) =
       ringUses 2 j (r + 1) ∧
     arrivals (mbarLoc L (g / L.block) (.soReady j)) ((X.tr g).take k) = ringUses 2 j r
 
 /-- The pcs of the exchange sites. -/
+@[expose]
 def PexPc (pc : Nat) : Prop :=
   (∃ j < 8, pc = 403 + 10 * j ∨ pc = 477 + 5 * j) ∨ ∃ j < 4, pc = 704 + j
 

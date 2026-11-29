@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.DataFacts
 public import Lemmas.Flow.DataOver
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0 as a data machine (the block loop's reads)
 
@@ -49,22 +49,29 @@ structure D where
   ok : Bool := false
 
 /-- The scale's bits, as the `ld.param` at pc 146 loads them into `%r9`. -/
+@[expose]
 def scX (L : Launch) : BitVec 64 := BitVec.ofNat 64 (leNat (scaleBits L) 0 4)
 
 /-- The statistics' initial words (pcs 247–249): `m` is `-1e30` (`0fF149F2CA`), `l` is `0`, `mx`
 is `-inf` (`0fFF800000`). -/
+@[expose]
 def mI : Value := w32 (BitVec.ofNat 64 4048155338)
+@[expose]
 def lI : Value := w32 (BitVec.ofNat 64 0)
+@[expose]
 def mxI : Value := w32 (BitVec.ofNat 64 4286578688)
 
 /-- The value a load's bytes rebuild to (as the control machine reads it). -/
+@[expose]
 def loadVal (bs : List (Option Byte)) : Value := (rebuild 3 bs).toOption.getD (.pred false)
 
 /-- Whether score load `k` of arm `a` writes the low half (`%r2428`–`%r2459`): the second load of
 the first arm (pc 280) and the first of the second (pc 283). -/
+@[expose]
 def sldLo (a : Bool) (k : Fin 2) : Bool := a == (k.val == 0)
 
 /-- The block's reads after the event `e` at control state `c`. -/
+@[expose]
 def record (c : Control.D) (e : Event) (b : Blk) : Blk :=
   match c.site, e.kind with
   | .sld a k, .tc (.ld _ vals _) =>
@@ -84,11 +91,13 @@ def record (c : Control.D) (e : Event) (b : Blk) : Blk :=
   | _, _ => b
 
 /-- The first site of the chain (the `setmaxnreg`). -/
+@[expose]
 def isStart : Site → Bool
   | .smr => true
   | _ => false
 
 /-- Whether the step from `c` to `c'` stays on the block's chain of sites. -/
+@[expose]
 def succOk (c c' : Control.D) : Bool :=
   match c.site with
   | .smr => decide (c'.site ∈ [.sink, .lenA, .lenB, .bwait])
@@ -148,6 +157,7 @@ def succOk (c c' : Control.D) : Bool :=
   | _ => false
 
 /-- The data after the control step to `c'` on event `e`. -/
+@[expose]
 def dataNext (L : Launch) (d : D) (c' : Control.D) (e : Event) : D :=
   match d.c.site with
   | .arrS =>
@@ -163,15 +173,17 @@ theorem dataNext_c (L : Launch) (d : D) (c' : Control.D) (e : Event) :
   split <;> rfl
 
 /-- **The successor**: the control successor, with the data. -/
+@[expose]
 def succ (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) (d : D) (e : Event) :
     Option (Option D) :=
   (Control.succ P L g w d.c e).map (Option.map fun c' => dataNext L d c' e)
 
 /-- **The data facts** of a state: its site's facts while it is on the block's chain. -/
+@[expose]
 def dF (L : Launch) (d : D) : List (Nat × Value) := if d.ok then wF (scX L) d.c.site d.b else []
 
 /-- **Warpgroup 0 as a data machine** (for the warp word `w`). -/
-@[reducible] def code (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
+@[expose, reducible] def code (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := { c := (Control.code P L g w).init }

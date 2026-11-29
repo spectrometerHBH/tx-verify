@@ -5,10 +5,10 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.PeerRules
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,34 +17,45 @@ noncomputable section
 
 /-! ## `pk394`: pcs 394–402 -/
 
+@[expose]
 def pk394_op402 : Op :=
   PTX.Op.move
       { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4031],
         srcs := [PTX.Opnd.reg 3183, PTX.Opnd.reg 3184] }
+@[expose]
 def pk394_v394 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2889])
+@[expose]
 def pk394_v395 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.upperE 3178 [3177])) [pk394_v394 V])
+@[expose]
 def pk394_v396 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2888])
+@[expose]
 def pk394_v397 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2887])
+@[expose]
 def pk394_v398 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.upperE 3181 [3180])) [pk394_v397 V])
+@[expose]
 def pk394_v399 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2886])
+@[expose]
 def pk394_v400 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.mergeE 3183 [3181, 3182])) [
         pk394_v398 V, pk394_v399 V])
+@[expose]
 def pk394_v401 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.mergeE 3184 [3179, 3178])) [
         pk394_v396 V, pk394_v395 V])
+@[expose]
 def pk394_v402 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF pk394_op402 [3183, 3184] [pk394_v400 V, pk394_v401 V])
 
 /-- The facts at pc 394. -/
+@[expose]
 def pk394_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (2886, V 2886),
   (2887, V 2887),
@@ -53,10 +64,12 @@ def pk394_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 403. -/
+@[expose]
 def pk394_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (4031, pk394_v402 V)
 ]
 
+@[expose]
 def pk394_items0 : List XItem := [
   .fn (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extOp 3177 [2889]) 3177
       [2889] PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE,
@@ -114,6 +127,7 @@ theorem pk394_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `pk394`: each piece's outcomes are no fault. -/
+@[expose]
 def pk394_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (pk394_facts0 V)) pk394_items0
 
@@ -125,34 +139,45 @@ theorem pk394_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `pk404`: pcs 404–412 -/
 
+@[expose]
 def pk404_op412 : Op :=
   PTX.Op.move
       { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4032],
         srcs := [PTX.Opnd.reg 3191, PTX.Opnd.reg 3192] }
+@[expose]
 def pk404_v404 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2893])
+@[expose]
 def pk404_v405 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.upperE 3186 [3185])) [pk404_v404 V])
+@[expose]
 def pk404_v406 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2892])
+@[expose]
 def pk404_v407 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2891])
+@[expose]
 def pk404_v408 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.upperE 3189 [3188])) [pk404_v407 V])
+@[expose]
 def pk404_v409 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2890])
+@[expose]
 def pk404_v410 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.mergeE 3191 [3189, 3190])) [
         pk404_v408 V, pk404_v409 V])
+@[expose]
 def pk404_v411 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.mergeE 3192 [3187, 3186])) [
         pk404_v406 V, pk404_v405 V])
+@[expose]
 def pk404_v412 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF pk404_op412 [3191, 3192] [pk404_v410 V, pk404_v411 V])
 
 /-- The facts at pc 404. -/
+@[expose]
 def pk404_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (2890, V 2890),
   (2891, V 2891),
@@ -161,10 +186,12 @@ def pk404_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 413. -/
+@[expose]
 def pk404_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (4032, pk404_v412 V)
 ]
 
+@[expose]
 def pk404_items0 : List XItem := [
   .fn (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extOp 3185 [2893]) 3185
       [2893] PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE,
@@ -222,6 +249,7 @@ theorem pk404_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `pk404`: each piece's outcomes are no fault. -/
+@[expose]
 def pk404_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (pk404_facts0 V)) pk404_items0
 
@@ -233,34 +261,45 @@ theorem pk404_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `pk414`: pcs 414–422 -/
 
+@[expose]
 def pk414_op422 : Op :=
   PTX.Op.move
       { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4033],
         srcs := [PTX.Opnd.reg 3199, PTX.Opnd.reg 3200] }
+@[expose]
 def pk414_v414 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2897])
+@[expose]
 def pk414_v415 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.upperE 3194 [3193])) [pk414_v414 V])
+@[expose]
 def pk414_v416 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2896])
+@[expose]
 def pk414_v417 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2895])
+@[expose]
 def pk414_v418 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.upperE 3197 [3196])) [pk414_v417 V])
+@[expose]
 def pk414_v419 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2894])
+@[expose]
 def pk414_v420 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.mergeE 3199 [3197, 3198])) [
         pk414_v418 V, pk414_v419 V])
+@[expose]
 def pk414_v421 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.mergeE 3200 [3195, 3194])) [
         pk414_v416 V, pk414_v415 V])
+@[expose]
 def pk414_v422 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF pk414_op422 [3199, 3200] [pk414_v420 V, pk414_v421 V])
 
 /-- The facts at pc 414. -/
+@[expose]
 def pk414_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (2894, V 2894),
   (2895, V 2895),
@@ -269,10 +308,12 @@ def pk414_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 423. -/
+@[expose]
 def pk414_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (4033, pk414_v422 V)
 ]
 
+@[expose]
 def pk414_items0 : List XItem := [
   .fn (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extOp 3193 [2897]) 3193
       [2897] PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE,
@@ -330,6 +371,7 @@ theorem pk414_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `pk414`: each piece's outcomes are no fault. -/
+@[expose]
 def pk414_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (pk414_facts0 V)) pk414_items0
 
@@ -341,34 +383,45 @@ theorem pk414_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `pk424`: pcs 424–432 -/
 
+@[expose]
 def pk424_op432 : Op :=
   PTX.Op.move
       { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4034],
         srcs := [PTX.Opnd.reg 3207, PTX.Opnd.reg 3208] }
+@[expose]
 def pk424_v424 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2901])
+@[expose]
 def pk424_v425 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.upperE 3202 [3201])) [pk424_v424 V])
+@[expose]
 def pk424_v426 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2900])
+@[expose]
 def pk424_v427 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2899])
+@[expose]
 def pk424_v428 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.upperE 3205 [3204])) [pk424_v427 V])
+@[expose]
 def pk424_v429 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE [V 2898])
+@[expose]
 def pk424_v430 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.mergeE 3207 [3205, 3206])) [
         pk424_v428 V, pk424_v429 V])
+@[expose]
 def pk424_v431 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.mergeE 3208 [3203, 3202])) [
         pk424_v426 V, pk424_v425 V])
+@[expose]
 def pk424_v432 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF pk424_op432 [3207, 3208] [pk424_v430 V, pk424_v431 V])
 
 /-- The facts at pc 424. -/
+@[expose]
 def pk424_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (2898, V 2898),
   (2899, V 2899),
@@ -377,10 +430,12 @@ def pk424_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 433. -/
+@[expose]
 def pk424_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (4034, pk424_v432 V)
 ]
 
+@[expose]
 def pk424_items0 : List XItem := [
   .fn (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extOp 3201 [2901]) 3201
       [2901] PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.extE,
@@ -438,6 +493,7 @@ theorem pk424_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `pk424`: each piece's outcomes are no fault. -/
+@[expose]
 def pk424_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (pk424_facts0 V)) pk424_items0
 

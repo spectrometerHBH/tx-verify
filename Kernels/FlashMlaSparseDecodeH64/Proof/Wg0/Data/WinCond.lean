@@ -15,10 +15,10 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.DataSites2
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StepS0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StepS1
 public import Lemmas.Flow.SegFrameSet
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part001
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part009
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
 
-@[expose] public section
+public section
 
 /-! # The conditions of warpgroup 0's strict windows
 
@@ -81,6 +81,7 @@ theorem alphaS (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of the window after the fence. -/
+@[expose]
 def rsfCond (x : BitVec 64) (b : Blk) : Prop :=
   (lookupD (f_fin x b.m b.l b.mx b.sk b.lo b.hi b.mw (b.pw 0) (b.pw 1) (b.pw 2) (b.pw 3)
     (b.pw 4) (b.pw 5) (b.pw 6) (b.pw 7) b.pm b.vt) 2951).bytes = 4 ∧

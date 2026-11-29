@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleLane
 
-@[expose] public section
+public section
 
 /-! # No undefined behaviour in a lane's prefix
 
@@ -20,6 +20,7 @@ open PTX PTX.Flow
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {x : Nat}
 
 /-- **The first `K` events of lane `x` are no undefined behaviour.** -/
+@[expose]
 def NoUbBefore (X : Execution) (x K : Nat) : Prop :=
   ∀ j < K, ∀ pc fl, X.get (x, j) ≠ some ⟨pc, .ub fl⟩
 
@@ -59,6 +60,7 @@ theorem noUbBefore_of_get (hX : Consistent L kernel Assumptions.all m X) {k : Na
 /-- **No lane of warps 0 to 3 has an undefined-behaviour event**: what the startup's and
 warpgroup 0's leaves give. The facts about warpgroup 0's lanes (`Common/Wg0*`) need no more of
 `¬ HasUb X`. -/
+@[expose]
 def NoUbWg0 (L : Launch) (X : Execution) : Prop :=
   ∀ y, MbarRow.warp L y < 4 → ∀ j pc fl, X.get (y, j) ≠ some ⟨pc, .ub fl⟩
 
@@ -68,6 +70,7 @@ theorem noUbWg0_of_noUb (L : Launch) (h : ¬ HasUb X) : NoUbWg0 L X :=
 /-- **No event of warps 0 to 3 that has a successor in its lane is undefined behaviour**: the
 part of `NoUbWg0` a consistent execution has (`noUbInner`); the last event's kind is the claim's
 own. -/
+@[expose]
 def NoUbInner (L : Launch) (X : Execution) : Prop :=
   ∀ y, MbarRow.warp L y < 4 → ∀ j pc fl, j + 1 < (X.tr y).length →
     X.get (y, j) ≠ some ⟨pc, .ub fl⟩
@@ -88,9 +91,11 @@ instance (L : Launch) (h : ¬ HasUb X) : CoeDep (¬ HasUb X) h (NoUbInner L X) :
   ⟨(noUbWg0_of_noUb L h).inner⟩
 
 /-- The event at `w` is no undefined behaviour. -/
+@[expose]
 def NonUbAt (X : Execution) (w : EvId) : Prop := ∀ e, X.get w = some e → ∀ f, e.kind ≠ .ub f
 
 /-- **A lane has no undefined-behaviour event before position `i`.** -/
+@[expose]
 def LaneUbFree (X : Execution) (y i : Nat) : Prop :=
   ∀ j < i, ∀ pc fl, X.get (y, j) ≠ some ⟨pc, .ub fl⟩
 

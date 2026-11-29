@@ -11,7 +11,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.IndexVal
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.StrictIndexEv
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 
-@[expose] public section
+public section
 
 /-! # The words an index lane keeps are its shuffles' receives
 
@@ -38,6 +38,7 @@ variable {P : Params} {L : Launch} {g : Nat}
 
 /-- **The receive invariant**: the words the state keeps are receives number `N - soff` and
 `N - 1`. -/
+@[expose]
 def RvInv (R : Nat → Value → Prop) (N : Nat) (d : D) : Prop :=
   (1 ≤ soff d.site → R (N - soff d.site) d.c.rv1) ∧ (soff d.site = 2 → R (N - 1) d.c.rv2)
 
@@ -159,6 +160,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- **The receive of a shuffle**: the lane's shuffle with `c` shuffles before it received `v`. -/
+@[expose]
 def RecvAt (X : Execution) (g c : Nat) (v : Value) : Prop :=
   ∃ j pc md a b cc ok, X.get (g, j) = some ⟨pc, .shfl md a b cc v ok⟩ ∧
     ((X.tr g).take j).countP Execution.isShfl = c

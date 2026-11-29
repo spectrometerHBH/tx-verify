@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 public import Lemmas.Flow.Arith32Norm
 public import Lemmas.Flow.Arith32WordW
 
-@[expose] public section
+public section
 
 /-! # The index warp's block counts
 
@@ -23,6 +23,7 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
 noncomputable section
 
 /-- **The main cache's block count** of a length word. -/
+@[expose]
 def nMain (l0 : BitVec 64) : Nat := (ixNmain l0).toNat
 
 /-- The main loop's block count: the smaller of the main cache's and the total. -/

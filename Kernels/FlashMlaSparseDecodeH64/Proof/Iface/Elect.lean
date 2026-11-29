@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 
-@[expose] public section
+public section
 
 /-! # One elected lane per CTA: the common form
 
@@ -23,6 +23,7 @@ noncomputable section
 variable {L : Launch} {X : Execution}
 
 /-- Two lanes of one CTA with events where `On` holds, not undefined behaviour, are one lane. -/
+@[expose]
 def OneLane (L : Launch) (X : Execution) (On : Nat → Nat → Prop) : Prop :=
   ∀ {g g' k k' : Nat} {e e' : Event}, X.get (g, k) = some e → X.get (g', k') = some e' →
     (∀ f, e.kind ≠ .ub f) → (∀ f, e'.kind ≠ .ub f) →
@@ -31,6 +32,7 @@ def OneLane (L : Launch) (X : Execution) (On : Nat → Nat → Prop) : Prop :=
 open Classical in
 /-- The lane of CTA `c` with an event where `On` holds, not undefined behaviour (`0` when none
 has). -/
+@[expose]
 def laneOn (L : Launch) (X : Execution) (On : Nat → Nat → Prop) (c : Nat) : Nat :=
   if h : ∃ y k e, X.get (y, k) = some e ∧ (∀ f, e.kind ≠ .ub f) ∧ On y e.pc ∧ y / L.block = c
   then Classical.choose h

@@ -14,7 +14,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantAt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 
-@[expose] public section
+public section
 
 /-! # The collectives of warps 0 to 3: the states and the count
 
@@ -32,6 +32,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {x : Nat}
 
 /-- The lanes of warp `w` of CTA `c`. -/
+@[expose]
 def W0Lane (L : Launch) (w c y : Nat) : Prop := y < L.threads ∧ warpOf L y = w ∧ y / L.block = c
 
 /-- A state of warpgroup 0's machine. -/
@@ -39,6 +40,7 @@ abbrev w0S (P : Params) (L : Launch) (x : Nat) (d : Wg0.Control.D) (n : Cls → 
     (thread P L x).D := (.inr ⟨.inl .wg0, d⟩, n)
 
 /-- The collectives of a warp before warpgroup 0's code. -/
+@[expose]
 def w0Base (w : Nat) : Nat := if w = 0 then 4 else 2
 
 theorem w0_site_pc (s : Wg0.Site) : 103 ≤ s.pc := by

@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CollList
 
-@[expose] public section
+public section
 
 /-! # The elections of warpgroup 0 between its sites
 
@@ -21,14 +21,17 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32 Control
 noncomputable section
 
 /-- The number of the output chunks' elections before a pc. -/
+@[expose]
 def segOf (pc : Nat) : Nat := (([1350, 1507, 1664, 1822] : List Nat).filter (· < pc)).length
 
 /-- A site is an election site. -/
+@[expose]
 def Site.isOel : Site → Bool
   | .oel _ => true
   | _ => false
 
 /-- The chunk a site is in: the elections before it. -/
+@[expose]
 def Site.seg : Site → Nat
   | .old c | .oldw c | .ost2 c _ | .ofpx c | .obar c | .oel c => c.val
   | .otma c => c.val + 1
@@ -149,6 +152,7 @@ theorem succ_seg {d d' : D} {e : Event} (hw : scmpi .gt .s w 1 = false)
   case exit => cases h
 
 /-- A site is an output chunk's barrier. -/
+@[expose]
 def Site.isObar : Site → Bool
   | .obar _ => true
   | _ => false

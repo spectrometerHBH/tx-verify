@@ -25,7 +25,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.NcRead
 import Lemmas.Kernel.FrameU
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The last sink event of a lane
 
@@ -89,6 +89,7 @@ namespace Wg0
 /-- The invariant at the pc `p` of the next event after the events `l`: before the sink load
 the word is `-inf`; at it the pointer is set; after it the word is `-inf` for a null pointer, else
 the scaled word of a sink load among `l`. -/
+@[expose]
 def SinkInv (P : Params) (l : List Event) (p : Nat) : Prop :=
   (p ≤ 156 → w0SkWord l = w0NegInf) ∧ (p = 156 → ∃ x, P.sinkBase = some x) ∧
     (157 ≤ p → (P.sinkBase = none ∧ w0SkWord l = w0NegInf) ∨

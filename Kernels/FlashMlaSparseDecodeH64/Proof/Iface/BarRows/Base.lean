@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 public import Lemmas.Flow.NotClc
 
-@[expose] public section
+public section
 
 /-! # The named-barrier classification rows: vocabulary
 
@@ -34,16 +34,20 @@ noncomputable section
 namespace BarRow
 
 /-- The startup's `bar.sync 0` of the whole CTA, without a thread count. -/
+@[expose]
 def Cta (e : Event) : Prop := e.kind = .bar 0 none .sync
 
 /-- A `bar.sync` or `barrier.sync` of barrier `id` with `n` threads. -/
+@[expose]
 def Sync (e : Event) (id n : Nat) : Prop := e.kind = .bar id (some n) .sync
 
 /-- `everyone_sync` (barrier 12, all 384 threads of the CTA: recorded without a count,
 `recCnt_everyone`) at `pc`. -/
+@[expose]
 def Everyone (e : Event) (pc : Nat) : Prop := e.pc = pc ∧ e.kind = .bar 12 none .sync
 
 /-- The count a barrier event records for the operand count `n` in a CTA of `block` threads. -/
+@[expose]
 def recCnt (block n : Nat) : Option Nat := if n = 0 ∨ n = block then none else some n
 
 /-- **The template records `recCnt`**: a valid `bar.sync` with a count operand reading `n`. -/
@@ -63,12 +67,14 @@ inductive Shape where
   deriving DecidableEq, Repr
 
 /-- Whether operation `op` has shape `s`. -/
+@[expose]
 def Shape.ok : Shape → Op → Bool
   | .cta, .barSync (.imm 0) a => a
   | .sync a, .barSyncN (.reg _) (.reg _) a' => a == a'
   | _, _ => false
 
 /-- **The barrier sites of `[lo, hi)` are exactly `sites`**, each unguarded and of its shape. -/
+@[expose]
 def regionOk (code : List Instr) (lo hi : Nat) (sites : List (Nat × Shape)) : Bool :=
   code.zipIdx.all (fun x => !(lo ≤ x.2 && x.2 < hi && barOp x.1.op) ||
       (x.1.guard.isNone && (sites.lookup x.2).any (fun s => s.ok x.1.op))) &&
@@ -77,6 +83,7 @@ def regionOk (code : List Instr) (lo hi : Nat) (sites : List (Nat × Shape)) : B
 
 /-- **The row of a role whose one barrier site is `everyone_sync` at `pc`**: a barrier event of a
 lane of the role (`At`) is that site's. -/
+@[expose]
 def EveryoneRow (L : Launch) (X : Execution) (At : Nat → Nat → Prop) (pc : Nat) : Prop :=
   ∀ {g k : Nat} {e : Event}, g < L.threads → X.get (g, k) = some e → At g e.pc →
     Execution.isBar e = true → Everyone e pc

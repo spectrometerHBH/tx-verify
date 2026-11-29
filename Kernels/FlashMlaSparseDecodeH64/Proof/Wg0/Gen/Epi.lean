@@ -5,10 +5,10 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.GenRules2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,40 +17,52 @@ noncomputable section
 
 /-! ## `e1`: pcs 1147–1153 -/
 
+@[expose]
 def e1_op1148 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 32, src := PTX.DType.int (PTX.IType.u) 16, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 1724, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 452] }
+@[expose]
 def e1_op1149 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
         dsts := [some 2954], srcs := [PTX.Opnd.reg 1724, PTX.Opnd.imm 255] }
+@[expose]
 def e1_op1152 : Op :=
   PTX.Op.move
       { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 1725],
         srcs := [PTX.Opnd.imm 9] }
+@[expose]
 def e1_op1153 : Op :=
   PTX.Op.move
       { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 1726],
         srcs := [PTX.Opnd.imm 128] }
+@[expose]
 def e1_v1147 (V : Nat → Value) : Value :=
   .pred (okPred (setpE (.ord .eq) true (V 2885) (.bits 32 (BitVec.ofNat 64 4286578688))))
+@[expose]
 def e1_v1148 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF e1_op1148 [452] [V 452])
+@[expose]
 def e1_v1149 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF e1_op1149 [1724] [e1_v1148 V])
+@[expose]
 def e1_v1150 (V : Nat → Value) : Value :=
   if predOf (e1_v1147 V) then opndVal V (.f32imm 0) else V 2955
+@[expose]
 def e1_v1151 (V : Nat → Value) : Value :=
   if predOf (e1_v1147 V) then opndVal V (.f32imm 4286578688) else V 2950
+@[expose]
 def e1_v1152 (_V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF e1_op1152 [] [])
+@[expose]
 def e1_v1153 (_V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF e1_op1153 [] [])
 
 /-- The facts at pc 1147. -/
+@[expose]
 def e1_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (452, V 452),
   (2885, V 2885),
@@ -59,12 +71,14 @@ def e1_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 1154. -/
+@[expose]
 def e1_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (138, e1_v1147 V),
   (481, e1_v1151 V),
   (1727, e1_v1150 V)
 ]
 
+@[expose]
 def e1_items0 : List XItem := [
   .base (.setp (.ord .eq) true 138 2885 4286578688),
   .fn e1_op1148 1724 [452] (coreF e1_op1148 [452]),
@@ -110,6 +124,7 @@ theorem e1_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `e1`: each piece's outcomes are no fault. -/
+@[expose]
 def e1_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (e1_facts0 V)) e1_items0
 
@@ -121,20 +136,24 @@ theorem e1_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `e3`: pcs 1158–1158 -/
 
+@[expose]
 def e3_v1158 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (floatE (addI true) [V 1727, V 1728])
 
 /-- The facts at pc 1158. -/
+@[expose]
 def e3_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1727, V 1727),
   (1728, V 1728)
 ]
 
 /-- The facts at pc 1159. -/
+@[expose]
 def e3_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (482, e3_v1158 V)
 ]
 
+@[expose]
 def e3_items0 : List XItem := [
   .base (.add true 482 1727 1728)
 ]
@@ -151,6 +170,7 @@ theorem e3_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `e3`: each piece's outcomes are no fault. -/
+@[expose]
 def e3_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (e3_facts0 V)) e3_items0
 
@@ -162,26 +182,33 @@ theorem e3_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `e4`: pcs 1162–1166 -/
 
+@[expose]
 def e4_v1162 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.lg2E [V 482])
+@[expose]
 def e4_v1163 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF (PTX.Flow.mulL true) [(.reg 1730), (.f32imm 1060205080)])) [e4_v1162 V])
+@[expose]
 def e4_v1164 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Flow.fF (PTX.Flow.floatE (PTX.Flow.fmaI .rn true)) [(.reg 481),
             (.f32imm 1060205080), (.reg 1731)])) [V 481, e4_v1163 V])
+@[expose]
 def e4_v1165 (V : Nat → Value) : Value :=
   .pred (okPred (setpE (.ord .eq) true (e4_v1164 V) (.bits 32 (BitVec.ofNat 64 4286578688))))
+@[expose]
 def e4_v1166 (V : Nat → Value) : Value :=
   if predOf (e4_v1165 V) then opndVal V (.f32imm 2139095040) else e4_v1164 V
 
 /-- The facts at pc 1162. -/
+@[expose]
 def e4_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (481, V 481),
   (482, V 482)
 ]
 
 /-- The facts at pc 1167. -/
+@[expose]
 def e4_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (119, e4_v1165 V),
   (1730, e4_v1162 V),
@@ -190,6 +217,7 @@ def e4_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (1733, e4_v1166 V)
 ]
 
+@[expose]
 def e4_items0 : List XItem := [
   .fn (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.lg2Op 1730 [482]) 1730
       [482] PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.lg2E,
@@ -226,6 +254,7 @@ theorem e4_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `e4`: each piece's outcomes are no fault. -/
+@[expose]
 def e4_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (e4_facts0 V)) e4_items0
 
@@ -237,26 +266,32 @@ theorem e4_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `e5`: pcs 1189–1190 -/
 
+@[expose]
 def e5_op1190 : Op :=
   PTX.Op.move
       { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 2956],
         srcs := [PTX.Opnd.imm 0] }
+@[expose]
 def e5_v1189 (V : Nat → Value) : Value :=
   .pred (okPred (setpE (.ord .eq) true (V 482) (.bits 32 (BitVec.ofNat 64 0))))
+@[expose]
 def e5_v1190 (_V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF e5_op1190 [] [])
 
 /-- The facts at pc 1189. -/
+@[expose]
 def e5_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (482, V 482)
 ]
 
 /-- The facts at pc 1191. -/
+@[expose]
 def e5_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (120, e5_v1189 V),
   (2956, e5_v1190 V)
 ]
 
+@[expose]
 def e5_items0 : List XItem := [
   .base (.setp (.ord .eq) true 120 482 0),
   .fn e5_op1190 2956 [] (coreF e5_op1190 [])
@@ -278,6 +313,7 @@ theorem e5_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `e5`: each piece's outcomes are no fault. -/
+@[expose]
 def e5_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (e5_facts0 V)) e5_items0
 
@@ -289,20 +325,26 @@ theorem e5_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `e6`: pcs 1192–1196 -/
 
+@[expose]
 def e6_v1192 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (subE true (V 2880) (V 481))
+@[expose]
 def e6_v1193 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (e6_v1192 V))
+@[expose]
 def e6_v1194 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (floatE (addI true) [V 482, e6_v1193 V])
+@[expose]
 def e6_v1195 (_V : Nat → Value) : Value :=
   (.bits 32 (BitVec.ofNat 64 1065353216))
+@[expose]
 def e6_v1196 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (
       ((PTX.Flow.fF (PTX.Flow.approxE (PTX.Flow.divI true)) [(.reg 1744), (.reg 1743)])) [e6_v1195
         V, e6_v1194 V])
 
 /-- The facts at pc 1192. -/
+@[expose]
 def e6_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (481, V 481),
   (482, V 482),
@@ -310,6 +352,7 @@ def e6_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 1197. -/
+@[expose]
 def e6_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (1741, e6_v1192 V),
   (1742, e6_v1193 V),
@@ -318,6 +361,7 @@ def e6_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (2956, e6_v1196 V)
 ]
 
+@[expose]
 def e6_items0 : List XItem := [
   .base (.sub true 1741 2880 481),
   .base (.ex2 true 1742 1741),
@@ -351,6 +395,7 @@ theorem e6_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `e6`: each piece's outcomes are no fault. -/
+@[expose]
 def e6_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (e6_facts0 V)) e6_items0
 
@@ -362,25 +407,31 @@ theorem e6_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `e7`: pcs 1199–1200 -/
 
+@[expose]
 def e7_op1200 : Op :=
   PTX.Op.move
       { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 1809],
         srcs := [PTX.Opnd.imm 0] }
+@[expose]
 def e7_v1199 (V : Nat → Value) : Value :=
   joinValue (V 2956) (V 2956)
+@[expose]
 def e7_v1200 (_V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF e7_op1200 [] [])
 
 /-- The facts at pc 1199. -/
+@[expose]
 def e7_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (2956, V 2956)
 ]
 
 /-- The facts at pc 1201. -/
+@[expose]
 def e7_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3577, e7_v1199 V)
 ]
 
+@[expose]
 def e7_items0 : List XItem := [
   .base (.pack 3577 2956 2956),
   .fn e7_op1200 1809 [] (coreF e7_op1200 [])
@@ -402,6 +453,7 @@ theorem e7_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `e7`: each piece's outcomes are no fault. -/
+@[expose]
 def e7_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (e7_facts0 V)) e7_items0
 

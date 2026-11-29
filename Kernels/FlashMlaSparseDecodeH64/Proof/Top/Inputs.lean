@@ -31,7 +31,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Faults
 
-@[expose] public section
+public section
 
 /-! # The inputs: the rows the roles owe, in one bundle
 

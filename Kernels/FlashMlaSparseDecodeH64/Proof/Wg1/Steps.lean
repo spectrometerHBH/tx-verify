@@ -7,10 +7,14 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexEntry
 public import Lemmas.Flow.ShflU
 public import Lemmas.Flow.ShflFor
 public import Lemmas.Flow.StepsQShfl
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Lemmas.Flow.Step.SiteShape
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
 
-@[expose] public section
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
+
+public section
 -- Merged from NcRead.lean
 /-! # The idle code's length loads read the row's words
 
@@ -62,7 +66,7 @@ end
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg1
 end
 
-@[expose] public section
+public section
 -- Merged from Steps.lean
 /-! # Warpgroup 1's head and idle code: their obligations
 
@@ -171,7 +175,7 @@ end
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg1
 end
 
-@[expose] public section
+public section
 -- Merged from StepFor.lean
 /-! # The head's shuffle is strict for the words that are not the index warp's
 
@@ -221,7 +225,7 @@ end
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg1
 end
 
-@[expose] public section
+public section
 -- Merged from StepQ.lean
 /-! # The head's shuffle under an invariant, for the word `7`
 

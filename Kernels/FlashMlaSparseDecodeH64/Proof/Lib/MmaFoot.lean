@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Mma
 public import Lemmas.Tcgen05.SharedRow
 public import Core.Tc.TcCopy
 
-@[expose] public section
+public section
 
 /-! # The shared bytes the MMA warp's operations read
 
@@ -24,13 +24,17 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.MmaFoot
 open PTX
 
 /-- The descriptor offsets (in 16-byte units) of QK MMA `k`'s B and of PV MMA `k`'s B. -/
+@[expose]
 def qkDelta (k : Nat) : Nat := 1024 * (k / 4) + 2 * (k % 4)
+@[expose]
 def pvDelta (k : Nat) : Nat := 128 * (k / 2) + 2048 * (k % 2)
 
 /-- The decoded QK and PV instruction descriptors. -/
+@[expose]
 def qkD : TcMma.Descriptor :=
   { group := .one, kind := .f16 .bf16 .f32, m := 64, n := 128, negateA := false,
     negateB := false, transposeA := false, transposeB := false, ws := true }
+@[expose]
 def pvD : TcMma.Descriptor :=
   { group := .one, kind := .f16 .bf16 .f32, m := 64, n := 256, negateA := false,
     negateB := false, transposeA := false, transposeB := true, ws := true }
@@ -51,10 +55,13 @@ theorem qkD_valid : TcMma.Valid qkD := by decide
 theorem pvD_valid : TcMma.Valid pvD := by decide
 
 /-- The shared descriptors the code builds. -/
+@[expose]
 def keyDesc (B k : Nat) : TcShared.Descriptor :=
   ⟨B + 16 * qkDelta k, 16, 1024, 0, false, false, .b128⟩
+@[expose]
 def valueDesc (B k : Nat) : TcShared.Descriptor :=
   ⟨B + 16 * pvDelta k, 8192, 1024, 0, false, false, .b128⟩
+@[expose]
 def probDesc (B k : Nat) : TcShared.Descriptor :=
   ⟨B + 2048 * (k / 2), 1024, 128, 0, false, false, .none⟩
 

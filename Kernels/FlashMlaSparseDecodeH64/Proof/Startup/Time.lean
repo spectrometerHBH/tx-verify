@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Ref
 public import Lemmas.Tmem.PairProtocol
 public import Lemmas.Kernel.FullVote
 
-@[expose] public section
+public section
 -- Merged from Time.lean
 /-! # The startup's local time
 
@@ -20,6 +20,7 @@ An exit state is never a state of the glued machine. -/
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
 
 /-- **The startup's time.** -/
+@[expose]
 def time (d : D) : Nat :=
   match d.site with
   | .alloc => 92
@@ -63,7 +64,7 @@ theorem time_lt {d : D} (hx : exitOf d = none) : time d < 100 := by
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
 end
 
-@[expose] public section
+public section
 -- Merged from Measure.lean
 /-! # The startup's termination measure
 
@@ -75,6 +76,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
 open PTX
 
 /-- The rank of a site in program order. -/
+@[expose]
 def Site.rank : Site → Nat
   | .sh j => j.val
   | .elect j => 2 + j.val
@@ -89,6 +91,7 @@ def Site.rank : Site → Nat
   | .enter _ => 34
 
 /-- **The startup's measure.** -/
+@[expose]
 def measure (d : D) : Nat := d.site.rank
 
 theorem measure_le (d : D) : measure d ≤ 34 := by

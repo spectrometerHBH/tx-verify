@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.StartEv
 public import Lemmas.Kernel.Followed
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The following, step by step: the steps' premises from the trace
 
@@ -32,6 +32,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {g : Nat} {X : Execution}
 
 /-- No event of a launched thread before `i` in the induction's order is bad. -/
+@[expose]
 def Prev (P : Params) (L : Launch) (X : Execution) (i : EvId) : Prop :=
   ∀ j, Frame.lexOrder (Frame.collUpTo X) j i → j.1 < L.threads →
     ¬ Frame.Bad (thread P L) (JF P L) X j

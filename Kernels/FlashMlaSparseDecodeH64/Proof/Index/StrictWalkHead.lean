@@ -5,10 +5,11 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StrictBase
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.WalkVal
 public import Lemmas.Flow.SegQDiv
 public import Lemmas.Flow.SelpReg
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
-import Kernels.FlashMlaSparseDecodeH64.Gen.StepIndex
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The strict walks through the divisions and the stored coordinates
 
@@ -25,6 +26,7 @@ set_option maxRecDepth 100000
 variable {P : Params} {L : Launch} {g : Nat}
 
 /-- The side conditions of a strict piece at `pc`. -/
+@[expose]
 def QSide (pc : Nat) : Prop :=
   (pc ∉ paramAdds ∧ pc ∉ prefetchTensorMapSites ∧ pc ∉ Assumptions.sharedBitsSites) ∧
     Assumptions.peerPack pc = none ∧ pc + 1 ≤ 2600 ∧ 2332 ≤ pc ∧

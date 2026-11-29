@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.RefCount
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's reference invariant: the plain steps
 
@@ -21,12 +21,14 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat} {w : BitVec 64}
 
 /-- The step obligation of the reference invariant at site `s`. -/
+@[expose]
 def StepRef (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) (s : Site) : Prop :=
   ∀ (d : D) (n : Cnt → Nat) (e : Event) (d' : D), d.site = s → inRole e = true →
     (∀ f, e.kind ≠ .ub f) → RefCore L g d n → EvK P L g w d e →
     succ P L g w d e = some (some d') → RefCore L g d' (Code.bump cls n e)
 
 /-- The sites of the mbarrier events. -/
+@[expose]
 def Site.mb : Site → Bool
   | .arrL | .wv | .wq | .arrV | .arrS | .wsv => true
   | _ => false
@@ -42,6 +44,7 @@ theorem evK_noMb {d : D} {e : Event} (hs : d.site.mb = false) (hu : ∀ f, e.kin
     (try casesm* _ ∨ _, _ ∧ _, Exists _) <;> subst_vars <;> simp_all [isMb]
 
 /-- The successor moves within what the invariant does not distinguish. -/
+@[expose]
 def Same (d d' : D) : Prop :=
   (d'.site.reg = d.site.reg ∧ d'.site.idx = d.site.idx ∧ d'.words = d.words) ∨
     (d.site.reg = .setup ∧ d'.site.reg = .setup) ∨

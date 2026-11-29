@@ -5,10 +5,10 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.GenRules2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,299 +17,436 @@ noncomputable section
 
 /-! ## `pw`: pcs 586–703 -/
 
+@[expose]
 def pw_op593 : Op :=
   PTX.Op.move
       { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3244],
         srcs := [PTX.Opnd.imm 0] }
+@[expose]
 def pw_v586 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Flow.fF (PTX.Flow.negL true) [(.reg 2950)])) [V 2950])
+@[expose]
 def pw_v587 (V : Nat → Value) : Value :=
   joinValue (pw_v586 V) (pw_v586 V)
+@[expose]
 def pw_v588 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 3242) (V 3243) (pw_v587 V))
+@[expose]
 def pw_v589_0 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v588 V)).1
+@[expose]
 def pw_v589_1 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v588 V)).2
+@[expose]
 def pw_v590 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v589_0 V))
+@[expose]
 def pw_v591 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v589_1 V))
+@[expose]
 def pw_v592 (V : Nat → Value) : Value :=
   joinValue (pw_v590 V) (pw_v591 V)
+@[expose]
 def pw_v593 (_V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF pw_op593 [] [])
+@[expose]
 def pw_v594 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3244), (.reg 3245)])) [pw_v593 V, pw_v592 V])
+@[expose]
 def pw_v595 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [pw_v591 V, pw_v590 V])
+@[expose]
 def pw_v596 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 3247) (V 3243) (pw_v587 V))
+@[expose]
 def pw_v597_0 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v596 V)).1
+@[expose]
 def pw_v597_1 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v596 V)).2
+@[expose]
 def pw_v598 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v597_0 V))
+@[expose]
 def pw_v599 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v597_1 V))
+@[expose]
 def pw_v600 (V : Nat → Value) : Value :=
   joinValue (pw_v598 V) (pw_v599 V)
+@[expose]
 def pw_v601 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3249), (.reg 3250)])) [pw_v594 V, pw_v600 V])
+@[expose]
 def pw_v602 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [pw_v599 V, pw_v598 V])
+@[expose]
 def pw_v603 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 3252) (V 3243) (pw_v587 V))
+@[expose]
 def pw_v604_0 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v603 V)).1
+@[expose]
 def pw_v604_1 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v603 V)).2
+@[expose]
 def pw_v605 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v604_0 V))
+@[expose]
 def pw_v606 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v604_1 V))
+@[expose]
 def pw_v607 (V : Nat → Value) : Value :=
   joinValue (pw_v605 V) (pw_v606 V)
+@[expose]
 def pw_v608 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3253), (.reg 3254)])) [pw_v601 V, pw_v607 V])
+@[expose]
 def pw_v609 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [pw_v606 V, pw_v605 V])
+@[expose]
 def pw_v610 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 3256) (V 3243) (pw_v587 V))
+@[expose]
 def pw_v611_0 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v610 V)).1
+@[expose]
 def pw_v611_1 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v610 V)).2
+@[expose]
 def pw_v612 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v611_0 V))
+@[expose]
 def pw_v613 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v611_1 V))
+@[expose]
 def pw_v614 (V : Nat → Value) : Value :=
   joinValue (pw_v612 V) (pw_v613 V)
+@[expose]
 def pw_v615 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3257), (.reg 3258)])) [pw_v608 V, pw_v614 V])
+@[expose]
 def pw_v616 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [pw_v613 V, pw_v612 V])
+@[expose]
 def pw_v617 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 3260) (V 3243) (pw_v587 V))
+@[expose]
 def pw_v618_0 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v617 V)).1
+@[expose]
 def pw_v618_1 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v617 V)).2
+@[expose]
 def pw_v619 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v618_0 V))
+@[expose]
 def pw_v620 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v618_1 V))
+@[expose]
 def pw_v621 (V : Nat → Value) : Value :=
   joinValue (pw_v619 V) (pw_v620 V)
+@[expose]
 def pw_v622 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3261), (.reg 3262)])) [pw_v615 V, pw_v621 V])
+@[expose]
 def pw_v623 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [pw_v620 V, pw_v619 V])
+@[expose]
 def pw_v624 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 3264) (V 3243) (pw_v587 V))
+@[expose]
 def pw_v625_0 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v624 V)).1
+@[expose]
 def pw_v625_1 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v624 V)).2
+@[expose]
 def pw_v626 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v625_0 V))
+@[expose]
 def pw_v627 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v625_1 V))
+@[expose]
 def pw_v628 (V : Nat → Value) : Value :=
   joinValue (pw_v626 V) (pw_v627 V)
+@[expose]
 def pw_v629 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3265), (.reg 3266)])) [pw_v622 V, pw_v628 V])
+@[expose]
 def pw_v630 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [pw_v627 V, pw_v626 V])
+@[expose]
 def pw_v631 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 3268) (V 3243) (pw_v587 V))
+@[expose]
 def pw_v632_0 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v631 V)).1
+@[expose]
 def pw_v632_1 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v631 V)).2
+@[expose]
 def pw_v633 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v632_0 V))
+@[expose]
 def pw_v634 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v632_1 V))
+@[expose]
 def pw_v635 (V : Nat → Value) : Value :=
   joinValue (pw_v633 V) (pw_v634 V)
+@[expose]
 def pw_v636 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3269), (.reg 3270)])) [pw_v629 V, pw_v635 V])
+@[expose]
 def pw_v637 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [pw_v634 V, pw_v633 V])
+@[expose]
 def pw_v638 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 3272) (V 3243) (pw_v587 V))
+@[expose]
 def pw_v639_0 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v638 V)).1
+@[expose]
 def pw_v639_1 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v638 V)).2
+@[expose]
 def pw_v640 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v639_0 V))
+@[expose]
 def pw_v641 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v639_1 V))
+@[expose]
 def pw_v642 (V : Nat → Value) : Value :=
   joinValue (pw_v640 V) (pw_v641 V)
+@[expose]
 def pw_v643 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3273), (.reg 3274)])) [pw_v636 V, pw_v642 V])
+@[expose]
 def pw_v644 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [pw_v641 V, pw_v640 V])
+@[expose]
 def pw_v645 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 3276) (V 3243) (pw_v587 V))
+@[expose]
 def pw_v646_0 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v645 V)).1
+@[expose]
 def pw_v646_1 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v645 V)).2
+@[expose]
 def pw_v647 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v646_0 V))
+@[expose]
 def pw_v648 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v646_1 V))
+@[expose]
 def pw_v649 (V : Nat → Value) : Value :=
   joinValue (pw_v647 V) (pw_v648 V)
+@[expose]
 def pw_v650 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3277), (.reg 3278)])) [pw_v643 V, pw_v649 V])
+@[expose]
 def pw_v651 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [pw_v648 V, pw_v647 V])
+@[expose]
 def pw_v652 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 3280) (V 3243) (pw_v587 V))
+@[expose]
 def pw_v653_0 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v652 V)).1
+@[expose]
 def pw_v653_1 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v652 V)).2
+@[expose]
 def pw_v654 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v653_0 V))
+@[expose]
 def pw_v655 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v653_1 V))
+@[expose]
 def pw_v656 (V : Nat → Value) : Value :=
   joinValue (pw_v654 V) (pw_v655 V)
+@[expose]
 def pw_v657 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3281), (.reg 3282)])) [pw_v650 V, pw_v656 V])
+@[expose]
 def pw_v658 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [pw_v655 V, pw_v654 V])
+@[expose]
 def pw_v659 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 3284) (V 3243) (pw_v587 V))
+@[expose]
 def pw_v660_0 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v659 V)).1
+@[expose]
 def pw_v660_1 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v659 V)).2
+@[expose]
 def pw_v661 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v660_0 V))
+@[expose]
 def pw_v662 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v660_1 V))
+@[expose]
 def pw_v663 (V : Nat → Value) : Value :=
   joinValue (pw_v661 V) (pw_v662 V)
+@[expose]
 def pw_v664 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3285), (.reg 3286)])) [pw_v657 V, pw_v663 V])
+@[expose]
 def pw_v665 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [pw_v662 V, pw_v661 V])
+@[expose]
 def pw_v666 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 3288) (V 3243) (pw_v587 V))
+@[expose]
 def pw_v667_0 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v666 V)).1
+@[expose]
 def pw_v667_1 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v666 V)).2
+@[expose]
 def pw_v668 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v667_0 V))
+@[expose]
 def pw_v669 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v667_1 V))
+@[expose]
 def pw_v670 (V : Nat → Value) : Value :=
   joinValue (pw_v668 V) (pw_v669 V)
+@[expose]
 def pw_v671 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3289), (.reg 3290)])) [pw_v664 V, pw_v670 V])
+@[expose]
 def pw_v672 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [pw_v669 V, pw_v668 V])
+@[expose]
 def pw_v673 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 3292) (V 3243) (pw_v587 V))
+@[expose]
 def pw_v674_0 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v673 V)).1
+@[expose]
 def pw_v674_1 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v673 V)).2
+@[expose]
 def pw_v675 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v674_0 V))
+@[expose]
 def pw_v676 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v674_1 V))
+@[expose]
 def pw_v677 (V : Nat → Value) : Value :=
   joinValue (pw_v675 V) (pw_v676 V)
+@[expose]
 def pw_v678 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3293), (.reg 3294)])) [pw_v671 V, pw_v677 V])
+@[expose]
 def pw_v679 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [pw_v676 V, pw_v675 V])
+@[expose]
 def pw_v680 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 3296) (V 3243) (pw_v587 V))
+@[expose]
 def pw_v681_0 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v680 V)).1
+@[expose]
 def pw_v681_1 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v680 V)).2
+@[expose]
 def pw_v682 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v681_0 V))
+@[expose]
 def pw_v683 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v681_1 V))
+@[expose]
 def pw_v684 (V : Nat → Value) : Value :=
   joinValue (pw_v682 V) (pw_v683 V)
+@[expose]
 def pw_v685 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3297), (.reg 3298)])) [pw_v678 V, pw_v684 V])
+@[expose]
 def pw_v686 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [pw_v683 V, pw_v682 V])
+@[expose]
 def pw_v687 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 3300) (V 3243) (pw_v587 V))
+@[expose]
 def pw_v688_0 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v687 V)).1
+@[expose]
 def pw_v688_1 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v687 V)).2
+@[expose]
 def pw_v689 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v688_0 V))
+@[expose]
 def pw_v690 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v688_1 V))
+@[expose]
 def pw_v691 (V : Nat → Value) : Value :=
   joinValue (pw_v689 V) (pw_v690 V)
+@[expose]
 def pw_v692 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3301), (.reg 3302)])) [pw_v685 V, pw_v691 V])
+@[expose]
 def pw_v693 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [pw_v690 V, pw_v689 V])
+@[expose]
 def pw_v694 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 3304) (V 3243) (pw_v587 V))
+@[expose]
 def pw_v695_0 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v694 V)).1
+@[expose]
 def pw_v695_1 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v694 V)).2
+@[expose]
 def pw_v696 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v695_0 V))
+@[expose]
 def pw_v697 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (pw_v695_1 V))
+@[expose]
 def pw_v698 (V : Nat → Value) : Value :=
   joinValue (pw_v696 V) (pw_v697 V)
+@[expose]
 def pw_v699 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3306), (.reg 3307)])) [pw_v692 V, pw_v698 V])
+@[expose]
 def pw_v700_0 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v699 V)).1
+@[expose]
 def pw_v700_1 (V : Nat → Value) : Value :=
   (splitValue 64 (pw_v699 V)).2
+@[expose]
 def pw_v701 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.bfE [pw_v697 V, pw_v696 V])
+@[expose]
 def pw_v702 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (floatE (addI true) [pw_v700_0 V, pw_v700_1 V])
+@[expose]
 def pw_v703 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((PTX.Flow.fF (PTX.Flow.floatE (PTX.Flow.fmaI .rn true)) [(.reg 2955),
             (.reg 2951), (.reg 1198)])) [V 2955, V 2951, pw_v702 V])
 
 /-- The facts at pc 586. -/
+@[expose]
 def pw_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (2950, V 2950),
   (2951, V 2951),
@@ -334,6 +471,7 @@ def pw_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 618. -/
+@[expose]
 def pw_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (1115, pw_v595 V),
   (1118, pw_v602 V),
@@ -359,6 +497,7 @@ def pw_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 650. -/
+@[expose]
 def pw_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (1115, pw_v595 V),
   (1118, pw_v602 V),
@@ -386,6 +525,7 @@ def pw_facts2 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 682. -/
+@[expose]
 def pw_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (1115, pw_v595 V),
   (1118, pw_v602 V),
@@ -412,6 +552,7 @@ def pw_facts3 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 704. -/
+@[expose]
 def pw_facts4 (V : Nat → Value) : List (Nat × Value) := [
   (1115, pw_v595 V),
   (1118, pw_v602 V),
@@ -432,6 +573,7 @@ def pw_facts4 (V : Nat → Value) : List (Nat × Value) := [
   (2955, pw_v703 V)
 ]
 
+@[expose]
 def pw_items0 : List XItem := [
   .fn ((PTX.Flow.fOp (PTX.Flow.negI true) 1163 [(.reg 2950)])) 1163 [2950]
       ((PTX.Flow.fF (PTX.Flow.negL true) [(.reg 2950)])),
@@ -581,6 +723,7 @@ theorem pw_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
+@[expose]
 def pw_items1 : List XItem := [
   .base (.unpack 1172 1173 3259),
   .base (.ex2 true 1128 1172),
@@ -728,6 +871,7 @@ theorem pw_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
+@[expose]
 def pw_items2 : List XItem := [
   .fn ((PTX.Flow.fOp PTX.Flow.add2NI 3281 [(.reg 3277), (.reg 3278)])) 3281 [3277, 3278]
       ((PTX.Flow.fF PTX.Flow.add2NL [(.reg 3277), (.reg 3278)])),
@@ -877,6 +1021,7 @@ theorem pw_piece2 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
+@[expose]
 def pw_items3 : List XItem := [
   .base (.ex2 true 1155 1190),
   .base (.ex2 true 1156 1191),
@@ -985,6 +1130,7 @@ theorem pw_piece3 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `pw`: each piece's outcomes are no fault. -/
+@[expose]
 def pw_cond (V : Nat → Value) : Prop :=
   (((xCond (lookupD (pw_facts0 V)) pw_items0) ∧ (xCond (lookupD (pw_facts1 V)) pw_items1)) ∧
       (xCond (lookupD (pw_facts2 V)) pw_items2)) ∧ (xCond (lookupD (pw_facts3 V)) pw_items3)

@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.BarRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Dequant
 
-@[expose] public section
+public section
 
 /-! # The dequant lanes: named-barrier row
 
@@ -30,6 +30,7 @@ theorem dequant_sites : regionOk kernel.code 2606 3611 [(3610, .sync false)] = t
 end BarRow
 
 /-- **Row `BarRow.Dequant`**: a barrier event of a lane of the role is `everyone_sync` at 3610. -/
+@[expose]
 def BarRow.Dequant (_P : Params) (L : Launch) (X : Execution) : Prop :=
   BarRow.EveryoneRow L X (DequantAt L) 3610
 

@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 
-@[expose] public section
+public section
 
 /-! # The index warp's shared writes
 
@@ -15,6 +15,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 open PTX
 
 /-- An event is a write at a pc of the index warp's code. -/
+@[expose]
 def idxWr (e : Event) : Bool :=
   decide (2332 ≤ e.pc ∧ e.pc ≤ 2586) && match e.kind with | .wr .. => true | _ => false
 

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 public import Lemmas.Tmem.PairProtocol
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory rows: vocabulary
 
@@ -36,6 +36,7 @@ noncomputable section
 namespace TmemRow
 
 /-- Whether an operation is a `tcgen05` instruction. -/
+@[expose]
 def tcOp : Op → Bool
   | .tcAlloc .. | .tcDealloc .. | .tcRelinquish .. | .tcMma .. | .tcCommit .. | .tcFenceBefore
   | .tcFenceAfter | .tcLd .. | .tcWaitLd | .tcSt .. | .tcWaitSt | .tcCp .. | .tcShift .. => true
@@ -47,6 +48,7 @@ inductive Tag where
   deriving DecidableEq, Repr
 
 /-- Whether operation `op` has the form of tag `t` (group one; loads and stores `32x32b`). -/
+@[expose]
 def Tag.ok : Tag → Op → Bool
   | .alloc, .tcAlloc .one .. => true
   | .relinq, .tcRelinquish .one => true
@@ -63,6 +65,7 @@ def Tag.ok : Tag → Op → Bool
   | _, _ => false
 
 /-- **The `tcgen05` sites of `[lo, hi)` are exactly `sites`**, each of its tag's form. -/
+@[expose]
 def regionOk (code : List Instr) (lo hi : Nat) (sites : List (Nat × Tag)) : Bool :=
   code.zipIdx.all (fun x => !(lo ≤ x.2 && x.2 < hi && tcOp x.1.op) ||
       (sites.lookup x.2).any (fun t => t.ok x.1.op)) &&
@@ -70,12 +73,14 @@ def regionOk (code : List Instr) (lo hi : Nat) (sites : List (Nat × Tag)) : Boo
 
 /-- **The row of a role**: a `tcgen05` event of a launched lane `g` at a pc of the role
 (`At g pc`) has the role's form `Ok g e`. -/
+@[expose]
 def TcRow (L : Launch) (X : Execution) (At : Nat → Nat → Prop) (Ok : Nat → Event → Prop) :
     Prop :=
   ∀ {g k : Nat} {e : Event} {c : TcKind}, g < L.threads → X.get (g, k) = some e → At g e.pc →
     e.kind = .tc c → Ok g e
 
 /-- A paired Tensor Memory operation (allocation, relinquishment, deallocation) of group `grp`. -/
+@[expose]
 def Res (e : Event) (grp : CtaGroup) (act : Tmem.Request) : Prop :=
   ∃ dst, e.kind = .tc (.resource grp dst act)
 

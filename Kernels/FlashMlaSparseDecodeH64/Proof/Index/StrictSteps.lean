@@ -3,7 +3,9 @@ module
 
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StepsExtra
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StrictStepsMain
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
 public section
 
@@ -151,7 +153,7 @@ theorem stepQ_exit (d : D) (hs : d.site = .exit) (e : Event) :
     (code P L g).StepForQ (QT ixQt) (IxWf P) d e := by
   have hp : (code P L g).pc d = 3611 := by show d.site.pc = 3611; rw [hs]; rfl
   intro t u ins _ _ hc _ _ hf
-  rw [hp, Flow.code_3611] at hc
+  rw [hp, show kernel.code[3611]? = _ from Flow.code_3611] at hc
   obtain rfl := Option.some.inj hc
   simp [eventTmpl, Fires] at hf
 

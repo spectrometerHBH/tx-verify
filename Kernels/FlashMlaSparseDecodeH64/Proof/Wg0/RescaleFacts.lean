@@ -10,7 +10,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumVote
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Blk
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.DataFacts
 
-@[expose] public section
+public section
 
 /-! # The facts of a rescale store's site
 
@@ -27,6 +27,7 @@ noncomputable section
 
 
 /-- The scale factor of block `b`'s facts: register 2951. -/
+@[expose]
 def blkA (x : BitVec 64) (b : Blk) : Value :=
   lookupD (f_fin x b.m b.l b.mx b.sk b.lo b.hi b.mw (b.pw 0) (b.pw 1) (b.pw 2) (b.pw 3) (b.pw 4)
     (b.pw 5) (b.pw 6) (b.pw 7) b.pm b.vt) 2951
@@ -143,6 +144,7 @@ theorem alpha_pair {A : Value} {s : ℝ} (hA : OkF A s)
   exact ⟨hA.2, hA.2⟩
 
 /-- Chunk `c`'s product facts of the generated run. -/
+@[expose]
 def rsF (c : Fin 4) (V : Nat → Value) : List (Nat × Value) :=
   match c with
   | 0 => rs0_facts3 V

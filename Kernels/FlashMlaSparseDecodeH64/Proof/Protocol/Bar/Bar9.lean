@@ -9,7 +9,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticChecks
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 public import Lemmas.TensorStore.TensorStoreCompleteConsistentReadSource
 
-@[expose] public section
+public section
 
 /-! # Barrier 9 publishes the output staging tiles
 
@@ -41,6 +41,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The barrier-9 ordinal of output chunk `c`'s barrier in a CTA of `R` blocks. -/
+@[expose]
 def outOrd (R c : Nat) : Nat := 2 * R + 2 + c
 
 /-- **Warpgroup 0's output trace facts** (proposed exports; see the header). -/
@@ -63,6 +64,7 @@ structure OutRows (P : Params) (L : Launch) (X : Execution) : Prop where
     outOrd (blocksOf P L (y / L.block)) 4 ≤ (X.tr y).countP (Execution.isBarId 9)
 
 /-- The four warps of warpgroup 0. -/
+@[expose]
 def wg0Warps : Finset Nat := Finset.range 4
 
 /-- **Barrier 9 is warpgroup 0's**, of 128 threads. -/

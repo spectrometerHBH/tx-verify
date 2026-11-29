@@ -10,11 +10,10 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.DataSites1
 public import Lemmas.Flow.SegChain
 public import Lemmas.Flow.SegFrameSet
 public import Lemmas.Flow.VoteAnyS
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part008
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part009
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Loop.StepsSetup
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
 
-@[expose] public section
+public section
 
 /-! # The strict step of the rescale vote (pc 578)
 
@@ -139,6 +138,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat} {w : BitVec 64}
 
 /-- The conditions of the window after a vote whose result is `r`. -/
+@[expose]
 def voteCond (x : BitVec 64) (b : Blk) (r : Bool) : Prop :=
   (r = true → Gen.vt_cond (lookupD (f_vh x b.m b.l b.mx b.sk b.lo b.hi b.mw (b.pw 0) (b.pw 1)
     (b.pw 2) (b.pw 3) (b.pw 4) (b.pw 5) (b.pw 6) (b.pw 7) b.pm))) ∧

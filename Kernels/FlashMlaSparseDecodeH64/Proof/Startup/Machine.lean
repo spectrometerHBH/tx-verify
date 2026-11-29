@@ -1,13 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Contracts
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Entry
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarInit
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Sites
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.Sites
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 public import Lemmas.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The startup of every thread as a site machine
 
@@ -37,30 +38,13 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
 
 noncomputable section
 
-/-- The warpgroups the dispatch reaches. -/
-inductive Target where
-  | wg0 | wg1 | wg2
-  deriving DecidableEq
-
 /-- The first instruction of each warpgroup's code: its `setmaxnreg`. -/
+@[expose]
 def Target.pc : Target → Nat
   | .wg0 => 103 | .wg1 => 1842 | .wg2 => 2606
 
-inductive Site where
-  | sh (j : Fin 2)
-  | elect (j : Fin 2)
-  | init (n : Fin 23)
-  | fence
-  | alloc
-  | allocSt
-  | ld
-  | trap
-  | relinq
-  | bar
-  | enter (r : Target)
-  deriving DecidableEq
-
 /-- The pcs of the 23 initializations. -/
+@[expose]
 def initPc (n : Fin 23) : Nat :=
   [39, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64, 66, 68, 71, 74, 76, 78, 80, 82, 84,
     86].getD n.val 0
@@ -68,6 +52,7 @@ def initPc (n : Fin 23) : Nat :=
 /-- The mbarrier family initialization `n` initializes, in program order. -/
 abbrev initFam (n : Fin 23) : MbarFam := MbarFam.ofInit n
 
+@[expose]
 def Site.pc : Site → Nat
   | .sh j => [6, 9].getD j.val 0
   | .elect j => [16, 31].getD j.val 0
@@ -81,6 +66,7 @@ def Site.pc : Site → Nat
   | .enter r => r.pc
 
 /-- Lane 0's address store is `tcgen05.alloc`'s second step. -/
+@[expose]
 def Site.sub : Site → Nat
   | .allocSt => 1
   | _ => 0
@@ -94,18 +80,21 @@ structure D where
 /-! ### Transitions -/
 
 /-- Follow a 32-bit word. -/
+@[expose]
 def word32 (v : Value) (f : BitVec 64 → D) : Option (Option D) :=
   match v with
   | .bits 32 x => some (some (f x))
   | _ => some none
 
 /-- The state after the barrier: the dispatch's entry, the code's comparisons on `x1`. -/
+@[expose]
 def enterOf (d : D) : D :=
   if scmpi .eq .b d.x1 1 then { d with site := .enter .wg1 }
   else if scmpi .ne .b d.x1 0 then { d with site := .enter .wg2 }
   else { d with site := .enter .wg0 }
 
 /-- The site after initialization `n`. -/
+@[expose]
 def initSucc (n : Fin 23) : Site :=
   if h : n.val + 1 < 23 then .init ⟨n.val + 1, h⟩ else .fence
 
@@ -113,6 +102,7 @@ def initSucc (n : Fin 23) : Site :=
 to, before truncation to 32 bits: Core's `readBits` of a register reads an integer's bits and any
 other value's bit pattern, and faults (`none`) on a pointer, a cache policy and a value without a
 bit pattern. -/
+@[expose]
 def ldWord : Value → Option (BitVec 64)
   | .bits _ x => some x
   | .ptr .. | .policy => none
@@ -121,6 +111,7 @@ def ldWord : Value → Option (BitVec 64)
 /-- After the read-back of the allocated address (pcs 93–94): a zero word continues to the
 relinquishment, any other word to the `trap`; a value the comparison cannot read faults at pc
 93, undefined behaviour after which the machine has no successor (`none`). -/
+@[expose]
 def afterLd (d : D) (v : Value) : Option (Option D) :=
   match ldWord v with
   | some w =>
@@ -129,6 +120,7 @@ def afterLd (d : D) (v : Value) : Option (Option D) :=
   | none => none
 
 /-- The successor after event `e`. -/
+@[expose]
 def succ (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   match d.site with
   | .sh j =>
@@ -168,6 +160,7 @@ def succ (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
 
 /-- The registers the startup computes beyond the entry table: the recorded words, the election
 masks and the mbarrier addresses and counts. -/
+@[expose]
 def values (L : Launch) (d : D) : List (Nat × Value) :=
   [(462, w32 d.x1), (465, w32 d.x2),
    (521, w32 (i32 0)), (522, w32 (i32 (-1))), (524, w32 (i32 0)), (525, w32 (i32 (-1))),
@@ -187,6 +180,7 @@ def values (L : Launch) (d : D) : List (Nat × Value) :=
    (552, sb L 222896), (554, sb L 222752)]
 
 /-- The value of register `r` at state `d`: the startup's term, else the entry table's. -/
+@[expose]
 def valueOf (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
   ((values L d).lookup r).getD (entryVal L g r)
 
@@ -197,7 +191,7 @@ abbrev facts (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   Flow.factsFrom (liveAt d.site.pc) (valueOf L g d)
 
 /-- The startup as a code machine. -/
-@[reducible] def code (L : Launch) (g : Nat) : Flow.Code kernel Assumptions.all L g where
+@[expose, reducible] def code (L : Launch) (g : Nat) : Flow.Code kernel Assumptions.all L g where
   D := D
   init := ⟨.sh 0, 0, 0⟩
   pc := (·.site.pc)
@@ -207,6 +201,7 @@ abbrev facts (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   next := succ L g
 
 /-- The exits: the states at a warpgroup's first instruction. -/
+@[expose]
 def exitOf (d : D) : Option Target :=
   match d.site with
   | .enter r => some r

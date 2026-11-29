@@ -6,6 +6,8 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.StrictKinds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataSegs1a
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataSegs1b
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code6
 
 public section
 

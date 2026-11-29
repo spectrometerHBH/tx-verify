@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Carry
 
-@[expose] public section
+public section
 
 /-! # The vote before the probability stores
 
@@ -19,6 +19,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat} {w : BitVec 64}
 
 /-- The sites of the probability stores. -/
+@[expose]
 def postVote (s : Site) : Bool := match s with | .ost _ => true | _ => false
 
 theorem succOk_ost {c c' : Control.D} {k : Fin 4} (h : succOk c c' = true)
@@ -35,6 +36,7 @@ theorem succOk_ost {c c' : Control.D} {k : Fin 4} (h : succOk c c' = true)
   case ost2 c' k' => fin_cases k' <;> simp at h
 
 /-- Past the vote the block in progress has its event. -/
+@[expose]
 def VoteInv (l : List Event) (d : D) : Prop :=
   d.ok = true → postVote d.c.site = true → ∃ e ∈ (w0Fin l).2, e.pc = 578
 

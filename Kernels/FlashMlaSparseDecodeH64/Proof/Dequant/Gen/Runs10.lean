@@ -5,10 +5,10 @@ module
 
 public import Lemmas.Flow.OutCoreRules
 public import Tactics.KernelRfl
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.CoreRules
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -17,63 +17,79 @@ noncomputable section
 
 /-! ## `dr3002`: pcs 3002–3008 -/
 
+@[expose]
 def dr3002_op3002 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 242, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3895] }
+@[expose]
 def dr3002_op3003 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3898], srcs := [PTX.Opnd.reg 3895, PTX.Opnd.imm 16] }
+@[expose]
 def dr3002_op3004 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 243, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3898] }
+@[expose]
 def dr3002_op3005 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3899], srcs := [PTX.Opnd.reg 3895, PTX.Opnd.imm 32] }
+@[expose]
 def dr3002_op3006 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 244, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3899] }
+@[expose]
 def dr3002_op3007 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3900], srcs := [PTX.Opnd.reg 3895, PTX.Opnd.imm 48] }
+@[expose]
 def dr3002_op3008 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 245, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3900] }
+@[expose]
 def dr3002_v3002 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3002_op3002 [3895] [V 3895])
+@[expose]
 def dr3002_v3003 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3002_op3003 [3895] [V 3895])
+@[expose]
 def dr3002_v3004 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3002_op3004 [3898] [dr3002_v3003 V])
+@[expose]
 def dr3002_v3005 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3002_op3005 [3895] [V 3895])
+@[expose]
 def dr3002_v3006 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3002_op3006 [3899] [dr3002_v3005 V])
+@[expose]
 def dr3002_v3007 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3002_op3007 [3895] [V 3895])
+@[expose]
 def dr3002_v3008 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3002_op3008 [3900] [dr3002_v3007 V])
 
 /-- The facts at pc 3002. -/
+@[expose]
 def dr3002_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (3895, V 3895)
 ]
 
 /-- The facts at pc 3009. -/
+@[expose]
 def dr3002_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (242, dr3002_v3002 V),
   (243, dr3002_v3004 V),
@@ -81,6 +97,7 @@ def dr3002_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (245, dr3002_v3008 V)
 ]
 
+@[expose]
 def dr3002_items0 : List XItem := [
   .fn dr3002_op3002 242 [3895] (coreF dr3002_op3002 [3895]),
   .fn dr3002_op3003 3898 [3895] (coreF dr3002_op3003 [3895]),
@@ -139,6 +156,7 @@ theorem dr3002_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `dr3002`: each piece's outcomes are no fault. -/
+@[expose]
 def dr3002_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (dr3002_facts0 V)) dr3002_items0
 
@@ -150,58 +168,78 @@ theorem dr3002_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `dr3010`: pcs 3010–3024 -/
 
+@[expose]
 def dr3010_op3010 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
         dsts := [some 395], srcs := [PTX.Opnd.reg 388, PTX.Opnd.reg 387, PTX.Opnd.reg 134] }
+@[expose]
 def dr3010_op3011 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16, sat := false,
         dsts := [some 241], srcs := [PTX.Opnd.reg 395, PTX.Opnd.imm 257] }
+@[expose]
 def dr3010_op3023 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
         dsts := [some 2572], srcs := [PTX.Opnd.reg 2472, PTX.Opnd.imm 18432] }
+@[expose]
 def dr3010_op3024 : Op :=
   PTX.Op.move
       { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4049],
         srcs := [PTX.Opnd.reg 3903, PTX.Opnd.reg 3902] }
+@[expose]
 def dr3010_v3010 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3010_op3010 [388, 387, 134] [V 388, V 387, V 134])
+@[expose]
 def dr3010_v3011 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3010_op3011 [395] [dr3010_v3010 V])
+@[expose]
 def dr3010_v3012 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.ue8E [dr3010_v3011 V])
+@[expose]
 def dr3010_v3013 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 242])
+@[expose]
 def dr3010_v3014 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr3010_v3013 V, dr3010_v3012 V])
+@[expose]
 def dr3010_v3015 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 243])
+@[expose]
 def dr3010_v3016 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr3010_v3015 V, dr3010_v3012 V])
+@[expose]
 def dr3010_v3017 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 244])
+@[expose]
 def dr3010_v3018 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr3010_v3017 V, dr3010_v3012 V])
+@[expose]
 def dr3010_v3019 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.e4E [V 245])
+@[expose]
 def dr3010_v3020 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.mulE [dr3010_v3019 V, dr3010_v3012 V])
+@[expose]
 def dr3010_v3021 (V : Nat → Value) : Value :=
   joinValue (dr3010_v3018 V) (dr3010_v3020 V)
+@[expose]
 def dr3010_v3022 (V : Nat → Value) : Value :=
   joinValue (dr3010_v3014 V) (dr3010_v3016 V)
+@[expose]
 def dr3010_v3023 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3010_op3023 [2472] [V 2472])
+@[expose]
 def dr3010_v3024 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3010_op3024 [3903, 3902] [dr3010_v3022 V, dr3010_v3021 V])
 
 /-- The facts at pc 3010. -/
+@[expose]
 def dr3010_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (134, V 134),
   (242, V 242),
@@ -214,11 +252,13 @@ def dr3010_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 3025. -/
+@[expose]
 def dr3010_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (2572, dr3010_v3023 V),
   (4049, dr3010_v3024 V)
 ]
 
+@[expose]
 def dr3010_items0 : List XItem := [
   .fn dr3010_op3010 395 [388, 387, 134] (coreF dr3010_op3010 [388, 387, 134]),
   .fn dr3010_op3011 241 [395] (coreF dr3010_op3011 [395]),
@@ -308,6 +348,7 @@ theorem dr3010_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `dr3010`: each piece's outcomes are no fault. -/
+@[expose]
 def dr3010_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (dr3010_facts0 V)) dr3010_items0
 
@@ -319,63 +360,79 @@ theorem dr3010_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `dr3026`: pcs 3026–3032 -/
 
+@[expose]
 def dr3026_op3026 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 247, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3901] }
+@[expose]
 def dr3026_op3027 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3904], srcs := [PTX.Opnd.reg 3901, PTX.Opnd.imm 16] }
+@[expose]
 def dr3026_op3028 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 248, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3904] }
+@[expose]
 def dr3026_op3029 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3905], srcs := [PTX.Opnd.reg 3901, PTX.Opnd.imm 32] }
+@[expose]
 def dr3026_op3030 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 249, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3905] }
+@[expose]
 def dr3026_op3031 : Op :=
   PTX.Op.int
       { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
         dsts := [some 3906], srcs := [PTX.Opnd.reg 3901, PTX.Opnd.imm 48] }
+@[expose]
 def dr3026_op3032 : Op :=
   PTX.Op.cvt
       { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
         ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
         scaled := false, pack := false, d := 250, ext := PTX.MemExt.same,
         srcs := [PTX.Opnd.reg 3906] }
+@[expose]
 def dr3026_v3026 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3026_op3026 [3901] [V 3901])
+@[expose]
 def dr3026_v3027 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3026_op3027 [3901] [V 3901])
+@[expose]
 def dr3026_v3028 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3026_op3028 [3904] [dr3026_v3027 V])
+@[expose]
 def dr3026_v3029 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3026_op3029 [3901] [V 3901])
+@[expose]
 def dr3026_v3030 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3026_op3030 [3905] [dr3026_v3029 V])
+@[expose]
 def dr3026_v3031 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3026_op3031 [3901] [V 3901])
+@[expose]
 def dr3026_v3032 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF dr3026_op3032 [3906] [dr3026_v3031 V])
 
 /-- The facts at pc 3026. -/
+@[expose]
 def dr3026_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (3901, V 3901)
 ]
 
 /-- The facts at pc 3033. -/
+@[expose]
 def dr3026_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (247, dr3026_v3026 V),
   (248, dr3026_v3028 V),
@@ -383,6 +440,7 @@ def dr3026_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (250, dr3026_v3032 V)
 ]
 
+@[expose]
 def dr3026_items0 : List XItem := [
   .fn dr3026_op3026 247 [3901] (coreF dr3026_op3026 [3901]),
   .fn dr3026_op3027 3904 [3901] (coreF dr3026_op3027 [3901]),
@@ -441,6 +499,7 @@ theorem dr3026_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `dr3026`: each piece's outcomes are no fault. -/
+@[expose]
 def dr3026_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (dr3026_facts0 V)) dr3026_items0
 

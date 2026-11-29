@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.BarSite
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Addr
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's P-store sequence
 
@@ -20,6 +20,7 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32 Control
 noncomputable section
 
 /-- **The position of a state in its block's P-store sequence**. -/
+@[expose]
 def ppos (d : D) : Option Nat :=
   match d.site with
   | .ost k => some (4 * k.val + min d.el 3)

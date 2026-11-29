@@ -8,7 +8,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Measure
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Words
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The index warp does not stop at its length loads
 -- domain: consistent
@@ -30,6 +30,7 @@ variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- **The words an index state has recorded**: at a length load its pointer is set and the
 other length is the parameter or the loaded word; elsewhere both words are the launch's. -/
+@[expose]
 def ixLenOk (P : Params) (L : Launch) (g : Nat) (d : Index.D) : Prop :=
   match d.site with
   | .lenA => eqz64 (pw8 (P.topkLenBase.getD 0)) = false ∧ d.c.l1 = pw P.extra_topk
@@ -127,6 +128,7 @@ private theorem ix_ok_step (hp : Pre P L m) (hX : Consistent L kernel Assumption
   exact ok_of kA kB (k0.trans w0) (k1.trans w1)
 
 /-- Only lanes `0 mod 4` reach the validity byte's store. -/
+@[expose]
 def IxSkip (L : Launch) (g : Nat) (d : Index.D) : Prop :=
   d.site = .bA ∨ d.site = .bB → ixSkipB L g = false
 
@@ -252,6 +254,7 @@ private theorem skip_step {d d' : Index.D} {f : Event} (hs : IxSkip L g d)
   · cases h
 
 /-- The index states with `ixLenOk` at an element of their site. -/
+@[expose]
 def IxR (P : Params) (L : Launch) (g : Nat) (σ : (thread P L g).D) : Prop :=
   ∀ d n, σ = (.inr ⟨.inl .wg1, .inr ⟨.inl .index, d⟩⟩, n) →
     ixLenOk P L g d ∧ d.el < d.site.elems ∧ IxSkip L g d

@@ -16,7 +16,7 @@ public import Lemmas.Protocol.UnitReachBlocker
 public import Lemmas.Protocol.ReachJoint
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 
-@[expose] public section
+public section
 
 /-! # The score ring: its reuse paths
 
@@ -44,6 +44,7 @@ variable (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X) (hFw : 
 include hp hX hFw hR hI hB
 
 /-- **Slot `s` of the score ring of CTA `c`** as a ring of kinds with empty-side offset 0. -/
+@[expose]
 def scoreSlot (c : Nat) (s : Fin 2) : KRingOff L kernel X 1 128 1 0 :=
   have N := qkDone_obj hp hX hFw hR hI hB (mmaOne hp hX hFw) c s
   have O := soReady_obj hp hX hFw hR hI hB c s

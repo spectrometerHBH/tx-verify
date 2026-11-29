@@ -13,7 +13,7 @@ public import Lemmas.Protocol.ReachJoint
 public import Lemmas.Protocol.UnitCounted
 public import Lemmas.Protocol.UnitReachBlocker
 
-@[expose] public section
+public section
 
 /-! # The dequantized buffer's ring: what its waits observe
 
@@ -135,6 +135,7 @@ variable (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X) (hFw : 
 include hp hX hFw hR hI hB hN
 
 /-- **Slot `s` of the dequantized buffer ring of CTA `c`** as a ring of kinds. -/
+@[expose]
 def dqSlot (c : Nat) (s : Fin 2) : KRing L kernel X 128 1 128 :=
   have O := dequantReady_obj hp hX hFw hR hI hB c s
   have N := svDone_obj hp hX hFw hR hI hB (mmaOne hp hX hFw) c s

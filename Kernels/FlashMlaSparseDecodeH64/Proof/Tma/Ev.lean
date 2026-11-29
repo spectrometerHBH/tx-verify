@@ -9,7 +9,7 @@ public import Lemmas.Flow.Step.ShapeAsync
 public import Lemmas.Flow.Step.SiteCases
 public import Lemmas.Flow.Step.ShapeAccAt
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's events by state: the table
 
@@ -45,11 +45,13 @@ abbrev pfW (d : D) : BitVec 64 := andi (zext16w (xor16 d.pf)) 255
 abbrev coordOff (k : Fin 16) : Int := 221728 + 16 * (k.val : Int)
 
 /-- A poll of the word `x` with the parity of the word `q`, or undefined behaviour. -/
+@[expose]
 def Poll (L : Launch) (g : Nat) (x q : BitVec 64) (e : Event) : Prop :=
   (∃ ok, e.kind = .wait (smLoc L g x 0) ((truncBits 32 q).toNat % 2) ok true .cta) ∨
     ∃ f, e.kind = .ub f
 
 /-- The event kind of each site. -/
+@[expose]
 def EvK (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .elect => (∃ inst ld, e.kind = .elect (2 ^ 32 - 1) inst ld) ∨ ∃ f, e.kind = .ub f
@@ -71,6 +73,7 @@ def EvK (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   | .leave _ => True
 
 /-- **The event-shape table of the TMA warp**: the site's pc and kind. -/
+@[expose]
 def Ev (L : Launch) (g : Nat) (d : D) (e : Event) : Prop := e.pc = d.site.pc ∧ EvK L g d e
 
 variable {P : Params} {L : Launch} {m : Mem0} {g : Nat}

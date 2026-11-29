@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.BarRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Wg1
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 1's idle code: named-barrier row
 
@@ -29,6 +29,7 @@ theorem wg1_sites : regionOk kernel.code 2587 2606 [(2604, .sync false)] = true 
 end BarRow
 
 /-- **Row `BarRow.Wg1`**: a barrier event of a lane of the role is `everyone_sync` at 2604. -/
+@[expose]
 def BarRow.Wg1 (_P : Params) (L : Launch) (X : Execution) : Prop :=
   BarRow.EveryoneRow L X (Wg1At L) 2604
 

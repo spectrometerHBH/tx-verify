@@ -7,7 +7,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Nc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Grid
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The TMA lane's extra length and its gathers' bytes
 -- domain: consistent
@@ -124,6 +124,7 @@ theorem tma_region (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m 
   exact ⟨a, _, rfl, Tma.succ_post hP ha, hstep hσ0 hP hq hf ha⟩
 
 /-- The TMA states after the election with an extra length word of zero. -/
+@[expose]
 def tmaL1R : (thread P L g).D → Prop := SubR .tma fun d => Tma.Post d.site ∧ d.l1 = 0
 
 /-- The extra length load reads zero when the extra cache is off. -/

@@ -17,7 +17,7 @@ public import Lemmas.Kernel.Memory
 public import Lemmas.Tcgen05.MemFloat
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Mem
 
-@[expose] public section
+public section
 
 /-! # The stored log-sum-exp values
 
@@ -247,11 +247,13 @@ open PTX
 variable {P : Params} {L : Launch} {mem0 : Mem0}
 
 /-- The second conjunct of `Post`: a non-empty row's LSE is `lse`. -/
+@[expose]
 def Res.LseValues (P : Params) (mf : FinalMem) : Prop :=
   ∀ e < P.b, ∀ q < P.s_q, ∀ h < 64, rowSum P e q h ≠ 0 →
     memFloat .f32 mf (lseLoc P e q h) = .ok (lse P e q h)
 
 /-- The third conjunct of `Post`: an empty row's LSE is `+inf`. -/
+@[expose]
 def Res.LseEmpty (P : Params) (mf : FinalMem) : Prop :=
   ∀ e < P.b, ∀ q < P.s_q, ∀ h < 64, rowSum P e q h = 0 →
     ∀ k < 4, mf ((lseLoc P e q h).at k) = some (some (infByte k))

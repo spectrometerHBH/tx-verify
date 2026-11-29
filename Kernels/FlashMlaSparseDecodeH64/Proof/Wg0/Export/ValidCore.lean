@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.ValidPeer
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.ValidSnoc
 
-@[expose] public section
+public section
 
 /-! # The cores of the clauses of warpgroup 0's valid trace
 
@@ -37,9 +37,11 @@ open PTX PTX.Flow PTX.Proof
 noncomputable section
 
 /-- A word of a valid high half: clean and finite. -/
+@[expose]
 def W0HiWord (v : Value) : Prop := PTX.Flow.Clean v ∧ W0Fin v
 
 /-- A word of a valid low half. -/
+@[expose]
 def W0LoWord (v : Value) : Prop := Kernels.FlashMlaSparseDecodeH64.Assumptions.scoreHalf v
 
 variable {l : List Event} {f : Event} {vals : List Value}
@@ -244,6 +246,7 @@ open PTX PTX.Flow PTX.Proof
 noncomputable section
 
 /-- The events of the block in progress are at pcs up to `p` (from the data machine's state). -/
+@[expose]
 def W0Bound (l : List Event) (p : Nat) : Prop :=
   ∀ a ∈ (w0Fin l).2, 103 ≤ a.pc → a.pc ≤ p
 

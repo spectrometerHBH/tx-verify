@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumBlockFull
 
-@[expose] public section
+public section
 
 /-! # The value of a block of the data machine
 
@@ -62,11 +62,13 @@ structure BlkIs (b : Blk) (w : W0Words) : Prop where
   vt : b.vt = w.vt
 
 /-- The facts at the probability stores of block `b`. -/
+@[expose]
 def blkOst (x : BitVec 64) (b : Blk) : Nat → Value :=
   lookupD (f_ost x b.m b.l b.mx b.sk b.lo b.hi b.mw (b.pw 0) (b.pw 1) (b.pw 2) (b.pw 3) (b.pw 4)
     (b.pw 5) (b.pw 6) (b.pw 7) b.pm b.vt)
 
 /-- The facts at the row-maximum store of block `b`. -/
+@[expose]
 def blkMst (x : BitVec 64) (b : Blk) : Nat → Value :=
   lookupD (f_mst x b.m b.l b.mx b.sk b.lo b.hi b.mw (b.pw 0) (b.pw 1) (b.pw 2) (b.pw 3) (b.pw 4)
     (b.pw 5) (b.pw 6) (b.pw 7))

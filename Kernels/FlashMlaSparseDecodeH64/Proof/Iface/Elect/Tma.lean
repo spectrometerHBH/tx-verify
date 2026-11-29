@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Tma
 
-@[expose] public section
+public section
 
 /-! # One TMA lane per CTA (election fact, producer A)
 
@@ -25,10 +25,12 @@ open PTX
 noncomputable section
 
 /-- Lane `g` at `pc` is in the TMA code after the election. -/
+@[expose]
 def TmaOn (L : Launch) (g pc : Nat) : Prop := MbarRow.TmaAt L g pc ∧ 2165 < pc
 
 /-- **One TMA lane per CTA**: two lanes of one CTA with events at TMA pcs after the election
 are one lane. -/
+@[expose]
 def TmaOne (L : Launch) (X : Execution) : Prop := OneLane L X (TmaOn L)
 
 /-- The TMA lane of CTA `c`. -/

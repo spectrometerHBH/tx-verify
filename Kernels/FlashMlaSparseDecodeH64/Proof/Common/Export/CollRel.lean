@@ -27,7 +27,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollElectAt
 import Lemmas.Kernel.Progress.WarpCollPairV
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # A released lane at a warp collective steps
 
@@ -51,7 +51,7 @@ theorem kernel_noBallot : kernel.code.all (fun ins => !Sched.ballotOp ins.op) = 
   decide +kernel
 
 /-- **The kernel's warp-collective facts** for one execution. -/
-@[no_expose] def CollRel (P : Params) (L : Launch) (m : Mem0) (X : Execution) : Prop :=
+def CollRel (P : Params) (L : Launch) (m : Mem0) (X : Execution) : Prop :=
   Sched.WarpCollRel m ⟨thread P L, time P L⟩ X (warpKey L) (CollAt P L)
 
 /-- **A released pending lane at a warp collective steps**, given the kernel's collective facts

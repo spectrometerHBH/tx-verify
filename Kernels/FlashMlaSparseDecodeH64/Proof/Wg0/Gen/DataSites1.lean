@@ -7,6 +7,8 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.DataSites0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CtlSteps
 public import Lemmas.Flow.ReachSegU
 public import Lemmas.Flow.BranchU
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
 
 public section
 

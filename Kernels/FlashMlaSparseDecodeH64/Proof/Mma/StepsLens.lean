@@ -2,8 +2,9 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.SegQ
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
-import Kernels.FlashMlaSparseDecodeH64.Gen.StepMma
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
 public section
 
@@ -26,7 +27,7 @@ theorem stepOk_trap (l0 l1 neg cnt pha par : BitVec 64) :
     (code P L g).StepOk ⟨.trap, l0, l1, neg, cnt, pha, par⟩ :=
   ⟨fun _ _ _ hc hf => by
     rw [show (code P L g).pc ⟨.trap, l0, l1, neg, cnt, pha, par⟩ = 1896 from rfl,
-      Flow.code_1896] at hc
+      show kernel.code[1896]? = _ from Flow.code_1896] at hc
     cases hc
     exact absurd hf.2 (by simp)⟩
 

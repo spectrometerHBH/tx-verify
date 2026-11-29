@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Ev
 public import Lemmas.Tmem.PairProtocol
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's paired Tensor Memory operations
 
@@ -22,6 +22,7 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32 Control
 noncomputable section
 
 /-- **Warpgroup 0's count of paired Tensor Memory operations.** -/
+@[expose]
 def TmemAt (w : BitVec 64) (d : D) (t : Nat) : Prop :=
   if d.site = .dealloc then scmpi .ne .b w 0 = false ∧ t = 2
   else if d.site = .exit then t = if scmpi .ne .b w 0 then 0 else 3

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefCount
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefArith
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's reference invariant across one step: the tools
 
@@ -21,6 +21,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat}
 
 /-- A prologue site: neither in the loop nor the barrier or the exit. -/
+@[expose]
 def ProSite (s : Site) : Prop := s.inLoop = false ∧ s ≠ .exit ∧ s ≠ .outBar
 
 theorem core_pro {d : D} {n : Cnt → Nat} (h : ProSite d.site) :

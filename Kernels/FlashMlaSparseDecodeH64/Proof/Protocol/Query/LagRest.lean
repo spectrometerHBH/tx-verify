@@ -19,7 +19,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.ObjNe
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 
-@[expose] public section
+public section
 
 /-! # The `qUtccp` waits of the TMA and dequant lanes (pcs 2205, 2644)
 
@@ -43,6 +43,7 @@ variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The producer of `qUtccp` of CTA `c` while it lags: the CTA's MMA producer before its
 commit. -/
+@[expose]
 def QProdE (P : Params) (L : Launch) (X : Execution) (c y : Nat) : Prop :=
   MmaProd P L X c y ∧ (X.tr y).countP (commitsTo (mbarLoc L c .qUtccp)) = 0
 

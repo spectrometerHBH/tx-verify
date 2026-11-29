@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.WinCanon
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.SuccRst
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Kinds
 
-@[expose] public section
+public section
 
 /-! # What a state of the chain has loaded
 
@@ -108,28 +108,41 @@ theorem rec_pw (c : Control.D) (ev : Event) (b : Blk) (j : Nat) :
 
 
 /-- The pcs from which the accumulator words are loaded. -/
+@[expose]
 def accPcs : List Nat := [717, 814, 818, 915, 919, 1016, 1020, 1117, 1202, 1362, 1520, 1677,
   1331, 1332, 1333, 1334, 1335, 1336, 1337, 1338, 1491, 1492, 1493, 1494, 1495, 1496, 1497,
   1498, 1649, 1650, 1651, 1652, 1653, 1654, 1655, 1656, 1806, 1807, 1808, 1809, 1810, 1811,
   1812, 1813]
 
 /-- The sites from which each block field is loaded. -/
+@[expose]
 def hasLo (s : Site) : Bool := (286 ≤ s.pc && s.pc ≤ 1122) || s == .sld true 1
+@[expose]
 def hasHi (s : Site) : Bool := (286 ≤ s.pc && s.pc ≤ 1122) || s == .sld false 1
+@[expose]
 def hasMw (s : Site) : Bool := 289 < s.pc && s.pc ≤ 1122
+@[expose]
 def hasPw (j : Nat) (s : Site) : Bool := 477 + 5 * j < s.pc && s.pc ≤ 1122
+@[expose]
 def hasPm (s : Site) : Bool := 572 < s.pc && s.pc ≤ 1122
+@[expose]
 def hasO (s : Site) : Bool := accPcs.contains s.pc
+@[expose]
 def hasPe (s : Site) : Bool := 1178 ≤ s.pc && s.pc ≤ 1831
 
 /-- The sites whose event loads a field. -/
+@[expose]
 def estLo (s : Site) : Bool := s == .sld false 1 || s == .sld true 0
+@[expose]
 def estHi (s : Site) : Bool := s == .sld false 0 || s == .sld true 1
+@[expose]
 def estO : Site → Bool | .rld _ => true | .old _ => true | _ => false
+@[expose]
 def estPw (j : Nat) (s : Site) (el : Nat) : Bool :=
   (match s with | .pld k => k.val == j | _ => false) && el != 0
 
 /-- **The loaded words of a state.** -/
+@[expose]
 def LdOk (d : D) : Prop :=
   (hasLo d.c.site = true → d.b.lo ≠ []) ∧ (hasHi d.c.site = true → d.b.hi ≠ []) ∧
   (hasMw d.c.site = true → d.b.mw ≠ .pred false) ∧
@@ -138,6 +151,7 @@ def LdOk (d : D) : Prop :=
   (hasO d.c.site = true → d.b.o ≠ []) ∧ (hasPe d.c.site = true → d.b.pe ≠ .pred false)
 
 /-- The step of the loaded words along the chain's successors, as one check. -/
+@[expose]
 def ldChk (s s' : Site) (el : Nat) : Bool :=
   (!hasLo s' || hasLo s || estLo s) && (!hasHi s' || hasHi s || estHi s) &&
   (!hasMw s' || hasMw s || s == .vm) &&

@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Objects
 
-@[expose] public section
+public section
 
 /-! # The startup's mbarrier initializations: vocabulary
 
@@ -16,6 +16,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 open PTX
 
 /-- The family the `j`-th initialization of the startup initializes. -/
+@[expose]
 def MbarFam.ofInit (j : Fin 23) : MbarFam :=
   [.lastStoreDone, .qTma, .qUtccp, .dequantReady 0, .rawReady 0, .rawFree 0, .qkDone 0,
     .soReady 0, .svDone 0, .dequantReady 1, .rawReady 1, .rawFree 1, .qkDone 1, .soReady 1,
@@ -30,9 +31,11 @@ theorem MbarFam.ofInit_bij (f : MbarFam) : ∃ j, MbarFam.ofInit j = f ∧
   exact h f (MbarFam.mem_all f)
 
 /-- An event on CTA barrier 0. -/
+@[expose]
 def isBar0 (e : Event) : Bool := match e.kind with | .bar 0 _ _ => true | _ => false
 
 /-- An mbarrier initialization. -/
+@[expose]
 def isMbInit (e : Event) : Bool := match e.kind with | .mbInit _ _ => true | _ => false
 
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof

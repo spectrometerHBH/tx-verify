@@ -17,7 +17,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Havoc
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CtlSteps
 public import Lemmas.Flow.CtlStepsU
 
-@[expose] public section
+public section
 
 /-! # Helpers for the control machine's step obligations
 

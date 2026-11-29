@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.RefLoop
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexWord
 
-@[expose] public section
+public section
 
 /-! # The index warp's pair words: the invariant
 
@@ -28,26 +28,31 @@ variable {P : Params} {L : Launch} {g : Nat}
 abbrev lane2 (L : Launch) (g : Nat) : Nat := 2 * (tidOf L g % 32)
 
 /-- The main loop's current pair and position word at block `i`. -/
+@[expose]
 def MRow (P : Params) (L : Launch) (g : Nat) (c : IxCtl) (i : Nat) : Prop :=
   c.m0 = ixWdM P L g (64 * i + lane2 L g) ∧ c.m1 = ixWdM P L g (64 * i + lane2 L g + 1) ∧
     c.wpos = W (lane2 L g + 1 + 64 * i)
 
 /-- The main loop's next pair at block `i`, when the block is not the last. -/
+@[expose]
 def NRow (P : Params) (L : Launch) (g : Nat) (c : IxCtl) (i : Nat) : Prop :=
   i + 1 < nMin c.l0 c.l1 → c.n0 = ixWdM P L g (64 * (i + 1) + lane2 L g) ∧
     c.n1 = ixWdM P L g (64 * (i + 1) + lane2 L g + 1)
 
 /-- The extra loop's current pair at its block `b`. -/
+@[expose]
 def ERow (P : Params) (L : Launch) (g : Nat) (c : IxCtl) (b : Nat) : Prop :=
   c.e0 = ixWdX P L g (64 * b + lane2 L g) ∧ c.e1 = ixWdX P L g (64 * b + lane2 L g + 1)
 
 /-- The extra loop's next pair at block `i`, when the block is not the last. -/
+@[expose]
 def FRow (P : Params) (L : Launch) (g : Nat) (c : IxCtl) (i : Nat) : Prop :=
   i + 1 < roundsOf c.l0 c.l1 →
     c.f0 = ixWdX P L g (64 * (i + 1 - nMain c.l0) + lane2 L g) ∧
       c.f1 = ixWdX P L g (64 * (i + 1 - nMain c.l0) + lane2 L g + 1)
 
 /-- **The pair words at a state in block `i`.** -/
+@[expose]
 def IxV (P : Params) (L : Launch) (g : Nat) (d : D) (i : Nat) : Prop :=
   match d.site with
   | .pre => d.el = 1 → d.w0 = ixWdM P L g (lane2 L g)
@@ -60,6 +65,7 @@ def IxV (P : Params) (L : Launch) (g : Nat) (d : D) (i : Nat) : Prop :=
   | _ => True
 
 /-- **The word a pair load of the state returns**, for block `i`. -/
+@[expose]
 def ixLdWord (P : Params) (L : Launch) (g : Nat) (d : D) (i : Nat) : BitVec 64 :=
   match d.site with
   | .pre => ixWdM P L g (lane2 L g + d.el)
@@ -68,6 +74,7 @@ def ixLdWord (P : Params) (L : Launch) (g : Nat) (d : D) (i : Nat) : BitVec 64 :
   | _ => ixWdX P L g (64 * (i + 1 - nMain d.c.l0) + lane2 L g + d.el)
 
 /-- The sites before the loops' blocks, after the loops and the exit: no word to keep. -/
+@[expose]
 def Vac : IxSite → Prop
   | .lenA | .lenB | .pre | .xpre | .bar | .exit => True
   | _ => False

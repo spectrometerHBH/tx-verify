@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Tma
 
-@[expose] public section
+public section
 
 /-! # The TMA warp: memory classification row
 
@@ -25,6 +25,7 @@ namespace MemRow
 
 /-- **The TMA warp's read places**: element `j` of coordinate quadruple `q` of slot `s` of the
 lane's CTA. -/
+@[expose]
 def TmaRd (L : Launch) (g : Nat) (a : Acc) : Prop :=
   ∃ s < 4, ∃ q < 16, ∃ j < 4, WsAcc L (g / L.block) (221728 + 256 * s + 16 * q + 4 * j) 4 a
 
@@ -47,6 +48,7 @@ end MemRow
 
 /-- **Row `MemRow.Tma`**: a memory event of the TMA warp is a non-coherent read or a read of a
 coordinate word (`TmaRd`). -/
+@[expose]
 def MemRow.Tma (_P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k : Nat} {e : Event}, g < L.threads → X.get (g, k) = some e → TmaAt L g e.pc →
     MemRow.MemEvent e → (∃ a bs, e.kind = .nc a bs) ∨

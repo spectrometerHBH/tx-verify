@@ -7,7 +7,7 @@ public import Core.Async.Tensor.TensorMemory
 import Mathlib.Tactic.Ring
 import Mathlib.Algebra.BigOperators.Fin
 
-@[expose] public section
+public section
 
 /-! # The in-bounds global bytes of the kernel's tensor maps
 
@@ -20,6 +20,7 @@ namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 open PTX TensorDescriptor
 
 /-- **A cache map**: the main cache's map, or the extra cache's when it is on. -/
+@[expose]
 def KvMap (P : Params) (y : Σ n, Descriptor n) : Prop :=
   y = ⟨1, mapKv P.kvBase P.numBlocks P.blockStride P.kvClass⟩ ∨
     (P.extra_topk ≠ 0 ∧

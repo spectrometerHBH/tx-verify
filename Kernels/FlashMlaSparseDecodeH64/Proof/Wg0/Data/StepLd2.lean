@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StepKinds
 public import Lemmas.Flow.Step.VecLoad
 
-@[expose] public section
+public section
 
 /-! # The strict step of a two-element shared load of warpgroup 0's data machine
 
@@ -22,6 +22,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat} {w : BitVec 64}
 
 /-- The block's reads after the peer element `k` is read as the pair `(a0, v)`. -/
+@[expose]
 def pwSet (b : Blk) (k : Nat) (a0 v : Value) : Blk :=
   { b with pw := fun j => if j = k then (a0, v) else b.pw j }
 

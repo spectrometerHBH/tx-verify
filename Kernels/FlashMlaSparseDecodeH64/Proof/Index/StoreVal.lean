@@ -2,10 +2,12 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.NoUbSite
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Mod8
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # The value of a coordinate pair's store
 
@@ -33,6 +35,7 @@ macro "ixv_open" : tactic => `(tactic| (
   obtain rfl := Option.some.inj (hc.symm.trans (by code_lookup))))
 
 /-- **The word a coordinate store writes**, from the machine's words. -/
+@[expose]
 def ixStW (P : Params) (d : D) : BitVec 64 :=
   match d.site with
   | .stA =>
@@ -81,6 +84,7 @@ theorem noUbq_pairVal (hp : Pre P L m) (d : D) {s : IxSite} (hs : d.site = s)
 
 /-- **The word a validity byte's store takes its low byte of**, from the machine's words: the
 lane's validity bits `or`ed with the two received words (`%r508`, `%r511`). -/
+@[expose]
 def ixByteW (L : Launch) (g : Nat) (d : D) : BitVec 64 :=
   match d.site with
   | .bA => or32 (or32 (rvw d.c.rv1) (ixQuadW L g (okM0 d.c) (okM1 d.c))) (rvw d.c.rv2)

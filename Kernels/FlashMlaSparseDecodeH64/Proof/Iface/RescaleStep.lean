@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Lemmas.Flow.Mul2NVal
 public import Lemmas.Tcgen05.TmemWriters
 
-@[expose] public section
+public section
 
 /-! # A rescale store's words are the loaded words times the factor
 
@@ -24,6 +24,7 @@ noncomputable section
 /-- **A rescale store's word is a number when the words its lane loaded before are**: for every
 word a store of the lane wrote to a cell there is a load of the same lane before the store such
 that, if each register of the load read a number, the word is a number. -/
+@[expose]
 def RescaleStepAt (L : Launch) (X : Execution) (st : EvId) : Prop :=
   ∀ (cell : TcMma.Cell) (old : Value), TcMma.StoreValue L X st cell old →
     ∃ (e : EvId) (a : Nat) (vals : List Value) (sh : TcShape), X.TLd e a vals sh ∧
@@ -31,6 +32,7 @@ def RescaleStepAt (L : Launch) (X : Execution) (st : EvId) : Prop :=
       ((∀ v ∈ vals, ∃ r : ℝ, OkF v r) → ∃ r : ℝ, OkF old r)
 
 /-- The rescale-step fact at every event. -/
+@[expose]
 def RescaleStep (L : Launch) (X : Execution) : Prop := ∀ st, RescaleStepAt L X st
 
 /-- A four-byte float word is a number. -/

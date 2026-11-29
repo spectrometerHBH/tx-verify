@@ -7,34 +7,16 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.StrictD
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.StrictE
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.StrictF
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.StrictLib
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part003
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part004
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part005
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part008
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part009
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part011
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part012
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part013
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part014
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part015
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part016
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part017
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part018
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part019
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part021
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part022
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part023
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part024
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part026
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part027
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part028
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part029
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part056
 import Lemmas.Flow.CtlStepsU
 import Lemmas.Flow.IssueNext
 import Lemmas.Flow.Step.TcSteps
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's strict steps: the dispatcher over the sites without data windows
 
@@ -204,7 +186,7 @@ theorem stepAt_exitS (d : D) (hs : d.site = .exit) : (code P L g w).StepAt d := 
   have hp : (code P L g w).pc d = 3611 := by show d.site.pc = 3611; rw [hs]; rfl
   refine ⟨fun _ => ⟨⟨none, .ret⟩, by rw [hp]; exact Flow.code_3611, rfl, trivial⟩,
     fun ins _ _ hc hf => ?_⟩
-  rw [hp, Flow.code_3611] at hc
+  rw [hp, show kernel.code[3611]? = _ from Flow.code_3611] at hc
   obtain rfl := Option.some.inj hc
   simp [eventTmpl, Fires] at hf
 
@@ -219,6 +201,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {g : Nat} {w : BitVec 64} {m : Mem0}
 
 /-- The sites whose window to the next event touches no data register. -/
+@[expose]
 def sitePure : Site → Bool
   | .smr | .sink | .arrL | .vm | .bar1 | .mld | .vote | .rsf | .eld | .efa | .arrS => false
   | .pld _ | .rldw _ | .oldw _ => false

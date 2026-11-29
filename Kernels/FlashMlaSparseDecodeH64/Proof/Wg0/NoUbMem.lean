@@ -6,7 +6,6 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Regions
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Ev
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Ref
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Shape
-import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.PollNoUb
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Addr
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.NcRead
@@ -16,8 +15,13 @@ import Lemmas.Flow.Step.ShapeAsync
 import Lemmas.Flow.StoreSrc
 import Lemmas.Flow.TmplOkMore
 import Lemmas.Flow.UbStop
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Code7
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's states fire no undefined behaviour: the shared reads and writes
 
@@ -44,6 +48,7 @@ abbrev W0NoUbAt (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) (d : D) : Pr
   (code P L g w).ShapeAt (fun _ e => ∀ f, e.kind ≠ .ub f) d
 
 /-- The sites whose row of the shape table has no fault alternative. -/
+@[expose]
 def Site.pure : Site → Bool
   | .smr | .bwait | .bar0 | .bar2 | .ebar0 | .ebar1 | .obar _ | .bar1 | .ebar | .tcfa | .rsf
   | .efa | .tcfb | .rsfb | .fpx | .ofpx _ | .sldw | .rldw _ | .oldw _ | .commit | .exit => true
@@ -126,6 +131,7 @@ theorem noUbAt_ringS (hp : Pre P L m) (d : D)
 /-! ### The loads through the launch's pointers -/
 
 /-- The pointers the state's site loads through are set. -/
+@[expose]
 def PtrOk (P : Params) (d : D) : Prop :=
   (d.site = .sink → eqz64 (pw8 (P.sinkBase.getD 0)) = false) ∧
     (d.site = .lenA → eqz64 (pw8 (P.topkLenBase.getD 0)) = false) ∧
@@ -273,6 +279,7 @@ theorem noUbAt_pld (hp : Pre P L m) (d : D) (hs : ∃ k, d.site = .pld k)
 /-! ### The stores -/
 
 /-- What a store's payload needs: its source registers hold values of the element's width. -/
+@[expose]
 def PayMem (t : TState) (ins : Instr) : Prop :=
   ∀ a, ins.op = .mem a → ∀ r, Opnd.reg r ∈ a.srcs →
     ∃ v, t.regs r = some v ∧ v.bytes = a.elem.width / 8

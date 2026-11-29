@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Ref
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's election in its ledger
 
@@ -47,6 +47,7 @@ theorem ev_elect {d : D} {pc mk inst ld : Nat} (hl : ∀ s, d.site ≠ .leave s)
   case leave s => exact absurd rfl (hl s)
 
 /-- A site after the election that is no hand-back. -/
+@[expose]
 def Post (s : Site) : Prop := s ≠ .elect ∧ ∀ i, s ≠ .leave i
 
 /-- **A step from a site after the election stays after it.** -/

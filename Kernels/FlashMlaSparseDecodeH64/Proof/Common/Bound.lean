@@ -19,7 +19,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Measure
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefCount
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Measure
 
-@[expose] public section
+public section
 
 /-! # The measure along a followed thread
 
@@ -51,37 +51,45 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- The first measure of the warpgroups' states: above every startup state. -/
+@[expose]
 def fragBase : Nat := 35
 
 /-! ### The slots -/
 
 /-- **Slot `Wg0`**: warpgroup 0's place capped at its top (`Wg0/Measure.lean`). -/
+@[expose]
 def wg0Measure (P : Params) (L : Launch) (g : Nat) :
     (wg0Code P L g (warpW L g)).D → (Cls → Nat) → Nat :=
   fun d _ => Wg0.measure d
 
 /-- **Slot `Dequant`**: warpgroup 2's place capped at its top (`Dequant/Measure.lean`). -/
+@[expose]
 def dequantMeasure (P : Params) (L : Launch) (g : Nat) :
     (dequantCode P L g (warpW L g)).D → (Cls → Nat) → Nat :=
   fun d _ => Dequant.measure d
 
 /-- **Slot `Mma`**. -/
+@[expose]
 def mmaMeasure (P : Params) (L : Launch) (g : Nat) : (mmaCode P L g).D → (Cls → Nat) → Nat :=
   fun d _ => Mma.measure d
 
 /-- **Slot `Tma`**: the TMA warp's place capped at its top (`Tma/Measure.lean`). -/
+@[expose]
 def tmaMeasure (P : Params) (L : Launch) (g : Nat) : (tmaCode P L g).D → (Cls → Nat) → Nat :=
   fun d _ => Tma.measure d
 
 /-- **Slot `Index`**: the index warp's bound place, its loops ranked by their counters
 (`Index/Measure.lean`, `Index.bplace`). -/
+@[expose]
 def indexMeasure (P : Params) (L : Launch) (g : Nat) : (indexCode P L g).D → (Cls → Nat) → Nat :=
   fun d _ => Index.bplace d
 
 /-- The largest measure of the MMA and TMA codes (the lanes B and T raise it). -/
+@[expose]
 def subTop : Nat := max Mma.top Tma.top
 
 /-- **Slot `Wg1`**: the head below its sub-roles, the idle code above the MMA and TMA codes. -/
+@[expose]
 def wg1Measure (P : Params) (L : Launch) (g : Nat) : (wg1Code P L g).D → (Cls → Nat) → Nat
   | .inl s, _ => Wg1.measure s
   | .inr ⟨.inl .mma, d⟩, n => 3 + mmaMeasure P L g d n
@@ -93,6 +101,7 @@ def wg1Measure (P : Params) (L : Launch) (g : Nat) : (wg1Code P L g).D → (Cls 
 /-! ### The measure -/
 
 /-- The measure of each warpgroup's state. -/
+@[expose]
 def fragMeasure (P : Params) (L : Launch) (g : Nat) :
     (i : Entry) → (frag P L g i).D → (Cls → Nat) → Nat
   | .wg0 => wg0Measure P L g
@@ -100,12 +109,14 @@ def fragMeasure (P : Params) (L : Launch) (g : Nat) :
   | .dequant => dequantMeasure P L g
 
 /-- **The measure of a state of the thread machine**; a stub's is `fragBase`. -/
+@[expose]
 def measure (P : Params) (L : Launch) (g : Nat) : (thread P L g).D → Nat
   | (.inl d, _) => Startup.measure d
   | (.inr ⟨.inl i, d⟩, n) => fragBase + fragMeasure P L g i d n
   | (.inr ⟨.inr _, _⟩, _) => fragBase
 
 /-- **The largest measure.** -/
+@[expose]
 def top : Nat :=
   fragBase + (Wg0.top + Dequant.top + (4 + subTop + 3) + (3 + Index.btop))
 
@@ -153,6 +164,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The measure keeps from `a` to `b`, and a counted event `e` raises it. -/
+@[expose]
 def Raise (a b : Nat) (e : Event) : Prop := a ≤ b ∧ (e.counts = true → a < b)
 
 theorem Raise.of_lt {a b : Nat} {e : Event} (h : a < b) : Raise a b e :=
@@ -201,8 +213,13 @@ theorem back_raise {e : Event} {j : SubEntry} {d : (subFrag P L g j).D} {d' : (s
         (Code.withStubsAt (subFrag P L g) (SubEntry.pc P L g))
         (Code.gatedExit (wg1Enter P L g) (subSel P L g)) p⟩, n')) e := by
   have hp : p = Wg1.Site.idle := by
-    cases j <;> simp only [subBack, reduceCtorEq] at hb <;> split_ifs at hb <;>
-      exact (Option.some.inj hb).symm
+    cases j <;> simp only [subBack, reduceCtorEq] at hb
+    · split at hb
+      · split_ifs at hb; exact (Option.some.inj hb).symm
+      · cases hb
+    · split at hb
+      · split_ifs at hb; exact (Option.some.inj hb).symm
+      · cases hb
   subst hp
   cases ho : subOk L g .idle
   · simp only [Code.enter, Code.gatedExit, wg1Enter, Wg1.exitOf, subSel, ho, Option.map_some,

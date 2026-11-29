@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 
-@[expose] public section
+public section
 
 /-! # Numeric operations of the FlashMLA dequantizer
 
@@ -49,9 +49,11 @@ theorem e4m3_decode_real {b : Nat} (hb : b < 256) (hpos : b ≠ 127) (hneg : b �
     split_ifs <;> ring
 
 /-- The exact narrowing-free conversion of a finite e4m3 byte, preserving signed zero. -/
+@[expose]
 def e4m3Widened (b : Nat) : Value :=
   if b = 128 then .bits 16 (BitVec.ofNat 64 32768) else .float .bf16 (e4m3Val b)
 
+@[expose]
 def pairCvt (sf : FType) (src dst : Nat) : CvtInstr where
   dst := .packed (.float .bf16) 2
   src := .packed (.float sf) 2
@@ -115,6 +117,7 @@ theorem e4m3_widen {b : Nat} (hb : b < 256) (hpos : b ≠ 127) (hneg : b ≠ 255
       simp [widenElem_fin hle, cvtFinish, pairCvt, FVal.toValue, e4m3Widened, hb128, hq,
         bind, Except.bind, pure, Except.pure]
 
+@[expose]
 def bits16 (n : Nat) : Value := .bits 16 (BitVec.ofNat 64 n)
 
 theorem splitValue_bits16_pair {a b : Nat} (ha : a < 256) (hb : b < 256) :
@@ -161,6 +164,7 @@ theorem e4m3_execCvt {src dst a b : Nat} (hr : t.regs src = some (bits16 (a + 25
     pure (next (setReg t dst v)) : Exec TState) = _
   simp [hxa, hxb, ha', hb', bind, Except.bind, pure, Except.pure, cvtPack, FType.fmt?]
 
+@[expose]
 def ue8m0Rat (a : Nat) : ℚ := (2 : ℚ) ^ ((a : ℤ) - 127)
 
 theorem ue8m0_rat_bound {a : Nat} (ha : a < 255) :
@@ -267,6 +271,7 @@ theorem execLocalA_ue8m0 {src dst a : Nat} (hsite : 2696 ≤ t.pc)
     change execCvt L g t (pairCvt .ue8m0 src dst) = _
     exact ue8m0_execCvt_pos hr (by omega) ha
 
+@[expose]
 def pairMul (a b dst : Nat) : FloatInstr where
   op := .mul
   ty := ⟨.bf16, 2⟩
@@ -284,6 +289,7 @@ theorem execLocalA_pairMul {a b dst x y scale : Nat} (hsite : 2696 ≤ t.pc)
     valFloat_float, Except.toOption, pure, Except.pure]
 
 /-- A byte of one of the integer words supplied by the shared loads, little-endian. -/
+@[expose]
 def byteAt (word i : Nat) : Nat := word / 256 ^ i % 256
 
 theorem byteAt_lt (word i : Nat) : byteAt word i < 256 := Nat.mod_lt _ (by decide)
@@ -301,11 +307,13 @@ theorem rawPairBits_eq (word j : Nat) :
 
 
 /-- The two consecutive bf16 values computed by one packed multiply. -/
+@[expose]
 def dequantPair (word scale pair : Nat) : Value :=
   bf16Pair (e4m3Val (byteAt word (2 * pair)) * ue8m0Val scale)
     (e4m3Val (byteAt word (2 * pair + 1)) * ue8m0Val scale)
 
 /-- The eight bf16 values that one lane packs into its 128-bit shared store. -/
+@[expose]
 def dequantChunk (word scale : Nat) : Value :=
   .pair (.pair (dequantPair word scale 0) (dequantPair word scale 1))
     (.pair (dequantPair word scale 2) (dequantPair word scale 3))
@@ -317,6 +325,7 @@ theorem dequantChunk_toBytes (word scale : Nat) :
       (Value.float .bf16 (e4m3Val (byteAt word i) * ue8m0Val scale)).toBytes := rfl
 
 /-- Register index within the sixteen unpacked scale bytes of a row. -/
+@[expose]
 def scaleByteRegIndex (i : Nat) : Nat := 4 * (3 - i / 4) + (i + 2) % 4
 
 theorem scaleByteRegIndex_lt (i : Nat) : scaleByteRegIndex i < 16 := by
@@ -331,6 +340,7 @@ theorem scaleRegByte_eq (sc : Nat) (i : Fin 16) :
   fin_cases i <;> norm_num [scaleByteRegIndex, byteAt] <;> omega
 
 /-- The integer multiply on a scale byte broadcasts it into the two packed halves. -/
+@[expose]
 def dupScale (src dst : Nat) : IntInstr :=
   ⟨.mul .lo, .int .s 16, false, [some dst], [.reg src, .imm 257]⟩
 
@@ -356,6 +366,7 @@ theorem execLocalA_dupScale {src dst a : Nat} (hsite : 2696 ≤ t.pc)
     Nat.mod_eq_of_lt hm16, Nat.mod_eq_of_lt hm64, Nat.mod_eq_of_lt hsum]
   omega
 
+@[expose]
 def selScale (p a b dst : Nat) : IntInstr :=
   ⟨.selp, .int .b 16, false, [some dst], [.reg a, .reg b, .reg p]⟩
 
@@ -370,6 +381,7 @@ theorem execLocalA_selScale {p a b dst hi lo : Nat} {pick : Bool} (hsite : 2696 
     simp [execMove, selScale, readValue, readReg, hp, ha, hb, bits16, DType.width,
       Value.bytes, bind, Except.bind, pure, Except.pure]
 
+@[expose]
 def packChunk (w a b dst : Nat) : MoveInstr :=
   ⟨.pack, .int .b w, [some dst], [.reg a, .reg b]⟩
 

@@ -2,11 +2,11 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Spec
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Sites
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.Sites
 public import Lemmas.Flow.Roles
 public import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The sites and control registers of the index warp
 
@@ -45,6 +45,7 @@ inductive IxSite where
   | bar | exit
   deriving DecidableEq
 
+@[expose]
 def IxSite.pc : IxSite → Nat
   | .lenA => 2360 | .lenB => 2365
   | .pre => 2403 | .pf => 2429 | .wA => 2446 | .sA1 => 2464 | .sA2 => 2467 | .stA => 2471
@@ -55,16 +56,19 @@ def IxSite.pc : IxSite → Nat
 
 /-- The number of elements of a site's access: the index pairs' loads and the coordinate pairs'
 stores have two. -/
+@[expose]
 def IxSite.elems : IxSite → Nat
   | .pre | .pf | .stA | .xpre | .xpf | .stB => 2
   | _ => 1
 
 /-- Every site, in program order. -/
+@[expose]
 def IxSite.all : List IxSite :=
   [.lenA, .lenB, .pre, .pf, .wA, .sA1, .sA2, .stA, .bA, .arrA, .xpre, .xpf, .wB, .sB1, .sB2,
     .stB, .bB, .arrB, .bar, .exit]
 
 /-- The index warp's region (the region `Common/Sites.lean` names `index`). -/
+@[expose]
 def ixRegion : RoleDecl := ⟨[(2332, 2588), (3611, 3612)], [2587, 3611]⟩
 
 /-- **The sites are the region's event instructions**, in program order. -/
@@ -75,15 +79,18 @@ theorem IxSite.sites_pcs : IxSite.all.map IxSite.pc = RoleDecl.sites kernel ixRe
 control words, the index pairs' words (`%r2515`-`%r2518`, `%r2523`-`%r2526`) and the values the
 code computes from them that live across an event (the quotients and remainders by the page size,
 the stored coordinates) being named by the facts (`ixPairs`, `Lib/IndexVal.lean`). -/
+@[expose]
 def ixData : List (Nat × Nat) :=
   [(21, 28), (36, 43), (562, 562), (580, 580), (582, 584), (590, 590),
    (593, 593), (599, 599), (603, 603), (611, 611), (620, 622), (628, 628), (631, 631),
    (637, 637), (639, 639), (642, 642), (3027, 3032), (3034, 3040), (3042, 3042), (3044, 3044)]
 
 /-- A control register of the index warp: not a data register. -/
+@[expose]
 def ixCtl (r : Nat) : Bool := !ixData.any fun (a, b) => Nat.ble a r && Nat.ble r b
 
 /-- The control registers live at program counter `pc`. -/
+@[expose]
 noncomputable def ixLive (pc : Nat) : List Nat := (Flow.live pc).filter ixCtl
 
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof

@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Tma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Nc
 
-@[expose] public section
+public section
 
 /-! # The TMA lane's length words are the launch's
 -- domain: consistent
@@ -27,6 +27,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat} {e : Event}
 
 /-- **The words a TMA state after the election has recorded.** -/
+@[expose]
 def tmaWordsOk (P : Params) (L : Launch) (g : Nat) (d : Tma.D) : Prop :=
   match d.site with
   | .loadTopk => d.l1 = pw P.extra_topk
