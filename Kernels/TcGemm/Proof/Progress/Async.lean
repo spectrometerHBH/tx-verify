@@ -34,12 +34,13 @@ open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
 
 noncomputable section
 
-variable {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 
 section
 variable (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem0 X)
-  (hW : Wit A B D L.sharedBase X P m u)
+  (hW : Wit Q A B D L.sharedBase X P m u)
 include hpre hX hW
 
 omit hpre in
@@ -53,7 +54,7 @@ theorem operandSources : OperandSources L X 4096 256 := by
   have hm : hd 0 + 2 + (P 0).n0 < m 0 := by
     obtain ⟨pc, he⟩ := hi
     exact (hW.mma he).2.1
-  have hget : X.get (0, hd 0 + 1 + (P 0).n0) = some (wait0E L.sharedBase true) := by
+  have hget : X.get (0, hd 0 + 1 + (P 0).n0) = some (wait0E Q L.sharedBase true) := by
     rw [hW.get_of_lt (by decide) (by omega), fullAt_w0t]
   obtain ⟨hoA, hoB⟩ := wait_observes_copies hX hW hget
   obtain ⟨sA', rawA, ⟨pcA, hbA⟩, -, hwA, -⟩ := hX.copy_effects hoA (hW.copy_form _)
@@ -105,7 +106,7 @@ end
 
 section
 variable (hpre : Pre L A B D a b mem0) (hmax : Maximal L kernel [] mem0 X)
-  (hW : Wit A B D L.sharedBase X P m u)
+  (hW : Wit Q A B D L.sharedBase X P m u)
 include hpre hmax hW
 
 /-- **A maximal execution has completed the MMA.** -/
@@ -131,7 +132,7 @@ theorem copies_notified {i : EvId} {s : AsyncCopy.Spec} (hb : X.Copy i s) :
     (X.async.copies i).notified = true := by
   have hX := hmax.1
   by_cases hmm : hd 0 + 2 + (P 0).n0 < m 0
-  · have hget : X.get (0, hd 0 + 1 + (P 0).n0) = some (wait0E L.sharedBase true) := by
+  · have hget : X.get (0, hd 0 + 1 + (P 0).n0) = some (wait0E Q L.sharedBase true) := by
       rw [hW.get_of_lt (by decide) (by omega), fullAt_w0t]
     obtain ⟨hA, hB⟩ := wait_observes_copies hX hW hget
     obtain ⟨_, _, ⟨_, _, hnA, _⟩, _⟩ := hA.copy
@@ -172,7 +173,7 @@ theorem bar0_done (h7 : 7 < m 0) :
       some s ∧ s.phase % 2 ≠ 0 := by
   have hX := hmax.1
   have ht := table0 hX hW
-  have hget : X.get (0, 5) = some (arriveE L.sharedBase) := by
+  have hget : X.get (0, 5) = some (arriveE Q L.sharedBase) := by
     rw [hW.get_of_lt (by decide) (by omega), fullAt_head _ (by decide)]
     rfl
   have ha : objectAction X X.async (bar0 L.sharedBase) (.thread (0, 5)) =
@@ -197,7 +198,7 @@ theorem bar1_done (hc : hd 0 + 3 + (P 0).n0 < m 0) :
       some s ∧ s.phase % 2 ≠ 0 := by
   have hX := hmax.1
   have ht := table1 hpre hX hW
-  have hget : X.get (0, hd 0 + 3 + (P 0).n0) = some (commitE L.sharedBase) := by
+  have hget : X.get (0, hd 0 + 3 + (P 0).n0) = some (commitE Q L.sharedBase) := by
     rw [hW.get_of_lt (by decide) hc, fullAt_commit]
   have hn := commit_notified hpre hmax hW ⟨_, hget⟩ (commitSpec_target_zero (S := L.sharedBase))
   have ha : objectAction X X.async (bar1 L.sharedBase) (commitRef P) = some (.arrive 1 0) := by

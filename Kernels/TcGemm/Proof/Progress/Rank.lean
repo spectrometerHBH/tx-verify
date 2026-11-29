@@ -12,11 +12,10 @@ import Kernels.TcGemm.Proof.Protocol.Mma
 import Kernels.TcGemm.Proof.Protocol.Mbar
 import Kernels.TcGemm.Proof.Protocol.Intents
 import Kernels.TcGemm.Proof.Values
-import Kernels.TcGemm.Proof.NoBarArrive
 import Kernels.TcGemm.Proof.MemoryFacts
 import Lemmas.Kernel.MbarBulk
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm` progress: ranks and the last event of a thread
 
@@ -41,7 +40,7 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- The virtual time of a site, increasing along the program. -/
-def Site.time : Site → Nat
+@[expose] def Site.time : Site → Nat
   | .alloc => 1 | .allocSt => 2 | .init0 => 3 | .init1 => 4 | .fence => 5 | .arrive => 6
   | .bulkA => 7 | .bulkB => 8 | .bar0 _ => 9 | .load _ => 10 | .wait0 => 11 | .mma => 12
   | .commit => 13 | .wait1 => 14 | .fence1 => 15 | .ld => 16 | .waitLd => 17
@@ -50,44 +49,45 @@ def Site.time : Site → Nat
 
 /-- The virtual time of thread `g` after its last event: its machine's site, `0` once the
 machine stopped. -/
-def timeOf (L : Launch) (A B D : Nat) (X : Execution) (g : Nat) : Nat :=
-  match stateAt L A B D X g (X.tr g).length with
+@[expose] def timeOf (X : Execution) (g : Nat) : Nat :=
+  match stateAt X g (X.tr g).length with
   | some (some d) => d.site.time
   | _ => 0
 
 /-- The rank of an obligation: a thread's time; an allocator operation above every thread. -/
-def rank (L : Launch) (A B D : Nat) (X : Execution) : Descent.Obligation → Nat
-  | .thread g => timeOf L A B D X g
+@[expose] def rank (X : Execution) : Descent.Obligation → Nat
+  | .thread g => timeOf X g
   | .tmem => 100
   | _ => 0
 
 /-- The sites that can block their thread after their event. -/
-def Site.blocks : Site → Bool
+@[expose] def Site.blocks : Site → Bool
   | .bar0 _ | .bar1 | .alloc | .ld | .waitLd | .dealloc => true
   | _ => false
 
 theorem Site.time_le (s : Site) : s.time ≤ 30 := by
   cases s <;> simp only [Site.time] <;> omega
 
-variable {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 
-theorem timeOf_le (g : Nat) : timeOf L A B D X g ≤ 30 := by
+theorem timeOf_le (g : Nat) : timeOf X g ≤ 30 := by
   unfold timeOf
   split
   · exact Site.time_le _
   · omega
 
 theorem timeOf_of {g : Nat} {d : ThreadD}
-    (hσ : stateAt L A B D X g (X.tr g).length = some (some d)) :
-    timeOf L A B D X g = d.site.time := by
+    (hσ : stateAt X g (X.tr g).length = some (some d)) :
+    timeOf X g = d.site.time := by
   unfold timeOf
   rw [hσ]
 
 /-- The time of a thread depends only on its trace. -/
 theorem timeOf_congr {Y : Execution} (h : Y.tr = X.tr) (g : Nat) :
-    timeOf L A B D Y g = timeOf L A B D X g := by
-  simp only [timeOf, stateAt, Frame.stateAt, h]
+    timeOf Y g = timeOf X g := by
+  simp only [timeOf, stateAt, h]
 
 /-- The kernel has no assumptions. -/
 theorem wfFree : Assumption.WfFree L mem0 ([] : List Assumption) := fun _ ha => by cases ha
@@ -95,7 +95,7 @@ theorem wfFree : Assumption.WfFree L mem0 ([] : List Assumption) := fun _ ha => 
 /-! ### An execution's threads -/
 
 section
-variable (hW : Wit A B D L.sharedBase X P m u)
+variable (hW : Wit Q A B D L.sharedBase X P m u)
 include hW
 
 /-- Every thread may perform its first event: no cancellation request exists. -/
@@ -142,7 +142,7 @@ end
 
 /-- The event of a site that does not block is no barrier and no warp-collective `tcgen05`
 event. -/
-theorem quiet_of_site {g : Nat} {d : ThreadD} {e : Event} (hev : SiteEvent L A B D g d e)
+theorem quiet_of_site {g : Nat} {d : ThreadD} {e : Event} (hev : SiteEvent Q L A B D g d e)
     (hb : d.site.blocks = false) : e.kind.resume ≠ .blocking false := by
   obtain ⟨site, c, vals⟩ := d
   cases site <;> simp only [Site.blocks, Bool.true_eq_false] at hb <;>
@@ -156,93 +156,86 @@ theorem quiet_of_site {g : Nat} {d : ThreadD} {e : Event} (hev : SiteEvent L A B
 /-! ### The last event -/
 
 section
-variable (ht : ThreadFacts L A B D X) (hX : Consistent L kernel [] mem0 X) (hub : ¬ HasUb X)
-include ht hX hub
+variable (ht : ThreadFacts Q L A B D X) (hub : ¬ HasUb X)
+include ht hub
 
 /-- **The last event of a thread** was fired from a followed state; the state after it is that
 state's successor along it. -/
 theorem last_info {g : Nat} (hg : g < L.threads) (hlen : 0 < (X.tr g).length) :
-    ∃ d e, stateAt L A B D X g ((X.tr g).length - 1) = some (some d) ∧
-      X.get (g, (X.tr g).length - 1) = some e ∧ SiteEvent L A B D g d e ∧
-      stateAt L A B D X g (X.tr g).length = next g d e := by
+    ∃ d e, stateAt X g ((X.tr g).length - 1) = some (some d) ∧
+      X.get (g, (X.tr g).length - 1) = some e ∧ SiteEvent Q L A B D g d e ∧
+      stateAt X g (X.tr g).length = next g d e := by
   obtain ⟨e, he⟩ : ∃ e, X.get (g, (X.tr g).length - 1) = some e :=
     ⟨_, List.getElem?_eq_getElem (l := X.tr g) (by omega)⟩
-  obtain ⟨d, hd⟩ := Frame.state_of_noUb ht.sound hX ht.tracked hub he
+  obtain ⟨d, hd⟩ := ht.state_of_noUb hub he
   refine ⟨d, e, hd, he, ht.event hg he hd, ?_⟩
-  have h := Frame.stateAt_succ (C := code L A B D) (X := X) (g := g) (k := (X.tr g).length - 1) he
+  have h := stateAt_succ he
   rw [show (X.tr g).length - 1 + 1 = (X.tr g).length by omega] at h
-  change Frame.stateAt (code L A B D) X g _ = _
-  rw [h]
-  change Frame.stateAt (code L A B D) X g _ = some (some d) at hd
-  rw [hd]
+  rw [h, hd]
   rfl
 
 /-- A thread whose last event's site does not block is released. -/
-theorem released_of_site (hW : Wit A B D L.sharedBase X P m u) {g : Nat} (hg : g < L.threads)
+theorem released_of_site (hW : Wit Q A B D L.sharedBase X P m u) {g : Nat} (hg : g < L.threads)
     (h : ∀ d e, 0 < (X.tr g).length →
-      stateAt L A B D X g ((X.tr g).length - 1) = some (some d) →
-      X.get (g, (X.tr g).length - 1) = some e → SiteEvent L A B D g d e → d.site.blocks = false) :
+      stateAt X g ((X.tr g).length - 1) = some (some d) →
+      X.get (g, (X.tr g).length - 1) = some e → SiteEvent Q L A B D g d e → d.site.blocks = false) :
     Step.Released L X g := by
   refine released_of_quiet hW fun e he => ?_
   have hlen : 0 < (X.tr g).length := by
     rcases Nat.eq_zero_or_pos (X.tr g).length with h0 | h0
     · simp [Execution.get, List.length_eq_zero_iff.mp h0] at he
     · exact h0
-  obtain ⟨d, e', hd, he', hev, -⟩ := last_info ht hX hub hg hlen
+  obtain ⟨d, e', hd, he', hev, -⟩ := last_info ht hub hg hlen
   rw [he] at he'
   cases he'
   exact quiet_of_site hev (h d e hlen hd he hev)
 
-omit hX hub in
+omit hub in
 /-- **A thread past a time crossed it at one event**: at a followed state of time at most `T`,
 whose successor along its event has time above `T`. -/
 theorem crossing {g : Nat} (hg : g < L.threads) {T : Nat} (hT9 : 9 ≤ T)
-    (hT : T < timeOf L A B D X g) :
-    ∃ k d e d', k < (X.tr g).length ∧ stateAt L A B D X g k = some (some d) ∧
-      X.get (g, k) = some e ∧ SiteEvent L A B D g d e ∧ next g d e = some (some d') ∧
+    (hT : T < timeOf X g) :
+    ∃ k d e d', k < (X.tr g).length ∧ stateAt X g k = some (some d) ∧
+      X.get (g, k) = some e ∧ SiteEvent Q L A B D g d e ∧ next g d e = some (some d') ∧
       d.site.time ≤ T ∧ T < d'.site.time := by
   classical
-  have hex : ∃ k, ∃ d, stateAt L A B D X g k = some (some d) ∧ T < d.site.time := by
+  have hex : ∃ k, ∃ d, stateAt X g k = some (some d) ∧ T < d.site.time := by
     unfold timeOf at hT
     split at hT
     · rename_i d hd
       exact ⟨_, d, hd, hT⟩
     · omega
-  obtain ⟨k0, ⟨d', hd', hT'⟩, hmin⟩ : ∃ k0, (∃ d, stateAt L A B D X g k0 = some (some d) ∧
-      T < d.site.time) ∧ ∀ k < k0, ¬ ∃ d, stateAt L A B D X g k = some (some d) ∧
+  obtain ⟨k0, ⟨d', hd', hT'⟩, hmin⟩ : ∃ k0, (∃ d, stateAt X g k0 = some (some d) ∧
+      T < d.site.time) ∧ ∀ k < k0, ¬ ∃ d, stateAt X g k = some (some d) ∧
         T < d.site.time :=
     ⟨Nat.find hex, Nat.find_spec hex, fun k hk => Nat.find_min hex hk⟩
   rcases k0 with _ | k
-  · have h0 : stateAt L A B D X g 0 = some (some (code L A B D g).init) := Frame.stateAt_zero
+  · have h0 : stateAt X g 0 = some (some (initD g)) := stateAt_zero
     rw [h0] at hd'
     obtain rfl := Option.some.inj (Option.some.inj hd')
-    simp only [code] at hT'
+    simp only [initD] at hT'
     split at hT' <;> simp [Site.time] at hT' <;> omega
   · have hk := hmin k (by omega)
-    cases hs : stateAt L A B D X g k with
+    cases hs : stateAt X g k with
     | none =>
-      have := Frame.stateAt_none_mono (C := code L A B D) hs (n := k + 1) (by omega)
-      change stateAt L A B D X g (k + 1) = none at this
+      have := stateAt_none_mono hs (n := k + 1) (by omega)
       rw [this] at hd'
       cases hd'
     | some σ =>
       cases σ with
-      | none => exact absurd hs (ht.tracked g k hg)
+      | none => exact absurd hs (stateAt_ne_some_none X g k)
       | some d =>
         have hlt : k < (X.tr g).length := by
           by_contra hge
-          have h1 : stateAt L A B D X g (k + 1) = stateAt L A B D X g k := by
-            change Frame.stateAt _ X g _ = Frame.stateAt _ X g _
-            rw [Frame.stateAt_of_le (k := k + 1) (by omega),
-              Frame.stateAt_of_le (k := k) (by omega)]
+          have h1 : stateAt X g (k + 1) = stateAt X g k := by
+            rw [stateAt_of_le (k := k + 1) (by omega), stateAt_of_le (k := k) (by omega)]
           rw [h1, hs] at hd'
           obtain rfl := Option.some.inj (Option.some.inj hd')
           exact hk ⟨_, hs, hT'⟩
         obtain ⟨e, he⟩ : ∃ e, X.get (g, k) = some e := ⟨_, List.getElem?_eq_getElem hlt⟩
-        have h := Frame.stateAt_succ (C := code L A B D) (X := X) (g := g) (k := k) he
-        change Frame.stateAt (code L A B D) X g k = some (some d) at hs
+        have h := stateAt_succ he
         rw [hs] at h
-        change stateAt L A B D X g (k + 1) = next g d e at h
+        change stateAt X g (k + 1) = next g d e at h
         rw [h] at hd'
         refine ⟨k, d, e, d', hlt, hs, he, ht.event hg he hs, hd', ?_, hT'⟩
         by_contra hgt
@@ -253,11 +246,11 @@ end
 /-! ### The events crossing a time -/
 
 section
-variable {g : Nat} {d d' : ThreadD} {e : Event} (hev : SiteEvent L A B D g d e)
+variable {g : Nat} {d d' : ThreadD} {e : Event} (hev : SiteEvent Q L A B D g d e)
   (hn : next g d e = some (some d'))
 include hev hn
 
-/-- Along an event, the time grows by one or stays (a failed poll); it jumps only from the
+/-- Along Q an event, the time grows by one or stays (a failed poll); it jumps only from the
 allocation to the first barrier, from the address read of a thread other than thread 0 to the
 polls of `bar1`, and past the deallocation of a thread outside warp 0. -/
 theorem time_step : d'.site.time = d.site.time + 1 ∨ d'.site.time = d.site.time ∨
@@ -326,7 +319,7 @@ theorem cross_at {T : Nat} (hT : 9 ≤ T) (h1 : d.site.time ≤ T) (h2 : T < d'.
     rw [hs] at h1
     simpa only [Site.time] using h1
 
-theorem cross_9 (h1 : d.site.time ≤ 9) (h2 : 9 < d'.site.time) : e = bar0E := by
+theorem cross_9 (h1 : d.site.time ≤ 9) (h2 : 9 < d'.site.time) : e = (bar0E Q) := by
   rcases cross_at hev hn le_rfl h1 h2 with h | ⟨hs, -⟩ | ⟨hs, h⟩
   · obtain ⟨site, c, vals⟩ := d
     cases site <;> simp only [Site.time] at h <;> first | omega | exact hev
@@ -334,7 +327,7 @@ theorem cross_9 (h1 : d.site.time ≤ 9) (h2 : 9 < d'.site.time) : e = bar0E := 
   · omega
 
 theorem cross_13 (hz : d.site ≠ .load false) (h1 : d.site.time ≤ 13) (h2 : 13 < d'.site.time) :
-    e = commitE L.sharedBase := by
+    e = commitE Q L.sharedBase := by
   rcases cross_at hev hn (by decide) h1 h2 with h | ⟨hs, -⟩ | ⟨hs, h⟩
   · obtain ⟨site, c, vals⟩ := d
     cases site <;> simp only [Site.time] at h <;> first | omega | exact hev
@@ -342,21 +335,21 @@ theorem cross_13 (hz : d.site ≠ .load false) (h1 : d.site.time ≤ 13) (h2 : 1
   · omega
 
 theorem cross_16 (h1 : d.site.time ≤ 16) (h2 : 16 < d'.site.time) :
-    ∃ vals, vals.length = 8 ∧ e = ldE g d.c vals := by
+    ∃ vals, vals.length = 8 ∧ e = ldE Q g d.c vals := by
   rcases cross_at hev hn (by decide) h1 h2 with h | ⟨hs, h⟩ | ⟨hs, h⟩
   · obtain ⟨site, c, vals⟩ := d
     cases site <;> simp only [Site.time] at h <;> first | omega | exact hev
   · omega
   · omega
 
-theorem cross_17 (h1 : d.site.time ≤ 17) (h2 : 17 < d'.site.time) : e = wldE := by
+theorem cross_17 (h1 : d.site.time ≤ 17) (h2 : 17 < d'.site.time) : e = (wldE Q) := by
   rcases cross_at hev hn (by decide) h1 h2 with h | ⟨hs, h⟩ | ⟨hs, h⟩
   · obtain ⟨site, c, vals⟩ := d
     cases site <;> simp only [Site.time] at h <;> first | omega | exact hev
   · omega
   · omega
 
-theorem cross_27 (h1 : d.site.time ≤ 27) (h2 : 27 < d'.site.time) : e = bar1E := by
+theorem cross_27 (h1 : d.site.time ≤ 27) (h2 : 27 < d'.site.time) : e = (bar1E Q) := by
   rcases cross_at hev hn (by decide) h1 h2 with h | ⟨hs, h⟩ | ⟨hs, h⟩
   · obtain ⟨site, c, vals⟩ := d
     cases site <;> simp only [Site.time] at h <;> first | omega | exact hev
@@ -365,7 +358,7 @@ theorem cross_27 (h1 : d.site.time ≤ 27) (h2 : 27 < d'.site.time) : e = bar1E 
 
 /-- Past time 29 a thread of warp 0 deallocated. -/
 theorem cross_29 (hg : g / 32 = 0) (h1 : d.site.time ≤ 29) (h2 : 29 < d'.site.time) :
-    e = deallocE d.c := by
+    e = deallocE Q d.c := by
   rcases cross_at hev hn (by decide) h1 h2 with h | ⟨hs, h⟩ | ⟨hs, h⟩
   · obtain ⟨site, c, vals⟩ := d
     cases site <;> simp only [Site.time] at h <;> first | omega | exact hev

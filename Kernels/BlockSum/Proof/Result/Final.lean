@@ -1,8 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.BlockSum.Proof.Interface
-import Kernels.BlockSum.Proof.Thread.Facts
+public import Kernels.BlockSum.Proof.Contracts
 import Kernels.BlockSum.Proof.Protocol.Events
 import Kernels.BlockSum.Proof.Values
 import Lemmas.Kernel.Memory
@@ -27,13 +26,13 @@ noncomputable section
 
 local notation "Prod" => [Assumptions.idealAdd]
 
-variable {L : Launch} {A B : Nat} {x : Nat → ℝ} {mem0 : Mem0} {X : Execution}
+variable {P : SitePcs} {L : Launch} {A B : Nat} {x : Nat → ℝ} {mem0 : Mem0} {X : Execution}
 
 /-- **Thread 0 of each CTA stores the CTA's input sum.** -/
 theorem out_write (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
-    (ht : ThreadFacts A B L X) (hcomplete : Complete L X) {c : Nat}
+    (ht : ThreadFacts P A B L mem0 X) (hcomplete : Complete L X) {c : Nat}
     (hc : c < L.grid) :
-    X.get (256 * c, 259) = some ⟨Flow.store_1,
+    X.get (256 * c, 259) = some ⟨P.store1,
       .wr { loc := gl (B + 4 * c), size := 4 } (fl (S x c 256)).toBytes⟩ := by
   have hg : 256 * c < L.threads := by simp only [Launch.threads, hpre.block]; omega
   have hz : 256 * c % 256 = 0 := by omega
@@ -47,14 +46,14 @@ theorem out_write (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 
     unfold Execution.get
     rw [← List.getLast?_eq_getElem?]
     exact hlast
-  obtain ⟨-, dx, hσx, hevx, hkx, -⟩ := event_facts hpre hX ht hx (by intro _ _ h; cases h)
+  obtain ⟨-, dx, hσx, hevx, hkx, -⟩ := event_facts hX ht hx (by intro _ _ h; cases h)
   have hsx : dx.site = .exit := by
     obtain ⟨s, v, i, acc, sm⟩ := dx
     cases s <;> simp only [SiteEvent] at hevx
     all_goals first | rfl | (obtain ⟨_, h⟩ := hevx; cases h) | cases hevx
   simp only [D.idx, hsx, hz, ↓reduceIte] at hkx
   -- event 259
-  obtain ⟨d, hσ⟩ := followed_before hpre hX ht hx (by intro _ _ h; cases h) (show 259 ≤ _ by omega)
+  obtain ⟨d, hσ⟩ := followed_before hX ht hx (by intro _ _ h; cases h) (show 259 ≤ _ by omega)
   obtain ⟨e, he⟩ : ∃ e, X.get (256 * c, 259) = some e :=
     ⟨_, List.getElem?_eq_getElem (show 259 < (X.tr (256 * c)).length by omega)⟩
   have hev := ht.event hg he hσ
@@ -81,7 +80,7 @@ theorem out_write (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 
         rw [sum_coe]]
       refine Finset.sum_congr rfl fun j hj => ?_
       have hj' : j < 256 := Finset.mem_range.mp hj
-      obtain ⟨dj, hσj⟩ := followed_before hpre hX ht hx (by intro _ _ h; cases h)
+      obtain ⟨dj, hσj⟩ := followed_before hX ht hx (by intro _ _ h; cases h)
         (show 3 + j ≤ _ by omega)
       obtain ⟨ej, hej⟩ : ∃ e, X.get (256 * c, 3 + j) = some e :=
         ⟨_, List.getElem?_eq_getElem (show 3 + j < (X.tr (256 * c)).length by omega)⟩
@@ -108,7 +107,7 @@ theorem out_write (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 
 
 /-- **The output of a complete execution.** -/
 theorem result (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
-    (ht : ThreadFacts A B L X) (hcomplete : Complete L X)
+    (ht : ThreadFacts P A B L mem0 X) (hcomplete : Complete L X)
     {m : FinalMem} (hfin : IsFinal L mem0 X m) : Post L B x mem0 m := by
   have hn := noTma_of_consistent noTma hX
   have hbyte : ∀ c < L.grid, ∀ k < 4,
@@ -127,8 +126,8 @@ theorem result (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
         have ha := overlapping_access_eq hpre hX ht (.inr (.inl ⟨_, hwT, rfl⟩))
           (.inr (.inl ⟨_, hwr, rfl⟩)) ⟨_, hc', hcov⟩
         subst ha
-        exact congrArg AsyncCopy.Ref.thread (writes_unique hpre hX ht hwT hwr)
-      | inr hrmw => obtain ⟨old, hrmw⟩ := hrmw; exact absurd hrmw (no_rmw hpre hX)]
+        exact congrArg AsyncCopy.Ref.thread (writes_unique hX ht hwT hwr)
+      | inr hrmw => obtain ⟨old, hrmw⟩ := hrmw; exact absurd hrmw (no_rmw hX ht)]
     have hfl : (fl (S x c 256)).toBytes[k]? = some (fl (S x c 256), k) := PTX.Proof.fl_byte _ hk
     simp only [wbyte, gl, Loc.at, Nat.add_sub_cancel_left, hfl]
   refine ⟨fun c hc => memFloat_float fun k hk => hbyte c hc k hk, fun l hglobal hl => ?_⟩
@@ -137,12 +136,12 @@ theorem result (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
   obtain ⟨⟨g, k⟩, rfl, hwT | ⟨old, hrmw⟩⟩ := Execution.NoTma.memWrites_thread (hn.emptyAsync hX) hw
   · obtain ⟨pcw, hwT⟩ := hwT
     have hg := Frame.lt_of_get hX hwT
-    rcases write_cases hpre hX ht hwT with ⟨-, rfl, -⟩ | ⟨-, -, rfl, -⟩
+    rcases write_cases hX ht hwT with ⟨-, rfl, -⟩ | ⟨-, -, rfl, -⟩
     · have hh := hcov.1; rw [hglobal] at hh; cases hh
     · have hcg : g / 256 < L.grid := by simp only [Launch.threads, hpre.block] at hg; omega
       obtain ⟨-, hcta, hlo, hhi⟩ := hcov
       exact hl ⟨hcta, by dsimp [gl] at hlo; omega, by dsimp [gl] at hhi; omega⟩
-  · exact absurd hrmw (no_rmw hpre hX)
+  · exact absurd hrmw (no_rmw hX ht)
 
 end
 end PTX.Kernels.BlockSum.Proof

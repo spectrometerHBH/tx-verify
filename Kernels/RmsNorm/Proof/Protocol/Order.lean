@@ -4,7 +4,7 @@ module
 public import Kernels.RmsNorm.Proof.Protocol.Events
 import Kernels.RmsNorm.Proof.Protocol.Sync
 import Lemmas.Protocol.CountNth
-import Kernels.RmsNorm.Proof.NoBarArrive
+import Lemmas.Kernel.Frame
 
 public section
 
@@ -24,7 +24,7 @@ noncomputable section
 
 local notation "Prod" => [Assumptions.idealArith, Assumptions.exactApprox]
 
-variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+variable {Pcs : SitePcs} {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 theorem countP_take_mono {α : Type} (p : α → Bool) (l : List α) {m n : Nat} (h : m ≤ n) :
     (l.take m).countP p ≤ (l.take n).countP p :=
@@ -39,7 +39,7 @@ theorem countP_take_succ {α : Type} (p : α → Bool) {l : List α} {j : Nat} {
   cases Option.some.inj h
   simp
 
-variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts P L X)
+variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts Pcs P L X)
 include hpre hX ht
 
 /-- **An event before a thread's `n`-th arrival happens before an event after the `n`-th
@@ -64,9 +64,9 @@ theorem bar_order {x y kx ky id n : Nat} {ex : Event} (hx : X.get (x, kx) = some
   simp only [beq_iff_eq] at hbar
   subst hbar
   cases mode
-  case arrive => exact (hX.noBarArrive Fact.out (y, iy) _ _ _ hget).elim
+  case arrive => exact (hX.noBarArrive ht.noBarArrive (y, iy) _ _ _ hget).elim
   have hyb : X.IsBarrier (y, iy) id' cnt pc := hget
-  obtain ⟨-, rfl, -⟩ := bar_facts hpre hX ht hyb
+  obtain ⟨-, rfl, -⟩ := bar_facts hX ht hyb
   obtain ⟨j, pc', hxb, hord, hhb⟩ := bar_baseCausality hpre hX ht hyb (by omega) hxg hc
   refine hhb kx ky ?_ hiy hy
   rw [hcnt] at hord
@@ -81,8 +81,8 @@ theorem bar_order {x y kx ky id n : Nat} {ex : Event} (hx : X.get (x, kx) = some
 
 /-- **An event happens before an event of its CTA whose state passed more arrivals.** -/
 theorem baseCausality_of_counts {x y kx ky : Nat} {dx dy : D} {ex ey : Event}
-    (hx : X.get (x, kx) = some ex) (hAx : At P L X x kx dx ex) (hy : X.get (y, ky) = some ey)
-    (hAy : At P L X y ky dy ey) (hnb : ∀ pc id c, ex ≠ ⟨pc, .bar id c⟩) (hc : x / 256 = y / 256)
+    (hx : X.get (x, kx) = some ex) (hAx : At Pcs P L X x kx dx ex) (hy : X.get (y, ky) = some ey)
+    (hAy : At Pcs P L X y ky dy ey) (hnb : ∀ pc id c, ex ≠ ⟨pc, .bar id c⟩) (hc : x / 256 = y / 256)
     (h : dx.bc0 < dy.bc0 ∨ dx.bc1 < dy.bc1) : baseCausality L X (x, kx) (y, ky) := by
   have hyl := len_of_get hy
   have hnb' : ∀ id, Execution.isBarId id ex = false := by
@@ -92,7 +92,7 @@ theorem baseCausality_of_counts {x y kx ky : Nat} {dx dy : D} {ex ey : Event}
     rename_i id' c' m'
     cases m'
     · exact absurd rfl (hnb _ _ _)
-    · exact (hX.noBarArrive Fact.out _ _ _ _ hx).elim
+    · exact (hX.noBarArrive ht.noBarArrive _ _ _ _ hx).elim
   rcases h with h | h
   · exact bar_order hpre hX ht hx (hnb' 0) (hAx.bc0.le) hyl (by rw [hAy.bc0]; omega) hc
   · exact bar_order hpre hX ht hx (hnb' 1) (hAx.bc1.le) hyl (by rw [hAy.bc1]; omega) hc

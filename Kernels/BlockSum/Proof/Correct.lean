@@ -3,7 +3,7 @@ module
 
 public import Kernels.BlockSum.Spec
 public import Kernels.BlockSum.Assumptions
-import Kernels.BlockSum.Proof.Thread.Facts
+import Kernels.BlockSum.Proof.Ref.Thread
 import Kernels.BlockSum.Proof.Safety.Safe
 import Kernels.BlockSum.Proof.Progress.Threads
 import Kernels.BlockSum.Proof.Bound
@@ -13,7 +13,7 @@ import Lemmas.Kernel.Existence
 
 public section
 
-/-! # `block_sum`: the kernel's correctness (v5 `CorrectBundle`) -/
+/-! # `block_sum`: the kernel's correctness (Pure-PCC v5.3 `CorrectBundle`) -/
 
 namespace PTX.Kernels.BlockSum.Proof
 open PTX PTX.Proof PTX.V5
@@ -38,7 +38,7 @@ theorem correct {L : Launch} {A B : Nat} {x : Nat → ℝ} {mem0 : Mem0} (hpre :
     { tcGroup := fun _ => hsafe.1
       safe := fun _ => hsafe.2
       progress := fun _ => progress_goal hpre (fun _ hX => thread_facts hpre hX) hsafe
-      terminates := fun _ => bound_goal hpre
+      terminates := fun _ => bound_goal hpre (fun _ hX => thread_facts hpre hX)
       result := fun _ _ _ hX hc hfin => result hpre hX (thread_facts hpre hX) hc hfin }
 
 /-- The correctness theorem is non-vacuous: its model admits a completed execution. -/

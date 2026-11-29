@@ -2,26 +2,22 @@
 module
 
 public import Kernels.TcGemm.Spec
-import Kernels.TcGemm.Proof.Thread.Machine
-import Kernels.TcGemm.Proof.Thread.Facts
+import Kernels.TcGemm.Proof.Ref.Thread
 import Kernels.TcGemm.Proof.Safety.Safe
 import Kernels.TcGemm.Proof.Progress.Threads
 import Kernels.TcGemm.Proof.Bound
 import Kernels.TcGemm.Proof.Result.Final
+import Lemmas.V5.Contracts
 import Lemmas.Kernel.Existence
 
 public section
 
 /-! # The kernel's correctness
 
-The four conclusions, each from the launch's precondition and the thread facts of every
-consistent execution (`thread_facts`): no consistent execution is unsafe (`safe`), every maximal
-execution is complete (`progress_goal`), consistent executions have bounded size (`bound_goal`),
-and a complete execution leaves the specified output (`result`). Together they are `Correct`
-(`PTX.correct_of`). -/
+Assembled via `PTX.V5.CorrectBundle`. -/
 
 namespace PTX.Kernels.TcGemm.Proof
-open PTX PTX.Proof
+open PTX PTX.Proof PTX.V5
 
 /-- The launches `Pre` describes are ones the kernel's declarations admit (CORRECT-LAUNCH). -/
 theorem valid {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
@@ -37,12 +33,14 @@ theorem valid {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem
 /-- **The kernel is correct** on every launch that satisfies its precondition. -/
 theorem correct {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
     (hpre : Pre L A B D a b mem0) : Correct kernel [] L mem0 (Post D a b mem0) :=
-  have hS : SafeGoal kernel [] L mem0 :=
-    ⟨rfl, fun _ hX => safe hpre (thread_facts hpre hX) hX⟩
-  correct_of hS
-    (progress_goal hpre (fun _ hg => sound hpre hg) fun _ hX => thread_facts hpre hX)
-    (bound_goal hpre (fun _ hg => sound hpre hg) fun _ hX => thread_facts hpre hX)
-    (fun _ _ hX hc hfin => result hpre (thread_facts hpre hX) hX hc hfin)
+  CorrectBundle.toCorrect
+    { tcGroup := fun _ => rfl
+      safe := fun _ _ hX => safe hpre (thread_facts hpre hX) hX
+      progress := fun _ =>
+        progress_goal hpre (fun _ hX => thread_facts hpre hX)
+          ⟨rfl, fun _ hX => safe hpre (thread_facts hpre hX) hX⟩
+      terminates := fun _ => bound_goal hpre fun _ hX => thread_facts hpre hX
+      result := fun _ _ _ hX hc hfin => result hpre (thread_facts hpre hX) hX hc hfin }
 
 /-- The correctness theorem is non-vacuous: its model admits a completed execution. -/
 theorem completed_execution {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}

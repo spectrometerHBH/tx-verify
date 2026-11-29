@@ -7,7 +7,7 @@ import Kernels.RmsNorm.Proof.Protocol.Sync
 import Kernels.RmsNorm.Proof.NoStop
 import Kernels.RmsNorm.Proof.Arrivals
 
-@[expose] public section
+public section
 
 /-! # The progress of a thread
 
@@ -25,23 +25,23 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- The progress of a state. -/
-def D.vt (d : D) : Nat :=
+@[expose] def D.vt (d : D) : Nat :=
   match d.site with
   | .shfl0 => 0
   | .exit => 100 * d.i + 99
   | _ => 100 * d.i + d.ord + 1
 
 /-- The arrivals on barrier `0` before progress `v`. -/
-def bc0Of (v : Nat) : Nat :=
+@[expose] def bc0Of (v : Nat) : Nat :=
   if v = 0 then 0 else
     2 * ((v - 1) / 100) + (if 31 ≤ (v - 1) % 100 then 1 else 0) +
       (if 39 ≤ (v - 1) % 100 then 1 else 0)
 
 /-- The arrivals on barrier `1` before progress `v`. -/
-def bc1Of (v : Nat) : Nat := if v = 0 then 0 else (v - 1) / 100
+@[expose] def bc1Of (v : Nat) : Nat := if v = 0 then 0 else (v - 1) / 100
 
 /-- The shuffles before progress `v` in a warp with `w0 = w`. -/
-def scOf (w v : Nat) : Nat :=
+@[expose] def scOf (w v : Nat) : Nat :=
   if v = 0 then 0 else
     1 + 5 * (1 + w) * ((v - 1) / 100) + min ((v - 1) % 100 - 24) 5 +
       w * min ((v - 1) % 100 - 32) 5

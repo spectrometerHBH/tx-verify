@@ -11,7 +11,6 @@ import Kernels.TcGemm.Proof.Protocol.Mma
 import Kernels.TcGemm.Proof.Protocol.Mbar
 import Kernels.TcGemm.Proof.Values
 import Kernels.TcGemm.Proof.MemoryFacts
-import Kernels.TcGemm.Proof.NoBarArrive
 import Kernels.TcGemm.Proof.Progress.Lag
 import Kernels.TcGemm.Proof.Progress.Async
 import Kernels.TcGemm.Proof.Progress.Steps
@@ -49,7 +48,8 @@ open PTX PTX.Proof PTX.Flow AsyncCopy Tmem.Pair CtaBarrier
 
 noncomputable section
 
-variable {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 
 /-- Every lane of the warp of `g` made its `k`-th warp-collective `tcgen05` event: the warp
@@ -61,7 +61,7 @@ def TcWarpDone (L : Launch) (X : Execution) (g k : Nat) : Prop :=
 
 section
 variable (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem0 X)
-  (hW : Wit A B D L.sharedBase X P m u)
+  (hW : Wit Q A B D L.sharedBase X P m u)
 include hpre hX hW
 
 omit hX hW in
@@ -126,7 +126,7 @@ theorem alloc_entry {g : Nat} (hg : g / 32 = 0) (hdone : TcWarpDone L X g 0)
   have hB := hpre.block
   have hg' : g < L.threads := by omega
   -- every lane made the allocation, as its last event, uncovered
-  have hlane : ∀ t : Fin 32, X.get (t.val, 0) = some (allocE L.sharedBase) ∧
+  have hlane : ∀ t : Fin 32, X.get (t.val, 0) = some (allocE Q L.sharedBase) ∧
       ¬ Covered L X (t.val, 0) ∧ (X.tr t.val).length = 1 := by
     intro t
     have ht32 : t.val / 32 = 0 := by omega
@@ -155,7 +155,7 @@ theorem alloc_entry {g : Nat} (hg : g / 32 = 0) (hdone : TcWarpDone L X g 0)
   obtain ⟨-, h0nc, h0len⟩ : _ ∧ ¬ Covered L X (0, 0) ∧ (X.tr 0).length = 1 :=
     hlane ⟨0, by decide⟩
   obtain ⟨Y, hY, hle, -, hsz⟩ := Step.warp_entry_counted hX hg' (by rw [hB])
-    (pc := Flow.tmemAlloc_0)
+    (pc := Q.alloc)
     (dst := some (tslot L.sharedBase)) (action := .alloc 32 0)
     (fun t => by rw [warpThread_zero hpre hg, (hlane t).2.2]; exact (hlane t).1)
     ⟨0, fun t => by rw [warpThread_zero hpre hg, (hlane t).2.2]; exact (talloc_at hW (by omega)
@@ -186,7 +186,7 @@ theorem dealloc_entry {g : Nat} (hg : g / 32 = 0) (hdone : TcWarpDone L X g 3)
     have := ldIdx_eq (g := h) (P h); have := tl_ge (g := h) (P h); omega
   -- every lane made the deallocation, as its last event, uncovered
   have hlane : ∀ t : Fin 32, X.get (t.val, ldIdx t.val (P t.val) + 13) =
-      some (deallocE (P 0).col) ∧ ¬ Covered L X (t.val, ldIdx t.val (P t.val) + 13) ∧
+      some (deallocE Q (P 0).col) ∧ ¬ Covered L X (t.val, ldIdx t.val (P t.val) + 13) ∧
       (X.tr t.val).length = ldIdx t.val (P t.val) + 14 := by
     intro t
     have ht32 : t.val / 32 = 0 := by omega
@@ -199,7 +199,7 @@ theorem dealloc_entry {g : Nat} (hg : g / 32 = 0) (hdone : TcWarpDone L X g 3)
       · simp only [ht32, ↓reduceIte] at h1; omega
       · exact h1
     subst hj0
-    have hget : X.get (t.val, ldIdx t.val (P t.val) + 13) = some (deallocE (P 0).col) := by
+    have hget : X.get (t.val, ldIdx t.val (P t.val) + 13) = some (deallocE Q (P 0).col) := by
       rw [hW.get_of_lt (by omega) hj, show ldIdx t.val (P t.val) + 13 =
         ldIdx t.val (P t.val) + 1 + 12 by omega, fullAt_post,
         c_eq hpre hX hW (by omega) (h0d _ (by omega) hj)]
@@ -224,7 +224,7 @@ theorem dealloc_entry {g : Nat} (hg : g / 32 = 0) (hdone : TcWarpDone L X g 3)
     have := ldIdx_eq (g := 0) (P 0); have := tl_zero (P 0); omega)
   have hroom := col_ok hpre hX hW (P := P) (m := m) (by
     have := ldIdx_eq (g := 0) (P 0); have := tl_zero (P 0); omega)
-  have hhist : X.tmemHistory 0 = [allocReq L.sharedBase (P 0).col] := by
+  have hhist : X.tmemHistory 0 = [allocReq Q L.sharedBase (P 0).col] := by
     rcases history_shape hpre hX hW with hh | ⟨col, hh⟩ | ⟨col, hh⟩
     · rw [hh] at hrec; cases hrec
     · rw [hh] at hrec ⊢
@@ -233,11 +233,11 @@ theorem dealloc_entry {g : Nat} (hg : g / 32 = 0) (hdone : TcWarpDone L X g 3)
       rw [hrec]
     · exfalso
       apply hnc
-      exact ⟨[_], .inl ⟨0, deallocReq P, by rw [hh]; simp, rfl, rfl⟩, _,
+      exact ⟨[_], .inl ⟨0, deallocReq Q P, by rw [hh]; simp, rfl, rfl⟩, _,
         List.mem_singleton_self _, ⟨⟨g, by omega⟩, by
           simp only [deallocReq, WarpRequest.event, Nat.zero_mul, Nat.zero_add]⟩⟩
   obtain ⟨Y, hY, hle, -, hsz⟩ := Step.warp_entry_counted hX hg' (by rw [hB])
-    (pc := Flow.tmemDealloc_0) (dst := none) (action := .dealloc (P 0).col 32)
+    (pc := Q.dealloc) (dst := none) (action := .dealloc (P 0).col 32)
     (fun t => by
       rw [warpThread_zero hpre hg, (hlane t).2.2, show ldIdx t.val (P t.val) + 14 - 1 =
         ldIdx t.val (P t.val) + 13 by omega]
@@ -274,8 +274,8 @@ end
 /-! ### Blocked threads -/
 
 section
-variable (hpre : Pre L A B D a b mem0) (ht : ThreadFacts L A B D X)
-  (hmax : Maximal L kernel [] mem0 X) (hW : Wit A B D L.sharedBase X P m u)
+variable (hpre : Pre L A B D a b mem0) (ht : ThreadFacts Q L A B D X)
+  (hmax : Maximal L kernel [] mem0 X) (hW : Wit Q A B D L.sharedBase X P m u)
 include hpre ht hmax hW
 
 omit ht in
@@ -283,8 +283,8 @@ omit ht in
 made the event of the same ordinal; it is pending and earlier. -/
 theorem coll_lag {g k : Nat} (hg : g < 128) (hnd : ¬ TcWarpDone L X g k)
     (hlag : ∀ h < 128, h / 32 = g / 32 → (¬ ∃ j, X.TcK (h, j) k) →
-      m h ≤ ldIdx h (P h) + 13 ∧ timeOf L A B D X h < timeOf L A B D X g) :
-    Descent.Steps L kernel [] mem0 (Descent.Obl L) (rank L A B D) X (.thread g) := by
+      m h ≤ ldIdx h (P h) + 13 ∧ timeOf X h < timeOf X g) :
+    Descent.Steps L kernel [] mem0 (Descent.Obl L) (rank) X (.thread g) := by
   have hT := threads_eq hpre
   simp only [TcWarpDone, not_forall] at hnd
   obtain ⟨h, hm, hno⟩ := hnd
@@ -294,16 +294,17 @@ theorem coll_lag {g k : Nat} (hg : g < 128) (hnd : ¬ TcWarpDone L X g k)
 
 /-- **A thread blocked at a barrier arrival steps.** Its arrival with ordinal `o` is at position
 `pos g`, its last event; every thread's arrival of that ordinal is at `pos h`. -/
-theorem bar_blocked (hC : ∀ g < L.threads, (code L A B D g).Sound)
-    (hT : ∀ Y, Consistent L kernel [] mem0 Y → ThreadFacts L A B D Y)
+theorem bar_blocked
+    (hT : ∀ Y, Consistent L kernel [] mem0 Y → ThreadFacts Q L A B D Y)
     (hS : SafeGoal kernel [] L mem0) {g : Nat} (hg : g < 128) (hp : Frame.Pending L X g)
     (hnr : ¬ Step.Released L X g) (pos : Nat → Nat) (o : Nat)
     (hlast : (X.tr g).length = pos g + 1)
     (hbar : ∀ h < 128, pos h < m h →
       ∃ pc, X.IsBarrier (h, pos h) 0 none pc ∧ ((X.tr h).take (pos h)).countP Execution.isBar = o)
     (hpend : ∀ h < 128, pos h + 1 ≤ ldIdx h (P h) + 13)
-    (hlag : ∀ h < 128, m h ≤ pos h → timeOf L A B D X h < timeOf L A B D X g) :
-    Descent.Steps L kernel [] mem0 (Descent.Obl L) (rank L A B D) X (.thread g) := by
+    (hlag : ∀ h < 128, m h ≤ pos h → timeOf X h < timeOf X g) :
+    Descent.Steps L kernel [] mem0 (Descent.Obl L) (rank) X (.thread g) := by
+  have : Fact kernel.NoBarArrive := ⟨Q.noBarArrive⟩
   have hX := hmax.1
   have hTh := threads_eq hpre
   have hB := hpre.block
@@ -318,7 +319,7 @@ theorem bar_blocked (hC : ∀ g < L.threads, (code L A B D g).Sound)
   have hlast' : (X.tr g).length - 1 = pos g := by omega
   -- the barrier condition of the blocked arrival, from its generation's release
   have hrel_of : ∀ (Y : Execution), Y.tr = X.tr → Consistent L kernel [] mem0 Y →
-      ThreadFacts L A B D Y → (∀ id count pc, 0 < (Y.tr g).length →
+      ThreadFacts Q L A B D Y → (∀ id count pc, 0 < (Y.tr g).length →
         Y.IsBarrier (g, (Y.tr g).length - 1) id count pc →
         ∃ key, CtaBarK L Y (g, (Y.tr g).length - 1) key ∧ CtaBarDone L Y (g / L.block) key) →
       Step.Released L Y g := by
@@ -329,7 +330,7 @@ theorem bar_blocked (hC : ∀ g < L.threads, (code L A B D g).Sound)
     refine hW'.tcBulk.released (fun pc id count mode h => ?_) (fun pc k h hk => ?_)
       (fun pc t h _ => ?_)
     · cases mode
-      case arrive => exact (hY.noBarArrive Fact.out _ _ _ _ h).elim
+      case arrive => exact (hY.noBarArrive Q.noBarArrive _ _ _ _ h).elim
       obtain ⟨key, hk, hd⟩ := hb id count pc (by rw [htr]; omega) h
       exact NamedBar.ready_of_released hY.ctaBar h hk hd
     · rw [hget, hlast', hbg] at h
@@ -383,7 +384,7 @@ theorem bar_blocked (hC : ∀ g < L.threads, (code L A B D g).Sound)
     refine ⟨0 + 16 * o, ?_, by rw [cta_zero hpre hg]; exact hdone⟩
     have := hkeys g (by omega) (by rw [Finset.mem_range]; omega)
     simpa [htr] using this
-  rcases released_steps hpre htY (hS.2 Y hmaxY.1) hmaxY hW' hC hpY hrelY with
+  rcases released_steps hpre htY (hS.2 Y hmaxY.1) hmaxY hW' hpY hrelY with
     ⟨Z, hZ, hYZ, hlt⟩ | ⟨Z, o', hZ, hobl, hlt⟩
   · exact .inl ⟨Z, hZ, Execution.le_trans hle hYZ, by omega⟩
   · refine .inr ⟨Z, o', hZ, hobl, ?_⟩
@@ -466,9 +467,9 @@ theorem returnReady_of_covered {i : EvId} (hc : Covered L X i) : ReturnReady L X
 
 omit ht in
 private theorem covered_alloc_owner {g : Nat}
-    (he : X.get (g, 0) = some (allocE L.sharedBase)) (hc : Covered L X (g, 0)) :
-    (allocReq L.sharedBase 0).own.Valid L X .one ∧
-      Participates L (allocReq L.sharedBase 0).own (g, 0) ∧ Covered L X (0, 0) := by
+    (he : X.get (g, 0) = some (allocE Q L.sharedBase)) (hc : Covered L X (g, 0)) :
+    (allocReq Q L.sharedBase 0).own.Valid L X .one ∧
+      Participates L (allocReq Q L.sharedBase 0).own (g, 0) ∧ Covered L X (0, 0) := by
   obtain ⟨ws, hcomp, w, hw, hp⟩ := hc
   obtain ⟨grp, hvalid⟩ := Completed.valid hmax.1.tmemPair hcomp hw
   obtain ⟨rfl, halloc | hdealloc⟩ := own_shape hpre hW hvalid
@@ -480,11 +481,11 @@ private theorem covered_alloc_owner {g : Nat}
     simp [allocE, hdealloc, deallocReq] at hget
 
 /-- **A pending thread that its last event blocks steps.** -/
-theorem blocked_steps (hC : ∀ g < L.threads, (code L A B D g).Sound)
-    (hT : ∀ Y, Consistent L kernel [] mem0 Y → ThreadFacts L A B D Y)
+theorem blocked_steps
+    (hT : ∀ Y, Consistent L kernel [] mem0 Y → ThreadFacts Q L A B D Y)
     (hS : SafeGoal kernel [] L mem0) {g : Nat} (hp : Frame.Pending L X g)
     (hnr : ¬ Step.Released L X g) :
-    Descent.Steps L kernel [] mem0 (Descent.Obl L) (rank L A B D) X (.thread g) := by
+    Descent.Steps L kernel [] mem0 (Descent.Obl L) (rank) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
   have hTh := threads_eq hpre
@@ -493,11 +494,11 @@ theorem blocked_steps (hC : ∀ g < L.threads, (code L A B D g).Sound)
   have hlenm := len_eq hpre hX hW hg128
   have hlen0 : 0 < (X.tr g).length := by
     by_contra h0
-    exact hnr (released_of_site ht hX hub hW hg fun _ _ h => absurd h h0)
-  obtain ⟨d', e, hd', he, hev, hnext⟩ := last_info ht hX hub hg hlen0
+    exact hnr (released_of_site ht hub hW hg fun _ _ h => absurd h h0)
+  obtain ⟨d', e, hd', he, hev, hnext⟩ := last_info ht hub hg hlen0
   have hb : d'.site.blocks = true := by
     by_contra hb
-    refine hnr (released_of_site ht hX hub hW hg fun d0 e0 _ hd0 _ _ => ?_)
+    refine hnr (released_of_site ht hub hW hg fun d0 e0 _ hd0 _ _ => ?_)
     rw [hd'] at hd0
     obtain rfl := Option.some.inj (Option.some.inj hd0)
     simpa using hb
@@ -507,7 +508,7 @@ theorem blocked_steps (hC : ∀ g < L.threads, (code L A B D g).Sound)
   | bar0 z =>
     simp only [SiteEvent] at hev
     subst hev
-    have htime : timeOf L A B D X g = 10 := timeOf_of (d := ⟨.load z, c, vals⟩) hnext
+    have htime : timeOf X g = 10 := timeOf_of (d := ⟨.load z, c, vals⟩) hnext
     have hpos : (X.tr g).length = hd g := by
       obtain ⟨-, -, -, hp'⟩ := hW.bar he
       rcases hp' with h | h
@@ -516,9 +517,10 @@ theorem blocked_steps (hC : ∀ g < L.threads, (code L A B D g).Sound)
         have := hW.get_of_lt hg128 hj
         rw [he, h, show ldIdx g (P g) + 11 = ldIdx g (P g) + 1 + 10 by omega, fullAt_post] at this
         simp [postAt, bar0E, bar1E] at this
-    refine bar_blocked hpre ht hmax hW hC hT hS hg128 hp hnr (fun h => hd h - 1) 0
+        exact Q.bar_ne this
+    refine bar_blocked hpre ht hmax hW hT hS hg128 hp hnr (fun h => hd h - 1) 0
       (by have := hd_pos (g := g); omega) (fun h hh hm => ?_) (fun h _ => ?_) (fun h hh hm => ?_)
-    · have hb' : X.IsBarrier (h, hd h - 1) 0 none Flow.bar_0 := by
+    · have hb' : X.IsBarrier (h, hd h - 1) 0 none Q.bar0 := by
         show X.get _ = _
         rw [hW.get_of_lt hh hm, fullAt_bar0]
         rfl
@@ -534,7 +536,7 @@ theorem blocked_steps (hC : ∀ g < L.threads, (code L A B D g).Sound)
   | bar1 =>
     simp only [SiteEvent] at hev
     subst hev
-    have htime : timeOf L A B D X g = 28 := timeOf_of (d := ⟨.fence2, c, vals⟩) hnext
+    have htime : timeOf X g = 28 := timeOf_of (d := ⟨.fence2, c, vals⟩) hnext
     have hpos : (X.tr g).length = ldIdx g (P g) + 12 := by
       obtain ⟨-, -, -, hp'⟩ := hW.bar he
       rcases hp' with h | h
@@ -542,10 +544,11 @@ theorem blocked_steps (hC : ∀ g < L.threads, (code L A B D g).Sound)
         have := hW.get_of_lt hg128 hj
         rw [he, show (X.tr g).length - 1 = hd g - 1 by omega, fullAt_bar0] at this
         simp [bar0E, bar1E] at this
+        exact Q.bar_ne.symm this
       · omega
-    refine bar_blocked hpre ht hmax hW hC hT hS hg128 hp hnr (fun h => ldIdx h (P h) + 11) 1
+    refine bar_blocked hpre ht hmax hW hT hS hg128 hp hnr (fun h => ldIdx h (P h) + 11) 1
       (by omega) (fun h hh hm => ?_) (fun h _ => by omega) (fun h hh hm => ?_)
-    · have hb' : X.IsBarrier (h, ldIdx h (P h) + 11) 0 none Flow.bar_1 := by
+    · have hb' : X.IsBarrier (h, ldIdx h (P h) + 11) 0 none Q.bar1 := by
         show X.get _ = _
         rw [hW.get_of_lt hh hm, show ldIdx h (P h) + 11 = ldIdx h (P h) + 1 + 10 by omega,
           fullAt_post]
@@ -562,7 +565,7 @@ theorem blocked_steps (hC : ∀ g < L.threads, (code L A B D g).Sound)
     simp only [SiteEvent] at hev
     subst hev
     obtain ⟨-, -, h32, hj0, -, -⟩ := hW.talloc he
-    have htime : 2 ≤ timeOf L A B D X g := by
+    have htime : 2 ≤ timeOf X g := by
       rw [timeOf_of (d := ⟨if g = 0 then .allocSt else .bar0 false, c, vals⟩) hnext]
       split <;> simp [Site.time]
     have htk : X.TcK (g, (X.tr g).length - 1) 0 := by
@@ -570,7 +573,7 @@ theorem blocked_steps (hC : ∀ g < L.threads, (code L A B D g).Sound)
       exact (talloc_at hW h32 (by omega)).2
     by_cases hdn : TcWarpDone L X g 0
     · by_cases hcov : Covered L X (g, 0)
-      · have he0 : X.get (g, 0) = some (allocE L.sharedBase) :=
+      · have he0 : X.get (g, 0) = some (allocE Q L.sharedBase) :=
           (talloc_at hW h32 (by omega)).1
         obtain ⟨howner, hpart, hcov0⟩ := covered_alloc_owner hpre hmax hW he0 hcov
         by_cases hpub : 1 < m 0
@@ -585,12 +588,12 @@ theorem blocked_steps (hC : ∀ g < L.threads, (code L A B D g).Sound)
           exact (hnr (released_of_done hpre hmax hW he htk hdn
             (fun _ _ _ _ _ => by rw [hj0]; exact returnReady_of_covered hmax hW hcov)
             (fun _ _ _ _ _ _ => by rw [hj0]; exact ⟨(0, 1), tslot L.sharedBase, hresult⟩))).elim
-        · have hget0 : X.get (0, 0) = some (allocE L.sharedBase) := by
+        · have hget0 : X.get (0, 0) = some (allocE Q L.sharedBase) := by
             simpa [allocReq, WarpRequest.event, allocE] using howner.2.2.1 0
           have hlen' : 0 < (X.tr 0).length := PTX.len_of_get hget0
           have hm0 := len_eq hpre hX hW (g := 0) (by decide)
           have hlen1 : (X.tr 0).length = 1 := by omega
-          have hlast0 : X.get (0, (X.tr 0).length - 1) = some (allocE L.sharedBase) := by
+          have hlast0 : X.get (0, (X.tr 0).length - 1) = some (allocE Q L.sharedBase) := by
             rw [hlen1]; exact hget0
           have htk0 : X.TcK (0, (X.tr 0).length - 1) 0 := by
             rw [hlen1]; exact (talloc_at hW (g := 0) rfl (by omega)).2
@@ -608,16 +611,13 @@ theorem blocked_steps (hC : ∀ g < L.threads, (code L A B D g).Sound)
             (fun _ _ _ _ _ => by
               rw [hlen1]; exact returnReady_of_covered hmax hW hcov0)
             (fun _ _ _ _ _ h => (h (by simp [laneOf])).elim)
-          have htime0 : timeOf L A B D X 0 = 2 := by
-            have hs : stateAt L A B D X 0 (X.tr 0).length =
+          have htime0 : timeOf X 0 = 2 := by
+            have hs : stateAt X 0 (X.tr 0).length =
                 some (some ⟨.allocSt, 0, []⟩) := by
-              rw [hlen1]
-              change Frame.stateAt (code L A B D) X 0 (0 + 1) = _
-              rw [Frame.stateAt_succ (C := code L A B D) (g := 0) (k := 0) hget0,
-                Frame.stateAt_zero]
+              rw [hlen1, stateAt_succ hget0, stateAt_zero]
               rfl
             exact timeOf_of hs
-          rcases released_steps hpre ht (hS.2 X hX) hmax hW hC hp0 hrel0 with
+          rcases released_steps hpre ht (hS.2 X hX) hmax hW hp0 hrel0 with
             hstep | ⟨Y, o, hmaxY, hObl, hlt⟩
           · exact .inl hstep
           · exact .inr ⟨Y, o, hmaxY, hObl, by simp only [rank, htime0] at hlt ⊢; omega⟩
@@ -629,11 +629,11 @@ theorem blocked_steps (hC : ∀ g < L.threads, (code L A B D g).Sound)
         exact hno ⟨0, (talloc_at hW (by omega) (by omega)).2⟩
       have hnil : X.tr h = [] := by
         rw [← List.length_eq_zero_iff, len_eq hpre hX hW hh, hm0]
-      have h1 : timeOf L A B D X h = 1 := by
+      have h1 : timeOf X h = 1 := by
         have h32' : h / 32 = 0 := by omega
-        have hz := Frame.stateAt_zero (C := code L A B D) (X := X) (g := h)
-        simp only [code, h32', ↓reduceIte] at hz
-        have hz' : stateAt L A B D X h (X.tr h).length = some (some ⟨.alloc, 0, []⟩) := by
+        have hz : stateAt X h 0 = some (some (initD h)) := stateAt_zero
+        simp only [initD, h32', ↓reduceIte] at hz
+        have hz' : stateAt X h (X.tr h).length = some (some ⟨.alloc, 0, []⟩) := by
           rw [hnil]
           exact hz
         rw [timeOf_of hz']
@@ -643,7 +643,7 @@ theorem blocked_steps (hC : ∀ g < L.threads, (code L A B D g).Sound)
     simp only [SiteEvent] at hev
     obtain ⟨vs, -, rfl⟩ := hev
     obtain ⟨-, -, hpos, -, -⟩ := hW.tld he
-    have htime : timeOf L A B D X g = 17 := timeOf_of (d := ⟨.waitLd, c, vs⟩) hnext
+    have htime : timeOf X g = 17 := timeOf_of (d := ⟨.waitLd, c, vs⟩) hnext
     have htk := tcK_ld hW hg128 (by omega)
     rw [← hpos] at htk
     have hdn : ¬ TcWarpDone L X g (if g / 32 = 0 then 1 else 0) := fun hd =>
@@ -659,7 +659,7 @@ theorem blocked_steps (hC : ∀ g < L.threads, (code L A B D g).Sound)
     simp only [SiteEvent] at hev
     subst hev
     obtain ⟨-, -, hpos⟩ := hW.waitLd he
-    have htime : timeOf L A B D X g = 18 := timeOf_of (d := ⟨.st 0, c, vals⟩) hnext
+    have htime : timeOf X g = 18 := timeOf_of (d := ⟨.st 0, c, vals⟩) hnext
     have htk := tcK_wld hW hg128 (by omega)
     rw [← hpos] at htk
     have hdn : ¬ TcWarpDone L X g (if g / 32 = 0 then 2 else 1) := fun hd =>
@@ -675,7 +675,7 @@ theorem blocked_steps (hC : ∀ g < L.threads, (code L A B D g).Sound)
     simp only [SiteEvent] at hev
     subst hev
     obtain ⟨-, -, h32, hpos, -, -⟩ := hW.tdealloc he
-    have htime : timeOf L A B D X g = 30 := timeOf_of (d := ⟨.exit, c, vals⟩) hnext
+    have htime : timeOf X g = 30 := timeOf_of (d := ⟨.exit, c, vals⟩) hnext
     have htk := tcK_dealloc hW hg128 h32 (by omega)
     rw [← hpos] at htk
     by_cases hdn : TcWarpDone L X g 3
@@ -696,7 +696,7 @@ omit hpre ht in
 /-- **An uncovered allocator operation steps**: it is its thread's last event, so the thread is
 pending, ranked below it. -/
 theorem tmem_steps (ho : Descent.Obl L X .tmem) :
-    Descent.Steps L kernel [] mem0 (Descent.Obl L) (rank L A B D) X .tmem := by
+    Descent.Steps L kernel [] mem0 (Descent.Obl L) (rank) X .tmem := by
   have hX := hmax.1
   simp only [Descent.Obl, Drained, not_forall] at ho
   obtain ⟨⟨g, j⟩, pc, grp, dst, req, hget, hnc⟩ := ho
@@ -707,7 +707,7 @@ theorem tmem_steps (ho : Descent.Obl L X .tmem) :
     · exact .inl rfl
   have hlast := Step.pending_is_last hX hmw hnc
   simp only at hlast
-  have hle := timeOf_le (L := L) (A := A) (B := B) (D := D) (X := X) g
+  have hle := timeOf_le (X := X) g
   refine .inr ⟨X, .thread g, hmax, ⟨Frame.lt_of_get hX hget, not_canceled hW hX,
     fun pc' hl => ?_⟩, by simp only [rank]; omega⟩
   have hx : X.get (g, (X.tr g).length - 1) = some ⟨pc', .exit⟩ := by

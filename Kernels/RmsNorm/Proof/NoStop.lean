@@ -3,7 +3,6 @@ module
 
 public import Kernels.RmsNorm.Proof.Protocol.Events
 import Kernels.RmsNorm.Proof.Protocol.Pos
-import Kernels.RmsNorm.Proof.Thread.StepLd1
 import Kernels.RmsNorm.Proof.Readings
 import Kernels.RmsNorm.Proof.Values
 import Kernels.RmsNorm.Proof.Reduce
@@ -29,7 +28,7 @@ noncomputable section
 
 local notation "Prod" => [Assumptions.idealArith, Assumptions.exactApprox]
 
-variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+variable {Pcs : SitePcs} {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 private theorem ssqT_nonneg (P : Params) (g i : Nat) : 0 ≤ ssqT P g i := by
   simp only [ssqT, fmaSum_eq, zero_add]
@@ -41,13 +40,13 @@ private theorem warpW_nonneg (P : Params) (c i w : Nat) : 0 ≤ warpW P c i w :=
 theorem pos_vbase {g : Nat} {d : D} (h : d.site.vload = true) : d.pos g = d.vbase g + d.sub := by
   rcases hs : d.site <;> simp [hs, Site.vload] at h <;> simp [D.pos, D.vbase, hs]
 
-variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts P L X)
+variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts Pcs P L X)
 include hpre hX ht
 
 omit hpre hX ht in
 /-- **The last element of a vector load completes its four values.** -/
 theorem acc_full {g j pc : Nat} {d : D} {a : Acc} {bs : List (Option Byte)} {v : Value}
-    (he : X.get (g, j) = some ⟨pc, .rd a bs⟩) (hA : At P L X g j d ⟨pc, .rd a bs⟩)
+    (he : X.get (g, j) = some ⟨pc, .rd a bs⟩) (hA : At Pcs P L X g j d ⟨pc, .rd a bs⟩)
     (hv : d.site.vload = true) (hs : d.sub = 3) (hrb : rebuild 3 bs = .ok v) :
     d.acc ++ [v] = rv4 (X.tr g) (rowBase g d.i + d.vbase g) := by
   have hr : d.site.inRow = true := by
@@ -79,7 +78,7 @@ theorem loadNext_ne_none {d : D} {pc : Nat} {a : Acc} {bs : List (Option Byte)} 
 
 /-- The running sum of a lane in round `k` of the warp's butterfly reads as a number. -/
 theorem bfa_val {g j : Nat} {d : D} {e : Event} (he : X.get (g, j) = some e)
-    (hA : At P L X g j d e) {k : Nat} (hs : d.site = .bfa k) :
+    (hA : At Pcs P L X g j d e) {k : Nat} (hs : d.site = .bfa k) :
     ∃ y, valFloat .f32 (bsumV (ssqV d) d.ra k) = .ok y := by
   have hr : d.site.inRow = true := by simp [hs, Site.inRow]
   have hk5 := hA.inv.bfa k hs
@@ -90,7 +89,7 @@ theorem bfa_val {g j : Nat} {d : D} {e : Event} (he : X.get (g, j) = some e)
 
 /-- The running sum of a lane in round `k` of warp 0's butterfly reads as a number. -/
 theorem bfb_val {g j : Nat} {d : D} {e : Event} (he : X.get (g, j) = some e)
-    (hA : At P L X g j d e) {k : Nat} (hs : d.site = .bfb k) :
+    (hA : At Pcs P L X g j d e) {k : Nat} (hs : d.site = .bfb k) :
     ∃ y, valFloat .f32 (bsumV d.u d.rb k) = .ok y := by
   have hr : d.site.inRow = true := by simp [hs, Site.inRow]
   obtain ⟨hk5, h32⟩ := hA.inv.bfb k hs
@@ -101,7 +100,7 @@ theorem bfb_val {g j : Nat} {d : D} {e : Event} (he : X.get (g, j) = some e)
 /-- The received value of a round of a butterfly reads as single precision. -/
 theorem recv_ok {g j pc : Nat} {d : D} {m : ShflMode} {a : Value} {b c : Nat} {recv : Value}
     {ok : Bool} (he : X.get (g, j) = some ⟨pc, .shfl m a b c recv ok⟩)
-    (hA : At P L X g j d ⟨pc, .shfl m a b c recv ok⟩) (hs : d.site ≠ .shfl0) :
+    (hA : At Pcs P L X g j d ⟨pc, .shfl m a b c recv ok⟩) (hs : d.site ≠ .shfl0) :
     ∃ y, valFloat .f32 recv = .ok y := by
   have hsh := isShfl_of_event hA.event
   obtain ⟨ks, ds, pcs, bs, cs, rs, os, hes, hAs, hss, his⟩ := round_source hpre hX ht he hA hsh hs
@@ -117,7 +116,7 @@ macro "dead_plain" hs:ident : tactic => `(tactic| (
 
 /-- **The machine of a thread does not stop** at an event of its site. -/
 theorem next_ne_none {g j : Nat} {d : D} {e : Event} (he : X.get (g, j) = some e)
-    (hA : At P L X g j d e) (hx : d.site ≠ .exit) : next P g d e ≠ none := by
+    (hA : At Pcs P L X g j d e) (hx : d.site ≠ .exit) : next P g d e ≠ none := by
   have hsub := hA.inv.sub.1
   have hld : d.site.isLoad = true → ∃ pc a bs, e = ⟨pc, .rd a bs⟩ := rd_event hA.event
   have hsh : d.site.isShfl = true → ∃ pc m a b c recv ok, e = ⟨pc, .shfl m a b c recv ok⟩ :=

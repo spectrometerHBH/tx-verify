@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Interface
+public import Kernels.TcGemm.Proof.Contracts
 import Kernels.TcGemm.Proof.Protocol.Wit
 import Kernels.TcGemm.Proof.Protocol.Events
 import Kernels.TcGemm.Proof.Progress.Rank
@@ -27,11 +27,11 @@ namespace PTX.Kernels.TcGemm.Proof
 open PTX PTX.Proof
 
 /-- **Every maximal execution is complete.** -/
-theorem progress_goal {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
-    (hpre : Pre L A B D a b mem0) (hC : ∀ g < L.threads, (code L A B D g).Sound)
-    (hT : ∀ X, Consistent L kernel [] mem0 X → ThreadFacts L A B D X)
+theorem progress_goal {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int}
+    {mem0 : Mem0} (hpre : Pre L A B D a b mem0)
+    (hT : ∀ X, Consistent L kernel [] mem0 X → ThreadFacts Q L A B D X)
     (hS : SafeGoal kernel [] L mem0) : ProgressGoal kernel [] L mem0 :=
-  Descent.progress_of_steps (Descent.Obl L) (rank L A B D)
+  Descent.progress_of_steps (Descent.Obl L) (rank)
     (fun _ _ hn => Descent.cover hn)
     fun X o hmax ho => by
       have ht := hT X hmax.1
@@ -39,8 +39,8 @@ theorem progress_goal {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {me
       obtain ⟨hb, hmm, hc⟩ := async_closed hpre hmax hW ho
       rcases hW.tcBulk.open_cases ho with ⟨g, rfl⟩ | rfl | rfl | rfl | rfl
       · by_cases hrel : Step.Released L X g
-        · exact released_steps hpre ht (hS.2 X hmax.1) hmax hW hC ho hrel
-        · exact blocked_steps hpre ht hmax hW hC hT hS ho hrel
+        · exact released_steps hpre ht (hS.2 X hmax.1) hmax hW ho hrel
+        · exact blocked_steps hpre ht hmax hW hT hS ho hrel
       · exact absurd rfl hb
       · exact absurd rfl hmm
       · exact absurd rfl hc

@@ -33,19 +33,20 @@ which reads no Tensor Memory operand. -/
 namespace PTX.Kernels.TcGemm.Proof
 open PTX PTX.Proof PTX.Flow Tmem.Pair
 noncomputable section
-variable {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 variable (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem0 X)
-  (hW : Wit A B D L.sharedBase X P m u)
+  (hW : Wit Q A B D L.sharedBase X P m u)
 include hpre hX hW
 
 /-- The source line of warp-collective instance `k` of thread `g`. -/
-def collPc (g k : Nat) : Nat :=
+def collPc (Q : SitePcs) (g k : Nat) : Nat :=
   if g / 32 = 0 then
-    (if k = 0 then Flow.tmemAlloc_0 else if k = 1 then Flow.tmemLoad_0 else if k = 2 then
-      Flow.tmemWait_0
-      else Flow.tmemDealloc_0)
-  else if k = 0 then Flow.tmemLoad_0 else Flow.tmemWait_0
+    (if k = 0 then Q.alloc else if k = 1 then Q.ld else if k = 2 then
+      Q.waitLd
+      else Q.dealloc)
+  else if k = 0 then Q.ld else Q.waitLd
 
 /-- What every lane must agree on in warp-collective instance `k` of thread `g`. -/
 def collSt (S col g k : Nat) : TcKind :=
@@ -64,7 +65,7 @@ theorem same_warp (hB : L.block = 128) {g h : Nat} (hs : SameWarp L g h) (hg : g
 /-- The warp-collective events, by instance. -/
 theorem coll {g i k pc : Nat} {ke : TcKind} (hk : X.TcK (g, i) k)
     (h : X.get (g, i) = some ⟨pc, .tc ke⟩) :
-    pc = collPc g k ∧ tcStatic ke = collSt L.sharedBase (P 0).col g k := by
+    pc = collPc Q g k ∧ tcStatic ke = collSt L.sharedBase (P 0).col g k := by
   have hc := hk.1
   obtain ⟨hg, hi, hkk⟩ := hW.tcK hk
   obtain ⟨ev, hev, hcoll⟩ := hc
@@ -173,19 +174,19 @@ theorem history_other {key : Nat} (hk : key ≠ 0) : X.tmemHistory key = [] := b
   exact hk (rec_shape hpre hX hW hr).1
 
 omit hpre in
-theorem alloc_rec_m {col : Nat} (h : allocReq L.sharedBase col ∈ X.tmemHistory 0) : 0 < m 0 := by
+theorem alloc_rec_m {col : Nat} (h : allocReq Q L.sharedBase col ∈ X.tmemHistory 0) : 0 < m 0 := by
   have hev := ((hX.tmemPair.1 0).1 _ h).2.2.2.2.1 0
   simp [WarpRequest.event, allocReq] at hev
   exact (hW.talloc hev).2.1
 
 omit hpre in
-theorem dealloc_rec_m (h : deallocReq P ∈ X.tmemHistory 0) : ldIdx 0 (P 0) + 13 < m 0 := by
+theorem dealloc_rec_m (h : deallocReq Q P ∈ X.tmemHistory 0) : ldIdx 0 (P 0) + 13 < m 0 := by
   have hev := ((hX.tmemPair.1 0).1 _ h).2.2.2.2.1 0
   simp [WarpRequest.event, deallocReq] at hev
   exact (hW.tdealloc hev).2.1
 
 /-- The release names the allocated column. -/
-theorem dealloc_col (h : deallocReq P ∈ X.tmemHistory 0) : (P 0).c = (P 0).col := by
+theorem dealloc_col (h : deallocReq Q P ∈ X.tmemHistory 0) : (P 0).c = (P 0).col := by
   have hm := dealloc_rec_m hX hW h
   have hld := ldIdx_eq (g := 0) (P 0)
   have htl := tl_zero (P 0)
@@ -193,7 +194,7 @@ theorem dealloc_col (h : deallocReq P ∈ X.tmemHistory 0) : (P 0).c = (P 0).col
 
 /-- Replaying the recorded allocation and release completes. -/
 theorem history_runs : ∀ key, ∃ s, runRequests {} (X.tmemHistory key) = .done s ∧
-    (deallocReq P ∈ X.tmemHistory key → s.live = []) := by
+    (deallocReq Q P ∈ X.tmemHistory key → s.live = []) := by
   intro key
   by_cases hk : key = 0
   · subst hk
@@ -236,7 +237,7 @@ theorem no_releaseUnsafe : ¬ Tmem.Pair.ReleaseUnsafe L X := by
   have hT := threads_eq hpre
   rintro ⟨hexit, hdrain, hnot⟩
   apply hnot
-  have hd : deallocReq P ∈ X.tmemHistory 0 := by
+  have hd : deallocReq Q P ∈ X.tmemHistory 0 := by
     rcases hexit 0 (by omega) with ⟨_, request, ho⟩ | ⟨pc, hx⟩
     · obtain ⟨i, s, targets, _, hi, _⟩ := hX.clc.canceled_has_issue ho
       exact (hW.no_clc hi).elim
@@ -245,7 +246,7 @@ theorem no_releaseUnsafe : ¬ Tmem.Pair.ReleaseUnsafe L X := by
       have hld := ldIdx_eq (g := 0) (P 0)
       have htl := tl_zero (P 0)
       rw [fullE_length] at hm
-      have hget : X.get (0, ldIdx 0 (P 0) + 13) = some (deallocE (P 0).c) := by
+      have hget : X.get (0, ldIdx 0 (P 0) + 13) = some (deallocE Q (P 0).c) := by
         rw [hW.get_of_lt (by decide) (by simp at hm; omega),
           show ldIdx 0 (P 0) + 13 = ldIdx 0 (P 0) + 1 + 12 by omega, fullAt_post]
         simp [postAt, deallocE]

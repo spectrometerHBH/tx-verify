@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.Thread.Machine
-import Kernels.RmsNorm.Proof.Thread.StepLd1
+public import Kernels.RmsNorm.Proof.Contracts
 import Lemmas.Flow.Scalars
+import Mathlib.Tactic.IntervalCases
 
-@[expose] public section
+public section
 
 /-! # The outcomes of the code on real values
 
@@ -23,15 +23,15 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- A word of two halves. -/
-def hpair (a b : ℝ) : Value := .pair (h16 a) (h16 b)
+@[expose] def hpair (a b : ℝ) : Value := .pair (h16 a) (h16 b)
 
 /-- Four words of the halves `x 0, ..., x 7`. -/
-def hwords (x : Nat → ℝ) : List Value :=
+@[expose] def hwords (x : Nat → ℝ) : List Value :=
   [hpair (x 0) (x 1), hpair (x 2) (x 3), hpair (x 4) (x 5), hpair (x 6) (x 7)]
 
 /-- Four single-precision numbers `x k, ..., x (k + 3)`. -/
-def fwords (x : Nat → ℝ) (k : Nat) : List Value := [fl (x k), fl (x (k + 1)), fl (x (k + 2)),
-  fl (x (k + 3))]
+@[expose] def fwords (x : Nat → ℝ) (k : Nat) : List Value := [fl (x k), fl (x (k + 1)),
+  fl (x (k + 2)), fl (x (k + 3))]
 
 theorem valFloat_h16 (x : ℝ) : valFloat .f16 (h16 x) = .ok x := rfl
 

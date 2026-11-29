@@ -4,7 +4,7 @@ module
 public import Kernels.RmsNorm.Proof.Protocol.Pos
 import Lemmas.Step.WarpShfl
 
-@[expose] public section
+public section
 
 /-! # The warps' shuffles
 
@@ -22,15 +22,15 @@ noncomputable section
 
 local notation "Prod" => [Assumptions.idealArith, Assumptions.exactApprox]
 
-variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+variable {Pcs : SitePcs} {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- A state of a shuffle site: the warp-index shuffle or a round of a butterfly. -/
-def Site.isShfl : Site → Bool
+@[expose] def Site.isShfl : Site → Bool
   | .shfl0 | .bfa _ | .bfb _ => true
   | _ => false
 
 theorem isShfl_of_event {g pc : Nat} {d : D} {m : ShflMode} {a : Value} {b c : Nat} {recv : Value}
-    {ok : Bool} (h : SiteEvent P g d ⟨pc, .shfl m a b c recv ok⟩) : d.site.isShfl = true := by
+    {ok : Bool} (h : SiteEvent Pcs P g d ⟨pc, .shfl m a b c recv ok⟩) : d.site.isShfl = true := by
   rcases shfl_site h with ⟨hs, -⟩ | ⟨k, hs, -⟩ | ⟨k, hs, -⟩ <;> simp [hs, Site.isShfl]
 
 /-- **The `n`-th shuffles of two lanes of a warp are one site of one row.** -/
@@ -51,7 +51,7 @@ theorem same_round {y z : Nat} {dy dz : D} (hiy : Inv P y dy) (hiz : Inv P z dz)
   all_goals (simp only [w0] at h hw0 ⊢; split_ifs at h hw0 <;> omega)
 
 /-- The source lane of a lane of a warp, a lane of the warp. -/
-def srcLane (m : ShflMode) (y b c : Nat) : Nat :=
+@[expose] def srcLane (m : ShflMode) (y b c : Nat) : Nat :=
   y - y % 256 % 32 + (shflSource m (y % 256 % 32) b c).1
 
 theorem srcLane_warp (m : ShflMode) (y b c : Nat) :
@@ -61,15 +61,15 @@ theorem srcLane_warp (m : ShflMode) (y b c : Nat) :
   unfold srcLane
   omega
 
-variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts P L X)
+variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts Pcs P L X)
 include hpre hX ht
 
 /-- **A shuffle receives its source lane's operand** of the shuffle of the same number. -/
 theorem shfl_source {y k pc : Nat} {m : ShflMode} {a : Value} {b c : Nat} {recv : Value} {ok : Bool}
     {dy : D} (he : X.get (y, k) = some ⟨pc, .shfl m a b c recv ok⟩)
-    (hA : At P L X y k dy ⟨pc, .shfl m a b c recv ok⟩) :
+    (hA : At Pcs P L X y k dy ⟨pc, .shfl m a b c recv ok⟩) :
     ∃ kz dz pcz bz cz rz oz, X.get (srcLane m y b c, kz) = some ⟨pcz, .shfl m recv bz cz rz oz⟩ ∧
-      At P L X (srcLane m y b c) kz dz ⟨pcz, .shfl m recv bz cz rz oz⟩ ∧
+      At Pcs P L X (srcLane m y b c) kz dz ⟨pcz, .shfl m recv bz cz rz oz⟩ ∧
       dz.sc (srcLane m y b c) = dy.sc y := by
   have hB := hpre.hyp.block
   have hK : X.ShflK (y, k) (dy.sc y) := ⟨⟨_, _, _, _, _, _, _, he⟩, hA.sc⟩
@@ -79,12 +79,12 @@ theorem shfl_source {y k pc : Nat} {m : ShflMode} {a : Value} {b c : Nat} {recv 
     rfl] at hsrc
   obtain ⟨hzc, hzw, -⟩ := srcLane_warp m y b c
   rcases hsrc with ⟨j, pc', b', c', r', o', hKz, hz⟩ | ⟨kx, pcx, hx, hcx⟩
-  · obtain ⟨-, dz, hAz⟩ := event_facts hpre hX ht hz (by intro _ _ h; cases h)
+  · obtain ⟨-, dz, hAz⟩ := event_facts hX ht hz (by intro _ _ h; cases h)
     refine ⟨j, dz, pc', b', c', r', o', hz, hAz, ?_⟩
     rw [← hAz.sc]
     exact hKz.2
   · exfalso
-    obtain ⟨-, dx, hAx⟩ := event_facts hpre hX ht hx (by intro _ _ h; cases h)
+    obtain ⟨-, dx, hAx⟩ := event_facts hX ht hx (by intro _ _ h; cases h)
     have hxs := exit_site hAx.event
     have hex := hAx.inv.exit hxs
     rw [hAx.sc] at hcx

@@ -35,9 +35,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "Tools"))
-import code_table  # noqa: E402
-import flow_gen  # noqa: E402
+sys.path.insert(0, str(ROOT / "Tools" / "ptx_cert"))
 import parse_ptx  # noqa: E402
+import ptx_ir  # noqa: E402
 from lean_wrap import wrap_lines  # noqa: E402
 
 VARYING_SREGS = (
@@ -173,9 +173,7 @@ def detect_static_absences(opcodes: list[str]) -> dict[str, bool]:
         "no_matrix": not any(
             op.startswith(("ldmatrix.", "stmatrix.", "movmatrix.", "mma.")) for op in opcodes
         ),
-        "no_bar_arrive": not any(
-            op.startswith(("bar.arrive", "barrier.arrive")) for op in opcodes
-        ),
+        "no_bar_arrive": not any(op.startswith(("bar.arrive", "barrier.arrive")) for op in opcodes),
         "no_mbar": not any(op.startswith("mbarrier.") for op in opcodes),
         "no_rmw": not any(op.startswith(("atom.", "red.")) for op in opcodes),
         "no_thread_fence": not any(
@@ -184,9 +182,7 @@ def detect_static_absences(opcodes: list[str]) -> dict[str, bool]:
     }
 
 
-def detect_unroll_families(
-    opcodes: list[str], min_copies: int = 3
-) -> list[dict]:
+def detect_unroll_families(opcodes: list[str], min_copies: int = 3) -> list[dict]:
     """Find non-overlapping repeated straight-line opcode signatures (unrolled loop bodies)."""
     n = len(opcodes)
     seen: dict[tuple[str, ...], list[int]] = collections.defaultdict(list)
@@ -253,8 +249,8 @@ def _label_map_from_ptx(fn) -> dict[int, str]:
 def analyze_ptx(ptx_path: Path) -> dict:
     mod = parse_ptx.parse(ptx_path.read_text())
     fn = next(f for f in mod.functions if not f.declaration)
-    flat = flow_gen.flatten(fn)
-    reg_ids = flow_gen.register_ids(fn)
+    flat = ptx_ir.flatten(fn)
+    reg_ids = ptx_ir.register_ids(fn)
     pc_to_label = _label_map_from_ptx(fn)
 
     registers = [
@@ -426,9 +422,7 @@ def analyze_ptx(ptx_path: Path) -> dict:
         "instructions": len(flat),
         "local_instructions": local_total,
         "registers": registers,
-        "semantic_registers": [
-            {"alias": alias, "id": rid} for alias, rid in semantic_regs.items()
-        ],
+        "semantic_registers": [{"alias": alias, "id": rid} for alias, rid in semantic_regs.items()],
         "sites": sites,
         "local_paths": local_paths,
         "local_slices": local_slices,
@@ -537,9 +531,7 @@ def render_kernel_cert(
         cert_entries.append(f"⟨pc_{s['name']}, .{s['kind']}, {gd}⟩")
     lines.append(f"def siteCert : List SiteEntry := [{', '.join(cert_entries)}]")
     lines.append("")
-    lines.append(
-        f"theorem siteCert_ok : checkSitesLinear {kernel_val} siteCert = true := by"
-    )
+    lines.append(f"theorem siteCert_ok : checkSitesLinear {kernel_val} siteCert = true := by")
     lines.append("  decide +kernel")
     lines.append("")
     site_pcs = ", ".join(f"pc_{s['name']}" for s in report["sites"])
@@ -550,9 +542,7 @@ def render_kernel_cert(
     )
     lines.append("  decide +kernel")
     lines.append("")
-    lines.append(
-        f"abbrev staticFlags : StaticFlags := scanStaticFlags {kernel_val}.code"
-    )
+    lines.append(f"abbrev staticFlags : StaticFlags := scanStaticFlags {kernel_val}.code")
     lines.append("")
 
     lines += [
@@ -565,12 +555,8 @@ def render_kernel_cert(
     table_entries = ", ".join(f"(pc_{s['name']}, instr_{s['name']})" for s in report["sites"])
     lines.append(f"def siteTable : List (Nat × Instr) := [{table_entries}]")
     lines.append("")
-    lines.append(
-        f"theorem siteTable_ok : checkCodeTable {kernel_val} siteTable :="
-    )
-    lines.append(
-        "  checkCodeTable_of_extractAt (pcs := sitePcs) (by kernel_rfl)"
-    )
+    lines.append(f"theorem siteTable_ok : checkCodeTable {kernel_val} siteTable :=")
+    lines.append("  checkCodeTable_of_extractAt (pcs := sitePcs) (by kernel_rfl)")
     lines.append("")
     for idx, s in enumerate(report["sites"]):
         lines.append(
@@ -591,12 +577,8 @@ def render_kernel_cert(
         path_entries = ", ".join(f"({pc}, {instrs[pc]})" for pc in p["pcs"])
         lines.append(f"abbrev pc_path_{aname} : Nat := {p['startPc']}")
         lines.append(f"def path_{aname} : List (Nat × Instr) := [{path_entries}]")
-        lines.append(
-            f"theorem path_{aname}_ok : checkCodeTable {kernel_val} path_{aname} :="
-        )
-        lines.append(
-            f"  checkCodeTable_of_extractAt (pcs := [{pcs_list}]) (by kernel_rfl)"
-        )
+        lines.append(f"theorem path_{aname}_ok : checkCodeTable {kernel_val} path_{aname} :=")
+        lines.append(f"  checkCodeTable_of_extractAt (pcs := [{pcs_list}]) (by kernel_rfl)")
         sem = p.get("semAlias")
         if sem and sem != aname and sem not in emitted_aliases:
             emitted_aliases.add(sem)
@@ -635,9 +617,7 @@ def render_sharded_cert(
     out_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
 
-    use_decoded_chunks = (
-        decoded_chunk_count > 0 and decoded_ns is not None and chunk_size % 32 == 0
-    )
+    use_decoded_chunks = decoded_chunk_count > 0 and decoded_ns is not None and chunk_size % 32 == 0
     ranges = [(lo, min(lo + chunk_size, n)) for lo in range(0, n, chunk_size)]
 
     # 1. Exhaustive.lean (global site exhaustiveness + StaticFlags; imported ONLY by Top/Safety)
@@ -724,9 +704,7 @@ def render_sharded_cert(
             sh_pcs = ", ".join(f"pc_{s['name']}" for s in sh_sites)
             sh_tbl = ", ".join(f"(pc_{s['name']}, {instrs[s['pc']]})" for s in sh_sites)
             slines.append(f"def siteTable : List (Nat × Instr) := [{sh_tbl}]")
-            slines.append(
-                f"theorem siteTable_ok : checkCodeTable {kernel_val} siteTable :="
-            )
+            slines.append(f"theorem siteTable_ok : checkCodeTable {kernel_val} siteTable :=")
             slines.append(
                 f"  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [{sh_pcs}]) "
                 "(by kernel_rfl)"
@@ -767,7 +745,7 @@ def main() -> int:
     if args.sharded_dir:
         dec_path = args.decoded.resolve() if args.decoded else discover_decoded(ptx_resolved)
         dec_txt = dec_path.read_text()
-        instrs = code_table.items(dec_txt)
+        instrs = ptx_ir.decoded_items(dec_txt)
         k_spec = args.kernel_spec
         k_val = args.kernel_val
         if not k_spec and dec_path.name == "Decoded.lean":
@@ -800,7 +778,7 @@ def main() -> int:
             k_val = f"PTX.Kernels.{kname}.Decoded.kernel"
         if k_spec and k_val:
             dec_path = args.decoded.resolve() if args.decoded else discover_decoded(ptx_resolved)
-            instrs = code_table.items(dec_path.read_text())
+            instrs = ptx_ir.decoded_items(dec_path.read_text())
             lean_txt = render_kernel_cert(report, instrs, args.namespace, k_spec, k_val)
         else:
             lean_txt = render_lean(report, args.namespace)

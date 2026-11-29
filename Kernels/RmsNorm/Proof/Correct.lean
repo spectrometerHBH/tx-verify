@@ -3,7 +3,7 @@ module
 
 public import Kernels.RmsNorm.Spec
 public import Kernels.RmsNorm.Assumptions
-import Kernels.RmsNorm.Proof.Thread.Facts
+import Kernels.RmsNorm.Proof.Ref.Thread
 import Kernels.RmsNorm.Proof.Safety.Safe
 import Kernels.RmsNorm.Proof.Progress.Threads
 import Kernels.RmsNorm.Proof.Bound
@@ -41,7 +41,8 @@ theorem valid {P : Params} {L : Launch} {mem0 : Mem0} (hpre : Pre P L mem0) :
 theorem correct {P : Params} {L : Launch} {mem0 : Mem0} (hpre : Pre P L mem0) :
     Correct kernel Prod L mem0 (Post P mem0) :=
   correct_of ⟨tcGroupUniform, fun _ hX => safe hpre hX (thread_facts hpre hX)⟩
-    (progress_goal hpre fun _ hX => thread_facts hpre hX) (bound_goal hpre)
+    (progress_goal hpre noTma fun _ hX => thread_facts hpre hX)
+    (bound_goal fun _ hX => thread_facts hpre hX)
     (fun _ _ hX hc hfin => result hpre hX (thread_facts hpre hX) hc hfin)
 
 /-- The correctness theorem is non-vacuous: its model admits a completed execution. -/

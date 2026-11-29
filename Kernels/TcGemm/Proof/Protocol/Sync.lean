@@ -5,7 +5,6 @@ public import Kernels.TcGemm.Proof.Protocol.Wit
 public import Lemmas.Protocol.NamedBarSync
 import Kernels.TcGemm.Proof.Protocol.Events
 import Lemmas.Step.CtaBarNamed
-import Kernels.TcGemm.Proof.NoBarArrive
 
 public section
 
@@ -23,7 +22,8 @@ open PTX PTX.Proof PTX.Flow CtaBarrier
 
 noncomputable section
 
-variable {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 
 section
@@ -42,7 +42,7 @@ end
 
 section
 variable (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem0 X)
-  (hW : Wit A B D L.sharedBase X P m u)
+  (hW : Wit Q A B D L.sharedBase X P m u)
 include hpre hX hW
 
 omit hX in
@@ -61,6 +61,7 @@ theorem bar_src {e : EvId} {id pc : Nat} {cnt : Option Nat} (he : X.IsBarrier e 
 /-- **The barrier's protocol**: every arrival in the CTA's history is by one of its 4 warps, for
 the whole CTA. -/
 theorem protocol : NamedBar.Protocol none (Finset.range 4) 0 (X.barriers 0) := by
+  have : Fact kernel.NoBarArrive := ⟨Q.noBarArrive⟩
   refine NamedBar.protocol_of_src hX (fun e pc cnt hbar _ => ?_) (by rw [hpre.grid]; decide)
     (by rw [hpre.block]; decide)
   obtain ⟨-, hc, -, hw⟩ := bar_src hpre hW hbar
@@ -83,7 +84,7 @@ theorem barId_eq {g j : Nat} :
   cases kd <;> simp [Execution.isBarId, Execution.isBar]
   rename_i id cnt mode
   cases mode
-  case arrive => exact (hX.noBarArrive Fact.out (g, k) _ _ _ hk).elim
+  case arrive => exact (hX.noBarArrive Q.noBarArrive (g, k) _ _ _ hk).elim
   have he : X.IsBarrier (g, k) id cnt pc := hk
   exact (bar_src hpre hW he).1
 
@@ -98,6 +99,7 @@ theorem sync_of {h g bh bg i j pch pcg : Nat} (hh : h < 128) (hg : g < 128)
     (bhe : X.IsBarrier (h, bh) 0 none pch) (bge : X.IsBarrier (g, bg) 0 none pcg)
     (hord : ((X.tr h).take bh).countP Execution.isBar = ((X.tr g).take bg).countP Execution.isBar)
     (hi : i < bh) (hj : bg < j) (hjl : j < (X.tr g).length) : baseCausality L X (h, i) (g, j) := by
+  have : Fact kernel.NoBarArrive := ⟨Q.noBarArrive⟩
   have hproto := protocol hpre hX hW
   refine NamedBar.reached_same_ordinal_baseCausality hX (n := 4) (by decide) (target_none hpre)
       (by decide)
@@ -130,9 +132,9 @@ theorem sync0 {h g i j : Nat} (hh : h < 128) (hg : g < 128) (hi : i + 1 < hd h)
     baseCausality L X (h, i) (g, j) := by
   have hmg := bar0_in hW hg hj hjl
   have := hd_pos (g := g)
-  have bh : X.IsBarrier (h, hd h - 1) 0 none Flow.bar_0 := by
+  have bh : X.IsBarrier (h, hd h - 1) 0 none Q.bar0 := by
     show X.get _ = _; rw [hW.get_of_lt hh hmh, fullAt_bar0]; rfl
-  have bg : X.IsBarrier (g, hd g - 1) 0 none Flow.bar_0 := by
+  have bg : X.IsBarrier (g, hd g - 1) 0 none Q.bar0 := by
     show X.get _ = _; rw [hW.get_of_lt hg hmg, fullAt_bar0]; rfl
   have kh := hW.barK (k := ((X.tr h).take (hd h - 1)).countP Execution.isBar) ⟨⟨0, _, bh⟩, rfl⟩
   have kg := hW.barK (k := ((X.tr g).take (hd g - 1)).countP Execution.isBar) ⟨⟨0, _, bg⟩, rfl⟩
@@ -149,11 +151,11 @@ theorem sync1 {h g i j : Nat} (hh : h < 128) (hg : g < 128) (hi : i < ldIdx h (P
     (hmh : ldIdx h (P h) + 11 < m h) (hj : ldIdx g (P g) + 11 < j) (hjl : j < (X.tr g).length) :
     baseCausality L X (h, i) (g, j) := by
   have hmg := bar1_in hW hg hj hjl
-  have bh : X.IsBarrier (h, ldIdx h (P h) + 11) 0 none Flow.bar_1 := by
+  have bh : X.IsBarrier (h, ldIdx h (P h) + 11) 0 none Q.bar1 := by
     show X.get _ = _
     rw [hW.get_of_lt hh hmh, show ldIdx h (P h) + 11 = ldIdx h (P h) + 1 + 10 by omega, fullAt_post]
     rfl
-  have bg : X.IsBarrier (g, ldIdx g (P g) + 11) 0 none Flow.bar_1 := by
+  have bg : X.IsBarrier (g, ldIdx g (P g) + 11) 0 none Q.bar1 := by
     show X.get _ = _
     rw [hW.get_of_lt hg hmg, show ldIdx g (P g) + 11 = ldIdx g (P g) + 1 + 10 by omega, fullAt_post]
     rfl
@@ -172,6 +174,7 @@ theorem sync1 {h g i j : Nat} (hh : h < 128) (hg : g < 128) (hi : i < ldIdx h (P
 theorem released_of_passed {f : EvId} {pc : Nat} (hf : X.IsBarrier f 0 none pc)
     (hpassed : f.2 + 1 < (X.tr f.1).length) :
     Released L.block (X.barriers 0) 0 (((X.tr f.1).take f.2).countP Execution.isBar) := by
+  have : Fact kernel.NoBarArrive := ⟨Q.noBarArrive⟩
   have hf128 := (bar_src hpre hW hf).2.2.1
   have hk := NamedBar.passed_key hX (n := 4) (by decide) (target_none hpre) hf hpassed
     (prefixFor hpre hX hW hf128) (Finset.card_range 4) (warps_bound hpre)
@@ -199,9 +202,9 @@ theorem member_bar {g bg pc : Nat} (hf : X.IsBarrier (g, bg) 0 none pc)
     have := hd_pos (g := h)
     have := ldIdx_eq (g := h) (P h)
     have := tl_ge (g := h) (P h)
-    have b0 : X.IsBarrier (h, hd h - 1) 0 none Flow.bar_0 := by
+    have b0 : X.IsBarrier (h, hd h - 1) 0 none Q.bar0 := by
       show X.get _ = _; rw [hW.get_of_lt hh (by split at hpos <;> omega), fullAt_bar0]; rfl
-    have b1 : X.IsBarrier (h, ldIdx h (P h) + 11) 0 none Flow.bar_1 := by
+    have b1 : X.IsBarrier (h, ldIdx h (P h) + 11) 0 none Q.bar1 := by
       show X.get _ = _
       rw [hW.get_of_lt hh (by split at hpos <;> omega),
         show ldIdx h (P h) + 11 = ldIdx h (P h) + 1 + 10 by omega, fullAt_post]
@@ -215,6 +218,7 @@ theorem member_bar {g bg pc : Nat} (hf : X.IsBarrier (g, bg) 0 none pc)
     · refine ⟨_, _, b1, ?_⟩
       rcases k1.2.2 with ⟨h0, -⟩ | ⟨-, h0⟩ <;> omega
   · push Not at hex
+    have : Fact kernel.NoBarArrive := ⟨Q.noBarArrive⟩
     have hproto := protocol hpre hX hW
     have hh' : h < L.block := by rw [hpre.block]; exact hh
     obtain ⟨e, pc', he1, hbar, hord, -⟩ := NamedBar.released_member_key hX (n := 4) (by decide)

@@ -39,7 +39,8 @@ theorem offA_onto {q : Nat} (hq : q < 4096) : ∃ i < 128, ∃ k < 32, offA i k 
 theorem offB_onto {q : Nat} (hq : q < 256) : ∃ k < 32, ∃ j < 8, offB k j = q :=
   ⟨q % 16 + 16 * (q / 128), by omega, q / 16 % 8, by omega, by unfold offB; omega⟩
 
-variable {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 section
 variable (hpre : Pre L A B D a b mem0)
@@ -85,7 +86,7 @@ theorem output_alloc {l : Loc} (hc : ({ loc := gD D 0, size := 4096 } : Acc).Cov
 
 end
 section
-variable (hpre : Pre L A B D a b mem0) (hW : Wit A B D L.sharedBase X P m u)
+variable (hpre : Pre L A B D a b mem0) (hW : Wit Q A B D L.sharedBase X P m u)
 include hpre hW
 
 theorem intent_alloc {e : Ref} {acc : Acc} {w : Bool} {l : Loc}
@@ -151,7 +152,7 @@ end
 
 section
 variable (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem0 X)
-  (hW : Wit A B D L.sharedBase X P m u)
+  (hW : Wit Q A B D L.sharedBase X P m u)
 include hpre hX hW
 
 theorem intent_index {e : Ref} {acc : Acc} {w : Bool} (he : X.Intent e acc w) :
@@ -180,7 +181,7 @@ theorem mma_intent_copy_order {p : Part} {acc : Acc}
     modelCausality L X l (.async copy (.write .copy)) (.async (0, hd 0 + 2 + (P 0).n0) p) := by
   have hidx := (intent_index hpre hX hW hr).2
   change hd 0 + 2 + (P 0).n0 < m 0 at hidx
-  have hw : X.get (0, hd 0 + 1 + (P 0).n0) = some (wait0E L.sharedBase true) := by
+  have hw : X.get (0, hd 0 + 1 + (P 0).n0) = some (wait0E Q L.sharedBase true) := by
     rw [hW.get_of_lt (by decide) (by omega), fullAt_w0t]
   obtain ⟨hA, hB⟩ := wait_observes_copies hX hW hw
   set ws : MbarScope := .cta

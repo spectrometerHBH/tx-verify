@@ -23,7 +23,8 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 
-variable {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
 
 set_option hygiene false in
 /-- Split `hc` from `Wit.cases` into its 25 positions and close those whose event is of
@@ -37,7 +38,7 @@ macro "gemm_leaves" : tactic => `(tactic|
 
 section
 variable {S : Nat} {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
-  (hW : Wit A B D S X P m u)
+  (hW : Wit Q A B D S X P m u)
 include hW
 
 theorem Wit.length (g : Nat) (hg : g < 128) : (X.tr g).length = m g + (u g).length := by
@@ -45,7 +46,7 @@ theorem Wit.length (g : Nat) (hg : g < 128) : (X.tr g).length = m g + (u g).leng
 
 /-- Every event of an execution, by its position. -/
 theorem Wit.get {e : EvId} {ev : Event} (h : X.get e = some ev) :
-    e.1 < 128 ∧ ((e.2 < m e.1 ∧ fullAt A B D S e.1 (P e.1) e.2 = some ev) ∨
+    e.1 < 128 ∧ ((e.2 < m e.1 ∧ fullAt Q A B D S e.1 (P e.1) e.2 = some ev) ∨
       (e.2 = m e.1 ∧ ∃ pc f, ev = ⟨pc, .ub f⟩ ∧ u e.1 = [ev])) := by
   obtain ⟨g, j⟩ := e
   have hg : g < 128 := by
@@ -54,7 +55,7 @@ theorem Wit.get {e : EvId} {ev : Event} (h : X.get e = some ev) :
   refine ⟨hg, ?_⟩
   simp only [Execution.get] at h
   rw [hW.tr g hg] at h
-  have hlt : ((fullE A B D S g (P g)).take (m g)).length = m g := by
+  have hlt : ((fullE Q A B D S g (P g)).take (m g)).length = m g := by
     rw [List.length_take, Nat.min_eq_left (hW.len g hg)]
   by_cases hj : j < m g
   · rw [List.getElem?_append_left (by omega), List.getElem?_take, ite_eq_left hj, full_get] at h
@@ -74,28 +75,28 @@ theorem Wit.get {e : EvId} {ev : Event} (h : X.get e = some ev) :
 /-- Every event of an execution, case by case. -/
 theorem Wit.cases {g j : Nat} {ev : Event} (h : X.get (g, j) = some ev) : g < 128 ∧
     ((j < m g ∧ (
-      (g / 32 = 0 ∧ j = 0 ∧ ev = allocE S) ∨
-      (g = 0 ∧ j = 1 ∧ ev = tslotE S (P g).col) ∨
-      (g = 0 ∧ j = 2 ∧ ev = init0E S) ∨ (g = 0 ∧ j = 3 ∧ ev = init1E S) ∨
-      (g = 0 ∧ j = 4 ∧ ev = fenceE) ∨ (g = 0 ∧ j = 5 ∧ ev = arriveE S) ∨
-      (g = 0 ∧ j = 6 ∧ ev = bulkAE A S) ∨ (g = 0 ∧ j = 7 ∧ ev = bulkBE B S) ∨
-      (j + 1 = hd g ∧ ev = bar0E) ∨
-      (j = hd g ∧ ev = rdE S (P g).rd) ∨
-      (g = 0 ∧ hd g < j ∧ j < hd g + 1 + (P g).n0 ∧ ev = wait0E S false) ∨
-      (g = 0 ∧ j = hd g + 1 + (P g).n0 ∧ ev = wait0E S true) ∨
-      (g = 0 ∧ j = hd g + 2 + (P g).n0 ∧ ev = mmaE S (P g).c) ∨
-      (g = 0 ∧ j = hd g + 3 + (P g).n0 ∧ ev = commitE S) ∨
-      (tl g (P g) ≤ j ∧ j < tl g (P g) + (P g).n1 ∧ ev = wait1E S false) ∨
-      (j = tl g (P g) + (P g).n1 ∧ ev = wait1E S true) ∨
-      (j = tl g (P g) + (P g).n1 + 1 ∧ ev = fa1E) ∨
-      (j = ldIdx g (P g) ∧ ev = ldE g (P g).c (P g).vals) ∨
-      (j = ldIdx g (P g) + 1 ∧ ev = wldE) ∨
-      (∃ k < 8, j = ldIdx g (P g) + 2 + k ∧ ev = stE D g (P g).vals k) ∨
-      (j = ldIdx g (P g) + 10 ∧ ev = fbE) ∨
-      (j = ldIdx g (P g) + 11 ∧ ev = bar1E) ∨
-      (j = ldIdx g (P g) + 12 ∧ ev = fa2E) ∨
-      (g / 32 = 0 ∧ j = ldIdx g (P g) + 13 ∧ ev = deallocE (P g).c) ∨
-      (j = ldIdx g (P g) + (if g / 32 = 0 then 14 else 13) ∧ ev = exitE))) ∨
+      (g / 32 = 0 ∧ j = 0 ∧ ev = allocE Q S) ∨
+      (g = 0 ∧ j = 1 ∧ ev = tslotE Q S (P g).col) ∨
+      (g = 0 ∧ j = 2 ∧ ev = init0E Q S) ∨ (g = 0 ∧ j = 3 ∧ ev = init1E Q S) ∨
+      (g = 0 ∧ j = 4 ∧ ev = (fenceE Q)) ∨ (g = 0 ∧ j = 5 ∧ ev = arriveE Q S) ∨
+      (g = 0 ∧ j = 6 ∧ ev = bulkAE Q A S) ∨ (g = 0 ∧ j = 7 ∧ ev = bulkBE Q B S) ∨
+      (j + 1 = hd g ∧ ev = (bar0E Q)) ∨
+      (j = hd g ∧ ev = rdE Q S (P g).rd) ∨
+      (g = 0 ∧ hd g < j ∧ j < hd g + 1 + (P g).n0 ∧ ev = wait0E Q S false) ∨
+      (g = 0 ∧ j = hd g + 1 + (P g).n0 ∧ ev = wait0E Q S true) ∨
+      (g = 0 ∧ j = hd g + 2 + (P g).n0 ∧ ev = mmaE Q S (P g).c) ∨
+      (g = 0 ∧ j = hd g + 3 + (P g).n0 ∧ ev = commitE Q S) ∨
+      (tl g (P g) ≤ j ∧ j < tl g (P g) + (P g).n1 ∧ ev = wait1E Q S false) ∨
+      (j = tl g (P g) + (P g).n1 ∧ ev = wait1E Q S true) ∨
+      (j = tl g (P g) + (P g).n1 + 1 ∧ ev = (fa1E Q)) ∨
+      (j = ldIdx g (P g) ∧ ev = ldE Q g (P g).c (P g).vals) ∨
+      (j = ldIdx g (P g) + 1 ∧ ev = (wldE Q)) ∨
+      (∃ k < 8, j = ldIdx g (P g) + 2 + k ∧ ev = stE Q D g (P g).vals k) ∨
+      (j = ldIdx g (P g) + 10 ∧ ev = (fbE Q)) ∨
+      (j = ldIdx g (P g) + 11 ∧ ev = (bar1E Q)) ∨
+      (j = ldIdx g (P g) + 12 ∧ ev = (fa2E Q)) ∨
+      (g / 32 = 0 ∧ j = ldIdx g (P g) + 13 ∧ ev = deallocE Q (P g).c) ∨
+      (j = ldIdx g (P g) + (if g / 32 = 0 then 14 else 13) ∧ ev = (exitE Q)))) ∨
     (j = m g ∧ ∃ pc f, ev = ⟨pc, .ub f⟩ ∧ u g = [ev])) := by
   obtain ⟨hg, ⟨hj, hf⟩ | hub⟩ := hW.get h
   swap; · exact ⟨hg, .inr hub⟩
@@ -136,7 +137,7 @@ theorem Wit.cases {g j : Nat} {ev : Event} (h : X.get (g, j) = some ev) : g < 12
 
 /-- The events before `m g` are those of the whole trace. -/
 theorem Wit.get_of_lt {g j : Nat} (hg : g < 128) (hj : j < m g) :
-    X.get (g, j) = fullAt A B D S g (P g) j := by
+    X.get (g, j) = fullAt Q A B D S g (P g) j := by
   have := hW.len g hg
   simp only [Execution.get]
   rw [hW.tr g hg, List.getElem?_append_left (by rw [List.length_take]; omega),
@@ -251,7 +252,7 @@ theorem Wit.wait {g j pc q : Nat} {m' : Loc} {ok acquire : Bool} {scope : MbarSc
 /-- Every poll is at one of the kernel's two `mbarrier.try_wait`s. -/
 theorem Wit.wait_pc {g j pc q : Nat} {m' : Loc} {ok acquire : Bool} {scope : MbarScope}
     (h : X.get (g, j) = some ⟨pc, .wait m' q ok acquire scope⟩) :
-    pc = Flow.mbarWait_0 ∨ pc = Flow.mbarWait_1 := by
+    pc = Q.wait0 ∨ pc = Q.wait1 := by
   obtain ⟨hg, ⟨hj, hc⟩ | ⟨-, pc', f, hev, -⟩⟩ := hW.cases h
   swap; · simp at hev
   gemm_leaves
@@ -481,7 +482,7 @@ theorem Wit.exit {g j pc : Nat} (h : X.get (g, j) = some ⟨pc, .exit⟩) :
 /-! ### Barrier instances and warp-collective instances -/
 
 theorem Wit.take {g j : Nat} (hg : g < 128) (hj : j ≤ m g) :
-    (X.tr g).take j = (fullE A B D S g (P g)).take j := by
+    (X.tr g).take j = (fullE Q A B D S g (P g)).take j := by
   have := hW.len g hg
   rw [hW.tr g hg, List.take_append_of_le_length (by rw [List.length_take]; omega),
     List.take_take, Nat.min_eq_left hj]
@@ -495,13 +496,13 @@ theorem Wit.barK {g j k : Nat} (h : X.BarK (g, j) k) : g < 128 ∧ j < m g ∧
   rw [hW.take hg hj.le] at hk
   rcases hpos with hpos | hpos
   · refine .inl ⟨hpos, ?_⟩
-    have hh := headE_length (A := A) (B := B) (S := S) (g := g) (col := (P g).col)
-    rw [← hk, fullE_eq, show j = (headE A B S g (P g).col).length by omega, List.take_left,
+    have hh := headE_length (Q := Q) (A := A) (B := B) (S := S) (g := g) (col := (P g).col)
+    rw [← hk, fullE_eq, show j = (headE Q A B S g (P g).col).length by omega, List.take_left,
       headE_bar]
   · refine .inr ⟨hpos, ?_⟩
-    have h12 := post_take12 (D := D) (g := g) (c := (P g).c) (vals := (P g).vals)
-    have e : (postE D g (P g).c (P g).vals ++ [exitE]).take 10 =
-        wldE :: (storesE D g (P g).vals 8 ++ [fbE]) := by
+    have h12 := post_take12 (Q := Q) (D := D) (g := g) (c := (P g).c) (vals := (P g).vals)
+    have e : (postE Q D g (P g).c (P g).vals ++ [(exitE Q)]).take 10 =
+        wldE Q :: (storesE Q D g (P g).vals 8 ++ [(fbE Q)]) := by
       rw [show 10 = min 10 12 from rfl, ← List.take_take, h12]
       simp [List.take_append, storesE_length]
     rw [← hk, hpos, show ldIdx g (P g) + 11 = ldIdx g (P g) + 1 + 10 by omega, take_post, e]
@@ -526,7 +527,7 @@ theorem Wit.tcK {g j k : Nat} (h : X.TcK (g, j) k) : g < 128 ∧ j < m g ∧
       (g / 32 = 0 ∧ j = ldIdx g (P g) + 13 ∧ k = 3)) := by
   obtain ⟨⟨ev, hget, hc⟩, hk⟩ := h
   simp only at hk
-  have hpre := preLd_tc (A := A) (B := B) (S := S) (g := g) (P g)
+  have hpre := preLd_tc (Q := Q) (A := A) (B := B) (S := S) (g := g) (P g)
   rcases tc_coll hc with ⟨pc, grp, dst, act, rfl⟩ | ⟨pc, ta, vs, sh, rfl⟩ | ⟨pc, rfl⟩ |
       ⟨pc, ta, vs, sh, rfl⟩ | ⟨pc, rfl⟩
   · rcases hW.resource hget with ⟨d, n, rfl, rfl, rfl⟩ | ⟨ta, n, rfl, rfl, rfl⟩
@@ -640,19 +641,23 @@ theorem Wit.tcBulk : X.TcBulk := by
 
 omit hW in
 /-- A thread that exited performed its whole trace. -/
-theorem trace_full {mem0 : Mem0} (hX : Consistent L kernel [] mem0 X)
-    (hW : Wit A B D L.sharedBase X P m u)
+theorem trace_full {mem0 : Mem0} (_hX : Consistent L kernel [] mem0 X)
+    (hW : Wit Q A B D L.sharedBase X P m u)
     {g j pc : Nat} (h : X.get (g, j) = some ⟨pc, .exit⟩) :
-    g < 128 ∧ m g = (fullE A B D L.sharedBase g (P g)).length ∧
-      X.tr g = fullE A B D L.sharedBase g (P g) := by
+    g < 128 ∧ m g = (fullE Q A B D L.sharedBase g (P g)).length ∧
+      X.tr g = fullE Q A B D L.sharedBase g (P g) := by
   obtain ⟨hg, hj, hpos⟩ := hW.exit h
   have hl := hW.len g hg
-  have hend := end_last hX h (.inr rfl)
-  have hlen := hW.length g hg
   rw [fullE_length] at hl ⊢
   have hm : m g = ldIdx g (P g) + if g / 32 = 0 then 15 else 14 := by
     split_ifs at hpos hl ⊢ <;> omega
-  have hu : u g = [] := List.eq_nil_of_length_eq_zero (by omega)
+  have hu : u g = [] := by
+    have := tl_ge (g := g) (P g)
+    have := ldIdx_eq (g := g) (P g)
+    rcases hW.ub g hg with hu | ⟨_, _, _, ⟨h1, -⟩ | ⟨k, hk, h1, -⟩⟩
+    · exact hu
+    · split_ifs at hm <;> omega
+    · split_ifs at hm <;> omega
   refine ⟨hg, hm, ?_⟩
   rw [hW.tr g hg, hu, List.append_nil, List.take_of_length_le]
   rw [fullE_length, hm]
@@ -683,10 +688,10 @@ theorem Wit.uses_mbar {e : EvId} {mb : Loc} (hu : X.UsesMbar e mb) :
 
 /-- Both source instructions issue copies; their effects need not have occurred yet. -/
 theorem Wit.bulkA (h : 6 < m 0) : X.Copy (0, 6) (specA A S) :=
-  ⟨Flow.bulkCopy_0, by rw [hW.get_of_lt (by decide) h, fullAt_head _ (by decide)]; rfl⟩
+  ⟨Q.bulkA, by rw [hW.get_of_lt (by decide) h, fullAt_head _ (by decide)]; rfl⟩
 
 theorem Wit.bulkB (h : 7 < m 0) : X.Copy (0, 7) (specB B S) :=
-  ⟨Flow.bulkCopy_1, by rw [hW.get_of_lt (by decide) h, fullAt_head _ (by decide)]; rfl⟩
+  ⟨Q.bulkB, by rw [hW.get_of_lt (by decide) h, fullAt_head _ (by decide)]; rfl⟩
 
 end
 

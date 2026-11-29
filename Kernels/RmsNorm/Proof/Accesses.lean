@@ -6,7 +6,7 @@ public import Lemmas.Protocol.RegionOrder
 import Kernels.RmsNorm.Proof.Protocol.Order
 import Lemmas.Execution.NoAsync
 
-@[expose] public section
+public section
 
 /-! # The accesses and their conflicts
 
@@ -26,7 +26,7 @@ noncomputable section
 
 local notation "Prod" => [Assumptions.idealArith, Assumptions.exactApprox]
 
-variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+variable {Pcs : SitePcs} {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The footprint of an access of thread `g` at state `d`, writing if `w`. -/
 structure Shape (P : Params) (g : Nat) (d : D) (a : Acc) (w : Bool) : Prop where
@@ -51,20 +51,12 @@ structure Shape (P : Params) (g : Nat) (d : D) (a : Acc) (w : Bool) : Prop where
 theorem row_lt {g : Nat} {d : D} (hi : Inv P g d) (hr : d.site.inRow = true) :
     g / 256 + 152 * d.i < P.Bt := hi.row hr
 
-/-- Close a case of `Shape`: unfold the footprint and decide the address arithmetic. -/
-macro "shape_close" hs:ident : tactic => `(tactic| (
-  refine ⟨rfl, ?_, ?_, ?_, ?_⟩ <;>
-    simp only [$hs:ident, vacc, off, row, reduceCtorEq, false_implies, true_implies, forall_const,
-      Bool.false_eq_true, Bool.true_eq_false, true_and, and_true, false_and, and_false, or_false,
-      false_or, true_or, or_true, and_self, imp_self, implies_true] <;>
-    omega))
-
 variable (hpre : Pre P L mem0)
 include hpre
 
 /-- **The footprint of a read.** -/
 theorem read_shape {g pc : Nat} {d : D} {a : Acc} {bs : List (Option Byte)} (hi : Inv P g d)
-    (he : SiteEvent P g d ⟨pc, .rd a bs⟩) : Shape P g d a false := by
+    (he : SiteEvent Pcs P g d ⟨pc, .rd a bs⟩) : Shape P g d a false := by
   have hS := hpre.hyp.sharedAlign
   have hI := hpre.hyp.inAlign
   have hW := hpre.hyp.wAlign
@@ -75,11 +67,15 @@ theorem read_shape {g pc : Nat} {d : D} {a : Acc} {bs : List (Option Byte)} (hi 
     have hr := hi.row (by simp [hs, Site.inRow]) <;>
     simp only [hs, Site.vec, row, forall_const, reduceCtorEq, false_implies]
       at hsub hr h8 <;>
-    shape_close hs
+    (refine ⟨rfl, ?_, ?_, ?_, ?_⟩ <;>
+      simp only [hs, vacc, off, row, reduceCtorEq, false_implies, forall_const,
+        Bool.false_eq_true, true_and, and_true, false_and, or_false,
+        false_or, or_true, implies_true] <;>
+      omega)
 
 /-- **The footprint of a write.** -/
 theorem write_shape {g pc : Nat} {d : D} {a : Acc} {bs : List Byte} (hg : g / 256 < 152)
-    (hi : Inv P g d) (he : SiteEvent P g d ⟨pc, .wr a bs⟩) : Shape P g d a true := by
+    (hi : Inv P g d) (he : SiteEvent Pcs P g d ⟨pc, .wr a bs⟩) : Shape P g d a true := by
   have hS := hpre.hyp.sharedAlign
   have hO := hpre.hyp.outAlign
   have hsub := hi.sub.1
@@ -89,7 +85,11 @@ theorem write_shape {g pc : Nat} {d : D} {a : Acc} {bs : List Byte} (hg : g / 25
     ⟨hs, rfl, -⟩ | ⟨hs, rfl, -⟩ | ⟨hs, rfl, -⟩ <;>
     have hr := hi.row (by simp [hs, Site.inRow]) <;>
     simp only [hs, Site.vec, row, forall_const, reduceCtorEq, false_implies] at hsub hr h0 h1 <;>
-    shape_close hs
+    (refine ⟨rfl, ?_, ?_, ?_, ?_⟩ <;>
+      simp only [hs, vacc, off, row, reduceCtorEq, false_implies, forall_const,
+        Bool.true_eq_false, true_and, and_true, false_and, or_false,
+        or_true] <;>
+      omega)
 
 omit hpre in
 /-- Two overlapping words are one word. -/
@@ -140,9 +140,6 @@ theorem overlap_cases {x y : Nat} {dx dy : D} {a b : Acc} {wx wy : Bool}
       omega
 
 omit hpre in
-theorem noTma : kernel.NoTma := by unfold Kernel.NoTma; decide +kernel
-
-omit hpre in
 theorem cta_of_lt (hpre : Pre P L mem0) {g : Nat} (hg : g < L.threads) : g / 256 < 152 := by
   have := hpre.hyp.grid
   have := hpre.hyp.block
@@ -150,34 +147,36 @@ theorem cta_of_lt (hpre : Pre P L mem0) {g : Nat} (hg : g < L.threads) : g / 256
   simp_all
   omega
 
-variable (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts P L X)
+variable (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts Pcs P L X)
 include hX ht
 
 /-- **The facts of an access**: its event, the state it fires from and its footprint. -/
 theorem access_facts {e : EvId} {a : Acc} {w : Bool} (ha : X.Access e a w) :
-    e.1 < L.threads ∧ ∃ d ev, X.get e = some ev ∧ At P L X e.1 e.2 d ev ∧ Shape P e.1 d a w ∧
+    e.1 < L.threads ∧ ∃ d ev, X.get e = some ev ∧ At Pcs P L X e.1 e.2 d ev ∧ Shape P e.1 d a w ∧
       ∀ pc id c, ev ≠ ⟨pc, .bar id c⟩ := by
   obtain ⟨g, k⟩ := e
   rcases ha with ⟨bs, ⟨pc, hr⟩, rfl⟩ | ⟨bs, ⟨pc, hw⟩, rfl⟩ | ⟨o, n, pc, hm⟩
-  · obtain ⟨hg, d, hA⟩ := event_facts hpre hX ht hr (by intro _ _ h; cases h)
+  · obtain ⟨hg, d, hA⟩ := event_facts hX ht hr (by intro _ _ h; cases h)
     exact ⟨hg, d, _, hr, hA, read_shape hpre hA.inv hA.event, by intro _ _ _ h; cases h⟩
-  · obtain ⟨hg, d, hA⟩ := event_facts hpre hX ht hw (by intro _ _ h; cases h)
+  · obtain ⟨hg, d, hA⟩ := event_facts hX ht hw (by intro _ _ h; cases h)
     exact ⟨hg, d, _, hw, hA, write_shape hpre (cta_of_lt hpre hg) hA.inv hA.event,
       by intro _ _ _ h; cases h⟩
-  · obtain ⟨-, d, hA⟩ := event_facts hpre hX ht hm (by intro _ _ h; cases h)
+  · obtain ⟨-, d, hA⟩ := event_facts hX ht hm (by intro _ _ h; cases h)
     exact (rmw_site hA.event).elim
 
+omit hpre in
 /-- **No event is an atomic read-modify-write.** -/
 theorem no_rmw {e : EvId} {pc : Nat} {a : Acc} {o : List (Option Byte)} {n : Option (List Byte)} :
     X.get e ≠ some ⟨pc, .rmw a o n⟩ := by
   intro h
-  obtain ⟨-, d, hA⟩ := event_facts hpre hX ht h (by intro _ _ h; cases h)
+  obtain ⟨-, d, hA⟩ := event_facts hX ht h (by intro _ _ h; cases h)
   exact rmw_site hA.event
 
+omit hpre in
 /-- A thread's write to memory is a write event. -/
 theorem writes_of_memWrites {i : EvId} {a : Acc} {bs : List Byte}
     (h : X.Writes i a bs ∨ ∃ old, X.Rmw i a old (some bs)) : X.Writes i a bs :=
-  h.elim id fun ⟨_, _, hp⟩ => absurd hp (no_rmw hpre hX ht)
+  h.elim id fun ⟨_, _, hp⟩ => absurd hp (no_rmw hX ht)
 
 omit hpre hX ht in
 /-- Overlapping accesses of one thread are ordered by the program. -/
@@ -205,7 +204,7 @@ theorem access_ordered {e f : EvId} {a b : Acc} {we wf : Bool} (he : X.Access e 
 /-- **Conflicting accesses are ordered.** -/
 theorem conflicts_ordered : ConflictsOrdered L X fun _ => True := by
   intro e f a b l ⟨hne, we, wf, he, hf, hw, hov⟩ _ _ _
-  have hn := noTma_of_consistent noTma hX
+  have hn := noTma_of_consistent ht.noTma hX
   obtain ⟨e, rfl, he⟩ := Execution.NoTma.intent_thread hn he
   obtain ⟨f, rfl, hf⟩ := Execution.NoTma.intent_thread hn hf
   exact (access_ordered hpre hX ht he hf (fun h => hne (by rw [h])) hov hw).elim

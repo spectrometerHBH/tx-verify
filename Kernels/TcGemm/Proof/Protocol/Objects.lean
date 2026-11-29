@@ -23,7 +23,8 @@ arrive-on at rank 0, every thread's polls (`MmaAction`). -/
 namespace PTX.Kernels.TcGemm.Proof
 open PTX PTX.Proof AsyncCopy MBarrier
 noncomputable section
-variable {L : Launch} {A B D S : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D S : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 
 /-- Source-derived operations on the operand-copy barrier. -/
@@ -46,7 +47,7 @@ variable {L : Launch} {A B D S : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} 
     id = .thread (g, j) ∧ act = .pollParity 0 ok ∧ (ok = true ↔ j = tl g (P g) + (P g).n1))
 
 section
-variable (hW : Wit A B D S X P m u)
+variable (hW : Wit Q A B D S X P m u)
 include hW
 
 /-- No object history invalidates its object. -/
@@ -155,7 +156,7 @@ theorem object_action_cases {mb : Loc} {id : Ref} {act : Action}
 
 end
 section
-variable (hX : Consistent L kernel [] mem0 X) (hW : Wit A B D S X P m u)
+variable (hX : Consistent L kernel [] mem0 X) (hW : Wit Q A B D S X P m u)
 include hX hW
 
 omit hX in

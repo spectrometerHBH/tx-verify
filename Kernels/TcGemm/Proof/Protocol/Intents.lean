@@ -38,7 +38,7 @@ noncomputable section
     src.SameFootprint { loc := (sB S).at q, size := 1 })
 
 variable {A B D S : Nat} {X : Execution} {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
-variable (hW : Wit A B D S X P m u)
+variable (hW : Wit Q A B D S X P m u)
 include hW
 
 theorem Wit.write_intent {e : Ref} {dst : Acc} (he : X.Intent e dst true) : WriteShape D S P e dst

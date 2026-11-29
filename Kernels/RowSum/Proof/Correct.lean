@@ -3,28 +3,26 @@ module
 
 public import Kernels.RowSum.Spec
 public import Kernels.RowSum.Assumptions
-import Kernels.RowSum.Proof.Thread.Facts
-import Kernels.RowSum.Proof.Safety.Goal
-import Kernels.RowSum.Proof.Progress.Goal
-import Kernels.RowSum.Proof.Bound.Goal
-import Kernels.RowSum.Proof.Result.Final
+import Kernels.RowSum.Proof.Contracts
+import Kernels.RowSum.Proof.Ref.Thread
+import Kernels.RowSum.Proof.Top.Safety
+import Kernels.RowSum.Proof.Top.Result
 import Lemmas.V5.Contracts
 import Lemmas.Kernel.Existence
 
 public section
 
-/-! # `row_sum`: the kernel's correctness (v5 `CorrectBundle`) -/
+/-! # `row_sum`: v5.3 contract assembly -/
 
 namespace PTX.Kernels.RowSum.Proof
-open PTX PTX.Proof PTX.V5
+open PTX PTX.V5
 
 local notation "Prod" => [Assumptions.idealAdd]
 
 variable {L : Launch} {A B M K : Nat} {x : Nat → ℝ} {mem0 : Mem0}
 
 /-- The launches `Pre` describes are ones the kernel's declarations admit (CORRECT-LAUNCH). -/
-theorem valid {L : Launch} {A B M K : Nat} {x : Nat → ℝ} {mem0 : Mem0}
-    (hpre : Pre L A B M K x mem0) : L.Valid kernel := by
+theorem valid (hpre : Pre L A B M K x mem0) : L.Valid kernel := by
   refine ⟨Launch.oneDimLaunch_clusterGridValid hpre.oneDimLaunch, fun n h => ?_,
     fun n h => ?_, fun name p v h => ?_⟩
   all_goals first
@@ -35,13 +33,14 @@ theorem valid {L : Launch} {A B M K : Nat} {x : Nat → ℝ} {mem0 : Mem0}
 /-- **The kernel is correct** on every launch that satisfies its precondition. -/
 theorem correct (hpre : Pre L A B M K x mem0) :
     Correct kernel Prod L mem0 (Post L B M K x mem0) :=
-  let hsafe : SafeGoal kernel Prod L mem0 := ⟨rfl, fun _ hX => safe hpre (threadFacts hpre hX) hX⟩
+  let tb := threadBundle hpre
+  let hsafe := safe_goal hpre tb.facts
   CorrectBundle.toCorrect
     { tcGroup := fun _ => hsafe.1
       safe := fun _ => hsafe.2
-      progress := fun _ => progress (codeFacts hpre) (fun _ hX => threadFacts hpre hX) hsafe
-      terminates := fun _ => bound (codeFacts hpre) fun _ hX => threadFacts hpre hX
-      result := fun _ => result hpre fun _ hX => threadFacts hpre hX }
+      progress := fun _ => tb.progress hsafe
+      terminates := fun _ => tb.bound
+      result := fun _ => result_goal hpre tb.facts }
 
 /-- The correctness theorem is non-vacuous: its model admits a completed execution. -/
 theorem completed_execution (hpre : Pre L A B M K x mem0) :

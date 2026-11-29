@@ -2,8 +2,9 @@
 module
 
 public import Kernels.RmsNorm.Proof.Protocol.Events
+import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # Positions of a thread's events
 
@@ -20,11 +21,11 @@ noncomputable section
 
 local notation "Prod" => [Assumptions.idealArith, Assumptions.exactApprox]
 
-variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : Nat} {d : D}
+variable {Pcs : SitePcs} {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : Nat} {d : D}
 
 /-- The order of a state's site within its row, the same for all threads: each vector access by
 its element, each butterfly by its round. -/
-def D.ord (d : D) : Nat :=
+@[expose] def D.ord (d : D) : Nat :=
   match d.site with
   | .ldxa => min d.sub 3 | .stxa0 => 4 + min d.sub 3 | .stxa1 => 8 + min d.sub 3
   | .ldxb => 12 + min d.sub 3 | .stxb0 => 16 + min d.sub 3 | .stxb1 => 20 + min d.sub 3
@@ -150,47 +151,74 @@ theorem ldsb1_of_pos (hi : Inv P g d) (hr : d.site.inRow = true) {j : Nat} (hj :
 theorem stob_of_pos (hi : Inv P g d) (hr : d.site.inRow = true) {j : Nat} (hj : j < 4)
     (h : d.pos g = p1 g + 30 + j) : d.site = .stob ∧ d.sub = j := by pos_elem hi hs hr h
 
-variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts P L X)
+/-- If `stateAt` is live at `k`, it is live at every earlier `j ≤ k`. -/
+theorem stateAt_live {ht : ∀ g k, g < L.threads → stateAt P X g k ≠ some none} {k : Nat}
+    (hg : g < L.threads) (hσ : stateAt P X g k = some (some d)) {j : Nat} (hjk : j ≤ k) :
+    ∃ d', stateAt P X g j = some (some d') := by
+  have hnone : ∀ n, stateAt P X g n = none → ∀ m, n ≤ m → stateAt P X g m = none := by
+    intro n hn m hnm
+    induction m with
+    | zero => cases Nat.eq_zero_of_le_zero hnm; exact hn
+    | succ m ih =>
+      rcases Nat.eq_or_lt_of_le hnm with rfl | hlt
+      · exact hn
+      · have hm := ih (by omega)
+        by_cases hlen : m < (X.tr g).length
+        · have he : X.get (g, m) = some (X.tr g)[m] := List.getElem?_eq_getElem hlen
+          rw [stateAt_succ he, hm]; rfl
+        · simp only [stateAt, List.take_of_length_le (by omega : (X.tr g).length ≤ m + 1)]
+          simpa only [stateAt, List.take_of_length_le (by omega : (X.tr g).length ≤ m)] using hm
+  cases hj : stateAt P X g j with
+  | none => rw [hnone j hj k hjk] at hσ; cases hσ
+  | some σ =>
+    cases σ with
+    | none => exact absurd hj (ht g j hg)
+    | some d' => exact ⟨d', rfl⟩
+
+variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts Pcs P L X)
 include hpre hX ht
 
+omit hpre in
 /-- **A thread with an event at `k`, not undefined behaviour, is followed up to `k`.** -/
 theorem followed_before {j k : Nat} {e : Event} (he : X.get (g, k) = some e)
     (hub : ∀ pc f, e ≠ ⟨pc, .ub f⟩) (hjk : j ≤ k) :
-    ∃ d, stateAt P L X g j = some (some d) := by
+    ∃ d, stateAt P X g j = some (some d) := by
   have hg := Frame.lt_of_get hX he
-  obtain ⟨d, hσ⟩ := state_of_get hpre hX ht he hub
-  exact Frame.stateAt_live ht.tracked hg hσ hjk
+  obtain ⟨d, hσ⟩ := state_of_get ht he hub
+  exact stateAt_live (ht := ht.tracked) hg hσ hjk
 
 omit hpre hX in
 /-- **The event at a followed position is not undefined behaviour.** -/
 theorem not_ub_of_followed {k : Nat} (hg : g < L.threads)
-    (hσ : stateAt P L X g k = some (some d)) {e : Event}
+    (hσ : stateAt P X g k = some (some d)) {e : Event}
     (he : X.get (g, k) = some e) : ∀ pc f, e ≠ ⟨pc, .ub f⟩ := by
   rintro pc f rfl
   rw [ht.ub hg he] at hσ
   cases hσ
 
+omit hpre in
 /-- **The facts of an earlier event** of a thread followed up to a later event. -/
 theorem earlier_facts {j k : Nat} {e : Event} (he : X.get (g, k) = some e)
     (hub : ∀ pc f, e ≠ ⟨pc, .ub f⟩) (hjk : j ≤ k) (hjl : j < (X.tr g).length) :
-    ∃ d e', X.get (g, j) = some e' ∧ At P L X g j d e' := by
-  obtain ⟨d, hσ⟩ := followed_before hpre hX ht he hub hjk
+    ∃ d e', X.get (g, j) = some e' ∧ At Pcs P L X g j d e' := by
+  obtain ⟨d, hσ⟩ := followed_before hX ht he hub hjk
   obtain ⟨e', he'⟩ : ∃ e', X.get (g, j) = some e' := ⟨_, List.getElem?_eq_getElem hjl⟩
   have hg := Frame.lt_of_get hX he
-  obtain ⟨-, d', hA⟩ := event_facts hpre hX ht he' (not_ub_of_followed ht hg hσ he')
+  obtain ⟨-, d', hA⟩ := event_facts hX ht he' (not_ub_of_followed ht hg hσ he')
   exact ⟨d', e', he', hA⟩
 
+omit hpre in
 /-- **The state at an offset of a row**, for a thread with an event at or after it that is not
 undefined behaviour, and not its exit if at it. -/
 theorem row_state {i q k : Nat} {e : Event} (he : X.get (g, k) = some e)
     (hub : ∀ pc f, e ≠ ⟨pc, .ub f⟩) (hq : q < rowLen g)
     (hk : rowBase g i + q < k ∨ (rowBase g i + q = k ∧ ∀ pc, e ≠ ⟨pc, .exit⟩)) :
-    ∃ d e', X.get (g, rowBase g i + q) = some e' ∧ At P L X g (rowBase g i + q) d e' ∧
+    ∃ d e', X.get (g, rowBase g i + q) = some e' ∧ At Pcs P L X g (rowBase g i + q) d e' ∧
       d.i = i ∧ d.pos g = q ∧ d.site.inRow = true := by
   have hle : rowBase g i + q ≤ k := by omega
   have hl : rowBase g i + q < (X.tr g).length := by
     have := len_of_get he; simp only at this; omega
-  obtain ⟨d, e', he', hA⟩ := earlier_facts hpre hX ht he hub hle hl
+  obtain ⟨d, e', he', hA⟩ := earlier_facts hX ht he hub hle hl
   have hg := Frame.lt_of_get hX he
   have hin : d.site.inRow = true := by
     have hix := hA.index

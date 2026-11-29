@@ -43,22 +43,23 @@ open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
 
 noncomputable section
 
-variable {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 
 /-- A thread whose machine has left its initial site has events. -/
 theorem ne_nil_of_site {g : Nat} {d : ThreadD}
-    (hσ : stateAt L A B D X g (X.tr g).length = some (some d)) (h1 : d.site ≠ .alloc)
+    (hσ : stateAt X g (X.tr g).length = some (some d)) (h1 : d.site ≠ .alloc)
     (h2 : d.site ≠ .bar0 false) : X.tr g ≠ [] := by
   intro h0
-  have hz : stateAt L A B D X g 0 = some (some (code L A B D g).init) := Frame.stateAt_zero
+  have hz : stateAt X g 0 = some (some (initD g)) := stateAt_zero
   rw [h0, List.length_nil, hz] at hσ
   obtain rfl := Option.some.inj (Option.some.inj hσ)
-  simp only [code] at h1 h2
+  simp only [initD] at h1 h2
   split at h1 <;> simp_all
 
 section
-variable (hW : Wit A B D L.sharedBase X P m u)
+variable (hW : Wit Q A B D L.sharedBase X P m u)
 include hW
 
 /-- The MMA's layout is injective. -/
@@ -98,7 +99,7 @@ theorem wrote_word (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] me
 
 /-- A thread whose last event is its allocation is at the address store or the first barrier. -/
 theorem last_not_alloc {g : Nat} {d : ThreadD}
-    (hσ : stateAt L A B D X g (X.tr g).length = some (some d)) (h1 : d.site ≠ .allocSt)
+    (hσ : stateAt X g (X.tr g).length = some (some d)) (h1 : d.site ≠ .allocSt)
     (h2 : d.site ≠ .bar0 false) {pc : Nat} {grp : CtaGroup} {dst : Option Loc} {n : Nat}
     (hget : X.get (g, (X.tr g).length - 1) = some ⟨pc, .tc (.resource grp dst (.alloc n))⟩) :
     False := by
@@ -109,11 +110,10 @@ theorem last_not_alloc {g : Nat} {d : ThreadD}
   simp only at hl
   rw [show (X.tr g).length - 1 = 0 by omega] at hget
   rw [show (X.tr g).length = 0 + 1 by omega] at hσ
-  have h := Frame.stateAt_succ (C := code L A B D) (X := X) (g := g) (k := 0) hget
-  rw [Frame.stateAt_zero] at h
-  change stateAt L A B D X g (0 + 1) = _ at h
+  have h := stateAt_succ hget
+  rw [stateAt_zero] at h
   rw [hσ] at h
-  simp only [code, h32, ↓reduceIte, Option.bind_some] at h
+  simp only [stepOpt, initD, h32, ↓reduceIte, Option.bind_some] at h
   have h' : some (some d) = next g { site := .alloc, c := 0, vals := [] }
       ⟨pc, .tc (.resource .one (some d') (.alloc n))⟩ := h
   simp only [next, Option.some.injEq] at h'
@@ -124,7 +124,7 @@ theorem last_not_alloc {g : Nat} {d : ThreadD}
 recorded at a column that leaves room for its 32 columns. -/
 theorem alloc_col (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem0 X) {g : Nat}
     (hr : Tmem.Pair.ReturnReady L X (g, 0)) :
-    ∃ col, allocReq L.sharedBase col ∈ X.tmemHistory 0 ∧ col + 32 ≤ 512 := by
+    ∃ col, allocReq Q L.sharedBase col ∈ X.tmemHistory 0 ∧ col + 32 ≤ 512 := by
   obtain ⟨cta, r, hr', ⟨lane, hl⟩⟩ := hr.1
   obtain ⟨rfl, ⟨col, rfl⟩ | rfl⟩ := rec_shape hpre hX hW hr'
   · exact ⟨col, hr', base_room hpre hX hW hr'⟩
@@ -134,15 +134,15 @@ theorem alloc_col (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem
 end
 
 section
-variable (hpre : Pre L A B D a b mem0) (ht : ThreadFacts L A B D X)
+variable (hpre : Pre L A B D a b mem0) (ht : ThreadFacts Q L A B D X)
   (hsafe : ¬ Unsafe L kernel [] mem0 X) (hmax : Maximal L kernel [] mem0 X)
-  (hW : Wit A B D L.sharedBase X P m u)
+  (hW : Wit Q A B D L.sharedBase X P m u)
 include hpre ht hsafe hmax hW
 
 /-- **A released pending thread of a safe maximal execution steps.** -/
-theorem released_steps (hC : ∀ g < L.threads, (code L A B D g).Sound) {g : Nat}
+theorem released_steps {g : Nat}
     (hp : Frame.Pending L X g) (hrel : Step.Released L X g) :
-    Descent.Steps L kernel [] mem0 (Descent.Obl L) (rank L A B D) X (.thread g) := by
+    Descent.Steps L kernel [] mem0 (Descent.Obl L) (rank) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
   have hT := threads_eq hpre
@@ -160,11 +160,14 @@ theorem released_steps (hC : ∀ g < L.threads, (code L A B D g).Sound) {g : Nat
       SyncGuarded L kernel (X.snoc g ev (fun _ => none)) := fun h1 h2 h3 h4 =>
     hsg.snoc hnr hnrmw hnf h1 h2 h3 fun _ _ _ _ _ h => (h4 _ _ _ _ _ h).elim
   have hlen := len_eq hpre hX hW hg128
-  cases hσ : stateAt L A B D X g (X.tr g).length with
-  | none => exact Descent.dead_steps wfFree hmax hub hC hp hσ hrel
+  cases hσ : stateAt X g (X.tr g).length with
+  | none =>
+    obtain ⟨t, hrun⟩ := Frame.run_some hX hub hp
+    obtain ⟨hne, t1, f, hl, hout⟩ := ht.end_dead hg hrun hσ
+    exact Descent.ub_steps wfFree hX hg hne hrel hrun hl hout
   | some σ =>
     cases σ with
-    | none => exact absurd hσ (ht.tracked g _ hg)
+    | none => exact absurd hσ (stateAt_ne_some_none X g _)
     | some d =>
       obtain ⟨t, hrun⟩ := Frame.run_some hX hub hp
       obtain ⟨t1, m', hl, hpc, -, hout, hm⟩ := ht.fire hg hσ hrun
@@ -181,12 +184,12 @@ theorem released_steps (hC : ∀ g < L.threads, (code L A B D g).Sound) {g : Nat
       | allocSt =>
         obtain ⟨u, rfl⟩ := hm
         obtain ⟨rfl, htr⟩ := hJ
-        have hget : X.get (0, 0) = some (allocE L.sharedBase) := by
+        have hget : X.get (0, 0) = some (allocE Q L.sharedBase) := by
           change (X.tr 0)[0]? = _
           rw [htr]
           rfl
         have hlen1 : (X.tr 0).length = 1 := by rw [htr]; rfl
-        have hget1 : X.get (0, (X.tr 0).length - 1) = some (allocE L.sharedBase) := by
+        have hget1 : X.get (0, (X.tr 0).length - 1) = some (allocE Q L.sharedBase) := by
           rw [hlen1]; exact hget
         have hrr := Tmem.Pair.ReturnReady.of_ready hget1 (hrel.ready _ _ hget1 rfl)
         rw [hlen1] at hrr
@@ -269,7 +272,7 @@ theorem released_steps (hC : ∀ g < L.threads, (code L A B D g).Sound) {g : Nat
           simp [headE]
         obtain ⟨before, hstate, hph⟩ := bar0_done hpre hmax hW h7
         refine Descent.mbar_wait_steps wfFree hub hmax hp hrel (hne nofun nofun)
-          (m := bar0 L.sharedBase) (pcw := Flow.mbarWait_0) (par := 0) (Q := fun _ => True)
+          (m := bar0 L.sharedBase) (pcw := Q.wait0) (par := 0) (Q := fun _ => True)
           (fun t' hrun' ok => ?_) hstate fun _ _ h _ => (hph h).elim
         obtain ⟨t1', m'', hl', hpc', -, hout', k', rfl⟩ := ht.fire hg hσ hrun'
         exact ⟨t1', k' ok, .cta, hl', ⟨_, hout', ok, by rw [hpc']; rfl, rfl⟩, fun _ => trivial⟩
@@ -277,7 +280,7 @@ theorem released_steps (hC : ∀ g < L.threads, (code L A B D g).Sound) {g : Nat
         by_cases hc : hd 0 + 3 + (P 0).n0 < m 0
         · obtain ⟨before, hstate, hph⟩ := bar1_done hpre hmax hW hc
           refine Descent.mbar_wait_steps wfFree hub hmax hp hrel (hne nofun nofun)
-            (m := bar1 L.sharedBase) (pcw := Flow.mbarWait_1) (par := 0) (Q := fun _ => True)
+            (m := bar1 L.sharedBase) (pcw := Q.wait1) (par := 0) (Q := fun _ => True)
             (fun t' hrun' ok => ?_) hstate fun _ _ h _ => (hph h).elim
           obtain ⟨t1', m'', hl', hpc', -, hout', k', rfl⟩ := ht.fire hg hσ hrun'
           exact ⟨t1', k' ok, .cta, hl', ⟨_, hout', ok, by rw [hpc']; rfl, rfl⟩, fun _ => trivial⟩

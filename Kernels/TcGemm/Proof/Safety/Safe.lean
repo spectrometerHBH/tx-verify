@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Interface
+public import Kernels.TcGemm.Proof.Contracts
 public import Kernels.TcGemm.Proof.Protocol.Wit
 import Kernels.TcGemm.Proof.Protocol.Events
 import Kernels.TcGemm.Proof.Values
@@ -27,11 +27,12 @@ releases and the Tensor Memory conflicts (`Safety/Tmem.lean`). -/
 namespace PTX.Kernels.TcGemm.Proof
 open PTX PTX.Proof PTX.Flow
 noncomputable section
-variable {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 
 /-- No event is a cluster barrier, register request or warp matrix instruction. -/
-theorem not_member_other (hW : Wit A B D L.sharedBase X P m u) {c : AlignedClass}
+theorem not_member_other (hW : Wit Q A B D L.sharedBase X P m u) {c : AlignedClass}
     (hc : c ≠ .tc ∧ c ≠ .bar) {e : EvId} {ev : Event} (he : X.get e = some ev) :
     c.member ev = false := by
   obtain ⟨pc, k⟩ := ev
@@ -43,7 +44,7 @@ theorem not_member_other (hW : Wit A B D L.sharedBase X P m u) {c : AlignedClass
 events and the barriers by `Safety/Tmem.lean` and `Safety/Bar.lean`, and no other aligned class
 occurs. -/
 theorem no_alignedMismatch (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem0 X)
-    (hW : Wit A B D L.sharedBase X P m u) : ¬ AlignedMismatch L kernel X := by
+    (hW : Wit Q A B D L.sharedBase X P m u) : ¬ AlignedMismatch L kernel X := by
   have other : ∀ c : AlignedClass, c ≠ .tc ∧ c ≠ .bar →
       ¬ (c.Divergent L kernel X ∨ c.Exited L kernel X) := by
     rintro c hc (⟨e, f, pe, pf, ke, kf, -, he, -, hm, -⟩ | ⟨e, f, ev, -, he, hm, -⟩)
@@ -62,7 +63,7 @@ theorem no_alignedMismatch (hpre : Pre L A B D a b mem0) (hX : Consistent L kern
   · exact other .matrix (by simp) h
 
 /-- **No consistent execution is unsafe.** -/
-theorem safe (hpre : Pre L A B D a b mem0) (ht : ThreadFacts L A B D X)
+theorem safe (hpre : Pre L A B D a b mem0) (ht : ThreadFacts Q L A B D X)
     (hX : Consistent L kernel [] mem0 X) : ¬ Unsafe L kernel [] mem0 X := by
   obtain ⟨P, m, u, hW⟩ := wit hpre ht hX
   exact hW.tcBulk.not_unsafe hX (hW.no_ub fun g hg => u_nil hpre hX hW hg) (no_unalloc hpre hW)

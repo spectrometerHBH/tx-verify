@@ -9,10 +9,10 @@ import Kernels.RmsNorm.Proof.Protocol.Order
 import Lemmas.Execution.NoAsync
 import Lemmas.Protocol.CountNth
 import Lemmas.Kernel.Memory
+import Lemmas.Kernel.Frame
 import Lemmas.Flow.Scalars
-import Kernels.RmsNorm.Proof.NoBarArrive
 
-@[expose] public section
+public section
 
 /-! # The values the threads read
 
@@ -32,13 +32,13 @@ noncomputable section
 
 local notation "Prod" => [Assumptions.idealArith, Assumptions.exactApprox]
 
-variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+variable {Pcs : SitePcs} {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- Input `m` of tile `t` of thread `g`'s row `i`. -/
-def xin (P : Params) (g i t m : Nat) : ℝ := xe P (row g i) (2048 * t + 8 * (g % 256) + m)
+@[expose] def xin (P : Params) (g i t m : Nat) : ℝ := xe P (row g i) (2048 * t + 8 * (g % 256) + m)
 
 /-- Weight `m` of tile `t` of thread `g`. -/
-def win (P : Params) (g t m : Nat) : ℝ := P.w (2048 * t + 8 * (g % 256) + m)
+@[expose] def win (P : Params) (g t m : Nat) : ℝ := P.w (2048 * t + 8 * (g % 256) + m)
 
 theorem hpair_bytes (a b : ℝ) :
     (hpair a b).toBytes = [(h16 a, 0), (h16 a, 1), (h16 b, 0), (h16 b, 1)] := by
@@ -60,29 +60,31 @@ theorem rdv_fl {pc : Nat} {a : Acc} (y : ℝ) :
   simp only [rdv, rebuild_fl]
 
 /-- The sites of loads. -/
-def Site.isLoad : Site → Bool
+@[expose] def Site.isLoad : Site → Bool
   | .ldxa | .ldxb | .ldws | .ldts | .ldwa | .ldsa0 | .ldsa1 | .ldwb | .ldsb0 | .ldsb1 => true
   | _ => false
 
 /-- The event of a load site is a read. -/
-theorem rd_event {g : Nat} {d : D} {e : Event} (h : SiteEvent P g d e) (hs : d.site.isLoad = true) :
-    ∃ pc a bs, e = ⟨pc, .rd a bs⟩ := by
-  obtain ⟨t, o, hf⟩ := h
+theorem rd_event {g : Nat} {d : D} {e : Event} (h : SiteEvent Pcs P g d e)
+    (hs : d.site.isLoad = true) : ∃ pc a bs, e = ⟨pc, .rd a bs⟩ := by
+  obtain ⟨m, o, hm, hf⟩ := h
   rcases hsd : d.site <;> simp only [hsd, Site.isLoad, Bool.false_eq_true] at hs <;>
-    simp only [siteTmpl, hsd, Fires] at hf <;> obtain ⟨bs, -, rfl, -⟩ := hf <;> exact ⟨_, _, _, rfl⟩
+    simp only [SiteTmpl, hsd] at hm <;> obtain ⟨_, rfl⟩ := hm <;>
+    obtain ⟨bs, -, rfl, -⟩ := hf <;> exact ⟨_, _, _, rfl⟩
 
 /-- The sites of stores. -/
-def Site.isStore : Site → Bool
+@[expose] def Site.isStore : Site → Bool
   | .stxa0 | .stxa1 | .stxb0 | .stxb1 | .stws | .stts | .stoa | .stob => true
   | _ => false
 
 /-- The event of a store site is a write. -/
-theorem wr_event {g : Nat} {d : D} {e : Event} (h : SiteEvent P g d e)
+theorem wr_event {g : Nat} {d : D} {e : Event} (h : SiteEvent Pcs P g d e)
     (hs : d.site.isStore = true) :
     ∃ pc a bs, e = ⟨pc, .wr a bs⟩ := by
-  obtain ⟨t, o, hf⟩ := h
+  obtain ⟨m, o, hm, hf⟩ := h
   rcases hsd : d.site <;> simp only [hsd, Site.isStore, Bool.false_eq_true] at hs <;>
-    simp only [siteTmpl, hsd, Fires] at hf <;> obtain ⟨rfl, -⟩ := hf <;> exact ⟨_, _, _, rfl⟩
+    simp only [SiteTmpl, hsd] at hm <;> obtain ⟨_, rfl⟩ := hm <;>
+    obtain ⟨rfl, -⟩ := hf <;> exact ⟨_, _, _, rfl⟩
 
 theorem rowBase_lt {g i i' q q' : Nat} (hi : i < i') (hq : q < rowLen g) :
     rowBase g i + q < rowBase g i' + q' := by
@@ -105,7 +107,7 @@ theorem idx_of_row {g : Nat} {d : D} (hr : d.site.inRow = true) : d.idx g =
 theorem overlap_self {a : Acc} (h : a.size = 4) : a.Overlap a :=
   ⟨a.loc, ⟨rfl, rfl, le_rfl, by omega⟩, ⟨rfl, rfl, le_rfl, by omega⟩⟩
 
-variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts P L X)
+variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts Pcs P L X)
 include hpre hX ht
 
 /-- **A read of global memory returns the launch content**: no write covers an input or a
@@ -126,9 +128,9 @@ theorem launch_read {g k pc : Nat} {a : Acc} {bs : List (Option Byte)}
   refine hX.launch_byte (e := .thread (g, k)) (.inl ⟨pc, he⟩) (by rw [hsh.size]; exact hj) ?_ hm
   intro w a' bs' hw hc
   obtain ⟨w, rfl, hw⟩ := Execution.NoTma.memWrites_thread
-    ((noTma_of_consistent noTma hX).emptyAsync hX) hw
+    ((noTma_of_consistent ht.noTma hX).emptyAsync hX) hw
   obtain ⟨-, dw, ew, -, -, hshw, -⟩ := access_facts hpre hX ht
-    (.inr (.inl ⟨bs', writes_of_memWrites hpre hX ht hw, rfl⟩))
+    (.inr (.inl ⟨bs', writes_of_memWrites hX ht hw, rfl⟩))
   obtain ⟨h1, h2, h3, h4'⟩ := hc
   simp only [Loc.at] at h1 h2 h3 h4'
   rcases hshw.space with hgw | hsw
@@ -144,7 +146,7 @@ theorem launch_read {g k pc : Nat} {a : Acc} {bs : List (Option Byte)}
 /-- **An input load reads two halves of the row**: element `sub` of tile `t`'s load reads inputs
 `2 sub` and `2 sub + 1` of the tile. -/
 theorem ldx_bytes {g k pc t : Nat} {d : D} {a : Acc} {bs : List (Option Byte)}
-    (he : X.get (g, k) = some ⟨pc, .rd a bs⟩) (hA : At P L X g k d ⟨pc, .rd a bs⟩)
+    (he : X.get (g, k) = some ⟨pc, .rd a bs⟩) (hA : At Pcs P L X g k d ⟨pc, .rd a bs⟩)
     (hs : (d.site = .ldxa ∧ t = 0) ∨ (d.site = .ldxb ∧ t = 1)) :
     bs = (hpair (xin P g d.i t (2 * d.sub)) (xin P g d.i t (2 * d.sub + 1))).toBytes.map some := by
   have hr := hA.inv.row (by rcases hs with ⟨h, -⟩ | ⟨h, -⟩ <;> simp [h, Site.inRow])
@@ -181,7 +183,7 @@ theorem ldx_bytes {g k pc t : Nat} {d : D} {a : Acc} {bs : List (Option Byte)}
 /-- **A weight load reads two halves of the weights**: element `sub` of tile `t`'s load reads
 weights `2 sub` and `2 sub + 1` of the tile. -/
 theorem ldw_bytes {g k pc t : Nat} {d : D} {a : Acc} {bs : List (Option Byte)}
-    (he : X.get (g, k) = some ⟨pc, .rd a bs⟩) (hA : At P L X g k d ⟨pc, .rd a bs⟩)
+    (he : X.get (g, k) = some ⟨pc, .rd a bs⟩) (hA : At Pcs P L X g k d ⟨pc, .rd a bs⟩)
     (hs : (d.site = .ldwa ∧ t = 0) ∨ (d.site = .ldwb ∧ t = 1)) :
     bs = (hpair (win P g t (2 * d.sub)) (win P g t (2 * d.sub + 1))).toBytes.map some := by
   have hsub := hA.inv.sub.1 (by rcases hs with ⟨h, -⟩ | ⟨h, -⟩ <;> simp [h, Site.vec])
@@ -217,17 +219,18 @@ theorem ldw_bytes {g k pc t : Nat} {d : D} {a : Acc} {bs : List (Option Byte)}
 omit hpre in
 /-- The event of a followed state is not undefined behaviour. -/
 theorem At.not_ub {g k : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e)
-    (hA : At P L X g k d e) : ∀ pc f, e ≠ ⟨pc, .ub f⟩ := by
+    (hA : At Pcs P L X g k d e) : ∀ pc f, e ≠ ⟨pc, .ub f⟩ := by
   have hg := Frame.lt_of_get hX he
   exact not_ub_of_followed ht hg hA.state he
 
+omit hpre in
 /-- The values a vector load of a row read, from their bytes. -/
 theorem load_vals {g k q : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e)
-    (hA : At P L X g k d e) (hr : d.site.inRow = true) (hq : q + 3 ≤ d.pos g) (v : Nat → Value)
+    (hA : At Pcs P L X g k d e) (hr : d.site.inRow = true) (hq : q + 3 ≤ d.pos g) (v : Nat → Value)
     (hld : ∀ j < 4, ∀ d' : D, Inv P g d' → d'.site.inRow = true → d'.pos g = q + j →
       d'.site.isLoad = true)
     (hv : ∀ j < 4, ∀ k' d' pc a bs, X.get (g, k') = some ⟨pc, .rd a bs⟩ →
-      At P L X g k' d' ⟨pc, .rd a bs⟩ → d'.i = d.i → d'.pos g = q + j → d'.site.inRow = true →
+      At Pcs P L X g k' d' ⟨pc, .rd a bs⟩ → d'.i = d.i → d'.pos g = q + j → d'.site.inRow = true →
       rdv (some ⟨pc, .rd a bs⟩) = v j) :
     rv4 (X.tr g) (rowBase g d.i + q) = [v 0, v 1, v 2, v 3] := by
   have hub := At.not_ub hX ht he hA
@@ -243,7 +246,7 @@ theorem load_vals {g k q : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e)
         subst hx
         have := exit_site hA.event
         simp [this, Site.inRow] at hr
-    obtain ⟨d', e', he', hA', hi', hp', hr'⟩ := row_state hpre hX ht he hub (i := d.i) (q := q + j)
+    obtain ⟨d', e', he', hA', hi', hp', hr'⟩ := row_state hX ht he hub (i := d.i) (q := q + j)
       (by omega) hk'
     obtain ⟨pc, a, bs, rfl⟩ := rd_event hA'.event (hld j hj d' hA'.inv hr' hp')
     rw [← Nat.add_assoc] at he'
@@ -268,13 +271,13 @@ theorem read_last {r w : EvId} {a a0 : Acc} {bs : List (Option Byte)} {ws : List
   subst ha
   obtain ⟨-, _, _, -, -, hsr, -⟩ := access_facts hpre hX ht (.inl ⟨bs, hr, rfl⟩)
   refine (conflicts_ordered hpre hX ht).read_of_last hX (e := .thread r) (w := .thread w)
-    (.inl hr) (fun _ _ _ _ ⟨he', _, hp⟩ => by cases he'; exact no_rmw hpre hX ht hp) (.inl hw)
+    (.inl hr) (fun _ _ _ _ ⟨he', _, hp⟩ => by cases he'; exact no_rmw hX ht hp) (.inl hw)
     (by rw [hlen, hsr.size])
     (fun _ _ => .inl hv) ?_
   intro k hk w' a' ws' hw' hc hvis
   obtain ⟨w', rfl, hw'⟩ := Execution.NoTma.memWrites_thread
-    ((noTma_of_consistent noTma hX).emptyAsync hX) hw'
-  have hw' := writes_of_memWrites hpre hX ht hw'
+    ((noTma_of_consistent ht.noTma hX).emptyAsync hX) hw'
+  have hw' := writes_of_memWrites hX ht hw'
   obtain ⟨-, _, _, -, -, hsw, -⟩ := access_facts hpre hX ht (.inr (.inl ⟨ws', hw', rfl⟩))
   have hl := loc_eq_of_overlap hsw.size hsr.size hsw.align hsr.align
     ⟨a0.loc.at k, hc, Acc.covers_at hk⟩
@@ -282,27 +285,29 @@ theorem read_last {r w : EvId} {a a0 : Acc} {bs : List (Option Byte)} {ws : List
   swap
   · obtain ⟨_, _, _, _, halloc, _, _, _, _⟩ := halloc
     obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hget, _, _, _⟩ := halloc
-    cases (noTma_of_consistent noTma hX) _ _ _ hget
+    cases (noTma_of_consistent ht.noTma hX) _ _ _ hget
   rcases hlast w' a' ws' hw' hl hvis with rfl | h | h
   · exact .inl rfl
   · exact .inr (.inl h)
   · exact absurd (Relation.TransGen.trans hvis h) (baseCausality_irrefl hX.object.cause)
 
 /-- The four words of tile `t`'s input load of thread `g`'s row `i`. -/
-def xwords (P : Params) (g i t : Nat) : List Value :=
+@[expose] def xwords (P : Params) (g i t : Nat) : List Value :=
   [hpair (xin P g i t 0) (xin P g i t 1), hpair (xin P g i t 2) (xin P g i t 3),
     hpair (xin P g i t 4) (xin P g i t 5), hpair (xin P g i t 6) (xin P g i t 7)]
 
 /-- The four words of tile `t`'s weight load of thread `g`. -/
-def wwords (P : Params) (g t : Nat) : List Value :=
+@[expose] def wwords (P : Params) (g t : Nat) : List Value :=
   [hpair (win P g t 0) (win P g t 1), hpair (win P g t 2) (win P g t 3),
     hpair (win P g t 4) (win P g t 5), hpair (win P g t 6) (win P g t 7)]
 
 /-- **The words a row's input load read.** -/
 theorem xwords_eq {g k t q : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e)
-    (hA : At P L X g k d e) (hr : d.site.inRow = true) (htq : (t = 0 ∧ q = 0) ∨ (t = 1 ∧ q = 12))
+   
+    (hA : At Pcs P L X g k d e) (hr : d.site.inRow = true)
+    (htq : (t = 0 ∧ q = 0) ∨ (t = 1 ∧ q = 12))
     (hp : q + 3 ≤ d.pos g) : rv4 (X.tr g) (rowBase g d.i + q) = xwords P g d.i t := by
-  have h := load_vals hpre hX ht he hA hr hp
+  have h := load_vals hX ht he hA hr hp
     (fun j => hpair (xin P g d.i t (2 * j)) (xin P g d.i t (2 * j + 1))) ?_ ?_
   · rw [h]; rfl
   · intro j hj d' hi' hr' hp'
@@ -320,10 +325,10 @@ theorem xwords_eq {g k t q : Nat} {d : D} {e : Event} (he : X.get (g, k) = some 
 
 /-- **The words a weight load read.** -/
 theorem wwords_eq {g k t q : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e)
-    (hA : At P L X g k d e) (hr : d.site.inRow = true)
+    (hA : At Pcs P L X g k d e) (hr : d.site.inRow = true)
     (htq : (t = 0 ∧ q = p1 g + 2) ∨ (t = 1 ∧ q = p1 g + 18))
     (hp : q + 3 ≤ d.pos g) : rv4 (X.tr g) (rowBase g d.i + q) = wwords P g t := by
-  have h := load_vals hpre hX ht he hA hr hp
+  have h := load_vals hX ht he hA hr hp
     (fun j => hpair (win P g t (2 * j)) (win P g t (2 * j + 1))) ?_ ?_
   · rw [h]; rfl
   · intro j hj d' hi' hr' hp'
@@ -340,10 +345,12 @@ theorem wwords_eq {g k t q : Nat} {d : D} {e : Event} (he : X.get (g, k) = some 
     rw [ldw_bytes hpre hX ht he' hA' hsub.2, rdv_hpair, hsub.1]
 
 omit hpre hX ht in
-theorem xwords_hwords (P : Params) (g i t : Nat) : xwords P g i t = hwords (xin P g i t) := rfl
+theorem xwords_hwords (P : Params) (g i t : Nat) : xwords P g i t = hwords (xin P g i t) := by
+  unfold xwords; rfl
 
 omit hpre hX ht in
-theorem wwords_hwords (P : Params) (g t : Nat) : wwords P g t = hwords (win P g t) := rfl
+theorem wwords_hwords (P : Params) (g t : Nat) : wwords P g t = hwords (win P g t) := by
+  unfold wwords; rfl
 
 omit hpre hX ht in
 /-- A widened input half of a row is its number. -/
@@ -352,7 +359,8 @@ theorem xw_xwords (P : Params) (g i t : Nat) {m : Nat} (hm : m < 8) :
   xw_hwords (xin P g i t) hm
 
 /-- **A state past a row's first input load holds its input words.** -/
-theorem xa_eq {g k : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e) (hA : At P L X g k d e)
+theorem xa_eq {g k : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e)
+    (hA : At Pcs P L X g k d e)
     (hr : d.site.inRow = true) (hp : 4 ≤ d.pos g) : d.xa = xwords P g d.i 0 := by
   have hk : k = rowBase g d.i + d.pos g := hA.index.trans (idx_of_row hr)
   have h := xwords_eq hpre hX ht he hA hr (.inl ⟨rfl, rfl⟩) (by omega)
@@ -360,7 +368,8 @@ theorem xa_eq {g k : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e) (hA :
   rw [hA.data.xa hr hp, rv4_take _ (by omega), h]
 
 /-- **A state past a row's second input load holds its input words.** -/
-theorem xb_eq {g k : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e) (hA : At P L X g k d e)
+theorem xb_eq {g k : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e)
+    (hA : At Pcs P L X g k d e)
     (hr : d.site.inRow = true) (hp : 16 ≤ d.pos g) : d.xb = xwords P g d.i 1 := by
   have hk : k = rowBase g d.i + d.pos g := hA.index.trans (idx_of_row hr)
   have h := xwords_eq hpre hX ht he hA hr (.inr ⟨rfl, rfl⟩) (by omega)
@@ -368,7 +377,7 @@ theorem xb_eq {g k : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e) (hA :
 
 /-- **A staging store writes the thread's input** of its row. -/
 theorem stx_word {g kw pcw t h : Nat} {dw : D} {aw : Acc} {ws : List Byte}
-    (hew : X.get (g, kw) = some ⟨pcw, .wr aw ws⟩) (hAw : At P L X g kw dw ⟨pcw, .wr aw ws⟩)
+    (hew : X.get (g, kw) = some ⟨pcw, .wr aw ws⟩) (hAw : At Pcs P L X g kw dw ⟨pcw, .wr aw ws⟩)
     (hsw : (dw.site = .stxa0 ∧ t = 0 ∧ h = 0) ∨ (dw.site = .stxa1 ∧ t = 0 ∧ h = 1) ∨
       (dw.site = .stxb0 ∧ t = 1 ∧ h = 0) ∨ (dw.site = .stxb1 ∧ t = 1 ∧ h = 1)) :
     aw = vacc .shared (g / 256) (P.S + 32 * (g % 256) + 8192 * t + 16 * h) dw.sub ∧
@@ -398,7 +407,7 @@ theorem stx_word {g kw pcw t h : Nat} {dw : D} {aw : Acc} {ws : List Byte}
 
 /-- **A reload of a staged input reads its thread's store of it in the row.** -/
 theorem lds_bytes {g k pc t h : Nat} {d : D} {a : Acc} {bs : List (Option Byte)}
-    (he : X.get (g, k) = some ⟨pc, .rd a bs⟩) (hA : At P L X g k d ⟨pc, .rd a bs⟩)
+    (he : X.get (g, k) = some ⟨pc, .rd a bs⟩) (hA : At Pcs P L X g k d ⟨pc, .rd a bs⟩)
     (hs : (d.site = .ldsa0 ∧ t = 0 ∧ h = 0) ∨ (d.site = .ldsa1 ∧ t = 0 ∧ h = 1) ∨
       (d.site = .ldsb0 ∧ t = 1 ∧ h = 0) ∨ (d.site = .ldsb1 ∧ t = 1 ∧ h = 1)) :
     bs = (fl (xin P g d.i t (4 * h + d.sub))).toBytes.map some := by
@@ -419,7 +428,7 @@ theorem lds_bytes {g k pc t h : Nat} {d : D} {a : Acc} {bs : List (Option Byte)}
   have hlt := pos_lt hA.inv hr
   have hub := At.not_ub hX ht he hA
   -- the store of the word in the row
-  obtain ⟨dw, ew, hew, hAw, hiw, hpw, hrw⟩ := row_state hpre hX ht he hub (i := d.i)
+  obtain ⟨dw, ew, hew, hAw, hiw, hpw, hrw⟩ := row_state hX ht he hub (i := d.i)
     (q := 4 + 4 * h + 12 * t + d.sub) (by unfold rowLen; omega) (.inl (by omega))
   have hsw : ((dw.site = .stxa0 ∧ t = 0 ∧ h = 0) ∨ (dw.site = .stxa1 ∧ t = 0 ∧ h = 1) ∨
       (dw.site = .stxb0 ∧ t = 1 ∧ h = 0) ∨ (dw.site = .stxb1 ∧ t = 1 ∧ h = 1)) ∧
@@ -487,7 +496,7 @@ theorem lds_bytes {g k pc t h : Nat} {d : D} {a : Acc} {bs : List (Option Byte)}
 arrival on barrier `0` of number `2 i + b`, every thread of its CTA has its arrival `b` of row `i`
 (the row's first barrier for `b = 0`, its second for `b = 1`). -/
 private theorem peer_reached {y k x i b : Nat} {dy : D} {e : Event} (he : X.get (y, k) = some e)
-    (hA : At P L X y k dy e) (hx : x < L.threads) (hc : x / 256 = y / 256) (hb : b < 2)
+    (hA : At Pcs P L X y k dy e) (hx : x < L.threads) (hc : x / 256 = y / 256) (hb : b < 2)
     (hn : 2 * i + b < dy.bc0) :
     ∃ pc, X.get (x, rowBase x i + barPos x b) = some ⟨pc, .bar 0 none⟩ := by
   have hB := hpre.hyp.block
@@ -507,13 +516,13 @@ private theorem peer_reached {y k x i b : Nat} {dy : D} {e : Event} (he : X.get 
   simp only [beq_iff_eq] at hbar
   subst hbar
   cases mode
-  case arrive => exact (hX.noBarArrive Fact.out (y, iy) _ _ _ hget).elim
+  case arrive => exact (hX.noBarArrive ht.noBarArrive (y, iy) _ _ _ hget).elim
   have hyb : X.IsBarrier (y, iy) 0 cnt pcy := hget
-  obtain ⟨-, rfl, -⟩ := bar_facts hpre hX ht hyb
+  obtain ⟨-, rfl, -⟩ := bar_facts hX ht hyb
   have hd := released hpre hX ht hyb (by simp only at hyl; omega)
   obtain ⟨j, pcj, hxb, hord⟩ := arrival_exists hpre hX ht hd hx (by rw [hB]; omega) hyb rfl rfl
   rw [hcy] at hord
-  obtain ⟨-, -, dj, hAj, hsj⟩ := bar_facts hpre hX ht hxb
+  obtain ⟨-, -, dj, hAj, hsj⟩ := bar_facts hX ht hxb
   have hbc := hAj.bc0
   rw [hord] at hbc
   have hidx := hAj.index
@@ -541,7 +550,7 @@ def wsAcc (c w : Nat) (P : Params) : Acc := { loc := ⟨.shared, c, P.S + 4 * w 
 /-- **A write of a reduction word**: lane `0` of a warp stores the warp's sum to its word, thread
 `0` the total to the first word. -/
 theorem red_write {x kx pc : Nat} {a : Acc} {ws : List Byte} {dx : D}
-    (he : X.get (x, kx) = some ⟨pc, .wr a ws⟩) (hA : At P L X x kx dx ⟨pc, .wr a ws⟩)
+    (he : X.get (x, kx) = some ⟨pc, .wr a ws⟩) (hA : At Pcs P L X x kx dx ⟨pc, .wr a ws⟩)
     (hsp : a.loc.space = .shared) (hge : P.S + 16384 ≤ a.loc.addr) :
     a.loc.cta = x / 256 ∧ dx.site.inRow = true ∧
       ((dx.site = .stws ∧ x % 256 % 32 = 0 ∧ a.loc.addr = P.S + 16384 + 4 * (x % 256 / 32) ∧
@@ -575,11 +584,11 @@ theorem lt_threads {y x : Nat} (hy : y < L.threads) (hxy : x / 256 = y / 256) :
 
 /-- **A read of a warp's sum reads the store of lane `0` of the warp** in the row. -/
 theorem ldws_bytes {y k pc : Nat} {a : Acc} {bs : List (Option Byte)} {dy : D}
-    (he : X.get (y, k) = some ⟨pc, .rd a bs⟩) (hA : At P L X y k dy ⟨pc, .rd a bs⟩)
+    (he : X.get (y, k) = some ⟨pc, .rd a bs⟩) (hA : At Pcs P L X y k dy ⟨pc, .rd a bs⟩)
     (hs : dy.site = .ldws) :
     ∃ kx dx pcx, X.get (256 * (y / 256) + 32 * (y % 256), kx) = some ⟨pcx,
         .wr (wsAcc (y / 256) (y % 256) P) (bsumV (ssqV dx) dx.ra 5).toBytes⟩ ∧
-      At P L X (256 * (y / 256) + 32 * (y % 256)) kx dx ⟨pcx,
+      At Pcs P L X (256 * (y / 256) + 32 * (y % 256)) kx dx ⟨pcx,
         .wr (wsAcc (y / 256) (y % 256) P) (bsumV (ssqV dx) dx.ra 5).toBytes⟩ ∧
       dx.site = .stws ∧ dx.i = dy.i ∧ bs = (bsumV (ssqV dx) dx.ra 5).toBytes.map some := by
   have h8 := hA.inv.ldws hs
@@ -601,7 +610,7 @@ theorem ldws_bytes {y k pc : Nat} {a : Acc} {bs : List (Option Byte)} {dy : D}
   obtain ⟨pcb, hxb⟩ := peer_reached hpre hX ht he hA hxg hxc (b := 0) (i := dy.i) (by decide)
     (by simp [D.bc0, hs])
   have hl0 : l0 x = 1 := by simp [l0, hxl]
-  obtain ⟨dx, ex, hex, hAx, hix, hpx, hrx⟩ := row_state hpre hX ht hxb (by intro _ _ h; cases h)
+  obtain ⟨dx, ex, hex, hAx, hix, hpx, hrx⟩ := row_state hX ht hxb (by intro _ _ h; cases h)
     (i := dy.i) (q := 29) (by unfold rowLen p1; omega) (.inl (by simp only [barPos, hl0]; omega))
   have hsx := stws_of_pos hAx.inv hrx hxl hpx
   obtain ⟨pcx, aw, ws, rfl⟩ := wr_event hAx.event (by simp [hsx, Site.isStore])
@@ -670,11 +679,11 @@ theorem ldws_bytes {y k pc : Nat} {a : Acc} {bs : List (Option Byte)} {dy : D}
 
 /-- **A read of the total reads thread `0`'s store of it** in the row. -/
 theorem ldts_bytes {y k pc : Nat} {a : Acc} {bs : List (Option Byte)} {dy : D}
-    (he : X.get (y, k) = some ⟨pc, .rd a bs⟩) (hA : At P L X y k dy ⟨pc, .rd a bs⟩)
+    (he : X.get (y, k) = some ⟨pc, .rd a bs⟩) (hA : At Pcs P L X y k dy ⟨pc, .rd a bs⟩)
     (hs : dy.site = .ldts) :
     ∃ kx dx pcx, X.get (256 * (y / 256), kx) = some ⟨pcx,
         .wr (wsAcc (y / 256) 0 P) (bsumV dx.u dx.rb 5).toBytes⟩ ∧
-      At P L X (256 * (y / 256)) kx dx
+      At Pcs P L X (256 * (y / 256)) kx dx
         ⟨pcx, .wr (wsAcc (y / 256) 0 P) (bsumV dx.u dx.rb 5).toBytes⟩ ∧
       dx.site = .stts ∧ dx.i = dy.i ∧ bs = (bsumV dx.u dx.rb 5).toBytes.map some := by
   have hr : dy.site.inRow = true := by simp [hs, Site.inRow]
@@ -695,7 +704,7 @@ theorem ldts_bytes {y k pc : Nat} {a : Acc} {bs : List (Option Byte)} {dy : D}
   have hl8 : l8 x = 1 := by simp [l8, hx0]
   have hw0 : w0 x = 1 := by simp [w0, hx0]
   have ht0 : t0 x = 1 := by simp [t0, hx0]
-  obtain ⟨dx, ex, hex, hAx, hix, hpx, hrx⟩ := row_state hpre hX ht hxb (by intro _ _ h; cases h)
+  obtain ⟨dx, ex, hex, hAx, hix, hpx, hrx⟩ := row_state hX ht hxb (by intro _ _ h; cases h)
     (i := dy.i) (q := 37) (by unfold rowLen p1; omega)
     (.inl (by simp only [barPos, p1, hl0, hl8, hw0, ht0]; omega))
   have hsx := stts_of_pos hAx.inv hrx hx0 (by rw [hpx, hl0, hl8])
@@ -754,13 +763,13 @@ theorem ldts_bytes {y k pc : Nat} {a : Acc} {bs : List (Option Byte)} {dy : D}
 
 /-- **The staged inputs a state reloaded**: the inputs of tile `t` of its row. -/
 theorem lds_vals {g k t q : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e)
-    (hA : At P L X g k d e) (hr : d.site.inRow = true) {h : Nat}
+    (hA : At Pcs P L X g k d e) (hr : d.site.inRow = true) {h : Nat}
     (htq : (t = 0 ∧ h = 0 ∧ q = p1 g + 6) ∨ (t = 0 ∧ h = 1 ∧ q = p1 g + 10) ∨
       (t = 1 ∧ h = 0 ∧ q = p1 g + 22) ∨ (t = 1 ∧ h = 1 ∧ q = p1 g + 26))
     (hp : q + 3 ≤ d.pos g) :
     rv4 (X.tr g) (rowBase g d.i + q) = [fl (xin P g d.i t (4 * h)), fl (xin P g d.i t (4 * h + 1)),
       fl (xin P g d.i t (4 * h + 2)), fl (xin P g d.i t (4 * h + 3))] := by
-  refine load_vals hpre hX ht he hA hr hp (fun j => fl (xin P g d.i t (4 * h + j))) ?_ ?_
+  refine load_vals hX ht he hA hr hp (fun j => fl (xin P g d.i t (4 * h + j))) ?_ ?_
   · intro j hj d' hi' hr' hp'
     rcases htq with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
     · rw [(ldsa0_of_pos hi' hr' hj (by omega)).1]; rfl
@@ -785,7 +794,7 @@ theorem lds_vals {g k t q : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e
 /-- **A state at a tile's output stores holds its raw values**: the weight words and the
 staged inputs of tile `t` of its row. -/
 theorem tile_data {g k t : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e)
-    (hA : At P L X g k d e) (hr : d.site.inRow = true)
+    (hA : At Pcs P L X g k d e) (hr : d.site.inRow = true)
     (ht' : (t = 0 ∧ p1 g + 14 ≤ d.pos g ∧ d.pos g < p1 g + 18) ∨ (t = 1 ∧ p1 g + 30 ≤ d.pos g)) :
     d.raw = hwords (win P g t) ∧ d.rs0 = fwords (xin P g d.i t) 0 ∧
       d.rs1 = fwords (xin P g d.i t) 4 := by

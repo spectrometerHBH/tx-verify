@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Interface
+public import Kernels.TcGemm.Proof.Contracts
 public import Kernels.TcGemm.Proof.Protocol.Wit
 import Kernels.TcGemm.Proof.Protocol.Events
 import Kernels.TcGemm.Proof.Protocol.Memory
@@ -28,17 +28,18 @@ open PTX PTX.Proof PTX.Flow AsyncCopy
 
 noncomputable section
 
-variable {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 
 section
 variable (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem0 X)
-  (hW : Wit A B D L.sharedBase X P m u)
+  (hW : Wit Q A B D L.sharedBase X P m u)
 include hpre hX hW
 
 /-- In a complete execution every thread performed its whole trace. -/
 private theorem complete_m (hc : Complete L X) {g : Nat} (hg : g < 128) :
-    m g = (fullE A B D L.sharedBase g (P g)).length := by
+    m g = (fullE Q A B D L.sharedBase g (P g)).length := by
   have hT := threads_eq hpre
   obtain ⟨pc, hl⟩ : ∃ pc, (X.tr g).getLast? = some ⟨pc, .exit⟩ := by
     rcases hc.1 g (by omega) with ⟨-, req, ho⟩ | h
@@ -83,11 +84,11 @@ private theorem result_of (hc : Complete L X) {mf : FinalMem} (hf : IsFinal L me
     set k := q % 32 / 4
     have hm := complete_m hpre hX hW hc hg
     have hld := ldIdx_eq (g := g) (P g)
-    have hfl := fullE_length (A := A) (B := B) (D := D) (S := L.sharedBase) (g := g) (P g)
+    have hfl := fullE_length (Q := Q) (A := A) (B := B) (D := D) (S := L.sharedBase) (g := g) (P g)
     have h14 : 14 ≤ (if g / 32 = 0 then 15 else 14) := by split_ifs <;> omega
     have hidx : ldIdx g (P g) + 2 + k < m g := by rw [hm, hfl]; omega
     have hw : X.Writes (g, ldIdx g (P g) + 2 + k) (stAcc D g k) (stBytes (word (P g).vals k)) :=
-      ⟨(Site.st k).pc, by
+      ⟨Q.pc (.st k), by
         rw [hW.get_of_lt hg hidx, show ldIdx g (P g) + 2 + k = ldIdx g (P g) + 1 + (k + 1) by omega,
           fullAt_post]
         simp [postAt, show k + 1 < 9 by omega, stE]⟩
@@ -118,7 +119,7 @@ private theorem result_of (hc : Complete L X) {mf : FinalMem} (hf : IsFinal L me
 end
 
 /-- **A complete execution leaves the specified output.** -/
-theorem result (hpre : Pre L A B D a b mem0) (ht : ThreadFacts L A B D X)
+theorem result (hpre : Pre L A B D a b mem0) (ht : ThreadFacts Q L A B D X)
     (hX : Consistent L kernel [] mem0 X) (hc : Complete L X) {mf : FinalMem}
     (hf : IsFinal L mem0 X mf) : Post D a b mem0 mf := by
   obtain ⟨P, m, u, hW⟩ := wit hpre ht hX

@@ -22,18 +22,19 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 
-variable {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 
 section
 variable (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem0 X)
-  (hW : Wit A B D L.sharedBase X P m u)
+  (hW : Wit Q A B D L.sharedBase X P m u)
 include hpre hX hW
 
 /-- Once a thread has passed its first barrier, thread 0 has made its issue events. -/
 theorem issued_of_passed {g : Nat} (hg : g < 128) (hm : hd g < m g) : 8 < m 0 := by
   have := hd_pos (g := g)
-  have hb : X.IsBarrier (g, hd g - 1) 0 none Flow.bar_0 := by
+  have hb : X.IsBarrier (g, hd g - 1) 0 none Q.bar0 := by
     show X.get _ = _; rw [hW.get_of_lt hg (by omega), fullAt_bar0]; rfl
   have hl := hW.length g hg
   obtain ⟨j, pc, hb0, hord⟩ := member_bar hpre hX hW hb (by omega) (h := 0) (by decide)
@@ -53,9 +54,9 @@ theorem rd_val {g : Nat} (hg : g < 128) (hm : hd g < m g) :
   refine ⟨hm0, ?_⟩
   set S := L.sharedBase
   have hw : X.Writes (0, 1) { loc := tslot S, size := 4 } (b32 (P 0).col).toBytes :=
-    ⟨Flow.tmemAlloc_0, by rw [hW.get_of_lt (by decide) (by omega), fullAt_head _ (by decide)]; rfl⟩
+    ⟨Q.alloc, by rw [hW.get_of_lt (by decide) (by omega), fullAt_head _ (by decide)]; rfl⟩
   have hr : X.Reads (g, hd g) { loc := tslot S, size := 4 } (P g).rd :=
-    ⟨Flow.load_0, by rw [hW.get_of_lt hg hm, fullAt_rd]; rfl⟩
+    ⟨Q.load, by rw [hW.get_of_lt hg hm, fullAt_rd]; rfl⟩
   have hl := hW.length g hg
   have h0 : hd 0 = 9 := rfl
   have hb4 : (b32 (P 0).col).toBytes.length = 4 := by simp [b32, Value.toBytes, Value.bytes]

@@ -23,36 +23,37 @@ open PTX PTX.Proof PTX.Flow Tmem.Pair
 
 noncomputable section
 
-variable {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 
 section
 variable (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem0 X)
-  (hW : Wit A B D L.sharedBase X P m u)
+  (hW : Wit Q A B D L.sharedBase X P m u)
 include hW
 
 omit hX hpre in
 /-- An allocation event, and its first warp-collective instance. -/
 theorem talloc_at {g : Nat} (hg : g / 32 = 0) (hm : 0 < m g) :
-    X.get (g, 0) = some (allocE L.sharedBase) ∧ X.TcK (g, 0) 0 := by
-  have hget : X.get (g, 0) = some (allocE L.sharedBase) := by
+    X.get (g, 0) = some (allocE Q L.sharedBase) ∧ X.TcK (g, 0) 0 := by
+  have hget : X.get (g, 0) = some (allocE Q L.sharedBase) := by
     rw [hW.get_of_lt (by omega) hm, fullAt_head _ (by unfold hd; split_ifs <;> omega)]
     unfold headE; split_ifs <;> rfl
   exact ⟨hget, ⟨⟨_, hget, rfl⟩, by simp⟩⟩
 
 omit hX hpre in
 /-- Lane 0's address store, once performed. -/
-theorem tslot_at (hm : 1 < m 0) : X.get (0, 1) = some (tslotE L.sharedBase (P 0).col) := by
+theorem tslot_at (hm : 1 < m 0) : X.get (0, 1) = some (tslotE Q L.sharedBase (P 0).col) := by
   rw [hW.get_of_lt (by decide) hm, fullAt_head _ (by unfold hd; simp)]
   rfl
 
 /-- The request of warp 0's allocation. -/
-@[expose] def allocReq (S col : Nat) : Requests :=
-  ⟨⟨0, 0, fun _ => 0, Flow.tmemAlloc_0, some (tslot S), .alloc 32⟩, .one, .alloc 32 col⟩
+@[expose] def allocReq (Q : SitePcs) (S col : Nat) : Requests :=
+  ⟨⟨0, 0, fun _ => 0, Q.alloc, some (tslot S), .alloc 32⟩, .one, .alloc 32 col⟩
 
 /-- The request of warp 0's release. -/
-@[expose] def deallocReq (P : Nat → Par) : Requests :=
-  ⟨⟨0, 0, fun lane => ldIdx lane.val (P lane.val) + 13, Flow.tmemDealloc_0, none, .dealloc (P 0).c
+@[expose] def deallocReq (Q : SitePcs) (P : Nat → Par) : Requests :=
+  ⟨⟨0, 0, fun lane => ldIdx lane.val (P lane.val) + 13, Q.dealloc, none, .dealloc (P 0).c
     32⟩, .one,
     .dealloc (P 0).c 32⟩
 
@@ -61,7 +62,7 @@ include hpre in
 /-- An actual warp request of this kernel is warp 0's allocation or its release, of
 cta_group::1. -/
 theorem own_shape {w : WarpRequest} {grp : CtaGroup} (hv : w.Valid L X grp) :
-    grp = .one ∧ (w = (allocReq L.sharedBase 0).own ∨ w = (deallocReq P).own) := by
+    grp = .one ∧ (w = (allocReq Q L.sharedBase 0).own ∨ w = (deallocReq Q P).own) := by
   have hT := threads_eq hpre
   have hB := hpre.block
   obtain ⟨hcta, -, hev, -⟩ := hv
@@ -86,7 +87,7 @@ theorem own_shape {w : WarpRequest} {grp : CtaGroup} (hv : w.Valid L X grp) :
     have hw0 : w = 0 := by simp at h32; omega
     subst hw0 hd hn
     have hi : ∀ lane : Fin 32, i lane = 0 := fun lane => (hW.talloc (hl lane)).2.2.2.1
-    have hp : p = Flow.tmemAlloc_0 := by
+    have hp : p = Q.alloc := by
       have := hl 0
       rw [hi0] at this
       rw [hW.get_of_lt (by decide) (by simpa [hi0] using hjm), fullAt_head _ (by decide)] at this
@@ -107,7 +108,7 @@ theorem own_shape {w : WarpRequest} {grp : CtaGroup} (hv : w.Valid L X grp) :
     subst hw0 hn
     have hi : ∀ lane : Fin 32, i lane = ldIdx lane.val (P lane.val) + 13 := by
       intro lane; have := (hW.tdealloc (hl lane)).2.2.2.1; simpa using this
-    have hp : p = Flow.tmemDealloc_0 := by
+    have hp : p = Q.dealloc := by
       have hx := hl 0
       have hidx := hi 0
       try simp at hidx hx
@@ -125,7 +126,7 @@ theorem own_shape {w : WarpRequest} {grp : CtaGroup} (hv : w.Valid L X grp) :
 include hpre hX in
 /-- A recorded request is warp 0's allocation or its release. -/
 theorem rec_shape {key : Nat} {r : Requests} (hr : r ∈ X.tmemHistory key) :
-    key = 0 ∧ ((∃ col, r = allocReq L.sharedBase col) ∨ r = deallocReq P) := by
+    key = 0 ∧ ((∃ col, r = allocReq Q L.sharedBase col) ∨ r = deallocReq Q P) := by
   obtain ⟨hval, hkey, -⟩ := hX.tmemPair.1 key
   obtain ⟨-, hreq, hown⟩ := hval r hr
   have hcta := hown.1
@@ -151,11 +152,11 @@ theorem history_head {l : List Requests} {r : Requests} (hr : r ∈ l)
     exact (hn x (by simp) hx).elim
 
 omit hW in
-theorem allocReq_participates (S col : Nat) : Participates L (allocReq S col).own (0, 0) :=
+theorem allocReq_participates (S col : Nat) : Participates L (allocReq Q S col).own (0, 0) :=
   ⟨0, by simp [WarpRequest.event, allocReq]⟩
 
 omit hW in
-theorem allocReq_first {S col : Nat} (x : WarpRequest) : ¬ x.Before (allocReq S col).own := by
+theorem allocReq_first {S col : Nat} (x : WarpRequest) : ¬ x.Before (allocReq Q S col).own := by
   intro h
   have := h.2.2 0
   simp [allocReq] at this
@@ -174,22 +175,22 @@ theorem alloc_covered (hm : 1 < m 0) : Covered L X (0, 0) := by
   have hT := threads_eq hpre
   have hget := (talloc_at hW (g := 0) (by decide) (by omega)).1
   have hl := hW.length 0 (by decide)
-  exact hX.tmemPairBlocking.covered ⟨Flow.tmemAlloc_0, .one, some (tslot L.sharedBase), .alloc 32,
+  exact hX.tmemPairBlocking.covered ⟨Q.alloc, .one, some (tslot L.sharedBase), .alloc 32,
     hget, trivial⟩ (by simp; omega)
 
 include hpre hX in
 /-- Recording warp 0's release requires lane 0 to have passed its allocation. -/
-theorem dealloc_rec_covered (hr : deallocReq P ∈ X.tmemHistory 0) : Covered L X (0, 0) := by
+theorem dealloc_rec_covered (hr : deallocReq Q P ∈ X.tmemHistory 0) : Covered L X (0, 0) := by
   have hT := threads_eq hpre
   obtain ⟨hval, -, -⟩ := hX.tmemPair.1 0
   obtain ⟨-, -, -, -, hev, -⟩ := hval _ hr
   have he := hev 0
   simp [WarpRequest.event, deallocReq] at he
   have hlt := len_of_get he
-  have hget : X.get (0, 0) = some (allocE L.sharedBase) := by
+  have hget : X.get (0, 0) = some (allocE Q L.sharedBase) := by
     obtain ⟨_, hj, _⟩ := hW.tdealloc he
     exact (talloc_at hW (g := 0) (by decide) (by omega)).1
-  exact hX.tmemPairBlocking.covered ⟨Flow.tmemAlloc_0, .one, some (tslot L.sharedBase), .alloc 32,
+  exact hX.tmemPairBlocking.covered ⟨Q.alloc, .one, some (tslot L.sharedBase), .alloc 32,
     hget, trivial⟩ (by simp at hlt ⊢; omega)
 
 include hpre hX in
@@ -204,7 +205,7 @@ theorem history_nil (hn : ¬ Covered L X (0, 0)) (key : Nat) : X.tmemHistory key
 
 include hpre hX in
 /-- A recorded allocation leaves room for its 32 columns: the allocator completed it. -/
-theorem base_room {col : Nat} (hr : allocReq L.sharedBase col ∈ X.tmemHistory 0) :
+theorem base_room {col : Nat} (hr : allocReq Q L.sharedBase col ∈ X.tmemHistory 0) :
     col + 32 ≤ 512 := by
   apply Nat.le_of_not_lt
   intro hc
@@ -222,13 +223,13 @@ theorem base_room {col : Nat} (hr : allocReq L.sharedBase col ∈ X.tmemHistory 
 include hpre hX in
 /-- Once lane 0 stored the address, a recorded allocation's column is the stored one
 (OBJ-TMEM-ALLOC-RESULT). -/
-theorem alloc_base {col : Nat} (hr : allocReq L.sharedBase col ∈ X.tmemHistory 0) (hm : 1 < m 0) :
+theorem alloc_base {col : Nat} (hr : allocReq Q L.sharedBase col ∈ X.tmemHistory 0) (hm : 1 < m 0) :
     col = (P 0).col := by
   have hB := hpre.block
   have hget := (talloc_at hW (g := 0) (by decide) (by omega)).1
-  have h := hX.tmemPairResult (0, 0) Flow.tmemAlloc_0 .one (some (tslot L.sharedBase)) 32 hget 0 _
+  have h := hX.tmemPairResult (0, 0) Q.alloc .one (some (tslot L.sharedBase)) 32 hget 0 _
     col hr
-    (by simp [WarpRequest.event, allocReq]) rfl Flow.tmemAlloc_0 _ _ (tslot_at hW hm)
+    (by simp [WarpRequest.event, allocReq]) rfl Q.alloc _ _ (tslot_at hW hm)
   have h0 := congrArg List.head? h
   simp only [Value.toBytes, Value.bytes, List.head?_map,
     show (List.range 4).head? = some 0 from rfl, Option.map_some, Option.some.injEq,
@@ -243,7 +244,7 @@ theorem alloc_base {col : Nat} (hr : allocReq L.sharedBase col ∈ X.tmemHistory
 include hpre hX in
 /-- Lane 0's allocation is covered only by warp 0's recorded allocation request. -/
 theorem covered0_alloc (hc : Covered L X (0, 0)) :
-    ∃ col, allocReq L.sharedBase col ∈ X.tmemHistory 0 := by
+    ∃ col, allocReq Q L.sharedBase col ∈ X.tmemHistory 0 := by
   obtain ⟨ws, ⟨key, r, hr, -, rfl⟩ | ⟨q, hq, -⟩, w, hw, hp⟩ := hc
   · rw [List.mem_singleton.mp hw] at hp
     obtain ⟨rfl, ⟨col, rfl⟩ | rfl⟩ := rec_shape hpre hX hW hr
@@ -256,41 +257,42 @@ theorem covered0_alloc (hc : Covered L X (0, 0)) :
 include hpre hX in
 /-- Lane 0's passing its allocation means warp 0's allocation is recorded, at the column lane 0
 stored. -/
-theorem alloc_recorded (hm : 1 < m 0) : allocReq L.sharedBase (P 0).col ∈ X.tmemHistory 0 := by
+theorem alloc_recorded (hm : 1 < m 0) : allocReq Q L.sharedBase (P 0).col ∈ X.tmemHistory 0 := by
   obtain ⟨col, hr⟩ := covered0_alloc hpre hX hW (alloc_covered hpre hX hW hm)
   rw [← alloc_base hpre hX hW hr hm]
   exact hr
 
 omit hW in
-theorem not_before_alloc (x : WarpRequest) {S col : Nat} : ¬ x.Before (allocReq S col).own :=
+theorem not_before_alloc (x : WarpRequest) {S col : Nat} : ¬ x.Before (allocReq Q S col).own :=
   allocReq_first x
 
 omit hW in
 theorem dealloc_not_before {S col : Nat} {P : Nat → Par} :
-    ¬ (deallocReq P).own.Before (allocReq S col).own :=
+    ¬ (deallocReq Q P).own.Before (allocReq Q S col).own :=
   allocReq_first _
 
 omit hW in
-theorem dealloc_irrefl {P : Nat → Par} : ¬ (deallocReq P).own.Before (deallocReq P).own :=
+theorem dealloc_irrefl {P : Nat → Par} : ¬ (deallocReq Q P).own.Before (deallocReq Q P).own :=
   WarpRequest.Before.irrefl _
 
 include hpre hX in
 /-- This kernel's history: nothing, its allocation, or its allocation then release. -/
 theorem history_shape : X.tmemHistory 0 = [] ∨
-    (∃ col, X.tmemHistory 0 = [allocReq L.sharedBase col]) ∨
-    ∃ col, X.tmemHistory 0 = [allocReq L.sharedBase col, deallocReq P] := by
+    (∃ col, X.tmemHistory 0 = [allocReq Q L.sharedBase col]) ∨
+    ∃ col, X.tmemHistory 0 = [allocReq Q L.sharedBase col, deallocReq Q P] := by
   have hord := (hX.object.tmemOrdered hX.tmemPair 0)
-  have hmem : ∀ x ∈ X.tmemHistory 0, (∃ col, x = allocReq L.sharedBase col) ∨ x = deallocReq P :=
+  have hmem : ∀ x ∈ X.tmemHistory 0,
+      (∃ col, x = allocReq Q L.sharedBase col) ∨ x = deallocReq Q P :=
     fun x hx => (rec_shape hpre hX hW hx).2
-  have hda : deallocReq P ∈ X.tmemHistory 0 →
-      ∃ col, allocReq L.sharedBase col ∈ X.tmemHistory 0 := fun hd =>
+  have hda : deallocReq Q P ∈ X.tmemHistory 0 →
+      ∃ col, allocReq Q L.sharedBase col ∈ X.tmemHistory 0 := fun hd =>
     covered0_alloc hpre hX hW (dealloc_rec_covered hpre hX hW hd)
   generalize hl : X.tmemHistory 0 = l at hord hmem hda
   rcases l with _ | ⟨x, rest⟩
   · exact .inl rfl
   · right
     obtain ⟨hx, hrest⟩ := List.pairwise_cons.mp hord
-    obtain ⟨col, rfl⟩ : ∃ col, x = allocReq L.sharedBase col := by
+    obtain ⟨col, rfl⟩ : ∃ col, x = allocReq Q L.sharedBase col := by
       rcases hmem x (by simp) with h | rfl
       · exact h
       · exfalso
@@ -300,7 +302,7 @@ theorem history_shape : X.tmemHistory 0 = [] ∨
         · exact dealloc_not_before ((hx _ h) rfl rfl)
     rcases rest with _ | ⟨y, rest⟩
     · exact .inl ⟨col, rfl⟩
-    · have hy : y = deallocReq P := by
+    · have hy : y = deallocReq Q P := by
         rcases hmem y (by simp) with ⟨c, rfl⟩ | h
         · exact (allocReq_first _ ((hx _ List.mem_cons_self) rfl rfl)).elim
         · exact h
@@ -316,8 +318,8 @@ theorem history_shape : X.tmemHistory 0 = [] ∨
 
 include hpre hX in
 /-- The history records at most one allocation. -/
-theorem alloc_unique {c c' : Nat} (h : allocReq L.sharedBase c ∈ X.tmemHistory 0)
-    (h' : allocReq L.sharedBase c' ∈ X.tmemHistory 0) : c = c' := by
+theorem alloc_unique {c c' : Nat} (h : allocReq Q L.sharedBase c ∈ X.tmemHistory 0)
+    (h' : allocReq Q L.sharedBase c' ∈ X.tmemHistory 0) : c = c' := by
   rcases history_shape hpre hX hW with hh | ⟨col, hh⟩ | ⟨col, hh⟩ <;> rw [hh] at h h' <;>
     simp [allocReq, deallocReq] at h h' <;> omega
 

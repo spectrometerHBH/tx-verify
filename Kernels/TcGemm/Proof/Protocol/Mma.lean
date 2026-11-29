@@ -113,12 +113,13 @@ theorem commitSpec_target_zero {S : Nat} :
   TcCommit.target_unicast rfl
 
 
-variable {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 
 section
 variable (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem0 X)
-  (hW : Wit A B D L.sharedBase X P m u)
+  (hW : Wit Q A B D L.sharedBase X P m u)
 include hpre hX hW
 
 omit hpre hX hW in
@@ -152,7 +153,7 @@ theorem mma_access {e : EvId} {cell : TcMma.Cell} (h : X.MmaAccess e cell) :
 theorem bar1_all {g : Nat} (hg : g < 128) (hm : ldIdx g (P g) + 12 < m g) {h : Nat}
     (hh : h < 128) : ldIdx h (P h) + 11 < m h := by
   have := hW.length g hg
-  have bg : X.IsBarrier (g, ldIdx g (P g) + 11) 0 none Flow.bar_1 := by
+  have bg : X.IsBarrier (g, ldIdx g (P g) + 11) 0 none Q.bar1 := by
     show X.get _ = _
     rw [hW.get_of_lt hg (by omega), show ldIdx g (P g) + 11 = ldIdx g (P g) + 1 + 10 by omega,
       fullAt_post]
@@ -173,7 +174,7 @@ theorem access_allocated {e : EvId} {cell : TcMma.Cell} (hacc : Access L X e cel
   have hT := threads_eq hpre
   have hB := hpre.block
   have h0 : hd 0 = 9 := rfl
-  have he0 : (allocReq L.sharedBase (P 0).col).own.event L 0 = (0, 0) := by
+  have he0 : (allocReq Q L.sharedBase (P 0).col).own.event L 0 = (0, 0) := by
     simp [Tmem.Pair.WarpRequest.event, allocReq]
   rcases hacc with hm | ⟨jj, ta, vs, sh, ⟨pc, htl⟩, hjj, rfl⟩ | ⟨_, _, _, _, ⟨_, hst⟩, -⟩ |
     ⟨_, _, _, _, ⟨_, hcp⟩, -⟩ | ⟨_, ⟨_, hsh⟩, -⟩ | ⟨_, ⟨_, hsh⟩, -⟩

@@ -8,7 +8,7 @@ import Kernels.RmsNorm.Proof.Protocol.Sync
 import Lemmas.Flow.Scalars
 import Lemmas.Step.WarpShfl
 
-@[expose] public section
+public section
 
 /-! # The reductions
 
@@ -29,10 +29,10 @@ noncomputable section
 
 local notation "Prod" => [Assumptions.idealArith, Assumptions.exactApprox]
 
-variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+variable {Pcs : SitePcs} {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The lanes' values after the first `k` butterfly rounds. -/
-def bfk : Nat → (Nat → ℝ) → Nat → ℝ
+@[expose] def bfk : Nat → (Nat → ℝ) → Nat → ℝ
   | 0, V => V
   | k + 1, V => bf (bfOff k) (bfk k V)
 
@@ -53,10 +53,11 @@ theorem fmaSum_congr {v w : Nat → ℝ} {z : ℝ} :
     rw [fmaSum, fmaSum, fmaSum_congr (fun m hm => h m (by omega)), h n (by omega)]
 
 /-- The sum of squares of thread `g`'s inputs of row `i`, as computed. -/
-def ssqT (P : Params) (g i : Nat) : ℝ := fmaSum (xin P g i 1) 8 (fmaSum (xin P g i 0) 8 0)
+@[expose] def ssqT (P : Params) (g i : Nat) : ℝ :=
+  fmaSum (xin P g i 1) 8 (fmaSum (xin P g i 0) 8 0)
 
 /-- The lanes' sums of squares of warp `w` of CTA `c`. -/
-def lanesV (P : Params) (c i w : Nat) (l : Nat) : ℝ := ssqT P (256 * c + 32 * w + l) i
+@[expose] def lanesV (P : Params) (c i w : Nat) (l : Nat) : ℝ := ssqT P (256 * c + 32 * w + l) i
 
 theorem bfly_source {l : Nat} (hl : l < 32) {b : Nat} (hb : b < 32) :
     shflSource .bfly l b 31 = (l ^^^ b, true) := by
@@ -70,19 +71,19 @@ theorem bfly_source {l : Nat} (hl : l < 32) {b : Nat} (hb : b < 32) :
 theorem bfOff_lt (k : Nat) : bfOff k < 32 := by unfold bfOff; split <;> omega
 
 /-- The event of a shuffle site is a shuffle. -/
-theorem shfl_event {g : Nat} {d : D} {e : Event} (h : SiteEvent P g d e)
+theorem shfl_event {g : Nat} {d : D} {e : Event} (h : SiteEvent Pcs P g d e)
     (hs : d.site.isShfl = true) :
     ∃ pc m a b c recv ok, e = ⟨pc, .shfl m a b c recv ok⟩ := by
-  obtain ⟨t, o, hf⟩ := h
+  obtain ⟨m, o, hm, hf⟩ := h
   rcases hsd : d.site <;> simp only [hsd, Site.isShfl, Bool.false_eq_true] at hs <;>
-    simp only [siteTmpl, hsd, Fires] at hf <;> obtain ⟨recv, ok, rfl, -⟩ := hf <;>
-    exact ⟨_, _, _, _, _, _, _, rfl⟩
+    simp only [SiteTmpl, hsd] at hm <;> obtain ⟨_, rfl⟩ := hm <;>
+    obtain ⟨recv, ok, rfl, -⟩ := hf <;> exact ⟨_, _, _, _, _, _, _, rfl⟩
 
 /-- The sum of warp `w` of CTA `c` in row `i`. -/
-def warpW (P : Params) (c i w : Nat) : ℝ := ∑ l ∈ range 32, lanesV P c i w l
+@[expose] def warpW (P : Params) (c i w : Nat) : ℝ := ∑ l ∈ range 32, lanesV P c i w l
 
 /-- The operands of warp 0's butterfly: the warp sums in lanes `0..7`, `0` in the others. -/
-def warpU (P : Params) (c i l : Nat) : ℝ := if l < 8 then warpW P c i l else 0
+@[expose] def warpU (P : Params) (c i l : Nat) : ℝ := if l < 8 then warpW P c i l else 0
 
 /-- **The warp sums of a CTA add up to the row's sum of squares.** -/
 theorem total_eq (P : Params) (c i : Nat) :
@@ -105,11 +106,12 @@ theorem total_eq (P : Params) (c i : Nat) :
     sum_range_mul (fun j => xe P (c + 152 * i) (2048 + j) ^ 2) 8 256,
     show (4096 : Nat) = 256 * 8 + 2048 from rfl, sum_range_add]
 
-variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts P L X)
+variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts Pcs P L X)
 include hpre hX ht
 
 /-- **A state past a row's loads holds its sum of squares.** -/
-theorem ssq_eq {g k : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e) (hA : At P L X g k d e)
+theorem ssq_eq {g k : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e)
+    (hA : At Pcs P L X g k d e)
     (hr : d.site.inRow = true) (hp : 16 ≤ d.pos g) : ssqV d = fl (ssqT P g d.i) := by
   unfold ssqV ssqT
   rw [xb_eq hpre hX ht he hA hr hp, xa_eq hpre hX ht he hA hr (by omega)]
@@ -120,10 +122,10 @@ theorem ssq_eq {g k : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e) (hA 
 same row. -/
 theorem round_source {z k1 : Nat} {d1 : D} {pc : Nat} {m : ShflMode} {a : Value} {b c : Nat}
     {recv : Value} {ok : Bool} (he : X.get (z, k1) = some ⟨pc, .shfl m a b c recv ok⟩)
-    (hA : At P L X z k1 d1 ⟨pc, .shfl m a b c recv ok⟩) (hs : d1.site.isShfl = true)
+    (hA : At Pcs P L X z k1 d1 ⟨pc, .shfl m a b c recv ok⟩) (hs : d1.site.isShfl = true)
     (hq : d1.site ≠ .shfl0) :
     ∃ ks ds pcs bs cs rs os, X.get (srcLane m z b c, ks) = some ⟨pcs, .shfl m recv bs cs rs os⟩ ∧
-      At P L X (srcLane m z b c) ks ds ⟨pcs, .shfl m recv bs cs rs os⟩ ∧ ds.site = d1.site ∧
+      At Pcs P L X (srcLane m z b c) ks ds ⟨pcs, .shfl m recv bs cs rs os⟩ ∧ ds.site = d1.site ∧
       ds.i = d1.i := by
   obtain ⟨ks, ds, pcs, bs, cs, rs, os, hes, hAs, hsc⟩ := shfl_source hpre hX ht he hA
   obtain ⟨h1, h2, -⟩ := srcLane_warp m z b c
@@ -133,7 +135,7 @@ theorem round_source {z k1 : Nat} {d1 : D} {pc : Nat} {m : ShflMode} {a : Value}
 /-- **The values a lane received in its warp's butterfly**: round `k` brings the round's value of
 the partner lane. -/
 theorem ra_eq : ∀ k < 5, ∀ {z kz : Nat} {dz : D} {e : Event}, X.get (z, kz) = some e →
-    At P L X z kz dz e → dz.site.inRow = true → 24 + k < dz.pos z →
+    At Pcs P L X z kz dz e → dz.site.inRow = true → 24 + k < dz.pos z →
     valFloat .f32 (dz.ra k) =
       .ok (bfk k (lanesV P (z / 256) dz.i (z % 256 / 32)) (z % 256 % 32 ^^^ bfOff k)) := by
   intro k
@@ -145,7 +147,7 @@ theorem ra_eq : ∀ k < 5, ∀ {z kz : Nat} {dz : D} {e : Event}, X.get (z, kz) 
   have hlt := pos_lt hA.inv hr
   rw [hA.data.ra hr k hk5 hp, List.getElem?_take,
     ite_eq_left_iff.mpr (fun h' => absurd (by omega) h')]
-  obtain ⟨d1, e1, he1, hA1, hi1, hp1, hr1⟩ := row_state hpre hX ht he hub (i := dz.i) (q := 24 + k)
+  obtain ⟨d1, e1, he1, hA1, hi1, hp1, hr1⟩ := row_state hX ht he hub (i := dz.i) (q := 24 + k)
     (by omega) (.inl (by omega))
   have hs1 := bfa_of_pos hA1.inv hr1 hk5 hp1
   obtain ⟨pc, m, a, b, c, recv, ok, rfl⟩ := shfl_event hA1.event (by simp [hs1, Site.isShfl])
@@ -185,7 +187,7 @@ theorem ra_eq : ∀ k < 5, ∀ {z kz : Nat} {dz : D} {e : Event}, X.get (z, kz) 
 
 /-- **Lane `0` of a warp stores the warp's sum.** -/
 theorem warp_sum {x kx : Nat} {dx : D} {e : Event} (he : X.get (x, kx) = some e)
-    (hA : At P L X x kx dx e) (hs : dx.site = .stws) :
+    (hA : At Pcs P L X x kx dx e) (hs : dx.site = .stws) :
     bsumV (ssqV dx) dx.ra 5 = fl (warpW P (x / 256) dx.i (x % 256 / 32)) := by
   have hr : dx.site.inRow = true := by simp [hs, Site.inRow]
   have hl := hA.inv.stws hs
@@ -200,7 +202,8 @@ theorem warp_sum {x kx : Nat} {dx : D} {e : Event} (he : X.get (x, kx) = some e)
   rfl
 
 /-- **Warp 0's lanes hold the warp sums**: lane `l < 8` loaded warp `l`'s sum. -/
-theorem u_eq {y k : Nat} {d : D} {e : Event} (he : X.get (y, k) = some e) (hA : At P L X y k d e)
+theorem u_eq {y k : Nat} {d : D} {e : Event} (he : X.get (y, k) = some e)
+    (hA : At Pcs P L X y k d e)
     (hr : d.site.inRow = true) (h32 : y % 256 < 32) (hp : 30 + l0 y + l8 y ≤ d.pos y) :
     d.u = if y % 256 < 8 then fl (warpW P (y / 256) d.i (y % 256)) else b32 0 := by
   rw [hA.data.u hr h32 hp]
@@ -210,7 +213,7 @@ theorem u_eq {y k : Nat} {d : D} {e : Event} (he : X.get (y, k) = some e) (hA : 
     have hl8 : l8 y = 1 := by simp [l8, h8]
     have hlt := pos_lt hA.inv hr
     rw [List.getElem?_take, ite_eq_left_iff.mpr (fun h' => absurd (by omega) h')]
-    obtain ⟨d1, e1, he1, hA1, hi1, hp1, hr1⟩ := row_state hpre hX ht he hub (i := d.i)
+    obtain ⟨d1, e1, he1, hA1, hi1, hp1, hr1⟩ := row_state hX ht he hub (i := d.i)
       (q := 30 + l0 y) (by unfold rowLen p1; omega) (.inl (by omega))
     have hs1 := ldws_of_pos hA1.inv hr1 h8 hp1
     obtain ⟨pc, a, bs, rfl⟩ := rd_event hA1.event (by simp [hs1, Site.isLoad])
@@ -222,7 +225,8 @@ theorem u_eq {y k : Nat} {d : D} {e : Event} (he : X.get (y, k) = some e) (hA : 
   · rfl
 
 /-- A lane of warp 0 holds its operand of the second butterfly. -/
-theorem u_val {y k : Nat} {d : D} {e : Event} (he : X.get (y, k) = some e) (hA : At P L X y k d e)
+theorem u_val {y k : Nat} {d : D} {e : Event} (he : X.get (y, k) = some e)
+    (hA : At Pcs P L X y k d e)
     (hr : d.site.inRow = true) (h32 : y % 256 < 32) (hp : 30 + l0 y + l8 y ≤ d.pos y) :
     valFloat .f32 d.u = .ok (warpU P (y / 256) d.i (y % 256)) := by
   rw [u_eq hpre hX ht he hA hr h32 hp]
@@ -233,7 +237,7 @@ theorem u_val {y k : Nat} {d : D} {e : Event} (he : X.get (y, k) = some e) (hA :
 
 /-- **The values warp 0's lanes received in its butterfly.** -/
 theorem rb_eq : ∀ k < 5, ∀ {z kz : Nat} {dz : D} {e : Event}, X.get (z, kz) = some e →
-    At P L X z kz dz e → dz.site.inRow = true → z % 256 < 32 →
+    At Pcs P L X z kz dz e → dz.site.inRow = true → z % 256 < 32 →
     30 + l0 z + l8 z + k < dz.pos z →
     valFloat .f32 (dz.rb k) = .ok (bfk k (warpU P (z / 256) dz.i) (z % 256 ^^^ bfOff k)) := by
   intro k
@@ -245,7 +249,7 @@ theorem rb_eq : ∀ k < 5, ∀ {z kz : Nat} {dz : D} {e : Event}, X.get (z, kz) 
   have hlt := pos_lt hA.inv hr
   rw [hA.data.rb hr h32 k hk5 hp, List.getElem?_take,
     ite_eq_left_iff.mpr (fun h' => absurd (by omega) h')]
-  obtain ⟨d1, e1, he1, hA1, hi1, hp1, hr1⟩ := row_state hpre hX ht he hub (i := dz.i)
+  obtain ⟨d1, e1, he1, hA1, hi1, hp1, hr1⟩ := row_state hX ht he hub (i := dz.i)
     (q := 30 + l0 z + l8 z + k) (by omega) (.inl (by omega))
   have hs1 := bfb_of_pos hA1.inv hr1 h32 hk5 hp1
   obtain ⟨pc, m, a, b, c, recv, ok, rfl⟩ := shfl_event hA1.event (by simp [hs1, Site.isShfl])
@@ -288,7 +292,7 @@ theorem rb_eq : ∀ k < 5, ∀ {z kz : Nat} {dz : D} {e : Event}, X.get (z, kz) 
 
 /-- **Thread `0` stores the CTA's total**, the sum of its warps' sums. -/
 theorem cta_total {x kx : Nat} {dx : D} {e : Event} (he : X.get (x, kx) = some e)
-    (hA : At P L X x kx dx e) (hs : dx.site = .stts) :
+    (hA : At Pcs P L X x kx dx e) (hs : dx.site = .stts) :
     bsumV dx.u dx.rb 5 = fl (∑ w ∈ range 8, warpW P (x / 256) dx.i w) := by
   have hr : dx.site.inRow = true := by simp [hs, Site.inRow]
   have h0 := hA.inv.stts hs
@@ -307,14 +311,15 @@ theorem cta_total {x kx : Nat} {dx : D} {e : Event} (he : X.get (x, kx) = some e
   exact congrArg fl (sum_congr rfl fun w hw => by simp [warpU, mem_range.mp hw])
 
 /-- **A state past a row's load of the total holds the row's sum of squares.** -/
-theorem tt_eq {g k : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e) (hA : At P L X g k d e)
+theorem tt_eq {g k : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e)
+    (hA : At Pcs P L X g k d e)
     (hr : d.site.inRow = true) (hp : p1 g + 1 < d.pos g) :
     d.tt = fl (∑ m ∈ range 4096, xe P (row g d.i) m ^ 2) := by
   have hub := At.not_ub hX ht he hA
   have hk : k = rowBase g d.i + d.pos g := hA.index.trans (idx_of_row hr)
   have hlt := pos_lt hA.inv hr
   rw [hA.data.tt hr hp, List.getElem?_take, ite_eq_left_iff.mpr (fun h' => absurd (by omega) h')]
-  obtain ⟨d1, e1, he1, hA1, hi1, hp1, hr1⟩ := row_state hpre hX ht he hub (i := d.i)
+  obtain ⟨d1, e1, he1, hA1, hi1, hp1, hr1⟩ := row_state hX ht he hub (i := d.i)
     (q := p1 g + 1) (by unfold rowLen; omega) (.inl (by omega))
   have hs1 := ldts_of_pos hA1.inv hr1 hp1
   obtain ⟨pc, a, bs, rfl⟩ := rd_event hA1.event (by simp [hs1, Site.isLoad])

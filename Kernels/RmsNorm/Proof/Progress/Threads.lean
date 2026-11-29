@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.Interface
+public import Kernels.RmsNorm.Proof.Contracts
 public import Kernels.RmsNorm.Proof.Progress.Lanes
 import Kernels.RmsNorm.Proof.Protocol.Events
 import Kernels.RmsNorm.Proof.Protocol.Pos
@@ -9,7 +9,6 @@ import Kernels.RmsNorm.Proof.Protocol.Sync
 import Kernels.RmsNorm.Proof.Accesses
 import Kernels.RmsNorm.Proof.NoStop
 import Kernels.RmsNorm.Proof.Arrivals
-import Kernels.RmsNorm.Proof.NoBarArrive
 import Lemmas.Protocol.CountNth
 import Lemmas.Execution.NoAsync
 import Lemmas.Execution.ExecutionGrowth
@@ -43,7 +42,7 @@ noncomputable section
 
 local notation "Prod" => [Assumptions.idealArith, Assumptions.exactApprox]
 
-variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+variable {Pcs : SitePcs} {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 theorem wf_all : ∀ a ∈ Prod, ∀ Y, a.wf L mem0 Y := by
   intro a ha Y
@@ -54,30 +53,32 @@ theorem ext_wf (X : Execution) (g : Nat) : X.ExtWf Prod L mem0 g :=
   fun _ _ _ a ha => wf_all a ha _
 
 /-- The template of a site other than a shuffle performs no shuffle. -/
-theorem siteTmpl_not_shfl {g : Nat} {d : D} {t : TState} (hs : d.site.isShfl = false) :
-    (siteTmpl P g d t).isShfl = false := by
+theorem siteTmpl_not_shfl {g : Nat} {d : D} {m : Tmpl} (hs : d.site.isShfl = false)
+    (hm : SiteTmpl P g d m) : m.isShfl = false := by
   rcases hsd : d.site <;> simp only [hsd, Site.isShfl, Bool.true_eq_false] at hs <;>
-    simp [siteTmpl, hsd, Tmpl.isShfl]
+    simp only [SiteTmpl, hsd] at hm <;>
+    (first | subst hm | obtain ⟨_, rfl⟩ := hm) <;> rfl
 
 /-- The template of a site is neither an atomic read-modify-write nor a special-register read. -/
-theorem siteTmpl_plain {g : Nat} {d : D} {t : TState} :
-    (siteTmpl P g d t).isRmw = false ∧ (siteTmpl P g d t).SregBounded := by
-  rcases hsd : d.site <;> simp [siteTmpl, hsd, Tmpl.isRmw, Tmpl.SregBounded]
+theorem siteTmpl_plain {g : Nat} {d : D} {m : Tmpl} (hm : SiteTmpl P g d m) :
+    m.isRmw = false ∧ m.SregBounded := by
+  rcases hsd : d.site <;> simp only [SiteTmpl, hsd] at hm <;>
+    (first | subst hm | obtain ⟨_, rfl⟩ := hm) <;> simp [Tmpl.isRmw, Tmpl.SregBounded]
 
 /-- **A released pending thread steps.** -/
 theorem released_steps (hpre : Pre P L mem0) (hsafe : SafeGoal kernel Prod L mem0)
-    (hT : ∀ X, Consistent L kernel Prod mem0 X → ThreadFacts P L X)
+    (hT : ∀ X, Consistent L kernel Prod mem0 X → ThreadFacts Pcs P L X)
     (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g)
     (hrel : LastReleased L X g) :
     Descent.Steps L kernel Prod mem0 (Frame.Pending L) (rankOf P L) X g := by
   have hX := hmax.1
   have ht := hT X hX
   have hub : ¬ HasUb X := fun h => hsafe.2 X hX (.inl h)
-  have hn := noTma_of_consistent noTma hX
+  have hn := noTma_of_consistent ht.noTma hX
   obtain ⟨dg, hσ⟩ := pending_state hpre hX ht hp
   cases hs : dg.site.isShfl with
   | true =>
-    by_cases hlow : ∃ h, SameWarp L g h ∧ ¬ ∃ dh, stateAt P L X h (X.tr h).length = some (some dh) ∧
+    by_cases hlow : ∃ h, SameWarp L g h ∧ ¬ ∃ dh, stateAt P X h (X.tr h).length = some (some dh) ∧
         dh.site = dg.site ∧ (dg.site ≠ .shfl0 → dh.i = dg.i)
     · obtain ⟨h, hw, hne⟩ := hlow
       obtain ⟨hph, hr⟩ := lane_lower hpre hX ht hp hσ hs hw hne
@@ -86,23 +87,22 @@ theorem released_steps (hpre : Pre P L mem0) (hsafe : SafeGoal kernel Prod L mem
       exact .inl (shfl_batch hpre hX ht hub hp hσ hs hrel hlow)
   | false =>
     obtain ⟨t, hrun⟩ := Frame.run_some hX hub hp
-    obtain ⟨t1, hl, -, hout⟩ := ht.fire hp.1 hrun hσ
-    refine .inl (hn.next_extends hX hp.1 hrun hl hout (out_noTma noTma hout)
-      (siteTmpl_not_shfl hs) siteTmpl_plain.1 siteTmpl_plain.2 ?_
+    obtain ⟨t1, m, hl, -, hout, hm⟩ := ht.fire hp.1 hrun hσ
+    refine .inl (hn.next_extends hX hp.1 hrun hl hout (out_noTma ht.noTma hout)
+      (siteTmpl_not_shfl hs hm) (siteTmpl_plain hm).1 (siteTmpl_plain hm).2 ?_
       (fun _ _ _ hbar => ready_of_lastReleased hX hrel hbar) (ext_wf X g))
     intro id u c hb hnil
     have hidx := ht.index hp.1 le_rfl hσ
     rw [hnil] at hidx
     simp only [List.length_nil] at hidx
-    obtain ⟨t', o, hf⟩ : SiteEvent P g dg ⟨dg.site.pc, .bar id c⟩ := ⟨t1, some u, by
-      rw [hb]; exact ⟨rfl, rfl⟩⟩
-    obtain ⟨-, hs'⟩ := bar_site (P := P) (g := g) (d := dg) ⟨t', o, hf⟩
+    obtain ⟨-, hs'⟩ := bar_site (Pcs := Pcs) (P := P) (g := g) (d := dg)
+      ⟨m, some u, hm, by rw [hb]; exact ⟨rfl, rfl⟩⟩
     rcases hs' with ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ <;> simp [D.idx, h1, rowBase] at hidx <;> omega
 
 /-- The ranks of executions with the same traces agree. -/
 theorem rankOf_congr {X Y : Execution} (h : Y.tr = X.tr) (g : Nat) :
     rankOf P L Y g = rankOf P L X g := by
-  simp only [rankOf, stateAt, Frame.stateAt, h]
+  simp only [rankOf, stateAt, h]
 
 /-- The barrier counts of a thread blocked at an arrival, and of a state of its CTA without that
 arrival: the state has made less progress. -/
@@ -128,7 +128,7 @@ theorem lag_vt {g h : Nat} {dg dh : D} (hig : Inv P g dg) (hih : Inv P h dh)
 
 /-- **The descent step of a pending thread.** -/
 theorem thread_steps (hpre : Pre P L mem0) (hsafe : SafeGoal kernel Prod L mem0)
-    (hT : ∀ X, Consistent L kernel Prod mem0 X → ThreadFacts P L X)
+    (hT : ∀ X, Consistent L kernel Prod mem0 X → ThreadFacts Pcs P L X)
     (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g) :
     Descent.Steps L kernel Prod mem0 (Frame.Pending L) (rankOf P L) X g := by
   have hX := hmax.1
@@ -139,7 +139,7 @@ theorem thread_steps (hpre : Pre P L mem0) (hsafe : SafeGoal kernel Prod L mem0)
   · exact released_steps hpre hsafe hT hmax hp hrel
   simp only [LastReleased, not_forall, not_exists, not_and] at hrel
   obtain ⟨id, count, pc, hlen0, hbar, hnr⟩ := hrel
-  obtain ⟨hg, rfl, dl, hAl, hsl⟩ := bar_facts hpre hX ht hbar
+  obtain ⟨hg, rfl, dl, hAl, hsl⟩ := bar_facts hX ht hbar
   have hid : id < 2 := by rcases hsl with ⟨-, rfl⟩ | ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> omega
   set n := ((X.tr g).take ((X.tr g).length - 1)).countP (Execution.isBarId id) with hndef
   have htr : X.tr g = (X.tr g).take ((X.tr g).length - 1) ++ [⟨pc, .bar id none⟩] := by
@@ -173,12 +173,12 @@ theorem thread_steps (hpre : Pre P L mem0) (hsafe : SafeGoal kernel Prod L mem0)
       intro pcx hl
       have hx : X.get (h, (X.tr h).length - 1) = some ⟨pcx, .exit⟩ := by
         unfold Execution.get; rw [← List.getLast?_eq_getElem?]; exact hl
-      obtain ⟨R, hR, h0, h1, -⟩ := exit_counts hpre hX ht hx
+      obtain ⟨R, hR, h0, h1, -⟩ := exit_counts hX ht hx
       rw [hc] at hR
       have := hrows R hR
       rcases (by omega : id = 0 ∨ id = 1) with rfl | rfl <;>
         simp only [↓reduceIte, Nat.one_ne_zero] at this <;> omega
-    have hph : Frame.Pending L X h := ⟨hh, not_canceled hX, hex⟩
+    have hph : Frame.Pending L X h := ⟨hh, not_canceled hX ht, hex⟩
     obtain ⟨dh, hσh⟩ := pending_state hpre hX ht hph
     have hih := ht.inv hh hσh
     obtain ⟨eh0, eh1, -⟩ := end_counts ht hh hσh
@@ -193,18 +193,15 @@ theorem thread_steps (hpre : Pre P L mem0) (hsafe : SafeGoal kernel Prod L mem0)
         simp only [↓reduceIte, Nat.one_ne_zero] at this <;> omega
     have hx1 : dg.site = .exit → id = 1 := by
       intro hxg
-      obtain ⟨d1, hσ1⟩ := Frame.stateAt_live ht.tracked hg hσ (Nat.sub_le _ 1)
+      obtain ⟨d1, hσ1⟩ := stateAt_live (ht := ht.tracked) hg hσ (Nat.sub_le _ 1)
       have hd1 : d1 = dl := by
         have := hσ1.symm.trans hAl.state
         exact Option.some.inj (Option.some.inj this)
       subst hd1
-      have h := Frame.stateAt_succ (C := codes P L) (X := X) (g := g)
-        (k := (X.tr g).length - 1) hbar
+      have h := stateAt_succ (P := P) (X := X) (g := g) (k := (X.tr g).length - 1) hbar
       rw [Nat.sub_add_cancel hlen0, hσ1] at h
       have hn : next P g d1 ⟨pc, .bar id none⟩ = some (some dg) := by
-        have : Frame.stateAt (codes P L) X g (X.tr g).length = some (some dg) := hσ
-        rw [h] at this
-        exact this
+        rw [h] at hσ; exact hσ
       rcases hsl with ⟨h1, rfl⟩ | ⟨h1, rfl⟩ | ⟨h1, rfl⟩
       · simp only [next, h1] at hn
         split_ifs at hn <;> cases hn <;> simp at hxg
@@ -230,13 +227,14 @@ theorem thread_steps (hpre : Pre P L mem0) (hsafe : SafeGoal kernel Prod L mem0)
     simp only [beq_iff_eq] at hb
     subst hb
     cases m'
-    case arrive => exact (hX.noBarArrive Fact.out (h, j) _ _ _ hj).elim
+    case arrive => exact (hX.noBarArrive ht.noBarArrive (h, j) _ _ _ hj).elim
     have hbj : X.IsBarrier (h, j) id' c' pcj := hj
-    obtain ⟨-, rfl, -⟩ := bar_facts hpre hX ht hbj
+    obtain ⟨-, rfl, -⟩ := bar_facts hX ht hbj
     exact ⟨j, pcj, hbj, hcnt⟩
   have hid16 : id < 16 := by omega
   have hgb : g / L.block = g / 256 := by rw [hB]
   have hc : g / L.block < L.grid := cta_lt hpre hg
+  have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
   by_cases hpass : ∃ h j pcj, h / 256 = g / 256 ∧ h < L.threads ∧ X.IsBarrier (h, j) id none pcj ∧
       ((X.tr h).take j).countP (Execution.isBarId id) = n ∧ j + 1 < (X.tr h).length
   · -- generation `n` is released, and so is the blocked arrival
@@ -272,7 +270,7 @@ theorem thread_steps (hpre : Pre P L mem0) (hsafe : SafeGoal kernel Prod L mem0)
   have hP : NamedBar.Part L X (g / L.block) none id (Finset.range 8) := by
     refine ⟨fun e pce cnt he hec => ?_, fun y hyc _ j pcx hx => ?_⟩
     · obtain ⟨e1, e2⟩ := e
-      obtain ⟨-, hcnt, -⟩ := bar_facts hpre hX ht he
+      obtain ⟨-, hcnt, -⟩ := bar_facts hX ht he
       refine ⟨?_, hcnt⟩
       rw [Finset.mem_range]
       have := Nat.mod_lt e1 hb0
@@ -294,7 +292,8 @@ theorem thread_steps (hpre : Pre P L mem0) (hsafe : SafeGoal kernel Prod L mem0)
   have hkey := hkeys (g % L.block) (Nat.mod_lt _ hb0)
     (by rw [Finset.mem_range]; have := Nat.mod_lt g hb0; rw [hB] at this ⊢; omega)
   rw [hgc] at hkey
-  have hpY : Frame.Pending L Y g := ⟨hg, not_canceled hmaxY.1, by rw [hYX]; exact hp.2.2⟩
+  have hpY : Frame.Pending L Y g :=
+    ⟨hg, not_canceled hmaxY.1 (hT Y hmaxY.1), by rw [hYX]; exact hp.2.2⟩
   have hrelY : LastReleased L Y g := by
     intro _ _ _ _ _
     refine ⟨id + 16 * n, ?_, hdone⟩
@@ -306,10 +305,10 @@ theorem thread_steps (hpre : Pre P L mem0) (hsafe : SafeGoal kernel Prod L mem0)
   · exact .inr ⟨Y', o', hmax', hp', by rwa [rankOf_congr htrY] at hr'⟩
 
 /-- **Every maximal execution is complete.** -/
-theorem progress_goal (hpre : Pre P L mem0)
-    (hT : ∀ X, Consistent L kernel Prod mem0 X → ThreadFacts P L X)
+theorem progress_goal (hpre : Pre P L mem0) (hnoTma : kernel.NoTma)
+    (hT : ∀ X, Consistent L kernel Prod mem0 X → ThreadFacts Pcs P L X)
     (hsafe : SafeGoal kernel Prod L mem0) : ProgressGoal kernel Prod L mem0 :=
-  Descent.progress_of_threads noTma (rankOf P L) fun _ _ hmax hp =>
+  Descent.progress_of_threads hnoTma (rankOf P L) fun _ _ hmax hp =>
     thread_steps hpre hsafe hT hmax hp
 
 end

@@ -16,11 +16,12 @@ write reaches the inputs `A` and `B` (`no_write_inputA`, `no_write_inputB`). -/
 namespace PTX.Kernels.TcGemm.Proof
 open PTX PTX.Proof AsyncCopy
 noncomputable section
-variable {L : Launch} {A B D S : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D S : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 
 section
-variable (hW : Wit A B D S X P m u)
+variable (hW : Wit Q A B D S X P m u)
 include hW
 
 theorem Wit.memWrites {w : Ref} {dst : Acc} {bs : List Byte}
@@ -98,7 +99,7 @@ theorem Wit.copyB_writer {w : Ref} {dst : Acc} {bs : List Byte}
 end
 
 section
-variable (hpre : Pre L A B D a b mem0) (hW : Wit A B D S X P m u)
+variable (hpre : Pre L A B D a b mem0) (hW : Wit Q A B D S X P m u)
 include hpre hW
 
 theorem no_write_inputA {w : Ref} {dst : Acc} {bs : List Byte}

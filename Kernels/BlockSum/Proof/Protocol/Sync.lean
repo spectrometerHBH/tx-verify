@@ -1,10 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.BlockSum.Proof.Interface
+public import Kernels.BlockSum.Proof.Contracts
 public import Lemmas.Step.CtaBarNamed
 import Kernels.BlockSum.Proof.Protocol.Events
-import Kernels.BlockSum.Proof.NoBarArrive
 
 public section
 
@@ -25,7 +24,7 @@ noncomputable section
 
 local notation "Prod" => [Assumptions.idealAdd]
 
-variable {L : Launch} {A B : Nat} {x : Nat → ℝ} {mem0 : Mem0} {X : Execution}
+variable {P : SitePcs} {L : Launch} {A B : Nat} {x : Nat → ℝ} {mem0 : Mem0} {X : Execution}
 
 /-- The barrier's thread count, omitted, is the CTA's 8 warps. -/
 theorem target_none (hpre : Pre L A B x mem0) : target L.block none = .ok 8 := by
@@ -37,8 +36,8 @@ theorem warps_bound (hpre : Pre L A B x mem0) : ∀ w ∈ Finset.range 8, w < L.
   simpa using hw
 
 /-- No arrival on barrier `0` precedes a thread's barrier arrival. -/
-theorem barId_take_two (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
-    (ht : ThreadFacts A B L X) (g : Nat) :
+theorem barId_take_two (hX : Consistent L kernel Prod mem0 X)
+    (ht : ThreadFacts P A B L mem0 X) (g : Nat) :
     ((X.tr g).take 2).countP (Execution.isBarId 0) = 0 := by
   rw [List.countP_eq_zero]
   intro ev hm hbar
@@ -52,23 +51,24 @@ theorem barId_take_two (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod 
   cases kd <;> simp [Execution.isBarId] at hbar
   rename_i id cnt mode
   cases mode
-  case arrive => exact (hX.noBarArrive Fact.out (g, j) _ _ _ hj).elim
-  have := (bar_cases hpre hX ht (show X.IsBarrier (g, j) id cnt pc from hj)).1
+  case arrive => exact (hX.noBarArrive ht.noBarArrive (g, j) _ _ _ hj).elim
+  have := (bar_cases hX ht (show X.IsBarrier (g, j) id cnt pc from hj)).1
   omega
 
 /-- **The barrier's protocol**: every arrival on barrier `0` in a CTA's history is by one of its
 8 warps, for the whole CTA. -/
 theorem protocol (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
-    (ht : ThreadFacts A B L X) {c : Nat} (hc : c < L.grid) :
+    (ht : ThreadFacts P A B L mem0 X) {c : Nat} (hc : c < L.grid) :
     NamedBar.Protocol none (Finset.range 8) 0 (X.barriers c) := by
+  have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
   refine NamedBar.protocol_of_src hX (fun e pc cnt hbar hec => ?_) hc (by rw [hpre.block]; decide)
-  obtain ⟨-, -, hcnt, -⟩ := bar_cases hpre hX ht hbar
+  obtain ⟨-, -, hcnt, -⟩ := bar_cases hX ht hbar
   refine ⟨?_, hcnt⟩
   rw [Finset.mem_range, hpre.block]
   omega
 
 theorem protocol_prefix (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
-    (ht : ThreadFacts A B L X) {c : Nat} (hc : c < L.grid) (i : Nat) :
+    (ht : ThreadFacts P A B L mem0 X) {c : Nat} (hc : c < L.grid) (i : Nat) :
     NamedBar.Protocol none (Finset.range 8) 0 ((X.barriers c).take i) :=
   fun r hr => protocol hpre hX ht hc r (List.mem_of_mem_take hr)
 
@@ -77,7 +77,7 @@ theorem cta_lt (hpre : Pre L A B x mem0) {g : Nat} (hg : g < L.threads) : g / L.
   exact (Nat.div_lt_iff_lt_mul hb).mpr hg
 
 theorem prefixFor (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
-    (ht : ThreadFacts A B L X) {e : EvId} (he : e.1 < L.threads) :
+    (ht : ThreadFacts P A B L mem0 X) {e : EvId} (he : e.1 < L.threads) :
     NamedBar.PrefixFor L X none (Finset.range 8) 0 e := by
   intro index warp cnt lanes hr _
   have hproto := protocol hpre hX ht (cta_lt hpre he)
@@ -85,27 +85,29 @@ theorem prefixFor (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 
 
 /-- **A passed barrier released generation `0` of its CTA.** -/
 theorem released (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
-    (ht : ThreadFacts A B L X) {h pc : Nat} (hf : X.IsBarrier (h, 2) 0 none pc)
+    (ht : ThreadFacts P A B L mem0 X) {h pc : Nat} (hf : X.IsBarrier (h, 2) 0 none pc)
     (hpassed : 3 < (X.tr h).length) : Released L.block (X.barriers (h / L.block)) 0 0 := by
+  have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
   have hge := Frame.lt_of_get hX hf
   have hk := NamedBar.passed_key hX (n := 8) (by decide) (target_none hpre) hf
     (by simp only; omega) (prefixFor hpre hX ht hge) (Finset.card_range 8) (warps_bound hpre)
   obtain ⟨key, hkey, hdone⟩ := ctaBarDone_of_returned hX hf (by simp only; omega)
   have := CtaBarK.key_unique hX.ctaBar hkey hk
-  simp only [barId_take_two hpre hX ht h] at this
+  simp only [barId_take_two hX ht h] at this
   subst this
   exact hdone
 
 /-- **A reached arrival of a CTA whose generation `0` is released is recorded in it.** -/
 theorem key_of_released (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
-    (ht : ThreadFacts A B L X) {g pc : Nat} (he : X.IsBarrier (g, 2) 0 none pc)
+    (ht : ThreadFacts P A B L mem0 X) {g pc : Nat} (he : X.IsBarrier (g, 2) 0 none pc)
     (hd : Released L.block (X.barriers (g / L.block)) 0 0) :
     CtaBarK L X (g, 2) 0 ∧ CtaBarDone L X (g / L.block) 0 := by
+  have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
   have hge := Frame.lt_of_get hX he
   have hw : (g % L.block) / 32 ∈ Finset.range 8 := by
     rw [hpre.block, Finset.mem_range]; omega
   have hk := NamedBar.reached_key_of_release hX (n := 8) (by decide) (target_none hpre)
-    (p := Finset.range 8) (by decide) he hge hw (barId_take_two hpre hX ht g) hd
+    (p := Finset.range 8) (by decide) he hge hw (barId_take_two hX ht g) hd
     (fun i _ => protocol_prefix hpre hX ht (cta_lt hpre hge) (i + 1)) (Finset.card_range 8)
     (warps_bound hpre)
   exact ⟨hk, hd⟩
@@ -119,13 +121,14 @@ second event happens before. -/
 
 /-- **The barrier synchronizes the CTA.** -/
 theorem shared_sync (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
-    (ht : ThreadFacts A B L X) : SharedSync L X := by
+    (ht : ThreadFacts P A B L mem0 X) : SharedSync L X := by
+  have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
   intro r w k pc a bs hw hwc he hk
   have hr := Frame.lt_of_get hX he
   have hlen := len_of_get he
   simp only at hlen
   have hB := hpre.block
-  have hbr := bar_of_later hpre hX ht he (by intro _ _ h; cases h) (by omega)
+  have hbr := bar_of_later hX ht he (by intro _ _ h; cases h) (by omega)
   have hd := released hpre hX ht hbr (by omega)
   have hcw : w / L.block = r / L.block := by rw [hB]; exact hwc
   have hwr : (w / L.block) * L.block + w % L.block = w := by
@@ -135,7 +138,7 @@ theorem shared_sync (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem
   obtain ⟨pcw, hbw⟩ : ∃ pcw, X.IsBarrier (w, 2) 0 none pcw := by
     by_cases hex : ∃ j pcx, X.get (w, j) = some ⟨pcx, .exit⟩
     · obtain ⟨j, pcx, hx⟩ := hex
-      exact ⟨_, bar_of_exit hpre hX ht hx⟩
+      exact ⟨_, bar_of_exit hX ht hx⟩
     · push Not at hex
       rw [← hcw] at hd
       obtain ⟨e, pce, he1, hbe, -, -⟩ := NamedBar.released_member_key hX (n := 8) (by decide)
@@ -146,7 +149,7 @@ theorem shared_sync (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem
       simp only at he1
       rw [hwr] at he1
       subst he1
-      obtain ⟨rfl, -, -, -⟩ := bar_cases hpre hX ht hbe
+      obtain ⟨rfl, -, -, -⟩ := bar_cases hX ht hbe
       exact ⟨pce, hbe⟩
   have hlw := len_of_get hbw
   simp only at hlw
@@ -154,7 +157,7 @@ theorem shared_sync (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem
   exact NamedBar.reached_same_ordinal_baseCausality hX (n := 8) (by decide) (target_none hpre)
     (p := Finset.range 8) (by decide) ⟨hw, hr, hcw⟩ hbw hbr (by omega) hwp
     (prefixFor hpre hX ht hr)
-    (by rw [barId_take_two hpre hX ht w, barId_take_two hpre hX ht r])
+    (by rw [barId_take_two hX ht w, barId_take_two hX ht r])
     (fun i _ => protocol_prefix hpre hX ht (cta_lt hpre hr) (i + 1)) (Finset.card_range 8)
     (warps_bound hpre) (by omega) hk hlen
 

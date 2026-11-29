@@ -1,10 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.BlockSum.Proof.Interface
+public import Kernels.BlockSum.Proof.Contracts
 import Kernels.BlockSum.Proof.Protocol.Events
 import Kernels.BlockSum.Proof.Protocol.Sync
-import Kernels.BlockSum.Proof.Thread.Facts
 import Lemmas.Flow.Scalars
 import Lemmas.Kernel.Memory
 import Lemmas.Execution.NoAsync
@@ -30,7 +29,7 @@ noncomputable section
 
 local notation "Prod" => [Assumptions.idealAdd]
 
-variable {L : Launch} {A B : Nat} {x : Nat → ℝ} {mem0 : Mem0} {X : Execution}
+variable {P : SitePcs} {L : Launch} {A B : Nat} {x : Nat → ℝ} {mem0 : Mem0} {X : Execution}
 
 /-- The bytes of the `f32` value `y` as a read returns them. -/
 @[expose] def bytesOf (y : ℝ) : List (Option Byte) := (fl y).toBytes.map some
@@ -60,7 +59,7 @@ theorem noTma : kernel.NoTma := rfl
 
 /-- **The input load reads the launch content**: no write covers `A[g]`. -/
 theorem input_read (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
-    (ht : ThreadFacts A B L X) {g pc : Nat} {bs : List (Option Byte)}
+    (ht : ThreadFacts P A B L mem0 X) {g pc : Nat} {bs : List (Option Byte)}
     (he : X.get (g, 0) = some ⟨pc, .rd { loc := gl (A + 4 * g), size := 4 } bs⟩) :
     bs = bytesOf (x g) := by
   have hg := Frame.lt_of_get hX he
@@ -81,7 +80,7 @@ theorem input_read (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0
       ((noTma_of_consistent noTma hX).emptyAsync hX) hw
     · obtain ⟨pcw, hw⟩ := hw
       have hgw := Frame.lt_of_get hX hw
-      rcases write_cases hpre hX ht hw with ⟨-, rfl, -⟩ | ⟨-, -, rfl, -⟩
+      rcases write_cases hX ht hw with ⟨-, rfl, -⟩ | ⟨-, -, rfl, -⟩
       · simp [Acc.Covers, Loc.InRange, sh, gl, Loc.at] at hc
       · have hd := hpre.disjoint
         have hcw : w.1 / 256 < L.grid := by
@@ -89,7 +88,7 @@ theorem input_read (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0
         simp only [Acc.Covers, Loc.InRange, gl, Loc.at] at hc
         simp only [Launch.threads, hpre.block] at hg hd
         omega
-    · exact absurd hrmw (no_rmw hpre hX)
+    · exact absurd hrmw (no_rmw hX ht)
   · rw [List.getElem?_eq_none (by simp only at hlen; omega), List.getElem?_eq_none]
     simp only [bytesOf, List.length_map]
     rw [show (fl (x g)).toBytes.length = 4 from rfl]
@@ -97,16 +96,15 @@ theorem input_read (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0
 
 /-- A thread's first event is its input load, when it has one. -/
 theorem first_event (hX : Consistent L kernel Prod mem0 X)
-    (ht : ThreadFacts A B L X) {g : Nat} {e : Event} (he : X.get (g, 0) = some e) :
-    ∃ bs, e = ⟨Flow.load_0, .rd { loc := gl (A + 4 * g), size := 4 } bs⟩ := by
+    (ht : ThreadFacts P A B L mem0 X) {g : Nat} {e : Event} (he : X.get (g, 0) = some e) :
+    ∃ bs, e = ⟨P.load0, .rd { loc := gl (A + 4 * g), size := 4 } bs⟩ := by
   have hg := Frame.lt_of_get hX he
-  have hσ : stateAt A B L X g 0 = some (some { site := .input }) := Frame.stateAt_zero
-  exact ht.event hg he hσ
+  exact ht.event hg he (ht.stateAt_zero g)
 
 /-- **A thread's second event is the store of its input to its shared cell.** -/
 theorem shared_write (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
-    (ht : ThreadFacts A B L X) {g : Nat} (hg : g < L.threads) (hl : 1 < (X.tr g).length) :
-    X.get (g, 1) = some ⟨Flow.store_0,
+    (ht : ThreadFacts P A B L mem0 X) {g : Nat} (hg : g < L.threads) (hl : 1 < (X.tr g).length) :
+    X.get (g, 1) = some ⟨P.store0,
       .wr { loc := sh (g / 256) (L.sharedBase + 4 * (g % 256)), size := 4 }
         (fl (x g)).toBytes⟩ := by
   obtain ⟨e0, he0⟩ : ∃ e, X.get (g, 0) = some e :=
@@ -121,7 +119,7 @@ theorem shared_write (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod me
     obtain ⟨j, d, e', hj, hσj, hej, hbad⟩ := ht.dead hg hl.le hσ
     obtain rfl : j = 0 := by omega
     have hd : d = { site := .input } := by
-      have h0 : stateAt A B L X g 0 = some (some { site := .input }) := Frame.stateAt_zero
+      have h0 := ht.stateAt_zero g
       rw [h0] at hσj
       exact (Option.some.inj (Option.some.inj hσj)).symm
     subst hd
@@ -133,9 +131,8 @@ theorem shared_write (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod me
       rcases hb with ⟨-, hb⟩ | ⟨h, -⟩
       · exact hb _ (rebuild_bytesOf _) rfl
       · cases h
-  obtain ⟨-, d, hσ, hev, hk, hi⟩ := event_facts hpre hX ht he hub
-  obtain ⟨bs', h0, hv⟩ := ht.input hg hσ (by
-    intro hs; simp [D.idx, hs] at hk)
+  obtain ⟨-, d, hσ, hev, hk, hi⟩ := event_facts hX ht he hub
+  obtain ⟨bs', h0, hv⟩ := ht.input hg hσ (by intro hs; simp [D.idx, hs] at hk)
   rw [he0] at h0
   simp only [Option.some.injEq, Event.mk.injEq, Kind.rd.injEq, true_and] at h0
   rw [← h0, rebuild_bytesOf] at hv
@@ -150,24 +147,24 @@ theorem shared_write (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod me
   | out => simp only [D.idx] at hk; omega
 
 theorem access_shape (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
-    (ht : ThreadFacts A B L X) {e : EvId} {a : Acc} {w : Bool} (he : X.Access e a w) :
+    (ht : ThreadFacts P A B L mem0 X) {e : EvId} {a : Acc} {w : Bool} (he : X.Access e a w) :
     (∃ addr, a = { loc := ⟨.global, 0, addr⟩, size := 4 } ∧ addr % 4 = 0) ∨
     (∃ addr, a = { loc := ⟨.shared, e.1 / 256, addr⟩, size := 4 } ∧ addr % 4 = 0) := by
   have ha := hpre.alignA
   have hb := hpre.alignB
   have hs := hpre.sharedAlign
   rcases he with ⟨bs, ⟨pc, hr⟩, -⟩ | ⟨bs, ⟨pc, hw⟩, -⟩ | ⟨old, new, hrmw⟩
-  · rcases read_cases hpre hX ht hr with ⟨-, -, rfl⟩ | ⟨-, i, -, -, -, rfl⟩
+  · rcases read_cases hX ht hr with ⟨-, -, rfl⟩ | ⟨-, i, -, -, -, rfl⟩
     · exact .inl ⟨_, rfl, by omega⟩
     · exact .inr ⟨_, rfl, by omega⟩
-  · rcases write_cases hpre hX ht hw with ⟨-, rfl, -⟩ | ⟨-, -, rfl, -⟩
+  · rcases write_cases hX ht hw with ⟨-, rfl, -⟩ | ⟨-, -, rfl, -⟩
     · exact .inr ⟨_, rfl, by omega⟩
     · exact .inl ⟨_, rfl, by omega⟩
-  · exact absurd hrmw (no_rmw hpre hX)
+  · exact absurd hrmw (no_rmw hX ht)
 
 /-- **Two overlapping accesses have one footprint.** -/
 theorem overlapping_access_eq (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
-    (ht : ThreadFacts A B L X) {e f : EvId} {a b : Acc} {we wf : Bool} (he : X.Access e a we)
+    (ht : ThreadFacts P A B L mem0 X) {e f : EvId} {a b : Acc} {we wf : Bool} (he : X.Access e a we)
     (hf : X.Access f b wf) (hov : a.Overlap b) : a = b := by
   obtain ⟨l, ⟨hs1, hc1, hl1, hu1⟩, ⟨hs2, hc2, hl2, hu2⟩⟩ := hov
   rcases access_shape hpre hX ht he with ⟨p, rfl, hp⟩ | ⟨p, rfl, hp⟩ <;>
@@ -181,16 +178,16 @@ theorem overlapping_access_eq (hpre : Pre L A B x mem0) (hX : Consistent L kerne
     rw [hpq, hc]
 
 /-- **Two writes of one footprint are one event.** -/
-theorem writes_unique (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
-    (ht : ThreadFacts A B L X) {e f : EvId} {a : Acc} {bs cs : List Byte}
+theorem writes_unique (hX : Consistent L kernel Prod mem0 X)
+    (ht : ThreadFacts P A B L mem0 X) {e f : EvId} {a : Acc} {bs cs : List Byte}
     (he : X.Writes e a bs) (hf : X.Writes f a cs) : e = f := by
   obtain ⟨⟨g, k⟩, pc⟩ := (⟨e, he.choose⟩ : EvId × Nat)
   obtain ⟨pce, he⟩ := he
   obtain ⟨pcf, hf⟩ := hf
   have hge := Frame.lt_of_get hX he
   have hgf := Frame.lt_of_get hX hf
-  rcases write_cases hpre hX ht he with ⟨hk, ha, -⟩ | ⟨hz, hk, ha, -⟩ <;>
-    rcases write_cases hpre hX ht hf with ⟨hk', hb, -⟩ | ⟨hz', hk', hb, -⟩
+  rcases write_cases hX ht he with ⟨hk, ha, -⟩ | ⟨hz, hk, ha, -⟩ <;>
+    rcases write_cases hX ht hf with ⟨hk', hb, -⟩ | ⟨hz', hk', hb, -⟩
   · have hloc := congrArg Acc.loc (ha.symm.trans hb)
     simp only [sh, Loc.mk.injEq] at hloc
     exact Prod.ext (by omega) (by omega)
@@ -202,7 +199,7 @@ theorem writes_unique (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod m
 
 /-- **A read of the reduction loop returns its cell's input.** -/
 theorem shared_read (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
-    (ht : ThreadFacts A B L X) {r i k pc : Nat}
+    (ht : ThreadFacts P A B L mem0 X) {r i k pc : Nat}
     {bs : List (Option Byte)} (hi : i < 256) (hk : k = 3 + i)
     (he : X.get (r, k) = some ⟨pc,
       .rd { loc := sh (r / 256) (L.sharedBase + 4 * i), size := 4 } bs⟩) :
@@ -249,14 +246,14 @@ theorem shared_read (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem
           overlapping_access_eq hpre hX ht hA hB ⟨_, hcov, Acc.covers_at hj⟩
         have hAw : X.Writes w' a cs := ⟨pcw, hwr'⟩
         subst ha
-        have hwe := writes_unique hpre hX ht hAw hW
+        have hwe := writes_unique hX ht hAw hW
         subst hwe
         rw [hwr] at hwr'
         simp only [Option.some.injEq, Event.mk.injEq, Kind.wr.injEq, true_and] at hwr'
         rw [← hwr'.2] at hbyte
         have hfl : (fl (x w)).toBytes[j]? = some (fl (x w), j) := PTX.Proof.fl_byte _ hj
         simpa [wbyte, Loc.at, hfl] using hbyte
-      · exact absurd hrmw (no_rmw hpre hX)
+      · exact absurd hrmw (no_rmw hX ht)
   · rw [List.getElem?_eq_none (by simp only at hlen; omega), List.getElem?_eq_none]
     simp only [bytesOf, List.length_map]
     rw [show (fl (x w)).toBytes.length = 4 from rfl]

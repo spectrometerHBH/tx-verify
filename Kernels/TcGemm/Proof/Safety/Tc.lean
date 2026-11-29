@@ -24,10 +24,11 @@ its products (`no_instructionUnsafe`). -/
 namespace PTX.Kernels.TcGemm.Proof
 open PTX PTX.Proof PTX.Flow Tmem.Pair
 noncomputable section
-variable {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 variable (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem0 X)
-  (hW : Wit A B D L.sharedBase X P m u)
+  (hW : Wit Q A B D L.sharedBase X P m u)
 include hpre hX hW
 
 /-- **Every Tensor Memory read has a source**: every loaded word the MMA's result, and the MMA

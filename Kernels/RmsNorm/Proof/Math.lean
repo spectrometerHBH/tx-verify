@@ -5,7 +5,7 @@ public import Kernels.RmsNorm.Spec
 public import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-! # The kernel's arithmetic
 
@@ -21,20 +21,20 @@ open Finset
 noncomputable section
 
 /-- The chain `v (n-1)^2 + (... + (v 0^2 + z))` of fused multiply-adds. -/
-def fmaSum (v : Nat → ℝ) : Nat → ℝ → ℝ
+@[expose] def fmaSum (v : Nat → ℝ) : Nat → ℝ → ℝ
   | 0, z => z
   | n + 1, z => v n * v n + fmaSum v n z
 
 /-- `q` after adding the first `k` received values `r 0, ..., r (k-1)`. -/
-def bsum (q : ℝ) (r : Nat → ℝ) : Nat → ℝ
+@[expose] def bsum (q : ℝ) (r : Nat → ℝ) : Nat → ℝ
   | 0 => q
   | k + 1 => bsum q r k + r k
 
 /-- One butterfly round: a lane's value plus the value of the lane `l xor d`. -/
-def bf (d : Nat) (V : Nat → ℝ) (l : Nat) : ℝ := V l + V (l ^^^ d)
+@[expose] def bf (d : Nat) (V : Nat → ℝ) (l : Nat) : ℝ := V l + V (l ^^^ d)
 
 /-- The five rounds with offsets 16, 8, 4, 2, 1. -/
-def bfAll (V : Nat → ℝ) : Nat → ℝ := bf 1 (bf 2 (bf 4 (bf 8 (bf 16 V))))
+@[expose] def bfAll (V : Nat → ℝ) : Nat → ℝ := bf 1 (bf 2 (bf 4 (bf 8 (bf 16 V))))
 
 theorem fmaSum_eq (v : Nat → ℝ) (z : ℝ) : ∀ n, fmaSum v n z = z + ∑ m ∈ range n, v m ^ 2
   | 0 => by simp [fmaSum]

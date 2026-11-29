@@ -6,7 +6,6 @@ import Kernels.RmsNorm.Proof.Protocol.Pos
 import Kernels.RmsNorm.Proof.Protocol.Sync
 import Kernels.RmsNorm.Proof.Reduce
 import Lemmas.CtaBarrier.CtaBarrierIdentity
-import Kernels.RmsNorm.Proof.NoBarArrive
 
 public section
 
@@ -25,7 +24,7 @@ noncomputable section
 
 local notation "Prod" => [Assumptions.idealArith, Assumptions.exactApprox]
 
-variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+variable {Pcs : SitePcs} {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 theorem countP_isBar_split {l : List Event}
     (h : ∀ ev ∈ l, Execution.isBar ev = true →
@@ -45,11 +44,12 @@ theorem countP_isBar_split {l : List Event}
     rcases this with rfl | rfl <;> simp only [beq_self_eq_true, ↓reduceIte, Nat.reduceBEq,
       Bool.false_eq_true] <;> omega
 
-variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts P L X)
+variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts Pcs P L X)
 include hpre hX ht
 
+omit hpre in
 /-- **The arrivals before a state**: two on barrier `0` and one on barrier `1` per row. -/
-theorem countP_isBar {g k : Nat} {d : D} {e : Event} (hA : At P L X g k d e) :
+theorem countP_isBar {g k : Nat} {d : D} {e : Event} (hA : At Pcs P L X g k d e) :
     ((X.tr g).take k).countP Execution.isBar = d.bc0 + d.bc1 := by
   rw [countP_isBar_split, hA.bc0, hA.bc1]
   intro ev hm hb
@@ -63,22 +63,23 @@ theorem countP_isBar {g k : Nat} {d : D} {e : Event} (hA : At P L X g k d e) :
   cases kd <;> simp only [Execution.isBar, Bool.false_eq_true] at hb
   rename_i id c mode
   cases mode
-  case arrive => exact (hX.noBarArrive Fact.out (g, j) _ _ _ hj).elim
-  obtain ⟨-, -, _, -, hs⟩ := bar_facts hpre hX ht (show X.IsBarrier (g, j) id c pc from hj)
+  case arrive => exact (hX.noBarArrive ht.noBarArrive (g, j) _ _ _ hj).elim
+  obtain ⟨-, -, _, -, hs⟩ := bar_facts hX ht (show X.IsBarrier (g, j) id c pc from hj)
   rcases hs with ⟨-, rfl⟩ | ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> simp [Execution.isBarId]
 
+omit hpre in
 /-- The arrival number of a barrier site's arrival: `3 i`, `3 i + 1`, `3 i + 2` in row `i`. -/
 theorem bar_number {g k id pc : Nat} {c : Option Nat} (he : X.IsBarrier (g, k) id c pc) :
-    ∃ d, At P L X g k d ⟨pc, .bar id c⟩ ∧ c = none ∧ pc = d.site.pc ∧
+    ∃ d, At Pcs P L X g k d ⟨pc, .bar id c⟩ ∧ c = none ∧ pc = Pcs.pc d.site ∧
       ((d.site = .bar0 ∧ id = 0 ∧ ((X.tr g).take k).countP Execution.isBar = 3 * d.i) ∨
         (d.site = .bar1 ∧ id = 0 ∧ ((X.tr g).take k).countP Execution.isBar = 3 * d.i + 1) ∨
         (d.site = .bar2 ∧ id = 1 ∧ ((X.tr g).take k).countP Execution.isBar = 3 * d.i + 2)) := by
-  obtain ⟨-, hc, d, hA, hs⟩ := bar_facts hpre hX ht he
-  have hn := countP_isBar hpre hX ht hA
-  have hpc : pc = d.site.pc := by
-    obtain ⟨t, o, hf⟩ := hA.event
-    rcases hs with ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ <;> simp only [siteTmpl, h1, Fires] at hf <;>
-      rw [h1] <;> exact (Event.mk.inj hf.1).1
+  obtain ⟨-, hc, d, hA, hs⟩ := bar_facts hX ht he
+  have hn := countP_isBar hX ht hA
+  have hpc : pc = Pcs.pc d.site := by
+    obtain ⟨m, o, hm, hf⟩ := hA.event
+    rcases hs with ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ <;> simp only [SiteTmpl, h1] at hm <;>
+      obtain ⟨_, rfl⟩ := hm <;> rw [h1] at hf ⊢ <;> exact (Event.mk.inj hf.1).1
   refine ⟨d, hA, hc, hpc, ?_⟩
   rcases hs with ⟨h1, rfl⟩ | ⟨h1, rfl⟩ | ⟨h1, rfl⟩ <;> simp only [D.bc0, D.bc1, h1] at hn
   · exact .inl ⟨h1, rfl, by omega⟩
@@ -94,6 +95,7 @@ theorem bar_key {e : EvId} {key : Nat} (hk : CtaBarK L X e key) :
     List.mem_map.mpr ⟨(g, e), hm, rfl⟩
   obtain ⟨hprot, hw, hcount⟩ := prefixFor hpre hX ht hg (key % 16) index warp count lanes hr href
   subst count
+  have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
   have hk' := NamedBar.source_key hX (n := 8) (by decide) (target_none hpre) (cta_lt hpre hg) hr
     href hprot (Finset.card_range 8) (warps_bound hpre) hw
   have hu := CtaBarK.key_unique hX.ctaBar hk hk'

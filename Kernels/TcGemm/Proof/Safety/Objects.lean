@@ -15,7 +15,6 @@ import Kernels.TcGemm.Proof.Values
 import Kernels.TcGemm.Proof.MemoryFacts
 import Kernels.TcGemm.Proof.Safety.Tmem
 import Lemmas.Kernel.SharedLifetime
-import Lemmas.Flow.SpinsAtLoop
 
 public section
 
@@ -37,10 +36,11 @@ namespace PTX.Kernels.TcGemm.Proof
 open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
 noncomputable section
 
-variable {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 variable (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem0 X)
-  (hW : Wit A B D L.sharedBase X P m u)
+  (hW : Wit Q A B D L.sharedBase X P m u)
 include hpre hX hW
 
 /-- **Every mbarrier operand follows the initialization of its object**: thread 0's operations
@@ -49,7 +49,7 @@ by program order, and every other thread's polls of `bar1` by the history of `ba
 theorem no_mbarUninit : ¬ MbarUninit L X := by
   have h0 : hd 0 = 9 := rfl
   have get_init : ∀ k, (k = 2 ∨ k = 3) → k < m 0 →
-      X.get (0, k) = some (if k = 2 then init0E L.sharedBase else init1E L.sharedBase) :=
+      X.get (0, k) = some (if k = 2 then init0E Q L.sharedBase else init1E Q L.sharedBase) :=
     fun k hk hm => by
       have hl := hW.length 0 (by decide)
       obtain ⟨ev, he⟩ : ∃ ev, X.get (0, k) = some ev :=
@@ -120,14 +120,14 @@ theorem exit0_observations {j pc : Nat} (he : X.get (0, j) = some ⟨pc, .exit�
     (∃ ws, AsyncObserved X (0, 6) (.notify .copy) (0, hd 0 + 1 + (P 0).n0) true ws ∧
       AsyncObserved X (0, 7) (.notify .copy) (0, hd 0 + 1 + (P 0).n0) true ws) ∧
     ∃ ws, AsyncObserved X (0, hd 0 + 2 + (P 0).n0) .mmaDone (0, tl 0 (P 0) + (P 0).n1) true ws ∧
-      X.get (0, tl 0 (P 0) + (P 0).n1) = some (wait1E L.sharedBase true) := by
+      X.get (0, tl 0 (P 0) + (P 0).n1) = some (wait1E Q L.sharedBase true) := by
   have hm := (trace_full hX hW he).2.1
   rw [fullE_length] at hm
   have htl := tl_zero (P 0)
   have hld := ldIdx_eq (g := 0) (P 0)
-  have hw0 : X.get (0, hd 0 + 1 + (P 0).n0) = some (wait0E L.sharedBase true) := by
+  have hw0 : X.get (0, hd 0 + 1 + (P 0).n0) = some (wait0E Q L.sharedBase true) := by
     rw [hW.get_of_lt (by decide) (by simp at hm; omega), fullAt_w0t]
-  have hw1 : X.get (0, tl 0 (P 0) + (P 0).n1) = some (wait1E L.sharedBase true) := by
+  have hw1 : X.get (0, tl 0 (P 0) + (P 0).n1) = some (wait1E Q L.sharedBase true) := by
     rw [hW.get_of_lt (by decide) (by simp at hm; omega), fullAt_w1t]
   exact ⟨⟨.cta, wait_observes_copies hX hW hw0⟩, .cta, wait_observes_mma hpre hX hW hw1, hw1⟩
 
@@ -173,7 +173,7 @@ theorem copy_finished {copy : EvId} (hc : copy = (0, 6) ∨ copy = (0, 7))
   have hT := threads_eq hpre
   obtain ⟨pc, he, hlt, hxlen⟩ := exit0_of_exited hpre hX hW hx
   have htl := tl_zero (P 0)
-  have hw0 : X.get (0, hd 0 + 1 + (P 0).n0) = some (wait0E L.sharedBase true) := by
+  have hw0 : X.get (0, hd 0 + 1 + (P 0).n0) = some (wait0E Q L.sharedBase true) := by
     rw [hW.get_of_lt (by decide) (by omega), fullAt_w0t]
   obtain ⟨hA, hB⟩ := wait_observes_copies hX hW hw0
   have ho : AsyncObserved X copy (.notify .copy) (0, hd 0 + 1 + (P 0).n0) true .cta := by
@@ -195,12 +195,12 @@ theorem mma_finished (hx : CtaExited L X 0) :
   have hT := threads_eq hpre
   obtain ⟨pc, he, hlt, hxlen⟩ := exit0_of_exited hpre hX hW hx
   have htl := tl_zero (P 0)
-  have hwget : X.get (0, tl 0 (P 0) + (P 0).n1) = some (wait1E L.sharedBase true) := by
+  have hwget : X.get (0, tl 0 (P 0) + (P 0).n1) = some (wait1E Q L.sharedBase true) := by
     rw [hW.get_of_lt (by decide) (by omega), fullAt_w1t]
   have ho := wait_observes_mma hpre hX hW hwget
   have hguard : DepStep L kernel X (.thread (0, tl 0 (P 0) + (P 0).n1), true)
       (.thread (0, (X.tr 0).length - 1), false) :=
-    GuardSource.guard (.inl ⟨Flow.mbarWait_1, _, 0, true, .cta, hwget, spins (.inr rfl)⟩)
+    GuardSource.guard (.inl ⟨Q.wait1, _, 0, true, .cta, hwget, spins (.inr rfl)⟩)
       ⟨rfl, hlt, by simp only; omega⟩
   obtain ⟨hdone, hcb⟩ := CompletedBefore.of_observesMma hX.tcCommit ho (.single hguard)
   exact ⟨hdone, (0, (X.tr 0).length - 1), pc, by omega, Nat.zero_div _, he, hcb⟩
@@ -222,10 +222,10 @@ theorem tcNotify_finished (hx : CtaExited L X 0) :
   obtain ⟨a, z, r, t, phase, hra, hr, _, htz, htw, _, _, haz, _⟩ := hphase
   have htl := tl_zero (P 0)
   have hwget : X.get (0, tl 0 (P 0) + (P 0).n1) =
-      some ⟨Flow.mbarWait_1, .wait (bar1 L.sharedBase) 0 true true .cta⟩ := by
+      some ⟨Q.wait1, .wait (bar1 L.sharedBase) 0 true true .cta⟩ := by
     rw [hW.get_of_lt (by decide) (by omega), fullAt_w1t]; rfl
   exact CompletedBefore.of_before ⟨a, z, r, t, hra, hr, htz, htw, haz⟩
-    (.single (GuardSource.guard (.inl ⟨Flow.mbarWait_1, _, 0, true, .cta, hwget,
+    (.single (GuardSource.guard (.inl ⟨Q.wait1, _, 0, true, .cta, hwget,
       spins (.inr rfl)⟩) ⟨rfl, hlt, by simp only; omega⟩))
 
 /-- **Every shared-memory use completes in time**: every use is in CTA 0, its issuer's CTA, and

@@ -41,7 +41,8 @@ private theorem elementBytes_i8 (sa sb sat : Bool) (bs : List (Option Byte)) (ro
     List.head?_take]
 
 
-variable {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 
 /-- `mapM` of a function that always succeeds. -/
@@ -54,7 +55,7 @@ theorem mapM_some {α β : Type} (f : α → Option β) (g : α → β) :
 
 section
 variable (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem0 X)
-  (hW : Wit A B D L.sharedBase X P m u)
+  (hW : Wit Q A B D L.sharedBase X P m u)
 include hpre hX hW
 
 theorem copyA_source_byte {bs : List Byte}
@@ -133,7 +134,7 @@ omit hpre hX in
 /-- The kernel's MMA issue, at its trace position. -/
 theorem kernel_mma_issue (hm : hd 0 + 2 + (P 0).n0 < m 0) :
     X.MmaIssue (0, hd 0 + 2 + (P 0).n0) (P 0).c (mmaSpec L.sharedBase) false mmaMask :=
-  ⟨Flow.mma_0, by rw [hW.get_of_lt (by decide) hm, fullAt_mma]; rfl⟩
+  ⟨Q.mma, by rw [hW.get_of_lt (by decide) hm, fullAt_mma]; rfl⟩
 
 omit hpre in
 /-- Recorded operands have the full 128 x 32 and 8 x 32 byte arrays. -/
@@ -289,7 +290,7 @@ theorem mma_operands (hm : hd 0 + 2 + (P 0).n0 < m 0)
     | some values => exact ⟨values, rfl⟩
   obtain ⟨ab, bb⟩ := values
   have hissue := kernel_mma_issue hW hm
-  have hget : X.get (0, hd 0 + 1 + (P 0).n0) = some (wait0E L.sharedBase true) := by
+  have hget : X.get (0, hd 0 + 1 + (P 0).n0) = some (wait0E Q L.sharedBase true) := by
     rw [hW.get_of_lt (by decide) (by omega), fullAt_w0t]
   obtain ⟨hoA, hoB⟩ := wait_observes_copies hX hW hget
   have hscope : SameCta L 0 0 := by
@@ -323,7 +324,7 @@ theorem load_after_commit {e : EvId} {ta : Nat} {vals : List Value} {sh : TcShap
   obtain ⟨g, j⟩ := e
   obtain ⟨hg, hj, rfl, -⟩ := hW.tld hp
   have hld := ldIdx_eq (g := g) (P g)
-  have hw1 : X.get (g, tl g (P g) + (P g).n1) = some (wait1E L.sharedBase true) := by
+  have hw1 : X.get (g, tl g (P g) + (P g).n1) = some (wait1E Q L.sharedBase true) := by
     rw [hW.get_of_lt hg (by omega), fullAt_w1t]
   exact commit_exists hpre hX hW hw1
 
@@ -351,7 +352,7 @@ theorem dealloc_done :
     have hld := ldIdx_eq (g := 0) (P 0)
     have htl := tl_zero (P 0)
     have h0d := hdone 0 (by decide)
-    have hw : X.get (0, tl 0 (P 0) + (P 0).n1) = some (wait1E L.sharedBase true) := by
+    have hw : X.get (0, tl 0 (P 0) + (P 0).n1) = some (wait1E Q L.sharedBase true) := by
       rw [hW.get_of_lt (by decide) (by omega), fullAt_w1t]
     have ho := wait_observes_mma hpre hX hW hw
     set ws : MbarScope := .cta
@@ -368,7 +369,7 @@ theorem dealloc_done :
     obtain ⟨hh, hj, rfl, rfl, rfl⟩ := hW.tld htl
     have := hdone h hh
     have := ldIdx_eq (g := h) (P h); have := tl_ge (g := h) (P h)
-    refine ⟨fun _ => ⟨(h, ldIdx h (P h) + 1), ⟨Flow.tmemWait_0, ?_⟩, rfl, by simp,
+    refine ⟨fun _ => ⟨(h, ldIdx h (P h) + 1), ⟨Q.waitLd, ?_⟩, rfl, by simp,
       .inl (hbf h _ hh (by simp))⟩, fun ⟨_, _, _, _, hs⟩ => (hW.no_tst hs).elim,
       fun hta => ?_⟩
     · rw [hW.get_of_lt hh (by omega), show ldIdx h (P h) + 1 = ldIdx h (P h) + 1 + 0 from rfl,
@@ -393,7 +394,7 @@ theorem load_completions {e : EvId} {ta : Nat} {vals : List Value} {sh : TcShape
       X.async.mmaDone (0, hd 0 + 2 + (P 0).n0) = true := by
   have hc := load_after_commit hpre hX hW hl
   have htl := tl_zero (P 0)
-  have hw0 : X.get (0, hd 0 + 1 + (P 0).n0) = some (wait0E L.sharedBase true) := by
+  have hw0 : X.get (0, hd 0 + 1 + (P 0).n0) = some (wait0E Q L.sharedBase true) := by
     rw [hW.get_of_lt (by decide) (by omega), fullAt_w0t]
   obtain ⟨hA, hB⟩ := wait_observes_copies hX hW hw0
   obtain ⟨_, _, ⟨_, _, hnA, _⟩, _⟩ := hA.copy
@@ -403,7 +404,7 @@ theorem load_completions {e : EvId} {ta : Nat} {vals : List Value} {sh : TcShape
   obtain ⟨g, j⟩ := e
   obtain ⟨hg, hj, rfl, -⟩ := hW.tld hp
   have hld := ldIdx_eq (g := g) (P g)
-  have hw1 : X.get (g, tl g (P g) + (P g).n1) = some (wait1E L.sharedBase true) := by
+  have hw1 : X.get (g, tl g (P g) + (P g).n1) = some (wait1E Q L.sharedBase true) := by
     rw [hW.get_of_lt hg (by omega), fullAt_w1t]
   exact ⟨hnA, hnB, commit_observed_done hX.tcCommit (wait_observes_mma hpre hX hW hw1)⟩
 
@@ -473,7 +474,7 @@ theorem ld_source {g : Nat} (hg : g < 128) (hm : ldIdx g (P g) < m g) {j : Nat} 
   have hld := ldIdx_eq (g := g) (P g)
   have htl := tl_ge (g := g) (P g)
   have h0 : hd 0 = 9 := rfl
-  have hw1 : X.get (g, tl g (P g) + (P g).n1) = some (wait1E S true) := by
+  have hw1 : X.get (g, tl g (P g) + (P g).n1) = some (wait1E Q S true) := by
     rw [hW.get_of_lt hg (by omega), fullAt_w1t]
   have hcm := commit_exists hpre hX hW hw1
   have hcg := c_eq hpre hX hW hg (by omega)
@@ -489,7 +490,7 @@ theorem ld_source {g : Nat} (hg : g < 128) (hm : ldIdx g (P g) < m g) {j : Nat} 
   have hmm : hd 0 + 2 + (P 0).n0 < m 0 := by omega
   have hissue := kernel_mma_issue hW hmm
   have htld : X.TLd (g, ldIdx g (P g)) (taddr g (P g).c) (P g).vals .s32x32b :=
-    ⟨Flow.tmemLoad_0, by rw [hW.get_of_lt hg hm, fullAt_ld]; rfl⟩
+    ⟨Q.ld, by rw [hW.get_of_lt hg hm, fullAt_ld]; rfl⟩
   have hta1 : taddr g (P g).c / 2 ^ 16 + laneOf L g = g := by
     unfold taddr laneOf; rw [hB, hcg]; omega
   have hta2 : taddr g (P g).c % 2 ^ 16 = (P 0).col := by unfold taddr; rw [hcg]; omega
@@ -533,7 +534,7 @@ theorem ld_vals {g : Nat} (hg : g < 128) (hm : ldIdx g (P g) < m g) :
   have hcg := c_eq hpre hX hW hg
     (by have := ldIdx_eq (g := g) (P g); have := tl_ge (g := g) (P g); omega)
   have htld : X.TLd (g, ldIdx g (P g)) (taddr g (P g).c) (P g).vals .s32x32b :=
-    ⟨Flow.tmemLoad_0, by rw [hW.get_of_lt hg hm, fullAt_ld]; rfl⟩
+    ⟨Q.ld, by rw [hW.get_of_lt hg hm, fullAt_ld]; rfl⟩
   obtain ⟨hc, hs, hv⟩ := ld_source hpre hX hW hg hm hj
   obtain ⟨word, hw, hc⟩ := hX.tcRead.1 _ _ _ _ j _ _ _ htld hc hs hv
   rcases hc with ⟨-, rfl⟩ | ⟨hb, -⟩

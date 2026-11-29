@@ -10,11 +10,10 @@ import Kernels.RmsNorm.Proof.Values
 import Kernels.RmsNorm.Proof.Reduce
 import Kernels.RmsNorm.Proof.NoStop
 import Kernels.RmsNorm.Proof.Arrivals
-import Kernels.RmsNorm.Proof.NoBarArrive
 import Lemmas.Execution.NoAsync
 import Lemmas.Step.WarpShfl
 
-@[expose] public section
+public section
 
 /-! # The lanes of a warp at a shuffle
 
@@ -32,7 +31,7 @@ noncomputable section
 
 local notation "Prod" => [Assumptions.idealArith, Assumptions.exactApprox]
 
-variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+variable {Pcs : SitePcs} {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The last event of a thread, if a barrier arrival, is released. -/
 abbrev LastReleased (L : Launch) (X : Execution) (g : Nat) : Prop :=
@@ -40,23 +39,23 @@ abbrev LastReleased (L : Launch) (X : Execution) (g : Nat) : Prop :=
     ∃ key, CtaBarK L X (g, (X.tr g).length - 1) key ∧ CtaBarDone L X (g / L.block) key
 
 /-- The rank of a thread: the progress of its state, `0` if it has none. -/
-def rankOf (P : Params) (L : Launch) (X : Execution) (g : Nat) : Nat :=
-  match stateAt P L X g (X.tr g).length with
+@[expose] def rankOf (P : Params) (_L : Launch) (X : Execution) (g : Nat) : Nat :=
+  match stateAt P X g (X.tr g).length with
   | some (some d) => d.vt + 1
   | _ => 0
 
 /-- The mode of a shuffle site's shuffle. -/
-def shflMode : Site → ShflMode
+@[expose] def shflMode : Site → ShflMode
   | .shfl0 => .idx
   | _ => .bfly
 
 /-- The lane operand of a shuffle site's shuffle. -/
-def shflOff : Site → Nat
+@[expose] def shflOff : Site → Nat
   | .bfa k | .bfb k => bfOff k
   | _ => 0
 
 /-- The operand of a shuffle state's shuffle. -/
-def shflOp (g : Nat) (d : D) : Value :=
+@[expose] def shflOp (g : Nat) (d : D) : Value :=
   match d.site with
   | .shfl0 => b32 (g % 256 / 32)
   | .bfa k => bsumV (ssqV d) d.ra k
@@ -64,26 +63,28 @@ def shflOp (g : Nat) (d : D) : Value :=
   | _ => b32 0
 
 /-- **A shuffle state fires its shuffle** with every received value. -/
-theorem fires_shfl {g : Nat} {d : D} {t : TState} (hs : d.site.isShfl = true) (recv : Value)
-    (ok : Bool) : ∃ o, Fires d.site.pc (siteTmpl P g d t)
-      ⟨d.site.pc, .shfl (shflMode d.site) (shflOp g d) (shflOff d.site) 31 recv ok⟩ o := by
+theorem fires_shfl {g : Nat} {d : D} {m : Tmpl} (hs : d.site.isShfl = true)
+    (hm : SiteTmpl P g d m) (recv : Value) (ok : Bool) :
+    ∃ o, Fires (Pcs.pc d.site) m
+      ⟨Pcs.pc d.site, .shfl (shflMode d.site) (shflOp g d) (shflOff d.site) 31 recv ok⟩ o := by
   rcases hsd : d.site <;> simp only [hsd, Site.isShfl, Bool.false_eq_true] at hs <;>
-    simp only [siteTmpl, hsd, Fires, shflMode, shflOp, shflOff] <;>
+    simp only [SiteTmpl, hsd] at hm <;> obtain ⟨_, rfl⟩ := hm <;>
+    simp only [Fires, shflMode, shflOp, shflOff, hsd] <;>
     exact ⟨_, recv, ok, rfl, rfl⟩
 
-variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts P L X)
+variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts Pcs P L X)
 include hpre hX ht
 
 /-- **A pending thread is at a state of its machine.** -/
 theorem pending_state {g : Nat} (hp : Frame.Pending L X g) :
-    ∃ d, stateAt P L X g (X.tr g).length = some (some d) := by
+    ∃ d, stateAt P X g (X.tr g).length = some (some d) := by
   have hg := hp.1
-  cases hσ : stateAt P L X g (X.tr g).length with
+  cases hσ : stateAt P X g (X.tr g).length with
   | none =>
     exfalso
     obtain ⟨j, d, e, hj, hσj, hej, hn⟩ := ht.dead hg le_rfl hσ
     obtain ⟨h0, h1, h2⟩ := ht.counts hg hσj
-    have hA : At P L X g j d e := ⟨hσj, ht.event hg hej hσj,
+    have hA : At Pcs P L X g j d e := ⟨hσj, ht.event hg hej hσj,
       ht.index hg (len_of_get hej).le hσj, ht.inv hg hσj, ht.data hg hσj, h0, h1, h2⟩
     by_cases hx : d.site = .exit
     · obtain ⟨pcx, rfl⟩ := exit_site_of hA.event hx
@@ -100,19 +101,20 @@ theorem pending_state {g : Nat} (hp : Frame.Pending L X g) :
 omit hpre hX in
 /-- The counts of a thread's trace, at the state at its end. -/
 theorem end_counts {g : Nat} (hg : g < L.threads) {d : D}
-    (hσ : stateAt P L X g (X.tr g).length = some (some d)) :
+    (hσ : stateAt P X g (X.tr g).length = some (some d)) :
     (X.tr g).countP (Execution.isBarId 0) = d.bc0 ∧ (X.tr g).countP (Execution.isBarId 1) = d.bc1 ∧
       (X.tr g).countP Execution.isShfl = d.sc g := by
   have := ht.counts hg hσ
   rwa [List.take_length] at this
 
+omit hpre in
 /-- **An exited thread made the arrivals and shuffles of all rows of its CTA.** -/
 theorem exit_counts {x kx pc : Nat} (hx : X.get (x, kx) = some ⟨pc, .exit⟩) :
     ∃ R, P.Bt ≤ x / 256 + 152 * R ∧ (X.tr x).countP (Execution.isBarId 0) = 2 * R ∧
       (X.tr x).countP (Execution.isBarId 1) = R ∧
       (X.tr x).countP Execution.isShfl = 1 + 5 * (1 + w0 x) * R := by
   have hg := Frame.lt_of_get hX hx
-  obtain ⟨-, dx, hA⟩ := event_facts hpre hX ht hx (by intro _ _ h; cases h)
+  obtain ⟨-, dx, hA⟩ := event_facts hX ht hx (by intro _ _ h; cases h)
   have hxs := exit_site hA.event
   have hl := Execution.exit_last hX hg hx
   have htr : X.tr x = (X.tr x).take kx ++ [⟨pc, .exit⟩] := by
@@ -127,11 +129,11 @@ theorem exit_counts {x kx pc : Nat} (hx : X.get (x, kx) = some ⟨pc, .exit⟩) 
   · rw [hA.bc1]; simp [D.bc1, hxs, Execution.isBarId]
   · rw [hA.sc]; simp [D.sc, hxs, Execution.isShfl]
 
-omit hpre ht in
+omit hpre in
 theorem not_canceled {g : Nat} : ¬ ClcCanceled L X g := by
   rintro ⟨-, req, ho⟩
   obtain ⟨i, s, targets, -, ⟨pc, hi⟩, -⟩ := hX.clc.canceled_has_issue ho
-  cases noTma_of_consistent noTma hX _ _ _ hi
+  cases noTma_of_consistent ht.noTma hX _ _ _ hi
 
 omit hpre ht in
 /-- **No lane of a warp has made more shuffles than a pending lane.** -/
@@ -172,9 +174,9 @@ theorem shfl_lt_rows {g R : Nat} {d : D} (hi : Inv P g d) (hs : d.site.isShfl = 
 /-- **A lane of the warp of a thread at a shuffle site** is at that site of its row, or pending
 with less progress. -/
 theorem lane_lower {g h : Nat} {dg : D} (hp : Frame.Pending L X g)
-    (hσ : stateAt P L X g (X.tr g).length = some (some dg)) (hs : dg.site.isShfl = true)
+    (hσ : stateAt P X g (X.tr g).length = some (some dg)) (hs : dg.site.isShfl = true)
     (hw : SameWarp L g h)
-    (hne : ¬ ∃ dh, stateAt P L X h (X.tr h).length = some (some dh) ∧ dh.site = dg.site ∧
+    (hne : ¬ ∃ dh, stateAt P X h (X.tr h).length = some (some dh) ∧ dh.site = dg.site ∧
       (dg.site ≠ .shfl0 → dh.i = dg.i)) :
     Frame.Pending L X h ∧ rankOf P L X h < rankOf P L X g := by
   have hB := hpre.hyp.block
@@ -190,12 +192,12 @@ theorem lane_lower {g h : Nat} {dg : D} (hp : Frame.Pending L X g)
     intro pc hl
     have hx : X.get (h, (X.tr h).length - 1) = some ⟨pc, .exit⟩ := by
       unfold Execution.get; rw [← List.getLast?_eq_getElem?]; exact hl
-    obtain ⟨R, hR, -, -, hsc⟩ := exit_counts hpre hX ht hx
+    obtain ⟨R, hR, -, -, hsc⟩ := exit_counts hX ht hx
     rw [hc] at hR
     have := shfl_lt_rows hig hs hR
     rw [hw0] at hsc
     omega
-  have hph : Frame.Pending L X h := ⟨hh, not_canceled hX, hex⟩
+  have hph : Frame.Pending L X h := ⟨hh, not_canceled hX ht, hex⟩
   refine ⟨hph, ?_⟩
   obtain ⟨dh, hσh⟩ := pending_state hpre hX ht hph
   have hih := ht.inv hh hσh
@@ -221,26 +223,25 @@ theorem no_ub_at (hub : ¬ HasUb X) {g k : Nat} {e : Event} (he : X.get (g, k) =
 omit hpre hX in
 /-- A thread at a state at its end has not exited. -/
 theorem last_not_exit {x : Nat} (hx : x < L.threads) {dx : D}
-    (hσ : stateAt P L X x (X.tr x).length = some (some dx)) (hl : 0 < (X.tr x).length) :
+    (hσ : stateAt P X x (X.tr x).length = some (some dx)) (hl : 0 < (X.tr x).length) :
     ∀ pc, X.get (x, (X.tr x).length - 1) ≠ some ⟨pc, .exit⟩ := by
   intro pc he
-  obtain ⟨d1, hσ1⟩ := Frame.stateAt_live ht.tracked hx hσ (Nat.sub_le _ 1)
+  obtain ⟨d1, hσ1⟩ := stateAt_live (ht := ht.tracked) hx hσ (Nat.sub_le _ 1)
   have hs := exit_site (ht.event hx he hσ1)
-  have h := Frame.stateAt_succ (C := codes P L) (X := X) (g := x) (k := (X.tr x).length - 1) he
+  have h := stateAt_succ (P := P) (X := X) (g := x) (k := (X.tr x).length - 1) he
   rw [Nat.sub_add_cancel hl, hσ1] at h
   have hn : next P x d1 ⟨pc, .exit⟩ = none := by simp [next, hs]
-  have h2 : stateAt P L X x (X.tr x).length = none := by
-    show Frame.stateAt (codes P L) X x _ = none
-    rw [h]
-    exact hn
+  have h2 : stateAt P X x (X.tr x).length = none := by
+    rw [h]; exact hn
   rw [hσ] at h2
   cases h2
 
+omit hpre in
 /-- **The first barrier of a lane at warp 0's first round**: the lane arrived on barrier `0`
 for the row, its arrival number `2 i`, at its last event or, for lanes `0..7`, before its load of a
 warp sum. -/
 theorem bfb0_bar (hub : ¬ HasUb X) {x : Nat} (hx : x < L.threads) {dx : D}
-    (hσ : stateAt P L X x (X.tr x).length = some (some dx)) (hs : dx.site = .bfb 0) :
+    (hσ : stateAt P X x (X.tr x).length = some (some dx)) (hs : dx.site = .bfb 0) :
     ∃ pc, X.get (x, rowBase x dx.i + (29 + l0 x)) = some ⟨pc, .bar 0 none⟩ ∧
       ((X.tr x).take (rowBase x dx.i + (29 + l0 x))).countP (Execution.isBarId 0) = 2 * dx.i ∧
       (X.tr x).length = rowBase x dx.i + (29 + l0 x) + 1 + l8 x := by
@@ -262,11 +263,12 @@ theorem bfb0_bar (hub : ¬ HasUb X) {x : Nat} (hx : x < L.threads) {dx : D}
     · refine .inr ⟨h, fun pc hpc => ?_⟩
       subst hpc
       exact last_not_exit ht hx hσ (by omega) pc he
-  obtain ⟨d', e', he', hA', hi', hp', hr'⟩ := row_state hpre hX ht he (no_ub_at hub he)
+  obtain ⟨d', e', he', hA', hi', hp', hr'⟩ := row_state hX ht he (no_ub_at hub he)
     (by unfold rowLen p1; omega) hk
   have hs' := bar0_of_pos hA'.inv hp'
-  obtain ⟨t, o, hf⟩ := hA'.event
-  simp only [siteTmpl, hs', Fires] at hf
+  obtain ⟨m, o, hm, hf⟩ := hA'.event
+  simp only [SiteTmpl, hs'] at hm
+  obtain ⟨_, rfl⟩ := hm
   obtain ⟨rfl, -⟩ := hf
   refine ⟨_, he', ?_, hlen⟩
   rw [hA'.bc0]
@@ -275,10 +277,10 @@ theorem bfb0_bar (hub : ¬ HasUb X) {x : Nat} (hx : x < L.threads) {dx : D}
 /-- **The generation of warp 0's first barrier of a row is released** when a lane at the row's
 first round of warp 0's butterfly is released. -/
 theorem gen_released (hub : ¬ HasUb X) {g : Nat} (hg : g < L.threads) {dg : D}
-    (hσ : stateAt P L X g (X.tr g).length = some (some dg)) (hs : dg.site = .bfb 0)
+    (hσ : stateAt P X g (X.tr g).length = some (some dg)) (hs : dg.site = .bfb 0)
     (hrel : LastReleased L X g) :
     CtaBarrier.Released L.block (X.barriers (g / L.block)) 0 (2 * dg.i) := by
-  obtain ⟨pc, hb, hcnt, hlen⟩ := bfb0_bar hpre hX ht hub hg hσ hs
+  obtain ⟨pc, hb, hcnt, hlen⟩ := bfb0_bar hX ht hub hg hσ hs
   have hl8 := l8_le g
   have hbar : X.IsBarrier (g, rowBase g dg.i + (29 + l0 g)) 0 none pc := hb
   rcases (by omega : l8 g = 1 ∨ l8 g = 0) with h8 | h8
@@ -297,18 +299,18 @@ theorem gen_released (hub : ¬ HasUb X) {g : Nat} (hg : g < L.threads) {dg : D}
 
 /-- **A lane's arrival on warp 0's first barrier of a row is released** once its generation is. -/
 theorem lane_bar_released (hub : ¬ HasUb X) {x : Nat} (hx : x < L.threads) {dx : D}
-    (hσ : stateAt P L X x (X.tr x).length = some (some dx)) (hs : dx.site = .bfb 0)
+    (hσ : stateAt P X x (X.tr x).length = some (some dx)) (hs : dx.site = .bfb 0)
     (hgen : CtaBarrier.Released L.block (X.barriers (x / L.block)) 0 (2 * dx.i)) :
     LastReleased L X x := by
   intro id count pc hl hbar
-  obtain ⟨pc', hb, hcnt, hlen⟩ := bfb0_bar hpre hX ht hub hx hσ hs
+  obtain ⟨pc', hb, hcnt, hlen⟩ := bfb0_bar hX ht hub hx hσ hs
   have hl8 := l8_le x
   have hp : rowBase x dx.i + (29 + l0 x) = (X.tr x).length - 1 := by
     rcases (by omega : l8 x = 1 ∨ l8 x = 0) with h8 | h8
     · exfalso
       have h8' : x % 256 < 8 := by
         by_contra h; simp [l8, h] at h8
-      obtain ⟨d1, e1, he1, hA1, -, hp1, hr1⟩ := row_state hpre hX ht hbar (no_ub_at hub hbar)
+      obtain ⟨d1, e1, he1, hA1, -, hp1, hr1⟩ := row_state hX ht hbar (no_ub_at hub hbar)
         (i := dx.i) (q := 30 + l0 x) (by unfold rowLen p1; omega) (.inr ⟨by omega, by
           intro _ h; cases h⟩)
       have hs1 := ldws_of_pos hA1.inv hr1 h8' hp1
@@ -326,6 +328,7 @@ theorem lane_bar_released (hub : ¬ HasUb X) {x : Nat} (hx : x < L.threads) {dx 
   have hB := hpre.hyp.block
   refine ⟨0 + 16 * (2 * dx.i), ?_, ?_⟩
   · rw [hp] at hcnt
+    have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
     exact NamedBar.reached_key_of_release hX (n := 8) (by decide) (target_none hpre)
       (p := Finset.range 8) (by decide) hbar' hx (by rw [hB, Finset.mem_range]; omega) hcnt hgen
       (fun i _ => protocol_prefix hpre hX ht (cta_lt hpre hx) 0 (i + 1)) (Finset.card_range 8)
@@ -337,18 +340,16 @@ theorem lane_bar_released (hub : ¬ HasUb X) {x : Nat} (hx : x < L.threads) {dx 
 omit hpre hX in
 /-- **A state after a barrier arrival** is the next site of a barrier site. -/
 theorem after_bar {x : Nat} (hx : x < L.threads) {dx : D}
-    (hσ : stateAt P L X x (X.tr x).length = some (some dx)) (hl : 0 < (X.tr x).length)
+    (hσ : stateAt P X x (X.tr x).length = some (some dx)) (hl : 0 < (X.tr x).length)
     {id pc : Nat} {c : Option Nat} (hb : X.IsBarrier (x, (X.tr x).length - 1) id c pc) :
     dx.site = .bar1 ∨ dx.site = .ldws ∨ dx.site = .bfb 0 ∨ dx.site = .ldts ∨ dx.site = .ldxa ∨
       dx.site = .exit := by
-  obtain ⟨d1, hσ1⟩ := Frame.stateAt_live ht.tracked hx hσ (Nat.sub_le _ 1)
+  obtain ⟨d1, hσ1⟩ := stateAt_live (ht := ht.tracked) hx hσ (Nat.sub_le _ 1)
   have hev := ht.event hx hb hσ1
-  have h := Frame.stateAt_succ (C := codes P L) (X := X) (g := x) (k := (X.tr x).length - 1) hb
+  have h := stateAt_succ (P := P) (X := X) (g := x) (k := (X.tr x).length - 1) hb
   rw [Nat.sub_add_cancel hl, hσ1] at h
   have hn : next P x d1 ⟨pc, .bar id c⟩ = some (some dx) := by
-    have : Frame.stateAt (codes P L) X x (X.tr x).length = some (some dx) := hσ
-    rw [h] at this
-    exact this
+    rw [h] at hσ; exact hσ
   obtain ⟨-, hs⟩ := bar_site hev
   rcases hs with ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ <;> simp only [next, h1] at hn <;>
     (try split_ifs at hn) <;> cases hn <;> simp
@@ -364,24 +365,24 @@ theorem ready_of_lastReleased {g : Nat} (hrel : LastReleased L X g) {id pc : Nat
 
 /-- **Every lane of the warp at the shuffle: the warp performs it**, a counted extension. -/
 theorem shfl_batch (hub : ¬ HasUb X) {g : Nat} {dg : D} (hp : Frame.Pending L X g)
-    (hσ : stateAt P L X g (X.tr g).length = some (some dg)) (hs : dg.site.isShfl = true)
+    (hσ : stateAt P X g (X.tr g).length = some (some dg)) (hs : dg.site.isShfl = true)
     (hrel : LastReleased L X g)
-    (hall : ∀ h, SameWarp L g h → ∃ dh, stateAt P L X h (X.tr h).length = some (some dh) ∧
+    (hall : ∀ h, SameWarp L g h → ∃ dh, stateAt P X h (X.tr h).length = some (some dh) ∧
       dh.site = dg.site ∧ (dg.site ≠ .shfl0 → dh.i = dg.i)) :
     ∃ Y, Consistent L kernel Prod mem0 Y ∧ X.le Y ∧ X.size L < Y.size L := by
   have hB := hpre.hyp.block
   have hb : L.block % 32 = 0 := by rw [hB]
-  have hn := noTma_of_consistent noTma hX
-  let stOf : Nat → D := fun h => match stateAt P L X h (X.tr h).length with
+  have hn := noTma_of_consistent ht.noTma hX
+  let stOf : Nat → D := fun h => match stateAt P X h (X.tr h).length with
     | some (some d) => d
     | _ => { site := .shfl0 }
-  have hstOf : ∀ h dh, stateAt P L X h (X.tr h).length = some (some dh) → stOf h = dh := by
+  have hstOf : ∀ h dh, stateAt P X h (X.tr h).length = some (some dh) → stOf h = dh := by
     intro h dh hσh
     simp only [stOf, hσh]
   have hpend : ∀ h, SameWarp L g h → Frame.Pending L X h := by
     intro h hw
     obtain ⟨dh, hσh, -, -⟩ := hall h hw
-    refine ⟨hw.1.2.1, not_canceled hX, fun pc hlast => ?_⟩
+    refine ⟨hw.1.2.1, not_canceled hX ht, fun pc hlast => ?_⟩
     have hl : 0 < (X.tr h).length := by
       rcases hx : X.tr h with _ | ⟨e, es⟩
       · rw [hx] at hlast; cases hlast
@@ -390,7 +391,7 @@ theorem shfl_batch (hub : ¬ HasUb X) {g : Nat} {dg : D} (hp : Frame.Pending L X
     unfold Execution.get
     rw [← List.getLast?_eq_getElem?]
     exact hlast
-  refine Step.shfl_counted_extension hX hb (pc := dg.site.pc) (m := shflMode dg.site)
+  refine Step.shfl_counted_extension hX hb (pc := Pcs.pc dg.site) (m := shflMode dg.site)
     (fun h => shflOp h (stOf h)) (fun _ => shflOff dg.site) (fun _ => 31) hp.1 ?_ ?_ ?_ ?_
   · intro h _
     right
@@ -414,10 +415,10 @@ theorem shfl_batch (hub : ¬ HasUb X) {g : Nat} {dg : D} (hp : Frame.Pending L X
     obtain ⟨dh, hσh, hsite, -⟩ := hall h hw
     have hh := hw.1.2.1
     obtain ⟨t, hrun⟩ := Frame.run_some hX hub (hpend h hw)
-    obtain ⟨t1, hl, hpc, hout⟩ := ht.fire hh hrun hσh
+    obtain ⟨t1, m, hl, hpc, hout, hm⟩ := ht.fire hh hrun hσh
     have hsh : dh.site.isShfl = true := by rw [hsite]; exact hs
-    obtain ⟨o, hf⟩ := fires_shfl (P := P) (g := h) (d := dh) (t := t1) hsh recv ok
-    refine ⟨t, t1, o, hrun, hl, siteTmpl P h dh t1, hout, ?_⟩
+    obtain ⟨o, hf⟩ := fires_shfl (Pcs := Pcs) (P := P) (g := h) (d := dh) hsh hm recv ok
+    refine ⟨t, t1, o, hrun, hl, m, hout, ?_⟩
     rw [hpc, hstOf h dh hσh, ← hsite]
     exact hf
   · intro ev _ a ha

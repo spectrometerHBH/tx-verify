@@ -23,14 +23,10 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 # The kernels whose proofs follow the layered site-machine style and are checked for it.
-# Pure-PCC v5 kernels (`AddOne`, `CopyDynamic`, `CopyLdg`, `TmaCopy`) are checked by
-# `Tools/v5_lint.py`.
+# Pure-PCC v5 kernels (`AddOne`, `CopyDynamic`, `CopyLdg`, `TmaCopy`, `RowSum`, `BlockSum`,
+# `TcGemm`, `RmsNorm`) are checked by `Tools/v5_lint.py`.
 FRAMEWORK_KERNELS = [
     "Fp16Gemm8192",
-    "RowSum",
-    "BlockSum",
-    "TcGemm",
-    "RmsNorm",
     "FlashAttn4Fwd",
 ]
 GEMM = ROOT / "Kernels" / "Fp16Gemm8192"

@@ -3,9 +3,10 @@ module
 
 public import Kernels.RmsNorm.Proof.Protocol.Pos
 public import Lemmas.Step.CtaBarNamed
-import Kernels.RmsNorm.Proof.NoBarArrive
+import Lemmas.Kernel.Frame
+import Mathlib.Tactic.IntervalCases
 
-@[expose] public section
+public section
 
 /-! # The CTA barriers
 
@@ -26,7 +27,7 @@ noncomputable section
 
 local notation "Prod" => [Assumptions.idealArith, Assumptions.exactApprox]
 
-variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+variable {Pcs : SitePcs} {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The barrier's thread count, omitted, is the CTA's 8 warps. -/
 theorem target_none (hpre : Pre P L mem0) : target L.block none = .ok 8 := by
@@ -41,14 +42,15 @@ theorem cta_lt (hpre : Pre P L mem0) {g : Nat} (hg : g < L.threads) : g / L.bloc
   have hb : 0 < L.block := by rw [hpre.hyp.block]; decide
   exact (Nat.div_lt_iff_lt_mul hb).mpr hg
 
-variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts P L X)
+variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts Pcs P L X)
 include hpre hX ht
 
+omit hpre in
 /-- **A barrier arrival** fires from a barrier site, for the whole CTA. -/
 theorem bar_facts {g k id pc : Nat} {count : Option Nat} (he : X.IsBarrier (g, k) id count pc) :
-    g < L.threads ∧ count = none ∧ ∃ d, At P L X g k d ⟨pc, .bar id count⟩ ∧
+    g < L.threads ∧ count = none ∧ ∃ d, At Pcs P L X g k d ⟨pc, .bar id count⟩ ∧
       ((d.site = .bar0 ∧ id = 0) ∨ (d.site = .bar1 ∧ id = 0) ∨ (d.site = .bar2 ∧ id = 1)) := by
-  obtain ⟨hg, d, hA⟩ := event_facts hpre hX ht he (by intro _ _ h; cases h)
+  obtain ⟨hg, d, hA⟩ := event_facts hX ht he (by intro _ _ h; cases h)
   obtain ⟨hc, hs⟩ := bar_site hA.event
   exact ⟨hg, hc, d, hA, hs⟩
 
@@ -56,9 +58,10 @@ theorem bar_facts {g k id pc : Nat} {count : Option Nat} (he : X.IsBarrier (g, k
 8 warps, for the whole CTA. -/
 theorem protocol {c : Nat} (hc : c < L.grid) (id : Nat) :
     NamedBar.Protocol none (Finset.range 8) id (X.barriers c) := by
+  have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
   refine NamedBar.protocol_of_src hX (fun e pc cnt hbar hec => ?_) hc
     (by rw [hpre.hyp.block]; decide)
-  obtain ⟨-, hcnt, -⟩ := bar_facts hpre hX ht hbar
+  obtain ⟨-, hcnt, -⟩ := bar_facts hX ht hbar
   refine ⟨?_, hcnt⟩
   rw [Finset.mem_range, hpre.hyp.block]
   omega
@@ -79,13 +82,14 @@ theorem released {h j id pc : Nat} (hf : X.IsBarrier (h, j) id none pc)
     (hpassed : j + 1 < (X.tr h).length) :
     Released L.block (X.barriers (h / L.block)) id
       (((X.tr h).take j).countP (Execution.isBarId id)) := by
+  have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
   have hge := Frame.lt_of_get hX hf
   have hk := NamedBar.passed_key hX (n := 8) (by decide) (target_none hpre) hf hpassed
     (prefixFor hpre hX ht hge id) (Finset.card_range 8) (warps_bound hpre)
   obtain ⟨key, hkey, hdone⟩ := ctaBarDone_of_returned hX hf hpassed
   have := CtaBarK.key_unique hX.ctaBar hkey hk
   subst this
-  obtain ⟨-, -, d, hA, hs⟩ := bar_facts hpre hX ht hf
+  obtain ⟨-, -, d, hA, hs⟩ := bar_facts hX ht hf
   have hid : id < 2 := by rcases hs with ⟨-, rfl⟩ | ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> omega
   unfold CtaBarDone at hdone
   rw [show (id + 16 * ((X.tr h).take j).countP (Execution.isBarId id)) % 16 = id by omega,
@@ -94,22 +98,23 @@ theorem released {h j id pc : Nat} (hf : X.IsBarrier (h, j) id none pc)
   exact hdone
 
 /-- The position of a row's arrival of a given kind: the first, second or third barrier. -/
-def barPos (g : Nat) : Nat → Nat
+@[expose] def barPos (g : Nat) : Nat → Nat
   | 0 => 29 + l0 g
   | 1 => p1 g
   | _ => p1 g + 34
 
+omit hpre in
 /-- **The arrival at a row's barrier**, for a thread with a later event than it. -/
 theorem arrival_before {w k i b : Nat} {e : Event} (hx : X.get (w, k) = some e)
     (hub : ∀ pc f, e ≠ ⟨pc, .ub f⟩) (hb : b < 3) (hlt : rowBase w i + barPos w b < k) :
     ∃ d' pc', X.get (w, rowBase w i + barPos w b) = some ⟨pc', .bar (if b = 2 then 1 else 0) none⟩ ∧
-      At P L X w (rowBase w i + barPos w b) d' ⟨pc', .bar (if b = 2 then 1 else 0) none⟩ ∧
+      At Pcs P L X w (rowBase w i + barPos w b) d' ⟨pc', .bar (if b = 2 then 1 else 0) none⟩ ∧
       d'.i = i ∧ d'.site = (if b = 0 then .bar0 else if b = 1 then .bar1 else .bar2) := by
   have hR : barPos w b < rowLen w := by
     have := l0_le w; unfold barPos rowLen p1; split <;> omega
   have hjl : rowBase w i + barPos w b < (X.tr w).length := by
     have := len_of_get hx; simp only at this; omega
-  obtain ⟨d', e', he', hA'⟩ := earlier_facts hpre hX ht hx hub hlt.le hjl
+  obtain ⟨d', e', he', hA'⟩ := earlier_facts hX ht hx hub hlt.le hjl
   have hwg := Frame.lt_of_get hX hx
   have hin : d'.site.inRow = true := by
     have hix := hA'.index
@@ -125,10 +130,10 @@ theorem arrival_before {w k i b : Nat} {e : Event} (hx : X.get (w, k) = some e)
     · exact bar0_of_pos hA'.inv hp'
     · exact bar1_of_pos hA'.inv hp'
     · exact bar2_of_pos hA'.inv hp'
-  obtain ⟨t, o, hf⟩ := hA'.event
+  obtain ⟨m, o, hm, hf⟩ := hA'.event
   have hev : ∃ pc', e' = ⟨pc', .bar (if b = 2 then 1 else 0) none⟩ := by
-    interval_cases b <;> simp only [siteTmpl, hsite, Fires, ↓reduceIte] at hf <;>
-      exact ⟨_, hf.1⟩
+    interval_cases b <;> simp only [SiteTmpl, hsite, ↓reduceIte] at hm <;>
+      obtain ⟨_, rfl⟩ := hm <;> exact ⟨_, hf.1⟩
   obtain ⟨pc', rfl⟩ := hev
   exact ⟨d', pc', he', hA', hi', hsite⟩
 
@@ -143,9 +148,9 @@ theorem arrival_exists {c id n w r k pc : Nat} (hd : Released L.block (X.barrier
   have hc : c < L.grid := hwc ▸ cta_lt hpre hw
   by_cases hex : ∃ j pc, X.get (w, j) = some ⟨pc, .exit⟩
   · obtain ⟨jx, pcx, hx⟩ := hex
-    obtain ⟨-, dx, hAx⟩ := event_facts hpre hX ht hx (by intro _ _ h; cases h)
+    obtain ⟨-, dx, hAx⟩ := event_facts hX ht hx (by intro _ _ h; cases h)
     have hxs := exit_site hAx.event
-    obtain ⟨-, -, dr, hAr, hs⟩ := bar_facts hpre hX ht hrb
+    obtain ⟨-, -, dr, hAr, hs⟩ := bar_facts hX ht hrb
     have hrow := hAr.inv.row (by rcases hs with ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;> simp [h, Site.inRow])
     have hex' := hAx.inv.exit hxs
     have hcw : w / 256 = r / 256 := by rw [← hB]; omega
@@ -160,30 +165,31 @@ theorem arrival_exists {c id n w r k pc : Nat} (hd : Released L.block (X.barrier
         rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hlt
       omega
     rcases hs with ⟨hs, rfl⟩ | ⟨hs, rfl⟩ | ⟨hs, rfl⟩
-    · obtain ⟨d', pc', he', hA', hi', hs'⟩ := arrival_before hpre hX ht hx (by intro _ _ h; cases h)
+    · obtain ⟨d', pc', he', hA', hi', hs'⟩ := arrival_before hX ht hx (by intro _ _ h; cases h)
         (b := 0) (by decide) (hpos 0 (by decide))
       refine ⟨_, pc', he', ?_⟩
       rw [hA'.bc0, ← hn, hAr.bc0]
       simp only [↓reduceIte] at hs'
       simp [D.bc0, hs, hs', hi']
-    · obtain ⟨d', pc', he', hA', hi', hs'⟩ := arrival_before hpre hX ht hx (by intro _ _ h; cases h)
+    · obtain ⟨d', pc', he', hA', hi', hs'⟩ := arrival_before hX ht hx (by intro _ _ h; cases h)
         (b := 1) (by decide) (hpos 1 (by decide))
       refine ⟨_, pc', he', ?_⟩
       rw [hA'.bc0, ← hn, hAr.bc0]
       simp only [↓reduceIte, Nat.one_ne_zero] at hs'
       simp [D.bc0, hs, hs', hi']
-    · obtain ⟨d', pc', he', hA', hi', hs'⟩ := arrival_before hpre hX ht hx (by intro _ _ h; cases h)
+    · obtain ⟨d', pc', he', hA', hi', hs'⟩ := arrival_before hX ht hx (by intro _ _ h; cases h)
         (b := 2) (by decide) (hpos 2 (by decide))
       refine ⟨_, pc', he', ?_⟩
       rw [hA'.bc1, ← hn, hAr.bc1]
       simp at hs'
       simp [D.bc1, hs, hs', hi']
   · push Not at hex
+    have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
     have hb : 0 < L.block := by rw [hB]; decide
     have hwr : c * L.block + w % L.block = w := by
       rw [← hwc, Nat.mul_comm]; exact Nat.div_add_mod w L.block
     have hid : id < 16 := by
-      obtain ⟨-, -, d, -, hs⟩ := bar_facts hpre hX ht hrb
+      obtain ⟨-, -, d, -, hs⟩ := bar_facts hX ht hrb
       rcases hs with ⟨-, rfl⟩ | ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> omega
     obtain ⟨e, pce, he1, hbe, hord, -⟩ := NamedBar.released_member_key hX (n := 8) (by decide)
       (target_none hpre) (p := Finset.range 8) hc hid hd
@@ -205,13 +211,14 @@ theorem bar_baseCausality {r w i id pc : Nat} (hr : X.IsBarrier (r, i) id none p
         ((X.tr r).take i).countP (Execution.isBarId id) ∧
       ∀ before after, before < j → i < after → after < (X.tr r).length →
         baseCausality L X (w, before) (r, after) := by
+  have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
   have hB := hpre.hyp.block
   have hrg := Frame.lt_of_get hX hr
   have hd := released hpre hX ht hr hpassed
   have hcw : w / L.block = r / L.block := by rw [hB]; exact hwc
   obtain ⟨j, pc', hbw, hord⟩ := arrival_exists hpre hX ht hd hw hcw hr rfl rfl
   have hid : id < 16 := by
-    obtain ⟨-, -, d, -, hs⟩ := bar_facts hpre hX ht hr
+    obtain ⟨-, -, d, -, hs⟩ := bar_facts hX ht hr
     rcases hs with ⟨-, rfl⟩ | ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> omega
   refine ⟨j, pc', hbw, hord, fun before after hb ha hl => ?_⟩
   have hwp : (w % L.block) / 32 ∈ Finset.range 8 := by rw [hB, Finset.mem_range]; omega

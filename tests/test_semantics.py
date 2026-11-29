@@ -240,10 +240,6 @@ def test_production_tensor_maps(production_validation):
 
 FLOW = {
     "Fp16Gemm8192": "fp16_gemm_8192",
-    "RowSum": "row_sum",
-    "BlockSum": "block_sum",
-    "TcGemm": "tc_gemm",
-    "RmsNorm": "rmsnorm",
     "FlashAttn4Fwd": "flash_fwd_sm100",
     "FlashMlaSparseDecodeH64": "v41_h64_no_split_plain",
     "InklingRelDecode": "rel_verify_sm100a",
@@ -347,10 +343,6 @@ def test_tmlfa4_local_loop_and_async_sites():
 
 CODE_TABLE = [
     "Fp16Gemm8192",
-    "RowSum",
-    "BlockSum",
-    "TcGemm",
-    "RmsNorm",
     "FlashAttn4Fwd",
     "FlashMlaSparseDecodeH64",
     "InklingRelDecode",

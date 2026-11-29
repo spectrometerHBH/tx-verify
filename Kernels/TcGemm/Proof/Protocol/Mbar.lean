@@ -10,7 +10,6 @@ import Kernels.TcGemm.Proof.Protocol.Address
 import Kernels.TcGemm.Proof.Protocol.Tmem
 import Kernels.TcGemm.Proof.Protocol.Mma
 import Kernels.TcGemm.Proof.Protocol.Objects
-import Lemmas.Flow.SpinsAtLoop
 
 public section
 
@@ -28,18 +27,15 @@ successful poll of `bar1` observes the MMA's completion through the commit
 namespace PTX.Kernels.TcGemm.Proof
 open PTX PTX.Proof AsyncCopy MBarrier
 noncomputable section
-variable {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} {X : Execution}
+variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+  {X : Execution}
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 
 /-- **The kernel's polls are canonical spins**: each heads a self loop whose branch alone reads
 its predicate. -/
-theorem spins {pc : Nat} (h : pc = Flow.mbarWait_0 ∨ pc = Flow.mbarWait_1) :
-    ∃ exit, kernel.CanonicalSpin pc exit := by
-  rcases h with rfl | rfl
-  · exact ⟨_, Kernel.canonicalSpin_of_selfLoop Flow.code_26 Flow.code_27 (by decide) (by decide)
-      (by decide +kernel) (by unfold Kernel.SpinPred; decide +kernel)⟩
-  · exact ⟨_, Kernel.canonicalSpin_of_selfLoop Flow.code_41 Flow.code_42 (by decide) (by decide)
-      (by decide +kernel) (by unfold Kernel.SpinPred; decide +kernel)⟩
+theorem spins {pc : Nat} (h : pc = Q.wait0 ∨ pc = Q.wait1) :
+    ∃ exit, kernel.CanonicalSpin pc exit :=
+  h.elim (fun h => h ▸ Q.spin0) (fun h => h ▸ Q.spin1)
 
 /-- The copies completing on `bar0`. -/
 @[expose] def copies : List (EvId × Nat) := [((0, 6), 4096), ((0, 7), 256)]
@@ -49,7 +45,7 @@ theorem spins {pc : Nat} (h : pc = Flow.mbarWait_0 ∨ pc = Flow.mbarWait_1) :
 
 section
 variable (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem0 X)
-  (hW : Wit A B D L.sharedBase X P m u)
+  (hW : Wit Q A B D L.sharedBase X P m u)
 include hpre hX hW
 
 omit hpre hX hW in
@@ -79,7 +75,7 @@ theorem lt_m_of_get {g j : Nat} {ev : Event} (he : X.get (g, j) = some ev) (hj :
 omit hpre hX in
 /-- Thread 0's initializations, once it has made them. -/
 theorem init_get {k : Nat} {ev : Event} (hk : k = 2 ∨ k = 3) (he : X.get (0, k) = some ev) :
-    ev = if k = 2 then init0E L.sharedBase else init1E L.sharedBase := by
+    ev = if k = 2 then init0E Q L.sharedBase else init1E Q L.sharedBase := by
   have hkm := lt_m_of_get hW he (by rcases hk with rfl | rfl <;> decide)
   rw [hW.get_of_lt (by decide) hkm, fullAt_head _ (by rcases hk with rfl | rfl <;> decide)] at he
   rcases hk with rfl | rfl <;> simp [headE] at he <;> simp [he]
@@ -169,7 +165,7 @@ theorem table1 : MbarOneShot.Table L X (bar1 L.sharedBase) (0, 3) [(commitRef P,
     · rw [h] at hi1 ⊢
       simp only [Ref.issuer] at hi1 ⊢
       have hl := hW.length 0 (by decide)
-      refine po0 (ev := init1E L.sharedBase) ?_ rfl (by omega) (by omega)
+      refine po0 (ev := init1E Q L.sharedBase) ?_ rfl (by omega) (by omega)
       rw [hW.get_of_lt (by decide) (by omega), fullAt_head _ (by decide)]; rfl
     · rw [h] at hi0 hi1 ⊢
       simp only [Ref.issuer] at hi0 hi1 ⊢
@@ -177,7 +173,7 @@ theorem table1 : MbarOneShot.Table L X (bar1 L.sharedBase) (0, 3) [(commitRef P,
       have hl := hW.length g hg
       by_cases hg0 : g = 0
       · subst hg0
-        exact po0 (ev := init1E L.sharedBase) (by
+        exact po0 (ev := init1E Q L.sharedBase) (by
           rw [hW.get_of_lt (by decide) (by omega), fullAt_head _ (by decide)]; rfl) rfl (by omega)
           (by omega)
       · have hm0 := issued_of_passed hpre hX hW hg (by omega)
@@ -223,9 +219,9 @@ theorem wait_observes_mma {w : EvId} {pc : Nat} {acq : Bool} {ws : MbarScope}
   obtain ⟨hi0, hi1⟩ := object_record_issuer_lt hX hW hdm
   rw [hdid] at hi1
   simp only [commitRef, Ref.issuer] at hi1
-  have hcget : X.get (0, hd 0 + 3 + (P 0).n0) = some (commitE L.sharedBase) := by
+  have hcget : X.get (0, hd 0 + 3 + (P 0).n0) = some (commitE Q L.sharedBase) := by
     rw [hW.get_of_lt (by decide) hi1, fullAt_commit]
-  have hmget : X.get (0, hd 0 + 2 + (P 0).n0) = some (mmaE L.sharedBase (P 0).c) := by
+  have hmget : X.get (0, hd 0 + 2 + (P 0).n0) = some (mmaE Q L.sharedBase (P 0).c) := by
     rw [hW.get_of_lt (by decide) (by omega), fullAt_mma]
   have hnot : (0 : Fin 16) ∈ X.tcNotified (0, hd 0 + 3 + (P 0).n0) := by
     simp only [commitRef, objectAction, hcget, commitE] at ha

@@ -1,9 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.Interface
+public import Kernels.RmsNorm.Proof.Contracts
 public import Kernels.RmsNorm.Proof.Protocol.Events
-import Kernels.RmsNorm.Proof.Thread.StepLd1
 import Kernels.RmsNorm.Proof.Protocol.Pos
 import Kernels.RmsNorm.Proof.Accesses
 import Kernels.RmsNorm.Proof.Readings
@@ -13,6 +12,7 @@ import Lemmas.Execution.NoAsync
 import Lemmas.Kernel.Memory
 import Lemmas.Flow.Scalars
 import Lemmas.Tcgen05.MemFloat
+import Mathlib.Tactic.IntervalCases
 
 public section
 
@@ -32,7 +32,7 @@ noncomputable section
 
 local notation "Prod" => [Assumptions.idealArith, Assumptions.exactApprox]
 
-variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+variable {Pcs : SitePcs} {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The pair of outputs `2 p`, `2 p + 1` of tile `t` of thread `tid` in row `r`. -/
 def outPair (P : Params) (r t tid p : Nat) : Value :=
@@ -41,7 +41,7 @@ def outPair (P : Params) (r t tid p : Nat) : Value :=
 
 /-- A global write is an output store of a row of the thread. -/
 theorem out_site {g k pc : Nat} {d : D} {a : Acc} {bs : List Byte}
-    (hA : At P L X g k d ⟨pc, .wr a bs⟩) (hg : a.loc.space = .global) :
+    (hA : At Pcs P L X g k d ⟨pc, .wr a bs⟩) (hg : a.loc.space = .global) :
     ((d.site = .stoa ∧ a = vacc .global 0 (P.O + off g d.i) d.sub) ∨
       (d.site = .stob ∧ a = vacc .global 0 (P.O + off g d.i + 4096) d.sub)) ∧
     bs = (outV d.raw d.rs0 d.rs1 (cpair d.tt) d.sub).toBytes := by
@@ -51,12 +51,13 @@ theorem out_site {g k pc : Nat} {d : D} {a : Acc} {bs : List Byte}
   · exact ⟨.inl ⟨h1, rfl⟩, rfl⟩
   · exact ⟨.inr ⟨h1, rfl⟩, rfl⟩
 
-variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts P L X)
+variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts Pcs P L X)
 include hpre hX ht
 
 /-- **The output a state stores**: the specified outputs of its row. -/
 theorem out_value {g k : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e)
-    (hA : At P L X g k d e) {t : Nat} (hs : (d.site = .stoa ∧ t = 0) ∨ (d.site = .stob ∧ t = 1)) :
+    (hA : At Pcs P L X g k d e) {t : Nat}
+    (hs : (d.site = .stoa ∧ t = 0) ∨ (d.site = .stob ∧ t = 1)) :
     outV d.raw d.rs0 d.rs1 (cpair d.tt) d.sub = outPair P (row g d.i) t (g % 256) d.sub := by
   have hr : d.site.inRow = true := by rcases hs with ⟨h, -⟩ | ⟨h, -⟩ <;> simp [h, Site.inRow]
   have hsub := hA.inv.sub.1 (by rcases hs with ⟨h, -⟩ | ⟨h, -⟩ <;> simp [h, Site.vec])
@@ -79,7 +80,7 @@ def outAcc (P : Params) (r t tid p : Nat) : Acc :=
 
 /-- The output store of a state, with its footprint and value. -/
 theorem out_store {g k pc : Nat} {d : D} {a : Acc} {bs : List Byte}
-    (he : X.get (g, k) = some ⟨pc, .wr a bs⟩) (hA : At P L X g k d ⟨pc, .wr a bs⟩) {t : Nat}
+    (he : X.get (g, k) = some ⟨pc, .wr a bs⟩) (hA : At Pcs P L X g k d ⟨pc, .wr a bs⟩) {t : Nat}
     (hs : (d.site = .stoa ∧ t = 0) ∨ (d.site = .stob ∧ t = 1)) :
     a = outAcc P (row g d.i) t (g % 256) d.sub ∧
       bs = (outPair P (row g d.i) t (g % 256) d.sub).toBytes := by
@@ -106,7 +107,7 @@ theorem out_write (hcomplete : Complete L X) {r t tid p : Nat} (hr : r < P.Bt) (
   have hgt : g % 256 = tid := by omega
   have hg : g < L.threads := by
     simp only [Launch.threads, hpre.hyp.grid, hpre.hyp.block]; omega
-  obtain ⟨pcx, hlast⟩ := ((noTma_of_consistent noTma hX).complete_iff L hX.clc).mp hcomplete _ hg
+  obtain ⟨pcx, hlast⟩ := ((noTma_of_consistent ht.noTma hX).complete_iff L hX.clc).mp hcomplete _ hg
   have hlen0 : 0 < (X.tr g).length := by
     rcases h : X.tr g with _ | ⟨e, es⟩
     · rw [h] at hlast; cases hlast
@@ -115,13 +116,13 @@ theorem out_write (hcomplete : Complete L X) {r t tid p : Nat} (hr : r < P.Bt) (
     unfold Execution.get
     rw [← List.getLast?_eq_getElem?]
     exact hlast
-  obtain ⟨-, dx, hAx⟩ := event_facts hpre hX ht hx (by intro _ _ h; cases h)
+  obtain ⟨-, dx, hAx⟩ := event_facts hX ht hx (by intro _ _ h; cases h)
   have hxs := exit_site hAx.event
   have hex := hAx.inv.exit hxs
   have hkx : (X.tr g).length - 1 = rowBase g dx.i := by rw [hAx.index]; simp [D.idx, hxs]
   have hi : r / 152 < dx.i := by omega
   have hrow : row g (r / 152) = r := by simp only [row]; omega
-  obtain ⟨d, e, he, hA, hid, hpd, hrd⟩ := row_state hpre hX ht hx (by intro _ _ h; cases h)
+  obtain ⟨d, e, he, hA, hid, hpd, hrd⟩ := row_state hX ht hx (by intro _ _ h; cases h)
     (i := r / 152) (q := p1 g + 14 + 16 * t + p) (by unfold rowLen; omega)
     (.inl (by
       rw [hkx]
@@ -197,7 +198,7 @@ theorem outPair_bytes (P : Params) (r t tid p : Nat) {j : Nat} (hj : j < 4) :
 /-- **The output of a complete execution.** -/
 theorem result (hcomplete : Complete L X) {m : FinalMem} (hfin : IsFinal L mem0 X m) :
     Post P mem0 m := by
-  have hn := noTma_of_consistent noTma hX
+  have hn := noTma_of_consistent ht.noTma hX
   have hO := hpre.hyp.outAlign
   have hbyte : ∀ r < P.Bt, ∀ k < 4096, ∀ b < 2,
       m ((gl (P.O + 2 * (4096 * r + k))).at b) = some (some (.float .f16 (y P r k), b)) := by
@@ -209,7 +210,7 @@ theorem result (hcomplete : Complete L X) {m : FinalMem} (hfin : IsFinal L mem0 
       refine ⟨rfl, rfl, ?_, ?_⟩ <;> simp only [outAcc, vacc, gl, Loc.at] <;> omega
     rw [hfin.unique (w := .thread _) (.inl ⟨pc, hw⟩) hcov fun w' a' bs' hw' hc' => by
       obtain ⟨w', rfl, hwT⟩ := Execution.NoTma.memWrites_thread (hn.emptyAsync hX) hw'
-      have hwT := writes_of_memWrites hpre hX ht hwT
+      have hwT := writes_of_memWrites hX ht hwT
       have hj : (gl (P.O + 2 * (4096 * r + k))).at b =
           (outAcc P r (k / 2048) (k % 2048 / 8) (k % 8 / 2)).loc.at (2 * (k % 2) + b) := by
         simp only [outAcc, vacc, gl, Loc.at, Loc.mk.injEq, true_and]; omega
@@ -226,7 +227,7 @@ theorem result (hcomplete : Complete L X) {m : FinalMem} (hfin : IsFinal L mem0 
   intro w a bs hw hcov
   obtain ⟨⟨g, k⟩, rfl, hwT⟩ := Execution.NoTma.memWrites_thread (hn.emptyAsync hX) hw
   obtain ⟨-, d, ev, -, -, hsh, -⟩ := access_facts hpre hX ht
-    (.inr (.inl ⟨bs, writes_of_memWrites hpre hX ht hwT, rfl⟩))
+    (.inr (.inl ⟨bs, writes_of_memWrites hX ht hwT, rfl⟩))
   obtain ⟨h1, h2, h3, h4⟩ := hcov
   rw [hsh.size] at h4
   have h4' := hsh.align

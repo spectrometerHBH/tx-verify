@@ -47,6 +47,9 @@ def test_sym_cert_freshness_v5_kernels(tmp_path):
         ("CopyDynamic", "copy_dynamic.ptx"),
         ("CopyLdg", "copy_ldg.ptx"),
         ("TmaCopy", "tma_copy.ptx"),
+        ("RowSum", "row_sum.ptx"),
+        ("BlockSum", "block_sum.ptx"),
+        ("TcGemm", "tc_gemm.ptx"),
     ]:
         out_lean = tmp_path / f"{kernel}_Cert.lean"
         r = subprocess.run(
@@ -176,13 +179,13 @@ def mutCode : List Instr :=
 def mutKernel : Kernel :=
   {{ name := "add_one", params := [("add_one_param_0", 64)], code := mutCode }}
 
-abbrev reg_load_0_addr : Nat := {sem_regs['reg_load_0_addr']}
-abbrev reg_load_0_dst : Nat := {sem_regs['reg_load_0_dst']}
-abbrev reg_store_0_addr : Nat := {sem_regs['reg_store_0_addr']}
-abbrev reg_store_0_val : Nat := {sem_regs['reg_store_0_val']}
-abbrev pc_load_0 : Nat := {site_pcs['load_0']}
-abbrev pc_store_0 : Nat := {site_pcs['store_0']}
-abbrev pc_exit_0 : Nat := {site_pcs['exit_0']}
+abbrev reg_load_0_addr : Nat := {sem_regs["reg_load_0_addr"]}
+abbrev reg_load_0_dst : Nat := {sem_regs["reg_load_0_dst"]}
+abbrev reg_store_0_addr : Nat := {sem_regs["reg_store_0_addr"]}
+abbrev reg_store_0_val : Nat := {sem_regs["reg_store_0_val"]}
+abbrev pc_load_0 : Nat := {site_pcs["load_0"]}
+abbrev pc_store_0 : Nat := {site_pcs["store_0"]}
+abbrev pc_exit_0 : Nat := {site_pcs["exit_0"]}
 
 def siteCert : List SiteEntry :=
   [⟨pc_load_0, .load, none⟩, ⟨pc_store_0, .store, none⟩, ⟨pc_exit_0, .exit, none⟩]
@@ -244,7 +247,9 @@ def test_v5_2_big_kernel_sharded_scale(tmp_path):
         text=True,
     )
     assert r.returncode == 0, r.stdout + r.stderr
-    assert not (sh_dir / "Partition.lean").exists(), "Zero-hub sharding must not emit Partition.lean"
+    assert not (sh_dir / "Partition.lean").exists(), (
+        "Zero-hub sharding must not emit Partition.lean"
+    )
     assert (sh_dir / "Exhaustive.lean").exists()
     assert (sh_dir / "Shard0.lean").exists()
     assert (sh_dir / "Shard2.lean").exists()
