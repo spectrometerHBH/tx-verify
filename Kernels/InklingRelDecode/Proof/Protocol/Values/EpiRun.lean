@@ -2,7 +2,7 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Values.EpiRcp
+public import Kernels.InklingRelDecode.Proof.Epilogue.Export.EpiRcp
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Lib.Rounds
 import Kernels.InklingRelDecode.Proof.Common.Export.EpiWait

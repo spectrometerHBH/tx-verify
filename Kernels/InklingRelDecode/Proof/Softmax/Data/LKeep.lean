@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsMid
 import Kernels.InklingRelDecode.Proof.Lib.Havoc
 
-@[expose] public section
+public section
 
 /-! # The running sum kept by the sites of the loop
 
@@ -22,14 +22,14 @@ noncomputable section
 variable {e : Entry} {L : Launch} {g : Nat}
 
 /-- The sites whose data step keeps the running sum's facts. -/
-def keepL : Site → Bool
+@[expose] def keepL : Site → Bool
   | .waitS | .shfl4 | .ldS | .waitLd | .shfl5 | .waitO | .bar22 | .shfl7 | .shfl8 | .shfl9
   | .shfl10 | .store10 | .bar23 | .ldL | .shfl11 | .ldO | .waitLdO | .bar24 | .stO | .bar20
   | .tmemSt | .tmemWait | .bar21 | .arrive | .nxt _ => true
   | _ => false
 
 /-- The registers of the running sum's facts of a site. -/
-def lK : Site → List Nat
+@[expose] def lK : Site → List Nat
   | .setMaxReg | .bar0 | .pre _ | .epilogue => []
   | s => if psB s then [1915, 1531] else [1915]
 
@@ -40,21 +40,21 @@ theorem lK_cases {s : Site} (h : keepL s = true) : lK s = [1915, 1531] ∨ lK s 
   cases s <;> simp [keepL, lK] at h ⊢
 
 /-- The region the code after a site of the loop runs in: no write of the sum or the row sum. -/
-def lIvs : List (Nat × Nat) := [(951, 1284), (2239, 17), (2259, 71), (2560, 6)]
+@[expose] def lIvs : List (Nat × Nat) := [(951, 1284), (2239, 17), (2259, 71), (2560, 6)]
 
 theorem region_L1 : regionH kernel Lib.hooks lIvs [1915] = true := by decide +kernel
 theorem region_L2 : regionH kernel Lib.hooks lIvs [1915, 1531] = true := by decide +kernel
 
 /-- The checks of a site: its position and the next lie in the region, no segment starts there,
 and its event writes none of the registers. -/
-def siteL (s : Site) : Bool :=
+@[expose] def siteL (s : Site) : Bool :=
   inIvs lIvs s.pc && inIvs lIvs (s.pc + 1) && !Assumptions.emuSites.contains s.pc &&
   (match kernel.code[s.pc]? with
     | some ins => (lK s).all fun r => !(eventWrites ins.op).contains r
     | none => true)
 
 /-- The facts of the successors are among the site's. -/
-def subL (s : Site) : Bool :=
+@[expose] def subL (s : Site) : Bool :=
   (succs s).all fun z => (!psB z || psB s) && (match z with | .pre _ => false | _ => true)
 
 theorem keepL_ok (s : Site) (h : keepL s = true) : siteL s = true ∧ subL s = true := by

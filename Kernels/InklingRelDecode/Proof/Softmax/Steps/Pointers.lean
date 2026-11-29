@@ -3,12 +3,10 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Base
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Compare
-import Kernels.InklingRelDecode.Gen.StepSoftmax11
-import Kernels.InklingRelDecode.Gen.StepSoftmax12
-import Kernels.InklingRelDecode.Gen.StepSoftmax13
 import Lemmas.Flow.BranchU
+import Kernels.InklingRelDecode.Proof.Cert.Code2
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 

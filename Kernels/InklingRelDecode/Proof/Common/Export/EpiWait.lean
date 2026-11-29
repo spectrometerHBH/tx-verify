@@ -13,9 +13,9 @@ import Kernels.InklingRelDecode.Proof.Lib.WinEvent
 import Kernels.InklingRelDecode.Proof.Lib.LaneField
 import Kernels.InklingRelDecode.Proof.Lib.WinLane
 public import Kernels.InklingRelDecode.Proof.Lib.Rounds
-import Kernels.InklingRelDecode.Flow.Code.Part040
 import Lemmas.Kernel.PostEvent
 import Kernels.InklingRelDecode.Proof.Common.Sound
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 public section
 
@@ -69,16 +69,18 @@ public theorem epi_wait {Q L m X g} (hp : Pre Q L m)
   have hspc := EventFrame.estep_source_pc hes
   obtain ⟨ins', hci, -, -⟩ := EventFrame.estep_event_source hes
   have hs2565 : s.pc = 2565 := by omega
-  rw [hs2565, Flow.code_2565] at hci
+  rw [hs2565, (show kernel.code[2565]? = _ from Flow.code_2565)] at hci
   obtain rfl := (Option.some.inj hci).symm
   have kp := keep2565
-  rw [Flow.code_2565] at kp
+  rw [(show kernel.code[2565]? = _ from Flow.code_2565)] at kp
   have kp1 := List.all_eq_true.mp kp 173 (by simp)
   have kp2 := List.all_eq_true.mp kp 1760 (by simp)
   refine ⟨?_, ?_⟩
-  · rw [Lib.estep_keeps hes _ (by rw [hs2565, Flow.code_2565]) 173 (by simpa using kp1), r1]
+  · rw [Lib.estep_keeps hes _ (by rw [hs2565,
+    (show kernel.code[2565]? = _ from Flow.code_2565)]) 173 (by simpa using kp1), r1]
     change some (Value.pred (decide (ent.blocks = 0 ∨ 2 ^ 31 ≤ ent.blocks))) = _
     rw [hskip, hlim]
-  · rw [Lib.estep_keeps hes _ (by rw [hs2565, Flow.code_2565]) 1760 (by simpa using kp2), r2]
+  · rw [Lib.estep_keeps hes _ (by rw [hs2565,
+    (show kernel.code[2565]? = _ from Flow.code_2565)]) 1760 (by simpa using kp2), r2]
 
 end PTX.Kernels.InklingRelDecode.Proof.Export

@@ -14,10 +14,10 @@ import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Lemmas.Quiet.Progress.IssueG
 import Lemmas.Quiet.Kernel.FrameTrackedU
-import all Kernels.InklingRelDecode.Proof.Common.Follow
-import all Kernels.InklingRelDecode.Proof.Common.Time
+import Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.Time
 
-@[expose] public section
+public section
 
 /-! # A pending released lane steps by the class of its next instruction
 

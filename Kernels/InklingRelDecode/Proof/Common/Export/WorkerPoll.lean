@@ -4,7 +4,6 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Common.History
 import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
-import all Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Export

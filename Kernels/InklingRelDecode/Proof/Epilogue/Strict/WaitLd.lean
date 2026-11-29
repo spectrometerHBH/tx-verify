@@ -3,11 +3,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Wait
-import Kernels.InklingRelDecode.Flow.Code.Part041
 import Lemmas.Flow.Async
-import Kernels.InklingRelDecode.Gen.TypedLateLane06
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane06
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The strict step of the wait for the accumulator load (pc 2608)
 

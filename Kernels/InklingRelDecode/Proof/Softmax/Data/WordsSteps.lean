@@ -4,7 +4,12 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsGoal
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.DerivedSite
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 public section
 
@@ -162,7 +167,7 @@ theorem w_bar21 {d : D} (hs : d.c.site = .bar21) : DataStep (codeS e L g) wF d :
   have hat0 := atS_code hat
   have hn' : (code e L g).next d ev = some (some d') := hn
   rw [pc] at hc' hf
-  rw [Flow.code_bar_21] at hc'
+  rw [(show kernel.code[1012]? = _ from Flow.code_bar_21)] at hc'
   obtain rfl := Option.some.inj hc'
   obtain rfl := fires_barSyncN_next hf
   obtain ⟨c', hnc, rfl⟩ := succ_inv hn'
@@ -196,7 +201,7 @@ theorem w_arrive {d : D} (hs : d.c.site = .arrive) : DataStep (codeS e L g) wF d
   have hat0 := atS_code hat
   have hn' : (code e L g).next d ev = some (some d') := hn
   rw [pc] at hc' hf
-  rw [Flow.code_mbarArrive_3] at hc'
+  rw [(show kernel.code[1013]? = _ from Flow.code_mbarArrive_3)] at hc'
   obtain rfl := Option.some.inj hc'
   have hu : u = PTX.next t := fires_arrive_next hf
   subst hu

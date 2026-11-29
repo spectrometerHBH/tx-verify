@@ -4,12 +4,12 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Divide
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.CopyRoute
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.BlockPointer
-import Kernels.InklingRelDecode.Gen.StepPrologue
 import Kernels.InklingRelDecode.Proof.Lib.Havoc
 import Lemmas.Flow.SegPieces
 import Lemmas.Flow.IssueNext
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof Arith32
 

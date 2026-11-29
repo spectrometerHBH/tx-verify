@@ -11,23 +11,23 @@ open PTX PTX.Flow PTX.Proof
 noncomputable section
 variable {Q : Params} {L : Launch} {g : Nat} {m : Mem0} {X : Execution}
 
-private def side : (thread Q L g).D → Prop
+@[expose] def side : (thread Q L g).D → Prop
   | (.inr ⟨.inl (.prologue _),_⟩,_) => g%L.block<128
   | (.inr ⟨.inl (.dispatch _ x),_⟩,_) => g%L.block≥128 ∧ x=BitVec.ofNat 64 (g%L.block/32)
   | (.inr ⟨.inr _,_⟩,_) => False
   | _ => True
 
-private theorem select_lane : ∀ tid : Fin 256, Startup.entryOf (BitVec.ofNat 64 (tid.val/32)) =
+theorem select_lane : ∀ tid : Fin 256, Startup.entryOf (BitVec.ofNat 64 (tid.val/32)) =
     if tid.val<128 then .dp else .worker := by decide +kernel
 
-private theorem ordinary {s dn : Startup.D} {ev : Event} (site : s.site≠.shfl)
+theorem ordinary {s dn : Startup.D} {ev : Event} (site : s.site≠.shfl)
     (step : Startup.succ L g s ev=some (some dn)) : Startup.enterOf dn=none := by
   obtain ⟨site',tm,x,w⟩ := s
   cases site' <;> simp only [Startup.succ] at step
   all_goals repeat' split at step
   all_goals first | contradiction | (cases step; rfl)
 
-private theorem side_step {k s sn ev} (hp : Pre Q L m)
+theorem side_step {k s sn ev} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X)
     (he : X.get (g,k)=some ev) (hs : Frame.stateAt (thread Q L) X g k=some (some s))
     (old : side s) (step : (thread Q L g).next s ev=some (some sn)) : side sn := by
@@ -69,7 +69,7 @@ private theorem side_step {k s sn ev} (hp : Pre Q L m)
     · cases r <;> exact old
     · exact old
 
-private theorem launch_lane {k s} (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m X)
+theorem launch_lane {k s} (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m X)
     (hk : k≤(X.tr g).length) (hs : Frame.stateAt (thread Q L) X g k=some (some s)) : side s := by
   induction k generalizing s with
   | zero =>

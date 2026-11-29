@@ -8,7 +8,6 @@ public import Kernels.InklingRelDecode.Proof.Common.Roles
 public import Kernels.InklingRelDecode.Proof.Common.Table
 public import Lemmas.Flow.StrictWindow
 import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
-import all Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Common.Sound
 import Kernels.InklingRelDecode.Proof.Common.Where
 import Kernels.InklingRelDecode.Proof.Common.StartupEvents

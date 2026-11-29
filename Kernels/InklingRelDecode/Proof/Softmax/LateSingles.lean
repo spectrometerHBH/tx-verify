@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.GenRulesC
 public import Lemmas.Flow.TypedSingleF
 
-@[expose] public section
+public section
 
 /-! # `neg.f32` at pc 807 and `lg2.approx.ftz.f32` at pc 2562 on `.f32` data
 
@@ -21,12 +21,12 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- The exact base-2 logarithm of a positive finite operand (`lg2Exact`); `none` otherwise. -/
-def lg2Val (va : Value) : Option (Exec Value) :=
+@[expose] def lg2Val (va : Value) : Option (Exec Value) :=
   bindRead (readEReal .f32 va) fun x =>
     if 0 < x ∧ x ≠ ⊤ then some (pure (.float .f32 (Real.logb 2 x.toReal))) else none
 
 /-- **The outcome of `lg2.approx.ftz.f32`** at pc 2562: the exact logarithm, or Core's table. -/
-@[irreducible] def lg2E (va : Value) : Exec Value :=
+@[expose, irreducible] def lg2E (va : Value) : Exec Value :=
   match lg2Val va with
   | some r => r
   | none => coreFloat (lg2I true) [va]

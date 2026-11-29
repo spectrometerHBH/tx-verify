@@ -11,8 +11,7 @@ public import Lemmas.Flow.TypedDeclI
 import Lemmas.Flow.TypedFloatH
 import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Lemmas.Isa.Tmpl
-import Kernels.InklingRelDecode.Flow.Code.Part035
-import Kernels.InklingRelDecode.Flow.Code.Part034
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 

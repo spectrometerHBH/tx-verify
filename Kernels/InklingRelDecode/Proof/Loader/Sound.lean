@@ -7,7 +7,7 @@ import Kernels.InklingRelDecode.Proof.Loader.StepsLast
 import Kernels.InklingRelDecode.Proof.Loader.StepsRead
 import Kernels.InklingRelDecode.Proof.Loader.StepsPage
 import Kernels.InklingRelDecode.Proof.Loader.Steps
-import Kernels.InklingRelDecode.Gen.StepDispatch
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader

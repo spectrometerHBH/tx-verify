@@ -5,16 +5,16 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Control.Route
 public import Kernels.InklingRelDecode.Proof.Lib.AddBase
 import Lemmas.Flow.Bits
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof Arith32
 
 noncomputable section
 
-def copyBase (L : Launch) (v : Value) :=
+@[expose] def copyBase (L : Launch) (v : Value) :=
   add32 (W (L.sharedBase%2^32)) (shl (andi (Lib.word v) 1) 14)
 
-def copyOffset (b : Fin 3) (j : Fin 4) := 32768*b.val+98304*(j.val%2)+8192*(j.val/2)
+@[expose] def copyOffset (b : Fin 3) (j : Fin 4) := 32768*b.val+98304*(j.val%2)+8192*(j.val/2)
 
 theorem offset_bound (b : Fin 3) (j : Fin 4) : copyOffset b j≤172032 := by
   revert b j; decide +kernel

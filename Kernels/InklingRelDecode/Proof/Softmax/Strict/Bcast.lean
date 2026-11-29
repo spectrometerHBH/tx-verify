@@ -5,10 +5,9 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Span
 public import Lemmas.Flow.StepsQFO
 import Kernels.InklingRelDecode.Proof.Lib.LaneField
-import Kernels.InklingRelDecode.Gen.StepSoftmax15
-import Kernels.InklingRelDecode.Flow.Code.Part019
+import Kernels.InklingRelDecode.Proof.Cert.Code2
 
-@[expose] public section
+public section
 
 /-! # The strict step of the warp broadcast before the score load (pc 1261)
 

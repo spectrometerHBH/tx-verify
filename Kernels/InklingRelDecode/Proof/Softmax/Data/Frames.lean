@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Rescale
 
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Data
 open PTX PTX.Proof PTX.Flow PTX.Flow.Code PTX.EventFrame Control
 

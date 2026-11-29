@@ -5,13 +5,12 @@ public import Kernels.InklingRelDecode.Proof.Mma.Machine
 public import Kernels.InklingRelDecode.Proof.Mma.Segments
 public import Kernels.InklingRelDecode.Proof.Lib.RawArith
 public import Kernels.InklingRelDecode.Proof.Lib.AddBase
-import Kernels.InklingRelDecode.Gen.StepMma
-import Kernels.InklingRelDecode.Gen.StepMma01
 public import Lemmas.Flow.LandsFor
 import Lemmas.Flow.Arith32Word
 import Lemmas.Flow.Step.SiteCases
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 /-! # The strict leaves of the MMA warp's scalar spans
 
@@ -23,7 +22,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow PTX.Proof Arith32
 
 /-- A strict segment of some length. -/
-def SegE (L : Launch) (g s : Nat) (F : List (Nat × Value)) (b : Nat)
+@[expose] def SegE (L : Launch) (g s : Nat) (F : List (Nat × Value)) (b : Nat)
     (G : List (Nat × Value)) : Prop :=
   ∃ n, Seg kernel Assumptions.all L g n s F b G
 

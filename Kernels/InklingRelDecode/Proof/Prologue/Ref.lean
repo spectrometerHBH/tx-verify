@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Cnt
 public import Kernels.InklingRelDecode.Proof.Prologue.Ledger
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 
 structure Ref (d : Control.D) (c : Cnt) : Prop where

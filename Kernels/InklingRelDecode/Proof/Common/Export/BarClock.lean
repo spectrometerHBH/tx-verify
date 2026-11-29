@@ -10,7 +10,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
 public import Kernels.InklingRelDecode.Proof.Common.Export.TcLag
 import Kernels.InklingRelDecode.Proof.Common.BarState
-import all Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
 public section

@@ -5,9 +5,14 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Soft.Ind
 import Kernels.InklingRelDecode.Proof.Softmax.Data.CodeS
 import Lemmas.Flow.TcLdKind
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The score words of the value state
 
@@ -20,7 +25,7 @@ open PTX PTX.Proof PTX.Flow Control Data
 variable {Q : Params} {L : Launch} {g : Nat} {ent : Control.Entry}
 
 /-- The sites from the score load's successor to the end of the round. -/
-def scored : Site → Bool
+@[expose] def scored : Site → Bool
   | .setMaxReg | .bar0 | .pre _ | .nxt _ | .waitS | .shfl4 | .ldS | .epilogue => false
   | _ => true
 

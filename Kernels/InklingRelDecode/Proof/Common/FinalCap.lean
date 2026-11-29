@@ -5,13 +5,12 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.EndTime
 public import Kernels.InklingRelDecode.Proof.Common.WorkerBar
 public import Kernels.InklingRelDecode.Proof.Common.FinalPrefix
-import all Kernels.InklingRelDecode.Proof.Common.EndTime
-import all Kernels.InklingRelDecode.Proof.Common.Time
+import Kernels.InklingRelDecode.Proof.Common.Time
 import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 import Kernels.InklingRelDecode.Proof.Softmax.Export.TcLag
 import Kernels.InklingRelDecode.Proof.Prologue.Export.RegBand
 
-@[expose] public section
+public section
 
 /-! # The clock of every state against the final rendezvous
 
@@ -26,7 +25,7 @@ noncomputable section
 variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- What a state before the final rendezvous says about its clock. -/
-def FinalCapAt (time pc : Nat) : Prop :=
+@[expose] def FinalCapAt (time pc : Nat) : Prop :=
   Lib.afterFinal pc = 0 → time ≤ Lib.Slots.finish + 292 ∧
     (Lib.finalSync pc = false → time < Lib.Slots.finish + 292) ∧
     (Lib.finalSync pc = true → time = Lib.Slots.finish + 292)

@@ -3,14 +3,14 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.QueryRoute
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.QueryLanes
-import Kernels.InklingRelDecode.Gen.StepPrologue
 import Lemmas.Flow.SegChain
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof Arith32
 
-def query_parameters (Q : Params) := [(param "25",Q.nTok),(param "11",Q.lseBase),
+@[expose] def query_parameters (Q : Params) := [(param "25",Q.nTok),(param "11",Q.lseBase),
   (param "10",Q.oBase)]
 
 theorem seg_query_params {Q L g w d} :

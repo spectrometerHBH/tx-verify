@@ -6,7 +6,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Data.EReal.Operations
 
-@[expose] public section
+public section
 
 /-!
 The online softmax of the Inkling 2 relative-attention decode kernel computes the plain softmax.
@@ -37,21 +37,21 @@ structure St where
 
 /-- The maximum of the scores of a block, `-∞` for an empty block
 (`m_new = max(m, tl.max(s, 1))`, source line 790). -/
-noncomputable def blockMax (blk : List (ℝ × ℝ)) : EReal :=
+@[expose] noncomputable def blockMax (blk : List (ℝ × ℝ)) : EReal :=
   blk.foldr (fun p acc => max (p.1 : EReal) acc) ⊥
 
 /-- `m_safe = tl.where(m_new == -inf, 0, m_new)` (source line 791). -/
-noncomputable def mSafe (mNew : EReal) : ℝ := if mNew = ⊥ then 0 else mNew.toReal
+@[expose] noncomputable def mSafe (mNew : EReal) : ℝ := if mNew = ⊥ then 0 else mNew.toReal
 
 /-- `alpha_log2 = (m - m_safe) * scale_log2` in `EReal` (source line 792); `m = -∞` gives `-∞`. -/
-noncomputable def alphaLog2 (sl : ℝ) (m mNew : EReal) : EReal :=
+@[expose] noncomputable def alphaLog2 (sl : ℝ) (m mNew : EReal) : EReal :=
   (m - (mSafe mNew : EReal)) * (sl : EReal)
 
 /-- The lazy-rescale test `alpha_log2 >= -8` (source line 793). -/
-def Keep (a : EReal) : Prop := ((-8 : ℝ) : EReal) ≤ a
+@[expose] def Keep (a : EReal) : Prop := ((-8 : ℝ) : EReal) ≤ a
 
 /-- `2 ^ alpha_log2` with `2 ^ (-∞) = 0`, for `alpha_log2 < -8` (so never `+∞`). -/
-noncomputable def pow2 (a : EReal) : ℝ := if a = ⊥ then 0 else (2 : ℝ) ^ a.toReal
+@[expose] noncomputable def pow2 (a : EReal) : ℝ := if a = ⊥ then 0 else (2 : ℝ) ^ a.toReal
 
 /-- One block of the kernel's online softmax (source lines 790-799).
 
@@ -60,7 +60,7 @@ noncomputable def pow2 (a : EReal) : ℝ := if a = ⊥ then 0 else (2 : ℝ) ^ a
 * `m' = m` if `keep` else `m_new` (line 796);
 * `x_k = scale_log2 * s_k - m_use * scale_log2`, `p_k = 2 ^ x_k` (line 797);
 * `l' = l * alpha + Σ p_k`, `o' = o * alpha + Σ p_k v_k` (lines 798-799). -/
-noncomputable def step (sl : ℝ) (blk : List (ℝ × ℝ)) (st : St) : St :=
+@[expose] noncomputable def step (sl : ℝ) (blk : List (ℝ × ℝ)) (st : St) : St :=
   let mNew : EReal := max st.m (blockMax blk)
   let a : EReal := alphaLog2 sl st.m mNew
   let alpha : ℝ := if Keep a then 1 else pow2 a
@@ -71,22 +71,22 @@ noncomputable def step (sl : ℝ) (blk : List (ℝ × ℝ)) (st : St) : St :=
     o := st.o * alpha + (blk.map fun q => p q * q.2).sum }
 
 /-- The state after a list of blocks. -/
-noncomputable def run (sl : ℝ) (bs : List (List (ℝ × ℝ))) : St :=
+@[expose] noncomputable def run (sl : ℝ) (bs : List (List (ℝ × ℝ))) : St :=
   bs.foldl (fun st blk => step sl blk st) ⟨⊥, 0, 0⟩
 
 /-- The plain softmax weight `2 ^ (scale_log2 * s)`. -/
-noncomputable def W (sl s : ℝ) : ℝ := (2 : ℝ) ^ (sl * s)
+@[expose] noncomputable def W (sl s : ℝ) : ℝ := (2 : ℝ) ^ (sl * s)
 
 /-- The denominator relative to `M`: `Σ 2^(sl (s - M))`. -/
-noncomputable def lsum (sl M : ℝ) (A : List (ℝ × ℝ)) : ℝ :=
+@[expose] noncomputable def lsum (sl M : ℝ) (A : List (ℝ × ℝ)) : ℝ :=
   (A.map fun q => (2 : ℝ) ^ (sl * (q.1 - M))).sum
 
 /-- The numerator relative to `M`: `Σ 2^(sl (s - M)) v`. -/
-noncomputable def osum (sl M : ℝ) (A : List (ℝ × ℝ)) : ℝ :=
+@[expose] noncomputable def osum (sl M : ℝ) (A : List (ℝ × ℝ)) : ℝ :=
   (A.map fun q => (2 : ℝ) ^ (sl * (q.1 - M)) * q.2).sum
 
 /-- The invariant after the keys `A` have been processed. -/
-def Inv (sl : ℝ) (A : List (ℝ × ℝ)) (st : St) : Prop :=
+@[expose] def Inv (sl : ℝ) (A : List (ℝ × ℝ)) (st : St) : Prop :=
   (A = [] → st = ⟨⊥, 0, 0⟩) ∧
   (A ≠ [] → ∃ M : ℝ, st.m = (M : EReal) ∧ st.l = lsum sl M A ∧ st.o = osum sl M A ∧
     ∀ q ∈ A, q.1 ≤ M + 8 / sl)

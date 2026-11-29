@@ -10,9 +10,9 @@ import Lemmas.Flow.StoreSharedSym
 import Lemmas.Flow.LoadShared
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.Store
 import Kernels.InklingRelDecode.Proof.Prologue.Strict.QStore
-import Kernels.InklingRelDecode.Flow.Code.Part008
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 
-@[expose] public section
+public section
 
 /-! # The prologue's shared stores are not undefined behaviour
 
@@ -71,7 +71,7 @@ theorem stq_src {d : Data.D} {t : TState} (hat : (Data.code Q L g w).AtD d t) {i
   exact holds_mem ((holds_append _ _ _).mp h).2 hm
 
 /-- The access of a query store. -/
-def stqAcc (i : Fin 8) : MemAccess :=
+@[expose] def stqAcc (i : Fin 8) : MemAccess :=
   {kind := .store, space := some (.shared .cta), sem := .weak, elem := .int .b 32, vec := 4,
    addr := ⟨.reg (746 + 5 * i.val) 32, 0⟩, srcs := srcs i}
 

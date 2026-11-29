@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Common.EndTime
 public import Kernels.InklingRelDecode.Proof.Common.Table
 public import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
 
-@[expose] public section
+public section
 
 /-! # The collectives of the loader warp
 
@@ -18,15 +18,15 @@ namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow
 
 /-- The loader's collective sites of a block in order. -/
-def loaderSites : List Loader.Site :=
+@[expose] def loaderSites : List Loader.Site :=
   [.readyBar, .warpBar 0, .elect 0, .warpBar 1, .elect 1, .warpBar 2, .elect 2, .warpBar 3,
     .elect 3]
 
-def loaderCn (lo hi n : Nat) : Option Nat :=
+@[expose] def loaderCn (lo hi n : Nat) : Option Nat :=
   if n = 0 then some 17 else if (n - 1) / 9 < hi - lo then
     some ((loaderSites[(n - 1) % 9]?.getD .dec).pc) else none
 
-def loaderSlot (lo n : Nat) : Nat :=
+@[expose] def loaderSlot (lo n : Nat) : Nat :=
   if n = 0 then 24 else
     Loader.slotTime (lo + (n - 1) / 9) + (loaderSites[(n - 1) % 9]?.getD .dec).position
 
@@ -44,10 +44,10 @@ theorem loaderSlot_at {lo b q : Nat} (hq : q < 9) :
   simp [loaderSlot, h1, h2]
 
 /-- The script position inside a block of a site of the loop. -/
-def loopIdx (s : Loader.Site) : Nat := if s = .poll then 0 else 9 - Loader.remain s
+@[expose] def loopIdx (s : Loader.Site) : Nat := if s = .poll then 0 else 9 - Loader.remain s
 
 /-- The static facts of a site of the loop against the block's nine collectives. -/
-def loopCheck (s : Loader.Site) : Bool :=
+@[expose] def loopCheck (s : Loader.Site) : Bool :=
   (!s.coll || (decide (loopIdx s < 9) && loaderSites[loopIdx s]? == some s)) &&
   (s.coll || ((loaderSites[loopIdx s % 9]?.getD .dec).pc != s.pc &&
     (List.range 9).all fun q => decide (q < loopIdx s) ||

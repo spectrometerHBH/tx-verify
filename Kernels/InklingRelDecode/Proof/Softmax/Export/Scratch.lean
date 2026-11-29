@@ -6,9 +6,10 @@ public import Kernels.InklingRelDecode.Spec
 public import Kernels.InklingRelDecode.Assumptions
 import Kernels.InklingRelDecode.Proof.Common.EpiPrev
 import Kernels.InklingRelDecode.Proof.Common.FollowControl
-import Kernels.InklingRelDecode.Flow.Code.Part035
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 import Lemmas.Flow.StoreValid
 import Lemmas.Flow.TmemOperands
+import Lemmas.Flow.WeakAccess
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
@@ -155,5 +156,14 @@ public theorem scratch_separated {Q L m X g i k a bs c} (hp : Pre Q L m)
       obtain ⟨j,ij,ju,bar⟩ := ih (by omega) old clean pos iu
       exact ⟨j,ij,by omega,bar⟩
   exact backwards 4 (by decide) store (fun _ => nofun) rfl lt
+
+/-- Every scratch store at pc 2250 is a weak store. -/
+public theorem scratch_store_weak {L m X h u dst ys}
+    (hX : Consistent L kernel Assumptions.all m X)
+    (wr : X.get (h,u)=some ⟨2250,.wr dst ys⟩) : ¬ dst.Strong := by
+  obtain ⟨_,bad⟩|⟨_,_,_,_,code,fire⟩ := get_source hX wr
+  · cases bad
+  cases Option.some.inj (code.symm.trans Flow.code_2250)
+  exact fires_write_weak fire rfl
 
 end PTX.Kernels.InklingRelDecode.Proof.Softmax.Export

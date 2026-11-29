@@ -3,13 +3,13 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Loader.Machine
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow PTX.Proof
 
 /-- Elections completed in the current iteration, including elections the lane lost. -/
-def Site.elections : Site → Nat
+@[expose] def Site.elections : Site → Nat
   | .warpBar p | .elect p => p.val
   | .copy p _ => p.val + 1
   | .page true => 2
@@ -17,7 +17,7 @@ def Site.elections : Site → Nat
 
 /-- The last election of the iteration crosses the loop back edge at the last copy
 or, for a non-elected lane, directly at the election. -/
-def completedPairs (p : Fin 4) : Nat := if p.val = 3 then 4 else 0
+@[expose] def completedPairs (p : Fin 4) : Nat := if p.val = 3 then 4 else 0
 
 theorem elections_finishPair (d : D) (p : Fin 4) :
     completedPairs p + (finishPair d p).site.elections = p.val + 1 := by

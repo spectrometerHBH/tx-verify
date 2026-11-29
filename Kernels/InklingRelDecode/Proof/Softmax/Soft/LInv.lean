@@ -8,7 +8,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 import Kernels.InklingRelDecode.Proof.Softmax.Data.LExact
 import Kernels.InklingRelDecode.Proof.Lib.ShuffleEvent
 
-@[expose] public section
+public section
 
 /-! # The carried sum and the round's row sum are exact
 
@@ -23,7 +23,7 @@ open PTX PTX.Proof PTX.Flow Control Data
 variable {Q : Params} {L : Launch} {g : Nat} {ent : Control.Entry}
 
 /-- A word that reads as `x`, and is exactly the float of `x` once a round has added to it. -/
-def LV (v : Value) (n : Nat) (x : EReal) : Prop := Rd v x ∧ (0 < n → Ev v x)
+@[expose] def LV (v : Value) (n : Nat) (x : EReal) : Prop := Rd v x ∧ (0 < n → Ev v x)
 
 /-- **The sum of a state**: the carried sum and the round's row sum. -/
 structure LEx (Q : Params) (L : Launch) (g : Nat) (y : Data.D) : Prop where

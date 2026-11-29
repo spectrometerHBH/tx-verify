@@ -8,7 +8,7 @@ public import Lemmas.Kernel.UbLast
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The first stage of the following: every thread up to its second barrier
 
@@ -43,7 +43,7 @@ theorem cls_bar0 : cls (.bar 0) = Execution.isBarId 0 := by
   cases k <;> rfl
 
 /-- Where a state stands, by the barrier-0 count `c` of its ledger. -/
-def EarlyPos : (thread Q L g).D → Prop
+@[expose] def EarlyPos : (thread Q L g).D → Prop
   | (.inl s, n) =>
     match s.site with
     | .alloc | .allocWr | .bar0 => n (.bar 0) = 0

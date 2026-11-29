@@ -2,13 +2,12 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Mma.Machine
-import Kernels.InklingRelDecode.Gen.StepMma01
-import Kernels.InklingRelDecode.Gen.StepMma02
 import Lemmas.Flow.Step.AdvancesTc
 import Lemmas.Flow.SegPieces
 import Lemmas.Flow.Footprint
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Proof PTX.Flow
 variable {Q : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {regs : Nat → Value} {w : Value}

@@ -5,16 +5,16 @@ public import Kernels.InklingRelDecode.Proof.Common.EndTime
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.TcNext
 public import Kernels.InklingRelDecode.Proof.Epilogue.Export.TcNext
 public import Lemmas.Flow.GlueStep
-import all Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.Export.TcCount
 public import Kernels.InklingRelDecode.Proof.Common.TcCount
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.TcState
 open PTX PTX.Flow PTX.Proof PTX.Sched PTX.Tmem.Pair
 variable {Q : Params} {L : Launch} {g : Nat}
-def SoftEpi {Q L g} (s : (thread Q L g).D) : Prop :=
+@[expose] def SoftEpi {Q L g} (s : (thread Q L g).D) : Prop :=
   (∃ w ent d n, s = softState w ent d n) ∨ ∃ w ent d n, s = epiState w ent d n
 theorem soft_fwd {w ent d n ev s'} (hi : Softmax.Control.Inv ent (g % L.block) d)
     (step : (thread Q L g).next (softState w ent d n) ev = some (some s')) :

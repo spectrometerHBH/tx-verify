@@ -9,7 +9,7 @@ import Lemmas.Flow.StepForQPStay
 import Lemmas.Flow.StepForQPGlue
 import Kernels.InklingRelDecode.Proof.Common.DataSound
 
-@[expose] public section
+public section
 
 /-! # The strict window of the softmax and the epilogue behind it
 
@@ -35,15 +35,15 @@ abbrev epiSt (w : Value) (ent : Control.Entry) (z : Epilogue.Control.D) (n : Cls
     (lateThread Q L g).D := (.inr ⟨.inl (.prologue w), .inr ⟨ent, .inr ⟨(), z⟩⟩⟩, n)
 
 /-- What the window needs of the entry. -/
-def EntOk (ent : Control.Entry) : Prop :=
+@[expose] def EntOk (ent : Control.Entry) : Prop :=
   ent.base = b32 0 ∧ ent.rel % 2 = 0 ∧ ent.outBase % 4 = 0 ∧ ent.lseBase % 4 = 0
 
 /-- The states of the window. -/
-def OkS (d : (lateThread Q L g).D) : Prop :=
+@[expose] def OkS (d : (lateThread Q L g).D) : Prop :=
   ∃ w ent n, EntOk ent ∧ ((∃ s, d = softSt w ent s n) ∨ ∃ z, d = epiSt w ent z n)
 
 /-- The events of the window: the lane's well-formed ones, below the epilogue. -/
-def WfS (e : Event) : Prop := Strict.LWf e ∧ e.pc < 2565
+@[expose] def WfS (e : Event) : Prop := Strict.LWf e ∧ e.pc < 2565
 
 theorem lateSoft_handoff {e : Control.Entry} : Code.Handoff (Data.code e L g)
     (fun _ : Unit => epilogueDCode (epiEntry e (g % L.block)) L g) (fun d => epiExit d.c) := by

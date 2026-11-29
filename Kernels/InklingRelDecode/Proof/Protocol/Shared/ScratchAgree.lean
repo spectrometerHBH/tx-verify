@@ -5,21 +5,16 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchSample
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Scratch
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Mem
-import Kernels.InklingRelDecode.Flow.Code.Part035
-import Lemmas.Flow.WeakAccess
 import Lemmas.Flow.NotBulk
 import Lemmas.Protocol.NamedBarLedger
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow
 
 private theorem weak_store {L m X h u dst ys} (hX : Consistent L kernel Assumptions.all m X)
-    (wr : X.get (h,u)=some ⟨2250,.wr dst ys⟩) : ¬ dst.Strong := by
-  obtain ⟨_,bad⟩|⟨_,_,_,_,code,fire⟩ := get_source hX wr
-  · cases bad
-  cases Option.some.inj (code.symm.trans Flow.code_2250)
-  exact fires_write_weak fire rfl
+    (wr : X.get (h,u)=some ⟨2250,.wr dst ys⟩) : ¬ dst.Strong :=
+  Softmax.Export.scratch_store_weak hX wr
 
 /-- One reader excludes an order from its reads-from source to the other
 reader's source: both stores were already published to this reader. -/
@@ -49,7 +44,7 @@ private theorem not_hidden {Q L m X g k b a bs n h u dst ys h' u' dst' ys'}
 /-- Two stores of one scratch word in one round, from different lanes and unordered at a byte,
 write the same bytes: the premise of the agreement of the scratch reads, which race freedom
 (`StoreAgree.of_safe`) or the equal stores of a warp supply. -/
-def StoreAgree (L : Launch) (X : Execution) (n : Nat) : Prop :=
+@[expose] def StoreAgree (L : Launch) (X : Execution) (n : Nat) : Prop :=
   ∀ {h u t v dst ys acc zs l}, X.get (h,u)=some ⟨2250,.wr dst ys⟩ →
     X.get (t,v)=some ⟨2250,.wr acc zs⟩ → barOrdinal X h u=n → barOrdinal X t v=n → h≠t →
     dst.Covers l →

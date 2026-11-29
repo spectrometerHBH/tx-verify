@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.KvFoot
 public import Lemmas.Tensor.TensorAddress
 public import Lemmas.Tensor.TensorReadSources
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX
@@ -55,6 +55,7 @@ theorem kv_noOob (Q : Params) {col row : Nat} (hc : col + 64 ≤ Q.slotStride)
     omega
 
 /-- The slot of element `(x, y)`, byte `z` of a KV box. -/
+@[expose]
 def boxSlot (b sS rows : Nat) (cls : AllocationClass) {x y z : Nat} (hx : x < 64) (hy : y < 64)
     (hz : z < 2) : TensorTransfer.Slot (mapKv b sS rows cls) :=
   ⟨⟨x, by simpa [mapKv, TensorTile.count, TensorTile.step] using hx⟩,

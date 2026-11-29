@@ -7,7 +7,7 @@ import Kernels.InklingRelDecode.Proof.Common.DataInvNext
 import Kernels.InklingRelDecode.Proof.Common.WorkerInvNext
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Kernels.InklingRelDecode.Proof.Startup.Shape
-import all Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.Follow
 import Lemmas.Flow.GlueStep
 import Kernels.InklingRelDecode.Proof.Common.Sound
 

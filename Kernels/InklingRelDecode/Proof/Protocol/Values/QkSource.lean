@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Mma.Export.Cover
 import Lemmas.Tcgen05.TcProgramOrder
 import Lemmas.Tcgen05.TcMmaSource
 
-@[expose] public section
+public section
 
 /-! # The source of a QK step's accumulator is the step before it
 
@@ -22,7 +22,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Values
 open PTX PTX.TcMma PTX.Kernels.InklingRelDecode.Proof Tmem
 
 /-- Lane `g` issued QK step `j` at its position `k`. -/
-def QkAt (X : Execution) (g k : Nat) (j : Fin 8) : Prop :=
+@[expose] def QkAt (X : Execution) (g k : Nat) (j : Fin 8) : Prop :=
   ∃ d s acc mask, X.get (g, k) = some ⟨Lib.qkIssue j, .tc (.mma d s acc mask)⟩
 
 private theorem qk_pc_ne : ∀ j j' : Fin 8, Lib.qkIssue j ≠ Lib.pvIssue j' := by

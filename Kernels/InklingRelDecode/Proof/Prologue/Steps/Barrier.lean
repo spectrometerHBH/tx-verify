@@ -2,27 +2,25 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Advance
-import Kernels.InklingRelDecode.Flow.Code.Part002
-import Kernels.InklingRelDecode.Flow.Code.Part003
-import Kernels.InklingRelDecode.Flow.Code.Part004
-import Kernels.InklingRelDecode.Flow.Code.Part008
 import Lemmas.Flow.IssueNext
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof
 
 set_option maxRecDepth 100000
 
-def pbTail (b : Fin 3) (j : Fin 4) : Site :=
+@[expose] def pbTail (b : Fin 3) (j : Fin 4) : Site :=
   match j with
   | 0 => .psh b
   | 1 => .pel b 1
   | 2 => .pel b 2
   | 3 => .pel b 3
 
-def pbBar (b : Fin 3) (j : Fin 4) : Site := .pb b ⟨j.val+1,by omega⟩
+@[expose] def pbBar (b : Fin 3) (j : Fin 4) : Site := .pb b ⟨j.val+1,by omega⟩
 
 theorem pbt_fetch (b : Fin 3) (j : Fin 4) : kernel.code[(pbBar b j).pc]? =
     some ⟨none,.barSyncN (.imm 0) (.imm 128) true⟩ := by

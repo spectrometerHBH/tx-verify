@@ -8,7 +8,6 @@ public import Kernels.InklingRelDecode.Proof.Mma.Time
 public import Kernels.InklingRelDecode.Proof.Softmax.Time
 public import Kernels.InklingRelDecode.Proof.Epilogue.Ledger
 import Kernels.InklingRelDecode.Proof.Prologue.Export.RegBand
-import all Kernels.InklingRelDecode.Proof.Common.Time
 public import Lemmas.Kernel.Progress.Blocked
 
 namespace PTX.Kernels.InklingRelDecode.Proof
@@ -38,7 +37,7 @@ public theorem epilogue_end {Q L X g w ent d n}
       some (some (epiState w ent d n))) :
     threadTime (schedule Q L) X g = Epilogue.time d := threadTime_of (M := schedule Q L) hs
 
-public noncomputable def siteTime {Q L g} (d : (thread Q L g).D) : Nat := siteClock d
+@[expose] public noncomputable def siteTime {Q L g} (d : (thread Q L g).D) : Nat := siteClock d
 public theorem siteTime_soft {Q L g w ent d n} : siteTime (Q := Q) (L := L) (g := g)
     (softState w ent d n) = Softmax.time d := by unfold siteTime siteClock; rfl
 public theorem siteTime_epi {Q L g w ent d n} : siteTime (Q := Q) (L := L) (g := g)

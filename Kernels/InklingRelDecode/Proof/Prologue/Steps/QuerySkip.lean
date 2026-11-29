@@ -6,11 +6,11 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Query
 import Kernels.InklingRelDecode.Proof.Prologue.QLoadPair
 import Lemmas.Flow.SegPieces
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof
 
-def qSiteAt (n : Nat) : Site := if h : n<64 then .ldq ⟨n,h⟩ else .stq 0 0
+@[expose] def qSiteAt (n : Nat) : Site := if h : n<64 then .ldq ⟨n,h⟩ else .stq 0 0
 
 theorem after_query_cross {Q L g w d} (j : Fin 64) :
     SegU kernel Assumptions.all L g (queryPc j+1) (facts Q L g w d (queryPc j))

@@ -7,11 +7,11 @@ public import Kernels.InklingRelDecode.Spec
 import Kernels.InklingRelDecode.Proof.Common.FollowControl
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Kernels.InklingRelDecode.Proof.Common.Where
-import Kernels.InklingRelDecode.Flow.Code.Part035
 import Lemmas.Flow.LoadSharedSize
 import Lemmas.Flow.Final
 import Lemmas.Flow.Store
 import Kernels.InklingRelDecode.Proof.Common.Sound
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX PTX.Proof PTX.Flow

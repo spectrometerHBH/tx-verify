@@ -6,7 +6,6 @@ public import Kernels.InklingRelDecode.Proof.Common.Where
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.Occurs
 import Kernels.InklingRelDecode.Proof.Common.OccursSite
-import all Kernels.InklingRelDecode.Proof.Common.Follow
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof

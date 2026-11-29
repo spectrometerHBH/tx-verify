@@ -24,8 +24,8 @@ import Kernels.InklingRelDecode.Proof.Softmax.Data.Update
 import Kernels.InklingRelDecode.Proof.Softmax.Data.CodeS
 import Kernels.InklingRelDecode.Proof.Softmax.Data.Site
 import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
-import Kernels.InklingRelDecode.Flow.Code.Part035
 import Lemmas.Kernel.FrameU
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 /-! # The first stage of the minimum butterfly sends the rescale factor
 

@@ -5,9 +5,14 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsMid
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.StartClass
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.StartRegion
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The exponent window's facts are kept by the sites of the round
 
@@ -31,13 +36,13 @@ theorem xV_congr {d d' : D} (hm : m0 d = m0 d') (hx : d.v.mx = d'.v.mx) (hi : d.
 
 /-- The sites whose events change none of the words that the exponent window's inputs are made
 of: the exponentials' sites, the barrier and the store. -/
-def plainX : Site → Bool
+@[expose] def plainX : Site → Bool
   | .waitO | .bar22 | .shfl7 | .shfl8 | .shfl9 | .shfl10 | .store10 | .bar23 | .ldL | .shfl11
   | .ldO | .waitLdO | .bar24 | .stO | .bar20 | .tmemSt => true
   | _ => false
 
 /-- The sites of the round that keep the exponentials. -/
-def keepX : Site → Bool
+@[expose] def keepX : Site → Bool
   | .waitO | .bar22 | .shfl7 | .shfl8 | .shfl9 | .shfl10 | .store10 | .bar23 | .ldL | .shfl11
   | .ldO | .waitLdO | .bar24 | .stO => true
   | _ => false
@@ -115,10 +120,10 @@ theorem atS_xF {d : D} {R : Nat → Option Value} (h : Holds R ((codeS e L g).fa
 
 /-- The region the code after a site of the round runs in: the sites' code but the jumps to the
 update. -/
-def ivsX : List (Nat × Nat) := [(2238, 18), (2260, 70)]
+@[expose] def ivsX : List (Nat × Nat) := [(2238, 18), (2260, 70)]
 
 /-- The checks of a site that keeps the exponentials. -/
-def siteX (s : Site) : Bool :=
+@[expose] def siteX (s : Site) : Bool :=
   inIvs ivsX s.pc && inIvs ivsX (s.pc + 1) && !Assumptions.emuSites.contains s.pc &&
   (match kernel.code[s.pc]? with
     | some ins => xKeys.all fun r => !(eventWrites ins.op).contains r

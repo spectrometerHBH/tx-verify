@@ -8,8 +8,9 @@ public import Lemmas.Flow.TmemOperands
 public import Lemmas.Flow.UbStop
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 public import Lemmas.Tmem.PairProtocol
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 /-! # The startup's events by state
 
@@ -27,7 +28,7 @@ noncomputable section
 set_option maxRecDepth 100000
 
 /-- The event-shape table of the startup. -/
-def Ev (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
+@[expose] def Ev (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .alloc => e = ⟨11, .tc (.resource .one (some ⟨.shared, g / L.block, L.sharedBase⟩)
       (.alloc 512))⟩
@@ -85,16 +86,16 @@ end
 end PTX.Kernels.InklingRelDecode.Proof.Startup
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Startup
 open PTX PTX.Flow
 
-def barriers : Site → Nat
+@[expose] def barriers : Site → Nat
   | .alloc | .allocWr | .bar0 => 0
   | .ld0 | .bar1 => 1
   | _ => 2
 
-def Quiet (ev : Event) : Prop :=
+@[expose] def Quiet (ev : Event) : Prop :=
   ev.pc<27 ∧ (∀ l, arrivesOn l ev=false) ∧ (∀ l, issuesTo l ev=false) ∧
     Execution.isBarId 1 ev=false
 
@@ -118,11 +119,11 @@ theorem startup_ledger {L g d dn ev} (shape : Ev L g d ev)
 end PTX.Kernels.InklingRelDecode.Proof.Startup
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Startup
 open PTX PTX.Tmem.Pair
 
-def resourceCount (t : Nat) (s : Site) : Nat :=
+@[expose] def resourceCount (t : Nat) (s : Site) : Nat :=
   if 32≤t then 0 else match s with
   | .alloc => 0
   | .shfl | .enter _ => 2
@@ -152,10 +153,10 @@ theorem resource_next {L g d sn ev} (inv : Inv L g d) (shape : Ev L g d ev)
 end PTX.Kernels.InklingRelDecode.Proof.Startup
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Startup
 
-def measure (s : Site) : Nat :=
+@[expose] def measure (s : Site) : Nat :=
   match s with
   | .alloc => 7 | .allocWr => 6 | .bar0 => 5 | .ld0 => 4
   | .bar1 => 3 | .relinq => 2 | .shfl => 1 | .enter _ => 0

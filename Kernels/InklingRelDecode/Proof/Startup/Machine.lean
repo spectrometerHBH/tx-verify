@@ -1,8 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Flow.Sites
-public import Kernels.InklingRelDecode.Gen.StepStartup
+public import Kernels.InklingRelDecode.Proof.Contracts
+
+public import Kernels.InklingRelDecode.Assumptions
+
+public import Kernels.InklingRelDecode.Proof.Ref.Sites
 public import Kernels.InklingRelDecode.Spec
 public import Lemmas.Flow.SharedSym
 public import Lemmas.Flow.Scalars
@@ -11,8 +14,10 @@ public import Lemmas.Flow.Footprint
 public import Lemmas.Flow.Regs
 public import Lemmas.Flow.Arith32
 public import Lemmas.Flow.Roles
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Startup
 open PTX PTX.Proof PTX.Flow
@@ -23,10 +28,10 @@ set_option maxRecDepth 100000
 abbrev warpOf (L : Launch) (g : Nat) : Nat := g % L.block / 32
 
 /-- The shared base as `mov.b32` gives it. -/
-def baseW (L : Launch) : BitVec 64 := truncBits 32 (BitVec.ofNat 64 (L.sharedBase + 0))
+@[expose] def baseW (L : Launch) : BitVec 64 := truncBits 32 (BitVec.ofNat 64 (L.sharedBase + 0))
 
 /-- Payload of the seven parameter loads between the shuffle and the prologue. -/
-def exitValue (L : Launch) (Q : Params) (r : Nat) : Value :=
+@[expose] def exitValue (L : Launch) (Q : Params) (r : Nat) : Value :=
   match r with
   | 525 => .bits 32 (truncBits 32 ((L.params (param "15")).getD 0))
   | 526 => .bits 32 (truncBits 32 (BitVec.ofNat 64 Q.strideQ))
@@ -37,11 +42,11 @@ def exitValue (L : Launch) (Q : Params) (r : Nat) : Value :=
   | 2022 => .bits 64 (truncBits 64 (BitVec.ofNat 64 Q.cuBase))
   | _ => b32 0
 
-def word32 : Value → Option Nat
+@[expose] def word32 : Value → Option Nat
   | .bits 32 x => if x.toNat < 2 ^ 32 then some x.toNat else none
   | _ => none
 
-def SharedOk (L : Launch) : Prop :=
+@[expose] def SharedOk (L : Launch) : Prop :=
   L.sharedBase % 1024 = 0 ∧ L.sharedBase + 213340 ≤ 2 ^ 18
 
 theorem sharedOk_of_pre {P : Params} {mem0 : Mem0} (hpre : Pre P L mem0) : SharedOk L :=
@@ -50,7 +55,7 @@ theorem sharedOk_of_pre {P : Params} {mem0 : Mem0} (hpre : Pre P L mem0) : Share
 /-- The registers the common code defines or inherits at pc 11 to 17 and their values: `%p3`
 (`tid < 32`), `%r1` (`%tid.x`), `%r2` (the Tensor Memory base word), `%r3` and `%r4` (the warp
 index), `%r67 … %r71` (the parameter words), `%r73` (the shared base) and `%rd1`, `%rd72`. -/
-def table (L : Launch) (g : Nat) (Q : Params) (w : Value) : List (Nat × Value) :=
+@[expose] def table (L : Launch) (g : Nat) (Q : Params) (w : Value) : List (Nat × Value) :=
   [(3, .pred (decide (g % L.block < 32))), (462, b32 (g % L.block)), (463, w),
    (464, b32 (warpOf L g)), (465, b32 (warpOf L g)), (528, b32 (Q.strideBt % 2 ^ 32)),
    (529, b32 (Q.pageRows % 2 ^ 32)), (530, b32 (Q.headRows % 2 ^ 32)),
@@ -59,11 +64,12 @@ def table (L : Launch) (g : Nat) (Q : Params) (w : Value) : List (Nat × Value) 
    (2020, b64 Q.btBase)]
 
 /-- Registers available at the entry and the parameter loads on the path to pc 27. -/
-def preValueOf (L : Launch) (g : Nat) (Q : Params) (w : Value) (r : Nat) : Value :=
+@[expose] def preValueOf (L : Launch) (g : Nat) (Q : Params) (w : Value) (r : Nat) : Value :=
   ((table L g Q w).lookup r).getD
     (exitValue L Q r)
 
 /-- The registers live at `pc` with their values. -/
+@[expose]
 def preFactsAt (L : Launch) (g : Nat) (Q : Params) (w : Value) (pc : Nat) : List (Nat × Value) :=
   Flow.factsFrom (Flow.live pc) (preValueOf L g Q w)
 
@@ -85,7 +91,7 @@ theorem sb_toNat {L : Launch} (hS : SharedOk L) :
   omega
 
 /-- The kernel parameters the code up to pc 12 reads, with their values. -/
-def startParams (Q : Params) : List (String × Nat) :=
+@[expose] def startParams (Q : Params) : List (String × Nat) :=
   [(param "18", Q.strideBt), (param "21", Q.pageRows), (param "22", Q.headRows),
    (param "23", Q.headCols), (param "24", Q.splits), (param "7", Q.btBase)]
 
@@ -135,7 +141,7 @@ end
 end PTX.Kernels.InklingRelDecode.Proof.Startup
 end
 
-@[expose] public section
+public section
 
 /-! # The startup of every thread as a site machine
 
@@ -177,29 +183,13 @@ open PTX.Kernels.InklingRelDecode
 noncomputable section
 
 /-- The roles the branch on the warp index reaches. -/
-inductive Entry where
-  /-- The default partition (warps 0 to 3): `setmaxnreg.inc` at pc 27. -/
-  | dp
-  /-- The workers (warps 4 to 7): the dispatch loop's head at pc 2337. -/
-  | worker
-  deriving DecidableEq
 
-def Entry.pc : Entry → Nat
+@[expose] def Entry.pc : Entry → Nat
   | .dp => 27
   | .worker => 2337
 
-inductive Site where
-  | alloc
-  | allocWr
-  | bar0
-  | ld0
-  | bar1
-  | relinq
-  | shfl
-  | enter (r : Entry)
-  deriving DecidableEq
 
-def Site.pc : Site → Nat
+@[expose] def Site.pc : Site → Nat
   | .alloc => 11
   | .allocWr => 11
   | .bar0 => 12
@@ -210,7 +200,7 @@ def Site.pc : Site → Nat
   | .enter r => r.pc
 
 /-- The allocation's address store is its instruction's second sub-step. -/
-def Site.sub : Site → Nat
+@[expose] def Site.sub : Site → Nat
   | .allocWr => 1
   | _ => 0
 
@@ -224,10 +214,10 @@ structure D where
   w : Value := b32 0
 
 /-- The role the branch on the received word reaches (`setp.lt.u32 %p4, %r4, 4`). -/
-def entryOf (x : BitVec 64) : Entry := if Arith32.scmpi .lt .u x 4 then .dp else .worker
+@[expose] def entryOf (x : BitVec 64) : Entry := if Arith32.scmpi .lt .u x 4 then .dp else .worker
 
 /-- The successor after event `e`. -/
-def succ (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
+@[expose] def succ (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   match d.site with
   | .alloc => some (some (if laneOf L g = 0 then { d with site := .allocWr }
       else { d with site := .bar0 }))
@@ -256,32 +246,32 @@ def succ (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   | .enter _ => none
 
 /-- The registers the startup computes, as functions of the recorded words. -/
-def values (Q : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
+@[expose] def values (Q : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   (465, .bits 32 d.x) ::
     (466, .bits 32 (Arith32.shl (BitVec.ofNat 64 (Q.splits % 2 ^ 32)) 7)) ::
     Startup.table L g Q d.w
 
 /-- The value of register `r` at state `d`: the table's, else the prologue's first value. -/
-def valueOf (Q : Params) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
+@[expose] def valueOf (Q : Params) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
   ((values Q L g d).lookup r).getD
     (exitValue L Q r)
 
 /-- The registers a site's facts name: those live at its pc. -/
-def Site.live (s : Site) : List Nat := Flow.live s.pc
+@[expose] def Site.live (s : Site) : List Nat := Flow.live s.pc
 
 abbrev facts (Q : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   Flow.factsFrom d.site.live (valueOf Q L g d)
 
 /-- The states of the allocation and the relinquish are states of warp 0. -/
-def Inv (L : Launch) (g : Nat) (d : D) : Prop :=
+@[expose] def Inv (L : Launch) (g : Nat) (d : D) : Prop :=
   (d.site = .alloc ∨ d.site = .allocWr ∨ d.site = .relinq) → g % L.block < 32
 
 /-- The first state: the allocation on warp 0, the first barrier on the other warps. -/
-def init (L : Launch) (g : Nat) : D :=
+@[expose] def init (L : Launch) (g : Nat) : D :=
   if g % L.block < 32 then ⟨.alloc, 0, 0, b32 0⟩ else ⟨.bar0, 0, 0, b32 0⟩
 
 /-- The startup as a code machine. -/
-@[reducible] def code (Q : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def code (Q : Params) (L : Launch) (g : Nat) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := init L g

@@ -8,7 +8,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.Segments
 public import Lemmas.Flow.RegionTable
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 
 /-! # The data facts a site carries
 
@@ -21,27 +21,27 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Data
 open PTX PTX.Proof PTX.Flow PTX.EventFrame Control
 
 /-- The sites that compute a data fact of their successor. -/
-def compute : Site → Bool
+@[expose] def compute : Site → Bool
   | .lb _ _ => true
   | .pel _ 0 | .pel _ 1 => true
   | _ => false
 
 /-- The sites whose successors may be query sites, and the query sites that compute a fact. -/
-def qside : Site → Bool
+@[expose] def qside : Site → Bool
   | .bar2 | .pel _ 3 | .ptc _ 3 | .ldq _ | .stq _ 3 => true
   | _ => false
 
-def carrySite (s : Site) : Bool := !compute s && !qside s && s != .exit
+@[expose] def carrySite (s : Site) : Bool := !compute s && !qside s && s != .exit
 
 /-- The position that writes the register of a fact (none for the launch constants). -/
-def Tag.pc : Tag → Nat
+@[expose] def Tag.pc : Tag → Nat
   | .oy => 198 | .ox => 200
   | .row b h => [[199, 221], [242, 263], [284, 305]].getD b [] |>.getD h 0
   | .col b h => [[210, 216], [252, 258], [294, 300]].getD b [] |>.getD h 0
   | .zero => 386 | .qh k => 387 + 2 * k.val | .qw i k => 522 + 6 * i.val + k.val
   | _ => 0
 
-def allTags : List Tag :=
+@[expose] def allTags : List Tag :=
   [.scale, .stride, .rows, .cols, .oy, .ox] ++ (List.finRange 3).flatMap fun b =>
     (List.finRange 2).flatMap fun h => [.row b h, .col b h]
   ++ [.zero] ++ (List.finRange 64).map .qh ++
@@ -56,7 +56,7 @@ theorem writers_tag : scanL (instrOk 574) slice 27 = true ∧
   decide +kernel
 
 /-- The check of one carry site. -/
-def carryOk (s : Site) : Bool :=
+@[expose] def carryOk (s : Site) : Bool :=
   (succs s).all (fun s' => (tags s').all (· ∈ tags s)) && Nat.blt s.pc 574 &&
     (tags s).all (fun τ => Nat.blt τ.pc s.pc) &&
     (match kernel.code[s.pc]? with

@@ -12,7 +12,7 @@ import Kernels.InklingRelDecode.Proof.Common.DataStart
 import Lemmas.Flow.GlueStep
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The counts of the `tcgen05` data positions of a data thread
 
@@ -25,13 +25,13 @@ namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame
 
 /-- The positions the count invariant follows: the optional rendezvous and the data positions. -/
-def watchPcs : List Nat := 2326 :: Lib.dataPcs
+@[expose] def watchPcs : List Nat := 2326 :: Lib.dataPcs
 
 /-- Outside the Softmax loop and the epilogue no watched position was visited. -/
-def Zero (n : Cls → Nat) : Prop := ∀ P ∈ watchPcs, n (.atPc P)=0
+@[expose] def Zero (n : Cls → Nat) : Prop := ∀ P ∈ watchPcs, n (.atPc P)=0
 
 /-- The count invariant of a thread state. -/
-def TcInv {Q L g} : (thread Q L g).D → Prop
+@[expose] def TcInv {Q L g} : (thread Q L g).D → Prop
   | (.inr ⟨.inl (.prologue _),.inr ⟨_,.inl d⟩⟩,n) =>
     (∀ P ∈ Lib.dataPcs, n (.atPc P)=Softmax.softCount d.site d.i (n (.atPc 2326)) P) ∧
       (Softmax.visited d.site=true → 1≤n (.atPc 2326))

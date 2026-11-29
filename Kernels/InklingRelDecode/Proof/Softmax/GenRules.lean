@@ -9,7 +9,7 @@ public import Lemmas.Flow.OutCoreRules
 public import Lemmas.Flow.OutUnpack
 public import Lemmas.Flow.MaxCore
 
-@[expose] public section
+public section
 
 /-! # The softmax warp's readings for generated runs
 
@@ -25,10 +25,10 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- A pc of the first run window: the scores' scaling, bias and maximum (pcs 1299 to 1837). -/
-def smPc (pc : Nat) : Bool := decide (1299 ≤ pc ∧ pc < 1838)
+@[expose] def smPc (pc : Nat) : Bool := decide (1299 ≤ pc ∧ pc < 1838)
 
 /-- A pc of a run outside the software `exp2` sites and the single-instruction readings. -/
-def intPc (pc : Nat) : Bool := decide (pc < 1913 ∧ pc ≠ 600 ∧ pc ≠ 807)
+@[expose] def intPc (pc : Nat) : Bool := decide (pc < 1913 ∧ pc ≠ 600 ∧ pc ≠ 807)
 
 theorem smSegFree {pc : Nat} (hp : intPc pc = true) : Assumption.SegFreePc Assumptions.all pc := by
   simp only [intPc, decide_eq_true_eq] at hp
@@ -146,14 +146,14 @@ theorem rule_max {d : Nat} {srcs : List Nat} (pc : Nat) (hp : smPc pc = true)
 /-! ### The widening of a bias half -/
 
 /-- The value the Core rule (THREAD-CVT) writes for `cvt.f32.bf16` of a register holding `h`. -/
-def coreWidenBf (h : Value) : Exec Value :=
+@[expose] def coreWidenBf (h : Value) : Exec Value :=
   classify .bf16 h >>= fun x =>
     widenElem (widenBfC 0 (.reg 0)) .f32 FloatFmt.f32.layout false x >>= fun y =>
       pure (y.toValue .f32)
 
 /-- **The outcome of `cvt.f32.bf16`** (`bf16Exact`): the number of the half as an `.f32` extended
 real, the fault of a value the reading rejects, Core's value for a NaN. -/
-def widenBfE : List Value → Exec Value
+@[expose] def widenBfE : List Value → Exec Value
   | [h] => match readEReal .bf16 h with
     | some (.error e) => .error e
     | some (.ok x) => .ok (erealValue .f32 x)
@@ -176,7 +176,7 @@ theorem execLocal_widenBf_value {t : TState} {d r : Nat} {v : Value} (h : t.regs
     cases widenElem (widenBfC 0 (.reg 0)) .f32 FloatFmt.f32.layout false x <;> rfl
 
 /-- `cvt.f32.bf16 d, a`. -/
-def widenBfOp (d : Nat) (s : List Nat) : Op := .cvt (widenBfC d (.reg (s.getD 0 0)))
+@[expose] def widenBfOp (d : Nat) (s : List Nat) : Op := .cvt (widenBfC d (.reg (s.getD 0 0)))
 
 theorem rule_widenBf {d a : Nat} (pc : Nat) (hp : smPc pc = true) :
     ∀ t : TState, t.pc = pc →

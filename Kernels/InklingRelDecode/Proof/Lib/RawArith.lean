@@ -70,7 +70,7 @@ theorem readBits_eq_pattern {r : Nat} {v : Value} {y : BitVec 64}
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow PTX.Proof
 

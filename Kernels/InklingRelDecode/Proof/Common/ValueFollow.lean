@@ -8,7 +8,7 @@ import Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Common.Where
 import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 
-@[expose] public section
+public section
 
 /-! # A followed control state has a value state
 

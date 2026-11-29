@@ -2,7 +2,7 @@
 -- domain: valid-rows
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Values.EpiLse
+public import Kernels.InklingRelDecode.Proof.Epilogue.Export.EpiLse
 import Kernels.InklingRelDecode.Proof.Protocol.Values.EpiRun
 public import Kernels.InklingRelDecode.Proof.Lib.SoftWords
 

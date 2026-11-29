@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-@[expose] public section
+public section
 
 /-! # The rendezvous schedule of a data lane
 
@@ -14,18 +14,18 @@ the pc of the `t`-th, for `p` preloaded blocks and loop limit `lim`. -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 
 /-- The number of rendezvous of the loop, in the position counting of `Softmax.fixedCount`. -/
-def loopEnd (lim : Nat) : Nat := 4*lim + (if lim = 0 then 2 else 0)
+@[expose] def loopEnd (lim : Nat) : Nat := 4*lim + (if lim = 0 then 2 else 0)
 
 /-- The `v`-th rendezvous of the preload blocks. -/
-def preloadBar (v : Nat) : Nat :=
+@[expose] def preloadBar (v : Nat) : Nat :=
   ([[192, 201, 212, 222, 227], [236, 243, 254, 264, 269], [278, 285, 296, 306, 311]].getD (v/5)
     []).getD (v%5) 0
 
 /-- The four fixed rendezvous of a loop round, by position in the round. -/
-def roundBar (u : Nat) : Nat := [2241, 2251, 999, 1012].getD (u%4) 0
+@[expose] def roundBar (u : Nat) : Nat := [2241, 2251, 999, 1012].getD (u%4) 0
 
 /-- The rendezvous after the preloads, by position `u` from the first publication sync. -/
-def dataTail (lim u : Nat) : Nat :=
+@[expose] def dataTail (lim u : Nat) : Nat :=
   if u = 0 then 573
   else if u = 1 then 575
   else if u < loopEnd lim then roundBar u
@@ -33,7 +33,7 @@ def dataTail (lim u : Nat) : Nat :=
   else if u = loopEnd lim + 1 then 2849
   else 2850
 
-def dataBar (p lim t : Nat) : Nat :=
+@[expose] def dataBar (p lim t : Nat) : Nat :=
   if t < 3 then [12, 14, 180].getD t 0
   else if t < 3+5*p then preloadBar (t-3)
   else dataTail lim (t-(3+5*p))

@@ -8,7 +8,7 @@ import Lemmas.Tensor.TensorMulticast
 import Lemmas.Flow.NotObject
 import Lemmas.Flow.TcTmpl
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow PTX.Proof
 
@@ -17,7 +17,7 @@ noncomputable section
 /-- **A tensor issue is the copy of a box of an existing slab** into the CTA `cta` at a
 1024-aligned destination: the `kv_rows` map, the K or V half-head column of a KV head, and the
 physical row of the slab the block table gives. -/
-def KvSlab (Q : Params) (cta : Nat) (sp : TensorCopy.Spec) : Prop :=
+@[expose] def KvSlab (Q : Params) (cta : Nat) (sp : TensorCopy.Spec) : Prop :=
   ∃ dst bar r s kvh isV hh, r < Q.b ∧ s < 2 * Q.blocks r ∧ kvh < kvHeads ∧ isV ≤ 1 ∧ hh ≤ 1 ∧
     dst % 1024 = 0 ∧ sp = kvCopySpec Q cta (kvh * Q.headCols + 128 * isV + 64 * hh)
       (Q.page r s * Q.pageRows + kvh * Q.headRows) dst bar

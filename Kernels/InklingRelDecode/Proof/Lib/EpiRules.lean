@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Lib.FloatRules
 public import Lemmas.Flow.OutFloatItems
 
-@[expose] public section
+public section
 
 /-! # The epilogue's products, for generated runs
 
@@ -19,7 +19,7 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- A pc of the epilogue's packed products. -/
-def epmPc (pc : Nat) : Bool := decide (2642 ≤ pc ∧ pc < 2674)
+@[expose] def epmPc (pc : Nat) : Bool := decide (2642 ≤ pc ∧ pc < 2674)
 
 theorem epm_emu {pc : Nat} (h : epmPc pc = true) : Assumptions.emuSites.contains pc = false := by
   simp only [epmPc, decide_eq_true_eq] at h

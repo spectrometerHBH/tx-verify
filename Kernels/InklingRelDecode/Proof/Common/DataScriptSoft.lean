@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.DataScript
 
-@[expose] public section
+public section
 
 /-! # The Softmax and epilogue arms of a data warp's script -/
 
@@ -11,7 +11,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Descent
 
 /-- The collectives a Softmax site of round `i` follows. -/
-def softCount (p i : Nat) (s : Softmax.Site) : Nat :=
+@[expose] def softCount (p i : Nat) (s : Softmax.Site) : Nat :=
   13 + 5 * p + Lib.shflBase i + Softmax.shflInRound s i
 
 theorem soft_off (s : Softmax.Site) (h : s.isShuffle = false) : s.pc ∉ shufPcs := by
@@ -235,7 +235,7 @@ theorem soft_slot_lt {p lim i n : Nat} (hp : p ≤ 3) (hl : lim < 2 ^ 31) (s : S
 /-! ## The epilogue states -/
 
 /-- The collectives before the epilogue's shuffle. -/
-def epiBase (p lim : Nat) : Nat := 13 + 5 * p + Lib.shflBase lim
+@[expose] def epiBase (p lim : Nat) : Nat := 13 + 5 * p + Lib.shflBase lim
 
 theorem epi_warp_iff (s : Epilogue.Site) : isWarpAt s.pc = decide (s = .shfl) := by
   cases s <;> first

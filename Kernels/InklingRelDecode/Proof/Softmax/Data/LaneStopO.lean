@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.LaneStop
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.Ni
 import Kernels.InklingRelDecode.Proof.Softmax.Data.Site
 
-@[expose] public section
+public section
 
 /-! # The accumulator words of the value state are numbers
 
@@ -19,7 +19,7 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption Control Soft
 variable {Q : Params} {L : Launch} {g : Nat}
 
 /-- The accumulator words of the value state are numbers. -/
-def OTyp (v : Vals) : Prop := ∀ x ∈ v.ov, SK.fl.Has x
+@[expose] def OTyp (v : Vals) : Prop := ∀ x ∈ v.ov, SK.fl.Has x
 
 /-- **The step keeps the accumulator words numbers**, given the words of the load of pc 2260. -/
 theorem otyp_step {d : D} {ev : Event} {s : Site} (hv : OTyp d.v)

@@ -6,12 +6,12 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchEpoch
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchExit
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Mem
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX
 
 /-- At this barrier ordinal the four data warps are publishing a scratch word. -/
-def PublishesAt (L : Launch) (X : Execution) (c n : Nat) : Prop :=
+@[expose] def PublishesAt (L : Launch) (X : Execution) (c n : Nat) : Prop :=
   ∀ h i p cnt, h/L.block=c → h%L.block<128 → X.IsBarrier (h,i) 0 cnt p →
     barOrdinal X h i=n → p=2251
 

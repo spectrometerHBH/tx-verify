@@ -4,13 +4,13 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Control.Route
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open PTX Control
 
 /-- The writer issues the scalar publication and the two halves of the count
 pair in three consecutive events before reaching the first publication barrier. -/
-def publishTail : Site → Nat
+@[expose] def publishTail : Site → Nat
   | .st9 j => 1+j.val
   | .bar18 => 3
   | .exit => 4
@@ -49,7 +49,7 @@ theorem publishTail_next {Q L g d ev dn} (hn : Control.next Q L g d ev = some (s
     | (rename_i eq; cases eq; rfl)
 
 /-- Consecutive publication sites, ending at the releasing barrier. -/
-def pubSite : Fin 4 → Site
+@[expose] def pubSite : Fin 4 → Site
   | 0 => .st8 | 1 => .st9 0 | 2 => .st9 1 | 3 => .bar18
 
 theorem pub_predecessor {Q L g d ev dn} (i : Fin 3)

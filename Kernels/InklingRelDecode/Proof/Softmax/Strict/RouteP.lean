@@ -4,13 +4,18 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Arrive
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.BiasN
 import Kernels.InklingRelDecode.Proof.Softmax.Strict.Vals
-import Kernels.InklingRelDecode.Flow.Code
-import Kernels.InklingRelDecode.Gen.TypedLateLane00
-import Kernels.InklingRelDecode.Gen.TypedLateLane01
-import Kernels.InklingRelDecode.Gen.TypedLate00
-import Kernels.InklingRelDecode.Gen.TypedLate01
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane00
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane01
+import Kernels.InklingRelDecode.Proof.Ref.TypedLate00
+import Kernels.InklingRelDecode.Proof.Ref.TypedLate01
 import Kernels.InklingRelDecode.Proof.Softmax.Steps.PreTail
-@[expose] public section
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
+public section
 /-! # The setup of the first block after the preloads: pcs 807 to 1049 -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Flow.Havoc PTX.Assumption
@@ -228,7 +233,7 @@ theorem pre_last_nk : 326 ∉ (lateQt 807).map Prod.fst := by decide +kernel
 variable {i : Nat} {v : Control.Carry} {w : Data.Vals}
 
 /-- The words after the last preload: the maximum starts at the lowest word. -/
-def preW (w : Data.Vals) (y : Value) : Data.Vals :=
+@[expose] def preW (w : Data.Vals) (y : Value) : Data.Vals :=
   { w with
     m := b32 4286578688, l := b32 0, cur := Function.update w.ld 63 y,
     ld := fun _ => Data.dflt }

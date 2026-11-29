@@ -8,24 +8,24 @@ public import Lemmas.Order.ElectOrdinal
 public import Kernels.InklingRelDecode.Spec
 public import Lemmas.Protocol.NamedBarPhaseKeys
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 
 /-- The two alternatives for a thread's final full-CTA rendezvous. -/
-def finalSync (pc : Nat) : Bool := pc == 2850 || pc == 2853
+@[expose] def finalSync (pc : Nat) : Bool := pc == 2850 || pc == 2853
 
 /-- After that rendezvous a thread can only deallocate and return. -/
-def afterFinal (pc : Nat) : Nat := if pc=2851 ∨ pc=2854 ∨ pc=2855 then 1 else 0
+@[expose] def afterFinal (pc : Nat) : Nat := if pc=2851 ∨ pc=2854 ∨ pc=2855 then 1 else 0
 
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow
 
-noncomputable def canElect (pc : Nat) := kernel.code[pc]?.any (fun ins => electOp ins.op)
-noncomputable def canShuffle (pc : Nat) := kernel.code[pc]?.any (fun ins => ins.op.isShfl)
+@[expose] noncomputable def canElect (pc : Nat) := kernel.code[pc]?.any (fun ins => electOp ins.op)
+@[expose] noncomputable def canShuffle (pc : Nat) := kernel.code[pc]?.any (fun ins => ins.op.isShfl)
 
 structure CollectiveAt (pc : Nat) (ev : Event) : Prop where
   pc_eq : ev.pc=pc
@@ -49,7 +49,7 @@ theorem collective_at {L g pc t ins ev o} (fetch : kernel.code[pc]?=some ins)
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX
 
@@ -59,7 +59,7 @@ theorem noBarArrive : kernel.NoBarArrive := by
   unfold Kernel.NoBarArrive
   decide +kernel
 
-instance : Fact kernel.NoBarArrive := ⟨noBarArrive⟩
+@[expose] instance : Fact kernel.NoBarArrive := ⟨noBarArrive⟩
 
 end PTX.Kernels.InklingRelDecode.Proof
 end

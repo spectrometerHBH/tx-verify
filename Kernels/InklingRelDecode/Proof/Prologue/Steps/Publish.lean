@@ -2,8 +2,8 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Frame
-import Kernels.InklingRelDecode.Flow.Code.Part008
 import Lemmas.Flow.Vector
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control

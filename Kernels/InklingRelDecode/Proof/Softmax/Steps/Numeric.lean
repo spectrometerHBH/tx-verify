@@ -4,9 +4,8 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Control.Live
 public import Kernels.InklingRelDecode.Proof.Lib.Havoc
 public import Lemmas.Flow.CtlStepsU
-import Kernels.InklingRelDecode.Flow.Code.Part020
-import Kernels.InklingRelDecode.Flow.Code.Part022
 import Tactics.KernelRfl
+import Kernels.InklingRelDecode.Proof.Cert.Code2
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control

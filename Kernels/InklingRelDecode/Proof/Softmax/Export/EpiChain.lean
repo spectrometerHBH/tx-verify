@@ -5,11 +5,11 @@ module
 public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 import Kernels.InklingRelDecode.Proof.Lib.WinLane
 import Kernels.InklingRelDecode.Proof.Lib.LaneField
-import Kernels.InklingRelDecode.Flow.Sites.Part000
-import Kernels.InklingRelDecode.Flow.Code.Part040
+import Kernels.InklingRelDecode.Proof.Ref.Live0
 import Lemmas.Flow.Async
 import Lemmas.Flow.DataElems
 import Lemmas.Flow.ReachFrame
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 /-! # The epilogue's load and the shuffle before it
 
@@ -47,7 +47,7 @@ public theorem after_ld {X : Execution} {s : TState} (hl : Iface.LaneState L X g
   obtain ⟨ins, hc, hnl, hf⟩ := EventFrame.estep_event_source hes
   rcases ld_events e.pc (by simpa [entryEvents] using hev) with h | h
   · have hs' : s'.pc = 2607 := by omega
-    rw [hs', Flow.code_2607] at hc
+    rw [hs', (show kernel.code[2607]? = _ from Flow.code_2607)] at hc
     obtain rfl := (Option.some.inj hc).symm
     obtain ⟨a, vals, hlen, rfl, ht0⟩ := fires_tcLd (fun s => by simp) hf
     have hss : t0 = s := by
@@ -67,7 +67,7 @@ public theorem after_ld {X : Execution} {s : TState} (hl : Iface.LaneState L X g
       rfl
   · exfalso
     have hs' : s'.pc = 2608 := by omega
-    rw [hs', Flow.code_2608] at hc
+    rw [hs', (show kernel.code[2608]? = _ from Flow.code_2608)] at hc
     obtain rfl := (Option.some.inj hc).symm
     have := Code.fires_tcWaitLd_next hf
     rw [this] at h0
@@ -104,7 +104,7 @@ public theorem before_ld {X : Execution} {s : TState} (hl : Iface.LaneState L X 
     simpa using List.all_eq_true.mp this 1761 (by simp)
   · exfalso
     have hs' : s'.pc = 2607 := by omega
-    rw [hs', Flow.code_2607] at hc
+    rw [hs', (show kernel.code[2607]? = _ from Flow.code_2607)] at hc
     obtain rfl := (Option.some.inj hc).symm
     obtain ⟨a, vals, hlen, rfl, ht0⟩ := fires_tcLd (fun s => by simp) hf
     rw [ht0, (setRegs_skel _ _ _).1] at hin0

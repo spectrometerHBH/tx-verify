@@ -5,34 +5,34 @@ public import Kernels.InklingRelDecode.Spec
 public import Lemmas.Flow.ElectLead
 public import Lemmas.Flow.NotTensor
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Iface
 open PTX
 
-def kvReady (slot : Fin 3) : Nat := 213216 + 8 * slot.val
-def kvEmpty (slot : Fin 3) : Nat := 213248 + 8 * slot.val
-def sReady (slot : Fin 2) : Nat := 213280 + 8 * slot.val
-def pReady (slot : Fin 2) : Nat := 213296 + 8 * slot.val
-def oDone : Nat := 213312
-def oFinal : Nat := 213328
+@[expose] def kvReady (slot : Fin 3) : Nat := 213216 + 8 * slot.val
+@[expose] def kvEmpty (slot : Fin 3) : Nat := 213248 + 8 * slot.val
+@[expose] def sReady (slot : Fin 2) : Nat := 213280 + 8 * slot.val
+@[expose] def pReady (slot : Fin 2) : Nat := 213296 + 8 * slot.val
+@[expose] def oDone : Nat := 213312
+@[expose] def oFinal : Nat := 213328
 
-def ctaBarrier : Nat := 0
-def namedBarrier : Nat := 1
+@[expose] def ctaBarrier : Nat := 0
+@[expose] def namedBarrier : Nat := 1
 
 end PTX.Kernels.InklingRelDecode.Proof.Iface
 end
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Iface
 open PTX.Flow
 
-def kvReadyLoc (L : Launch) (cta : Nat) (slot : Fin 3) : Loc :=
+@[expose] def kvReadyLoc (L : Launch) (cta : Nat) (slot : Fin 3) : Loc :=
   ⟨.shared, cta, L.sharedBase + kvReady slot⟩
 
 /-- The first stages containing only old keys, limited by the work of this split. -/
-def preloadCount (Q : Params) (L : Launch) (c : Nat) : Nat :=
+@[expose] def preloadCount (Q : Params) (L : Launch) (c : Nat) : Nat :=
   let request := (L.ctaidOf c).get .z
   let split := (L.ctaidOf c).get .x
   let old := (Q.past request / 128 - split + (Q.splits - 1)) / Q.splits

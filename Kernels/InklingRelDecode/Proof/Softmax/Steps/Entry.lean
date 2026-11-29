@@ -5,9 +5,9 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Steps.LastPre
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.PreAddress
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.PreGate
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.PrePointers
-import Kernels.InklingRelDecode.Flow.Code.Part008
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 

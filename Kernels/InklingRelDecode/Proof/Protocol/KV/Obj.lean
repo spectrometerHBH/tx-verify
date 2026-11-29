@@ -6,11 +6,11 @@ import Kernels.InklingRelDecode.Proof.Mma.Export.Count
 import Kernels.InklingRelDecode.Proof.Mma.Export.Mbar
 public import Kernels.InklingRelDecode.Proof.Loader.Export.Mbar
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX PTX.Flow
 
-def emptyLoc (L : Launch) (c : Nat) (s : Fin 3) : Loc :=
+@[expose] def emptyLoc (L : Launch) (c : Nat) (s : Fin 3) : Loc :=
   ⟨.shared,c,L.sharedBase + Iface.kvEmpty s⟩
 
 private theorem target_one {c off : Nat} {rank : Fin 16} {obj : Loc}

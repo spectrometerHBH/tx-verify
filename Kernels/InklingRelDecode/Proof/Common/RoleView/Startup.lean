@@ -24,7 +24,6 @@ import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 import Kernels.InklingRelDecode.Proof.Common.ResourceSites
 import Kernels.InklingRelDecode.Proof.Common.Staged.Early
 import Kernels.InklingRelDecode.Proof.Common.LaneNoUb
-import all Kernels.InklingRelDecode.Proof.Common.Time
 import Kernels.InklingRelDecode.Proof.Common.Sound
 import Lemmas.Kernel.FrameU
 

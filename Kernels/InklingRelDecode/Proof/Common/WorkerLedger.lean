@@ -2,15 +2,15 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.History
-import all Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame
 
 /-- The instruction and its ordinary event, available in local count-preservation proofs. -/
-def SourceAt (L : Launch) (g pc : Nat) (e : Event) : Prop :=
+@[expose] def SourceAt (L : Launch) (g pc : Nat) (e : Event) : Prop :=
   ∃ (t : TState) (ins : Instr) (o : Option TState), kernel.code[pc]? = some ins ∧
     Fires pc (eventTmpl Assumptions.all L g t ins.op) e o ∧ ∀ f, e.kind ≠ .ub f
 
@@ -36,7 +36,7 @@ structure WorkerLedger (Q : Params) (L : Launch) where
     (workerCode Q L g w x).next d e = some (some d') → workerInv Q L g w x d' (Code.bump cls n e) →
     worker g w x d' (Code.bump cls n e)
 
-def WorkerLedger.holds {Q L g} (H : WorkerLedger Q L) :
+@[expose] def WorkerLedger.holds {Q L g} (H : WorkerLedger Q L) :
     (thread Q L g).D → Prop
   | (.inl s,n) => H.startup g s n
   | (.inr ⟨.inl (.dispatch w x),d⟩,n) => H.worker g w x d n

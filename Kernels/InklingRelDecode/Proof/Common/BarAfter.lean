@@ -7,9 +7,9 @@ public import Kernels.InklingRelDecode.Proof.Iface.BarRows.Base
 import Kernels.InklingRelDecode.Proof.Prologue.Export.RegBand
 import Kernels.InklingRelDecode.Proof.Prologue.Export.TimeNext
 import Kernels.InklingRelDecode.Proof.Common.BarCmp
-import all Kernels.InklingRelDecode.Proof.Common.Follow
-import all Kernels.InklingRelDecode.Proof.Common.EndTime
-import all Kernels.InklingRelDecode.Proof.Common.Time
+import Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.EndTime
+import Kernels.InklingRelDecode.Proof.Common.Time
 
 public section
 

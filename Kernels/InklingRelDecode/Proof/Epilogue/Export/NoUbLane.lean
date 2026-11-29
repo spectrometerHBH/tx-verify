@@ -3,13 +3,13 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Export.EpiEntry
-import all Kernels.InklingRelDecode.Proof.Common.Export.EpiEntry
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 public import Lemmas.Flow.StepsQFT
 public import Lemmas.Kernel.NoUbStrictQPLane
 public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Lane
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 public section
 
@@ -38,5 +38,14 @@ public theorem noUb_epi {Q : Params} {L : Launch} {m : Mem0} {X : Execution} {g 
   Strict.noUb_epi_core hp hX hf hv lane hRP hR (fun pc h => by
     simp only [Strict.epiS, Bool.and_eq_true, decide_eq_true_eq] at h
     exact hS pc h.1 h.2) hnames hik hat he
+
+/-- The instruction at pc 2602 is `rcp.approx.ftz.f32`. -/
+public theorem rcp_op_2602 {op : Op} (hop : kernel.code[2602]? = some ⟨none, op⟩) :
+    op = PTX.Op.float
+      { op := PTX.FOp.rcp, ty := { fmt := PTX.FloatFmt.f32, lanes := 1 }, srcTys := [],
+        cmpTy := none, rnd := none, mode := PTX.FMode.approx, ftz := true, sat := false,
+        relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+        dsts := [some 1761], srcs := [PTX.Opnd.reg 1762] } :=
+  congrArg Instr.op (Option.some.inj (hop.symm.trans Flow.code_2602))
 
 end PTX.Kernels.InklingRelDecode.Proof.Epilogue.Export

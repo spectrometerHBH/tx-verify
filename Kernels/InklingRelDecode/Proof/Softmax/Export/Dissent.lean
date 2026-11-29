@@ -17,7 +17,7 @@ import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Flow.NthEv
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX PTX.Flow PTX.Tmem.Pair Control TcState
 
@@ -25,7 +25,7 @@ variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution} {g h : Nat}
 
 /-- The lane is in the Softmax loop at trace index `t`, at the site of pc `pc` of round `i`,
 after `R` rescales. -/
-def SoftAt (Q : Params) (L : Launch) (X : Execution) (g t pc i R : Nat) : Prop :=
+@[expose] def SoftAt (Q : Params) (L : Launch) (X : Execution) (g t pc i R : Nat) : Prop :=
   ∃ w ent d n, Frame.stateAt (thread Q L) X g t = some (some (softState w ent d n)) ∧
     d.site.pc = pc ∧ d.i = i ∧ n (.atPc 2326) = R
 

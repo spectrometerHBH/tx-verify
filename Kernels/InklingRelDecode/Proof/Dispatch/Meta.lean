@@ -6,17 +6,17 @@ public import Kernels.InklingRelDecode.Proof.Lib.BarOne
 public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 public import Kernels.InklingRelDecode.Proof.Lib.BarSync
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Dispatch
 open PTX
 
-def publicationOffset : Site → Nat
+@[expose] def publicationOffset : Site → Nat
   | .head | .sync => 0
   | .idleSyncAgain | .badSyncAgain => 2
   | .idleInc => 3
   | _ => 1
 
-def publicationPhase (d : D) := 3*d.round + publicationOffset d.site
+@[expose] def publicationPhase (d : D) := 3*d.round + publicationOffset d.site
 
 private theorem site_hit_1 (s : Site) : s.pc ∈ Lib.barOneSites ↔
     s = .sync ∨ s = .idleSync ∨ s = .idleSyncAgain ∨ s = .badSync ∨ s = .badSyncAgain := by
@@ -64,17 +64,17 @@ theorem publication_next {L g d ev dn} (hn : next L g d ev = some (some dn)) :
 end PTX.Kernels.InklingRelDecode.Proof.Dispatch
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Dispatch
 open PTX
 
 /-- Requests of a round before a site: the head's, then the role's. -/
-def requestOffset : Site → Nat
+@[expose] def requestOffset : Site → Nat
   | .head => 0
   | .idleSync | .idleSyncAgain | .idleInc => 2
   | _ => 1
 
-def requestPhase (d : D) := 3*d.round + requestOffset d.site
+@[expose] def requestPhase (d : D) := 3*d.round + requestOffset d.site
 
 private theorem site_hit_2 (s : Site) : s.pc ∈ Lib.requestPcs ↔
     s = .head ∨ s = .idleDec ∨ s = .idleInc ∨ s = .loaderEntry ∨ s = .mmaEntry := by

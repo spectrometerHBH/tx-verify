@@ -4,8 +4,8 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Base
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Rescale
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Butterfly
-import Kernels.InklingRelDecode.Flow.Code
 import Lemmas.Flow.Step.DataLoadU
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control

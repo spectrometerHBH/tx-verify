@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsMid
 public import Lemmas.Flow.DataLoadG
 public import Lemmas.Flow.FrameTail
 
-@[expose] public section
+public section
 
 /-! # The bias words of the preloads and of the loop's loads
 
@@ -21,7 +21,7 @@ noncomputable section
 variable {e : Entry} {L : Launch} {g : Nat}
 
 /-- Instruction `pc` is a guarded load of one register `r`. -/
-def ldB (pc r : Nat) : Bool :=
+@[expose] def ldB (pc r : Nat) : Bool :=
   match kernel.code[pc]? with
   | some ⟨some (_, false), .mem a⟩ =>
     decide (a.kind = .load) && !a.nc && decide (a.ext = .same) && (a.regs == [r])
@@ -93,21 +93,22 @@ theorem nxtReg_inj : ∀ a b, nxtReg a = nxtReg b → a = b := by
   intro a b h; simp only [nxtReg] at h; split_ifs at h <;> omega
 
 /-- The positions the continuation of a preload (from the next default) runs through. -/
-def preIvs0 : List (Nat × Nat) := [(681, 318), (1049, 208), (2560, 5)]
+@[expose] def preIvs0 : List (Nat × Nat) := [(681, 318), (1049, 208), (2560, 5)]
 
 /-- ... and of a load of the loop, up to the wait. -/
-def nxtIvs0 : List (Nat × Nat) := [(1125, 132)]
+@[expose] def nxtIvs0 : List (Nat × Nat) := [(1125, 132)]
 
 /-- The checks of an instruction of a continuation: a local one goes forward and writes only
 the registers that `bad` allows at its position. -/
-def fwdWr (bad : Nat → Nat → Bool) (ins : Instr) (pc : Nat) : Bool :=
+@[expose] def fwdWr (bad : Nat → Nat → Bool) (ins : Instr) (pc : Nat) : Bool :=
   !ins.op.isLocal || (decide (pc < nextPc ins.op pc) && (writesRegs ins.op).all (bad pc))
 
 /-- A preload's register is written only up to its load. -/
+@[expose]
 def preBad (pc r : Nat) : Bool := !(263 ≤ r && r < 327) || decide (pc ≤ 680 + 2 * (r - 263))
 
 /-- A word of the loop is written only up to its load, and no pack is written. -/
-def nxtBad (pc r : Nat) : Bool :=
+@[expose] def nxtBad (pc r : Nat) : Bool :=
   !(1916 ≤ r && r < 1948) && (r != 332 || decide (pc ≤ 1123)) &&
     (!(334 ≤ r && r < 397) || decide (pc ≤ 1123 + 2 * (r - 333)))
 

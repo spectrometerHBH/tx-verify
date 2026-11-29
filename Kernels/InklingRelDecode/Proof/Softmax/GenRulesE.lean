@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.GenRulesC
 public import Lemmas.Flow.CvtBf
 
-@[expose] public section
+public section
 
 /-! # The exponent window's and the probability pack's readings for generated runs
 
@@ -22,7 +22,7 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- A pc of the exponent window's runs or of the probability pack's. -/
-def exPc (pc : Nat) : Bool :=
+@[expose] def exPc (pc : Nat) : Bool :=
   decide ((949 ≤ pc ∧ pc < 1009 ∧ pc ≠ 999) ∨ (1847 ≤ pc ∧ pc < 1913) ∨ (2089 ≤ pc ∧ pc < 2234))
 
 theorem ex_emu {pc : Nat} (h : exPc pc = true) : Assumptions.emuSites.contains pc = false := by
@@ -89,12 +89,12 @@ theorem rule_ex2E {fz : Bool} {d a : Nat} (pc : Nat) (hp : exPc pc = true) :
     (by omega)
 
 /-- `cvt.rn.bf16x2.f32` on the list of its two operands' values. -/
-def cvtBfL : List Value → Exec Value
+@[expose] def cvtBfL : List Value → Exec Value
   | [va, vb] => cvtBfE va vb
   | _ => .error .noRule
 
 /-- `cvt.rn.bf16x2.f32 d, a, b`. -/
-def cvtBfOp (d : Nat) (s : List Nat) : Op := .cvt (cvtBfInstr d (s.getD 0 0) (s.getD 1 0))
+@[expose] def cvtBfOp (d : Nat) (s : List Nat) : Op := .cvt (cvtBfInstr d (s.getD 0 0) (s.getD 1 0))
 
 /-- The pack of two numbers to `bf16` is read as exact (`bf16Exact`). -/
 theorem rule_bfE {d a b : Nat} (pc : Nat) (hp : exPc pc = true) :

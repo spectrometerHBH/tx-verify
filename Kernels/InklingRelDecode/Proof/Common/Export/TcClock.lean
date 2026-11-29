@@ -4,8 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Time
 import Kernels.InklingRelDecode.Proof.Softmax.Export.TcLag
 import Kernels.InklingRelDecode.Proof.Common.TcState
-import all Kernels.InklingRelDecode.Proof.Common.EndTime
-import all Kernels.InklingRelDecode.Proof.Common.Time
+import Kernels.InklingRelDecode.Proof.Common.EndTime
 import Lemmas.Kernel.Progress.TcCollU
 public import Lemmas.Kernel.Progress.Blocked
 import Kernels.InklingRelDecode.Proof.Common.Sound

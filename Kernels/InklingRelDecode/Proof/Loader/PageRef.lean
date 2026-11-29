@@ -3,23 +3,23 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Loader.RefNext
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Proof PTX.Flow
 
 /-- The block-table words of the current iteration that the loop has already loaded. -/
-def Site.pages : Site → Nat
+@[expose] def Site.pages : Site → Nat
   | .warpBar p | .elect p | .copy p _ => if p.val < 2 then 1 else 2
   | .page upper => upper.toNat
   | _ => 0
 
 /-- Every word the loop has loaded satisfies `P`, read with the loop counter of its iteration
 (`P δ counter word`: the word of the block table for the slab `2 (splits j + x) + δ`). -/
-def PageRef (P : Nat → Value → Value → Prop) (d : D) : Prop :=
+@[expose] def PageRef (P : Nat → Value → Value → Prop) (d : D) : Prop :=
   (1 ≤ d.site.pages → P 0 d.counter d.page0) ∧ (2 ≤ d.site.pages → P 1 d.counter d.page1)
 
 /-- A block-table load returns a word satisfying `P` at the loop counter. -/
-def PageResponse (P : Nat → Value → Value → Prop) (d : D) (e : Event) : Prop :=
+@[expose] def PageResponse (P : Nat → Value → Value → Prop) (d : D) (e : Event) : Prop :=
   match d.site, e.kind with
   | .page u, .rd _ bs => ∀ v, rebuild 3 bs = .ok v → P u.toNat d.counter v
   | _, _ => True

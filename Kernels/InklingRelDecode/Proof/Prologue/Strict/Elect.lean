@@ -10,7 +10,7 @@ public import Lemmas.Flow.StepsQElect
 public import Lemmas.Flow.StepsQGuard
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.Init
 
-@[expose] public section
+public section
 
 /-! # The strict steps of the elections and the initializations -/
 
@@ -75,7 +75,7 @@ theorem code_facts_el (c : Control.D) (i : Fin 12) (hs : c.site = .el i) (v : Da
   exact code_facts_early rfl (plain_early rfl) (elect_facts _ _ b (el_votes i))
 
 /-- The site after the election `i` whose result is `win`. -/
-def elNext (L : Launch) (g : Nat) (i : Fin 12) (win : Bool) : Site :=
+@[expose] def elNext (L : Launch) (g : Nat) (i : Fin 12) (win : Bool) : Site :=
   if decide (g % L.block < 32) && win then .init i else afterInit i
 
 theorem el_hn {Q : Params} (i : Fin 12) (c : Control.D) (hs : c.site = .el i) (mk inst ld) :

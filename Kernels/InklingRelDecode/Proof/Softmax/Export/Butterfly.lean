@@ -13,20 +13,20 @@ import Kernels.InklingRelDecode.Proof.Common.SoftSite
 import Kernels.InklingRelDecode.Proof.Common.Where
 import Lemmas.Kernel.Frame
 import Kernels.InklingRelDecode.Proof.Common.FollowControl
-import Kernels.InklingRelDecode.Flow.Code.Part035
 import Lemmas.Flow.MinSwap
 import Kernels.InklingRelDecode.Proof.Softmax.Steps.Butterfly
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
 import Kernels.InklingRelDecode.Proof.Softmax.Export.ShufflePartner
 import Kernels.InklingRelDecode.Proof.Common.Sound
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX PTX.Proof PTX.Flow Control
 
 /-- The shuffle of stage `k` of the minimum butterfly (offset `8 >> k`) of lane `g` at index `j`
 sends `a` and receives `r`. -/
-def Stage (X : Execution) (k g j : Nat) (a r : Value) : Prop :=
+@[expose] def Stage (X : Execution) (k g j : Nat) (a r : Value) : Prop :=
   ∃ ok, X.get (g,j)=some ⟨2242+2*k,.shfl .bfly a (8>>>k) 31 r ok⟩
 
 private theorem fold_site (s : Site)

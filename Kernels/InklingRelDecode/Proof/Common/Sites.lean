@@ -5,23 +5,23 @@ public import Kernels.InklingRelDecode.Spec
 public import Lemmas.Flow.Roles
 public import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Proof PTX.Flow
 
-def startupDecl : RoleDecl := ⟨[(0, 28), (2331, 2333), (2337, 2338)], [27, 2337]⟩
-def proADecl : RoleDecl := ⟨[(27, 575)], [574]⟩
-def smDecl : RoleDecl := ⟨[(574, 2331), (2560, 2566)], [2565]⟩
-def epiDecl : RoleDecl := ⟨[(2565, 2853), (2855, 2856)], []⟩
-def dispatchDecl : RoleDecl :=
+@[expose] def startupDecl : RoleDecl := ⟨[(0, 28), (2331, 2333), (2337, 2338)], [27, 2337]⟩
+@[expose] def proADecl : RoleDecl := ⟨[(27, 575)], [574]⟩
+@[expose] def smDecl : RoleDecl := ⟨[(574, 2331), (2560, 2566)], [2565]⟩
+@[expose] def epiDecl : RoleDecl := ⟨[(2565, 2853), (2855, 2856)], []⟩
+@[expose] def dispatchDecl : RoleDecl :=
   ⟨[(2337, 2345), (2422, 2423), (2333, 2334), (2853, 2854), (2557, 2558)],
     [2344, 2422, 2333, 2853, 2557]⟩
-def loaderDecl : RoleDecl := ⟨[(2344, 2422), (2337, 2338)], [2337]⟩
-def mmaDecl : RoleDecl := ⟨[(2422, 2557), (2337, 2338)], [2337]⟩
-def idleDecl : RoleDecl := ⟨[(2333, 2338)], [2337]⟩
-def badRoleDecl : RoleDecl := ⟨[(2557, 2560), (2337, 2338)], [2337]⟩
-def workerExitDecl : RoleDecl := ⟨[(2853, 2856)], []⟩
+@[expose] def loaderDecl : RoleDecl := ⟨[(2344, 2422), (2337, 2338)], [2337]⟩
+@[expose] def mmaDecl : RoleDecl := ⟨[(2422, 2557), (2337, 2338)], [2337]⟩
+@[expose] def idleDecl : RoleDecl := ⟨[(2333, 2338)], [2337]⟩
+@[expose] def badRoleDecl : RoleDecl := ⟨[(2557, 2560), (2337, 2338)], [2337]⟩
+@[expose] def workerExitDecl : RoleDecl := ⟨[(2853, 2856)], []⟩
 
 /-- Every region is closed up to its exits. -/
 theorem closed : [startupDecl, proADecl, smDecl, epiDecl, dispatchDecl, loaderDecl, mmaDecl,
@@ -30,13 +30,13 @@ theorem closed : [startupDecl, proADecl, smDecl, epiDecl, dispatchDecl, loaderDe
   kernel_rfl
 
 /-- The startup's event instructions: its sites and the two roles' first instructions. -/
-def startupSites : List Nat := [11, 12, 13, 14, 15, 17, 27, 2337]
+@[expose] def startupSites : List Nat := [11, 12, 13, 14, 15, 17, 27, 2337]
 
 theorem startup_sites : CodeCheck.sitesFrom startupDecl.region 0 kernel.code = startupSites := by
   kernel_rfl
 
 /-- The prologue's event instructions: its sites and the softmax region's first instruction. -/
-def proASites : List Nat :=
+@[expose] def proASites : List Nat :=
   [27, 34, 37, 41, 130, 134, 135, 138, 139, 142, 143, 146, 147, 150, 151, 154, 155, 158,
     159, 162, 163, 166, 167, 170, 171, 174, 175, 178, 179, 180, 192, 193, 197, 201, 202, 203,
     211, 212, 213, 217, 220, 222, 223, 226, 227, 228, 231, 236, 237, 241, 243, 244, 245, 253,

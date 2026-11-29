@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.DataScript
 
-@[expose] public section
+public section
 
 /-! # The facts of a state against a warp's script
 
@@ -15,7 +15,7 @@ that begins with the startup's shuffle. -/
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow
 
-def ScriptFacts (cn : Nat → Option Nat) (slot : Nat → Nat) (c pc clk : Nat) : Prop :=
+@[expose] def ScriptFacts (cn : Nat → Option Nat) (slot : Nat → Nat) (c pc clk : Nat) : Prop :=
   (isWarpAt pc = true ↔ cn c = some pc) ∧ (isWarpAt pc = true → clk = slot c) ∧
   (isWarpAt pc = false → ∀ n, (cn n).isSome = true → c ≤ n → clk < slot n)
 

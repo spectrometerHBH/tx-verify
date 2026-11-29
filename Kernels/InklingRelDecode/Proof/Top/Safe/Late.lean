@@ -570,7 +570,7 @@ theorem rcpStep_of {L : Launch} {g : Nat} {R : TState → Prop}
       ∀ x : EReal, readERealOpnd t .f32 (.reg 1762) = some (.ok x) → x ≠ 0) :
     Iface.RcpStep L g R := by
   intro op hop t hpc hT hR
-  obtain rfl : op = _ := congrArg Instr.op (Option.some.inj (hop.symm.trans Flow.code_2602))
+  obtain rfl := Epilogue.Export.rcp_op_2602 hop
   obtain ⟨va, hva, hd⟩ := hT 1762 .dat32 (by decide +kernel)
   obtain ⟨hA, hD⟩ := Lib.approx_2602 (L := L) (g := g) hpc
   have hx := exec_rcpE hA hD (fz := true) (d := 1761) (OpndIs.reg hva)

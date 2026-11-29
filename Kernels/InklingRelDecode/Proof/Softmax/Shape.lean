@@ -2,13 +2,13 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Ev
-import Kernels.InklingRelDecode.Flow.Code.Part015
-import Kernels.InklingRelDecode.Flow.Code.Part019
-import Kernels.InklingRelDecode.Flow.Code.Part034
 import Lemmas.Flow.CtlStepsU
 import Lemmas.Flow.Events
 import Lemmas.Flow.Ledger
 import Lemmas.Flow.TcTmpl
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax

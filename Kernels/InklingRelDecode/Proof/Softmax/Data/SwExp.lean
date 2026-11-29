@@ -5,9 +5,14 @@ module
 public import Kernels.InklingRelDecode.Proof.Lib.LocalLanding
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.RunAdv
 public import Lemmas.Flow.OutKinds
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # A software `exp2` instance on a register file
 
@@ -23,29 +28,29 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- The input register of the instance at `pc`. -/
-def swX (pc : Nat) : Nat := Assumptions.emuReg (Lib.emuAsg pc) .x
+@[expose] def swX (pc : Nat) : Nat := Assumptions.emuReg (Lib.emuAsg pc) .x
 /-- The output register of the instance at `pc`. -/
-def swR (pc : Nat) : Nat := Assumptions.emuReg (Lib.emuAsg pc) .y
+@[expose] def swR (pc : Nat) : Nat := Assumptions.emuReg (Lib.emuAsg pc) .y
 
 /-- **The output of an instance on its input word**: `2 ^ x` for the extended real `x` it reads
 as (`0` for `-inf`). -/
-def swY (v : Value) : Value :=
+@[expose] def swY (v : Value) : Value :=
   match readEReal .f32 v with
   | some (.ok x) => .float .f32 (if x = ⊥ then 0 else Real.rpow 2 x.toReal)
   | _ => .bits 32 0
 
 /-- The registers known after an instance: those known before but the ones it writes, and the
 output. -/
-def swK (pc : Nat) (K : List Nat) : List Nat :=
+@[expose] def swK (pc : Nat) (K : List Nat) : List Nat :=
   K.filter (fun r => !(Lib.emuW pc).contains r) ++ [swR pc]
 
 /-- The register file after an instance. -/
-def swV (pc : Nat) (V : Nat → Value) : Nat → Value :=
+@[expose] def swV (pc : Nat) (V : Nat → Value) : Nat → Value :=
   valueEx V [(swR pc, swY (V (swX pc)))]
 
 /-- The instance's site checks: the instruction there is unguarded and local, and the template
 matches the code. -/
-def emuSiteOk (pc : Nat) : Bool :=
+@[expose] def emuSiteOk (pc : Nat) : Bool :=
   (match kernel.code[pc]? with | some ⟨none, op⟩ => op.isLocal | _ => false) &&
     (Assumptions.matchEmu Assumptions.emuBody (kernel.code.drop pc) []).isSome
 
@@ -130,20 +135,20 @@ theorem sw_adv {pc : Nat} (hs : Assumptions.emuSites.contains pc = true) {K : Li
 /-! ### The sixteen instances in a row -/
 
 /-- The first pc of instance `i`. -/
-def swPc (i : Nat) : Nat := 1913 + 11 * i
+@[expose] def swPc (i : Nat) : Nat := 1913 + 11 * i
 
 /-- The registers known after the first `n` instances. -/
-def swKs (K : List Nat) : Nat → List Nat
+@[expose] def swKs (K : List Nat) : Nat → List Nat
   | 0 => K
   | n + 1 => swK (swPc n) (swKs K n)
 
 /-- The register file after the first `n` instances. -/
-def swVs (V : Nat → Value) : Nat → Nat → Value
+@[expose] def swVs (V : Nat → Value) : Nat → Nat → Value
   | 0 => V
   | n + 1 => swV (swPc n) (swVs V n)
 
 /-- No instance reads a register an earlier one writes, and the outputs differ. -/
-def swDisjoint : Bool :=
+@[expose] def swDisjoint : Bool :=
   (List.range 16).all fun i => (List.range i).all fun j =>
     swX (swPc i) != swR (swPc j) && !(Lib.emuW (swPc j)).contains (swX (swPc i)) &&
       swR (swPc i) != swR (swPc j)

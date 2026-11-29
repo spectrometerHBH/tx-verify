@@ -7,17 +7,17 @@ public import Kernels.InklingRelDecode.Proof.Softmax.MeasureNext
 public import Kernels.InklingRelDecode.Proof.Epilogue.Ledger
 import Lemmas.Flow.GlueStep
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow
 
-def softMaxRank := 91*2^31+156
+@[expose] def softMaxRank := 91*2^31+156
 
-def softRank {e L g} : (softCode e L g).D → Nat
+@[expose] def softRank {e L g} : (softCode e L g).D → Nat
   | .inl d => 75 + min softMaxRank (Softmax.measure e d)
   | .inr ⟨_,d⟩ => Epilogue.measure d
 
-def dataRank {Q L g w} : (dataCode Q L g w).D → Nat
+@[expose] def dataRank {Q L g w} : (dataCode Q L g w).D → Nat
   | .inl d => 75 + softMaxRank + Prologue.measure d
   | .inr ⟨_,s⟩ => softRank s
 

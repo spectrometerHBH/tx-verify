@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Frame
 public import Kernels.InklingRelDecode.Proof.Prologue.RefWords
 
-@[expose] public section
+public section
 
 /-! # What the strict prologue steps assume of a state and of an event
 
@@ -17,10 +17,10 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Strict
 open PTX PTX.Proof PTX.Flow Control
 
 /-- The request row of lane `g`. -/
-def reqOf (L : Launch) (g : Nat) : Nat := (L.ctaidOf (g / L.block)).get .z
+@[expose] def reqOf (L : Launch) (g : Nat) : Nat := (L.ctaidOf (g / L.block)).get .z
 
 /-- The words a strictly followed state holds. -/
-def Ok (Q : Params) (L : Launch) (g : Nat) (d : Data.D) : Prop :=
+@[expose] def Ok (Q : Params) (L : Launch) (g : Nat) (d : Data.D) : Prop :=
   Known Q (reqOf L g) d.c ∧ (∃ x, d.c.broadcast = .bits 32 x) ∧
     (∀ b h, ∃ p, d.v.pay b h = .bits 32 p) ∧ ∀ k, (d.v.q k).bytes = 2
 
@@ -30,7 +30,7 @@ theorem Ok.qBytes {Q : Params} {L : Launch} {g : Nat} {d : Data.D} (hk : Ok Q L 
   exact h
 
 /-- The payloads of the events of the prologue's loads and shuffles. -/
-def Wf (Q : Params) (L : Launch) (g : Nat) (e : Event) : Prop :=
+@[expose] def Wf (Q : Params) (L : Launch) (g : Nat) (e : Event) : Prop :=
   (∀ i : Fin 3, e.pc = (Site.ld i).pc → ∀ a bs, e.kind = .rd a bs →
     rebuild 3 bs = .ok (b32 (requestWord Q (reqOf L g) i))) ∧
   (∀ b h, e.pc = (Site.lb b h).pc → ∀ a bs, e.kind = .rd a bs → ∃ p, rebuild 3 bs = .ok (b32 p)) ∧

@@ -2,8 +2,8 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Bias
-import Kernels.InklingRelDecode.Gen.StepSoftmax15
 import Kernels.InklingRelDecode.Proof.Lib.MmaBits
+import Kernels.InklingRelDecode.Proof.Cert.Code2
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control

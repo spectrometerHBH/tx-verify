@@ -10,8 +10,8 @@ import Kernels.InklingRelDecode.Proof.Common.Export.TcLag
 import Kernels.InklingRelDecode.Proof.Common.Staged.Bar0
 import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
-import all Kernels.InklingRelDecode.Proof.Common.EndTime
-import all Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.EndTime
+import Kernels.InklingRelDecode.Proof.Common.Follow
 
 public section
 

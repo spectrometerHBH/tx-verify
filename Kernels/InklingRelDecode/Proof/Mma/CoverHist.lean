@@ -6,47 +6,52 @@ public import Kernels.InklingRelDecode.Proof.Mma.Ledger
 public import Lemmas.Flow.PollRounds
 public import Lemmas.Flow.ElectLead
 import Lemmas.Flow.Step.ShapeRegs
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow PTX.Proof
 
 /-- The QK half's sites. -/
-def qkS : Site → Bool
+@[expose] def qkS : Site → Bool
   | .qkBar | .kvWait | .qkShfl | .qkBar2 | .qkElect | .qk _ | .qkCommit => true
   | _ => false
 
 /-- The PV half's sites up to its first commit. -/
-def pvS : Site → Bool
+@[expose] def pvS : Site → Bool
   | .pvBar | .pWait | .pvShfl | .pvBar2 | .pvElect | .pv _ | .pvCommit1 => true
   | _ => false
 
 /-- The QK steps done of the current iteration. -/
-def kd : Site → Nat
+@[expose] def kd : Site → Nat
   | .qk j => j.val
   | .qkCommit | .pvBar | .pWait | .pvShfl | .pvBar2 | .pvElect | .pv _ | .pvCommit1
   | .pvCommit2 => 8
   | _ => 0
 
 /-- The PV steps done of the current iteration. -/
-def vd : Site → Nat
+@[expose] def vd : Site → Nat
   | .pv j => j.val
   | .pvCommit1 => 8
   | _ => 0
 
 /-- The sites of the final notification. -/
-def finS : Site → Bool
+@[expose] def finS : Site → Bool
   | .finBar | .finElect | .finCommit => true
   | _ => false
 
 /-- The lane issued QK step `j` at a position below `k`, as its `t`-th ready poll's block. -/
-def QKE (X : Execution) (g t : Nat) (j : Fin 8) (k : Nat) : Prop :=
+@[expose] def QKE (X : Execution) (g t : Nat) (j : Fin 8) (k : Nat) : Prop :=
   ∃ kR < k, ∃ dst sp acc mask, X.get (g,kR) = some ⟨qkPc j,.tc (.mma dst sp acc mask)⟩ ∧
     pollRound 2462 ((X.tr g).take kR) = t ∧ pollRound 2510 ((X.tr g).take kR) = t-2
 
 /-- The lane issued PV step `j` at a position below `k`, after `t` PV polls. -/
-def PVE (X : Execution) (g t : Nat) (j : Fin 8) (k : Nat) : Prop :=
+@[expose] def PVE (X : Execution) (g t : Nat) (j : Fin 8) (k : Nat) : Prop :=
   ∃ kR < k, ∃ dst sp acc mask, X.get (g,kR) = some ⟨pvPc j,.tc (.mma dst sp acc mask)⟩ ∧
     pollRound 2510 ((X.tr g).take kR) = t
 
@@ -60,7 +65,7 @@ theorem PVE.mono {X g t j k k'} (h : PVE X g t j k) (le : k ≤ k') : PVE X g t 
 
 /-- **The history of the lane at a state**: the QK steps of the previous iteration, of the
 current one and the PV steps of the current one that precede position `k`. No half is skipped. -/
-def Hist (X : Execution) (g : Nat) (d : D) (k : Nat) : Prop :=
+@[expose] def Hist (X : Execution) (g : Nat) (d : D) (k : Nat) : Prop :=
   d.site ≠ .qkSkip ∧ d.site ≠ .pvSkip ∧
   ((qkS d.site = true ∨ pvS d.site = true) → 1 ≤ d.i → ∀ j, QKE X g d.i j k) ∧
   (∀ j : Fin 8, j.val < kd d.site → (qkS d.site = true ∨ d.i < d.limit) →

@@ -6,9 +6,14 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpFam
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.TabGoal
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Cross
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Stop
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The exponent window's facts across the update
 
@@ -26,14 +31,14 @@ noncomputable section
 variable {e : Entry} {L : Launch} {g : Nat}
 
 /-- The registers of the facts by position: the exponentials, at the barrier the pack's words. -/
-def xtKeys (pc : Nat) : List Nat := if pc = 999 then kB20 else xKeys
-def xtPost (pc : Nat) : Bool := decide (pc = 999)
-def xtSpec (pc : Nat) : Bool := decide (pc = 951)
+@[expose] def xtKeys (pc : Nat) : List Nat := if pc = 999 then kB20 else xKeys
+@[expose] def xtPost (pc : Nat) : Bool := decide (pc = 999)
+@[expose] def xtSpec (pc : Nat) : Bool := decide (pc = 951)
 
 /-- The tables' facts after the barrier: the singles, at the store the 32 words. -/
-def ytKeys (pc : Nat) : List Nat := if 1008 ≤ pc then kTm else kB20
-def ytPost (pc : Nat) : Bool := decide (1008 ≤ pc)
-def ytSpec (pc : Nat) : Bool := decide (pc = 1000)
+@[expose] def ytKeys (pc : Nat) : List Nat := if 1008 ≤ pc then kTm else kB20
+@[expose] def ytPost (pc : Nat) : Bool := decide (1008 ≤ pc)
+@[expose] def ytSpec (pc : Nat) : Bool := decide (pc = 1000)
 
 theorem ev_999 : evAtB kernel 999 = true := by decide +kernel
 
@@ -241,7 +246,7 @@ theorem x_bar20 {d : D} (hs : d.c.site = .bar20) : DataStep (codeS e L g) (xF e 
     rfl
   intro t ev u d' ins hat hi hc' hf hn
   rw [pc] at hc' hf
-  rw [Flow.code_bar_20] at hc'
+  rw [(show kernel.code[999]? = _ from Flow.code_bar_20)] at hc'
   obtain rfl := Option.some.inj hc'
   obtain rfl := Option.some.inj hf.2
   have hn' := hn

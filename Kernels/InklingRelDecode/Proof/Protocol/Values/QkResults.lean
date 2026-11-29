@@ -11,7 +11,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.Values.StoreElement
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.MmaCells
 import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
 
-@[expose] public section
+public section
 
 /-! # The results of the QK MMAs are numbers
 
@@ -25,7 +25,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Values
 open PTX PTX.TcMma PTX.Kernels.InklingRelDecode.Proof Tmem
 
 /-- The issues of the QK MMAs. -/
-def QkIssue (X : Execution) (i : EvId) : Prop :=
+@[expose] def QkIssue (X : Execution) (i : EvId) : Prop :=
   ∃ pc d s acc mask, X.get i = some ⟨pc, .tc (.mma d s acc mask)⟩ ∧ ∃ j : Fin 8, pc = Lib.qkIssue j
 
 private theorem qk_ne_pv : ∀ j j' : Fin 8, Lib.qkIssue j ≠ Lib.pvIssue j' := by decide +kernel

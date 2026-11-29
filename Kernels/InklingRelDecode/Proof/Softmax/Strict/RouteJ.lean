@@ -2,8 +2,8 @@
 -- domain: consistent
 module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteU
-import Kernels.InklingRelDecode.Flow.Code.Part034
 import Lemmas.Flow.StepsQFOa
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 public section
 /-! # The strict step of the shuffle that ends the row sum (pc 2234) -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict

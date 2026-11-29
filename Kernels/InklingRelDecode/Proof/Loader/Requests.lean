@@ -5,12 +5,12 @@ public import Kernels.InklingRelDecode.Proof.Loader.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 import Kernels.InklingRelDecode.Proof.Loader.RefNext
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX
 
 /-- Requests relative to the start of the current dispatch round, which has made the head's. -/
-def requestPhase : Site → Nat
+@[expose] def requestPhase : Site → Nat
   | .dec => 1
   | .inc => 2
   | .dispatch => 3

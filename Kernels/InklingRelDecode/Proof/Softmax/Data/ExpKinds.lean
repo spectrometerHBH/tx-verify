@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpRun
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpLib
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Kinds
 
-@[expose] public section
+public section
 
 /-! # The exponent window's first run gives numbers or `-inf`
 
@@ -21,7 +21,7 @@ open PTX PTX.Flow PTX.Proof PTX.Assumption
 noncomputable section
 
 /-- The registers of the 64 masked scores the window reads. -/
-def scoreRegs : List Nat := runE1.live.filter fun r => decide (1400 ≤ r ∧ r < 1523)
+@[expose] def scoreRegs : List Nat := runE1.live.filter fun r => decide (1400 ≤ r ∧ r < 1523)
 
 /-- **What the exponent window reads**: the running maximum `m` (1914), the maximum used by the
 round (1523), the rescale test (168), the scale (498), the negated scale (499) and the scores. -/
@@ -35,7 +35,7 @@ structure ExpIn (V : Nat → Value) : Prop where
 
 /-- The registers the first window leaves for the exponent window: the word it sends, the 64
 masked scores and the two predicates of its mask. -/
-def kXin : List Nat := 1520 :: (scoreRegs ++ [179, 180])
+@[expose] def kXin : List Nat := 1520 :: (scoreRegs ++ [179, 180])
 
 theorem fF_reg3 {E : List Value → Exec Value} {a b c : Nat} {x y z : Value} (hb : b ≠ a)
     (hc : c ≠ a) (hcb : c ≠ b) : fF E [.reg a, .reg b, .reg c] [x, y, z] = E [x, y, z] := by
@@ -67,14 +67,14 @@ theorem e1_has {V : Nat → Value} (h : ExpIn V) :
 /-! ### The second run -/
 
 /-- The registers of the shifted scores (the first run's outputs). -/
-def xRegs : List Nat := runE1.outs
+@[expose] def xRegs : List Nat := runE1.outs
 
 /-- The outputs of the sixteen software instances. -/
-def swOuts : List Nat := (List.range 16).map (1271 + ·)
+@[expose] def swOuts : List Nat := (List.range 16).map (1271 + ·)
 
 /-- The kind of a word of the second run: a pair of numbers in the registers 1994 to 2017, else
 a number. -/
-def ExpTy (r : Nat) (v : Value) : Prop :=
+@[expose] def ExpTy (r : Nat) (v : Value) : Prop :=
   if 1994 ≤ r ∧ r < 2018 then (Kd.pr .fl).Has v else (Kd.s .fl).Has v
 
 theorem expTy_pr {r : Nat} {v : Value} (h : 1994 ≤ r ∧ r < 2018) (hv : (Kd.pr .fl).Has v) :

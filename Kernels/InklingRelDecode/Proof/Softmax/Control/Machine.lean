@@ -8,7 +8,7 @@ public import Lemmas.Flow.CodeU
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleWord
 public import Kernels.InklingRelDecode.Proof.Lib.WideBits
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 
@@ -34,9 +34,9 @@ structure Entry where
   outBase : Nat
   lseBase : Nat
 
-def Entry.firstToken (e : Entry) := (Lib.word e.firstWord).toNat
+@[expose] def Entry.firstToken (e : Entry) := (Lib.word e.firstWord).toNat
 /-- The words past the request's first token. -/
-def Entry.past (e : Entry) : Nat := (Lib.word e.prior).toNat
+@[expose] def Entry.past (e : Entry) : Nat := (Lib.word e.prior).toNat
 
 /-- The data registers the control machine tracks beyond the control-live ones: the warp
 broadcast, and the two words of the last shuffle: the scratch word read at pc 2252 with the
@@ -52,25 +52,25 @@ structure D where
   i : Nat := 0
   held : Carry := {}
 
-def row (t : Nat) := t % 16 + t / 32 % 4 * 16
-def token (t : Nat) := row t * 43 / 256
-def headInGroup (t : Nat) := row t - token t * 6
+@[expose] def row (t : Nat) := t % 16 + t / 32 % 4 * 16
+@[expose] def token (t : Nat) := row t * 43 / 256
+@[expose] def headInGroup (t : Nat) := row t - token t * 6
 /-- The signed length comparison at pc 585 treats every high-bit request length as negative. -/
-def tokenFits (e : Entry) (t : Nat) := decide (token t < e.qlen ∧ e.qlen < 2^31)
-def validRow (e : Entry) (t : Nat) := decide (row t < 60) && tokenFits e t
-def preEnabled (e : Entry) (t : Nat) :=
+@[expose] def tokenFits (e : Entry) (t : Nat) := decide (token t < e.qlen ∧ e.qlen < 2^31)
+@[expose] def validRow (e : Entry) (t : Nat) := decide (row t < 60) && tokenFits e t
+@[expose] def preEnabled (e : Entry) (t : Nat) :=
   validRow e t && decide (0 < e.blocks ∧ e.blocks < 2^31 ∧ e.nbias ≤ e.split)
-def nextEnabled (e : Entry) (t i : Nat) :=
+@[expose] def nextEnabled (e : Entry) (t i : Nat) :=
   validRow e t && decide (i + 1 < e.blocks ∧ e.blocks < 2^31 ∧
     e.nbias ≤ e.split + i * e.splits + e.splits)
 
-def loopSite (e : Entry) (t i : Nat) : Site :=
+@[expose] def loopSite (e : Entry) (t i : Nat) : Site :=
   if i = e.limit then .epilogue else if nextEnabled e t i then .nxt 0 else .waitS
 
 /-- The last reduction shuffle publishes both inputs of the following min and
 comparison. Read their predicate with the instruction semantics, including the
 kernel's ideal-min rule. A fault leaves the concrete thread dead during the crossing. -/
-def skipRescale (L : Launch) (g : Nat) (sent recv : Value) : Bool := Id.run do
+@[expose] def skipRescale (L : Launch) (g : Nat) (sent recv : Value) : Bool := Id.run do
   let t : TState := {pc := 2256, regs := fun r =>
     if r = 1544 then some sent else if r = 1545 then some recv else none}
   let some mi := kernel.code[2256]? | return false
@@ -79,10 +79,10 @@ def skipRescale (L : Launch) (g : Nat) (sent recv : Value) : Bool := Id.run do
   let .ok s := execLocalA Assumptions.all L g u cmp.op | return false
   return decide (s.regs 170 = some (.pred true))
 
-def advance (e : Entry) (t : Nat) (d : D) : D :=
+@[expose] def advance (e : Entry) (t : Nat) (d : D) : D :=
   {d with i := d.i+1, site := loopSite e t (d.i+1)}
 
-def next (e : Entry) (L : Launch) (g : Nat) (d : D) (ev : Event) : Option (Option D) :=
+@[expose] def next (e : Entry) (L : Launch) (g : Nat) (d : D) (ev : Event) : Option (Option D) :=
   let t := g % L.block
   let go := fun s => some (some {d with site := s})
   let poll := fun s => match ev.kind with
@@ -136,24 +136,24 @@ def next (e : Entry) (L : Launch) (g : Nat) (d : D) (ev : Event) : Option (Optio
   | .arrive => some (some (advance e t d))
   | .epilogue => some none
 
-def u32 (n : Nat) := b32 (n % 2^32)
-def u64 (n : Nat) := b64 (n % 2^64)
-def u16 (n : Nat) := Value.bits 16 (BitVec.ofNat 64 n)
+@[expose] def u32 (n : Nat) := b32 (n % 2^32)
+@[expose] def u64 (n : Nat) := b64 (n % 2^64)
+@[expose] def u16 (n : Nat) := Value.bits 16 (BitVec.ofNat 64 n)
 export Lib (sx)
 
 /-- The relative bias base after the five wide arithmetic instructions. -/
-def biasBase (e : Entry) (t : Nat) :=
+@[expose] def biasBase (e : Entry) (t : Nat) :=
   (sx (e.firstToken + token t) * sx e.stride * 2 + e.rel +
     ((e.head + headInGroup t) * 1280 % 2^32) * 2 +
     sx (1280 + 2^32 - e.biasOffset) * 2 + t / 16 % 2 * 128) % 2^64
 
 /-- If a tagged pointer survives the integer add, its address space survives too. -/
-def basePlus (v : Value) (a : Nat) : Value :=
+@[expose] def basePlus (v : Value) (a : Nat) : Value :=
   match v with
   | .ptr _ gen target off => .ptr 32 gen target (BitVec.ofInt 64 ((off.toNat : Int) + a))
   | _ => u32 ((Lib.word v).toNat + a)
 
-def scalarValue (e : Entry) (L : Launch) (g i r : Nat) : Value :=
+@[expose] def scalarValue (e : Entry) (L : Launch) (g i r : Nat) : Value :=
   let t := g % L.block
   let n := e.split + i * e.splits
   let sb := L.sharedBase
@@ -208,7 +208,7 @@ def scalarValue (e : Entry) (L : Launch) (g i r : Nat) : Value :=
     else b32 0
 
 /-- Exactly five register values depend on the last warp broadcast. -/
-def valueOf (e : Entry) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
+@[expose] def valueOf (e : Entry) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
   let b := (Lib.word d.held.base).toNat % 4 * 2^21
   if r = 506 then b32 b
   else if r = 944 then d.held.base
@@ -225,7 +225,7 @@ def valueOf (e : Entry) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
   else scalarValue e L g d.i r
 
 
-def facts (e : Entry) (L : Launch) (g : Nat) (d : D) (pc : Nat) :=
+@[expose] def facts (e : Entry) (L : Launch) (g : Nat) (d : D) (pc : Nat) :=
   factsFrom (ctlLive pc) (valueOf e L g d)
 
 /-- Bounds used to interpret the signed block and token comparisons. The recorded
@@ -251,7 +251,8 @@ structure Inv (e : Entry) (t : Nat) (d : D) : Prop where
   loop : d.site ≠ .epilogue → d.site ≠ .setMaxReg → d.site ≠ .bar0 →
     (∀ j, d.site ≠ .pre j) → d.i < e.limit
 
-@[reducible] def code (e : Entry) (L : Launch) (g : Nat) : Code kernel Assumptions.all L g where
+@[expose, reducible]
+def code (e : Entry) (L : Launch) (g : Nat) : Code kernel Assumptions.all L g where
   D := D
   init := {}
   pc := fun d => d.site.pc

@@ -8,7 +8,8 @@ public import Lemmas.Flow.SegQFH
 import Lemmas.Flow.Recip
 import Kernels.InklingRelDecode.Proof.Lib.RoundWords
 import Lemmas.Flow.TypedDeclI
-import Kernels.InklingRelDecode.Flow.Code.Part009
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 public section
 

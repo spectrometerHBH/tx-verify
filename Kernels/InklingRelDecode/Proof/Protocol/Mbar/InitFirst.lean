@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Assumptions
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Lemmas.Flow.NthEv
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Mbar
 open PTX PTX.Flow MbarRow PTX.MbarRow
 

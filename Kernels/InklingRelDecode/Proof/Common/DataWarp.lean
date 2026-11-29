@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Common.DataCls
 import Kernels.InklingRelDecode.Proof.Common.PreloadOrder
 import Kernels.InklingRelDecode.Proof.Common.UbPrefix
 import Kernels.InklingRelDecode.Proof.Lib.Rounds
-import all Kernels.InklingRelDecode.Proof.Common.Time
+import Kernels.InklingRelDecode.Proof.Common.Time
 
 public section
 

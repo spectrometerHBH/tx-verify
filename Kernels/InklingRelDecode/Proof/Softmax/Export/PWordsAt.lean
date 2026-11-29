@@ -2,6 +2,8 @@
 -- domain: consistent
 module
 
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Lemmas.Flow.OutKinds
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.Ni

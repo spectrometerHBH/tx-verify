@@ -3,8 +3,8 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Read
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.Sub
-import Kernels.InklingRelDecode.Gen.StepPrologue
 import Lemmas.Flow.SegChain
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control

@@ -9,7 +9,7 @@ import Kernels.InklingRelDecode.Proof.Common.Export.TcOperand
 import Kernels.InklingRelDecode.Proof.Common.Export.TcCount
 import Lemmas.Tcgen05.TcFence
 
-@[expose] public section
+public section
 
 /-! # The word an accumulator load of a round returns
 
@@ -21,7 +21,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Values
 open PTX PTX.TcMma PTX.Kernels.InklingRelDecode.Proof Tmem
 
 /-- Every accumulator load of a round precedes every rescale store of its round, in a thread. -/
-def LdBeforeSt (X : Execution) : Prop :=
+@[expose] def LdBeforeSt (X : Execution) : Prop :=
   ∀ t kl k a' ov sh' a vals sh,
     X.get (t, kl) = some ⟨2260, .tc (.ld a' ov sh')⟩ →
     X.get (t, k) = some ⟨2328, .tc (.st a vals sh)⟩ →

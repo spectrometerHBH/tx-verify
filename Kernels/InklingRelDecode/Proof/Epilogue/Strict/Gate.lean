@@ -5,9 +5,9 @@ module
 public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Addr
 public import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 public import Lemmas.Flow.SegQDat
-import Kernels.InklingRelDecode.Flow.Code.Part041
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The strict address head and row selection of the epilogue (pcs 2674 to 2682)
 

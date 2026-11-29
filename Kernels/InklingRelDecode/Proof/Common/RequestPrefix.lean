@@ -7,20 +7,20 @@ import Kernels.InklingRelDecode.Proof.Common.WorkerCall
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Lemmas.Flow.GlueStep
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame PTX.Proof
 noncomputable section
 
 /-- The number of register requests before a state. -/
-def requests {Q L g} : (thread Q L g).D → Nat
+@[expose] def requests {Q L g} : (thread Q L g).D → Nat
   | (.inr ⟨.inl (.dispatch _ _),s⟩,_) => workerRequests s
   | (.inr ⟨.inl (.prologue _),s⟩,_) => dataRequests s
   | _ => 0
 
 /-- The states on which the count is exact: the dispatch loop never takes the retry path, and
 no thread waits at the stub of an unselected role. -/
-def requestClean {Q L g} : (thread Q L g).D → Prop
+@[expose] def requestClean {Q L g} : (thread Q L g).D → Prop
   | (.inr ⟨.inl (.dispatch _ _),s⟩,_) => workerClean s
   | (.inr ⟨.inr _,_⟩,_) => False
   | _ => True

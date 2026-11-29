@@ -7,13 +7,13 @@ public import Lemmas.Tcgen05.MemFloat
 import Lemmas.Kernel.Memory
 import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Values
 open PTX
 
 /-- An output scalar has an actual issuing store. All epilogue stores that
 overlap any of its four bytes agree on that byte's value. -/
-def StoredWord (X : Execution) (l : Loc) (v : Value) : Prop :=
+@[expose] def StoredWord (X : Execution) (l : Loc) (v : Value) : Prop :=
   (∃ i pc a bs, X.get i=some ⟨pc,.wr a bs⟩ ∧ a.loc=l ∧ a.size=4) ∧
   ∀ j<4, ∀ i pc a bs, X.get i=some ⟨pc,.wr a bs⟩ → pc ∈ Shared.outputSites →
     a.Covers (l.at j) → wbyte a bs (l.at j)=some (v.byteAt j)

@@ -14,21 +14,21 @@ import Lemmas.Step.CtaBarNamed
 public import Kernels.InklingRelDecode.Proof.Lib.Slots
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow
 
 /-- The states of the startup and of the data partition. -/
-def DataState {Q L g} : (thread Q L g).D → Prop
+@[expose] def DataState {Q L g} : (thread Q L g).D → Prop
   | (.inr ⟨.inl (.dispatch _ _),_⟩,_) => False
   | _ => True
 
 /-- The states of the startup and of a worker. -/
-def WorkerState {Q L g} : (thread Q L g).D → Prop
+@[expose] def WorkerState {Q L g} : (thread Q L g).D → Prop
   | (.inr ⟨.inl (.prologue _),_⟩,_) => False
   | _ => True
 
-def workClock (r : Nat) : Nat :=
+@[expose] def workClock (r : Nat) : Nat :=
   [30, 285, Lib.Slots.finish + 280, Lib.Slots.finish + 284].getD r 0
 
 theorem wc0 : workClock 0 = 30 := rfl

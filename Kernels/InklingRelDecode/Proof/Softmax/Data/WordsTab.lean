@@ -2,11 +2,18 @@
 -- domain: consistent
 module
 
+public import Kernels.InklingRelDecode.Proof.Contracts
+
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Words
 public import Lemmas.Flow.PhaseTableItem
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The bias words by position
 
@@ -26,18 +33,12 @@ variable {e : Entry} {L : Launch} {g : Nat}
 
 /-- The number of the preloads' defaults, the packs of a run from `a` and the loop's defaults
 set before a position. -/
-def preCnt (pc : Nat) : Nat := min 64 ((pc - 678) / 2)
-def pkCnt (a pc : Nat) : Nat := min 32 (pc - a)
-def nxtCnt (pc : Nat) : Nat := min 64 ((pc - 1122) / 2)
-
-/-- The paths: from the barrier of pc 575 (`a`), from the last preload (`p`), from the loop's
-barrier or arrival (`b`). -/
-inductive WK where
-  | a | p | b
-  deriving DecidableEq
+@[expose] def preCnt (pc : Nat) : Nat := min 64 ((pc - 678) / 2)
+@[expose] def pkCnt (a pc : Nat) : Nat := min 32 (pc - a)
+@[expose] def nxtCnt (pc : Nat) : Nat := min 64 ((pc - 1122) / 2)
 
 /-- The registers whose facts hold at a position of the path. -/
-def wKeys (k : WK) (pc : Nat) : List Nat :=
+@[expose] def wKeys (k : WK) (pc : Nat) : List Nat :=
   if 2560 ≤ pc then [] else
     (if k ≠ .b then (if pc < 848 then 199 :: (List.range (preCnt pc)).map preReg else []) ++
         (List.range (pkCnt 816 pc)).map (1916 + ·)
@@ -45,11 +46,11 @@ def wKeys (k : WK) (pc : Nat) : List Nat :=
     (if 1123 ≤ pc then 333 :: (List.range (nxtCnt pc)).map nxtReg else [])
 
 /-- The loop's words are set to their defaults from pc 1123 (the epilogue has no facts). -/
-def wPost (pc : Nat) : Bool := decide (1123 ≤ pc ∧ pc < 2560)
+@[expose] def wPost (pc : Nat) : Bool := decide (1123 ≤ pc ∧ pc < 2560)
 
 /-- The values of the table before the loop's defaults: the 64 words (of the preloads or of the
 loop's loads), their packs and the 16-bit zero. -/
-def wV1 (ws : Nat → Value) (r : Nat) : Value :=
+@[expose] def wV1 (ws : Nat → Value) (r : Nat) : Value :=
   if 263 ≤ r ∧ r < 327 then ws (r - 263)
   else if 1916 ≤ r ∧ r < 1948 then packV (ws (2 * (r - 1916))) (ws (2 * (r - 1916) + 1))
   else if r = 332 then ws 0
@@ -57,7 +58,7 @@ def wV1 (ws : Nat → Value) (r : Nat) : Value :=
   else dflt
 
 /-- The values after them: the loop's words are zero. -/
-def wV2 (ws : Nat → Value) (r : Nat) : Value :=
+@[expose] def wV2 (ws : Nat → Value) (r : Nat) : Value :=
   if r = 332 ∨ (334 ≤ r ∧ r < 397) then dflt else wV1 ws r
 
 /-- The moves of a path: a default, a zero, a pack. -/
@@ -66,14 +67,14 @@ inductive WSp where
   | mi (d : Nat)
   | pk (d a b : Nat)
 
-def WSp.item : WSp → XItem
+@[expose] def WSp.item : WSp → XItem
   | .mv d s => .fn (mv16Op d s) d [s] mv16E
   | .mi d => .fn (mi16Op d) d [] fun _ => .ok dflt
   | .pk d a b => .fn (pack32Op d [a, b]) d [a, b] pack32E
 
 /-- The moves by position: the preloads' defaults (pc 679 + 2k), the packs of the preloads' words
 (816 + m) and of the loop's (1014 + i), the zero (1122) and the loop's defaults (1123 + 2k). -/
-def wSpec (pc : Nat) : Option WSp :=
+@[expose] def wSpec (pc : Nat) : Option WSp :=
   if 679 ≤ pc ∧ pc < 807 ∧ (pc - 679) % 2 = 0 then some (.mv (263 + (pc - 679) / 2) 199)
   else if 816 ≤ pc ∧ pc < 848 then
     some (.pk (1916 + (pc - 816)) (263 + 2 * (pc - 816)) (264 + 2 * (pc - 816)))
@@ -85,10 +86,10 @@ def wSpec (pc : Nat) : Option WSp :=
     some (.mv (nxtReg ((pc - 1123) / 2)) 333)
   else none
 
-def wSpecB (pc : Nat) : Bool := (wSpec pc).isSome
+@[expose] def wSpecB (pc : Nat) : Bool := (wSpec pc).isSome
 
 /-- The code of the paths. -/
-def wIvs : WK → List (Nat × Nat)
+@[expose] def wIvs : WK → List (Nat × Nat)
   | .a => [(576, 423), (1049, 208), (2560, 5)]
   | .p => [(807, 192), (1049, 208), (2560, 5)]
   | .b => [(1013, 244), (2560, 5)]

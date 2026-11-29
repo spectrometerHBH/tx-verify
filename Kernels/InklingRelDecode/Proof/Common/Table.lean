@@ -13,18 +13,18 @@ public import Kernels.InklingRelDecode.Proof.Epilogue.Ledger
 public import Kernels.InklingRelDecode.Proof.Softmax.Ref
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Proof PTX.Flow
 
-def iterCount (Q : Params) (L : Launch) (c : Nat) :=
+@[expose] def iterCount (Q : Params) (L : Launch) (c : Nat) :=
   Lib.blocksOf Q L c
 
 /-- The two worker loops' interpretation of the shared bounds and their successful-poll
 ordinals. Dispatch can select either machine on any byte; the reference table records
 which warp actually reaches each of them. -/
-def workerInv (Q : Params) (L : Launch) (g : Nat) (w : Value) (x : BitVec 64)
+@[expose] def workerInv (Q : Params) (L : Launch) (g : Nat) (w : Value) (x : BitVec 64)
     (d : (workerCode Q L g w x).D) (n : Cls → Nat) : Prop :=
   let lo := Iface.preloadCount Q L (g / L.block)
   let hi := iterCount Q L (g / L.block)
@@ -38,15 +38,15 @@ def workerInv (Q : Params) (L : Launch) (g : Nat) (w : Value) (x : BitVec 64)
     n (.poll 2462) = (Mma.polls s).1 ∧ n (.poll 2510) = (Mma.polls s).2 ∧
     n (.atPc 2550) + n (.atPc 2551) = s.site.fin ∧ r = 0
 
-def softCounts (n : Cls → Nat) : Softmax.Cnt :=
+@[expose] def softCounts (n : Cls → Nat) : Softmax.Cnt :=
   ⟨n (.poll 1257),n (.poll 2239),n (.atPc 1013)⟩
 
-def proCounts (L : Launch) (g : Nat) (n : Cls → Nat) : Prologue.Counts :=
+@[expose] def proCounts (L : Launch) (g : Nat) (n : Cls → Nat) : Prologue.Counts :=
   let l := fun b => MbarRow.loc L g (Iface.kvReady b)
   ⟨fun p => n (.atPc p),fun p => n (.voteAt p (laneOf L g)),fun b => n (.arrivalTo (l b)),
    fun b => n (.issueTo (l b)),fun i => n (.bar i)⟩
 
-def tableInv (Q : Params) (L : Launch) (g : Nat) (d : (thread Q L g).D) : Prop :=
+@[expose] def tableInv (Q : Params) (L : Launch) (g : Nat) (d : (thread Q L g).D) : Prop :=
   (thread Q L g).inv d ∧ match d with
     | (.inr ⟨.inl (.dispatch w x), s⟩, n) => workerInv Q L g w x s n
     | (.inr ⟨.inl (.prologue _), .inl s⟩, n) =>
@@ -57,7 +57,7 @@ def tableInv (Q : Params) (L : Launch) (g : Nat) (d : (thread Q L g).D) : Prop :
 
 /-- Ghost information is needed only until the lane's first fault. The count is
 taken from the outer, continuously counted thread across all role handoffs. -/
-def guardedTable (Q : Params) (L : Launch) (g : Nat) (s : (thread Q L g).D) : Prop :=
+@[expose] def guardedTable (Q : Params) (L : Launch) (g : Nat) (s : (thread Q L g).D) : Prop :=
   s.2 .ub = 0 → tableInv Q L g s
 
 end PTX.Kernels.InklingRelDecode.Proof

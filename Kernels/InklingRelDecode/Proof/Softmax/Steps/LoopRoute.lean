@@ -5,10 +5,10 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Steps.LoopExit
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.NextBias
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Pointers
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.SkipBias
-import Kernels.InklingRelDecode.Flow.Code.Part016
 import Lemmas.Flow.BranchU
+import Kernels.InklingRelDecode.Proof.Cert.Code2
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 
@@ -21,7 +21,8 @@ local notation "F" => facts e L g (D.mk z i v)
 theorem loop_route (ok : e.Ok) (bound : i ≤ e.limit) :
     SegU kernel Assumptions.all L g 1049 (F 1049) (z).pc (F (z).pc) := by
   apply (loop_test (d := ⟨z,i,v⟩) ok bound).comp
-  apply (SegU.branch (decide (i=e.limit)) Flow.code_1050 Lib.bra_rule (segFree (by decide))).comp
+  apply (SegU.branch (decide (i=e.limit)) (show kernel.code[1050]? = _ from Flow.code_1050)
+    Lib.bra_rule (segFree (by decide))).comp
   by_cases h : i = e.limit
   · simpa only [loopSite,h,decide_true,↓reduceIte,Site.pc] using
       (loop_exit (e := e) (L := L) (g := g) (d := ⟨z,i,v⟩) ok)

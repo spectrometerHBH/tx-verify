@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.BarrierCount
 public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 
-@[expose] public section
+public section
 
 /-! # The `tcgen05` data events of the Softmax loop
 
@@ -18,27 +18,27 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Softmax
 open _root_.PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 
 /-- The sites after the S load in a round. -/
-def afterLdS : Site → Bool
+@[expose] def afterLdS : Site → Bool
   | .waitLd | .shfl5 | .shfl6 | .waitO | .bar22 | .shfl7 | .shfl8 | .shfl9 | .shfl10 | .store10
   | .bar23 | .ldL | .shfl11 | .shfl12 | .ldO | .waitLdO | .bar24 | .stO | .waitStO | .bar20
   | .tmemSt | .tmemWait | .bar21 | .arrive => true
   | _ => false
 
 /-- The sites after the wait for the S load in a round. -/
-def afterWaitLd : Site → Bool
+@[expose] def afterWaitLd : Site → Bool
   | .waitLd => false
   | s => afterLdS s
 
-def afterTmemSt : Site → Bool
+@[expose] def afterTmemSt : Site → Bool
   | .tmemWait | .bar21 | .arrive => true
   | _ => false
 
-def afterTmemWait : Site → Bool
+@[expose] def afterTmemWait : Site → Bool
   | .bar21 | .arrive => true
   | _ => false
 
 /-- The number of events at the data position `P` before site `s` of round `i`. -/
-def softCount (s : Site) (i R P : Nat) : Nat :=
+@[expose] def softCount (s : Site) (i R P : Nat) : Nat :=
   if P = 1265 then i + (afterLdS s).toNat
   else if P = 1298 then i + (afterWaitLd s).toNat
   else if P = 2260 then R + (decide (s = .waitLdO ∨ s = .bar24)).toNat
@@ -50,7 +50,7 @@ def softCount (s : Site) (i R P : Nat) : Nat :=
   else 0
 
 /-- After the optional rendezvous the visit is counted. -/
-def visited : Site → Bool
+@[expose] def visited : Site → Bool
   | .stO | .waitStO => true
   | _ => false
 

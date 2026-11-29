@@ -2,6 +2,8 @@
 -- domain: valid-rows
 module
 
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 public import Kernels.InklingRelDecode.Proof.Lib.WinHalf

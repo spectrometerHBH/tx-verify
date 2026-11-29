@@ -8,7 +8,7 @@ public import Lemmas.Flow.OutKinds
 public import Kernels.InklingRelDecode.Proof.Lib.SoftRow
 public import Kernels.InklingRelDecode.Proof.Lib.SoftScale
 
-@[expose] public section
+public section
 
 /-! # Words that are the exact value of an extended real
 
@@ -21,19 +21,19 @@ open PTX PTX.Flow PTX.Proof PTX.Assumption
 noncomputable section
 
 /-- The word is the `f32` word of the extended real `x`, which is no `+inf`. -/
-def Ev (v : Value) (x : EReal) : Prop := v = erealValue .f32 x ∧ x ≠ ⊤
+@[expose] def Ev (v : Value) (x : EReal) : Prop := v = erealValue .f32 x ∧ x ≠ ⊤
 
 theorem Ev.read {v : Value} {x : EReal} (h : Ev v x) : readEReal .f32 v = some (.ok x) := by
   rw [h.1]; exact readEReal_erealValue h.2
 
 /-- The word reads as `x`. -/
-def Rd (v : Value) (x : EReal) : Prop := readEReal .f32 v = some (.ok x)
+@[expose] def Rd (v : Value) (x : EReal) : Prop := readEReal .f32 v = some (.ok x)
 
 end
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 /-! # The words of a row's rounds
 
@@ -55,22 +55,22 @@ structure Rw where
   r : Value
 
 /-- The running sum after a round (pcs 2235 and 950). -/
-def lNext (l f s r : Value) : Value := lStep l f (psWord s r)
+@[expose] def lNext (l f s r : Value) : Value := lStep l f (psWord s r)
 
 /-- The carried maximum and sum after a round. -/
-def lmNext (c : Value) (p : Value × Value) (w : Rw) : Value × Value :=
+@[expose] def lmNext (c : Value) (p : Value × Value) (w : Rw) : Value × Value :=
   (Lib.mNext c p.1 (Lib.mxWord p.1 w.a w.b),
     lNext p.2 (Lib.alphaVal c p.1 (Lib.mxWord p.1 w.a w.b) 507) w.s w.r)
 
 /-- The carried maximum and sum after the rounds. -/
-def lmAfter (c : Value) (rs : List Rw) : Value × Value :=
+@[expose] def lmAfter (c : Value) (rs : List Rw) : Value × Value :=
   rs.foldl (lmNext c) (b32 4286578688, b32 0)
 
 /-- The exponent of a key relative to the maximum used. -/
-def pExp (sl mUse : ℝ) (q : ℝ × ℝ) : ℝ := (2 : ℝ) ^ (sl * q.1 - mUse * sl)
+@[expose] def pExp (sl mUse : ℝ) (q : ℝ × ℝ) : ℝ := (2 : ℝ) ^ (sl * q.1 - mUse * sl)
 
 /-- The maximum a block's exponents are taken relative to (`SoftFold.step`'s `mUse`). -/
-def mUseOf (sl : ℝ) (blk : List (ℝ × ℝ)) (st : St) : ℝ :=
+@[expose] def mUseOf (sl : ℝ) (blk : List (ℝ × ℝ)) (st : St) : ℝ :=
   if Keep (alphaLog2 sl st.m (max st.m (blockMax blk))) then st.m.toReal
   else mSafe (max st.m (blockMax blk))
 
@@ -80,7 +80,7 @@ theorem step_l (sl : ℝ) (blk : List (ℝ × ℝ)) (st : St) :
       (blk.map (pExp sl (mUseOf sl blk st))).sum := rfl
 
 /-- **A round's words are exact**: the halves' maxima, and sums that add up to the block's. -/
-def RoundOk (sl : ℝ) (st : St) (w : Rw) (blk : List (ℝ × ℝ)) : Prop :=
+@[expose] def RoundOk (sl : ℝ) (st : St) (w : Rw) (blk : List (ℝ × ℝ)) : Prop :=
   ∃ (aE bE : EReal) (u v : ℝ), Ev w.a aE ∧ Ev w.b bE ∧ max aE bE = blockMax blk ∧
     Ev w.s (u : EReal) ∧ Ev w.r (v : EReal) ∧
     u + v = (blk.map (pExp sl (mUseOf sl blk st))).sum
@@ -90,7 +90,7 @@ end
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 /-!
 # The row's state in the kernel's domain
@@ -105,11 +105,11 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Lib.SoftRow
 open SoftFold
 
 /-- The row's blocks in the kernel's domain. -/
-noncomputable def kBlocks (P : Params) (r s tok h d : Nat) : List (List (ℝ × ℝ)) :=
+@[expose] noncomputable def kBlocks (P : Params) (r s tok h d : Nat) : List (List (ℝ × ℝ)) :=
   (rowBlocks P r s tok h d).map fun blk => blk.map fun q => (q.1 / P.scale, q.2)
 
 /-- The kernel's final state of a row, in its own domain. -/
-noncomputable def kState (P : Params) (r s tok h d : Nat) : St :=
+@[expose] noncomputable def kState (P : Params) (r s tok h d : Nat) : St :=
   SoftFold.run (P.scale * log2eF32) (kBlocks P r s tok h d)
 
 theorem rowState_eq (P : Params) {r s tok h d : Nat} (hs : 0 < P.scale) :
@@ -145,7 +145,7 @@ theorem lsePart_kernel (P : Params) (hsp : 0 < P.splits) (hs : 0 < P.scale) {r s
 end PTX.Kernels.InklingRelDecode.Proof.Lib.SoftRow
 end
 
-@[expose] public section
+public section
 
 /-! # The epilogue's words as functions of the row's state
 
@@ -160,10 +160,10 @@ open PTX PTX.Flow PTX.Proof Lib.SoftRow Lib.SoftFold
 noncomputable section
 
 /-- The word the epilogue stores for an accumulator word `o` and the row sum `l`. -/
-def epiOutWord (o l : ℝ) : Value := .float .f32 (o * (1 / if l = 0 then 1 else l))
+@[expose] def epiOutWord (o l : ℝ) : Value := .float .f32 (o * (1 / if l = 0 then 1 else l))
 
 /-- The log2 normalizer the epilogue stores for the carried maximum `m` and sum `l`. -/
-def epiLseWord (sc : ℝ) (m : EReal) (l : ℝ) : Value :=
+@[expose] def epiLseWord (sc : ℝ) (m : EReal) (l : ℝ) : Value :=
   if l = 0 then (FVal.inf true).toValue .f32 else .float .f32 (sc * m.toReal + Real.logb 2 l)
 
 theorem epiOut_eq (P : Params) (hsp : 0 < P.splits) (hs : 0 < P.scale) (r s tok h d : Nat) :

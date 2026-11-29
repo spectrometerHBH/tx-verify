@@ -8,9 +8,8 @@ import Lemmas.Flow.ShflKind
 import Lemmas.Flow.LoadAt
 import Lemmas.Flow.Step.ShapeRegs
 import Lemmas.Flow.MemTmpl
-import Kernels.InklingRelDecode.Flow.Code.Part019
-import Kernels.InklingRelDecode.Flow.Code.Part034
-import Kernels.InklingRelDecode.Flow.Code.Part035
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 

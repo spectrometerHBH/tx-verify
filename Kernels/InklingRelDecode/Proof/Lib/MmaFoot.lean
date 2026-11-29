@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Lib.KvFoot
 public import Lemmas.Tcgen05.TcSharedAddress
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX
@@ -15,11 +15,11 @@ abbrev pvIdesc : Nat := 69272720
 
 /-- The decoded QK instruction descriptor: `kind::f16` bf16 into f32, `64 × 128 × 16`,
 `cta_group::1`, both operands K-major. -/
-def qkDesc : TcMma.Descriptor :=
+@[expose] def qkDesc : TcMma.Descriptor :=
   ⟨.one, .f16 .bf16 .f32, 64, 128, false, false, false, false, false⟩
 
 /-- The decoded PV instruction descriptor: the B operand transposed (MN-major). -/
-def pvDesc : TcMma.Descriptor :=
+@[expose] def pvDesc : TcMma.Descriptor :=
   ⟨.one, .f16 .bf16 .f32, 64, 128, false, false, false, true, false⟩
 
 theorem qkDesc_eq {d : TcMma.Descriptor} (h : TcMma.decode .one false .f16 qkIdesc = some d) :
@@ -125,7 +125,7 @@ theorem pv_b_foot {s : TcMma.OperandSpec} (hD : s.descriptor = pvDesc) {B j : Na
 /-! ### The descriptors the MMA warp builds -/
 
 /-- The shared-memory descriptor that the word `lo + 0x40004040 · 2^32` decodes to. -/
-def sdesc (lo : Nat) : TcShared.Descriptor :=
+@[expose] def sdesc (lo : Nat) : TcShared.Descriptor :=
   ⟨lo % 32768 * 16, lo / 65536 % 32768 * 16, 1024, 0, false, false, .b128⟩
 
 /-- A word whose swizzle, reserved and version fields are those of the 128-byte swizzle decodes

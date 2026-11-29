@@ -4,12 +4,11 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.SafeA
 public import Lemmas.Flow.UbFree
-import Kernels.InklingRelDecode.Flow.Code.Part015
-import Kernels.InklingRelDecode.Flow.Code.Part019
-import Kernels.InklingRelDecode.Flow.Code.Part035
-import Kernels.InklingRelDecode.Flow.Code.Part036
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 /-! # The softmax's tensor-memory loads and stores are not undefined behaviour
 
@@ -27,7 +26,7 @@ set_option maxRecDepth 100000
 variable {e : Control.Entry} {L : Launch} {g : Nat} {d : Data.D} {t : TState} {ins : Instr}
 
 /-- The warp's lane group: the broadcast word names it. -/
-def Names (L : Launch) (g : Nat) (v : Value) : Prop :=
+@[expose] def Names (L : Launch) (g : Nat) (v : Value) : Prop :=
   ∃ x, v = b32 x ∧ x % 4 = g % L.block / 32 % 4
 
 theorem basePlus_b32 (x a : Nat) :
@@ -121,7 +120,7 @@ theorem safe_ldO (hl : SoftLaunch L) (hb : e.base = b32 0) (hx : Names L g d.c.h
 
 /-- The instruction at `pc` is a tensor-memory store whose sources are registers tagged as words
 of four bytes. -/
-def tcStShape (pc : Nat) : Bool :=
+@[expose] def tcStShape (pc : Nat) : Bool :=
   match kernel.code[pc]? with
   | some ⟨_, .tcSt _ ss _⟩ =>
     ss.all fun o => match o with

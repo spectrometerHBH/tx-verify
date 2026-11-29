@@ -3,7 +3,12 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Base
 import Kernels.InklingRelDecode.Proof.Softmax.Steps.Numeric
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control

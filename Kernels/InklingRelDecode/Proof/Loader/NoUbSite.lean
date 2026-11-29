@@ -11,7 +11,6 @@ import Kernels.InklingRelDecode.Proof.Loader.TileRing
 public import Kernels.InklingRelDecode.Proof.Lib.Rounds
 import Kernels.InklingRelDecode.Proof.Lib.Geometry
 import Kernels.InklingRelDecode.Proof.Lib.CopyOk
-import Kernels.InklingRelDecode.Gen.StepLoader
 import Lemmas.Flow.NoUbSites
 import Lemmas.Flow.UbStop
 import Lemmas.Flow.UbFree
@@ -27,8 +26,9 @@ import Lemmas.Flow.Step.ShapeClasses
 import Lemmas.Flow.Step.LoadVec
 import Lemmas.Flow.Next
 import Lemmas.Flow.ReadLive
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 /-! # The sites of the loader are not undefined behaviour: strict steps, templates, no death. -/
 
@@ -110,7 +110,7 @@ theorem col_al8 {c0 : BitVec 64} (h : c0.toNat % 8 = 0) (c : BitVec 64) (k : Nat
 
 
 /-- The tile of the ring at a counter. -/
-def tileOf (L : Launch) (i : BitVec 64) :=
+@[expose] def tileOf (L : Launch) (i : BitVec 64) :=
   add32 (r32 (BitVec.ofNat 64 L.sharedBase)) (mad32 (quotient i) (i32 (-98304)) (shl i 15))
 
 
@@ -144,7 +144,7 @@ theorem addi_zero (v : BitVec 64) : addi (r32 v) ((0 : Nat) : Int) = r32 v := by
   omega
 
 /-- The column of a loader copy's box: the head's column of the key-value row. -/
-def colBase (Q : Params) (L : Launch) (g : Nat) (rest : Nat → Value) : BitVec 64 :=
+@[expose] def colBase (Q : Params) (L : Launch) (g : Nat) (rest : Nat → Value) : BitVec 64 :=
   mul32 (bits (inputs Q L g rest 531)) (r32 (BitVec.ofNat 64 ((L.ctaidOf (g / L.block)).get .y)))
 
 /-- The registers of the eight copies: the destination, the column and the row. -/

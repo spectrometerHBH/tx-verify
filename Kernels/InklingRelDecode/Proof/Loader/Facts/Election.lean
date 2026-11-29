@@ -3,11 +3,11 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Loader.RefNext
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX
 
-def Site.won : Site → Bool | .copy .. => true | _ => false
+@[expose] def Site.won : Site → Bool | .copy .. => true | _ => false
 
 private theorem finish_not_won (d : D) (p : Fin 4) : (finishPair d p).site.won = false := by
   fin_cases p <;> first | rfl | (simp only [finishPair]; split <;> rfl)

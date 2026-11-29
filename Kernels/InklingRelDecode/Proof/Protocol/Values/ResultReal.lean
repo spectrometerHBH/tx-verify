@@ -8,7 +8,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.Tmem.AccDone
 import Kernels.InklingRelDecode.Proof.Protocol.Values.LdsWord
 import Lemmas.Tcgen05.TcMmaF16Sum
 
-@[expose] public section
+public section
 
 /-! # The real an MMA result is
 

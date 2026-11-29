@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Kinds
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Step
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Constants
 
-@[expose] public section
+public section
 
 /-! # What the first window reads, from the words of the value state
 
@@ -22,7 +22,7 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Code Control PTX.Assumption
 noncomputable section
 
 /-- A bias word: a `bf16` payload, or the 16-bit zero of a block with no bias. -/
-def Bw (x : Value) : Prop := (∃ r : ℝ, x = .float .bf16 r) ∨ x = dflt
+@[expose] def Bw (x : Value) : Prop := (∃ r : ℝ, x = .float .bf16 r) ∨ x = dflt
 
 /-- **A typed value state**: its bias words are `Bw`, its scores numbers. -/
 structure VTyp (v : Vals) : Prop where

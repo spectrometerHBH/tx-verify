@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpEst
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpTab
 
-@[expose] public section
+public section
 
 /-! # The exponent window's facts at every state
 
@@ -21,7 +21,7 @@ noncomputable section
 variable {e : Entry} {L : Launch} {g : Nat}
 
 /-- The sites with no facts of the exponent window, whose successors have none. -/
-def xNone : Site → Bool
+@[expose] def xNone : Site → Bool
   | .setMaxReg | .bar0 | .pre _ | .nxt _ | .waitS | .shfl4 | .ldS | .waitLd | .tmemSt
   | .tmemWait | .bar21 | .arrive | .epilogue => true
   | _ => false

@@ -4,8 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.PreElect
 public import Kernels.InklingRelDecode.Proof.Common.Time
 public import Kernels.InklingRelDecode.Proof.Mma.Time
-import all Kernels.InklingRelDecode.Proof.Common.Time
-import all Kernels.InklingRelDecode.Proof.Common.LaunchLane
+import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Flow.GlueStep
 import Kernels.InklingRelDecode.Proof.Common.Deadline

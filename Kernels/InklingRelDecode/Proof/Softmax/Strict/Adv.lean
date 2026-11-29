@@ -8,7 +8,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Pieces
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Site
 public import Lemmas.Flow.StepsQFW
 
-@[expose] public section
+public section
 
 /-! # A site whose event continues: the combinator of the softmax's strict steps
 

@@ -5,15 +5,15 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.RefWords
 public import Kernels.InklingRelDecode.Proof.Prologue.PreloadCount
 public import Kernels.InklingRelDecode.Proof.Lib.RoleWord
-import Kernels.InklingRelDecode.Flow.Code.Part008
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open PTX PTX.Flow PTX.Proof Control
 
 set_option maxRecDepth 8192
 
-def publishValue (Q : Params) (L : Launch) (c : Nat) : Fin 2 → Nat
+@[expose] def publishValue (Q : Params) (L : Launch) (c : Nat) : Fin 2 → Nat
   | 0 => Iface.preloadCount Q L c
   | 1 => Q.numIters ((L.ctaidOf c).get .z) ((L.ctaidOf c).get .x)
 

@@ -4,9 +4,9 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Safe
 import Lemmas.Flow.Step.ShapeRegs
-import Kernels.InklingRelDecode.Flow.Code.Part000
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 /-! # The prologue is not lost on an event that is not undefined behaviour
 
@@ -26,7 +26,7 @@ theorem ld_load : ∀ i : Fin 3, Lib.globalLoad (Site.ld i).pc (2055 + i.val) 32
   decide +kernel
 
 /-- The code at `pc` is an election with two destinations. -/
-def electOne (pc : Nat) : Bool :=
+@[expose] def electOne (pc : Nat) : Bool :=
   match kernel.code[pc]? with
   | some ⟨_, .warp ⟨.elect, _, [_, some _], [], some _⟩⟩ => true
   | _ => false

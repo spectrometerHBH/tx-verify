@@ -8,7 +8,7 @@ import Kernels.InklingRelDecode.Proof.Softmax.Data.HalfWin
 import Kernels.InklingRelDecode.Proof.Softmax.GenRules
 import Kernels.InklingRelDecode.Proof.Lib.FloatRules
 import Kernels.InklingRelDecode.Proof.Lib.WinLane
-import Kernels.InklingRelDecode.Flow.Sites.Part000
+import Kernels.InklingRelDecode.Proof.Ref.Live0
 import Lemmas.Flow.OutRun
 import Lemmas.Flow.SetpCore
 import Lemmas.Flow.ReadRun
@@ -17,6 +17,7 @@ import Lemmas.Flow.FloatRead
 import Lemmas.Flow.ShflSrc
 import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 import Kernels.InklingRelDecode.Proof.Softmax.Data.RcpReal
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 /-! # The operand of the reciprocal is not a zero
 
@@ -305,7 +306,7 @@ public theorem rcp_pred {X : Execution} {t : TState} (hl : Iface.LaneState L X g
     have h3 : s.pc = 2603 := by
       rcases ce_late e.pc (by simpa [entryEvents] using hev) with h | h <;> omega
     obtain ⟨ins, hci, -, hf⟩ := EventFrame.estep_event_source hes
-    rw [h3, Flow.code_shfl_15] at hci
+    rw [h3, (show kernel.code[2603]? = _ from Flow.code_shfl_15)] at hci
     obtain rfl := (Option.some.inj hci).symm
     obtain ⟨_, _, _, _, _, -, -, ht⟩ := fires_shfl_src (p := none) hf
     have := congrArg TState.pc ht

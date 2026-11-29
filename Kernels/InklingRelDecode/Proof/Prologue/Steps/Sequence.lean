@@ -7,8 +7,8 @@ import Kernels.InklingRelDecode.Proof.Prologue.Steps.TaggedSequence
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.Geometry
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.QuerySetup
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.Sub
-import Kernels.InklingRelDecode.Flow.Code.Part000
 import Lemmas.Flow.SegChain
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control

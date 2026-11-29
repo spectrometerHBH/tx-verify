@@ -8,9 +8,9 @@ import Kernels.InklingRelDecode.Proof.Softmax.Steps.Pointers
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Init
 import Kernels.InklingRelDecode.Proof.Softmax.Data.Constants
 public import Kernels.InklingRelDecode.Proof.Lib.AddBase
-import Kernels.InklingRelDecode.Flow.Code
 import Lemmas.Flow.Arith32Word
-@[expose] public section
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+public section
 /-! The setup after the first barrier, run exactly: pcs 576 to 600 and 602 to 679 -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Flow.Havoc PTX.Assumption
@@ -143,7 +143,7 @@ theorem bz_598 {v : Control.Carry} (hT : g % L.block < 256) (ok : e.Ok) :
             r hr h803)), h803⟩
 
 /-- The scale parameter of the launch is a nonzero number (`Pre`'s scale is positive). -/
-def ScaleOk (L : Launch) : Prop :=
+@[expose] def ScaleOk (L : Launch) : Prop :=
   ∃ s : ℝ, valFloat .f32 (Data.scaleVal L) = .ok s ∧ s ≠ 0
 
 /-- The launch's scale parameter is a nonzero number whenever the preconditions hold. -/

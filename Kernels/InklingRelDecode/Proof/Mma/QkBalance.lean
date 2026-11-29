@@ -7,13 +7,13 @@ public import Kernels.InklingRelDecode.Proof.Common.MmaHistory
 
 set_option linter.unusedSimpArgs false
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow PTX.Proof
 
 /-- The QK steps the current round still owes: step `j` is pending at the sites between the
 round's poll and its issue. -/
-def qpend (d : D) (j : Fin 8) : Nat :=
+@[expose] def qpend (d : D) (j : Fin 8) : Nat :=
   match d.site with
   | .qkShfl | .qkBar2 | .qkElect => 1
   | .qk j' => if j'.val ≤ j.val then 1 else 0
@@ -21,7 +21,7 @@ def qpend (d : D) (j : Fin 8) : Nat :=
 
 /-- **The count of QK issues by step**: the issues of step `j` before the state, plus the one the
 round still owes, are the ready polls of the QK loop. -/
-def QkCnt (d : D) (n : Cls → Nat) : Prop :=
+@[expose] def QkCnt (d : D) (n : Cls → Nat) : Prop :=
   d.site ≠ .qkSkip ∧ ∀ j : Fin 8, n (.atPc (qkPc j)) + qpend d j = (polls d).1
 
 theorem qkCnt_start {n : Cls → Nat} (h : QkZero n) : QkCnt {} n := by

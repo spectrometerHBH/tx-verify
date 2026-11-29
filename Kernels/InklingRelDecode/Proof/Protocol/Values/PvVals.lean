@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
 import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 
-@[expose] public section
+public section
 
 /-! # The elements and the stored words of the PV MMAs as reals
 
@@ -24,7 +24,7 @@ open PTX PTX.TcMma Tmem
 variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The real of the word store `src` leaves in `cell`. -/
-noncomputable def svOf (L : Launch) (X : Execution) (src : EvId) (cell : Cell) : ℝ :=
+@[expose] noncomputable def svOf (L : Launch) (X : Execution) (src : EvId) (cell : Cell) : ℝ :=
   Classical.epsilon fun r => ∃ old, StoreValue L X src cell old ∧ valFloat .f32 old = .ok r
 
 /-- **A store leaves one word in a cell.** -/

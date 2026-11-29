@@ -14,7 +14,7 @@ import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
 import Lemmas.Tcgen05.TcMmaF16Sum
 
-@[expose] public section
+public section
 
 /-! # The A elements of a QK MMA are the query elements
 
@@ -27,6 +27,7 @@ open PTX
 
 /-- The A element of the QK issue `i` at row `row`, column `k`: the query element, or zero for a
 row that does not load. -/
+@[expose]
 noncomputable def qkA (Q : Params) (L : Launch) (X : Execution) (i : EvId) (row k : Nat) : ℝ :=
   open Classical in
   if Lib.QRowValid Q L (i.1 / L.block) row then

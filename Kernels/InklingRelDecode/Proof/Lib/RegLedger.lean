@@ -7,13 +7,13 @@ public import Lemmas.Flow.NotRegister
 public import Kernels.InklingRelDecode.Proof.Lib.Slots
 import Lemmas.Flow.NotBulk
 import Lemmas.Flow.TmemOperands
-import Kernels.InklingRelDecode.Flow.Code.Part044
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow
 
-def zeroSite (p : Nat) := decide (p ∈ BarRow.fullZeroSites++BarRow.halfZeroSites)
+@[expose] def zeroSite (p : Nat) := decide (p ∈ BarRow.fullZeroSites++BarRow.halfZeroSites)
 
 private def zeroOpcode : Op → Bool
   | .barSync (.imm 0) true | .barSyncN (.imm 0) (.imm 128) true => true
@@ -63,22 +63,22 @@ theorem zero_event {L m X i e} (hX : Consistent L kernel Assumptions.all m X) (h
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow
 
 /-- The positions of the `setmaxnreg` instructions. -/
-def requestPcs : List Nat := [27,574,2333,2336,2337,2344,2420,2422,2555,2847]
+@[expose] def requestPcs : List Nat := [27,574,2333,2336,2337,2344,2420,2422,2555,2847]
 
 /-- The direction and count of the `setmaxnreg` at a position. -/
-def requestAt (pc : Nat) : Option (Bool × Nat) :=
+@[expose] def requestAt (pc : Nat) : Option (Bool × Nat) :=
   match kernel.code[pc]? with
   | some ins => match ins.op with
     | .setMaxReg inc n => some (inc,n)
     | _ => none
   | none => none
 
-def reqCheckSite (x : Instr × Nat) : Bool :=
+@[expose] def reqCheckSite (x : Instr × Nat) : Bool :=
   match x.1.op with
   | .setMaxReg _ n => decide (x.2 ∈ requestPcs) && SetMaxNReg.validCount n
   | _ => !decide (x.2 ∈ requestPcs)
@@ -122,14 +122,14 @@ theorem request_fires {A L g t pc e o ins} (hc : kernel.code[pc]? = some ins)
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 
 /-- What an event at position `p` with `c` barrier-1 events and `r` register requests before it
 satisfies: the position of each request fixes `c` and `r` (the dispatch loop's, up to the round),
 a barrier-1 event after zero or two barrier-1 events follows one or two requests, and an exit
 follows three barrier-1 events. -/
-def ledgerOk (p c r : Nat) : Bool :=
+@[expose] def ledgerOk (p c r : Nat) : Bool :=
   (!decide (p ∈ requestPcs) ||
     (p == 27 && c == 0 && r == 0) || (p == 574 && c == 1 && r == 1) ||
     (p == 2847 && c == 3 && r == 2) || (p == 2337 && r % 3 == 0) ||
@@ -140,15 +140,15 @@ def ledgerOk (p c r : Nat) : Bool :=
   (p != 2855 || decide (3 ≤ c))
 
 /-- The requests of the default partition. -/
-def dataReq (p : Nat) : Bool := p == 27 || p == 574 || p == 2847
+@[expose] def dataReq (p : Nat) : Bool := p == 27 || p == 574 || p == 2847
 
 /-- The requests of the worker warps. -/
-def workerReq (p : Nat) : Bool := [2333,2336,2337,2344,2420,2422,2555].contains p
+@[expose] def workerReq (p : Nat) : Bool := [2333,2336,2337,2344,2420,2422,2555].contains p
 
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 /-! # The clocks of the generations of the whole-CTA barrier
 
@@ -160,10 +160,10 @@ generation, and its other states with `n` earlier rendezvous are earlier than ge
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 
 /-- The half-CTA rendezvous of the Softmax loop. -/
-def loopBarPcs : List Nat := [999, 1012, 2241, 2251, 2326]
+@[expose] def loopBarPcs : List Nat := [999, 1012, 2241, 2251, 2326]
 
 /-- The clock of generation `n` of barrier 1. -/
-def barCap (n : Nat) : Nat :=
+@[expose] def barCap (n : Nat) : Nat :=
   if n = 0 then Slots.publish else if n = 1 then Slots.reuse
   else if n = 2 then Slots.finish + 276 else Slots.finish + 288
 
@@ -179,13 +179,13 @@ theorem barCap_le {a b : Nat} (h : a ≤ b) (hb : b ≤ 3) : barCap a ≤ barCap
 /-- **What a role says about its states' clocks against barrier 1**: a state with `n ≤ 3`
 earlier rendezvous is at or before generation `n`, strictly unless it stands at a rendezvous,
 where it is exactly at it. -/
-def BarCapAt (time pc phase : Nat) : Prop :=
+@[expose] def BarCapAt (time pc phase : Nat) : Prop :=
   (pc ∈ barOneSites → phase ≤ 3) ∧ (phase ≤ 3 → time ≤ barCap phase ∧
     (pc ∈ barOneSites → time = barCap phase) ∧ (pc ∉ barOneSites → time < barCap phase))
 
 /-- **The lower clock of a state after `phase` rendezvous of barrier 1**: it is later than the
 generation it has passed. -/
-def BarLow (time phase : Nat) : Prop := 1 ≤ phase → phase ≤ 4 → barCap (phase - 1) < time
+@[expose] def BarLow (time phase : Nat) : Prop := 1 ≤ phase → phase ≤ 4 → barCap (phase - 1) < time
 
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end

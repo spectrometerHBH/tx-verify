@@ -7,12 +7,11 @@ public import Kernels.InklingRelDecode.Proof.Lib.RawArith
 public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 public import Lemmas.Flow.DataCompute
 public import Lemmas.Flow.DataArith
-import Kernels.InklingRelDecode.Flow.Code.Part003
-import Kernels.InklingRelDecode.Flow.Code.Part004
 import Lemmas.Flow.CtlStepsU
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 /-! # The sites that compute a data fact: the block-table loads
 
@@ -25,14 +24,15 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Code PTX.EventFrame Control
 
 noncomputable section
 
-def payReg (b : Fin 3) (h : Fin 2) : Nat := [681, 701, 723].getD b 0 + 6 * h.val
+@[expose] def payReg (b : Fin 3) (h : Fin 2) : Nat := [681, 701, 723].getD b 0 + 6 * h.val
+@[expose]
 def madPc (b : Fin 3) (h : Fin 2) : Nat := (Site.lb b h).pc + (if b = 0 ∧ h = 0 then 2 else 1)
-def endPc (b : Fin 3) (h : Fin 2) : Nat :=
+@[expose] def endPc (b : Fin 3) (h : Fin 2) : Nat :=
   (Site.lb b h).pc + (if b = 0 ∧ h = 0 then 4 else 2)
-def lbNext (b : Fin 3) (h : Fin 2) : Site := .pb b (if h = 0 then 1 else 3)
+@[expose] def lbNext (b : Fin 3) (h : Fin 2) : Site := .pb b (if h = 0 then 1 else 3)
 
 /-- The facts a block-table load adds. -/
-def newTags (b : Fin 3) (h : Fin 2) : List Tag :=
+@[expose] def newTags (b : Fin 3) (h : Fin 2) : List Tag :=
   if b = 0 ∧ h = 0 then [.row 0 0, .oy, .ox] else [.row b h]
 
 theorem lb_tags : ∀ b h, (∀ τ ∈ tags (lbNext b h), τ ∈ tags (.lb b h) ∨ τ ∈ newTags b h) ∧
@@ -41,7 +41,7 @@ theorem lb_tags : ∀ b h, (∀ τ ∈ tags (lbNext b h), τ ∈ tags (.lb b h) 
 theorem lb_noq : (∀ b h k, Tag.qh k ∉ tags (.lb b h)) ∧ ∀ b h i k, Tag.qw i k ∉ tags (.lb b h) := by
   decide +kernel
 
-def loadOp (b : Fin 3) (h : Fin 2) : MemAccess :=
+@[expose] def loadOp (b : Fin 3) (h : Fin 2) : MemAccess :=
   {kind := .load, space := some .global, sem := .weak, elem := .int .b 32,
    addr := ⟨.reg (2071 + 2 * b.val + h.val) 64, 0⟩, dsts := [some (payReg b h)]}
 
@@ -125,7 +125,7 @@ theorem holds_loaded {Q L g w} {d : D} {t : TState} (b : Fin 3) (h : Fin 2) (v :
   · exact Function.update_self ..
 
 /-- The facts a block-table load adds, in the successor. -/
-def newFacts (Q : Params) (L : Launch) (g : Nat) (d' : D) (b : Fin 3) (h : Fin 2) :=
+@[expose] def newFacts (Q : Params) (L : Launch) (g : Nat) (d' : D) (b : Fin 3) (h : Fin 2) :=
   (newTags b h).map fun τ => (τ.reg, τ.val Q L g d')
 
 /-- **The first event after a block-table load holds the successor's data facts**, from a segment

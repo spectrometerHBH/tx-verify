@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Loader.Machine
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow PTX.Proof Arith32
@@ -12,7 +12,7 @@ noncomputable section
 
 /-- The integer and address operands passed by dispatch. The remaining live registers,
 including the tensor-map pointer, are preserved verbatim. -/
-def inputs (Q : Params) (L : Launch) (g : Nat) (rest : Nat → Value) (r : Nat) : Value :=
+@[expose] def inputs (Q : Params) (L : Launch) (g : Nat) (rest : Nat → Value) (r : Nat) : Value :=
   let table : List (Nat × Value) :=
     [(462, b32 (g % L.block)), (466, .bits 32 (shl (BitVec.ofNat 64 (Q.splits % 2 ^ 32)) 7)),
      (528, b32 (Q.strideBt % 2 ^ 32)), (529, b32 (Q.pageRows % 2 ^ 32)),
@@ -21,7 +21,7 @@ def inputs (Q : Params) (L : Launch) (g : Nat) (rest : Nat → Value) (r : Nat) 
   (table.lookup r).getD (rest r)
 
 /-- Temporaries used only before the first poll. -/
-def entryValue (Q : Params) (L : Launch) (g : Nat) (w : Value) (rest : Nat → Value)
+@[expose] def entryValue (Q : Params) (L : Launch) (g : Nat) (w : Value) (rest : Nat → Value)
     (i n a b : Value) (r : Nat) : Value :=
   let x := r32 (BitVec.ofNat 64 ((L.ctaidOf (g / L.block)).get .x))
   let short : List (Nat × Value) :=

@@ -7,9 +7,9 @@ public import Kernels.InklingRelDecode.Proof.Lib.Alpha
 public import Kernels.InklingRelDecode.Proof.Lib.RoundWords
 public import Lemmas.Flow.DataOver
 public import Lemmas.Flow.DataAdvance
-public import Kernels.InklingRelDecode.Gen.SoftmaxRescale
+public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxRescale
 
-@[expose] public section
+public section
 
 /-! # The softmax as a value machine (first part: the running maximum)
 
@@ -26,7 +26,7 @@ open PTX PTX.Proof PTX.Flow Control
 noncomputable section
 
 /-- The bias word of a block that has none (a 16-bit zero). -/
-def dflt : Value := .bits 16 0
+@[expose] def dflt : Value := .bits 16 0
 
 /-- The words the events and the straight code between them returned. -/
 structure Vals where
@@ -54,10 +54,10 @@ structure D where
   v : Vals := {}
 
 /-- The data fact the prologue hands over at the softmax entry. -/
-def entryFact (L : Launch) : Nat × Value := (525, scaleVal L)
+@[expose] def entryFact (L : Launch) : Nat × Value := (525, scaleVal L)
 
 /-- The sites on a path between the shuffle of pc 1838 and the update of pc 949. -/
-def inRound : Site → Bool
+@[expose] def inRound : Site → Bool
   | .shfl6 | .waitO | .bar22 | .shfl7 | .shfl8 | .shfl9 | .shfl10 | .store10 | .bar23 | .ldL
   | .shfl11 | .shfl12 | .ldO | .waitLdO | .bar24 | .stO | .waitStO => true
   | _ => false
@@ -66,13 +66,13 @@ def inRound : Site → Bool
 abbrev loopB (s : Site) : Prop := s = .waitS ∨ s = .nxt 0 ∨ s = .epilogue
 
 /-- The round's row sum after an event: the shuffle of pc 2234 sets it. -/
-def psOf (k : Kind) (old : Value) : Value :=
+@[expose] def psOf (k : Kind) (old : Value) : Value :=
   match k with
   | .shfl _ sent _ _ recv _ => Lib.psWord sent recv
   | _ => old
 
 /-- The words after the control step from `d` on `e` to the site `s`. -/
-def record (L : Launch) (d : D) (e : Event) (s : Site) : Vals :=
+@[expose] def record (L : Launch) (d : D) (e : Event) (s : Site) : Vals :=
   match d.c.site, e.kind with
   | .shfl5, .shfl _ sent _ _ recv _ => {d.v with mx := Lib.mxWord d.v.m sent recv}
   | .shfl6, _ | .shfl12, _ | .waitStO, _ =>
@@ -98,24 +98,24 @@ def record (L : Launch) (d : D) (e : Event) (s : Site) : Vals :=
   | _, _ => d.v
 
 /-- **The successor**: the control successor, with the words. -/
-def succ (e : Entry) (L : Launch) (g : Nat) (d : D) (ev : Event) : Option (Option D) :=
+@[expose] def succ (e : Entry) (L : Launch) (g : Nat) (d : D) (ev : Event) : Option (Option D) :=
   (Control.next e L g d.c ev).map (Option.map fun c => ⟨c, record L d ev c.site⟩)
 
 /-! ### The data facts -/
 
 /-- The rescale factor's registers: the new maximum, the test and the factor. -/
-def alphaFacts (L : Launch) (v : Vals) : List (Nat × Value) :=
+@[expose] def alphaFacts (L : Launch) (v : Vals) : List (Nat × Value) :=
   [(1522, v.mx), (168, Lib.alphaVal (scaleW L) v.m v.mx 168),
    (507, Lib.alphaVal (scaleW L) v.m v.mx 507)]
 
 /-- The registers before the rescale run: the round's words and the loaded accumulator words
 (registers 1547 and on). -/
-def rsV (L : Launch) (v : Vals) (r : Nat) : Value :=
+@[expose] def rsV (L : Launch) (v : Vals) (r : Nat) : Value :=
   if 1547 ≤ r ∧ r < 1611 then v.ov.getD (r - 1547) (b32 0)
   else Lib.alphaVal (scaleW L) v.m v.mx r
 
 /-- **The data facts** of a site, with the words of the state. -/
-def dFS (L : Launch) (s : Site) (v : Vals) : List (Nat × Value) :=
+@[expose] def dFS (L : Launch) (s : Site) (v : Vals) : List (Nat × Value) :=
   match s with
   | .setMaxReg | .bar0 => [entryFact L]
   | .pre _ => [entryFact L, (498, scaleW L)]
@@ -125,7 +125,7 @@ def dFS (L : Launch) (s : Site) (v : Vals) : List (Nat × Value) :=
   | s => [(498, scaleW L), (1914, v.m)] ++ if inRound s then alphaFacts L v else []
 
 /-- The words of the rescale chain (the data facts' words) of two states agree. -/
-def Vals.main (v w : Vals) : Prop := v.m = w.m ∧ v.mx = w.mx ∧ v.ov = w.ov
+@[expose] def Vals.main (v w : Vals) : Prop := v.m = w.m ∧ v.mx = w.mx ∧ v.ov = w.ov
 
 theorem dFS_congr (L : Launch) (s : Site) {v w : Vals} (h : v.main w) :
     dFS L s v = dFS L s w := by
@@ -134,10 +134,10 @@ theorem dFS_congr (L : Launch) (s : Site) {v w : Vals} (h : v.main w) :
   cases s <;> simp only [dFS, alphaFacts, hr, h1, h2]
 
 /-- **The data facts** of a state. -/
-def dF (L : Launch) (d : D) : List (Nat × Value) := dFS L d.c.site d.v
+@[expose] def dF (L : Launch) (d : D) : List (Nat × Value) := dFS L d.c.site d.v
 
 /-- **The softmax as a value machine.** -/
-@[reducible] def code (e : Entry) (L : Launch) (g : Nat) :
+@[expose, reducible] def code (e : Entry) (L : Launch) (g : Nat) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := {}

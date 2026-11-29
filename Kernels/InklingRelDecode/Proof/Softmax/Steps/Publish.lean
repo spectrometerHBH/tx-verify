@@ -2,10 +2,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Base
-import Kernels.InklingRelDecode.Gen.StepSoftmax10
-import Kernels.InklingRelDecode.Gen.StepSoftmax39
 import Kernels.InklingRelDecode.Proof.Lib.AddBase
 import Lemmas.Flow.SegJump
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control

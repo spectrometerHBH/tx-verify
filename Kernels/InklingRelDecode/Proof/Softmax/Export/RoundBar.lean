@@ -8,17 +8,17 @@ import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 import Kernels.InklingRelDecode.Proof.Common.Where
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX PTX.Flow
 
-def mandatory (es : List Event) :=
+@[expose] def mandatory (es : List Event) :=
   es.countP (fun e => e.pc==2241)+es.countP (fun e => e.pc==2251)+
   es.countP (fun e => e.pc==999)+es.countP (fun e => e.pc==1012)
 
 /-- Two plus the number of mandatory loop barriers before the site. A score
 wait counts prior rounds. The other rows include the current score receipt. -/
-def mandatoryAt (p score : Nat) : Option Nat :=
+@[expose] def mandatoryAt (p score : Nat) : Option Nat :=
   let start := 4*(score-1)
   if p=1257 then some (4*score+(if score=0 then 2 else 0))
   else if p=2239 ∨ p=2241 then some start

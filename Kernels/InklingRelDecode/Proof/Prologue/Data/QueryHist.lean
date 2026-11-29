@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.QueryAll
 public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 
-@[expose] public section
+public section
 
 /-! # The history of the query halves
 
@@ -17,7 +17,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Data
 open PTX PTX.Proof PTX.Flow Control
 
 /-- The halves a site has passed: those below a load, all at a store. -/
-def qpast : Site → Nat
+@[expose] def qpast : Site → Nat
   | .ldq j => j.val
   | .stq _ _ => 64
   | _ => 0
@@ -26,7 +26,7 @@ def qpast : Site → Nat
 abbrev ctaX (L : Launch) (g : Nat) : Nat := (L.ctaidOf (g / L.block)).get .x
 
 /-- The sites that go to the first query site. -/
-def entry : Site → Bool
+@[expose] def entry : Site → Bool
   | .bar2 | .pel _ 3 | .ptc _ 3 => true
   | _ => false
 

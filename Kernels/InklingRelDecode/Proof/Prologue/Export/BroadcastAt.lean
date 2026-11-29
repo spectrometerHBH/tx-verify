@@ -12,13 +12,13 @@ import Kernels.InklingRelDecode.Proof.Prologue.BarrierCount
 import Kernels.InklingRelDecode.Proof.Common.FollowControl
 import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Proof.Lib.ShuffleEvent
-import Kernels.InklingRelDecode.Flow.Code.Part003
 import Lemmas.Flow.GlueStep
 import Kernels.InklingRelDecode.Proof.Prologue.CopyFoot
 import Kernels.InklingRelDecode.Proof.Prologue.ShapeCopy
 public import Kernels.InklingRelDecode.Proof.Iface.Contracts
 public import Kernels.InklingRelDecode.Proof.Lib.RawArith
 import Kernels.InklingRelDecode.Proof.Common.Sound
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Export
 open PTX PTX.Flow PTX.Frame PTX.Proof Control

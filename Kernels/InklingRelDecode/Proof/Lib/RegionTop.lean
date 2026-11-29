@@ -5,9 +5,9 @@ public import Kernels.InklingRelDecode.Proof.Lib.LocalLanding
 public import Lemmas.Flow.RunLoClosed
 import Lemmas.Flow.BarSyncNone
 import Lemmas.Flow.RegionFrame
-import Kernels.InklingRelDecode.Flow.Code.Part008
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 
-@[expose] public section
+public section
 
 /-! # The softmax and the epilogue are never left
 
@@ -24,14 +24,14 @@ set_option maxRecDepth 100000
 variable {L : Launch} {g : Nat}
 
 /-- The jumps of an instruction land from `lo` on. -/
-def jumpsUp (lo : Nat) (ins : Instr) : Bool :=
+@[expose] def jumpsUp (lo : Nat) (ins : Instr) : Bool :=
   match ins.op with
   | .bra tgt _ => decide (lo ≤ tgt)
   | .brx _ ts _ => ts.all fun q => decide (lo ≤ q)
   | _ => true
 
 /-- Every instruction from `lo` on jumps to `lo` or above. -/
-def JumpsUp (lo : Nat) : Prop := (kernel.code.drop lo).all (jumpsUp lo) = true
+@[expose] def JumpsUp (lo : Nat) : Prop := (kernel.code.drop lo).all (jumpsUp lo) = true
 
 theorem jumps_574 : JumpsUp 574 := by unfold JumpsUp; decide +kernel
 
@@ -116,7 +116,7 @@ theorem enter_up {t u : TState} {e : Event} (h : t.pc + 1 = 574)
     (hs : EStep kernel Assumptions.all L g t e (some u)) : 574 ≤ u.pc := by
   obtain ⟨ins, hc, hnl, hf⟩ := EventFrame.estep_event_source hs
   have h573 : t.pc = 573 := by omega
-  rw [h573, Flow.code_573] at hc
+  rw [h573, (show kernel.code[573]? = _ from Flow.code_573)] at hc
   cases hc
   have := fires_barSync_next hf
   subst this

@@ -12,7 +12,7 @@ import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 public import Lemmas.Flow.OrdinalCount
 import Lemmas.Kernel.Safety.TableU
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow Softmax.Export
 
@@ -74,7 +74,7 @@ theorem scratch_peer_round {Q L m X g j a bs h i p c} (hp : Pre Q L m)
 
 /-- The optional barrier is counted among actual barrier-zero events. Including
 the event kind in the test makes the containment true even for synthetic events. -/
-def rescaleBar (e : Event) := Execution.isBarId 0 e && e.pc==2326
+@[expose] def rescaleBar (e : Event) := Execution.isBarId 0 e && e.pc==2326
 
 public theorem count_rescale_nu {Q L m X g k} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (nu : Frame.NoUbBefore X g k) :

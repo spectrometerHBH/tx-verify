@@ -2,14 +2,13 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Mma.StepsPaths
-import Kernels.InklingRelDecode.Gen.StepMma01
-import Kernels.InklingRelDecode.Gen.StepMma02
 import Lemmas.Flow.LandsU
 import Kernels.InklingRelDecode.Proof.Lib.MmaBits
 import Lemmas.Flow.Footprint
 import Lemmas.Flow.Step.SiteCases
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow PTX.Proof
 

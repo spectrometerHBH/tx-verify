@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.GenRules
 
-@[expose] public section
+public section
 
 /-! # The pack of two halves into a 32-bit register
 
@@ -17,11 +17,11 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- `mov.b32 d, {a, b}`. -/
-def pack32Op (d : Nat) (s : List Nat) : Op :=
+@[expose] def pack32Op (d : Nat) (s : List Nat) : Op :=
   .move ⟨.pack, .int .b 32, [some d], [.reg (s.getD 0 0), .reg (s.getD 1 0)]⟩
 
 /-- The outcome: the join of two halves of two bytes. -/
-def pack32E : List Value → Exec Value
+@[expose] def pack32E : List Value → Exec Value
   | [x, y] => if x.bytes = 2 ∧ y.bytes = 2 then .ok (joinValue x y) else .error .typeMismatch
   | _ => .error .noRule
 

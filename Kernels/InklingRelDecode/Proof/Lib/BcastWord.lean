@@ -8,7 +8,7 @@ public import Lemmas.Flow.PollRounds
 public import Lemmas.Protocol.Poller
 public import Lemmas.Protocol.ReachJoint
 
-@[expose] public section
+public section
 
 /-! # The static form of the `tcgen05` collectives
 
@@ -25,22 +25,22 @@ noncomputable section
 
 /-- Lane `g` made, as its `n`-th shuffle, the index shuffle of lane zero at `pc` that received
 `w`. -/
-def ShflAt (X : Execution) (g pc n : Nat) (w : Value) : Prop :=
+@[expose] def ShflAt (X : Execution) (g pc n : Nat) (w : Value) : Prop :=
   ∃ j a ok, X.get (g,j) = some ⟨pc,.shfl .idx a 0 31 w ok⟩ ∧
     ((X.tr g).take j).countP Execution.isShfl = n
 
 /-- The positions whose address depends on a broadcast. -/
-def addrPcs : List Nat := [1265,2260,2328,1009,2607]
+@[expose] def addrPcs : List Nat := [1265,2260,2328,1009,2607]
 
 /-- The broadcast that decides the address of the collective at `pc`. -/
-def bcastPc (pc : Nat) : Nat := if pc = 2607 then 2603 else 1261
+@[expose] def bcastPc (pc : Nat) : Nat := if pc = 2607 then 2603 else 1261
 
 /-- The offset the broadcast word adds to a Tensor Memory address. -/
-def bcastOffset (w : Value) : Nat := (word w).toNat % 4 * 2^21
+@[expose] def bcastOffset (w : Value) : Nat := (word w).toNat % 4 * 2^21
 
 /-- The collective `tcgen05` event of a CTA's thread at `pc`, in round `i`, with the broadcast
 word `w`, as the lanes of a warp must agree on it. -/
-def opStatic (L : Launch) (cta pc i : Nat) (w : Value) : TcKind :=
+@[expose] def opStatic (L : Launch) (cta pc i : Nat) (w : Value) : TcKind :=
   if pc = 1265 then .ld (i%2*128 + bcastOffset w) [] (.s16x32bx2 64)
   else if pc = 2260 then .ld (256 + bcastOffset w) [] (.s16x32bx2 64)
   else if pc = 2328 then .st (256 + bcastOffset w) [] (.s16x32bx2 64)
@@ -158,12 +158,12 @@ theorem movPackStep {L : Launch} {g pc : Nat} {r a b : Nat} {ty : DType}
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 
 /-- Shuffles of the Softmax rounds before round `i`: three in round zero, nine in each later
 round. -/
-def shflBase (i : Nat) : Nat := if i=0 then 0 else 9*i-6
+@[expose] def shflBase (i : Nat) : Nat := if i=0 then 0 else 9*i-6
 
 theorem shflBase_lt {a b : Nat} (h : a < b) : shflBase a < shflBase b := by
   unfold shflBase
@@ -217,7 +217,7 @@ theorem count_index {es : List Event} {l : Loc} {pc : Nat} (index : Nat → Bool
 end PTX.Kernels.InklingRelDecode.Proof.Lib.PollEvent
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 
 /-- A node of the dependency order: an issue or a return of a thread event or of its

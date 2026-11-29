@@ -2,13 +2,13 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Gen.EpiPack
+public import Kernels.InklingRelDecode.Proof.Ref.EpiPack
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Decline
 public import Kernels.InklingRelDecode.Proof.Lib.WinSet
 public import Lemmas.Flow.OutKinds
 import Lemmas.Flow.Widen
 
-@[expose] public section
+public section
 
 /-! # The epilogue's products are not declined
 
@@ -25,10 +25,10 @@ set_option maxRecDepth 100000
 noncomputable section
 
 /-- The kinds at the start of the packs: the words and the reciprocal are numbers. -/
-def epiK : Nat → Kd := fun r => if r = 1761 ∨ (1763 ≤ r ∧ r < 1827) then Kd.s .fl else .no
+@[expose] def epiK : Nat → Kd := fun r => if r = 1761 ∨ (1763 ≤ r ∧ r < 1827) then Kd.s .fl else .no
 
 /-- The registers the packs read. -/
-def epiDom : List Nat := 1761 :: (List.range 64).map (1763 + ·)
+@[expose] def epiDom : List Nat := 1761 :: (List.range 64).map (1763 + ·)
 
 theorem epi_kOk : kOk epiK Gen.epk_items0 = true := by decide +kernel
 theorem epi_out : (List.range 33).all (fun j => kOut epiK Gen.epk_items0 (2346 + j) == .pr .fl) =

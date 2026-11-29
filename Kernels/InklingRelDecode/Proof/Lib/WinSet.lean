@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Lib.WindowEntry
 
-@[expose] public section
+public section
 
 /-! # Windows given as lists of intervals
 
@@ -19,10 +19,11 @@ open PTX PTX.Proof PTX.Flow
 variable {L : Launch} {g : Nat}
 
 /-- The position is in one of the intervals. -/
+@[expose]
 def inS (S : List (Nat × Nat)) (pc : Nat) : Bool := S.any fun p => decide (p.1 ≤ pc ∧ pc ≤ p.2)
 
 /-- A check of every instruction of the code, in one pass. -/
-def scanCode (f : Nat → Instr → Bool) : List Instr → Nat → Bool
+@[expose] def scanCode (f : Nat → Instr → Bool) : List Instr → Nat → Bool
   | [], _ => true
   | i :: is, n => f n i && scanCode f is (n + 1)
 
@@ -40,7 +41,7 @@ theorem scanCode_get {f : Nat → Instr → Bool} : ∀ {l : List Instr} {n k : 
     rwa [show n + 1 + k = n + (k + 1) by omega] at this
 
 /-- The positions a local step of the instruction may land at. -/
-def succs (pc : Nat) (op : Op) : List Nat :=
+@[expose] def succs (pc : Nat) (op : Op) : List Nat :=
   (match op with
     | .bra tgt _ => [tgt]
     | .brx _ ts _ => (pc + 1) :: ts
@@ -48,30 +49,30 @@ def succs (pc : Nat) (op : Op) : List Nat :=
 
 /-- **The forward scan**: inside `S` local steps stay in `S`, write no register of `R` (and no
 software `exp2` block is inside) and a skipped guard lands in `S`. -/
-def fwdOk (S : List (Nat × Nat)) (R : List Nat) : Bool :=
+@[expose] def fwdOk (S : List (Nat × Nat)) (R : List Nat) : Bool :=
   scanCode (fun pc ins =>
       !inS S pc || ((ins.guard.isNone || inS S (pc + 1)) && (!ins.op.isLocal ||
         ((succs pc ins.op).all (inS S) && R.all (fun r => !(writesRegs ins.op).contains r) &&
           !Assumptions.emuSites.contains pc)))) kernel.code 0
 
 /-- **The entry scan**: outside `S` a local step or a skipped guard lands in `S` only at `lo`. -/
-def enterOk (S : List (Nat × Nat)) (lo : Nat) : Bool :=
+@[expose] def enterOk (S : List (Nat × Nat)) (lo : Nat) : Bool :=
   scanCode (fun pc ins =>
       inS S pc || ((ins.guard.isNone || !inS S (pc + 1) || pc + 1 == lo) &&
         (!ins.op.isLocal || (succs pc ins.op).all (fun q => !inS S q || q == lo)))) kernel.code 0
 
 /-- **The window scan**: `S` is left by no local step and entered by none (`lo = 0` is no
 position of the code that a step reaches: there is none). -/
-def winOk (S : List (Nat × Nat)) (R : List Nat) : Bool := fwdOk S R && enterOk S 0
+@[expose] def winOk (S : List (Nat × Nat)) (R : List Nat) : Bool := fwdOk S R && enterOk S 0
 
 /-- The positions of events whose continuation is in `S` or whose own position is. -/
-def eventsOf (S : List (Nat × Nat)) : List Instr → Nat → List Nat
+@[expose] def eventsOf (S : List (Nat × Nat)) : List Instr → Nat → List Nat
   | [], _ => []
   | i :: is, n => (if !i.op.isLocal && (inS S n || inS S (n + 1)) then [n] else []) ++
       eventsOf S is (n + 1)
 
 /-- The positions of events whose continuation is in `S` or whose own position is. -/
-def entryEvents (S : List (Nat × Nat)) : List Nat := eventsOf S kernel.code 0
+@[expose] def entryEvents (S : List (Nat × Nat)) : List Nat := eventsOf S kernel.code 0
 
 theorem mem_eventsOf {S} : ∀ {l : List Instr} {n k : Nat} {ins : Instr}, l[k]? = some ins →
     ins.op.isLocal = false → (inS S (n + k) = true ∨ inS S (n + k + 1) = true) →

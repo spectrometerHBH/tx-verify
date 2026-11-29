@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Lib.SoftWords
 
-@[expose] public section
+public section
 
 /-! # The accumulator of a row after `n` blocks is the fold's numerator
 
@@ -19,20 +19,20 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Lib.SoftRow
 open Classical SoftFold Finset
 
 /-- The factor the fold's step applies to the old state. -/
-noncomputable def stepAlpha (sl : ℝ) (blk : List (ℝ × ℝ)) (st : St) : ℝ :=
+@[expose] noncomputable def stepAlpha (sl : ℝ) (blk : List (ℝ × ℝ)) (st : St) : ℝ :=
   if Keep (alphaLog2 sl st.m (max st.m (blockMax blk))) then 1
   else pow2 (alphaLog2 sl st.m (max st.m (blockMax blk)))
 
 /-- Block `i` of the row, in the kernel's domain. -/
-noncomputable def kBlk (P : Params) (r s tok h d i : Nat) : List (ℝ × ℝ) :=
+@[expose] noncomputable def kBlk (P : Params) (r s tok h d i : Nat) : List (ℝ × ℝ) :=
   (blockList P r s tok h d i).map fun q => (q.1 / P.scale, q.2)
 
 /-- The state of the kernel's fold after `n` blocks. -/
-noncomputable def kSt (P : Params) (r s tok h d n : Nat) : St :=
+@[expose] noncomputable def kSt (P : Params) (r s tok h d n : Nat) : St :=
   SoftFold.run (P.scale * log2eF32) ((List.range n).map (kBlk P r s tok h d))
 
 /-- The pair of a key in the kernel's domain. -/
-noncomputable def keyPair (P : Params) (r tok h d k : Nat) : ℝ × ℝ :=
+@[expose] noncomputable def keyPair (P : Params) (r tok h d k : Nat) : ℝ × ℝ :=
   ((pair P r tok h d k).1 / P.scale, (pair P r tok h d k).2)
 
 theorem kState_eq (P : Params) (r s tok h d : Nat) :
@@ -81,7 +81,7 @@ theorem sum_block (P : Params) (r s tok n : Nat) (g : ℕ → ℝ) :
   rw [← e, Finset.sum_ite_mem, Finset.inter_eq_right.2 (blockKeys_sub P r s tok n)]
 
 /-- The closed form of the accumulator: block `b` adds its products to the rescaled old value. -/
-noncomputable def clAcc (V : ℕ → ℝ) (Pw : ℕ → ℕ → ℝ) (Al : ℕ → ℝ) (sp x : Nat) : ℕ → ℝ
+@[expose] noncomputable def clAcc (V : ℕ → ℝ) (Pw : ℕ → ℕ → ℝ) (Al : ℕ → ℝ) (sp x : Nat) : ℕ → ℝ
   | 0 => 0
   | b + 1 => (∑ κ ∈ range 128, Pw b κ * V (128 * (sp * b + x) + κ)) + Al b * clAcc V Pw Al sp x b
 

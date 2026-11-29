@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.DataScript
 public import Kernels.InklingRelDecode.Proof.Common.DataScriptSoft
 
-@[expose] public section
+public section
 
 /-! # The states of a data warp against its script
 
@@ -21,7 +21,7 @@ variable {Q : Params} {L : Launch} {g : Nat}
 
 /-- What a state says about the collectives its lane has made (`p` preloaded blocks, `lim`
 loop rounds). -/
-def DataCnt (p lim : Nat) : (thread Q L g).D → Nat → Prop
+@[expose] def DataCnt (p lim : Nat) : (thread Q L g).D → Nat → Prop
   | (.inl s, _), c => c = startCount s.site
   | (.inr ⟨.inl (.prologue _), .inl d⟩, _), c =>
     c = proCount p d.site ∧ ∀ b : Fin 3, d.site.block = some b → b.val < p
@@ -35,7 +35,7 @@ def DataCnt (p lim : Nat) : (thread Q L g).D → Nat → Prop
   | _, _ => False
 
 /-- The clock of a data lane's state: the time table's, by role. -/
-def stateClock : (thread Q L g).D → Nat
+@[expose] def stateClock : (thread Q L g).D → Nat
   | (.inl s, _) => startClock s.site
   | (.inr ⟨.inl (.prologue _), .inl d⟩, _) => proClock d.site
   | (.inr ⟨.inl (.prologue _), .inr ⟨_, .inl d⟩⟩, _) => softClock d.site d.i
@@ -50,7 +50,7 @@ private theorem cn_none_zero {p n : Nat} (h : 13 + 5 * p ≤ n) : dataCn p 0 n =
   simp [dataCn, h0, h1, e]
 
 /-- The three facts of a state with pc `pc` and clock `clk` at script position `c`. -/
-def DataFacts (p lim c pc clk : Nat) : Prop :=
+@[expose] def DataFacts (p lim c pc clk : Nat) : Prop :=
   (isWarpAt pc = true ↔ dataCn p lim c = some pc) ∧
   (isWarpAt pc = true → clk = dataSlot p lim c) ∧
   (isWarpAt pc = false → ∀ n, (dataCn p lim n).isSome = true → c ≤ n → clk < dataSlot p lim n)

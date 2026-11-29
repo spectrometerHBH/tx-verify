@@ -7,7 +7,6 @@ public import Kernels.InklingRelDecode.Proof.Common.Table
 import Kernels.InklingRelDecode.Proof.Common.Sound
 import Lemmas.Kernel.FrameTrackedU
 import Lemmas.Flow.Determinism
-import all Kernels.InklingRelDecode.Proof.Common.Follow
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof

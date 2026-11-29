@@ -3,11 +3,10 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Frame
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.BlockPointer
-import Kernels.InklingRelDecode.Flow.Code.Part003
-import Kernels.InklingRelDecode.Flow.Code.Part004
 import Lemmas.Flow.SegPieces
 import Lemmas.Flow.IssueNext
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control

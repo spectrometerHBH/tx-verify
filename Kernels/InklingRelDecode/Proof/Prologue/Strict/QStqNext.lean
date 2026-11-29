@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.QStore
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The strict run from one query store to the next -/
 

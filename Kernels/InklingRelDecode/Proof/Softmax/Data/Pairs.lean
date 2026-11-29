@@ -5,14 +5,19 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.CodeS
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Init
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.RunAdv
-public import Kernels.InklingRelDecode.Gen.SoftmaxPack
+public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxPack
 public import Kernels.InklingRelDecode.Proof.Softmax.GenRulesP
 public import Lemmas.Flow.DataTcLoad
 public import Lemmas.Flow.SegFrameR
 public import Lemmas.Flow.ReachFrameGuard
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The pairs of scores at the wait of the score load
 
@@ -32,7 +37,7 @@ theorem spF_keys (s : List Value) :
   simp [spF, List.map_map, Function.comp_def]
 
 /-- The register file of the pairs' run: the loaded words. -/
-def sV (s : List Value) (r : Nat) : Value := s.getD (r - 876) (b32 0)
+@[expose] def sV (s : List Value) (r : Nat) : Value := s.getD (r - 876) (b32 0)
 
 theorem sp_out (s : List Value) : Gen.sp_facts1 (sV s) = spF s := rfl
 

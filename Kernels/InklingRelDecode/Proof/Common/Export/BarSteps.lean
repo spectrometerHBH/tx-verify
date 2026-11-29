@@ -11,8 +11,8 @@ public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
 public import Kernels.InklingRelDecode.Proof.Common.UbPrefix
 import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 import Kernels.InklingRelDecode.Proof.Lib.BarSync
-import all Kernels.InklingRelDecode.Proof.Common.EndTime
-import all Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.EndTime
+import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Lemmas.Kernel.Progress.BarPhasedSteps
 import Kernels.InklingRelDecode.Proof.Common.Sound
 

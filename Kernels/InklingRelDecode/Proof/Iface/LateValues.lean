@@ -6,10 +6,10 @@ public import Kernels.InklingRelDecode.Assumptions
 public import Lemmas.Flow.FmaTotal
 public import Lemmas.Flow.TypedHalfG
 public import Lemmas.Flow.Regs
-public import Kernels.InklingRelDecode.Gen.TypedLateQt
+public import Kernels.InklingRelDecode.Proof.Ref.TypedLateQt
 public import Lemmas.Flow.TypedG
 
-@[expose] public section
+public section
 
 /-! # The values the strict windows of the softmax and epilogue need
 
@@ -34,25 +34,25 @@ open PTX PTX.Flow PTX.Assumption PTX.Kernels.InklingRelDecode.Assumptions
 
 /-- `t` is a state of the thread `g` between two of its events: the state after the run of a prefix
 of its trace and local steps. -/
-def LaneState (L : Launch) (X : Execution) (g : Nat) (t : TState) : Prop :=
+@[expose] def LaneState (L : Launch) (X : Execution) (g : Nat) (t : TState) : Prop :=
   ∃ k t0, Run kernel Assumptions.all L g {} ((X.tr g).take k) (some t0) ∧
     Relation.ReflTransGen (Tau kernel Assumptions.all L g) t0 t
 
 /-- The pcs of the `shfl.sync.bfly` of the row maxima and sums. -/
-def bflyPcs : List Nat := [1838, 2234, 2242, 2244, 2246, 2248, 2253, 2255]
+@[expose] def bflyPcs : List Nat := [1838, 2234, 2242, 2244, 2246, 2248, 2253, 2255]
 
 /-- The pcs of the `tcgen05.ld` of the softmax and the epilogue. -/
-def tcLdPcs : List Nat := [1265, 2260, 2607]
+@[expose] def tcLdPcs : List Nat := [1265, 2260, 2607]
 
 /-- The operations that have no Core rule when the ideal-real rule declines them: `add`, `sub` and
 `mul` (one lane or two) without a written rounding modifier (`FloatInstr.arith` needs one). -/
-def declineOp : Op → Bool
+@[expose] def declineOp : Op → Bool
   | .float f => f.rnd.isNone && (f.op == .add || f.op == .sub || f.op == .mul)
   | _ => false
 
 /-- The pcs of the softmax and epilogue data lanes, outside the software `exp2` blocks, whose
 instruction is a `declineOp` (the scan of the code, not a list). -/
-def declinePc (pc : Nat) : Bool :=
+@[expose] def declinePc (pc : Nat) : Bool :=
   ((574 ≤ pc && pc < 2331) || (2560 ≤ pc && pc < 2853)) && !emuSites.contains pc &&
     match kernel.code[pc]? with
     | some i => declineOp i.op
@@ -60,13 +60,13 @@ def declinePc (pc : Nat) : Bool :=
 
 /-- The operation is the pack `cvt.rn.bf16x2.f32`, which `bf16Exact` reads as exact and declines
 on a NaN operand. -/
-def packOp : Op → Bool
+@[expose] def packOp : Op → Bool
   | .cvt c => c.dst == .packed (.float .bf16) 2 && c.src == .float .f32 && c.rnd == some .rn
   | _ => false
 
 /-- The pcs of the softmax and epilogue data lanes, outside the software `exp2` blocks, whose
 instruction is a `packOp` (the scan of the code, not a list). -/
-def packPc (pc : Nat) : Bool :=
+@[expose] def packPc (pc : Nat) : Bool :=
   ((574 ≤ pc && pc < 2331) || (2560 ≤ pc && pc < 2853)) && !emuSites.contains pc &&
     match kernel.code[pc]? with
     | some i => packOp i.op
@@ -76,7 +76,7 @@ def packPc (pc : Nat) : Bool :=
 widening `cvt.f32.bf16`, with their source operands. A source holds a half (`TyG.Half16`: a
 16-bit pattern or a bf16 number, as `Softmax.Export.bias_half`), the unpacked word two halves
 (`TyG.Word32`); `TyG.halfSrcOk`. -/
-def halfSrcs : Op → Option (List Opnd)
+@[expose] def halfSrcs : Op → Option (List Opnd)
   | .move m => if (m.kind == .pack || m.kind == .unpack) && m.ty.width == 32 then some m.srcs
     else none
   | .cvt c => if c.dst == .float .f32 && c.src == .float .bf16 then some c.srcs else none
@@ -84,7 +84,7 @@ def halfSrcs : Op → Option (List Opnd)
 
 /-- The pcs of the softmax and epilogue data lanes, outside the software `exp2` blocks, whose
 instruction is one of the bias path (the scan of the code, not a list). -/
-def halfPc (pc : Nat) : Bool :=
+@[expose] def halfPc (pc : Nat) : Bool :=
   ((574 ≤ pc && pc < 2331) || (2560 ≤ pc && pc < 2853)) && !emuSites.contains pc &&
     match kernel.code[pc]? with
     | some i => (halfSrcs i.op).isSome
@@ -128,12 +128,12 @@ patterns). Producer: the value lane (`Vals.ld`/`Vals.cur`, `bias_half`). -/
 end PTX.Kernels.InklingRelDecode.Proof.Iface
 end
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Iface
 open PTX
 
-def BaseRead (L : Launch) (X : Execution) : Prop :=
+@[expose] def BaseRead (L : Launch) (X : Execution) : Prop :=
   ∀ {g k a bs}, X.get (g, k) = some ⟨13, .rd a bs⟩ →
     a.loc = ⟨.shared, g / L.block, L.sharedBase⟩ → a.size = 4 →
     bs = (PTX.Proof.b32 0).toBytes.map some
@@ -141,7 +141,7 @@ def BaseRead (L : Launch) (X : Execution) : Prop :=
 end PTX.Kernels.InklingRelDecode.Proof.Iface
 end
 
-@[expose] public section
+public section
 
 /-! # The words of the softmax's probability store
 
@@ -153,14 +153,14 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Iface
 open PTX
 
 /-- **The probability store (pc 1009) writes pairs of bf16 numbers.** -/
-def PWords (X : Execution) : Prop :=
+@[expose] def PWords (X : Execution) : Prop :=
   ∀ {t sk a vals sh}, X.get (t, sk) = some ⟨1009, .tc (.st a vals sh)⟩ →
     ∀ v ∈ vals, ∃ x y : ℝ, v = .pair (.float .bf16 x) (.float .bf16 y)
 
 end PTX.Kernels.InklingRelDecode.Proof.Iface
 end
 
-@[expose] public section
+public section
 
 /-! # The words of the softmax's rescale store
 
@@ -172,14 +172,14 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Iface
 open PTX
 
 /-- **The rescale store (pc 2328) writes f32 numbers**: every word reads as a real number. -/
-def RescaleWords (X : Execution) : Prop :=
+@[expose] def RescaleWords (X : Execution) : Prop :=
   ∀ {t sk a vals sh}, X.get (t, sk) = some ⟨2328, .tc (.st a vals sh)⟩ →
     ∀ v ∈ vals, ∃ r : ℝ, valFloat .f32 v = .ok r
 
 end PTX.Kernels.InklingRelDecode.Proof.Iface
 end
 
-@[expose] public section
+public section
 
 /-! # The reciprocal of the epilogue
 
@@ -191,7 +191,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Iface
 open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Kernels.InklingRelDecode.Gen.TypedLateQt
 
 /-- **The reciprocal at 2602** does not fault, and writes a datum (the value chain's fact `R`). -/
-def RcpStep (L : Launch) (g : Nat) (R : TState → Prop) : Prop :=
+@[expose] def RcpStep (L : Launch) (g : Nat) (R : TState → Prop) : Prop :=
   ∀ op, kernel.code[2602]? = some ⟨none, op⟩ → ∀ t : TState, t.pc = 2602 →
     TypedF (lateQt 2602) t → R t →
     ∃ x, execLocalA Assumptions.all L g t op = .ok (PTX.next (setReg t 1761 x)) ∧ Dat32 x

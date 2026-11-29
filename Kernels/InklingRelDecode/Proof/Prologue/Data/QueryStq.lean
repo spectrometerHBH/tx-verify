@@ -4,6 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.QueryElect
 public import Lemmas.Flow.DataStoreR
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 
 public section
 

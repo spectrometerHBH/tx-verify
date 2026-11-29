@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Loader.Measure
 public import Kernels.InklingRelDecode.Proof.Lib.Slots
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX
@@ -12,9 +12,9 @@ open PTX
 noncomputable section
 
 /-- Iteration times leave room for the MMA and softmax sites of the same block. -/
-def slotTime (block : Nat) := Lib.Slots.frame block
+@[expose] def slotTime (block : Nat) := Lib.Slots.frame block
 
-def time (d : D) : Nat :=
+@[expose] def time (d : D) : Nat :=
   match d.site with
   | .dec => Lib.Slots.enter | .first => 287 | .second => 288 | .beginBar => Lib.Slots.reuse
   | .endBar => Lib.Slots.finish + 276

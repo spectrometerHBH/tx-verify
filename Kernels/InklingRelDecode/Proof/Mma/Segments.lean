@@ -4,13 +4,11 @@ module
 public import Kernels.InklingRelDecode.Proof.Mma.Machine
 public import Lemmas.Flow.SegChain
 import Kernels.InklingRelDecode.Proof.Lib.MmaBits
-import Kernels.InklingRelDecode.Gen.StepMma
-import Kernels.InklingRelDecode.Gen.StepMma01
-import Kernels.InklingRelDecode.Gen.StepMma02
 import Lemmas.Flow.Step.SiteCases
 import Lemmas.Flow.Footprint
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow PTX.Proof

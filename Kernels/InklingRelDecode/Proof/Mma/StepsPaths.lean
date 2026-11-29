@@ -3,15 +3,13 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Mma.Loop
 import Kernels.InklingRelDecode.Proof.Mma.Offsets
-import Kernels.InklingRelDecode.Gen.StepMma
-import Kernels.InklingRelDecode.Gen.StepMma01
-import Kernels.InklingRelDecode.Gen.StepMma02
 import Kernels.InklingRelDecode.Proof.Lib.MmaBits
 import Lemmas.Flow.LandsU
 import Lemmas.Flow.Step.AdvancesTc
 import Lemmas.Flow.Footprint
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow PTX.Proof
 variable {L : Launch} {g : Nat} {regs : Nat → Value} {w : Value}

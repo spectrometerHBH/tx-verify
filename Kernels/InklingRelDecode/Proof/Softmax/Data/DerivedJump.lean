@@ -3,9 +3,14 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.DerivedTable
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The four runs as jumps of the table
 
@@ -20,12 +25,12 @@ set_option maxRecDepth 100000
 noncomputable section
 variable {e : Entry} {L : Launch} {g : Nat}
 
-def kEn : List Nat := [1, 2, 496, 798]
-def kDv : List Nat := [498, 805]
-def kE8 : List Nat := [1956]
-def kNg : List Nat := [499]
-def kIe : List Nat := [810, 811]
-def kIo : List Nat := (List.range 33).map (1960 + ·)
+@[expose] def kEn : List Nat := [1, 2, 496, 798]
+@[expose] def kDv : List Nat := [498, 805]
+@[expose] def kE8 : List Nat := [1956]
+@[expose] def kNg : List Nat := [499]
+@[expose] def kIe : List Nat := [810, 811]
+@[expose] def kIo : List Nat := (List.range 33).map (1960 + ·)
 
 theorem kEn_eq (V : Nat → Value) : (Gen.en_facts1 V).map Prod.fst = kEn := rfl
 theorem kDv_eq (V : Nat → Value) : (Gen.dv_facts1 V).map Prod.fst = kDv := rfl

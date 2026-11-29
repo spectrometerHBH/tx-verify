@@ -8,9 +8,9 @@ public import Kernels.InklingRelDecode.Proof.Common.Table
 public import Kernels.InklingRelDecode.Proof.Loader.RefNext
 public import Kernels.InklingRelDecode.Proof.Loader.PageValue
 public import Kernels.InklingRelDecode.Proof.Mma.RefNext
-import Kernels.InklingRelDecode.Gen.StepLoader
 import Lemmas.Flow.AllocTmpl
 import Kernels.InklingRelDecode.Proof.Common.Sound
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof

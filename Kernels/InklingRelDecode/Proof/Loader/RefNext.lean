@@ -5,13 +5,13 @@ public import Kernels.InklingRelDecode.Proof.Loader.Ref
 import Lemmas.Flow.AllocTmpl
 import Lemmas.Flow.Arith32Word
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Proof PTX.Flow Arith32
 
 /-- The two observed load responses that introduce reference words. No page data
 enters the counter reference. -/
-def PairResponse (lo hi : Nat) (s : Site) (e : Event) : Prop :=
+@[expose] def PairResponse (lo hi : Nat) (s : Site) (e : Event) : Prop :=
   match s, e.kind with
   | .first, .rd _ bs => bs = (b32 lo).toBytes.map some
   | .second, .rd _ bs => bs = (b32 hi).toBytes.map some

@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.MmaHistory
 public import Kernels.InklingRelDecode.Proof.Mma.CoverHist
 
-@[expose] public section
+public section
 
 /-! # The counter at the final sites
 
@@ -16,7 +16,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow PTX.Frame
 
 /-- The counter at a final site. -/
-def FinCount (d : D) : Prop := finS d.site = true → d.i = d.limit + 1 ∨ d.i = 0
+@[expose] def FinCount (d : D) : Prop := finS d.site = true → d.i = d.limit + 1 ∨ d.i = 0
 
 private theorem issue_qk (j : Fin 8) : finS (issueNext Site.qk Site.qkCommit j) = false := by
   unfold issueNext; split_ifs <;> rfl

@@ -7,11 +7,11 @@ public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 public import Lemmas.Flow.StepsQFW
 public import Lemmas.Flow.SegQDat
 public import Lemmas.Flow.SegQTSat
-import Kernels.InklingRelDecode.Gen.TypedLateLane06
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane06
 import Kernels.InklingRelDecode.Proof.Lib.Havoc
-import Kernels.InklingRelDecode.Flow.Code.Part040
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The strict step of the poll that opens the epilogue (pc 2565)
 
@@ -29,7 +29,7 @@ local notation "F" => facts e L g v
 local notation "Lane" => (fun t => QTF lateQt t ∧ TauAll kernel Assumptions.all L g R t)
 
 /-- The single pieces of the epilogue's windows (outside the control spans). -/
-def epiS (pc : Nat) : Bool := 2642 ≤ pc && pc ≤ 2673
+@[expose] def epiS (pc : Nat) : Bool := 2642 ≤ pc && pc ≤ 2673
 
 abbrev RcpStep (L : Launch) (g : Nat) (R : TState → Prop) : Prop := Iface.RcpStep L g R
 
@@ -52,6 +52,7 @@ theorem epi_tab : tagsSatF (lateQt 2674) (lateQt 2600) = true ∧
   decide +kernel
 
 /-- The site a successful poll goes to. -/
+@[expose]
 def readySite (e : Entry) (t : Nat) : Site := if e.skip then firstStore e.valid (lead t) else .shfl
 
 /-- The window of the data registers after a successful poll, to the branch on the mask. -/

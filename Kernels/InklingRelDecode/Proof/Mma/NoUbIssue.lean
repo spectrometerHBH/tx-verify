@@ -2,11 +2,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Mma.OperandWords
-import Kernels.InklingRelDecode.Gen.StepMma01
-import Kernels.InklingRelDecode.Gen.StepMma02
 import Lemmas.Flow.TcMmaTs
 import Lemmas.Flow.Step.TcFields
 import Lemmas.Cluster.Unit
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 

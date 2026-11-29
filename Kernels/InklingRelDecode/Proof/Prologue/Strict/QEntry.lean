@@ -7,8 +7,9 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Steps.QueryStart
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.QueryMove
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Step
 public import Lemmas.Flow.SegQFH
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 /-! # The strict query entry: from the end of the copy tail to the first query site -/
 

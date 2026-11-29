@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Shape
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Site
 
-@[expose] public section
+public section
 
 /-! # The words of the rounds, from the shuffles of pc 1838
 
@@ -20,7 +20,7 @@ open PTX PTX.Proof PTX.Flow Control
 noncomputable section
 
 /-- What a value state keeps of the words of the rounds before. -/
-def RoundInv (L : Launch) (ps : List (Value × Value)) (y : D) : Prop :=
+@[expose] def RoundInv (L : Launch) (ps : List (Value × Value)) (y : D) : Prop :=
   (early y.c.site = true → ps = []) ∧
   (inRound y.c.site = false → y.v.m = mAfter (scaleW L) ps) ∧
   (inRound y.c.site = true → ∃ ps0 p, ps = ps0 ++ [p] ∧ y.v.m = mAfter (scaleW L) ps0 ∧

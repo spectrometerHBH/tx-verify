@@ -11,7 +11,7 @@ import Kernels.InklingRelDecode.Proof.Softmax.Data.MExact
 import Kernels.InklingRelDecode.Proof.Lib.ShuffleEvent
 import Kernels.InklingRelDecode.Proof.Softmax.PollStep
 
-@[expose] public section
+public section
 
 /-! # The carried maximum and the round's new maximum are exact
 
@@ -25,12 +25,12 @@ open PTX PTX.Proof PTX.Flow Control Data
 
 variable {Q : Params} {L : Launch} {g : Nat} {ent : Control.Entry}
 
-def afterW : Site → Bool
+@[expose] def afterW : Site → Bool
   | .setMaxReg | .bar0 | .pre _ | .nxt _ | .waitS | .shfl4 | .ldS | .waitLd | .shfl5
   | .epilogue => false
   | _ => true
 
-def updS : Site → Bool
+@[expose] def updS : Site → Bool
   | .bar20 | .tmemSt | .tmemWait | .bar21 | .arrive => true
   | _ => false
 

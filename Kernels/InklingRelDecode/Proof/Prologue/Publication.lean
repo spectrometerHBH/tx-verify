@@ -5,12 +5,12 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Control.Route
 public import Kernels.InklingRelDecode.Proof.Lib.BarOne
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open PTX Control
 
 /-- Both words are stored at phase zero. Only the softmax handoff is at phase one. -/
-def publicationPhase (s : Site) : Nat := if s = .exit then 1 else 0
+@[expose] def publicationPhase (s : Site) : Nat := if s = .exit then 1 else 0
 
 private theorem site_hit (s : Site) : s.pc ∈ Lib.barOneSites ↔ s = .bar18 := by
   cases s <;> repeat' first | decide +kernel | (rename_i j; revert j)

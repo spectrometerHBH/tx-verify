@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.QueryEntry
 import Lemmas.Flow.DataCompute
 
-@[expose] public section
+public section
 
 /-! # The sites that may enter the query part
 
@@ -18,7 +18,7 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Code Control
 noncomputable section
 
 /-- A query load or store site. -/
-def isQ : Site → Bool
+@[expose] def isQ : Site → Bool
   | .ldq _ | .stq _ _ => true
   | _ => false
 

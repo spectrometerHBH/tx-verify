@@ -3,10 +3,15 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Base
-import Kernels.InklingRelDecode.Gen.TypedLateLane02
-import Kernels.InklingRelDecode.Gen.TypedLate02
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane02
+import Kernels.InklingRelDecode.Proof.Ref.TypedLate02
 import Lemmas.Flow.StepsQFT
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 public section
 

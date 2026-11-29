@@ -2,10 +2,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Frame
-import Kernels.InklingRelDecode.Gen.StepPrologue
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof Arith32
 
@@ -14,7 +14,7 @@ variable {Q : Params} {L : Launch} {g : Nat} {w : Value} {d : D}
 local notation "F" => facts Q L g w d
 local notation "V" => valueOf Q L g w d
 
-def copyMathPc (b : Fin 3) (j : Fin 4) :=
+@[expose] def copyMathPc (b : Fin 3) (j : Fin 4) :=
   pelPc b j + (if b=0 ∧ j=0 then 3 else 2)
 
 private def maskPc (b : Fin 3) := copyMathPc b 0

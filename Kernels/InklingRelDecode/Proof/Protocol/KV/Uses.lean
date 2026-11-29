@@ -1,19 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.InklingRelDecode.Proof.Contracts
+
 public import Kernels.InklingRelDecode.Proof.Common.Export.Mbar
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX MbarRow PTX.MbarRow
 
-inductive Ring where | ready | empty deriving DecidableEq, Repr
 
-def Ring.offset : Ring → Fin 3 → Nat
+@[expose] def Ring.offset : Ring → Fin 3 → Nat
   | .ready => Iface.kvReady
   | .empty => Iface.kvEmpty
 
-def Ring.obj (r : Ring) (L : Launch) (c : Nat) (s : Fin 3) : Loc :=
+@[expose] def Ring.obj (r : Ring) (L : Launch) (c : Nat) (s : Fin 3) : Loc :=
   ⟨.shared,c,L.sharedBase + r.offset s⟩
 
 private theorem address {L : Launch} {c g : Nat} {s z : Fin 3} {r f : Ring}

@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.MaskExact
 
-@[expose] public section
+public section
 
 /-! # The differences run of the mask
 
@@ -18,7 +18,7 @@ set_option maxRecDepth 100000
 noncomputable section
 
 /-- **What the run writes**: the predicates and the differences. -/
-def BOut (cO b P : ℤ) (r : Nat) (v : Value) : Prop :=
+@[expose] def BOut (cO b P : ℤ) (r : Nat) (v : Value) : Prop :=
   (98 ≤ r → r < 134 → v = .pred (vis cO b P (colOfPred r))) ∧
   (IsSub r → IW v (zc cO b P (colOfSub r))) ∧ (r = 1139 → IW v (zc cO b P 1))
 

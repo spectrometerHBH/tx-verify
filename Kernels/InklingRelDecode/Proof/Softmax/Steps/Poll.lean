@@ -2,12 +2,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Base
-import Kernels.InklingRelDecode.Flow.Code.Part019
 import Kernels.InklingRelDecode.Proof.Lib.AddBase
-import Kernels.InklingRelDecode.Flow.Code.Part034
-import Kernels.InklingRelDecode.Flow.Code.Part035
 import Lemmas.Flow.WaitU
 import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control

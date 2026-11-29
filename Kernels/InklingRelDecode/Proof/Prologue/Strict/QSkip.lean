@@ -8,7 +8,7 @@ public import Lemmas.Flow.SegQSkip
 public import Lemmas.Flow.OutRun
 public import Lemmas.Flow.DataCompute
 
-@[expose] public section
+public section
 
 /-! # The strict query sites: the skipped loads
 

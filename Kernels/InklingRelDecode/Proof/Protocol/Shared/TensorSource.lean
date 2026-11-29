@@ -10,7 +10,7 @@ import Lemmas.Flow.NotBulk
 import Lemmas.Flow.TensorLoadFacts
 import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow
 
@@ -81,7 +81,7 @@ theorem initialized {Q L m addr} (hp : Pre Q L m) (read : Q.reads addr) :
 
 /-- The address row still owed by both copy issuers. Descriptor fill slots have
 no source address. -/
-def TensorInputBytes (Q : Params) (X : Execution) : Prop :=
+@[expose] def TensorInputBytes (Q : Params) (X : Execution) : Prop :=
   ∀ i addr s, X.TensorIssue i addr s → ∀ slot a, TensorCopy.source s slot=.global a → Q.reads a
 
 theorem tensor_sources {Q L m X} (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m X)

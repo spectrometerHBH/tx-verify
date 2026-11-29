@@ -4,13 +4,13 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Control.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.BarOne
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax
 open PTX Control
 
 /-- The prologue has already published the count pair on entry. The second
 rendezvous at pc 575 lets the reduction reuse its bytes at pc 2250. -/
-def publicationPhase : Site → Nat
+@[expose] def publicationPhase : Site → Nat
   | .setMaxReg | .bar0 => 1
   | _ => 2
 

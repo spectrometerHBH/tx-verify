@@ -4,7 +4,6 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Sound
 public import Kernels.InklingRelDecode.Proof.Common.ValueThread
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-import all Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.Table
 import Lemmas.Flow.GlueU
 import Lemmas.Flow.CountedU

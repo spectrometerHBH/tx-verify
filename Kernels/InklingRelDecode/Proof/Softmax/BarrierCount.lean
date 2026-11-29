@@ -3,17 +3,17 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Control.Machine
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax
 open Control
 
 /-- Count the four fixed rendezvous, independently of the optional O rescale
 at 2326. The first iteration omits 2241 and 2251. -/
-def fixedSync (pc : Nat) := pc==2241 || pc==2251 || pc==999 || pc==1012
+@[expose] def fixedSync (pc : Nat) := pc==2241 || pc==2251 || pc==999 || pc==1012
 
 /-- Twice-offset count of fixed rendezvous since the Softmax handoff. The
 offset provides the two omitted barriers of the first iteration. -/
-def syncPosition (s : Site) (i : Nat) : Nat :=
+@[expose] def syncPosition (s : Site) (i : Nat) : Nat :=
   match s with
   | .waitO | .bar22 => 0
   | .shfl7 | .shfl8 | .shfl9 | .shfl10 | .store10 | .bar23 => 1
@@ -22,7 +22,7 @@ def syncPosition (s : Site) (i : Nat) : Nat :=
   | .arrive => 4
   | _ => if i=0 then 2 else 0
 
-def fixedCount (d : D) := 4*d.i+syncPosition d.site d.i
+@[expose] def fixedCount (d : D) := 4*d.i+syncPosition d.site d.i
 
 private theorem loop_pos (e t i) : syncPosition (loopSite e t i) i=(if i=0 then 2 else 0) := by
   unfold loopSite

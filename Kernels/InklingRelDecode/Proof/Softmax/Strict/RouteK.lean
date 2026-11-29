@@ -3,10 +3,10 @@
 module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteJ
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Fold
-import Kernels.InklingRelDecode.Flow.Code.Part035
 import Lemmas.Flow.TypedFloatJ
 import Lemmas.Flow.StepsQFOp
-@[expose] public section
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+public section
 /-! # The strict step of the last shuffle of the rescale decision (pc 2255) -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Flow.Havoc PTX.Assumption

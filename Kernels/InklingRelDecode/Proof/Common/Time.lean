@@ -3,25 +3,24 @@ module
 
 public import Kernels.InklingRelDecode.Assumptions
 public import Lemmas.Kernel.Progress.NextEv
-import Kernels.InklingRelDecode.Proof.Common.Sound
+public import Kernels.InklingRelDecode.Proof.Common.Sound
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-import all Kernels.InklingRelDecode.Proof.Common.Follow
 import Lemmas.Kernel.FrameU
-import Kernels.InklingRelDecode.Proof.Epilogue.Ledger
-import Kernels.InklingRelDecode.Proof.Softmax.Time
-import Kernels.InklingRelDecode.Proof.Prologue.Time
-import Kernels.InklingRelDecode.Proof.Loader.Time
-import Kernels.InklingRelDecode.Proof.Mma.Time
+public import Kernels.InklingRelDecode.Proof.Epilogue.Ledger
+public import Kernels.InklingRelDecode.Proof.Softmax.Time
+public import Kernels.InklingRelDecode.Proof.Prologue.Time
+public import Kernels.InklingRelDecode.Proof.Loader.Time
+public import Kernels.InklingRelDecode.Proof.Mma.Time
 
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Sched
 
-private def startupClock (d : Startup.D) : Nat :=
+@[expose] public def startupClock (d : Startup.D) : Nat :=
   match d.site with
   | .alloc => 2 | .allocWr => 4 | .bar0 => 10 | .ld0 => 12 | .bar1 => 20
   | .relinq => 22 | .shfl => 24 | .enter _ => 26
 
-private def dispatchClock (d : Dispatch.D) : Nat :=
+@[expose] public def dispatchClock (d : Dispatch.D) : Nat :=
   let finish := Lib.Slots.finish
   let late := if d.round = 0 then 0 else finish+7
   match d.site with
@@ -32,12 +31,12 @@ private def dispatchClock (d : Dispatch.D) : Nat :=
   | .loaderEntry | .mmaEntry => Lib.Slots.enter
   | .exitSync => finish + 292 | .exitDealloc => finish + 296 | .ret => finish + 300
 
-private noncomputable def workerClock {Q L g w x} : (workerCode Q L g w x).D → Nat
+@[expose] public noncomputable def workerClock {Q L g w x} : (workerCode Q L g w x).D → Nat
   | .inl d => dispatchClock d
   | .inr ⟨.loader _, d⟩ => Loader.time d
   | .inr ⟨.mma _, d⟩ => Mma.time d
 
-private noncomputable def siteClock {Q L g} : (thread Q L g).D → Nat
+@[expose] public noncomputable def siteClock {Q L g} : (thread Q L g).D → Nat
   | (.inl d, _) => startupClock d
   | (.inr ⟨.inl (.dispatch ..), d⟩, _) => workerClock d
   | (.inr ⟨.inl (.prologue _), .inl d⟩, _) => Prologue.time d
@@ -46,10 +45,10 @@ private noncomputable def siteClock {Q L g} : (thread Q L g).D → Nat
   | (.inr ⟨.inr _,_⟩, _) => 2
 
 /-- Virtual time in the common startup, dispatch rounds and slot schedules. -/
-public noncomputable def schedule (Q : Params) (L : Launch) :
+@[expose] public noncomputable def schedule (Q : Params) (L : Launch) :
     Timed kernel Assumptions.all L := ⟨thread Q L, fun _ => siteClock⟩
 
-private theorem worker_floor {Q L g w x} (d : (workerCode Q L g w x).D) : 2 ≤ workerClock d := by
+public theorem worker_floor {Q L g w x} (d : (workerCode Q L g w x).D) : 2 ≤ workerClock d := by
   rcases d with ⟨s,n⟩ | ⟨n,d⟩
   · cases s <;> simp [workerClock, dispatchClock,
       Lib.Slots.enter,Lib.Slots.reuse,Lib.Slots.publish] <;>
@@ -61,7 +60,7 @@ private theorem worker_floor {Q L g w x} (d : (workerCode Q L g w x).D) : 2 ≤ 
       cases s <;> simp [workerClock,Mma.time,Mma.slotTime,Lib.Slots.mma,
         Lib.Slots.frame,Lib.Slots.stride,Lib.Slots.enter,Lib.Slots.reuse,Lib.Slots.finish] <;> omega
 
-private theorem schedule_floor {Q L g} (d : (thread Q L g).D) : 2 ≤ (schedule Q L).time g d := by
+public theorem schedule_floor {Q L g} (d : (thread Q L g).D) : 2 ≤ (schedule Q L).time g d := by
   obtain ⟨s,n⟩ := d
   rcases s with d | ⟨r,d⟩
   · obtain ⟨s,tm,x,w⟩ := d

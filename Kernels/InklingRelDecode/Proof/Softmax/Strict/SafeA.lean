@@ -9,14 +9,11 @@ public import Lemmas.Flow.ShflBytesOk
 import Lemmas.Flow.Step.ShapeClasses
 import Lemmas.Flow.MemAl
 import Lemmas.Flow.RegBits
-import Kernels.InklingRelDecode.Flow.Code.Part008
-import Kernels.InklingRelDecode.Flow.Code.Part015
-import Kernels.InklingRelDecode.Flow.Code.Part019
-import Kernels.InklingRelDecode.Flow.Code.Part034
-import Kernels.InklingRelDecode.Flow.Code.Part035
-import Kernels.InklingRelDecode.Flow.Code.Part036
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 /-! # The softmax's polls, barriers, shuffles and shared-memory words are not undefined behaviour
 
@@ -46,7 +43,7 @@ theorem reg_soft (h : (Data.code e L g).AtD d t) {r : Nat}
   exact holds_mem ((holds_append _ _ _).mp h2).1 (mem_factsFrom hr)
 
 /-- The instruction at `pc` is one whose event is never undefined behaviour. -/
-def plainShape (pc : Nat) : Bool :=
+@[expose] def plainShape (pc : Nat) : Bool :=
   match kernel.code[pc]? with
   | some ⟨none, op⟩ => plainOk op
   | _ => false
@@ -68,7 +65,7 @@ theorem safe_barN (hc : ins = ⟨none, .barSyncN (.imm 0) (.imm 128) true⟩) (f
     (by decide) (by decide) (by decide) (by decide) f).1
 
 /-- The instruction at `pc` is a full-mask shuffle of a register of four bytes. -/
-def shflShape (pc : Nat) : Bool :=
+@[expose] def shflShape (pc : Nat) : Bool :=
   match kernel.code[pc]? with
   | some ⟨none, .warp ⟨.shfl m, some (.int .b 32), [some _], [.reg r, .imm _, .imm _],
       some (.imm (-1))⟩⟩ =>

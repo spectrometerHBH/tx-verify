@@ -5,6 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.QueryGate
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.CopyElection
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.Election
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
 public section
 

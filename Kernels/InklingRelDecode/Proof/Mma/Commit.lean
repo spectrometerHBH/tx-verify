@@ -3,31 +3,30 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Mma.Machine
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
-import Kernels.InklingRelDecode.Gen.StepMma01
-import Kernels.InklingRelDecode.Gen.StepMma02
 import Lemmas.Cluster.Unit
 import Lemmas.Flow.TcTmpl
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Proof PTX.Flow
 
 inductive CommitSite where | qk | empty | done | final
 
-def CommitSite.site : CommitSite → Site
+@[expose] def CommitSite.site : CommitSite → Site
   | .qk => .qkCommit | .empty => .pvCommit1 | .done => .pvCommit2 | .final => .finCommit
 
-def CommitSite.reg : CommitSite → Nat
+@[expose] def CommitSite.reg : CommitSite → Nat
   | .qk => 549 | .empty => 567 | .done => 568 | .final => 572
 
-def CommitSite.offset (s : CommitSite) (i : Nat) : Nat :=
+@[expose] def CommitSite.offset (s : CommitSite) (i : Nat) : Nat :=
   match s with
   | .qk => Iface.sReady ⟨i % 2, by omega⟩
   | .empty => Iface.kvEmpty ⟨(i-1) % 3, by omega⟩
   | .done => Iface.oDone
   | .final => Iface.oFinal
 
-def CommitSite.spec (s : CommitSite) (L : Launch) (g i : Nat) : TcCommit.Spec :=
+@[expose] def CommitSite.spec (s : CommitSite) (L : Launch) (g i : Nat) : TcCommit.Spec :=
   let c := g / L.block
   ⟨.one, ⟨.shared,c,L.sharedBase + s.offset i⟩, 1, c, 1⟩
 

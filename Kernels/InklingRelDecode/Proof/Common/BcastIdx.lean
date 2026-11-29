@@ -3,7 +3,6 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-import all Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Common.ShuffleShape
 import Kernels.InklingRelDecode.Proof.Common.Sound
 import Lemmas.Kernel.FrameU

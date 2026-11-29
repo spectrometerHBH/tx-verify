@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Lib.BarSync
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
 import Lemmas.Kernel.Safety.HandoffPhased
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Frame
 

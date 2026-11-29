@@ -8,7 +8,7 @@ import Lemmas.Flow.NotBulk
 import Lemmas.Flow.NotShfl
 import Lemmas.Flow.Next
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow
 
@@ -36,7 +36,7 @@ private theorem fires_shfl_or {A : List Assumption} {L : Launch} {g : Nat} {t : 
   all_goals exact .inr ⟨_,by rw [hf.1]⟩
 
 /-- The positions of the program's warp shuffles. -/
-def shflPcs : List Nat :=
+@[expose] def shflPcs : List Nat :=
   [17,202,244,286,1261,1838,2234,2242,2244,2246,2248,2253,2255,2464,2512,2603]
 
 private def shflShape : Instr → Bool

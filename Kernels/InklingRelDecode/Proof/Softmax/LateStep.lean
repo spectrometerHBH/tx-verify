@@ -9,7 +9,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.AlphaAt
 public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 public import Lemmas.Flow.TypedSingleG
 
-@[expose] public section
+public section
 
 /-! # The single pieces of the data lanes, proved once
 
@@ -26,24 +26,24 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- The pcs of the softmax and the epilogue outside the software `exp2` blocks. -/
-def lateRange (pc : Nat) : Bool :=
+@[expose] def lateRange (pc : Nat) : Bool :=
   ((574 ≤ pc && pc < 2331) || (2560 ≤ pc && pc < 2853)) && !Assumptions.emuSites.contains pc
 
 /-- What the single pieces use of a state the lane reaches. -/
-def LateR (L : Launch) (g : Nat) (t : TState) : Prop :=
+@[expose] def LateR (L : Launch) (g : Nat) (t : TState) : Prop :=
   (declinePc t.pc = true → ∀ i, kernel.code[t.pc]? = some i → execIdealFloat L g t i.op ≠ none) ∧
   (packPc t.pc = true → ∀ c, kernel.code[t.pc]? = some ⟨none, .cvt c⟩ →
     ∀ r ∈ c.srcs, ∀ a, r = .reg a → ∃ x : EReal, readERealOpnd t .f32 r = some (.ok x))
 
 /-- The floating operation of the instruction at a pc. -/
-def fop (pc : Nat) : Option FOp :=
+@[expose] def fop (pc : Nat) : Option FOp :=
   match kernel.code[pc]? with
   | some ⟨_, .float f⟩ => some f.op
   | _ => none
 
 /-- The pcs a window may take as single pieces: the only `neg` and `lg2` are at the single
 readings' pcs. -/
-def lateOk (pc : Nat) : Bool :=
+@[expose] def lateOk (pc : Nat) : Bool :=
   lateRange pc && (fop pc != some .neg || pc == 807) && (fop pc != some .lg2 || pc == 2562)
 
 theorem fop_special : fop 600 = some .div ∧ fop 807 = some .neg ∧ fop 2562 = some .lg2 := by

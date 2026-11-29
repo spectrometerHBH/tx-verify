@@ -4,12 +4,12 @@ module
 public import Kernels.InklingRelDecode.Spec
 public import Lemmas.Flow.SignedBits
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Proof PTX.Flow
 
 /-- The sign extension of a 32-bit word to 64 bits, as a natural number. -/
-def sx (n : Nat) := n % 2^32 + n % 2^32 / 2^31 * (2^64 - 2^32)
+@[expose] def sx (n : Nat) := n % 2^32 + n % 2^32 / 2^31 * (2^64 - 2^32)
 
 theorem toSigned32_ofNat (a : Nat) :
     toSigned 32 (truncBits 32 (BitVec.ofNat 64 a)) =

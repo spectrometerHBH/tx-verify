@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.PkTyped
 public import Kernels.InklingRelDecode.Proof.Softmax.GenRulesE
 public import Kernels.InklingRelDecode.Proof.Lib.WinLane
 
-@[expose] public section
+public section
 
 /-! # The first pack's window, checked
 
@@ -25,16 +25,16 @@ set_option maxRecDepth 100000
 noncomputable section
 
 /-- The positions of the update, the first pack and the code after the row sum. -/
-def packWin : List (Nat × Nat) := [(949, 999), (2235, 2330)]
+@[expose] def packWin : List (Nat × Nat) := [(949, 999), (2235, 2330)]
 
 /-- The registers of the exponentials' pairs. -/
-def pkDom : List Nat := (List.range 24).map (1994 + ·)
+@[expose] def pkDom : List Nat := (List.range 24).map (1994 + ·)
 
 /-- The kinds the pack reads: pairs of numbers in `pkDom`. -/
-def kPair : Nat → Kd := fun r => if 1994 ≤ r ∧ r < 2018 then Kd.pr .fl else .no
+@[expose] def kPair : Nat → Kd := fun r => if 1994 ≤ r ∧ r < 2018 then Kd.pr .fl else .no
 
 /-- The first pack's items. -/
-def pk1All : List XItem := Gen.pk1_items0 ++ Gen.pk1_items1
+@[expose] def pk1All : List XItem := Gen.pk1_items0 ++ Gen.pk1_items1
 
 theorem packWin_fwd : fwdOk packWin pkDom = true := by decide +kernel
 theorem packWin_enter : enterOk packWin 0 = true := by decide +kernel
@@ -84,12 +84,12 @@ theorem pk1_fns : kFns pk1All := by
 /-! ### The second pack -/
 
 /-- The positions of the second pack, its mask and the store with its wait. -/
-def pack2Win : List (Nat × Nat) := [(1000, 1010)]
+@[expose] def pack2Win : List (Nat × Nat) := [(1000, 1010)]
 
 /-- The registers of the singles the second pack reads. -/
-def pkS : List Nat := (List.range 16).map (508 + ·)
+@[expose] def pkS : List Nat := (List.range 16).map (508 + ·)
 
-def kSing : Nat → Kd := fun r => if 508 ≤ r ∧ r < 524 then Kd.s .fl else .no
+@[expose] def kSing : Nat → Kd := fun r => if 508 ≤ r ∧ r < 524 then Kd.s .fl else .no
 
 theorem pack2_fwd : fwdOk pack2Win pkS = true := by decide +kernel
 theorem pack2_enter : enterOk pack2Win 0 = true := by decide +kernel

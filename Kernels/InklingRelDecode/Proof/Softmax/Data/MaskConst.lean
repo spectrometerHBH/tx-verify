@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.MaskFin
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Canon
 import Kernels.InklingRelDecode.Proof.Softmax.Data.Constants
 
-@[expose] public section
+public section
 
 /-! # The constants the mask reads, from the entry
 
@@ -50,7 +50,7 @@ theorem add_imm_w {d a : Nat} (k x : ℤ) (v : Value) :
   rw [okVal_ok e]
 
 /-- The pair of two words of integers. -/
-def JW (v : Value) (x y : ℤ) : Prop := v = joinValue (w32 x) (w32 y)
+@[expose] def JW (v : Value) (x y : ℤ) : Prop := v = joinValue (w32 x) (w32 y)
 
 theorem jw_join {a b : Value} {x y : ℤ} (ha : IW a x) (hb : IW b y) : JW (joinValue a b) x y := by
   rw [ha, hb]; rfl

@@ -1,13 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Flow.Sites
+public import Kernels.InklingRelDecode.Proof.Contracts
+
+public import Kernels.InklingRelDecode.Proof.Ref.Sites
 public import Kernels.InklingRelDecode.Assumptions
 public import Lemmas.Flow.CodeU
 public import Lemmas.Flow.Facts
 public import Lemmas.Flow.RegBits
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow PTX.Proof
 
@@ -16,41 +18,35 @@ abbrev descHi : Nat := 1073758272
 
 /-- A 64-bit shared-memory descriptor of an MMA operand with low word `lo` (the Q and K
 descriptors). -/
-def desc (lo : Nat) : Value := b64 (lo + descHi * 2 ^ 32)
+@[expose] def desc (lo : Nat) : Value := b64 (lo + descHi * 2 ^ 32)
 
 /-- A 64-bit descriptor of a V operand: the same high word with bit 26 of the low word set (the
 leading-dimension byte offset field). -/
-def vdesc (lo : Nat) : Value := b64 (lo + 2 ^ 26 + descHi * 2 ^ 32)
+@[expose] def vdesc (lo : Nat) : Value := b64 (lo + 2 ^ 26 + descHi * 2 ^ 32)
 
 /-- The start address field of the Q tile's descriptor: `(sharedBase + 196608) >> 4`. -/
-def qLo (L : Launch) : Nat := (L.sharedBase + 196608) / 16
+@[expose] def qLo (L : Launch) : Nat := (L.sharedBase + 196608) / 16
 
 /-- The start address field of the K tile of ring slot `s`. -/
-def kLo (L : Launch) (s : Nat) : Nat := (L.sharedBase + 32768 * s) / 16
+@[expose] def kLo (L : Launch) (s : Nat) : Nat := (L.sharedBase + 32768 * s) / 16
 
 /-- The start address field of the V tile of ring slot `s`. -/
-def vLo (L : Launch) (s : Nat) : Nat := (L.sharedBase + 98304 + 32768 * s) / 16
+@[expose] def vLo (L : Launch) (s : Nat) : Nat := (L.sharedBase + 98304 + 32768 * s) / 16
 
 /-- The QK and PV instruction descriptors. -/
 abbrev qkIdesc : Nat := 69207184
 abbrev pvIdesc : Nat := 69272720
 
-inductive Site where
-  | setMaxReg | ldNum | bar0
-  | qkBar | kvWait | qkShfl | qkBar2 | qkSkip | qkElect | qk (j : Fin 8) | qkCommit
-  | pvBar | pWait | pvShfl | pvBar2 | pvSkip | pvElect | pv (j : Fin 8) | pvCommit1 | pvCommit2
-  | finBar | finElect | finCommit | bar1 | setMaxRegInc | dispatch
-  deriving DecidableEq
 
-def qkPc : Fin 8 → Nat
+@[expose] def qkPc : Fin 8 → Nat
   | 0 => Flow.mma_0 | 1 => Flow.mma_1 | 2 => Flow.mma_2 | 3 => Flow.mma_3
   | 4 => Flow.mma_4 | 5 => Flow.mma_5 | 6 => Flow.mma_6 | 7 => Flow.mma_7
 
-def pvPc : Fin 8 → Nat
+@[expose] def pvPc : Fin 8 → Nat
   | 0 => Flow.mma_8 | 1 => Flow.mma_9 | 2 => Flow.mma_10 | 3 => Flow.mma_11
   | 4 => Flow.mma_12 | 5 => Flow.mma_13 | 6 => Flow.mma_14 | 7 => Flow.mma_15
 
-def Site.pc : Site → Nat
+@[expose] def Site.pc : Site → Nat
   | .setMaxReg => Flow.setMaxReg_7 | .ldNum => Flow.load_207 | .bar0 => Flow.bar_30
   | .qkBar => Flow.warpBar_5 | .kvWait => Flow.mbarWait_3 | .qkShfl => Flow.shfl_13
   | .qkBar2 => Flow.warpBar_6 | .qkElect => Flow.elect_28 | .qk j => qkPc j
@@ -67,16 +63,16 @@ structure D where
   i : Nat := 0
   word : Value := b32 0
 
-def low (v : Value) : Nat := (truncBits 32 (v.regBits.getD 0)).toNat
-def D.limit (d : D) := low d.word
+@[expose] def low (v : Value) : Nat := (truncBits 32 (v.regBits.getD 0)).toNat
+@[expose] def D.limit (d : D) := low d.word
 
 /-- Value of an address sum whenever the scalar instruction succeeds. -/
-def addBase (w : Value) (delta : Nat) : Value :=
+@[expose] def addBase (w : Value) (delta : Nat) : Value :=
   match w with
   | .ptr _ gen target off => .ptr 32 gen target (BitVec.ofInt 64 ((off.toNat : Int) + delta))
   | _ => b32 ((low w + delta) % 2 ^ 32)
 
-def values (L : Launch) (regs : Nat → Value) (w : Value) (d : D) : List (Nat × Value) :=
+@[expose] def values (L : Launch) (regs : Nat → Value) (w : Value) (d : D) : List (Nat × Value) :=
   let sb := L.sharedBase
   let i := d.i
   let n := d.limit
@@ -120,22 +116,22 @@ def values (L : Launch) (regs : Nat → Value) (w : Value) (d : D) : List (Nat �
     (12, .pred (decide (i = 0))), (14, .pred (decide (i ≠ 1))),
     (15, .pred true), (16, .pred true), (17, .pred (decide (n + 1 ≠ i))), (18, .pred true) ]
 
-def valueOf (L : Launch) (regs : Nat → Value) (w : Value) (d : D) (r : Nat) : Value :=
+@[expose] def valueOf (L : Launch) (regs : Nat → Value) (w : Value) (d : D) (r : Nat) : Value :=
   ((values L regs w d).lookup r).getD (regs r)
 
-def iterNext (d : D) : D :=
+@[expose] def iterNext (d : D) : D :=
   { d with i := d.i + 1, site := if d.i = d.limit then .finBar
       else if d.i + 1 < d.limit then .qkBar else .pvBar }
 
-def afterQk (d : D) : D :=
+@[expose] def afterQk (d : D) : D :=
   if d.i = 0 then iterNext d else { d with site := .pvBar }
 
-def issueNext (f : Fin 8 → Site) (commit : Site) (j : Fin 8) : Site :=
+@[expose] def issueNext (f : Fin 8 → Site) (commit : Site) (j : Fin 8) : Site :=
   if h : j.val + 1 < 8 then f ⟨j.val + 1, h⟩ else commit
 
-def startSite (n : Nat) : Site := if n = 0 ∨ 2147483646 < n then .finBar else .qkBar
+@[expose] def startSite (n : Nat) : Site := if n = 0 ∨ 2147483646 < n then .finBar else .qkBar
 
-def next (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
+@[expose] def next (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   let go := fun s => some (some {d with site := s})
   let emit := fun x => some (some x)
   let poll := fun s => match e.kind with
@@ -176,7 +172,7 @@ def next (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   | .setMaxRegInc => go .dispatch
   | .dispatch => some none
 
-def Inv (d : D) : Prop :=
+@[expose] def Inv (d : D) : Prop :=
   match d.site with
   | .setMaxReg | .ldNum | .bar0 => d.i = 0
   | .qkBar | .kvWait | .qkShfl | .qkBar2 | .qkSkip | .qkElect | .qk _ | .qkCommit =>
@@ -185,7 +181,7 @@ def Inv (d : D) : Prop :=
     0 < d.i ∧ d.i ≤ d.limit ∧ d.limit ≤ 2147483646
   | _ => True
 
-@[reducible] def code (L : Launch) (g : Nat) (regs : Nat → Value) (w : Value) :
+@[expose, reducible] def code (L : Launch) (g : Nat) (regs : Nat → Value) (w : Value) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := {}

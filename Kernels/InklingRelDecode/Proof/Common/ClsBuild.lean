@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 public import Kernels.InklingRelDecode.Proof.Lib.Block
 import Lemmas.Flow.NotBulk
 import Lemmas.Kernel.FrameU
-import all Kernels.InklingRelDecode.Proof.Common.Time
+import Kernels.InklingRelDecode.Proof.Common.Time
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
 public section

@@ -5,9 +5,9 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.LateHalf
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Machine
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Base
-public import Kernels.InklingRelDecode.Gen.TypedLateQt
+public import Kernels.InklingRelDecode.Proof.Ref.TypedLateQt
 
-@[expose] public section
+public section
 
 /-! # The strict steps of the softmax's value machine: the shared parts
 
@@ -37,7 +37,7 @@ structure LWf (e : Event) : Prop where
     ∀ m av bv cv recv ok, e.kind = .shfl m av bv cv recv ok → Dat32 recv
 
 /-- The pcs `[a, b)` are the data lanes' pcs away from the three single-instruction readings. -/
-def rangeOk (a b : Nat) : Bool :=
+@[expose] def rangeOk (a b : Nat) : Bool :=
   (List.range' a (b - a)).all fun pc => lateRange pc && pc != 600 && pc != 807 && pc != 2562
 
 theorem fp3_of {L : Launch} {g a b : Nat} (h : rangeOk a b = true) :

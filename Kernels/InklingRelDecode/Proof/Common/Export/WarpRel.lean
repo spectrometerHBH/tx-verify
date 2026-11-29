@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.WarpColl
 
-@[expose] public section
+public section
 
 /-! # What a warp's class says about the release of its lanes -/
 
@@ -16,6 +16,7 @@ variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution}
 /-- Of two lanes of a warp at a collective with as many collectives made, when one is released,
 the other is, or an extension is counted. The clock of the state before the other's last event,
 when it is at no collective, is below the first lane's. -/
+@[expose]
 def WarpRel (Q : Params) (L : Launch) (m : Mem0) (X : Execution) (P : Nat → Prop) : Prop :=
   ∀ {x y} {σ : ((schedule Q L).code x).D} {σ' : ((schedule Q L).code y).D},
     P x → P y → SameWarp L x y →
@@ -29,7 +30,7 @@ def WarpRel (Q : Params) (L : Launch) (m : Mem0) (X : Execution) (P : Nat → Pr
       X.le Y ∧ X.size L < Y.size L
 
 /-- A pending lane whose machine stopped is released. -/
-def WarpDead (Q : Params) (L : Launch) (X : Execution) (P : Nat → Prop) : Prop :=
+@[expose] def WarpDead (Q : Params) (L : Launch) (X : Execution) (P : Nat → Prop) : Prop :=
   ∀ {y}, P y → Frame.Pending L X y →
     Frame.stateAt (schedule Q L).code X y (X.tr y).length = none → Step.Released L X y
 

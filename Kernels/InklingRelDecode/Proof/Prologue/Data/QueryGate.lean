@@ -5,6 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.QueryCarry
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.PreloadGate
 public import Lemmas.Flow.DataAdvanceF
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
 public section
 

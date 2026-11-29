@@ -4,12 +4,12 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.KV.Handoff
 public import Lemmas.Protocol.SingleTmaRing.Hyp
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX PTX.Flow
 
 /-- Distinct missing preload issues receive distinct out-of-trace positions. -/
-noncomputable def position (X : Execution) (g : Nat) (f : Event → Bool) (n : Nat) :=
+@[expose] noncomputable def position (X : Execution) (g : Nat) (f : Event → Bool) (n : Nat) :=
   if n < (X.tr g).countP f then nthEv X f g n else (X.tr g).length + n
 
 theorem position_at {X g k f e} (he : Execution.get X (g,k) = some e) (hf : f e = true) :
@@ -33,10 +33,12 @@ theorem position_injective (X : Execution) (g : Nat) (f : Event → Bool) :
     omega
   · omega
 
+@[expose]
 noncomputable def preCopy (L : Launch) (X : Execution) (c : Nat) (s : Fin 3) (i : Fin 8) : EvId :=
   let g := leader L X c (i.val / 4)
   (g,position X g (issuesTo (Ring.ready.obj L c s)) (i.val % 4))
 
+@[expose]
 noncomputable def decl (Q : Params) (L : Launch) (X : Execution) (c : Nat) : SingleTmaRing.Decl :=
   { depth := 3, full := Ring.ready.obj L c, empty := Ring.empty.obj L c
     ap := c*L.block + 192, cp := leader L X c 6, cm := leader L X c 7

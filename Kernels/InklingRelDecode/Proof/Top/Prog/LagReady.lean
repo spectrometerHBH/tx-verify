@@ -5,7 +5,7 @@ import Kernels.InklingRelDecode.Proof.Top.Safe.UbWeaken
 public import Kernels.InklingRelDecode.Proof.Protocol.KV.PreloadDue
 import Kernels.InklingRelDecode.Proof.Protocol.KV.Ordinal
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX PTX.Flow PTX.Sched PTX.MbarRing
 

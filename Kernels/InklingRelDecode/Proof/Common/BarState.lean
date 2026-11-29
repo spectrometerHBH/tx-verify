@@ -6,8 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Common.EndTime
 public import Kernels.InklingRelDecode.Proof.Common.PublicationPrefix
 public import Kernels.InklingRelDecode.Proof.Common.WorkerBar
 public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
-import all Kernels.InklingRelDecode.Proof.Common.EndTime
-import all Kernels.InklingRelDecode.Proof.Common.Time
+import Kernels.InklingRelDecode.Proof.Common.Time
 import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 import Kernels.InklingRelDecode.Proof.Softmax.Export.BarCap
 import Kernels.InklingRelDecode.Proof.Epilogue.Export.BarCap

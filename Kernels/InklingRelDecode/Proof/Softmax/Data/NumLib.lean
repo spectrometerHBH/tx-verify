@@ -6,7 +6,7 @@ public import Lemmas.Flow.OutKinds
 public import Kernels.InklingRelDecode.Proof.Softmax.GenRules
 import Lemmas.Flow.Recip
 
-@[expose] public section
+public section
 
 /-! # Words that read as numbers: closure under the operations of the first window
 
@@ -23,10 +23,10 @@ open PTX PTX.Flow PTX.Proof PTX.Assumption
 noncomputable section
 
 /-- A word that reads as a `bf16` number (a payload, or the 16-bit zero of an absent bias). -/
-def Bf16 (v : Value) : Prop := ∃ r : ℝ, readEReal .bf16 v = some (.ok (r : EReal))
+@[expose] def Bf16 (v : Value) : Prop := ∃ r : ℝ, readEReal .bf16 v = some (.ok (r : EReal))
 
 /-- A 32-bit word whose two halves read as `bf16` numbers. -/
-def Bf16Pair (v : Value) : Prop := Bf16 (splitValue 32 v).1 ∧ Bf16 (splitValue 32 v).2
+@[expose] def Bf16Pair (v : Value) : Prop := Bf16 (splitValue 32 v).1 ∧ Bf16 (splitValue 32 v).2
 
 theorem widen_has {d h : Value} (hh : Bf16 h) : (Kd.s .fl).Has (okVal d (widenBfE [h])) := by
   obtain ⟨r, hr⟩ := hh

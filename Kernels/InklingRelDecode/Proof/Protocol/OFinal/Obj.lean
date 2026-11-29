@@ -11,11 +11,11 @@ import Lemmas.Protocol.NotifyBlocker
 import Kernels.InklingRelDecode.Proof.Mma.Export.Count
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.OFinal
 open PTX PTX.Flow MbarRow PTX.MbarRow
 
-def obj (L : Launch) (c : Nat) : Loc := ⟨.shared,c,L.sharedBase+Iface.oFinal⟩
+@[expose] def obj (L : Launch) (c : Nat) : Loc := ⟨.shared,c,L.sharedBase+Iface.oFinal⟩
 
 private theorem other {L c g n} (lt : n<Iface.oFinal) (eq : obj L c=loc L g n) : False := by
   have off := (Loc.mk.inj eq).2.2

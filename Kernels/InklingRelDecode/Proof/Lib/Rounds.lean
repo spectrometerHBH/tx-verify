@@ -44,13 +44,13 @@ public theorem iter_range {Q : Params} {L : Launch} {m : Mem0} {g : Nat}
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX
 
 /-- The number of KV blocks assigned to this CTA, including its preload.
 The request and the split are launch coordinates shared by all eight warps. -/
-def blocksOf (Q : Params) (L : Launch) (cta : Nat) :=
+@[expose] def blocksOf (Q : Params) (L : Launch) (cta : Nat) :=
   Q.numIters ((L.ctaidOf cta).get .z) ((L.ctaidOf cta).get .x)
 
 theorem blocksOf_lt {Q L m g} (hp : Pre Q L m) (hg : g < L.threads) :

@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.InklingRelDecode.Proof.Lib.Segments
+
 public import Kernels.InklingRelDecode.Proof.Dispatch.Machine
 public import Lemmas.Flow.RegBits
 import Kernels.InklingRelDecode.Proof.Dispatch.Rounds
-import Kernels.InklingRelDecode.Gen.StepDispatch
 import Lemmas.Flow.NoUbSites
 import Lemmas.Flow.UbStop
 import Lemmas.Flow.Step.LoadVec
@@ -13,6 +14,8 @@ import Lemmas.Flow.LoadShared
 import Lemmas.Flow.Final
 import Lemmas.Flow.SegPieces
 import Lemmas.Flow.Step.SiteCases
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 public section
 
@@ -154,7 +157,7 @@ end
 end PTX.Kernels.InklingRelDecode.Proof.Dispatch
 end
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Dispatch
 open PTX PTX.Proof PTX.Flow
@@ -263,7 +266,7 @@ end
 end PTX.Kernels.InklingRelDecode.Proof.Dispatch
 end
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Dispatch
 open PTX PTX.Proof PTX.Flow

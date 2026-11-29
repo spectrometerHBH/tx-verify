@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpVal5
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpWindow
 
-@[expose] public section
+public section
 
 /-! # The exponent window on exact inputs
 
@@ -30,6 +30,7 @@ structure ExpInX (V : Nat → Value) (xs : Nat → EReal) (sc c : ℝ) : Prop wh
   q180 : ∃ q, V 180 = .pred q
 
 /-- The shifted score of register `r`. -/
+@[expose]
 def shifted (xs : Nat → EReal) (sc c : ℝ) (r : Nat) : EReal := xs (srcTab ((r - 1288) / 2)) * sc + c
 
 theorem swY_ev {v : Value} {x : EReal} (h : Ev v x) : swY v = .float .f32 (pw2 x) := by

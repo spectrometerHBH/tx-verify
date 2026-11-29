@@ -3,13 +3,13 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.RunAdv
-public import Kernels.InklingRelDecode.Gen.SoftmaxW1A
-public import Kernels.InklingRelDecode.Gen.SoftmaxW1B
-public import Kernels.InklingRelDecode.Gen.SoftmaxW1C
-public import Kernels.InklingRelDecode.Gen.SoftmaxW1D
+public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxW1A
+public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxW1B
+public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxW1C
+public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxW1D
 import Kernels.InklingRelDecode.Proof.Softmax.GenRules
 
-@[expose] public section
+public section
 
 /-! # The runs of the first window as steps of a register file
 
@@ -37,15 +37,15 @@ structure RunData where
 namespace RunData
 
 /-- The registers the run reads. -/
-def live (r : RunData) : List Nat := (r.fs0 fun _ => b32 0).map Prod.fst
+@[expose] def live (r : RunData) : List Nat := (r.fs0 fun _ => b32 0).map Prod.fst
 /-- The registers the run states at its end. -/
-def outs (r : RunData) : List Nat := (r.fs1 fun _ => b32 0).map Prod.fst
+@[expose] def outs (r : RunData) : List Nat := (r.fs1 fun _ => b32 0).map Prod.fst
 /-- The instructions of the run. -/
-def ins (r : RunData) : List Instr := (kernel.code.drop r.s).take r.n
+@[expose] def ins (r : RunData) : List Instr := (kernel.code.drop r.s).take r.n
 /-- The registers known after the run, from those known before. -/
-def K' (r : RunData) (K : List Nat) : List Nat := keep r.ins K ++ r.outs
+@[expose] def K' (r : RunData) (K : List Nat) : List Nat := keep r.ins K ++ r.outs
 /-- The register file after the run. -/
-def V' (r : RunData) (V : Nat → Value) : Nat → Value := valueEx V (r.fs1 V)
+@[expose] def V' (r : RunData) (V : Nat → Value) : Nat → Value := valueEx V (r.fs1 V)
 
 /-- The run's checks: its facts, its code, and the segments no assumption takes. -/
 structure Ok (r : RunData) : Prop where
@@ -69,11 +69,15 @@ theorem adv (r : RunData) (ok : r.Ok) {K : List Nat} (V : Nat → Value)
 
 end RunData
 
-def runP : RunData := ⟨1299, 3, Gen.w1p_facts0, Gen.w1p_facts1, Gen.w1p_cond, Gen.w1p_run⟩
+@[expose] def runP : RunData := ⟨1299, 3, Gen.w1p_facts0, Gen.w1p_facts1, Gen.w1p_cond, Gen.w1p_run⟩
+@[expose]
 def runA : RunData := ⟨1303, 163, Gen.w1a_facts0, Gen.w1a_facts6, Gen.w1a_cond, Gen.w1a_run⟩
+@[expose]
 def runB : RunData := ⟨1467, 133, Gen.w1b_facts0, Gen.w1b_facts5, Gen.w1b_cond, Gen.w1b_run⟩
+@[expose]
 def runC : RunData := ⟨1600, 156, Gen.w1c_facts0, Gen.w1c_facts5, Gen.w1c_cond, Gen.w1c_run⟩
-def runT : RunData := ⟨1756, 8, Gen.w1t_facts0, Gen.w1t_facts1, Gen.w1t_cond, Gen.w1t_run⟩
+@[expose] def runT : RunData := ⟨1756, 8, Gen.w1t_facts0, Gen.w1t_facts1, Gen.w1t_cond, Gen.w1t_run⟩
+@[expose]
 def runM : RunData := ⟨1764, 74, Gen.w1m_facts0, Gen.w1m_facts3, Gen.w1m_cond, Gen.w1m_run⟩
 
 private theorem free_of (s n : Nat) (h0 : 1000 ≤ s) (h : s + n ≤ 1913) :

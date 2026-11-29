@@ -6,9 +6,9 @@ public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Close
 public import Kernels.InklingRelDecode.Proof.Common.LateThread
 import Lemmas.Flow.GlueStep
 import Lemmas.Flow.StepForQPGlue
-import Kernels.InklingRelDecode.Flow.Code.Part044
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The strict window of the epilogue
 
@@ -29,16 +29,16 @@ abbrev eSt (w : Value) (ent : Softmax.Control.Entry) (z : Epilogue.Control.D) (n
     (lateThread Q L g).D := (.inr ⟨.inl (.prologue w), .inr ⟨ent, .inr ⟨(), z⟩⟩⟩, n)
 
 /-- What the window needs of the softmax's entry. -/
-def EntOkE (ent : Softmax.Control.Entry) : Prop :=
+@[expose] def EntOkE (ent : Softmax.Control.Entry) : Prop :=
   ent.base = b32 0 ∧ ent.outBase % 4 = 0 ∧ ent.lseBase % 4 = 0
 
 /-- The states of the window. -/
-def OkE (d : (lateThread Q L g).D) : Prop :=
+@[expose] def OkE (d : (lateThread Q L g).D) : Prop :=
   ∃ w ent z n, EntOkE ent ∧ d = eSt w ent z n
 
 /-- The events of the window the epilogue's steps read: the shuffle of the warp index and the
 words of the accumulator load. -/
-def WfE (ev : Event) : Prop :=
+@[expose] def WfE (ev : Event) : Prop :=
   (ev.pc = 2603 → ∀ m av bv cv recv ok, ev.kind = .shfl m av bv cv recv ok → ∃ x, recv = b32 x) ∧
   (ev.pc = 2607 → ∀ a vals sh, ev.kind = .tc (.ld a vals sh) → ∀ x ∈ vals, Dat32 x)
 
@@ -63,7 +63,7 @@ theorem winE_step {R : TState → Prop} (hR : RcpStep L g R)
       have hpc : (epilogueDCode (epiEntry ent (g % L.block)) L g).pc z = 2855 := by
         change z.site.pc = 2855
         rw [hz]; rfl
-      rw [hpc, Flow.code_2855] at hc
+      rw [hpc, (show kernel.code[2855]? = _ from Flow.code_2855)] at hc
       obtain rfl := Option.some.inj hc
       rw [hpc] at hf
       exact absurd hf.2 (by simp)

@@ -3,14 +3,13 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Control.Machine
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.Init
-import Kernels.InklingRelDecode.Flow.Code.Part003
-import Kernels.InklingRelDecode.Flow.Code.Part004
 import Lemmas.Flow.Step.ShapeClasses
 import Lemmas.Flow.Ledger
 import Lemmas.Flow.CtlStepsU
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open PTX PTX.Flow PTX.Proof Control
 
@@ -43,7 +42,7 @@ theorem init_shape (hp : Pre Q L m) (ht : (code Q L g w).AtD d t) (i : Fin 12)
   obtain ⟨reg,bound,aligned⟩ := object_reg hp ht i (hs ▸ keys i)
   exact shape_mbInit (P := fun ev => ev.kind = _) hf reg bound (by decide) (by decide) aligned rfl
 
-def readyIndex (b : Fin 3) : Fin 12 := ⟨2*b.val,by omega⟩
+@[expose] def readyIndex (b : Fin 3) : Fin 12 := ⟨2*b.val,by omega⟩
 
 theorem ready_addr (b : Fin 3) : MbarRow.initOffset (readyIndex b) = Iface.kvReady b := by
   fin_cases b <;> rfl

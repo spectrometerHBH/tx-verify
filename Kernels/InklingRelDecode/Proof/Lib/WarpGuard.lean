@@ -4,11 +4,11 @@ module
 public import Kernels.InklingRelDecode.Proof.Lib.LocalLanding
 public import Lemmas.Flow.WarpUniformAt
 public import Lemmas.Register.EventRegFrame
-import Kernels.InklingRelDecode.Flow.Code.Part000
-import Kernels.InklingRelDecode.Flow.Code.Part015
-import Kernels.InklingRelDecode.Flow.Code.Part036
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 /-! # The guards of the guarded `.sync.aligned` `tcgen05` instructions agree in a warp
 
@@ -70,17 +70,17 @@ theorem asmsNone {L : Launch} {g : Nat} {t : TState} {op : Op}
 /-! ## The positions and the static checks -/
 
 /-- The guarded `.sync.aligned` `tcgen05` instructions. -/
-def guardPcs : List Nat := [11, 15, 1009, 2328, 2851, 2854]
+@[expose] def guardPcs : List Nat := [11, 15, 1009, 2328, 2851, 2854]
 
 /-- The positions of `guardPcs`. -/
-def U (pc : Nat) : Prop := pc ∈ guardPcs
+@[expose] def U (pc : Nat) : Prop := pc ∈ guardPcs
 
 /-- The guard register of each of `guardPcs`. -/
-def guardReg (pc : Nat) : Nat := if pc = 1009 then 172 else if pc = 2328 then 171 else 3
+@[expose] def guardReg (pc : Nat) : Nat := if pc = 1009 then 172 else if pc = 2328 then 171 else 3
 
 /-- The registers that hold `%tid.x` and the three guards, and their writers. -/
-def gRegs : List Nat := [462, 3, 171, 172]
-def gWriters : List Nat := [8, 9, 1008, 2327]
+@[expose] def gRegs : List Nat := [462, 3, 171, 172]
+@[expose] def gWriters : List Nat := [8, 9, 1008, 2327]
 
 /-- Every lane-comparing instruction is a poll branch or one of `guardPcs`. -/
 theorem laneOk_true : kernel.code.zipIdx.all (fun p => !p.1.laneCompared ||
@@ -166,13 +166,13 @@ theorem writers_local : gWriters.all (fun pc => match kernel.code[pc]? with
 variable {L : Launch} {g : Nat}
 
 /-- Register `r` is unset or holds `v`. -/
-def Tr (r : Nat) (v : Value) (t : TState) : Prop := t.regs r = none ∨ t.regs r = some v
+@[expose] def Tr (r : Nat) (v : Value) (t : TState) : Prop := t.regs r = none ∨ t.regs r = some v
 
 /-- The value of `%p3`: the thread is in warp 0 of its CTA. -/
-def p3v (L : Launch) (g : Nat) : Bool := decide (g % L.block < 32)
+@[expose] def p3v (L : Launch) (g : Nat) : Bool := decide (g % L.block < 32)
 
 /-- The registers of `gRegs` hold `%tid.x`, `tid < 32`, true, true, or are unset. -/
-def GOk (L : Launch) (g : Nat) (t : TState) : Prop :=
+@[expose] def GOk (L : Launch) (g : Nat) (t : TState) : Prop :=
   Tr 462 (b32 (g % L.block)) t ∧ Tr 3 (.pred (p3v L g)) t ∧ Tr 171 (.pred true) t ∧
     Tr 172 (.pred true) t
 
@@ -192,7 +192,7 @@ theorem GOk.of_regs {s u : TState} (h : GOk L g s) (hk : ∀ r ∈ gRegs, u.regs
 theorem exec_8 (hn : L.ntid = ⟨L.block, 1, 1⟩) (hb : L.block = 256) {t : TState} (ht : t.pc = 8)
     {ins : Instr} (hc : kernel.code[t.pc]? = some ins) :
     execLocalA Assumptions.all L g t ins.op = .ok (next (setReg t 462 (b32 (g % L.block)))) := by
-  rw [ht, Flow.code_8] at hc
+  rw [ht, (show kernel.code[8]? = _ from Flow.code_8)] at hc
   cases hc
   rw [(segFree (pc := 8) (by decide)).exec ht,
     execLocalRule_of_none (asmsNone (by simp) (by simp))]
@@ -205,7 +205,7 @@ theorem exec_8 (hn : L.ntid = ⟨L.block, 1, 1⟩) (hb : L.block = 256) {t : TSt
 theorem exec_9 (hb : L.block = 256) {t : TState} (ht : t.pc = 9) {ins : Instr}
     (hc : kernel.code[t.pc]? = some ins) (h : t.regs 462 = some (b32 (g % L.block))) :
     execLocalA Assumptions.all L g t ins.op = .ok (next (setReg t 3 (.pred (p3v L g)))) := by
-  rw [ht, Flow.code_9] at hc
+  rw [ht, (show kernel.code[9]? = _ from Flow.code_9)] at hc
   cases hc
   rw [(segFree (pc := 9) (by decide)).exec ht,
     execLocalRule_of_none (asmsNone (by simp) (by simp))]
@@ -222,7 +222,7 @@ theorem exec_9 (hb : L.block = 256) {t : TState} (ht : t.pc = 9) {ins : Instr}
 theorem exec_9_none {t : TState} (ht : t.pc = 9) {ins : Instr}
     (hc : kernel.code[t.pc]? = some ins) (h : t.regs 462 = none) {u : TState} :
     execLocalA Assumptions.all L g t ins.op ≠ .ok u := by
-  rw [ht, Flow.code_9] at hc
+  rw [ht, (show kernel.code[9]? = _ from Flow.code_9)] at hc
   cases hc
   rw [(segFree (pc := 9) (by decide)).exec ht,
     execLocalRule_of_none (asmsNone (by simp) (by simp))]
@@ -236,14 +236,14 @@ theorem exec_pred {t : TState} (ht : t.pc = 1008 ∨ t.pc = 2327) {ins : Instr}
     execLocalA Assumptions.all L g t ins.op =
       .ok (next (setReg t (if t.pc = 1008 then 172 else 171) (.pred true))) := by
   rcases ht with ht | ht
-  · rw [ht, Flow.code_1008] at hc
+  · rw [ht, (show kernel.code[1008]? = _ from Flow.code_1008)] at hc
     cases hc
     rw [(segFree (pc := 1008) (by decide)).exec ht,
       execLocalRule_of_none (asmsNone (by simp) (by simp)), ht]
     rw [execLocal]
     · simp [execMove, readPred, bind, Except.bind, pure, Except.pure]
     · rfl
-  · rw [ht, Flow.code_2327] at hc
+  · rw [ht, (show kernel.code[2327]? = _ from Flow.code_2327)] at hc
     cases hc
     rw [(segFree (pc := 2327) (by decide)).exec ht,
       execLocalRule_of_none (asmsNone (by simp) (by simp)), ht]

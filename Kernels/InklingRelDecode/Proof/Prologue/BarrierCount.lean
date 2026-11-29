@@ -3,13 +3,13 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.ElectCount
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open Prologue.Control
 
 /-- The two startup syncs are followed by one setup sync, then five
 rendezvous per preloaded block. Query loads and elected lanes do not affect it. -/
-def preloadPosition (p : Nat) : Site → Nat
+@[expose] def preloadPosition (p : Nat) : Site → Nat
   | .sMax | .ld _ | .el _ | .init _ | .fnc0 | .bar2 => 2
   | .pb b j => 3+5*b.val+j.val
   | .arr b | .lb b 0 => 3+5*b.val+1
@@ -18,24 +18,24 @@ def preloadPosition (p : Nat) : Site → Nat
   | .pel b j | .ptc b j => 3+5*b.val+2+j.val
   | _ => 3+5*p
 
-def preloadSync : Site → Bool
+@[expose] def preloadSync : Site → Bool
   | .pb .. | .bar2 => true
   | _ => false
 
 /-- Shuffles of the prologue before the site: one per preloaded block, taken at `psh`. -/
-def shflPosition (p : Nat) : Site → Nat
+@[expose] def shflPosition (p : Nat) : Site → Nat
   | .sMax | .ld _ | .el _ | .init _ | .fnc0 | .bar2 => 0
   | .pb b j => b.val+(if 2≤j.val then 1 else 0)
   | .arr b | .lb b 0 | .psh b => b.val
   | .lb b 1 | .pel b _ | .ptc b _ => b.val+1
   | _ => p
 
-def Site.isShuffle : Site → Bool
+@[expose] def Site.isShuffle : Site → Bool
   | .psh _ => true
   | _ => false
 
 /-- Rendezvous, shuffles and elections before the site. -/
-def prePosition (p : Nat) (s : Site) : Nat × Nat × Nat :=
+@[expose] def prePosition (p : Nat) (s : Site) : Nat × Nat × Nat :=
   (preloadPosition p s,shflPosition p s,electPosition p s)
 
 private theorem query_pos (t d k p) : prePosition p (querySite t d k)=(3+5*p,p,12+4*p) := by

@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.GenRules
 public import Kernels.InklingRelDecode.Proof.Lib.AlphaAt
 public import Lemmas.Flow.FloatOutcome
 
-@[expose] public section
+public section
 
 /-! # The readings of the setup constants' three float instructions
 
@@ -25,7 +25,7 @@ abbrev divFullI : FloatInstr := { divI false with mode := .full }
 
 /-- **The outcome of `div.full.f32`** (`divFullExact`): the exact quotient of numbers, the fault of
 a zero divisor, no rule for an infinity or NaN. -/
-def divFullE : List Value → Exec Value
+@[expose] def divFullE : List Value → Exec Value
   | [a, b] => (approxVal divFullI [a, b]).getD (.error .noRule)
   | _ => .error .noRule
 

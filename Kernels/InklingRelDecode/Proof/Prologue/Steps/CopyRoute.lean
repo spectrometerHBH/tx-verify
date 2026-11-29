@@ -4,12 +4,12 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.QueryStart
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.BlockPointer
 import Kernels.InklingRelDecode.Proof.Lib.Havoc
-import Kernels.InklingRelDecode.Gen.StepPrologue
 import Lemmas.Flow.BranchU
 import Lemmas.Flow.SegChain
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof Arith32
 
@@ -68,7 +68,8 @@ theorem copy_tail {m} (hp : Pre Q L m) (b : Fin 3) :
       z.pc (F z.pc) := by
   fin_cases b <;> intro z
   · apply (SegU.of_seg tail_cmp0).comp
-    apply (SegU.branch (decide (n=1)) Flow.code_233 Lib.bra_rule (segFree (by decide))).comp
+    apply (SegU.branch (decide (n=1)) (show kernel.code[233]? = _ from Flow.code_233)
+      Lib.bra_rule (segFree (by decide))).comp
     by_cases h : n=1
     · simp only [h,decide_true,↓reduceIte]
       simpa [z,afterCopy,h] using
@@ -78,7 +79,8 @@ theorem copy_tail {m} (hp : Pre Q L m) (b : Fin 3) :
       simpa [z,afterCopy,h,Site.pc,pbPc] using
         (block_mid_1 (Q := Q) (L := L) (g := g) (w := w) (d := d))
   · apply (SegU.of_seg tail_cmp1).comp
-    apply (SegU.branch (decide (n<3)) Flow.code_275 Lib.bra_rule (segFree (by decide))).comp
+    apply (SegU.branch (decide (n<3)) (show kernel.code[275]? = _ from Flow.code_275)
+      Lib.bra_rule (segFree (by decide))).comp
     by_cases h : n<3
     · simp only [h,decide_true,↓reduceIte]
       simpa [z,afterCopy,h] using
@@ -90,8 +92,8 @@ theorem copy_tail {m} (hp : Pre Q L m) (b : Fin 3) :
   · exact (cross (by decide +kernel : crossCheck 315 316 316)).comp
       (query_start (d := d) (w := w) (g := g) hp)
 
-def ptc3Guard (b : Fin 3) := [57,67,76][b.val]!
-def ptc3Op (b : Fin 3) : Op :=
+@[expose] def ptc3Guard (b : Fin 3) := [57,67,76][b.val]!
+@[expose] def ptc3Op (b : Fin 3) : Op :=
   let base := [682,702,724][b.val]!
   .cpTensor false false (base+8) 0 (.reg 1949) [.reg (base+4),.reg (base+7)]
     (613+2*b.val) 0 none .tile none

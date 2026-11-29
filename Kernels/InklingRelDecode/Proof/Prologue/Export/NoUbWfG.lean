@@ -9,7 +9,6 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Window
 import Kernels.InklingRelDecode.Proof.Prologue.Export.NoUbWf
 import Kernels.InklingRelDecode.Proof.Common.ValueFollow
 import Kernels.InklingRelDecode.Proof.Common.ValueSound
-import all Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 import Kernels.InklingRelDecode.Proof.Common.FollowHead
 import Kernels.InklingRelDecode.Proof.Common.FollowStartup

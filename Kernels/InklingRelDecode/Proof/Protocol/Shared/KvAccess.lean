@@ -17,7 +17,7 @@ import Kernels.InklingRelDecode.Proof.Mma.Export.Operands
 import Kernels.InklingRelDecode.Proof.Lib.ReadKinds
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow PTX.Proof PTX.Kernels.InklingRelDecode.Proof.Lib
 
@@ -33,7 +33,7 @@ private theorem loc_eq {a : Acc} {l : Loc} (cov : a.Covers l) (size : a.size = 1
   exact ⟨hs,hc,by omega⟩
 
 /-- A byte of the K and V rings or of the base word at their start. -/
-def InRing (L : Launch) (l : Loc) : Prop :=
+@[expose] def InRing (L : Launch) (l : Loc) : Prop :=
   l.space=.shared ∧ L.sharedBase ≤ l.addr ∧ l.addr<L.sharedBase+196608
 
 theorem InRing.of_kv {L l} (kv : Iface.InKv L l) : InRing L l :=

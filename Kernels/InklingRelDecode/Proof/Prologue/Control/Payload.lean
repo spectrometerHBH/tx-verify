@@ -3,20 +3,20 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Control.Machine
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Proof PTX.Flow
 
 /-- The subtraction at 38 reads the first word as bits. At 42 the length is
 the right operand, so a surviving length is the integer result of pc 38. -/
-def Words (d : D) : Prop :=
+@[expose] def Words (d : D) : Prop :=
   d.first.regBits.isSome ∧ ∃ x, subValue d.last d.first = .bits 32 x
 
-def Payload (d : D) : Prop :=
+@[expose] def Payload (d : D) : Prop :=
   (41 ≤ d.site.pc → d.first.regBits.isSome) ∧
   (130 ≤ d.site.pc → ∃ x, subValue d.last d.first = .bits 32 x)
 
-@[reducible] noncomputable def checkedCode (Q : Params) (L : Launch) (g : Nat) (w : Value) :
+@[expose, reducible] noncomputable def checkedCode (Q : Params) (L : Launch) (g : Nat) (w : Value) :
     Code kernel Assumptions.all L g :=
   {code Q L g w with inv := fun d => Inv (g%L.block) d ∧ Payload d}
 

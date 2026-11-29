@@ -10,7 +10,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.MmaCells
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 
-@[expose] public section
+public section
 
 /-! # The elements of the PV MMAs
 
@@ -23,23 +23,25 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Values
 open PTX PTX.TcMma Tmem
 
 /-- The issues of the PV MMAs. -/
-def PvIssue (X : Execution) (i : EvId) : Prop :=
+@[expose] def PvIssue (X : Execution) (i : EvId) : Prop :=
   ∃ pc d s acc mask, X.get i = some ⟨pc, .tc (.mma d s acc mask)⟩ ∧ ∃ j : Fin 8, pc = Lib.pvIssue j
 
 /-- The step index of the PV issue at a program counter. -/
-def pvStep (pc : Nat) : Nat := [2530, 2533, 2535, 2537, 2539, 2541, 2543, 2545].idxOf pc
+@[expose] def pvStep (pc : Nat) : Nat := [2530, 2533, 2535, 2537, 2539, 2541, 2543, 2545].idxOf pc
 
 theorem pvStep_pvIssue : ∀ j : Fin 8, pvStep (Lib.pvIssue j) = j.val := by decide
 
 /-- The step of the PV issue `i`. -/
+@[expose]
 def pvStepOf (X : Execution) (i : EvId) : Nat := ((X.get i).map (fun e => pvStep e.pc)).getD 0
 
 /-- The tile row of a Tensor Memory lane of the half datapath. -/
-def laneRow (l : Nat) : Nat := 16 * (l / 32) + l % 32
+@[expose] def laneRow (l : Nat) : Nat := 16 * (l / 32) + l % 32
 
 /-- The value `pw cta round row key` of the probability of a key (of the block of a round) in the
 row of the tile: what the pair words of the probability stores of that round hold, for the rows
 that load (`QRowValid`). -/
+@[expose]
 def PWords (Q : Params) (L : Launch) (X : Execution) (pw : Nat → Nat → Nat → Nat → ℝ) : Prop :=
   ∀ t k a vals sh jj r, Lib.QRowValid Q L (t / L.block) (laneRow (tcDataCell L t sh a jj).lane) →
     X.get (t, k) = some ⟨1009, .tc (.st a vals sh)⟩ →
@@ -51,11 +53,13 @@ def PWords (Q : Params) (L : Launch) (X : Execution) (pw : Nat → Nat → Nat �
         (2 * ((tcDataCell L t sh a jj).column - 128 * (r % 2)) + 1))))
 
 /-- The A element of the PV issue `i` at row `row`, column `k`. -/
+@[expose]
 def pvA (L : Launch) (X : Execution) (pw : Nat → Nat → Nat → Nat → ℝ) (i : EvId) (row k : Nat) :
     ℝ :=
   pw (i.1 / L.block) (pollRound 2510 ((X.tr i.1).take i.2) - 1) row (16 * pvStepOf X i + k)
 
 /-- The B element of the PV issue `i` at row `row`, column `k`. -/
+@[expose]
 noncomputable def pvB (Q : Params) (L : Launch) (X : Execution) (i : EvId) (row k : Nat) : ℝ :=
   kvElem Q L (i.1 / L.block) (pollRound 2510 ((X.tr i.1).take i.2) - 1) 1 (pvStepOf X i / 4)
     (row / 64) (row % 64) (16 * (pvStepOf X i % 4) + k)

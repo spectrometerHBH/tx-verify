@@ -7,12 +7,12 @@ import Kernels.InklingRelDecode.Proof.Lib.Havoc
 import Lemmas.Flow.CtlStepsU
 import Lemmas.Flow.Step.GuardedLoadU
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof
 
-def queryPc (j : Fin 64) := (Site.ldq j).pc
-def queryPred (j : Fin 64) := 81+j.val/16
+@[expose] def queryPc (j : Fin 64) := (Site.ldq j).pc
+@[expose] def queryPred (j : Fin 64) := 81+j.val/16
 
 theorem query_live : ∀ j, queryPred j ∈ ctlLive (queryPc j) := by decide +kernel
 theorem query_data : ∀ j, ctl (qDst j) = false := by decide +kernel

@@ -3,13 +3,13 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Cnt
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax
 open Control
 
 /-- The sites of the rescale of the accumulator: from the `o_done` poll to the wait for the
 rescale store. -/
-def Site.late : Site → Bool
+@[expose] def Site.late : Site → Bool
   | .waitO | .bar22 | .shfl7 | .shfl8 | .shfl9 | .shfl10 | .store10 | .bar23 | .ldL | .shfl11
   | .shfl12 | .ldO | .waitLdO | .bar24 | .stO | .waitStO => true
   | _ => false

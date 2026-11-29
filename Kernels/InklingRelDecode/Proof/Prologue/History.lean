@@ -6,11 +6,11 @@ public import Kernels.InklingRelDecode.Proof.Prologue.RefGate
 public import Kernels.InklingRelDecode.Proof.Prologue.RefWords
 public import Kernels.InklingRelDecode.Proof.Prologue.Ev
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open PTX PTX.Flow Control
 
-def wonAt (p lane : Nat) (e : Event) := e.pc == p && match e.kind with
+@[expose] def wonAt (p lane : Nat) (e : Event) := e.pc == p && match e.kind with
   | .elect _ _ l => l == lane
   | _ => false
 
@@ -21,15 +21,15 @@ structure Counts where
   copies : Fin 3 → Nat
   bars : Nat → Nat
 
-def Counts.zero : Counts := ⟨fun _ => 0,fun _ => 0,fun _ => 0,fun _ => 0,fun _ => 0⟩
+@[expose] def Counts.zero : Counts := ⟨fun _ => 0,fun _ => 0,fun _ => 0,fun _ => 0,fun _ => 0⟩
 
-def Counts.bump (L : Launch) (g : Nat) (c : Counts) (e : Event) : Counts :=
+@[expose] def Counts.bump (L : Launch) (g : Nat) (c : Counts) (e : Event) : Counts :=
   let l := fun b => MbarRow.loc L g (Iface.kvReady b)
   ⟨Prologue.bump c.visits e,fun p => c.vote p+(wonAt p (laneOf L g) e).toNat,
    fun b => c.arrivals b+(arrivesOn (l b) e).toNat,
    fun b => c.copies b+(issuesTo (l b) e).toNat,fun id => c.bars id+(Execution.isBarId id e).toNat⟩
 
-def four (c : Cnt) (b : Fin 3) :=
+@[expose] def four (c : Cnt) (b : Fin 3) :=
   c (ptcPc b 0)+c (ptcPc b 1)+c (ptcPc b 2)+c (ptcPc b 3)
 
 /-- The arrival and issue counts are charged to distinct instruction visits. The two startup

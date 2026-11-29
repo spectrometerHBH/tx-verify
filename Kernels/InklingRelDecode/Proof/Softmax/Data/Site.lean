@@ -8,7 +8,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.Segments
 public import Lemmas.Flow.DataFrameAny
 public import Lemmas.Flow.FrameScan
 
-@[expose] public section
+public section
 
 /-! # The data step at a site whose continuation keeps the successor's facts
 
@@ -22,7 +22,7 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Code PTX.EventFrame Control
 noncomputable section
 
 /-- The registers of the data facts of a site. -/
-def dKeys (s : Site) : List Nat :=
+@[expose] def dKeys (s : Site) : List Nat :=
   match s with
   | .setMaxReg | .bar0 => [525]
   | .pre _ => [525, 498]
@@ -46,7 +46,7 @@ theorem succ_inv {e : Entry} {L : Launch} {g : Nat} {d d' : D} {ev : Event}
     | some c => rw [hn] at h; exact ⟨c, rfl, (Option.some.inj (Option.some.inj h)).symm⟩
 
 /-- The sites whose events change a word of the data facts (or, for the preloads, may). -/
-def plainB : Site → Bool
+@[expose] def plainB : Site → Bool
   | .shfl5 | .shfl6 | .shfl12 | .waitStO | .ldO | .bar0 | .pre _ => false
   | _ => true
 
@@ -87,7 +87,7 @@ theorem atD_ctl {e : Entry} {L : Launch} {g : Nat} {d : D} {t : TState}
 
 /-- The Boolean checks of a frame site: no software `exp2` in the continuation, the event and
 its continuation, the event's writes and the frame set, for the registers of every successor. -/
-def siteOk (s : Site) (zs : List Site) (ivs : List (Nat × Nat)) : Bool :=
+@[expose] def siteOk (s : Site) (zs : List Site) (ivs : List (Nat × Nat)) : Bool :=
   !Assumptions.emuSites.contains s.pc &&
   (inIvs ivs s.pc || evAtB kernel s.pc) && (inIvs ivs (s.pc + 1) || evAtB kernel (s.pc + 1)) &&
   (match kernel.code[s.pc]? with
@@ -95,7 +95,7 @@ def siteOk (s : Site) (zs : List Site) (ivs : List (Nat × Nat)) : Bool :=
     | none => true)
 
 /-- The checks that depend on the intervals and the registers only. -/
-def ivsOk (ivs : List (Nat × Nat)) (keys : List Nat) : Bool :=
+@[expose] def ivsOk (ivs : List (Nat × Nat)) (keys : List Nat) : Bool :=
   ((pcsOf ivs).all fun pc => !Assumptions.emuSites.contains pc) && scanOk kernel ivs keys
 
 /-- **The data step of a site that keeps the facts of its successors.** -/

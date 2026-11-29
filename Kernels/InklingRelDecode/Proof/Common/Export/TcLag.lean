@@ -9,10 +9,10 @@ import Kernels.InklingRelDecode.Proof.Startup.Export.SiteCount
 import Kernels.InklingRelDecode.Proof.Common.ResourceCount
 import Kernels.InklingRelDecode.Proof.Common.ShuffleOrdinal
 public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
-import all Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Export
 open PTX PTX.Flow PTX.Proof PTX.Sched PTX.Tmem.Pair TcState
 variable {Q : Params} {L : Launch} {g : Nat}
@@ -46,6 +46,7 @@ private theorem site_pc_off {m X h t e} {s : (thread Q L h).D} (hp : Pre Q L m)
   simp only [Bool.false_eq, Bool.or_eq_false_iff, decide_eq_false_iff_not] at this
   exact ⟨Frame.event_pcU (fun g hg => thread_sound hp hg) hX he hs nu, this.2, this.1⟩
 /-- The lane's machine state at index `t` is alive. -/
+@[expose]
 public def TcAlive (Q : Params) (L : Launch) (X : Execution) (h t : Nat) : Prop :=
   ∃ d, Frame.stateAt (schedule Q L).code X h t = some (some d)
 /-- A lane's clock at `t` is its alive state's, one more than before the stopping event, or 0. -/

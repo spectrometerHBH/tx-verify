@@ -4,12 +4,10 @@ module
 public import Kernels.InklingRelDecode.Proof.Mma.Segments
 public import Kernels.InklingRelDecode.Proof.Lib.RawArith
 import Kernels.InklingRelDecode.Proof.Lib.AddBase
-import Kernels.InklingRelDecode.Gen.StepMma
-import Kernels.InklingRelDecode.Gen.StepMma01
-import Kernels.InklingRelDecode.Gen.StepMma02
 import Lemmas.Flow.Arith32Word
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow PTX.Proof Arith32
 

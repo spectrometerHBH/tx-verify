@@ -18,7 +18,6 @@ import Kernels.InklingRelDecode.Proof.Lib.WideBits
 import Kernels.InklingRelDecode.Proof.Softmax.TcCount
 import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 import Kernels.InklingRelDecode.Proof.Common.TcCount
-import all Kernels.InklingRelDecode.Proof.Common.Follow
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax
 open PTX PTX.Flow PTX.Proof Control

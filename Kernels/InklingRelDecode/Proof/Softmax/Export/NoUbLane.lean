@@ -6,7 +6,6 @@ public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 public import Kernels.InklingRelDecode.Proof.Iface.Contracts
 public import Kernels.InklingRelDecode.Proof.Common.Export.EpiEntry
-import all Kernels.InklingRelDecode.Proof.Common.Export.EpiEntry
 import Kernels.InklingRelDecode.Proof.Common.LateThread
 public import Lemmas.Flow.TauStar
 public import Kernels.InklingRelDecode.Proof.Lib.BcastWord

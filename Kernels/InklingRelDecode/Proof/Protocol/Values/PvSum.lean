@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Values.QkSum
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 import Lemmas.Tcgen05.TcMmaResultLayout
 
-@[expose] public section
+public section
 
 /-! # The real of a PV step is the sum of the products of the steps of its ordinal
 
@@ -22,6 +22,7 @@ open PTX PTX.TcMma PTX.Kernels.InklingRelDecode.Proof Tmem
 
 /-- What the first step of PV ordinal `ord` starts from: nothing (ordinal `1`), the real of the
 last step of the ordinal before it, or the word of the rescale store of its round. -/
+@[expose]
 def PvBase (L : Launch) (X : Execution) (a b : EvId → Nat → Nat → ℝ) (sv : EvId → Cell → ℝ)
     (g ord : Nat) (cell : Cell) (r0 : ℝ) : Prop :=
   (ord = 1 ∧ r0 = 0) ∨ (2 ≤ ord ∧ ((∃ kR, PvAt X g kR 7 ∧

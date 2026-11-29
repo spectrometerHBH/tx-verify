@@ -5,7 +5,12 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Phase
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Stop
 public import Lemmas.Flow.Step.TcSteps
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 public section
 
@@ -85,7 +90,7 @@ theorem data_waitStO {d : D} (hs : d.c.site = .waitStO) : DataStep (code e L g) 
     rfl
   intro t ev u d' ins hat hi hc' hf hn
   rw [pc] at hc' hf
-  rw [Flow.code_tmemWait_3] at hc'
+  rw [(show kernel.code[2329]? = _ from Flow.code_tmemWait_3)] at hc'
   obtain rfl := Option.some.inj hc'
   obtain rfl := fires_tcWaitSt_next hf
   have hn' := hn
@@ -111,7 +116,7 @@ theorem data_shfl6 {d : D} (hs : d.c.site = .shfl6) : DataStep (code e L g) (dF 
     rfl
   intro t ev u d' ins hat hi hc' hf hn
   rw [pc] at hc' hf
-  rw [Flow.code_shfl_6] at hc'
+  rw [(show kernel.code[2234]? = _ from Flow.code_shfl_6)] at hc'
   obtain rfl := Option.some.inj hc'
   obtain ⟨sent, bv, cv, recv, ok, rfl, hu⟩ := fires_shfl (p := none) hf
   simp only [Option.elim] at hu
@@ -145,7 +150,7 @@ theorem data_shfl12 {d : D} (hs : d.c.site = .shfl12) : DataStep (code e L g) (d
     rfl
   intro t ev u d' ins hat hi hc' hf hn
   rw [pc] at hc' hf
-  rw [Flow.code_shfl_12] at hc'
+  rw [(show kernel.code[2255]? = _ from Flow.code_shfl_12)] at hc'
   obtain rfl := Option.some.inj hc'
   obtain ⟨sent, bv, cv, recv, ok, rfl, hu⟩ := fires_shfl (p := none) hf
   simp only [Option.elim] at hu

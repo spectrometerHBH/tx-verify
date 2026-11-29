@@ -4,35 +4,35 @@ module
 public import Kernels.InklingRelDecode.Proof.Mma.ShuffleBalance
 public import Lemmas.Kernel.Progress.Warp
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow
 
 /-- The sites at a warp collective: the barriers, the broadcasts and the elections. -/
-def Site.coll : Site → Bool
+@[expose] def Site.coll : Site → Bool
   | .qkBar | .qkShfl | .qkBar2 | .qkSkip | .qkElect | .pvBar | .pvShfl | .pvBar2 | .pvSkip
   | .pvElect | .finBar | .finElect => true
   | _ => false
 
 /-- Warp collectives still owed for the current successful poll. -/
-def remain : Site → Nat
+@[expose] def remain : Site → Nat
   | .qkShfl | .pvShfl => 3
   | .qkBar2 | .pvBar2 => 2
   | .qkSkip | .pvSkip | .qkElect | .pvElect => 1
   | _ => 0
 
 /-- A site past its barrier whose poll has not succeeded. -/
-def Site.waiting : Site → Nat
+@[expose] def Site.waiting : Site → Nat
   | .kvWait | .pWait => 1
   | _ => 0
 
 /-- A site entered only after a broadcast of the loop that received no 7. -/
-def Site.skipped : Site → Nat
+@[expose] def Site.skipped : Site → Nat
   | .qkSkip | .pvSkip => 1
   | _ => 0
 
 /-- A broadcast of the loop that received no 7. -/
-noncomputable def skipEv (e : Event) : Bool :=
+@[expose] noncomputable def skipEv (e : Event) : Bool :=
   (e.pc == 2464 || e.pc == 2512) && match e.kind with
     | .shfl _ _ _ _ v _ => low v != 7
     | _ => false
@@ -98,7 +98,7 @@ theorem remain_next {d dn : D} {L g ev} (src : Lib.CollectiveAt d.site.pc ev)
   all_goals simp [Site.coll, remain, Site.waiting, Site.skipped, receipt, beq_eq_decide, bne, *]
 
 /-- The final collectives (pcs 2550 and 2551) behind a site. -/
-def Site.fin : Site → Nat
+@[expose] def Site.fin : Site → Nat
   | .finElect => 1
   | .finCommit | .bar1 | .setMaxRegInc | .dispatch => 2
   | _ => 0

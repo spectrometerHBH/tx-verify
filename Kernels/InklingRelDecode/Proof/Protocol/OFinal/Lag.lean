@@ -12,11 +12,11 @@ import Kernels.InklingRelDecode.Proof.Mma.Export.Count
 import Lemmas.Protocol.NotifyBlocker
 import Lemmas.Protocol.UnitReachBlocker
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.OFinal
 open PTX PTX.Flow PTX.Sched PTX.MbarRing
 
-def Waiting (L : Launch) (m : Mem0) (X : Execution) (c g : Nat) :=
+@[expose] def Waiting (L : Launch) (m : Mem0) (X : Execution) (c g : Nat) :=
   ∃ sc, NextEv L kernel Assumptions.all m X g ⟨2565,.wait (obj L c) 0 false true sc⟩
 
 private theorem short {Q L m X c} (hp : Pre Q L m)

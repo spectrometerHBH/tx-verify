@@ -14,13 +14,13 @@ import Lemmas.Flow.TcDataKind
 import Lemmas.Flow.Next
 import Lemmas.Flow.NotTensor
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow PTX.Tmem.Pair
 
 /-- The positions of the program's `tcgen05.ld`, `tcgen05.st` and their waits: the Softmax
 loop's eight and the epilogue's two. -/
-def dataPcs : List Nat := [1265,1298,2260,2261,2328,2329,1009,1010,2607,2608]
+@[expose] def dataPcs : List Nat := [1265,1298,2260,2261,2328,2329,1009,1010,2607,2608]
 
 private theorem hooks : dataPcs.all (fun p => !Assumptions.all.any (·.tcLdWait p) &&
     !Assumptions.all.any (·.tcStWaitLd p)) = true := by decide +kernel
@@ -71,7 +71,7 @@ theorem tcColl_event {L m X i e} (hX : Consistent L kernel Assumptions.all m X)
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 /-! # The counts of the data positions before a `tcgen05` event
 
@@ -83,7 +83,7 @@ epilogue's loads. Startup events have no earlier data event. -/
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 
-def tcVec (pc i R e : Nat) : List Nat :=
+@[expose] def tcVec (pc i R e : Nat) : List Nat :=
   if pc = 1265 then [i,i,R,R,R,R,i,i,0,0]
   else if pc = 1298 then [i+1,i,R,R,R,R,i,i,0,0]
   else if pc = 2260 then [i+1,i+1,R,R,R,R,i,i,0,0]
@@ -98,7 +98,7 @@ def tcVec (pc i R e : Nat) : List Nat :=
   else [0,0,0,0,0,0,0,0,0,0]
 
 /-- The positions of the collective `tcgen05` events that have earlier data events. -/
-def tcVecPcs : List Nat := dataPcs ++ [2851]
+@[expose] def tcVecPcs : List Nat := dataPcs ++ [2851]
 
 theorem tcVec_off {pc i R e : Nat} (h : pc ∉ tcVecPcs) :
     tcVec pc i R e = [0,0,0,0,0,0,0,0,0,0] := by
@@ -109,23 +109,23 @@ theorem tcVec_off {pc i R e : Nat} (h : pc ∉ tcVecPcs) :
   simp only [h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,↓reduceIte]
 
 /-- The loop's collective positions. -/
-def loopTcPcs : List Nat := [1265,1298,2260,2261,2328,2329,1009,1010]
+@[expose] def loopTcPcs : List Nat := [1265,1298,2260,2261,2328,2329,1009,1010]
 
 /-- The mandatory rendezvous passed before a Tensor Memory collective of the loop, beyond four per
 earlier round and less the two the first round omits: the score load sits before the round's first
 one (after both omitted ones in round zero), the accumulator load and store before the third, the
 probability store before the last. -/
-def softPos (pc i : Nat) : Nat :=
+@[expose] def softPos (pc i : Nat) : Nat :=
   if pc = 1265 then (if i = 0 then 2 else 0) else if pc = 1009 then 3 else 2
 
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow
 
-def preloadPcs : List Nat := [211,217,226,231,253,259,268,273,295,301,310,315]
+@[expose] def preloadPcs : List Nat := [211,217,226,231,253,259,268,273,295,301,310,315]
 
 private def workerPcs : List Nat := [2389,2391,2394,2396,2404,2406,2410,2412]
 
@@ -147,45 +147,45 @@ theorem tensor_issue_site {L m X g k pc addr sp}
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 
 /-- The program counter of the `j`-th QK issue of the MMA warp. -/
-def qkIssue (j : Fin 8) : Nat := [2483,2486,2488,2490,2492,2494,2496,2498].getD j.val 0
+@[expose] def qkIssue (j : Fin 8) : Nat := [2483,2486,2488,2490,2492,2494,2496,2498].getD j.val 0
 
 /-- The program counter of the `j`-th PV issue of the MMA warp. -/
-def pvIssue (j : Fin 8) : Nat := [2530,2533,2535,2537,2539,2541,2543,2545].getD j.val 0
+@[expose] def pvIssue (j : Fin 8) : Nat := [2530,2533,2535,2537,2539,2541,2543,2545].getD j.val 0
 
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX
 
 open PTX.Flow
 
-def resPcs : List Nat := [11, 15, 2851, 2854]
+@[expose] def resPcs : List Nat := [11, 15, 2851, 2854]
 
 /-- **The kernel's paired Tensor Memory instructions are at four positions.** -/
 theorem kernel_res_pcs : OpPcsFast kernel.code tmemOp resPcs = true := by decide +kernel
 
 /-- A `ret` or `exit` instruction. -/
-def isRet : Op → Bool
+@[expose] def isRet : Op → Bool
   | .ret => true
   | .exit => true
   | _ => false
 
 /-- The position of the kernel's return. -/
-def retPcs : List Nat := [2855]
+@[expose] def retPcs : List Nat := [2855]
 
 /-- **The kernel's only return is at pc 2855.** -/
 theorem kernel_ret_pcs : OpPcsFast kernel.code isRet retPcs = true := by decide +kernel
 
 /-- The positions of both lists. -/
-def specialPcs : List Nat := resPcs ++ retPcs
+@[expose] def specialPcs : List Nat := resPcs ++ retPcs
 
 /-- A resource event's instruction is at a position of `resPcs`. -/
 theorem res_pc' {g : Nat} {t : TState} {pc : Nat} {ins : Instr} {e : Event} {o : Option TState}

@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Machine
 
-@[expose] public section
+public section
 
 /-! # Where the round's sites sit in the control machine's successor
 
@@ -16,7 +16,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Data
 open PTX PTX.Proof PTX.Flow Control
 
 /-- The sites before the loop. -/
-def early : Site → Bool
+@[expose] def early : Site → Bool
   | .setMaxReg | .bar0 | .pre _ => true
   | _ => false
 

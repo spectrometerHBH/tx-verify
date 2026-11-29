@@ -19,7 +19,7 @@ import Lemmas.Tcgen05.TcProgramOrder
 import Lemmas.Tcgen05.TcMmaSource
 import Lemmas.Tcgen05.TcFence
 
-@[expose] public section
+public section
 
 /-! # The source of a PV step's accumulator
 
@@ -32,11 +32,11 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Values
 open PTX PTX.TcMma PTX.Kernels.InklingRelDecode.Proof Tmem
 
 /-- Lane `g` issued PV step `j` at its position `k`. -/
-def PvAt (X : Execution) (g k : Nat) (j : Fin 8) : Prop :=
+@[expose] def PvAt (X : Execution) (g k : Nat) (j : Fin 8) : Prop :=
   ∃ d s acc mask, X.get (g, k) = some ⟨Lib.pvIssue j, .tc (.mma d s acc mask)⟩
 
 /-- The key of a PV step: its ordinal and its index. -/
-def pvKey (X : Execution) (g k : Nat) (j : Fin 8) : Nat :=
+@[expose] def pvKey (X : Execution) (g k : Nat) (j : Fin 8) : Nat :=
   8 * pollRound 2510 ((X.tr g).take k) + j.val
 
 variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution}
@@ -97,7 +97,7 @@ theorem pv_between (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m 
   exact pv_unique hp hX hf words hs hc (by omega)
 
 /-- The rescale store `st` of round `r` writes `cell`. -/
-def RescaleAt (L : Launch) (X : Execution) (st : EvId) (r : Nat) (cell : Cell) : Prop :=
+@[expose] def RescaleAt (L : Launch) (X : Execution) (st : EvId) (r : Nat) (cell : Cell) : Prop :=
   ∃ a vals sh jj, X.get st = some ⟨2328, .tc (.st a vals sh)⟩ ∧ jj < vals.length ∧
     cell = tcDataCell L st.1 sh a jj ∧ pollRound 1257 ((X.tr st.1).take st.2) = r + 1
 

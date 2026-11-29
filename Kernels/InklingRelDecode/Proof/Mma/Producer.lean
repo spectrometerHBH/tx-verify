@@ -6,22 +6,22 @@ public import Kernels.InklingRelDecode.Proof.Mma.Commit
 public import Kernels.InklingRelDecode.Proof.Mma.Ref
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow
 
 inductive LoopIssue where | score | empty | done
 
-def LoopIssue.commit : LoopIssue → CommitSite
+@[expose] def LoopIssue.commit : LoopIssue → CommitSite
   | .score => .qk | .empty => .empty | .done => .done
 
-def LoopIssue.iter (op : LoopIssue) (r : Nat) := match op with
+@[expose] def LoopIssue.iter (op : LoopIssue) (r : Nat) := match op with
   | .score => r | .empty | .done => r+1
 
-def LoopIssue.slot (op : LoopIssue) (r : Nat) :=
+@[expose] def LoopIssue.slot (op : LoopIssue) (r : Nat) :=
   slotTime (op.iter r)+op.commit.site.position
 
-def LoopIssue.before (op : LoopIssue) (r : Nat) (d : D) :=
+@[expose] def LoopIssue.before (op : LoopIssue) (r : Nat) (d : D) :=
   match d.site with
   | .setMaxReg | .ldNum | .bar0 => True
   | .finBar | .finElect | .finCommit | .bar1 | .setMaxRegInc | .dispatch | .qkSkip | .pvSkip =>

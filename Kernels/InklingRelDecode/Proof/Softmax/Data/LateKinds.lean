@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 public import Lemmas.Flow.OutKinds
 public import Lemmas.Flow.OutPre
 
-@[expose] public section
+public section
 
 /-! # What the kinds of a run say at the pack inside it
 
@@ -36,13 +36,13 @@ theorem kFns_take : ∀ {items : List XItem}, kFns items → ∀ j, kFns (items.
     | succ j => exact ⟨h.1, kFns_take h.2 j⟩
 
 /-- A source of kind at most `ni`, written by the run before the pack or read from the start. -/
-def srcOk (K : Nat → Kd) (dom ws : List Nat) : Opnd → Bool
+@[expose] def srcOk (K : Nat → Kd) (dom ws : List Nat) : Opnd → Bool
   | .reg a => (ws.contains a || dom.contains a) &&
     match K a with | .s k => k.le .ni | _ => false
   | _ => false
 
 /-- **The packs of a run read numbers**: at each pc of the run that is a pack, the sources. -/
-def packSites (K : Nat → Kd) (items : List XItem) (dom : List Nat) (s0 : Nat) : Bool :=
+@[expose] def packSites (K : Nat → Kd) (items : List XItem) (dom : List Nat) (s0 : Nat) : Bool :=
   (List.range items.length).all fun j =>
     match kernel.code[s0 + j]? with
     | some ⟨_, .cvt c⟩ => !packOp (.cvt c) ||

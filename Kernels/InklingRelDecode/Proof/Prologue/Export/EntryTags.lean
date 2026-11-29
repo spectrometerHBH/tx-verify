@@ -23,10 +23,10 @@ import Lemmas.Flow.StepForQRun
 import Lemmas.Flow.ReachFrame
 import Lemmas.Flow.Determinism
 import Lemmas.Flow.BarSyncNone
-import Kernels.InklingRelDecode.Flow.Code.Part008
 import Lemmas.Kernel.NoUbStrictQLane
 import Lemmas.Kernel.FrameU
 import Lemmas.Execution.EventFrameSource
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 
 public section
 
@@ -133,7 +133,7 @@ theorem entry_tags (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m 
       have hu574 : u.pc = 574 := by
         obtain ⟨ins2, hc2, -, hf2⟩ := EventFrame.estep_event_source hes
         have h1 : t1'.pc = 573 := by rw [← EventFrame.estep_source_pc hes]; exact h573
-        rw [h1, Flow.code_573] at hc2
+        rw [h1, (show kernel.code[573]? = _ from Flow.code_573)] at hc2
         obtain rfl := Option.some.inj hc2
         have := fires_barSync_next hf2
         rw [this]

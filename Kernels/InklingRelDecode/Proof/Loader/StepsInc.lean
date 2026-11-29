@@ -3,10 +3,10 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Loader.Inputs
 public import Kernels.InklingRelDecode.Proof.Lib.RawArith
-import Kernels.InklingRelDecode.Gen.StepLoader
 import Lemmas.Flow.Step.SiteCases
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow PTX.Proof Arith32
@@ -15,7 +15,7 @@ noncomputable section
 
 /-- A successful pointer increment still has pointer kind. The subsequent integer
 comparison faults on it. -/
-def incValue (v : Value) : Value :=
+@[expose] def incValue (v : Value) : Value :=
   match v with
   | .ptr _ gen space off => .ptr 32 gen space (BitVec.ofInt 64 ((off.toNat : Int) + 1))
   | _ => .bits 32 (r32 (bits v + 1))

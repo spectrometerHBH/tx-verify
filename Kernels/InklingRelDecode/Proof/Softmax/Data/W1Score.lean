@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.MaskFin
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpVal6
 
-@[expose] public section
+public section
 
 /-! # The scores the first window leaves, exactly
 
@@ -20,10 +20,10 @@ set_option maxRecDepth 100000
 noncomputable section
 
 /-- The column a score register holds. -/
-def colOfSrc (r : Nat) : Nat := ((List.range 64).map srcTab).idxOf r
+@[expose] def colOfSrc (r : Nat) : Nat := ((List.range 64).map srcTab).idxOf r
 
 /-- The exact score of a column on the path the predicates choose. -/
-def w1Score (V : Nat → Value) (S β : Nat → ℝ) (isc : ℝ) (cO b P : ℤ) (c : Nat) : EReal :=
+@[expose] def w1Score (V : Nat → Value) (S β : Nat → ℝ) (isc : ℝ) (cO b P : ℤ) (c : Nat) : EReal :=
   if pick96 V = true then ((S c : ℝ) : EReal)
   else if pick97 V = true then ((biased S β isc c : ℝ) : EReal)
   else if vis cO b P c then ((biased S β isc c : ℝ) : EReal) else ⊥

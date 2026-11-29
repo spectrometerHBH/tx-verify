@@ -3,11 +3,11 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Control.Machine
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax
 open Control
 
-def needsPrevious : Site → Bool
+@[expose] def needsPrevious : Site → Bool
   | .waitO | .bar22 | .shfl7 | .shfl8 | .shfl9 | .shfl10 | .store10 | .bar23 | .ldL
   | .shfl11 | .shfl12 | .ldO | .waitLdO | .bar24 | .stO | .waitStO => true
   | _ => false

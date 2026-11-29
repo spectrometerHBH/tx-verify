@@ -3,15 +3,15 @@
 module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Arrive
 public import Lemmas.Flow.SegQFBraB
-import Kernels.InklingRelDecode.Gen.TypedLateLane02
-import Kernels.InklingRelDecode.Gen.TypedLateLane03
-import Kernels.InklingRelDecode.Gen.TypedLateLane04
-import Kernels.InklingRelDecode.Gen.TypedLate02
-import Kernels.InklingRelDecode.Gen.TypedLate03
-import Kernels.InklingRelDecode.Gen.TypedLate04
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane02
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane03
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane04
+import Kernels.InklingRelDecode.Proof.Ref.TypedLate02
+import Kernels.InklingRelDecode.Proof.Ref.TypedLate03
+import Kernels.InklingRelDecode.Proof.Ref.TypedLate04
 import Lemmas.Flow.DataElems
-import Kernels.InklingRelDecode.Flow.Code.Part034
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 public section
 /-! # The strict step of the wait for the score tile: pcs 1299 to 1838
 

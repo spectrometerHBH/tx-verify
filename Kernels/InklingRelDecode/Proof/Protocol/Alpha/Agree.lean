@@ -6,9 +6,8 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchButterfly
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.AlphaOperand
 import Kernels.InklingRelDecode.Proof.Softmax.Export.ShufflePartner
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
-import Kernels.InklingRelDecode.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The first stage of the minimum butterfly agrees between the two halves of a warp
 

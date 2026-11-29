@@ -9,12 +9,12 @@ public import Kernels.InklingRelDecode.Proof.Common.WorkerCall
 import Lemmas.Flow.GlueStep
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Frame PTX.Flow
 
 /-- No MMA step has been issued: the ledger counts none at the QK and the PV pcs. -/
-def QkZero (n : Cls → Nat) : Prop :=
+@[expose] def QkZero (n : Cls → Nat) : Prop :=
   ∀ j : Fin 8, n (.atPc (Mma.qkPc j)) = 0 ∧ n (.atPc (Mma.pvPc j)) = 0
 
 private def mmaLocal {Q L g} (I : Mma.D → (Cls → Nat) → Prop) : (thread Q L g).D → Prop

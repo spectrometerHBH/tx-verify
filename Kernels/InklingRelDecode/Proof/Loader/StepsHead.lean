@@ -3,10 +3,10 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Loader.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.RawArith
-import Kernels.InklingRelDecode.Gen.StepLoader
 import Lemmas.Flow.Step.SiteCases
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow PTX.Proof Arith32

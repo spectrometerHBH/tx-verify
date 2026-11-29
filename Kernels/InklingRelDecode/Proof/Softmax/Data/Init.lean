@@ -5,9 +5,9 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Phase
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Cross
 import Kernels.InklingRelDecode.Proof.Lib.Segments
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 
-@[expose] public section
+public section
 
 /-! # The first facts of the softmax: the scale word and the running maximum
 
@@ -41,14 +41,14 @@ theorem init_at : OAt kernel Assumptions.all L g 945 [.base (.movImm 1914 428657
     fun s hs => move_none (L := L) (g := g) (t := s) (by omega) (by omega) (by omega) _⟩, trivial⟩
 
 /-- The positions that follow the writes of pcs 601 and 945 hold their facts. -/
-def iniKeys (pc : Nat) : List Nat :=
+@[expose] def iniKeys (pc : Nat) : List Nat :=
   if pc ≤ 601 then [525] else if pc ≤ 945 then [525, 498] else if pc ≤ 948 then [525, 498, 1914]
   else if pc ≤ 999 then [525, 498] else [525, 498, 1914]
 
-def iniSpec (pc : Nat) : Bool := decide (pc = 601 ∨ pc = 945)
+@[expose] def iniSpec (pc : Nat) : Bool := decide (pc = 601 ∨ pc = 945)
 
 /-- The values: the parameter, the scale word and `-inf`. -/
-def iniV (L : Launch) (r : Nat) : Value :=
+@[expose] def iniV (L : Launch) (r : Nat) : Value :=
   if r = 498 then scaleW L else if r = 1914 then b32 4286578688 else scaleVal L
 
 /-- The scale word as one step. -/
@@ -180,7 +180,7 @@ theorem data_bar0 {d : D} (hs : d.c.site = .bar0) : DataStep (code e L g) (dF L)
     rfl
   intro t ev u d' ins hat hi hc' hf hn
   rw [pc] at hc' hf
-  rw [Flow.code_bar_19] at hc'
+  rw [(show kernel.code[575]? = _ from Flow.code_bar_19)] at hc'
   obtain rfl := Option.some.inj hc'
   obtain rfl := Option.some.inj hf.2
   have hn' := hn
@@ -226,7 +226,7 @@ theorem data_pre63 {d : D} (hs : d.c.site = .pre 63) : DataStep (code e L g) (dF
   intro t ev u d' ins hat hi hc' hf hn
   rw [pc] at hc' hf
   have hc0 := hc'
-  rw [Flow.code_806] at hc'
+  rw [(show kernel.code[806]? = _ from Flow.code_806)] at hc'
   obtain rfl := Option.some.inj hc'
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load (a := _) rfl rfl hf
   have hn' := hn

@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.Havoc
 public import Lemmas.Flow.SegQCtlV
 public import Lemmas.Flow.Scalars
 
-@[expose] public section
+public section
 
 /-! # The strict spans of the prologue: the form of the facts and the closing tactic
 
@@ -21,13 +21,13 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.Havoc PTX.Flow.Tagged Control Arith32
 
 /-- The value machine's facts of a state, in the form the tactics read. -/
-noncomputable def dFacts (Q : Params) (L : Launch) (g : Nat) (w : Value) (d : Data.D) :
+@[expose] noncomputable def dFacts (Q : Params) (L : Launch) (g : Nat) (w : Value) (d : Data.D) :
     List (Nat × Value) :=
   Data.dF Q L g d ++ facts Q L g w d.c d.c.site.pc
 
 /-- The facts of a state's data and the control table at a program counter `pc` (a cut inside a
 span). -/
-noncomputable def dFactsAt (Q : Params) (L : Launch) (g : Nat) (w : Value) (d : Data.D)
+@[expose] noncomputable def dFactsAt (Q : Params) (L : Launch) (g : Nat) (w : Value) (d : Data.D)
     (pc : Nat) : List (Nat × Value) :=
   Data.dF Q L g d ++ facts Q L g w d.c pc
 

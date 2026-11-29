@@ -3,20 +3,20 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Control.Machine
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.QueryAddr
-import Kernels.InklingRelDecode.Flow.Code.Part008
 import Lemmas.Flow.EventCont
 import Lemmas.Flow.CtlStepsU
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof
 
 set_option maxRecDepth 100000
 
-def srcs (i : Fin 8) : List Opnd :=
+@[expose] def srcs (i : Fin 8) : List Opnd :=
   [.reg (747+5*i.val),.reg (748+5*i.val),.reg (749+5*i.val),.reg (750+5*i.val)]
-def storeOp (i : Fin 8) : Op := .mem
+@[expose] def storeOp (i : Fin 8) : Op := .mem
   {kind := .store,space := some (.shared .cta),sem := .weak,elem := .int .b 32,vec := 4,
    addr := ⟨.reg (746+5*i.val) 32,0⟩,srcs := srcs i}
 

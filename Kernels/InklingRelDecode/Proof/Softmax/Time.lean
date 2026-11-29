@@ -4,11 +4,11 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Measure
 public import Kernels.InklingRelDecode.Proof.Lib.Slots
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax
 open PTX PTX.Flow Control
 
-def time (d : D) : Nat :=
+@[expose] def time (d : D) : Nat :=
   match d.site with
   | .setMaxReg => Lib.Slots.enter | .bar0 => Lib.Slots.reuse | .pre j => 293+4*j.val
   | .epilogue => Lib.Slots.finish

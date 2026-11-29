@@ -9,13 +9,13 @@ public import Lemmas.Protocol.UnitNotify
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX PTX.Flow PTX.MbarRow MbarRow
 
 open Classical in
 /-- The warp's elected issuer, defaulting to lane zero before an election. -/
-noncomputable def leader (L : Launch) (X : Execution) (c w : Nat) : Nat :=
+@[expose] noncomputable def leader (L : Launch) (X : Execution) (c w : Nat) : Nat :=
   if h : ∃ g, g < L.threads ∧ g / L.block = c ∧ g % L.block / 32 = w ∧
       Elected (X.tr g) (laneOf L g) then h.choose else c * L.block + 32*w
 
@@ -33,7 +33,7 @@ theorem leader_eq {L m X g} (hX : Consistent L kernel Assumptions.all m X)
     exact False.elim (hn ⟨g,hg,rfl,rfl,won⟩)
 
 /-- W, MMA election row: executing the guarded empty commit requires a winning election. -/
-def WonCommit (L : Launch) (X : Execution) : Prop :=
+@[expose] def WonCommit (L : Launch) (X : Execution) : Prop :=
   ∀ {g k sp}, X.get (g,k) = some ⟨2546,.tc (.commit sp)⟩ → Elected (X.tr g) (laneOf L g)
 
 theorem wonCommit {Q L m X} (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m X)

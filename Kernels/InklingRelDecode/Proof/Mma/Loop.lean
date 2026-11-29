@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Mma.Branches
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow PTX.Proof
 

@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Pair
 
-@[expose] public section
+public section
 
 /-! # The first window's maximum on exact scores
 
@@ -27,13 +27,13 @@ theorem ev_max2 {d a b : Value} {x y : EReal} (ha : Ev a x) (hb : Ev b y) :
   exact ⟨rfl, ne_top_max ha.2 hb.2⟩
 
 /-- The pairs the maximum reads: the exact words of `xs`. -/
-def PairsEv (W : Nat → Value) (xs : Nat → EReal) : Prop :=
+@[expose] def PairsEv (W : Nat → Value) (xs : Nat → EReal) : Prop :=
   ∀ r, 2447 ≤ r → r < 2479 → PE (W r) (xs (2 * (r - 2447))) (xs (2 * (r - 2447) + 1))
 
 theorem ev_of_eq {v : Value} {x y : EReal} (h : Ev v x) (e : x = y) : Ev v y := e ▸ h
 
 /-- The maximum of the first `n` scores. -/
-def maxOf (xs : Nat → EReal) (n : Nat) : EReal := (Finset.range n).sup xs
+@[expose] def maxOf (xs : Nat → EReal) (n : Nat) : EReal := (Finset.range n).sup xs
 
 theorem leaf1 {W : Nat → Value} {xs : Nat → EReal} (h : PairsEv W xs) {r : Nat}
     (h1 : 2447 ≤ r) (h2 : r < 2479) :

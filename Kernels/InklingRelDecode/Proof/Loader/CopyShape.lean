@@ -2,8 +2,8 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Loader.Shape
-import Kernels.InklingRelDecode.Gen.StepLoader
 import Lemmas.Flow.TensorLoadFacts
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader

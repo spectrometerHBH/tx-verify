@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Max
 
 
-@[expose] public section
+public section
 
 /-! # 32-bit integer words and the predicate select
 
@@ -20,7 +20,7 @@ set_option maxRecDepth 100000
 noncomputable section
 
 /-- The 32-bit word of an integer. -/
-def w32 (z : ℤ) : Value := .bits 32 (truncBits 32 (BitVec.ofInt 64 z))
+@[expose] def w32 (z : ℤ) : Value := .bits 32 (truncBits 32 (BitVec.ofInt 64 z))
 
 theorem toNat_w (z : ℤ) : (truncBits 32 (BitVec.ofInt 64 z)).toNat = (z % 2 ^ 32).toNat := by
   unfold truncBits
@@ -126,7 +126,7 @@ theorem sub_w {d a b : Nat} (hab : b ≠ a) (x y : ℤ) (v : Value) :
   rw [okVal_ok e]
 
 /-- The signed value of the 32-bit word of an integer. -/
-def sg (z : ℤ) : ℤ := toSigned 32 (truncBits 32 (BitVec.ofInt 64 z))
+@[expose] def sg (z : ℤ) : ℤ := toSigned 32 (truncBits 32 (BitVec.ofInt 64 z))
 
 theorem sg_eq {z : ℤ} (h1 : -2 ^ 31 ≤ z) (h2 : z < 2 ^ 31) : sg z = z := toSigned_w h1 h2
 

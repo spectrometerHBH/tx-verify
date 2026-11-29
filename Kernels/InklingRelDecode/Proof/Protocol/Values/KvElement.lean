@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
 import Lemmas.Tcgen05.MmaBytePair
 import Lemmas.Tcgen05.TcMmaF16Sum
 
-@[expose] public section
+public section
 
 /-! # The B elements of an MMA are numbers
 

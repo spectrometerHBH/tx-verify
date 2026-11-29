@@ -18,11 +18,11 @@ import Lemmas.V5.Cert.StaticTc
 import Lemmas.Flow.SegPieces
 import Lemmas.Flow.ReturningPrefix
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow
 
-def pollSites : List Nat := [1257,2239,2374,2462,2510,2565]
+@[expose] def pollSites : List Nat := [1257,2239,2374,2462,2510,2565]
 
 private theorem sites : OpPcsFast kernel.code pollOp pollSites = true := by decide +kernel
 
@@ -298,7 +298,7 @@ theorem count_le_tags {α : Type} {es : List α} {p : α → Bool} {n : Nat} (ta
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 /-! # The rendezvous schedule of a worker lane
 
@@ -310,9 +310,10 @@ dispatch round's sync (2338) and the final sync (2853). `workerBar w t` is the p
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 
 /-- The two rendezvous of the role of warp `w`. -/
-def workerMid (w : Nat) : List Nat :=
+@[expose] def workerMid (w : Nat) : List Nat :=
   if w < 6 then [2334, 2335] else if w = 6 then [2346, 2419] else [2424, 2554]
 
+@[expose]
 def workerBar (w t : Nat) : Nat := ([12, 14, 2338] ++ workerMid w ++ [2338, 2853]).getD t 0
 
 theorem workerBar_fixed (w : Nat) : workerBar w 0 = 12 ∧ workerBar w 1 = 14 ∧

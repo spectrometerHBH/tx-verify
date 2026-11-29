@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Loader.Machine
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow PTX.Proof
@@ -12,7 +12,7 @@ noncomputable section
 
 /-- At a poll, the 32-bit counter can wrap before reaching the limit. The distance
 in the register's arithmetic decreases even across that wrap. -/
-def iterationsLeft (i n : Value) : Nat :=
+@[expose] def iterationsLeft (i n : Value) : Nat :=
   ((bits n).toNat + 2 ^ 32 - (bits i).toNat) % 2 ^ 32
 
 theorem bits_lt (v : Value) : (bits v).toNat < 2 ^ 32 := by
@@ -35,7 +35,7 @@ theorem iterationsLeft_inc (i n : Value) (h : bits i ≠ bits n) :
   omega
 
 /-- Positions within an iteration. A failed poll is the only self edge. -/
-def Site.position : Site → Nat
+@[expose] def Site.position : Site → Nat
   | .poll => 0 | .readyBar => 1 | .arrive => 2 | .page false => 3 | .page true => 12
   | .warpBar p => 4 + 4 * p.val + p.val / 2
   | .elect p => 5 + 4 * p.val + p.val / 2
@@ -49,7 +49,7 @@ theorem position_bound (s : Site) : s.position < 21 := by
   | page b => cases b <;> decide
   | _ => decide
 
-def measure (d : D) : Nat :=
+@[expose] def measure (d : D) : Nat :=
   match d.site with
   | .dec => 22 * 2 ^ 32 + 6 | .first => 22 * 2 ^ 32 + 5
   | .second => 22 * 2 ^ 32 + 4 | .beginBar => 22 * 2 ^ 32 + 3

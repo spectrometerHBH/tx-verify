@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Ld3
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.InitElection
 public import Lemmas.Flow.SegQFam
 
-@[expose] public section
+public section
 
 /-! # The span from an election to the initialization it guards -/
 

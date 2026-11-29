@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.GenRulesE
 
-@[expose] public section
+public section
 
 /-! # The epilogue's pack of the accumulator words, for generated runs
 
@@ -18,7 +18,7 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- A pc of the epilogue's pack of the accumulator words. -/
-def epPc (pc : Nat) : Bool := decide (2609 ≤ pc ∧ pc < 2642)
+@[expose] def epPc (pc : Nat) : Bool := decide (2609 ≤ pc ∧ pc < 2642)
 
 theorem ep_emu {pc : Nat} (h : epPc pc = true) : Assumptions.emuSites.contains pc = false := by
   simp only [epPc, decide_eq_true_eq] at h

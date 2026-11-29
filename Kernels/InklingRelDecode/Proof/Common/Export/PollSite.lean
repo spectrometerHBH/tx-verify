@@ -12,7 +12,7 @@ import Kernels.InklingRelDecode.Proof.Loader.Export.Mbar
 import Kernels.InklingRelDecode.Proof.Mma.Export.Mbar
 import Kernels.InklingRelDecode.Proof.Epilogue.Export.Mbar
 
-@[expose] public section
+public section
 
 /-! # The object of a poll at one of the code's six poll sites
 
@@ -25,7 +25,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Export
 open PTX PTX.Flow MbarRow
 
 /-- The pcs of the polls. -/
-def pollSite (pc : Nat) : Prop :=
+@[expose] def pollSite (pc : Nat) : Prop :=
   pc = 1257 ∨ pc = 2239 ∨ pc = 2374 ∨ pc = 2462 ∨ pc = 2510 ∨ pc = 2565
 
 private theorem init_of (off : Nat)

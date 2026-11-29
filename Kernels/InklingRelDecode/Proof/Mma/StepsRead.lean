@@ -2,8 +2,8 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Mma.Machine
-import Kernels.InklingRelDecode.Gen.StepMma
 import Lemmas.Flow.Step.SiteCases
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 

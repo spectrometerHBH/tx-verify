@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 public import Lemmas.Kernel.Safety.StateInvU
 public import Lemmas.Flow.ElectLead
 import Kernels.InklingRelDecode.Proof.Common.Sound
-import all Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.Follow
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof

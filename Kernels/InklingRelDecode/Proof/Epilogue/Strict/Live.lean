@@ -3,9 +3,9 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Epilogue.Control.Machine
-import Kernels.InklingRelDecode.Flow.Code.Part040
 import Lemmas.Flow.NotObject
 import Lemmas.Flow.ShflKind
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 public section
 

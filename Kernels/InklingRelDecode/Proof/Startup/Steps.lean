@@ -1,6 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.InklingRelDecode.Proof.Lib.Segments
+
 public import Kernels.InklingRelDecode.Proof.Startup.Machine
 public import Lemmas.Flow.ParamObject
 public import Kernels.InklingRelDecode.Proof.Startup.Shape
@@ -12,6 +14,7 @@ import Lemmas.Flow.TmplOkSync
 import Lemmas.Flow.SharedSymOk
 import Lemmas.Flow.AllocTmpl
 import Lemmas.Flow.NoUbSites
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
 public section
 
@@ -197,7 +200,7 @@ end
 end PTX.Kernels.InklingRelDecode.Proof.Startup
 end
 
-@[expose] public section
+public section
 
 /-! # The startup's obligations
 

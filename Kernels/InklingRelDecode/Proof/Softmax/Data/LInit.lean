@@ -4,9 +4,14 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.DerivedSite
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.LKeep
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The running sum starts at zero
 
@@ -23,12 +28,13 @@ variable {e : Entry} {L : Launch} {g : Nat}
 
 /-- The positions that follow the write of pc 944 (the update's pcs 949 to 998 are not on the
 path). -/
+@[expose]
 def lIniKeys (pc : Nat) : List Nat := if 944 < pc ∧ pc ≤ 948 ∨ 1049 ≤ pc then [1915] else []
 
-def lIniSpec (pc : Nat) : Bool := decide (pc = 944)
+@[expose] def lIniSpec (pc : Nat) : Bool := decide (pc = 944)
 
 /-- The value of the running sum's register: zero. -/
-def lIniV : Nat → Value := fun _ => b32 0
+@[expose] def lIniV : Nat → Value := fun _ => b32 0
 
 theorem linit_at : OAt kernel Assumptions.all L g 944 [.base (.movImm 1915 0)] :=
   ⟨⟨by decide +kernel, Kernels.InklingRelDecode.Proof.segFree (by decide +kernel),

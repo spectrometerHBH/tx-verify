@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpVal4
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.PkTyped
 
-@[expose] public section
+public section
 
 /-! # The words of the probability store
 
@@ -20,7 +20,7 @@ set_option linter.unusedSimpArgs false
 noncomputable section
 
 /-- The word `c` of the probability store. -/
-def pWord (X : Nat → EReal) (c : Nat) : Value :=
+@[expose] def pWord (X : Nat → EReal) (c : Nat) : Value :=
   .pair (.float .bf16 (pw2 (X (1288 + 4 * c)))) (.float .bf16 (pw2 (X (1290 + 4 * c))))
 
 theorem cvtL {d : Value} {x y : ℝ} :

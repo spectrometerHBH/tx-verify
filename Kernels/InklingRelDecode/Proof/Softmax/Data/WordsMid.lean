@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Pairs
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.StartRegion
 
-@[expose] public section
+public section
 
 /-! # The bias words kept by the sites that neither load nor pack
 
@@ -22,7 +22,7 @@ noncomputable section
 variable {e : Entry} {L : Launch} {g : Nat}
 
 /-- The sites a site can be followed by. -/
-def succs : Site → List Site
+@[expose] def succs : Site → List Site
   | .setMaxReg => [.bar0]
   | .bar0 => [.pre 0, .waitS, .nxt 0, .epilogue]
   | .pre j => if h : j.val + 1 < 64 then [.pre ⟨j.val + 1, h⟩] else [.waitS, .nxt 0, .epilogue]
@@ -66,17 +66,17 @@ theorem next_mem {d : D} {ev : Event} {c' : Control.D}
     | (rcases loopSite_mem e (g % L.block) d.c.i with h | h | h <;> simp [h])
 
 /-- The region the code after a site of the round runs in. -/
-def ivsW : List (Nat × Nat) := [(949, 64), (1257, 1074), (2560, 6)]
+@[expose] def ivsW : List (Nat × Nat) := [(949, 64), (1257, 1074), (2560, 6)]
 
 /-- The checks of a site of the round: its position, the next, and what its event writes. -/
-def siteW (s : Site) : Bool :=
+@[expose] def siteW (s : Site) : Bool :=
   inIvs ivsW s.pc && inIvs ivsW (s.pc + 1) && !Assumptions.emuSites.contains s.pc &&
   (match kernel.code[s.pc]? with
     | some ins => (packK ++ nwK).all fun r => !(eventWrites ins.op).contains r
     | none => true)
 
 /-- The facts of the successors are among the site's. -/
-def subB (s : Site) : Bool :=
+@[expose] def subB (s : Site) : Bool :=
   (succs s).all fun z => (!wP z || wP s) && decide (wN z ≤ wN s) && (match z with
     | .pre _ => false | _ => true)
 

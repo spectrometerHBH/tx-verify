@@ -13,7 +13,7 @@ import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Lemmas.Tcgen05.TcFence
 import Lemmas.Tcgen05.TcMmaF16Sum
 
-@[expose] public section
+public section
 
 /-! # The values of the MMAs' results
 

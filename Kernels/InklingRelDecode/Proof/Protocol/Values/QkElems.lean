@@ -8,7 +8,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 import Kernels.InklingRelDecode.Proof.Protocol.Values.QkB
 
-@[expose] public section
+public section
 
 /-! # The B elements of the QK issues, named
 
@@ -19,14 +19,16 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Values
 open PTX
 
 /-- The step index of the QK issue at a program counter. -/
-def qkStep (pc : Nat) : Nat := [2483, 2486, 2488, 2490, 2492, 2494, 2496, 2498].idxOf pc
+@[expose] def qkStep (pc : Nat) : Nat := [2483, 2486, 2488, 2490, 2492, 2494, 2496, 2498].idxOf pc
 
 theorem qkStep_qkIssue : ∀ j : Fin 8, qkStep (Lib.qkIssue j) = j.val := by decide
 
 /-- The step of the QK issue `i`. -/
+@[expose]
 def qkStepOf (X : Execution) (i : EvId) : Nat := ((X.get i).map (fun e => qkStep e.pc)).getD 0
 
 /-- The B element of the QK issue `i` at row `row`, column `k`. -/
+@[expose]
 noncomputable def qkB (Q : Params) (L : Launch) (X : Execution) (i : EvId) (row k : Nat) : ℝ :=
   kvElem Q L (i.1 / L.block) (pollRound 2462 ((X.tr i.1).take i.2) - 1) 0 (row / 64)
     (qkStepOf X i / 4) (16 * (qkStepOf X i % 4) + k) (row % 64)

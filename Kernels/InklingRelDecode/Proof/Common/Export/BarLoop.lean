@@ -16,11 +16,11 @@ import Kernels.InklingRelDecode.Proof.Common.LaunchRounds
 import Kernels.InklingRelDecode.Proof.Common.ShuffleOrdinal
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Kernels.InklingRelDecode.Proof.Lib.RegLedger
-import all Kernels.InklingRelDecode.Proof.Common.EndTime
-import all Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.EndTime
+import Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # A data lane with no more barrier-0 events is no later than a half-CTA rendezvous
 
@@ -37,6 +37,7 @@ variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 /-- The outcome: the lane `y` at `t` is no later than the lane `g` at its event `j` of pc `pc`,
 and equal only at the site of the event with the same fixed count; or, at an optional rendezvous,
 it is past the decision of its round. -/
+@[expose]
 public def LoopLe (Q : Params) (L : Launch) (X : Execution) (g j y t pc : Nat) : Prop :=
   (timeAt (schedule Q L) X y t ≤ timeAt (schedule Q L) X g j ∧
     (timeAt (schedule Q L) X y t = timeAt (schedule Q L) X g j →

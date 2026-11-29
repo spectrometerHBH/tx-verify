@@ -7,10 +7,9 @@ import Kernels.InklingRelDecode.Proof.Lib.CopyOk
 import Kernels.InklingRelDecode.Proof.Prologue.CopyAddress
 import Kernels.InklingRelDecode.Proof.Prologue.ShapeCopy
 import Lemmas.Flow.Step.ShapeClasses
-import Kernels.InklingRelDecode.Flow.Code.Part003
-import Kernels.InklingRelDecode.Flow.Code.Part004
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 /-! # The prologue's tensor copies are not undefined behaviour
 
@@ -32,15 +31,15 @@ theorem tag_reg {d : Data.D} {t : TState} (hat : (Data.code Q L g w).AtD d t)
   exact holds_mem ((holds_append _ _ _).mp h).2 (List.mem_map.mpr ⟨τ, hτ, rfl⟩)
 
 /-- The destination register of copy `j` of block `b`. -/
-def ptcDstReg (b : Fin 3) (j : Fin 4) : Nat :=
+@[expose] def ptcDstReg (b : Fin 3) (j : Fin 4) : Nat :=
   ([[682, 685, 688, 690], [702, 705, 708, 710], [724, 727, 730, 732]].getD b.val []).getD j.val 0
 
 /-- The column tag and the row tag of copy `j` of block `b`. -/
-def ptcCol (b : Fin 3) (j : Fin 4) : Data.Tag := .col b ⟨j.val % 2, by omega⟩
-def ptcRow (b : Fin 3) (j : Fin 4) : Data.Tag := .row b ⟨j.val / 2, by omega⟩
+@[expose] def ptcCol (b : Fin 3) (j : Fin 4) : Data.Tag := .col b ⟨j.val % 2, by omega⟩
+@[expose] def ptcRow (b : Fin 3) (j : Fin 4) : Data.Tag := .row b ⟨j.val / 2, by omega⟩
 
 /-- The code at `pc` is the tensor copy with these registers. -/
-def ptcShape (pc d rc rr mb : Nat) : Bool :=
+@[expose] def ptcShape (pc d rc rr mb : Nat) : Bool :=
   match kernel.code[pc]? with
   | some ⟨_, .cpTensor false false d' 0 (.reg 1949) [.reg c, .reg r] m 0 none .tile none⟩ =>
     d' == d && c == rc && r == rr && m == mb

@@ -4,16 +4,16 @@ module
 public import Kernels.InklingRelDecode.Proof.Lib.FloatRules
 public import Kernels.InklingRelDecode.Proof.Lib.FloatPlain3
 public import Lemmas.Flow.SegQF
-public import Kernels.InklingRelDecode.Gen.TypedSoftmax
+public import Kernels.InklingRelDecode.Proof.Ref.TypedSoftmax
 import Lemmas.Flow.SegQFCtl
-import Kernels.InklingRelDecode.Gen.TypedLateLane00
-import Kernels.InklingRelDecode.Gen.TypedLateLane01
-import Kernels.InklingRelDecode.Gen.TypedLateLane02
-import Kernels.InklingRelDecode.Gen.TypedLateLane03
-import Kernels.InklingRelDecode.Gen.TypedLateLane04
-import Kernels.InklingRelDecode.Gen.TypedLateLane05
-import Kernels.InklingRelDecode.Gen.TypedLateLane06
-import Kernels.InklingRelDecode.Gen.TypedLateLane07
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane00
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane01
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane02
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane03
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane04
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane05
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane06
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane07
 import Lemmas.Flow.F32DatTag
 
 public section

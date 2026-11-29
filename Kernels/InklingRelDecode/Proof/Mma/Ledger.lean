@@ -3,17 +3,17 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Mma.Machine
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 
 /-- The number of loop blocks after the entry check. -/
-def runCount (n : Nat) : Nat := if n ≤ 2147483646 then n else 0
+@[expose] def runCount (n : Nat) : Nat := if n ≤ 2147483646 then n else 0
 
 /-- Per-channel positions in the trace of the MMA lane. -/
-def polls (d : D) : Nat × Nat :=
+@[expose] def polls (d : D) : Nat × Nat :=
   let i := d.i
   let n := d.limit
   match d.site with
@@ -26,7 +26,7 @@ def polls (d : D) : Nat × Nat :=
   | _ => (runCount n, runCount n)
 
 /-- Each successful poll leads directly to a broadcast. -/
-def broadcasts (d : D) : Nat :=
+@[expose] def broadcasts (d : D) : Nat :=
   (polls d).1 + (polls d).2 - (match d.site with | .qkShfl | .pvShfl => 1 | _ => 0)
 
 theorem wait_counts (i : Nat) (w : Value) :
@@ -54,7 +54,7 @@ private theorem polls_after (d : D) (hi : d.i < d.limit) (hn : d.limit ≤ 21474
     rw [Nat.min_eq_left hi]
 
 /-- Increment the count of a successful poll at one of the two wait PCs. -/
-def receipt (s : Site) (e : Event) : Nat × Nat :=
+@[expose] def receipt (s : Site) (e : Event) : Nat × Nat :=
   match s, e.kind with
   | .kvWait, .wait _ _ true _ _ => (1, 0)
   | .pWait, .wait _ _ true _ _ => (0, 1)

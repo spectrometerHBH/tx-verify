@@ -5,12 +5,12 @@ public import Kernels.InklingRelDecode.Proof.Loader.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.BarOne
 import Kernels.InklingRelDecode.Proof.Loader.RefNext
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX
 
 /-- Barrier-1 count relative to the start of the current dispatch round. -/
-def publicationPhase : Site → Nat
+@[expose] def publicationPhase : Site → Nat
   | .dec | .first | .second | .beginBar => 1
   | .inc | .dispatch => 3
   | _ => 2

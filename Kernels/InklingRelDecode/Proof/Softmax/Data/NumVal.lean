@@ -8,7 +8,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.SoftWords
 import Lemmas.Flow.W0Reads
 import Lemmas.Flow.Step.RuleStep
 
-@[expose] public section
+public section
 
 /-! # Words that are the exact value of an extended real
 
@@ -70,7 +70,7 @@ theorem ev_fma {fz : Bool} {d a b c : Value} {x : EReal} {y z : ℝ} (ha : Ev a 
     ne_top_add (ne_top_mul ha.2 hy) z⟩
 
 /-- `2 ^ x`, `0` for `-inf`. -/
-def pw2 (x : EReal) : ℝ := if x = ⊥ then 0 else (2 : ℝ) ^ x.toReal
+@[expose] def pw2 (x : EReal) : ℝ := if x = ⊥ then 0 else (2 : ℝ) ^ x.toReal
 
 theorem ev_ex2 {fz : Bool} {d a : Value} {x : EReal} (ha : Ev a x) :
     Ev (okVal d (ex2E fz a)) (pw2 x : ℝ) := by

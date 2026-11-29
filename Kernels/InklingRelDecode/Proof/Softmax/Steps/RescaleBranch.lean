@@ -4,9 +4,9 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Base
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Rescale
 import Kernels.InklingRelDecode.Proof.Lib.AddBase
-import Kernels.InklingRelDecode.Flow.Code.Part035
 import Lemmas.Flow.BranchU
 import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control

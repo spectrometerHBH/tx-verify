@@ -5,11 +5,9 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.SafeB
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.SafeC
 import Lemmas.Flow.NoUbSites
-import Kernels.InklingRelDecode.Flow.Code.Part008
-import Kernels.InklingRelDecode.Flow.Code.Part015
-import Kernels.InklingRelDecode.Flow.Code.Part020
-import Kernels.InklingRelDecode.Flow.Code.Part035
-import Kernels.InklingRelDecode.Flow.Code.Part036
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 

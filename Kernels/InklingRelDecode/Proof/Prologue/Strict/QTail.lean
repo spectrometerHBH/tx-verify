@@ -4,6 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.QStqStep
 public import Lemmas.Flow.IssueNextBar
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 
 public section
 

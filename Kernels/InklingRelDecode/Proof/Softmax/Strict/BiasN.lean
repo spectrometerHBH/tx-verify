@@ -5,7 +5,12 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Bias
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.BiasC
 import Kernels.InklingRelDecode.Proof.Softmax.Strict.Vals
 public import Lemmas.Flow.TypedIntG
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 public section
 /-! # The strict step of the loop's bias loads (pcs 1124 to 1250) -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict

@@ -8,12 +8,12 @@ import Kernels.InklingRelDecode.Proof.Loader.StepsBack
 import Kernels.InklingRelDecode.Proof.Loader.StepsInc
 import Kernels.InklingRelDecode.Proof.Loader.StepsLast
 import Kernels.InklingRelDecode.Proof.Loader.StepsTest
-import Kernels.InklingRelDecode.Gen.StepLoader
 import Lemmas.Flow.Step.SiteCases
 import Lemmas.Flow.Footprint
 import Lemmas.Flow.TensorIssue
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 /-! # The strict steps of the loader's entry, block-table loads and last packet. -/
 

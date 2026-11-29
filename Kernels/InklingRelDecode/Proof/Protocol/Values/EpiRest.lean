@@ -13,7 +13,7 @@ import Kernels.InklingRelDecode.Proof.Lib.StoreInject
 import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Lib.Geometry
 
-@[expose] public section
+public section
 
 /-! # The output and LSE words of the specification are stored
 
@@ -80,7 +80,7 @@ theorem pick_thread {Q : Params} {L : Launch} {m : Mem0} (hp : Pre Q L m) {r s t
   · rw [gm]; omega
 
 /-- The row state of the lane `g` at the dimension `d`. -/
-noncomputable def rowK (Q : Params) (L : Launch) (g d : Nat) : Lib.SoftFold.St :=
+@[expose] noncomputable def rowK (Q : Params) (L : Launch) (g d : Nat) : Lib.SoftFold.St :=
   kState Q (ctaZ L (g / L.block)) (ctaXc L (g / L.block)) (Lib.tokM (g % L.block))
     (ctaY L (g / L.block) * 6 + Lib.rowM (g % L.block) % 6) d
 

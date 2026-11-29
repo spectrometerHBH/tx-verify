@@ -6,14 +6,14 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Shared.RescaleInduction
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Mem
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Scratch
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow Softmax.Export
 
 /-- **The scratch stores of one warp in one round are equal**: two stores of pc 2250 by lanes of
 one warp, at one barrier-zero ordinal after the same number of optional rendezvous, write the same
 bytes (every lane stores the minimum the warp's butterfly computed). -/
-def WarpStoresEqual (L : Launch) (X : Execution) : Prop :=
+@[expose] def WarpStoresEqual (L : Launch) (X : Execution) : Prop :=
   ∀ {h u t v dst ys acc zs}, X.get (h,u)=some ⟨2250,.wr dst ys⟩ →
     X.get (t,v)=some ⟨2250,.wr acc zs⟩ → h/L.block=t/L.block → h%L.block/32=t%L.block/32 →
     h%L.block<128 → barOrdinal X h u=barOrdinal X t v →

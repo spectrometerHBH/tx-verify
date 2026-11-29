@@ -4,18 +4,17 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Base
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Rescale
 import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
-import Kernels.InklingRelDecode.Flow.Code
-import Kernels.InklingRelDecode.Flow.Code.Part035
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 
 variable {e : Entry} {L : Launch} {g i : Nat} {v : Carry}
 
 /-- The registers that hold the minimum of the carried words, and all that read them. -/
-def minRegs : List Nat := [1534,1536,1538,1540,1544]
-def wordRegs : List Nat := 1542 :: 1543 :: minRegs
+@[expose] def minRegs : List Nat := [1534,1536,1538,1540,1544]
+@[expose] def wordRegs : List Nat := 1542 :: 1543 :: minRegs
 
 theorem val_min (d : D) {r : Nat} (h : r ∈ minRegs) :
     valueOf e L g d r = Lib.minWord d.held.word d.held.peer := by

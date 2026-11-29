@@ -7,15 +7,15 @@ public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 public import Lemmas.Tmem.PairProtocol
 public import Kernels.InklingRelDecode.Proof.Lib.BarSync
-import Kernels.InklingRelDecode.Flow.Code.Part044
 import Lemmas.Flow.TmemOperands
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Epilogue
 open PTX Control
 
 /-- The epilogue enters at phase two and publishes the exit word during phase three. -/
-def publicationPhase : Site → Nat
+@[expose] def publicationPhase : Site → Nat
   | .setMax | .roleWord | .sync1 => 3
   | .sync0 | .dealloc | .exit => 4
   | _ => 2
@@ -39,7 +39,7 @@ theorem publication_next {entry L g d ev dn}
 end PTX.Kernels.InklingRelDecode.Proof.Epilogue
 end
 
-@[expose] public section
+public section
 
 /-! # The broadcast word of the epilogue
 
@@ -52,7 +52,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Epilogue
 open _root_.PTX.Kernels.InklingRelDecode.Proof.Epilogue.Control
 
 /-- The sites after the epilogue's shuffle, or that skip it. -/
-def pastShfl : Site → Bool
+@[expose] def pastShfl : Site → Bool
   | .wait | .shfl => false
   | _ => true
 
@@ -70,7 +70,7 @@ theorem held_next {e L g d ev dn} (step : Control.next e L g d ev = some (some d
 end PTX.Kernels.InklingRelDecode.Proof.Epilogue
 end
 
-@[expose] public section
+public section
 
 /-! # The `tcgen05` data events of the epilogue
 
@@ -82,23 +82,24 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Epilogue
 open _root_.PTX.Kernels.InklingRelDecode.Proof.Epilogue.Control
 
 /-- The sites after the O load. -/
-def afterLoad : Site → Bool
+@[expose] def afterLoad : Site → Bool
   | .wait | .shfl | .load => false
   | _ => true
 
 /-- The sites after the wait for the O load. -/
-def afterWaitLd : Site → Bool
+@[expose] def afterWaitLd : Site → Bool
   | .wait | .shfl | .load | .waitLd => false
   | _ => true
 
 /-- The number of events at the data position `P` before site `s`. -/
-def epiCount (skip : Bool) (s : Site) (P : Nat) : Nat :=
+@[expose] def epiCount (skip : Bool) (s : Site) (P : Nat) : Nat :=
   if skip then 0
   else if P = 2607 then (afterLoad s).toNat
   else if P = 2608 then (afterWaitLd s).toNat
   else 0
 
 /-- The load's sites are reached only when the load is not skipped. -/
+@[expose]
 def Live (e : Entry) (s : Site) : Prop := (s = .shfl ∨ s = .load ∨ s = .waitLd) → e.skip = false
 
 theorem count_next {e L g d ev dn} (P : Nat) (hP : P = 2607 ∨ P = 2608) (live : Live e d.site)
@@ -118,12 +119,12 @@ theorem count_next {e L g d ev dn} (P : Nat) (hP : P = 2607 ∨ P = 2608) (live 
 end PTX.Kernels.InklingRelDecode.Proof.Epilogue
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Epilogue
 open PTX Control
 
 /-- The epilogue enters with two requests made and makes the third at its `setMax`. -/
-def requestPhase : Site → Nat
+@[expose] def requestPhase : Site → Nat
   | .roleWord | .sync1 | .sync0 | .dealloc | .exit => 3
   | _ => 2
 

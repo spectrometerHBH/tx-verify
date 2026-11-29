@@ -3,11 +3,11 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Time
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax
 open Control
 
-def beforeArrival (r : Nat) (d : D) := d.i≤r ∧ d.site≠.epilogue
+@[expose] def beforeArrival (r : Nat) (d : D) := d.i≤r ∧ d.site≠.epilogue
 
 theorem arrival_clock {r d} (h : beforeArrival r d) : time d≤Lib.Slots.probArrival r ∧
     (time d=Lib.Slots.probArrival r → d.site=.arrive ∧ d.i=r) := by

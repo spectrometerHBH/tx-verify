@@ -8,16 +8,16 @@ public import Kernels.InklingRelDecode.Proof.Lib.Rounds
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Time
 import Kernels.InklingRelDecode.Proof.Mma.Export.Time
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Scalar
 open PTX PTX.Flow PTX.Sched MbarRow
 
-def Object.waitSlot (o : Object) (r : Nat) :=
+@[expose] def Object.waitSlot (o : Object) (r : Nat) :=
   match o with
   | .score _ => Lib.Slots.scoreWait r | .prob _ => Lib.Slots.probWait r
   | .done => Lib.Slots.doneWait (r+1)
 
-def Object.blockOf (o : Object) (j : Nat) := o.index + o.width*j
+@[expose] def Object.blockOf (o : Object) (j : Nat) := o.index + o.width*j
 
 theorem Object.block_mono (o : Object) : Monotone o.blockOf := by
   intro a b ab
@@ -45,7 +45,7 @@ theorem Object.block_visits {o : Object} {r : Nat} (eq : o=o.atRound r) :
 theorem Object.last_block {o : Object} {N j : Nat} : j<o.visits N ↔ o.blockOf j<N := by
   cases o <;> simp only [Object.visits,Object.width,Object.index,Object.blockOf] <;> omega
 
-def Waiting (L : Launch) (m : Mem0) (X : Execution) (o : Object) (c g : Nat) :=
+@[expose] def Waiting (L : Launch) (m : Mem0) (X : Execution) (o : Object) (c g : Nat) :=
   ∃ q sc, NextEv L kernel Assumptions.all m X g ⟨o.pc,.wait (o.loc L c) q false true sc⟩
 
 theorem wait_clock {Q L m X c g o} (hp : Pre Q L m) (hf : Follow Q L X)

@@ -3,11 +3,11 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Epilogue.Steps.Gate
 import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
-import Kernels.InklingRelDecode.Flow.Code.Part040
 import Lemmas.Flow.BranchU
 import Lemmas.Flow.WaitU
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Epilogue.Control
 open PTX PTX.Flow PTX.Proof
 set_option maxRecDepth 100000

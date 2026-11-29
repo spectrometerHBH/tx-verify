@@ -4,17 +4,17 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.ScratchIteration
 public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax
 open Control
 
 /-- The sites whose event is a warp shuffle. -/
-def Site.isShuffle : Site → Bool
+@[expose] def Site.isShuffle : Site → Bool
   | .shfl4 | .shfl5 | .shfl6 | .shfl7 | .shfl8 | .shfl9 | .shfl10 | .shfl11 | .shfl12 => true
   | _ => false
 
 /-- Shuffles of round `i` done before the site. -/
-def shflInRound (s : Site) (i : Nat) : Nat :=
+@[expose] def shflInRound (s : Site) (i : Nat) : Nat :=
   match s with
   | .shfl4 => 0
   | .ldS | .waitLd | .shfl5 => 1
@@ -30,7 +30,7 @@ def shflInRound (s : Site) (i : Nat) : Nat :=
   | _ => 0
 
 /-- The shuffles done since the Softmax handoff. -/
-def shflCount (d : D) : Nat := Lib.shflBase d.i+shflInRound d.site d.i
+@[expose] def shflCount (d : D) : Nat := Lib.shflBase d.i+shflInRound d.site d.i
 
 private theorem loop_in (e t i) : shflInRound (loopSite e t i) i=0 := by
   unfold loopSite

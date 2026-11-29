@@ -6,7 +6,6 @@ public import Kernels.InklingRelDecode.Proof.Common.Table
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Lemmas.Kernel.Progress.NextEv
 import Kernels.InklingRelDecode.Proof.Common.Sound
-import all Kernels.InklingRelDecode.Proof.Common.Follow
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof

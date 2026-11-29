@@ -2,11 +2,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Loader.StepsTest
-import Kernels.InklingRelDecode.Gen.StepLoader
 import Lemmas.Flow.Step.SiteCases
 import Lemmas.Flow.LandsU
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow PTX.Proof Arith32
@@ -14,7 +14,7 @@ open PTX PTX.Flow PTX.Proof Arith32
 noncomputable section
 variable {Q : Params} {L : Launch} {g : Nat} {w : Value} {rest : Nat → Value}
 
-def afterPacket (i n a b : Value) : D :=
+@[expose] def afterPacket (i n a b : Value) : D :=
   ⟨if r32 (bits i + 1) = bits n then .endBar else .poll, nextCounter i, n, a, b⟩
 
 theorem finish_last (s : Site) (i n a b : Value) :

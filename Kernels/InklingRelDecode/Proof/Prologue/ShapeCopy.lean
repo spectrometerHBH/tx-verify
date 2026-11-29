@@ -2,11 +2,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Shape
-import Kernels.InklingRelDecode.Flow.Code.Part003
-import Kernels.InklingRelDecode.Flow.Code.Part004
 import Lemmas.Flow.TensorLoadFacts
 import Lemmas.Flow.TmaTmpl
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue

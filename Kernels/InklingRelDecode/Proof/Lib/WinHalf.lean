@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Lib.PvFold
 public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 
-@[expose] public section
+public section
 
 /-! # The maximum of a block is the maximum of its two halves
 
@@ -17,12 +17,12 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX Finset SoftRow Classical
 
 /-- **The kernel's score of a key**: `-inf` if the token does not see it. -/
-noncomputable def keyX (P : Params) (r tok h k : Nat) : EReal :=
+@[expose] noncomputable def keyX (P : Params) (r tok h k : Nat) : EReal :=
   if k ≤ P.past r + tok then
     ((bias P r tok h k * (1 / P.scale) + score P r tok h k : ℝ) : EReal) else ⊥
 
 /-- The score of column `c` of the block `s + i * splits`. -/
-noncomputable def colX (P : Params) (r s tok h i c : Nat) : EReal :=
+@[expose] noncomputable def colX (P : Params) (r s tok h i c : Nat) : EReal :=
   keyX P r tok h (128 * (P.splits * i + s) + c)
 
 theorem sup_ite_bot (p : Nat → Prop) [DecidablePred p] (f : Nat → EReal) (s : Finset Nat) :
@@ -77,7 +77,7 @@ theorem blockMax_eq {P : Params} {r s tok h d i : Nat} (hs : 0 < P.splits) (hsc 
   · rfl
 
 /-- The maximum of the scores of the 64 columns of half `hf` of a block. -/
-noncomputable def halfMax (P : Params) (r s tok h i hf : Nat) : EReal :=
+@[expose] noncomputable def halfMax (P : Params) (r s tok h i hf : Nat) : EReal :=
   (range 64).sup fun c => colX P r s tok h i (64 * hf + c)
 
 theorem sup128 (F : Nat → EReal) :

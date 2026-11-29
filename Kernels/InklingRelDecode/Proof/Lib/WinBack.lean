@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Lib.WinInduct
 
-@[expose] public section
+public section
 
 /-! # A state in a window without events comes from the window's entry
 
@@ -18,11 +18,11 @@ open PTX PTX.Proof PTX.Flow
 variable {L : Launch} {g : Nat}
 
 /-- **The window holds no event.** -/
-def noEv (S : List (Nat × Nat)) : Bool :=
+@[expose] def noEv (S : List (Nat × Nat)) : Bool :=
   scanCode (fun pc ins => !inS S pc || ins.op.isLocal) kernel.code 0
 
 /-- **The event entry scan**: an event just before `S` continues at `lo`. -/
-def evEnterOk (S : List (Nat × Nat)) (lo : Nat) : Bool :=
+@[expose] def evEnterOk (S : List (Nat × Nat)) (lo : Nat) : Bool :=
   scanCode (fun pc ins => ins.op.isLocal || inS S pc || !inS S (pc + 1) || pc + 1 == lo)
     kernel.code 0
 
@@ -77,7 +77,7 @@ theorem back_entry {S lo} (hn : noEv S = true) (hb : enterOk S lo = true)
     exact ⟨w, ⟨k0, t0, hr0, h1⟩, hw, h2⟩
 
 /-- **The forward scan**: from `lo` on every local step lands at a larger position. -/
-def fwdAll (lo : Nat) : Bool :=
+@[expose] def fwdAll (lo : Nat) : Bool :=
   scanCode (fun pc ins => decide (pc < lo) || !ins.op.isLocal ||
     (succs pc ins.op).all (fun q => decide (pc < q))) kernel.code 0
 

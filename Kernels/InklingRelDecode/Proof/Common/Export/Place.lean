@@ -6,7 +6,6 @@ public import Kernels.InklingRelDecode.Proof.Iface.MbarRows
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.Occurs
 import Kernels.InklingRelDecode.Proof.Common.OccursSite
-import all Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Common.History
 import Lemmas.Flow.NotBulk
 import Lemmas.Kernel.Safety.TableU

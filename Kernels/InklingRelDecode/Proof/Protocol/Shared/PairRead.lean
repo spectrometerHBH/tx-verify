@@ -9,12 +9,12 @@ import Kernels.InklingRelDecode.Proof.Prologue.Export.Publish
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Mem
 import Lemmas.Order.ReadSame
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Proof PTX.Frame
 
 /-- A destination byte computed by an actual tensor load in this execution. -/
-def TensorByte (X : Execution) (l : Loc) : Prop :=
+@[expose] def TensorByte (X : Execution) (l : Loc) : Prop :=
   ∃ i addr sp, X.TensorIssue i addr sp ∧ ∃ x y z, TensorCopy.writeLoc sp x y z=some l
 
 /-- Outside the tensor destinations, every covering write comes from a

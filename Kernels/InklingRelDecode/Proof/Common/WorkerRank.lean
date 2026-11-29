@@ -8,11 +8,11 @@ public import Kernels.InklingRelDecode.Proof.Mma.MeasureNext
 public import Kernels.InklingRelDecode.Proof.Dispatch.Rounds
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame
 
-noncomputable def workerRank {Q L g w x} : (workerCode Q L g w x).D → Nat
+@[expose] noncomputable def workerRank {Q L g w x} : (workerCode Q L g w x).D → Nat
   | .inl d => Dispatch.measure d
   | .inr ⟨.loader _,d⟩ => 8+Loader.measure d
   | .inr ⟨.mma _,d⟩ => 8+Mma.measure d

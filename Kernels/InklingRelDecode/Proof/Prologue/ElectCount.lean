@@ -4,13 +4,13 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.RefGate
 public import Kernels.InklingRelDecode.Proof.Lib.BarSync
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open Prologue.Control
 
 /-- Elections of the prologue before the site: twelve for the mbarrier initializations, then four
 for each preloaded block, at `pel`. -/
-def electPosition (p : Nat) : Site → Nat
+@[expose] def electPosition (p : Nat) : Site → Nat
   | .sMax | .ld _ => 0
   | .el i => i.val
   | .init i => i.val+1
@@ -22,7 +22,7 @@ def electPosition (p : Nat) : Site → Nat
   | .ptc b j => 12+4*b.val+j.val+1
   | _ => 12+4*p
 
-def Site.isElect : Site → Bool
+@[expose] def Site.isElect : Site → Bool
   | .el _ | .pel .. => true
   | _ => false
 

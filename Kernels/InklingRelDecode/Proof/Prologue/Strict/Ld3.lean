@@ -4,8 +4,9 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Ld2
 import Kernels.InklingRelDecode.Proof.Lib.SoftLane
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 /-! # The strict step of the third request load -/
 

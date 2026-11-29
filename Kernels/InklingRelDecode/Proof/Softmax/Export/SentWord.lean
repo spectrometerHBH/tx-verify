@@ -14,7 +14,7 @@ import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Value
 import Kernels.InklingRelDecode.Proof.Softmax.Operand
 import Kernels.InklingRelDecode.Proof.Softmax.LateStep
-import Kernels.InklingRelDecode.Flow.Code.Part035
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 /-! # The word a lane sends at pc 1838 is a number or `-inf`
 

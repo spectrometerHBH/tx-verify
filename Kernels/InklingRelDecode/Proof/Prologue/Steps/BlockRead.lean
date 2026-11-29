@@ -2,21 +2,20 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Frame
-import Kernels.InklingRelDecode.Flow.Code.Part003
-import Kernels.InklingRelDecode.Flow.Code.Part004
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof
 
 set_option maxRecDepth 100000
-def lbDst (b : Fin 3) (h : Fin 2) : Nat :=
+@[expose] def lbDst (b : Fin 3) (h : Fin 2) : Nat :=
   [681,701,723][b.val]! + 6*h.val
-def lbAddr (b : Fin 3) (h : Fin 2) : Nat := 2071+2*b.val+h.val
-def lbBar (b : Fin 3) (h : Fin 2) : Site := .pb b (if h.val = 0 then 1 else 3)
+@[expose] def lbAddr (b : Fin 3) (h : Fin 2) : Nat := 2071+2*b.val+h.val
+@[expose] def lbBar (b : Fin 3) (h : Fin 2) : Site := .pb b (if h.val = 0 then 1 else 3)
 
-def lbOp (b : Fin 3) (h : Fin 2) : MemAccess :=
+@[expose] def lbOp (b : Fin 3) (h : Fin 2) : MemAccess :=
   {kind := .load,space := some .global,sem := .weak,elem := .int .b 32,
    addr := ⟨.reg (lbAddr b h) 64,0⟩,dsts := [some (lbDst b h)]}
 

@@ -6,7 +6,7 @@ public import Lemmas.Flow.PollRounds
 public import Kernels.InklingRelDecode.Proof.Lib.PvFold
 import Lemmas.Cluster.Unit
 
-@[expose] public section
+public section
 
 /-! # What a softmax lane works on
 
@@ -18,30 +18,30 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX
 
 /-- The row of the score tile of the thread `t` of a CTA. -/
-def softRow (t : Nat) : Nat := t % 16 + t / 32 % 4 * 16
+@[expose] def softRow (t : Nat) : Nat := t % 16 + t / 32 % 4 * 16
 
 /-- The key of the column `j` of the thread's half in round `i`. -/
-def laneKey (Q : Params) (L : Launch) (g i j : Nat) : Nat :=
+@[expose] def laneKey (Q : Params) (L : Launch) (g i j : Nat) : Nat :=
   128 * (Q.splits * i + (L.ctaidOf (g / L.block)).get .x) + 64 * (g % L.block / 16 % 2) + j
 
 /-- The head of the thread's row. -/
-def laneHead (L : Launch) (g : Nat) : Nat :=
+@[expose] def laneHead (L : Launch) (g : Nat) : Nat :=
   (L.ctaidOf (g / L.block)).get .y * 6 + softRow (g % L.block) % 6
 
 /-- The specification's score of the thread's row and the key of column `j` in round `i`. -/
-noncomputable def laneScore (Q : Params) (L : Launch) (g i j : Nat) : ℝ :=
+@[expose] noncomputable def laneScore (Q : Params) (L : Launch) (g i j : Nat) : ℝ :=
   score Q ((L.ctaidOf (g / L.block)).get .z) (softRow (g % L.block) / 6) (laneHead L g)
     (laneKey Q L g i j)
 
 /-- The specification's bias of the same. -/
-noncomputable def laneBias (Q : Params) (L : Launch) (g i j : Nat) : ℝ :=
+@[expose] noncomputable def laneBias (Q : Params) (L : Launch) (g i j : Nat) : ℝ :=
   bias Q ((L.ctaidOf (g / L.block)).get .z) (softRow (g % L.block) / 6) (laneHead L g)
     (laneKey Q L g i j)
 
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 /-! # What a query half is
 
@@ -51,31 +51,31 @@ the tile (token `row / 6`, head `6 y + row % 6` of the CTA's head block) and the
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 
 /-- The tile row of the group `gp` of lane `tid`. -/
-def qTileRow (tid gp : Nat) : Nat := tid / 8 % 16 + 16 * gp
+@[expose] def qTileRow (tid gp : Nat) : Nat := tid / 8 % 16 + 16 * gp
 
 /-- The query element at tile row `row` and column `d` of the CTA `c`. -/
-noncomputable def qMat (Q : Params) (L : Launch) (c row d : Nat) : ℝ :=
+@[expose] noncomputable def qMat (Q : Params) (L : Launch) (c row d : Nat) : ℝ :=
   Q.q (Q.qStart ((L.ctaidOf c).get .z) + row / 6) ((L.ctaidOf c).get .y * 6 + row % 6) d
 
 /-- The column of half `j` of lane `tid`. -/
-def qDim (tid j : Nat) : Nat := 8 * (tid % 8) + j % 16 % 8 + 64 * (j % 16 / 8)
+@[expose] def qDim (tid j : Nat) : Nat := 8 * (tid % 8) + j % 16 % 8 + 64 * (j % 16 / 8)
 
 /-- The element half `j` of thread `g` holds. -/
-noncomputable def qElem (Q : Params) (L : Launch) (g j : Nat) : ℝ :=
+@[expose] noncomputable def qElem (Q : Params) (L : Launch) (g j : Nat) : ℝ :=
   qMat Q L (g / L.block) (qTileRow (g % L.block) (j / 16)) (qDim (g % L.block) j)
 
 /-- **A row loads**: it is a row of the tile and its token is a valid token of the request. -/
-def QRowValid (Q : Params) (L : Launch) (c row : Nat) : Prop :=
+@[expose] def QRowValid (Q : Params) (L : Launch) (c row : Nat) : Prop :=
   row < 60 ∧ row / 6 < Q.qLen ((L.ctaidOf c).get .z)
 
 /-- **A row group loads.** -/
-def QValid (Q : Params) (L : Launch) (g gp : Nat) : Prop :=
+@[expose] def QValid (Q : Params) (L : Launch) (g gp : Nat) : Prop :=
   QRowValid Q L (g / L.block) (qTileRow (g % L.block) gp)
 
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 /-! # What the score loads of a lane return
 
@@ -86,7 +86,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Proof
 
 /-- **The score loads of thread `g` return the specification's scores.** -/
-def ScoreEv (Q : Params) (L : Launch) (g : Nat) (X : Execution) : Prop :=
+@[expose] def ScoreEv (Q : Params) (L : Launch) (g : Nat) (X : Execution) : Prop :=
   ∀ k a vals sh, X.get (g, k) = some ⟨1265, .tc (.ld a vals sh)⟩ →
     QRowValid Q L (g / L.block) (softRow (g % L.block)) → ∀ j < 64,
       vals[j]? = some (.float .f32 (laneScore Q L g (pollRound 1257 ((X.tr g).take k) - 1) j))
@@ -94,7 +94,7 @@ def ScoreEv (Q : Params) (L : Launch) (g : Nat) (X : Execution) : Prop :=
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 /-! # What the bias loads of a lane return
 
@@ -106,7 +106,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Proof
 
 /-- **The bias loads of thread `g` return the specification's biases.** -/
-def BiasEv (Q : Params) (L : Launch) (g : Nat) (X : Execution) : Prop :=
+@[expose] def BiasEv (Q : Params) (L : Launch) (g : Nat) (X : Execution) : Prop :=
   ∀ k pc a bs j, j < 64 → X.get (g, k) = some ⟨pc, .rd a bs⟩ →
     (pc = 680 + 2 * j → rebuild 3 bs =
       .ok (Value.float .bf16 (laneBias Q L g (pollRound 1257 ((X.tr g).take k)) j))) ∧
@@ -116,7 +116,7 @@ def BiasEv (Q : Params) (L : Launch) (g : Nat) (X : Execution) : Prop :=
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 /-! # The fold of the lane's row
 
@@ -127,12 +127,12 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX
 
 /-- The fold's state of the lane's row after `n` blocks. -/
-noncomputable def laneSt (Q : Params) (L : Launch) (g n : Nat) : Lib.SoftFold.St :=
+@[expose] noncomputable def laneSt (Q : Params) (L : Launch) (g n : Nat) : Lib.SoftFold.St :=
   Lib.SoftRow.kSt Q ((L.ctaidOf (g / L.block)).get .z) ((L.ctaidOf (g / L.block)).get .x)
     (Lib.softRow (g % L.block) / 6) (Lib.laneHead L g) 0 n
 
 /-- The lane's block of the round `n`. -/
-noncomputable def laneBlk (Q : Params) (L : Launch) (g n : Nat) : List (ℝ × ℝ) :=
+@[expose] noncomputable def laneBlk (Q : Params) (L : Launch) (g n : Nat) : List (ℝ × ℝ) :=
   Lib.SoftRow.kBlk Q ((L.ctaidOf (g / L.block)).get .z) ((L.ctaidOf (g / L.block)).get .x)
     (Lib.softRow (g % L.block) / 6) (Lib.laneHead L g) 0 n
 
@@ -145,7 +145,7 @@ theorem laneSt_zero (Q : Params) (L : Launch) (g : Nat) : (laneSt Q L g 0).m = �
 
 /-- **The probability word of column `c` of the lane's half in round `i`**: the exponential of
 the visible key's score relative to the maximum the round uses, zero for a key not seen. -/
-noncomputable def lanePw (Q : Params) (L : Launch) (g i c : Nat) : ℝ :=
+@[expose] noncomputable def lanePw (Q : Params) (L : Launch) (g i c : Nat) : ℝ :=
   if laneKey Q L g i c ≤ Q.past ((L.ctaidOf (g / L.block)).get .z) + softRow (g % L.block) / 6 then
     pExp (Q.scale * log2eF32) (mUseOf (Q.scale * log2eF32) (laneBlk Q L g i) (laneSt Q L g i))
       (laneBias Q L g i c * (1 / Q.scale) + laneScore Q L g i c, 0)
@@ -184,7 +184,7 @@ theorem coordinate_bounds {Q L m g} (hp : Pre Q L m) (hg : g<L.threads) :
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX
@@ -192,8 +192,8 @@ open PTX
 abbrev row (T : Nat) : Nat := T % 16 + T / 32 % 4 * 16
 abbrev tokOf (T : Nat) : Nat := row T * 43 / 256
 abbrev remOf (T : Nat) : Nat := row T - tokOf T * 6
-def rowM (tid : Nat) : Nat := 16 * (tid / 32 % 4) + tid % 16
-def tokM (tid : Nat) : Nat := rowM tid / 6
+@[expose] def rowM (tid : Nat) : Nat := 16 * (tid / 32 % 4) + tid % 16
+@[expose] def tokM (tid : Nat) : Nat := rowM tid / 6
 
 theorem rowM_eq (T : Nat) : row T = rowM T := by
   unfold row rowM

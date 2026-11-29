@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Lib.AlphaAt
 public import Lemmas.Flow.SegQFJ
 
-@[expose] public section
+public section
 
 /-! # What the typed float windows of the data lanes need of the assumptions
 

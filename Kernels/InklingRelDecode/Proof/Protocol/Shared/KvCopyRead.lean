@@ -11,7 +11,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.KV.Lag
 import Kernels.InklingRelDecode.Proof.Protocol.KV.CommitBudget
 import Lemmas.Protocol.SingleTmaRing.Ordered
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow Lib
 

@@ -4,16 +4,16 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Election
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.InitSpan
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.Init
-import Kernels.InklingRelDecode.Flow.Code.Part002
 import Lemmas.Flow.SegChain
 import Lemmas.Flow.SegPieces
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof
 
-def elLeader (i : Fin 12) := if i=0 then 665 else 666+i.val
+@[expose] def elLeader (i : Fin 12) := if i=0 then 665 else 666+i.val
 theorem el_fetch (i : Fin 12) : kernel.code[(Site.el i).pc]? =
     some ⟨none,.warp ⟨.elect,none,[some (elLeader i),some (41+i.val)],[],some (.imm (-1))⟩⟩ := by
   fin_cases i <;> first | exact Flow.code_130 | exact Flow.code_135 | exact Flow.code_139 |

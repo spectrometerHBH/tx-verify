@@ -4,10 +4,10 @@ module
 public import Kernels.InklingRelDecode.Proof.Loader.StepsInc
 public import Kernels.InklingRelDecode.Proof.Loader.Cursors
 public import Kernels.InklingRelDecode.Proof.Loader.StepsHead
-import Kernels.InklingRelDecode.Gen.StepLoader
 import Lemmas.Flow.Step.SiteCases
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow PTX.Proof Arith32
@@ -15,10 +15,10 @@ open PTX PTX.Flow PTX.Proof Arith32
 noncomputable section
 variable {Q : Params} {L : Launch} {g : Nat} {w : Value} {rest : Nat → Value} (i n a b : Value)
 
-def nextCounter (i : Value) : Value := .bits 32 (r32 (bits i + 1))
+@[expose] def nextCounter (i : Value) : Value := .bits 32 (r32 (bits i + 1))
 
 /-- Preserve the raw result of pointer arithmetic until the comparison checks it. -/
-def replaceCounter (val : Nat → Value) (v : Value) (r : Nat) :=
+@[expose] def replaceCounter (val : Nat → Value) (v : Value) (r : Nat) :=
   ([(1905, v)].lookup r).getD (val r)
 
 theorem counter_span (V : Nat → Value) (hi : V 1905 = i) :

@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.GenRulesP
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Machine
 
-@[expose] public section
+public section
 
 /-! # The moves of the bias words as items of a run
 
@@ -19,12 +19,12 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- `mov.u16 d, s`. -/
-def mv16Op (d s : Nat) : Op := .move ⟨.scalar, .int .u 16, [some d], [.reg s]⟩
+@[expose] def mv16Op (d s : Nat) : Op := .move ⟨.scalar, .int .u 16, [some d], [.reg s]⟩
 /-- `mov.b16 d, 0`. -/
-def mi16Op (d : Nat) : Op := .move ⟨.scalar, .int .b 16, [some d], [.imm 0]⟩
+@[expose] def mi16Op (d : Nat) : Op := .move ⟨.scalar, .int .b 16, [some d], [.imm 0]⟩
 
 /-- The outcome of a 16-bit move: the word itself. -/
-def mv16E : List Value → Exec Value
+@[expose] def mv16E : List Value → Exec Value
   | [x] => if x.bytes = 2 then .ok x else .error .typeMismatch
   | _ => .error .noRule
 

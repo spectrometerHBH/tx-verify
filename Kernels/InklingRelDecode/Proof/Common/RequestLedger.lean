@@ -11,7 +11,7 @@ import Kernels.InklingRelDecode.Proof.Dispatch.Meta
 import Kernels.InklingRelDecode.Proof.Loader.RegLedger
 import Kernels.InklingRelDecode.Proof.Mma.RegLedger
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow
 noncomputable section
@@ -55,11 +55,11 @@ theorem state_ledger {Q L g} (s : (thread Q L g).D) (ok : requestClean s) :
       cases r <;> decide
 
 /-- The role a state belongs to, by the position of its thread. -/
-def DataRole {Q L g} : (thread Q L g).D → Prop
+@[expose] def DataRole {Q L g} : (thread Q L g).D → Prop
   | (.inr ⟨.inl (.prologue _),_⟩,_) => True
   | _ => False
 
-def WorkerRole {Q L g} : (thread Q L g).D → Prop
+@[expose] def WorkerRole {Q L g} : (thread Q L g).D → Prop
   | (.inr ⟨.inl (.dispatch _ _),_⟩,_) => True
   | _ => False
 

@@ -4,16 +4,17 @@ module
 public import Kernels.InklingRelDecode.Spec
 public import Lemmas.Tensor.BoxWrite
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX
 
 noncomputable section
-def i32 (x : Nat) : Int := (BitVec.ofNat 32 x).toInt
+@[expose] def i32 (x : Nat) : Int := (BitVec.ofNat 32 x).toInt
 
 /-- The copy a K/V tensor load into the CTA's window issues: the `kv_rows` map, the box origin
 `(col, row)`, the destination and the barrier. -/
+@[expose]
 def kvCopySpec (Q : Params) (cta : Nat) (col row dst : Nat) (bar : Loc) : TensorCopy.Spec :=
   ⟨⟨1, mapKv Q.kvBase Q.slotStride Q.rows Q.kvClass, ![i32 col, i32 row], ⟨.shared, cta, dst⟩,
     none⟩, bar, false, .one⟩

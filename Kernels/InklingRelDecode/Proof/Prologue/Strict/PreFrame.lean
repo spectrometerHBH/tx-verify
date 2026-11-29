@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Elect
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.BlockPointer
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.BlockRead
 
-@[expose] public section
+public section
 
 /-! # The strict spans of a preload block: the form of the facts and the closing tactics -/
 
@@ -34,7 +34,7 @@ macro "pre_br" Dk:term "," t:term : tactic => `(tactic|
     (by decide +kernel)) (by decide +kernel) (by decide +kernel))
 
 /-- The block-table words after the load of half `h` of block `b`. -/
-def payUp (v : Data.Vals) (b : Fin 3) (h : Fin 2) (x : Value) : Data.Vals :=
+@[expose] def payUp (v : Data.Vals) (b : Fin 3) (h : Fin 2) (x : Value) : Data.Vals :=
   ⟨Function.update v.pay b (Function.update (v.pay b) h x), v.q⟩
 
 theorem mul_u32 (a b : Nat) :

@@ -3,7 +3,6 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.PreElect
 public import Kernels.InklingRelDecode.Proof.Common.Time
-import all Kernels.InklingRelDecode.Proof.Common.Time
 import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Flow.NotBulk
 import Kernels.InklingRelDecode.Proof.Common.Sound

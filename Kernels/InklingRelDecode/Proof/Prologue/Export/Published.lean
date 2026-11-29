@@ -8,10 +8,10 @@ public import Kernels.InklingRelDecode.Proof.Lib.RoleWord
 import Kernels.InklingRelDecode.Proof.Prologue.ShapePublish
 import Kernels.InklingRelDecode.Proof.Prologue.PublishTail
 import Kernels.InklingRelDecode.Proof.Common.RoleView.Prologue
-import Kernels.InklingRelDecode.Flow.Code.Part008
 import Lemmas.Flow.Final
 import Lemmas.Flow.RoleTemplates
 import Lemmas.Step.ExitLast
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Export
 open PTX PTX.Flow PTX.Proof Control

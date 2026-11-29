@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Site
 
-@[expose] public section
+public section
 
 /-! # The facts of the rescale window
 
@@ -28,7 +28,7 @@ theorem alphaVal_c (c m mx : Value) : Lib.alphaVal c m mx 498 = c := by
   rw [Lib.alphaVal, Lib.xFinal_other (by decide)]; simp [Lib.alphaIn]
 
 /-- The destination registers of the accumulator load (pc 2260). -/
-def ovRegs : List Nat := (List.range 64).map (1547 + ·)
+@[expose] def ovRegs : List Nat := (List.range 64).map (1547 + ·)
 
 theorem zip_mem (v : Vals) {vals : List Value} (hl : vals.length = 64) {r : Nat} (h1 : 1547 ≤ r)
     (h2 : r < 1611) : (r, rsV L {v with ov := vals} r) ∈ ovRegs.zip vals := by

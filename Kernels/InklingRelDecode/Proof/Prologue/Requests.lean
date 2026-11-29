@@ -5,12 +5,12 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Control.Route
 public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open PTX Control
 
 /-- The register request is the first instruction of the role. -/
-def requestPhase (s : Site) : Nat := if s = .sMax then 0 else 1
+@[expose] def requestPhase (s : Site) : Nat := if s = .sMax then 0 else 1
 
 private theorem site_hit (s : Site) : s.pc ∈ Lib.requestPcs ↔ s = .sMax ∨ s = .exit := by
   cases s <;> repeat' first | decide +kernel | (rename_i j; revert j)

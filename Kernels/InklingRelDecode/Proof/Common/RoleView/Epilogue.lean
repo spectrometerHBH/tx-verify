@@ -29,7 +29,6 @@ import Kernels.InklingRelDecode.Proof.Common.EpiPrev
 import Kernels.InklingRelDecode.Proof.Common.NextState
 import Kernels.InklingRelDecode.Proof.Common.EndTime
 import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
-import all Kernels.InklingRelDecode.Proof.Common.Time
 import Kernels.InklingRelDecode.Proof.Common.Sound
 import Lemmas.Kernel.Safety.TableU
 

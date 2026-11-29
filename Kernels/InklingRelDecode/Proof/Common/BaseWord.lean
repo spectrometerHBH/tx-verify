@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 import Lemmas.Flow.GlueStep
 import Lemmas.Flow.AllocTmpl
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Proof PTX.Flow PTX.Frame
 
@@ -26,7 +26,7 @@ private theorem startup_word {L X g k d dn ev} (base : Iface.BaseRead L X)
   all_goals cases move
   all_goals exact old
 
-def recordedZero {Q L g} : (thread Q L g).D → Prop
+@[expose] def recordedZero {Q L g} : (thread Q L g).D → Prop
   | (.inl d,_) => d.w=b32 0
   | (.inr ⟨.inl (.dispatch w _),_⟩,_) => w=b32 0
   | (.inr ⟨.inl (.prologue w),.inl _⟩,_) => w=b32 0

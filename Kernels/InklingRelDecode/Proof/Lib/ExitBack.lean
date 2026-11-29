@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Lib.WinFacts
 public import Kernels.InklingRelDecode.Proof.Lib.WinLane
 
-@[expose] public section
+public section
 
 /-! # From the last round's barrier to pc 2562
 
@@ -19,13 +19,13 @@ open PTX PTX.Proof PTX.Flow
 variable {L : Launch} {g : Nat}
 
 /-- The positions the local steps from the last round's barrier reach. -/
-def exS : List (Nat × Nat) := [(1012, 1257), (2560, 2565)]
+@[expose] def exS : List (Nat × Nat) := [(1012, 1257), (2560, 2565)]
 
 /-- The registers the exit keeps: the sum, the maximum, the scale. -/
-def exR : List Nat := [1915, 1914, 498]
+@[expose] def exR : List Nat := [1915, 1914, 498]
 
 /-- The events of the last round write none of the registers. -/
-def exEw : Bool :=
+@[expose] def exEw : Bool :=
   scanCode (fun pc ins => (pc != 1012 && pc != 1013) ||
     exR.all (fun r => !(EventFrame.eventWrites ins.op).contains r)) kernel.code 0
 
@@ -55,15 +55,15 @@ theorem exit_regs {s t0 t : TState} {e : Event}
   · simpa using h r hr
 
 /-- The positions from which a local run can reach pc 2562. -/
-def exB : List (Nat × Nat) := [(576, 948), (1013, 1050), (2560, 2562)]
+@[expose] def exB : List (Nat × Nat) := [(576, 948), (1013, 1050), (2560, 2562)]
 
 /-- **The backward scan**: a local step into the positions starts in them. -/
-def bwdOk (B : List (Nat × Nat)) : Bool :=
+@[expose] def bwdOk (B : List (Nat × Nat)) : Bool :=
   scanCode (fun pc ins => inS B pc || !((ins.guard.isSome && inS B (pc + 1)) ||
     (ins.op.isLocal && (succs pc ins.op).any (inS B)))) kernel.code 0
 
 /-- The events whose continuation is in `exB` are inside the softmax's range. -/
-def exLo : Bool :=
+@[expose] def exLo : Bool :=
   scanCode (fun pc ins => ins.op.isLocal || !(inS exB pc || inS exB (pc + 1)) ||
     (decide (574 < pc) && decide (pc < 2331))) kernel.code 0
 

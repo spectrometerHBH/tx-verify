@@ -2,10 +2,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Shuffle
-import Kernels.InklingRelDecode.Gen.StepSoftmax37
 import Lemmas.Flow.BranchU
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 

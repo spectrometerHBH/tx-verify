@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Max
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpWindow
 
-@[expose] public section
+public section
 
 /-! # The bias run on exact scores
 
@@ -40,7 +40,7 @@ theorem BiasIn.hi' {V S β isc} (h : BiasIn V S β isc) {r : Nat} (h1 : 1916 ≤
   h.hi r h1 h2
 
 /-- The score of a column after the bias. -/
-def biased (S β : Nat → ℝ) (isc : ℝ) (j : Nat) : ℝ := β j * isc + S j
+@[expose] def biased (S β : Nat → ℝ) (isc : ℝ) (j : Nat) : ℝ := β j * isc + S j
 
 theorem ev_widen {d h : Value} {b : ℝ}
     (e : readEReal .bf16 h = some (.ok (b : EReal))) :

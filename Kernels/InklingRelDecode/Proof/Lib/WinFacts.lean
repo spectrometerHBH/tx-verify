@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Lib.WinBack
 
-@[expose] public section
+public section
 
 /-! # A register fact in a window that no event enters
 
@@ -17,7 +17,7 @@ open PTX PTX.Proof PTX.Flow
 variable {L : Launch} {g : Nat}
 
 /-- **The window is entered by no event.** -/
-def evOut (S : List (Nat × Nat)) : Bool :=
+@[expose] def evOut (S : List (Nat × Nat)) : Bool :=
   scanCode (fun pc ins => ins.op.isLocal || inS S pc || !inS S (pc + 1)) kernel.code 0
 
 theorem no_event_in {S} (h : evOut S = true) {s t0 : TState} {e : Event}
@@ -48,7 +48,7 @@ theorem lane_tail {X : Execution} {c w : TState} (hc : Iface.LaneState L X g c)
   exact ⟨k, t0, hr, hrt.tail ht⟩
 
 /-- No event continues at `P`. -/
-def evLand (P : Nat) : Bool :=
+@[expose] def evLand (P : Nat) : Bool :=
   scanCode (fun pc ins => ins.op.isLocal || (pc != P && pc + 1 != P)) kernel.code 0
 
 /-- **A state of the lane at `P`, entered by no event, follows a local step** from a state at one

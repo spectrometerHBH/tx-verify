@@ -4,12 +4,12 @@ module
 public import Kernels.InklingRelDecode.Proof.Mma.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX
 
 /-- Requests relative to the start of the current dispatch round, which has made the head's. -/
-def requestPhase : Site → Nat
+@[expose] def requestPhase : Site → Nat
   | .setMaxReg => 1
   | .setMaxRegInc => 2
   | .dispatch => 3

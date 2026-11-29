@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Seq
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.NumLib
 
-@[expose] public section
+public section
 
 /-! # The first window sends a number or `-inf`
 

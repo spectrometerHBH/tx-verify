@@ -3,16 +3,16 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Iface.MbarRows.Base
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 namespace MbarRow
 open PTX PTX.Flow PTX.MbarRow
 
-def DispatchAt (L : Launch) (g pc : Nat) : Prop :=
+@[expose] def DispatchAt (L : Launch) (g pc : Nat) : Prop :=
   4 ≤ g % L.block / 32 ∧ ((2333 ≤ pc ∧ pc < 2344) ∨
     (2557 ≤ pc ∧ pc < 2560) ∨ (2853 ≤ pc ∧ pc < 2856))
 
-def dispatchSites : List PTX.MbarRow.Site :=
+@[expose] def dispatchSites : List PTX.MbarRow.Site :=
   []
 
 theorem dispatch_sites : regionOk kernel.code 2333 2344 dispatchSites = true := by
@@ -30,21 +30,21 @@ inductive DispatchUse (L : Launch) (X : Execution) (g k : Nat) (e : Event) (l : 
 
 end MbarRow
 
-def MbarRow.Dispatch (_Q : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def MbarRow.Dispatch (_Q : Params) (L : Launch) (X : Execution) : Prop :=
   Row L X (DispatchAt L) (DispatchUse L X)
 
 end PTX.Kernels.InklingRelDecode.Proof
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 namespace MbarRow
 open PTX PTX.Flow PTX.MbarRow
 
-def EpilogueAt (L : Launch) (g pc : Nat) : Prop :=
+@[expose] def EpilogueAt (L : Launch) (g pc : Nat) : Prop :=
   g % L.block / 32 < 4 ∧ ((2565 ≤ pc ∧ pc < 2853) ∨ (2855 ≤ pc ∧ pc < 2856))
 
-def epilogueSites : List PTX.MbarRow.Site :=
+@[expose] def epilogueSites : List PTX.MbarRow.Site :=
   [⟨2565, none, .wait (.reg 1760)⟩]
 
 theorem epilogue_sites : regionOk kernel.code 2565 2853 epilogueSites = true := by
@@ -60,21 +60,21 @@ inductive EpilogueUse (L : Launch) (X : Execution) (g k : Nat) (e : Event) (l : 
 
 end MbarRow
 
-def MbarRow.Epilogue (_Q : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def MbarRow.Epilogue (_Q : Params) (L : Launch) (X : Execution) : Prop :=
   Row L X (EpilogueAt L) (EpilogueUse L X)
 
 end PTX.Kernels.InklingRelDecode.Proof
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 namespace MbarRow
 open PTX PTX.Flow PTX.MbarRow
 
-def LoaderAt (L : Launch) (g pc : Nat) : Prop :=
+@[expose] def LoaderAt (L : Launch) (g pc : Nat) : Prop :=
   g % L.block / 32 = 6 ∧ (2344 ≤ pc ∧ pc < 2422)
 
-def loaderSites : List PTX.MbarRow.Site :=
+@[expose] def loaderSites : List PTX.MbarRow.Site :=
   [⟨2374, none, .wait (.reg 579)⟩,
    ⟨2378, some (20, false), .arrive (.imm 65536)⟩,
    ⟨2389, some (21, false), .issue .tile⟩,
@@ -89,7 +89,7 @@ def loaderSites : List PTX.MbarRow.Site :=
 theorem loader_sites : regionOk kernel.code 2344 2422 loaderSites = true := by
   decide +kernel
 
-def loaderRound (Q : Params) (L : Launch) (X : Execution) (g k : Nat) :=
+@[expose] def loaderRound (Q : Params) (L : Launch) (X : Execution) (g k : Nat) :=
   Iface.preloadCount Q L (g / L.block) + roundAt X g k 2374
 
 /-- The producer proves the register values selecting each object and parity
@@ -109,21 +109,21 @@ inductive LoaderUse (Q : Params) (L : Launch) (X : Execution)
 
 end MbarRow
 
-def MbarRow.Loader (Q : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def MbarRow.Loader (Q : Params) (L : Launch) (X : Execution) : Prop :=
   Row L X (LoaderAt L) (LoaderUse Q L X)
 
 end PTX.Kernels.InklingRelDecode.Proof
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 namespace MbarRow
 open PTX PTX.Flow PTX.MbarRow
 
-def MmaAt (L : Launch) (g pc : Nat) : Prop :=
+@[expose] def MmaAt (L : Launch) (g pc : Nat) : Prop :=
   g % L.block / 32 = 7 ∧ (2422 ≤ pc ∧ pc < 2557)
 
-def mmaSites : List PTX.MbarRow.Site :=
+@[expose] def mmaSites : List PTX.MbarRow.Site :=
   [⟨2462, none, .wait (.reg 545)⟩,
    ⟨2499, some (10, false), .commit⟩,
    ⟨2510, none, .wait (.reg 558)⟩,
@@ -151,21 +151,21 @@ inductive MmaUse (L : Launch) (X : Execution) (g k : Nat) (e : Event) (l : Loc) 
 
 end MbarRow
 
-def MbarRow.Mma (_Q : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def MbarRow.Mma (_Q : Params) (L : Launch) (X : Execution) : Prop :=
   Row L X (MmaAt L) (MmaUse L X)
 
 end PTX.Kernels.InklingRelDecode.Proof
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 namespace MbarRow
 open PTX PTX.Flow PTX.MbarRow
 
-def SoftmaxAt (L : Launch) (g pc : Nat) : Prop :=
+@[expose] def SoftmaxAt (L : Launch) (g pc : Nat) : Prop :=
   g % L.block / 32 < 4 ∧ ((574 ≤ pc ∧ pc < 2331) ∨ (2560 ≤ pc ∧ pc < 2565))
 
-def softmaxSites : List PTX.MbarRow.Site :=
+@[expose] def softmaxSites : List PTX.MbarRow.Site :=
   [⟨1013, some (177, false), .arrive (.imm 0)⟩,
    ⟨1257, none, .wait (.reg 875)⟩,
    ⟨2239, none, .wait (.reg 1532)⟩]
@@ -189,21 +189,21 @@ inductive SoftmaxUse (L : Launch) (X : Execution) (g k : Nat) (e : Event) (l : L
 
 end MbarRow
 
-def MbarRow.Softmax (_Q : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def MbarRow.Softmax (_Q : Params) (L : Launch) (X : Execution) : Prop :=
   Row L X (SoftmaxAt L) (SoftmaxUse L X)
 
 end PTX.Kernels.InklingRelDecode.Proof
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 namespace MbarRow
 open PTX PTX.Flow PTX.MbarRow
 
-def StartupAt (_L : Launch) (_g pc : Nat) : Prop :=
+@[expose] def StartupAt (_L : Launch) (_g pc : Nat) : Prop :=
   (pc < 27 ∨ (2331 ≤ pc ∧ pc < 2333))
 
-def startupSites : List PTX.MbarRow.Site :=
+@[expose] def startupSites : List PTX.MbarRow.Site :=
   []
 
 theorem startup_sites : regionOk kernel.code 0 27 startupSites = true := by
@@ -218,18 +218,18 @@ inductive StartupUse (L : Launch) (X : Execution) (g k : Nat) (e : Event) (l : L
 
 end MbarRow
 
-def MbarRow.Startup (_Q : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def MbarRow.Startup (_Q : Params) (L : Launch) (X : Execution) : Prop :=
   Row L X (StartupAt L) (StartupUse L X)
 
 end PTX.Kernels.InklingRelDecode.Proof
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX MbarRow
 
 /-- Every launched lane naming a barrier meets the warp and PC conditions of its role. -/
-def MbarRow.Place (_Q : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def MbarRow.Place (_Q : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k e l}, g < L.threads → X.get (g,k) = some e → Frame.MbarOf e l →
     StartupAt L g e.pc ∨
     PrologueAt L g e.pc ∨

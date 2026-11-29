@@ -4,8 +4,8 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteB
 import Kernels.InklingRelDecode.Proof.Softmax.Data.Init
 import Kernels.InklingRelDecode.Proof.Softmax.Data.Constants
-import Kernels.InklingRelDecode.Flow.Code
 import Lemmas.Flow.BarSyncNone
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 public section
 /-! The strict step of the barrier before the setup -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict

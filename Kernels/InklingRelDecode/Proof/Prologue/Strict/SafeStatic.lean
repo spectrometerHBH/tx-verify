@@ -9,7 +9,7 @@ import Lemmas.Flow.TmplOkSync
 import Lemmas.Flow.NoUbSites
 import Lemmas.Flow.UbFree
 
-@[expose] public section
+public section
 
 /-! # The prologue's static sites are not undefined behaviour
 
@@ -23,19 +23,19 @@ open PTX PTX.Proof PTX.Flow Control
 variable {L : Launch} {g : Nat} {t : TState}
 
 /-- The warp collectives with immediate operands only: the full-mask election. -/
-def staticWarp : WarpInstr → Bool
+@[expose] def staticWarp : WarpInstr → Bool
   | ⟨.elect, _, [_, some _], [], some (.imm (-1))⟩ => true
   | _ => false
 
 /-- The instructions whose event does not depend on any register. -/
-def staticOk : Op → Bool
+@[expose] def staticOk : Op → Bool
   | .barSync (.imm id) _ => decide (0 ≤ id ∧ id < 16)
   | .barSyncN (.imm id) (.imm n) _ => decide (0 ≤ id ∧ id < 16 ∧ 0 < n ∧ n < 2 ^ 31 ∧ n % 32 = 0)
   | .warp w => staticWarp w
   | op => plainOk op
 
 /-- The instruction at `pc` is static. -/
-def staticAt (pc : Nat) : Bool :=
+@[expose] def staticAt (pc : Nat) : Bool :=
   match kernel.code[pc]? with
   | some ins => staticOk ins.op
   | none => false

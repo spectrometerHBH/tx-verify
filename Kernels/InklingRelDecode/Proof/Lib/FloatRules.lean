@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Lib.Segments
 public import Lemmas.Flow.MaxCore
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Proof PTX.Flow PTX.Assumption
 variable {L : Launch} {g : Nat}

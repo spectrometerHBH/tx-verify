@@ -3,15 +3,14 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Base
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.LoopRoute
-import Kernels.InklingRelDecode.Gen.StepSoftmax
 import Kernels.InklingRelDecode.Proof.Lib.AddBase
-import Kernels.InklingRelDecode.Gen.StepSoftmax01
 import Lemmas.Flow.FloatRun
 import Lemmas.Flow.SegJump
 import Lemmas.Flow.SignedBits
 import Lemmas.Flow.BranchU
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 

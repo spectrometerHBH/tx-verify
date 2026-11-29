@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.RegionTop
 public import Lemmas.Execution.EventFrameSource
 public import Lemmas.Flow.RegionFrame
 
-@[expose] public section
+public section
 
 /-! # A local path inside a window starts at the event before it
 
@@ -21,14 +21,14 @@ open PTX PTX.Proof PTX.Flow
 variable {L : Launch} {g : Nat}
 
 /-- A jump of the instruction does not land in `[a, b]`. -/
-def jumpsAvoid (a b : Nat) (ins : Instr) : Bool :=
+@[expose] def jumpsAvoid (a b : Nat) (ins : Instr) : Bool :=
   match ins.op with
   | .bra tgt _ => decide (tgt < a ∨ b < tgt)
   | .brx _ ts _ => ts.all fun q => decide (q < a ∨ b < q)
   | _ => true
 
 /-- The window `[lo, hi)` is entered only after the event at `lo - 1`. -/
-def entryOk (lo hi : Nat) : Bool :=
+@[expose] def entryOk (lo hi : Nat) : Bool :=
   fwdWin lo hi && kernel.code.all (jumpsAvoid lo hi) && Assumptions.emuSites.all (lo ≤ ·) &&
     match kernel.code[lo - 1]? with
     | some ins => ins.guard.isNone && !ins.op.isLocal

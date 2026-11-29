@@ -2,15 +2,14 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Frame
-import Kernels.InklingRelDecode.Flow.Code.Part003
-import Kernels.InklingRelDecode.Flow.Code.Part004
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof
 
-def pshDest (b : Fin 3) := [693,714,736][b.val]!
+@[expose] def pshDest (b : Fin 3) := [693,714,736][b.val]!
 theorem psh_fetch (b : Fin 3) : kernel.code[(Site.psh b).pc]? =
     some ⟨none,.warp ⟨.shfl .idx,some (.int .b 32),[some (pshDest b)],
       [.reg 464,.imm 0,.imm 31],some (.imm (-1))⟩⟩ := by

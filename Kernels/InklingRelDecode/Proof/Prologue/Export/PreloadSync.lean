@@ -8,11 +8,11 @@ public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 import Kernels.InklingRelDecode.Proof.Common.RoleView.Prologue
 import Kernels.InklingRelDecode.Proof.Prologue.BarrierCrossing
 import Kernels.InklingRelDecode.Proof.Prologue.FenceCrossing
-import Kernels.InklingRelDecode.Flow.Code.Part002
 import Lemmas.Flow.TmemOperands
 import Lemmas.Flow.RoleTemplates
 import Lemmas.Flow.NthEv
 import Lemmas.Kernel.Safety.TableU
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Export
 open PTX PTX.Flow PTX.Frame Control

@@ -3,11 +3,16 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Cross
-public import Kernels.InklingRelDecode.Gen.SoftmaxEntry
+public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxEntry
 public import Lemmas.Flow.PhaseTableJump
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The constants the softmax's setup code derives from the launch
 
@@ -29,41 +34,41 @@ variable {e : Entry} {L : Launch} {g : Nat}
 
 /-- The facts before the first run: the thread index, the query length, the words past and the
 scale parameter (registers 462, 481, 482 and 525). -/
-def G0 (e : Entry) (L : Launch) (g : Nat) : List (Nat × Value) :=
+@[expose] def G0 (e : Entry) (L : Launch) (g : Nat) : List (Nat × Value) :=
   [(462, b32 (g % L.block)), (481, b32 e.qlen), (482, e.prior), (525, scaleVal L)]
 
-def G1 (e : Entry) (L : Launch) (g : Nat) : List (Nat × Value) :=
+@[expose] def G1 (e : Entry) (L : Launch) (g : Nat) : List (Nat × Value) :=
   Gen.en_facts1 (lookupD (G0 e L g)) ++ G0 e L g
 
-def G2 (e : Entry) (L : Launch) (g : Nat) : List (Nat × Value) :=
+@[expose] def G2 (e : Entry) (L : Launch) (g : Nat) : List (Nat × Value) :=
   Gen.dv_facts1 (lookupD (G1 e L g)) ++ G1 e L g
 
-def G3 (e : Entry) (L : Launch) (g : Nat) : List (Nat × Value) :=
+@[expose] def G3 (e : Entry) (L : Launch) (g : Nat) : List (Nat × Value) :=
   Gen.e8_facts1 (lookupD (G2 e L g)) ++ G2 e L g
 
-def G4 (e : Entry) (L : Launch) (g : Nat) : List (Nat × Value) :=
+@[expose] def G4 (e : Entry) (L : Launch) (g : Nat) : List (Nat × Value) :=
   Gen.ng_facts1 (lookupD (G3 e L g)) ++ G3 e L g
 
-def G5 (e : Entry) (L : Launch) (g : Nat) : List (Nat × Value) :=
+@[expose] def G5 (e : Entry) (L : Launch) (g : Nat) : List (Nat × Value) :=
   Gen.ie_facts1 (lookupD (G4 e L g)) ++ G4 e L g
 
-def G6 (e : Entry) (L : Launch) (g : Nat) : List (Nat × Value) :=
+@[expose] def G6 (e : Entry) (L : Launch) (g : Nat) : List (Nat × Value) :=
   Gen.io_facts3 (lookupD (G5 e L g)) ++ G5 e L g
 
 /-- **The derived constants**: the value of each register after the six runs. -/
-def derV (e : Entry) (L : Launch) (g : Nat) : Nat → Value := lookupD (G6 e L g)
+@[expose] def derV (e : Entry) (L : Launch) (g : Nat) : Nat → Value := lookupD (G6 e L g)
 
 /-- The registers of the facts before the loop's first preload: the lane's half of the head
 (1, 2), the token offset (496), the column offsets (798, 1956), the scale word (498) and the
 reciprocal of the scale (805). -/
-def keysB : List Nat := [1, 2, 496, 798, 1956, 498, 805]
+@[expose] def keysB : List Nat := [1, 2, 496, 798, 1956, 498, 805]
 
 /-- The registers of the loop: the halves, the column offset, the negated scale word (499) and
 the 33 pairs of positions, the first the reciprocal of the scale twice. -/
-def keysC : List Nat := [1, 2, 1956, 499] ++ (List.range 33).map (1960 + ·)
+@[expose] def keysC : List Nat := [1, 2, 1956, 499] ++ (List.range 33).map (1960 + ·)
 
 /-- The facts of a site: none before the preloads and at the end, `keysB` in the preloads. -/
-def derF (e : Entry) (L : Launch) (g : Nat) : Site → List (Nat × Value)
+@[expose] def derF (e : Entry) (L : Launch) (g : Nat) : Site → List (Nat × Value)
   | .setMaxReg | .bar0 | .epilogue => []
   | .pre _ => factsFrom keysB (derV e L g)
   | _ => factsFrom keysC (derV e L g)

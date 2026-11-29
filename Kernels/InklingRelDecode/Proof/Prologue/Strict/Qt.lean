@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Data.Machine
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Plain
 public import Lemmas.Flow.StepsQ
 
-@[expose] public section
+public section
 
 /-! # The tags of the prologue's untracked registers by program counter
 
@@ -21,22 +21,22 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.Havoc PTX.Flow.Tagged Control
 
 /-- The sixteen-bit query payload registers. -/
-def qReg (r : Nat) : Bool := 198 ≤ r && r ≤ 262
+@[expose] def qReg (r : Nat) : Bool := 198 ≤ r && r ≤ 262
 
 /-- The packed words of the vector stores. -/
-def packReg (r : Nat) : Bool := 747 ≤ r && r ≤ 785 && (r - 747) % 5 < 4
+@[expose] def packReg (r : Nat) : Bool := 747 ≤ r && r ≤ 785 && (r - 747) % 5 < 4
 
 /-- The registers `QS` is about. -/
-def qS (r : Nat) : Bool := qReg r || packReg r
+@[expose] def qS (r : Nat) : Bool := qReg r || packReg r
 
 /-- The registers the data facts hold at the last site at or before `pc`. -/
-noncomputable def trackedAt (pc : Nat) : List Nat :=
+@[expose] noncomputable def trackedAt (pc : Nat) : List Nat :=
   match (allSites.filter fun s => s.pc ≤ pc).getLast? with
   | some s => (Data.tags s).map Data.Tag.reg
   | none => []
 
 /-- **The tags the prologue's data registers hold before `pc`.** -/
-noncomputable def proQt (pc : Nat) : Env :=
+@[expose] noncomputable def proQt (pc : Nat) : Env :=
   ((Flow.live pc).filter fun r => !ctl r && !qS r && !(trackedAt pc).contains r).map
     fun r => (r, .bits 32)
 

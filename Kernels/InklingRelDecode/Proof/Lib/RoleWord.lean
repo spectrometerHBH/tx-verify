@@ -18,12 +18,12 @@ public import Lemmas.Order.ReadSame
 public import Lemmas.Protocol.FirstPublished
 public import Lemmas.Protocol.PairTmaRing.Hyp
 public import Lemmas.Protocol.BarTable
-import Kernels.InklingRelDecode.Flow.Code.Part008
-import Kernels.InklingRelDecode.Flow.Code.Part044
 import Lemmas.Flow.NotBulk
 import Lemmas.Flow.Final
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow
 
@@ -39,10 +39,10 @@ theorem wrapAddr32_ofNat (x n : Nat) :
   omega
 
 /-- The footprint of a plain four-byte access at `l`, element `elem` of its vector access. -/
-def wordAcc (l : Loc) (elem : Nat := 0) : Acc := { loc := l, size := 4, elem := elem }
+@[expose] def wordAcc (l : Loc) (elem : Nat := 0) : Acc := { loc := l, size := 4, elem := elem }
 
 /-- `st.shared.v<vec>.b32 [global_smem + off], {srcs}`, as the decoder gives it. -/
-def symStore (vec : Nat) (off : Int) (srcs : List Opnd) : MemAccess :=
+@[expose] def symStore (vec : Nat) (off : Int) (srcs : List Opnd) : MemAccess :=
   { kind := .store, space := some (.shared .cta), sem := .weak, elem := .int .b 32, vec := vec,
     addr := { base := .sharedSym 0, off := off }, srcs := srcs }
 
@@ -153,18 +153,18 @@ theorem role_word {Q L m X g k pc a bs x} (hp : Pre Q L m)
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Proof
 
 /-- A word of the block table of request `z` that a block-table load reads: the page of one of
 its slabs. -/
-def PageWord (Q : Params) (z : Nat) (v : Value) : Prop :=
+@[expose] def PageWord (Q : Params) (z : Nat) (v : Value) : Prop :=
   ∃ s < 2 * Q.blocks z, v = b32 (Q.page z s)
 
 /-- The block-table word the loop of counter `c` reads at CTA coordinate `x`: the page of slab
 `2 (splits j + x) + δ` of request `z`, for the loop index `j` that `c` holds. -/
-def PageAt (Q : Params) (z x δ : Nat) (c v : Value) : Prop :=
+@[expose] def PageAt (Q : Params) (z x δ : Nat) (c v : Value) : Prop :=
   ∃ j, c = b32 j ∧ j < 2 ^ 31 ∧ 2 * (Q.splits * j + x) + δ < 2 * Q.blocks z ∧
     v = b32 (Q.page z (2 * (Q.splits * j + x) + δ))
 

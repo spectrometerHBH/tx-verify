@@ -3,11 +3,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Run
-public import Kernels.InklingRelDecode.Gen.SoftmaxExp
-public import Kernels.InklingRelDecode.Gen.SoftmaxPk
+public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxExp
+public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxPk
 import Kernels.InklingRelDecode.Proof.Softmax.GenRulesE
 
-@[expose] public section
+public section
 
 /-! # The runs of the exponent window and of the probability pack as steps of a register file
 
@@ -20,9 +20,13 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Code
 
 noncomputable section
 
+@[expose]
 def runE1 : RunData := ⟨1847, 66, Gen.ex1_facts0, Gen.ex1_facts3, Gen.ex1_cond, Gen.ex1_run⟩
+@[expose]
 def runE2 : RunData := ⟨2089, 145, Gen.ex2_facts0, Gen.ex2_facts5, Gen.ex2_cond, Gen.ex2_run⟩
+@[expose]
 def runK1 : RunData := ⟨951, 48, Gen.pk1_facts0, Gen.pk1_facts2, Gen.pk1_cond, Gen.pk1_run⟩
+@[expose]
 def runK2 : RunData := ⟨1000, 8, Gen.pk2_facts0, Gen.pk2_facts1, Gen.pk2_cond, Gen.pk2_run⟩
 
 private theorem free_ex (s n : Nat) (h : ∀ i < n, exPc (s + i) = true) :

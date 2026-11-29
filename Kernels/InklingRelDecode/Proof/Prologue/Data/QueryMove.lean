@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.QLoadPair
 import Lemmas.Flow.OutRun
 import Lemmas.Flow.DataCompute
 
-@[expose] public section
+public section
 
 /-! # The moves and packs of the query halves
 
@@ -18,9 +18,10 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Data
 open PTX PTX.Proof PTX.Flow
 
 /-- The zero half. -/
-def zeroV : Value := .bits 16 0
+@[expose] def zeroV : Value := .bits 16 0
 
 /-- The halves of a pack: the registers of loads `8 i + 2 k` and `8 i + 2 k + 1`. -/
+@[expose]
 def pk (i : Fin 8) (k : Fin 4) (b : Fin 2) : Fin 64 := ⟨8 * i.val + 2 * k.val + b.val, by omega⟩
 
 private theorem code_zero : OItem.instrB kernel.code[386]?

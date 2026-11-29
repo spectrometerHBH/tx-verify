@@ -3,11 +3,11 @@
 module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteC
 import Kernels.InklingRelDecode.Proof.Softmax.Data.Rescale
-import Kernels.InklingRelDecode.Gen.TypedLateLane01
-import Kernels.InklingRelDecode.Gen.TypedLate01
-import Kernels.InklingRelDecode.Flow.Code.Part036
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane01
+import Kernels.InklingRelDecode.Proof.Ref.TypedLate01
 import Lemmas.Flow.IssueNext
-@[expose] public section
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+public section
 /-! # The update of the running maximum (pc 949) and the sites that jump to it -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Flow.Havoc PTX.Assumption
@@ -81,7 +81,7 @@ theorem seg_upd {F G : List (Nat × Value)} (m mx : Value) (h1 : (1914, m) ∈ F
 variable {i : Nat} {v : Control.Carry} {w : Data.Vals}
 
 /-- The sites that jump to the update of the running maximum. -/
-def UpdSite (s : Site) : Prop := s = .shfl6 ∨ s = .shfl12 ∨ s = .waitStO
+@[expose] def UpdSite (s : Site) : Prop := s = .shfl6 ∨ s = .shfl12 ∨ s = .waitStO
 
 /-- The words after the update: the running maximum is the new one. -/
 noncomputable abbrev updW (L : Launch) (w : Data.Vals) : Data.Vals :=

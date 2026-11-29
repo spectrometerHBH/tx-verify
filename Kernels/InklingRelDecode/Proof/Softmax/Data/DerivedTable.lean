@@ -3,9 +3,14 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Derived
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The derived constants by position
 
@@ -22,7 +27,7 @@ noncomputable section
 variable {e : Entry} {L : Launch} {g : Nat}
 
 /-- The registers whose facts hold at a position. -/
-def tk (pc : Nat) : List Nat :=
+@[expose] def tk (pc : Nat) : List Nat :=
   if pc = 576 then [462, 481, 482, 525]
   else if pc ≤ 599 then [1, 2, 496, 798, 482, 525]
   else if pc ≤ 608 then [1, 2, 496, 798, 482, 498, 805]
@@ -32,11 +37,11 @@ def tk (pc : Nat) : List Nat :=
   else if pc ≤ 848 then [810, 811, 1, 2, 1956, 805, 499]
   else keysC
 
-def tkSpec (pc : Nat) : Bool :=
+@[expose] def tkSpec (pc : Nat) : Bool :=
   pc = 576 || pc = 599 || pc = 609 || pc = 807 || pc = 814 || pc = 848
 
 /-- The positions of the paths: the runs' starts, the code between them, the loop. -/
-def ivsD : List (Nat × Nat) :=
+@[expose] def ivsD : List (Nat × Nat) :=
   [(576, 1), (597, 3), (602, 213), (816, 33), (943, 56), (1049, 208), (2560, 5)]
 
 theorem tk_scan : tabScan kernel ivsD tk (fun _ => false) tkSpec = true := by decide +kernel

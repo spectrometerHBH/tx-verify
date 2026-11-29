@@ -12,14 +12,14 @@ import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarArrivals
 import Kernels.InklingRelDecode.Proof.Softmax.Export.ArrivalCredit
 import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Scalar
 open PTX PTX.Flow PTX.MbarRing MbarRow
 
 /-- The reuse paths of the three scalar channels of CTA `c` that end at a node: the elected
 lane's polls of a probability slot reach the lane-zero arrivals, and lane zero's polls of a score
 slot and of the output reach the elected lane's commits. -/
-def Goals (L : Launch) (X : Execution) (c : Nat) (n : Lib.DepNode) : Prop :=
+@[expose] def Goals (L : Launch) (X : Execution) (c : Nat) (n : Lib.DepNode) : Prop :=
   (∀ s : Fin 2, Reach.UnitAt L kernel X ((Object.prob s).loc L c) 1 (fun _ => c*L.block) 0
     (KV.leader L X c 7) n) ∧
   (∀ s : Fin 2, Reach.NotifyAt L kernel X ((Object.score s).loc L c) (KV.leader L X c 7)
@@ -34,7 +34,7 @@ theorem spin {L A m X} (hX : Consistent L kernel A m X) :
 
 /-- Thread `h`'s poll `j` of slot `m` reaches lane zero's later publication `ka` of CTA `c`, when
 `j + 1` is at most the lane zero's polls of the slot before it. -/
-def ToArrival (L : Launch) (X : Execution) (c : Nat) (m : Loc) (h : Nat) : Prop :=
+@[expose] def ToArrival (L : Launch) (X : Execution) (c : Nat) (m : Loc) (h : Nat) : Prop :=
   ∀ {j ka l tx cnt rel sc}, X.get (c*L.block,ka)=some ⟨1013,.arrive l tx cnt rel sc⟩ →
     j+1≤okPolls m ((X.tr (c*L.block)).take ka) →
     Relation.TransGen (DepStep L kernel X) (.thread (h,Poll.nth X m h j),true)

@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.FloatPlain3
 public import Lemmas.Flow.TypedHalfG
 public import Lemmas.Flow.StepsQFT
 
-@[expose] public section
+public section
 
 /-! # The bias pieces of the data lanes, proved once
 
@@ -24,7 +24,7 @@ variable {L : Launch} {g : Nat}
 /-- What the single and the bias pieces use of a state the lane reaches, the reciprocal of the
 epilogue (the operand at pc 2602 is not a zero) and the software `exp2` (its input is not
 `+inf`). -/
-def LateR' (L : Launch) (g : Nat) (t : TState) : Prop :=
+@[expose] def LateR' (L : Launch) (g : Nat) (t : TState) : Prop :=
   LateR L g t ∧ (halfPc t.pc = true → ∀ i, kernel.code[t.pc]? = some i → ∀ srcs,
     halfSrcs i.op = some srcs → ∀ r, .reg r ∈ srcs → ∃ v, t.regs r = some v ∧ halfSrcOk i.op v) ∧
   (t.pc = 2602 → ∀ x : EReal, readERealOpnd t .f32 (.reg 1762) = some (.ok x) → x ≠ 0) ∧
@@ -34,7 +34,7 @@ def LateR' (L : Launch) (g : Nat) (t : TState) : Prop :=
 
 /-- The pcs a window may take as bias pieces: the data lanes' range, away from the three
 single-instruction readings. -/
-def halfOk (pc : Nat) : Bool := lateRange pc && pc != 600 && pc != 807 && pc != 2562
+@[expose] def halfOk (pc : Nat) : Bool := lateRange pc && pc != 600 && pc != 807 && pc != 2562
 
 theorem halfOuts_srcs {op : Op} {o : EnvF × List Nat} (h : halfOuts op = some o) :
     ∃ srcs, halfSrcs op = some srcs ∧ ∀ r, r ∈ halfRegs op ↔ .reg r ∈ srcs := by

@@ -13,7 +13,7 @@ import Kernels.InklingRelDecode.Proof.Common.Table
 import Kernels.InklingRelDecode.Proof.Softmax.Cnt
 import Kernels.InklingRelDecode.Proof.Softmax.BarrierCount
 
-@[expose] public section
+public section
 
 /-! # The round of a mandatory rendezvous
 
@@ -27,7 +27,7 @@ open PTX PTX.Flow PTX.Frame
 variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- The position of a mandatory rendezvous in its round. -/
-def barPos (pc : Nat) : Nat :=
+@[expose] def barPos (pc : Nat) : Nat :=
   if pc = 2241 then 0 else if pc = 2251 then 1 else if pc = 999 then 2 else 3
 
 private theorem bar_site (s : Softmax.Site)

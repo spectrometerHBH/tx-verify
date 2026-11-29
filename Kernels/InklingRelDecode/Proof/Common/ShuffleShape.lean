@@ -7,8 +7,8 @@ public import Lemmas.Kernel.Frame
 import Lemmas.Kernel.FrameU
 import Kernels.InklingRelDecode.Proof.Common.Sound
 import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
-import Kernels.InklingRelDecode.Flow.Code.Part019
-import Kernels.InklingRelDecode.Flow.Code.Part040
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 public section
 

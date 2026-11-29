@@ -8,7 +8,7 @@ import Lemmas.Flow.SegPieces
 import Lemmas.Flow.RunFrame
 import Lemmas.Flow.DataCompute
 
-@[expose] public section
+public section
 
 /-! # The skipped query loads with their moves
 
@@ -20,7 +20,7 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Code Control
 noncomputable section
 
 /-- The zero halves of the loads `lo ≤ k < hi`. -/
-def zs (lo hi : Nat) : List (Nat × Value) :=
+@[expose] def zs (lo hi : Nat) : List (Nat × Value) :=
   ((List.finRange 64).filter fun k => lo ≤ k.val ∧ k.val < hi).map fun k => (qDst k, zeroV)
 
 theorem mem_zs {lo hi : Nat} {x : Nat × Value} :

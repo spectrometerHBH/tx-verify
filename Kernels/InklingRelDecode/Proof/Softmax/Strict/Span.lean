@@ -7,12 +7,11 @@ public import Lemmas.Flow.SegQFCtl
 public import Lemmas.Flow.SegQFLane
 public import Lemmas.Flow.StepsQFP
 import Kernels.InklingRelDecode.Proof.Lib.Havoc
-import Kernels.InklingRelDecode.Gen.StepSoftmax39
-import Kernels.InklingRelDecode.Flow.Code.Part036
 import Lemmas.Flow.IssueNext
 public import Kernels.InklingRelDecode.Proof.Lib.LaneField
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 /-! # Strict spans that write control registers, and the steps around them
 

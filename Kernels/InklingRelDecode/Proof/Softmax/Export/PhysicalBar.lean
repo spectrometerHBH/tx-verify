@@ -9,11 +9,11 @@ import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 import Kernels.InklingRelDecode.Proof.Softmax.ScratchIteration
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX PTX.Flow PTX.Frame
 
-def entryOrdinal (Q L c) := 3+5*Iface.preloadCount Q L c
+@[expose] def entryOrdinal (Q L c) := 3+5*Iface.preloadCount Q L c
 
 private theorem previous_round {Q L X g k w ent d n}
     (len : k≤(X.tr g).length) (hs : stateAt (thread Q L) X g k=some (some (softState w ent d n))) :

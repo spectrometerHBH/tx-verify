@@ -14,7 +14,6 @@ import Kernels.InklingRelDecode.Proof.Softmax.Export.RegBand
 import Kernels.InklingRelDecode.Proof.Epilogue.Export.RegBand
 import Kernels.InklingRelDecode.Proof.Loader.Export.RegBand
 import Kernels.InklingRelDecode.Proof.Mma.Export.RegBand
-import all Kernels.InklingRelDecode.Proof.Common.Time
 import Kernels.InklingRelDecode.Proof.Common.Table
 public import Kernels.InklingRelDecode.Proof.Common.Time
 

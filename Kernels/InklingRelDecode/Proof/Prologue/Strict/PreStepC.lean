@@ -6,10 +6,9 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Strict.PreTail
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.PreSpanE
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.CopyElection
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.QueryRoute
-import Kernels.InklingRelDecode.Flow.Code.Part003
-import Kernels.InklingRelDecode.Flow.Code.Part004
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 /-! # The strict steps of the tensor copies and of their elections -/
 
@@ -82,11 +81,12 @@ theorem step_ptc {m} (hp : Pre Q L m) (hw0 : w = b32 0) (d : Data.D) (b : Fin 3)
   exact dFacts_seg (pre := []) (ptc_res hp hw0 hk.qBytes c b j _ rfl)
 
 /-- The site after the election of a copy whose result is `win`. -/
-noncomputable def pelNext (Q : Params) (L : Launch) (g : Nat) (c : Control.D) (b : Fin 3)
+@[expose] noncomputable def pelNext (Q : Params) (L : Launch) (g : Nat) (c : Control.D) (b : Fin 3)
     (j : Fin 4) (win : Bool) : Site :=
   if decide (g % L.block % 128 < 64) && win then .ptc b j else acSite Q L g c b j
 
 /-- The state after the election of a copy won by lane `ld`. -/
+@[expose]
 noncomputable def pelDst (Q : Params) (L : Launch) (g : Nat) (c : Control.D) (vs : Data.Vals)
     (b : Fin 3) (j : Fin 4) (ld : Nat) : Data.D :=
   ⟨{c with site := pelNext Q L g c b j (laneOf L g == ld), elected := laneOf L g == ld}, vs⟩

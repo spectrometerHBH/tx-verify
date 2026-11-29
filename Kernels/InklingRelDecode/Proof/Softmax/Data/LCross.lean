@@ -5,9 +5,14 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Cross
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.LKeep
 import Kernels.InklingRelDecode.Proof.Lib.AlphaAt
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The running sum across the update
 
@@ -24,28 +29,28 @@ noncomputable section
 variable {e : Entry} {L : Launch} {g : Nat}
 
 /-- The registers of the table: the sum, the factor and the row sum's operands or the row sum. -/
-def lUKeys (pc : Nat) : List Nat :=
+@[expose] def lUKeys (pc : Nat) : List Nat :=
   if pc = 2235 then [1915, 507, 1529, 1530]
   else if 951 ≤ pc ∧ pc ≤ 999 then [1915] else [1915, 507, 1531]
 
-def lUPost (pc : Nat) : Bool := decide (951 ≤ pc ∧ pc ≤ 999)
+@[expose] def lUPost (pc : Nat) : Bool := decide (951 ≤ pc ∧ pc ≤ 999)
 
-def lUSpec (pc : Nat) : Bool := decide (pc = 2235 ∨ pc = 950)
+@[expose] def lUSpec (pc : Nat) : Bool := decide (pc = 2235 ∨ pc = 950)
 
 /-- The values before the update: the sum, the factor, the row sum's operands and the row sum. -/
-def lUV1 (l a s r p : Value) (x : Nat) : Value :=
+@[expose] def lUV1 (l a s r p : Value) (x : Nat) : Value :=
   if x = 1915 then l else if x = 507 then a else if x = 1529 then s else if x = 1530 then r
   else p
 
 /-- The values after the update. -/
-def lUV2 (l a s r p : Value) (x : Nat) : Value :=
+@[expose] def lUV2 (l a s r p : Value) (x : Nat) : Value :=
   if x = 1915 then lStep l a p else lUV1 l a s r p x
 
 /-- The row sum's addition (pc 2235). -/
-def lAddItem : XItem := .base (.add false 1531 1529 1530)
+@[expose] def lAddItem : XItem := .base (.add false 1531 1529 1530)
 
 /-- The running sum's update (pc 950). -/
-def lFmaItem : XItem :=
+@[expose] def lFmaItem : XItem :=
   .fn (fOp (fmaI .rn false) 1915 [.reg 1915, .reg 507, .reg 1531]) 1915
     (regsOf [.reg 1915, .reg 507, .reg 1531])
     (fF (floatE (fmaI .rn false)) [.reg 1915, .reg 507, .reg 1531])

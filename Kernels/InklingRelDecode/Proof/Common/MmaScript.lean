@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Common.ScriptFacts
 public import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
 public import Kernels.InklingRelDecode.Proof.Common.EndTime
 
-@[expose] public section
+public section
 
 /-! # The collectives of the MMA warp
 
@@ -18,27 +18,27 @@ namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow
 
 /-- The four collective sites of a half (`true`: QK, `false`: PV). -/
-def mmaFam (k : Bool) (q : Nat) : Mma.Site :=
+@[expose] def mmaFam (k : Bool) (q : Nat) : Mma.Site :=
   ((if k then [Mma.Site.qkBar, .qkShfl, .qkBar2, .qkElect]
     else [.pvBar, .pvShfl, .pvBar2, .pvElect])[q]?).getD .dispatch
 
 /-- Half `H` of the loop is a QK half. -/
-def mmaKind (lim H : Nat) : Bool := decide (H = 0 ∨ (H % 2 = 1 ∧ (H + 1) / 2 < lim))
+@[expose] def mmaKind (lim H : Nat) : Bool := decide (H = 0 ∨ (H % 2 = 1 ∧ (H + 1) / 2 < lim))
 
 /-- The site of the `n`-th collective of the loop. -/
-def mmaHalf (lim n : Nat) : Mma.Site := mmaFam (mmaKind lim ((n - 1) / 4)) ((n - 1) % 4)
+@[expose] def mmaHalf (lim n : Nat) : Mma.Site := mmaFam (mmaKind lim ((n - 1) / 4)) ((n - 1) % 4)
 
-def mmaCn (lim n : Nat) : Option Nat :=
+@[expose] def mmaCn (lim n : Nat) : Option Nat :=
   if n = 0 then some 17 else if n ≤ 8 * lim then some (mmaHalf lim n).pc
   else if n = 8 * lim + 1 then some 2550 else if n = 8 * lim + 2 then some 2551 else none
 
-def mmaSlot (lim n : Nat) : Nat :=
+@[expose] def mmaSlot (lim n : Nat) : Nat :=
   if n = 0 then 24 else if n ≤ 8 * lim then
     Mma.slotTime (((n - 1) / 4 + 1) / 2) + (mmaHalf lim n).position
   else if n = 8 * lim + 1 then Lib.Slots.finish - 100 else Lib.Slots.finish - 96
 
 /-- The half (`true`: QK) of a loop site and the collectives it has made of it. -/
-def Mma.Site.fam : Mma.Site → Option (Bool × Nat)
+@[expose] def Mma.Site.fam : Mma.Site → Option (Bool × Nat)
   | .qkBar => some (true, 0) | .kvWait | .qkShfl => some (true, 1) | .qkBar2 => some (true, 2)
   | .qkElect => some (true, 3) | .qk _ | .qkCommit => some (true, 4)
   | .pvBar => some (false, 0) | .pWait | .pvShfl => some (false, 1) | .pvBar2 => some (false, 2)
@@ -46,11 +46,11 @@ def Mma.Site.fam : Mma.Site → Option (Bool × Nat)
   | _ => none
 
 /-- The index of the half a loop site of iteration `i` is in. -/
-def mmaHalfIdx (k : Bool) (i lim : Nat) : Nat :=
+@[expose] def mmaHalfIdx (k : Bool) (i lim : Nat) : Nat :=
   if k then 2 * i - 1 else min (2 * i) (2 * lim - 1)
 
 /-- The static facts of a loop site against its half's four collectives. -/
-def famCheck (s : Mma.Site) : Bool :=
+@[expose] def famCheck (s : Mma.Site) : Bool :=
   match s.fam with
   | none => true
   | some (k, q) =>
@@ -195,7 +195,7 @@ private theorem mmaSlot_fin2 (lim : Nat) : mmaSlot lim (8 * lim + 2) = Lib.Slots
   simp [mmaSlot]
 
 /-- What the ledger and the references say of the MMA lane's counts at a state. -/
-def MmaCounts (d : Mma.D) (n : Cls → Nat) : Prop :=
+@[expose] def MmaCounts (d : Mma.D) (n : Cls → Nat) : Prop :=
   n (.poll 2462) = (Mma.polls d).1 ∧ n (.poll 2510) = (Mma.polls d).2 ∧
   n (.atPc 2550) + n (.atPc 2551) = d.site.fin ∧
   n .coll + Mma.remain d.site + n .skip = 1 + 4 * (n (.poll 2462) + n (.poll 2510)) +

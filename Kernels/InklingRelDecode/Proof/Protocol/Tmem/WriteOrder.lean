@@ -12,7 +12,7 @@ import Kernels.InklingRelDecode.Proof.Mma.Export.Operands
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 
-@[expose] public section
+public section
 
 /-! # Tensor Memory writes are ordered, given the two cross-role orders
 
@@ -35,7 +35,7 @@ variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution}
 /-- **The QK/probability-store order**: a QK MMA and a probability store (pc 1009) of one CTA with
 the MMA's destination buffer are ordered, the MMA done before the store or the store done before
 the MMA. -/
-def QkStoreOrder (L : Launch) (X : Execution) : Prop :=
+@[expose] def QkStoreOrder (L : Launch) (X : Execution) : Prop :=
   ∀ (x y : EvId) (pc d a : Nat) (s : OperandSpec) (acc : Bool) (mask : List Nat)
     (vals : List Value) (sh : TcShape),
     X.get x = some ⟨pc, .tc (.mma d s acc mask)⟩ → (∃ j : Fin 8, pc = Lib.qkIssue j) →
@@ -43,7 +43,7 @@ def QkStoreOrder (L : Launch) (X : Execution) : Prop :=
     d = a % 2 ^ 21 → DoneBefore L X x y ∨ StoreDoneBefore L X y x
 
 /-- **The PV/rescale order**: a PV MMA and a rescale store (pc 2328) of one CTA are ordered. -/
-def PvStoreOrder (L : Launch) (X : Execution) : Prop :=
+@[expose] def PvStoreOrder (L : Launch) (X : Execution) : Prop :=
   ∀ (x y : EvId) (pc d a : Nat) (s : OperandSpec) (acc : Bool) (mask : List Nat)
     (vals : List Value) (sh : TcShape),
     X.get x = some ⟨pc, .tc (.mma d s acc mask)⟩ → (∃ j : Fin 8, pc = Lib.pvIssue j) →

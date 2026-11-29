@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpEst
 public import Lemmas.Flow.OutPath
 
-@[expose] public section
+public section
 
 /-! # The local paths of the exponent window
 
@@ -23,7 +23,7 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- A generated run has its path form (`Gen.<name>_path`). -/
-def RunData.Path (r : RunData) : Prop := ∀ (L : Launch) (g : Nat) (V : Nat → Value),
+@[expose] def RunData.Path (r : RunData) : Prop := ∀ (L : Launch) (g : Nat) (V : Nat → Value),
   PathD kernel Assumptions.all L g r.n r.s (r.fs0 V) (r.s + r.n) (r.fs1 V) (r.C V)
 
 theorem runE1_path : runE1.Path := fun L g V => Gen.ex1_path L g V

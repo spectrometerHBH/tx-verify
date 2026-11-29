@@ -9,6 +9,7 @@ public import Kernels.InklingRelDecode.Proof.Common.Occurs
 import Kernels.InklingRelDecode.Proof.Common.RoleView.Startup
 import Kernels.InklingRelDecode.Proof.Common.Export.TcCount
 import Lemmas.Flow.TmemOperands
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 /-! # The allocation's successor
 

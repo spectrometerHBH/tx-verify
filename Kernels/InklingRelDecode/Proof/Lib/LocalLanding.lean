@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.Segments
 public import Lemmas.Flow.PollLands
 public import Lemmas.Register.RegisterFrame
 
-@[expose] public section
+public section
 
 /-! # Local steps of the kernel land at the next position
 
@@ -23,10 +23,11 @@ set_option maxRecDepth 100000
 variable {L : Launch} {g : Nat}
 
 /-- The slot-register assignment of the instance at `pc`. -/
-def emuAsg (pc : Nat) : List (Assumptions.EmuSlot × Nat) :=
+@[expose] def emuAsg (pc : Nat) : List (Assumptions.EmuSlot × Nat) :=
   (Assumptions.matchEmu Assumptions.emuBody (kernel.code.drop pc) []).getD []
 
 /-- The registers an instance writes (the temporaries and the output). -/
+@[expose]
 def emuW (pc : Nat) : List Nat := Assumptions.emuWrites.map (Assumptions.emuReg (emuAsg pc))
 
 /-- No software `exp2` instance ends at a poll branch. -/

@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Base
 import Kernels.InklingRelDecode.Proof.Lib.LaneField
 import Kernels.InklingRelDecode.Proof.Lib.AddBase
-import Kernels.InklingRelDecode.Flow.Code.Part019
+import Kernels.InklingRelDecode.Proof.Cert.Code2
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control

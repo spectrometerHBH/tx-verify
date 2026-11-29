@@ -4,11 +4,10 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Adv
 public import Lemmas.Flow.SegQFSat
-import Kernels.InklingRelDecode.Gen.TypedLateLane02
-import Kernels.InklingRelDecode.Gen.TypedLate02
-import Kernels.InklingRelDecode.Flow.Code.Part019
-import Kernels.InklingRelDecode.Flow.Code.Part034
-import Kernels.InklingRelDecode.Flow.Code.Part035
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane02
+import Kernels.InklingRelDecode.Proof.Ref.TypedLate02
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 

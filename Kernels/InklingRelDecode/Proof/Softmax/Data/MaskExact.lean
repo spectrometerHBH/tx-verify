@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.IntWord
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Fin
 
-@[expose] public section
+public section
 
 /-! # The mask runs on exact scores
 
@@ -22,26 +22,26 @@ set_option maxRecDepth 100000
 noncomputable section
 
 /-- The word is that of the integer. -/
-def IW (v : Value) (z : ℤ) : Prop := v = w32 z
+@[expose] def IW (v : Value) (z : ℤ) : Prop := v = w32 z
 
 /-- The difference column `c` is tested with (the odd column of the first pair is special). -/
-def zc (cO b P : ℤ) (c : Nat) : ℤ := if c = 1 then cO - P + b else P - c - (cO + b)
+@[expose] def zc (cO b P : ℤ) (c : Nat) : ℤ := if c = 1 then cO - P + b else P - c - (cO + b)
 
 /-- Whether column `c` passes the test. -/
-def vis (cO b P : ℤ) (c : Nat) : Bool :=
+@[expose] def vis (cO b P : ℤ) (c : Nat) : Bool :=
   if c = 1 then decide (sg (zc cO b P 1) < 0) else decide (0 ≤ sg (zc cO b P c))
 
 /-- The column a predicate register 98 to 133 tests. -/
-def colOfPred (p : Nat) : Nat := 62 - 2 * ((p - 98) / 2) + (p - 98) % 2
+@[expose] def colOfPred (p : Nat) : Nat := 62 - 2 * ((p - 98) / 2) + (p - 98) % 2
 
 /-- The registers of the differences of the first 28 columns. -/
-def IsSub (r : Nat) : Prop :=
+@[expose] def IsSub (r : Nat) : Prop :=
   r = 1014 ∨ r = 1015 ∨ r = 1018 ∨ (1021 ≤ r ∧ r ≤ 1066 ∧ (r - 1021) % 4 < 2)
 
 instance : DecidablePred IsSub := fun r => by unfold IsSub; infer_instance
 
 /-- The column a difference register belongs to. -/
-def colOfSub (r : Nat) : Nat :=
+@[expose] def colOfSub (r : Nat) : Nat :=
   if r = 1018 then 0 else if r = 1015 then 2 else if r = 1014 then 3
   else 2 * ((r - 1021) / 4) + (if (r - 1021) % 4 = 0 then 5 else 4)
 

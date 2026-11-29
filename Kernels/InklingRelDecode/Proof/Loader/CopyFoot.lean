@@ -5,18 +5,18 @@ public import Kernels.InklingRelDecode.Proof.Loader.CopyShape
 public import Kernels.InklingRelDecode.Proof.Lib.KvFoot
 public import Kernels.InklingRelDecode.Proof.Iface.Regions
 import Kernels.InklingRelDecode.Proof.Loader.TileRing
-import Kernels.InklingRelDecode.Gen.StepLoader
 import Lemmas.Flow.TensorLoadFacts
 import Lemmas.Flow.TensorStoreOrigin
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow PTX.Proof Arith32
 
 private def dstReg (p : Fin 4) (half : Bool) :=
   (if half then [585,589,594,596] else [582,587,592,595])[p.val]!
 
-def boxOffset (p : Fin 4) (half : Bool) :=
+@[expose] def boxOffset (p : Fin 4) (half : Bool) :=
   (if half then [16384,114688,24576,122880] else [0,98304,8192,106496])[p.val]!
 
 private theorem fetch (p : Fin 4) (half : Bool) :

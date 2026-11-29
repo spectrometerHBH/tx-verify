@@ -15,7 +15,7 @@ import Kernels.InklingRelDecode.Proof.Mma.Export.ShuffleTotal
 import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Protocol.SingleTmaRing.Order
 
-@[expose] public section
+public section
 
 /-! # A tensor load's arrival finishes before its CTA exits
 
@@ -31,7 +31,7 @@ variable {L : Launch} {m : Mem0} {X : Execution}
 
 /-- **Every tensor load of an exited CTA is observed** by a successful poll of its mbarrier by a
 lane of the CTA. -/
-def LoadObserved (L : Launch) (X : Execution) : Prop :=
+@[expose] def LoadObserved (L : Launch) (X : Execution) : Prop :=
   ∀ g k pc a s, X.get (g, k) = some ⟨pc, .tensorIssue a s⟩ → CtaExited L X (g / L.block) →
     ∃ h j acq ws, h / L.block = g / L.block ∧
       WaitObserves X (.async (g, k) (.notify .load)) (h, j) s.mbar acq ws

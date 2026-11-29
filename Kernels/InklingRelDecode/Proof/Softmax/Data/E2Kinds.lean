@@ -8,7 +8,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpLib
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.DeclLib
 import Lemmas.Flow.Widen
 
-@[expose] public section
+public section
 
 /-! # The kinds of the exponentials' run, with the sums of pairs
 
@@ -22,7 +22,7 @@ open PTX PTX.Flow PTX.Proof PTX.Assumption PTX.Kernels.InklingRelDecode.Proof.If
 noncomputable section
 
 /-- The kinds after an item: `kItem`, and the sum of two pairs of numbers. -/
-def ekItem (K : Nat → Kd) : XItem → Option (Nat → Kd)
+@[expose] def ekItem (K : Nat → Kd) : XItem → Option (Nat → Kd)
   | .fn _ d [a, b] _ => match K a, K b with
     | .pr x, .pr y => if x.le .fl && y.le .fl then some (Function.update K d (.pr .fl)) else none
     | _, _ => none
@@ -32,18 +32,18 @@ def ekItem (K : Nat → Kd) : XItem → Option (Nat → Kd)
   | .fn .. => none
   | it => kItem K it
 
-def ekRun (K : Nat → Kd) : List XItem → Option (Nat → Kd)
+@[expose] def ekRun (K : Nat → Kd) : List XItem → Option (Nat → Kd)
   | [] => some K
   | it :: its => (ekItem K it).bind fun K' => ekRun K' its
 
 /-- The role readings of a two-source item are the sum of two pairs. -/
-def FnOkE : XItem → Prop
+@[expose] def FnOkE : XItem → Prop
   | .fn _ _ [a, b] f => b ≠ a ∧ f = fF add2NL [.reg a, .reg b]
   | .fn _ d [a, b, p] f => b ≠ a ∧ p ≠ a ∧ p ≠ b ∧ f = coreF (.int ⟨.selp, .float .f32, false,
       [some d], [.reg a, .reg b, .reg p]⟩) [a, b, p]
   | _ => True
 
-def ekOut (K : Nat → Kd) (items : List XItem) : Nat → Kd := (ekRun K items).getD K
+@[expose] def ekOut (K : Nat → Kd) (items : List XItem) : Nat → Kd := (ekRun K items).getD K
 
 theorem pr_mono_le {a b : SK} {v : Value} (h : a.le b = true) (hv : (Kd.pr a).Has v) :
     (Kd.pr b).Has v := ⟨hv.1, SK.mono h hv.2.1, SK.mono h hv.2.2⟩
@@ -117,12 +117,12 @@ theorem ekRun_take : ∀ {items : List XItem} {K K' : Nat → Kd}, ekRun K items
       exact ⟨K2, by simp only [List.take_succ_cons, ekRun, h1, Option.bind_some, h3]⟩
 
 /-- A source register of a kind, written before the item or read from the start. -/
-def eSrc (K : Nat → Kd) (dom ws : List Nat) (a : Nat) (pr : Bool) : Bool :=
+@[expose] def eSrc (K : Nat → Kd) (dom ws : List Nat) (a : Nat) (pr : Bool) : Bool :=
   (ws.contains a || dom.contains a) &&
     match K a with | .pr x => pr && x.le .fl | .s x => !pr && x.le .fl | _ => false
 
 /-- The unrounded sum at an item has the two-pair or the two-number kinds on its sources. -/
-def eDecl (K : Nat → Kd) (dom ws : List Nat) : Op → Bool
+@[expose] def eDecl (K : Nat → Kd) (dom ws : List Nat) : Op → Bool
   | .float f => !declineOp (.float f) ||
     match f.srcs with
     | [.reg a, .reg b] =>
@@ -132,7 +132,7 @@ def eDecl (K : Nat → Kd) (dom ws : List Nat) : Op → Bool
     | _ => false
   | _ => true
 
-def eSites (K : Nat → Kd) (items : List XItem) (dom : List Nat) (s0 : Nat) : Bool :=
+@[expose] def eSites (K : Nat → Kd) (items : List XItem) (dom : List Nat) (s0 : Nat) : Bool :=
   (List.range items.length).all fun j =>
     match kernel.code[s0 + j]? with
     | some ⟨_, op⟩ => eDecl (ekOut K (items.take j)) dom (xWrites (items.take j)) op
@@ -158,10 +158,11 @@ theorem e_src {K1 : Nat → Kd} {V : Nat → Value} {t : TState} {ws dom : List 
 
 
 /-- The exponentials' run: pcs 2089 to 2233. -/
-def ex2All : List XItem := Gen.ex2_items0 ++ (Gen.ex2_items1 ++ (Gen.ex2_items2 ++
+@[expose] def ex2All : List XItem := Gen.ex2_items0 ++ (Gen.ex2_items1 ++ (Gen.ex2_items2 ++
   (Gen.ex2_items3 ++ Gen.ex2_items4)))
 
 /-- The kinds its start registers have: the shifted scores and the selected singles. -/
+@[expose]
 def kE20 : Nat → Kd := fun r => if r ∈ xRegs then .s .ni else if r ∈ swOuts then .s .fl else .no
 
 theorem ex2_ek : (ekRun kE20 ex2All).isSome = true := by decide +kernel

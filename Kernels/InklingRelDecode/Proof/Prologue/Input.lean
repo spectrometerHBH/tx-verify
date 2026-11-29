@@ -4,19 +4,19 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Control.Machine
 public import Kernels.InklingRelDecode.Proof.Iface.Regions
 import Kernels.InklingRelDecode.Proof.Lib.SoftLane
-import Kernels.InklingRelDecode.Flow.Code.Part000
 import Lemmas.Flow.Step.ShapeRegs
 import Lemmas.Kernel.Source.Launch
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open PTX PTX.Proof PTX.Flow Control
 
-def requestAddr (Q : Params) (r : Nat) : Fin 3 → Nat
+@[expose] def requestAddr (Q : Params) (r : Nat) : Fin 3 → Nat
   | 0 => Q.cuBase+4*r | 1 => Q.cuBase+4*(r+1) | 2 => Q.seqBase+4*r
 
-def requestWord (Q : Params) (r : Nat) : Fin 3 → Nat
+@[expose] def requestWord (Q : Params) (r : Nat) : Fin 3 → Nat
   | 0 => Q.qStart r | 1 => Q.qStart (r+1) | 2 => Q.seqK r
 
 private theorem address_lt {Q L m r} (hp : Pre Q L m) (hr : r<Q.b) (i : Fin 3) :

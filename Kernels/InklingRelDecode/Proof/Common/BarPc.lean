@@ -8,14 +8,13 @@ public import Kernels.InklingRelDecode.Proof.Common.Table
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.LaunchRounds
 public import Kernels.InklingRelDecode.Proof.Lib.BarSchedule
-import all Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Kernels.InklingRelDecode.Proof.Common.ShuffleOrdinal
 import Kernels.InklingRelDecode.Proof.Common.Where
 import Mathlib.Tactic.FinCases
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The pc of a data lane's rendezvous, by its ordinal
 
@@ -32,7 +31,7 @@ noncomputable section
 variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- What a data state at a rendezvous says about its pc, given its counts. -/
-def DataBarAt (Q : Params) (L : Launch) (g : Nat) (d : (thread Q L g).D) : Prop :=
+@[expose] def DataBarAt (Q : Params) (L : Launch) (g : Nat) (d : (thread Q L g).D) : Prop :=
   let t := d.2 (.bar 0) + publication d - d.2 (.atPc 2326)
   (thread Q L g).pc d = Lib.dataBar (Iface.preloadCount Q L (g/L.block))
       (Lib.blocksOf Q L (g/L.block)) t ∨

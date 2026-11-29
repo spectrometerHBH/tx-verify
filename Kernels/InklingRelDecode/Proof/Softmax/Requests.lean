@@ -4,12 +4,12 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Control.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax
 open PTX Control
 
 /-- Requests before a state: the prologue's, then this role's own at its entry. -/
-def requestPhase : Site → Nat
+@[expose] def requestPhase : Site → Nat
   | .setMaxReg => 1
   | _ => 2
 

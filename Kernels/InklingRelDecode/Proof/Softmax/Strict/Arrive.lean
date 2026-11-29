@@ -3,7 +3,7 @@
 module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteD
 import Kernels.InklingRelDecode.Proof.Softmax.Steps.LoopRoute
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 public section
 /-! # The strict steps of the arrival at `p_ready` and of the barrier before it -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict

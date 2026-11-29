@@ -4,12 +4,12 @@ module
 public import Kernels.InklingRelDecode.Proof.Mma.Ledger
 public import Kernels.InklingRelDecode.Proof.Lib.BarSync
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow
 
 /-- A successful poll obliges the lane to broadcast once. -/
-def owed : Site → Nat
+@[expose] def owed : Site → Nat
   | .qkShfl | .pvShfl => 1
   | _ => 0
 

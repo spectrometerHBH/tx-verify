@@ -9,12 +9,12 @@ import Lemmas.Flow.NotBulk
 import Lemmas.Flow.OpPcsFast
 import Lemmas.Flow.WriteSpace
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow
 
 /-- The one LSE store and the 64 columns of the epilogue output window. -/
-def outputSites := 2682 :: (List.range 64).map (fun j => 2751+j+j/2)
+@[expose] def outputSites := 2682 :: (List.range 64).map (fun j => 2751+j+j/2)
 
 private def globalWrite (op : Op) : Bool :=
   storeSpace op == some .global || (dynamicAccess op && writeOp op)
@@ -57,7 +57,7 @@ theorem global_writer {Q L m X ref a} (hp : Pre Q L m)
 
 /-- Placement owed by the epilogue for its two store families. It applies to
 finite prefixes, including an issuing lane whose peers have not exited. -/
-def OutputPlaced (Q : Params) (X : Execution) : Prop :=
+@[expose] def OutputPlaced (Q : Params) (X : Execution) : Prop :=
   ∀ i pc a bs, X.get i=some ⟨pc,.wr a bs⟩ → pc ∈ outputSites → ∀ l, a.Covers l →
     l.space=.global →
       (Q.oBase≤l.addr ∧ l.addr<Q.oBase+oBytes Q) ∨

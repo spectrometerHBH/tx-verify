@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Spec
 import Lemmas.Flow.Arith32Word
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open PTX PTX.Proof PTX.Flow Arith32 Control
 
@@ -18,7 +18,7 @@ private theorem swizzle : ∀ t : Fin 256,
     Lib.qSwz t.val + 16 ≤ 2048 := by decide +kernel
 
 /-- Base of one lane's four consecutive words within the group's query tile. -/
-def queryAddress (L : Launch) (g : Nat) (i : Fin 8) :=
+@[expose] def queryAddress (L : Launch) (g : Nat) (i : Fin 8) :=
   L.sharedBase + Lib.qSwz (g%L.block) + (196608 + 2048 * Lib.qGroup i)
 
 theorem queryAddress_range {Q L m} (hp : Pre Q L m) (g : Nat) (i : Fin 8) :

@@ -3,9 +3,14 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsTab
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The checks of the bias words' moves
 
@@ -19,13 +24,13 @@ set_option maxRecDepth 100000
 noncomputable section
 
 /-- The checks of the move at a position, the same for every path. -/
-def wOkC (pc : Nat) : Bool :=
+@[expose] def wOkC (pc : Nat) : Bool :=
   match wSpec pc with
   | none => true
   | some sp => intPc pc && sp.item.codeB kernel pc && (pc == 1122 || wPost (pc + 1) == wPost pc)
 
 /-- The checks of the move at a position of a path. -/
-def wOk (k : WK) (pc : Nat) : Bool :=
+@[expose] def wOk (k : WK) (pc : Nat) : Bool :=
   match wSpec pc with
   | none => true
   | some sp => !inIvs (wIvs k) pc ||

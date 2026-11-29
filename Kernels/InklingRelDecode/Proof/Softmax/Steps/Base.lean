@@ -7,12 +7,12 @@ public import Lemmas.Flow.AdvanceU
 public import Lemmas.Flow.CtlStepsU
 public import Lemmas.Flow.Step.SiteCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 
 /-- A site in the loop body with no lane or bias guard. -/
-def SiteBody (s : Site) : Bool :=
+@[expose] def SiteBody (s : Site) : Bool :=
   match s with
   | .epilogue | .setMaxReg | .bar0 | .pre _ | .nxt _ | .arrive => false
   | _ => true

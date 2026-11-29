@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Spec
 public import Kernels.InklingRelDecode.Assumptions
 public import Lemmas.Flow.Determinism
 
-@[expose] public section
+public section
 
 /-! # An event at a position of a lane's trace, or the lane's next event
 
@@ -22,7 +22,7 @@ open PTX PTX.Flow PTX.Proof
 abbrev TauTo (L : Launch) (g : Nat) (t t1 : TState) : Prop :=
   Relation.ReflTransGen (Tau kernel Assumptions.all L g) t t1
 
-def Occurs (L : Launch) (X : Execution) (g k : Nat) (ev : Event) : Prop :=
+@[expose] def Occurs (L : Launch) (X : Execution) (g k : Nat) (ev : Event) : Prop :=
   X.get (g, k) = some ev ∨ (g < L.threads ∧ k = (X.tr g).length ∧ Frame.NoUbBefore X g k ∧
     ∃ t t1 mm u, Run kernel Assumptions.all L g {} (X.tr g) (some t) ∧
       TauTo L g t t1 ∧

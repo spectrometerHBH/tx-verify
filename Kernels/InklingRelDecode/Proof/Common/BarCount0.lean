@@ -4,7 +4,7 @@ module
 
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX

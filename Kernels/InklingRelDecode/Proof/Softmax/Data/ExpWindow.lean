@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpKinds
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.SwExp
 
-@[expose] public section
+public section
 
 /-! # The exponent window on a register file
 
@@ -35,13 +35,13 @@ theorem swY_fl {v : Value} (h : SK.ni.Has v) : (Kd.s .fl).Has (swY v) := by
   exact has_float_fl _
 
 /-- The registers the window starts from. -/
-def kE0 : List Nat := runE1.live ++ [179, 180]
-def vE1 (V : Nat → Value) : Nat → Value := runE1.V' V
-def kE1 : List Nat := runE1.K' kE0
-def vE2 (V : Nat → Value) : Nat → Value := swVs (vE1 V) 16
-def kE2 : List Nat := swKs kE1 16
-def vE3 (V : Nat → Value) : Nat → Value := runE2.V' (vE2 V)
-def kE3 : List Nat := runE2.K' kE2
+@[expose] def kE0 : List Nat := runE1.live ++ [179, 180]
+@[expose] def vE1 (V : Nat → Value) : Nat → Value := runE1.V' V
+@[expose] def kE1 : List Nat := runE1.K' kE0
+@[expose] def vE2 (V : Nat → Value) : Nat → Value := swVs (vE1 V) 16
+@[expose] def kE2 : List Nat := swKs kE1 16
+@[expose] def vE3 (V : Nat → Value) : Nat → Value := runE2.V' (vE2 V)
+@[expose] def kE3 : List Nat := runE2.K' kE2
 
 theorem kE_ok : runE1.live.all (fun r => kE0.contains r) = true ∧
     (List.range 16).all (fun i => kE1.contains (swX (swPc i))) = true ∧

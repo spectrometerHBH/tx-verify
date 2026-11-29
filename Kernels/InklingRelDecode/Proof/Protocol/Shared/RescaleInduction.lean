@@ -11,13 +11,13 @@ import Kernels.InklingRelDecode.Proof.Lib.BarOne
 import Lemmas.Kernel.Safety.HandoffPhased
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchExit
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow Softmax.Export
 
 /-- The data lanes of one CTA have the same optional rendezvous at every barrier ordinal
 below `n`. -/
-def Uniform (L : Launch) (X : Execution) (c n : Nat) : Prop :=
+@[expose] def Uniform (L : Launch) (X : Execution) (c n : Nat) : Prop :=
   ∀ a b, a/L.block=c → a%L.block<128 → b/L.block=c → b%L.block<128 → ∀ n' < n,
     ordEv X (Execution.isBarId 0) rescaleBar a n'=ordEv X (Execution.isBarId 0) rescaleBar b n'
 

@@ -74,12 +74,12 @@ theorem rulesFrame : RulesFrame Assumptions.all := by
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow PTX.Proof PTX.Assumption
 
 /-- The template assignment determines the clobber set even when the input faults. -/
-def hooks (pc : Nat) : Option Havoc.Hook := do
+@[expose] def hooks (pc : Nat) : Option Havoc.Hook := do
   guard (Assumptions.emuSites.contains pc)
   let asg ← Assumptions.matchEmu Assumptions.emuBody (kernel.code.drop pc) []
   return ⟨pc + 11, Assumptions.emuWrites.map (Assumptions.emuReg asg)⟩
@@ -124,7 +124,7 @@ theorem hooks_ok {L : Launch} {g : Nat} : Havoc.Hooks Assumptions.all L g hooks 
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow
 
@@ -139,12 +139,12 @@ macro "ink_ctl" : tactic => `(tactic| seg_ctl rulesFrame, hooks_ok)
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow PTX.Proof
 
 /-- Only the control facts live at the destination need to survive a silent instruction run. -/
-noncomputable def spanCheck (live : Nat → List Nat) (p start stop : Nat) : Bool :=
+@[expose] noncomputable def spanCheck (live : Nat → List Nat) (p start stop : Nat) : Bool :=
   (start≤stop && stop≤2856) && (live stop).isSublist (live p) &&
     Havoc.check hooks (live stop) start stop ((kernel.code.drop start).take (stop-start))
 

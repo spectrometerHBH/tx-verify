@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Lib.WinLane
 
-@[expose] public section
+public section
 
 /-! # A fact about the registers `R` of a window, carried along the lane
 
@@ -24,7 +24,7 @@ abbrev TauPath (L : Launch) (g : Nat) (u v : TState) : Prop :=
   Relation.ReflTransGen (Tau kernel Assumptions.all L g) u v
 
 /-- **The events scan**: an event at a position of `S` writes none of `R`. -/
-def evKeep (S : List (Nat × Nat)) (R : List Nat) : Bool :=
+@[expose] def evKeep (S : List (Nat × Nat)) (R : List Nat) : Bool :=
   scanCode (fun pc ins => !inS S pc || ins.op.isLocal ||
     R.all (fun r => !(EventFrame.eventWrites ins.op).contains r)) kernel.code 0
 
@@ -41,7 +41,7 @@ theorem pre_idx {X : Execution} {k : Nat} {e : Event} {t : TState}
 
 /-- **The predecessor scan**: every instruction that a local step of can land at `lo` (by its
 branch, its fall-through or a skipped guard) is at a position of `preds`. -/
-def predOk (lo : Nat) (preds : List Nat) : Bool :=
+@[expose] def predOk (lo : Nat) (preds : List Nat) : Bool :=
   scanCode (fun pc ins => !((ins.guard.isSome && pc + 1 == lo) ||
     (ins.op.isLocal && (succs pc ins.op).contains lo)) || preds.contains pc) kernel.code 0
 

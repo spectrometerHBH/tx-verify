@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdCand
 import Kernels.InklingRelDecode.Proof.Common.Export.TcOperand
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 
-@[expose] public section
+public section
 
 /-! # The word the epilogue's load returns
 
@@ -22,7 +22,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Values
 open PTX PTX.TcMma PTX.Kernels.InklingRelDecode.Proof Tmem
 
 /-- **No rescale store has a round of the last block or later.** -/
-def RescaleBound (Q : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def RescaleBound (Q : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ t k a vals sh, X.get (t, k) = some ⟨2328, .tc (.st a vals sh)⟩ →
     pollRound 1257 ((X.tr t).take k) ≤ Lib.blocksOf Q L (t / L.block)
 

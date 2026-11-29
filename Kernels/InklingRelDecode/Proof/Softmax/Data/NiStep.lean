@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Inp
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.RoundNum
 
-@[expose] public section
+public section
 
 /-! # The running maxima of the value state are numbers or `-inf`
 

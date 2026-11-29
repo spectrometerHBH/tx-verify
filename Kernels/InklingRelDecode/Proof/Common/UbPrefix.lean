@@ -7,7 +7,7 @@ public import Lemmas.Kernel.Safety.TableU
 import Lemmas.Step.ExitLast
 import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 
 /-! # How producer lemmas state undefined behaviour
 
@@ -25,14 +25,14 @@ open PTX
 variable {L : Launch}
 
 /-- The pcs of the softmax and epilogue regions and the exit. -/
-def SoftEpiPc (pc : Nat) : Prop := 574 ≤ pc
+@[expose] def SoftEpiPc (pc : Nat) : Prop := 574 ≤ pc
 
 /-- Undefined behaviour occurs only in a data lane at a pc from 574 on. -/
-def NoUbOutside (L : Launch) (X : Execution) : Prop :=
+@[expose] def NoUbOutside (L : Launch) (X : Execution) : Prop :=
   ∀ g k pc f, X.get (g,k) = some ⟨pc,.ub f⟩ → g % L.block < 128 ∧ SoftEpiPc pc
 
 /-- No event of the lane is undefined behaviour. -/
-def NoUbLane (X : Execution) (g : Nat) : Prop := Frame.NoUbBefore X g (X.tr g).length
+@[expose] def NoUbLane (X : Execution) (g : Nat) : Prop := Frame.NoUbBefore X g (X.tr g).length
 
 /-- A worker lane (index 128 or more in its block) never faults. -/
 theorem NoUbOutside.worker {L : Launch} {X : Execution} (h : NoUbOutside L X) {g : Nat}

@@ -4,13 +4,13 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Control.Values
 public import Lemmas.Flow.CodeU
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof
 
 /-- The initial zero moves precede the first loads. An elected initialization or
 copy and a guarded query load can only be a site with its guard true. -/
-def Inv (t : Nat) (d : D) : Prop :=
+@[expose] def Inv (t : Nat) (d : D) : Prop :=
   match d.site with
   | .sMax | .ld 0 => d.first = b32 0 ∧ d.last = b32 0 ∧ d.seq = b32 0
   | .ld 1 => d.last = b32 0 ∧ d.seq = b32 0
@@ -21,7 +21,7 @@ def Inv (t : Nat) (d : D) : Prop :=
   | .ldq j => queryOn t (j.val/16) d = true
   | _ => True
 
-@[reducible] noncomputable def code (Q : Params) (L : Launch) (g : Nat) (w : Value) :
+@[expose, reducible] noncomputable def code (Q : Params) (L : Launch) (g : Nat) (w : Value) :
     Code kernel Assumptions.all L g where
   D := D
   init := {}

@@ -10,7 +10,8 @@ public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.Flow.PollRounds
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.RoundBar
 import Kernels.InklingRelDecode.Proof.Common.SoftFixed
-import all Kernels.InklingRelDecode.Proof.Common.Export.TcCount
+import Kernels.InklingRelDecode.Proof.Common.Export.TcCount
+import Kernels.InklingRelDecode.Proof.Common.Export.Tmem
 import Kernels.InklingRelDecode.Proof.Common.ShuffleOrdinal
 import Kernels.InklingRelDecode.Proof.Common.BaseWord
 import Kernels.InklingRelDecode.Proof.Common.StartupEvents
@@ -18,14 +19,11 @@ import Kernels.InklingRelDecode.Proof.Common.TcCount
 import Kernels.InklingRelDecode.Proof.Epilogue.Meta
 import Kernels.InklingRelDecode.Proof.Lib.AddBase
 import Lemmas.Flow.TcStAddr
-import Kernels.InklingRelDecode.Flow.Code.Part015
-import Kernels.InklingRelDecode.Flow.Code.Part019
-import Kernels.InklingRelDecode.Flow.Code.Part020
-import Kernels.InklingRelDecode.Flow.Code.Part035
-import Kernels.InklingRelDecode.Flow.Code.Part036
-import Kernels.InklingRelDecode.Flow.Code.Part040
-import Kernels.InklingRelDecode.Flow.Code.Part044
 import Kernels.InklingRelDecode.Proof.Common.Sound
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 public section
 

@@ -4,13 +4,13 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Control.Route
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open PTX Control
 
 /-- The position of a site in the chain of the query stores up to the releasing barrier
 (`stq 0 0` is 1, `bar18` is 37); zero elsewhere. -/
-def storeTail : Site → Nat
+@[expose] def storeTail : Site → Nat
   | .stq i j => 4 * i.val + j.val + 1
   | .fnc1 => 33
   | .st8 => 34
@@ -54,7 +54,7 @@ theorem storeTail_next {Q L g d ev dn} (hn : Control.next Q L g d ev = some (som
     | (left; unfold afterInit; split <;> simp [storeTail])
 
 /-- The site at a position of the chain. -/
-def chainSite (n : Nat) : Site :=
+@[expose] def chainSite (n : Nat) : Site :=
   if h : n < 32 then .stq ⟨n / 4, by omega⟩ ⟨n % 4, by omega⟩
   else if n = 32 then .fnc1 else if n = 33 then .st8 else if n = 34 then .st9 0
   else if n = 35 then .st9 1 else .bar18

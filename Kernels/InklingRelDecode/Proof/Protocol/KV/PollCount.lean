@@ -4,12 +4,12 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.KV.Uses
 import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX PTX.Flow MbarRow PTX.MbarRow
 
 /-- Visits to one slot among the first n polls of a sequence starting at block a. -/
-def visits (a n : Nat) (s : Fin 3) := (a+n+2-s.val)/3 - (a+2-s.val)/3
+@[expose] def visits (a n : Nat) (s : Fin 3) := (a+n+2-s.val)/3 - (a+2-s.val)/3
 
 private theorem visit_step (a n : Nat) (s : Fin 3) :
     visits a (n+1) s = visits a n s + if (a+n)%3 = s.val then 1 else 0 := by
@@ -59,9 +59,9 @@ theorem wait_info {Q L X g k pc q ok acq sc r c s} (rows : MbarRows Q L X) (hg :
     obtain ⟨_,rfl,_,rfl,rfl⟩ := Kind.wait.inj hk
     exact ⟨rfl,rfl,hw,hp,rfl,rfl⟩
 
-def Ring.site : Ring → Nat | .ready => 2462 | .empty => 2374
-def Ring.warp : Ring → Nat | .ready => 7 | .empty => 6
-def Ring.start (Q : Params) (L : Launch) (c : Nat) : Ring → Nat
+@[expose] def Ring.site : Ring → Nat | .ready => 2462 | .empty => 2374
+@[expose] def Ring.warp : Ring → Nat | .ready => 7 | .empty => 6
+@[expose] def Ring.start (Q : Params) (L : Launch) (c : Nat) : Ring → Nat
   | .ready => 0 | .empty => Iface.preloadCount Q L c
 
 /-- Each of the two polling sites addresses exactly its ordinal slot. -/
@@ -107,7 +107,7 @@ theorem poll_count {Q L X g r} (rows : MbarRows Q L X) (hg : g < L.threads)
     exact Lib.PollEvent.obj_iff.mpr ⟨_,_,_,_,by rw [hl]⟩
 
 /-- A preloaded empty slot starts one unit later in the MMA-to-loader notification history. -/
-def preload (Q : Params) (L : Launch) (c : Nat) (s : Fin 3) : Nat :=
+@[expose] def preload (Q : Params) (L : Launch) (c : Nat) (s : Fin 3) : Nat :=
   if s.val < Iface.preloadCount Q L c then 1 else 0
 
 private theorem complement (a n : Nat) (ha : a ≤ 3) :

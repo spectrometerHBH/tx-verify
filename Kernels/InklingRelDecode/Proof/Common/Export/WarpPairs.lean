@@ -11,8 +11,8 @@ import Kernels.InklingRelDecode.Proof.Common.DataWarp
 import Kernels.InklingRelDecode.Proof.Common.IdleCls
 import Kernels.InklingRelDecode.Proof.Common.LoaderState
 import Kernels.InklingRelDecode.Proof.Common.MmaState
-import all Kernels.InklingRelDecode.Proof.Common.Follow
-import all Kernels.InklingRelDecode.Proof.Common.Time
+import Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.Time
 
 public section
 

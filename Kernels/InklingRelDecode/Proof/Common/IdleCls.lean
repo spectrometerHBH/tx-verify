@@ -8,9 +8,8 @@ public import Kernels.InklingRelDecode.Proof.Common.Time
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 import Kernels.InklingRelDecode.Proof.Common.StartupEvents
-import all Kernels.InklingRelDecode.Proof.Common.Time
 
-@[expose] public section
+public section
 
 /-! # The classification of the idle warps
 
@@ -22,9 +21,9 @@ open PTX PTX.Flow
 variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- The idle warps' script: the startup's shuffle. -/
-def idleCn (n : Nat) : Option Nat := if n = 0 then some 17 else none
+@[expose] def idleCn (n : Nat) : Option Nat := if n = 0 then some 17 else none
 
-def idleSlot (n : Nat) : Nat := 24 + 100 * n
+@[expose] def idleSlot (n : Nat) : Nat := 24 + 100 * n
 
 private theorem idle_script (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m X)
     (hf : Follow Q L X) (hg : g < L.threads) (h6 : g % L.block / 32 ≠ 6)

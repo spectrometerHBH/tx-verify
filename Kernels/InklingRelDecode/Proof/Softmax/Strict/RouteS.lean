@@ -6,11 +6,11 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteR
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Emu
 public import Lemmas.Flow.SegQFItems
 import Kernels.InklingRelDecode.Proof.Softmax.Data.Alpha
-import Kernels.InklingRelDecode.Gen.TypedLateLane05
-import Kernels.InklingRelDecode.Gen.TypedLate05
-import Kernels.InklingRelDecode.Flow.Code.Part028
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane05
+import Kernels.InklingRelDecode.Proof.Ref.TypedLate05
 import Lemmas.Flow.StepsQFOs
-@[expose] public section
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+public section
 /-! # The strict step of the shuffle that exchanges the row maximum (pc 1838) -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Flow.Havoc PTX.Assumption

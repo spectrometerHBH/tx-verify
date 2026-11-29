@@ -10,12 +10,12 @@ public import Kernels.InklingRelDecode.Proof.Loader.Publication
 public import Kernels.InklingRelDecode.Proof.Mma.Publication
 import Lemmas.Flow.GlueStep
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow
 noncomputable section
 
-def softPublication {ent L g} : (softCode ent L g).D → Nat
+@[expose] def softPublication {ent L g} : (softCode ent L g).D → Nat
   | .inl s => Softmax.publicationPhase s.site
   | .inr ⟨_,s⟩ => Epilogue.publicationPhase s.site
 
@@ -36,7 +36,7 @@ private theorem soft_next {ent L g d ev dn} (hn : (softCode ent L g).next d ev =
   · obtain ⟨sn,step,rfl⟩ := Code.glue_inr_some hn
     exact Epilogue.publication_next step
 
-def dataPublication {Q L g w} : (dataCode Q L g w).D → Nat
+@[expose] def dataPublication {Q L g w} : (dataCode Q L g w).D → Nat
   | .inl s => Prologue.publicationPhase s.site
   | .inr ⟨_,s⟩ => softPublication s
 
@@ -57,7 +57,7 @@ theorem data_publication_next {Q L g w d ev dn}
   · obtain ⟨sn,step,rfl⟩ := Code.glue_inr_some hn
     exact soft_next step
 
-def workerPublication {Q L g w x} : (workerCode Q L g w x).D → Nat
+@[expose] def workerPublication {Q L g w x} : (workerCode Q L g w x).D → Nat
   | .inl s => Dispatch.publicationPhase s
   | .inr ⟨.loader n,s⟩ => 3*n + Loader.publicationPhase s.site
   | .inr ⟨.mma n,s⟩ => 3*n + Mma.publicationPhase s.site

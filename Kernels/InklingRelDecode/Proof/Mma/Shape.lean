@@ -3,9 +3,8 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Mma.Machine
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
-import Kernels.InklingRelDecode.Gen.StepMma
-import Kernels.InklingRelDecode.Gen.StepMma01
 import Lemmas.Flow.Step.ShapeRegs
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 

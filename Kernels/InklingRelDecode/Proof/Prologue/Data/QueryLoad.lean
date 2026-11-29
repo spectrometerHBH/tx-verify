@@ -8,7 +8,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Data.QueryPack
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.QuerySite
 import Lemmas.Flow.RunFrame
 
-@[expose] public section
+public section
 
 /-! # The facts after a query load
 

@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Lemmas.Flow.OutKinds
 public import Kernels.InklingRelDecode.Proof.Iface.LateValues
-public import Kernels.InklingRelDecode.Flow.Sites.Part000
+public import Kernels.InklingRelDecode.Proof.Ref.Live0
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.Ni
 import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpTyped
 import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpPath

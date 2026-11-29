@@ -8,9 +8,14 @@ public import Lemmas.Flow.RunFrame
 public import Lemmas.Flow.FloatRun
 public import Lemmas.Flow.ReachSegU
 public import Lemmas.Flow.CtlStepsU
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # A generated run as a step of a register file
 
@@ -27,7 +32,7 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- The registers of `K` the instructions do not write. -/
-def keep (ins : List Instr) (K : List Nat) : List Nat :=
+@[expose] def keep (ins : List Instr) (K : List Nat) : List Nat :=
   K.filter fun r => ins.all fun i => !(writesRegs i.op).contains r
 
 theorem frameB_keep {ins : List Instr} (K : List Nat)

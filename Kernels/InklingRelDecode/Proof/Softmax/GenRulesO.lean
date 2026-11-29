@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Lib.AlphaAt
 
-@[expose] public section
+public section
 
 /-! # The rescale of the accumulator, for generated runs
 
@@ -19,7 +19,7 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- A pc of the rescale run (pcs 2262 to 2325). -/
-def rsPc (pc : Nat) : Bool := decide (2262 ≤ pc ∧ pc < 2326)
+@[expose] def rsPc (pc : Nat) : Bool := decide (2262 ≤ pc ∧ pc < 2326)
 
 private theorem rs_emu {pc : Nat} (hp : rsPc pc = true) :
     Assumptions.emuSites.contains pc = false := by

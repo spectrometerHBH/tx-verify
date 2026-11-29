@@ -4,16 +4,16 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.ResourceSites
 import Lemmas.Flow.GlueStep
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame PTX.Tmem.Pair
 noncomputable section
 
-def softEnd {ent L g} : (softCode ent L g).D → Nat
+@[expose] def softEnd {ent L g} : (softCode ent L g).D → Nat
   | .inl _ => 0
   | .inr ⟨_,d⟩ => (decide (d.site.pc=2855)).toNat
 
-def dataEnd {Q L g w} : (dataCode Q L g w).D → Nat
+@[expose] def dataEnd {Q L g w} : (dataCode Q L g w).D → Nat
   | .inl _ => 0
   | .inr ⟨_,d⟩ => softEnd d
 
@@ -51,7 +51,7 @@ private theorem post_next {Q L g w d dn ev} (low : g%L.block<32)
     · obtain ⟨_,step,rfl⟩ := Code.glue_inr_some sub
       exact Epilogue.exit_count low step
 
-def resourcePhase {Q L g} : (thread Q L g).D → Nat
+@[expose] def resourcePhase {Q L g} : (thread Q L g).D → Nat
   | (.inl s,_) => Startup.resourceCount (g%L.block) s.site
   | (.inr ⟨.inl (.prologue _),s⟩,_) => 2+dataEnd s
   | _ => 2

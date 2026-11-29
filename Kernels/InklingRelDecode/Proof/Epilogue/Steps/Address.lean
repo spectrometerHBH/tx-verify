@@ -2,13 +2,12 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Epilogue.Steps.Base
-import Kernels.InklingRelDecode.Gen.StepEpilogue03
 import Kernels.InklingRelDecode.Proof.Lib.AddBase
-import Kernels.InklingRelDecode.Flow.Code.Part040
 import Lemmas.Flow.SegPieces
 import Lemmas.Flow.SignedBits
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Epilogue.Control
 open PTX PTX.Flow PTX.Proof Arith32
 

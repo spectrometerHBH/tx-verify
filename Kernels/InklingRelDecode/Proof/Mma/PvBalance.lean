@@ -7,13 +7,13 @@ public import Kernels.InklingRelDecode.Proof.Common.MmaHistory
 
 set_option linter.unusedSimpArgs false
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow PTX.Proof
 
 /-- The PV steps the current iteration still owes: step `j` is pending at the sites between the
 iteration's poll and its issue. -/
-def ppend (d : D) (j : Fin 8) : Nat :=
+@[expose] def ppend (d : D) (j : Fin 8) : Nat :=
   match d.site with
   | .pvShfl | .pvBar2 | .pvElect => 1
   | .pv j' => if j'.val ≤ j.val then 1 else 0
@@ -21,7 +21,7 @@ def ppend (d : D) (j : Fin 8) : Nat :=
 
 /-- **The count of PV issues by step**: the issues of step `j` before the state, plus the one the
 iteration still owes, are the ready polls of the PV loop. -/
-def PvCnt (d : D) (n : Cls → Nat) : Prop :=
+@[expose] def PvCnt (d : D) (n : Cls → Nat) : Prop :=
   d.site ≠ .pvSkip ∧ ∀ j : Fin 8, n (.atPc (pvPc j)) + ppend d j = (polls d).2
 
 theorem pvCnt_start {n : Cls → Nat} (h : QkZero n) : PvCnt {} n := by

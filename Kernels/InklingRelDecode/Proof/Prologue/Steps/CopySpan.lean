@@ -3,18 +3,18 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Pred
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.CopyMath
-import Kernels.InklingRelDecode.Gen.StepPrologue
 import Lemmas.Flow.SegChain
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof
 
 set_option maxRecDepth 100000
-def copyVote (b : Fin 3) (j : Fin 4) :=
+@[expose] def copyVote (b : Fin 3) (j : Fin 4) :=
   ([[58,60,61,62],[68,69,70,71],[77,78,79,80]][b.val]!)[j.val]!
-def copyGuard (b : Fin 3) (j : Fin 4) := [54,64,73][b.val]! + j.val
+@[expose] def copyGuard (b : Fin 3) (j : Fin 4) := [54,64,73][b.val]! + j.val
 private def start (b : Fin 3) (j : Fin 4) := if b=0 ∧ j=0 then 205 else pelPc b j+1
 
 private theorem comparison (n : Nat) (bound : n<128) :

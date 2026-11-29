@@ -4,21 +4,22 @@ module
 public import Kernels.InklingRelDecode.Proof.Loader.ElectBalance
 import Kernels.InklingRelDecode.Proof.Loader.RefNext
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow
 
 /-- Whether an event is a tensor copy issue. -/
+@[expose]
 def tensorEv (e : Event) : Bool := match e.kind with | .tensorIssue .. => true | _ => false
 
 /-- Whether an event is an election won by `lane`. -/
-def winnerEv (lane : Nat) (e : Event) : Bool :=
+@[expose] def winnerEv (lane : Nat) (e : Event) : Bool :=
   match e.kind with | .elect _ _ lead => lead == lane | _ => false
 
-def Site.isCopy : Site → Bool | .copy .. => true | _ => false
+@[expose] def Site.isCopy : Site → Bool | .copy .. => true | _ => false
 
 /-- Copies still owed to the election the lane has won. -/
-def Site.pend : Site → Nat | .copy _ false => 2 | .copy _ true => 1 | _ => 0
+@[expose] def Site.pend : Site → Nat | .copy _ false => 2 | .copy _ true => 1 | _ => 0
 
 theorem winner_off (l : Nat) (e : Event) (h : isElectEv e = false) :
     winnerEv l e = false := by

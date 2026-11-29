@@ -14,7 +14,7 @@ import Lemmas.Flow.AllocTmpl
 import Kernels.InklingRelDecode.Proof.Prologue.Strict.Close
 import Lemmas.Execution.EventFrameSource
 
-@[expose] public section
+public section
 
 /-! # The strict window from the first state of the thread: the startup's states
 
@@ -32,14 +32,14 @@ set_option maxRecDepth 100000
 variable {Q : Params} {L : Launch} {g : Nat}
 
 /-- The window's events: well-formed for the prologue, and the startup's two loads of words. -/
-def WfG (Q : Params) (L : Launch) (g : Nat) (e : Event) : Prop :=
+@[expose] def WfG (Q : Params) (L : Launch) (g : Nat) (e : Event) : Prop :=
   Wf Q L g e ∧ e.pc ≠ 573 ∧
   (∀ a bs, e.pc = 13 → e.kind = .rd a bs → bs = (b32 0).toBytes.map some) ∧
   (g % L.block < 128 → ∀ m a b c recv ok, e.pc = 17 → e.kind = .shfl m a b c recv ok →
     recv = b32 (g % L.block / 32))
 
 /-- The states of the window: the startup's with the zero base word, the prologue's `Ok` ones. -/
-def OkG (Q : Params) (L : Launch) (g : Nat) (d : (threadD Q L g).D) : Prop :=
+@[expose] def OkG (Q : Params) (L : Launch) (g : Nat) (d : (threadD Q L g).D) : Prop :=
   (∃ s n, d = (.inl s, n) ∧ s.w = b32 0) ∨ ∃ d' n, d = proDState (b32 0) d' n ∧ Ok Q L g d'
 
 theorem ok_init : Ok Q L g {} :=

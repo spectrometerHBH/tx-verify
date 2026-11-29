@@ -5,16 +5,16 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.ValueSound
 public import Lemmas.Kernel.StateMap
 public import Lemmas.Flow.TypedG
-public import Kernels.InklingRelDecode.Gen.TypedLateQt
+public import Kernels.InklingRelDecode.Proof.Ref.TypedLateQt
 import Kernels.InklingRelDecode.Proof.Common.DataSound
 import Kernels.InklingRelDecode.Proof.Common.WorkerSound
 import Kernels.InklingRelDecode.Proof.Common.ValueFollow
-import all Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.Follow
 import Lemmas.Flow.GlueU
 import Lemmas.Flow.GlueUInv
 import Lemmas.Flow.CountedU
 
-@[expose] public section
+public section
 
 /-! # The value thread machine without the softmax's launch constants
 
@@ -31,26 +31,27 @@ noncomputable section
 variable {Q : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The softmax's value machine and the epilogue behind it, without the constants. -/
-@[reducible] def lateSoftD (e : Control.Entry) (L : Launch) (g : Nat) :
+@[expose, reducible] def lateSoftD (e : Control.Entry) (L : Launch) (g : Nat) :
     Code kernel Assumptions.all L g :=
   Code.glue (Data.code e L g) (fun _ : Unit => epilogueDCode (epiEntry e (g % L.block)) L g)
     (fun d => epiExit d.c)
 
 /-- The value machine of a data role, without the softmax's constants. -/
-@[reducible] def lateDataD (Q : Params) (L : Launch) (g : Nat) (w : Value) :
+@[expose, reducible] def lateDataD (Q : Params) (L : Launch) (g : Nat) (w : Value) :
     Code kernel Assumptions.all L g :=
   Code.glue (prologueDCode Q L g w) (fun e => lateSoftD e L g)
     (fun d => dataExit Q L g w (prologueErase Q L g w d))
 
 /-- The value fragment of each role of the thread, without the softmax's constants. -/
-@[reducible] def lateFrag (Q : Params) (L : Launch) (g : Nat) (r : Role) :
+@[expose, reducible] def lateFrag (Q : Params) (L : Launch) (g : Nat) (r : Role) :
     Code kernel Assumptions.all L g :=
   match r with
   | .dispatch word x => workerCode Q L g word x
   | .prologue word => lateDataD Q L g word
 
 /-- **The value thread machine without the softmax's constants.** -/
-@[reducible] def lateThread (Q : Params) (L : Launch) (g : Nat) : Code kernel Assumptions.all L g :=
+@[expose, reducible]
+def lateThread (Q : Params) (L : Launch) (g : Nat) : Code kernel Assumptions.all L g :=
   Code.roleThread (Startup.code Q L g) (lateFrag Q L g) Startup.Entry.pc Startup.enterOf (sel L g)
     cls
 
@@ -99,22 +100,23 @@ theorem lateThread_sound (hp : Pre Q L m) (hg : g < L.threads) : (lateThread Q L
   · exact (Code.stop_steps (by cases r <;> decide +kernel) d).toStepAtU
 
 /-- The erasure of a state of the softmax and epilogue to the control machine's. -/
-def lateSoftErase (e : Control.Entry) (L : Launch) (g : Nat) :
+@[expose] def lateSoftErase (e : Control.Entry) (L : Launch) (g : Nat) :
     (lateSoftD e L g).D → (softCode e L g).D :=
   Code.eraseSumH (fun d : Data.D => d.c) (fun _ => id)
 
 /-- The erasure of a value state of a data role. -/
-def lateDataErase (Q : Params) (L : Launch) (g : Nat) (w : Value) :
+@[expose] def lateDataErase (Q : Params) (L : Launch) (g : Nat) (w : Value) :
     (lateDataD Q L g w).D → (dataCode Q L g w).D :=
   Code.eraseSumH (prologueErase Q L g w) (fun e => lateSoftErase e L g)
 
 /-- The erasure of a state of the value fragment of a role. -/
-def lateFragErase (Q : Params) (L : Launch) (g : Nat) :
+@[expose] def lateFragErase (Q : Params) (L : Launch) (g : Nat) :
     ∀ r, (lateFrag Q L g r).D → (frag Q L g r).D
   | .dispatch _ _ => id
   | .prologue word => lateDataErase Q L g word
 
 /-- The erasure of a state of `lateThread` to the control thread's. -/
+@[expose]
 def lateErase (Q : Params) (L : Launch) (g : Nat) (s : (lateThread Q L g).D) : (thread Q L g).D :=
   (Code.eraseSum (Code.eraseStubs (lateFragErase Q L g)) s.1, s.2)
 

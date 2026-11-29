@@ -2,14 +2,14 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
-import Kernels.InklingRelDecode.Flow.Code.Part044
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX
 
 /-- The direction and count of the request at a position, as a table. -/
-def requestSched (p : Nat) : Bool × Nat :=
+@[expose] def requestSched (p : Nat) : Bool × Nat :=
   if p == 2333 || p == 2344 || p == 2422 then (false,24) else (true,256)
 
 theorem requestAt_sched {p} (h : p ∈ requestPcs) : requestAt p = some (requestSched p) := by
@@ -82,7 +82,7 @@ theorem head_exempt : ¬ (Assumptions.all.all (fun a => !a.regSyncExempt 2337) =
 
 /-- The position of the request of a warp with `r` requests before it: the default partition's by
 the ordinal, a worker's by the round's phase and its warp (4 and 5 idle, 6 loader, 7 MMA). -/
-def reqPcOf (w r : Nat) : Nat :=
+@[expose] def reqPcOf (w r : Nat) : Nat :=
   if w < 4 then (if r = 0 then 27 else if r = 1 then 574 else 2847)
   else if r % 3 = 0 then 2337
   else if r % 3 = 1 then (if w = 6 then 2344 else if w = 7 then 2422 else 2333)

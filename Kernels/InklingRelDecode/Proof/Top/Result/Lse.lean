@@ -5,17 +5,17 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.FinalWord
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Top
 open PTX
 
 open Protocol.Values
 
-noncomputable def Result.lseWord (Q : Params) (r s tok h : Nat) : Value :=
+@[expose] noncomputable def Result.lseWord (Q : Params) (r s tok h : Nat) : Value :=
   if rowSum Q r s tok h=0 then (FVal.inf true).toValue .f32 else .float .f32 (lsePart Q r s tok h)
 
-def Result.Lse.Words (Q : Params) (L : Launch) (m : Mem0) : Prop :=
+@[expose] def Result.Lse.Words (Q : Params) (L : Launch) (m : Mem0) : Prop :=
   ∀ X, Consistent L kernel Assumptions.all m X → Complete L X → Follow Q L X →
     ∀ r<Q.b, ∀ s<Q.splits, ∀ tok<Q.qLen r, ∀ h<heads,
       StoredWord X (lseLoc Q s (Q.qStart r+tok) h) (Result.lseWord Q r s tok h)

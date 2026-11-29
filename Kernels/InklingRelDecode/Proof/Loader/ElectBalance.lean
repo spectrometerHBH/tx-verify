@@ -7,12 +7,12 @@ public import Lemmas.Flow.PollRounds
 public import Lemmas.Kernel.Progress.Warp
 import Kernels.InklingRelDecode.Proof.Loader.RefNext
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow
 
 /-- Elections still owed for the current successful empty-ring poll. -/
-def owed : Site → Nat
+@[expose] def owed : Site → Nat
   | .readyBar | .arrive | .page false => 4
   | .page true => 2
   | .warpBar p | .elect p => 4-p.val
@@ -77,12 +77,12 @@ theorem owed_next {L g d dn ev} (src : Lib.CollectiveAt d.site.pc ev)
   | _ => cases hn; rfl
 
 /-- The sites at a warp collective: the barriers and the elections. -/
-def Site.coll : Site → Bool
+@[expose] def Site.coll : Site → Bool
   | .readyBar | .warpBar _ | .elect _ => true
   | _ => false
 
 /-- Warp collectives still owed for the current successful empty-ring poll. -/
-def remain : Site → Nat
+@[expose] def remain : Site → Nat
   | .readyBar => 9
   | .elect p => 7 - 2 * p.val
   | s => 2 * owed s

@@ -8,8 +8,8 @@ import Kernels.InklingRelDecode.Proof.Common.Sound
 import Kernels.InklingRelDecode.Proof.Common.DataColl
 import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
-import all Kernels.InklingRelDecode.Proof.Common.Follow
-import all Kernels.InklingRelDecode.Proof.Common.Time
+import Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.Time
 
 public section
 

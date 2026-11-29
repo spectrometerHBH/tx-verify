@@ -19,7 +19,7 @@ import Lemmas.Tcgen05.TcProgramOrder
 import Lemmas.Tcgen05.TcFence
 import Lemmas.Tcgen05.TcMmaSource
 
-@[expose] public section
+public section
 
 /-! # The order of a PV MMA against the accumulator load and the rescale store of a round
 
@@ -108,7 +108,7 @@ public theorem ld_pv_small (hp : Pre Q L m) (hX : Consistent L kernel Assumption
     (.single (.inl (po_of_source_not_access rfl hjk lent (by rw [hwj]; rfl))))))
 
 /-- Every rescale store follows an accumulator load of its own round in its thread. -/
-def RescaleLd (X : Execution) : Prop :=
+@[expose] def RescaleLd (X : Execution) : Prop :=
   ∀ t k a vals sh, X.get (t, k) = some ⟨2328, .tc (.st a vals sh)⟩ →
     ∃ kl < k, ∃ a' ov sh', X.get (t, kl) = some ⟨2260, .tc (.ld a' ov sh')⟩ ∧
       pollRound 1257 ((X.tr t).take kl) = pollRound 1257 ((X.tr t).take k)

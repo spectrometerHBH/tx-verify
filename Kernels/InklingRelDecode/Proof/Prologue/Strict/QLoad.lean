@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.QStore
 
-@[expose] public section
+public section
 
 /-! # The strict query loads
 
@@ -20,7 +20,7 @@ set_option linter.unusedSimpArgs false
 variable {Q : Params} {L : Launch} {g : Nat} {w : Value}
 
 /-- The halves after the load `j` returned `x`. -/
-def upd (v : Data.Vals) (j : Fin 64) (x : Value) : Data.Vals :=
+@[expose] def upd (v : Data.Vals) (j : Fin 64) (x : Value) : Data.Vals :=
   ⟨v.pay, Function.update v.q j x⟩
 
 theorem ldq_lt : ∀ j k : Fin 64, Data.Tag.qh k ∈ Data.tags (.ldq j) → k.val < j.val := by

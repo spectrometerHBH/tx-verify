@@ -7,7 +7,7 @@ public import Lemmas.Flow.CvtBf
 import Lemmas.Flow.W0Reads
 import Lemmas.Flow.Step.RuleStep
 
-@[expose] public section
+public section
 
 /-! # Words that read as numbers: the exponent and the probability pack
 
@@ -47,7 +47,7 @@ theorem mul_fl_has {fz : Bool} {d a b : Value} (ha : (Kd.s .fl).Has a) (hb : (Kd
   exact has_float_fl _
 
 /-- A pair of `bf16` numbers (the words of the probability store). -/
-def BfNum (v : Value) : Prop := ∃ x y : ℝ, v = .pair (.float .bf16 x) (.float .bf16 y)
+@[expose] def BfNum (v : Value) : Prop := ∃ x y : ℝ, v = .pair (.float .bf16 x) (.float .bf16 y)
 
 /-- **Two numbers convert to a pair of `bf16` numbers.** -/
 theorem cvtBf_has {d a b : Value} (ha : (Kd.s .fl).Has a) (hb : (Kd.s .fl).Has b) :

@@ -4,15 +4,15 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.PreloadCount
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open Control
 
-def Site.block : Site → Option (Fin 3)
+@[expose] def Site.block : Site → Option (Fin 3)
   | .pb b _ | .arr b | .lb b _ | .psh b | .pel b _ | .ptc b _ => some b
   | _ => none
 
-def OpenBlock (d : D) (n : Nat) : Prop := ∀ b, d.site.block = some b → b.val<n
+@[expose] def OpenBlock (d : D) (n : Nat) : Prop := ∀ b, d.site.block = some b → b.val<n
 
 private theorem query_block (t d k) : (querySite t d k).block = none := by
   unfold querySite; split_ifs <;> rfl

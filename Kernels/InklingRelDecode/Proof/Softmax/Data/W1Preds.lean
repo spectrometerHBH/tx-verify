@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.MaskConst
 
-@[expose] public section
+public section
 
 /-! # The predicates and the bit words the first window's exact path needs
 
@@ -18,7 +18,7 @@ set_option maxRecDepth 100000
 noncomputable section
 variable {e : Entry} {L : Launch} {g : Nat}
 
-def isPredB : Value → Bool
+@[expose] def isPredB : Value → Bool
   | .pred _ => true
   | _ => false
 

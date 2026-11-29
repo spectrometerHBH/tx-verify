@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 
-@[expose] public section
+public section
 
 /-! # The fold's probability words against the lane's
 
@@ -83,7 +83,7 @@ theorem mem_blockKeys {P : Params} {r s tok i κ : Nat} (hs : 0 < P.splits)
 
 /-- **The fold's probability word** of the CTA `c`, the round `b`, the tile row and the key `κ`
 of the block. -/
-noncomputable def foldPw (Q : Params) (L : Launch) (c b row κ : Nat) : ℝ :=
+@[expose] noncomputable def foldPw (Q : Params) (L : Launch) (c b row κ : Nat) : ℝ :=
   if 128 * (Q.splits * b + (L.ctaidOf c).get .x) + κ ∈
       blockKeys Q ((L.ctaidOf c).get .z) ((L.ctaidOf c).get .x) (row / 6) b then
     pExp (Q.scale * log2eF32) (mUseOf (Q.scale * log2eF32)
@@ -96,7 +96,7 @@ noncomputable def foldPw (Q : Params) (L : Launch) (c b row κ : Nat) : ℝ :=
   else 0
 
 /-- **The fold's rescale factor** of the CTA `c`, the round `b` and the tile row. -/
-noncomputable def foldAl (Q : Params) (L : Launch) (c b row : Nat) : ℝ :=
+@[expose] noncomputable def foldAl (Q : Params) (L : Launch) (c b row : Nat) : ℝ :=
   stepAlpha (Q.scale * log2eF32)
     (kBlk Q ((L.ctaidOf c).get .z) ((L.ctaidOf c).get .x) (row / 6)
       ((L.ctaidOf c).get .y * 6 + row % 6) 0 b)

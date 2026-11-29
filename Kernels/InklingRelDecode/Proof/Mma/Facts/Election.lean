@@ -3,11 +3,11 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Mma.Machine
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX
 
-def Site.won : Site → Bool
+@[expose] def Site.won : Site → Bool
   | .qk _ | .qkCommit | .pv _ | .pvCommit1 | .pvCommit2 | .finCommit => true
   | _ => false
 

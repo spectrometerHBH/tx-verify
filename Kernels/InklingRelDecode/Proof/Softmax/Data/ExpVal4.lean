@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpVal3
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.PkKinds
 
-@[expose] public section
+public section
 
 /-! # The exponent window's words, the row sum and the probability words
 
@@ -22,12 +22,12 @@ set_option linter.unusedSimpArgs false
 noncomputable section
 
 /-- The pair register `k`: two adjacent exponentials. -/
-def pairTab (X : Nat → EReal) (k : Nat) : Value :=
+@[expose] def pairTab (X : Nat → EReal) (k : Nat) : Value :=
   joinValue (.float .f32 (pw2 (X (1288 + 32 * (k / 6) + 4 * (k % 6)))))
     (.float .f32 (pw2 (X (1290 + 32 * (k / 6) + 4 * (k % 6)))))
 
 /-- The single register `i`: the exponential of the input of software instance `i`. -/
-def singTab (X : Nat → EReal) (i : Nat) : Value := .float .f32 (pw2 (X (swTab i)))
+@[expose] def singTab (X : Nat → EReal) (i : Nat) : Value := .float .f32 (pw2 (X (swTab i)))
 
 /-- **The exponent window's words** (registers 1994 to 2017, 508 to 523) and **the row sum**
 (register 1529), from the shifted scores `X` and the outputs of the software instances. -/

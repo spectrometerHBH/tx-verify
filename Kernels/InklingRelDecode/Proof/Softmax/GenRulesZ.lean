@@ -7,7 +7,7 @@ public import Lemmas.Flow.RcpCore
 public import Lemmas.Flow.SetpCore
 public import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 
-@[expose] public section
+public section
 
 /-! # The epilogue's zero pairs and reciprocal, for generated runs
 
@@ -23,7 +23,7 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- A pc of the epilogue's zero pairs, comparison, selection and reciprocal. -/
-def zPc (pc : Nat) : Bool := decide (2567 ≤ pc ∧ pc < 2603)
+@[expose] def zPc (pc : Nat) : Bool := decide (2567 ≤ pc ∧ pc < 2603)
 
 theorem z_emu {pc : Nat} (h : zPc pc = true) : Assumptions.emuSites.contains pc = false := by
   simp only [zPc, decide_eq_true_eq] at h
@@ -66,12 +66,12 @@ theorem rule_setpZ {it : OItem} (pc : Nat) (hp : zPc pc = true)
   exact forms_at (f := .setp .f32) (by simp [idealForms]) (z_emu hp) h3 h1 h2 t ht
 
 /-- `mov.b64 d, a` on a list of one value. -/
-def mov64L : List Value → Exec Value
+@[expose] def mov64L : List Value → Exec Value
   | [v] => if v.bytes = 8 then .ok v else .error .typeMismatch
   | _ => .error .noRule
 
 /-- The scalar move of 64 bits. -/
-def mov64Op (d : Nat) (o : Opnd) : Op := .move ⟨.scalar, .int .b 64, [some d], [o]⟩
+@[expose] def mov64Op (d : Nat) (o : Opnd) : Op := .move ⟨.scalar, .int .b 64, [some d], [o]⟩
 
 /-- No assumption reads a move of 64 bits; it copies a value of eight bytes. -/
 theorem rule_mov64Z {d a : Nat} (pc : Nat) (hp : zPc pc = true) : ∀ t : TState, t.pc = pc →
@@ -90,7 +90,7 @@ theorem rule_mov64Z {d a : Nat} (pc : Nat) (hp : zPc pc = true) : ∀ t : TState
 
 
 /-- `rcp.approx.f32` on a list of one value. -/
-def rcpL (fz : Bool) : List Value → Exec Value
+@[expose] def rcpL (fz : Bool) : List Value → Exec Value
   | [a] => rcpE fz a
   | _ => .error .noRule
 

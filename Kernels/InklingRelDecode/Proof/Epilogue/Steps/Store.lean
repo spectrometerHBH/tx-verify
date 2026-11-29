@@ -4,11 +4,11 @@ module
 public import Kernels.InklingRelDecode.Proof.Epilogue.Steps.Address
 import Lemmas.Flow.SegPieces
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Epilogue.Control
 open PTX PTX.Flow PTX.Proof
 
-def storeCheck (pc pred : Nat) := match kernel.code[pc]? with
+@[expose] def storeCheck (pc pred : Nat) := match kernel.code[pc]? with
   | some ⟨some (p,neg),.mem a⟩ =>
     p==pred && !neg && a.kind==MemKind.store && a.srcs.length==1 && !(Op.mem a).isLocal
   | _ => false

@@ -4,12 +4,12 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Control.Machine
 public import Kernels.InklingRelDecode.Proof.Iface.MbarRows
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax
 open PTX Control MbarRow PTX.MbarRow
 
 /-- The three observable mbarrier shapes, indexed by the current loop iteration. -/
-def ObjectEv (L : Launch) (g i : Nat) (s : Site) (ev : Event) : Prop :=
+@[expose] def ObjectEv (L : Launch) (g i : Nat) (s : Site) (ev : Event) : Prop :=
   match s with
   | .waitS => Wait ev (loc L g (Iface.sReady (slot2 i))) (i/2%2)
   | .waitO => Wait ev (loc L g Iface.oDone) ((i+1)%2)

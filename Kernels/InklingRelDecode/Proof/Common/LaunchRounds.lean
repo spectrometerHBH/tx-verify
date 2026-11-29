@@ -7,7 +7,7 @@ import Kernels.InklingRelDecode.Proof.Lib.Geometry
 import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Lemmas.Flow.GlueStep
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Proof Arith32
 
@@ -44,6 +44,7 @@ theorem skip_iff_limit (z : Int) :
   split_ifs <;> simp_all <;> omega
 
 /-- The numbers a Softmax entry carries are the launch's: the request's first token and length. -/
+@[expose]
 def EntryNumbers (Q : Params) (L : Launch) (g : Nat) (w : Value) (ent : Softmax.Control.Entry) :
     Prop :=
   (∃ d, ent = dataEntry Q L g w d) ∧
@@ -51,6 +52,7 @@ def EntryNumbers (Q : Params) (L : Launch) (g : Nat) (w : Value) (ent : Softmax.
     ent.qlen = Q.qLen ((L.ctaidOf (g/L.block)).get .z)
 
 /-- The request words the entry was built from are the launch's. -/
+@[expose]
 def EntryWords (Q : Params) (L : Launch) (g : Nat) (w : Value) (ent : Softmax.Control.Entry) :
     Prop :=
   ∃ d, ent = dataEntry Q L g w d ∧ d.seq = b32 (Q.seqK ((L.ctaidOf (g/L.block)).get .z)) ∧

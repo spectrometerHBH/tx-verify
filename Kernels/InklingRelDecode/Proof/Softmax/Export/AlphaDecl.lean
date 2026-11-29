@@ -4,13 +4,14 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Iface.LateValues
-public import Kernels.InklingRelDecode.Flow.Sites.Part000
+public import Kernels.InklingRelDecode.Proof.Ref.Live0
 import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpFront
 import Lemmas.Flow.OutPre
 import Kernels.InklingRelDecode.Proof.Softmax.Data.DeclLib
 import Kernels.InklingRelDecode.Proof.Softmax.Data.AlphaNum
 import Kernels.InklingRelDecode.Proof.Softmax.Data.RoundNum
 import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpLib
+import Kernels.InklingRelDecode.Proof.Cert.Code3
 
 /-! # The rescale difference and products are not declined
 
@@ -116,7 +117,7 @@ public theorem alpha_decl {m : Mem0} {X : Execution} {t : TState}
     have a1523 := hregs 1523 (by decide +kernel)
     rw [x1914] at a1914
     rw [x1523] at a1523
-    rw [e, Flow.code_1842] at hc
+    rw [e, (show kernel.code[1842]? = _ from Flow.code_1842)] at hc
     cases hc
     exact decl_sub a1914 a1523 hm hE.mu
   · have hj4 : j = 4 := by omega
@@ -129,7 +130,7 @@ public theorem alpha_decl {m : Mem0} {X : Execution} {t : TState}
           (xFinal (adV L m sent recv (vH 499)) (adItems.take 3) 1523)) := rfl
     rw [e1524, x1914, x1523] at a1524
     simp only [adV, alphaV] at a498
-    rw [e, Flow.code_1843] at hc
+    rw [e, (show kernel.code[1843]? = _ from Flow.code_1843)] at hc
     cases hc
     exact decl_mul_pw a498 a1524 (scaleW_has hp) (sub_has hm hE.mu)
   · have hj9 : j = 9 := by omega
@@ -148,7 +149,7 @@ public theorem alpha_decl {m : Mem0} {X : Execution} {t : TState}
       simp [adV, alphaV]
     rw [e1525, ec] at a1525
     simp only [adV] at a499
-    rw [e, Flow.code_1848] at hc
+    rw [e, (show kernel.code[1848]? = _ from Flow.code_1848)] at hc
     cases hc
     exact decl_mul_fl a1525 (by simpa [hV499] using a499) h47 hE.ng
 

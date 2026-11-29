@@ -5,12 +5,12 @@ public import Kernels.InklingRelDecode.Proof.Loader.RefNext
 public import Lemmas.Flow.PollRounds
 import Lemmas.Flow.Arith32Word
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow PTX.Proof
 
 /-- Successful empty polls preceding the next event. A packet is issued after its poll. -/
-noncomputable def polls (lo hi : Nat) (d : D) : Nat :=
+@[expose] noncomputable def polls (lo hi : Nat) (d : D) : Nat :=
   match d.site with
   | .dec | .first | .second | .beginBar => 0
   | .endBar | .inc | .dispatch => hi - lo

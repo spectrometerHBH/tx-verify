@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Common.ReferenceInduction
 public import Kernels.InklingRelDecode.Proof.Common.Table
 public import Kernels.InklingRelDecode.Proof.Startup.Shape
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow
 

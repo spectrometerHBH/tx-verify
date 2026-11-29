@@ -1,28 +1,27 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.InklingRelDecode.Proof.Contracts
+
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Base
 public import Lemmas.Flow.Step.GuardedLoadU
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 
 /-- The two guarded bias streams share a load shape and control flow. Their address and
 destination families have different decoder ids. -/
-inductive Bias where
-  | pre | nxt
-  deriving DecidableEq
 
-def Bias.site : Bias → Fin 64 → Site
+@[expose] def Bias.site : Bias → Fin 64 → Site
   | .pre => .pre
   | .nxt => .nxt
 
-def Bias.guard : Bias → Nat
+@[expose] def Bias.guard : Bias → Nat
   | .pre => 85
   | .nxt => 92
 
-def Bias.dst (b : Bias) (j : Fin 64) : Nat :=
+@[expose] def Bias.dst (b : Bias) (j : Fin 64) : Nat :=
   match b with
   | .pre => 263+j.val
   | .nxt => if j.val = 0 then 332 else 333+j.val

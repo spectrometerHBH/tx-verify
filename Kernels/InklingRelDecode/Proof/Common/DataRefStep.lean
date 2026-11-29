@@ -9,16 +9,16 @@ public import Kernels.InklingRelDecode.Proof.Epilogue.Ledger
 import Lemmas.Flow.GlueStep
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame
 
-def softRef {ent L g} (s : (softCode ent L g).D) (n : Cls → Nat) : Prop :=
+@[expose] def softRef {ent L g} (s : (softCode ent L g).D) (n : Cls → Nat) : Prop :=
   match s with
   | .inl d => Softmax.Ref (g%L.block) d (softCounts n) ∧ n (.poll 2565)=0
   | .inr ⟨_,d⟩ => Epilogue.Ref d (n (.poll 2565))
 
-def dataRef {Q L g w} (s : (dataCode Q L g w).D) (n : Cls → Nat) : Prop :=
+@[expose] def dataRef {Q L g w} (s : (dataCode Q L g w).D) (n : Cls → Nat) : Prop :=
   match s with
   | .inl d => Prologue.History Q L g d (proCounts L g n) ∧
     softCounts n=⟨0,0,0⟩ ∧ n (.poll 2565)=0

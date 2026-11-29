@@ -9,13 +9,13 @@ import Kernels.InklingRelDecode.Proof.Softmax.Export.ShufflePartner
 import Kernels.InklingRelDecode.Proof.Softmax.Export.PhysicalBar
 import Kernels.InklingRelDecode.Proof.Softmax.Export.ButterflyRound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow Softmax.Export
 
 /-- The operands of stage `k` of the minimum butterfly agree between the lanes of one warp that
 agree modulo `16 >> k`, at one shuffle ordinal. -/
-def StageAgree (L : Launch) (X : Execution) (k : Nat) : Prop :=
+@[expose] def StageAgree (L : Launch) (X : Execution) (k : Nat) : Prop :=
   ∀ {g j a r g' j' a' r'}, Stage X k g j a r → Stage X k g' j' a' r' → g%L.block<128 →
     g-g%32=g'-g'%32 → g%32%(16>>>k)=g'%32%(16>>>k) →
     ((X.tr g).take j).countP Execution.isShfl=((X.tr g').take j').countP Execution.isShfl → a=a'

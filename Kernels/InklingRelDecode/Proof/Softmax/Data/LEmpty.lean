@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.LInit
 
-@[expose] public section
+public section
 
 /-! # The running sum when the loop has no round
 
@@ -19,7 +19,7 @@ noncomputable section
 variable {e : Entry} {L : Launch} {g : Nat}
 
 /-- The facts a stop at the epilogue holds: the running sum is the zero bits. -/
-def lEmptyF (d : D) : List (Nat × Value) :=
+@[expose] def lEmptyF (d : D) : List (Nat × Value) :=
   if d.c.site = .epilogue then [(1915, b32 0)] else []
 
 theorem lempty_conv {R : Nat → Option Value} {s : Site}

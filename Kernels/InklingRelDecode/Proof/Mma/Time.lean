@@ -4,15 +4,15 @@ module
 public import Kernels.InklingRelDecode.Proof.Mma.Measure
 public import Kernels.InklingRelDecode.Proof.Lib.Slots
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX
 
 /-- The MMA band begins 100 ticks into each slot. -/
-def slotTime (block : Nat) : Nat := Lib.Slots.mma block
+@[expose] def slotTime (block : Nat) : Nat := Lib.Slots.mma block
 
-def time (d : D) : Nat :=
+@[expose] def time (d : D) : Nat :=
   let finish := Lib.Slots.finish
   match d.site with
   | .setMaxReg => Lib.Slots.enter | .ldNum => 287 | .bar0 => Lib.Slots.reuse

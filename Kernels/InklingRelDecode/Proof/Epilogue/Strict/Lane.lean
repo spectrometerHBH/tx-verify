@@ -14,6 +14,7 @@ import Kernels.InklingRelDecode.Proof.Common.ShuffleOrdinal
 import Kernels.InklingRelDecode.Proof.Common.BcastIdx
 import Lemmas.Kernel.FrameU
 import Lemmas.Flow.UbStop
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 public section
 
@@ -72,7 +73,7 @@ theorem epi_safe (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m X)
   · have hpc : (lateThread Q L g).pc (eSt w ent z n) = 2855 := by
       change z.site.pc = 2855
       rw [hz]; rfl
-    rw [hpc, Flow.code_2855] at hc
+    rw [hpc, (show kernel.code[2855]? = _ from Flow.code_2855)] at hc
     obtain rfl := Option.some.inj hc
     rw [hpc] at hfire
     simp [eventTmpl] at hu
@@ -152,7 +153,7 @@ theorem noUb_epi_core (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all
     · have hpc : (lateThread Q L g).pc (eSt w' ent' z' n') = 2855 := by
         change z'.site.pc = 2855
         rw [hz]; rfl
-      rw [hpc, Flow.code_2855] at hc
+      rw [hpc, (show kernel.code[2855]? = _ from Flow.code_2855)] at hc
       obtain rfl := Option.some.inj hc
       rw [hpc] at hfi
       obtain ⟨h1, -⟩ := hfi

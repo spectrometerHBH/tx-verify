@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.StartRegion
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.DerivedSite
 import Kernels.InklingRelDecode.Proof.Lib.Havoc
 
-@[expose] public section
+public section
 
 /-! # The derived constants at the states that keep them
 
@@ -21,7 +21,7 @@ noncomputable section
 variable {e : Entry} {L : Launch} {g : Nat}
 
 /-- The sites before the loop: the register increase, the barrier and the preloads. -/
-def isEarly : Site → Bool
+@[expose] def isEarly : Site → Bool
   | .setMaxReg | .bar0 | .pre _ => true
   | _ => false
 
@@ -49,15 +49,15 @@ theorem next_pre {d d' : Control.D} {ev : Event} {j : Fin 64} (hs : d.site = .pr
   subst h
   exact ⟨_, rfl⟩
 
-def ivsB : List (Nat × Nat) := [(680, 1651), (2560, 6)]
-def ivsC : List (Nat × Nat) := [(943, 1388), (2560, 6)]
+@[expose] def ivsB : List (Nat × Nat) := [(680, 1651), (2560, 6)]
+@[expose] def ivsC : List (Nat × Nat) := [(943, 1388), (2560, 6)]
 
 theorem region_B : regionH kernel Lib.hooks ivsB keysB = true := by decide +kernel
 theorem region_C : regionH kernel Lib.hooks ivsC keysC = true := by decide +kernel
 
 /-- The checks of a site: its position and the next lie in the region, no segment starts there,
 and its event writes none of the registers. -/
-def siteK (ivs : List (Nat × Nat)) (keys : List Nat) (s : Site) : Bool :=
+@[expose] def siteK (ivs : List (Nat × Nat)) (keys : List Nat) (s : Site) : Bool :=
   inIvs ivs s.pc && inIvs ivs (s.pc + 1) && !Assumptions.emuSites.contains s.pc &&
   (match kernel.code[s.pc]? with
     | some ins => keys.all fun r => !(eventWrites ins.op).contains r

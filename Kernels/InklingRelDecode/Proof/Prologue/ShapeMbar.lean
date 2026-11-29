@@ -6,7 +6,7 @@ import Lemmas.Protocol.MbarRowSource
 import Lemmas.Flow.Step.ShapeClasses
 import Lemmas.Flow.TensorIssue
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open PTX PTX.Flow PTX.Proof Control MbarRow
 

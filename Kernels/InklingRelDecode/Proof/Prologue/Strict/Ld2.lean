@@ -9,8 +9,9 @@ import Kernels.InklingRelDecode.Proof.Prologue.Steps.Geometry
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.QuerySetup
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.QueryPointer
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.SequenceMath
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 /-! # The strict step of the third request load and the sequence span -/
 

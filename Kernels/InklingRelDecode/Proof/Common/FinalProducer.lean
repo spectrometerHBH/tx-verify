@@ -7,16 +7,16 @@ import Kernels.InklingRelDecode.Proof.Mma.Commit
 import Lemmas.Flow.GlueStep
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame
 
-def beforeFinalWorker {Q L g w x} : (workerCode Q L g w x).D → Prop
+@[expose] def beforeFinalWorker {Q L g w x} : (workerCode Q L g w x).D → Prop
   | .inl d => dispatchBefore d
   | .inr ⟨.mma _,s⟩ => s.site.beforeFinal
   | .inr ⟨.loader _,_⟩ => False
 
-def beforeFinalIssue {Q L g} : (thread Q L g).D → Prop
+@[expose] def beforeFinalIssue {Q L g} : (thread Q L g).D → Prop
   | (.inr ⟨.inl (.dispatch _ _),s⟩,_) => beforeFinalWorker s
   | _ => True
 

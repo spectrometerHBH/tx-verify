@@ -9,10 +9,6 @@ import Kernels.InklingRelDecode.Proof.Mma.Steps
 import Kernels.InklingRelDecode.Proof.Mma.StepsRead
 import Kernels.InklingRelDecode.Proof.Mma.StepsIssue
 import Kernels.InklingRelDecode.Proof.Mma.Commit
-import Kernels.InklingRelDecode.Gen.StepMma
-import Kernels.InklingRelDecode.Gen.StepMma01
-import Kernels.InklingRelDecode.Gen.StepMma02
-import Kernels.InklingRelDecode.Gen.StepDispatch
 import Lemmas.Flow.NoUbSites
 import Lemmas.Flow.UbStop
 import Lemmas.Flow.SharedSymOk
@@ -20,6 +16,7 @@ import Lemmas.Flow.TmplOkSync
 import Lemmas.Flow.ReadLive
 import Lemmas.Flow.Next
 import Lemmas.Flow.Step.ShapeClasses
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 

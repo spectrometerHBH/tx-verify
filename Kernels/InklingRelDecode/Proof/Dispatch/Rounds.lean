@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Dispatch.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Dispatch
 open PTX PTX.Flow PTX.Proof
 
@@ -20,7 +20,7 @@ theorem role_target (i : Fin 4) (initial : Bool) :
       byteBits,Value.bitPattern,Value.bytes,Value.toBytes,pure,Except.pure,extendLoaded,
       MemExt.extendBits,target,truncBits,Except.toOption]
 
-def Called (warp : Nat) (d : D) : Prop :=
+@[expose] def Called (warp : Nat) (d : D) : Prop :=
   (d.site=.loaderEntry → warp=6 ∧ d.round=0) ∧ (d.site=.mmaEntry → warp=7 ∧ d.round=0)
 
 /-- The site a read of the role word leads to. -/
@@ -78,22 +78,22 @@ theorem round_mono {L g d dn ev} (move : next L g d ev=some (some dn)) : d.round
 end PTX.Kernels.InklingRelDecode.Proof.Dispatch
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Dispatch
 open PTX PTX.Flow PTX.Proof
 
 /-- The sites a worker's dispatch round can stand at: round 0 reads the launch's role word, so
 the retry path (`badSync`) is not taken; round 1 reads the exit word. -/
-def round0 : List Site :=
+@[expose] def round0 : List Site :=
   [.head, .sync, .read, .idleDec, .idleSync, .idleSyncAgain, .idleInc, .loaderEntry, .mmaEntry]
 
-def round1 : List Site := [.head, .sync, .read, .exitSync, .exitDealloc, .ret]
+@[expose] def round1 : List Site := [.head, .sync, .read, .exitSync, .exitDealloc, .ret]
 
-def Allowed (d : D) : Prop :=
+@[expose] def Allowed (d : D) : Prop :=
   (d.round = 0 ∧ d.site ∈ round0) ∨ (d.round = 1 ∧ d.site ∈ round1)
 
 /-- The final rendezvous (pc 2853) is behind the state. -/
-def finalDone (d : D) : Nat := if d.site = .exitDealloc ∨ d.site = .ret then 1 else 0
+@[expose] def finalDone (d : D) : Nat := if d.site = .exitDealloc ∨ d.site = .ret then 1 else 0
 
 theorem allowed_init : Allowed ⟨.head, 0⟩ := .inl ⟨rfl, by decide⟩
 
@@ -163,7 +163,7 @@ theorem finalDone_next {L g d ev dn} (step : next L g d ev=some (some dn)) :
 
 /-- The loader and the MMA warp are never at an idle site in the first round: their byte calls
 a role. -/
-def Busy (warp : Nat) (d : D) : Prop :=
+@[expose] def Busy (warp : Nat) (d : D) : Prop :=
   (warp = 6 ∨ warp = 7) → d.round = 0 →
     d.site = .head ∨ d.site = .sync ∨ d.site = .read ∨ d.site = .loaderEntry ∨
       d.site = .mmaEntry
@@ -220,12 +220,12 @@ theorem busy_round {L g w d ev dn} (b : Busy w d) (hw : w = 6 ∨ w = 7) (z : d.
 end PTX.Kernels.InklingRelDecode.Proof.Dispatch
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Dispatch
 open PTX PTX.Flow PTX.Proof
 
 /-- The idle sites of a round are the idle warps' (warps 4 and 5). -/
-def IdleLow (warp : Nat) (d : D) : Prop :=
+@[expose] def IdleLow (warp : Nat) (d : D) : Prop :=
   (d.site=.idleDec ∨ d.site=.idleSync ∨ d.site=.idleSyncAgain ∨ d.site=.idleInc) → warp<6
 
 private theorem read_idle {L : Launch} {g r bs dest} (low : 4≤g%L.block/32) (high : g%L.block/32<8)
@@ -268,15 +268,15 @@ theorem idle_next {L g d ev dn} (low : 4≤g%L.block/32) (high : g%L.block/32<8)
 end PTX.Kernels.InklingRelDecode.Proof.Dispatch
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Dispatch
 open PTX PTX.Flow PTX.Proof
 
 /-- Room for either worker loop before the final dispatch. The role machines
 have 32-bit counters and fewer than 32 observable sites per iteration. -/
-def callBound := 32*(2^32+3)
+@[expose] def callBound := 32*(2^32+3)
 
-def measure (d : D) : Nat :=
+@[expose] def measure (d : D) : Nat :=
   let high := if d.round=0 then callBound+12 else 6
   match d.site with
   | .head => high+2 | .sync => high+1 | .read => high

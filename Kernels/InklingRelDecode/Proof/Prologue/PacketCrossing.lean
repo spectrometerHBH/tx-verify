@@ -4,11 +4,11 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.BarrierCrossing
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open PTX PTX.Flow Control
 
-def packetSite (b : Fin 3) : Option (Fin 4) → Site
+@[expose] def packetSite (b : Fin 3) : Option (Fin 4) → Site
   | none => .arr b
   | some j => .ptc b j
 

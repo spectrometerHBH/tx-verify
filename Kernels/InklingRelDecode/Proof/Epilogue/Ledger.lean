@@ -5,21 +5,21 @@ public import Kernels.InklingRelDecode.Proof.Epilogue.Control.Machine
 public import Lemmas.Flow.PollRounds
 public import Kernels.InklingRelDecode.Proof.Lib.Slots
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Epilogue
 open PTX PTX.Flow PTX.Proof Control
 
 /-- The number of successful final polls in this lane's prefix. -/
-def polls (d : D) : Nat := if d.site = .wait then 0 else 1
+@[expose] def polls (d : D) : Nat := if d.site = .wait then 0 else 1
 
 end PTX.Kernels.InklingRelDecode.Proof.Epilogue
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Epilogue
 open PTX PTX.Flow PTX.Proof Control
 
-def Ref (d : D) (n : Nat) : Prop := n = polls d
+@[expose] def Ref (d : D) (n : Nat) : Prop := n = polls d
 
 theorem ref_init : Ref {} 0 := rfl
 
@@ -79,17 +79,17 @@ theorem ref_next {ent L g d dn ev n} (ref : Ref d n) (pc : ev.pc = d.site.pc)
 end PTX.Kernels.InklingRelDecode.Proof.Epilogue
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Epilogue
 open PTX PTX.Flow Control
 
 /-- The output words occupy consecutive positions between the optional LSE store and the join. -/
-def Site.position : Site → Nat
+@[expose] def Site.position : Site → Nat
   | .wait => 0 | .shfl => 1 | .load => 2 | .waitLd => 3 | .lse => 4
   | .store j => 5+j.val | .join => 69 | .setMax => 70 | .roleWord => 71
   | .sync1 => 72 | .sync0 => 73 | .dealloc => 74 | .exit => 75
 
-def measure (d : D) := 75-d.site.position
+@[expose] def measure (d : D) := 75-d.site.position
 
 theorem position_bound (s : Site) : s.position ≤ 75 := by
   cases s <;> simp only [Site.position] <;> omega
@@ -99,12 +99,12 @@ theorem measure_bound (d : D) : measure d ≤ 75 := Nat.sub_le ..
 end PTX.Kernels.InklingRelDecode.Proof.Epilogue
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Epilogue
 open PTX PTX.Flow Control
 
-def startTime := Lib.Slots.finish
-def time (d : D) := startTime + 4*d.site.position
+@[expose] def startTime := Lib.Slots.finish
+@[expose] def time (d : D) := startTime + 4*d.site.position
 
 theorem time_floor (d : D) : 2 ≤ time d :=
   Nat.le_trans (by decide : 2 ≤ startTime) (Nat.le_add_right ..)

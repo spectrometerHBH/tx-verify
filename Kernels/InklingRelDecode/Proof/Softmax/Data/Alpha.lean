@@ -9,9 +9,14 @@ public import Lemmas.Flow.ItemsU
 public import Lemmas.Flow.ReachSegU
 public import Lemmas.Flow.ReachFrameGuard
 public import Lemmas.Flow.ShflSrc
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The rescale factor of a round, from the two halves of the row maximum
 
@@ -31,7 +36,7 @@ theorem req_alpha (V : Nat → Value) : xReq V Lib.alphaItems = true := by
     XItem.vals, OItem.vals, isPred, isRegOrF32, fcmpBase, Function.update]
 
 /-- The registers before the run and the values the machine holds. -/
-def alphaV (L : Launch) (m sent recv : Value) (r : Nat) : Value :=
+@[expose] def alphaV (L : Launch) (m sent recv : Value) (r : Nat) : Value :=
   if r = 1520 then sent else if r = 1521 then recv else if r = 1914 then m
   else if r = 498 then scaleW L else b32 0
 
@@ -141,7 +146,7 @@ theorem data_shfl5 {d : D} (hs : d.c.site = .shfl5) : DataStep (code e L g) (dF 
     rw [hs]
     rfl
   rw [pc] at hc' hf
-  rw [Flow.code_shfl_5] at hc'
+  rw [(show kernel.code[1838]? = _ from Flow.code_shfl_5)] at hc'
   obtain rfl := Option.some.inj hc'
   obtain ⟨sent, bv, cv, recv, ok, hr, rfl, rfl⟩ := fires_shfl_src (p := none) hf
   obtain ⟨c', hnc, rfl⟩ := succ_inv hn

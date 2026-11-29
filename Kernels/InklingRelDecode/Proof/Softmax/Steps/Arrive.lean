@@ -3,11 +3,11 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.LoopRoute
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Increment
-import Kernels.InklingRelDecode.Flow.Code.Part015
 import Lemmas.Flow.Step.Combinators
 import Lemmas.Flow.SegPieces
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 

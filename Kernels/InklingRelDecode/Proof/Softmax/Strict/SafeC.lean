@@ -5,10 +5,10 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.SafeA
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Lemmas.Flow.MemAl
-import Kernels.InklingRelDecode.Flow.Code.Part010
-import Kernels.InklingRelDecode.Flow.Code.Part017
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
 
-@[expose] public section
+public section
 
 /-! # The softmax's bias loads are not undefined behaviour
 
@@ -25,7 +25,7 @@ set_option maxRecDepth 100000
 variable {e : Control.Entry} {L : Launch} {g : Nat} {d : Data.D} {t : TState} {ins : Instr}
 
 /-- The code at `pc` is a plain global load into one register. -/
-def gloadOne (pc base w : Nat) : Bool :=
+@[expose] def gloadOne (pc base w : Nat) : Bool :=
   Lib.globalLoad pc base w && match kernel.code[pc]? with
     | some ⟨_, .mem a⟩ => a.regs.length == 1
     | _ => false

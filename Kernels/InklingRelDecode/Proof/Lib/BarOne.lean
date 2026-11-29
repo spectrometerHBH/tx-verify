@@ -4,18 +4,18 @@ module
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Proof.Iface.BarRows.Base
 public import Kernels.InklingRelDecode.Proof.Lib.BarSync
-import Kernels.InklingRelDecode.Flow.Code.Part044
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 import Lemmas.Flow.NotBulk
 import Lemmas.Flow.NotClc
 import Lemmas.Flow.TmemOperands
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow
 
 /-- All whole-CTA synchronizations on the publication barrier. -/
-def barOneSites : List Nat :=
+@[expose] def barOneSites : List Nat :=
   [573,575,2334,2335,2338,2346,2419,2424,2554,2557,2558,2846,2849]
 
 private def sync (op : Op) (id : Nat) : Bool :=

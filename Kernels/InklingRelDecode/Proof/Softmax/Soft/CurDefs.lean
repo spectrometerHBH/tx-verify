@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Soft.Ind
 public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 
-@[expose] public section
+public section
 
 /-! # The bias words of the value state
 
@@ -17,20 +17,20 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Soft
 open PTX PTX.Proof PTX.Flow Control Data
 
 /-- A bias word reads as the bias `b`. -/
-def BW (v : Value) (b : ℝ) : Prop := v = .float .bf16 b ∨ (v = dflt ∧ b = 0)
+@[expose] def BW (v : Value) (b : ℝ) : Prop := v = .float .bf16 b ∨ (v = dflt ∧ b = 0)
 
 /-- The sites from the entry of the loop to its end. -/
-def loopLike : Site → Bool
+@[expose] def loopLike : Site → Bool
   | .setMaxReg | .bar0 | .pre _ | .epilogue => false
   | _ => true
 
 /-- The sites after the loop's own bias loads. -/
-def postNxt : Site → Bool
+@[expose] def postNxt : Site → Bool
   | .setMaxReg | .bar0 | .pre _ | .nxt _ | .epilogue => false
   | _ => true
 
 /-- The sites whose event changes no bias word. -/
-def Plain : Site → Bool
+@[expose] def Plain : Site → Bool
   | .setMaxReg | .bar0 | .pre _ | .nxt _ | .bar21 | .arrive | .epilogue => false
   | _ => true
 
@@ -53,7 +53,7 @@ structure CurBody (Q : Params) (L : Launch) (g : Nat) (ent : Control.Entry) (y :
     ∀ j' < 64, BW (y.v.ld j') (Lib.laneBias Q L g (y.c.i + 1) j')
 
 /-- **The bias words of a state.** -/
-def CurOk (Q : Params) (L : Launch) (g : Nat) (ent : Control.Entry) (y : Data.D) : Prop :=
+@[expose] def CurOk (Q : Params) (L : Launch) (g : Nat) (ent : Control.Entry) (y : Data.D) : Prop :=
   validRow ent (g % L.block) = true → CurBody Q L g ent y
 
 theorem Plain.post {s : Site} (h : Plain s = true) : postNxt s = true := by

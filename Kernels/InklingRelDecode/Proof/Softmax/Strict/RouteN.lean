@@ -5,8 +5,13 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Route
 import Kernels.InklingRelDecode.Proof.Softmax.Strict.Vals
 import Kernels.InklingRelDecode.Proof.Softmax.Steps.Pointers
 import Kernels.InklingRelDecode.Proof.Softmax.Steps.Header
-import Kernels.InklingRelDecode.Flow.Code
-@[expose] public section
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
+public section
 /-! # The loop's route to the first bias load: pcs 1051 to 1124 -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Flow.Havoc PTX.Assumption

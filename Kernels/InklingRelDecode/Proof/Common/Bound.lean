@@ -6,13 +6,13 @@ public import Kernels.InklingRelDecode.Proof.Common.WorkerRank
 public import Kernels.InklingRelDecode.Proof.Startup.Shape
 import Lemmas.Flow.GlueStep
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame
 
-def launchRank := 75+softMaxRank+4*574
+@[expose] def launchRank := 75+softMaxRank+4*574
 
-noncomputable def threadRank {Q L g} : (thread Q L g).D → Nat
+@[expose] noncomputable def threadRank {Q L g} : (thread Q L g).D → Nat
   | (.inl d,_) => launchRank+Startup.measure d.site
   | (.inr ⟨.inl (.prologue _),s⟩,_) => dataRank s
   | (.inr ⟨.inl (.dispatch ..),s⟩,_) => workerRank s

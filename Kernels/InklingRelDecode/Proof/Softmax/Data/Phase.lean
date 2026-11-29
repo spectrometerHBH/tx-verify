@@ -4,9 +4,14 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Update
 public import Lemmas.Flow.PhaseTable
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The facts of the update crossing by position
 
@@ -23,18 +28,18 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- After the update (pcs 950 to 999) the running maximum is the new one. -/
-def updPost (pc : Nat) : Bool := decide (950 ≤ pc ∧ pc ≤ 999)
+@[expose] def updPost (pc : Nat) : Bool := decide (950 ≤ pc ∧ pc ≤ 999)
 
-def updKeys (pc : Nat) : List Nat :=
+@[expose] def updKeys (pc : Nat) : List Nat :=
   if updPost pc then [498, 1914] else [498, 1914, 1522, 168, 507]
 
-def updSpec (pc : Nat) : Bool := decide (pc = 949)
+@[expose] def updSpec (pc : Nat) : Bool := decide (pc = 949)
 
 /-- The values before the update. -/
-def updV1 (L : Launch) (m mx : Value) : Nat → Value := Lib.alphaVal (scaleW L) m mx
+@[expose] def updV1 (L : Launch) (m mx : Value) : Nat → Value := Lib.alphaVal (scaleW L) m mx
 
 /-- The values after the update. -/
-def updV2 (L : Launch) (m mx : Value) (r : Nat) : Value :=
+@[expose] def updV2 (L : Launch) (m mx : Value) (r : Nat) : Value :=
   if r = 1914 then Lib.mNext (scaleW L) m mx else Lib.alphaVal (scaleW L) m mx r
 
 /-- The update item as a run of one step. -/

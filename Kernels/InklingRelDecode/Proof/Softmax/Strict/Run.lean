@@ -4,19 +4,15 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Adv
 import Kernels.InklingRelDecode.Proof.Softmax.Data.Rescale
-import Kernels.InklingRelDecode.Gen.TypedLateLane01
-import Kernels.InklingRelDecode.Gen.TypedLate01
-import Kernels.InklingRelDecode.Flow.Code.Part008
-import Kernels.InklingRelDecode.Flow.Code.Part015
-import Kernels.InklingRelDecode.Flow.Code.Part035
-import Kernels.InklingRelDecode.Flow.Code.Part036
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane01
+import Kernels.InklingRelDecode.Proof.Ref.TypedLate01
 import Lemmas.Flow.Step.TcSteps
-import Kernels.InklingRelDecode.Flow.Code.Part034
-import Kernels.InklingRelDecode.Gen.StepSoftmax10
-import Kernels.InklingRelDecode.Gen.StepSoftmax39
 import Lemmas.Flow.IssueNext
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Flow.Havoc PTX.Assumption

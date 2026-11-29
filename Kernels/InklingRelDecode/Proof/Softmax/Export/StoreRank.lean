@@ -10,7 +10,6 @@ import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 import Kernels.InklingRelDecode.Proof.Common.TcCount
 import Lemmas.Data.CountRank
-import all Kernels.InklingRelDecode.Proof.Common.Follow
 
 public section
 

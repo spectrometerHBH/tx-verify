@@ -5,9 +5,9 @@ module
 public import Kernels.InklingRelDecode.Spec
 public import Kernels.InklingRelDecode.Assumptions
 import Kernels.InklingRelDecode.Proof.Common.RoleView.Dispatch
-import Kernels.InklingRelDecode.Gen.StepDispatch
 import Lemmas.Flow.LoadShared
 import Lemmas.Flow.Final
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Dispatch.Export
 open PTX PTX.Proof PTX.Flow

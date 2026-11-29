@@ -4,13 +4,13 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Iface.LateValues
-public import Kernels.InklingRelDecode.Flow.Sites.Part000
+public import Kernels.InklingRelDecode.Proof.Ref.Live0
 import Lemmas.Flow.OutPre
 import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpFront
 import Kernels.InklingRelDecode.Proof.Softmax.Data.E2Kinds
 import Kernels.InklingRelDecode.Proof.Softmax.Data.PackWin
 import Kernels.InklingRelDecode.Proof.Softmax.Export.SumWord
-import Kernels.InklingRelDecode.Flow.Code.Part034
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 /-! # The sums of the exponentials and the row sum are not declined
 
@@ -106,10 +106,10 @@ public theorem sum_add_decl {m : Mem0} {X : Execution} {t : TState}
     have : s.pc = 2234 ∨ s.pc = 2235 := by omega
     rcases this with h | h
     · exact h
-    · rw [h, Flow.code_2235] at hcs
+    · rw [h, (show kernel.code[2235]? = _ from Flow.code_2235)] at hcs
       obtain rfl := (Option.some.inj hcs).symm
       simp [Op.isLocal] at hnl
-  rw [hs2234, Flow.code_shfl_6] at hcs
+  rw [hs2234, (show kernel.code[2234]? = _ from Flow.code_shfl_6)] at hcs
   obtain rfl := Option.some.inj hcs
   rw [hs2234] at hfi
   obtain ⟨v, bv, cv, recv, ok, hv, he, ht0⟩ := fires_shfl_src (p := none) hfi
@@ -123,7 +123,7 @@ public theorem sum_add_decl {m : Mem0} {X : Execution} {t : TState}
   have get : X.get (g, k) = some ⟨2234, .shfl .bfly v bv cv recv ok⟩ := hk
   obtain ⟨-, -, -, hsum⟩ := sent_sum hp hX hf hS h5 get
   have hr := hR k _ _ _ _ _ _ get
-  rw [hpc, Flow.code_2235] at hc
+  rw [hpc, (show kernel.code[2235]? = _ from Flow.code_2235)] at hc
   obtain rfl := (Option.some.inj hc).symm
   obtain ⟨x, hx, ⟨a, rfl⟩⟩ := Data.rd_sk (k := .fl) (r := 1529) rfl r1529 hsum
   obtain ⟨y, hy, ⟨b, rfl⟩⟩ := Data.rd_sk (k := .fl) (r := 1530) rfl r1530 hr

@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpVal2
 
-@[expose] public section
+public section
 
 /-! # Rewriting lemmas of the exponent window
 
@@ -18,7 +18,7 @@ set_option maxRecDepth 100000
 noncomputable section
 
 /-- The input registers of the sixteen software instances. -/
-def swTab (i : Nat) : Nat :=
+@[expose] def swTab (i : Nat) : Nat :=
   [1312, 1314, 1316, 1318, 1344, 1346, 1348, 1350, 1376, 1378, 1380, 1382, 1408, 1410, 1412,
     1414].getD i 0
 

@@ -9,7 +9,12 @@ public import Lemmas.Flow.DataElems
 import Lemmas.Flow.CtlStepsU
 public import Lemmas.Flow.ReachSegU
 public import Lemmas.Flow.ReachFrameGuard
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 public section
 

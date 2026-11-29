@@ -12,13 +12,13 @@ public import Lemmas.Flow.LoadAt
 public import Lemmas.Flow.MemTmpl
 import Lemmas.Flow.Step.ShapeRegs
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow PTX.Proof
 
 /-- Whether the rescale decision of a sent and a received word skips the rescale: the minimum
 and the compare at pc 2256 and 2257, run on a lane that holds only the two words. -/
-noncomputable def rescaleSkip (L : Launch) (sent recv : Value) : Bool := Id.run do
+@[expose] noncomputable def rescaleSkip (L : Launch) (sent recv : Value) : Bool := Id.run do
   let t : TState := {pc := 2256, regs := fun r =>
     if r = 1544 then some sent else if r = 1545 then some recv else none}
   let some mi := kernel.code[2256]? | return false
@@ -30,14 +30,14 @@ noncomputable def rescaleSkip (L : Launch) (sent recv : Value) : Bool := Id.run 
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow
 
 /-- **The evidence that lane `h`, at index `t`, took the rescale decision the other way** from the
 lane at index `j` of lane `g`: its skipping shuffle at the same barrier ordinal, or its store wait
 as its last collective event. -/
-def Dissent (L : Launch) (X : Execution) (g j h t : Nat) : Prop :=
+@[expose] def Dissent (L : Launch) (X : Execution) (g j h t : Nat) : Prop :=
   (∃ v a b c r ok, X.get (h, v) = some ⟨2255, .shfl .bfly a b c r ok⟩ ∧
     rescaleSkip L a r = true ∧ ((X.tr h).take v).countP (Execution.isBarId 0) =
       ((X.tr g).take j).countP (Execution.isBarId 0)) ∨
@@ -47,14 +47,14 @@ def Dissent (L : Launch) (X : Execution) (g j h t : Nat) : Prop :=
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow
 
 /-- **The evidence that lane `h`, at index `t`, is past the rescale decision of its round**: its
 last barrier-zero event is the optional rendezvous, or it skipped the rescale with no barrier-zero
 event since. -/
-def PostVisit (L : Launch) (X : Execution) (h t : Nat) : Prop :=
+@[expose] def PostVisit (L : Launch) (X : Execution) (h t : Nat) : Prop :=
   (∃ u kd, X.get (h, u) = some ⟨2326, kd⟩ ∧ ((X.tr h).take u).countP (Execution.isBarId 0) + 1 =
     ((X.tr h).take t).countP (Execution.isBarId 0)) ∨
   ∃ v a b c r ok, X.get (h, v) = some ⟨2255, .shfl .bfly a b c r ok⟩ ∧
@@ -64,34 +64,34 @@ def PostVisit (L : Launch) (X : Execution) (h t : Nat) : Prop :=
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX
 
 /-- The use of slot `S` that a tensor copy's write is of. -/
-noncomputable def copyUseOf (X : Execution) (S : SingleTmaRing.Slot) : AsyncCopy.Ref → Nat
+@[expose] noncomputable def copyUseOf (X : Execution) (S : SingleTmaRing.Slot) : AsyncCopy.Ref → Nat
   | .thread _ => 0
   | .async e _ => SingleTmaRing.copyUse X S e
 
 /-- The use of slot `S` that an MMA operand read is of. -/
-noncomputable def readUseOf (X : Execution) (S : SingleTmaRing.Slot) : AsyncCopy.Ref → Nat
+@[expose] noncomputable def readUseOf (X : Execution) (S : SingleTmaRing.Slot) : AsyncCopy.Ref → Nat
   | .thread _ => 0
   | .async e _ => SingleTmaRing.readUse X S e
 
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX
 
 /-- The swizzled byte offset of a thread's row inside one 2048-byte group of the query tile. -/
-def qSwz (t : Nat) : Nat := ((16 * t) &&& 2032) ^^^ ((2 * t) &&& 112)
+@[expose] def qSwz (t : Nat) : Nat := ((16 * t) &&& 2032) ^^^ ((2 * t) &&& 112)
 
 /-- The group (a multiple of 2048 bytes from the tile base) of the `m`-th query store. -/
-def qGroup (m : Nat) : Nat := m % 2 * 4 + m / 2
+@[expose] def qGroup (m : Nat) : Nat := m % 2 * 4 + m / 2
 
 theorem qSwz_spec : ∀ t < 128, qSwz t < 2048 ∧ qSwz t % 16 = 0 := by decide +kernel
 
@@ -163,13 +163,13 @@ theorem shfl_operand {L : Launch} {g : Nat} {t : TState} {o : Option TState} {e 
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow PTX.Proof
 
 /-- The code at `pc` is a plain global load of `w / 8` bytes through the 64-bit register `base`
 with offset zero. -/
-def globalLoad (pc base w : Nat) : Bool :=
+@[expose] def globalLoad (pc base w : Nat) : Bool :=
   match kernel.code[pc]? with
   | some ⟨_, .mem a⟩ =>
     a.rule == some .threadAccess && a.locSpace? == some .global &&

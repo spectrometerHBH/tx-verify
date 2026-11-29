@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.NumVal
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpTyped
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Data
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -20,7 +20,7 @@ theorem ev_fmaF {fz : Bool} {d : Value} {a b c : Nat} {x y z : Value} {u : EReal
   exact ev_fma hx hy hz hv
 
 /-- The score register each shifted score (register `1288 + 2 u`) is made of. -/
-def srcTab (u : Nat) : Nat :=
+@[expose] def srcTab (u : Nat) : Nat :=
   [1415, 1416, 1417, 1418, 1420, 1421, 1422, 1423, 1425, 1426, 1428, 1429, 1431, 1432,
    1433, 1434, 1436, 1437, 1438, 1439, 1441, 1442, 1443, 1444, 1446, 1447, 1449, 1450,
    1452, 1453, 1454, 1455, 1457, 1458, 1460, 1461, 1463, 1464, 1465, 1466, 1468, 1469,

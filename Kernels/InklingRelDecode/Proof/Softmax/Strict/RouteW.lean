@@ -4,7 +4,12 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteN
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.BiasN
 import Kernels.InklingRelDecode.Proof.Softmax.Strict.Vals
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 public section
 /-! # The loop's route past the loop's loads: the guard is false, pcs 1124 to 1257 -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict

@@ -1,15 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.InklingRelDecode.Proof.Contracts
+
 public import Kernels.InklingRelDecode.Assumptions
-public import Kernels.InklingRelDecode.Flow.Sites
+public import Kernels.InklingRelDecode.Proof.Ref.Sites
 public import Lemmas.Flow.CodeU
 public import Lemmas.Flow.Facts
 public import Lemmas.Flow.Arith32
 public import Lemmas.Flow.RegBits
 public import Lemmas.Flow.Scalars
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow PTX.Proof
@@ -17,16 +19,8 @@ open PTX PTX.Flow PTX.Proof
 noncomputable section
 
 /-- Each election controls a pair of copies. Two pairs serve each page. -/
-inductive Site where
-  | dec | first | second | beginBar | poll | readyBar | arrive
-  | page (upper : Bool)
-  | warpBar (pair : Fin 4)
-  | elect (pair : Fin 4)
-  | copy (pair : Fin 4) (second : Bool)
-  | endBar | inc | dispatch
-  deriving DecidableEq
 
-def Site.pc : Site → Nat
+@[expose] def Site.pc : Site → Nat
   | .dec => 2344 | .first | .second => 2345 | .beginBar => 2346
   | .poll => 2374 | .readyBar => 2377 | .arrive => 2378
   | .page false => 2382 | .page true => 2399
@@ -42,9 +36,9 @@ structure D where
   page0 : Value := b32 0
   page1 : Value := b32 0
 
-def bits (v : Value) : BitVec 64 := truncBits 32 (v.regBits.getD 0)
+@[expose] def bits (v : Value) : BitVec 64 := truncBits 32 (v.regBits.getD 0)
 
-def finishPair (d : D) (p : Fin 4) : D :=
+@[expose] def finishPair (d : D) (p : Fin 4) : D :=
   match p.val with
   | 0 => {d with site := .warpBar 1}
   | 1 => {d with site := .page true}
@@ -53,7 +47,7 @@ def finishPair (d : D) (p : Fin 4) : D :=
     let i := truncBits 32 (bits d.counter + 1)
     {d with counter := .bits 32 i, site := if i = bits d.limit then .endBar else .poll}
 
-def readResult (e : Event) (f : Value → D) : Option (Option D) := do
+@[expose] def readResult (e : Event) (f : Value → D) : Option (Option D) := do
   let .rd _ bs := e.kind | none
   let v ← (rebuild 3 bs).toOption
   pure (some (f v))
@@ -61,7 +55,7 @@ def readResult (e : Event) (f : Value → D) : Option (Option D) := do
 /-- The two counter words and both page words are retained verbatim. If a local
 instruction cannot consume a word, StepAtU admits the resulting terminal fault at
 the crossing to the predicted site. -/
-def next (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
+@[expose] def next (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   let go := fun s => some (some {d with site := s})
   match d.site with
   | .dec => go .first
@@ -90,16 +84,16 @@ def next (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
 open Arith32
 
 /-- The quotient of the signed counter by three as computed at 2365–2367. -/
-def quotient (i : BitVec 64) : BitVec 64 :=
+@[expose] def quotient (i : BitVec 64) : BitVec 64 :=
   let hi := r32 (BitVec.ofInt 64 (toSigned 32 (r32 i) * 1431655766 / 2 ^ 32))
   add32 hi (shru hi 31)
 
-def wide (a c : BitVec 64) : BitVec 64 :=
+@[expose] def wide (a c : BitVec 64) : BitVec 64 :=
   intBits 64 (intOf .s 32 (r32 a) * 4 + intOf .s 64 (truncBits 64 c))
 
 /-- Registers live across event boundaries. The loop-carried address registers use the
 counter modulo 32 bits. The recorded allocation word at register 463 is carried unchanged. -/
-def loopValue (L : Launch) (g : Nat) (w : Value) (inheritReg : Nat → Value) (d : D) :
+@[expose] def loopValue (L : Launch) (g : Nat) (w : Value) (inheritReg : Nat → Value) (d : D) :
     Nat → Value :=
   let paramW := fun r => bits (inheritReg r)
   let coord := fun axis => r32 (BitVec.ofNat 64 ((L.ctaidOf (g / L.block)).get axis))
@@ -152,9 +146,10 @@ def loopValue (L : Launch) (g : Nat) (w : Value) (inheritReg : Nat → Value) (d
      (2054, .bits 64 (truncBits 64 (truncBits 64 addr + 4)))]
   fun r => (values.lookup r).getD (inheritReg r)
 
-def inherited (w : Value) (regs : Nat → Value) (r : Nat) : Value :=
+@[expose] def inherited (w : Value) (regs : Nat → Value) (r : Nat) : Value :=
   if r = 463 then w else regs r
 
+@[expose]
 def valueOf (L : Launch) (g : Nat) (w : Value) (regs : Nat → Value) (d : D) : Nat → Value :=
   match d.site with
   | .dec | .first | .second | .dispatch | .inc | .endBar => inherited w regs
@@ -162,7 +157,7 @@ def valueOf (L : Launch) (g : Nat) (w : Value) (regs : Nat → Value) (d : D) : 
     if r = 1905 then d.counter else if r = 467 then d.limit else inherited w regs r
   | _ => loopValue L g w regs d
 
-@[reducible] def code (L : Launch) (g : Nat) (w : Value) (inheritReg : Nat → Value) :
+@[expose, reducible] def code (L : Launch) (g : Nat) (w : Value) (inheritReg : Nat → Value) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := {}

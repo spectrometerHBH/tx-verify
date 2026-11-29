@@ -8,9 +8,14 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Canon
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsMid
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.StartClass
 public import Lemmas.Flow.DataElems
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The first window's result after the wait of the scores
 
@@ -27,7 +32,7 @@ noncomputable section
 variable {e : Entry} {L : Launch} {g : Nat}
 
 /-- The registers that have a fact at the wait of the score load. -/
-def kBase : List Nat :=
+@[expose] def kBase : List Nat :=
   ctlLive 1298 ++ [498, 1914] ++ ([482, 484, 483, 199] ++ (keysC ++
     ((List.range 32).map (2447 + ·) ++ (packK ++ (List.range 64).map nxtReg))))
 

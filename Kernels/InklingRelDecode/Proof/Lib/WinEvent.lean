@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.WinFacts
 public import Kernels.InklingRelDecode.Proof.Lib.WinLane
 public import Kernels.InklingRelDecode.Proof.Lib.WinSet
 
-@[expose] public section
+public section
 
 /-! # A state entered by an event is the state after it
 
@@ -18,6 +18,7 @@ open PTX PTX.Proof PTX.Flow
 variable {L : Launch} {g : Nat}
 
 /-- No event is at `P`. -/
+@[expose]
 def evPre (P : Nat) : Bool := scanCode (fun pc ins => ins.op.isLocal || pc != P) kernel.code 0
 
 /-- **The state at `P` is the state after the event before it.** -/
@@ -53,7 +54,7 @@ theorem ev_before {P} (hpr : predOk P [] = true) (hev : evPre P = true) (hP : P 
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 /-! # A window that only keeps registers
 
@@ -67,7 +68,7 @@ open PTX PTX.Proof PTX.Flow
 variable {L : Launch} {g : Nat}
 
 /-- **The keeping scan**: a local instruction at a position of `S` writes none of `R`. -/
-def keepOk (S : List (Nat × Nat)) (R : List Nat) : Bool :=
+@[expose] def keepOk (S : List (Nat × Nat)) (R : List Nat) : Bool :=
   scanCode (fun pc ins => !inS S pc || (!ins.op.isLocal ||
     (R.all (fun r => !(writesRegs ins.op).contains r) && !Assumptions.emuSites.contains pc)))
     kernel.code 0
@@ -118,7 +119,7 @@ theorem lane_set_keep {S R} (hf : keepOk S R = true) (hb : enterOk S 0 = true)
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 /-! # The sum register from pc 2562 to the epilogue's wait
 
@@ -129,7 +130,7 @@ open PTX PTX.Proof PTX.Flow
 
 variable {L : Launch} {g : Nat}
 
-def emS : List (Nat × Nat) := [(2562, 2565)]
+@[expose] def emS : List (Nat × Nat) := [(2562, 2565)]
 
 theorem em_fwd : fwdOk emS [1915] = true := by decide +kernel
 

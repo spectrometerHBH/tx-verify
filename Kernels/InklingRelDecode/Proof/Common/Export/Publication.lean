@@ -14,12 +14,12 @@ import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Flow.NotBulk
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Export
 open PTX PTX.Flow
 
 /-- Barrier-1 generations at stores into the query tile, the role word and the count pair. -/
-def publishedAt : Nat → Option Nat
+@[expose] def publishedAt : Nat → Option Nat
   | 526 | 532 | 538 | 544 | 550 | 556 | 562 | 568 | 570 | 571 => some 0
   | 2250 => some 2
   | 2848 => some 3
@@ -29,7 +29,7 @@ private def phaseOneModThree (p : Nat) :=
   p == 2340 || p == 2345 || p == 2423 || p == 2853 || p == 2855
 
 /-- Mbarrier uses after the first two full-CTA rendezvous. -/
-def afterInit (p : Nat) :=
+@[expose] def afterInit (p : Nat) :=
   999≤p && p≤2326 || 2374≤p && p≤2412 || 2462≤p && p≤2553 || p==2565 || p==2850
 
 private def fits (p n : Nat) : Bool :=

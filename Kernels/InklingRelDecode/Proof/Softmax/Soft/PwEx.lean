@@ -11,7 +11,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Score
 import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpTyped
 import Kernels.InklingRelDecode.Proof.Softmax.Data.Constants
 
-@[expose] public section
+public section
 
 /-! # The words of the probability store are the exact probabilities
 
@@ -28,7 +28,7 @@ variable {Q : Params} {L : Launch} {g : Nat} {ent : Control.Entry}
 theorem colOfSrc_srcTab : ∀ i < 64, colOfSrc (srcTab i) = i := by decide +kernel
 
 /-- The score of the register `r` of the first window's result, by the column it holds. -/
-noncomputable def regX (Q : Params) (L : Launch) (g i r : Nat) : EReal :=
+@[expose] noncomputable def regX (Q : Params) (L : Launch) (g i r : Nat) : EReal :=
   Lib.colX Q ((L.ctaidOf (g / L.block)).get .z) ((L.ctaidOf (g / L.block)).get .x)
     (Lib.softRow (g % L.block) / 6) (Lib.laneHead L g) i (64 * (g % L.block / 16 % 2) + colOfSrc r)
 

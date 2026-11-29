@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Iface.LateValues
-public import Kernels.InklingRelDecode.Flow.Sites.Part000
+public import Kernels.InklingRelDecode.Proof.Ref.Live0
 import Kernels.InklingRelDecode.Proof.Softmax.Data.HalfWin
 import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsTy
 import Kernels.InklingRelDecode.Proof.Softmax.Data.LaneStop

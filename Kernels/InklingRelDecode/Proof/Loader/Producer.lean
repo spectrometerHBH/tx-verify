@@ -1,29 +1,27 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.InklingRelDecode.Proof.Contracts
+
 public import Kernels.InklingRelDecode.Proof.Loader.Time
 public import Kernels.InklingRelDecode.Proof.Loader.RefNext
 import Lemmas.Flow.Arith32Word
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Proof PTX.Flow
 
 /-- The arrival is issued by lane zero. Each of the eight copy instructions is
 issued by the election winner for its pair. -/
-inductive Issue where
-  | arrival
-  | copy (pair : Fin 4) (second : Bool)
-  deriving DecidableEq
 
-def Issue.site : Issue → Site
+@[expose] def Issue.site : Issue → Site
   | .arrival => .arrive
   | .copy p b => .copy p b
 
-def Issue.slot (op : Issue) (r : Nat) := slotTime r + op.site.position
+@[expose] def Issue.slot (op : Issue) (r : Nat) := slotTime r + op.site.position
 
-def Issue.before (op : Issue) (r : Nat) (d : D) :=
+@[expose] def Issue.before (op : Issue) (r : Nat) (d : D) :=
   match d.site with
   | .dec | .first | .second | .beginBar => True
   | .endBar | .inc | .dispatch => False
@@ -82,7 +80,7 @@ private theorem finish_earlier {op : Issue} {r j hi s a b} (p : Fin 4)
   rw [bits_b32 (by omega),BitVec.toNat_ofNat,Nat.mod_eq_of_lt (by omega)]
   omega
 
-def Issue.producer (op : Issue) (L : Launch) (g : Nat) (e : Event) : Prop :=
+@[expose] def Issue.producer (op : Issue) (L : Launch) (g : Nat) (e : Event) : Prop :=
   match op with
   | .arrival => laneOf L g=0
   | .copy .. => ∀ mask inst lead, e.kind=.elect mask inst lead → laneOf L g=lead

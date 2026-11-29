@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.Machine
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 
 /-! # Where a site goes next
 
@@ -16,18 +16,18 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Data
 open PTX PTX.Proof PTX.Flow Control
 
 /-- A site without data facts. -/
-def Bare (s : Site) : Prop := tags s = [.scale]
+@[expose] def Bare (s : Site) : Prop := tags s = [.scale]
 
 instance : DecidablePred Bare := fun s => inferInstanceAs (Decidable (tags s = [.scale]))
 
-def qSites : List Site := [.ldq 0, .ldq 16, .ldq 32, .ldq 48, .stq 0 0]
+@[expose] def qSites : List Site := [.ldq 0, .ldq 16, .ldq 32, .ldq 48, .stq 0 0]
 
 /-- The sites after the copy of `(b, j)`. -/
-def afterC (b : Fin 3) : Fin 4 → List Site
+@[expose] def afterC (b : Fin 3) : Fin 4 → List Site
   | 0 => [.pb b 2] | 1 => [.lb b 1] | 2 => [.pb b 4]
   | 3 => (if h : b.val + 1 < 3 then [.pb ⟨b.val + 1, h⟩ 0] else []) ++ qSites
 
-def succs : Site → List Site
+@[expose] def succs : Site → List Site
   | .sMax => [.ld 0] | .ld 0 => [.ld 1] | .ld 1 => [.ld 2] | .ld 2 => [.el 0]
   | .el i => [.init i, afterInit i] | .init i => [afterInit i]
   | .fnc0 => [.bar2] | .bar2 => .pb 0 0 :: qSites

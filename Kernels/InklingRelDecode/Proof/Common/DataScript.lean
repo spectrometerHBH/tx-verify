@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Export.TimeNext
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.TcNext
 public import Kernels.InklingRelDecode.Proof.Epilogue.Export.TcNext
 
-@[expose] public section
+public section
 
 /-! # The collectives of the data warps and their times
 
@@ -21,36 +21,36 @@ open PTX PTX.Flow PTX.Descent
 
 /-- The times of the sites of the data roles, as functions of the site (those of the roles'
 `time`). -/
-def proClock (s : Prologue.Site) : Nat := Lib.Slots.prologue + Prologue.allSites.idxOf s
+@[expose] def proClock (s : Prologue.Site) : Nat := Lib.Slots.prologue + Prologue.allSites.idxOf s
 
-def softClock (s : Softmax.Site) (i : Nat) : Nat :=
+@[expose] def softClock (s : Softmax.Site) (i : Nat) : Nat :=
   match s with
   | .setMaxReg => Lib.Slots.enter | .bar0 => Lib.Slots.reuse | .pre j => 293+4*j.val
   | .epilogue => Lib.Slots.finish
   | s => Lib.Slots.softmax i+s.position
 
-def epiClock (s : Epilogue.Site) : Nat := Lib.Slots.finish + 4*s.position
+@[expose] def epiClock (s : Epilogue.Site) : Nat := Lib.Slots.finish + 4*s.position
 
 /-- The prologue's collective sites of a lane with `p` preloaded blocks. -/
-def proColl (p : Nat) : List Prologue.Site :=
+@[expose] def proColl (p : Nat) : List Prologue.Site :=
   (List.finRange 12).map .el ++ ((List.finRange 3).take p).flatMap fun b =>
     [.psh b, .pel b 0, .pel b 1, .pel b 2, .pel b 3]
 
 /-- The Softmax shuffle site of the `m`-th shuffle of the loop. -/
-def softSite (m : Nat) : Softmax.Site :=
+@[expose] def softSite (m : Nat) : Softmax.Site :=
   [.shfl4, .shfl5, .shfl6, .shfl7, .shfl8, .shfl9, .shfl10, .shfl11, .shfl12].getD
     (if m < 3 then m else (m - 3) % 9) .shfl4
 
 /-- The round of the `m`-th shuffle of the loop. -/
-def softRound (m : Nat) : Nat := if m < 3 then 0 else (m - 3) / 9 + 1
+@[expose] def softRound (m : Nat) : Nat := if m < 3 then 0 else (m - 3) / 9 + 1
 
-def dataCn (p lim n : Nat) : Option Nat :=
+@[expose] def dataCn (p lim n : Nat) : Option Nat :=
   if n = 0 then some 17
   else if n ≤ 12 + 5 * p then ((proColl p)[n - 1]?).map Prologue.Site.pc
   else if n - (13 + 5 * p) < Lib.shflBase lim then some (softSite (n - (13 + 5 * p))).pc
   else if n - (13 + 5 * p) = Lib.shflBase lim ∧ lim ≠ 0 then some 2603 else none
 
-def dataSlot (p lim n : Nat) : Nat :=
+@[expose] def dataSlot (p lim n : Nat) : Nat :=
   if n = 0 then 24
   else if n ≤ 12 + 5 * p then proClock (((proColl p)[n - 1]?).getD .sMax)
   else if n - (13 + 5 * p) < Lib.shflBase lim then
@@ -62,7 +62,7 @@ theorem proColl_length {p} (hp : p ≤ 3) : (proColl p).length = 12 + 5 * p := b
 
 /-- The collectives a prologue site follows: one for the startup, then the shuffles and
 elections before it. -/
-def proCount (p : Nat) (s : Prologue.Site) : Nat :=
+@[expose] def proCount (p : Nat) (s : Prologue.Site) : Nat :=
   1 + Prologue.shflPosition p s + Prologue.electPosition p s
 
 private def proOk (p : Nat) : Bool := Prologue.allSites.all fun s =>
@@ -80,13 +80,13 @@ private theorem pro_ok : ∀ p < 4, proOk p = true := by decide +kernel
 
 /-! ## The slots rise along the script -/
 
-def ds_posOf (r : Nat) : Nat := [65, 68, 69, 72, 73, 74, 75, 79, 80].getD r 0
+@[expose] def ds_posOf (r : Nat) : Nat := [65, 68, 69, 72, 73, 74, 75, 79, 80].getD r 0
 
 theorem ds_posOf_lt : ∀ r < 9, ∀ r' < 9, r < r' → ds_posOf r < ds_posOf r' := by decide
 
 theorem ds_posOf_bound : ∀ r < 9, 65 ≤ ds_posOf r ∧ ds_posOf r ≤ 80 := by decide
 
-def ds_softIdx (m : Nat) : Nat := if m < 3 then m else (m - 3) % 9
+@[expose] def ds_softIdx (m : Nat) : Nat := if m < 3 then m else (m - 3) % 9
 
 theorem ds_softIdx_lt (m : Nat) : ds_softIdx m < 9 := by unfold ds_softIdx; split_ifs <;> omega
 
@@ -209,7 +209,7 @@ theorem ds_mem_all (s : Prologue.Site) : s ∈ Prologue.allSites := by
   cases s <;> repeat' first | decide +kernel | (rename_i j; revert j)
 
 /-- The pcs of the Softmax shuffles and the epilogue's. -/
-def shufPcs : List Nat := [1261, 1838, 2234, 2242, 2244, 2246, 2248, 2253, 2255, 2603]
+@[expose] def shufPcs : List Nat := [1261, 1838, 2234, 2242, 2244, 2246, 2248, 2253, 2255, 2603]
 
 theorem ds_cn_mem {p lim n q : Nat} (h : 12 + 5 * p < n) (hq : dataCn p lim n = some q) :
     q ∈ shufPcs := by
@@ -345,12 +345,12 @@ theorem pro_slot_lt {p lim n : Nat} (hp : p ≤ 3) (hl : lim < 2 ^ 31) {s : Prol
 /-! ## The startup states -/
 
 /-- The collectives a startup site follows: the shuffle is made when the lane enters its role. -/
-def startCount : Startup.Site → Nat
+@[expose] def startCount : Startup.Site → Nat
   | .enter _ => 1
   | _ => 0
 
 /-- The clock of a startup site. -/
-def startClock : Startup.Site → Nat
+@[expose] def startClock : Startup.Site → Nat
   | .alloc => 2 | .allocWr => 4 | .bar0 => 10 | .ld0 => 12 | .bar1 => 20
   | .relinq => 22 | .shfl => 24 | .enter _ => 26
 

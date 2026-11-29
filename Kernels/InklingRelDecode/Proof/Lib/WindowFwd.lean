@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Lib.LocalLanding
 public import Lemmas.Flow.RunFrame
 
-@[expose] public section
+public section
 
 /-! # Local steps inside a straight window only move forward
 
@@ -20,7 +20,7 @@ variable {L : Launch} {g : Nat}
 
 /-- The window `[lo, hi)`: no jump in it, the software `exp2` blocks end inside it, and an
 unguarded event at `hi`. -/
-def fwdWin (lo hi : Nat) : Bool :=
+@[expose] def fwdWin (lo hi : Nat) : Bool :=
   ((kernel.code.drop lo).take (hi - lo)).all (fun ins => noJump ins.op && ins.op.isLocal) &&
   Assumptions.emuSites.all (fun q => decide (q + 11 ≤ hi)) &&
   match kernel.code[hi]? with

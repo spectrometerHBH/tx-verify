@@ -7,12 +7,12 @@ import Lemmas.Kernel.Safety.StateInvU
 import Lemmas.Flow.GlueStep
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame
 noncomputable section
 
-def publication {Q L g} : (thread Q L g).D → Nat
+@[expose] def publication {Q L g} : (thread Q L g).D → Nat
   | (.inr ⟨.inl (.dispatch _ _),s⟩,_) => workerPublication s
   | (.inr ⟨.inl (.prologue _),s⟩,_) => dataPublication s
   | _ => 0

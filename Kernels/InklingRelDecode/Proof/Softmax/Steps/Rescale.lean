@@ -4,9 +4,9 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Control.Machine
 public import Lemmas.Flow.MinCore
 import Kernels.InklingRelDecode.Proof.Lib.FloatRules
-import Kernels.InklingRelDecode.Flow.Code.Part035
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof PTX.Assumption
 
@@ -58,7 +58,8 @@ theorem skipRescale_eq (a b : Value) :
   let t : TState := {pc := 2256,regs := fun r =>
     if r = 1544 then some a else if r = 1545 then some b else none}
   unfold skipRescale
-  rw [Flow.code_2256,Flow.code_2257]
+  rw [(show kernel.code[2256]? = _ from Flow.code_2256),
+    (show kernel.code[2257]? = _ from Flow.code_2257)]
   have hm := rescale_min (L := L) (g := g) (t := t) rfl (a := a) (b := b) rfl rfl
   change Id.run (match execLocalA Assumptions.all L g t (MinCore.minOp 1546 [1544,1545]) with
     | .ok u => match execLocalA Assumptions.all L g u rescaleCmp with

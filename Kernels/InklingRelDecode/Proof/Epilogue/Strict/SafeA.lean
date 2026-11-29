@@ -3,8 +3,6 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Epilogue.Control.Machine
-import Kernels.InklingRelDecode.Flow.Code.Part040
-import Kernels.InklingRelDecode.Flow.Code.Part044
 import Lemmas.Flow.TmplOkMore
 import Lemmas.Flow.Step.ShapeClasses
 import Lemmas.Flow.NoUbSites
@@ -12,9 +10,9 @@ import Lemmas.Flow.UbStop
 import Lemmas.Flow.TmplOkSync
 import Lemmas.Flow.UbFree
 import Lemmas.Flow.StoreSharedSym
-import Kernels.InklingRelDecode.Flow.Code.Part040
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The epilogue's poll, shuffle, barriers and deallocation are not undefined behaviour
 

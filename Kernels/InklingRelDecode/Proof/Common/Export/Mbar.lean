@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Iface.MbarRows
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX MbarRow
 

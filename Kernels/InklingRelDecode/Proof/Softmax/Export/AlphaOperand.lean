@@ -2,6 +2,8 @@
 -- domain: consistent
 module
 
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.Butterfly
 public import Kernels.InklingRelDecode.Proof.Lib.RoundWords
 public import Lemmas.Flow.PollRounds
@@ -31,7 +33,7 @@ import Lemmas.Kernel.FrameU
 import Lemmas.Flow.TcLdKind
 import Lemmas.Flow.TcStWord
 import Lemmas.Flow.TcStValsAny
-import Kernels.InklingRelDecode.Flow.Code.Part035
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 

@@ -4,12 +4,12 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Control.Route
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open Control
 
 /-- A guarded initialization or tensor issue uses the election immediately preceding it. -/
-def Site.votePc : Site → Option Nat
+@[expose] def Site.votePc : Site → Option Nat
   | .init i => some (elPc i)
   | .ptc b j => some (pelPc b j)
   | _ => none

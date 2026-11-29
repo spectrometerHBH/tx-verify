@@ -1,20 +1,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.InklingRelDecode.Proof.Contracts
+
 public import Kernels.InklingRelDecode.Proof.Common.Export.Mbar
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Scalar
 open PTX PTX.Flow MbarRow PTX.MbarRow
 
-inductive Object where
-  | score (s : Fin 2) | prob (s : Fin 2) | done
-  deriving DecidableEq
 
-def Object.offset : Object → Nat
+@[expose] def Object.offset : Object → Nat
   | .score s => Iface.sReady s | .prob s => Iface.pReady s | .done => Iface.oDone
 
-def Object.loc (o : Object) (L : Launch) (c : Nat) : Loc :=
+@[expose] def Object.loc (o : Object) (L : Launch) (c : Nat) : Loc :=
   ⟨.shared,c,L.sharedBase+o.offset⟩
 
 private theorem same {L c g o z} (eq : Object.loc o L c=MbarRow.loc L g z.offset) :

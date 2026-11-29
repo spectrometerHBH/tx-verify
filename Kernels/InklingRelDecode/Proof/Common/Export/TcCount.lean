@@ -12,11 +12,10 @@ import Kernels.InklingRelDecode.Proof.Common.LaunchRounds
 import Kernels.InklingRelDecode.Proof.Common.DataOrdinal
 import Kernels.InklingRelDecode.Proof.Common.Staged.Early
 import Kernels.InklingRelDecode.Proof.Common.Export.Tmem
-import Kernels.InklingRelDecode.Proof.Common.TcCount
+public import Kernels.InklingRelDecode.Proof.Common.TcCount
 import Kernels.InklingRelDecode.Proof.Common.ResourceCount
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Kernels.InklingRelDecode.Proof.Common.StartupEvents
-import all Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Common.ResourceSites
 import Kernels.InklingRelDecode.Proof.Common.Where
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
@@ -36,14 +35,14 @@ open PTX PTX.Flow PTX.Frame PTX.Tmem.Pair
 
 variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution} {g j : Nat}
 
-private theorem no_ub {pc : Nat} {k : Kind} (tc : isTcColl ⟨pc,k⟩ = true) :
+theorem no_ub {pc : Nat} {k : Kind} (tc : isTcColl ⟨pc,k⟩ = true) :
     ∀ f, (⟨pc,k⟩ : Event).kind ≠ .ub f := by
   intro f h
   change k = .ub f at h
   subst h
   simp [isTcColl] at tc
 
-private theorem soft_vec (s : Softmax.Site) (i R : Nat) (h : s.pc ∈ Lib.loopTcPcs) :
+theorem soft_vec (s : Softmax.Site) (i R : Nat) (h : s.pc ∈ Lib.loopTcPcs) :
     Lib.dataPcs.map (Softmax.softCount s i R) = Lib.tcVec s.pc i R 0 := by
   simp only [Lib.loopTcPcs,List.mem_cons,List.not_mem_nil,or_false] at h
   cases s <;> first
@@ -53,7 +52,7 @@ private theorem soft_vec (s : Softmax.Site) (i R : Nat) (h : s.pc ∈ Lib.loopTc
         Softmax.afterLdS,Softmax.afterWaitLd,Softmax.afterTmemSt,
         Softmax.afterTmemWait])
 
-private theorem epi_vec (skip : Bool) (s : Epilogue.Site) (l R : Nat)
+theorem epi_vec (skip : Bool) (s : Epilogue.Site) (l R : Nat)
     (live : s = .waitLd → skip = false) (h : s.pc = 2607 ∨ s.pc = 2608 ∨ s.pc = 2851) :
     Lib.dataPcs.map (fun P => Softmax.softCount .epilogue l R P + Epilogue.epiCount skip s P) =
       Lib.tcVec s.pc l R (if skip then 0 else 1) := by
@@ -83,7 +82,7 @@ private theorem tc_state (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.
   have := res.symm
   simpa only [Bool.or_eq_true,decide_eq_true_eq] using this
 
-private theorem startup_tc_pc (site : Startup.Site) : site.pc ∉ Lib.tcVecPcs := by
+theorem startup_tc_pc (site : Startup.Site) : site.pc ∉ Lib.tcVecPcs := by
   simp only [Lib.tcVecPcs,Lib.dataPcs]
   cases site <;> first | decide | (rename_i r; cases r <;> decide)
 
@@ -121,7 +120,7 @@ private theorem startup_site_ne (site : Startup.Site) : site.pc ≠ 2851 ∧ sit
 
 /-- Where a collective `tcgen05` event is: a startup state, a Softmax state at one of the loop's
 eight positions, or an epilogue state at the load, its wait or the deallocation. -/
-private theorem tc_where (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m X)
+theorem tc_where (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m X)
     (hf : Follow Q L X) {pc k} (he : X.get (g,j) = some ⟨pc,k⟩) (tc : isTcColl ⟨pc,k⟩ = true) :
     ∃ s : (thread Q L g).D, stateAt (thread Q L) X g j = some (some s) ∧ TcInv s ∧
       (thread Q L g).inv s ∧ j ≤ (X.tr g).length ∧ NoUbBefore X g j ∧

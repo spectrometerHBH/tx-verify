@@ -8,7 +8,7 @@ public import Lemmas.Flow.SegFrameR
 import Lemmas.Flow.DataCompute
 import Kernels.InklingRelDecode.Proof.Lib.Havoc
 
-@[expose] public section
+public section
 
 /-! # The packs of the query words
 
@@ -20,7 +20,7 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Code
 noncomputable section
 
 /-- The packed words `lo ≤ k < hi` of the store `i` from the halves `hv`. -/
-def qws (i : Fin 8) (hv : Fin 64 → Value) (lo hi : Nat) : List (Nat × Value) :=
+@[expose] def qws (i : Fin 8) (hv : Fin 64 → Value) (lo hi : Nat) : List (Nat × Value) :=
   ((List.finRange 4).filter fun k => lo ≤ k.val ∧ k.val < hi).map fun k =>
     (747 + 5 * i.val + k.val, joinValue (hv (pk i k 0)) (hv (pk i k 1)))
 
@@ -71,7 +71,7 @@ theorem pack_tail {L g} (i : Fin 8) (hv : Fin 64 → Value) {S : List (Nat × Va
     pack_nat (L := L) (g := g) i hv hx hfresh 4 le_rfl
 
 /-- The halves of the loads `lo ≤ k < hi`. -/
-def qhf (hv : Fin 64 → Value) (lo hi : Nat) : List (Nat × Value) :=
+@[expose] def qhf (hv : Fin 64 → Value) (lo hi : Nat) : List (Nat × Value) :=
   ((List.finRange 64).filter fun k => lo ≤ k.val ∧ k.val < hi).map fun k => (qDst k, hv k)
 
 theorem mem_qhf {hv lo hi} {x : Nat × Value} : x ∈ qhf hv lo hi ↔ ∃ k : Fin 64,

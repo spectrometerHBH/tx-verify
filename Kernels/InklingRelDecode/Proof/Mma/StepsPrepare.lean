@@ -3,12 +3,10 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Mma.StepsPaths
 import Kernels.InklingRelDecode.Proof.Mma.Offsets
-import Kernels.InklingRelDecode.Gen.StepMma
-import Kernels.InklingRelDecode.Gen.StepMma01
-import Kernels.InklingRelDecode.Gen.StepMma02
 import Kernels.InklingRelDecode.Proof.Lib.MmaBits
 import Lemmas.Flow.Footprint
 import Lemmas.Flow.Step.SiteCases
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma

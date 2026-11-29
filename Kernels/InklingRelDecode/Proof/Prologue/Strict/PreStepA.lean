@@ -11,8 +11,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Steps.BlockRead
 public import Lemmas.Flow.IssueNext
 public import Lemmas.Flow.IssueNextBar
 public import Lemmas.Flow.StepsQGuard
-import Kernels.InklingRelDecode.Flow.Code.Part003
-import Kernels.InklingRelDecode.Flow.Code.Part004
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
 public section
 

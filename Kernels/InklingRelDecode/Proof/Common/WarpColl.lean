@@ -10,11 +10,10 @@ public import Lemmas.Kernel.Progress.WarpNoBallotOp
 import Lemmas.Flow.NotWarpColl
 import Kernels.InklingRelDecode.Proof.Common.Sound
 import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
-import all Kernels.InklingRelDecode.Proof.Common.Time
 import Kernels.InklingRelDecode.Proof.Common.ElectOrdinal
 import Lemmas.Kernel.Progress.WarpCls
 
-@[expose] public section
+public section
 
 /-! # The warp collectives of the code
 
@@ -26,21 +25,21 @@ namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Descent
 
 /-- The warp of a thread: its CTA and its warp rank. -/
-def warpKey (L : Launch) (g : Nat) : Nat × Nat := (g / L.block, g % L.block / 32)
+@[expose] def warpKey (L : Launch) (g : Nat) : Nat × Nat := (g / L.block, g % L.block / 32)
 
 theorem warpKey_eq {L : Launch} {g h : Nat} (hs : SameWarp L g h) : warpKey L g = warpKey L h := by
   simp only [warpKey]; rw [hs.1.2.2, hs.2]
 
 /-- The state of lane `g` is at a warp instruction. -/
-def CollAt (Q : Params) (L : Launch) (g : Nat) (d : ((schedule Q L).code g).D) : Prop :=
+@[expose] def CollAt (Q : Params) (L : Launch) (g : Nat) (d : ((schedule Q L).code g).D) : Prop :=
   ∃ ins, kernel.code[((schedule Q L).code g).pc d]? = some ins ∧ opKind ins.op = .warp
 
 /-- The static part of the warp instruction at a pc: its immediate operands, or the full election
 mask. -/
-def pcShape (pc : Nat) : Sched.CollShape :=
+@[expose] def pcShape (pc : Nat) : Sched.CollShape :=
   (kernel.code[pc]?.bind fun i => opShape i.op).getD (.elect 4294967295)
 
-noncomputable def collS (Q : Params) (L : Launch) (g : Nat)
+@[expose] noncomputable def collS (Q : Params) (L : Launch) (g : Nat)
     (d : ((schedule Q L).code g).D) : Sched.CollShape :=
   pcShape (((schedule Q L).code g).pc d)
 
@@ -180,7 +179,7 @@ private theorem fires_coll_of_shape {pc : Nat} {m : Tmpl} {e : Event} {o : Optio
     simp only [Fires] at hf <;> aesop (add norm simp [Sched.isWarpColl])
 
 /-- The instruction at a pc is a warp instruction. -/
-def isWarpAt (pc : Nat) : Bool := kernel.code[pc]?.any fun ins => opKind ins.op == .warp
+@[expose] def isWarpAt (pc : Nat) : Bool := kernel.code[pc]?.any fun ins => opKind ins.op == .warp
 
 /-- **A clean event fired from an instruction is a warp collective** exactly when the instruction
 is a warp instruction. -/

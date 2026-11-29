@@ -8,7 +8,7 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Values.EpiRest
 import Kernels.InklingRelDecode.Proof.Top.Result.OutFinal
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.BaseZero
 
-@[expose] public section
+public section
 
 /-! # The output and LSE words are stored
 
@@ -21,7 +21,7 @@ open PTX Protocol.Values
 variable {Q : Params} {L : Launch} {m : Mem0}
 
 /-- **The entry of the epilogue** of every complete followed execution. -/
-def Result.Entry (Q : Params) (L : Launch) (m : Mem0) : Prop :=
+@[expose] def Result.Entry (Q : Params) (L : Launch) (m : Mem0) : Prop :=
   ∀ X, Consistent L kernel Assumptions.all m X → Complete L X → Follow Q L X →
     EpiEntryFacts Q L X
 

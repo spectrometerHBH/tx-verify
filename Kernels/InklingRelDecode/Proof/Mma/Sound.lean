@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Mma.StepsStart
 import Kernels.InklingRelDecode.Proof.Mma.StepsElect
 import Kernels.InklingRelDecode.Proof.Mma.StepsPrepare
 import Kernels.InklingRelDecode.Proof.Mma.Broadcast
-import Kernels.InklingRelDecode.Gen.StepDispatch
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma

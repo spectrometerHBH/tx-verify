@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.SwExp
 public import Lemmas.Flow.SegQFQt
 public import Lemmas.Flow.SegQPre
 
-@[expose] public section
+public section
 
 /-! # The sixteen software `exp2` instances between the generated windows
 
@@ -26,7 +26,7 @@ variable {L : Launch} {g : Nat}
 
 /-- The tags after an instance of the software `exp2` under the table `qt`: its output is a
 datum, the registers it clears have no tag, and every other tag is one of the tags before. -/
-def emuAfter (qt : Nat → EnvF) (pc : Nat) : Bool :=
+@[expose] def emuAfter (qt : Nat → EnvF) (pc : Nat) : Bool :=
   (qt (pc + 11)).all fun p =>
     if p.1 = Data.swR pc then p.2 == .dat32
     else !(Lib.emuW pc).contains p.1 && TagF.sat ((qt pc).lookup p.1) p.2
@@ -98,13 +98,13 @@ theorem seg_emu_qt {qt : Nat → EnvF} {pc : Nat} (hs : Assumptions.emuSites.con
 
 /-- The tags before the `k`-th instance: those of pc 1913, minus what the instances so far clear,
 plus their outputs. -/
-def emuEnv : Nat → EnvF
+@[expose] def emuEnv : Nat → EnvF
   | 0 => lateQt 1913
   | k + 1 => (Data.swR (1913 + 11 * k), .dat32) ::
       (emuEnv k).filter fun p => !(Lib.emuW (1913 + 11 * k)).contains p.1
 
 /-- The table of the region: `emuEnv` at the start of each instance, the lane's table elsewhere. -/
-def emuQt (pc : Nat) : EnvF :=
+@[expose] def emuQt (pc : Nat) : EnvF :=
   if 1913 ≤ pc ∧ pc ≤ 2089 ∧ (pc - 1913) % 11 = 0 then emuEnv ((pc - 1913) / 11) else lateQt pc
 
 theorem emuQt_blk {k : Nat} (h : k ≤ 16) : emuQt (1913 + 11 * k) = emuEnv k := by
@@ -121,7 +121,7 @@ theorem emuEnd_ok : tagsInF (lateQt 2089) (emuQt 2089) = true := by decide +kern
 theorem emuStart_ok : tagsInF (emuQt 1913) (lateQt 1913) = true := by decide +kernel
 
 /-- The first `n` instances, from the facts `F` to the facts `G` none of whose registers an
-instance writes. -/
+@[expose] instance writes. -/
 theorem seg_emu_n {F G : List (Nat × Value)} (hG : ∀ p ∈ G, p ∈ F)
     (hd : ∀ p ∈ G, ∀ k < 16, p.1 ∉ Lib.emuW (1913 + 11 * k)) :
     ∀ n ≤ 16, SegQ kernel Assumptions.all L g (fun t => QTF emuQt t ∧

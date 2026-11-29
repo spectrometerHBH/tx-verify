@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.CodeS
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Steps
 import Kernels.InklingRelDecode.Proof.Lib.Havoc
 
-@[expose] public section
+public section
 
 /-! # The region of the entry's constants
 
@@ -22,7 +22,7 @@ noncomputable section
 variable {e : Entry} {L : Launch} {g : Nat}
 
 /-- The positions between the first event and the last of the softmax and the epilogue's poll. -/
-def startIvs : List (Nat × Nat) := [(574, 1757), (2560, 6)]
+@[expose] def startIvs : List (Nat × Nat) := [(574, 1757), (2560, 6)]
 
 theorem start_region : regionH kernel Lib.hooks startIvs [482, 484, 483, 199] = true := by
   decide +kernel
@@ -46,7 +46,7 @@ theorem hooks_any : HooksAny Assumptions.all L g Lib.hooks := by
 
 /-- The checks of a site: its position and the next lie in the region, no segment starts there,
 and its event writes neither constant. -/
-def siteC (s : Site) : Bool :=
+@[expose] def siteC (s : Site) : Bool :=
   inIvs startIvs s.pc && inIvs startIvs (s.pc + 1) && !Assumptions.emuSites.contains s.pc &&
   (match kernel.code[s.pc]? with
     | some ins => [482, 484, 483, 199].all fun r => !(eventWrites ins.op).contains r

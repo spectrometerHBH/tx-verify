@@ -6,13 +6,11 @@ public import Kernels.InklingRelDecode.Proof.Mma.Steps
 public import Kernels.InklingRelDecode.Proof.Mma.StepsPaths
 import Kernels.InklingRelDecode.Proof.Mma.StepsElect
 import Kernels.InklingRelDecode.Proof.Lib.MmaBits
-import Kernels.InklingRelDecode.Gen.StepMma
-import Kernels.InklingRelDecode.Gen.StepMma01
-import Kernels.InklingRelDecode.Gen.StepMma02
 import Lemmas.Flow.Step.AdvancesTc
 import Lemmas.Flow.Step.SiteCases
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 /-! # The strict steps of the MMA warp's sites that leave through scalar spans
 

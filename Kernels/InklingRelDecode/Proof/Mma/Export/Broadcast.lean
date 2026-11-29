@@ -7,9 +7,8 @@ public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
 public import Lemmas.Flow.PollRounds
 import Kernels.InklingRelDecode.Proof.Mma.Export.ShuffleTotal
 import Kernels.InklingRelDecode.Proof.Common.RoleView.Mma
-import Kernels.InklingRelDecode.Flow.Code.Part038
-import Kernels.InklingRelDecode.Flow.Code.Part039
 import Lemmas.Flow.ShflOps
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma.Export
 open PTX PTX.Proof PTX.Flow PTX.Frame

@@ -2,13 +2,15 @@
 -- domain: consistent
 module
 
+public import Kernels.InklingRelDecode.Proof.Contracts
+
 public import Kernels.InklingRelDecode.Proof.Prologue.Control.Payload
 public import Kernels.InklingRelDecode.Proof.Prologue.QLoadPair
 public import Lemmas.Flow.DataOver
 public import Lemmas.Flow.DataCarry
 public import Lemmas.Flow.DataAdvance
 
-@[expose] public section
+public section
 
 /-! # The prologue as a value machine
 
@@ -36,10 +38,10 @@ structure D where
   v : Vals := {}
 
 /-- The value the bytes of a load rebuild to. -/
-def loadVal (bs : List (Option Byte)) : Value := (rebuild 3 bs).toOption.getD (b32 0)
+@[expose] def loadVal (bs : List (Option Byte)) : Value := (rebuild 3 bs).toOption.getD (b32 0)
 
 /-- The words after the control step on `e` from `d`. -/
-def record (d : D) (e : Event) : Vals :=
+@[expose] def record (d : D) (e : Event) : Vals :=
   match d.c.site, e.kind with
   | .lb b h, .rd _ bs =>
     ⟨Function.update d.v.pay b (Function.update (d.v.pay b) h (loadVal bs)), d.v.q⟩
@@ -47,43 +49,37 @@ def record (d : D) (e : Event) : Vals :=
   | _, _ => d.v
 
 /-- **The successor**: the control successor, with the words. -/
-def succ (Q : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
+@[expose] def succ (Q : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   (Control.next Q L g d.c e).map (Option.map fun c => ⟨c, record d e⟩)
 
 /-! ### The data facts -/
 
 /-- A data fact: the strides, the head's row and column offsets, the head's origin, a row and a
 column of half `h` of block `b`. -/
-inductive Tag where
-  | scale | stride | rows | cols | oy | ox
-  | row (b : Fin 3) (h : Fin 2)
-  | col (b : Fin 3) (h : Fin 2)
-  /-- The zero half (register 199), a loaded half, a packed word of a query store. -/
-  | zero | qh (k : Fin 64) | qw (i : Fin 8) (k : Fin 4)
-  deriving DecidableEq
 
-def Tag.reg : Tag → Nat
+@[expose] def Tag.reg : Tag → Nat
   | .scale => 525 | .stride => 529 | .rows => 530 | .cols => 531 | .oy => 494 | .ox => 495
   | .row b h => [684, 704, 726].getD b 0 + 5 * h.val
   | .col b h => [683, 703, 725].getD b 0 + 3 * h.val
   | .zero => 199 | .qh k => Prologue.qDst k | .qw i k => 747 + 5 * i.val + k.val
 
 /-- The row of the box of a page word: the word times the page stride plus the head's rows. -/
-def rowVal (Q : Params) (L : Launch) (g : Nat) (pay : Value) : Value :=
+@[expose] def rowVal (Q : Params) (L : Launch) (g : Nat) (pay : Value) : Value :=
   u32 ((Lib.word pay).toNat * Q.pageRows + Q.headRows * (L.ctaidOf (g / L.block)).get .y)
 
 /-- The column of half `h` of a tile: the broadcast bit, the head's column offset, 128 a half. -/
-def colVal (Q : Params) (L : Launch) (g : Nat) (bc : Value) (h : Fin 2) : Value :=
+@[expose] def colVal (Q : Params) (L : Launch) (g : Nat) (bc : Value) (h : Fin 2) : Value :=
   u32 (64 * ((Lib.word bc).toNat % 2) + 128 * h.val + Q.headCols * (L.ctaidOf (g / L.block)).get .y)
 
 /-- The scale constant of the launch (parameter 15), held from the startup to the exit. -/
+@[expose]
 def scaleVal (L : Launch) : Value := .bits 32 (truncBits 32 ((L.params (param "15")).getD 0))
 
 /-- A query half: what its load returned, or the zero half of a group whose loads are masked. -/
-def qv (L : Launch) (g : Nat) (d : D) (k : Fin 64) : Value :=
+@[expose] def qv (L : Launch) (g : Nat) (d : D) (k : Fin 64) : Value :=
   if queryOn (g % L.block) (k.val / 16) d.c = true then d.v.q k else .bits 16 0
 
-def Tag.val (Q : Params) (L : Launch) (g : Nat) (d : D) : Tag → Value
+@[expose] def Tag.val (Q : Params) (L : Launch) (g : Nat) (d : D) : Tag → Value
   | .scale => scaleVal L
   | .stride => u32 Q.pageRows | .rows => u32 Q.headRows | .cols => u32 Q.headCols
   | .oy => u32 (Q.headRows * (L.ctaidOf (g / L.block)).get .y)
@@ -95,7 +91,7 @@ def Tag.val (Q : Params) (L : Launch) (g : Nat) (d : D) : Tag → Value
       (qv L g d ⟨8 * i.val + 2 * k.val + 1, by omega⟩)
 
 /-- Position `(b, k)` of a site in the sites of its preload block, in instruction order. -/
-def pos : Site → Option (Fin 3 × Nat)
+@[expose] def pos : Site → Option (Fin 3 × Nat)
   | .pb b j => some (b, [0, 3, 7, 11, 14].getD j 0)
   | .arr b => some (b, 1)
   | .lb b h => some (b, 2 + 8 * h.val)
@@ -105,17 +101,17 @@ def pos : Site → Option (Fin 3 × Nat)
   | _ => none
 
 /-- The sites before the preload blocks that keep the stride words. -/
-def early : Site → Bool
+@[expose] def early : Site → Bool
   | .sMax | .ld _ | .el _ | .init _ | .fnc0 | .bar2 => true
   | _ => false
 
 /-- The facts of the query halves from `lo` below `hi`. -/
-def qhs (lo hi : Nat) : List Tag :=
+@[expose] def qhs (lo hi : Nat) : List Tag :=
   ((List.finRange 64).filter fun k => lo ≤ k.val ∧ k.val < hi).map .qh
 
 /-- The data facts of a site: from the launch before the first loaded row, then the head's origin
 and a block's rows and columns while its copies read them. -/
-def oldTags (s : Site) : List Tag :=
+@[expose] def oldTags (s : Site) : List Tag :=
   .scale :: match pos s with
   | none => if early s then [.stride, .rows, .cols] else []
   | some (b, k) =>
@@ -124,23 +120,23 @@ def oldTags (s : Site) : List Tag :=
     (if 9 ≤ k then [.col b 1] else []) ++ (if 11 ≤ k then [.row b 1] else [])
 
 /-- The scale fact the Softmax entry takes over. -/
-def scaleFact (L : Launch) : Nat × Value := (525, scaleVal L)
+@[expose] def scaleFact (L : Launch) : Nat × Value := (525, scaleVal L)
 
 /-- The data facts of the query sites: the zero half and the loaded halves, then the packed words
 not yet stored and the halves not yet packed. -/
-def qTags : Site → List Tag
+@[expose] def qTags : Site → List Tag
   | .ldq j => [.zero] ++ qhs 0 j.val
   | .stq i j => ((List.finRange 4).filter (j.val ≤ ·.val)).map (.qw i) ++ qhs (8 * (i.val + 1)) 64
   | _ => []
 
-def tags (s : Site) : List Tag := oldTags s ++ qTags s
+@[expose] def tags (s : Site) : List Tag := oldTags s ++ qTags s
 
 /-- **The data facts** of a state. -/
-def dF (Q : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
+@[expose] def dF (Q : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   (tags d.c.site).map fun τ => (τ.reg, τ.val Q L g d)
 
 /-- **The prologue as a value machine** (for the warp word `w`, not read). -/
-@[reducible] def code (Q : Params) (L : Launch) (g : Nat) (w : Value) :
+@[expose, reducible] def code (Q : Params) (L : Launch) (g : Nat) (w : Value) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := {}

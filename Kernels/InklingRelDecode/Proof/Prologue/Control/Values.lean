@@ -7,75 +7,75 @@ public import Kernels.InklingRelDecode.Proof.Prologue.CopyAddress
 public import Kernels.InklingRelDecode.Proof.Iface.MbarRows.Base
 public import Kernels.InklingRelDecode.Proof.Lib.WideBits
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Proof PTX.Flow Arith32
 
 noncomputable section
 
-def u32 (n : Nat) := b32 (n%2^32)
-def u64 (n : Nat) := b64 (n%2^64)
-def u16 (n : Nat) := Value.bits 16 (BitVec.ofNat 64 n)
+@[expose] def u32 (n : Nat) := b32 (n%2^32)
+@[expose] def u64 (n : Nat) := b64 (n%2^64)
+@[expose] def u16 (n : Nat) := Value.bits 16 (BitVec.ofNat 64 n)
 
 /-- The common query-store address register after pc 520. Keep the same
 32-bit operations as the PTX code so the following proof works on any launch. -/
-def queryBase (L : Launch) (t : Nat) : BitVec 64 :=
+@[expose] def queryBase (L : Launch) (t : Nat) : BitVec 64 :=
   add32 (W (L.sharedBase%2^32)) (xor32 (andi (shl (W t) 4) 2032) (andi (shl (W t) 1) 112))
 
 /-- The election result and the guards computed from it. -/
-def voteReg (r : Nat) : Bool :=
+@[expose] def voteReg (r : Nat) : Bool :=
   (26 ≤ r && r ≤ 37) || (41 ≤ r && r ≤ 52) ||
   (54 ≤ r && r ≤ 80 && r != 59 && r != 63 && r != 72)
 
 /-- Query row group `gp` of lane `tid`: its row, the token of the row, the row sum of the
 sixteen-bit chain (row plus doubled token, the row of the last group kept below 64) and the
 head remainder. -/
-def qRow (tid gp : Nat) := tid / 8 % 16 + 16 * gp
-def qTok (tid gp : Nat) := qRow tid gp * 10923 / 65536
-def qSum (tid gp : Nat) := tid / 8 % 16 + (if gp = 3 then 48 else 0) + 2 * qTok tid gp
+@[expose] def qRow (tid gp : Nat) := tid / 8 % 16 + 16 * gp
+@[expose] def qTok (tid gp : Nat) := qRow tid gp * 10923 / 65536
+@[expose] def qSum (tid gp : Nat) := tid / 8 % 16 + (if gp = 3 then 48 else 0) + 2 * qTok tid gp
 
 /-- The signed product of the row stride and the token of group `gp`. -/
-def qProd (Q : Params) (first : Value) (tid gp : Nat) : Nat :=
+@[expose] def qProd (Q : Params) (first : Value) (tid gp : Nat) : Nat :=
   Lib.sx Q.strideQ * Lib.sx ((Lib.word first).toNat + qTok tid gp)
 
 /-- The row origin of query group `gp`: the base plus the doubled product. -/
-def queryOrigin (Q : Params) (first : Value) (tid gp : Nat) : Nat :=
+@[expose] def queryOrigin (Q : Params) (first : Value) (tid gp : Nat) : Nat :=
   (Q.qBase + 2 * qProd Q first tid gp) % 2 ^ 64
 
 /-- The head offset of group `gp` in elements: the head index plus the remainder, times 128. -/
-def qHoff (y tid gp : Nat) : Nat := (y * 6 + qSum tid gp % 8) % 2 ^ 32 * 128 % 2 ^ 32
+@[expose] def qHoff (y tid gp : Nat) : Nat := (y * 6 + qSum tid gp % 8) % 2 ^ 32 * 128 % 2 ^ 32
 
 /-- The Q-tile row pointer of query group `gp`. -/
-def queryPointer (Q : Params) (first : Value) (tid y gp : Nat) : Nat :=
+@[expose] def queryPointer (Q : Params) (first : Value) (tid y gp : Nat) : Nat :=
   (queryOrigin Q first tid gp + 2 * qHoff y tid gp) % 2 ^ 64
 
 /-- The block-table row of request `req`: the base plus four times the signed row offset. -/
-def btRow (Q : Params) (req : Nat) : Nat := Lib.sx (Q.strideBt * req) * 4 + Q.btBase
+@[expose] def btRow (Q : Params) (req : Nat) : Nat := Lib.sx (Q.strideBt * req) * 4 + Q.btBase
 
 /-- The signed shift of a word by six: the block-table index of a preload half. -/
-def blkIx (n : Nat) : Nat := (shrs (W (n % 2 ^ 32)) 6).toNat
+@[expose] def blkIx (n : Nat) : Nat := (shrs (W (n % 2 ^ 32)) 6).toNat
 
 /-- The shifted offsets of the three preloads (`1912`, `712`, `734`). -/
-def blkOff (Q : Params) (split : Nat) : Nat → Nat
+@[expose] def blkOff (Q : Params) (split : Nat) : Nat → Nat
   | 0 => split * 128
   | 1 => (Q.splits + split) * 128
   | _ => Q.splits * 256 + split * 128
 
 /-- The address register of block-table load `b`, half `h` (`2071 + 2 b + h`). -/
-def blockPtr (Q : Params) (req split b h : Nat) : Nat :=
+@[expose] def blockPtr (Q : Params) (req split b h : Nat) : Nat :=
   Lib.sx (blkIx (blkOff Q split b)) * 4 + btRow Q req + 4 * h
 
 /-- The byte offset of element `e` of a query lane's sixteen: two halves of eight 16-bit words,
 128 bytes apart. -/
-def qOff (e : Nat) : Nat := 2 * (e % 8) + 128 * (e / 8)
+@[expose] def qOff (e : Nat) : Nat := 2 * (e % 8) + 128 * (e / 8)
 
 /-- The query load address `2077 + 16 gp + e`: the row pointer of group `gp`, the lane column
 `8 (tid % 8)` in elements, and the offset of element `e`. -/
-def qLane (Q : Params) (first : Value) (tid y gp e : Nat) : Nat :=
+@[expose] def qLane (Q : Params) (first : Value) (tid y gp e : Nat) : Nat :=
   queryPointer Q first tid y gp + 16 * (tid % 8) + qOff e
 
 /-- The registers of the query pointer chain at pcs 84 to 128, grouped by name range. -/
-def queryReg (r : Nat) : Bool :=
+@[expose] def queryReg (r : Nat) : Bool :=
   (190 ≤ r && r ≤ 197) || (645 ≤ r && r ≤ 664) || (1951 ≤ r && r ≤ 1954) ||
   (2059 ≤ r && r ≤ 2070) ||
   (691 ≤ r && r ≤ 692) || (711 ≤ r && r ≤ 713) || (733 ≤ r && r ≤ 735) || r == 1955 ||
@@ -83,7 +83,7 @@ def queryReg (r : Nat) : Bool :=
 
 /-- The values of the registers of `queryReg`: tokens, rows, remainders, head offsets, products,
 origins and pointers of the four row groups of the lane. -/
-def queryValue (Q : Params) (first : Value) (tid y split req r : Nat) : Value :=
+@[expose] def queryValue (Q : Params) (first : Value) (tid y split req r : Nat) : Value :=
   if r ≤ 197 then
     if (r - 190) % 2 = 0 then u16 (2 * qTok tid ((196 - r) / 2)) else u16 (qSum tid ((197 - r) / 2))
   else if r ≤ 648 then b32 (((Lib.word first).toNat + qTok tid (r - 645)) % 2 ^ 32)
@@ -118,7 +118,7 @@ theorem queryValue_lane {Q first tid y split req r} (lo : 2077 ≤ r) (hi : r �
   repeat rw [if_neg (by omega)]
   rw [if_pos (by omega)]
 
-def registerValue (Q : Params) (L : Launch) (g : Nat) (w : Value) (first last seq : Value)
+@[expose] def registerValue (Q : Params) (L : Launch) (g : Nat) (w : Value) (first last seq : Value)
     (won : Bool) (r : Nat) : Value :=
   let d : D := {first,last,seq}
   let tid := g%L.block
@@ -196,7 +196,7 @@ def registerValue (Q : Params) (L : Launch) (g : Nat) (w : Value) (first last se
       .pred (decide (tid%128<64) && won)
     else .pred won
 
-def copyValue (L : Launch) (broadcast : Value) : Nat → Value
+@[expose] def copyValue (L : Launch) (broadcast : Value) : Nat → Value
   | 693 | 714 | 736 => broadcast
   | 695 | 716 | 738 => .bits 32 (andi (Lib.word broadcast) 1)
   | 696 | 717 | 739 => .bits 32 (shl (andi (Lib.word broadcast) 1) 14)
@@ -214,7 +214,7 @@ def copyValue (L : Launch) (broadcast : Value) : Nat → Value
   | 732 => .bits 32 (addi (copyBase L broadcast) 172032)
   | _ => b32 0
 
-def valueOf (Q : Params) (L : Launch) (g : Nat) (w : Value) (d : D) (r : Nat) : Value :=
+@[expose] def valueOf (Q : Params) (L : Launch) (g : Nat) (w : Value) (d : D) (r : Nat) : Value :=
   if copyReg r then copyValue L d.broadcast r else
     registerValue Q L g w d.first d.last d.seq (voteReg r && d.elected) r
 
@@ -231,7 +231,7 @@ theorem valueOf_query {Q L g w d r} (plain : copyReg r = false) (h : queryReg r 
   unfold registerValue
   split <;> first | (exfalso; simp_all [queryReg]; done) | simp [h]
 
-def facts (Q : Params) (L : Launch) (g : Nat) (w : Value) (d : D) (pc : Nat) :=
+@[expose] def facts (Q : Params) (L : Launch) (g : Nat) (w : Value) (d : D) (pc : Nat) :=
   factsFrom (ctlLive pc) (valueOf Q L g w d)
 
 end

@@ -2,11 +2,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Loader.Machine
-import Kernels.InklingRelDecode.Gen.StepLoader
 import Lemmas.Flow.Step.SiteCases
 import Lemmas.Flow.SegPieces
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow PTX.Proof

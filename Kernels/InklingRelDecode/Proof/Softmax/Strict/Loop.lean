@@ -3,9 +3,9 @@
 module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Adv
 import Kernels.InklingRelDecode.Proof.Softmax.Strict.Vals
-import Kernels.InklingRelDecode.Gen.TypedLateLane01
-import Kernels.InklingRelDecode.Gen.TypedLate01
-@[expose] public section
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane01
+import Kernels.InklingRelDecode.Proof.Ref.TypedLate01
+public section
 /-! # The loop's head: the counters of the next iteration and its tests (pcs 1014 to 1049) -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Flow.Havoc PTX.Assumption

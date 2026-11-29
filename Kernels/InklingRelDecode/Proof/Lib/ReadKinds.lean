@@ -14,7 +14,7 @@ import Lemmas.Flow.OpPcsFast
 import Lemmas.Flow.WriteSpace
 import Lemmas.Flow.AccessLocal
 import Lemmas.Step.CommitOrderExtend
-import Kernels.InklingRelDecode.Flow.Code.Part040
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
@@ -146,13 +146,13 @@ theorem write_intents {L m X ref a} (hX : Consistent L kernel Assumptions.all m 
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow
 
 /-- Thread writes in shared space can only allocate TMEM, fill the query tile,
 publish the worker inputs, or reuse the published words. -/
-def sharedStores : List Nat :=
+@[expose] def sharedStores : List Nat :=
   [11,526,532,538,544,550,556,562,568,570,571,2250,2848]
 
 private def sharedWrite (op : Op) : Bool :=
@@ -314,7 +314,7 @@ theorem loClosed_epi : LoClosed kernel Assumptions.all L 2565 :=
   loClosed_of jumps_2565 fun _ t _ _ h hs => by
     obtain ⟨ins, hc, hnl, -⟩ := EventFrame.estep_event_source hs
     have h64 : t.pc = 2564 := by omega
-    rw [h64, Flow.code_2564] at hc
+    rw [h64, (show kernel.code[2564]? = _ from Flow.code_2564)] at hc
     cases hc
     exact absurd hnl (by decide +kernel)
 

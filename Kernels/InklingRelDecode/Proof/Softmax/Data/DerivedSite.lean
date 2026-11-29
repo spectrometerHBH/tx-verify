@@ -4,9 +4,9 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.DerivedStep
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Constants
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 
-@[expose] public section
+public section
 
 /-! # The data steps of the two sites that establish the derived constants -/
 
@@ -41,7 +41,7 @@ theorem start_tab {t : TState} {d : D} (hat : (codeS e L g).AtD d t) (hs : d.c.s
   · exact (holds_mem h525 (v := scaleVal L) (by simp [dFS, entryFact])).trans rfl
 
 /-- The first site after the barrier of the entry. -/
-def afterBar0 (e : Entry) (L : Launch) (g : Nat) (d : D) : Control.D :=
+@[expose] def afterBar0 (e : Entry) (L : Launch) (g : Nat) (d : D) : Control.D :=
   {d.c with site := if preEnabled e (g % L.block) = true then .pre 0
     else loopSite e (g % L.block) d.c.i}
 
@@ -66,7 +66,7 @@ theorem bar0_open {d : D} (hs : d.c.site = .bar0) {F : D → List (Nat × Value)
   have hat0 := atS_code hat
   have hn' : (code e L g).next d ev = some (some d') := hn
   rw [pc] at hc' hf
-  rw [Flow.code_bar_19] at hc'
+  rw [(show kernel.code[575]? = _ from Flow.code_bar_19)] at hc'
   obtain rfl := Option.some.inj hc'
   obtain rfl := Option.some.inj hf.2
   obtain ⟨c', hnc, rfl⟩ := succ_inv hn'
@@ -94,7 +94,7 @@ theorem der_bar0 {d : D} (hs : d.c.site = .bar0) :
       rcases loopSite_mem e (g % L.block) d.c.i with h | h | h <;> simp [h]
 
 /-- The state after the last preload's load. -/
-def after806 (t : TState) (v : Value) : TState :=
+@[expose] def after806 (t : TState) (v : Value) : TState :=
   { setRegs t [326] (t.acc ++ [v]) with pc := t.pc + 1, sub := 0, acc := [] }
 
 theorem load806_after {t : TState} {bs : List (Option Byte)} {v : Value} (hsub : t.sub = 0)
@@ -125,7 +125,7 @@ theorem pre63_open {d : D} (hs : d.c.site = .pre 63) {F : D → List (Nat × Val
   have hn' : (code e L g).next d ev = some (some d') := hn
   rw [pc] at hc' hf
   have hc0 := hc'
-  rw [Flow.code_806] at hc'
+  rw [(show kernel.code[806]? = _ from Flow.code_806)] at hc'
   obtain rfl := Option.some.inj hc'
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load (a := _) rfl rfl hf
   obtain ⟨c', hnc, rfl⟩ := succ_inv hn'

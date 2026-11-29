@@ -4,13 +4,13 @@ module
 public import Kernels.InklingRelDecode.Proof.Lib.RawArith
 public import Lemmas.Flow.Arith32Word
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow PTX.Proof Arith32
 
 variable {L : Launch} {g r dst δ : Nat} {t u : TState} {w : Value} {op : Opnd}
 
-noncomputable def addBase (v : Value) (δ : Nat) : Value :=
+@[expose] noncomputable def addBase (v : Value) (δ : Nat) : Value :=
   match v with
   | .ptr _ gen target off => .ptr 32 gen target (BitVec.ofInt 64 ((off.toNat : Int) + δ))
   | _ => b32 (((word v).toNat + δ) % 2^32)

@@ -9,14 +9,14 @@ import Kernels.InklingRelDecode.Proof.Prologue.Nc
 import Kernels.InklingRelDecode.Proof.Softmax.Nc
 import Kernels.InklingRelDecode.Proof.Epilogue.Meta
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Proof
 
 noncomputable section
 
 /-- A transition ends the lane or continues at an active site of the glue. -/
-def AdvancesIn {α : Type} (P : α → Prop) : Option (Option α) → Prop
+@[expose] def AdvancesIn {α : Type} (P : α → Prop) : Option (Option α) → Prop
   | none => True
   | some none => False
   | some (some d) => P d
@@ -36,7 +36,7 @@ theorem advances_lift {α β : Type} {P : α → Prop} {R : β → Prop} {f : α
   · exact h.elim
   · exact hf d h
 
-def WorkerActive {Q L g w x} : (workerCode Q L g w x).D → Prop
+@[expose] def WorkerActive {Q L g w x} : (workerCode Q L g w x).D → Prop
   | .inl d => d.site ≠ .loaderEntry ∧ d.site ≠ .mmaEntry
   | .inr ⟨.loader _,d⟩ => d.site ≠ .dispatch
   | .inr ⟨.mma _,d⟩ => d.site ≠ .dispatch
@@ -65,7 +65,7 @@ theorem worker_advances {Q L g w x} (d : (workerCode Q L g w x).D) (e : Event)
     | loader => exact Loader.no_stop h
     | mma => exact Mma.no_stop h
 
-def DataActive {Q L g w} : (dataCode Q L g w).D → Prop
+@[expose] def DataActive {Q L g w} : (dataCode Q L g w).D → Prop
   | .inl d => d.site ≠ .exit
   | .inr ⟨_,.inl d⟩ => d.site ≠ .epilogue
   | .inr ⟨_,.inr _⟩ => True

@@ -2,8 +2,8 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Advance
-import Kernels.InklingRelDecode.Flow.Code.Part002
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control

@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Inp
 public import Kernels.InklingRelDecode.Proof.Lib.WinSet
 public import Lemmas.Flow.TypedHalfG
 
-@[expose] public section
+public section
 
 /-! # The types of the bias words along their paths
 
@@ -24,13 +24,14 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- What register `r` of the table holds: a word for a pack, a half for the others. -/
-def TyK (r : Nat) (v : Value) : Prop := if 1916 ≤ r ∧ r < 1948 then Word32 v else Half16 v
+@[expose] def TyK (r : Nat) (v : Value) : Prop := if 1916 ≤ r ∧ r < 1948 then Word32 v else Half16 v
 
 /-- The registers the table lists at the position of `t` are defined and typed. -/
+@[expose]
 def TyAt (k : WK) (t : TState) : Prop := ∀ r ∈ wKeys k t.pc, ∃ v, t.regs r = some v ∧ TyK r v
 
 /-- A state of the path's region (or at an event) with the typed registers. -/
-def TyGood (k : WK) (t : TState) : Prop :=
+@[expose] def TyGood (k : WK) (t : TState) : Prop :=
   (inIvs (wIvs k) t.pc || evAtB kernel t.pc) = true ∧ TyAt k t
 
 theorem word32_join {x y : Value} (hx : Half16 x) (hy : Half16 y) : Word32 (joinValue x y) := by

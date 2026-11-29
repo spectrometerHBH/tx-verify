@@ -4,12 +4,12 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Control.Route
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open Control
 
 /-- Lexicographic instruction order with a place for each substep of a vector store. -/
-def Site.rank (s : Site) := 4*s.pc+s.sub
+@[expose] def Site.rank (s : Site) := 4*s.pc+s.sub
 
 private theorem query_lower (t : Nat) (d : D) (k : Nat) (hk : k≤3) :
     4*(388+32*k) ≤ (querySite t d k).rank := by

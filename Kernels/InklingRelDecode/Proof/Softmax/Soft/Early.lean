@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Soft.Step
 
-@[expose] public section
+public section
 
 /-! # The states before the softmax
 
@@ -17,7 +17,7 @@ open PTX PTX.Proof PTX.Flow Control Data
 variable {Q : Params} {L : Launch} {g : Nat}
 
 /-- The states before the softmax: the startup and the prologue. -/
-public def Early (s : (threadD Q L g).D) : Prop :=
+@[expose] public def Early (s : (threadD Q L g).D) : Prop :=
   (∃ b, s.1 = .inl b) ∨ ∃ (w : Value) (d : Prologue.Data.D), s.1 = .inr ⟨.inl (.prologue w), .inl d⟩
 
 public theorem early_pred {s s' : (threadD Q L g).D} {e : Event}

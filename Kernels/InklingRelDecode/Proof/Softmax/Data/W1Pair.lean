@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.MExact
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Run
 
-@[expose] public section
+public section
 
 /-! # Pairs of exact words
 
@@ -17,7 +17,7 @@ open PTX PTX.Flow PTX.Proof PTX.Assumption
 
 noncomputable section
 
-def PE (v : Value) (x y : EReal) : Prop :=
+@[expose] def PE (v : Value) (x y : EReal) : Prop :=
   ∃ a b, splitValue 64 v = (a, b) ∧ Ev a x ∧ Ev b y
 
 theorem clean_ev {v : Value} {x : EReal} (h : Ev v x) : Clean v := by

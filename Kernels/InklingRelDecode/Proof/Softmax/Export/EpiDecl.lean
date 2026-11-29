@@ -7,9 +7,9 @@ import Kernels.InklingRelDecode.Proof.Lib.WinEvent
 import Kernels.InklingRelDecode.Proof.Lib.LaneField
 import Kernels.InklingRelDecode.Proof.Softmax.Data.EpiKinds
 import Kernels.InklingRelDecode.Proof.Softmax.Export.EpiChain
-import Kernels.InklingRelDecode.Flow.Sites.Part000
-import Kernels.InklingRelDecode.Flow.Code.Part040
+import Kernels.InklingRelDecode.Proof.Ref.Live0
 import Lemmas.Flow.OutRunCond
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 /-! # The epilogue's products are not declined
 
@@ -56,9 +56,9 @@ public theorem epi_decl {X : Execution} {t : TState}
   obtain ⟨v1, hv1, hf1⟩ := hR s'' hls'' hs''pc
   have hkeep : ∀ r, t0.regs r = s.regs r := fun r => by
     obtain ⟨ins, hci, -, -⟩ := EventFrame.estep_event_source hes
-    rw [hs08, Flow.code_2608] at hci
+    rw [hs08, (show kernel.code[2608]? = _ from Flow.code_2608)] at hci
     obtain rfl := (Option.some.inj hci).symm
-    exact estep_keeps hes _ (by rw [hs08, Flow.code_2608]) r
+    exact estep_keeps hes _ (by rw [hs08, (show kernel.code[2608]? = _ from Flow.code_2608)]) r
       (by simp [EventFrame.eventWrites, writesRegs])
   have hex : ∀ r, (r = 1761 ∨ (1763 ≤ r ∧ r < 1827)) →
       ∃ w, t0.regs r = some w ∧ SK.fl.Has w := by

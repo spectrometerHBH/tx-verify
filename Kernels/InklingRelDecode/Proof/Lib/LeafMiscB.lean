@@ -24,7 +24,7 @@ import Lemmas.Flow.Final
 import Lemmas.Flow.ElectMask
 import Lemmas.Flow.Local
 
-@[expose] public section
+public section
 
 /-! # Equal counts before two collective events fix the position, up to one decision
 
@@ -275,7 +275,7 @@ theorem b128_range (base v : Nat) :
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 /-! # The sum of a round's block, by halves
 
@@ -286,7 +286,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX Finset SoftRow SoftFold Classical
 
 /-- The sum of the round `i`'s block of the lane's row relative to the maximum the round uses. -/
-noncomputable def laneSum (Q : Params) (L : Launch) (g i : Nat) : ℝ :=
+@[expose] noncomputable def laneSum (Q : Params) (L : Launch) (g i : Nat) : ℝ :=
   ((laneBlk Q L g i).map (pExp (Q.scale * log2eF32)
     (mUseOf (Q.scale * log2eF32) (laneBlk Q L g i) (laneSt Q L g i)))).sum
 
@@ -451,11 +451,11 @@ public theorem assumptions_step {L : Launch} {m : Mem0} :
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow PTX.Proof
 
-def countLoad (p : Nat) : MemAccess :=
+@[expose] def countLoad (p : Nat) : MemAccess :=
   { kind := .load, space := some (.shared .cta), sem := .weak, elem := .int .b 32,
     addr := ⟨.sharedSym 0, if p=2345 then 212992 else 212996⟩,
     vec := if p=2345 then 2 else 1, dsts := if p=2345 then [some 1905,some 467] else [some 471],
@@ -484,7 +484,7 @@ theorem count_load_shape {A L g t p a bs o Q m} (hp : Pre Q L m)
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 /-! Every election uses a full warp mask. -/
 
@@ -497,7 +497,7 @@ set_option maxRecDepth 100000
 variable {L : Launch} {mem0 : Mem0} {g : Nat} {X : Execution}
 
 /-- Every `elect.sync` of the code has the immediate `-1` as its mask operand. -/
-def electMaskOk (code : List Instr) : Bool :=
+@[expose] def electMaskOk (code : List Instr) : Bool :=
   code.all fun ins =>
     match ins.op with
     | .warp ⟨.elect, _, _, _, some (.imm v)⟩ => v == -1

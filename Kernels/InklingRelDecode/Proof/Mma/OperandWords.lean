@@ -2,22 +2,27 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Mma.OperandLayout
-import Kernels.InklingRelDecode.Flow.Code
 import Lemmas.Flow.Step.TcDesc
 import Lemmas.Flow.Step.TcFields
 import Lemmas.Flow.TcTmpl
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow PTX.Proof
 
-def masks : List Opnd := List.replicate 4 (.imm 0)
+@[expose] def masks : List Opnd := List.replicate 4 (.imm 0)
 
-def qOp (j : Fin 8) := TcMmaInstr.dense .one false .f16 547
+@[expose] def qOp (j : Fin 8) := TcMmaInstr.dense .one false .f16 547
   (.smem (.reg (2027+2*j.val))) (.reg (2028+2*j.val)) (.reg 548) masks
   (.reg (if j.val=0 then 9 else 11))
 
-def vOp (j : Fin 8) := TcMmaInstr.dense .one false .f16 564
+@[expose] def vOp (j : Fin 8) := TcMmaInstr.dense .one false .f16 564
   (.tmem 565 (8*j.val : Nat)) (.reg (2044+j.val)) (.reg 566) masks
   (.reg (if j.val=0 then 14 else 16))
 
@@ -45,9 +50,9 @@ theorem vcode (j : Fin 8) :
   · exact Flow.code_mma_14
   · exact Flow.code_mma_15
 
-def qWord (L : Launch) (j : Fin 8) := qLo L + (2*(j.val%4)+512*(j.val/4))
-def kWord (L : Launch) (i : Nat) (j : Fin 8) := kLo L (i%3) + (2*(j.val%4)+1024*(j.val/4))
-def vWord (L : Launch) (i : Nat) (j : Fin 8) := vLo L ((i-1)%3)+128*j.val
+@[expose] def qWord (L : Launch) (j : Fin 8) := qLo L + (2*(j.val%4)+512*(j.val/4))
+@[expose] def kWord (L : Launch) (i : Nat) (j : Fin 8) := kLo L (i%3) + (2*(j.val%4)+1024*(j.val/4))
+@[expose] def vWord (L : Launch) (i : Nat) (j : Fin 8) := vLo L ((i-1)%3)+128*j.val
 
 variable {Q : Params} {L : Launch} {m : Mem0} {g i dst : Nat} {regs : Nat → Value} {w v : Value}
   {t : TState} {ins : Instr} {o : Option TState} {s : TcMma.OperandSpec} {b : Bool} {ms : List Nat}

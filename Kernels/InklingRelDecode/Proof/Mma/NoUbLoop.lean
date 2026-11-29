@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Mma.NoUbLeaf
 
-@[expose] public section
+public section
 
 /-! # The strict loop spans of the MMA warp
 

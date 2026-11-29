@@ -2,10 +2,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Entry
-import Kernels.InklingRelDecode.Gen.StepPrologue
 import Lemmas.Flow.SegChain
 import Lemmas.Flow.CtlStepsU
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.Frame
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
 public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control

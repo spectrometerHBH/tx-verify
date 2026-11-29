@@ -3,9 +3,14 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Site
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Data
 open PTX PTX.Proof PTX.Flow PTX.Flow.Code PTX.EventFrame Control
 
@@ -13,10 +18,10 @@ noncomputable section
 variable {e : Entry} {L : Launch} {g : Nat}
 
 /-- The code the preloads of the first block may run through (their guards may all be false). -/
-def preIvs : List (Nat × Nat) := [(680, 319), (1049, 208), (2560, 5)]
+@[expose] def preIvs : List (Nat × Nat) := [(680, 319), (1049, 208), (2560, 5)]
 
 /-- The code the later blocks' loads may run through. -/
-def nxtIvs : List (Nat × Nat) := [(1124, 133)]
+@[expose] def nxtIvs : List (Nat × Nat) := [(1124, 133)]
 
 theorem pre_ivs : ivsOk preIvs [525, 498] = true := by decide +kernel
 theorem nxt_ivs : ivsOk nxtIvs [498, 1914] = true := by decide +kernel

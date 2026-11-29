@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Frame
 public import Lemmas.Flow.SegQPre
 
-@[expose] public section
+public section
 
 /-! # Facts that a changed word does not touch
 
@@ -19,7 +19,7 @@ open PTX PTX.Proof PTX.Flow Control
 variable {Q : Params} {L : Launch} {g : Nat} {w : Value}
 
 /-- The registers that read none of the words the three request loads and the elections change. -/
-def keep : List Nat :=
+@[expose] def keep : List Nat :=
   [3, 462, 463, 464, 478, 479, 480, 526, 527, 528, 532, 1949, 2018, 2019, 2020, 2021, 2055, 2056,
     2057, 2058]
 
@@ -75,7 +75,7 @@ theorem facts_congr {pc : Nat} {d d' : Control.D}
     · rw [valueOf_481, valueOf_481, (h481 hr).1, (h481 hr).2]
 
 /-- The tags whose values read neither the words nor the data of the state. -/
-def Tag.plain : Data.Tag → Bool
+@[expose] def Tag.plain : Data.Tag → Bool
   | .scale | .stride | .rows | .cols | .oy | .ox => true
   | _ => false
 

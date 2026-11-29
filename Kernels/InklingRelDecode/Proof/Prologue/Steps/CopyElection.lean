@@ -3,17 +3,16 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.CopySpan
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.CopyRoute
-import Kernels.InklingRelDecode.Flow.Code.Part003
-import Kernels.InklingRelDecode.Flow.Code.Part004
 import Lemmas.Flow.SegPieces
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof
 
 set_option maxRecDepth 100000
-def pelLeader (b : Fin 3) (j : Fin 4) :=
+@[expose] def pelLeader (b : Fin 3) (j : Fin 4) :=
   ([[694,698,699,700],[715,720,721,722],[737,742,743,744]][b.val]!)[j.val]!
 
 theorem pel_fetch (b j) : kernel.code[(Site.pel b j).pc]? =

@@ -6,16 +6,16 @@ public import Lemmas.Flow.PollRounds
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.MbarRow
 open PTX PTX.Flow
 
-def loc (L : Launch) (g off : Nat) : Loc := ⟨.shared,g / L.block,L.sharedBase + off⟩
-def slot2 (n : Nat) : Fin 2 := ⟨n % 2, by omega⟩
-def slot3 (n : Nat) : Fin 3 := ⟨n % 3, by omega⟩
-def roundAt (X : Execution) (g k pc : Nat) := pollRound pc ((X.tr g).take k)
+@[expose] def loc (L : Launch) (g off : Nat) : Loc := ⟨.shared,g / L.block,L.sharedBase + off⟩
+@[expose] def slot2 (n : Nat) : Fin 2 := ⟨n % 2, by omega⟩
+@[expose] def slot3 (n : Nat) : Fin 3 := ⟨n % 3, by omega⟩
+@[expose] def roundAt (X : Execution) (g k pc : Nat) := pollRound pc ((X.tr g).take k)
 
-def Row (L : Launch) (X : Execution) (atPc : Nat → Nat → Prop)
+@[expose] def Row (L : Launch) (X : Execution) (atPc : Nat → Nat → Prop)
     (use : Nat → Nat → Event → Loc → Prop) : Prop :=
   ∀ {g k e l}, g < L.threads → X.get (g,k) = some e → atPc g e.pc → Frame.MbarOf e l →
     use g k e l
@@ -23,15 +23,15 @@ def Row (L : Launch) (X : Execution) (atPc : Nat → Nat → Prop)
 end PTX.Kernels.InklingRelDecode.Proof.MbarRow
 end
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 namespace MbarRow
 open PTX PTX.Flow PTX.MbarRow
 
-def PrologueAt (L : Launch) (g pc : Nat) : Prop :=
+@[expose] def PrologueAt (L : Launch) (g pc : Nat) : Prop :=
   g % L.block / 32 < 4 ∧ (27 ≤ pc ∧ pc < 574)
 
-def prologueSites : List PTX.MbarRow.Site :=
+@[expose] def prologueSites : List PTX.MbarRow.Site :=
   [⟨134, some (26, false), .init (.imm 1)⟩,
    ⟨138, some (27, false), .init (.imm 1)⟩,
    ⟨142, some (28, false), .init (.imm 1)⟩,
@@ -63,10 +63,10 @@ def prologueSites : List PTX.MbarRow.Site :=
 theorem prologue_sites : regionOk kernel.code 27 574 prologueSites = true := by
   decide +kernel
 
-def initOffset (j : Fin 12) : Nat :=
+@[expose] def initOffset (j : Fin 12) : Nat :=
   [213216,213248,213224,213256,213232,213264,213280,213296,213288,213304,213312,213328][j.val]!
 
-def preloadCopies (s : Fin 3) : List Nat :=
+@[expose] def preloadCopies (s : Fin 3) : List Nat :=
   [[211,217,226,231],[253,259,268,273],[295,301,310,315]][s.val]!
 
 /-- The producer proves the register values selecting each object and parity
@@ -88,7 +88,7 @@ inductive PrologueUse (L : Launch) (X : Execution) (g k : Nat) (e : Event) (l : 
 
 end MbarRow
 
-def MbarRow.Prologue (Q : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def MbarRow.Prologue (Q : Params) (L : Launch) (X : Execution) : Prop :=
   Iface.KvPreload Q L X ∧ Row L X (PrologueAt L) (PrologueUse L X)
 
 end PTX.Kernels.InklingRelDecode.Proof

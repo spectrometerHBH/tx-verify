@@ -4,8 +4,8 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Deadline
 public import Kernels.InklingRelDecode.Proof.Common.Where
 public import Kernels.InklingRelDecode.Proof.Softmax.Time
-import all Kernels.InklingRelDecode.Proof.Common.Time
-import all Kernels.InklingRelDecode.Proof.Common.LaunchLane
+import Kernels.InklingRelDecode.Proof.Common.Time
+import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Lemmas.Flow.GlueStep
 
 public section

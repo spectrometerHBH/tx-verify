@@ -9,7 +9,6 @@ import Kernels.InklingRelDecode.Proof.Common.SoftSite
 import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 import Kernels.InklingRelDecode.Proof.Common.LaunchRounds
-import all Kernels.InklingRelDecode.Proof.Common.Follow
 
 public section
 

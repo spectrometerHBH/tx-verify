@@ -5,11 +5,11 @@ module
 public import Kernels.InklingRelDecode.Proof.Epilogue.Control.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.FloatPlain3
 public import Kernels.InklingRelDecode.Proof.Lib.Havoc
-public import Kernels.InklingRelDecode.Gen.TypedLateQt
+public import Kernels.InklingRelDecode.Proof.Ref.TypedLateQt
 public import Lemmas.Flow.SegQFLane
 public import Lemmas.Flow.SegQFSkip
 
-@[expose] public section
+public section
 
 /-! # The strict steps of the epilogue's control machine: the shared parts
 
@@ -22,7 +22,7 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Flow.Havoc PTX.Assumption
 open PTX.Kernels.InklingRelDecode.Gen.TypedLateQt
 
 /-- The pcs `[a, b)` are the epilogue's pcs away from the three single-instruction readings. -/
-def epiOk (a b : Nat) : Bool :=
+@[expose] def epiOk (a b : Nat) : Bool :=
   (List.range' a (b - a)).all fun pc =>
     2563 ≤ pc && pc < 2853 && !Assumptions.emuSites.contains pc
 

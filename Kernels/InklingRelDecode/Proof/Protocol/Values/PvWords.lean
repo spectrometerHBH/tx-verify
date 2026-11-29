@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdsScore
 public import Kernels.InklingRelDecode.Proof.Lib.PvFold
 public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 
-@[expose] public section
+public section
 
 /-! # What the softmax role owes the accumulator
 
@@ -42,6 +42,7 @@ structure FoldWords (Q : Params) (L : Launch) (pw : Nat → Nat → Nat → Nat 
       (kSt Q (ctaZ L c) (ctaXc L c) (row / 6) (ctaY L c * 6 + row % 6) d b)
 
 /-- **A rescale store of a row that loads writes its factor times the load's word.** -/
+@[expose]
 def RescaleAl (Q : Params) (L : Launch) (X : Execution) (al : Nat → Nat → Nat → ℝ) : Prop :=
   ∀ t k a vals sh kl a' ov sh' jj,
     Lib.QRowValid Q L (t / L.block) (laneRow (tcDataCell L t sh a jj).lane) →
@@ -53,13 +54,14 @@ def RescaleAl (Q : Params) (L : Launch) (X : Execution) (al : Nat → Nat → Na
         (laneRow (tcDataCell L t sh a jj).lane) * x))
 
 /-- **A cell no rescale store covers in a round that runs has the factor one in it.** -/
+@[expose]
 def NoRescaleAl (Q : Params) (L : Launch) (X : Execution) (al : Nat → Nat → Nat → ℝ) : Prop :=
   ∀ c b row col, c < L.grid → row < 64 → col < 128 → Lib.QRowValid Q L c row →
     0 < b → b < Q.numIters (ctaZ L c) (ctaXc L c) →
     (∀ st, ¬ RescaleAt L X st b ⟨c, 32 * (row / 16) + row % 16, 256 + col⟩) → al c b row = 1
 
 /-- The accumulator of a row and column after `n` blocks. -/
-noncomputable def closedAcc (Q : Params) (L : Launch) (pw : Nat → Nat → Nat → Nat → ℝ)
+@[expose] noncomputable def closedAcc (Q : Params) (L : Launch) (pw : Nat → Nat → Nat → Nat → ℝ)
     (al : Nat → Nat → Nat → ℝ) (c row col n : Nat) : ℝ :=
   clAcc (fun k => (keyPair Q (ctaZ L c) (row / 6) (ctaY L c * 6 + row % 6) col k).2)
     (fun b κ => pw c b row κ) (fun b => al c b row) Q.splits (ctaXc L c) n

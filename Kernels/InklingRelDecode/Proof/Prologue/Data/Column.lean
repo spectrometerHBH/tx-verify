@@ -8,12 +8,11 @@ public import Lemmas.Flow.DataArith
 public import Lemmas.Flow.DataElect
 public import Lemmas.Flow.DivStep
 public import Kernels.InklingRelDecode.Proof.Lib.Havoc
-import Kernels.InklingRelDecode.Flow.Code.Part003
-import Kernels.InklingRelDecode.Flow.Code.Part004
 import Lemmas.Flow.CtlStepsU
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 /-! # The sites that compute a data fact: the column elections
 
@@ -87,11 +86,11 @@ theorem pel_step_of {Q L g w} (d : D) (b : Fin 3) (j : Fin 2) (hs : d.c.site = p
         · rw [hs'] at hτ; exact (htag τ hτ).1
         · rw [hs'] at hτ; exact (htag τ hτ).2) ins' hat hi' hc' hf hn
 
-def srcReg (b : Fin 3) : Nat := [693, 714, 736].getD b 0
-def andReg (b : Fin 3) : Nat := [695, 716, 738].getD b 0
-def shlReg (b : Fin 3) : Nat := [697, 719, 741].getD b 0
-def andPc (b : Fin 3) : Nat := [206, 247, 289].getD b 0
-def shlPc (b : Fin 3) : Nat := [209, 251, 293].getD b 0
+@[expose] def srcReg (b : Fin 3) : Nat := [693, 714, 736].getD b 0
+@[expose] def andReg (b : Fin 3) : Nat := [695, 716, 738].getD b 0
+@[expose] def shlReg (b : Fin 3) : Nat := [697, 719, 741].getD b 0
+@[expose] def andPc (b : Fin 3) : Nat := [206, 247, 289].getD b 0
+@[expose] def shlPc (b : Fin 3) : Nat := [209, 251, 293].getD b 0
 
 theorem col_fetch (b : Fin 3) :
     kernel.code[andPc b]? = some ⟨none, .int ⟨.and, .int .b 32, false, [some (andReg b)],

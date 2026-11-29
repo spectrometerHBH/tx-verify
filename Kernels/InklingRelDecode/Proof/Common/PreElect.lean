@@ -7,11 +7,11 @@ public import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
 public import Kernels.InklingRelDecode.Proof.Loader.PreElect
 import Lemmas.Flow.GlueStep
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame
 
-def dispatchBefore (s : Dispatch.D) : Prop :=
+@[expose] def dispatchBefore (s : Dispatch.D) : Prop :=
   s.round=0 ∧ (s.site=.head ∨ s.site=.sync ∨ s.site=.read)
 
 private def preWorker {Q L g w x} : (workerCode Q L g w x).D → Prop

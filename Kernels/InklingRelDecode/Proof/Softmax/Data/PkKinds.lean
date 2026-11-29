@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpWindow
 
-@[expose] public section
+public section
 
 /-! # The probability pack gives pairs of `bf16` numbers
 
@@ -44,8 +44,8 @@ theorem k2_has {V : Nat → Value} (h : PkIn V) : ∀ p ∈ Gen.pk2_facts1 V, Bf
 
 /-! ### The runs on a register file -/
 
-def vP1 (V : Nat → Value) : Nat → Value := runK1.V' V
-def vP2 (V : Nat → Value) : Nat → Value := runK2.V' V
+@[expose] def vP1 (V : Nat → Value) : Nat → Value := runK1.V' V
+@[expose] def vP2 (V : Nat → Value) : Nat → Value := runK2.V' V
 
 /-- **The pack before the barrier** (pcs 951 to 998), from any registers that hold its inputs. -/
 theorem pk1_seg {K : List Nat} (hK : runK1.live.all (fun r => K.contains r) = true)

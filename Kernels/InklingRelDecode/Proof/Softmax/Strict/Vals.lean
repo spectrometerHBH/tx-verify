@@ -3,7 +3,7 @@
 module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Span
 import Kernels.InklingRelDecode.Proof.Lib.MmaBits
-@[expose] public section
+public section
 /-! # More closers of the exact pieces of the softmax's control stretches
 `late_vals2` is `late_vals` with the poll address of the loop (pcs 1251 to 1256). -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict

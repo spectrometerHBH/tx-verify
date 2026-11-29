@@ -13,7 +13,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.KV.Decl
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 import Lemmas.Flow.NthEv
 
-@[expose] public section
+public section
 
 /-! # A commit's arrival finishes before its CTA exits
 
@@ -32,7 +32,7 @@ variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- **Every score commit of an exited CTA is observed** by a successful poll of a lane of its
 CTA. -/
-def ScoreObserved (L : Launch) (X : Execution) : Prop :=
+@[expose] def ScoreObserved (L : Launch) (X : Execution) : Prop :=
   ∀ g k sp rank m, X.get (g, k) = some ⟨2499, .tc (.commit sp)⟩ →
     TcCommit.target sp rank = some m → CtaExited L X (g / L.block) →
     ∃ h j acq ws, h / L.block = g / L.block ∧

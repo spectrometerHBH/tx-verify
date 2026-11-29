@@ -11,7 +11,7 @@ import Lemmas.Flow.TensorIssue
 public import Kernels.InklingRelDecode.Proof.Mma.ShuffleBalance
 public import Kernels.InklingRelDecode.Proof.Common.WarpColl
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow
 
@@ -19,7 +19,7 @@ private theorem observed {L g p e} (h : SourceAt L g p e) : Lib.CollectiveAt p e
   obtain ⟨_,_,_,hc,fire,_⟩ := h
   exact Lib.collective_at hc fire
 
-def Balance (warp lane bonus loader mma cp cl ex sk : Nat) (n : Cls → Nat) : Prop :=
+@[expose] def Balance (warp lane bonus loader mma cp cl ex sk : Nat) (n : Cls → Nat) : Prop :=
   (warp=6 → n .elect + loader = 4*n (.poll 2374)) ∧
   (warp=7 → n .shfl + mma = bonus + n (.poll 2462) + n (.poll 2510)) ∧
   (warp=6 → n .copy + cp = 2*n (.winner lane)) ∧
@@ -125,7 +125,7 @@ private theorem loader_off (s : Loader.Site) (h : s.isCopy = false) : s.pc ∉ t
   | _ => first | decide +kernel | (rename_i p; revert p; decide +kernel)
 
 /-- The startup's collective is made once the site is the entry of a role. -/
-def startPhase : Startup.Site → Nat
+@[expose] def startPhase : Startup.Site → Nat
   | .enter _ => 1
   | _ => 0
 

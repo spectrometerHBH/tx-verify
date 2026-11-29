@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Strict.QSkip
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.QueryAddr
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Store
 
-@[expose] public section
+public section
 
 /-! # The strict packs and addresses of the query stores -/
 
@@ -81,7 +81,7 @@ theorem packs4 (d : Data.D) (i : Fin 8) {F : List (Nat × Value)}
 
 
 /-- The registers of the data facts of the query region. -/
-def qKeys : List Nat :=
+@[expose] def qKeys : List Nat :=
   525 :: 199 :: List.range' 198 65 ++ (List.range' 747 39).filter fun r => (r - 747) % 5 < 4
 
 theorem ldq_keys : ∀ j : Fin 64, ∀ τ ∈ Data.tags (.ldq j), τ.reg ∈ qKeys := by decide +kernel

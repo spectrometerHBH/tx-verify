@@ -7,9 +7,9 @@ public import Kernels.InklingRelDecode.Proof.Iface.Objects
 import Lemmas.Flow.Step.SiteShape
 import Lemmas.Flow.Bits
 import Kernels.InklingRelDecode.Proof.Loader.Ring
-import Kernels.InklingRelDecode.Gen.StepLoader
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Proof PTX.Flow Arith32
@@ -17,13 +17,13 @@ open PTX PTX.Proof PTX.Flow Arith32
 noncomputable section
 
 /-- Barrier displacement before the empty-ring base is added. -/
-def slotBytes (i : Value) : BitVec 64 :=
+@[expose] def slotBytes (i : Value) : BitVec 64 :=
   mad32 (quotient (bits i)) (i32 (-24)) (shl (bits i) 3)
 
-def emptyWord (L : Launch) (i : Value) : BitVec 64 :=
+@[expose] def emptyWord (L : Launch) (i : Value) : BitVec 64 :=
   addi (add32 (r32 (BitVec.ofNat 64 L.sharedBase)) (slotBytes i)) 213248
 
-def pollParity (i : Value) : BitVec 64 := andi (not32 (quotient (bits i))) 1
+@[expose] def pollParity (i : Value) : BitVec 64 := andi (not32 (quotient (bits i))) 1
 
 /-- The barrier address expression reduces to the slot number even when the intermediate
 shift or the product by -24 wraps. -/
@@ -92,7 +92,7 @@ theorem poll_slot {Q : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {w : Value}
     simp only [Iface.kvEmpty] at bad
     omega
 
-def readyWord (L : Launch) (i : Value) : BitVec 64 :=
+@[expose] def readyWord (L : Launch) (i : Value) : BitVec 64 :=
   addi (add32 (r32 (BitVec.ofNat 64 L.sharedBase)) (slotBytes i)) 213216
 
 theorem ready_location {Q : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {i : Value}

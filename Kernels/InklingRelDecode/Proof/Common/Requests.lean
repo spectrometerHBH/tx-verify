@@ -10,12 +10,12 @@ public import Kernels.InklingRelDecode.Proof.Loader.Requests
 public import Kernels.InklingRelDecode.Proof.Mma.Requests
 import Lemmas.Flow.GlueStep
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow
 noncomputable section
 
-def softRequests {ent L g} : (softCode ent L g).D → Nat
+@[expose] def softRequests {ent L g} : (softCode ent L g).D → Nat
   | .inl s => Softmax.requestPhase s.site
   | .inr ⟨_,s⟩ => Epilogue.requestPhase s.site
 
@@ -36,7 +36,7 @@ private theorem soft_next {ent L g d ev dn} (hn : (softCode ent L g).next d ev =
   · obtain ⟨sn,step,rfl⟩ := Code.glue_inr_some hn
     exact Epilogue.request_next step
 
-def dataRequests {Q L g w} : (dataCode Q L g w).D → Nat
+@[expose] def dataRequests {Q L g w} : (dataCode Q L g w).D → Nat
   | .inl s => Prologue.requestPhase s.site
   | .inr ⟨_,s⟩ => softRequests s
 
@@ -57,20 +57,20 @@ theorem data_requests_next {Q L g w d ev dn}
   · obtain ⟨sn,step,rfl⟩ := Code.glue_inr_some hn
     exact soft_next step
 
-def workerRequests {Q L g w x} : (workerCode Q L g w x).D → Nat
+@[expose] def workerRequests {Q L g w x} : (workerCode Q L g w x).D → Nat
   | .inl s => Dispatch.requestPhase s
   | .inr ⟨.loader n,s⟩ => 3*n + Loader.requestPhase s.site
   | .inr ⟨.mma n,s⟩ => 3*n + Mma.requestPhase s.site
 
 /-- The dispatch states off the retry after an invalid byte, and the rounds at which the roles
 are entered (the first) and the thread exits (every later one). -/
-def DispatchClean (s : Dispatch.D) : Prop :=
+@[expose] def DispatchClean (s : Dispatch.D) : Prop :=
   s.site ≠ .badSync ∧ s.site ≠ .badSyncAgain ∧
     (s.site = .idleDec ∨ s.site = .idleSync ∨ s.site = .idleSyncAgain ∨ s.site = .idleInc ∨
       s.site = .loaderEntry ∨ s.site = .mmaEntry → s.round = 0) ∧
     (s.site = .exitSync ∨ s.site = .exitDealloc ∨ s.site = .ret → 1 ≤ s.round)
 
-def workerClean {Q L g w x} : (workerCode Q L g w x).D → Prop
+@[expose] def workerClean {Q L g w x} : (workerCode Q L g w x).D → Prop
   | .inl s => DispatchClean s
   | .inr ⟨.loader n,_⟩ | .inr ⟨.mma n,_⟩ => n = 0
 

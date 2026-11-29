@@ -9,7 +9,7 @@ import Lemmas.Flow.Recip
 import Kernels.InklingRelDecode.Proof.Lib.SoftFold
 import Kernels.InklingRelDecode.Proof.Lib.SoftRow
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Top
 open PTX
@@ -18,10 +18,10 @@ open PTX.Proof Protocol.Values
 
 /-- The zero-block path writes the literal zero word. A nonempty iteration
 range stores the f32 result, also when an individual row has no visible key. -/
-noncomputable def Result.outputWord (Q : Params) (r s tok h d : Nat) : Value :=
+@[expose] noncomputable def Result.outputWord (Q : Params) (r s tok h d : Nat) : Value :=
   if Q.numIters r s=0 then b32 0 else .float .f32 (oPart Q r s tok h d)
 
-def Result.Output.Words (Q : Params) (L : Launch) (m : Mem0) : Prop :=
+@[expose] def Result.Output.Words (Q : Params) (L : Launch) (m : Mem0) : Prop :=
   ∀ X, Consistent L kernel Assumptions.all m X → Complete L X → Follow Q L X →
     ∀ r<Q.b, ∀ s<Q.splits, ∀ tok<Q.qLen r, ∀ h<heads, ∀ d<headDim,
       StoredWord X (oLoc Q s (Q.qStart r+tok) h d) (Result.outputWord Q r s tok h d)

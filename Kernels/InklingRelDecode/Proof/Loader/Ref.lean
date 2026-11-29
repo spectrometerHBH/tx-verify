@@ -4,18 +4,18 @@ module
 public import Kernels.InklingRelDecode.Proof.Loader.Machine
 import Lemmas.Flow.Arith32Word
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Proof PTX.Flow
 
 /-- The four packet pairs all execute at the same counter. -/
-def Site.inLoop : Site → Bool
+@[expose] def Site.inLoop : Site → Bool
   | .poll | .readyBar | .arrive | .page _ | .warpBar _ | .elect _ | .copy .. => true
   | _ => false
 
 /-- Reference interpretation of the counter and limit. Before the pair load has returned
 both elements, only the words already read have an interpretation. -/
-def Ref (lo hi : Nat) (d : D) : Prop :=
+@[expose] def Ref (lo hi : Nat) (d : D) : Prop :=
   match d.site with
   | .dec | .first => True
   | .second => d.counter = b32 lo

@@ -5,10 +5,11 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Loop
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Pieces
 public import Lemmas.Flow.SegQFBraS
 import Kernels.InklingRelDecode.Proof.Softmax.Strict.Vals
-import Kernels.InklingRelDecode.Gen.TypedLateLane06
-import Kernels.InklingRelDecode.Gen.TypedLate06
-import Kernels.InklingRelDecode.Flow.Code
-@[expose] public section
+import Kernels.InklingRelDecode.Proof.Ref.TypedLateLane06
+import Kernels.InklingRelDecode.Proof.Ref.TypedLate06
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code5
+public section
 /-! # The loop's route: from the test at pc 1050 to the site of the next state -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Flow.Havoc PTX.Assumption

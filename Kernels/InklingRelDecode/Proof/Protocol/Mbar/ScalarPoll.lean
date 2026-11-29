@@ -4,16 +4,16 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.Scalar
 public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Scalar
 open PTX PTX.Flow MbarRow
 
-def Object.pc : Object → Nat | .score _ => 1257 | .prob _ => 2510 | .done => 2239
-def Object.index : Object → Nat | .score s | .prob s => s.val | .done => 0
-def Object.width : Object → Nat | .score _ | .prob _ => 2 | .done => 1
-def Object.visits (o : Object) (n : Nat) := (n+o.width-1-o.index)/o.width
+@[expose] def Object.pc : Object → Nat | .score _ => 1257 | .prob _ => 2510 | .done => 2239
+@[expose] def Object.index : Object → Nat | .score s | .prob s => s.val | .done => 0
+@[expose] def Object.width : Object → Nat | .score _ | .prob _ => 2 | .done => 1
+@[expose] def Object.visits (o : Object) (n : Nat) := (n+o.width-1-o.index)/o.width
 
-def Object.atRound : Object → Nat → Object
+@[expose] def Object.atRound : Object → Nat → Object
   | .score _, n => .score (slot2 n) | .prob _, n => .prob (slot2 n) | .done, _ => .done
 
 private theorem visit_step (o : Object) (n : Nat) :

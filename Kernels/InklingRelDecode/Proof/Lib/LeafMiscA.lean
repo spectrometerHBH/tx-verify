@@ -150,7 +150,7 @@ end
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
 
-@[expose] public section
+public section
 
 /-! Tensor copies target the shared memory of the issuing CTA. -/
 
@@ -158,7 +158,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow
 
 /-- A tensor copy to the CTA's own shared memory without multicast. -/
-def localCopyOp : Op → Bool
+@[expose] def localCopyOp : Op → Bool
   | .cpTensor false _ _ _ _ _ _ _ none _ _ => true
   | _ => false
 

@@ -13,7 +13,7 @@ import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Value
 import Kernels.InklingRelDecode.Proof.Softmax.Operand
-import Kernels.InklingRelDecode.Flow.Code.Part035
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 /-! # The word a lane sends at pc 2234 is a number
 

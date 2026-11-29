@@ -3,11 +3,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-import Kernels.InklingRelDecode.Proof.Common.SoftSite
-import Kernels.InklingRelDecode.Proof.Common.Table
+public import Kernels.InklingRelDecode.Proof.Common.SoftSite
+public import Kernels.InklingRelDecode.Proof.Common.Table
 import Kernels.InklingRelDecode.Proof.Common.StartupEvents
-import Kernels.InklingRelDecode.Proof.Common.Where
-import all Kernels.InklingRelDecode.Proof.Common.Follow
+public import Kernels.InklingRelDecode.Proof.Common.Where
 import Lemmas.Flow.GlueStep
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
@@ -23,7 +22,7 @@ open PTX PTX.Flow PTX.Frame PTX.Proof
 
 variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
-private theorem soft_forward {i w ent d n ev e1 s2} (hp : Pre Q L m)
+theorem soft_forward {i w ent d n ev e1 s2} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (hf : Follow Q L X)
     (get : X.get (g,i)=some ev) (hs : stateAt (thread Q L) X g i=some (some (softState w ent d n)))
     (get1 : X.get (g,i+1)=some e1) (clean1 : ∀ f, e1.kind≠.ub f)

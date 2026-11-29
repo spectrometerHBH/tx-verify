@@ -5,9 +5,9 @@ module
 public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Gate
 public import Kernels.InklingRelDecode.Proof.Lib.LaneField
 public import Lemmas.Flow.StepsQFO
-import Kernels.InklingRelDecode.Flow.Code.Part040
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The strict step of the lane shuffle (pc 2603) and the span to the load (2604 to 2607)
 

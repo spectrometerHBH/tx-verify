@@ -3,21 +3,21 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Mma.Machine
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow
 
 noncomputable section
 
 /-- Within one iteration the QK half precedes the PV half. -/
-def Site.position : Site → Nat
+@[expose] def Site.position : Site → Nat
   | .qkBar => 0 | .kvWait => 1 | .qkShfl => 2 | .qkBar2 | .qkSkip => 3 | .qkElect => 4
   | .qk j => 5 + j.val | .qkCommit => 13
   | .pvBar => 14 | .pWait => 15 | .pvShfl => 16 | .pvBar2 | .pvSkip => 17 | .pvElect => 18
   | .pv j => 19 + j.val | .pvCommit1 => 27 | .pvCommit2 => 28
   | _ => 0
 
-def measure (d : D) : Nat :=
+@[expose] def measure (d : D) : Nat :=
   let top := 30 * (2 ^ 32 + 2)
   match d.site with
   | .setMaxReg => top + 2 | .ldNum => top + 1 | .bar0 => 30 * (d.limit + 1) + 29

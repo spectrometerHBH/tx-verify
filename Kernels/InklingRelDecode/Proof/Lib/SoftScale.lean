@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Lib.SoftFold
 
-@[expose] public section
+public section
 
 /-!
 # The kernel works in the unscaled domain
@@ -20,9 +20,10 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Lib.SoftFold
 open Classical
 
 /-- The state with the maximum multiplied by `c`. -/
-noncomputable def scaleSt (c : ℝ) (st : St) : St := ⟨(c : EReal) * st.m, st.l, st.o⟩
+@[expose] noncomputable def scaleSt (c : ℝ) (st : St) : St := ⟨(c : EReal) * st.m, st.l, st.o⟩
 
 /-- The blocks with every score multiplied by `c`. -/
+@[expose]
 def scaleBlk (c : ℝ) (blk : List (ℝ × ℝ)) : List (ℝ × ℝ) := blk.map fun q => (c * q.1, q.2)
 
 theorem cmul_mono {c : ℝ} (hc : 0 < c) : Monotone (fun x : EReal => (c : EReal) * x) := by

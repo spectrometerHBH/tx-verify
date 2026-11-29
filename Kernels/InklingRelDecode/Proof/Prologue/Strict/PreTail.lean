@@ -7,6 +7,7 @@ import Kernels.InklingRelDecode.Proof.Prologue.Strict.QRoute
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.CopyRoute
 public import Lemmas.Flow.SegQOps
 import Kernels.InklingRelDecode.Proof.Lib.Havoc
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
 public section
 

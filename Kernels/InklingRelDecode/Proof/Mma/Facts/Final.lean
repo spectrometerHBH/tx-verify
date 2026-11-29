@@ -3,12 +3,12 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Mma.Machine
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX
 
 /-- The site is still on the entry side of the last commit. -/
-def Site.beforeFinal : Site → Bool
+@[expose] def Site.beforeFinal : Site → Bool
   | .bar1 | .setMaxRegInc | .dispatch => false
   | _ => true
 

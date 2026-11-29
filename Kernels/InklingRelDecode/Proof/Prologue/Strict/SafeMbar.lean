@@ -10,8 +10,7 @@ import Lemmas.Flow.Step.ShapeClasses
 import Lemmas.Flow.TmaTmpl
 import Lemmas.Flow.TmplOkSync
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.Shuffle
-import Kernels.InklingRelDecode.Flow.Code.Part004
-import Kernels.InklingRelDecode.Flow.Code.Part005
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
 public section
 

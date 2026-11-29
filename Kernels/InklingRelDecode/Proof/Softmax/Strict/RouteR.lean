@@ -4,10 +4,10 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteK
 import Kernels.InklingRelDecode.Proof.Softmax.GenRulesO
 import Kernels.InklingRelDecode.Proof.Softmax.Data.RescaleSteps
-import Kernels.InklingRelDecode.Flow.Code.Part035
 import Lemmas.Flow.TypedDeclH
 import Lemmas.Flow.DataElems
-@[expose] public section
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+public section
 /-! # The strict step of the wait for the accumulator load: the rescale run (pcs 2262 to 2325) -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Flow.Havoc PTX.Assumption
@@ -44,7 +44,7 @@ theorem segQR_set {qt : Nat → EnvF} {R : TState → Prop} {pc d : Nat} {tg : T
     exact holds_mem hregs hp
 
 /-- The product of the rescale factor and the `k`-th loaded word. -/
-noncomputable def rsP (V : Nat → Value) (k : Nat) : Value :=
+@[expose] noncomputable def rsP (V : Nat → Value) (k : Nat) : Value :=
   okVal (b32 0) (mulE false (V 507) (V (1547 + k)))
 
 theorem rs_code : ∀ k < 64, OItem.instrB kernel.code[2262 + k]?
@@ -126,7 +126,7 @@ theorem rs_step (V : Nat → Value) (k : Nat) (hk : k < 64) {F G : List (Nat × 
     (fun t ht hT hR => ⟨_, rfl, (rs_exec V k hk h1 h2 ht hT hR).2⟩) t3 hG
 
 /-- The products so far. -/
-noncomputable def rsPs (V : Nat → Value) (n : Nat) : List (Nat × Value) :=
+@[expose] noncomputable def rsPs (V : Nat → Value) (n : Nat) : List (Nat × Value) :=
   (List.range n).map fun j => (1612 + j, rsP V j)
 
 theorem rs_facts2_eq (V : Nat → Value) : Gen.rs_facts2 V =

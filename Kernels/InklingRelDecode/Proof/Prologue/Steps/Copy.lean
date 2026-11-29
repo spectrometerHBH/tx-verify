@@ -3,23 +3,22 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Frame
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.BlockPointer
-import Kernels.InklingRelDecode.Flow.Code.Part003
-import Kernels.InklingRelDecode.Flow.Code.Part004
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof
 
 set_option maxRecDepth 100000
-def ptcGuardReg (b : Fin 3) (j : Fin 3) := [54,64,73][b.val]! + j.val
-def ptcOp (b : Fin 3) (j : Fin 3) : Op :=
+@[expose] def ptcGuardReg (b : Fin 3) (j : Fin 3) := [54,64,73][b.val]! + j.val
+@[expose] def ptcOp (b : Fin 3) (j : Fin 3) : Op :=
   let base := [682,702,724][b.val]!
   .cpTensor false false (base+3*j.val) 0 (.reg 1949)
     [.reg (base + (if j.val=1 then 4 else 1)),.reg (base + (if j.val=2 then 7 else 2))]
     (613+2*b.val) 0 none .tile none
-def ptcFrom (b j : Fin 3) : Site := .ptc b ⟨j.val,by omega⟩
-def ptcDst (b : Fin 3) : Fin 3 → Site
+@[expose] def ptcFrom (b j : Fin 3) : Site := .ptc b ⟨j.val,by omega⟩
+@[expose] def ptcDst (b : Fin 3) : Fin 3 → Site
   | 0 => .pb b 2
   | 1 => .lb b 1
   | 2 => .pb b 4

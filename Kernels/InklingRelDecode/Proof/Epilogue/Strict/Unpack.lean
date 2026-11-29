@@ -4,9 +4,9 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Base
 public import Lemmas.Flow.TypedIntG
-import Kernels.InklingRelDecode.Flow.Code.Part044
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The unpack between two word stores
 
@@ -22,9 +22,10 @@ set_option maxRecDepth 100000
 variable {e : Entry} {L : Launch} {g : Nat} {v : Value}
 
 /-- The pc of the `m`-th unpack. -/
-def uPc (m : Fin 31) : Nat := 2753 + 3 * m.val
+@[expose] def uPc (m : Fin 31) : Nat := 2753 + 3 * m.val
 
 /-- The registers the abstract run of the unpack writes. -/
+@[expose]
 def uW (m : Fin 31) : List Nat := wrF absF5 (lateQt (uPc m)) ((kernel.code.drop (uPc m)).take 1)
 
 theorem unpack_ok : ∀ m : Fin 31, checkW absF5 lateQt (uPc m) (uPc m + 1)

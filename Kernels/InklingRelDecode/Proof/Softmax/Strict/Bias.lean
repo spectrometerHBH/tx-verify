@@ -4,8 +4,13 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Adv
 public import Lemmas.Flow.TypedIntG
 public import Lemmas.Flow.StepsQFPu
-import Kernels.InklingRelDecode.Flow.Code
-@[expose] public section
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
+public section
 /-! # The strict steps of the loads of the bias words (the preloads and the loop's)
 The guarded load at `pc` writes its register; the move after it (for the next register) is the
 span to the next load. -/
@@ -16,7 +21,7 @@ set_option maxRecDepth 100000
 variable {e : Control.Entry} {L : Launch} {g i : Nat} {v : Control.Carry} {w : Data.Vals}
 
 /-- The guarded weak load of two bytes at `pc` under the guard `gd` into the register `r`. -/
-def ldOk (pc gd r : Nat) : Bool :=
+@[expose] def ldOk (pc gd r : Nat) : Bool :=
   match kernel.code[pc]? with
   | some ⟨some (q, false), .mem a⟩ =>
     q == gd && decide (a.kind = .load) && !a.nc && decide (a.ext = .same) && a.regs == [r]

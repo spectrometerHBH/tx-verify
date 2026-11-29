@@ -4,12 +4,12 @@ module
 public import Kernels.InklingRelDecode.Proof.Mma.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.BarOne
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX
 
 /-- Barrier-1 count relative to the start of the current dispatch round. -/
-def publicationPhase : Site → Nat
+@[expose] def publicationPhase : Site → Nat
   | .setMaxReg | .ldNum | .bar0 => 1
   | .setMaxRegInc | .dispatch => 3
   | _ => 2

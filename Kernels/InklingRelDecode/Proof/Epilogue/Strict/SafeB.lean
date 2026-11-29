@@ -4,10 +4,10 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.SafeA
 public import Kernels.InklingRelDecode.Proof.Epilogue.Steps.Store
-public import Kernels.InklingRelDecode.Gen.TypedLateQt
+public import Kernels.InklingRelDecode.Proof.Ref.TypedLateQt
 import Lemmas.Flow.MemAl
 
-@[expose] public section
+public section
 
 /-! # The epilogue's global word stores are not undefined behaviour
 
@@ -24,7 +24,7 @@ set_option maxRecDepth 100000
 
 /-- The instruction at `pc` is a guarded 32-bit global store through a register of `[lo, hi]`
 among the facts of `pc`, of a register tagged as a word of four bytes. -/
-noncomputable def storeShape (pc lo hi : Nat) : Bool :=
+@[expose] noncomputable def storeShape (pc lo hi : Nat) : Bool :=
   match kernel.code[pc]? with
   | some ⟨some (_, false), .mem a⟩ =>
     a.kind == .store && a.sem == .weak && a.locSpace? == some .global &&

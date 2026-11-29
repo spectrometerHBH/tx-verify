@@ -7,10 +7,10 @@ public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Common.RoleView.Epilogue
 import Kernels.InklingRelDecode.Proof.Epilogue.Control.Machine
 import Kernels.InklingRelDecode.Proof.Epilogue.Meta
-import Kernels.InklingRelDecode.Flow.Code.Part041
 import Lemmas.Flow.StoreKind
 import Lemmas.Flow.StoreGlobal
 import Lemmas.Kernel.FrameEnd
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
 public section
 
@@ -214,7 +214,7 @@ private theorem lse_kind (hp : Pre Q L m)
   rw [site] at hc hf hpc
   rw [show Site.pc Site.lse = 2682 from rfl] at hc hf hpc
   obtain ⟨mm, hmm, hgs⟩ : ∃ mm, ins.op = .mem mm ∧ GlobalStore mm 2379 1831 := by
-    rw [Flow.code_2682] at hc
+    rw [(show kernel.code[2682]? = _ from Flow.code_2682)] at hc
     obtain rfl := (Option.some.inj hc).symm
     exact ⟨_, rfl, by decide⟩
   rw [hmm] at hf

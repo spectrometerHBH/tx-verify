@@ -3,9 +3,9 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.SafePtc
-import Kernels.InklingRelDecode.Flow.Code.Part008
+import Kernels.InklingRelDecode.Proof.Cert.Code1
 
-@[expose] public section
+public section
 
 /-! # No site of the prologue is undefined behaviour
 
@@ -21,7 +21,7 @@ set_option maxRecDepth 100000
 variable {Q : Params} {L : Launch} {g : Nat} {w : Value}
 
 /-- The sites whose instruction has no register operand. -/
-def staticSite : Site → Bool
+@[expose] def staticSite : Site → Bool
   | .sMax | .el _ | .fnc0 | .bar2 | .pb _ _ | .pel _ _ | .fnc1 | .bar18 => true
   | _ => false
 

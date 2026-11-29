@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Lib.SoftFold
 public import Kernels.InklingRelDecode.Proof.Lib.Geometry
 
-@[expose] public section
+public section
 
 /-!
 # The row fold against the specification's sums
@@ -20,23 +20,23 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Lib.SoftRow
 open Classical Finset
 
 /-- The visible keys of iteration `i`. -/
-noncomputable def blockKeys (P : Params) (r s tok i : Nat) : Finset Nat :=
+@[expose] noncomputable def blockKeys (P : Params) (r s tok i : Nat) : Finset Nat :=
   (keys P r s tok).filter fun k => k / 128 = s + i * P.splits
 
 /-- The `(logit, value)` pair of a key for head `h`, dimension `d`. -/
-noncomputable def pair (P : Params) (r tok h d k : Nat) : ℝ × ℝ :=
+@[expose] noncomputable def pair (P : Params) (r tok h d k : Nat) : ℝ × ℝ :=
   (P.scale * score P r tok h k + bias P r tok h k, P.vVal r (h / group) k d)
 
 /-- Block `i` of the row. -/
-noncomputable def blockList (P : Params) (r s tok h d i : Nat) : List (ℝ × ℝ) :=
+@[expose] noncomputable def blockList (P : Params) (r s tok h d i : Nat) : List (ℝ × ℝ) :=
   ((blockKeys P r s tok i).sort (· ≤ ·)).map (pair P r tok h d)
 
 /-- The blocks of the row. -/
-noncomputable def rowBlocks (P : Params) (r s tok h d : Nat) : List (List (ℝ × ℝ)) :=
+@[expose] noncomputable def rowBlocks (P : Params) (r s tok h d : Nat) : List (List (ℝ × ℝ)) :=
   (List.range (P.numIters r s)).map (blockList P r s tok h d)
 
 /-- The kernel's final state of a row. -/
-noncomputable def rowState (P : Params) (r s tok h d : Nat) : SoftFold.St :=
+@[expose] noncomputable def rowState (P : Params) (r s tok h d : Nat) : SoftFold.St :=
   SoftFold.run log2eF32 (rowBlocks P r s tok h d)
 
 private theorem sum_blocks (P : Params) (r s tok h d : Nat) (F : ℝ × ℝ → ℝ) :

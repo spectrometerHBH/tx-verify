@@ -7,8 +7,9 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Steps.PreloadGate
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Divide
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.Frame
 import Kernels.InklingRelDecode.Proof.Lib.Havoc
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 /-! # The strict gate: the proxy fence and the barrier before the preload blocks
 

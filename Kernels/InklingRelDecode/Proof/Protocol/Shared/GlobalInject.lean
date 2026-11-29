@@ -9,11 +9,12 @@ import Kernels.InklingRelDecode.Proof.Lib.Geometry
 import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX
 
 /-- The pcs of the epilogue's global stores. -/
+@[expose]
 def IsStoreSite (pc : Nat) : Prop := pc = 2682 ∨ ∃ j : Fin 64, pc = 2751 + j.val + j.val / 2
 
 /-- **Two epilogue stores that overlap are the stores of one thread at one site**, so of one

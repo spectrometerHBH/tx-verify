@@ -7,7 +7,7 @@ public import Lemmas.Flow.NotClc
 public import Lemmas.Flow.WriteSpace
 import Lemmas.Flow.AccessLocal
 
-@[expose] public section
+public section
 
 /-! A shared-symbol store writes in the issuing CTA. -/
 
@@ -15,7 +15,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Flow
 
 /-- A store to the CTA's shared memory at a symbol address. -/
-def sharedSymStore : Op → Bool
+@[expose] def sharedSymStore : Op → Bool
   | .mem a => match a.kind, a.space, a.addr.base with
     | .store, some (.shared .cta), .sharedSym _ => true
     | _, _, _ => false

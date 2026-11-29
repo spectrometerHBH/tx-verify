@@ -7,14 +7,9 @@ public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Lemmas.Flow.MemAl
 import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Prologue.Input
-import Kernels.InklingRelDecode.Flow.Code.Part000
-import Kernels.InklingRelDecode.Flow.Code.Part001
-import Kernels.InklingRelDecode.Flow.Code.Part003
-import Kernels.InklingRelDecode.Flow.Code.Part004
-import Kernels.InklingRelDecode.Flow.Code.Part005
-import Kernels.InklingRelDecode.Flow.Code.Part006
+import Kernels.InklingRelDecode.Proof.Cert.Code0
 
-@[expose] public section
+public section
 
 /-! # The global loads of the prologue are not undefined behaviour
 
@@ -78,7 +73,7 @@ theorem safe_ld {m} (hp : Pre Q L m) (hg : g < L.threads) {d : Data.D} {t : TSta
     change (_ : Nat) % 4 = 0; omega
 
 /-- The code at `pc` is a plain global load into one register. -/
-def gloadOne (pc base w : Nat) : Bool :=
+@[expose] def gloadOne (pc base w : Nat) : Bool :=
   Lib.globalLoad pc base w && match kernel.code[pc]? with
     | some ⟨_, .mem a⟩ => a.regs.length == 1
     | _ => false

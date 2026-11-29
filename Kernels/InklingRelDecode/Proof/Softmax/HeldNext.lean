@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.TcCount
 
-@[expose] public section
+public section
 
 /-! # The broadcast word of a Softmax thread
 
@@ -14,7 +14,7 @@ namespace PTX.Kernels.InklingRelDecode.Proof.Softmax
 open _root_.PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 
 /-- The sites that hold the round's broadcast word: the S load and the sites after it. -/
-def held : Site → Bool
+@[expose] def held : Site → Bool
   | .ldS => true
   | s => afterLdS s
 

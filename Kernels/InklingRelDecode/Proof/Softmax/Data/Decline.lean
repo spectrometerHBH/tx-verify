@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 public import Lemmas.Flow.OutKinds
 
-@[expose] public section
+public section
 
 /-! # The ideal-real rule does not decline an arithmetic instruction on numbers
 
@@ -18,7 +18,7 @@ open PTX PTX.Flow PTX.Assumption
 
 /-- A floating instruction of the given operation and lane count on `.f32`, with one destination
 and two sources. -/
-def arith2 (op : FOp) (lanes : Nat) (f : FloatInstr) (a b : Opnd) : Bool :=
+@[expose] def arith2 (op : FOp) (lanes : Nat) (f : FloatInstr) (a b : Opnd) : Bool :=
   f.op == op && f.ty.lanes == lanes && f.ty.fmt == .f32 && f.dsts.map Option.isSome == [true] &&
     f.srcs == [a, b]
 

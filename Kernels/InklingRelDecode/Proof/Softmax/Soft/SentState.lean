@@ -2,6 +2,8 @@
 -- domain: consistent
 module
 
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.CodeS
 public import Kernels.InklingRelDecode.Proof.Common.ValueThread
@@ -13,8 +15,8 @@ import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Value
 import Kernels.InklingRelDecode.Proof.Softmax.Operand
 import Kernels.InklingRelDecode.Proof.Softmax.LateStep
-import Kernels.InklingRelDecode.Flow.Code.Part035
 import Lemmas.Kernel.FrameU
+import Kernels.InklingRelDecode.Proof.Cert.Code4
 
 /-! # The state of a lane at its shuffle of pc 1838
 

@@ -6,9 +6,14 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.Alpha
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpFam
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpWindow
 public import Lemmas.Flow.SegFrameR
-import Kernels.InklingRelDecode.Flow.Code
+import Kernels.InklingRelDecode.Proof.Cert.Code0
+import Kernels.InklingRelDecode.Proof.Cert.Code1
+import Kernels.InklingRelDecode.Proof.Cert.Code2
+import Kernels.InklingRelDecode.Proof.Cert.Code3
+import Kernels.InklingRelDecode.Proof.Cert.Code4
+import Kernels.InklingRelDecode.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The exponent window from the shuffle of pc 1838
 
@@ -25,10 +30,10 @@ noncomputable section
 variable {e : Entry} {L : Launch} {g : Nat}
 
 /-- The registers that the exponent window reads and the rescale run does not write. -/
-def kHx : List Nat := scoreRegs ++ [179, 180, 499]
+@[expose] def kHx : List Nat := scoreRegs ++ [179, 180, 499]
 
 /-- The rescale run's inputs, with the carried registers' values `vH`. -/
-def alphaW (L : Launch) (m sent recv : Value) (vH : Nat → Value) (r : Nat) : Value :=
+@[expose] def alphaW (L : Launch) (m sent recv : Value) (vH : Nat → Value) (r : Nat) : Value :=
   if r ∈ kHx then vH r else alphaV L m sent recv r
 
 theorem kE0_cls : ∀ r ∈ kE0, r = 168 ∨ r = 498 ∨ r = 1914 ∨ r = 1523 ∨ r ∈ kHx := by
@@ -138,7 +143,7 @@ theorem alpha_reach_x (m sent recv : Value) (vH : Nat → Value) {V : Nat → Va
 theorem kHx_cls : ∀ r ∈ kHx, r = 499 ∨ r ∈ kXin := by decide +kernel
 
 /-- The registers the window reads that the first window leaves (and the negated scale). -/
-def vHs (e : Entry) (L : Launch) (g : Nat) (d : D) : Nat → Value :=
+@[expose] def vHs (e : Entry) (L : Launch) (g : Nat) (d : D) : Nat → Value :=
   fun r => if r = 499 then derV e L g 499 else vFin (w1V e L g d) r
 
 /-- **The state after the shuffle of pc 1838**: the window's start facts, from the facts of the
@@ -149,7 +154,7 @@ theorem shfl5_at {d : D} (hs : d.c.site = .shfl5) {t u : TState} {ev : Event} {i
     ∃ mode sent bv cv recv ok, ev = ⟨1838, .shfl mode sent bv cv recv ok⟩ ∧
       At u 1839 ([(1520, sent), (1521, recv), (1914, d.v.m), (498, scaleW L)] ++
         factsFrom kHx (vHs e L g d)) := by
-  rw [Flow.code_shfl_5] at hc'
+  rw [(show kernel.code[1838]? = _ from Flow.code_shfl_5)] at hc'
   obtain rfl := Option.some.inj hc'
   obtain ⟨sent, bv, cv, recv, ok, hr, rfl, rfl⟩ := fires_shfl_src (p := none) hf
   refine ⟨_, sent, bv, cv, recv, ok, rfl, ?_⟩
