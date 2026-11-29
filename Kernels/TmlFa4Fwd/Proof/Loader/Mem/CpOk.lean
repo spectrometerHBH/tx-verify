@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Machine
 public import Lemmas.Flow.UbStop
 import Lemmas.Protocol.CpAsync
 
-@[expose] public section
+public section
 
 /-! # The facts a loader row copy needs
 

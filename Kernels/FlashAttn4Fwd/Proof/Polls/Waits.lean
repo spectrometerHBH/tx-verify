@@ -3,20 +3,14 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Progress.PollWaits
 public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsArrives
-public import Kernels.FlashAttn4Fwd.Proof.SafeGlue2
-public import Kernels.FlashAttn4Fwd.Proof.Polls.Loader
-public import Kernels.FlashAttn4Fwd.Proof.Polls.MmaRing
-public import Kernels.FlashAttn4Fwd.Proof.Polls.PReady
-public import Kernels.FlashAttn4Fwd.Proof.Polls.P2
-public import Kernels.FlashAttn4Fwd.Proof.Polls.Handshake
-public import Kernels.FlashAttn4Fwd.Proof.Polls.SFull
-public import Kernels.FlashAttn4Fwd.Proof.Polls.Credit
-public import Kernels.FlashAttn4Fwd.Proof.Polls.OFull
-public import Kernels.FlashAttn4Fwd.Proof.Polls.Free
-public import Kernels.FlashAttn4Fwd.Proof.Polls.Staged
+import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsArrives
+import Kernels.FlashAttn4Fwd.Proof.SafeGlue2
+import Kernels.FlashAttn4Fwd.Proof.Polls.Ring
+import Kernels.FlashAttn4Fwd.Proof.Polls.Tmem
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressAsync
+public import Kernels.FlashAttn4Fwd.Proof.Progress.Collective
 
-@[expose] public section
+public section
 
 /-! # Every mbarrier poll has a blocker when its object is not ready
 

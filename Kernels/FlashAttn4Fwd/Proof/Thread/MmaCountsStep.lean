@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaCountsSite
 public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaFullCommitElect
 public import Lemmas.Flow.EventCont
 
-@[expose] public section
+public section
 
 /-! # `Counts` along the MMA warp's run
 

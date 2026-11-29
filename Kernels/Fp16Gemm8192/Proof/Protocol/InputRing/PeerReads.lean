@@ -1,9 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.MmaExit
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.MmaExit
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Layout
+import Lemmas.Kernel.SharedLifetime
 
-@[expose] public section
+public section
 
 /-! # The MMAs' operand reads finish before the CTA they read exits
 

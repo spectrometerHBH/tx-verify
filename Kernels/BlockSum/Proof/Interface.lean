@@ -3,6 +3,7 @@ module
 
 public import Kernels.BlockSum.Proof.Thread.Machine
 public import Lemmas.Kernel.Frame
+public import Lemmas.Kernel.Goals
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 @[expose] public section

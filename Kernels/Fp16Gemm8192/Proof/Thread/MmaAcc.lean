@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
 public import Kernels.Fp16Gemm8192.Proof.Thread.MmaCounts
 public import Kernels.Fp16Gemm8192.Proof.Rings
 
-@[expose] public section
+public section
 
 /-! # The MMA warps' accumulator polls and commits
 
@@ -26,7 +26,6 @@ namespace Mma
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
-set_option maxHeartbeats 4000000 in
 /-- The MMA thread polls at its full polls (slot `s`'s full barrier, the trip parity), its
 accumulator poll (its accumulator's empty barrier, `ap`) and its CLC poll. -/
 theorem wait_site (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
@@ -61,7 +60,6 @@ theorem wait_site (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : 
       exact .inr (.inr ⟨rfl, rfl⟩)
     | _ => simp [Site.polls] at hp
 
-set_option maxHeartbeats 4000000 in
 /-- The MMA thread commits at its slot commits and at its accumulator commit. -/
 theorem commit_site (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} (hat : At t d.site.pc (facts L g d))

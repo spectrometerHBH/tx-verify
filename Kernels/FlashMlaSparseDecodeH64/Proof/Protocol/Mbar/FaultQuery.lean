@@ -3,14 +3,18 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.Observe
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.FaultTma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Raw.Observe
+public import Lemmas.Kernel.Progress.NextEv
+public import Lemmas.Protocol.KindRingGate
+public import Lemmas.Protocol.TmaUnitsFault
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.FaultTma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Close.Obj
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Count
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Count
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
 public import Lemmas.Protocol.GatedFaults
 
-@[expose] public section
+public section
 
 /-! # The query and closing barriers do not fault
 

@@ -7,8 +7,9 @@ public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Proof.Common.Where
 public import Lemmas.Kernel.Frame
 import Kernels.InklingRelDecode.Proof.Common.FollowControl
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Proof
 

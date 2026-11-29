@@ -1,11 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.ClusterOpsStep
-public import Kernels.Fp16Gemm8192.Proof.Thread.RegStep
+public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerCount
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.ClusterOpsStep
+import Kernels.Fp16Gemm8192.Proof.Thread.RegStep
 public import Kernels.Fp16Gemm8192.Proof.Thread.TmemStep
 public import Lemmas.Flow.EndSite
+public import Kernels.Fp16Gemm8192.Proof.Thread.ClusterDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.RegDefs
+import Kernels.Fp16Gemm8192.Proof.Thread.ClusterOps
 
 @[expose] public section
 
@@ -86,7 +90,6 @@ macro "cl_phase_role " nextOf:ident " [" fl:Lean.Parser.Tactic.simpLemma,*
     all_goals simp only [$pcs]
     all_goals decide +revert))
 
-set_option maxHeartbeats 8000000 in
 theorem cluster_step {d d' : ThreadD} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
     {pre : List Event} (hc : kernel.code[(code L g).pc d]? = some ins)
     (hf : Fires ((code L g).pc d) (eventTmpl Prod L g t ins.op) e o)
@@ -167,7 +170,6 @@ macro "wt_role " nextOf:ident " [" fl:Lean.Parser.Tactic.simpLemma,* "]" : tacti
   clc_sweep hn'
   all_goals simp_all [ThreadD.afterWait]))
 
-set_option maxHeartbeats 8000000 in
 theorem waited_step {d d' : ThreadD} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
     {pre : List Event} (hc : kernel.code[(code L g).pc d]? = some ins)
     (hf : Fires ((code L g).pc d) (eventTmpl Prod L g t ins.op) e o)

@@ -19,8 +19,9 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticCode
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CollPcs
 import Lemmas.Quiet.Kernel.NextInOrder
 import Lemmas.Quiet.Kernel.FrameTrackedU
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # A released lane steps, or has a next event
 

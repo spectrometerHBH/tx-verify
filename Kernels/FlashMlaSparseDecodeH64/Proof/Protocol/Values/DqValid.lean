@@ -2,19 +2,20 @@
 -- domain: valid-rows
 module
 
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Coord.Observe
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.DqValue
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.GatherRows
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Raw.Observe
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.GatherSlotProof
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.GatherSlotProof
 public import Lemmas.Kit.IntBytes
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Loads
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Grid
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.GatherBytes
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RawBytes
 
-@[expose] public section
+public section
 
 /-! # The dequantizer's data is valid
 

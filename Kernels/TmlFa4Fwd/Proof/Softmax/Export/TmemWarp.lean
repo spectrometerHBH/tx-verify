@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemSite
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Tmem
 public import Lemmas.Order.WarpBarOrdinal
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Open
@@ -9,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemAccSite
 import Kernels.TmlFa4Fwd.Proof.Softmax.MbarSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' warp barriers, on their traces
 

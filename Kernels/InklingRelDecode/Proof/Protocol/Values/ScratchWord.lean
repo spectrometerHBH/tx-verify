@@ -14,7 +14,7 @@ import Kernels.InklingRelDecode.Proof.Softmax.Export.Mem
 import Kernels.InklingRelDecode.Proof.Softmax.Export.BflyStages
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.Butterfly
 
-@[expose] public section
+public section
 
 /-! # The four bytes of a scratch word come from one store
 

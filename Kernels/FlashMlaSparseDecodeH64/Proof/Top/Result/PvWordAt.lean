@@ -2,7 +2,7 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.TmEnv
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvChain
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvAProof
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaElem
@@ -11,7 +11,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdOrder
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Writers
 import Lemmas.Tcgen05.AccumulateStored
 
-@[expose] public section
+public section
 
 /-! # The words of the PV chains, per event
 

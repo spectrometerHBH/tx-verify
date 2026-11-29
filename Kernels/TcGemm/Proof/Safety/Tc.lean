@@ -1,9 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Safety.Objects
+public import Kernels.TcGemm.Proof.Protocol.Wit
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Protocol.Address
+import Kernels.TcGemm.Proof.Protocol.Tmem
+import Kernels.TcGemm.Proof.Protocol.Mma
+import Kernels.TcGemm.Proof.Protocol.Mbar
+import Kernels.TcGemm.Proof.Values
+import Kernels.TcGemm.Proof.MemoryFacts
+import Kernels.TcGemm.Proof.Safety.Tmem
+import Kernels.TcGemm.Proof.Safety.Objects
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory load, access and MMA instruction branches of `Unsafe`
 

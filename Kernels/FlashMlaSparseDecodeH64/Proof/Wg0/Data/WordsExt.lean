@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
 
-@[expose] public section
+public section
 
 /-! # A block's loads before the row-maximum exchange are final
 

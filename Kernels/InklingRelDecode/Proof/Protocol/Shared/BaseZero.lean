@@ -2,7 +2,7 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Iface.BaseRead
+public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.BaseOrder
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.Writers
@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Common.Export.BaseStored
 import Kernels.InklingRelDecode.Proof.Common.Export.BaseWord
 import Kernels.InklingRelDecode.Proof.Startup.Export.AllocWrite
 
-@[expose] public section
+public section
 
 /-! # The word read at pc 13 is zero
 

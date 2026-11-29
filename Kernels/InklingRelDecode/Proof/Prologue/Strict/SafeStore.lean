@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.SafeMbar
 import Kernels.InklingRelDecode.Proof.Prologue.QueryAddress
-import Kernels.InklingRelDecode.Proof.Lib.QTile
+import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Lemmas.Flow.StoreSvOk
 import Lemmas.Flow.StoreSharedSym
 import Lemmas.Flow.LoadShared

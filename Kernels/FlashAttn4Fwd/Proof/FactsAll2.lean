@@ -1,43 +1,55 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.FactsAll
-public import Kernels.FlashAttn4Fwd.Proof.ProgressWaitsGlue
-public import Kernels.FlashAttn4Fwd.Proof.ValuesGlue
+import Kernels.FlashAttn4Fwd.Proof.FactsAll
+import Kernels.FlashAttn4Fwd.Proof.ProgressWaitsGlue
+import Kernels.FlashAttn4Fwd.Proof.ValuesGlue
 public import Lemmas.Flow.NotAsyncWait
 public import Lemmas.Flow.NotBulk
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsAllocNext
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsClusterWait
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrTrip
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsFire
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLags
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsCredit
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsLoader
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsMma
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsOutput
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsReady
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsRing
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsCorr
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsLoader
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsMma
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsSoft
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsStore
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsProgressAsync
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsResid2Async
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsResid2Loader
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedNoExit
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedWarpPos
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftValues
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaRingCommits
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedBarW
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedMma
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsWarpColl
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedWarpAll
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedCorrTc
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCollShape
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCollLast
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsAllocNext
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsClusterWait
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrTrip
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsFire
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLags
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsCredit
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsLoader
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsMma
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsOutput
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsReady
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsRing
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsCorr
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsLoader
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsMma
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsSoft
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsStore
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsProgressAsync
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsResid2Async
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsResid2Loader
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedNoExit
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedWarpPos
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftValues
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaRingCommits
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedBarW
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedMma
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsWarpColl
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedWarpAll
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedCorrTc
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCollShape
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCollLast
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressAsync
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressNext
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWarp
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Values
+public import Kernels.FlashAttn4Fwd.Proof.Progress.Assembly
+public import Kernels.FlashAttn4Fwd.Proof.Progress.Collective
+public import Kernels.FlashAttn4Fwd.Proof.ResultFacts
+public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Spec
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedStep
+import Kernels.FlashAttn4Fwd.Proof.FactsAllCross
 
-@[expose] public section
+public section
 
 /-! # The thread layer's interface structures (II): the progress, result and value inputs
 

@@ -4,8 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Spec
 public import Kernels.InklingRelDecode.Assumptions
-import Kernels.InklingRelDecode.Proof.Common.Where
-import Kernels.InklingRelDecode.Proof.Common.LaunchLane
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Dispatch
 import Kernels.InklingRelDecode.Gen.StepDispatch
 import Lemmas.Flow.LoadShared
 import Lemmas.Flow.Final
@@ -46,24 +45,16 @@ public theorem role_address {Q L m X g k a bs} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (he : X.get (g,k)=some ⟨2340,.rd a bs⟩) :
     4≤g%L.block/32 ∧ g%L.block/32<8 ∧ a.size=1 ∧
     a.loc=⟨.shared,g/L.block,L.sharedBase+213336+(g%L.block/32-4)⟩ := by
-  have hg := Frame.lt_of_get hX he
-  obtain ⟨s,hs,_⟩ := Frame.good_stateU (J := fun _ _ => True) (fun g hg => thread_sound hp hg)
-    hX he (by simp) ⟨control_tracked hp hX g k hg,fun _ _ => trivial⟩
-  have pc := Frame.event_pcU (fun g hg => thread_sound hp hg) hX he hs (by simp)
-  obtain ⟨w,x,r,n,rfl⟩ := (state_role s).dispatchRead pc.symm
-  obtain ⟨low,rfl⟩ := worker_warp hp hX (List.getElem?_eq_some_iff.mp he).1.le hs
-  obtain ⟨t,ins,o,ht,_,hc,fire⟩ := Frame.fired_siteU (fun g hg => thread_sound hp hg) hX he hs
-    (by simp)
+  obtain ⟨low, t, ins, o, R, hc, fire, sub, reg⟩ :=
+    Common.RoleView.dispatch_read_fired hp hX he
   change kernel.code[2340]?=some ins at hc
   obtain rfl := Option.some.inj (hc.symm.trans Flow.code_2340)
-  obtain ⟨_,sub,_,_,regs⟩ := ht
-  have reg := holds_mem regs (mem_factsFrom (show 536 ∈ Flow.live 2340 by decide))
   have room := hp.sharedRange
   change L.sharedBase+213340≤2^18 at room
   change 128≤g%L.block at low
   have high : g%L.block<256 := by rw [hp.block]; omega
-  have word : valueOf L g (BitVec.ofNat 64 (g%L.block/32))
-      (startRegs Q L g w (BitVec.ofNat 64 (g%L.block/32))) 536=b32 (L.sharedBase+g%L.block/32) := by
+  have word : valueOf L g (BitVec.ofNat 64 (g%L.block/32)) R 536 =
+      b32 (L.sharedBase+g%L.block/32) := by
     unfold valueOf
     nf_simp
     omega

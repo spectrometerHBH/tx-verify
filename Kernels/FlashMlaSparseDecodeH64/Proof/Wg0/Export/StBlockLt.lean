@@ -15,7 +15,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Objs
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Nc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Block
 
-@[expose] public section
+public section
 
 /-! # A store of warpgroup 0 is of a block below the CTA's block count
 

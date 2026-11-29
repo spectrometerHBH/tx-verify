@@ -2,11 +2,12 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Row
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.Readback
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Softmax.Data.Readback
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Numerics
 import Kernels.TmlFa4Fwd.Proof.SmWarp.DataFiring
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Values
 open PTX.Flow Softmax
 

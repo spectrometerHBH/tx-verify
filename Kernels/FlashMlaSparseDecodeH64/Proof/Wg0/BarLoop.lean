@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Ref
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Nc
 
-@[expose] public section
+public section
 
 /-! # A loop site's barrier ordinal
 

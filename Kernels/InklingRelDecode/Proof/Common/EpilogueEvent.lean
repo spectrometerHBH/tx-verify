@@ -8,7 +8,7 @@ public import Kernels.InklingRelDecode.Proof.Common.Occurs
 import Kernels.InklingRelDecode.Proof.Common.OccursSite
 import all Kernels.InklingRelDecode.Proof.Common.Follow
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Proof
 

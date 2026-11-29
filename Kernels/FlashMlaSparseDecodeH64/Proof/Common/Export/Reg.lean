@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Lemmas.Kernel.Progress.RegW
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegReq
 
-@[expose] public section
+public section
 
 /-! # Progress at a register request
 

@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.EldStep
 public import Lemmas.Flow.DataElect
 
-@[expose] public section
+public section
 
 /-! # The output chunks' tails
 

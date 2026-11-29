@@ -4,12 +4,12 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.LastTime
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantAt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 
-@[expose] public section
+public section
 
 /-! # Barrier 0 on the time table
 

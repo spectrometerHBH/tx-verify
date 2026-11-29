@@ -24,7 +24,7 @@ import Kernels.TmlFa4Fwd.Proof.Correction.StepsTiles
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Gen.StepCorrection
 
-@[expose] public section
+public section
 
 /-! # The correction warps' machine steps at every state
 

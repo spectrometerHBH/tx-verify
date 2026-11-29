@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Ev
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's named-barrier events by site
 

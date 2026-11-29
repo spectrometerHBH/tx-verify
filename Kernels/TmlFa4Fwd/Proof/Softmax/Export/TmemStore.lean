@@ -7,7 +7,8 @@ public import Core.Data.Types
 public import Core.Data.Value
 public import Kernels.TmlFa4Fwd.Assumptions
 public import Kernels.TmlFa4Fwd.Proof.Common.Roles
-public import Kernels.TmlFa4Fwd.Proof.SmWarp.Code
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.SmWarp.Code
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
 public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.Flow.Regs
@@ -74,7 +75,6 @@ theorem pst_next {r : Softmax.Rd} {d d' : Softmax.Control.D} {e : Event}
     subst hp
     exact absurd rfl (hw k')
 
-set_option maxHeartbeats 8000000 in
 /-- **From a P store, the lane stays among its round's P stores and store waits until a
 `wait::st`** (or an undefined-behaviour event). -/
 theorem soft_st_pend (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

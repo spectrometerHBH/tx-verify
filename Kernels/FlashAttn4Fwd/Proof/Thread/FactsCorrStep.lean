@@ -2,9 +2,9 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrSync
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits.Time
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits
 
-@[expose] public section
+public section
 
 /-! # The correction warps' states after their named-barrier and `tcgen05` events
 

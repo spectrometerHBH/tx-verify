@@ -2,7 +2,7 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.CondPeer
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.CondPeer
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.NumLo
 
 @[expose] public section

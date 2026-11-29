@@ -1,11 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Protocol.Objects
+public import Kernels.TcGemm.Proof.Protocol.Wit
 public import Lemmas.Protocol.MbarOneShot
-public import Lemmas.Flow.SpinsAtLoop
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Protocol.Memory
+import Kernels.TcGemm.Proof.Protocol.Sync
+import Kernels.TcGemm.Proof.Protocol.Address
+import Kernels.TcGemm.Proof.Protocol.Tmem
+import Kernels.TcGemm.Proof.Protocol.Mma
+import Kernels.TcGemm.Proof.Protocol.Objects
+import Lemmas.Flow.SpinsAtLoop
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm`: the two mbarriers
 
@@ -35,10 +42,10 @@ theorem spins {pc : Nat} (h : pc = Flow.mbarWait_0 ∨ pc = Flow.mbarWait_1) :
       (by decide +kernel) (by unfold Kernel.SpinPred; decide +kernel)⟩
 
 /-- The copies completing on `bar0`. -/
-def copies : List (EvId × Nat) := [((0, 6), 4096), ((0, 7), 256)]
+@[expose] def copies : List (EvId × Nat) := [((0, 6), 4096), ((0, 7), 256)]
 
 /-- The commit's arrive-on of `bar1`. -/
-def commitRef (P : Nat → Par) : Ref := .async (0, hd 0 + 3 + (P 0).n0) (.tcNotify 0)
+@[expose] def commitRef (P : Nat → Par) : Ref := .async (0, hd 0 + 3 + (P 0).n0) (.tcNotify 0)
 
 section
 variable (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem0 X)

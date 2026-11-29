@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NoUb
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Ref
 
-@[expose] public section
+public section
 
 /-! # The control words of a state of warpgroup 0 at its ring and pointer sites
 

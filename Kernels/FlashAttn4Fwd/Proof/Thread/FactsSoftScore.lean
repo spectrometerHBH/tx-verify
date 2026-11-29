@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftTc
 
-@[expose] public section
+public section
 
 /-! # The softmax fields of `ScoreFacts`
 

@@ -56,7 +56,6 @@ theorem Mma.tsite_afterTiles {d d' : Mma.D} {x : BitVec 64}
   dsimp only [Mma.afterTiles] at h
   split_ifs at h <;> simp only [Option.some.injEq, reduceCtorEq] at h <;> subst h <;> rfl
 
-set_option maxHeartbeats 8000000 in
 /-- **The MMA warp's role counts its resource operations by site.** -/
 theorem Mma.succ_tsite {d d' : Mma.D} {e : Event} (h : Mma.succ p L g d e = some (some d')) :
     Mma.tsite d'.site = Mma.tsite d.site + (if Mma.isRD d.site then 1 else 0) := by

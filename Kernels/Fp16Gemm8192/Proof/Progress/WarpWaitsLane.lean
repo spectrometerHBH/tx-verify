@@ -1,9 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Progress.ClusterStage
-public import Kernels.Fp16Gemm8192.Proof.Progress.TmemLanes
-public import Kernels.Fp16Gemm8192.Proof.Progress.TmemWaits
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
+import Kernels.Fp16Gemm8192.Proof.Progress.ClusterStage
+import Kernels.Fp16Gemm8192.Proof.Progress.TmemLanes
+import Kernels.Fp16Gemm8192.Proof.Progress.TmemWaits
 public import Lemmas.Step.WarpElect
 public import Lemmas.Step.WarpBar
 public import Lemmas.Step.ExitLast
@@ -13,7 +15,7 @@ public import Lemmas.Flow.ElectActor
 public import Lemmas.Order.ElectOrdinal
 public import Lemmas.Order.WarpBarOrdinal
 
-@[expose] public section
+public section
 
 /-! # The lanes of a warp at a collective site
 

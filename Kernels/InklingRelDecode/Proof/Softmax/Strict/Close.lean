@@ -3,24 +3,24 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Run
-public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Poll
-public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Fold
+import Kernels.InklingRelDecode.Proof.Softmax.Strict.Poll
+import Kernels.InklingRelDecode.Proof.Softmax.Strict.Fold
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Load
-public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Tiles
+import Kernels.InklingRelDecode.Proof.Softmax.Strict.Tiles
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Bcast
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Bias
-public import Kernels.InklingRelDecode.Proof.Softmax.Strict.BiasN
-public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Arrive
+import Kernels.InklingRelDecode.Proof.Softmax.Strict.BiasN
+import Kernels.InklingRelDecode.Proof.Softmax.Strict.Arrive
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteL
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteP
-public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteC
-public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteJ
+import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteC
+import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteJ
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteK
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteR
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteS
 public import Lemmas.Flow.StepsQFOs
 
-@[expose] public section
+public section
 
 /-! # The strict step of every site of the softmax
 

@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlot
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.InitFirst
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Base
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 public import Lemmas.Protocol.PairTmaRing.CommitBound
 public import Lemmas.Order.ElectOrdinal
 

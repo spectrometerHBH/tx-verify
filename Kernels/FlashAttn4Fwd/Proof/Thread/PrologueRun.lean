@@ -149,7 +149,6 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {p : D} {t : TState} 
 theorem readBits_full {L : Launch} {g : Nat} {t : TState} :
     readBits L g t 32 (.imm (-1)) = .ok (BitVec.ofNat 64 4294967295) := rfl
 
-set_option maxHeartbeats 4000000 in
 /-- The event of a prologue site: of the site's kind, or undefined behaviour at a shuffle or an
 election, after which the machine does not continue. -/
 theorem event_cases {A : List Assumption} (hpre : Pre P L mem0)

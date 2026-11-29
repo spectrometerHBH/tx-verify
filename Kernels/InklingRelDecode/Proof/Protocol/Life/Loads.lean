@@ -12,7 +12,7 @@ import Kernels.InklingRelDecode.Proof.Loader.Export.CopyCount
 import Kernels.InklingRelDecode.Proof.Loader.Export.CopyDest
 import Kernels.InklingRelDecode.Proof.Prologue.Export.CopyFoot
 import Kernels.InklingRelDecode.Proof.Mma.Export.ShuffleTotal
-import Kernels.InklingRelDecode.Proof.Lib.TensorSites
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Protocol.SingleTmaRing.Order
 
 @[expose] public section

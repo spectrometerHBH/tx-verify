@@ -2,6 +2,11 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Shapes
+public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Steps
+public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Ledger
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P1
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P2
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P3
 
 @[expose] public section
 
@@ -36,14 +41,6 @@ set_option maxRecDepth 4000
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
   {w : Nat → BitVec 64} {p : Nat → Bool} {x : Nat → Value}
   {t : TState} {ins : Instr} {e : Event} {o : Option TState}
-
-/-- **A position is good for an event**: the event is the closed-form event of the position,
-the machine has a successor state, and it is a successor of the position with the ledger
-advanced by the event. -/
-def Good (P : Params) (L : Launch) (g : Nat) (pos : Pos) (w : Nat → BitVec 64)
-    (p : Nat → Bool) (x : Nat → Value) (e : Event) : Prop :=
-  Ev P L g pos e ∧ ∃ d', Thread.next L g ⟨pos.site, w, p, x⟩ e = some (some d') ∧
-    Succ P g pos (ledEv L (g / L.block) e) d'
 
 theorem good_plain {pos : Pos} {δ : Led} {aft : D} (hev : Ev P L g pos e)
     (hnx : Thread.next L g ⟨pos.site, w, p, x⟩ e = some (some aft)) (h : Succ P g pos δ aft)

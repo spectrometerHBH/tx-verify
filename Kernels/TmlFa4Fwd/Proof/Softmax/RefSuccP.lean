@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.RefSucc
 
-@[expose] public section
+public section
 
 /-! # The softmax machine's successors: the P part -/
 
@@ -18,7 +18,6 @@ set_option linter.unusedSimpArgs false
 variable {p : Params} {L : Launch} {g : Nat}
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- The arrivals at the correction warps' named barrier. -/
 theorem succOk_narr (r : Rd) : SuccOk p L g (.narr r) := by
   intro v k acc e d' h
@@ -26,7 +25,6 @@ theorem succOk_narr (r : Rd) : SuccOk p L g (.narr r) := by
   all_goals sc_close
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- The P stores. -/
 theorem succOk_pst (r : Rd) (q : Fin 4) : SuccOk p L g (.pst r q) := by
   intro v k acc e d' h
@@ -38,7 +36,6 @@ theorem succOk_pst (r : Rd) (q : Fin 4) : SuccOk p L g (.pst r q) := by
   all_goals sc_close
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- The store waits. -/
 theorem succOk_pwst (r : Rd) (j : Fin 2) : SuccOk p L g (.pwst r j) := by
   intro v k acc e d' h
@@ -46,7 +43,6 @@ theorem succOk_pwst (r : Rd) (j : Fin 2) : SuccOk p L g (.pwst r j) := by
   all_goals sc_close
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- The arrivals between the P stores. -/
 theorem succOk_parr (r : Rd) : SuccOk p L g (.parr r) := by
   intro v k acc e d' h
@@ -54,7 +50,6 @@ theorem succOk_parr (r : Rd) : SuccOk p L g (.parr r) := by
   all_goals sc_close
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- The warp barriers. -/
 theorem succOk_pws (r : Rd) : SuccOk p L g (.pws r) := by
   intro v k acc e d' h
@@ -62,7 +57,6 @@ theorem succOk_pws (r : Rd) : SuccOk p L g (.pws r) := by
   all_goals sc_close
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- The elections. -/
 theorem succOk_pel (r : Rd) : SuccOk p L g (.pel r) := by
   intro v k acc e d' h
@@ -70,7 +64,6 @@ theorem succOk_pel (r : Rd) : SuccOk p L g (.pel r) := by
   all_goals sc_close
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- The elected lane's arrivals. -/
 theorem succOk_parr2 (r : Rd) : SuccOk p L g (.parr2 r) := by
   intro v k acc e d' h
@@ -103,7 +96,6 @@ theorem pwend_move (r : Rd) (v : V) (k : Fin 4) (acc : List Value) (e : Event)
     | (dsimp only [D.mk', kIn]; done)
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- The closing polls. -/
 theorem succOk_pwend (r : Rd) : SuccOk p L g (.pwend r) := by
   intro v k acc e d' h

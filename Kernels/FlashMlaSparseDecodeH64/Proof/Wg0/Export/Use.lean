@@ -4,12 +4,12 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Wg0
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Wg0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Lane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Addr
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Objs
 
-@[expose] public section
+public section
 
 /-! # The use of a validity read
 
@@ -21,7 +21,7 @@ block's successful poll of `coordReady s` at 264 and before its arrival on `coor
 (`Wg0.acq_ready`, `Wg0.arr_free`) and the ledger's (`wg0_okPolls`, `wg0_arrivals`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.Flow RoleView
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 

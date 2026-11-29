@@ -1,9 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.RoundPacks
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.TileGeom
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.RoundPacks
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StoredScores
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StoredBias
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StoredBias
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.RoundFactor
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.RoundOrdinal
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.PlainCredit

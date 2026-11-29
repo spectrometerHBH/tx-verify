@@ -14,7 +14,7 @@ import Kernels.InklingRelDecode.Proof.Dispatch.Export.Mbar
 import Kernels.InklingRelDecode.Proof.Loader.Export.Row
 import Kernels.InklingRelDecode.Proof.Mma.Export.Row
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Top
 open PTX Protocol
 

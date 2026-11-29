@@ -2,7 +2,7 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Result.ValuesTile
-public import Kernels.Fp16Gemm8192.Proof.Support.Numerics
+import Kernels.Fp16Gemm8192.Proof.Support.Numerics
 public import Lemmas.Tcgen05.MmaOperandObservations
 
 @[expose] public section
@@ -130,7 +130,6 @@ theorem mmaDescriptor_bytes' :
       InputRing.mmaDescriptor.kind.width = InputRing.mmaDescriptor.n * 16 * 2 := by
   decide
 
-set_option maxHeartbeats 8000000 in
 /-- **A completed MMA's value**: at cell `(row, col)`, the prefix of the dot product of its task's
 tile over its task's MMAs up to it. -/
 theorem mma_value (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X)

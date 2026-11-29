@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaSteps.Head
 
-@[expose] public section
+public section
 
 /-! The step of the Q descriptor's broadcast: lane 0's value, then the first item's Q poll on
 the leader CTA, or the end, through the odd CTA's item loop (`Seg.loop`) when there are items. -/
@@ -12,8 +12,6 @@ namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 theorem fact_mem {L : Launch} {g pc r : Nat} {d : D} {v : Value} (hr : r ∈ Flow.live pc)
     (hv : valueOf L g d r = v) : (r, v) ∈ factsAt L g pc d :=
   hv ▸ Flow.mem_factsFrom hr

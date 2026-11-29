@@ -1,11 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaDiscipline
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaDiscipline
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerAcc
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaPoll
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaPoll
+import Lemmas.Flow.EndSite
+import Lemmas.Flow.Retry
 
-@[expose] public section
+public section
 
 /-! # The accumulator polls of the MMA and consumer threads
 
@@ -21,7 +23,6 @@ noncomputable section
 
 set_option maxRecDepth 100000
 
-set_option maxHeartbeats 8000000 in
 /-- An MMA thread at its accumulator-empty wait can poll its buffer's empty barrier, succeeding
 or failing, with its accumulator parity `ap`; after a failed poll it is still at that wait. -/
 theorem mma_acc_poll {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Execution}
@@ -78,7 +79,6 @@ theorem mma_acc_poll {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Exec
       rw [Machine.after_snoc (code L g).toMachine (some (code L g).init) (X.tr g), hσ]
       simp [Code.toMachine, code, hn]
 
-set_option maxHeartbeats 8000000 in
 /-- A consumer thread at its accumulator-full wait can poll its CTA's full barrier of its
 accumulator, succeeding or failing, with its phase `ap`; after a failed poll it is still at that
 wait. -/

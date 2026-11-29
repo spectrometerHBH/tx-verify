@@ -2,17 +2,18 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Shared.QueryFence
+public import Kernels.InklingRelDecode.Proof.Common.Export.Publication
+public import Lemmas.Kernel.Safety.HandoffExits
+import Kernels.InklingRelDecode.Proof.Protocol.Shared.QueryFence
 import Kernels.InklingRelDecode.Proof.Common.Export.BaseWord
 import Kernels.InklingRelDecode.Proof.Common.Export.FirstBar
-import Kernels.InklingRelDecode.Proof.Common.Export.Publication
 import Kernels.InklingRelDecode.Proof.Prologue.Export.Published
 import Lemmas.Kernel.Frame
 import Kernels.InklingRelDecode.Proof.Prologue.Export.PreloadSync
-import Kernels.InklingRelDecode.Proof.Lib.TensorSites
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Order.OrderWaits
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Proof
 

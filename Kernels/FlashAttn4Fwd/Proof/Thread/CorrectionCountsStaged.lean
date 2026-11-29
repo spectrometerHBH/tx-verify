@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionCounts
 
-@[expose] public section
+public section
 
 /-! # `Counts`: the staged arrivals
 
@@ -14,7 +14,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 
-set_option maxHeartbeats 4000000 in
 theorem step_staged {L : Launch} {g : Nat} {d d' : D} {e : Event}
     {es : List Event} (_hT : 1 ≤ trips L) (hi : Inv L g d) (hev : Ev L g d e)
     (hn : next L g d e = some (some d')) (st : Nat) (hst : st < 2)

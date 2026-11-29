@@ -1,12 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsGen
+import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsGen
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsCreditGate
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Older
 public import Lemmas.Protocol.NamedBarMember
 
-@[expose] public section
+public section
 
 /-! # The partner arrivals of the statistics barriers
 

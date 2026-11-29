@@ -6,6 +6,9 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.AccSource
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteOrder
 public import Kernels.InklingRelDecode.Proof.Iface.MbarRows
 import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.AccessInfo
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.AccDone
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.Wrote
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Lemmas.Tcgen05.TcFence
 import Lemmas.Tcgen05.TcMmaF16Sum

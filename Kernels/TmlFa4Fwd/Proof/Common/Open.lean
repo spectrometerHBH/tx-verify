@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Top.Table
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
 
-@[expose] public section
+public section
 
 /-! # The followed state an event is fired from
 

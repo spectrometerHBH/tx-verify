@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Objs
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Regions
 
-@[expose] public section
+public section
 
 /-! # The coordinate words' places
 

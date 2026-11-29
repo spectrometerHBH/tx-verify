@@ -5,10 +5,10 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsJump
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsScan
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Cross
-public import Kernels.InklingRelDecode.Proof.Softmax.Data.TabGoal
+import Kernels.InklingRelDecode.Proof.Softmax.Data.TabGoal
 import Kernels.InklingRelDecode.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The bias words at the first stop
 

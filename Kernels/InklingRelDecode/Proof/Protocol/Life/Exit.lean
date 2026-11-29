@@ -13,7 +13,7 @@ import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 import Lemmas.Async.AsyncOrigins
 import Mathlib.Tactic.SplitIfs
 
-@[expose] public section
+public section
 
 /-! # What follows an observing poll or the final poll in a lane that exited
 

@@ -2,11 +2,10 @@
 module
 
 public import Kernels.InklingRelDecode.Spec
-public import Kernels.InklingRelDecode.Proof.Lib.Rows
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Lib.Geometry
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX
 

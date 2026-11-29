@@ -1,12 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Progress.ConsAccExport
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.ConsExport
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
-public import Kernels.Fp16Gemm8192.Proof.Region.Accessors
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Progress.AccWaits
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.ConsExport
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
+import Kernels.Fp16Gemm8192.Proof.Region.Accessors
 
-@[expose] public section
+public section
 
 /-! # The consumer's accumulator-full blocker is proved
 
@@ -25,13 +26,40 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 
+private theorem cons_acc_blocked_of_export {L : Launch} {mem0 : Mem0}
+    (hub : ∀ Y : Execution, Consistent L kernel Prod mem0 Y → ∀ g k pc f,
+      Y.get (g, k) ≠ some ⟨pc, .ub f⟩)
+    (hE : ∀ Y : Execution, Consistent L kernel Prod mem0 Y →
+      (∀ g k pc f, Y.get (g, k) ≠ some ⟨pc, .ub f⟩) → ConsAccBlockedX L Y) :
+    Progress.ConsAccBlocked L mem0 := by
+  intro Y g c pc sc before hmax hg hσ hs hlast hstate hpar
+  rcases hE Y hmax.1 (hub Y hmax.1) g c pc sc before hg hσ hs hlast hstate hpar with
+    ⟨i, s, r, m, hcom, htg, hnot⟩ |
+    ⟨h, hh, hhc, hhw, htr, hne, d, hd, hx, hbound⟩ |
+    ⟨h, hh, hhc, hhw, htr, hnex, hstopped⟩
+  · refine ⟨.commit, ?_, ?_⟩
+    · show ¬ ∀ i' s' r' m', Y.Commit i' s' → TcCommit.target s' r' = some m' →
+        r' ∈ Y.tcNotified i'
+      exact fun hall => hnot (hall i s r m hcom htg)
+    · show 2 < blockAt (consCount L g (Y.tr g)) + 4200
+      unfold blockAt blockSpan
+      omega
+  · refine ⟨.thread h, ⟨hh, fun hc => htr hc.1, hne⟩, ?_⟩
+    have hT := Progress.threadTime_of hd hx
+    simp only [Progress.rank, hT]
+    split_ifs <;> omega
+  · refine ⟨.thread h, ⟨hh, fun hc => htr hc.1, hstopped⟩, ?_⟩
+    have hT : Progress.threadTime L Y h = 0 := by simp only [Progress.threadTime, hnex]
+    simp only [Progress.rank, hT]
+    split_ifs <;> (unfold blockAt blockSpan; omega)
+
 /-- **The consumer's accumulator-full blocker** (`ConsAccBlocked`). -/
 theorem cons_acc_blocked_proved {P : Params} {L : Launch} {mem0 : Mem0} (hpre : Pre P L mem0)
     (hF : ∀ Y : Execution, Consistent L kernel Prod mem0 Y → ThreadFacts L Y)
     (hub : ∀ Y : Execution, Consistent L kernel Prod mem0 Y → ∀ g k pc f,
       Y.get (g, k) ≠ some ⟨pc, .ub f⟩) :
     Progress.ConsAccBlocked L mem0 :=
-  Progress.cons_acc_blocked_of_export hub fun Y hY hub' =>
+  cons_acc_blocked_of_export hub fun Y hY hub' =>
     TmemRing.cons_acc_blocked_x hpre hY (hF Y hY)
       (ClcRing.readerValues hpre hY (hF Y hY) (Region.responseWriters hpre hY (hF Y hY))) hub'
 

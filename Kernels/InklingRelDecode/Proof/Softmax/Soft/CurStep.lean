@@ -7,7 +7,7 @@ import Kernels.InklingRelDecode.Proof.Softmax.BiasAt
 import Kernels.InklingRelDecode.Proof.Softmax.PollStep
 import Kernels.InklingRelDecode.Proof.Softmax.InvNext
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Soft
 open PTX PTX.Proof PTX.Flow Control Data

@@ -1,9 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmaCopy.Proof.Protocol.Mbar
+public import Kernels.TmaCopy.Proof.Contracts
+import Kernels.TmaCopy.Proof.Protocol.Events
+import Kernels.TmaCopy.Proof.Protocol.Mbar
 
-@[expose] public section
+public section
 
 /-! # `tma_copy`: the values of the copy and of the read
 
@@ -17,8 +19,8 @@ writes that word (`written_bytes`), and no thread has undefined behaviour (`no_l
 namespace PTX.Kernels.TmaCopy.Proof
 open PTX PTX.Proof AsyncCopy
 noncomputable section
-variable {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0} {X : Execution}
-variable (hpre : Pre L A B x mem0) (ht : ThreadFacts L A B X) (hX : Consistent L kernel [] mem0 X)
+variable {P : SitePcs} {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0} {X : Execution}
+variable (hpre : Pre L A B x mem0) (ht : ThreadFacts P L A B X) (hX : Consistent L kernel [] mem0 X)
 
 section
 include ht hX
@@ -59,7 +61,7 @@ theorem read_copy_visible {e : EvId} {a : Acc} {bs : List (Option Byte)}
     ∃ w ws, AsyncObserved X (0, 3) (.notify .copy) w true ws ∧
       ScopesMeet L .cluster (0, 3).1 ws w.1 ∧ baseCausality L X w e := by
   obtain ⟨hg, _, i, _, hi, hw, _⟩ := reads_cases ht hX hr
-  obtain ⟨ws, ho⟩ := wait_observes_copy ht hX ⟨Flow.mbarWait_0, 0, .cta, hw⟩
+  obtain ⟨ws, ho⟩ := wait_observes_copy ht hX ⟨P.wait, 0, .cta, hw⟩
   have h0 : 0 < L.threads := by
     by_contra h
     have hl := len_of_get hw
@@ -152,7 +154,7 @@ theorem read_bytes {e : EvId} {a : Acc} {bs : List (Option Byte)}
 theorem written_bytes {e : EvId} {a : Acc} {bs : List Byte}
     (hw : X.Writes e a bs) : bs = x.toBytes := by
   obtain ⟨_, _, raw, v, hr, hv, _, rfl⟩ := writes_cases ht hX hw
-  have hraw := read_bytes hpre ht hX (show X.Reads (0, e.2 - 1) _ raw from ⟨Flow.load_0, hr⟩)
+  have hraw := read_bytes hpre ht hX (show X.Reads (0, e.2 - 1) _ raw from ⟨P.load, hr⟩)
   have hrebuild : rebuild 3 (x.toBytes.map some) = .ok x :=
     rebuild_scalar (by have := hpre.atom.1; omega) (hpre.atom.2 0 (by decide))
   rw [hraw, hrebuild] at hv
@@ -167,7 +169,7 @@ theorem no_local_ub : ¬ HasUb X := by
   all_goals try (simp [exE, initE, fenceE, arriveE, bulkE, waitE] at heq)
   rcases hc with ⟨bs, heq⟩ | ⟨_, _, _, _, _, heq⟩ | heq | ⟨pc', f', _, bs, hr, hbad⟩
   all_goals try (simp [rdE, wrE, exE] at heq)
-  have hraw := read_bytes hpre ht hX (show X.Reads (0, e.2 - 1) _ bs from ⟨Flow.load_0, hr⟩)
+  have hraw := read_bytes hpre ht hX (show X.Reads (0, e.2 - 1) _ bs from ⟨P.load, hr⟩)
   rw [hraw] at hbad
   exact hbad x (rebuild_scalar (by have := hpre.atom.1; omega)
     (hpre.atom.2 0 (by decide))) hpre.atom.1

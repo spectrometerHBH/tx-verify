@@ -108,7 +108,6 @@ macro_rules
 
 theorem kOf_lt (L : Launch) (g : Nat) : kOf L g < 4 := Nat.mod_lt _ (by decide)
 
-set_option maxHeartbeats 8000000 in
 /-- **The event a state fires and continues after is the event of its site.** -/
 theorem site_event (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} (hi : Inv L g d)
     (h : t.pc = d.site.pc ∧ t.sub = d.site.sub ∧ t.acc = [] ∧ t.fault = none ∧

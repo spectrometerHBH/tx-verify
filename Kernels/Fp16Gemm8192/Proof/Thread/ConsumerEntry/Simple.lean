@@ -2,9 +2,9 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerEntry.Base
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerEntry.tile_seg
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerEntry.tile_seg
 
-@[expose] public section
+public section
 
 /-! The consumer's entry steps whose local segments are short: the accumulator arrival and poll, and
 the
@@ -14,8 +14,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Consumer
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 /-- The last load's full arrival on the accumulator barrier, then the epilogue's drain. -/
 theorem step_accArrive {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}
     {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site = .accArrive) (hi : Inv d)

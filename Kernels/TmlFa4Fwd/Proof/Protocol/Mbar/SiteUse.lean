@@ -7,8 +7,14 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Move
 public import Kernels.TmlFa4Fwd.Proof.Loader.Ref
 public import Kernels.TmlFa4Fwd.Proof.Lib.OutputSlots
 public import Kernels.TmlFa4Fwd.Proof.Mma.Export.CommitTarget
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Sites
-public import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.MbarSite
+import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.MbarSite
+import Kernels.TmlFa4Fwd.Proof.Loader.Export.MbarSite
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.MbarSite
+import Kernels.TmlFa4Fwd.Proof.Softmax.MbarSite
+import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Sites
+import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Start
 public import Kernels.TmlFa4Fwd.Proof.Top.Table
 public import Lemmas.Kernel.Safety.Classes
@@ -94,7 +100,6 @@ theorem soft_obj {d : Softmax.D} {e : Event} {l : Loc} (hev : Softmax.Ev p L g d
 /-- A location of the MMA warp's table as an object. -/
 theorem mma_bl {o : Nat} (h : MmaOff o) : IsObjIn L g (Mma.bl L g o) MmaOff := ⟨o, h, rfl⟩
 
-set_option maxHeartbeats 4000000 in
 /-- The MMA warp's polls outside the PV blocks name objects. -/
 theorem mma_wt (hp : Pre p L m) {v : Mma.V} {n : Mma.Cnt → Nat} {r : Nat} {w : Bool} (k : Fin 10)
     (hQ : Mma.RefQ p L g (Mma.Site.wt k).ord v n r w) :
@@ -156,7 +161,6 @@ theorem ld_obj (hp : Pre p L m) {w : Nat} {d : Loader.D} {k A : Nat} {e : Event}
   | ta t _ _ hl _ | tc t _ _ _ _ hl _ _ => exact ⟨_, taOff_obj t, hl⟩
 
 
-set_option maxHeartbeats 8000000 in
 /-- **Every use of an mbarrier names one of the startup's objects, from a role state.** An event
 of a lane, fired from a followed state with the table's shape, that names an object and is no
 initialization of it is fired from a role state and names an object of `IsObj`. -/

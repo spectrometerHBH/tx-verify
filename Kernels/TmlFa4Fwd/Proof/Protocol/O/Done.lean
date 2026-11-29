@@ -57,7 +57,6 @@ def IsMmaK : Kind → Prop
   | .tc (.mma ..) => True
   | _ => False
 
-set_option maxHeartbeats 8000000 in
 theorem mma_win_site {d : Mma.D} {pc : Nat} {k : Kind} (hk : IsMmaK k)
     (hev : Mma.Ev p L g d ⟨pc, k⟩) : winSite d.site = true := by
   have hacc : IsAcc k := by
@@ -73,7 +72,6 @@ theorem mma_win_site {d : Mma.D} {pc : Nat} {k : Kind} (hk : IsMmaK k)
   all_goals (try subst_vars)
   all_goals simp_all [IsMmaK]
 
-set_option maxHeartbeats 8000000 in
 theorem mma_issue_site {d : Mma.D} {pc : Nat} {k : Kind} (hk : IsMmaK k)
     (hev : Mma.Ev p L g d ⟨pc, k⟩) :
     (∃ b j, d.site = .qk b j) ∨ ∃ b j, d.site = .pv b j := by
@@ -91,7 +89,6 @@ theorem mma_issue_site {d : Mma.D} {pc : Nat} {k : Kind} (hk : IsMmaK k)
   all_goals (try subst_vars)
   all_goals simp_all [IsMmaK]
 
-set_option maxHeartbeats 8000000 in
 theorem soft_nomma {d : Softmax.D} {pc : Nat} {k : Kind} (hk : IsMmaK k)
     (hev : Softmax.Ev p L g d ⟨pc, k⟩) : False := by
   have hacc : IsAcc k := by
@@ -105,7 +102,6 @@ theorem soft_nomma {d : Softmax.D} {pc : Nat} {k : Kind} (hk : IsMmaK k)
   all_goals (try subst_vars)
   all_goals simp_all [IsMmaK, Softmax.rdOrUb, Softmax.tcLdOrUb]
 
-set_option maxHeartbeats 8000000 in
 theorem corr_nomma {d : Correction.D} {pc : Nat} {k : Kind} (hk : IsMmaK k)
     (hev : Correction.Ev p L g d ⟨pc, k⟩) : False := by
   have hacc : IsAcc k := by
@@ -124,7 +120,6 @@ variable (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
   (hFw : Follow p L X)
 include hp hX hFw
 
-set_option maxHeartbeats 8000000 in
 /-- **An MMA is issued from a winning state of the MMA warp.** -/
 theorem mma_issue_state {f pc : Nat} {dd : Nat} {sp : TcMma.OperandSpec} {acc : Bool}
     {mask : List Nat} (he : X.get (g, f) = some ⟨pc, .tc (.mma dd sp acc mask)⟩) :
@@ -150,7 +145,6 @@ theorem mma_issue_state {f pc : Nat} {dd : Nat} {sp : TcMma.OperandSpec} {acc : 
   | stub r =>
     exact (jr_stub hJ).elim
 
-set_option maxHeartbeats 8000000 in
 /-- **A successful final O poll of an MMA's CTA observes the MMA's completion.** -/
 theorem mma_observed {i : EvId} (hi : Tmem.Access.IsMma X i) {st : Fin 2} {h k pc : Nat}
     {acq : Bool} {ws : MbarScope}

@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Generated runs between the softmax machine's states
 

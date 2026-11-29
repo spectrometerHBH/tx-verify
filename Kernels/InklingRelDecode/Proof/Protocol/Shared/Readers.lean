@@ -7,14 +7,14 @@ import Kernels.InklingRelDecode.Proof.Softmax.Export.Mem
 import Kernels.InklingRelDecode.Proof.Dispatch.Export.RoleAddress
 import Kernels.InklingRelDecode.Proof.Common.Export.PairAddress
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
-import Kernels.InklingRelDecode.Proof.Lib.WriteKinds
+import Kernels.InklingRelDecode.Proof.Lib.ReadKinds
 import Lemmas.Flow.AccessLocal
 import Lemmas.Flow.NotRead
 import Lemmas.Flow.NotBulk
 import Lemmas.Flow.OpPcsFast
 import Lemmas.Protocol.Region
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow
 

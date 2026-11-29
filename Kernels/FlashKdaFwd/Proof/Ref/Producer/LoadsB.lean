@@ -3,9 +3,10 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Glue
-public import Kernels.FlashKdaFwd.Proof.Ref.Producer.StepsB
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.StepsB
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P2
 
-@[expose] public section
+public section
 
 /-! # The tensor loads of copy 1 of the tile body: events and steps
 

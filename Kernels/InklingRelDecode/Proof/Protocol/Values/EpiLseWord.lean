@@ -4,9 +4,9 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.EpiLse
 import Kernels.InklingRelDecode.Proof.Protocol.Values.EpiRun
-public import Kernels.InklingRelDecode.Proof.Lib.EpiWords
+public import Kernels.InklingRelDecode.Proof.Lib.SoftWords
 
-@[expose] public section
+public section
 
 /-! # The LSE words the epilogue stores
 

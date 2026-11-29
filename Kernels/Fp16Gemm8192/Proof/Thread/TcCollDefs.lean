@@ -2,7 +2,7 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.TmemDefs
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutDefs
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutDefs
 public import Lemmas.Flow.Polls
 
 @[expose] public section

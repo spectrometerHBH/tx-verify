@@ -3,9 +3,9 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollGen
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.RefNext
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Ref
 
-@[expose] public section
+public section
 
 /-! # The startup's sites at collectives
 

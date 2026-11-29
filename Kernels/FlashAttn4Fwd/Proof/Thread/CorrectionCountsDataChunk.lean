@@ -43,7 +43,6 @@ macro_rules
       all_goals (try simp only [Option.some.injEq, reduceCtorEq] at $hn:ident)
       all_goals (try subst $hn:ident)))
 
-set_option maxHeartbeats 8000000 in
 theorem pre_finChunk {L : Launch} {g : Nat} {d d' : D} {e : Event}
     (hn : next L g d e = some (some d')) {st : Fin 2} {j : Fin 8} (h : finChunk d' st j) :
     ((d.site = .fld st j ∧ ∃ a, e.kind = .tc (.ld a d'.o .s32x32b)) ∨
@@ -57,7 +56,6 @@ theorem pre_finChunk {L : Launch} {g : Nat} {d d' : D} {e : Event}
     | (exfalso; simp_all; done)
     | simp_all
 
-set_option maxHeartbeats 8000000 in
 theorem pre_fst {L : Launch} {g : Nat} {d d' : D} {e : Event}
     (hn : next L g d e = some (some d')) {st : Fin 2} {j : Fin 8} {h : Fin 2} {el : Fin 4}
     (hs : d'.site = .fst st j h el) :

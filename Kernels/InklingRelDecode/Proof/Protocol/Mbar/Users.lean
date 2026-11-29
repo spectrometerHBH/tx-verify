@@ -1,10 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.Publication
+public import Kernels.InklingRelDecode.Proof.Common.Export.Publication
+public import Lemmas.Kernel.Progress.NextEv
+import Kernels.InklingRelDecode.Proof.Protocol.Mbar.Publication
 public import Kernels.InklingRelDecode.Proof.Common.Export.Mbar
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Mbar
 open PTX MbarRow
 

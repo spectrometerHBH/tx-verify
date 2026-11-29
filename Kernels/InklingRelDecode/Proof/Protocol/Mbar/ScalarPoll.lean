@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.Scalar
-public import Kernels.InklingRelDecode.Proof.Lib.PollEvent
+public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Scalar

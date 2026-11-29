@@ -3,8 +3,14 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Thread.Code
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.Traps
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P0
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P1
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P2
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P3
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P4
 
-@[expose] public section
+section
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
@@ -5627,11 +5633,6 @@ theorem next_loadEl3_ne (j : Fin 1) (v0 v1 v2 : Value) (e : Event) :
     next_loadEl3_0 w p x e v0 v1 v2]
   ne_leaf
 
-/-- The ordinals of the loads of the read-only offsets array (the 21 `ld.global.b64`), the
-sites where the machine follows a 64-bit integer only. -/
-def offsetLoads : List Nat := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
-    20]
-
 /-- These sites are the instructions the assumption `inputReadOnly` names. -/
 theorem offsetLoads_pc (j : Fin 178) (hj : offsetLoads.contains j.val = true) :
     Assumptions.inputReadSites.contains (Site.load j).pc = true := by
@@ -8017,7 +8018,7 @@ theorem next_load_bits (j : Fin 178) (hj : offsetLoads.contains j.val = true)
 64-bit integer. Everywhere else it follows the thread or says that it stops. This is the
 hypothesis `Frame.tracked_of` asks about: the layer above shows that such a read returns
 the launch's integer bytes (the assumption `inputReadOnly` and the precondition). -/
-theorem next_giveUp (d : D) (e : Event) (h : next L g d e = some none) :
+public theorem next_giveUp (d : D) (e : Event) (h : next L g d e = some none) :
     ∃ j, d.site = .load j ∧ offsetLoads.contains j.val = true ∧
       ∃ a bs v, e.kind = .rd a bs ∧ rebuild 3 bs = .ok v ∧ ∀ y, v ≠ .bits 64 y := by
   obtain ⟨s, w, p, x⟩ := d

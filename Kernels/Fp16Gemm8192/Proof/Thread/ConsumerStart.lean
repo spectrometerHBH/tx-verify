@@ -2,13 +2,13 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.Consumer
-public import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
-public import Kernels.Fp16Gemm8192.Proof.Thread.Claims
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Thread.Claims
 public import Lemmas.Flow.Local
 public import Lemmas.Flow.Async
 public import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 
 /-! # The consumer warps' start: the tile and the address registers
 

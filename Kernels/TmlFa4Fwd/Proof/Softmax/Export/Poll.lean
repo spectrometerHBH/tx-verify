@@ -1,8 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Softmax.MbarSite
+import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
-public import Kernels.TmlFa4Fwd.Proof.Common.Frame
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Common.Frame
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Open
 import Kernels.TmlFa4Fwd.Proof.Softmax.Shape
 import Kernels.TmlFa4Fwd.Proof.Lib.EvPc
@@ -11,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.SiteUse
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Sites
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Two lanes of a softmax warp polling at one position poll one barrier -/
 

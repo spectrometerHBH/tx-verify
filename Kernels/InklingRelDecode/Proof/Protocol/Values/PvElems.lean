@@ -3,10 +3,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.PElement
-public import Kernels.InklingRelDecode.Proof.Protocol.Values.PvB
+import Kernels.InklingRelDecode.Proof.Protocol.Values.PvB
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.PvSource
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.KvElement
-public import Kernels.InklingRelDecode.Proof.Lib.QueryCoord
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.MmaCells
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 

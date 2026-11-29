@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LaunchReads
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Lemmas.Flow.MemTmpl
 
-@[expose] public section
+public section
 
 /-! # The two length loads read the row's lengths
 

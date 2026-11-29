@@ -12,7 +12,7 @@ import Lemmas.Kernel.NoUbFirstStop
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Src
 import Kernels.TmlFa4Fwd.Proof.Softmax.Fragment
 
-@[expose] public section
+public section
 
 /-! # No event of a softmax warp is undefined behaviour
 

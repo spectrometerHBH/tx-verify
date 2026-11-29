@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Control.Machine
-public import Kernels.InklingRelDecode.Proof.Iface.MbarRows.Softmax
+public import Kernels.InklingRelDecode.Proof.Iface.MbarRows
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax

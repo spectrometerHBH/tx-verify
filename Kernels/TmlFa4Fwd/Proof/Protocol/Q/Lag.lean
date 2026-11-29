@@ -1,9 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Progress.MmaPoll
+public import Kernels.TmlFa4Fwd.Proof.Progress.Time
+public import Lemmas.Kernel.Progress.Poll
+public import Kernels.TmlFa4Fwd.Proof.Mma.Ref
+public import Kernels.TmlFa4Fwd.Proof.Mma.Poll
+public import Kernels.TmlFa4Fwd.Proof.Mma.Places
+public import Kernels.TmlFa4Fwd.Proof.Common.Inj
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Progress.MmaPoll
 public import Kernels.TmlFa4Fwd.Proof.Protocol.KV.Obj
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Start
+import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Start
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Use
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Input
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
@@ -23,7 +30,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.KV.Lag
 import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Obj
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader half of the MMA warp's poll premise: the Q polls
 
@@ -152,7 +159,6 @@ theorem q_issue (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     | ldPoll _ _ _ _ hk | ldAsync _ _ hk | ldArr _ _ _ hk => cases hk
   exact Loader.q_issue hp hX hFw ho hw he (hm.trans hl.symm)
 
-set_option maxHeartbeats 4000000 in
 /-- **The loader half of the MMA warp's poll premise at the Q polls**: an open tensor copy, or the
 elected loader lane before the end of its groups. -/
 theorem q_lag (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

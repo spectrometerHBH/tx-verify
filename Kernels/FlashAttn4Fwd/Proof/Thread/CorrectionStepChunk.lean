@@ -10,7 +10,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionFldW0b
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionFldW1a
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionFldW1b
 
-@[expose] public section
+public section
 
 /-! # After the implicit wait of a load
 

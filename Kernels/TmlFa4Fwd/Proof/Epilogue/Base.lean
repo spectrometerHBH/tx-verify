@@ -1,7 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Epilogue.Machine
+public import Kernels.TmlFa4Fwd.Assumptions
+public import Kernels.TmlFa4Fwd.Flow.Sites
+public import Lemmas.Flow.Arith32Word
 import Kernels.TmlFa4Fwd.Flow.Code
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
@@ -13,6 +15,14 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
+
+export PTX.Flow.Arith32 (r32 i32 add32 addi sub32 mul32 mad32 min32 shrs shru shl andi xor32
+  not32 popc scmp scmpi sel sdiv divOk fdiv W toNat_W r32_W i32_W add32_W addi_W addi31_W addi1_W
+  i32_zero scmp_W toSigned_W scmp_lt_W scmp_le_W scmp_gt_W scmp_ge_W min32_W sub32_W mul32_W
+  mad32_W toNat_shrs_W scmp_ne_b_W scmpi_gt_neg1_W shl8_W not32_add_W sdiv_W fdiv_W popc_W)
+
+/-- The CTA index, the tile the CTA owns. -/
+abbrev ctaW (L : Launch) (g : Nat) : BitVec 64 := BitVec.ofNat 64 (g / L.block)
 
 /-- The parameters the warp loads, by their names in the code. -/
 def ps (p : Params) : List (String × Nat) :=

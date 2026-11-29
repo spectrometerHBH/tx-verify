@@ -1,16 +1,27 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaCounts
-public import Kernels.Fp16Gemm8192.Proof.Thread.ElectOnce
-public import Kernels.Fp16Gemm8192.Proof.Thread.ExitSite
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerClc
-public import Kernels.Fp16Gemm8192.Proof.Thread.AccExit
-public import Kernels.Fp16Gemm8192.Proof.Thread.ReaderExitCons
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
+public import Kernels.Fp16Gemm8192.Proof.Thread.RankDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaCounts
+import Kernels.Fp16Gemm8192.Proof.Thread.ElectOnce
+import Kernels.Fp16Gemm8192.Proof.Thread.ExitSite
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerClc
+import Kernels.Fp16Gemm8192.Proof.Thread.AccExit
+import Kernels.Fp16Gemm8192.Proof.Thread.ReaderExitCons
+import Kernels.Fp16Gemm8192.Proof.Interface
+public import Lemmas.Kernel.Frame
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
 
-@[expose] public section
+public section
 
 /-! # The tasks behind a load and before an exit arrival
 

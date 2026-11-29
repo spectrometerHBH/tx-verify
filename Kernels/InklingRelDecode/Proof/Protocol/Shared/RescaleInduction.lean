@@ -3,8 +3,8 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.RescaleAgree
-public import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleChain
-public import Kernels.InklingRelDecode.Proof.Lib.ExitPC
+import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleChain
+public import Kernels.InklingRelDecode.Proof.Lib.BarSync
 public import Kernels.InklingRelDecode.Proof.Iface.BarRows.Base
 import Kernels.InklingRelDecode.Proof.Prologue.Export.PreloadOrdinal
 import Kernels.InklingRelDecode.Proof.Lib.BarOne

@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Kernels.InklingRelDecode.Proof.Mma.Export.Operands
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX
 

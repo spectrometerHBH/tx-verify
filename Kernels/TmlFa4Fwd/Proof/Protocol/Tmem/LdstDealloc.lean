@@ -27,7 +27,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Info
 import Lemmas.Kernel.UbLast
 import Kernels.TmlFa4Fwd.Proof.Top.Register
 
-@[expose] public section
+public section
 
 /-! # Every load and store is waited on before the deallocation (`Life.ldst_before_dealloc`)
 
@@ -57,7 +57,6 @@ variable (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
   (hFw : Follow p L X)
 include hp hX hFw
 
-set_option maxHeartbeats 16000000 in
 /-- **A load or store has its wait before every deallocation of its CTA.** -/
 theorem ldst_wait {z j pc : Nat} {grp : CtaGroup} {dst : Option Loc} {da nn : Nat}
     (hd : X.get (z, j) = some ⟨pc, .tc (.resource grp dst (.dealloc da nn))⟩) {h f pcf : Nat}

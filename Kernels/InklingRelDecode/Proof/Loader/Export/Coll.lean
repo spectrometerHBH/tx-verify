@@ -4,10 +4,10 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Lemmas.Order.ElectOrdinal
 public import Lemmas.Flow.PollRounds
-import Kernels.InklingRelDecode.Proof.Lib.Elect
-import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader.Export
 open PTX PTX.Flow
 
@@ -43,16 +43,13 @@ theorem poll_elections {Q L m X g k l p ok a sc} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (hf : Follow Q L X) (hw : g%L.block/32=6)
     (he : X.get (g,k)=some ⟨2374,.wait l p ok a sc⟩) :
     elections X g k = 4*pollRound 2374 ((X.tr g).take k) := by
-  obtain ⟨w,x,t,d,n,hs,pc⟩ := loader_state hp hX hf he (fun _ => nofun)
-      (by decide : 2344<2374) (by decide : 2374<2422)
-  have bal := loader_balance hp hX hf (Frame.lt_of_get hX he) hw (Frame.noUbBefore_of_get hX he) hs
+  obtain ⟨d, pc, bal, -⟩ := Common.RoleView.loader_balance_view hp hX hf hw he (fun _ => nofun)
+      (by decide : 2344 < 2374) (by decide : 2374 < 2422)
   have only (s : Site) : s.pc=2374 → s=.poll := by
     cases s <;> first | decide | (rename_i j; fin_cases j <;> decide) |
       (rename_i j b; fin_cases j <;> cases b <;> decide)
   rw [only _ pc.symm] at bal
-  have ce : n .elect=elections X g k := fcount hs _
-  have cr : n (.poll 2374)=pollRound 2374 ((X.tr g).take k) := fcount hs _
-  change n .elect+0=_ at bal
+  change elections X g k + 0 = _ at bal
   omega
 
 end PTX.Kernels.InklingRelDecode.Proof.Loader.Export

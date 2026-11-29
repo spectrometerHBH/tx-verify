@@ -15,8 +15,6 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Mma (neg32)
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The closing wait's state. -/

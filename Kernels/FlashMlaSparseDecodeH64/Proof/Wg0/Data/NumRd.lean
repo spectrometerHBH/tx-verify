@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumMask
 public import Lemmas.Flow.W0Reads
 
-@[expose] public section
+public section
 
 /-! # Values that read as an extended real
 

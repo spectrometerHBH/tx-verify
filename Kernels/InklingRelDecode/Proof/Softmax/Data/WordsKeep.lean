@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsMid
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.StartRegion
 import Kernels.InklingRelDecode.Proof.Lib.Havoc
 
-@[expose] public section
+public section
 
 /-! # The bias words kept by the round
 

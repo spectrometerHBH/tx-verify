@@ -7,7 +7,7 @@ public import Lemmas.Protocol.GatedFaults
 public import Lemmas.Protocol.KindRingGate
 public import Lemmas.Protocol.TmaUnitsFault
 
-@[expose] public section
+public section
 
 /-! # The barriers of one lane's tensor copies do not fault
 

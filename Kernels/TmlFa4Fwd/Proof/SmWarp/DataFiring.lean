@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.DataEvent
 import Kernels.TmlFa4Fwd.Proof.Common.DataSound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.SmWarp
 open PTX.Flow Softmax
 

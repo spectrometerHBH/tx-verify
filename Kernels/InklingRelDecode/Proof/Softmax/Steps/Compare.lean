@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Control.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.WideBits
 import Lemmas.Flow.SignedBits
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Proof PTX.Flow
 

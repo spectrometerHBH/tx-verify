@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.RefNext
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefNext
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.RefNext
 
-@[expose] public section
+public section
 
 /-! # The following, step by step: warpgroup 1's head and its hand-offs
 

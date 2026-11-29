@@ -17,7 +17,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 import Lemmas.Flow.GlueStep
 import Kernels.TmlFa4Fwd.Proof.Loader.RefNext
 
-@[expose] public section
+public section
 
 /-! # A loader fact about the lane's earlier events holds at every state
 

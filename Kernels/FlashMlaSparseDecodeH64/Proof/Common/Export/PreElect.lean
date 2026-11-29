@@ -10,7 +10,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.LastTime
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Bar
 
-@[expose] public section
+public section
 
 /-! # A lane of warp 4 or 5 before its election
 

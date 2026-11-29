@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClcQuery
 
-@[expose] public section
+public section
 
 /-! # The steps into a first-CTA query and into the deallocation
 
@@ -20,7 +20,6 @@ noncomputable section
 
 variable {L : Launch} {g : Nat}
 
-set_option maxHeartbeats 4000000 in
 theorem Loader.next_first {d d' : Loader.D} {e : Event} (hn : Loader.next L g d e = some (some d'))
     (h3 : d'.site = .clcFirst) : d.site = .clcStatus ∧ d'.resp = d.resp ∧
       ∃ q r, e.kind = .clcQuery q r ∧ r.firstCta.isSome = true := by
@@ -33,7 +32,6 @@ theorem Loader.next_first {d d' : Loader.D} {e : Event} (hn : Loader.next L g d 
   all_goals (try (unfold Loader.endOfTrip at h3; split_ifs at h3))
   all_goals simp_all
 
-set_option maxHeartbeats 4000000 in
 theorem Mma.next_first {d d' : Mma.D} {e : Event} (hn : Mma.next L g d e = some (some d'))
     (h3 : d'.site = .clcFirst) : d.site = .clcStatus ∧ d'.resp = d.resp ∧
       ∃ q r, e.kind = .clcQuery q r ∧ r.firstCta.isSome = true := by
@@ -46,7 +44,6 @@ theorem Mma.next_first {d d' : Mma.D} {e : Event} (hn : Mma.next L g d e = some 
   all_goals (try (unfold Mma.endOfTrip at h3; split_ifs at h3))
   all_goals simp_all
 
-set_option maxHeartbeats 4000000 in
 theorem Scheduler.next_first {d d' : Scheduler.D} {e : Event}
     (hn : Scheduler.next L g d e = some (some d')) (h3 : d'.site = .clcFirst) :
     d.site = .clcStatus ∧ d'.resp = d.resp ∧
@@ -60,7 +57,6 @@ theorem Scheduler.next_first {d d' : Scheduler.D} {e : Event}
   all_goals (try (unfold Scheduler.loopHead at h3; split_ifs at h3))
   all_goals simp_all
 
-set_option maxHeartbeats 8000000 in
 theorem Consumer.next_first {d d' : Consumer.D} {e : Event}
     (hn : Consumer.next L g d e = some (some d')) (h3 : d'.site = .clcFirst) :
     d.site = .clcStatus ∧ d'.resp = d.resp ∧
@@ -73,7 +69,6 @@ theorem Consumer.next_first {d d' : Consumer.D} {e : Event}
   all_goals (try obtain ⟨_, -, rfl⟩ := hn)
   all_goals simp_all
 
-set_option maxHeartbeats 8000000 in
 theorem Consumer.next_dealloc {d d' : Consumer.D} {e : Event}
     (hn : Consumer.next L g d e = some (some d')) (h3 : d'.site = .dealloc) :
     d.site = .ldBase ∧ ∃ a bs, e.kind = .rd a bs ∧ rebuild 3 bs = .ok d'.base := by

@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Shape
 import Kernels.TmlFa4Fwd.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # Event shapes for a scheduler's selection -/
 
@@ -13,8 +13,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 theorem shapeAt_select (hp : Pre p L m) (d : D) (hk : d.k = 0)

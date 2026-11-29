@@ -2,9 +2,8 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.TmEnv
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.Completed
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.QkElem
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.Base
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemLoad
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Reads
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.QueryTile
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.QkCellSum
@@ -15,7 +14,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdExists
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Writers
 import Lemmas.Tcgen05.AccumulateStored
 
-@[expose] public section
+public section
 
 /-! # The words a score load of warpgroup 0 reads
 

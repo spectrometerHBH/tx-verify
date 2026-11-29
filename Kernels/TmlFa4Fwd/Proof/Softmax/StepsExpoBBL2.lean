@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsExpoBBK2
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsExpoBBL1
 import Kernels.TmlFa4Fwd.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The bias round's exponents: the lane kinds of the software `exp2` instances, part 2
 

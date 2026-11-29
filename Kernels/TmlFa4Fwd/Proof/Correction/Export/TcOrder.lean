@@ -2,7 +2,8 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.TcPlace
-public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Place
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.Place
 public import Kernels.TmlFa4Fwd.Proof.Correction.Order
 import Std.Tactic.BVDecide.Normalize.Prop
 

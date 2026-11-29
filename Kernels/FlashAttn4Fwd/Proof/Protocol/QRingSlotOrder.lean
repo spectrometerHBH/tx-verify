@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotFacts
 
-@[expose] public section
+public section
 
 /-! # Two copies of one ring byte are ordered
 

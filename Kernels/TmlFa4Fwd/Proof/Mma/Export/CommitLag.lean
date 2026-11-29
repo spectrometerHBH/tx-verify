@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Progress.Order
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # An MMA lane short of a commit is early
 

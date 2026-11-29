@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaLeader
-public import Kernels.Fp16Gemm8192.Proof.Thread.ClcPoll
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaLeader
+import Kernels.Fp16Gemm8192.Proof.Thread.ClcPoll
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClcQuery
-public import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueOps
 
 @[expose] public section
 

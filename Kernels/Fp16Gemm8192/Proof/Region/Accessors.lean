@@ -1,12 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.Fp16Gemm8192.Proof.Interface
 public import Lemmas.Protocol.Region
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Sources
-public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Safe
-public import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Sources
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Safe
+import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Ordered
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Layout
 
-@[expose] public section
+public section
 
 /-! # The accessors of the kernel's shared memory regions
 

@@ -4,9 +4,9 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.QueryGate
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.CopyElection
-public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Election
+import Kernels.InklingRelDecode.Proof.Prologue.Steps.Election
 
-@[expose] public section
+public section
 
 /-! # The election of the last copy issue: the data step
 

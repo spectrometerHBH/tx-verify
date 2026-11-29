@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Compute.Control
-public import Kernels.FlashKdaFwd.Flow.Code
-public import Lemmas.Flow.TcTmpl
-public import Lemmas.Flow.Step.ShapeTc
+public import Kernels.FlashKdaFwd.Proof.Ref.Compute.Inv
+import Kernels.FlashKdaFwd.Proof.Ref.Compute.Control
+import Kernels.FlashKdaFwd.Flow.Code
+import Lemmas.Flow.TcTmpl
+import Lemmas.Flow.Step.ShapeTc
 
 @[expose] public section
 

@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Machine
 public import Lemmas.Flow.Arith32Word
 
-@[expose] public section
+public section
 
 /-! # The tile count's division
 

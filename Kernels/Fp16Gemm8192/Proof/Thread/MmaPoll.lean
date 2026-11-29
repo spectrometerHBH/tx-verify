@@ -1,10 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderRetry
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaEvents
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderRetry
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaEvents
 
-@[expose] public section
+public section
 
 /-! # The MMA thread's poll of an input full barrier
 
@@ -18,7 +22,6 @@ noncomputable section
 
 set_option maxRecDepth 100000
 
-set_option maxHeartbeats 4000000 in
 /-- The full wait at slot `s` names slot `s`'s full barrier in the thread's CTA, with the parity
 `fp % 2` of the thread's full parity. -/
 theorem full_wait_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
@@ -59,7 +62,6 @@ noncomputable section
 
 set_option maxRecDepth 100000
 
-set_option maxHeartbeats 8000000 in
 /-- An MMA thread at slot `s`'s full wait after its whole trace can poll that slot's full barrier,
 succeeding or failing; after a failed poll it is still at that wait. -/
 theorem mma_poll {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Execution}

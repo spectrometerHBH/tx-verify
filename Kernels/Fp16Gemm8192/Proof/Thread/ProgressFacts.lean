@@ -1,13 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderRetry
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaEvents
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaCommits
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderRetry
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaEvents
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaCommits
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerExit
-public import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderEvents
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderLoop
 
-@[expose] public section
+public section
 
 /-! # Progress facts of the threads
 
@@ -21,7 +24,6 @@ noncomputable section
 
 set_option maxRecDepth 100000
 
-set_option maxHeartbeats 8000000 in
 /-- A loader at a slot's empty wait after its whole trace can poll that slot's empty barrier,
 succeeding or failing; after a failed poll it is still at that wait. -/
 theorem loader_poll {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Execution}
@@ -123,7 +125,6 @@ theorem commit_role {L : Launch} {g : Nat} {d : ThreadD} {t : TState} {ins : Ins
     change site.pc ∈ _ at hp
     cases site <;> (exfalso; clear * - hp; revert hp; simp only [Consumer.Site.pc]; decide +revert)
 
-set_option maxHeartbeats 8000000 in
 /-- A commit to slot `s`'s input empty barrier by an MMA thread of a leader CTA: its target at
 rank `r < 2` is the same slot's barrier in the cluster's CTA `r`. -/
 theorem commit_ranks_fact {P : Params} {L : Launch} {mem0 : Mem0} {g k : Nat} {X : Execution}

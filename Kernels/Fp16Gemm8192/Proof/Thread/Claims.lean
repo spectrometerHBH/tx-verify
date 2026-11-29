@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.Loader
 
-@[expose] public section
+public section
 
 /-! # The tile a claimed CTA gives
 

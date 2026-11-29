@@ -8,8 +8,9 @@ import all Kernels.InklingRelDecode.Proof.Common.EndTime
 import all Kernels.InklingRelDecode.Proof.Common.Time
 import Lemmas.Kernel.Progress.TcCollU
 public import Lemmas.Kernel.Progress.Blocked
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Export
 open PTX PTX.Flow PTX.Proof PTX.Sched PTX.Tmem.Pair TcState
 variable {Q : Params} {L : Launch} {g : Nat}

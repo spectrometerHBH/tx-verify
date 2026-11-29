@@ -14,7 +14,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FinLen
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.WordsExt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.TraceBase
 
-@[expose] public section
+public section
 
 /-! # The block an event after the vote belongs to
 

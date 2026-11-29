@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadRound
+import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadRound
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.RoleRead
 import Lemmas.Kernel.FrameU
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.Writers
@@ -9,7 +9,7 @@ import Kernels.InklingRelDecode.Proof.Epilogue.Export.Published
 import Kernels.InklingRelDecode.Proof.Dispatch.Export.RoleAddress
 import Lemmas.Order.ReadSame
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Proof
 

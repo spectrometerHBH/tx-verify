@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Sub
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.Read
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof
 

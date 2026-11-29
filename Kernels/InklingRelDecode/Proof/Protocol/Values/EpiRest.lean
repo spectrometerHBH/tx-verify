@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Epilogue.Export.Visit
 import Kernels.InklingRelDecode.Proof.Common.Export.StoreAddress
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.GlobalInject
 import Kernels.InklingRelDecode.Proof.Lib.StoreInject
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Lib.Geometry
 
 @[expose] public section

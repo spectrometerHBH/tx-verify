@@ -4,9 +4,9 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Safe
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.SafePtc
-public import Kernels.InklingRelDecode.Proof.Iface.EntryEnv
+public import Kernels.InklingRelDecode.Proof.Iface.Contracts
 
-@[expose] public section
+public section
 
 /-! # The tags the softmax entry takes over from the prologue
 

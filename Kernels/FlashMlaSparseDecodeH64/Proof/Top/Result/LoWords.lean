@@ -2,7 +2,23 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.ScoreWord
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.SegEvent
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Reads
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.QueryTile
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaResults
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.ResultFloat
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Inputs
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.Base
+public import Lemmas.Tcgen05.TcFence
+import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.ScoreWord
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Closed
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.LoBefore
@@ -11,7 +27,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.SldArm
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemLoad
 import Lemmas.Order.OrderWaits
 
-@[expose] public section
+public section
 
 /-! # The low words at a peer store
 

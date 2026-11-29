@@ -2,8 +2,11 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Life.Exit
-public import Kernels.InklingRelDecode.Proof.Iface.BaseRead
+public import Kernels.InklingRelDecode.Proof.Common.Follow
+public import Kernels.InklingRelDecode.Proof.Protocol.Life.Def
+public import Lemmas.Kernel.SharedEnabled
+import Kernels.InklingRelDecode.Proof.Protocol.Life.Exit
+public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.InitFirst
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.AsyncDone
 import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
@@ -13,7 +16,7 @@ import Kernels.InklingRelDecode.Proof.Mma.Export.FinalCount
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 import Lemmas.Kernel.SharedLifetime
 
-@[expose] public section
+public section
 
 /-! # An MMA finishes before its CTA exits
 

@@ -237,7 +237,6 @@ theorem succ_q {d : D} {e : Event} {c : Epilogue.D} (hq : d.site = .q0 ∨ d.sit
              split at hc <;> simp only [Option.some.injEq, reduceCtorEq] at hc
              subst hc; rfl)
 
-set_option maxHeartbeats 4000000 in
 /-- **A scheduler step keeps the reference values.** -/
 theorem lfits_sched {d d' : D} {e : Event} {ns nv nc : Nat} (hs : d.site.sched = true)
     (hF : LFits p L g d ns nv nc) (hE : LExpect p L g d ns nc e) (hev : Ev p L g w d e)
@@ -344,7 +343,6 @@ theorem lfits_blk {d d' : D} {e : Event} {ns nv nc : Nat} (hb : d.site.blk = tru
   · rw [h2]; exact r1
   · rw [h4, h6]; exact roundsB_step h3 h2 r2
 
-set_option maxHeartbeats 4000000 in
 /-- **The reference values after the end of a block**: in the next block, or at the start of the
 second pass with all the tile's packets. -/
 theorem lfits_after {d d' : D} {ns nv nc : Nat} (hb : d.site.blk = true) (h0 : pktSh d.site = 0)
@@ -379,7 +377,6 @@ theorem lfits_after {d d' : D} {ns nv nc : Nat} (hb : d.site.blk = true) (h0 : p
       refine ⟨f1, ?_, by unfold SuRef; rw [a2]; exact f3, by rw [a2]; exact a3⟩
       simpa only [toE, Site.epi, a1] using hP2
 
-set_option maxHeartbeats 4000000 in
 /-- **The end of a block keeps the reference values.** -/
 theorem lfits_end {d d' : D} {e : Event} {ns nv nc : Nat} (hb : d.site.blk = true)
     (hx : d.site.blkEnd = true) (hF : LFits p L g d ns nv nc) (hev : Ev p L g w d e)
@@ -497,7 +494,6 @@ theorem succ_tiles {d d' : D} {e : Event} (hs : d.site = .tiles false)
           simp_all [tilesE, Epilogue.tilesD, toE, Site.epi, scAt, drain0, chosen]
       · simp [h32] at hn
 
-set_option maxHeartbeats 4000000 in
 /-- **The first pass's choice of a tile keeps the reference values.** -/
 theorem lfits_tiles {d d' : D} {e : Event} {ns nv nc : Nat} (hs : d.site = .tiles false)
     (hF : LFits p L g d ns nv nc) (hE : LExpect p L g d ns nc e)
@@ -535,7 +531,6 @@ theorem lfits_tiles {d d' : D} {e : Event} {ns nv nc : Nat} (hs : d.site = .tile
     refine ⟨false, by omega, ?_, fun h => absurd h (by decide), fun _ => rfl⟩
     rw [hsc, ← h1]; exact hT
 
-set_option maxHeartbeats 4000000 in
 /-- **The second pass's last shuffle leads to the drain** with the reference values of the
 output warp's return. -/
 theorem lfits_tiles2 {d d' : D} {e : Event} {ns nv nc : Nat} (hs : d.site = .tiles true)
@@ -599,7 +594,6 @@ theorem setup_r28 {v1 v2 : V} (hco : v1.co.row = v2.co.row) (hu : v1.ukw = v2.uk
 theorem setup_r31 (v : V) : (setup p L g v).r31 = addi (setup p L g v).r28 (-1) := by
   simp only [setup]
 
-set_option maxHeartbeats 4000000 in
 /-- **The used-K read starts the first block** with the picked tile's block word. -/
 theorem lfits_uk {d d' : D} {e : Event} {ns nv nc : Nat} (hs : d.site = .uk)
     (hF : LFits p L g d ns nv nc) (hE : LExpect p L g d ns nc e) (hev : Ev p L g w d e)
@@ -658,7 +652,6 @@ theorem lfits_uk {d d' : D} {e : Event} {ns nv nc : Nat} (hs : d.site = .uk)
   · rw [p2]; exact setup_r31 _
   · rw [p4, p5]; simp only [RoundsB, bc, p2, p3]
 
-set_option maxHeartbeats 4000000 in
 /-- **The `setmaxnreg` leads to the scan's first round** with the output warp's first values. -/
 theorem lfits_setmax {d d' : D} {e : Event} {ns nv nc : Nat} (hs : d.site = .setmax)
     (hF : LFits p L g d ns nv nc) (hev : Ev p L g w d e)

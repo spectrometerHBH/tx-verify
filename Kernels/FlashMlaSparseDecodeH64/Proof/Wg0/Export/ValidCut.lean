@@ -8,7 +8,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MustSeen
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 
-@[expose] public section
+public section
 
 /-! # The arrival that closes a block keeps warpgroup 0's trace valid
 

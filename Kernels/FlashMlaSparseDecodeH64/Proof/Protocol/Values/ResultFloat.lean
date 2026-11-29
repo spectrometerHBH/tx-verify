@@ -2,7 +2,18 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaSum
+public import Core.Data.AsyncTypes
+public import Core.Data.Types
+public import Core.Data.Value
+public import Core.Tc.TcMmaResultLayout
+public import Core.Tc.TcMmaValue
+public import Core.Thread.Local
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.RescaleStep
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaResults
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaSum
 import Lemmas.Tcgen05.ValuesByTcOrder
 
 @[expose] public section

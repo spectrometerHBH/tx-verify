@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.Succ
-public import Kernels.InklingRelDecode.Proof.Lib.RulesFrame
+public import Kernels.InklingRelDecode.Proof.Lib.Havoc
 public import Kernels.InklingRelDecode.Proof.Lib.Segments
 public import Lemmas.Flow.RegionTable
 import Mathlib.Tactic.FinCases

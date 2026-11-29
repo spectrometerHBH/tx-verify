@@ -1,9 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Values
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Stage
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Values
 
-@[expose] public section
+public section
 
 /-! # The cells of the accumulator ring
 

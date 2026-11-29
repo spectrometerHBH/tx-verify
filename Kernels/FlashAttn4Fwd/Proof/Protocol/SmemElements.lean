@@ -9,6 +9,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Async
 public import Lemmas.Tcgen05.MmaBytePair
 public import Lemmas.Tcgen05.MmaReadSources
 public import Lemmas.Tensor.LoadWritten
+import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotBox
 
 @[expose] public section
 

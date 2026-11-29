@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsTab
 import Kernels.InklingRelDecode.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The bias words' table is consistent with the code
 

@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionEvents
 
-@[expose] public section
+public section
 
 /-! # The correction warps' registers at their poll sites
 

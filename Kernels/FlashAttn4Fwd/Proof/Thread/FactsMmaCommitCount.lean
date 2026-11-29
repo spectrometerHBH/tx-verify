@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaCommit
 
-@[expose] public section
+public section
 
 /-! # The counts of the MMA warp's commits
 

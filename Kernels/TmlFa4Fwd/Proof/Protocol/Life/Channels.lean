@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Life.Def
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.Mbar
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Mbar
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Mbar
@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Life.Use
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Mbar
 import Lemmas.Kernel.SharedLifetime
 
-@[expose] public section
+public section
 
 /-! # The channels' asynchronous uses end before their CTA's exit
 

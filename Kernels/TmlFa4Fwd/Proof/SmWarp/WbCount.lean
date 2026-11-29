@@ -177,7 +177,6 @@ private theorem wb_step {d d' : Softmax.D} {nn : Cls → Nat} {n : Nat}
           cases d.site <;> simp [wbOk]
         simp [h1, h2, hm', hI]
 
-set_option maxHeartbeats 1000000 in
 /-- **A softmax lane's warp barriers** at every state. -/
 theorem wb_count (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) (hg : g < L.threads) :

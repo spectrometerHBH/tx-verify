@@ -2,9 +2,10 @@
 module
 
 public import Kernels.RowSum.Proof.Interface
-public import Lemmas.Flow.RunInv
+import Lemmas.Flow.RunInv
+import Lemmas.Flow.Scalars
 
-@[expose] public section
+public section
 
 /-! # `row_sum`: the thread facts of an execution
 
@@ -46,7 +47,6 @@ theorem runFacts_init :
   · exact ⟨fun _ => rfl, fun h => by simp at h, fun _ => by simp [accV]⟩
   · exact ⟨fun _ => rfl, fun h => by simp at h, fun _ => by simp [accV]⟩
 
-set_option maxHeartbeats 4000000 in
 /-- Every event fired at a state keeps the run invariant at its successor. -/
 theorem runFacts_step (hpre : Pre L A B M K x mem0) {d d' : ThreadD} {pre : List Event}
     {e : Event} {t : TState} {ins : Instr} {o : Option TState}

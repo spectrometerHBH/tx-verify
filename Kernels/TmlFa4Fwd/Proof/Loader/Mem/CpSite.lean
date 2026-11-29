@@ -37,7 +37,6 @@ theorem sz_le (c : Bool) : (truncBits 32 (Epilogue.sel c (i32 16) (i32 0))).toNa
 set_option hygiene false in
 /-- The theorem of one row copy. -/
 macro "cp_site " n:ident per:term:max b:term:max i:num c:num : command => `(
-set_option maxHeartbeats 4000000 in
 theorem $n (hp : Pre p L m) {v : V} {kk : Fin 2} (hA : AOk v) {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} (h : (code p L g w ent).AtD ⟨.cp $per $b $i $c, v, kk⟩ t)
     (hc : kernel.code[(Site.cp $per $b $i $c).pc]? = some ins)

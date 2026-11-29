@@ -4,9 +4,9 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Time
 public import Kernels.InklingRelDecode.Proof.Softmax.TcCount
 public import Kernels.InklingRelDecode.Proof.Softmax.ScratchIteration
-public import Kernels.InklingRelDecode.Proof.Lib.TcVec
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX PTX.Flow Control
 

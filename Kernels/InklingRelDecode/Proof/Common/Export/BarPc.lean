@@ -6,15 +6,16 @@ public import Kernels.InklingRelDecode.Spec
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Lib.BarSchedule
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Kernels.InklingRelDecode.Proof.Lib.Rounds
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 import Kernels.InklingRelDecode.Proof.Common.BarPc
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
-import Kernels.InklingRelDecode.Proof.Lib.BarZero
+import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 import Lemmas.Flow.NotBulk
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Export
 open PTX PTX.Flow PTX.Frame
 

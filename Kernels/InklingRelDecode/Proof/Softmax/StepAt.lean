@@ -3,17 +3,17 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Arrive
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Entry
-public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Broadcast
+import Kernels.InklingRelDecode.Proof.Softmax.Steps.Broadcast
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Butterfly
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.First
-public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Linear
-public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Poll
-public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Publish
-public import Kernels.InklingRelDecode.Proof.Softmax.Steps.RescaleBranch
-public import Kernels.InklingRelDecode.Proof.Softmax.Steps.RescaleWord
-public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Tiles
+import Kernels.InklingRelDecode.Proof.Softmax.Steps.Linear
+import Kernels.InklingRelDecode.Proof.Softmax.Steps.Poll
+import Kernels.InklingRelDecode.Proof.Softmax.Steps.Publish
+import Kernels.InklingRelDecode.Proof.Softmax.Steps.RescaleBranch
+import Kernels.InklingRelDecode.Proof.Softmax.Steps.RescaleWord
+import Kernels.InklingRelDecode.Proof.Softmax.Steps.Tiles
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 

@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.Global
 public import Lemmas.Protocol.RegionOrder
 
-@[expose] public section
+public section
 
 /-! # The read-only global memory and local memory
 

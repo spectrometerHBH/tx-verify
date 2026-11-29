@@ -2,10 +2,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Lib.KvFoot
-public import Kernels.InklingRelDecode.Proof.Lib.B128
+public import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 public import Kernels.InklingRelDecode.Proof.Lib.MmaIssue
 
-@[expose] public section
+public section
 
 /-! # Where the copy of a block lands against where an MMA reads
 

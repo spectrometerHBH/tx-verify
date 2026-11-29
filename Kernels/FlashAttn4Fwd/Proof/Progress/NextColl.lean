@@ -1,11 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressNext
+public import Kernels.FlashAttn4Fwd.Proof.Thread.Machine
+public import Lemmas.Kernel.Frame
 public import Kernels.FlashAttn4Fwd.Proof.Progress.NextFire
 public import Lemmas.Step.BarArrival
 public import Lemmas.Step.RegIssue
 
-@[expose] public section
+public section
 
 /-! # Progress at a named barrier, a register request or a paired Tensor Memory operation
 

@@ -54,7 +54,6 @@ theorem site_ok (d : D) : ∃ ins, kernel.code[d.site.pc]? = some ins ∧ ins.op
   · exact ⟨_, Flow.code_setMaxReg_0, rfl, rfl⟩
   · exact ⟨_, Flow.code_exit_0, rfl, rfl⟩
 
-set_option maxHeartbeats 4000000 in
 /-- Lowering the register count, then the role tests to the exit. -/
 theorem step_setMaxReg (hpre : Pre P L mem0) (hs : d.site = .setMaxReg)
     (h : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)

@@ -1,10 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticCommit
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticCommit
+import Lemmas.Flow.NotBulk
 import Lemmas.Flow.CommitHit
 
-@[expose] public section
+public section
 
 /-! # A commit notifies the mbarrier it names
 

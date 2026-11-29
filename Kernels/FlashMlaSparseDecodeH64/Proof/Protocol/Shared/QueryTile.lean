@@ -18,7 +18,7 @@ import Lemmas.Tcgen05.MmaObservedReads
 import Lemmas.Flow.NthEv
 import Lemmas.Protocol.UnitHandoff
 
-@[expose] public section
+public section
 
 /-! # The query tile: the tensor loads of the MMA lane are finished at its `qTma` poll
 

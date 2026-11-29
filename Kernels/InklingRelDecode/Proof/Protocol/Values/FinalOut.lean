@@ -2,11 +2,13 @@
 -- domain: valid-rows
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Values.PvClosed
+public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdoReal
+public import Kernels.InklingRelDecode.Proof.Protocol.Values.PvWords
+import Kernels.InklingRelDecode.Proof.Protocol.Values.PvClosed
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdeReal
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 
-@[expose] public section
+public section
 
 /-! # The epilogue's load returns the accumulator of the fold
 

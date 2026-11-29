@@ -8,7 +8,8 @@ import Kernels.InklingRelDecode.Proof.Common.FollowControl
 import Kernels.InklingRelDecode.Proof.Common.Where
 import Kernels.InklingRelDecode.Gen.StepLoader
 import Kernels.InklingRelDecode.Gen.StepMma
-import Kernels.InklingRelDecode.Proof.Lib.CountLoad
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Export
 open PTX PTX.Flow PTX.Proof

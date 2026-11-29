@@ -7,14 +7,15 @@ public import Lemmas.Flow.Polls
 public import Lemmas.Flow.NotTensor
 public import Lemmas.Flow.NotCommit
 public import Lemmas.Kernel.Progress.NextEv
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaWon
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.EvKind
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.LocCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CommitSites
 import Lemmas.Tensor.LoadBox
 import Lemmas.Tensor.LoadBoxOnto
 
-@[expose] public section
+public section
 
 /-! # The MMA lane's counts on the query's objects
 
@@ -29,7 +30,7 @@ code from the arrival on (pc 1929) that exits has committed to `bar_q_utccp`
 `dequantReady s` (`mma_svArr`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof PTX.Flow MbarRow RoleView
 
 noncomputable section
 

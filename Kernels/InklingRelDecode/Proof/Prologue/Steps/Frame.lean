@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Advance
-public import Kernels.InklingRelDecode.Proof.Lib.ControlSpan
+public import Kernels.InklingRelDecode.Proof.Lib.Havoc
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control

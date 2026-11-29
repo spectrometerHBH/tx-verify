@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.StoreSafe
 import Lemmas.Kernel.NoUbFollowedSites
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # No event of the output warp is undefined behaviour
 
@@ -34,7 +34,6 @@ set_option maxRecDepth 100000
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
-set_option maxHeartbeats 4000000 in
 /-- **The first pass's tile count step does not die** on the reference tile count: the scan
 ended at a group of the batch (`Fits`), so it picked a request of the batch (`picked_of_pre`),
 and the chosen request's coordinate divisions have rules (`chosen_divOk`). -/
@@ -72,7 +71,6 @@ theorem tiles_next (hp : Pre p L m) (hg : g < L.threads) {d : D} {ns nv : Nat} {
   simp only [h1, h2, ↓reduceIte] at hn
   simp at hn
 
-set_option maxHeartbeats 4000000 in
 /-- **The role machine dies only at the exit** on an event of its shape that is no undefined
 behaviour and returns what the reference says (the reads rebuild; the tile count is the
 reference one, `tiles_next`). -/
@@ -119,7 +117,6 @@ theorem next_none (hp : Pre p L m) (hg : g < L.threads) {d : D} {ns nv : Nat} {e
        repeat' split at hn
        all_goals simp_all)
 
-set_option maxHeartbeats 4000000 in
 /-- **No event of a lane of warp 13 is undefined behaviour.** -/
 theorem noUb (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) {g : Nat}
     (hg : g < L.threads) (hw : Prologue.warpIndex L g = 13) {k : Nat} {e : Event}

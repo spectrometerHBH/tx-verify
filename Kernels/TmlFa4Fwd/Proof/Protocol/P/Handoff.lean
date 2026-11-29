@@ -1,12 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Protocol.P.Reach
+public import Lemmas.Flow.NotCommit
+public import Kernels.TmlFa4Fwd.Proof.Protocol.P.Obj
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Credit.Handoff
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.P.Reach
 public import Lemmas.Protocol.UnitHandoff
 import Lemmas.Protocol.UnitItems
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The P and S-full hand-offs
 

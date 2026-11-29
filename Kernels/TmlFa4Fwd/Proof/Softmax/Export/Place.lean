@@ -1,9 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.BiasPoll
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Lag
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StageBar
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Count
+public import Kernels.TmlFa4Fwd.Proof.SmWarp.Fits
+public import Kernels.TmlFa4Fwd.Proof.Progress.Time
+public import Kernels.TmlFa4Fwd.Proof.Common.Inj
+public import Kernels.TmlFa4Fwd.Proof.Epilogue.Ideal
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.BiasPoll
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Order
-public import Kernels.TmlFa4Fwd.Proof.SmWarp.Open
+import Kernels.TmlFa4Fwd.Proof.SmWarp.Open
 import Kernels.TmlFa4Fwd.Proof.Common.View
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Select
 import Kernels.TmlFa4Fwd.Proof.Lib.NoPicked

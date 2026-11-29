@@ -2,11 +2,13 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.KV.LoaderDue
-public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.Publication
+public import Kernels.InklingRelDecode.Proof.Common.Export.Publication
+import Kernels.InklingRelDecode.Proof.Protocol.Mbar.Publication
 import Kernels.InklingRelDecode.Proof.Prologue.Export.Packet
 import Kernels.InklingRelDecode.Proof.Protocol.Warp.Leader
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX PTX.Flow PTX.Sched PTX.MbarRing
 

@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumRd
 public import Lemmas.Flow.OutKinds
 
-@[expose] public section
+public section
 
 /-! # Lemmas of the strict conditions of the generated runs
 

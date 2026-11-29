@@ -1,9 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Loader.Export.MbarSite
+import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 public import Kernels.TmlFa4Fwd.Assumptions
-public import Kernels.TmlFa4Fwd.Proof.Common.Frame
-public import Kernels.TmlFa4Fwd.Proof.LdWarp.Open
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Common.Frame
+import Kernels.TmlFa4Fwd.Proof.LdWarp.Open
 public import Lemmas.Flow.PollSynced
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Position
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Pos
@@ -11,14 +14,15 @@ import Kernels.TmlFa4Fwd.Proof.LdWarp.Src
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.Lib.EvPc
 import Kernels.TmlFa4Fwd.Proof.Loader.Export.TimeLag
-import Kernels.TmlFa4Fwd.Proof.Lib.ElectOrd
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.Coll
+import Lemmas.Order.ElectOrdinal
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.SiteUse
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Sites
 import Lemmas.Flow.PollMeet
 import Lemmas.Flow.PollRounds
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Two lanes of a loader warp polling at one position
 
@@ -179,10 +183,10 @@ theorem ld_poll_same (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all 
     have hc2 := count hσ' .shfl
     simp only [cls] at hc1 hc2
     rcases Nat.lt_trichotomy (n (.load .commit)) (n' (.load .commit)) with hlt | heq | hlt
-    · refine .inr (.inl (meet_shfl hX (elect_ord hX) hs he rfl hc1 (by rw [hc2]; omega) hl2
+    · refine .inr (.inl (meet_shfl hX (elect_ordinal hX) hs he rfl hc1 (by rw [hc2]; omega) hl2
         (slot_no_exit hp hX (Frame.lt_of_get hX he) hw hσ hP hns hl1)))
     · left; rw [hl, hl', heq, hobj]
-    · refine .inr (.inr (meet_shfl hX (elect_ord hX) (SameWarp.symm hs) he' rfl hc2
+    · refine .inr (.inr (meet_shfl hX (elect_ordinal hX) (SameWarp.symm hs) he' rfl hc2
         (by rw [hc1]; omega) hl1
         (slot_no_exit hp hX (Frame.lt_of_get hX he') (hwe ▸ hw) hσ' hP' hns' hl2)))
   · rcases hl' with ⟨per', v', hsl', -⟩ | ⟨j', hsl', hl'⟩ | ⟨-, hn2', -⟩

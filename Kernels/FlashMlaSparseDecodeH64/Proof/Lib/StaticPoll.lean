@@ -1,25 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Assumptions
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Sites
 public import Kernels.FlashMlaSparseDecodeH64.Spec
-public import Lemmas.Clc.ClcExecution
-public import Lemmas.Execution.ShapeExecution
-public import Lemmas.Flow.CommitTarget
-public import Lemmas.Flow.NotBulk
-public import Lemmas.Flow.NotClc
-public import Lemmas.Flow.NotCommit
-public import Lemmas.Flow.NotMatrix
-public import Lemmas.Flow.OpPcsFast
-public import Lemmas.Flow.StoreValid
-public import Lemmas.Flow.WaitLoopPcs
-public import Lemmas.Flow.WarpUniform
-public import Lemmas.Kernel.Frame
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticSpinA
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticSpinB
+import Kernels.FlashMlaSparseDecodeH64.Flow.Sites
+import Lemmas.Flow.NotBulk
+import Lemmas.Execution.ShapeExecution
+import Lemmas.Flow.OpPcsFast
+import Lemmas.Flow.WaitLoopPcs
+import Lemmas.Flow.WarpUniform
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticChecks
 
-@[expose] public section
+public section
 
 /-! # The classes of `Unsafe` the decoded code excludes: guards and polls
 

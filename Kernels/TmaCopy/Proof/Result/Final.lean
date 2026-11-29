@@ -1,11 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmaCopy.Proof.Values
-public import Lemmas.Kernel.Memory
-public import Lemmas.Clc.ClcExecution
+public import Kernels.TmaCopy.Proof.Contracts
+import Kernels.TmaCopy.Proof.Protocol.Events
+import Kernels.TmaCopy.Proof.Protocol.Mbar
+import Kernels.TmaCopy.Proof.Values
+import Lemmas.Kernel.Memory
+import Lemmas.Clc.ClcExecution
 
-@[expose] public section
+public section
 
 /-! # The output of a complete execution
 
@@ -18,20 +21,20 @@ touches global memory outside `B` (`IsFinal.unwritten`): `Post` holds (`result`)
 namespace PTX.Kernels.TmaCopy.Proof
 open PTX PTX.Proof AsyncCopy
 noncomputable section
-variable {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0} {X : Execution}
+variable {P : SitePcs} {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0} {X : Execution}
 
 theorem idx_tail {α : Type} (p t : List α) (w : α) (n k : Nat) :
     (p ++ List.replicate n w ++ t)[p.length + n + k]? = t[k]? := by
   rw [List.getElem?_append_right (by simp)]; simp
 
 section
-variable (hpre : Pre L A B x mem0) (ht : ThreadFacts L A B X) (hX : Consistent L kernel [] mem0 X)
+variable (hpre : Pre L A B x mem0) (ht : ThreadFacts P L A B X) (hX : Consistent L kernel [] mem0 X)
 include hpre ht hX
 
 /-- **In a complete execution, thread 0 copied, polled, read and wrote `B` once, then exited.** -/
 theorem complete_trace (hc : Complete L X) :
-    ∃ n cs, X.tr 0 = issue A L.sharedBase ++ List.replicate n (waitE L.sharedBase false) ++
-      [waitE L.sharedBase true, rdE L.sharedBase cs, wrE B x, exE] := by
+    ∃ n cs, X.tr 0 = issue P A L.sharedBase ++ List.replicate n (waitE P L.sharedBase false) ++
+      [waitE P L.sharedBase true, rdE P L.sharedBase cs, wrE P B x, exE P] := by
   have h0 := threads_pos hpre
   obtain ⟨pc, hlast⟩ : ∃ pc, (X.tr 0).getLast? = some ⟨pc, .exit⟩ := by
     rcases hc.1 0 h0 with ⟨-, req, ho⟩ | h
@@ -42,29 +45,29 @@ theorem complete_trace (hc : Complete L X) :
     change (X.tr 0)[(X.tr 0).length - 1]? = _
     rw [← List.getLast?_eq_getElem?, hlast]
   have hk := get_lt hget
-  rcases state_cases ht hX hget with ⟨s, hσ⟩ | hσ
+  rcases ht.state_cases hget with ⟨s, hσ⟩ | hσ
   · have hev := ht.event h0 hget hσ
     have hJ := ht.along h0 hk.le hσ
     cases s with
     | exit =>
       rcases hJ with ⟨hne, -⟩ | ⟨-, n, cs, v, hp, hv, hb⟩
       · exact absurd rfl hne
-      have htr : X.tr 0 = issue A L.sharedBase ++ List.replicate n (waitE L.sharedBase false) ++
-          [waitE L.sharedBase true, rdE L.sharedBase cs, wrE B v, exE] := by
+      have htr : X.tr 0 = issue P A L.sharedBase ++ List.replicate n (waitE P L.sharedBase false) ++
+          [waitE P L.sharedBase true, rdE P L.sharedBase cs, wrE P B v, exE P] := by
         have h1 := List.take_append_getLast (X.tr 0) (List.ne_nil_of_length_pos (by omega))
         rw [List.getLast_eq_getElem] at h1
         rw [← h1, List.take_eq_take_iff.mpr rfl, hp]
-        have : (X.tr 0)[(X.tr 0).length - 1] = exE := by
+        have : (X.tr 0)[(X.tr 0).length - 1] = exE P := by
           have := hget
           change (X.tr 0)[(X.tr 0).length - 1]? = _ at this
           rw [List.getElem?_eq_getElem (by omega)] at this
           rw [Option.some.inj this]
           exact hev
         simp [this]
-      have hrd : X.get (0, 4 + n + 1) = some (rdE L.sharedBase cs) := by
+      have hrd : X.get (0, 4 + n + 1) = some (rdE P L.sharedBase cs) := by
         show (X.tr 0)[4 + n + 1]? = _
-        rw [htr]; exact idx_tail (issue A L.sharedBase) _ _ n 1
-      have hcs := read_bytes hpre ht hX ⟨Flow.load_0, hrd⟩
+        rw [htr]; exact idx_tail (issue P A L.sharedBase) _ _ n 1
+      have hcs := read_bytes hpre ht hX ⟨P.load, hrd⟩
       rw [hcs, rebuild_scalar (by have := hpre.atom.1; omega) (hpre.atom.2 0 (by decide))] at hv
       cases hv
       exact ⟨n, cs, htr⟩
@@ -78,8 +81,8 @@ theorem complete_trace (hc : Complete L X) :
 omit hpre in
 /-- The only write of `B`. -/
 theorem gB_unique {n : Nat} {cs : List (Option Byte)}
-    (hX0 : X.tr 0 = issue A L.sharedBase ++ List.replicate n (waitE L.sharedBase false) ++
-      [waitE L.sharedBase true, rdE L.sharedBase cs, wrE B x, exE])
+    (hX0 : X.tr 0 = issue P A L.sharedBase ++ List.replicate n (waitE P L.sharedBase false) ++
+      [waitE P L.sharedBase true, rdE P L.sharedBase cs, wrE P B x, exE P])
     {w : EvId} {bs' : List Byte} (hw : X.Writes w { loc := gB B, size := 4 } bs') :
     w = (0, 4 + n + 2) := by
   have h0 := (writes_cases ht hX hw).1
@@ -97,7 +100,7 @@ theorem gB_unique {n : Nat} {cs : List (Option Byte)}
     · simp [waitE] at hm
   · rw [List.getElem?_append_right (by simp [issue]; omega)] at hj
     simp only [List.length_append, List.length_replicate] at hj
-    have hpre4 : (issue A L.sharedBase).length = 4 := rfl
+    have hpre4 : (issue P A L.sharedBase).length = 4 := rfl
     rw [hpre4] at hj
     obtain ⟨k, rfl⟩ : ∃ k, j = 4 + n + k := ⟨j - (4 + n), by omega⟩
     rw [show 4 + n + k - (4 + n) = k by omega] at hj
@@ -111,9 +114,9 @@ theorem result (hc : Complete L X) {m : FinalMem} (hfin : IsFinal L mem0 X m) :
   obtain ⟨n, cs, hX0⟩ := complete_trace hpre ht hX hc
   have hat := hpre.atom
   have hw : X.Writes (0, 4 + n + 2) { loc := gB B, size := 4 } x.toBytes := by
-    refine ⟨Flow.store_0, ?_⟩
+    refine ⟨P.store, ?_⟩
     show (X.tr 0)[4 + n + 2]? = _
-    rw [hX0]; exact idx_tail (issue A L.sharedBase) _ _ n 2
+    rw [hX0]; exact idx_tail (issue P A L.sharedBase) _ _ n 2
   split_ifs with hl
   · obtain ⟨h1, h2, h3⟩ := hl
     have hcov : Acc.Covers { loc := gB B, size := 4 } l := by

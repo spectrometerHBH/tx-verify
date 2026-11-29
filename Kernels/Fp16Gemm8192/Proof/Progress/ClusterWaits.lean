@@ -1,9 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Progress.ClusterStage
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
+import Kernels.Fp16Gemm8192.Proof.Progress.ClusterStage
 
-@[expose] public section
+public section
 
 /-! # Progress at the cluster barrier
 

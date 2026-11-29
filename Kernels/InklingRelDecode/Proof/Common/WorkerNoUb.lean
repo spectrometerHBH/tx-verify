@@ -14,7 +14,7 @@ import Kernels.InklingRelDecode.Proof.Mma.Export.Broadcast
 import Lemmas.Flow.StrictLift
 import Lemmas.Flow.AllocTmpl
 
-@[expose] public section
+public section
 
 /-! # No undefined behaviour in a worker lane
 

@@ -10,8 +10,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.TokenValid
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Region
 import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Wg0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Store
-import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.ValidByte
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IdxEvent
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TraceHelpers
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.VmBlk
 import Lemmas.Order.ReadLast
 import Lemmas.Protocol.UnitHandoff

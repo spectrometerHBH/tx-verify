@@ -3,9 +3,9 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.QEntry
-public import Kernels.InklingRelDecode.Proof.Lib.MoveStep
+public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 
-@[expose] public section
+public section
 
 /-! # The strict moves and packs of the query halves -/
 

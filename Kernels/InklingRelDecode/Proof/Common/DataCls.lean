@@ -14,7 +14,7 @@ import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 import Kernels.InklingRelDecode.Proof.Common.TcCount
 import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 
-@[expose] public section
+public section
 
 /-! # The collectives a data lane has made, against its script
 

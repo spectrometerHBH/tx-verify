@@ -13,7 +13,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Objs
 import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 
 /-! # The predecessor of a warpgroup-2 state
 

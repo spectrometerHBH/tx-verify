@@ -7,7 +7,8 @@ public import Core.Data.Types
 public import Core.Data.Value
 public import Kernels.TmlFa4Fwd.Assumptions
 public import Kernels.TmlFa4Fwd.Proof.Common.Roles
-public import Kernels.TmlFa4Fwd.Proof.Correction.Machine
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Machine
 public import Kernels.TmlFa4Fwd.Proof.Correction.Shape
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Machine
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Shape
@@ -63,7 +64,6 @@ theorem epi_noacc {d : Epilogue.D} {pc : Nat} {k : Kind} (hk : IsAcc k)
     _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ <;>
     simp_all [Epilogue.isStore, IsAcc]
 
-set_option maxHeartbeats 4000000 in
 theorem ld_noacc {w : Nat} {d : Loader.D} {pc : Nat} {k : Kind} (hk : IsAcc k)
     (hev : Loader.Ev p L g w d ⟨pc, k⟩) : False := by
   obtain ⟨s, rest⟩ := d
@@ -89,7 +89,6 @@ theorem start_noacc {s : Startup.D} {n : Cls → Nat} (hJ : JR p L g (.inl s, n)
     | (rcases hev with ⟨_, _, -, hk'⟩ | ⟨_, hk'⟩ <;> subst hk' <;> exact hk)
     | (rcases hev with ⟨_, _, hk'⟩ | ⟨_, hk'⟩ <;> subst hk' <;> exact hk)
 
-set_option maxHeartbeats 8000000 in
 /-- A softmax access is fired at a Tensor Memory site. -/
 theorem soft_acc {d : Softmax.D} {pc : Nat} {k : Kind} (hk : IsAcc k)
     (hev : Softmax.Ev p L g d ⟨pc, k⟩) : d.site.isTc = true := by
@@ -104,7 +103,6 @@ theorem soft_acc {d : Softmax.D} {pc : Nat} {k : Kind} (hk : IsAcc k)
   all_goals (try subst_vars)
   all_goals simp_all [IsAcc, Softmax.rdOrUb, Softmax.tcLdOrUb]
 
-set_option maxHeartbeats 8000000 in
 /-- A correction access is fired at a Tensor Memory site. -/
 theorem corr_acc {d : Correction.D} {pc : Nat} {k : Kind} (hk : IsAcc k)
     (hev : Correction.Ev p L g d ⟨pc, k⟩) : d.site.isTc = true := by
@@ -129,7 +127,6 @@ theorem bar2_pos {h j f pc : Nat} {cnt : Option Nat} {mode : BarMode} (hjf : j <
     exact List.mem_of_getElem? hj'
   exact List.countP_pos_iff (p := Execution.isBarId 2) |>.mpr ⟨_, hmem, rfl⟩
 
-set_option maxHeartbeats 8000000 in
 /-- **Every Tensor Memory access follows a barrier-2 event of its lane.** -/
 theorem acc_bar2 (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) {f pc : Nat} {k : Kind}

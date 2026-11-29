@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.Machine
 public import Lemmas.Flow.TmplOkSync
 public import Lemmas.Flow.TmplOkOff
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's sites are not undefined behaviour
 
@@ -39,7 +39,6 @@ theorem ev_ok (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState} {i
     eventTmpl asms L g t ins.op ≠ .ub f :=
   not_ub_of_fires (fun f hf => hn f (site_event hpre hg h hc hf)) f
 
-set_option maxHeartbeats 1000000 in
 /-- **No site of the MMA warp has an undefined-behaviour template**, at a state whose carried
 address has a bit pattern at the deallocation (`BaseOk`). -/
 theorem tmpl_ok (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState} {ins : Instr}

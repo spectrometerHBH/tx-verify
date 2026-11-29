@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Lib.MmaBits
 import Lemmas.Flow.Footprint
 import Lemmas.Flow.Step.SiteCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow PTX.Proof
 

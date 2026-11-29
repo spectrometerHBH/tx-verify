@@ -4,8 +4,8 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.RoundBar
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
-public import Kernels.InklingRelDecode.Proof.Lib.ShuffleRounds
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
+public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 import Kernels.InklingRelDecode.Proof.Softmax.ShuffleCount
 import Kernels.InklingRelDecode.Proof.Common.ShuffleOrdinal
 import Kernels.InklingRelDecode.Proof.Common.SoftSite
@@ -13,7 +13,7 @@ import Kernels.InklingRelDecode.Proof.Common.SoftFixed
 import Kernels.InklingRelDecode.Proof.Common.Where
 import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX PTX.Flow
 

@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.TcMmaSourcesA
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.OAcc
 public import Lemmas.Tcgen05.TcMmaIdealEval
 
-@[expose] public section
+public section
 
 /-! # The accumulator sources of the MMAs
 

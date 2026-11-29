@@ -90,7 +90,6 @@ theorem soft_nb_range (h : g % L.block / 32 < 8) :
     3 ≤ (Softmax.nbW L g).toNat ∧ (Softmax.nbW L g).toNat ≤ 10 :=
   soft_nbW_range _ h
 
-set_option maxHeartbeats 4000000 in
 /-- **A correction event is a barrier event exactly when it is of one of the role's barrier
 classes**, and of one only. -/
 theorem corr_bar_ind {d : Correction.D} {e : Event} (hev : Correction.Ev p L g d e) :
@@ -117,7 +116,6 @@ theorem corr_bar_ind {d : Correction.D} {e : Event} (hev : Correction.Ev p L g d
   all_goals subst_vars
   all_goals simp [ind, Mma.cls, Correction.cls, Correction.nbOf, e4, e5]
 
-set_option maxHeartbeats 4000000 in
 /-- **A softmax event is a barrier event exactly when it is of one of the role's barrier
 classes**, and of one only. -/
 theorem soft_bar_ind (hw : g % L.block / 32 < 8) {d : Softmax.D} {e : Event}
@@ -172,7 +170,6 @@ theorem jr_start_site {s : Startup.D} {n : Cls → Nat} (hJ : JR p L g (.inl s, 
     split_ifs at hJ <;>
       simp [Mma.Ref, Epilogue.Ref, LdWarp.Ref, CorrWarp.Ref, StartAt] at hJ
 
-set_option maxHeartbeats 8000000 in
 /-- **Every state of a lane keeps its barrier counts** (`BarT`). -/
 theorem bar_count (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) (hg : g < L.threads) :

@@ -1,10 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.NoBarArrive
-public import Kernels.TcGemm.Proof.MemoryFacts
+public import Kernels.TcGemm.Proof.Protocol.Wit
+public import Lemmas.Kernel.Obligation
 public import Lemmas.Kernel.Next
-public import Lemmas.Kernel.MbarBulk
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Protocol.Memory
+import Kernels.TcGemm.Proof.Protocol.Sync
+import Kernels.TcGemm.Proof.Protocol.Tmem
+import Kernels.TcGemm.Proof.Protocol.Mma
+import Kernels.TcGemm.Proof.Protocol.Mbar
+import Kernels.TcGemm.Proof.Protocol.Intents
+import Kernels.TcGemm.Proof.Values
+import Kernels.TcGemm.Proof.NoBarArrive
+import Kernels.TcGemm.Proof.MemoryFacts
+import Lemmas.Kernel.MbarBulk
 
 @[expose] public section
 

@@ -281,6 +281,10 @@ macro_rules
         site_norm
         exact PTX.Kernels.FlashKdaFwd.Proof.Thread.Local.onWord64 $hl))
 
+/-- The 21 load sites of the offsets array. -/
+def offsetLoads : List Nat :=
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+
 end
 
 end PTX.Kernels.FlashKdaFwd.Proof.Thread

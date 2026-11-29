@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrValues
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrCross
 
-@[expose] public section
+public section
 
 /-! # The correction warps' staging writes and their staged arrivals
 

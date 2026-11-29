@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Loader.Ledger
-public import Kernels.InklingRelDecode.Proof.Lib.CollectiveAt
+public import Kernels.InklingRelDecode.Proof.Lib.BarSync
 public import Lemmas.Flow.PollRounds
 public import Lemmas.Kernel.Progress.Warp
 import Kernels.InklingRelDecode.Proof.Loader.RefNext

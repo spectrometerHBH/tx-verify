@@ -155,7 +155,6 @@ private theorem bl_cases {s : Site} (hw : tagS s ≠ none) : s.wcoll = true := b
 
 private theorem shPc_lt (j : Fin 3) : shPc j.val < 200 := by revert j; decide
 
-set_option maxHeartbeats 4000000 in
 /-- **The number of collectives gives the collective**, and the lag of a lane not at it. -/
 theorem LCls.order {N N' t t' : Nat} {b : Bool} {x : CollTag} {o : Option CollTag}
     (hp : Pre p L m) (hh : h < L.threads) (hc : h / L.block = g / L.block)

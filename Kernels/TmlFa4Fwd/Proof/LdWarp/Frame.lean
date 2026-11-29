@@ -97,7 +97,6 @@ def BlkKeeps (p : Params) (L : Launch) (g : Nat) (d d' : D) (e : Event) : Prop :
     pktSh d'.site + 32 * cm e = pktSh d.site + Epilogue.sh e ∧ inBlk d'.site = inBlk d.site + cm e ∧
     Epilogue.vt e = 0 ∧ d'.v.ukw = d.v.ukw ∧ d'.v.r56 = d.v.r56 ∧ RowOk p L g d'
 
-set_option maxHeartbeats 8000000 in
 /-- **A step inside a block keeps the scan state, the setup and the round, and counts its commit
 and its shuffle.** -/
 theorem blk_step {d d' : D} {e : Event} (hb : d.site.blk = true) (hx : d.site.blkEnd = false)

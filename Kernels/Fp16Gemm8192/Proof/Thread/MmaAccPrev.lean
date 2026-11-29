@@ -1,11 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
-public import Kernels.Fp16Gemm8192.Proof.Thread.TcSpecs
-public import Kernels.Fp16Gemm8192.Proof.Thread.WarpPro
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
+import Kernels.Fp16Gemm8192.Proof.Thread.TcSpecs
+import Kernels.Fp16Gemm8192.Proof.Thread.WarpPro
+public import Lemmas.Kernel.Frame
+import Kernels.Fp16Gemm8192.Proof.Thread.InputOps
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaCounts
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
 
-@[expose] public section
+public section
 
 /-! # An accumulating MMA follows an MMA of its thread
 

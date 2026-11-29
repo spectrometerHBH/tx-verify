@@ -1,10 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.TmlFa4Fwd.Proof.Correction.Export.MemWrite
 import Lemmas.Kernel.FrameU
 
-public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Count
-public import Kernels.TmlFa4Fwd.Proof.Correction.Export.MemRead
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.Count
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.MemRead
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Counts
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.ReadAddr
@@ -14,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Correction.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.Mem
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.Mem
 
-@[expose] public section
+public section
 
 /-! # The correction lanes' counts at their statistics loads
 

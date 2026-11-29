@@ -1,14 +1,28 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ExitTasks
-public import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoadWords
-public import Kernels.Fp16Gemm8192.Proof.Thread.BaseAccess
-public import Kernels.Fp16Gemm8192.Proof.Thread.TmemStep
-public import Kernels.Fp16Gemm8192.Proof.Thread.TcColl
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.ClusterDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.RankDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.ExitTasks
+import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoadWords
+import Kernels.Fp16Gemm8192.Proof.Thread.BaseAccess
+import Kernels.Fp16Gemm8192.Proof.Thread.TmemStep
+import Kernels.Fp16Gemm8192.Proof.Thread.TcColl
+public import Lemmas.Kernel.Frame
+public import Lemmas.Flow.NotTcData
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueCluster
+import Kernels.Fp16Gemm8192.Proof.Thread.ClusterCount
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.Wait
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaCounts
 
-@[expose] public section
+public section
 
 /-! # The thread facts of the Tensor Memory accesses
 
@@ -110,7 +124,6 @@ theorem dealloc_waited_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod
     · exact .inl h
     · exact .inr (.inr (.inl h))
 
-set_option maxHeartbeats 8000000 in
 /-- **A Tensor Memory data event is a consumer's in its task loop**, and a load returns sixteen
 words. -/
 theorem data_loop_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)

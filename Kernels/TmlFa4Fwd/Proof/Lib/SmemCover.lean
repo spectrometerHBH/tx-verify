@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Lib.SmemElements
 import Lemmas.Tensor.BoxWrite
 
-@[expose] public section
+public section
 
 /-! # The operands of a block of eight MMAs fill their slot
 

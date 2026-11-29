@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.LaterSums
 import Kernels.TmlFa4Fwd.Proof.Softmax.Data.FirstSum
 import Kernels.TmlFa4Fwd.Proof.Softmax.RefSucc
 
-@[expose] public section
+public section
 
 /-! # The row sum of a softmax data state is nonnegative
 
@@ -52,7 +52,6 @@ theorem sumAfter_nonneg {p L m} (hp : Pre p L m) (g : Nat) {v : V} (h : 0 ≤ v.
     rw [sumAfter, plain_sum hp g v, rowSumT_eq]
     exact add_nonneg (mul_nonneg h (factor_nonneg p v _)) (hs _)
 
-set_option maxHeartbeats 4000000 in
 /-- **A step keeps the row sum, or ends a round.** -/
 theorem succ_rs {p L g} {d d' : D} {e : Event} (h : succ p L g d e = some (some d')) :
     d'.v.rs = d.v.rs ∨ ∃ r, d'.v.rs = sumAfter p L g d.v r := by

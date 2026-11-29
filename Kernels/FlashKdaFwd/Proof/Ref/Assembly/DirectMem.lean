@@ -1,14 +1,25 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Arith
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Tracked
-public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Direct
-public import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Exports
-public import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Exports
-public import Kernels.FlashKdaFwd.Proof.Ref.Compute.ExportsProtocolLib
-public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Direct
-public import Kernels.FlashKdaFwd.Proof.Ref.Store.Exports
-public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Contract
+public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Shfl
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Direct
+import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Lib
+public import Kernels.FlashKdaFwd.Proof.Ref.Compute.Access
+public import Kernels.FlashKdaFwd.Proof.Ref.Compute.ExportsProtocolAccess
+import Kernels.FlashKdaFwd.Proof.Ref.Compute.ExportsProtocolLib
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.Direct
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Contract
 public import Kernels.FlashKdaFwd.Proof.Ref.Source.Main
 
 @[expose] public section

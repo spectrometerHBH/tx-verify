@@ -9,8 +9,9 @@ import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 import Kernels.InklingRelDecode.Proof.Common.Where
 import all Kernels.InklingRelDecode.Proof.Common.Follow
 import Lemmas.Flow.GlueStep
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # What follows the P store's wait in the Softmax loop
 

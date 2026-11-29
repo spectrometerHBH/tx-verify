@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpVal1
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Data
 open PTX PTX.Flow PTX.Proof PTX.Assumption

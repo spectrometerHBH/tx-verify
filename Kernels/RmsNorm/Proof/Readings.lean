@@ -2,7 +2,8 @@
 module
 
 public import Kernels.RmsNorm.Proof.Thread.Machine
-public import Lemmas.Flow.Scalars
+import Kernels.RmsNorm.Proof.Thread.StepLd1
+import Lemmas.Flow.Scalars
 
 @[expose] public section
 

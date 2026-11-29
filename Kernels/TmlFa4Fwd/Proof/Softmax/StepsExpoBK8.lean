@@ -13,7 +13,7 @@ import Tactics.KernelRfl
 import Kernels.TmlFa4Fwd.Flow.Code
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The bias round's exponents: the software path's kinds from the arrival's values
 

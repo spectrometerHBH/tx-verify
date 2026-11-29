@@ -35,7 +35,6 @@ variable (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) (hg : g
   (hw : Prologue.warpIndex L g = 14 ∨ Prologue.warpIndex L g = 15)
 include hp hX hg hw
 
-set_option maxHeartbeats 4000000 in
 /-- **The tile words at a block state** of a loader lane. -/
 theorem tile_inv : ∀ k, k ≤ (X.tr g).length → ∀ b d n,
     Frame.stateAt (thread p L) X g k = some (some (linj p L g b d n)) → n .ub = 0 →

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Proof.Progress.Free
 public import Lemmas.Kernel.Progress.WaitSite
 
-@[expose] public section
+public section
 
 /-!
 # Progress at an mbarrier wait, under `WfStepE`

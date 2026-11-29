@@ -5,12 +5,12 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
 public import Lemmas.Flow.Polls
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaExit
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.LocCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.EvKind
 
-@[expose] public section
+public section
 
 /-! # The MMA lane that exited has polled `bar_q_tma`
 
@@ -18,7 +18,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.EvKind
 one successful poll of `qTma` (the reference counts at the exit, `mma_exit_full`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof PTX.Flow MbarRow RoleView
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {y : Nat}
 

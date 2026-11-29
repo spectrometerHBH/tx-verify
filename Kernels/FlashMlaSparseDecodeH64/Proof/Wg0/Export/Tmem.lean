@@ -7,7 +7,7 @@ public import Lemmas.Tmem.PairProtocol
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmemCnt
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's `tcgen05` events
 

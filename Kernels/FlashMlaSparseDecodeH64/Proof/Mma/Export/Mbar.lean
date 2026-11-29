@@ -4,10 +4,11 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Class
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.LocCnt
 
-@[expose] public section
+public section
 
 /-! # The MMA lane's mbarrier row
 
@@ -18,7 +19,7 @@ prefix counts of successful polls and commits (`lane4_okPolls`, `lane4_commits`,
 `Common/MmaLane.lean`), which give the ring slots and parities of `MmaUse`. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof PTX.Flow MbarRow RoleView
 
 noncomputable section
 

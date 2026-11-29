@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Mem
 
-@[expose] public section
+public section
 
 /-! # The region of a thread's shared access, by role
 

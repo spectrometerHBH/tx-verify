@@ -2,8 +2,9 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Safety.TcInstrResult
+import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
 
-@[expose] public section
+public section
 
 /-! # The accumulator source of every cell of an accumulating MMA
 

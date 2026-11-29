@@ -7,7 +7,7 @@ import Lemmas.Flow.Arith32WordW
 import Lemmas.Flow.WordBound
 import Std.Tactic.BVDecide.Normalize.BitVec
 
-@[expose] public section
+public section
 
 /-! # A row word from its sum with the O map's row bias -/
 

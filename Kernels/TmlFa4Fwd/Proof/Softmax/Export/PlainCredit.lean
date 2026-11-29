@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemSite
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Src
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Values
 open PTX.Flow Softmax
 

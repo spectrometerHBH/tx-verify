@@ -1,12 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RowSum.Proof.Safety.Memory
-public import Kernels.RowSum.Proof.Safety.ThreadUb
-public import Lemmas.Kernel.PlainSafety
-public import Kernels.RowSum.Proof.NoBarArrive
+public import Kernels.RowSum.Proof.Interface
+import Kernels.RowSum.Proof.Events
+import Kernels.RowSum.Proof.Safety.Memory
+import Kernels.RowSum.Proof.Safety.ThreadUb
+import Lemmas.Execution.NoAsync
+import Lemmas.Kernel.PlainSafety
+import Kernels.RowSum.Proof.NoBarArrive
 
-@[expose] public section
+public section
 
 /-! # `row_sum`: safety
 

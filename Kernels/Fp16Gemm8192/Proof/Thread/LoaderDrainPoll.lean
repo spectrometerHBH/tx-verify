@@ -1,10 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ClcPoll
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.ClcPoll
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
 
-@[expose] public section
+public section
 
 /-! # A loader's tail drain polls
 
@@ -41,7 +46,6 @@ theorem drain_next {L : Launch} {g : Nat} {l : D} {i : Fin 4} (hs : l.site = .dr
 
 end Loader
 
-set_option maxHeartbeats 8000000 in
 /-- A loader at its tail drain of slot `i`, after its whole trace, can poll that slot's empty
 barrier with parity 1, succeeding or failing; after a failed poll it is still at the drain. -/
 theorem loader_drain_poll {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Execution}

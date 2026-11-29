@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.QueryStart
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.BlockPointer
-import Kernels.InklingRelDecode.Proof.Lib.CtlSteps
+import Kernels.InklingRelDecode.Proof.Lib.Havoc
 import Kernels.InklingRelDecode.Gen.StepPrologue
 import Lemmas.Flow.BranchU
 import Lemmas.Flow.SegChain

@@ -2,7 +2,7 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClcQuery
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerAcc
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerAcc
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerTileDefs
 
 @[expose] public section
@@ -84,7 +84,6 @@ theorem TileRel.frame {d d' : D} {pre : List Event} {e : Event} (hq : TileRel L 
     exact this
   · exact h6
 
-set_option maxHeartbeats 8000000 in
 /-- **One step of a consumer's run keeps its tiles.** -/
 theorem tileRel_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} {pre : List Event} (hi : Inv d)

@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.StepsScoreFirst1
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsScoreFirst2
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsScoreFirst3
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' score loads
 
@@ -23,7 +23,6 @@ namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxRecDepth 100000
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false

@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.Round
 public import Lemmas.Real.OnlineFold
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 noncomputable section
 

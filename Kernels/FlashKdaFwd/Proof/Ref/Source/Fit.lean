@@ -5,7 +5,7 @@ public import Kernels.FlashKdaFwd.Proof.Ref.Source.Main
 public import Kernels.FlashKdaFwd.Proof.Protocol.ReadBack
 public import Kernels.FlashKdaFwd.Proof.Values.Ends.Contract
 
-@[expose] public section
+public section
 
 /-! # The content theorems fit their consumers
 

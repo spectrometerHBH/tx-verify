@@ -1,10 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Progress.PassThread
+public import Kernels.Fp16Gemm8192.Proof.Thread.Prologue
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Progress.PassThread
 public import Lemmas.Tmem.PairProtocol
 
-@[expose] public section
+public section
 
 /-! # The lanes of a Tensor Memory pair
 

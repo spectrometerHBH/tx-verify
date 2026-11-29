@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedule
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsBar2
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Base
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 
 @[expose] public section
 

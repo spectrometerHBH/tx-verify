@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchEqual
-public import Kernels.InklingRelDecode.Proof.Protocol.Shared.RoundOrder
+import Kernels.InklingRelDecode.Proof.Protocol.Shared.RoundOrder
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchSize
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchLater
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.Publish
@@ -12,11 +12,11 @@ import Kernels.InklingRelDecode.Proof.Common.Export.Publication
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Scratch
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Mem
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
-import Kernels.InklingRelDecode.Proof.Lib.WriteKinds
+import Kernels.InklingRelDecode.Proof.Lib.ReadKinds
 import Kernels.InklingRelDecode.Proof.Prologue.Export.Publish
 import Lemmas.Kernel.Safety.HandoffPhased
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Frame
 

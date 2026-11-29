@@ -9,7 +9,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Blocks
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexAddr
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LaunchReads
 
-@[expose] public section
+public section
 
 /-! # The index warp's pair loads: the cores of their address
 

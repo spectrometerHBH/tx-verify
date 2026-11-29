@@ -1,7 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Data
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Softmax.Data
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.MemWrite
 import Kernels.TmlFa4Fwd.Flow.Code.Part054
 import Kernels.TmlFa4Fwd.Flow.Code.Part055
@@ -113,7 +114,6 @@ theorem biasAt_of (hp : Pre p L m) {x : BitVec 64} {c s : Nat} {off : Int} {acc 
   simp only
   omega
 
-set_option maxHeartbeats 4000000 in
 /-- **What a bias load of the softmax warps reads.** -/
 theorem bld_at (hp : Pre p L m) {d : D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (h : (code p L g).AtD d t)

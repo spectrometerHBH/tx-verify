@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteD
 import Kernels.InklingRelDecode.Proof.Softmax.Steps.LoopRoute
 import Kernels.InklingRelDecode.Flow.Code
-@[expose] public section
+public section
 /-! # The strict steps of the arrival at `p_ready` and of the barrier before it -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Flow.Havoc PTX.Assumption

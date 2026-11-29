@@ -2,10 +2,17 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FinLen
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Closed
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FinLen
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.EpiRd
 
-@[expose] public section
+public section
 
 /-! # The finished blocks of a trace
 

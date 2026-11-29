@@ -1,10 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RowSum.Proof.Events
-public import Lemmas.Kernel.Memory
+public import Kernels.RowSum.Proof.Interface
+import Kernels.RowSum.Proof.Events
+import Lemmas.Kernel.Memory
+import Lemmas.Flow.Scalars
 
-@[expose] public section
+public section
 
 /-! # `row_sum`: the bytes read and written
 

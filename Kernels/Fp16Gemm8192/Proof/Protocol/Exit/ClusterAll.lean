@@ -1,9 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.Order
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.Order
+public import Lemmas.Protocol.ClusterTrace
 
-@[expose] public section
+public section
 
 /-! # Once a thread of a cluster has exited, every thread of it has made both arrivals
 

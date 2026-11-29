@@ -8,7 +8,7 @@ import Kernels.InklingRelDecode.Proof.Common.ShuffleShape
 import Kernels.InklingRelDecode.Proof.Common.Sound
 import Lemmas.Kernel.FrameU
 
-@[expose] public section
+public section
 
 /-! # The two warp broadcasts are index shuffles
 

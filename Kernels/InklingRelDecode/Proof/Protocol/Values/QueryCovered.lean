@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.Shared.QueryFence
 import Kernels.InklingRelDecode.Proof.Mma.Export.Operands
 import Kernels.InklingRelDecode.Proof.Prologue.Export.QueryBefore
 
-@[expose] public section
+public section
 
 /-! # The query tile is covered by the prologue's query stores
 

@@ -1,45 +1,25 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Top.Followed
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoUb
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoUnalloc
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoRace
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoMixed
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoBarMismatch
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoTma
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoTmemSource
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoAssumptionUb
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoSharedLifetime
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoClc
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoTensor
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoTensorStore
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoTensorAllocation
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoTmemResource
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoTmemRelease
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoPollShape
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoTcCommit
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoTmemInstruction
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoRegister
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoCtaBar
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoCluster
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoWarpDivergence
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoMatrix
-public import Kernels.InklingRelDecode.Proof.Top.Safe.NoUninit
-public import Kernels.InklingRelDecode.Proof.Top.Result.Output
-public import Kernels.InklingRelDecode.Proof.Top.Result.Lse
-public import Kernels.InklingRelDecode.Proof.Top.Result.Frame
+public import Kernels.InklingRelDecode.Assumptions
+public import Kernels.InklingRelDecode.Spec
+public import Lemmas.Kernel.Goals
+import Kernels.InklingRelDecode.Proof.Top.Followed
+import Kernels.InklingRelDecode.Proof.Top.Safe.Late
+import Kernels.InklingRelDecode.Proof.Top.Safe.Base
+import Kernels.InklingRelDecode.Proof.Top.Safe.Static
+import Kernels.InklingRelDecode.Proof.Lib.StaticCode
+import Kernels.InklingRelDecode.Proof.Top.Result.Output
+import Kernels.InklingRelDecode.Proof.Top.Result.Lse
+import Kernels.InklingRelDecode.Proof.Top.Result.Frame
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 import Kernels.InklingRelDecode.Proof.Top.Inputs
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.BaseZero
-import Kernels.InklingRelDecode.Proof.Top.Safe.NoAligned
-import Kernels.InklingRelDecode.Proof.Top.Safe.NoTmemAccess
-import Kernels.InklingRelDecode.Proof.Top.Safe.NoTmemWrites
-import Kernels.InklingRelDecode.Proof.Top.Safe.NoTmemReads
-import Kernels.InklingRelDecode.Proof.Top.Safe.NoTmemSource
+import Kernels.InklingRelDecode.Proof.Top.Safe.UbWeaken
+import Kernels.InklingRelDecode.Proof.Protocol.Shared.GlobalReads
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.KvCopyForm
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Top
 open PTX

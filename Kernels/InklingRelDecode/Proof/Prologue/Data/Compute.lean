@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.Carry
 public import Kernels.InklingRelDecode.Proof.Lib.RawArith
-public import Kernels.InklingRelDecode.Proof.Lib.MulStep
+public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 public import Lemmas.Flow.DataCompute
 public import Lemmas.Flow.DataArith
 import Kernels.InklingRelDecode.Flow.Code.Part003

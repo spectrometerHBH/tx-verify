@@ -7,7 +7,7 @@ import Lemmas.Flow.Step.ShapeTc
 import Lemmas.Flow.CtlStepsU
 import Lemmas.Flow.VoteAnyMask
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's events by state: the set-up and the block loop
 

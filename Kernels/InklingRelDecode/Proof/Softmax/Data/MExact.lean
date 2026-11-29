@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.ShiftExact
 public import Kernels.InklingRelDecode.Proof.Lib.RoundWords
 import Lemmas.Flow.MaxCore
 
-@[expose] public section
+public section
 
 /-! # The running maximum of the rounds is the fold's
 

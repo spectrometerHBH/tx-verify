@@ -14,12 +14,13 @@ import Kernels.InklingRelDecode.Proof.Softmax.RescaleChoice
 import Kernels.InklingRelDecode.Proof.Common.EpiPrev
 import Kernels.InklingRelDecode.Proof.Common.FollowControl
 import Kernels.InklingRelDecode.Flow.Code.Part035
-import Kernels.InklingRelDecode.Proof.Lib.BarZero
+import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 import Kernels.InklingRelDecode.Proof.Common.SoftFixed
 import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX PTX.Flow Control
 

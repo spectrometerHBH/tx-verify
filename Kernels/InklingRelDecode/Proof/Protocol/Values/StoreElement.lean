@@ -2,14 +2,13 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Iface.PWords
-public import Kernels.InklingRelDecode.Proof.Iface.RescaleWords
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.QkStore
+public import Kernels.InklingRelDecode.Proof.Iface.LateValues
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.QkStore
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.AccSource
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 import Lemmas.Tcgen05.TcFence
 
-@[expose] public section
+public section
 
 /-! # The store a MMA's accumulator read takes its word from
 

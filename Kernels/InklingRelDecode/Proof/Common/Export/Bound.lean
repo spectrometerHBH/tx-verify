@@ -6,6 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
 import Kernels.InklingRelDecode.Proof.Common.Bound
 import Lemmas.Kernel.BoundU
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Export
 

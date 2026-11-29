@@ -1,9 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Visibility
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Visibility
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Items
 
-@[expose] public section
+public section
 
 /-! # The tensor loads of an input ring slot
 

@@ -9,7 +9,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
 
-@[expose] public section
+public section
 
 /-! # The source of an index warp's shuffle
 

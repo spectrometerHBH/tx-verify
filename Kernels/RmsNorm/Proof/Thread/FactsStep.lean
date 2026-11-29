@@ -1,7 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.Thread.FactsInv
+public import Kernels.RmsNorm.Proof.Interface
+import Kernels.RmsNorm.Proof.Thread.FactsInv
 
 @[expose] public section
 

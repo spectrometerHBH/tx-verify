@@ -5,13 +5,12 @@ public import Kernels.InklingRelDecode.Spec
 public import Kernels.InklingRelDecode.Assumptions
 public import Lemmas.Kernel.Goals
 public import Lemmas.Flow.NotMatrix
-public import Lemmas.Flow.NotBulk
-public import Lemmas.Flow.NotClc
-public import Lemmas.Flow.CommitTarget
-public import Lemmas.Execution.ShapeExecution
-public import Lemmas.Cluster.Unit
+import Lemmas.Flow.CommitTarget
+import Lemmas.Execution.ShapeExecution
+import Lemmas.Cluster.Unit
+import Lemmas.V5.Cert.StaticSafe
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Proof PTX.Flow
@@ -41,41 +40,12 @@ private theorem noClusterCode : kernel.code.all (fun ins => !clusterOp ins.op) =
 theorem noClusterEvent {l : Launch} {m : Mem0} {A : List Assumption} {X : Execution}
     (hX : Consistent l kernel A m X) {i : EvId} {pc : Nat} {op : ClusterOp}
     (he : X.get i = some ⟨pc, .cluster op⟩) : False :=
-  no_kind_of_code hX clusterOp (fun k => ∃ op, k = .cluster op)
-    (fun _ ⟨_, h⟩ => by cases h)
-    (fun hf ⟨_, hk⟩ => by simp [fires_cluster_op hf hk, clusterOp])
-    noClusterCode he ⟨op, rfl⟩
+  PTX.V5.Cert.noClusterEvent_of_scan hX noClusterCode he
 
 /-- An exit record can only fail with a malformed thread and no cluster collective is issued. -/
 theorem noClusterFault {l : Launch} {m : Mem0} {A : List Assumption} {X : Execution}
-    (hX : Consistent l kernel A m X) : ¬ ClusterFault l X := by
-  rintro ⟨c, _, s, _, record, err, hsrc, _, hperform, herr⟩
-  cases record with
-  | exit =>
-    simp only [ClusterBarrier.Record.perform, ClusterBarrier.perform] at hperform
-    split at hperform
-    · cases hperform
-      cases herr
-    · cases hperform
-  | arrival cta warp release lanes =>
-    cases lanes with
-    | nil =>
-      simp only [ClusterBarrier.Record.perform, List.map_nil, List.any_nil, Bool.false_eq_true,
-        ↓reduceIte, ClusterBarrier.performAll] at hperform
-      split at hperform <;> cases hperform
-      cases herr
-    | cons pair rest =>
-      obtain ⟨_, _, pc, aligned, he⟩ := hsrc pair (by simp)
-      exact noClusterEvent hX he
-  | wait cta warp lanes =>
-    cases lanes with
-    | nil =>
-      simp only [ClusterBarrier.Record.perform, List.map_nil, ClusterBarrier.performAll] at hperform
-      split at hperform <;> cases hperform
-      cases herr
-    | cons pair rest =>
-      obtain ⟨_, _, pc, aligned, he⟩ := hsrc pair (by simp)
-      exact noClusterEvent hX he
+    (hX : Consistent l kernel A m X) : ¬ ClusterFault l X :=
+  PTX.V5.Cert.noClusterFault_of_scan hX noClusterCode
 
 private def singleCommitOp : Op → Bool
   | .tcCommit group .. => group == .one

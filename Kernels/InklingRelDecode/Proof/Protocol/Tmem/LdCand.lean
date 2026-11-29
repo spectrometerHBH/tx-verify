@@ -3,8 +3,9 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdOrder
-public import Kernels.InklingRelDecode.Proof.Lib.MmaPcs
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.CellCover
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdOrderS
 import Kernels.InklingRelDecode.Proof.Mma.Export.Cover
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
@@ -21,7 +22,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.KV.Decl
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # A load has a writer before it
 

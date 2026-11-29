@@ -4,14 +4,14 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Soft.Entry
 public import Kernels.InklingRelDecode.Proof.Iface.LateValues
-public import Kernels.InklingRelDecode.Proof.Iface.EntryEnv
+public import Kernels.InklingRelDecode.Proof.Iface.Contracts
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.SafeA
 public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 public import Lemmas.Kernel.StrictQPRunEnd
 import Kernels.InklingRelDecode.Proof.Softmax.Strict.Safe
 import Kernels.InklingRelDecode.Proof.Softmax.Strict.Live
 import Kernels.InklingRelDecode.Proof.Common.ShuffleOrdinal
-import Kernels.InklingRelDecode.Proof.Lib.RegionEpi
+import Kernels.InklingRelDecode.Proof.Lib.ReadKinds
 import Lemmas.Kernel.PostEvent
 import Lemmas.Flow.Determinism
 import Lemmas.Flow.ReachFrame
@@ -20,7 +20,7 @@ import Lemmas.Flow.MemTmpl
 import Lemmas.Flow.UbStop
 import Kernels.InklingRelDecode.Flow.Code.Part008
 
-@[expose] public section
+public section
 
 /-! # No undefined behaviour in the softmax of a data lane
 

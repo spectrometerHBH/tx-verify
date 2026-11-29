@@ -10,8 +10,9 @@ import Kernels.InklingRelDecode.Proof.Lib.BarOne
 import Kernels.InklingRelDecode.Proof.Common.PublicationPrefix
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Kernels.InklingRelDecode.Proof.Common.Where
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Export
 open PTX PTX.Flow PTX.Proof
 

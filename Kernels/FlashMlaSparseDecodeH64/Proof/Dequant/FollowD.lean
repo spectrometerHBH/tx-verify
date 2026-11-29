@@ -14,7 +14,7 @@ import Lemmas.Flow.RoleStep
 import Lemmas.Kernel.FrameU
 import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 
 /-! # The data thread machine follows a dequantizer lane on valid data
 

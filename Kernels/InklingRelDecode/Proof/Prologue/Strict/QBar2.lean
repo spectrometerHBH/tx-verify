@@ -5,11 +5,11 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.QRoute
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Gate
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.QuerySite
-public import Kernels.InklingRelDecode.Proof.Lib.Geometry
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+import Kernels.InklingRelDecode.Proof.Lib.Geometry
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Lemmas.Flow.IssueNext
 
-@[expose] public section
+public section
 
 /-! # The strict barrier before the preload blocks -/
 

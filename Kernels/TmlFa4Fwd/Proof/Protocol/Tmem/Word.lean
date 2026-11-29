@@ -117,7 +117,6 @@ theorem alloc_store_zero (hX : Consistent L kernel Assumptions.all m X)
 abbrev wordAcc (L : Launch) (g : Nat) : Acc :=
   { loc := (⟨.shared, g / L.block, L.sharedBase + 312⟩ : Loc).at 0, size := 4, elem := 0 }
 
-set_option maxHeartbeats 4000000 in
 /-- **The read at `ldAlloc` reads the allocation word**: the four bytes at `sb + 312`. -/
 theorem Mma.ld_acc (hp : Pre p L m) {v : Mma.V} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (h : (Mma.code p L g (Mma.ent p L)).AtD ⟨.ldAlloc, v⟩ t)
@@ -166,7 +165,6 @@ theorem lane0_384 (hb : L.block = 512) {h : Nat} (hw : h % L.block / 32 = 12)
   rw [hb] at hw hl ⊢
   omega
 
-set_option maxHeartbeats 16000000 in
 /-- **The read of the allocation word returns column 0.** -/
 theorem ld_word (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X)
@@ -276,7 +274,6 @@ theorem ta_zero (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
   rw [ld_word hp hX hFw hg h12 hσj he, rebuild_zero] at hb
   exact (Except.ok.inj hb).symm
 
-set_option maxHeartbeats 4000000 in
 /-- **The deallocation frees column 0** when the allocation word is 0. -/
 theorem Mma.dealloc_col (hp : Pre p L m) {l : Bool} {v : Mma.V} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState}
@@ -303,7 +300,6 @@ theorem Mma.dealloc_col (hp : Pre p L m) {l : Bool} {v : Mma.V} {t : TState} {in
   simp only [Kind.tc.injEq, TcKind.resource.injEq, Tmem.Request.dealloc.injEq] at hk
   omega
 
-set_option maxHeartbeats 4000000 in
 /-- **The deallocation is no undefined behaviour** when the allocation word is 0: it frees the 512
 columns at column 0. -/
 theorem Mma.dealloc_safe (hp : Pre p L m) {l : Bool} {v : Mma.V} {t : TState} {ins : Instr}
@@ -329,7 +325,6 @@ theorem Mma.dealloc_safe (hp : Pre p L m) {l : Bool} {v : Mma.V} {t : TState} {i
   rw [hf.1]
   simp
 
-set_option maxHeartbeats 8000000 in
 /-- **The Tensor Memory facts of the MMA warp** (`Tmem.One.Tmem1Facts`): its operations, the
 deallocation of column 0, and its three operations before a return. -/
 theorem tmem1Facts (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

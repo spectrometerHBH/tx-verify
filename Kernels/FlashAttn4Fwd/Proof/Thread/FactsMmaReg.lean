@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsWaits
 public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaCountsStep
 
-@[expose] public section
+public section
 
 /-! # The MMA warp never returns to its register request
 

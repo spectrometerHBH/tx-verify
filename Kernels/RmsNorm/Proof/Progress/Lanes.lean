@@ -1,10 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.NoBarArrive
 public import Kernels.RmsNorm.Proof.Progress.Rank
 public import Lemmas.Kernel.Descent
-public import Lemmas.Step.WarpShfl
+import Kernels.RmsNorm.Proof.Protocol.Sync
+import Kernels.RmsNorm.Proof.Protocol.Shfl
+import Kernels.RmsNorm.Proof.Accesses
+import Kernels.RmsNorm.Proof.Values
+import Kernels.RmsNorm.Proof.Reduce
+import Kernels.RmsNorm.Proof.NoStop
+import Kernels.RmsNorm.Proof.Arrivals
+import Kernels.RmsNorm.Proof.NoBarArrive
+import Lemmas.Execution.NoAsync
+import Lemmas.Step.WarpShfl
 
 @[expose] public section
 

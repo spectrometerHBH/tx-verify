@@ -9,7 +9,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Lane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Addr
 
-@[expose] public section
+public section
 
 /-! # The row-maximum exchange's places
 

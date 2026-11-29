@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Bar12Ph
 
-@[expose] public section
+public section
 
 /-! # Barrier 12 of warps 4–11 on the time table
 

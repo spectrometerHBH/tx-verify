@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Sites
 
-@[expose] public section
+public section
 
 /-! # The chain of the rescale arm
 

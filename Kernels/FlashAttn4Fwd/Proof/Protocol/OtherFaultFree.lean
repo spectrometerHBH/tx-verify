@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashAttn4Fwd.Proof.Protocol.InitFirst
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Async
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.P2Init
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.OFullHandoff

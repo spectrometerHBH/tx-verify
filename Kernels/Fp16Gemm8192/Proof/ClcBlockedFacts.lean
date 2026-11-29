@@ -2,13 +2,13 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Progress.ClcWaits
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Blocker
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
-public import Kernels.Fp16Gemm8192.Proof.Region.Accessors
-public import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.ClusterAll
-public import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Blocker
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
+import Kernels.Fp16Gemm8192.Proof.Region.Accessors
+import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.ClusterAll
+import Kernels.Fp16Gemm8192.Proof.Thread.Facts
 
-@[expose] public section
+public section
 
 /-! # The CLC response blocker is instantiated
 

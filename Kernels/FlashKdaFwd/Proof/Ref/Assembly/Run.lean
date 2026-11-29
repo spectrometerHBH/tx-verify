@@ -2,14 +2,22 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Chain
-public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Progress
-public import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Trace
+public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Inv
+public import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Inv
 public import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Links
 public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Exports
 public import Kernels.FlashKdaFwd.Proof.Ref.Compute.Trace
-public import Kernels.FlashKdaFwd.Proof.Ref.Store.Trace
-public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Trace
-public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Links
+public import Kernels.FlashKdaFwd.Proof.Ref.Store.Inv
+public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Inv
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Progress
+import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Steps
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Links
+import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Count
 
 @[expose] public section
 
@@ -137,19 +145,19 @@ theorem noUb_of_not_hasUb (h : ¬ HasUb X) (k : Nat) : NoUb X g k :=
 included: from the entry condition at a followed state at `k0`, every later followed state
 satisfies the invariant, or the exit condition held at a followed state between the entry and
 it. -/
-def Phase.Runs (Φ : Phase C g) (X : Execution) : Prop :=
+def _root_.PTX.V5.Phase.Runs (Φ : Phase C g) (X : Execution) : Prop :=
   ∀ k0 s0 k s, At C X g k0 s0 → Φ.In k0 s0 → k0 ≤ k → k ≤ (X.tr g).length → At C X g k s →
     Φ.Inv k0 k s ∨ ∃ j s1, k0 ≤ j ∧ j ≤ k ∧ At C X g j s1 ∧ Φ.Out k0 j s1
 
-/-- The form of `Ref/Chain.lean` (states before an event) is a special case. -/
-theorem Phase.Runs.traces {Φ : Phase C g} (h : Φ.Runs X) : Φ.Traces X :=
+/-- The form of `Lemmas/V5/Phase.lean` (states before an event) is a special case. -/
+theorem _root_.PTX.V5.Phase.Runs.traces {Φ : Phase C g} (h : Φ.Runs X) : Φ.Traces X :=
   fun k0 s0 k s h0 hin hk0 hk hs => h k0 s0 k s h0 hin hk0 (Nat.le_of_lt hk) hs
 
 /-- **A phase whose invariant is asked only when no undefined-behaviour event precedes the
 position**, with a *weak invariant* `W` that holds at every position. Before an event the guard
 holds (`noUb_of_lt`); at the state after the thread's last event it says that this event is not
 undefined behaviour. -/
-def Phase.guard (Φ : Phase C g) (W : Nat → Nat → (C g).D → Prop) (X : Execution) :
+def _root_.PTX.V5.Phase.guard (Φ : Phase C g) (W : Nat → Nat → (C g).D → Prop) (X : Execution) :
     Phase C g where
   In := Φ.In
   Inv k0 k s := W k0 k s ∧ (NoUb X g k → Φ.Inv k0 k s)
@@ -160,7 +168,7 @@ entry condition gives the invariant at the entry, from a followed state with the
 successor state along an event that is not undefined behaviour has the invariant or the exit
 condition, and along any event it has the weak invariant, then the guarded phase runs. (`hlt`:
 no undefined-behaviour event precedes an event; `noUb_of_lt`.) -/
-theorem Phase.Runs.of_step_noUb {Φ : Phase C g} {W : Nat → Nat → (C g).D → Prop}
+theorem _root_.PTX.V5.Phase.Runs.of_step_noUb {Φ : Phase C g} {W : Nat → Nat → (C g).D → Prop}
     (hlt : ∀ k, k < (X.tr g).length → NoUb X g k)
     (hentry : ∀ k0 s0, At C X g k0 s0 → Φ.In k0 s0 → Φ.Inv k0 k0 s0)
     (hW : ∀ k0 k s, Φ.Inv k0 k s → W k0 k s)
@@ -194,7 +202,7 @@ theorem Phase.Runs.of_step_noUb {Φ : Phase C g} {W : Nat → Nat → (C g).D �
     · exact .inr ⟨j, s2, h1, by omega, h3, h4⟩
 
 /-- **From a step lemma for every event to the theorem of a phase.** -/
-theorem Phase.Runs.of_step {Φ : Phase C g}
+theorem _root_.PTX.V5.Phase.Runs.of_step {Φ : Phase C g}
     (hentry : ∀ k0 s0, At C X g k0 s0 → Φ.In k0 s0 → Φ.Inv k0 k0 s0)
     (hstep : ∀ k0 k e s s', k0 ≤ k → X.get (g, k) = some e → At C X g k s → Φ.Inv k0 k s →
       (C g).next s e = some (some s') → Φ.Inv k0 (k + 1) s' ∨ Φ.Out k0 (k + 1) s') :
@@ -219,7 +227,7 @@ theorem Phase.Runs.of_step {Φ : Phase C g}
 
 open Classical in
 /-- A phase leaves through a first exit (`Phase.Traces.first` for `Runs`). -/
-theorem Phase.Runs.first {Φ : Phase C g} (h : Φ.Runs X) : (Φ.first X).Runs X := by
+theorem _root_.PTX.V5.Phase.Runs.first {Φ : Phase C g} (h : Φ.Runs X) : (Φ.first X).Runs X := by
   intro k0 s0 k s h0 hin hk0 hk hs
   rcases h k0 s0 k s h0 hin hk0 hk hs with hi | hex
   · exact .inl hi
@@ -233,7 +241,7 @@ theorem Phase.Runs.first {Φ : Phase C g} (h : Φ.Runs X) : (Φ.first X).Runs X 
     · exact absurd (Nat.find_min' hex' ⟨h1', by omega, s', h3', h4'⟩) (by omega)
 
 /-- Joining two phases (`Phase.Traces.seq` for `Runs`). -/
-theorem Phase.Runs.seq {Φ Ψ : Phase C g} (hΦ : Φ.Runs X) (hΨ : Ψ.Runs X)
+theorem _root_.PTX.V5.Phase.Runs.seq {Φ Ψ : Phase C g} (hΦ : Φ.Runs X) (hΨ : Ψ.Runs X)
     (hlink : ∀ k0 j s1, At C X g j s1 → Φ.Out k0 j s1 → Ψ.In j s1) : (Φ.seq Ψ X).Runs X := by
   intro k0 s0 k s h0 hin hk0 hk hs
   rcases hΦ k0 s0 k s h0 hin hk0 hk hs with hi | ⟨j, s1, h1, h2, h3, h4⟩
@@ -246,8 +254,8 @@ theorem Phase.Runs.seq {Φ Ψ : Phase C g} (hΦ : Φ.Runs X) (hΨ : Ψ.Runs X)
 /-- The whole run (`Phase.Traces.run` for `Runs`): a chain whose entry condition holds of the
 initial state gives, at every followed state, the invariant of the chain with entry index 0 or
 an exit of the chain at an earlier position. -/
-theorem Phase.Runs.run {Φ : Phase C g} (h : Φ.Runs X) (hin : Φ.In 0 (C g).init) {k : Nat}
-    {s : (C g).D} (hk : k ≤ (X.tr g).length) (hs : At C X g k s) :
+theorem _root_.PTX.V5.Phase.Runs.run {Φ : Phase C g} (h : Φ.Runs X) (hin : Φ.In 0 (C g).init)
+    {k : Nat} {s : (C g).D} (hk : k ≤ (X.tr g).length) (hs : At C X g k s) :
     Φ.Inv 0 k s ∨ ∃ j s1, j ≤ k ∧ At C X g j s1 ∧ Φ.Out 0 j s1 := by
   rcases h 0 _ k s at_zero hin (Nat.zero_le _) hk hs with hi | ⟨j, s1, -, h2, h3, h4⟩
   · exact .inl hi
@@ -256,14 +264,15 @@ theorem Phase.Runs.run {Φ : Phase C g} (h : Φ.Runs X) (hin : Φ.In 0 (C g).ini
 /-- **A phase entered with a history**: the entry condition is the history `H` (a fact about
 the entry position and state), and the exit condition keeps it at the entry index, together
 with the order of the two positions and that the exit position is in the trace. -/
-def Phase.after (Φ : Phase C g) (H : Nat → (C g).D → Prop) (X : Execution) : Phase C g where
+def _root_.PTX.V5.Phase.after (Φ : Phase C g) (H : Nat → (C g).D → Prop) (X : Execution) :
+    Phase C g where
   In := H
   Inv := Φ.Inv
   Out k0 j s := (∃ s0, At C X g k0 s0 ∧ H k0 s0) ∧ k0 ≤ j ∧ j ≤ (X.tr g).length ∧ Φ.Out k0 j s
 
 /-- A phase that runs also runs when entered with a history that gives its entry condition. -/
-theorem Phase.Runs.after {Φ : Phase C g} {H : Nat → (C g).D → Prop} (h : Φ.Runs X)
-    (hH : ∀ k s, At C X g k s → H k s → Φ.In k s) : (Φ.after H X).Runs X := by
+theorem _root_.PTX.V5.Phase.Runs.after {Φ : Phase C g} {H : Nat → (C g).D → Prop}
+    (h : Φ.Runs X) (hH : ∀ k s, At C X g k s → H k s → Φ.In k s) : (Φ.after H X).Runs X := by
   intro k0 s0 k s h0 hin hk0 hk hs
   rcases h k0 s0 k s h0 (hH k0 s0 h0 hin) hk0 hk hs with hi | ⟨j, s1, h1, h2, h3, h4⟩
   · exact .inl hi
@@ -410,21 +419,21 @@ theorem startup_runs : (startupPhase P L X g).Runs X := by
 /-- **The Conversion phase runs**: its entry is the fence position, and `Conversion.inv_step`
 is its step. -/
 theorem conversion_runs : (Conversion.phase P L X g).Runs X := by
-  refine Phase.Runs.of_step (fun k0 s0 _ hin => ?_) fun k0 k e s s' _ he hσ hI hn => ?_
+  refine PTX.V5.Phase.Runs.of_step (fun k0 s0 _ hin => ?_) fun k0 k e s s' _ he hσ hI hn => ?_
   · exact ⟨.fence, Conversion.entry_at hin.1, hin.2, rfl, trivial⟩
   · obtain ⟨t, ins, o, hat, -, hc, hf⟩ := Frame.fired_site (sounds hpre) hX he hσ
     exact Conversion.inv_step hpre hg he hI hat hc hf hn
 
 /-- **The CarryLoad phase runs**: `CarryLoad.inv_next` is its step. -/
 theorem carryLoad_runs : (CarryLoad.phase P L X g).Runs X := by
-  refine Phase.Runs.of_step (fun k0 s0 _ hin => ?_) fun k0 k e s s' _ he hσ hI hn => ?_
+  refine PTX.V5.Phase.Runs.of_step (fun k0 s0 _ hin => ?_) fun k0 k e s s' _ he hσ hI hn => ?_
   · obtain ⟨pos0, hr0, hd0⟩ := CarryLoad.entry_at hin.1
     exact ⟨pos0, hr0, hin.2, by omega⟩
   · exact CarryLoad.inv_next hpre hX hg he hσ hI hn
 
 /-- **The Compute phase runs**: `Compute.good` is its step. -/
 theorem compute_runs : (Compute.phase P L X g).Runs X := by
-  refine Phase.Runs.of_step (fun k0 s0 _ hin => Compute.inv_entry hin)
+  refine PTX.V5.Phase.Runs.of_step (fun k0 s0 _ hin => Compute.inv_entry hin)
     fun k0 k e s s' _ he hσ hI hn => ?_
   obtain ⟨pos, hR, hled, hjk, hcnt⟩ := hI
   obtain ⟨t, ins, o, hat, -, hc, hf⟩ := Frame.fired_site (sounds hpre) hX he hσ
@@ -437,7 +446,7 @@ theorem compute_runs : (Compute.phase P L X g).Runs X := by
 /-- **The Producer phase runs**, for a thread of the load warp: `Producer.inv_step` is its
 step. -/
 theorem producer_runs (hw : warp g = 4) : (producerPhase P L X g).Runs X := by
-  refine Phase.Runs.of_step (fun k0 s0 h0 hen => ?_) fun k0 k e s s' _ he hσ hI hn => ?_
+  refine PTX.V5.Phase.Runs.of_step (fun k0 s0 h0 hen => ?_) fun k0 k e s s' _ he hσ hI hn => ?_
   · obtain ⟨s1, h1, hE⟩ := (id hen : Producer.Entered P L X g k0).state
     obtain rfl : s1 = s0 := Option.some.inj (Option.some.inj (h1.symm.trans h0))
     exact ⟨hen, .entry,
@@ -450,7 +459,7 @@ theorem producer_runs (hw : warp g = 4) : (producerPhase P L X g).Runs X := by
 /-- **The Store phase runs**: `Store.inv_step` is its step, for an event that is not undefined
 behaviour; `Store.step_at` gives the weak invariant of the successor for every event. -/
 theorem store_runs : (storePhase P L X g).Runs X := by
-  refine Phase.Runs.of_step_noUb (fun k hk => noUb_of_lt hX hk) (fun k0 s0 _ hin => hin.inv)
+  refine PTX.V5.Phase.Runs.of_step_noUb (fun k hk => noUb_of_lt hX hk) (fun k0 s0 _ hin => hin.inv)
     (fun _ _ s hI => ?_) (fun k0 k e s s' _ he hσ hI hub hn => ?_)
     fun k0 k e s s' _ he hσ hI hn => ?_
   · obtain ⟨pos, hr, -⟩ := hI
@@ -468,7 +477,7 @@ theorem store_runs : (storePhase P L X g).Runs X := by
 (`Epilogue.inv_step`). -/
 theorem epilogue_runs : (epiloguePhase P L X g).Runs X := by
   have hfull : ((Epilogue.phase P L X g).guard (fun _ _ _ => True) X).Runs X :=
-    Phase.Runs.of_step_noUb (fun k hk => noUb_of_lt hX hk) (fun k0 s0 _ hin => hin.inv)
+    PTX.V5.Phase.Runs.of_step_noUb (fun k hk => noUb_of_lt hX hk) (fun k0 s0 _ hin => hin.inv)
       (fun _ _ _ _ => trivial)
       (fun k0 k e s s' _ he hσ hI hub hn =>
         .inl (Epilogue.inv_step hpre hX hg he hσ hI hub hn))

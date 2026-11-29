@@ -15,7 +15,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Free.Obj
 import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.StoreWarp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output stores' bytes have visible sources (`storeSources`)
 

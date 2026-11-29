@@ -7,18 +7,18 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Wg0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0BarCnt
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Pred
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Pred
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowStep
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Measure
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Class
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Objs
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Objs
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.RefCount
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Lane
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 public import Lemmas.Protocol.UnitHandoff
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.OutSeq
 
-@[expose] public section
+public section
 
 /-! # The place of warpgroup 0's machine along a lane's trace
 

@@ -9,7 +9,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Seen
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 
 /-! # The arrival that ends the set-up keeps warpgroup 0's trace valid
 

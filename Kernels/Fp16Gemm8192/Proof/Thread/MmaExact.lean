@@ -4,7 +4,7 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Thread.MmaCounts
 public import Kernels.Fp16Gemm8192.Proof.Interface
 
-@[expose] public section
+public section
 
 /-! # The MMA thread's exact counts at its full waits and accumulator sites
 

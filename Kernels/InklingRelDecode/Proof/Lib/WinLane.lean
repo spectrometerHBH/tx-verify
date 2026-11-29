@@ -9,7 +9,7 @@ public import Lemmas.Execution.EventFrameSource
 public import Lemmas.Execution.TraceProjection
 public import Lemmas.Flow.RegionFrame
 
-@[expose] public section
+public section
 
 /-! # A state of a lane inside a window comes from an event at its edge
 

@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.PendAt
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Roles
 import all Kernels.FlashMlaSparseDecodeH64.Proof.Common.PendAt
 
-@[expose] public section
+public section
 
 /-! # The bodies of the lane's state classes
 

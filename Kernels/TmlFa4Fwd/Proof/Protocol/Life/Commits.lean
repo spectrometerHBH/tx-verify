@@ -1,8 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.ScoreDone
+public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Life.Def
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.Exit
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.Count
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.Exit
@@ -16,7 +19,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Tmem
 import Lemmas.Flow.NthEv
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The S-full and final O commits' arrive-ons end before their CTA's exit
 

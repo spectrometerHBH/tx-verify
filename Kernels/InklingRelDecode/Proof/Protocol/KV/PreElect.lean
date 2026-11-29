@@ -2,10 +2,12 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.KV.Due
-public import Kernels.InklingRelDecode.Proof.Common.Export.PreElect
+public import Kernels.InklingRelDecode.Proof.Lib.Slots
+public import Lemmas.Order.ElectOrdinal
+import Kernels.InklingRelDecode.Proof.Common.Export.PreElect
 import Kernels.InklingRelDecode.Proof.Mma.Export.Time
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX PTX.Flow PTX.Sched MbarRow
 

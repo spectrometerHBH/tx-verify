@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaFootprint
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaUses
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaCommitCount
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's operand reads of the rings
 

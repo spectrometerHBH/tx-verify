@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 
-@[expose] public section
+public section
 
 /-! # The CTA indices of the kernel's grid
 

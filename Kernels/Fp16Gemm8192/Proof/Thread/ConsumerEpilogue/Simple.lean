@@ -2,10 +2,9 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerEpilogue.Base
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerEpilogue.Subs
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerEpilogue.step_commit_7
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerEpilogue.Subs
 
-@[expose] public section
+public section
 
 /-! The epilogue steps whose local segments are short: the barrier, drain, commit, exit, final
 drain,
@@ -16,8 +15,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Consumer
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 theorem step_barA {L : Launch} {g : Nat} {d : D} {k : Fin 8} {t u : TState} {e : Event}
     {ins : Instr} (hs : d.site = .barA k) (hi : Inv d)
     (h : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)

@@ -1,12 +1,23 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.MemoryFacts
-public import Kernels.TcGemm.Proof.Safety.Tmem
-public import Lemmas.Kernel.SharedLifetime
-public import Lemmas.Flow.SpinsAtLoop
+public import Kernels.TcGemm.Proof.Protocol.Wit
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Protocol.Memory
+import Kernels.TcGemm.Proof.Protocol.Sync
+import Kernels.TcGemm.Proof.Protocol.Address
+import Kernels.TcGemm.Proof.Protocol.Tmem
+import Kernels.TcGemm.Proof.Protocol.Mma
+import Kernels.TcGemm.Proof.Protocol.Objects
+import Kernels.TcGemm.Proof.Protocol.Mbar
+import Kernels.TcGemm.Proof.Protocol.Intents
+import Kernels.TcGemm.Proof.Values
+import Kernels.TcGemm.Proof.MemoryFacts
+import Kernels.TcGemm.Proof.Safety.Tmem
+import Lemmas.Kernel.SharedLifetime
+import Lemmas.Flow.SpinsAtLoop
 
-@[expose] public section
+public section
 
 /-! # The mbarrier, bulk-copy and commit branches of `Unsafe`
 

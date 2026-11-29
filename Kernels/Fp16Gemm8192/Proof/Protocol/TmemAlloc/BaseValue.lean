@@ -1,11 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Region.Base
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Region.Base
 public import Lemmas.Protocol.Region
-public import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
+import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
+import Kernels.Fp16Gemm8192.Proof.Region.Accessors
 
-@[expose] public section
+public section
 
 /-! # The value of the Tensor Memory base word
 

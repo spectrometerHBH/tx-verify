@@ -5,6 +5,8 @@ public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderArrivals
 public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderEvents
 public import Lemmas.Flow.TraceInduction
 public import Lemmas.Flow.NotTensor
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
 
 @[expose] public section
 
@@ -62,7 +64,6 @@ theorem loadBase_live : ∀ (b : Fin 8) (j : Fin 3),
     arriveBase b ∈ Flow.live (Site.load b j).pc := by
   table_decide
 
-set_option maxHeartbeats 4000000 in
 /-- The load at block `b`, part `j`, is a tensor issue whose completion barrier is slot
 `b % 4`'s full barrier in the cluster's leader CTA. -/
 theorem load_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}
@@ -153,7 +154,6 @@ theorem issuesTo_nonLoad {L : Launch} {g : Nat} {t : TState} {s : Site} {m : Loc
     issuesTo m e = false :=
   issuesTo_notTensor (fires_notTensor (eventTmpl_notTensor (code_tensorOp s hs hc)) hfire)
 
-set_option maxHeartbeats 4000000 in
 /-- A tensor issue on slot `s`'s full barrier comes from a load of slot `s` that the loader still
 has to issue. -/
 theorem issue_pending {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)

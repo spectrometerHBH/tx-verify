@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Lemmas.Flow.PollSynced
 public import Lemmas.Flow.PollRounds
-import Kernels.InklingRelDecode.Proof.Lib.PollMeetExit
+import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 import Kernels.InklingRelDecode.Proof.Softmax.Export.ShuffleRound
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Warp

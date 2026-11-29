@@ -6,7 +6,7 @@ public import Lemmas.Protocol.NamedBarWarp
 public import Lemmas.CtaBarrier.CtaBarrierExecution
 public import Lemmas.Execution.ShapeExecution
 
-@[expose] public section
+public section
 
 /-! # `BarMismatch` and the `barrier{.cta}` aligned clauses, from the statistics facts
 

@@ -26,8 +26,6 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Epilogue (chosen)
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 400000000
-
 /-- The used-K read's address: the chosen request's word of the used-K array. -/
 def ukAddr (p : Params) (d : D) : BitVec 64 :=
   truncBits 64 (Epilogue.vbits (Epilogue.addrS p.usedKBase (chosen d.v.sc))) + BitVec.ofInt 64 0

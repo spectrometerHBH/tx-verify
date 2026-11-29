@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsOrigin
 public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressAsync
 public import Lemmas.Flow.WriteBytes
 
-@[expose] public section
+public section
 
 /-! # The threads' writes (`ProgressAsyncFacts.write_length`, `no_release`)
 

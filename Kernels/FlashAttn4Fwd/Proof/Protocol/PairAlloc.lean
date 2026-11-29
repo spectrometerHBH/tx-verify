@@ -1,9 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemAlloc
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
+public import Kernels.FlashAttn4Fwd.Spec
+import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemAlloc
+public import Lemmas.Kernel.Goals
 
-@[expose] public section
+public section
 
 /-! # The paired allocation covers the peer CTA's cells
 

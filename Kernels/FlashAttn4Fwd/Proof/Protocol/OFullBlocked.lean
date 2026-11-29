@@ -2,8 +2,9 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.SFullBlocked
+import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReach
 
-@[expose] public section
+public section
 
 /-! # Who blocks a correction thread at its O-full wait
 

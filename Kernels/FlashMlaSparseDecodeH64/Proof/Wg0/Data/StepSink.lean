@@ -3,7 +3,7 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.StrictSink
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.SegLib
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.SegLib
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StepKinds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.DataSites0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.GenRules
@@ -12,7 +12,7 @@ public import Tactics.KernelRfl
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part002
 import Lemmas.Flow.SegFrameSet
 
-@[expose] public section
+public section
 
 /-! # The strict step of the sink's load (pc 156)
 

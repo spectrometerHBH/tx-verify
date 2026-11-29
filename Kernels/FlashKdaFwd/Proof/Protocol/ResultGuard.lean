@@ -2,9 +2,10 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Protocol.ResultGlue
-public import Kernels.FlashKdaFwd.Proof.Progress.Guard
+public import Lemmas.Order.GuardOrder
+import Kernels.FlashKdaFwd.Proof.Progress.Guard
 
-@[expose] public section
+public section
 
 /-! # The result facts without a safety hypothesis
 

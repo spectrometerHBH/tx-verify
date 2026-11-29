@@ -1,14 +1,21 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.FactsAllCross
-public import Kernels.FlashAttn4Fwd.Proof.SafeFacts
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsBar2
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaBase
-public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaCountsSite
+import Kernels.FlashAttn4Fwd.Proof.FactsAllCross
+import Kernels.FlashAttn4Fwd.Proof.SafeFacts
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsBar2
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaBase
+import Kernels.FlashAttn4Fwd.Proof.Thread.MmaCountsSite
 public import Lemmas.Protocol.NamedBarArrive
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Stats
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsGen
+public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionCounts
+public import Kernels.FlashAttn4Fwd.Proof.Thread.PrologueRun
+public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxCounts
+public import Lemmas.Flow.Final
 
-@[expose] public section
+public section
 
 /-! # Barrier 2's sites and generations
 

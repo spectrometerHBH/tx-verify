@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.CollCount
 public import Kernels.TmlFa4Fwd.Proof.Progress.Time
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.CollPos
 import Kernels.TmlFa4Fwd.Proof.Lib.RoundsBound

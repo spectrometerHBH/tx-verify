@@ -1,31 +1,51 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
 public import Kernels.FlashAttn4Fwd.Proof.Interface.TcMmaThread
 
 @[expose] public section
 
-/-! # The MMA instruction branch of `Unsafe` and the MMA read sources
-
-Every MMA has the issue shape its site's template checks (`TcFacts.mma_shape`: the `kind::f16`
-instruction descriptors of the QK and PV MMAs, M = 256 over the pair, the 128-byte swizzled
-shared descriptors, the A address of a PV MMA in its column field, zero lane masks), the kernel
-has no copy (`ScoreFacts.no_cp`), and no MMA reuses a collector buffer (`hcol`). The completed
-MMAs' values are the value protocols' (`MmaValues`).
-
-The accumulator and A sources of the completed MMAs (`AccSources`, `ASources`) are the
-accumulator and A clauses of the read-source check `TcMma.SourceSafe` (`sources_acc_a`, by
-`TcMma.sourceSafe_iff`). `ASources` follows from `PvAStores`, the existence of the A operand's
-stores: the A operand of a completed PV MMA of tile `u` is read from the softmax stores of tile
-`u` (a store of the tile to the cell, with the value it wrote and live until the read), and every
-other write of the cell is ordered with the read (`Score.p_aReadSource`). -/
+/-! # Tensor Memory load sources and MMA instruction safety -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Safety
 
 open PTX PTX.Proof TcMma
 
 noncomputable section
+
+section
+
+variable {L : Launch} {X : Execution}
+
+/-- Each register of a softmax load has a source of its cell, with a written value. -/
+def SoftLoadSources (L : Launch) (X : Execution) : Prop :=
+  ∀ h i a vals j, h < L.threads → warpOf L h < 8 → X.TLd (h, i) a vals .s32x32b → j < vals.length →
+    ∃ src value, ReadSource L X .ld src (h, i) (tcDataCell32 L h a j) ∧
+      Wrote L asms X src (tcDataCell32 L h a j) value
+
+/-- Each register of a correction load has a source of its cell, with a written value. -/
+def CorrLoadSources (L : Launch) (X : Execution) : Prop :=
+  ∀ h i a vals j, h < L.threads → 8 ≤ warpOf L h → warpOf L h < 12 → X.TLd (h, i) a vals .s32x32b →
+    j < vals.length → ∃ src value, ReadSource L X .ld src (h, i) (tcDataCell32 L h a j) ∧
+      Wrote L asms X src (tcDataCell32 L h a j) value
+
+/-- **Every loaded register has a source with a written value.** -/
+theorem tc_supported (ht : ScoreFacts L X) (hs : SoftLoadSources L X)
+    (hc : CorrLoadSources L X) :
+    ∀ e j cell, LoadCell L X e j cell →
+      ∃ source value, ReadSource L X .ld source e cell ∧ Wrote L asms X source cell value := by
+  rintro ⟨h, i⟩ j cell hcell
+  obtain ⟨a, vals, hld, hj, rfl⟩ := ht.loadCell hcell
+  obtain ⟨hh, h12⟩ := ht.tc_role (.inl hld)
+  by_cases h8 : warpOf L h < 8
+  · exact hs h i a vals j hh h8 hld hj
+  · exact hc h i a vals j hh (by omega) h12 hld hj
+
+end
+
+section
 
 variable {L : Launch} {X : Execution}
 
@@ -77,6 +97,8 @@ theorem sources_acc_a (has : AccSources L X) (haa : ASources L X) :
     fun _ cell hd hc => by
       obtain ⟨d, s, acc, mask, index, b, hi, -⟩ := id hc
       exact haa hi hd cell hc⟩
+
+end
 
 end
 end PTX.Kernels.FlashAttn4Fwd.Proof.Safety

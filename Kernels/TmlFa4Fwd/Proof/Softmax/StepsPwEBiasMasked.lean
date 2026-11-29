@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Base
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # The first round's bias successor with a masked maximum
 

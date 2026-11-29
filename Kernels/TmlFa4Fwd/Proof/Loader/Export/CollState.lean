@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.LdWarp.Src
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Every state of a loader warp stands in its schedule of collectives -/
 

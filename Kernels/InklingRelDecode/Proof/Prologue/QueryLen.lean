@@ -6,7 +6,7 @@ import Kernels.InklingRelDecode.Proof.Prologue.QueryInput
 import Kernels.InklingRelDecode.Proof.Lib.Geometry
 import Lemmas.Flow.Arith32Word
 
-@[expose] public section
+public section
 
 /-! # Which query rows load
 

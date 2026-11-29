@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Common.InitPc
 import Kernels.InklingRelDecode.Proof.Common.Sound
 import Kernels.InklingRelDecode.Proof.Common.Export.Tmem
 import Kernels.InklingRelDecode.Proof.Startup.Export.AllocSteps
-import Kernels.InklingRelDecode.Proof.Lib.AssumptionStep
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Lemmas.Quiet.Progress.IssueG
 import Lemmas.Quiet.Kernel.FrameTrackedU

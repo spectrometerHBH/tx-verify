@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Inp
 import Kernels.InklingRelDecode.Proof.Common.ValueThread
 import Kernels.InklingRelDecode.Proof.Common.ValueSound
 import Kernels.InklingRelDecode.Proof.Common.SoftSite
-import Kernels.InklingRelDecode.Proof.Lib.ShuffleOperand
+import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Value
 import Kernels.InklingRelDecode.Proof.Softmax.Operand
 import Kernels.InklingRelDecode.Proof.Softmax.LateStep

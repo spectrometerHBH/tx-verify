@@ -7,7 +7,7 @@ public import Lemmas.Flow.Arith32WordW
 public import Lemmas.Flow.Arith32WordWide
 public import Lemmas.Flow.Arith32Norm
 
-@[expose] public section
+public section
 
 /-! # Every CTA has a block
 

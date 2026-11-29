@@ -1,11 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Protocol.Mma
+public import Kernels.TcGemm.Proof.Protocol.Wit
 public import Lemmas.Protocol.ObjectIndex
-public import Lemmas.Protocol.ObjectSource
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Protocol.Memory
+import Kernels.TcGemm.Proof.Protocol.Sync
+import Kernels.TcGemm.Proof.Protocol.Address
+import Kernels.TcGemm.Proof.Protocol.Tmem
+import Kernels.TcGemm.Proof.Protocol.Mma
+import Lemmas.Protocol.ObjectSource
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm`: the mbarrier operations
 
@@ -21,7 +27,7 @@ variable {L : Launch} {A B D S : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0} 
   {P : Nat → Par} {m : Nat → Nat} {u : Nat → List Event}
 
 /-- Source-derived operations on the operand-copy barrier. -/
-def CopyAction (X : Execution) (P : Nat → Par) (id : Ref) (act : Action) : Prop :=
+@[expose] def CopyAction (X : Execution) (P : Nat → Par) (id : Ref) (act : Action) : Prop :=
   (id = .thread (0, 2) ∧ act = .init 1) ∨
   (id = .thread (0, 5) ∧ act = .arrive 1 4352) ∨
   (id = .async (0, 6) (.notify .copy) ∧ act = .completeTx 4096 ∧
@@ -32,7 +38,7 @@ def CopyAction (X : Execution) (P : Nat → Par) (id : Ref) (act : Action) : Pro
     id = .thread (0, j) ∧ act = .pollParity 0 ok ∧ (ok = true ↔ j = hd 0 + 1 + (P 0).n0))
 
 /-- Source-derived operations on the MMA completion barrier. -/
-def MmaAction (X : Execution) (P : Nat → Par) (id : Ref) (act : Action) : Prop :=
+@[expose] def MmaAction (X : Execution) (P : Nat → Par) (id : Ref) (act : Action) : Prop :=
   (id = .thread (0, 3) ∧ act = .init 1) ∨
   (id = .async (0, hd 0 + 3 + (P 0).n0) (.tcNotify 0) ∧ act = .arrive 1 0 ∧
     (0 : Fin 16) ∈ X.tcNotified (0, hd 0 + 3 + (P 0).n0)) ∨

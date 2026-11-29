@@ -1,8 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Lemmas.Tmem.PairProtocol
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
-public import Kernels.TmlFa4Fwd.Proof.Mma.Export.TmemCount
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.TmemCount
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Mma.Open
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.SafePre
@@ -30,7 +31,6 @@ def resSched (L : Launch) (g : Nat) : Nat → Nat × TcKind
   | 1 => (2763, .resource .one none .relinquish)
   | _ => (2766, .resource .one none (.dealloc 0 512))
 
-set_option maxHeartbeats 4000000 in
 /-- The role of the MMA warp has no Tensor Memory load, store or wait. -/
 private theorem role_tc {d : Mma.D} {e : Event} (hev : Mma.Ev p L g d e) :
     isTcColl e = Tmem.Pair.isTmemOp e := by

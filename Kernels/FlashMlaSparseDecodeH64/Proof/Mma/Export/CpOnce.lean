@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.EvKind
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Desc
@@ -13,7 +13,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaFoot
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaCover
 import Lemmas.Protocol.CountNth
 
-@[expose] public section
+public section
 
 /-! # The MMA lane's copies come once each, before its MMAs
 
@@ -24,7 +24,7 @@ copy `k` the lane has made `k` copies, in the block loop all sixteen):
 * `mma_cp_first`: a copy of the lane precedes every MMA of the lane. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof PTX.Flow MbarRow RoleView
 
 noncomputable section
 

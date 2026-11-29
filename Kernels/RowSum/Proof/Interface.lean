@@ -4,6 +4,7 @@ module
 public import Kernels.RowSum.Proof.Thread.Events
 public import Lemmas.Kernel.Frame
 public import Lemmas.Kernel.PlainStep
+public import Lemmas.Kernel.Goals
 
 @[expose] public section
 

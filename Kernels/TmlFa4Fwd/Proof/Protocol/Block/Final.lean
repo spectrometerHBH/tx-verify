@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.Top.Prog.Entry
 import Lemmas.Protocol.UnitReachBlocker
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A barrier of a lane's CTA has a final state
 

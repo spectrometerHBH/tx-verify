@@ -13,8 +13,9 @@ import Kernels.InklingRelDecode.Proof.Common.ClsBuild
 import Kernels.InklingRelDecode.Proof.Common.DataOrdinal
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import all Kernels.InklingRelDecode.Proof.Common.Time
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # What follows a blocking event of the Softmax
 

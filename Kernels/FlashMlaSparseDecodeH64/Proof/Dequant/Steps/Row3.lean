@@ -8,7 +8,7 @@ import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part054
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part055
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part056
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's obligations in row 3 of a block (pcs 3370–3594)
 

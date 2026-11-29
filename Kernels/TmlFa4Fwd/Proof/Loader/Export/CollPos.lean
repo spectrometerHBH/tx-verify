@@ -5,7 +5,8 @@ public import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Coll
 public import Kernels.TmlFa4Fwd.Proof.LdWarp.Fits
 public import Kernels.TmlFa4Fwd.Proof.Loader.Export.BiasLag
 public import Kernels.TmlFa4Fwd.Proof.Loader.Export.CollTab
-public import Kernels.TmlFa4Fwd.Proof.Progress.Order
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Progress.Order
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Position
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Select
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Pos

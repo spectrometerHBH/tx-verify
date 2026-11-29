@@ -2,10 +2,14 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.SyncId
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.BarGroup
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Ord
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.SyncId
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Writers
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Reads
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Reads
 public import Lemmas.Tmem.AccessCp
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Bar12
@@ -17,7 +21,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Final
 import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
 import Lemmas.Protocol.ClusterTrace
 
-@[expose] public section
+public section
 
 /-! # The deallocation follows every Tensor Memory access of its CTA
 

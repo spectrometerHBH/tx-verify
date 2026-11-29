@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.QStqStep
 public import Lemmas.Flow.IssueNextBar
 
-@[expose] public section
+public section
 
 /-! # The strict steps of the end of the prologue: the fence, the two stores, the barrier -/
 

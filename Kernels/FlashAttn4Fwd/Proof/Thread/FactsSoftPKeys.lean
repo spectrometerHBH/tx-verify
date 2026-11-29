@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftRegs
 public import Mathlib.Tactic.IntervalCases
 
-@[expose] public section
+public section
 
 /-! # The keys of the probability stores
 

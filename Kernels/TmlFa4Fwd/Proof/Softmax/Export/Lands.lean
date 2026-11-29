@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Assumptions.Transparency
 import Kernels.TmlFa4Fwd.Proof.Softmax.GenRules
 import Lemmas.Flow.PollGuardsPass
 
-@[expose] public section
+public section
 
 /-! # The kernel's uniform branches: the static facts of ERR-NONUNIFORM-GUARD
 

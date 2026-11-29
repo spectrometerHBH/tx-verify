@@ -3,15 +3,15 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.KvOrder
-public import Kernels.InklingRelDecode.Proof.Iface.KvCopyForm
+public import Kernels.InklingRelDecode.Proof.Iface.Contracts
 public import Kernels.InklingRelDecode.Proof.Lib.KvFoot
 import Kernels.InklingRelDecode.Proof.Protocol.Values.KvByte
-import Kernels.InklingRelDecode.Proof.Lib.BoxCover
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscA
 import Kernels.InklingRelDecode.Proof.Protocol.KV.Ready
 import Kernels.InklingRelDecode.Proof.Protocol.KV.Lag
 import Lemmas.Protocol.SingleTmaRing.ItemCopy
 
-@[expose] public section
+public section
 
 /-! # The copies of a use of a ring slot cover it
 

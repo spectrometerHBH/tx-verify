@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.QkResults
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdSource
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdSource
 public import Lemmas.Flow.OutKinds
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdCand
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdOrderS
@@ -15,7 +15,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.Tmem.MmaCells
 import Lemmas.Tcgen05.TcFence
 import Lemmas.Tcgen05.TcMmaRead
 
-@[expose] public section
+public section
 
 /-! # The words a score load returns are numbers
 

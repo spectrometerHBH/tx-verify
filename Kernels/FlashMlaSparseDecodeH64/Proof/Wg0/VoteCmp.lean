@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.TcCmp
 
-@[expose] public section
+public section
 
 /-! # Comparing warpgroup 0's places with a state at the vote
 

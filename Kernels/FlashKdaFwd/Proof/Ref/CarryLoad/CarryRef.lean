@@ -2,6 +2,7 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Lib
 public import Kernels.FlashKdaFwd.Proof.Values.Ends.Contract
 
 @[expose] public section

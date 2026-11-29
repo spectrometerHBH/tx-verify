@@ -1,9 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Wait
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Raw.Observe
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Lag
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.ObjNe
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.ObjNe
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.TmaLane
 public import Lemmas.Protocol.UnitReachBlocker
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar0

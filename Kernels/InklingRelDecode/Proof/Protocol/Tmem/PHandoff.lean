@@ -7,7 +7,7 @@ public import Lemmas.Protocol.ObservedSync
 import Kernels.InklingRelDecode.Proof.Protocol.KV.Decl
 import Lemmas.Protocol.ReachJoint
 
-@[expose] public section
+public section
 
 /-! # The unit handoff of a probability slot
 

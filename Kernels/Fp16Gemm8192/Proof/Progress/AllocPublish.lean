@@ -1,10 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Progress.NextPlain
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Barrier
+import Kernels.Fp16Gemm8192.Proof.Progress.NextPlain
 import Lemmas.Tmem.AllocResultDependency
+public import Lemmas.Step.Released
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
+import Kernels.Fp16Gemm8192.Proof.Progress.TmemLanes
+import Kernels.Fp16Gemm8192.Proof.Thread.TmemStep
+import Kernels.Fp16Gemm8192.Proof.Thread.TmemFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.BaseValue
+import Kernels.Fp16Gemm8192.Proof.Progress.ClusterStage
+import Lemmas.Tmem.TmemResourceReady
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 

@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Tma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.GatherVocab
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.CoordLoad
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.ClsRd
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Tma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmaLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.CoordLoc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.ObjCnt
@@ -26,7 +26,7 @@ read off the reference invariant's counts (`Tma.tcnt_ready`,
 `Tma.tcnt_cfree`) and the ledger's (`lane5_okPolls`, `lane5_arrivals`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32 RoleView
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 

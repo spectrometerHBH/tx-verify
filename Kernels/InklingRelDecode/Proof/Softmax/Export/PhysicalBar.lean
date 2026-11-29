@@ -2,11 +2,12 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.RoundBar
-public import Kernels.InklingRelDecode.Proof.Iface.MbarRows.Prologue
+public import Kernels.InklingRelDecode.Proof.Iface.MbarRows.Base
 import Kernels.InklingRelDecode.Proof.Common.DataOrdinal
 import Kernels.InklingRelDecode.Proof.Common.SoftFixed
 import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 import Kernels.InklingRelDecode.Proof.Softmax.ScratchIteration
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export

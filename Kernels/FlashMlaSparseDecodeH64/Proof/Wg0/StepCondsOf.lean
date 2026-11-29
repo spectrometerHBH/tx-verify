@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.WinEpi
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.StrictChain
 
-@[expose] public section
+public section
 
 /-! # The side conditions of warpgroup 0's strict step from a valid trace
 

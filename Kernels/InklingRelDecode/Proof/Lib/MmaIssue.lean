@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Lib.MmaFoot
 public import Core.Tc.TcMmaSafety
 
-@[expose] public section
+public section
 
 /-! # The MMAs' issue checks
 

@@ -2,9 +2,10 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.PrologueEvents
-public import Kernels.Fp16Gemm8192.Proof.Thread.Claims
+import Kernels.Fp16Gemm8192.Proof.Thread.Claims
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 
-@[expose] public section
+public section
 
 /-! # Warp 11's election and the loader's entry
 
@@ -20,7 +21,6 @@ noncomputable section
 set_option maxRecDepth 100000
 
 
-set_option maxHeartbeats 20000000 in
 /-- Warp 11's election: the leader enters the loader's K loop with its CTA's tile; the other
 lanes go to the common exit. -/
 theorem step_roleElect {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}

@@ -2,17 +2,31 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Progress.Assembly
-public import Kernels.FlashAttn4Fwd.Proof.Safety.Tensor
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.SmemElementsLoad
-public import Kernels.FlashAttn4Fwd.Proof.ResultFacts
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.InitFirst
+import Kernels.FlashAttn4Fwd.Proof.Safety.Tensor
+import Kernels.FlashAttn4Fwd.Proof.Protocol.SmemElementsLoad
+import Kernels.FlashAttn4Fwd.Proof.ResultFacts
+import Kernels.FlashAttn4Fwd.Proof.Protocol.InitFirst
 public import Lemmas.TensorStore.TensorStoreCompleteConsistentWriteBytes
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotSources
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesOperands
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.SmemElementsMma
+import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotSources
+import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesOperands
+import Kernels.FlashAttn4Fwd.Proof.Protocol.SmemElementsMma
 public import Lemmas.Tensor.LoadWritten
+public import Kernels.FlashAttn4Fwd.Proof.Bars
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressAsync
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Rings
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
+public import Kernels.FlashAttn4Fwd.Proof.Progress.Async
+public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Spec
+public import Lemmas.Step.MmaDrainTmemA
+public import Lemmas.Step.TensorDrain
+public import Lemmas.Tcgen05.MmaFinishTmemA
+public import Lemmas.Tcgen05.TcMmaSource
 
-@[expose] public section
+import Kernels.FlashAttn4Fwd.Proof.Result.Writes
+
+public section
 
 /-! # The sources of the asynchronous operations
 

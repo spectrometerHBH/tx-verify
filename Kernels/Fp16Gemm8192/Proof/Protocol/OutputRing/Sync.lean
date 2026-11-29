@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Barrier
 
-@[expose] public section
+public section
 
 /-! # Synchronization through the output barriers
 

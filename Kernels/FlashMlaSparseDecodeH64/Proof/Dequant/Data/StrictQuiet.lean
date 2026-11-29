@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.StepFor
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.StepForSmr
 public import Lemmas.Flow.DataOverStrict
 
-@[expose] public section
+public section
 
 /-! # The strict step at the sites whose successors have no data facts
 

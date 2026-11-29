@@ -5,7 +5,7 @@ public import Kernels.FlashKdaFwd.Proof.Ref.Store.Inv
 public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Arith
 public import Lemmas.Cluster.Unit
 
-@[expose] public section
+public section
 
 /-! # Store phase: words, bounds and launch facts
 
@@ -212,6 +212,15 @@ theorem out_le (hpre : Pre P L mem0) {tok h : Nat} (ht : tok < P.total) (hh : h 
   have h2 := hpre.outputRange
   simp only [Params.tokenBytes] at h2
   rw [Nat.add_mul, Nat.one_mul] at h1
+  omega
+
+theorem len_facts (hpre : Pre P L mem0) (g : Nat) :
+    firstToken P.length (seqOf P g) + P.length (seqOf P g) + 15 < 2 ^ 31 ∧
+      tiles (P.length (seqOf P g)) * 16 < P.length (seqOf P g) + 16 ∧
+      P.length (seqOf P g) ≤ tiles (P.length (seqOf P g)) * 16 := by
+  have h1 := tok_le hpre g
+  have h2 := Startup.total_lt hpre
+  unfold tiles
   omega
 
 end

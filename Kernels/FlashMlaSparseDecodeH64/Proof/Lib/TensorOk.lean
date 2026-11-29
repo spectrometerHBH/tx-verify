@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TensorLoad
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Lemmas.Flow.TensorLoadFacts
 
-@[expose] public section
+public section
 
 /-! # A tensor load whose operands pass the checks is no undefined behaviour
 

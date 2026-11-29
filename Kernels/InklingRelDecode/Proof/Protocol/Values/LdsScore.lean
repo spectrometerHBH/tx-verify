@@ -4,11 +4,11 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdsReal
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.QkA
-import Kernels.InklingRelDecode.Proof.Lib.QkCell
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
 
-@[expose] public section
+public section
 
 /-! # A score load returns the specification's score
 

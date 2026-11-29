@@ -1,7 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.PartitionTiles
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Select
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.PartitionTiles
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Addresses
 
 @[expose] public section
 

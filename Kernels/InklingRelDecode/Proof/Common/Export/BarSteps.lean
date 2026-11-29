@@ -9,13 +9,14 @@ import Kernels.InklingRelDecode.Proof.Common.Export.BarEarly
 import Kernels.InklingRelDecode.Proof.Common.Export.BarFinal
 public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
 public import Kernels.InklingRelDecode.Proof.Common.UbPrefix
-import Kernels.InklingRelDecode.Proof.Lib.AssumptionStep
-import Kernels.InklingRelDecode.Proof.Lib.NoBarArrive
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
+import Kernels.InklingRelDecode.Proof.Lib.BarSync
 import all Kernels.InklingRelDecode.Proof.Common.EndTime
 import all Kernels.InklingRelDecode.Proof.Common.Follow
 public import Lemmas.Kernel.Progress.BarPhasedSteps
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # A lane blocked at a rendezvous of a named barrier steps
 

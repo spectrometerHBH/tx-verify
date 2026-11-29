@@ -4,7 +4,8 @@ module
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Control
 import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Shape
 
-public import Kernels.TmlFa4Fwd.Proof.SmWarp.Code
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.SmWarp.Code
 import Kernels.TmlFa4Fwd.Flow.Code.Part075
 import Kernels.TmlFa4Fwd.Flow.Code.Part101
 import Kernels.TmlFa4Fwd.Flow.Code.Part102
@@ -15,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemAddr
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' P stores' Tensor Memory addresses
 
@@ -30,7 +31,6 @@ set_option maxRecDepth 100000
 
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
-set_option maxHeartbeats 4000000 in
 theorem pst_tc {r : Rd} {q : Fin 4} {v : V} {k : Fin 4} {acc : List Value} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState}
     (hat : (Softmax.code p L g).AtD ⟨.pst r q, v, k, acc⟩ t)
@@ -56,7 +56,6 @@ theorem pst_tc {r : Rd} {q : Fin 4} {v : V} {k : Fin 4} {acc : List Value} {t : 
 set_option linter.unusedSimpArgs false in
 set_option linter.unreachableTactic false in
 set_option linter.unusedTactic false in
-set_option maxHeartbeats 40000000 in
 /-- **Every Tensor Memory load and store of a softmax warp** is a `.32x32b` access below
 column 512. -/
 theorem soft_tc (hp : Pre p L m) {d : Control.D} {t : TState} {ins : Instr}

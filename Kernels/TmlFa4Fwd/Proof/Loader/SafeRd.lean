@@ -9,7 +9,7 @@ import Lemmas.Flow.LoadAl
 import Kernels.TmlFa4Fwd.Proof.Lib.SchedBand
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader warps' request reads are no undefined behaviour under their reference values
 
@@ -27,7 +27,6 @@ set_option maxRecDepth 100000
 
 variable {p : Params} {L : Launch} {m : Mem0} {g w : Nat} {ent : Nat → Value}
 
-set_option maxHeartbeats 4000000 in
 /-- **No request read of a loader lane under its reference values is undefined behaviour.** -/
 theorem read_safe (hp : Pre p L m) {d : D} {ns nv nc : Nat} (hF : LFits p L g d ns nv nc)
     {t : TState} {ins : Instr} {e : Event} {o : Option TState}

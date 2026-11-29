@@ -1,11 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.InputOps
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaCounts
-public import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Support.TmaMma
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Stage
+public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderArrivals
+public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
+import Kernels.Fp16Gemm8192.Proof.Thread.InputOps
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaCounts
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
+public import Kernels.Fp16Gemm8192.Proof.Thread.MmaCommits
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
 
-@[expose] public section
+public section
 
 /-! # The input ring's copies and MMAs of a thread
 

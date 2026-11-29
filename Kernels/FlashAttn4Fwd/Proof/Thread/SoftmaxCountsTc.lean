@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxCounts
 
-@[expose] public section
+public section
 
 /-! # `Counts`: Tensor Memory and the statistics word
 
@@ -21,7 +21,6 @@ variable {L : Launch} {g : Nat} {d d' : D} {e : Event} {es : List Event} (hi : I
     (hev : Ev L g d e) (hn : next L g d e = some (some d'))
 include hi hev hn
 
-set_option maxHeartbeats 8000000 in
 theorem step_tcLd (h : tcLdsIn (tmem L g 0) (tmem L g 128) es = 4 * trips L * d.i + ldPos d) :
     tcLdsIn (tmem L g 0) (tmem L g 128) (es ++ [e]) = 4 * trips L * d'.i + ldPos d' := by
   rw [tcLdsIn, List.countP_append, ← tcLdsIn, h]
@@ -34,7 +33,6 @@ theorem step_tcLd (h : tcLdsIn (tmem L g 0) (tmem L g 128) es = 4 * trips L * d.
     Nat.mul_add] at htr hla ht0 hit hst htl ⊢
   all_goals omega
 
-set_option maxHeartbeats 8000000 in
 theorem step_tcSt (h : tcStsIn (tmem L g 64) (tmem L g 128) es = 4 * trips L * d.i + stPos d) :
     tcStsIn (tmem L g 64) (tmem L g 128) (es ++ [e]) = 4 * trips L * d'.i + stPos d' := by
   rw [tcStsIn, List.countP_append, ← tcStsIn, h]
@@ -47,7 +45,6 @@ theorem step_tcSt (h : tcStsIn (tmem L g 64) (tmem L g 128) es = 4 * trips L * d
     Nat.mul_add] at htr hla ht0 hit hst htl ⊢
   all_goals omega
 
-set_option maxHeartbeats 8000000 in
 theorem step_waitSt (h : tcWaitSts es = 2 * trips L * d.i + waitPos d) :
     tcWaitSts (es ++ [e]) = 2 * trips L * d'.i + waitPos d' := by
   rw [tcWaitSts, List.countP_append, ← tcWaitSts, h]
@@ -60,7 +57,6 @@ theorem step_waitSt (h : tcWaitSts es = 2 * trips L * d.i + waitPos d) :
     Nat.mul_add] at htr hla ht0 hit hst htl ⊢
   all_goals omega
 
-set_option maxHeartbeats 8000000 in
 theorem counts_step_word (h : writesAt (statsWord L g) es = trips L * d.i + wrPos d) :
     writesAt (statsWord L g) (es ++ [e]) = trips L * d'.i + wrPos d' := by
   rw [writesAt, List.countP_append, ← writesAt, h]
@@ -73,7 +69,6 @@ theorem counts_step_word (h : writesAt (statsWord L g) es = trips L * d.i + wrPo
     Nat.mul_add] at htr hla ht0 hit hst htl ⊢
   all_goals omega
 
-set_option maxHeartbeats 8000000 in
 theorem counts_step_tcColl (h : es.countP isTcColl = 14 * trips L * d.i + tcPos d) :
     (es ++ [e]).countP isTcColl = 14 * trips L * d'.i + tcPos d' := by
   rw [List.countP_append, h]

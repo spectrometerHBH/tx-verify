@@ -2,16 +2,21 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqMma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Reads
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqMma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Dequant
-import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Chunks
-import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Value
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Lag
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Dq
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Region
 import Lemmas.Protocol.UnitHandoff
 
-@[expose] public section
+public section
 
 /-! # A dequantized-tile byte an MMA reads has a covering write before the read
 

@@ -8,7 +8,7 @@ public import Lemmas.Flow.StepsQFTv
 import Kernels.InklingRelDecode.Flow.Code.Part035
 import Kernels.InklingRelDecode.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The strict step of the accumulator load (pc 2260)
 

@@ -3,14 +3,14 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteOrder
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.PHandoff
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.PHandoff
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.MmaDone
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.BlockCounts
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.BlockCounts
 import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarArrivals
 import Kernels.InklingRelDecode.Proof.Softmax.Export.ArrivalCredit
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 
-@[expose] public section
+public section
 
 /-! # A QK MMA of a buffer is done before the PV MMA that reads the probabilities of its block
 

@@ -1,11 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerTc
-public import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerTc
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
+public import Lemmas.Flow.NotTcData
+public import Lemmas.Kernel.Frame
+import Lemmas.Flow.Scalars
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.CvtTable
 
-@[expose] public section
+public section
 
 /-! # A consumer's data events keep its machine running on single-precision words
 

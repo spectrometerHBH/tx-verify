@@ -1,10 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.TmaInit
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Safety.TmaSource
+import Kernels.Fp16Gemm8192.Proof.Safety.TmaInit
 public import Lemmas.Order.GuardSnoc
+import Kernels.Fp16Gemm8192.Proof.Safety.Tensor
+import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
+import Lemmas.V5.Cert.StaticTc
 
-@[expose] public section
+public section
 
 /-! # `TmaUnsafe`, from the thread facts and the rings' facts
 
@@ -92,11 +97,9 @@ mbarrier record faults. -/
 theorem syncGuarded (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     (ht : ThreadFacts L X) (hin : InputFacts L X) (htm : TmemFacts L X) (hclc : ClcFacts L X) :
     SyncGuarded L kernel X :=
-  ⟨fun _ _ _ _ _ _ hw => ht.wait_spins (Frame.lt_of_get hX hw) hw,
-    fun e f => ⟨noSynchronizesWith_of ht.no_release
-        (fun _ _ _ _ _ h => (no_rmw hX ht h).elim) e f,
-      not_fenceSync_of_noFence (fun _ _ _ h => no_threadFence hX ht h) e f⟩,
-    fun _ _ _ _ _ hr _ _ _ => record_fault_free hpre hX ht hin htm hclc (List.mem_of_getElem? hr)⟩
+  V5.Cert.guarded_of_scans hX (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun _ _ _ _ _ _ hw => ht.wait_spins (Frame.lt_of_get hX hw) hw)
+    (fun _ _ hr => record_fault_free hpre hX ht hin htm hclc hr)
 
 /-- The shared bytes of a barrier of a launched CTA, below the shared window's first kilobyte, are
 allocated. -/

@@ -1,10 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.Reduce
-public import Lemmas.Tcgen05.MemFloat
+public import Kernels.RmsNorm.Proof.Interface
+public import Kernels.RmsNorm.Proof.Protocol.Events
+import Kernels.RmsNorm.Proof.Thread.StepLd1
+import Kernels.RmsNorm.Proof.Protocol.Pos
+import Kernels.RmsNorm.Proof.Accesses
+import Kernels.RmsNorm.Proof.Readings
+import Kernels.RmsNorm.Proof.Values
+import Kernels.RmsNorm.Proof.Reduce
+import Lemmas.Execution.NoAsync
+import Lemmas.Kernel.Memory
+import Lemmas.Flow.Scalars
+import Lemmas.Tcgen05.MemFloat
 
-@[expose] public section
+public section
 
 /-! # The output of a complete execution
 

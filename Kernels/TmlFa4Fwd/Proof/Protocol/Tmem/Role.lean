@@ -1,7 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Common.Frame
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Common.Frame
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
 public import Kernels.TmlFa4Fwd.Spec
 public import Kernels.TmlFa4Fwd.Assumptions
@@ -15,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Info
 import Kernels.TmlFa4Fwd.Proof.Top.JRStub
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The warps of the Tensor Memory operations
 
@@ -53,7 +54,6 @@ private theorem epi_nocommit {d : Epilogue.D} {pc : Nat} {k : Kind} (hk : IsComm
     _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ <;>
     simp_all [Epilogue.isStore, IsCommitK]
 
-set_option maxHeartbeats 8000000 in
 private theorem ld_nocommit {w : Nat} {d : Loader.D} {pc : Nat} {k : Kind} (hk : IsCommitK k)
     (hev : Loader.Ev p L g w d ⟨pc, k⟩) : False := by
   obtain ⟨s, rest⟩ := d
@@ -64,7 +64,6 @@ private theorem ld_nocommit {w : Nat} {d : Loader.D} {pc : Nat} {k : Kind} (hk :
   all_goals (try subst_vars)
   all_goals simp_all [IsCommitK]
 
-set_option maxHeartbeats 8000000 in
 private theorem soft_nocommit {d : Softmax.D} {pc : Nat} {k : Kind} (hk : IsCommitK k)
     (hev : Softmax.Ev p L g d ⟨pc, k⟩) : False := by
   obtain ⟨s, v, kk, acc⟩ := d
@@ -75,7 +74,6 @@ private theorem soft_nocommit {d : Softmax.D} {pc : Nat} {k : Kind} (hk : IsComm
   all_goals (try subst_vars)
   all_goals simp_all [IsCommitK, Softmax.rdOrUb, Softmax.tcLdOrUb]
 
-set_option maxHeartbeats 8000000 in
 private theorem corr_nocommit {d : Correction.D} {pc : Nat} {k : Kind} (hk : IsCommitK k)
     (hev : Correction.Ev p L g d ⟨pc, k⟩) : False := by
   obtain ⟨s, v, kk⟩ := d

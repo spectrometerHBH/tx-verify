@@ -4,15 +4,13 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Shape
 import Kernels.TmlFa4Fwd.Flow.Code
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 1000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- Every bias site decodes to a non-extending load. The instruction is independent of the

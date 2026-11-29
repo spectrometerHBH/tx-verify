@@ -435,7 +435,6 @@ macro_rules
             List.cons.injEq, and_true, reduceCtorEq, ↓reduceIte] at hR ⊢
            (try simp only [snext]) <;> (try split_ifs) <;> omega)))
 
-set_option maxHeartbeats 4000000 in
 /-- **The event a loader state fires is the event of its site.** -/
 theorem site_event (hpre : Pre P L mem0) (hg : g < L.threads) : (code asms L g).Shape (Ev L g) :=
     by

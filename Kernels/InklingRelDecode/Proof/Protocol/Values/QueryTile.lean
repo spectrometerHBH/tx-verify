@@ -4,12 +4,12 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
-public import Kernels.InklingRelDecode.Proof.Iface.QueryTile
+public import Kernels.InklingRelDecode.Proof.Iface.Regions
 import Kernels.InklingRelDecode.Proof.Protocol.Values.QueryCovered
 import Kernels.InklingRelDecode.Proof.Prologue.Export.QueryStore
 import Kernels.InklingRelDecode.Proof.Prologue.Export.QueryWord
 
-@[expose] public section
+public section
 
 /-! # The query tile as the prologue stores it
 

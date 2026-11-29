@@ -9,7 +9,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Poll
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Bar
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's barrier lag on the time table
 

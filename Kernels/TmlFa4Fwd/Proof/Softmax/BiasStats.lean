@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Data
 import Tactics.KernelRfl
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Statistics carried across the bias round's exponent stretch -/
 

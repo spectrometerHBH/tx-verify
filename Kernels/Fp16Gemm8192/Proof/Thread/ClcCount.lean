@@ -1,10 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaAcc
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaAcc
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerAcc
-public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerSites
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerSites
 public import Lemmas.Flow.GateCount
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+public import Kernels.Fp16Gemm8192.Proof.Thread.MmaDiscipline
+public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Slot
+public import Lemmas.Kernel.Frame
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderArrivals
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaSteps.Base
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
 
 @[expose] public section
 
@@ -131,7 +139,6 @@ macro "clc_sweep " hn:ident : tactic => `(tactic| (
 
 namespace Loader
 
-set_option maxHeartbeats 4000000 in
 /-- The loader polls the response barrier only at its CLC poll, with its phase, and arrives on the
 acknowledgement barrier only at its acknowledgement. -/
 theorem clc_sites (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState} {ins : Instr}
@@ -166,7 +173,6 @@ theorem clc_sites (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState
       omega
     · rfl
 
-set_option maxHeartbeats 8000000 in
 theorem clc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} (hi : Inv d) (hat : At t d.site.pc (facts L g d))
     (hc : kernel.code[d.site.pc]? = some ins)
@@ -197,7 +203,6 @@ theorem clc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSta
   all_goals (simp only [GateStep, LowStep, D.clcView, hok]; try simp only [har])
   all_goals (split_ifs <;> first | (simp_all; done) | (simp_all; omega))
 
-set_option maxHeartbeats 8000000 in
 /-- A step into a fenced state is the proxy fence or keeps a fenced state, without a successful
 response poll. -/
 theorem fence_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
@@ -227,7 +232,6 @@ end Loader
 
 namespace Mma
 
-set_option maxHeartbeats 4000000 in
 /-- The MMA thread polls the response barrier only at its CLC poll, with its phase, and arrives
 only at its acknowledgement. -/
 theorem clc_sites (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
@@ -264,7 +268,6 @@ theorem clc_sites (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : 
     case commit s => rw [code_commit_ops s] at hc; cases hc; rfl
     all_goals (code_at hc; subst hc; rfl)
 
-set_option maxHeartbeats 4000000 in
 /-- The acknowledgement of an MMA thread arrives on the acknowledgement barrier of its cluster's
 leader CTA. -/
 theorem ack_arrive {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
@@ -296,7 +299,6 @@ theorem ack_arrive {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t 
   exact ⟨(truncBits 32 (BitVec.ofInt 64 0)).toNat, (truncBits 32 (BitVec.ofInt 64 1)).toNat,
     rel, sc, by rw [he, hl]⟩
 
-set_option maxHeartbeats 8000000 in
 theorem clc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} (hi : Inv d) (hat : At t d.site.pc (facts L g d))
     (hc : kernel.code[d.site.pc]? = some ins)
@@ -327,7 +329,6 @@ theorem clc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSta
   all_goals (simp only [GateStep, LowStep, D.clcView, hok]; try simp only [har])
   all_goals (split_ifs <;> first | (simp_all [Site.done]; done) | (simp_all [Site.done]; omega))
 
-set_option maxHeartbeats 8000000 in
 /-- A step into a fenced state is the proxy fence or keeps a fenced state, without a successful
 response poll. -/
 theorem fence_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {e : Event}
@@ -357,7 +358,6 @@ end Mma
 
 namespace Scheduler
 
-set_option maxHeartbeats 4000000 in
 /-- The scheduler polls the response barrier only at its CLC poll, with its phase, and arrives on
 the acknowledgement barrier only at its acknowledgement. -/
 theorem clc_sites (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState} {ins : Instr}
@@ -379,7 +379,6 @@ theorem clc_sites (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState
       omega
     · exact hs
 
-set_option maxHeartbeats 8000000 in
 theorem clc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} (hi : Inv d) (hat : At t d.site.pc (facts L g d))
     (hc : kernel.code[d.site.pc]? = some ins)
@@ -413,7 +412,6 @@ theorem clc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSta
   all_goals (simp only [GateStep, LowStep, D.clcView, hok]; try simp only [har])
   all_goals (split_ifs <;> simp_all)
 
-set_option maxHeartbeats 8000000 in
 /-- A step into a fenced state is the proxy fence or keeps a fenced state, without a successful
 response poll. -/
 theorem fence_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
@@ -443,7 +441,6 @@ end Scheduler
 
 namespace Consumer
 
-set_option maxHeartbeats 4000000 in
 /-- The consumer thread polls the response barrier only at its CLC poll, with its phase, and
 arrives on the acknowledgement barrier only at its acknowledgement. -/
 theorem clc_sites (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState} {ins : Instr}
@@ -470,7 +467,6 @@ theorem clc_sites (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState
       omega
     · exact hs
 
-set_option maxHeartbeats 4000000 in
 /-- The acknowledgement of a consumer thread arrives on the acknowledgement barrier of its
 cluster's leader CTA: its arrival register holds that barrier. -/
 theorem ack_arrive {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
@@ -502,7 +498,6 @@ theorem ack_arrive {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t 
   exact ⟨(truncBits 32 (BitVec.ofInt 64 0)).toNat, (truncBits 32 (BitVec.ofInt 64 1)).toNat,
     rel, sc, by rw [he, hl]⟩
 
-set_option maxHeartbeats 8000000 in
 theorem clc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} (hi : Inv d) (h : Holds t.regs (facts L g d))
     (hc : kernel.code[d.site.pc]? = some ins)
@@ -535,7 +530,6 @@ theorem clc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSta
   all_goals (split_ifs <;>
     first | (simp_all [Site.looping]; done) | (simp_all [Site.looping]; omega))
 
-set_option maxHeartbeats 8000000 in
 /-- A step into a fenced state is the proxy fence or keeps a fenced state, without a successful
 response poll. -/
 theorem fence_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}

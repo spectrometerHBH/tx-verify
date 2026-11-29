@@ -7,7 +7,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.NoUbView
 import Lemmas.Kernel.NoUbFollowedSites
 
-@[expose] public section
+public section
 
 /-! # No undefined behaviour from the role leaves
 

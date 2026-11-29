@@ -3,6 +3,11 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Arith
 public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Ledger
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part005
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part007
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part009
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part010
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part011
 
 @[expose] public section
 
@@ -48,12 +53,6 @@ set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 set_option linter.unusedVariables false
 set_option maxRecDepth 4000
-
-/-- **A successor of a position**: the state `d'` is at a position of the phase with its
-invariant, or at the phase's exit, and the ledger there is the ledger of `pos` plus `δ`. -/
-def Succ (P : Params) (g : Nat) (pos : Pos) (δ : Led) (d' : D) : Prop :=
-  (∃ pos', RefAt P g pos' d' ∧ led P g pos' = led P g pos + δ) ∨
-    (Exit P g d' ∧ ledExit P g = led P g pos + δ)
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
   {w : Nat → BitVec 64} {p : Nat → Bool} {x : Nat → Value}

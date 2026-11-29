@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Lemmas.Protocol.NamedBarSources
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Bar
 open PTX PTX.Flow
 

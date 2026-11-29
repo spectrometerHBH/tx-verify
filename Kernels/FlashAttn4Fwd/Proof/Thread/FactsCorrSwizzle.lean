@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Values
 public import Kernels.FlashAttn4Fwd.Proof.Thread.Correction
 public import Lemmas.Flow.SplitJoin
 
-@[expose] public section
+public section
 
 /-! # The staging slots and the correction's staging addresses
 

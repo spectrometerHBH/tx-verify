@@ -1,8 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.TcInstrValues
-public import Kernels.Fp16Gemm8192.Proof.Safety.TcInstrShape
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Safety.TcInstrValues
+import Kernels.Fp16Gemm8192.Proof.Safety.TcInstrShape
+import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
+import Lemmas.Tcgen05.TcMmaResultLayout
 
 @[expose] public section
 
@@ -236,5 +239,22 @@ theorem completed_accumulator_sources (hpre : Pre P L mem0) (hX : Consistent L k
   obtain ⟨k', -, d', s', a', m', hi', hpos', hd', hsrc⟩ := prev_source hpre hX ht hrel hi hpos hd
   obtain ⟨r, hr⟩ := results hpre hX ht hoc hrel k' i.1 d' s' a' m' row col cell hi' hpos' hd'
   exact ⟨_, _, hsrc, .inl hr⟩
+
+/-- **No MMA instruction is misused.** -/
+theorem no_instructionUnsafe (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
+    (ht : ThreadFacts L X) (hoc : OperandCopies L X) (hrel : MmaReleased L X) :
+    ¬ InstructionUnsafe L Prod X :=
+  fun h => h ⟨fun _ _ _ _ _ hi => ⟨issue_shape hpre hX ht hoc hi,
+    completed_values hpre hX ht hoc hrel _⟩, copy_safe hX ht, collector_safe hX ht⟩
+
+/-- **Every required Tensor Memory read of an MMA has a source**: the accumulator and A clauses of
+`TcMma.SourceSafe`. -/
+theorem mma_sources (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
+    (ht : ThreadFacts L X) (hoc : OperandCopies L X) (hrel : MmaReleased L X) :
+    (∀ i cell, X.async.mmaDone i = true → X.MmaReadCell i cell →
+      ∃ source value, ReadSource L X .acc source i cell ∧ Wrote L Prod X source cell value) ∧
+    (∀ i cell, X.async.mmaDone i = true → X.MmaACell i cell →
+      ∃ source value, ReadSource L X .a source i cell ∧ Wrote L Prod X source cell value) :=
+  ⟨completed_accumulator_sources hpre hX ht hoc hrel, completed_a_sources hX ht⟩
 
 end PTX.Kernels.Fp16Gemm8192.Proof.Safety

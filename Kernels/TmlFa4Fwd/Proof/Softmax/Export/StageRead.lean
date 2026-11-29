@@ -1,9 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Places
 import Lemmas.Kernel.FrameU
 public import Kernels.TmlFa4Fwd.Proof.Lib.ProxyFence
-public import Kernels.TmlFa4Fwd.Proof.SmWarp.Open
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.SmWarp.Open
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StageBar
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Places
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
@@ -21,7 +23,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Places
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' bias reads and the fence before their stage barrier
 

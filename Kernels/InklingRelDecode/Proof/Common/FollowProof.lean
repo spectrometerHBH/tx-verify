@@ -6,11 +6,12 @@ public import Kernels.InklingRelDecode.Proof.Common.WorkerRef
 import Kernels.InklingRelDecode.Proof.Common.DataInvNext
 import Kernels.InklingRelDecode.Proof.Common.WorkerInvNext
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
-import Kernels.InklingRelDecode.Proof.Startup.InvNext
+import Kernels.InklingRelDecode.Proof.Startup.Shape
 import all Kernels.InklingRelDecode.Proof.Common.Follow
 import Lemmas.Flow.GlueStep
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame
 

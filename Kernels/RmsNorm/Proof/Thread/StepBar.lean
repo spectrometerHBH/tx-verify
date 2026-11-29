@@ -1,9 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.Thread.StepBf
+public import Kernels.RmsNorm.Proof.Thread.SiteTmpl
+import Kernels.RmsNorm.Proof.Thread.Tmpl
+import Kernels.RmsNorm.Proof.Thread.StepBf
+import Lemmas.Flow.Footprint
+import Lemmas.Flow.Async
 
-@[expose] public section
+public section
 
 /-! # The barriers and warp 0's load of a warp sum
 

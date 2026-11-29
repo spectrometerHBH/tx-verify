@@ -9,7 +9,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsResid3Stops
 public import Kernels.FlashAttn4Fwd.Proof.Safety.Resource
 public import Lemmas.Flow.NotClc
 
-@[expose] public section
+public section
 
 /-! # Every thread's register request (`Safety.RegFacts`)
 

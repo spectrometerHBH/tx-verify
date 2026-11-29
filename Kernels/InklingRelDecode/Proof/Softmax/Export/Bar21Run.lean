@@ -12,8 +12,9 @@ import Kernels.InklingRelDecode.Proof.Softmax.PollStep
 import Kernels.InklingRelDecode.Proof.Common.SoftSite
 import Kernels.InklingRelDecode.Proof.Common.EpiPrev
 import Kernels.InklingRelDecode.Proof.Common.FollowControl
-import Kernels.InklingRelDecode.Proof.Lib.BarZero
+import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 /-! # What precedes the last rendezvous of a round after the first
 

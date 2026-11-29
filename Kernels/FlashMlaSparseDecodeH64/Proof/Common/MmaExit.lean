@@ -6,7 +6,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.EvKind
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaWords
 import Lemmas.Step.ExitLast
 
-@[expose] public section
+public section
 
 /-! # The MMA lane's exit is the closing one
 

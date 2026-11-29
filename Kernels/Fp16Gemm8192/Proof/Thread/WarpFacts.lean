@@ -2,13 +2,19 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.WarpPro
-public import Kernels.Fp16Gemm8192.Proof.Thread.ElectOnce
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderUnelected
-public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerTime
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaLead
-public import Kernels.Fp16Gemm8192.Proof.Thread.RegStep
+import Kernels.Fp16Gemm8192.Proof.Thread.ElectOnce
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderUnelected
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerTime
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaLead
+import Kernels.Fp16Gemm8192.Proof.Thread.RegStep
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaUnelected
+import Kernels.Fp16Gemm8192.Proof.Thread.WarpStage
+import Lemmas.Flow.TcTmpl
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaLeader
 
-@[expose] public section
+public section
 
 /-! # The collective sites along a thread's run
 

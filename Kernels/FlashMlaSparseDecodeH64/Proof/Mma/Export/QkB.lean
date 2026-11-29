@@ -9,14 +9,14 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaFoot
 public import Lemmas.Flow.Counted
 public import Lemmas.Flow.NotCommit
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Desc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.EvKind
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.LocCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
 
-@[expose] public section
+public section
 
 /-! # The B operand and the tile use of a QK MMA
 
@@ -26,7 +26,7 @@ at it the lane has polled `dequantReady (d % 2)` `u + 1` times and committed `sv
 `u` times, `u = ringUses 2 (d % 2) d` (`mma_qkB`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MmaFoot MbarRow
+open PTX PTX.Proof PTX.Flow MmaFoot MbarRow RoleView
 
 private theorem cls_mma (e : Event) : Mma.cls .mma e = isMmaIssue e := by
   obtain ⟨pc, kd⟩ := e

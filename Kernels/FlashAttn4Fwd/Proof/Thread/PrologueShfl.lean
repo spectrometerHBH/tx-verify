@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.PrologueSteps
 
-@[expose] public section
+public section
 
 /-! # The prologue's broadcasts of the shared base and the warp index
 
@@ -19,7 +19,6 @@ set_option maxRecDepth 100000
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState} {e : Event}
   {ins : Instr}
 
-set_option maxHeartbeats 4000000 in
 /-- The shuffle of the shared base: lane 0's operand is followed to the warp index. -/
 theorem step_shfl0 (hpre : Pre P L mem0) (hs : d.site = .shfl0)
     (h : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
@@ -96,7 +95,6 @@ theorem prefetch_at {t : TState} {pc r base : Nat} {i : String}
         asms_localRule_none (Assumption.SegFreePc.of_eq h.1 hsf)),
     At.mono (At.next h) (holds_factsFrom_mono h.2.2.2.2 hl)⟩
 
-set_option maxHeartbeats 4000000 in
 /-- Warp 0 prefetches the four tensor maps, then reaches the first fence. -/
 theorem warp0_fence (hpre : Pre P L mem0) {t : TState}
     (h : At t Flow.bra_24 (factsAt L g 0 (rankOf L g) Flow.bra_24)) :
@@ -128,7 +126,6 @@ theorem warp0_fence (hpre : Pre P L mem0) {t : TState}
   exact ⟨_, t9, run_comp (run_comp (run_comp (run_comp (run_comp (run_comp (run_comp
     (run_comp hr1 hr2) hr3) hr4) hr5) hr6) hr7) hr8) hr9, h9⟩
 
-set_option maxHeartbeats 4000000 in
 /-- The other warps skip the prefetches; warp 12 goes to its election, the others to the first
 fence. -/
 theorem other_fence (hpre : Pre P L mem0) {t : TState} (hw : warpOf L g ≠ 0)
@@ -156,7 +153,6 @@ theorem other_fence (hpre : Pre P L mem0) {t : TState} (hw : warpOf L g ≠ 0)
       pro_seg h3 hpre
     exact ⟨_, t4, run_comp (run_comp (run_comp hr1 hr2) hr3) hr4, h4⟩
 
-set_option maxHeartbeats 4000000 in
 /-- The third shuffle, of the warp index: warp 12 goes to its election, the others to the
 first fence (warp 0 after its prefetches). -/
 theorem step_shfl2 (hpre : Pre P L mem0) (hs : d.site = .shfl2)

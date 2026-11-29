@@ -10,7 +10,7 @@ import Lemmas.Flow.Events
 import Lemmas.Flow.Ledger
 import Lemmas.Flow.TcTmpl
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax
 open PTX PTX.Proof PTX.Flow Control
 

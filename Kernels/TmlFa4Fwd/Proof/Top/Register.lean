@@ -6,12 +6,13 @@ import Lemmas.Kernel.FrameU
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Places
 public import Kernels.TmlFa4Fwd.Proof.Lib.WarpIndex
 import Kernels.TmlFa4Fwd.Proof.Common.Migrated
-public import Kernels.TmlFa4Fwd.Proof.Common.Sound
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Src
 import Kernels.TmlFa4Fwd.Proof.Correction.RefCases
-public import Kernels.TmlFa4Fwd.Proof.Epilogue.Glue
+import Kernels.TmlFa4Fwd.Proof.Epilogue.Glue
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Src
-public import Kernels.TmlFa4Fwd.Proof.Mma.Startup
+import Kernels.TmlFa4Fwd.Proof.Mma.Startup
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Src
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
@@ -86,7 +87,6 @@ theorem Softmax.succ_ne_setmax {d d' : Softmax.D} {e : Event}
 
 section Corr
 open PTX.Kernels.TmlFa4Fwd.Proof.Correction
-set_option maxHeartbeats 4000000 in
 theorem Correction.succ_ne_setmax {d d' : Correction.D} {e : Event}
     (h : Correction.succ p L g d e = some (some d')) : d'.site ≠ .setmax := by
   obtain ⟨s, v, k⟩ := d
@@ -109,7 +109,6 @@ end Corr
 section Epi
 open PTX.Kernels.TmlFa4Fwd.Proof.Epilogue
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem Epilogue.succ_ne_start {d d' : Epilogue.D} {e : Event}
     (h : Epilogue.succ p L g d e = some (some d')) : d'.site ≠ .start := by
   obtain ⟨pc, kind⟩ := e
@@ -134,7 +133,6 @@ end Epi
 section Ld
 open PTX.Kernels.TmlFa4Fwd.Proof.Loader
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem Loader.succ_ne_setmax {w : Nat} {d d' : Loader.D} {e : Event}
     (h : Loader.succ p L g w d e = some (some d')) : d'.site ≠ .setmax := by
   obtain ⟨pc, kind⟩ := e
@@ -308,7 +306,6 @@ macro "no_req" : tactic => `(tactic| (
     | (split at hev <;> simp_all <;> done)
     | skip))
 
-set_option maxHeartbeats 4000000 in
 /-- **A request is fired at an entry of its role.** -/
 theorem req_entry (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     {k : Nat} {e : Event} {i : Role}
@@ -403,7 +400,6 @@ theorem goodR (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
 def req (w : Nat) : Bool × Nat :=
   if w < 8 then (true, 184) else if w < 12 then (false, 64) else (false, 80)
 
-set_option maxHeartbeats 4000000 in
 /-- The role of a lane's role state is its warp's. -/
 theorem role_warp {i : Role} {d : (frag p L g i).D} {n : Cls → Nat}
     (hw16 : Prologue.warpIndex L g < 16) (hJ : JR p L g (.inr ⟨i, d⟩, n)) :
@@ -419,7 +415,6 @@ theorem role_warp {i : Role} {d : (frag p L g i).D} {n : Cls → Nat}
       | (right; left; simp; omega)
       | (left; simp; omega)
 
-set_option maxHeartbeats 4000000 in
 /-- **A request of a lane is its warpgroup's**, fired at its role's entry. -/
 theorem req_at (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) {k pc : Nat} {inc : Bool}

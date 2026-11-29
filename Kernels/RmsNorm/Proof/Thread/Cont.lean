@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.Thread.Tmpl
-public import Lemmas.Flow.Async
-public import Lemmas.Flow.Widen
-public import Lemmas.Flow.Footprint
+public import Kernels.RmsNorm.Proof.Thread.Sites
+import Kernels.RmsNorm.Proof.Thread.Tmpl
+import Lemmas.Flow.Async
+import Lemmas.Flow.Widen
+import Lemmas.Flow.Footprint
 
 @[expose] public section
 

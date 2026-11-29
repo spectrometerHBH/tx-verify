@@ -2,30 +2,12 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Machine
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Arrivals
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.BarrierBias
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.BarrierFirst
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.BiasLast
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.BiasLoad
+import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Barrier
 import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Exponent
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.ExponentBias
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Fence
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Poll
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Probability
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.RoundBias
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.RoundFirst
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.RoundPlain
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Scheduler
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.ScoreBias
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.ScoreFirst
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.ScorePlain
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.ScoreWait
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Statistics
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Stores
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.SyncBias
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.SyncFirst
+import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Round
+import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Score
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Control
 
 private theorem invalid {p L g d} (h : ¬ (code p L g).inv d) : (code p L g).StepAtU d :=
@@ -58,8 +40,8 @@ private theorem firstStep {p L m g} (hp : Pre p L m) (hg : g < L.threads) (s : S
     · exact stepAt_fence_biasU hp v
   | bsync b =>
     cases b
-    · exact bsyncFirstOfSpan hp v (barrFirstSpan hp v)
-    · exact bsyncBiasOfSpan hp v (barrBiasSpan hp v)
+    · exact stepAt_bsync_firstU hp v
+    · exact stepAt_bsync_biasU hp v
   | barr b =>
     cases b
     · exact stepAt_barrFirstU hp v

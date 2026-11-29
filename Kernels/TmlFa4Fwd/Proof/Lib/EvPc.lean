@@ -6,7 +6,7 @@ public import Lemmas.Kernel.Frame
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Lemmas.Kernel.FrameU
 
-@[expose] public section
+public section
 
 /-! # An event is at its state's position -/
 

@@ -5,11 +5,12 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Desc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaFoot
 
-@[expose] public section
+public section
 
 /-! # An A byte of a PV MMA is in the P tile
 
@@ -19,7 +20,7 @@ operand byte in the dequantized tile or the P tile; here the event is the PV MMA
 second place is possible. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MmaFoot
+open PTX PTX.Proof PTX.Flow MmaFoot RoleView
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 

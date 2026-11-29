@@ -3,8 +3,8 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.EpiWin
-import Kernels.InklingRelDecode.Proof.Lib.EvLane
-import Kernels.InklingRelDecode.Proof.Lib.MoveStep
+import Kernels.InklingRelDecode.Proof.Lib.LaneField
+import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 import Kernels.InklingRelDecode.Flow.Code.Part040
 import Lemmas.Flow.OutUnpack
 import Lemmas.Flow.StoreAdvance

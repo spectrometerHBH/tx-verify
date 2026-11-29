@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.PrologueSteps
 
-@[expose] public section
+public section
 
 /-! # Warp 12's election and the first fence
 
@@ -20,7 +20,6 @@ set_option maxRecDepth 100000
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState} {e : Event}
   {ins : Instr}
 
-set_option maxHeartbeats 4000000 in
 /-- Warp 12's election: its leader goes to the initialization, the other lanes to the fence. -/
 theorem step_elect12 (hpre : Pre P L mem0) (hs : d.site = .elect12) (hi : Inv L g d)
     (h : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
@@ -51,7 +50,6 @@ theorem step_elect12 (hpre : Pre P L mem0) (hs : d.site = .elect12) (hi : Inv L 
     exact ⟨.inl ⟨.init320⟩, t2, by simp [next, heq], run_rtg hr2,
       good_inl h2 ⟨fun h => (by rcases h with ⟨_, h⟩ | ⟨_, h⟩ <;> cases h), fun _ => hw⟩⟩
 
-set_option maxHeartbeats 4000000 in
 /-- The handshake barrier's initialization, then the fence. -/
 theorem step_init320 (hpre : Pre P L mem0) (hs : d.site = .init320)
     (h : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
@@ -70,7 +68,6 @@ theorem step_init320 (hpre : Pre P L mem0) (hs : d.site = .init320)
   exact ⟨.inl ⟨.fence0⟩, t2, by simp [next], run_rtg hr2,
     good_inl h2 (inv_of (by simp) (by simp) (by simp) (by simp))⟩
 
-set_option maxHeartbeats 4000000 in
 /-- The first fence: warp 0 goes to its first election, the other warps to the shuffle of the
 cluster rank. -/
 theorem step_fence0 (hpre : Pre P L mem0) (hs : d.site = .fence0)

@@ -8,7 +8,7 @@ import Lemmas.Flow.Step.SiteIte
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # One site of the softmax warps' select
 
@@ -20,7 +20,6 @@ namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxRecDepth 100000
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false

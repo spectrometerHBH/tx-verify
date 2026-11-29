@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.Kinds
 public import Lemmas.Flow.RunFrame
 
-@[expose] public section
+public section
 
 /-! # Strict twins of the data runs: the shared lemmas
 

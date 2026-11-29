@@ -4,11 +4,11 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Loader.PageAddr
 public import Kernels.InklingRelDecode.Proof.Loader.PageRef
-public import Kernels.InklingRelDecode.Proof.Lib.PageWord
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+public import Kernels.InklingRelDecode.Proof.Lib.RoleWord
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Lemmas.Kernel.Source.Launch
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Proof PTX.Flow
 

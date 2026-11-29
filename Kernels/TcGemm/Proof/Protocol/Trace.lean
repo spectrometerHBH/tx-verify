@@ -2,7 +2,7 @@
 module
 
 public import Kernels.TcGemm.Proof.Interface
-public import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.IntervalCases
 
 @[expose] public section
 

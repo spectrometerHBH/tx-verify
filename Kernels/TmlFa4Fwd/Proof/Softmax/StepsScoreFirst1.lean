@@ -10,7 +10,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # One score load site of the softmax warps
 
@@ -22,7 +22,6 @@ namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxRecDepth 100000
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false

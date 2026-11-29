@@ -1,13 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Protocol.Union
+public import Kernels.FlashKdaFwd.Proof.Protocol.StateBar
+public import Kernels.FlashKdaFwd.Proof.Protocol.LoadRing
+public import Kernels.FlashKdaFwd.Proof.Protocol.StoreRing
+public import Kernels.FlashKdaFwd.Proof.Protocol.Regions
+import Kernels.FlashKdaFwd.Proof.Protocol.Union
 public import Lemmas.Kernel.Safety.Lifetime
-public import Lemmas.Kernel.ExitChain
-public import Lemmas.Step.BulkWaitReady
+import Lemmas.Kernel.ExitChain
+import Lemmas.Step.BulkWaitReady
 public import Lemmas.Kernel.Frame
-public import Lemmas.Protocol.ObjectSource
-public import Lemmas.Protocol.Region
+import Lemmas.Protocol.ObjectSource
+import Lemmas.Protocol.Region
 
 @[expose] public section
 

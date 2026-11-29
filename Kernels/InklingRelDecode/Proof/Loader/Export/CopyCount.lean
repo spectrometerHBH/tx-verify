@@ -3,20 +3,18 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Iface.CopyIndex
+public import Kernels.InklingRelDecode.Proof.Iface.Contracts
 public import Kernels.InklingRelDecode.Proof.Lib.Rounds
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.Flow.PollRounds
 public import Lemmas.Flow.NotTensor
-import Kernels.InklingRelDecode.Proof.Common.History
-import Kernels.InklingRelDecode.Proof.Common.PrologueEvent
-import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
 import Kernels.InklingRelDecode.Proof.Loader.CopyPend
 import Kernels.InklingRelDecode.Proof.Loader.Export.CopyDest
 import Kernels.InklingRelDecode.Proof.Loader.Export.Count
 import Kernels.InklingRelDecode.Proof.Loader.Export.Election
-import Kernels.InklingRelDecode.Proof.Lib.Elect
-import Kernels.InklingRelDecode.Proof.Lib.TensorSites
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader.Export
 open PTX PTX.Flow PTX.Proof
@@ -34,25 +32,19 @@ private theorem total (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all
   have range : 2344<pc ∧ pc<2422 := by
     simp only [List.mem_cons,List.not_mem_nil,or_false] at site
     omega
-  obtain ⟨w,x,r,d,n,hs,hd⟩ := loader_state hp hX hf he nu range.1 range.2
-  have hg := Frame.lt_of_get hX he
   have warp := copy_warp hp hX hf he site
-  have nuB := Frame.noUbBefore_of_get hX he
-  have bal := loader_balance hp hX hf hg warp nuB hs
-  have cop := loader_copies hp hX hf hg warp nuB hs
+  obtain ⟨d, hd, bal, cop⟩ := Common.RoleView.loader_balance_view hp hX hf warp he nu
+    range.1 range.2
   have wins : ElectLead L g ((X.tr g).take k) := by
     intro e he' mask inst ld kd
     obtain ⟨e',mem,mask',inst',kd'⟩ := elected hp hX hf he nu site
     have full := Lib.electLead_of_elected hX (g := g) ⟨e',List.mem_of_mem_take mem,mask',inst',kd'⟩
     exact full e (List.mem_of_mem_take he') mask inst ld kd
   obtain ⟨p,u,hsite⟩ := Loader.site_of_copyPc d.site (hd ▸ site)
-  have cnt (c : Cls) : n c = ((X.tr g).take k).countP (cls c) := fcount hs c
-  have same : n (.winner (laneOf L g)) = n .elect := by
-    rw [cnt, cnt]
-    apply List.countP_congr
+  have same : ∀ e ∈ (X.tr g).take k, Common.RoleView.isWinnerEv L g e = isElectEv e := by
     intro e he'
     obtain ⟨q,kd⟩ := e
-    cases kd <;> simp only [cls]
+    cases kd <;> simp only [Common.RoleView.isWinnerEv, isElectEv]
     simp [wins _ he' _ _ _ rfl]
   have idx : Iface.copyIndex pc = 2*p.val + (if u then 1 else 0) := by
     have : pc = (Loader.Site.copy p u).pc := hsite ▸ hd
@@ -62,8 +54,10 @@ private theorem total (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all
   rw [hsite] at bal cop
   rw [ho] at bal
   rw [hq] at cop
-  have h1 : n .copy = ((X.tr g).take k).countP Loader.tensorEv := cnt .copy
-  have h2 : n (.poll 2374) = pollRound 2374 ((X.tr g).take k) := cnt _
+  have hsame : ((X.tr g).take k).countP (Common.RoleView.isWinnerEv L g) =
+      ((X.tr g).take k).countP isElectEv :=
+    List.countP_congr (fun e he' => by rw [same e he'])
+  rw [hsame] at cop
   have hp3 := p.isLt
   cases u <;> simp only [Bool.false_eq_true, ↓reduceIte] at cop idx <;> omega
 
@@ -82,9 +76,8 @@ private theorem facts (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all
       have range : 27<pc ∧ pc<574 := by
         simp only [Lib.preloadPcs, List.mem_cons, List.not_mem_nil, or_false] at pre
         omega
-      obtain ⟨_,_,_,_,_,_,_,_,_,_,hw,_⟩ := prologue_event hp hX hf he (by simp)
-        range.1 range.2
-      omega
+      exact (Common.RoleView.loader_not_prologue hp hX hf warp he (by simp)
+        range.1 range.2).elim
     · exact wk
   obtain ⟨pos,tot⟩ := total hp hX hf he site
   refine ⟨site,pos,tot,?_⟩
@@ -169,14 +162,14 @@ public theorem copy_block (hp : Pre Q L m) (hX : Consistent L kernel Assumptions
   have range : 2344<pc ∧ pc<2422 := by
     simp only [Iface.copyPcs, List.mem_cons,List.not_mem_nil,or_false] at site
     omega
-  obtain ⟨w,x,r,d,n,hs,hd⟩ := loader_state hp hX hf he nu range.1 range.2
+  have warp := copy_warp hp hX hf he site
+  obtain ⟨-, -, d, -, -, -, -, hd, -, -, ref, ord, -⟩ :=
+    Common.RoleView.loader_event_view hp hX hf warp he nu range.1 range.2
   have hg := Frame.lt_of_get hX he
-  obtain ⟨_,ref,ord,_⟩ := (reached_table hf hg (Frame.noUbBefore_of_get hX he) hs).2
   obtain ⟨p,u,hsite⟩ := Loader.site_of_copyPc d.site (hd ▸ site)
   obtain ⟨j,lo,hi,hc,-⟩ := Loader.ref_loop ref (by rw [hsite]; rfl)
   have size := Lib.blocksOf_lt hp hg
-  have cnt : n (.poll 2374) = pollRound 2374 ((X.tr g).take k) := fcount hs _
-  have polls : Loader.polls (Iface.preloadCount Q L (g/L.block)) (iterCount Q L (g/L.block)) d =
+  have polls : Loader.polls (Iface.preloadCount Q L (g/L.block)) (Lib.blocksOf Q L (g/L.block)) d =
       (Loader.bits d.counter).toNat - Iface.preloadCount Q L (g/L.block) + 1 := by
     unfold Loader.polls; rw [hsite]
   rw [hc, Loader.bits_b32 (by change j < Lib.blocksOf Q L (g/L.block) at hi; omega),

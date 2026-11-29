@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Soft.Lane
 
-@[expose] public section
+public section
 
 /-! # The lane enters the epilogue typed
 

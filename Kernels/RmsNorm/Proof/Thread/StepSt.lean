@@ -2,9 +2,13 @@
 module
 
 public import Kernels.RmsNorm.Proof.Thread.SiteTmpl
-public import Kernels.RmsNorm.Proof.Thread.StepVec
+import Kernels.RmsNorm.Proof.Thread.Tmpl
+import Kernels.RmsNorm.Proof.Thread.StepVec
+import Lemmas.Flow.Footprint
+import Lemmas.Flow.Async
+import Lemmas.Flow.Vector
 
-@[expose] public section
+public section
 
 /-! # The stores
 

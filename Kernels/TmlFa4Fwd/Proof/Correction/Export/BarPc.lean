@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Count
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The positions of the correction warps' barrier events -/
 
@@ -22,7 +22,6 @@ set_option maxRecDepth 100000
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
-set_option maxHeartbeats 8000000 in
 /-- **A correction lane's barrier event is at its ordinal's position.** -/
 theorem corr_pc {d : Correction.D} {n : Cls → Nat} {ns nv : Nat} {pc id : Nat} {cnt : Option Nat}
     {mode : BarMode} (hR : Correction.Ref p L g (d, CorrWarp.rc n))

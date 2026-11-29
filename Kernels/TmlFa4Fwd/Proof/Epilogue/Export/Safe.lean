@@ -2,7 +2,8 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Ideal
-public import Kernels.TmlFa4Fwd.Proof.Epilogue.Reads
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Epilogue.Reads
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Shape
 import Kernels.TmlFa4Fwd.Flow.Code
 import Std.Tactic.BVDecide.Normalize.BitVec
@@ -72,7 +73,6 @@ macro "epa_read" : tactic => `(tactic| (
     simpa [PTX.MemAccess.regs] using h))
 
 set_option maxRecDepth 400000 in
-set_option maxHeartbeats 4000000 in
 theorem shapeA_read (d : D) (hs : (∃ k, d.site = .word k) ∨ d.site = .q0 ∨ d.site = .q1) :
     (code p L g ent).ShapeAt (EvA p L g) d := by
   obtain ⟨s, w, dn, tl, u1, u2, u4, u8, u16, tot, grp, acc, gx, cur, bal, pv, nt, c0, c1⟩ := d

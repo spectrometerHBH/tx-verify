@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.LoaderBase
 
-@[expose] public section
+public section
 
 /-! # The end of a loader item
 
@@ -17,8 +17,6 @@ open Prologue (sb)
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
 /-- From the end of item `d.i` to the head of the next item or the first drain poll. -/

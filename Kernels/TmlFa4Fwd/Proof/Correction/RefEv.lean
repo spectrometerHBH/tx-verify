@@ -8,7 +8,7 @@ public import Kernels.TmlFa4Fwd.Proof.Correction.Shape
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The ledger classes of the correction warps' events
 
@@ -48,7 +48,6 @@ theorem nb_ne2 (k : Fin 2) : (nbOf L g k).toNat ≠ 2 := by
   rw [nbOf_toNat]; split <;> omega
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- **The class of an event**: an event of the state's shape that is neither undefined behaviour
 nor a failed poll belongs to the class of its site, and to no other. -/
 theorem ev_cls {d : D} {e : Event} (hev : Ev p L g d e) (hub : ∀ f, e.kind ≠ .ub f)

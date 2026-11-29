@@ -2,14 +2,20 @@
 -- domain: consistent
 module
 
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.OutFence
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Block
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PExchange
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.PvStore
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.PvStore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Out
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
 import Lemmas.Tcgen05.MmaObservedReads
 
-@[expose] public section
+public section
 
 /-! # The P tile's writes and the PV MMA's asynchronous read
 

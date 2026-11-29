@@ -3,7 +3,8 @@ module
 
 import Lemmas.Kernel.FrameU
 
-public import Kernels.TmlFa4Fwd.Proof.Common.Inj
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Common.Inj
 public import Kernels.TmlFa4Fwd.Proof.Common.Roles
 public import Kernels.TmlFa4Fwd.Proof.Softmax.RefDef
 import Kernels.TmlFa4Fwd.Flow.Code.Part054

@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsTmemLife
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaCommit
 public import Kernels.FlashAttn4Fwd.Proof.Interface.P2
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's P-ready polls
 

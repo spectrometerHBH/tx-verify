@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StatPos
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StatSite
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StatVals
 
-@[expose] public section
+public section
 
 /-! # The statistics stores hold the traced row's data
 

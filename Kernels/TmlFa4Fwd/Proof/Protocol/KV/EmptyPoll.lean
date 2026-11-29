@@ -17,7 +17,7 @@ import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Proof.Top.JRView
 
-@[expose] public section
+public section
 
 /-! # The loader lanes' polls of the empty barriers
 
@@ -39,7 +39,6 @@ set_option linter.unreachableTactic false
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
-set_option maxHeartbeats 8000000 in
 /-- **A loader lane's successful poll of an empty barrier has the parity of its count plus
 one.** -/
 theorem ld_empty_par (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
@@ -144,7 +143,6 @@ theorem ld_empty_par (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all 
     all_goals (simp only [reduceCtorEq, Kind.tc.injEq, TcKind.commit.injEq] at *)
   | _ => exact (by simp_all [Mma.Ref, Epilogue.Ref, LdWarp.Ref, CorrWarp.Ref] : False).elim
 
-set_option maxHeartbeats 4000000 in
 /-- **A loader lane's successful polls of an empty barrier are at most its phase plus one.** -/
 theorem ld_empty_okPolls (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) {o : Nat}

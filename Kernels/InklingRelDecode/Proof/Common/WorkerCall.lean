@@ -6,8 +6,9 @@ public import Kernels.InklingRelDecode.Proof.Common.PublicationPrefix
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Lemmas.Flow.GlueStep
 public import Kernels.InklingRelDecode.Proof.Common.DispatchRef
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Proof PTX.Frame
 

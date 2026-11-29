@@ -2,10 +2,10 @@
 module
 
 public import Kernels.TcGemm.Proof.Thread.Sites
-public import Lemmas.Flow.Footprint
-public import Lemmas.Flow.Local
-public import Lemmas.Isa.Tmpl
-public import Lemmas.Flow.TcTmpl
+import Lemmas.Flow.Footprint
+import Lemmas.Flow.Local
+import Lemmas.Isa.Tmpl
+import Lemmas.Flow.TcTmpl
 
 @[expose] public section
 

@@ -7,7 +7,7 @@ public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A correction lane's counts before an event, in the trace
 

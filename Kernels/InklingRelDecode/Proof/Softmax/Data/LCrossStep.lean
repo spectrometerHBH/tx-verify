@@ -3,10 +3,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.LCross
-import Kernels.InklingRelDecode.Proof.Lib.ShuffleOperand
+import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The data steps of the three events that leave the round, for the running sum -/
 

@@ -29,7 +29,7 @@ import Lemmas.Flow.StoreElem
 import Lemmas.Kernel.FrameU
 import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 
 /-! # What warpgroup 0's epilogue stores
 

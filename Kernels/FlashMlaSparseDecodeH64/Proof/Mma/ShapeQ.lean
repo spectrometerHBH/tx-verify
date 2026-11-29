@@ -11,7 +11,7 @@ import Lemmas.Tensor.LoadBox
 import Lemmas.Flow.TensorLoadFacts
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Grid
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's events by state: the election, the length reads and the query
 

@@ -4,11 +4,11 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.LastTime
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowHead
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowHead
 public import Lemmas.Flow.NotBulk
 public import Lemmas.Kernel.Progress.Issue
 
-@[expose] public section
+public section
 
 /-! # The register requests' facts for the progress template
 

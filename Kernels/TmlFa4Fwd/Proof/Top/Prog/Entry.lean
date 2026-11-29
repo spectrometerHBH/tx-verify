@@ -3,7 +3,8 @@ module
 
 import Lemmas.Kernel.FrameU
 
-public import Kernels.TmlFa4Fwd.Proof.Top.Base
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Top.Base
 public import Kernels.TmlFa4Fwd.Proof.Top.Register
 public import Lemmas.Flow.NotClc
 public import Lemmas.Kernel.Progress.Reg
@@ -42,7 +43,6 @@ def entryPc (w : Nat) : Nat :=
   if w < 8 then 3102 else if w < 12 then 7746 else if w = 12 then 1907
   else if w = 13 then 2769 else 179
 
-set_option maxHeartbeats 4000000 in
 /-- **A request is at its warp's role's entry pc.** -/
 theorem req_pc (hp : Pre p L m) {X : Execution} (hX : Consistent L kernel Assumptions.all m X)
     {g k pc : Nat} {inc : Bool} {nn inst : Nat}
@@ -129,7 +129,6 @@ theorem regMatch (hp : Pre p L m) {X : Execution}
 
 /-! ### Every exit follows a request -/
 
-set_option maxHeartbeats 4000000 in
 /-- **An entry state fires a register request.** -/
 theorem entry_fires (hp : Pre p L m) {X : Execution} (hX : Consistent L kernel Assumptions.all m X)
     {g k : Nat} {i : Role} {d : (frag p L g i).D} {n : Cls → Nat} {e : Event}

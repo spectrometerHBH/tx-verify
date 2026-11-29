@@ -1,9 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Region.Accessors
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Region.Accessors
+import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory base word is ordered
 

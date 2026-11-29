@@ -27,7 +27,6 @@ set_option linter.unusedSimpArgs false
 
 variable {p : Params} {L : Launch} {m : Mem0} {g w : Nat}
 
-set_option maxHeartbeats 4000000 in
 theorem step_pgLd (per : Per) (it : Fin 2) : StepRef p L g w (.pgLd per it) := by
   intro v kk n e d' k A hJ hC hev hub hn
   simp only [Ev] at hev
@@ -48,7 +47,6 @@ macro "store_close" : tactic => `(tactic| (
        exact ⟨⟨k, A, by ring_tac, counts_store hC hk (lacc_loc hp (by decide) _) rfl
          (by lst_tac)⟩, by move_tac⟩)))
 
-set_option maxHeartbeats 4000000 in
 theorem step_pgSt (hp : Pre p L m) (per : Per) (it : Fin 2) : StepRef p L g w (.pgSt per it) := by
   intro v kk n e d' k A hJ hC hev hub hn
   simp only [Ev] at hev
@@ -61,7 +59,6 @@ theorem step_pgSt (hp : Pre p L m) (per : Per) (it : Fin 2) : StepRef p L g w (.
   cases per <;> fin_cases it <;> sc_split
   all_goals store_close
 
-set_option maxHeartbeats 4000000 in
 theorem step_rwSt (hp : Pre p L m) (per : Per) (it : Fin 2) : StepRef p L g w (.rwSt per it) := by
   intro v kk n e d' k A hJ hC hev hub hn
   simp only [Ev] at hev
@@ -74,7 +71,6 @@ theorem step_rwSt (hp : Pre p L m) (per : Per) (it : Fin 2) : StepRef p L g w (.
   cases per <;> fin_cases it <;> sc_split
   all_goals store_close
 
-set_option maxHeartbeats 4000000 in
 theorem step_ptP (per : Per) (b : Bool) (it : Fin 2) : StepRef p L g w (.ptP per b it) := by
   intro v kk n e d' k A hJ hC hev hub hn
   simp only [Ev] at hev
@@ -83,7 +79,6 @@ theorem step_ptP (per : Per) (b : Bool) (it : Fin 2) : StepRef p L g w (.ptP per
   cases per <;> cases b <;> sc_split
   all_goals sc_close
 
-set_option maxHeartbeats 4000000 in
 theorem step_ptR (per : Per) (b : Bool) (it : Fin 2) : StepRef p L g w (.ptR per b it) := by
   intro v kk n e d' k A hJ hC hev hub hn
   simp only [Ev] at hev
@@ -92,7 +87,6 @@ theorem step_ptR (per : Per) (b : Bool) (it : Fin 2) : StepRef p L g w (.ptR per
   cases per <;> cases b <;> sc_split
   all_goals sc_close
 
-set_option maxHeartbeats 4000000 in
 theorem step_ptS (hp : Pre p L m) (per : Per) (b : Bool) (it : Fin 2) :
     StepRef p L g w (.ptS per b it) := by
   intro v kk n e d' k A hJ hC hev hub hn
@@ -128,7 +122,6 @@ theorem slot_loc (hp : Pre p L m) {per : Per} {b : Bool} {v : V} {kk : Fin 2} {k
       show addi (add32 (sbW L) (shl (nslot v.slot) 3)) 56 = _
       rw [(slotIs_next hJ.2.1).1])).trans (smLoc_empty hp (k + 1))
 
-set_option maxHeartbeats 4000000 in
 theorem step_slot (hp : Pre p L m) (per : Per) (b : Bool) : StepRef p L g w (.slot per b) := by
   intro v kk n e d' k A hJ hC hev hub hn
   simp only [Ev] at hev

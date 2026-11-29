@@ -1,11 +1,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ElectOnce
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
-public import Kernels.Fp16Gemm8192.Proof.Thread.ClcQuery
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.RankDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.ElectOnce
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
+import Kernels.Fp16Gemm8192.Proof.Thread.ClcQuery
+public import Lemmas.Kernel.Frame
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerCount
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
 
-@[expose] public section
+public section
 
 /-! # An elected scheduler in its exit stage has polled its response barrier
 

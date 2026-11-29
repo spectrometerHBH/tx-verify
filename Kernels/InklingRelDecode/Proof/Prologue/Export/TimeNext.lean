@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Time
 public import Kernels.InklingRelDecode.Proof.Prologue.Measure
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Export
 open PTX PTX.Flow Control
 

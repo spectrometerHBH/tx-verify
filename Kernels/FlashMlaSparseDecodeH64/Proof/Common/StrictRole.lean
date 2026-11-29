@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.LoopGlueU
 public import Lemmas.Flow.StrictLift
 
-@[expose] public section
+public section
 
 /-! # The strict step of one state for one event, at a dispatch level
 

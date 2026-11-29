@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 import Kernels.TmlFa4Fwd.Proof.Softmax.RunLand
 import Kernels.TmlFa4Fwd.Proof.Softmax.Base
 
-@[expose] public section
+public section
 
 /-! # A bias round's exponent stretch: the software path
 
@@ -25,8 +25,6 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption PTX.Kernels.TmlFa4Fwd
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 40000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 theorem expoBB8_facts1_eq (U : Nat → Value) : Gen.expoBB8_facts1 U =

@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Top.Base
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.CollSite
 import Kernels.TmlFa4Fwd.Flow.Code
 import Kernels.TmlFa4Fwd.Proof.Common.Migrated
@@ -16,7 +17,7 @@ import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Kernels.TmlFa4Fwd.Proof.Top.Table
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The collectives of two lanes of the output warp -/
 

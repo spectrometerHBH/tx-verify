@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedBarAll
 
-@[expose] public section
+public section
 
 /-! # `Cross.BarSched`: every named barrier's per-warp schedule
 

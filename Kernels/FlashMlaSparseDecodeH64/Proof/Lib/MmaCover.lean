@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaFoot
 public import Lemmas.Tensor.TensorSwizzle
 
-@[expose] public section
+public section
 
 /-! # The 16 query copies cover the tile
 

@@ -2,8 +2,8 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.AccDone
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.Live
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.AccDone
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.Live
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.Reads
 public import Lemmas.Tcgen05.TmemLatestSource
 import Lemmas.Tcgen05.TcMmaZeroMask
@@ -13,7 +13,7 @@ import Kernels.InklingRelDecode.Proof.Mma.Export.Cover
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 import Lemmas.Tcgen05.TcProgramOrder
 
-@[expose] public section
+public section
 
 /-! # An accumulator read has a source
 

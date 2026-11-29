@@ -10,7 +10,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # The bias round's exponents: the software path as one segment
 
@@ -22,8 +22,6 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption PTX.Kernels.TmlFa4Fwd
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
-
 /-- The kinds after an instance: its outputs are numbers, the other registers keep theirs. -/
 theorem next_has {F : List (Nat × Value)} {m : SegMatch CuteSlot} {K : Nat → Kd}
     {y0r y1r : Nat} {a b : ℝ} (hK : ∀ r, (K r).Has (lookupD F r))

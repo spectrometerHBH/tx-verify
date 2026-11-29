@@ -5,7 +5,7 @@ module
 public import Lemmas.Flow.RcpCore
 public import Lemmas.Flow.OutKinds
 
-@[expose] public section
+public section
 
 /-! # The reciprocal of a number other than zero is a number
 

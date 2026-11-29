@@ -9,7 +9,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Schedule
 public import Lemmas.Flow.WaitAcquire
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' events
 

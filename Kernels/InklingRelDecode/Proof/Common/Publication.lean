@@ -4,8 +4,8 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Roles
 public import Kernels.InklingRelDecode.Proof.Prologue.Publication
 public import Kernels.InklingRelDecode.Proof.Softmax.Publication
-public import Kernels.InklingRelDecode.Proof.Epilogue.Publication
-public import Kernels.InklingRelDecode.Proof.Dispatch.Publication
+public import Kernels.InklingRelDecode.Proof.Epilogue.Meta
+public import Kernels.InklingRelDecode.Proof.Dispatch.Meta
 public import Kernels.InklingRelDecode.Proof.Loader.Publication
 public import Kernels.InklingRelDecode.Proof.Mma.Publication
 import Lemmas.Flow.GlueStep

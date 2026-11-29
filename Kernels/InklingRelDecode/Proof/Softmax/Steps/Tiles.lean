@@ -6,7 +6,7 @@ import Lemmas.Flow.Step.GuardedLoadU
 import Kernels.InklingRelDecode.Flow.Code
 import Kernels.InklingRelDecode.Proof.Softmax.FloatPlain
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 

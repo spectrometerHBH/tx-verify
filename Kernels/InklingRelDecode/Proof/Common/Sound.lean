@@ -6,9 +6,9 @@ import Kernels.InklingRelDecode.Proof.Common.WorkerSound
 import Kernels.InklingRelDecode.Proof.Common.DataSound
 import Lemmas.Flow.GlueU
 import Lemmas.Flow.CountedU
-public import Kernels.InklingRelDecode.Proof.Startup.Steps
+import Kernels.InklingRelDecode.Proof.Startup.Steps
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Proof PTX.Flow

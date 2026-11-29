@@ -1,14 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Mbar
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Coll
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarInit
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Objects
+public import Lemmas.Kernel.Safety.Classes
+import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Mbar
+import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Coll
 public import Lemmas.Protocol.CountNth
 public import Lemmas.Kernel.CountClosed
 public import Lemmas.Kernel.Safety.Handoff
 public import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 
 /-! # The startup's side of the mbarrier channel: initialization before barrier 0
 

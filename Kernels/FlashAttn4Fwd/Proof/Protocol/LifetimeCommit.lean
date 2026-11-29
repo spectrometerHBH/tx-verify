@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashAttn4Fwd.Proof.Protocol.LifetimeReach
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.LifetimeMma
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotFacts
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.ScoreHandoff

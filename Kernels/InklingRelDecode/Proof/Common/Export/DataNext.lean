@@ -7,9 +7,9 @@ public import Lemmas.Kernel.Progress.NextEv
 import Kernels.InklingRelDecode.Proof.Common.NextState
 import Kernels.InklingRelDecode.Proof.Common.Where
 import Kernels.InklingRelDecode.Proof.Softmax.Shape
-import Kernels.InklingRelDecode.Proof.Epilogue.Shape
+import Kernels.InklingRelDecode.Proof.Epilogue.StepAt
 import Kernels.InklingRelDecode.Proof.Epilogue.Ledger
-import Kernels.InklingRelDecode.Proof.Lib.ResPcs
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 import Lemmas.Flow.NotBulk
 

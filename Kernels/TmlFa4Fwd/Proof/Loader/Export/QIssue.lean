@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Loader.Export.QTx
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 
-@[expose] public section
+public section
 
 /-! # The loader's tensor copies on the Q stages -/
 

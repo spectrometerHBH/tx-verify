@@ -3,8 +3,15 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Compute.StepLib
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part011
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part012
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part013
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part014
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part015
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part016
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part017
 
-@[expose] public section
+public section
 
 /-! # The steps inside a tile (positions 2 to 263)
 

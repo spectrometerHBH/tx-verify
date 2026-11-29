@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
 public import Lemmas.Tmem.PairProtocol
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory pair facts, from the interface
 

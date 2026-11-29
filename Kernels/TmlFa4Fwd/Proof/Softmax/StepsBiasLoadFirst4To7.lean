@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.BiasUnpack
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBiasLoadProof
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Final elements of first bias loads 4 to 7 -/
 

@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.TmlFa4Fwd.Proof.Epilogue.Machine
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Ideal
 import Kernels.TmlFa4Fwd.Proof.Lib.ScheduleCoords
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Assign
@@ -9,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Select
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Steps
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output warp's tensor stores are no undefined behaviour
 
@@ -29,7 +30,6 @@ set_option maxRecDepth 100000
 
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat} {ent : Nat → Value}
 
-set_option maxHeartbeats 4000000 in
 /-- **A tensor store of the output warp under its reference values is no undefined
 behaviour.** -/
 theorem store_safe (hp : Pre p L m) (hg : g < L.threads) {d : D} {st : Fin 2} {b : Fin 4}

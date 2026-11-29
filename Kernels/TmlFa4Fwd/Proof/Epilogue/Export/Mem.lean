@@ -3,13 +3,13 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 public import Kernels.TmlFa4Fwd.Proof.Lib.MemKind
-public import Kernels.TmlFa4Fwd.Proof.Common.Open
+import Kernels.TmlFa4Fwd.Proof.Common.Open
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.ReadAddr
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Open
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Warp
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.Mem
 
-@[expose] public section
+public section
 
 /-! # The output warp's memory events
 

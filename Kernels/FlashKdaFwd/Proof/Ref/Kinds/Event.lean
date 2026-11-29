@@ -2,7 +2,8 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Table
-public import Kernels.FlashKdaFwd.Proof.Thread.Sound
+public import Kernels.FlashKdaFwd.Proof.Thread.Entry
+import Kernels.FlashKdaFwd.Proof.Thread.Sound
 public import Kernels.FlashKdaFwd.Proof.Protocol.Layout
 public import Lemmas.Flow.Step.ShapeClasses
 public import Lemmas.Kernel.Frame

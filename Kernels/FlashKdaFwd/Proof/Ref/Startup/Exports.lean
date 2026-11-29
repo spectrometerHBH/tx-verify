@@ -1,9 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Shfl
+public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Shapes
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Shfl
+import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Event
 
-@[expose] public section
+public section
 
 /-! # Exports of the startup phase: facts about the events of a consistent execution
 

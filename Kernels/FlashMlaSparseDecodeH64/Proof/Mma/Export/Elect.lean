@@ -3,12 +3,12 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaWon
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 import Lemmas.Kernel.ElectSource
 import Lemmas.Flow.ElectActor
 
-@[expose] public section
+public section
 
 /-! # One MMA lane per CTA
 
@@ -17,7 +17,7 @@ that each won the election at pc 1853 with the full mask (`mma_won`, `Common/Mma
 they have one lane index (`elect_winner`) and are one lane. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.Flow RoleView
 
 noncomputable section
 

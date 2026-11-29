@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsPlainE2
 import Kernels.TmlFa4Fwd.Proof.Softmax.RunLand
 
-@[expose] public section
+public section
 
 /-! # The successful bias poll's row-sum segment -/
 
@@ -19,8 +19,6 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The move of `0` at pc 6562, from any facts it does not touch. -/

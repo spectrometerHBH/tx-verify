@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Assumptions
 public import Lemmas.Tmem.AccessCp
 public import Lemmas.Tcgen05.TcMmaSource
 
-@[expose] public section
+public section
 
 /-! # The source of a Tensor Memory read is live
 

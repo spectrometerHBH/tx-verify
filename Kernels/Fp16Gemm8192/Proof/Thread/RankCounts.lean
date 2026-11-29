@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
 public import Kernels.Fp16Gemm8192.Proof.Thread.RankDefs
 public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaCounts
-public import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaCounts
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
 public import Lemmas.Flow.RunInv
 
 @[expose] public section
@@ -62,7 +63,6 @@ def LoaderCond (l : Loader.D) (N : Nat) : Prop :=
   | .drain i => 128 ≤ N ∧ N % 128 = i.val
   | _ => True
 
-set_option maxHeartbeats 8000000 in
 /-- Round robin: after `K` commits of the MMA thread in all, slot `s` has had those with index
 ≡ `s` mod 4, and the thread's site fixes `K` modulo the task's 128 blocks (`Mma.Counts`). -/
 theorem mma_counts {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)

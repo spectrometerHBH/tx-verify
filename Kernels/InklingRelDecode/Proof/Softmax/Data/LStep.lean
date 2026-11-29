@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.LInit
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.LCrossStep
 
-@[expose] public section
+public section
 
 /-! # The running sum's facts at every state
 

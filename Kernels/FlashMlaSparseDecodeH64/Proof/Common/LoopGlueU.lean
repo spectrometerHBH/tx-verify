@@ -5,7 +5,7 @@ public import Lemmas.Flow.LoopGlue
 public import Lemmas.Flow.CodeU
 public import Lemmas.Flow.Roles
 
-@[expose] public section
+public section
 
 /-! # The UB-tolerant step obligations of a dispatch level
 

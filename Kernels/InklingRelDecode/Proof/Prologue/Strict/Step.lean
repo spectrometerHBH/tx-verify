@@ -6,7 +6,7 @@ public import Lemmas.Flow.StepsQ
 public import Lemmas.Flow.StepsQLdW
 import Lemmas.Flow.Next
 
-@[expose] public section
+public section
 
 /-! # The strict steps of the prologue's sites (`StepForQ` of the value machine) -/
 

@@ -1,9 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Protocol.Events
+public import Kernels.TcGemm.Proof.Protocol.Wit
+import Kernels.TcGemm.Proof.Protocol.Events
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm`: the writes of an execution
 

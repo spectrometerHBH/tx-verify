@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.CpOnce
-import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QUt
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Misc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Issue
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Writers
@@ -17,7 +17,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
 import Lemmas.Protocol.UnitHandoff
 public import Lemmas.Tcgen05.CpIncomplete
 
-@[expose] public section
+public section
 
 /-! # A pending query copy is no Tensor Memory source
 

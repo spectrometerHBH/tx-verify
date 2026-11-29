@@ -7,7 +7,7 @@ public import Lemmas.Tcgen05.TmemWriters
 public import Lemmas.Tcgen05.TcFence
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 
-@[expose] public section
+public section
 
 /-! # A write has a value
 

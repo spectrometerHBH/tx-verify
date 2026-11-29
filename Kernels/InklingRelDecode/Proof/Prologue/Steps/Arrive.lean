@@ -9,7 +9,7 @@ import Lemmas.Flow.SegPieces
 import Lemmas.Flow.IssueNext
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof
 

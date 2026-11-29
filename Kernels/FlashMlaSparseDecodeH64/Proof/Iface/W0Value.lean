@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
--- iface: W0Words producer=W1 status=stated domain=consistent
--- iface: W0Valid producer=W1 status=stated domain=consistent
+-- iface: W0Words producer=W1 status=proved domain=consistent
+-- iface: W0Valid producer=W1 status=proved domain=consistent
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.DqValue

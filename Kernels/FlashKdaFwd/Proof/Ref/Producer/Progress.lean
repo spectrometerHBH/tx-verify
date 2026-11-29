@@ -1,7 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.Arith
+
 public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.Trace
 
 @[expose] public section
 

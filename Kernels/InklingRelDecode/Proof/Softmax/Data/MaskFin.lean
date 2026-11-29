@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.MaskC
 import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Fin
 
-@[expose] public section
+public section
 
 /-! # The first window's maximum on the masked path
 

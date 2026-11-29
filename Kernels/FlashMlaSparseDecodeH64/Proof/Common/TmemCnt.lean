@@ -2,9 +2,9 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.RefNext
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Ref
 
-@[expose] public section
+public section
 
 /-! # The paired Tensor Memory operations at a trace event
 

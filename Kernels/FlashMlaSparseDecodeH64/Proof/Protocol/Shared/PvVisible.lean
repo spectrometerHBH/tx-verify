@@ -2,7 +2,13 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PexAsync
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Score.LagQk
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PExchange
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Order
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PexAsync
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Base
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PStores
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Close.Obj
@@ -12,7 +18,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Block
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
 
-@[expose] public section
+public section
 
 /-! # A P-tile byte the PV MMA reads has a covering write before the read
 

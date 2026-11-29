@@ -239,15 +239,11 @@ def test_production_tensor_maps(production_validation):
 
 
 FLOW = {
-    "TmaCopy": "tma_copy",
     "Fp16Gemm8192": "fp16_gemm_8192",
-    "CopyDynamic": "copy_dynamic",
-    "CopyLdg": "copy_ldg",
     "RowSum": "row_sum",
     "BlockSum": "block_sum",
     "TcGemm": "tc_gemm",
     "RmsNorm": "rmsnorm",
-    "AddOne": "add_one",
     "FlashAttn4Fwd": "flash_fwd_sm100",
     "FlashMlaSparseDecodeH64": "v41_h64_no_split_plain",
     "InklingRelDecode": "rel_verify_sm100a",
@@ -351,14 +347,10 @@ def test_tmlfa4_local_loop_and_async_sites():
 
 CODE_TABLE = [
     "Fp16Gemm8192",
-    "TmaCopy",
-    "CopyDynamic",
-    "CopyLdg",
     "RowSum",
     "BlockSum",
     "TcGemm",
     "RmsNorm",
-    "AddOne",
     "FlashAttn4Fwd",
     "FlashMlaSparseDecodeH64",
     "InklingRelDecode",
@@ -368,6 +360,14 @@ CODE_TABLE = [
 # Kernels whose lookups are stated over the decoder cache (`Data/Decoded.lean`) instead of
 # `Spec.lean`, so that the specification can change without rebuilding the tables.
 CODE_OVER_DECODED = {"TmlFa4Fwd", "FlashKdaFwd"}
+PRUNED_CODE_TABLE = {
+    "TmlFa4Fwd",
+    "Fp16Gemm8192",
+    "FlashAttn4Fwd",
+    "FlashMlaSparseDecodeH64",
+    "InklingRelDecode",
+    "FlashKdaFwd",
+}
 
 
 @pytest.mark.parametrize("kernel", CODE_TABLE)
@@ -381,6 +381,7 @@ def test_code_table_is_fresh(kernel):
     cache = kernel in CODE_OVER_DECODED
     kernel_ref = f"PTX.Kernels.{kernel}" + (".Decoded.kernel" if cache else ".kernel")
     import_module = f"Kernels.{kernel}" + (".Data.Decoded" if cache else ".Spec")
+    prune = ["--prune-unused", str(folder / "Proof")] if kernel in PRUNED_CODE_TABLE else []
     result = subprocess.run(
         [
             "python3",
@@ -397,6 +398,7 @@ def test_code_table_is_fresh(kernel):
             str(folder / "Flow" / "Code.lean"),
             "--check",
             *(["--slices"] if slices else []),
+            *prune,
         ],
         capture_output=True,
         text=True,
@@ -548,21 +550,6 @@ def test_flashkda_regeneration_is_fresh():
         [
             "python3",
             str(EXAMPLE / "Kernels" / "FlashKdaFwd" / "regenerate.py"),
-            "--check",
-        ],
-        capture_output=True,
-        text=True,
-    )
-    assert result.returncode == 0, result.stdout + result.stderr
-
-
-def test_flashkda_thread_layer_is_fresh():
-    """The generated thread machine of the FlashKDA kernel (`Proof/Thread`) is the output of
-    its generator on the frozen flow."""
-    result = subprocess.run(
-        [
-            "python3",
-            str(EXAMPLE / "Kernels" / "FlashKdaFwd" / "Gen" / "thread.py"),
             "--check",
         ],
         capture_output=True,

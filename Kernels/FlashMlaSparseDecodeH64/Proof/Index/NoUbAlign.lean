@@ -7,7 +7,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexAddr
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RoundsPos
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Blocks
 
-@[expose] public section
+public section
 
 /-! # The index warp's pair loads are 8-byte aligned
 

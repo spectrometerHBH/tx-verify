@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Strict.QLdStep
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Store
 public import Lemmas.Flow.StepsQVst
 
-@[expose] public section
+public section
 
 /-! # The strict steps of the query stores and of the end of the prologue -/
 

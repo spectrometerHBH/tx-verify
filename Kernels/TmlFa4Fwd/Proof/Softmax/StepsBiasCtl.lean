@@ -6,7 +6,7 @@ import Kernels.TmlFa4Fwd.Flow.Code
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBiasCtlPoll
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' control sites of one round
 
@@ -19,7 +19,6 @@ namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxRecDepth 100000
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false

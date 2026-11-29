@@ -2,17 +2,34 @@
 -- domain: valid-rows
 module
 
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Core.Tc.TcMmaOperands
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Result.Gemm
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaFoot
+public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Flow.Counted
+public import Lemmas.Flow.Polls
+public import Lemmas.Tcgen05.TcFence
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvAElem
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvStore
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvStore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaBytePair
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaElem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvATc
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PStoreAt
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MiscB
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Value
 import Lemmas.Tcgen05.TcMmaIdealEval
 
-@[expose] public section
+public section
 
 /-! # The A elements of the PV MMAs are numbers
 

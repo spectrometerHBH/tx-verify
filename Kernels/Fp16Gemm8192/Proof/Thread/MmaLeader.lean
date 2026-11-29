@@ -2,11 +2,14 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.MmaCounts
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaUnelected
-public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaUnelected
+import Kernels.Fp16Gemm8192.Proof.Interface
 public import Lemmas.Flow.ElectMask
+public import Lemmas.Kernel.Frame
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaSteps.Base
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
 
-@[expose] public section
+public section
 
 /-! # The MMA leader thread: its election, its tasks, and its end
 
@@ -250,7 +253,6 @@ theorem mma_run {L : Launch} {X : Execution} {g : Nat}
         | none => exact absurd hn' (next_ne_some_none m e)
         | some m' => exact Or.inr ⟨m', by rw [hsucc, hn']; rfl, next_site_ne_elect hn'⟩
 
-set_option maxHeartbeats 8000000 in
 /-- The election of an MMA warp of a leader CTA: its elect event is at index 6, the only index
 whose state is an election; before it the prologue, after it no election. -/
 theorem elect_index {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
@@ -372,7 +374,6 @@ theorem finished_of {X : Execution} {L : Launch} {g k : Nat} {m : Mma.D}
     rw [List.getElem?_take_of_lt hjk] at h2
     exact h2
 
-set_option maxHeartbeats 8000000 in
 /-- The MMA leader thread: working, finished, or stopped at the end of its trace without an exit. -/
 theorem mma_leader_thm {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) :

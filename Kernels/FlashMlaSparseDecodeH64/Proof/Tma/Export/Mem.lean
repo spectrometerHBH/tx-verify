@@ -4,13 +4,13 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Tma
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Tma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmaLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Objs
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefStep
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.CoordLoc
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's memory accesses
 
@@ -22,7 +22,7 @@ base is the workspace byte `256 s` and the read is the workspace's `221728 + 256
 below the mbarriers. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32 RoleView
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 

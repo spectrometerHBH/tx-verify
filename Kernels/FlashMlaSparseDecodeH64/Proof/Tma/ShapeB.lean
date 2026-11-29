@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Ev
 public import Lemmas.Flow.Step.ShapeClasses
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's shape obligations in a block: reads, gathers, arrivals
 

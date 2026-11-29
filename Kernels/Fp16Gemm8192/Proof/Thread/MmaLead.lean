@@ -1,9 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaDiscipline
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaDiscipline
 
-@[expose] public section
+public section
 
 /-! # An MMA thread works on its cluster's leader CTA
 

@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Assumptions
-public import Kernels.InklingRelDecode.Proof.Iface.MbarRows.Startup
+public import Kernels.InklingRelDecode.Proof.Iface.MbarRows
 import Lemmas.Protocol.MbarRowSource
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Startup.Export

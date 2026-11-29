@@ -1,14 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Progress.Async
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Sources
-public import Kernels.Fp16Gemm8192.Proof.Region.Accessors
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Loads
-public import Kernels.Fp16Gemm8192.Proof.Thread.Facts
-public import Kernels.Fp16Gemm8192.Proof.GuardFacts
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
+import Kernels.Fp16Gemm8192.Proof.Progress.Async
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Sources
+import Kernels.Fp16Gemm8192.Proof.Region.Accessors
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Loads
+import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.GuardFacts
 
-@[expose] public section
+public section
 
 /-! # The MMA and tensor-load obligations of a maximal execution
 

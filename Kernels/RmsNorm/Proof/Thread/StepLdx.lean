@@ -1,10 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.Thread.StepVec
-public import Kernels.RmsNorm.Proof.Thread.Pieces
+public import Kernels.RmsNorm.Proof.Thread.SiteTmpl
+import Kernels.RmsNorm.Proof.Thread.Tmpl
+import Kernels.RmsNorm.Proof.Thread.StepVec
+import Kernels.RmsNorm.Proof.Thread.Pieces
+import Lemmas.Flow.Footprint
+import Lemmas.Flow.Async
+import Lemmas.Flow.Vector
+import Lemmas.Flow.Widen
 
-@[expose] public section
+public section
 
 /-! # The input loads
 

@@ -83,7 +83,6 @@ theorem rank_cases' (hpre : Pre P L mem0) (g : Nat) : rankOf L g = 0 ∨ rankOf 
   rw [rankOf_eq hpre]
   omega
 
-set_option maxHeartbeats 20000000 in
 /-- The local code after election `e`. -/
 theorem elect_seg (hpre : Pre P L mem0) (e : Fin 14) (b : Bool) {u : TState}
     (h1 : At u ((Site.elect e).pc + 1)
@@ -95,7 +94,6 @@ theorem elect_seg (hpre : Pre P L mem0) (e : Fin 14) (b : Bool) {u : TState}
     | pro_seg h1 hpre [rankOf, ctaOf, Launch.oneDim_rankOfCta hpre.oneDimLaunch.1, hpre.cluster]
     | (rcases rank_cases' hpre g with hr | hr <;> (rw [hr] at h1 ⊢; pro_seg h1 hpre))
 
-set_option maxHeartbeats 20000000 in
 /-- The local code after initialization `j`. -/
 theorem init_seg (hpre : Pre P L mem0) (j : Fin 36) {u : TState}
     (h1 : At u ((Site.init j).pc + 1) (factsAt L g 0 (rankOf L g) (Site.init j).pc)) :

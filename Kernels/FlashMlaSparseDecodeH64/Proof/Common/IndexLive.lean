@@ -6,6 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Nc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Measure
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Words
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
 @[expose] public section
 

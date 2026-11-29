@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Lemmas.Flow.Step.ShapeRegs
 
-@[expose] public section
+public section
 
 /-! # Small no-fault lemmas: polls, the CTA of a lane, cache policies
 

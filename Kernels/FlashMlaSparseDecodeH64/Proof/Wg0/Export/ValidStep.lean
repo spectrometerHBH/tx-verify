@@ -3,18 +3,23 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.ValidCore
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.ValidCut
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.ValidRestart
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.SinkValid
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.VoteSeen
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.ValidCut
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.ValidRestart
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Wg0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LaunchReads
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.LdOk
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Ev
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MustSeen
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.SinkValid
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.VoteSeen
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Payloads
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Loaded
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.WinCanon
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.LdStep
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.LdStep
 
-@[expose] public section
+public section
 
 /-! # The step of the valid trace over the lane's events
 

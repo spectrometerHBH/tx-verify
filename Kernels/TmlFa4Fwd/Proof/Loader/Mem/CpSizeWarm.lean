@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Flow.Code.Part019
 import Kernels.TmlFa4Fwd.Flow.Code.Part020
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpOk
 
-@[expose] public section
+public section
 
 /-! # The source sizes of the warm block's row copies (`cp_size_warm`) -/
 

@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Kinds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Loop.Stage
 
-@[expose] public section
+public section
 
 /-! # Data steps whose reach reads the control facts
 

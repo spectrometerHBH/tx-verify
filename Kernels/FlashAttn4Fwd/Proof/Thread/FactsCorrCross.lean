@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrOut
 
-@[expose] public section
+public section
 
 /-! # The correction warps' parts of the cross-warp premises
 

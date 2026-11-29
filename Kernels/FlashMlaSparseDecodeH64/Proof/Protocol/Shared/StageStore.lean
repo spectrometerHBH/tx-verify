@@ -9,7 +9,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.AsyncDq
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.StageOnce
 
-@[expose] public section
+public section
 
 /-! # A staging store is before the tensor store that reads its byte
 

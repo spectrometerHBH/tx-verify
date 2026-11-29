@@ -2,8 +2,12 @@
 -- domain: consistent
 module
 
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
+public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.BarGroup
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.SyncId
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.Ordered
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Sync9
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Sync9
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Pex
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.Ring
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Region

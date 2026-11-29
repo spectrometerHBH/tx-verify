@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsMma
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaCommitCount
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaElect
 
-@[expose] public section
+public section
 
 /-! # The MMA lanes' commits to a ring empty barrier, against a lane's polls of its full barrier
 

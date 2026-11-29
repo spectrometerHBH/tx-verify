@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Epilogue.Control.Machine
 
-@[expose] public section
+public section
 
 /-! # The registers the epilogue's wait site tracks
 

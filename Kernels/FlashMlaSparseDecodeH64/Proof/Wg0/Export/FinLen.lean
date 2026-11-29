@@ -23,7 +23,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.VoteCmp
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0TcCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Pre103
 
-@[expose] public section
+public section
 
 /-! # The blocks closed by a warpgroup-0 lane are its arrivals on `so_ready`
 

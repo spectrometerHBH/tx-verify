@@ -1155,7 +1155,6 @@ theorem okPoll_resp_site {P : Params} {mem0 : Mem0} (hpre : Pre P L mem0) {l : L
     | clcWait => rfl
     | _ => simp [Loader.Site.polls] at hp
 
-set_option maxHeartbeats 8000000 in
 /-- One step of the loader's run keeps the tile of its task loop: a step inside the task keeps the
 tile and the task, and the acknowledgement's step into the next task takes the claimed tile of the
 response it read. -/

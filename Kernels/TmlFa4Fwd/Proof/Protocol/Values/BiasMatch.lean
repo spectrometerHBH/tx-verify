@@ -1,12 +1,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.BiasColumn
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.BiasTile
+import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.BiasGroup
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StageBar
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.TileGeom
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Links
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Credit.Named
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Values.BiasColumn
+import Kernels.TmlFa4Fwd.Proof.Protocol.Values.BiasTile
 import Kernels.TmlFa4Fwd.Proof.Protocol.Bias.Read
 import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Full
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Values
 open PTX.Flow
 

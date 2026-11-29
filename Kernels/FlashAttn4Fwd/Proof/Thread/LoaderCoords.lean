@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.Loader
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Schedule
 public import Lemmas.Flow.Bits
 
-@[expose] public section
+public section
 
 /-! # The loader's item coordinates, as the exact split of its work item
 

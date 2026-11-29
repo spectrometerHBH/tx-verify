@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Block.Winner
 import Kernels.TmlFa4Fwd.Proof.Protocol.KV.Handoff
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Progress at the loader's waits for an empty K/V slot
 

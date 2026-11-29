@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaFoot
 public import Core.Tc.TcMmaSafety
 
-@[expose] public section
+public section
 
 /-! # The MMAs' issue checks
 

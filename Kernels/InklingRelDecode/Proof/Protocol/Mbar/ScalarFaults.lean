@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarReach
 import Lemmas.Protocol.GatedFaults
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Scalar
 open PTX PTX.Flow PTX.MbarRing MbarRow
 

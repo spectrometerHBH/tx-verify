@@ -2,11 +2,11 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdOrderS
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdOrderS
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdOrderO
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 
-@[expose] public section
+public section
 
 /-! # A load is ordered with every writer of its cells
 

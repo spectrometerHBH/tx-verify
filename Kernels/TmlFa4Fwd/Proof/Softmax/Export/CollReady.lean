@@ -1,10 +1,22 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.CollState
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.CollTc
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TcCount
-public import Kernels.TmlFa4Fwd.Proof.Top.Prog.CollOfCls
+import Kernels.TmlFa4Fwd.Proof.Protocol.P.Rounds
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.CollRound
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.CollCount
+public import Lemmas.Step.Released
+public import Lemmas.Kernel.Progress.Warp
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.CollPos
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Machine
+public import Kernels.TmlFa4Fwd.Proof.Lib.StartColl
+public import Kernels.TmlFa4Fwd.Proof.Common.Roles
+public import Kernels.TmlFa4Fwd.Proof.Common.Inj
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.CollState
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.CollTc
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TcCount
+import Kernels.TmlFa4Fwd.Proof.Top.Prog.Coll
 import Kernels.TmlFa4Fwd.Proof.Lib.NoTc
 import Kernels.TmlFa4Fwd.Proof.Protocol.Soft.Blk
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Src
@@ -14,7 +26,7 @@ import Lemmas.Kernel.Progress.WarpReady
 import Lemmas.Step.CtaBarNamed
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The blocking events before a softmax lane's collectives
 

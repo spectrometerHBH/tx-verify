@@ -2,8 +2,19 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdCommit
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvCell
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.PvAt
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Dealloc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdSource
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.PvStore
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.SourceDone
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvSource
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemLoad
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdOrder
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdCommit
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaResults
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvCell
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.SvCount
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.SvLast
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QkPrev
@@ -14,7 +25,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.StBlockLt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Block
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.RldRst
 
-@[expose] public section
+public section
 
 /-! # An output load reads PV MMA `6 + p` of the last block
 

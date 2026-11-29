@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Unpack
 public import Kernels.InklingRelDecode.Proof.Epilogue.Steps.Store
 public import Lemmas.Flow.StepsQFG
 
-@[expose] public section
+public section
 
 /-! # The strict step of the guarded word stores -/
 

@@ -8,7 +8,7 @@ public import Lemmas.Flow.TcStLen
 public import Lemmas.Cluster.Unit
 public import Lemmas.Tcgen05.TcMmaResultLayout
 
-@[expose] public section
+public section
 
 /-! # The kernel's Tensor Memory stores and groups
 

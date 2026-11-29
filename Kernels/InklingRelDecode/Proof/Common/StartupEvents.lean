@@ -1,13 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Common.Sound
+public import Kernels.InklingRelDecode.Proof.Common.Roles
 public import Kernels.InklingRelDecode.Proof.Startup.Shape
 public import Lemmas.Kernel.Counted
 public import Lemmas.Kernel.FrameU
 public import Lemmas.Kernel.Safety.TableU
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Proof PTX.Flow

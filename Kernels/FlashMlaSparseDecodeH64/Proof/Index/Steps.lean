@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StepsLen
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StepsMain
+import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StepsLen
+import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StepsMain
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StepsExtra
 
-@[expose] public section
+public section
 
 /-! # The index warp's obligations
 

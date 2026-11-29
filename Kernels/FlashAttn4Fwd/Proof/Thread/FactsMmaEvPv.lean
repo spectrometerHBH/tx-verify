@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaEv
 
-@[expose] public section
+public section
 
 /-! # The PV MMAs' events
 
@@ -20,7 +20,6 @@ set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
-set_option maxHeartbeats 8000000 in
 /-- **A PV site's MMA.** -/
 theorem pv_site_ev (hpre : Pre P L mem0) (hg : g < L.threads) {b j : Fin 8} (hb : isPv b = true)
     {i tt : Nat} {base : Value} {pro : Nat → Value} {t : TState} {ins : Instr} {e : Event}

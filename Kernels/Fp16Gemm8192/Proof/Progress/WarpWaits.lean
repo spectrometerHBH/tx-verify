@@ -1,12 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Progress.WarpWaitsLane
-public import Kernels.Fp16Gemm8192.Proof.Progress.AllocPublish
-public import Kernels.Fp16Gemm8192.Proof.Support.Scheduling
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerCount
+import Kernels.Fp16Gemm8192.Proof.Progress.WarpWaitsLane
+import Kernels.Fp16Gemm8192.Proof.Progress.AllocPublish
+import Kernels.Fp16Gemm8192.Proof.Support.Scheduling
 public import Lemmas.Clc.ClcCompleteConsistentLaunch
+public import Lemmas.Step.Released
+import Kernels.Fp16Gemm8192.Proof.Progress.TmemLanes
+import Kernels.Fp16Gemm8192.Proof.Progress.ClusterStage
+import Lemmas.Tmem.TmemResourceReady
 
-@[expose] public section
+public section
 
 /-! # Progress at the warp-synchronous collectives
 

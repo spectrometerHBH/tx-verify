@@ -37,7 +37,6 @@ def Site.tcOff : Site → Option Nat
   | .tc t _ => some (taOff t)
   | _ => none
 
-set_option maxHeartbeats 4000000 in
 /-- A copy is at a packet's copy site, a tensor copy at a TMA group's. -/
 theorem copy_site {d : D} {e : Event} (hev : Ev p L g w d e) (hub : ∀ f, e.kind ≠ .ub f) :
     isCp e = d.site.isCp ∧ (d.site.isCp = true → ∃ s, e.kind = .copy s ∧

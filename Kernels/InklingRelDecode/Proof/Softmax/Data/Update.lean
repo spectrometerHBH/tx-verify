@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Alpha
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Rescale
 
-@[expose] public section
+public section
 
 /-! # The round's registers as the rescale run leaves them -/
 

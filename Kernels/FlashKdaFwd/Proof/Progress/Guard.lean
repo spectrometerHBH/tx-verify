@@ -10,7 +10,7 @@ public import Lemmas.Flow.PollFacts
 public import Lemmas.Order.GuardSnoc
 public import Kernels.FlashKdaFwd.Proof.Top.Static
 
-@[expose] public section
+public section
 
 /-! # Three code facts the progress proof needs
 

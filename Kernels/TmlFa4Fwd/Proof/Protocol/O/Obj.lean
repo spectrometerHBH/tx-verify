@@ -1,6 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.MbarSite
+import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
+import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.MbarSite
+import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Start
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.MbarSite
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.SiteUse
 import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Obj
 import Std.Tactic.BVDecide.Normalize.Prop
@@ -87,7 +92,6 @@ theorem cm_o (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) {c 
     omega
   exact cmO_o hc
 
-set_option maxHeartbeats 8000000 in
 /-- **An MMA code state that names a final O barrier** is at its commit. -/
 theorem mma_o (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) {k : Nat}
     {d : Mma.D} {n : Mma.Cnt → Nat} {e : Event} {st : Fin 2} (he : X.get (g, k) = some e)
@@ -136,7 +140,6 @@ theorem mma_o (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) {k
        exact cmO_o hc)
     | skip
 
-set_option maxHeartbeats 8000000 in
 /-- **Who names a final O barrier**: an event of a followed lane that names the final O barrier
 of stage `st` of lane `g`'s CTA and is no initialization is a lane of that CTA, either the MMA
 warp's commit at `cm (10 + st)` or a correction lane's poll at `fw st 0` with parity 0. -/

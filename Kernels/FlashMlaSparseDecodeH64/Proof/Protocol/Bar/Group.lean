@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Ord
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.BarGroup
 public import Lemmas.Protocol.NamedBarSources
 
-@[expose] public section
+public section
 
 /-! # Every named barrier has its participant group
 

@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaPolls
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Cover
 public import Lemmas.Flow.CountWindow
 
-@[expose] public section
+public section
 
 /-! # The MMAs of a thread, by their count
 

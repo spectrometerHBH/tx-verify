@@ -7,7 +7,7 @@ import Kernels.InklingRelDecode.Flow.Code.Part040
 import Lemmas.Flow.NotObject
 import Lemmas.Flow.ShflKind
 
-@[expose] public section
+public section
 
 /-! # The epilogue is not lost on an event that is not undefined behaviour
 

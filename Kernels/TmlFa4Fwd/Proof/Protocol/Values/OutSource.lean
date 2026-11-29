@@ -1,8 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.TmlFa4Fwd.Proof.Lib.OutputSlots
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.TileGeom
-public import Kernels.TmlFa4Fwd.Proof.Lib.OutputFrame
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Lib.OutputFrame
 public import Lemmas.TensorStore.SourceBytes
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.FinalStores
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.FstPoll

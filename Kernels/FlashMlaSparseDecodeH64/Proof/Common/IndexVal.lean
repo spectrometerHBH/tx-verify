@@ -13,7 +13,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Blocks
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.IndexLive
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.IndexLane
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
 open PTX PTX.Proof PTX.Flow Index

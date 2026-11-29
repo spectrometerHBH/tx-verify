@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Exit
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.RespSync
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Exit
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.RespSync
 
-@[expose] public section
+public section
 
 /-! # The order of a cluster's requests
 

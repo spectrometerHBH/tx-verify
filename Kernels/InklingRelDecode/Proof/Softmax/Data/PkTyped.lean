@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.CodeS
 
-@[expose] public section
+public section
 
 /-! # The 32 words the probability store writes are pairs of `bf16` numbers
 

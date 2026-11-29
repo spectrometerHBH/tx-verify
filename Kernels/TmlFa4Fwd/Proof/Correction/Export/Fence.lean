@@ -1,7 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Correction.Export.FstPoll
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.FstPoll
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Lib.ProxyFence
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Counts
@@ -14,9 +15,9 @@ import Kernels.TmlFa4Fwd.Proof.Startup.Export.Mem
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-public import Kernels.TmlFa4Fwd.Proof.Correction.Control.Representative
+import Kernels.TmlFa4Fwd.Proof.Correction.Control.Ref
 
-@[expose] public section
+public section
 
 /-! # The proxy fence between the final O stores and the ready arrival
 

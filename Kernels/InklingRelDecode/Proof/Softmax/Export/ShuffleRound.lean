@@ -4,14 +4,15 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Lemmas.Flow.PollRounds
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
-public import Kernels.InklingRelDecode.Proof.Lib.ShuffleRounds
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
+public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 import Kernels.InklingRelDecode.Proof.Softmax.ShuffleCount
 import Kernels.InklingRelDecode.Proof.Common.ShuffleOrdinal
 import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 import Kernels.InklingRelDecode.Proof.Common.Where
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX PTX.Flow
 

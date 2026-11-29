@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Bytes
 import Lemmas.Flow.NthEv
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The bias loads end before their CTA's exit
 

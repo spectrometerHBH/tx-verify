@@ -2,8 +2,9 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Interface
+import Lemmas.V5.Cert.StaticSafe
 
-@[expose] public section
+public section
 
 /-! # The source and resource branches of `Unsafe`, from the interface
 
@@ -122,5 +123,17 @@ theorem no_setMaxReg_exited (hX : Consistent L kernel Prod mem0 X) (ht : ThreadF
   rw [regOps_of_exit hoff] at h1
   rw [hord, hord, h1, hops] at hle
   exact absurd hle (by decide)
+
+/-- **No tensor transfer is out of bounds of a large-allocation map.** -/
+theorem no_tensor_allocation_unsafe (hX : Consistent L kernel Prod mem0 X)
+    (ht : ThreadFacts L X) : ¬ TensorAllocationUnsafe L mem0 X := by
+  rw [tensorAllocationUnsafe_iff]
+  rintro (⟨i, a, s, ⟨pc, he⟩, -, hoob, -⟩ | ⟨i, a, s, ⟨pc, he⟩, -, hoob, -⟩ |
+    ⟨i, a, s, ⟨pc, he⟩, -⟩)
+  · obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he nofun
+    exact ht.tensor_bounds (Frame.lt_of_get hX he) he hσ rfl hoob
+  · obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he nofun
+    exact ht.store_bounds (Frame.lt_of_get hX he) he hσ rfl hoob
+  · exact V5.Cert.noTensorPrefetch_of_scan hX (by decide +kernel) ⟨pc, he⟩
 
 end PTX.Kernels.Fp16Gemm8192.Proof.Safety

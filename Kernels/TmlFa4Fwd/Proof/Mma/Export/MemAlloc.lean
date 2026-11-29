@@ -3,7 +3,8 @@ module
 
 import Lemmas.Kernel.FrameU
 
-public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Mem
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.Mem
 public import Kernels.TmlFa4Fwd.Proof.Mma.Export.TmemTrace
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Mma.Open
@@ -11,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Export.SafePre
 import Kernels.TmlFa4Fwd.Proof.Mma.Warp
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.Mem
 
-@[expose] public section
+public section
 
 /-! # The write and the reads of the allocation word, by the allocation they follow
 

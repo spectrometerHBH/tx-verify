@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftStore
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsAccessRoles
 
-@[expose] public section
+public section
 
 /-! # The softmax parts of the cross-warp premises
 

@@ -2,13 +2,15 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.WordsExt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.PcBound
 
-@[expose] public section
+public section
 
 /-! # The events of a block after one of its events
 

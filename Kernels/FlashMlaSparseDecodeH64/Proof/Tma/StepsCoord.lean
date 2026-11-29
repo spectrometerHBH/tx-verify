@@ -2,14 +2,14 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.SegG
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.CoordVal
+import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.CoordVal
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CtlSteps
 public import Lemmas.Flow.CtlStepsU
 public import Lemmas.Flow.CtlStepsDU
 public import Lemmas.Flow.TensorIssue
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's obligations at the coordinate loads and the gathers
 

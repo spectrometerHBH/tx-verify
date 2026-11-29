@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
 import Kernels.InklingRelDecode.Proof.Softmax.Export.ShufflePartner
 import Kernels.InklingRelDecode.Proof.Softmax.RescaleChoice
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX PTX.Flow
 

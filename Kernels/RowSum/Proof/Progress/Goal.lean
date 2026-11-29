@@ -1,11 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RowSum.Proof.NoBarArrive
-public import Kernels.RowSum.Proof.Events
-public import Lemmas.Kernel.Descent
+public import Kernels.RowSum.Proof.Interface
+import Kernels.RowSum.Proof.NoBarArrive
+import Kernels.RowSum.Proof.Events
+import Lemmas.Kernel.Descent
 
-@[expose] public section
+public section
 
 /-! # `row_sum`: progress
 

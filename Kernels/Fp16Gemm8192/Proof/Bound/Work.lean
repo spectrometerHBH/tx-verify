@@ -1,13 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Bound.Loader
-public import Kernels.Fp16Gemm8192.Proof.Bound.Mma
-public import Kernels.Fp16Gemm8192.Proof.Bound.Scheduler
-public import Kernels.Fp16Gemm8192.Proof.Bound.Consumer
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Bound.Ranks
+import Kernels.Fp16Gemm8192.Proof.Bound.Loader
+import Kernels.Fp16Gemm8192.Proof.Bound.Mma
+import Kernels.Fp16Gemm8192.Proof.Bound.Scheduler
+import Kernels.Fp16Gemm8192.Proof.Bound.Consumer
 public import Lemmas.Kernel.Bound
 
-@[expose] public section
+public section
 
 /-! # The work of a thread
 

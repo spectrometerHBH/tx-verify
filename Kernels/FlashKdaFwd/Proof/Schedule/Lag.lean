@@ -8,7 +8,7 @@ public import Lemmas.Protocol.NamedBarReady
 public import Lemmas.Protocol.NamedBarArrive
 public import Lemmas.Step.CtaBarNamed
 
-@[expose] public section
+public section
 
 /-!
 # The premises about a lane that is behind: `barLag`, `coll`, `matrix`

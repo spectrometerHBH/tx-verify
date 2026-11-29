@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionCountsDataChunk
 
-@[expose] public section
+public section
 
 /-! # `Counts`: the data of a trip's rescale, stage 1
 
@@ -17,7 +17,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 
-set_option maxHeartbeats 8000000 in
 theorem pre_rsStored1 {L : Launch} {g : Nat} {d d' : D} {e : Event}
     (hn : next L g d e = some (some d')) {st : Fin 2} (hst : st = 1) {j : Fin 8}
     (h : rsStored d' st j) :
@@ -30,7 +29,6 @@ theorem pre_rsStored1 {L : Launch} {g : Nat} {d d' : D} {e : Event}
   all_goals simp only [Fin.ext_iff, Site.rst.injEq, and_true] at h ⊢
   all_goals omega
 
-set_option maxHeartbeats 8000000 in
 theorem pre_rsAfterVote1 {L : Launch} {g : Nat} {d d' : D} {e : Event}
     (hn : next L g d e = some (some d')) {st : Fin 2} (hst : st = 1) (h : rsAfterVote d' st) :
     ((d.site = .vote st ∧ ∃ m a b, e.kind = .vote m a b ∧

@@ -2,7 +2,7 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.ReaderExit
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerAcc
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerAcc
 
 @[expose] public section
 
@@ -41,7 +41,6 @@ def ReadInv (L : Launch) (g : Nat) (d : D) (es : List Event) : Prop :=
   ((d.site = .clcStatus ∨ d.site = .clcFirst) →
     ∃ rr, d.resp = .clc rr ∧ Scheduler.HeldRead L g es rr)
 
-set_option maxHeartbeats 8000000 in
 /-- One step of the consumer's read facts. -/
 theorem read_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} {pre : List Event} (hi : Inv d)

@@ -1,7 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
 public import Kernels.TmlFa4Fwd.Assumptions
 public import Kernels.TmlFa4Fwd.Spec
 public import Core.Tc.TcMmaSafety
@@ -11,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Handoffs
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.LoadSource
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.SourceFacts
 
-@[expose] public section
+public section
 
 /-! # Every required Tensor Memory read has its source (`source_safe`)
 

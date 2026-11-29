@@ -4,10 +4,10 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.BarRound
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
-import Kernels.InklingRelDecode.Proof.Lib.BarZero
+import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 import Lemmas.Protocol.CountNth
 
-@[expose] public section
+public section
 
 /-! # The last mandatory rendezvous before an event
 

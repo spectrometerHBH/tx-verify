@@ -11,7 +11,7 @@ import Lemmas.Flow.Step.TcSteps
 import Tactics.KernelRfl
 import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # The first round's exponent stretch: the step
 
@@ -23,8 +23,6 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- **The first round's arrival at the correction warps' named barrier**: the negated scale and

@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LenRead
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Addr
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's length loads read the row's words
 

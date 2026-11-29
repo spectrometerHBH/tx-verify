@@ -2,11 +2,20 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.BlockLoad
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.BlockList
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FinLen
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Closed
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.BlockLoad
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Objects
 public import Lemmas.Flow.Counted
 
-@[expose] public section
+public section
 
 /-! # The events of a finished block
 

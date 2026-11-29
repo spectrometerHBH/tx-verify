@@ -1,15 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.TmemAccess
+import Kernels.Fp16Gemm8192.Proof.Safety.TmemAccess
 public import Kernels.Fp16Gemm8192.Proof.Safety.TcInstrResult
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.ExitDone
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemAlloc.BaseValue
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
-public import Kernels.Fp16Gemm8192.Proof.Region.Accessors
-public import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.ExitDone
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemAlloc.BaseValue
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
+import Kernels.Fp16Gemm8192.Proof.Region.Accessors
+import Kernels.Fp16Gemm8192.Proof.Thread.Facts
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory access branch of `Unsafe`
 

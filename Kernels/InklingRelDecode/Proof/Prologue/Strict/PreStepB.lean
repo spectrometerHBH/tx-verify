@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Strict.PreStepA
 public import Lemmas.Flow.StepsQShflOne
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Shuffle
 
-@[expose] public section
+public section
 
 /-! # The strict steps of the block barriers and of the shuffle -/
 

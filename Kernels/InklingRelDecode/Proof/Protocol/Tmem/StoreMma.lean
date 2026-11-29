@@ -2,7 +2,8 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.PHandoff
+public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarReach
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.PHandoff
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.StoreArrival
 public import Lemmas.Tcgen05.TmemRace
 import Kernels.InklingRelDecode.Proof.Common.Export.LdWait
@@ -10,7 +11,7 @@ import Kernels.InklingRelDecode.Proof.Common.Export.TcOperand
 import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarArrivals
 import Kernels.InklingRelDecode.Proof.Protocol.KV.Decl
 
-@[expose] public section
+public section
 
 /-! # A softmax load or store is done before the MMA lane's event after its poll of the publication
 

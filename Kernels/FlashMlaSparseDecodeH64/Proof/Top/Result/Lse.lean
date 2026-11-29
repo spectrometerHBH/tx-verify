@@ -1,16 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Global
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Global
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.GlobalCls
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Reads
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Grid
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.LseWord
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MaskRead
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Grid
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.LseWord
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MaskRead
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Inputs
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.ScoreRead
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.LseOnce
+import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.ScoreRead
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.LseOnce
 public import Lemmas.Kernel.Goals
 public import Lemmas.Kernel.Memory
 public import Lemmas.Tcgen05.MemFloat

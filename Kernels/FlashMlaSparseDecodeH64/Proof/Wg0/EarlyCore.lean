@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Nc
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Slots
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's places against its arrivals
 

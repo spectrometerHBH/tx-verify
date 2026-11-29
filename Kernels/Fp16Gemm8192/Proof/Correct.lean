@@ -1,12 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.SafeFacts
-public import Kernels.Fp16Gemm8192.Proof.ProgressFacts
-public import Kernels.Fp16Gemm8192.Proof.BoundFacts
-public import Kernels.Fp16Gemm8192.Proof.ValueFacts
+public import Kernels.Fp16Gemm8192.Spec
+public import Kernels.Fp16Gemm8192.Assumptions
+import Kernels.Fp16Gemm8192.Proof.SafeFacts
+import Kernels.Fp16Gemm8192.Proof.ProgressFacts
+import Kernels.Fp16Gemm8192.Proof.BoundFacts
+import Kernels.Fp16Gemm8192.Proof.ValueFacts
 
-@[expose] public section
+public section
 
 /-! # The kernel's correctness
 

@@ -7,7 +7,7 @@ import Kernels.InklingRelDecode.Gen.StepSoftmax39
 import Kernels.InklingRelDecode.Proof.Lib.AddBase
 import Lemmas.Flow.SegJump
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 

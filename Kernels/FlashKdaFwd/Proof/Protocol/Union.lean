@@ -7,7 +7,7 @@ public import Kernels.FlashKdaFwd.Proof.Protocol.StoreRing
 public import Kernels.FlashKdaFwd.Proof.Protocol.Regions
 public import Lemmas.Protocol.LoadObserved
 
-@[expose] public section
+public section
 
 /-! # The union region: every ordered pair of access classes
 

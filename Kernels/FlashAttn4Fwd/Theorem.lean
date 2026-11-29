@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Correct
-public import Lemmas.Kernel.Existence
+public import Kernels.FlashAttn4Fwd.Spec
+public import Kernels.FlashAttn4Fwd.Assumptions
+import Kernels.FlashAttn4Fwd.Proof.Correct
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashAttn4Fwd
 open PTX

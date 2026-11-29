@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Ref
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's loop words
 

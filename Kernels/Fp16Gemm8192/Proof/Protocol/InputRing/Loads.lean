@@ -1,13 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Ordered
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Ordered
 public import Lemmas.Step.TensorDrain
 public import Lemmas.Tensor.TensorAddress
 public import Mathlib.Algebra.BigOperators.Fin
-public import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
+import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
 
-@[expose] public section
+public section
 
 /-! # The global bytes the tensor loads read
 

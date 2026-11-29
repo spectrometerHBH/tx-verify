@@ -3,8 +3,14 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.DirectMem
 public import Kernels.FlashKdaFwd.Proof.Ref.Compute.ExportsValues
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Shfl
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Compute.ExportsProtocolLib
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Trace
 
-@[expose] public section
+public section
 
 /-!
 # No sixteen-byte write of a compute thread before its first matrix event

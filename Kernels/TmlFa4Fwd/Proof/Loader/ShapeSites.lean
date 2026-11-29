@@ -7,7 +7,7 @@ import Lemmas.Flow.Step.ShapeAsync
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader warps' events by state: all sites but the packets' rows
 

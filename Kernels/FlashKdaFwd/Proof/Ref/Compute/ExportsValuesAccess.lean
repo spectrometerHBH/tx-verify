@@ -2,6 +2,7 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Compute.Reach
+public import Kernels.FlashKdaFwd.Proof.Ref.Compute.Access
 public import Kernels.FlashKdaFwd.Proof.Ref.Kinds
 public import Kernels.FlashKdaFwd.Proof.Values.Contract
 

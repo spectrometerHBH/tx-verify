@@ -2,10 +2,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Iface.MbarRows.Prologue
-import Kernels.InklingRelDecode.Proof.Common.PrologueEvent
+public import Kernels.InklingRelDecode.Proof.Iface.MbarRows.Base
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Prologue
 import Kernels.InklingRelDecode.Proof.Prologue.ShapeMbar
-import Kernels.InklingRelDecode.Proof.Lib.Elect
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 import Lemmas.Protocol.MbarRowSource
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Export
@@ -14,7 +14,7 @@ open PTX PTX.Flow Control MbarRow
 variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat} {e : Event} {l : Loc}
 
 private noncomputable def counts (L : Launch) (X : Execution) (g k : Nat) :=
-  proCounts L g fun c => ((X.tr g).take k).countP (cls c)
+  Common.RoleView.proTraceCounts L g ((X.tr g).take k)
 
 private theorem observed (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m X)
     (hf : Follow Q L X) (he : X.get (g,k)=some e) (lo : 27≤e.pc) (hi : e.pc<574)
@@ -27,7 +27,7 @@ private theorem observed (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.
     have := PTX.MbarRow.objectKind hm
     intro f h; rw [h] at this; exact this.elim
   obtain ⟨w,d,t,ins,u,ht,inv,pc,hc,fire,warp,hist⟩ :=
-    prologue_event hp hX hf he nonub (pos ▸ lob s mem) hi
+    Common.RoleView.prologue_event_view hp hX hf he nonub (pos ▸ lob s mem) hi
   exact ⟨_,warp,inv,pc,hist,use_of_fires hp hX he hm ht pc hi hc fire⟩
 
 private theorem vote {p : Nat} (hX : Consistent L kernel Assumptions.all m X)
@@ -133,12 +133,13 @@ public theorem mbarRow (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.al
       (by rw [pos]; have := (bound j).2; omega) (by rw [site,pos]; rfl)
     have bars := hist.bars (by
       rw [site]; change 4*(Site.init j).pc+0 ≤ _; have := (bound j).2; omega)
-    have eq (i) : cls (.bar i) = Execution.isBarId i := by
-      funext ⟨p,k⟩; cases k <;> rfl
+    have eq (i) : ((X.tr g).take k).countP (Execution.isBarId i) =
+        (Common.RoleView.proTraceCounts L g ((X.tr g).take k)).bars i :=
+      List.countP_congr fun ⟨p, k⟩ _ => by cases k <;> rfl
     refine .init j pos addr kd inv.1 ?_ fresh ?_ ?_
-    · rwa [pos,←pcs j]
-    · simpa only [counts,proCounts,eq] using bars.1
-    · simpa only [counts,proCounts,eq] using bars.2
+    · rwa [pos, ← pcs j]
+    · rw [eq 0]; exact bars.1
+    · rw [eq 1]; exact bars.2
   | arr b site addr kd =>
     have pcs : ∀ b, arrPc b = ([193,237,279] : List Nat)[b.val]! := by decide
     exact .preloadArrive b (pos.trans ((congrArg Site.pc site).trans (pcs b))) addr kd

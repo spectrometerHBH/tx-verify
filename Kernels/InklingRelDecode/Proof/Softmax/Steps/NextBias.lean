@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Bias
 import Kernels.InklingRelDecode.Gen.StepSoftmax15
 import Kernels.InklingRelDecode.Proof.Lib.MmaBits
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 

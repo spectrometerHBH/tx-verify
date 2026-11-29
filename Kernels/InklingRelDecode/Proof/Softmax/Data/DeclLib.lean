@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Decline
 
-@[expose] public section
+public section
 
 /-! # The scalar arithmetic on registers of a kind is not declined
 

@@ -7,7 +7,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaWarp
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsResid3Warp
 public import Kernels.FlashAttn4Fwd.Proof.Interface.P2
 
-@[expose] public section
+public section
 
 /-! # The second P-ready objects, the warp barriers and the Tensor Memory roles
 

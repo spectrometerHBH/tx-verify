@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Protocol.Events
-public import Lemmas.Kernel.Bound
+public import Kernels.TcGemm.Proof.Interface
+import Kernels.TcGemm.Proof.Protocol.Events
+import Lemmas.Kernel.Bound
 
-@[expose] public section
+public section
 
 /-! # Consistent executions have bounded size
 

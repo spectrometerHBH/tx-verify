@@ -8,8 +8,9 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part056
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The dispatch's row: where an mbarrier event is
 

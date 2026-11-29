@@ -17,7 +17,7 @@ import Lemmas.Kernel.FrameU
 import Lemmas.Kernel.UbLast
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.TraceE
 
-@[expose] public section
+public section
 
 /-! # The step into an event of warpgroup 0's loop
 

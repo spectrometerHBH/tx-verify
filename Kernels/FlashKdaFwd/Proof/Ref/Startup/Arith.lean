@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Inv
 
-@[expose] public section
+public section
 
 /-! # The arithmetic of the scan of the offsets array
 

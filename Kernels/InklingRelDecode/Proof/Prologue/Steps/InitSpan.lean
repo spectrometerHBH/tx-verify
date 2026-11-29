@@ -6,7 +6,7 @@ import Kernels.InklingRelDecode.Gen.StepPrologue
 import Lemmas.Flow.SegChain
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof Arith32
 

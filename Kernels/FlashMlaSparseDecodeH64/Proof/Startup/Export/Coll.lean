@@ -5,8 +5,9 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarInit
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The startup's elections
 

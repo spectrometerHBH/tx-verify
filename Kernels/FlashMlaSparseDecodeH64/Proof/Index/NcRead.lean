@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LenRead
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Lemmas.Flow.Step.SiteShape
 
-@[expose] public section
+public section
 
 /-! # The index warp's length loads read the row's words
 

@@ -2,13 +2,23 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Tracked
+import Kernels.FlashKdaFwd.Proof.Thread.Sound
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Progress
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Links
 public import Kernels.FlashKdaFwd.Proof.Ref.Compute.Reach
+import Kernels.FlashKdaFwd.Proof.Ref.Compute.StepLib
 public import Kernels.FlashKdaFwd.Proof.Values.TileClaim
 public import Kernels.FlashKdaFwd.Proof.Values.TileAlgebra
 public import Kernels.FlashKdaFwd.Proof.Values.Ends.Bridge
 public import Kernels.FlashKdaFwd.Proof.Values.Ends.CarryLoad
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P1
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P3
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P4
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.Traps
 
-@[expose] public section
+public section
 
 /-!
 # The carry registers before the first tile and after the last
@@ -124,9 +134,7 @@ theorem frame_fence {d d' : D} {e : Event} (hs : d.site = .fenceProxy 1)
   obtain rfl := some_some_inj hn
   rfl
 
-/-- The transition function of `bar.sync 0` at 1402 keeps the data slots, on each of its
-branches (the three roles; a sequence with or without tokens). -/
-theorem after_bar_5_x (d : D) : (after_bar_5 L g d).x = d.x := by
+private theorem after_bar_5_x (d : D) : (after_bar_5 L g d).x = d.x := by
   unfold after_bar_5 tail_2117 tail_2949 tail_1412 tail_1436
   dsimp only
   split_ifs <;> rfl
@@ -140,16 +148,12 @@ theorem frame_bar5 {d d' : D} {e : Event} (hs : d.site = .bar 5)
   obtain rfl := some_some_inj hn
   exact after_bar_5_x _
 
-/-- The transition function of the poll at 2144 keeps the data slots (the code after a
-successful poll, instructions 2149 to 2185, writes integer registers and a predicate). -/
-theorem after_mbarWait_7_x (d : D) (ok : Bool) : (after_mbarWait_7 L g d ok).x = d.x := by
+private theorem after_mbarWait_7_x (d : D) (ok : Bool) : (after_mbarWait_7 L g d ok).x = d.x := by
   unfold after_mbarWait_7
   dsimp only
   split_ifs <;> rfl
 
-/-- The transition function of the poll at 2186 keeps the data slots (the code after a
-successful poll, instructions 2189 to 2193, writes integer registers). -/
-theorem after_mbarWait_8_x (d : D) (ok : Bool) : (after_mbarWait_8 L g d ok).x = d.x := by
+private theorem after_mbarWait_8_x (d : D) (ok : Bool) : (after_mbarWait_8 L g d ok).x = d.x := by
   unfold after_mbarWait_8
   dsimp only
   split_ifs <;> rfl

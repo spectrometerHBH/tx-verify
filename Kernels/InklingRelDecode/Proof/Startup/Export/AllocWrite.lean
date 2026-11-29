@@ -4,8 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Spec
-import Kernels.InklingRelDecode.Proof.Common.Where
-import Kernels.InklingRelDecode.Proof.Common.FollowControl
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Startup
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Startup.Export
 open PTX PTX.Flow PTX.Proof
@@ -14,12 +13,9 @@ open PTX PTX.Flow PTX.Proof
 public theorem alloc_write {Q L m X g k a bs} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (he : X.get (g,k)=some ⟨11,.wr a bs⟩) :
     a.loc = ⟨.shared,g/L.block,L.sharedBase⟩ ∧ a.size=4 := by
-  obtain ⟨s,hs,_⟩ := Frame.good_stateU (J := fun _ _ => True) (fun g hg => thread_sound hp hg)
-    hX he (by simp) ⟨control_tracked hp hX g k (Frame.lt_of_get hX he),fun _ _ => trivial⟩
-  have pc := Frame.event_pcU (fun g hg => thread_sound hp hg) hX he hs (by simp)
-  obtain ⟨⟨site,tm,x,w⟩,n,rfl⟩ := (pc ▸ state_role s).startup (by decide : 11<27)
+  obtain ⟨⟨site, tm, x, w⟩, -, pc, shape⟩ :=
+    Common.RoleView.startup_ev_of_lt27 hp hX he (by simp) (by decide : 11 < 27)
   change 11=site.pc at pc
-  have shape := start_ev hp hX he hs (by simp)
   have sites : site=.alloc ∨ site=.allocWr := by
     cases site <;> first | exact .inl rfl | exact .inr rfl | contradiction |
       (rename_i r; cases r <;> contradiction)
@@ -33,12 +29,9 @@ public theorem alloc_write {Q L m X g k a bs} (hp : Pre Q L m)
 public theorem base_address {Q L m X g k a bs} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (he : X.get (g,k)=some ⟨13,.rd a bs⟩) :
     a.loc = ⟨.shared,g/L.block,L.sharedBase⟩ ∧ a.size=4 := by
-  obtain ⟨s,hs,_⟩ := Frame.good_stateU (J := fun _ _ => True) (fun g hg => thread_sound hp hg)
-    hX he (by simp) ⟨control_tracked hp hX g k (Frame.lt_of_get hX he),fun _ _ => trivial⟩
-  have pc := Frame.event_pcU (fun g hg => thread_sound hp hg) hX he hs (by simp)
-  obtain ⟨⟨site,tm,x,w⟩,n,rfl⟩ := (pc ▸ state_role s).startup (by decide : 13<27)
+  obtain ⟨⟨site, tm, x, w⟩, -, pc, shape⟩ :=
+    Common.RoleView.startup_ev_of_lt27 hp hX he (by simp) (by decide : 13 < 27)
   change 13=site.pc at pc
-  have shape := start_ev hp hX he hs (by simp)
   have only : site=.ld0 := by
     cases site <;> first | rfl | contradiction | (rename_i r; cases r <;> contradiction)
   subst site

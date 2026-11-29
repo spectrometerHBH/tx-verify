@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionChunk
 
-@[expose] public section
+public section
 
 /-! # The products of the rescale chunks 0 to 3 of stage 0
 
@@ -20,7 +20,6 @@ set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
-set_option maxHeartbeats 8000000 in
 /-- The products of rescale chunk 0 of stage 0. -/
 theorem rldW_run_0_0 (_hpre : Pre P L mem0) {i tt : Nat} {aw : Value} {a : ℝ} {o : List Value}
     {t : TState} (hb : aw.bytes = 4) (h : At t 3859 (facts L g ⟨.rldW 0 0, i, tt, aw, a, o⟩)) :
@@ -53,7 +52,6 @@ theorem rldW_run_0_0 (_hpre : Pre P L mem0) {i tt : Nat} {aw : Value} {a : ℝ} 
   frame_fp hF, hframe
   exact holds_sub hW (by lit_mem)
 
-set_option maxHeartbeats 8000000 in
 /-- The products of rescale chunk 1 of stage 0. -/
 theorem rldW_run_0_1 (_hpre : Pre P L mem0) {i tt : Nat} {aw : Value} {a : ℝ} {o : List Value}
     {t : TState} (h : At t 3886 (facts L g ⟨.rldW 0 1, i, tt, aw, a, o⟩)) :
@@ -83,7 +81,6 @@ theorem rldW_run_0_1 (_hpre : Pre P L mem0) {i tt : Nat} {aw : Value} {a : ℝ} 
   frame_fp hF, hframe
   exact holds_sub hW (by lit_mem)
 
-set_option maxHeartbeats 8000000 in
 /-- The products of rescale chunk 2 of stage 0. -/
 theorem rldW_run_0_2 (_hpre : Pre P L mem0) {i tt : Nat} {aw : Value} {a : ℝ} {o : List Value}
     {t : TState} (h : At t 3912 (facts L g ⟨.rldW 0 2, i, tt, aw, a, o⟩)) :
@@ -113,7 +110,6 @@ theorem rldW_run_0_2 (_hpre : Pre P L mem0) {i tt : Nat} {aw : Value} {a : ℝ} 
   frame_fp hF, hframe
   exact holds_sub hW (by lit_mem)
 
-set_option maxHeartbeats 8000000 in
 /-- The products of rescale chunk 3 of stage 0. -/
 theorem rldW_run_0_3 (_hpre : Pre P L mem0) {i tt : Nat} {aw : Value} {a : ℝ} {o : List Value}
     {t : TState} (h : At t 3938 (facts L g ⟨.rldW 0 3, i, tt, aw, a, o⟩)) :

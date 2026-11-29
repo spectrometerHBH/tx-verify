@@ -2,7 +2,16 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Reads
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Dequant
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Raw.Obj
+public import Lemmas.Flow.NotCommit
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Reads
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Base
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.Ring
@@ -17,7 +26,7 @@ import Lemmas.Protocol.StagingHandoff
 import Lemmas.Protocol.UnitHandoff
 import Lemmas.Tcgen05.MmaObservedReads
 
-@[expose] public section
+public section
 
 /-! # A dequant lane's chunk store and an MMA's read of the tile
 

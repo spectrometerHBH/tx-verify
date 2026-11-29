@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.BiasOperand
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.BiasChunk
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Values
 open PTX.Flow Softmax
 

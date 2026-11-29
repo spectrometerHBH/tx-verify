@@ -1,13 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Core
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Roles
 public import Lemmas.Kernel.Safety.Roles
 public import Lemmas.Kernel.Safety.Table
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Shape
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Shape
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Ref
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Ref
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Ref
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Shape
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Shape
@@ -19,7 +18,6 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Ref
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Shape
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Ref
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.TmemAt
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.RefT
 
 @[expose] public section
 

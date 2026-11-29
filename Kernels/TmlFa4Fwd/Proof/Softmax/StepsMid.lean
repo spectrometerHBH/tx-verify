@@ -4,7 +4,7 @@ module
 import Kernels.TmlFa4Fwd.Flow.Code
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' sub-steps that stay at their instruction
 

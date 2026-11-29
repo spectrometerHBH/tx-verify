@@ -7,8 +7,9 @@ public import Kernels.InklingRelDecode.Proof.Common.Time
 public import Kernels.InklingRelDecode.Proof.Lib.Slots
 public import Lemmas.Flow.PollRounds
 public import Lemmas.Flow.ElectLead
-import Kernels.InklingRelDecode.Proof.Common.WorkerDeadline
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Mma
 import Kernels.InklingRelDecode.Proof.Mma.Producer
+import Lemmas.Flow.ShflOps
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma.Export
 open PTX PTX.Proof PTX.Flow PTX.Sched PTX.Frame
@@ -27,56 +28,51 @@ private theorem short {Q L m X g r} (hp : Pre Q L m) (hX : Consistent L kernel A
     (op : LoopIssue) (missing : ¬Issued X g op.commit.site.pc (waitPc op) r
       (op.commit.spec L g (op.iter r)).mbar) :
     threadTime (schedule Q L) X g≤op.slot r ∧ ∀ k pc, X.get (g,k)≠some ⟨pc,.exit⟩ := by
-  have issue {w x call d n k e} (get : X.get (g,k)=some e)
-      (hs : stateAt (thread Q L) X g k=some (some (workerState w x (.mma call) d n)))
+  have issue {d k e} (get : X.get (g,k)=some e) (hs : Common.RoleView.AtMma Q L X g k d)
+      (q : pollRound 2462 ((X.tr g).take k) = (Mma.polls d).1)
+      (p : pollRound 2510 ((X.tr g).take k) = (Mma.polls d).2)
       (site : d.site=op.commit.site) (atR : d.i=op.iter r) : False := by
     have nu (f : Fault) : e.kind≠.ub f := by
       cases e with | mk p kd => rintro rfl; exact (hu.worker (by omega)).kind get _ rfl
-    obtain ⟨_,_,q,p,-⟩ := (reached_table hf hg (noUbBefore_of_get hX get) hs).2
-    obtain ⟨t,ins,o,hat,_,hc,fire⟩ := fired_siteU (fun g h => thread_sound hp h) hX get hs nu
-    have pc := event_pcU (fun g h => thread_sound hp h) hX get hs nu
+    obtain ⟨pc, w, regs, t, ins, o, hat, hc, fire⟩ :=
+      Common.RoleView.atMma_fired hp hX hs get nu
     obtain ⟨s,i,v⟩ := d
     obtain rfl : s=op.commit.site := site
     obtain rfl : i=op.iter r := atR
-    have kd := commit_shape (regs := dispatchRegs Q L g w x) (w := w) (v := v)
-      hp hg op.commit hat hc fire
+    have kd := commit_shape (regs := regs) (w := w) (v := v) hp hg op.commit hat hc fire
     have eq : e=⟨op.commit.site.pc,.tc (.commit (op.commit.spec L g (op.iter r)))⟩ := by
       cases e; congr 1
     apply missing
     refine ⟨k,_,eq ▸ get,rfl,?_⟩
     cases op with
-    | score => exact (fcount hs (.poll 2462)).symm.trans q
-    | empty | done => exact (fcount hs (.poll 2510)).symm.trans p
-  apply worker_deadline hp hX words (hu.worker (by omega)) hg (.inr warp)
+    | score => exact q
+    | empty | done => exact p
+  apply Common.RoleView.mma_deadline_view hp hX hf words (hu.worker (by omega)) hg warp
     (by unfold LoopIssue.slot slotTime Lib.Slots.mma Lib.Slots.frame; omega)
-    (fun _ => False) (op.before r) (by omega) (fun _ => trivial) (fun _ => False.elim)
-    (fun _ h => (LoopIssue.cut h).1)
-  · intros; contradiction
-  · intro w x call d n k e get hs old eq
-    obtain ⟨site,atR⟩ := (LoopIssue.cut old).2 eq
-    exact issue get hs site atR
-  · intros; contradiction
-  · intro w x call d n k e dn get hs nu old go
-    obtain ⟨machine,_,ref,_⟩ := reached_table hf hg (noUbBefore_of_get hX get) hs
-    have next := LoopIssue.before_next go old (fun read => by
-      rw [ref_count ref read]; exact ⟨hi,Lib.iter_admitted hp hg⟩)
+    (op.before r) trivial (fun _ h => (LoopIssue.cut h).1)
+  intro d k e get nu old hs inv ref hq hp' _
+  refine ⟨fun eq => ?_, fun dn go => ?_⟩
+  · obtain ⟨site, atR⟩ := (LoopIssue.cut old).2 eq
+    exact issue get hs hq hp' site atR
+  · have next := LoopIssue.before_next go old (fun read => by
+      rw [ref_count ref read]; exact ⟨hi, Lib.iter_admitted hp hg⟩)
       (fun m i ld kd => (wins e (List.mem_of_getElem? get) m i ld kd).symm)
       (fun md a b c v ok kd => by
-        have src := event_pcU (fun g h => thread_sound hp h) hX get hs nu
-        obtain ⟨t,ins,o,_,_,hc,fire⟩ := fired_siteU (fun g h => thread_sound hp h) hX get hs nu
-        have sh : Execution.isShfl e=true := by cases e with | mk p k => cases kd; rfl
+        obtain ⟨src, _, _, _, ins, _, _, hc, fire⟩ :=
+          Common.RoleView.atMma_fired hp hX hs get nu
+        have sh : Execution.isShfl e = true := by cases e with | mk p k => cases kd; rfl
         have code := fires_shfl_op fire sh
-        have enabled : Lib.canShuffle d.site.pc=true := by simp [Lib.canShuffle,hc,code]
-        have pcs (s : Site) : Lib.canShuffle s.pc=true → s.pc=2464 ∨ s.pc=2512 := by
+        have enabled : Lib.canShuffle d.site.pc = true := by simp [Lib.canShuffle, hc, code]
+        have pcs (s : Site) : Lib.canShuffle s.pc = true → s.pc = 2464 ∨ s.pc = 2512 := by
           cases s <;> repeat' first | decide +kernel | (rename_i j; revert j)
         cases e with | mk pc k =>
           cases kd
-          change pc=d.site.pc at src
+          change pc = d.site.pc at src
           rw [broadcast_seven hp hX hf words warp get (src ▸ pcs d.site enabled)]
           decide)
-      (issue get hs) machine.1
-    refine ⟨next,?_⟩
-    obtain ⟨s,i,v⟩ := dn
+      (issue get hs hq hp') inv
+    refine ⟨next, ?_⟩
+    obtain ⟨s, i, v⟩ := dn
     rintro rfl
     exact next
 

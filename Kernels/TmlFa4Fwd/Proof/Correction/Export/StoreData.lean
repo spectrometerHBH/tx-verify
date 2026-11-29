@@ -6,6 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Correction.Export.LseAddr
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Stores
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.TmemRoute
 public import Kernels.TmlFa4Fwd.Proof.Correction.FstIs0
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.Tmem
 import Kernels.TmlFa4Fwd.Proof.Common.DataSound
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Open
@@ -16,7 +17,7 @@ import Kernels.TmlFa4Fwd.Proof.Correction.StoreVals0
 import Kernels.TmlFa4Fwd.Proof.Correction.StoreVals1
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.Mem
 
-@[expose] public section
+public section
 
 /-! # The words a correction lane's final and log-sum-exp stores write, from its reads
 

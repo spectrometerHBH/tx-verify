@@ -1,7 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
 public import Kernels.Fp16Gemm8192.Proof.NoBarArrive
 public import Lemmas.Protocol.NamedBarSources
 public import Lemmas.CtaBarrier.CtaBarrierTraceHistory

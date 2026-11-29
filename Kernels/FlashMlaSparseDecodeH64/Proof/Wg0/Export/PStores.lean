@@ -15,7 +15,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.PSeq
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Mem
 import Lemmas.Flow.CountTake
 
-@[expose] public section
+public section
 
 /-! # A lane's P stores precede its arrival on `soReady`
 

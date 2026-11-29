@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.StoreBase
 
-@[expose] public section
+public section
 
 /-! # The store warp's steps inside an item
 
@@ -17,8 +17,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 theorem inv_keep {L : Launch} {g : Nat} {d : D} (s : Site) (hi : Inv L g d)
     (hd : d.site ≠ .exit) : Inv L g ⟨s, d.i⟩ := fun _ => hi hd
 

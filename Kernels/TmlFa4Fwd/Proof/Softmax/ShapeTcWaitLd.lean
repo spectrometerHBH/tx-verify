@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Flow.Code
 import Kernels.TmlFa4Fwd.Proof.Common.LdWait
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # Event shapes at the plain score load's wait -/
 
@@ -16,8 +16,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 theorem shapeAt_tc1_ld (_hp : Pre p L m) (d : D) (hk : d.k = 1)

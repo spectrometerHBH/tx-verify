@@ -6,10 +6,10 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Values.KvElement
 import Kernels.InklingRelDecode.Proof.Protocol.KV.ReadUse
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 import Kernels.InklingRelDecode.Proof.Lib.KvGeom
-public import Kernels.InklingRelDecode.Proof.Lib.MmaPcs
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
 
-@[expose] public section
+public section
 
 /-! # The B element of a QK MMA is the key it names
 

@@ -19,7 +19,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 import Lemmas.Protocol.UnitHandoff
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.OutSeq
 
-@[expose] public section
+public section
 
 /-! # One staging store per site
 

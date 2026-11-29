@@ -97,7 +97,6 @@ theorem countP_snoc {es : List Event} {e : Event} :
     (es ++ [e]).countP isTcColl = es.countP isTcColl + (if isTcColl e then 1 else 0) := by
   simp only [List.countP_append, List.countP_singleton]
 
-set_option maxHeartbeats 8000000 in
 /-- **What a lane of warp 12 has done before each of its states.** -/
 theorem mma_trace (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hg : g < L.threads) (h12 : Prologue.warpIndex L g = 12) :

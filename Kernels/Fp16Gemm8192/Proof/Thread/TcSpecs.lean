@@ -1,10 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
-public import Kernels.Fp16Gemm8192.Proof.Thread.ProgressFacts
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
+import Kernels.Fp16Gemm8192.Proof.Thread.ProgressFacts
+public import Lemmas.Kernel.Frame
+import Kernels.Fp16Gemm8192.Proof.Thread.InputOps
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
 
-@[expose] public section
+public section
 
 /-! # The Tensor Core instructions' operands
 
@@ -41,7 +46,6 @@ theorem mma_dst_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
   simp only [roleWarp] at hw
   exact ⟨by rw [hw.1], rfl⟩
 
-set_option maxHeartbeats 4000000 in
 /-- A commit is the MMA thread's, on a leader CTA: a slot's input commit or its accumulator
 commit, both to its own CTA's barrier with the pair's mask. -/
 theorem commit_spec_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)

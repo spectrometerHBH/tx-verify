@@ -3,9 +3,9 @@ module
 
 public import Kernels.InklingRelDecode.Spec
 public import Kernels.InklingRelDecode.Proof.Lib.WideBits
-import Kernels.InklingRelDecode.Proof.Lib.Rows
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX
 

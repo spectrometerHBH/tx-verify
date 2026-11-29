@@ -54,7 +54,6 @@ theorem stvIs_spec {pc base : Nat} {off : Int} {srcs : List Opnd} (h : stvIs pc 
     rw [hc, h]
   · cases h
 
-set_option maxHeartbeats 8000000 in
 /-- The instruction of store `h` of final chunk `j` of stage `st`. -/
 theorem code_fst_spec (st : Fin 2) (j : Fin 8) (h : Fin 2) (el : Fin 4) :
     kernel.code[(Site.fst st j h el).pc]? = some ⟨none, .mem (stv32
@@ -64,7 +63,6 @@ theorem code_fst_spec (st : Fin 2) (j : Fin 8) (h : Fin 2) (el : Fin 4) :
   simp only [Site.pc]
   fin_cases st <;> fin_cases j <;> fin_cases h <;> decide +kernel
 
-set_option maxHeartbeats 8000000 in
 /-- The base and the sources of a store are live at it. -/
 theorem fst_live (st : Fin 2) (j : Fin 8) (h : Fin 2) (el : Fin 4) :
     fstBase st.val (2 * (j.val % 4) + h.val) ∈ Flow.live (Site.fst st j h el).pc ∧
@@ -72,14 +70,12 @@ theorem fst_live (st : Fin 2) (j : Fin 8) (h : Fin 2) (el : Fin 4) :
   simp only [Site.pc]
   fin_cases st <;> fin_cases j <;> fin_cases h <;> fin_cases el <;> decide +kernel
 
-set_option maxHeartbeats 8000000 in
 theorem fstBase_value (L : Launch) (g : Nat) (d : D) (st : Fin 2) (c : Fin 8) :
     valueOf L g d (fstBase st.val c.val) = b32 (stage L g st.val c.val) := by
   fin_cases st <;> fin_cases c <;>
     simp only [fstBase, valueOf, values, chunkValues, loadValues, PTX.Flow.lookupLit,
       Option.getD_some]
 
-set_option maxHeartbeats 8000000 in
 theorem fwReg_value (L : Launch) (g : Nat) (d : D) (st : Fin 2) (j : Fin 8) (q : Fin 8) :
     valueOf L g d (fwReg st.val j.val q.val) = fw d q.val := by
   fin_cases st <;> fin_cases j <;> fin_cases q <;>

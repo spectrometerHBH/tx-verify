@@ -1,7 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ClusterOps
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.ClusterDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.ClusterOps
+public import Kernels.Fp16Gemm8192.Proof.Thread.ClcCount
 
 @[expose] public section
 
@@ -59,7 +64,6 @@ macro "cl_ops_role " nextOf:ident " [" fl:Lean.Parser.Tactic.simpLemma,* "]" : t
     all_goals clc_sweep hn'
     all_goals simp [ThreadD.clOps]))
 
-set_option maxHeartbeats 8000000 in
 /-- The consumer's event that is no cluster operation keeps the count. -/
 theorem clOp_keep_cons {c : Consumer.D} {d' : ThreadD} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (hc : kernel.code[(code L g).pc (.inr (.cons c))]? = some ins)

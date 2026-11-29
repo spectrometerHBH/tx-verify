@@ -11,7 +11,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantAt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.SitePc
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's time at the waits of its blocks
 

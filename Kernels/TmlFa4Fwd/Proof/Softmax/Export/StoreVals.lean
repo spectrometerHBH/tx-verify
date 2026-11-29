@@ -1,8 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.Stores
-public import Kernels.TmlFa4Fwd.Proof.SmWarp.PrefixReads
+public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.BiasSrc
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Def
+public import Kernels.TmlFa4Fwd.Proof.Common.Roles
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Softmax.Data.Stores
+import Kernels.TmlFa4Fwd.Proof.SmWarp.PrefixReads
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
 import Kernels.TmlFa4Fwd.Proof.SmWarp.DataFiring
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Numerics
@@ -10,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Tmem
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemAccSite
 import Lemmas.Order.OrderBaseCausality
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax
 open PTX.Proof PTX.Flow
 

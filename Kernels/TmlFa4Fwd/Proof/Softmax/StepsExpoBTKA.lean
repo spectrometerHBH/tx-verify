@@ -19,8 +19,6 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption PTX.Kernels.TmlFa4Fwd
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
-
 /-- The tail's first run's start values after the hardware path. -/
 abbrev vTA (p : Params) (L : Launch) (g : Nat) (v : V) : Nat → Value :=
   lookupD (Gen.expoBA_facts5 (vExpoB p L g v))

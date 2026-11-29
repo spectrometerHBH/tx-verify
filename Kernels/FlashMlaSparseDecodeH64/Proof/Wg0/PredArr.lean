@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.Machine
 
-@[expose] public section
+public section
 
 /-! # The state before the softmax-ready arrival is the proxy fence
 

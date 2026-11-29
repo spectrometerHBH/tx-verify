@@ -6,14 +6,13 @@ public import Kernels.InklingRelDecode.Proof.Loader.Ref
 public import Kernels.InklingRelDecode.Proof.Loader.Inputs
 public import Kernels.InklingRelDecode.Proof.Lib.Rounds
 public import Lemmas.Flow.Step.ShapeRegs
-import Kernels.InklingRelDecode.Proof.Lib.IterRange
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Flow.Code.Part037
 import Lemmas.Flow.Arith32Word
 import Lemmas.Flow.LoadAl
 import Lemmas.Flow.UbStop
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow PTX.Proof Arith32
 

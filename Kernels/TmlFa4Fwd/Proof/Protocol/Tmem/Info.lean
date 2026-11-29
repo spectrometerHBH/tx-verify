@@ -130,7 +130,6 @@ theorem ldStOk_of {e : Event} (h1 : ∀ a vals sh, e.kind ≠ .tc (.ld a vals sh
     (h2 : ∀ a vals sh, e.kind ≠ .tc (.st a vals sh)) : LdStOk e :=
   ⟨fun a vals sh h => absurd h (h1 a vals sh), fun a vals sh h => absurd h (h2 a vals sh)⟩
 
-set_option maxHeartbeats 4000000 in
 theorem mma_noldst {d : Mma.D} {pc : Nat} {k : Kind} (hk : IsLdSt k)
     (hev : Mma.Ev p L g d ⟨pc, k⟩) : False := by
   obtain ⟨s, rest⟩ := d
@@ -141,7 +140,6 @@ theorem mma_noldst {d : Mma.D} {pc : Nat} {k : Kind} (hk : IsLdSt k)
   all_goals (try subst_vars)
   all_goals simp_all [IsLdSt]
 
-set_option maxHeartbeats 4000000 in
 theorem ld_noldst {w : Nat} {d : Loader.D} {pc : Nat} {k : Kind} (hk : IsLdSt k)
     (hev : Loader.Ev p L g w d ⟨pc, k⟩) : False := by
   obtain ⟨s, rest⟩ := d
@@ -167,7 +165,6 @@ theorem start_noldst {s : Startup.D} {n : Cls → Nat} (hJ : JR p L g (.inl s, n
     | (rcases hev with ⟨_, _, -, hk'⟩ | ⟨_, hk'⟩ <;> subst hk' <;> exact hk)
     | (rcases hev with ⟨_, _, hk'⟩ | ⟨_, hk'⟩ <;> subst hk' <;> exact hk)
 
-set_option maxHeartbeats 8000000 in
 /-- **Every Tensor Memory load or store event** is a `.32x32b` access of at most 512 columns past
 its address column. -/
 theorem ldst_ok (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

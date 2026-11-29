@@ -1,13 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
+public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Slot
+public import Kernels.Fp16Gemm8192.Proof.Thread.Warp
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
 public import Kernels.Fp16Gemm8192.Proof.Thread.RankDefs
 public import Kernels.Fp16Gemm8192.Proof.Thread.Prologue
 public import Kernels.Fp16Gemm8192.Proof.Thread.Mma
 public import Lemmas.Flow.TcTmpl
 
-@[expose] public section
+public section
 
 /-! # The MMA warps' path to their election
 
@@ -51,7 +54,6 @@ theorem fires_elect_full {A : List Assumption} {g : Nat} {t : TState}
   obtain ⟨inst, leader, rfl, -⟩ := hf
   exact ⟨inst, leader, by rw [hb]⟩
 
-set_option maxHeartbeats 4000000 in
 /-- The shuffle returns the warp index, which is neither zero nor the first warp's, so the
 thread's first event leaves it at its fence. -/
 theorem mmaPath1 (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat}
@@ -61,7 +63,6 @@ theorem mmaPath1 (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g
   rw [stateAt_one hpre hX hg h0, ite_eq_right hw0]
   simp [Prologue.afterElect, Prologue.afterInits, Prologue.first_false_of_warp hw0, hw0]
 
-set_option maxHeartbeats 4000000 in
 /-- The fence is followed by the fence after the initialization. -/
 theorem mmaPath2 (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat}
     (hg : g < L.threads) (hw0 : Prologue.warpOf L g ≠ 0)
@@ -72,7 +73,6 @@ theorem mmaPath2 (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g
   rw [stateAt_succ_inl he (mmaPath1 hpre hX hg hw0 (by omega))]
   simp [Prologue.next]
 
-set_option maxHeartbeats 4000000 in
 /-- The fence after the initialization is followed by the cluster arrive. -/
 theorem mmaPath3 (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat}
     (hg : g < L.threads) (hw0 : Prologue.warpOf L g ≠ 0)
@@ -83,7 +83,6 @@ theorem mmaPath3 (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g
   rw [stateAt_succ_inl he (mmaPath2 hpre hX hg hw0 (by omega))]
   simp [Prologue.next]
 
-set_option maxHeartbeats 4000000 in
 /-- The cluster arrive is followed by the cluster wait. -/
 theorem mmaPath4 (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat}
     (hg : g < L.threads) (hw0 : Prologue.warpOf L g ≠ 0)
@@ -94,7 +93,6 @@ theorem mmaPath4 (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g
   rw [stateAt_succ_inl he (mmaPath3 hpre hX hg hw0 (by omega))]
   simp [Prologue.next]
 
-set_option maxHeartbeats 4000000 in
 /-- The cluster wait of warps 8 and 9 (`w / 4 = 2`) is followed by the register count. -/
 theorem mmaPath5 (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat}
     (hg : g < L.threads) (hw0 : Prologue.warpOf L g ≠ 0) (hq : Prologue.warpOf L g / 4 = 2)
@@ -105,7 +103,6 @@ theorem mmaPath5 (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g
   rw [stateAt_succ_inl he (mmaPath4 hpre hX hg hw0 (by omega))]
   simp [Prologue.next, hq]
 
-set_option maxHeartbeats 4000000 in
 /-- The register count of warps 8 and 9 is followed by their MMA state. -/
 theorem mmaPath6 (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat}
     (hg : g < L.threads) (hw : Prologue.warpOf L g = 8 ∨ Prologue.warpOf L g = 9)
@@ -119,7 +116,6 @@ theorem mmaPath6 (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g
   have h10 : Prologue.warpOf L g ≠ 10 := by omega
   simp [Prologue.next, h11, h10, hw]
 
-set_option maxHeartbeats 8000000 in
 /-- **An MMA thread without an election is before its election.** A thread of warp 8 or 9 on a
 leader CTA with no election event has at most six events, and its final state is a prologue
 state (no exit, time at most 56) or its MMA election state (no exit, time 58). -/

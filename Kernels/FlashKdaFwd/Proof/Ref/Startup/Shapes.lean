@@ -1,12 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Arith
+public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Inv
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Arith
 public import Kernels.FlashKdaFwd.Proof.Ref.TensorLoad
-public import Kernels.FlashKdaFwd.Proof.Ref.ParamBridge
-public import Kernels.FlashKdaFwd.Flow.Code
-public import Lemmas.Flow.TcTmpl
-public import Lemmas.Kernel.Progress.Warp
+import Kernels.FlashKdaFwd.Proof.Ref.ParamBridge
+import Kernels.FlashKdaFwd.Flow.Code
+import Lemmas.Flow.TcTmpl
+import Lemmas.Kernel.Progress.Warp
 
 @[expose] public section
 

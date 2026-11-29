@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.SubWon
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmaLane
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Won
 
-@[expose] public section
+public section
 
 /-! # The TMA lane won its election
 

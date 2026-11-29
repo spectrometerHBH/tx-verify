@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteN
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.BiasN
 import Kernels.InklingRelDecode.Proof.Softmax.Strict.Vals
 import Kernels.InklingRelDecode.Flow.Code
-@[expose] public section
+public section
 /-! # The loop's route past the loop's loads: the guard is false, pcs 1124 to 1257 -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Flow.Havoc PTX.Assumption

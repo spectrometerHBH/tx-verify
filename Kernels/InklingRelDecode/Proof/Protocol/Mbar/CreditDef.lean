@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarTime
-public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarHistory
+import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarHistory
 public import Kernels.InklingRelDecode.Proof.Protocol.KV.Decl
 
 @[expose] public section

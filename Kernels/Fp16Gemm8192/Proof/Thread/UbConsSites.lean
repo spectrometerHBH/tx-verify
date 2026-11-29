@@ -2,9 +2,13 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.UbCons
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad
+import Lemmas.Flow.UbStop
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOut
+import Kernels.Fp16Gemm8192.Proof.Thread.PollRead
+import Kernels.Fp16Gemm8192.Proof.Thread.UbLoader
 
-@[expose] public section
+public section
 
 /-! # No site of a consumer has an undefined-behaviour template
 
@@ -25,7 +29,6 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {t : TState}
 
 namespace Consumer
 
-set_option maxHeartbeats 8000000 in
 /-- **No site of a consumer has an undefined-behaviour template**, given the values its state
 holds (`Held`). -/
 theorem tmpl_ok (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {ins : Instr} (hi : Inv d)

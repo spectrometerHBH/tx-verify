@@ -8,7 +8,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Data.QuerySite
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.Query
 public import Lemmas.Flow.StepsQGuard
 
-@[expose] public section
+public section
 
 /-! # The strict step of a query load -/
 

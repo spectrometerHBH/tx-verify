@@ -60,7 +60,6 @@ macro "corr_st_col" : tactic => `(tactic| (
   simp (disch := norm_num) only [fStage, addi_low, tm0_low, tm1_low]
   try norm_num))
 
-set_option maxHeartbeats 40000000 in
 /-- **A rescale load's columns.** -/
 theorem rld_col {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} (hat : (Control.code p L g).AtD ⟨.rld st c, v, k⟩ t)
@@ -71,7 +70,6 @@ theorem rld_col {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TState
   fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hat hc hf ⊢ <;>
     corr_ld_col
 
-set_option maxHeartbeats 40000000 in
 /-- **A rescale store's columns.** -/
 theorem rst_col {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} (hat : (Control.code p L g).AtD ⟨.rst st c, v, k⟩ t)
@@ -82,7 +80,6 @@ theorem rst_col {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TState
   fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hat hc hf ⊢ <;>
     corr_st_col
 
-set_option maxHeartbeats 40000000 in
 /-- **A final load's columns.** -/
 theorem fld_col {st : Fin 2} {c : Fin 16} {v : Control.V} {k : Fin 4} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} (hat : (Control.code p L g).AtD ⟨.fld st c, v, k⟩ t)

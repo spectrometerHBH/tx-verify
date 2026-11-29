@@ -8,7 +8,7 @@ import Lemmas.Flow.TcMmaTs
 import Lemmas.Flow.Step.TcFields
 import Lemmas.Cluster.Unit
 
-@[expose] public section
+public section
 
 /-! # The MMA issues are not undefined behaviour
 

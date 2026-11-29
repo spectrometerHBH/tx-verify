@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Progress.CollectiveReg
 public import Kernels.FlashAttn4Fwd.Proof.Safety.Resource
 
-@[expose] public section
+public section
 
 /-! # The register premises of the progress waits, from the safety layer's facts
 

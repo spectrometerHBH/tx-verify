@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionCounts
 public import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 
 /-! # `Counts`: the named-barrier syncs
 

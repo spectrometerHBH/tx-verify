@@ -1,11 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Sources
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.MmaExit
-public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Order
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Sources
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.MmaExit
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Order
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Ordered
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Order
+import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Cells
 
-@[expose] public section
+public section
 
 /-! # A Tensor Memory load reads its tile's last MMA
 

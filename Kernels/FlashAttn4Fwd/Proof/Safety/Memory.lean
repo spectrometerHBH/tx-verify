@@ -1,39 +1,23 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Interface.Stats
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Output
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Stats
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
+public import Lemmas.Execution.ShapeExecution
 public import Lemmas.Protocol.RegionOrderExcept
 
 @[expose] public section
 
-/-! # The memory branches of `Unsafe`: allocation, races, mixed-size conflicts
-
-The kernel's memory, region by region. A CTA's shared window (`sharedBytes` from
-`L.sharedBase`) holds the mbarriers (`+0 .. +328`), the Tensor Memory base word (`InBase`,
-`+328`), the statistics words (`InStatsArea`, `+332 .. +1356`), the output staging buffers
-(`InStaging`, `+3072 .. +68608`), the two Q stages (`InQRing`, `+68608 .. +134144`) and the six
-KV slots (`InKvRing`, `+134144 .. +232448`). Global memory holds the Q, K, V and O tensors
-(`InTensor`).
-
-* **Placement** (`SharedPlaced`, `GlobalPlaced`): every byte an access touches is in a region of
-  a launched CTA's window (no access touches an mbarrier's bytes), or in one of the tensors.
-  Every global write is of O (`GlobalWrites`): Q, K and V are only read.
-* **Allocation** (`no_unalloc`): a window byte of a launched CTA is allocated
-  (`Pre.sharedAllocated`), every byte of a tensor (`tensor_element`, `Pre.inputQ/K/V`,
-  `Pre.outputAllocated`).
-* **Order** (`conflicts_ordered`): each shared region's protocol orders its conflicting accesses
-  (`ConflictsOrdered`); a global conflict has a writer, so it is on O, whose conflicts are
-  ordered but for the store warp's 32 lanes' tensor stores of one element, which write the same
-  byte with the same value (`ConflictsOrderedExcept`, ERR-DATA-RACE `SameValueWrites`). So there is
-  no race and no mixed-size conflict (`no_race`, `no_mixed`). The bytes outside O are ordered
-  without exemption (`outside_ordered`). -/
+/-! # Memory allocation, races, mixed-size conflicts, and tensor-store safety -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Safety
 
-open PTX AsyncCopy
+open PTX PTX.Proof AsyncCopy
 
 noncomputable section
+
+section
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
@@ -223,6 +207,35 @@ theorem no_race (hout : ConflictsOrderedExcept L X (InTensor P P.oBase P.sq)) :
 theorem no_mixed (hout : ConflictsOrderedExcept L X (InTensor P P.oBase P.sq)) :
     ¬ Mixed L X :=
   (conflicts_ordered hsh hb hs ho hq hkv hw hout).no_mixed
+
+end
+
+section
+
+variable {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- Every tensor store's box starts at an aligned coordinate. -/
+def StoreBoxes (X : Execution) : Prop :=
+  ∀ i addr s, X.TensorStoreIssue i addr s → TensorDescriptor.BoxAligned s.descriptor s.origin
+
+/-- The kernel's tensor stores are not reductions. -/
+theorem no_reduce (hX : Consistent L kernel asms mem0 X) (ht : OutputFacts L X) :
+    ∀ i addr s, X.TensorStoreIssue i addr s → s.reduce = none := by
+  rintro ⟨g, k⟩ addr s ⟨pc, he⟩
+  obtain ⟨-, st, -, hsrc⟩ := ht.store_tma (event_thread_lt hX he) he
+  exact hsrc.1
+
+/-- **No tensor store is unsafe**: the kernel's tensor stores are not reductions, and it has no
+linear copy. -/
+theorem no_tensorStoreUnsafe (hX : Consistent L kernel asms mem0 X) (ht : OutputFacts L X)
+    (htm : TmemFacts L X) : ¬ TensorStoreUnsafe asms X := by
+  rintro (⟨i, o, red, x, y, hio, hred, -⟩ | h)
+  · obtain ⟨⟨addr, hi⟩, -⟩ := hX.store i o hio
+    rw [no_reduce hX ht i addr o.spec hi] at hred
+    cases hred
+  · exact TensorStore.not_copyReduceNoRule_of_none (fun _ _ ⟨_, he⟩ => (htm.no_bulk he).elim) h
+
+end
 
 end
 end PTX.Kernels.FlashAttn4Fwd.Proof.Safety

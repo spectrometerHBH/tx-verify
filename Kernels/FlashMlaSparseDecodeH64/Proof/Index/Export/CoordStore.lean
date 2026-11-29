@@ -17,8 +17,9 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.StrictIndexNoUb
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StoreVal
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.SgTid
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexWord
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The coordinate words the index lane stores
 

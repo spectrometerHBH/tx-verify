@@ -2,7 +2,11 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.PvWordAt
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemLoad
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvChain
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.ResultFloat
+import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.PvWordAt
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Reads
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RsPin
@@ -11,7 +15,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.RldRst
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdOrder
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdExists
 
-@[expose] public section
+public section
 
 /-! # The words of the accumulator loads, per event
 

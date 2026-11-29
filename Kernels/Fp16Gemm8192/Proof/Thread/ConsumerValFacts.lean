@@ -1,10 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerStoreFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerClc
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerStoreFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerClc
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
 
-@[expose] public section
+public section
 
 /-! # A consumer's values at its slices, along an execution
 

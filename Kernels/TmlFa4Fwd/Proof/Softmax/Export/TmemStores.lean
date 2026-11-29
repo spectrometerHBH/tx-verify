@@ -1,7 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemWarp
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemSite
+public import Lemmas.Order.WarpBarOrdinal
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Ref
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Places
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Ledger
+public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemWarp
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Open
 import Kernels.TmlFa4Fwd.Proof.SmWarp.WbCount
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemAccSite
@@ -9,7 +17,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.MbarSite
 import Lemmas.Flow.NthEv
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The P stores before a P-full arrival and before a warp barrier
 

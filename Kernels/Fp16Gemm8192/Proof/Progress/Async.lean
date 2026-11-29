@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.Fp16Gemm8192.Proof.Interface
 public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
 public import Lemmas.Step.Drain
 public import Lemmas.Step.MmaDrain
@@ -11,7 +12,7 @@ public import Lemmas.Flow.NotBulk
 public import Lemmas.Flow.NotAsyncArrive
 public import Lemmas.Flow.NotAsyncWait
 
-@[expose] public section
+public section
 
 /-! # Asynchronous obligations of a maximal execution
 

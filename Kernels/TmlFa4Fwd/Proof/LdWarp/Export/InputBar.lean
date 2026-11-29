@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Facts.TcAltQ
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Tma
 import Kernels.TmlFa4Fwd.Proof.Loader.Facts.TcAlt
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
-public import Kernels.TmlFa4Fwd.Proof.Lib.Start
+import Kernels.TmlFa4Fwd.Proof.Lib.Start
 public import Kernels.TmlFa4Fwd.Proof.Loader.Input
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
 import Kernels.TmlFa4Fwd.Proof.Common.Sound

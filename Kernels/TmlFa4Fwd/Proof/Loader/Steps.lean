@@ -32,7 +32,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.StepsTmaCopy
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Gen.StepEarly
 
-@[expose] public section
+public section
 
 /-! # The loader warps' obligations
 

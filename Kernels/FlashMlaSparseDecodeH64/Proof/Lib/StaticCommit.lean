@@ -1,23 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Assumptions
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Sites
 public import Kernels.FlashMlaSparseDecodeH64.Spec
-public import Lemmas.Clc.ClcExecution
-public import Lemmas.Execution.ShapeExecution
-public import Lemmas.Flow.CommitTarget
-public import Lemmas.Flow.NotBulk
-public import Lemmas.Flow.NotClc
-public import Lemmas.Flow.NotCommit
-public import Lemmas.Flow.NotMatrix
-public import Lemmas.Flow.OpPcsFast
-public import Lemmas.Flow.StoreValid
-public import Lemmas.Flow.WaitLoopPcs
-public import Lemmas.Flow.WarpUniform
-public import Lemmas.Kernel.Frame
+import Lemmas.Execution.ShapeExecution
+import Lemmas.Flow.CommitTarget
+import Lemmas.Flow.NotBulk
+import Lemmas.Flow.NotCommit
+import Lemmas.Flow.OpPcsFast
+import Lemmas.Flow.StoreValid
+import Lemmas.Kernel.Frame
+import Lemmas.V5.Cert.StaticSafe
 
-@[expose] public section
+public section
 
 /-! # The classes of `Unsafe` the decoded code excludes: commits and stores
 
@@ -109,10 +103,8 @@ private theorem noBulkCode : kernel.code.all (fun ins => !bulkOp ins.op) = true 
 
 /-- No bulk copy is issued. -/
 theorem noCopy (hX : Consistent l kernel A m X) {i : EvId} {s : AsyncCopy.Spec}
-    (hc : X.Copy i s) : False := by
-  obtain ⟨_, he⟩ := hc
-  exact no_kind_of_code hX bulkOp (fun k => ∃ s, k = .copy s)
-    (fun _ ⟨_, h⟩ => by cases h) (fun hf ⟨_, hk⟩ => fires_bulk_op hf hk) noBulkCode he ⟨_, rfl⟩
+    (hc : X.Copy i s) : False :=
+  PTX.V5.Cert.noCopy_of_scan hX noBulkCode hc
 
 /-- **ERR-REDUCTION-NO-RULE**: every tensor store is a plain tile write and no bulk copy is
 issued, so no reduction is performed. -/

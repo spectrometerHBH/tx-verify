@@ -14,8 +14,8 @@ import Kernels.InklingRelDecode.Proof.Prologue.Data.Step
 import Kernels.InklingRelDecode.Proof.Prologue.Data.PayRow
 import Kernels.InklingRelDecode.Proof.Prologue.Export.BlockAddress
 import Kernels.InklingRelDecode.Proof.Prologue.CopyFoot
-import Kernels.InklingRelDecode.Proof.Lib.GlobalLoad
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Lemmas.Kernel.StateMap
 import Lemmas.Kernel.FrameU
 import Lemmas.Kernel.CountClosed

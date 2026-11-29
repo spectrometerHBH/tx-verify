@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Correction.Control.Representative
+public import Kernels.TmlFa4Fwd.Proof.Correction.Control.Ref
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Bound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Correction.Control
 open PTX.Flow PTX.Flow.Arith32
 variable {p : Params} {L : Launch} {g : Nat} {d d' : D} {e : Event} {ns nv : Nat}

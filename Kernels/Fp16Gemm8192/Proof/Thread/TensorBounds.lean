@@ -1,11 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.UbCons
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Thread.UbCons
 public import Kernels.Fp16Gemm8192.Proof.Support.Addresses
-public import Kernels.Fp16Gemm8192.Proof.Thread.GlobalWrites
+import Kernels.Fp16Gemm8192.Proof.Thread.GlobalWrites
+import Kernels.Fp16Gemm8192.Proof.Thread.UbLoader
+import Kernels.Fp16Gemm8192.Proof.Thread.RingUsers
+import Kernels.Fp16Gemm8192.Proof.Thread.InputOps
 
-@[expose] public section
+public section
 
 /-! # The kernel's tensor copies stay inside their maps
 
@@ -91,7 +95,6 @@ theorem copy_bounds (hpre : Pre P L mem0) (hg : g < L.threads) {dst mb r c1 c2 :
   rw [origin_b32 (by omega) (by omega)]
   exact tile_in_bounds hx1 hx2
 
-set_option maxHeartbeats 8000000 in
 /-- **The loader's loads read their map's box inside the matrix.** -/
 theorem load_bounds (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {ins : Instr} (b : Fin 8)
     (j : Fin 3) (hs : d.site = .load b j) (hi : Inv d) (h : At t d.site.pc (facts L g d))
@@ -145,7 +148,6 @@ theorem tmaStore_bounds (hpre : Pre P L mem0) {r src c1 c2 p : Nat}
   rw [origin_b32 (by omega) (by omega)]
   exact tile_in_bounds hx1 hx2
 
-set_option maxHeartbeats 8000000 in
 /-- **The epilogue's TMA stores write their map's box inside the matrix.** -/
 theorem tma_bounds (hpre : Pre P L mem0) {d : D} {ins : Instr} (hi : Inv d) (htid : tidOf L g < 256)
     {k : Fin 8} (hs : d.site = .tma k) (hat : (code L g).AtD (.inr (.cons d)) t)

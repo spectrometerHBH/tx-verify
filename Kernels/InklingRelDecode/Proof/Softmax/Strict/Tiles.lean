@@ -8,7 +8,7 @@ import Kernels.InklingRelDecode.Gen.TypedLate02
 import Lemmas.Flow.StepsQFT
 import Kernels.InklingRelDecode.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The strict steps of the score tile -/
 

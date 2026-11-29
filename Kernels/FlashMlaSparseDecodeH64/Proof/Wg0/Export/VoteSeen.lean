@@ -2,6 +2,7 @@
 -- domain: valid-rows
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MustSeen
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.ValidSnoc
@@ -18,7 +19,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.BlockLoad
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.VoteCmp
 import Lemmas.Kernel.FrameU
 
-@[expose] public section
+public section
 
 /-! # What a block has read when it votes
 

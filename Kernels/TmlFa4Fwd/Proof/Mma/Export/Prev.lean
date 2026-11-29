@@ -76,7 +76,6 @@ theorem prevOf_done (b : Fin 4) {d : Mma.D} {e : Event}
   intro h'
   cases s <;> first | trivial | exact h'.imp_right .inr | (fin_cases b <;> cases hs)
 
-set_option maxHeartbeats 4000000 in
 /-- **The site before a site of `prevSite`.** -/
 theorem pred_site {d d' : Mma.D} {e : Event}
     (hn : Mma.succ p L g d e = some (some d')) (hw : prevSite d'.site = true) :

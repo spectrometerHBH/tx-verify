@@ -8,14 +8,14 @@ import Kernels.InklingRelDecode.Proof.Protocol.Bar.AlignedLanes
 import Kernels.InklingRelDecode.Proof.Protocol.Bar.CtaWorker
 import Kernels.InklingRelDecode.Proof.Protocol.Bar.Groups
 import Kernels.InklingRelDecode.Proof.Common.Export.BarZero
-import Kernels.InklingRelDecode.Proof.Lib.NoBarArrive
+import Kernels.InklingRelDecode.Proof.Lib.BarSync
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
 public import Lemmas.Protocol.NamedBarMulti
 import Lemmas.Protocol.NamedBarPhaseKeys
 import Lemmas.Order.DependencyWitness
 import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # ERR-CTA-BARRIER: no count mismatch on named barrier 0
 

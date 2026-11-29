@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Mma.Ref
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The Q stages' commits
 

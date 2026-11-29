@@ -8,7 +8,7 @@ import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpTyped
 import Lemmas.Flow.MulERealBot
 import Lemmas.Flow.SetpReads
 
-@[expose] public section
+public section
 
 /-! # The rescale factor on exact inputs
 

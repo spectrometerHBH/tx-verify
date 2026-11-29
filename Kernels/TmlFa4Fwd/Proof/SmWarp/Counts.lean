@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.SmWarp.Fits
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A softmax lane's counts before an event, in the trace
 

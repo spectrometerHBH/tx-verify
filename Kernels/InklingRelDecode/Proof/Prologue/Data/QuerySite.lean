@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.QuerySkip
 
-@[expose] public section
+public section
 
 /-! # The query site after a load or a gate
 

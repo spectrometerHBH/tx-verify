@@ -9,7 +9,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.KV.Reuse
 import Kernels.InklingRelDecode.Proof.Mma.Export.Count
 import Kernels.InklingRelDecode.Proof.Protocol.Mbar.Publication
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX PTX.Flow PTX.Sched PTX.MbarRing
 open PTX.MBarrier hiding okPolls

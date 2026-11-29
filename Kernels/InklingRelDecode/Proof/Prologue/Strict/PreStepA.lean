@@ -14,7 +14,7 @@ public import Lemmas.Flow.StepsQGuard
 import Kernels.InklingRelDecode.Flow.Code.Part003
 import Kernels.InklingRelDecode.Flow.Code.Part004
 
-@[expose] public section
+public section
 
 /-! # The strict steps of the barriers, the arrival and the block-table loads -/
 

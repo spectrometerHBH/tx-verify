@@ -2,10 +2,12 @@
 module
 
 public import Kernels.TcGemm.Proof.Thread.Tmpl
-public import Lemmas.Flow.Code
-public import Lemmas.Flow.Next
+import Lemmas.Flow.Footprint
+import Lemmas.Flow.Local
+import Lemmas.Flow.Code
+import Lemmas.Flow.Next
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm`: the steps of the issue
 

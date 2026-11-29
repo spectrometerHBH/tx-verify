@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Flow.Code.Part131
 import Kernels.TmlFa4Fwd.Flow.Code.Part143
 import Lemmas.Flow.UbFree
 
-@[expose] public section
+public section
 
 /-! # The correction warps' closing barrier and Tensor Memory store waits are no undefined
 behaviour
@@ -25,7 +25,6 @@ set_option maxRecDepth 100000
 
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
-set_option maxHeartbeats 4000000 in
 /-- **The correction warps' closing arrival and Tensor Memory store waits are no undefined
 behaviour.** -/
 theorem misc_safe (hp : Pre p L m) {d : D} {t : TState} {ins : Instr} {e : Event}

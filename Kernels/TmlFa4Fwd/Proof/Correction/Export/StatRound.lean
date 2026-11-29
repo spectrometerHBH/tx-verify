@@ -18,7 +18,7 @@ import Kernels.TmlFa4Fwd.Proof.Correction.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.Mem
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.Mem
 
-@[expose] public section
+public section
 
 /-! # The named-barrier ordinal of a statistics read
 

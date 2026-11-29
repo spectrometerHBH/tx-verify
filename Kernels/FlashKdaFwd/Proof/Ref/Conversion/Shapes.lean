@@ -1,7 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Steps
+public import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Inv
+import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Arith
+import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Lib
+import Kernels.FlashKdaFwd.Flow.Code
 
 @[expose] public section
 

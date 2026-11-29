@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Loader.StepsBegin
+import Kernels.InklingRelDecode.Proof.Loader.StepsBegin
 public import Kernels.InklingRelDecode.Proof.Loader.NoUbSite
 import Kernels.InklingRelDecode.Proof.Loader.StepsLast
 import Kernels.InklingRelDecode.Proof.Loader.StepsRead
@@ -9,7 +9,7 @@ import Kernels.InklingRelDecode.Proof.Loader.StepsPage
 import Kernels.InklingRelDecode.Proof.Loader.Steps
 import Kernels.InklingRelDecode.Gen.StepDispatch
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX.Flow
 

@@ -2,8 +2,11 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClcCount
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOut
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOut
 public import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutDefs
+public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
 
 @[expose] public section
 

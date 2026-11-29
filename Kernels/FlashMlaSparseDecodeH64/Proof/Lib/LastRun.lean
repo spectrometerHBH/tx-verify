@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LastAt
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TraceHelpers
 public import Lemmas.Kit.CountAt
 public import Lemmas.Protocol.ClusterTrace
 
-@[expose] public section
+public section
 
 /-! # The last four events at a pc are four consecutive counted events
 

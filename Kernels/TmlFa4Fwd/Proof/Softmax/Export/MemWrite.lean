@@ -90,7 +90,6 @@ theorem statWord_of (hp : Pre p L m) {off : Int} {n : Nat} {acc : Acc}
     simp only [Loc.mk.injEq, true_and]
     omega
 
-set_option maxHeartbeats 4000000 in
 /-- **Which word a statistics store of the softmax warps writes.** -/
 theorem stat_word (hp : Pre p L m) {d : D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (h : (code p L g).AtD d t) (hi : (code p L g).inv d)

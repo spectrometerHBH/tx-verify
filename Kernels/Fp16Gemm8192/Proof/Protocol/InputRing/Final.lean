@@ -1,10 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Faults
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Records
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Faults
 public import Lemmas.Protocol.PairTmaRing.Final
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Actors
 
-@[expose] public section
+public section
 
 /-! # An input ring slot's barriers at the end of an execution
 

@@ -138,32 +138,26 @@ macro "arr_step " per:term:max b:term:max : tactic => `(tactic| (
     | exact ⟨⟨k + 2, k + 2, by arr_ring, hP rfl rfl (by lst_tac)⟩, by move_with (by arr_tag)⟩
     | exact ⟨⟨2, 2, by arr_ring, hP rfl rfl (by lst_tac)⟩, by move_with (by arr_tag)⟩))
 
-set_option maxHeartbeats 8000000 in
 private theorem step_arrive_prime_false (hp : Pre p L m) (hw : w = 14 ∨ w = 15) :
     StepRef p L g w (.arrive .prime false) := by
   arr_step .prime false
 
-set_option maxHeartbeats 8000000 in
 private theorem step_arrive_prime_true (hp : Pre p L m) (hw : w = 14 ∨ w = 15) :
     StepRef p L g w (.arrive .prime true) := by
   arr_step .prime true
 
-set_option maxHeartbeats 8000000 in
 private theorem step_arrive_warm_false (hp : Pre p L m) (hw : w = 14 ∨ w = 15) :
     StepRef p L g w (.arrive .warm false) := by
   arr_step .warm false
 
-set_option maxHeartbeats 8000000 in
 private theorem step_arrive_warm_true (hp : Pre p L m) (hw : w = 14 ∨ w = 15) :
     StepRef p L g w (.arrive .warm true) := by
   arr_step .warm true
 
-set_option maxHeartbeats 8000000 in
 private theorem step_arrive_steady_false (hp : Pre p L m) (_hw : w = 14 ∨ w = 15) :
     StepRef p L g w (.arrive .steady false) := by
   arr_step .steady false
 
-set_option maxHeartbeats 8000000 in
 private theorem step_arrive_steady_true (hp : Pre p L m) (_hw : w = 14 ∨ w = 15) :
     StepRef p L g w (.arrive .steady true) := by
   arr_step .steady true

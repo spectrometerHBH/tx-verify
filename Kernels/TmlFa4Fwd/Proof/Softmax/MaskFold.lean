@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.MaskSeg
 import Kernels.TmlFa4Fwd.Flow.Code
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Base
 
-@[expose] public section
+public section
 
 /-! # The masked maximum's fold
 

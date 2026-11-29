@@ -1,9 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.Reduce
+public import Kernels.RmsNorm.Proof.Protocol.Events
+import Kernels.RmsNorm.Proof.Protocol.Pos
+import Kernels.RmsNorm.Proof.Thread.StepLd1
+import Kernels.RmsNorm.Proof.Readings
+import Kernels.RmsNorm.Proof.Values
+import Kernels.RmsNorm.Proof.Reduce
+import Lemmas.Flow.Scalars
 
-@[expose] public section
+public section
 
 /-! # The machines never stop
 
@@ -25,11 +31,11 @@ local notation "Prod" => [Assumptions.idealArith, Assumptions.exactApprox]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
-theorem ssqT_nonneg (P : Params) (g i : Nat) : 0 ≤ ssqT P g i := by
+private theorem ssqT_nonneg (P : Params) (g i : Nat) : 0 ≤ ssqT P g i := by
   simp only [ssqT, fmaSum_eq, zero_add]
   exact add_nonneg (sum_nonneg fun _ _ => sq_nonneg _) (sum_nonneg fun _ _ => sq_nonneg _)
 
-theorem warpW_nonneg (P : Params) (c i w : Nat) : 0 ≤ warpW P c i w :=
+private theorem warpW_nonneg (P : Params) (c i w : Nat) : 0 ≤ warpW P c i w :=
   sum_nonneg fun _ _ => ssqT_nonneg P _ i
 
 theorem pos_vbase {g : Nat} {d : D} (h : d.site.vload = true) : d.pos g = d.vbase g + d.sub := by

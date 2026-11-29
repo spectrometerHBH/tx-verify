@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsAccess
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaCommitCount
 public import Lemmas.Flow.NotRead
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's end
 

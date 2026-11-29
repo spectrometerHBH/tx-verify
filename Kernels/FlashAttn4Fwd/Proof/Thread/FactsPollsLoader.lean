@@ -3,9 +3,9 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsOn
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLoaderUb
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Loader
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 
-@[expose] public section
+public section
 
 /-! # The loader's polls
 

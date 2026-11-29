@@ -2,7 +2,7 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
-public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Entry
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.Entry
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Place
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Mma.Open
@@ -59,7 +59,6 @@ theorem Mma.b1_afterTiles {d d' : Mma.D} {x : BitVec 64}
   dsimp only [Mma.afterTiles] at h
   split_ifs at h <;> simp only [Option.some.injEq, reduceCtorEq] at h <;> subst h <;> rfl
 
-set_option maxHeartbeats 8000000 in
 /-- **No step leads to the first rendezvous.** -/
 theorem Mma.succ_b1 {d d' : Mma.D} {e : Event}
     (h : Mma.succ p L g d e = some (some d')) : Mma.isB1 d'.site = false := by

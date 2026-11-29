@@ -2,7 +2,7 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Lib.RulesFrame
+public import Kernels.InklingRelDecode.Proof.Lib.Havoc
 public import Kernels.InklingRelDecode.Proof.Lib.Segments
 public import Lemmas.Flow.RunFrame
 public import Lemmas.Flow.FloatRun

@@ -2,19 +2,28 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Reads
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Objects
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Close.Obj
+public import Lemmas.Flow.NotCommit
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Reads
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Score.LagQk
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.SvCount
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.SvLast
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.SvPoll
-import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Close.Obj
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RoundsPos
 import Lemmas.Protocol.UnitNotifyWait
 import Lemmas.Protocol.UnitHandoff
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's last wait on `svDone` observes the last commit
 

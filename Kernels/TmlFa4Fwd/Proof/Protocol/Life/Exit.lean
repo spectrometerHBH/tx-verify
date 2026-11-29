@@ -4,7 +4,7 @@ module
 public import Core.Assembly.SharedLifetime
 import Lemmas.Kernel.ExitChain
 
-@[expose] public section
+public section
 
 /-! # The exits of a CTA that exited -/
 

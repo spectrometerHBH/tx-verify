@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Iface.BaseRead
+public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 import Kernels.InklingRelDecode.Proof.Prologue.Export.NoUbWfG
 import Kernels.InklingRelDecode.Proof.Prologue.Strict.Window
 import Kernels.InklingRelDecode.Proof.Prologue.Strict.WinSteps
@@ -16,9 +16,10 @@ import Kernels.InklingRelDecode.Proof.Common.Sound
 import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 import Kernels.InklingRelDecode.Proof.Common.Staged.Early
 import Lemmas.Kernel.NoUbStrictQLane
+import Kernels.InklingRelDecode.Proof.Startup.Steps
 import Lemmas.Kernel.FrameU
 
-@[expose] public section
+public section
 
 /-! # No undefined behaviour in the prologue of a data lane
 

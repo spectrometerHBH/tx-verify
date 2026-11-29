@@ -1,11 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.DirectNoUb
+public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.DirectData
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.DirectFoot
-public import Kernels.FlashKdaFwd.Proof.Ref.Compute.ExportsProgressSites
+public import Kernels.FlashKdaFwd.Proof.Ref.Common
+public import Kernels.FlashKdaFwd.Proof.Ref.Compute.Interface
+public import Lemmas.Step.TensorDrain
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.DirectNoUb
+import Kernels.FlashKdaFwd.Proof.Ref.Compute.ExportsProgressSites
+import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Event
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Arith
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Contract
 
-@[expose] public section
+public section
 
 /-!
 # The direct safety facts and the sources of the tensor loads, for every consistent execution

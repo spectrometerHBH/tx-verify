@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 import all Kernels.InklingRelDecode.Proof.Common.Time
 
-@[expose] public section
+public section
 
 /-! # The states of the loader's warp against its script
 

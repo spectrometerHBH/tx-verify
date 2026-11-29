@@ -1,9 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashKdaFwd.Proof.Ref.Store.Inv
 public import Kernels.FlashKdaFwd.Proof.Ref.Store.Shapes
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Steps
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Family
 public import Kernels.FlashKdaFwd.Proof.Ref.Chain
-public import Kernels.FlashKdaFwd.Proof.Thread.Sound
+import Kernels.FlashKdaFwd.Proof.Thread.Sound
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P1
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P3
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P4
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.Traps
 
 @[expose] public section
 
@@ -40,7 +47,6 @@ set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 set_option linter.unusedVariables false
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : Nat}
   {w : Nat → BitVec 64} {p : Nat → Bool} {x : Nat → Value}
@@ -53,12 +59,6 @@ theorem ledOf_snoc {k : Nat} {e : Event} (he : X.get (g, k) = some e) :
 /-- The positions of the four element reads of a vector load. -/
 def Pos.isRead : Pos → Prop
   | .ld0 .. | .ld1 .. | .ld2 .. | .ld3 .. => True
-  | _ => False
-
-/-- The positions from which the phase can be left: the entry (a lane other than lane 0, or an
-empty sequence) and the arrival of the last tile. -/
-def Pos.canExit : Pos → Prop
-  | .entry | .arrive _ => True
   | _ => False
 
 /-- **The successor of an invariant state**: at a successor position, or (from the entry or an
@@ -357,13 +357,6 @@ theorem store_inv {k0 : Nat} {s0 : D}
   · exact .inr ⟨j, s1, h2, hj, h1, h3⟩
 
 end
-
-/-- **The store phase as a link of the chain of phases** (`Ref/Chain.lean`): its entry
-condition, invariant and exit condition; the entry index is not used. -/
-def phase (P : Params) (L : Launch) (X : Execution) (g : Nat) : Ref.Phase (code L) g where
-  In := fun k d => In P X g k d
-  Inv := fun _ k d => Inv P X g k d
-  Out := fun _ k d => Out P X g k d
 
 /-- **The store phase traces**: `store_inv` in the form of the chain. The entry condition
 contains `warp g = 5`; there is no other hypothesis than the precondition, consistency and that

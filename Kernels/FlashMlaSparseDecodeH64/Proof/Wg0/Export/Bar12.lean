@@ -12,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0BarLag
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.BarLoop
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.BarSite
 
-@[expose] public section
+public section
 
 /-! # Where warpgroup 0's barrier 12 is
 

@@ -6,7 +6,7 @@ import Kernels.TmlFa4Fwd.Proof.Lib.NoTc
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.ResSched
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Word
 
-@[expose] public section
+public section
 
 /-! # The warp-collective `tcgen05` instructions of the MMA, output and loader warps
 

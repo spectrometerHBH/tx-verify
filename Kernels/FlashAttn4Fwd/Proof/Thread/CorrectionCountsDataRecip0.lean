@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionCountsDataChunk
 
-@[expose] public section
+public section
 
 /-! # `Counts`: the data of the final part, stage 0, the reading of the statistics word
 
@@ -17,7 +17,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 
-set_option maxHeartbeats 8000000 in
 theorem pre_finRecip0 {L : Launch} {g : Nat} {d d' : D} {e : Event}
     (hn : next L g d e = some (some d')) {st : Fin 2} (hst : st = 0) (h : finRecip d' st) :
     ((((st.val = 0 ∧ d.site = .credit 4) ∨ (st.val = 1 ∧ d.site = .credit 5)) ∧

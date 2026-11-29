@@ -2,14 +2,27 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.DqSlotValue
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.DqBElem
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.PvAt
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.PvBTile
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Result.Gemm
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.DqValue
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Coord.Observe
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Raw.Observe
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.DqSlotValue
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.QueryTile
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.DqBElem
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.PvAt
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CellGeom
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Result.Gemm
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Reads
 
-@[expose] public section
+public section
 
 /-! # The B elements of a PV MMA are the slots' dequantized values
 

@@ -1,11 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Top.Base
-public import Kernels.TmlFa4Fwd.Proof.Top.Prog.Defs
+public import Kernels.TmlFa4Fwd.Proof.Top.Released
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 public import Kernels.TmlFa4Fwd.Proof.Top.Register
 public import Lemmas.Kernel.Progress.Issue
 public import Lemmas.Kernel.Progress.TcSt
+import Kernels.TmlFa4Fwd.Proof.Top.Base
 import Kernels.TmlFa4Fwd.Assumptions.WellFormed
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
@@ -15,14 +16,47 @@ import Lemmas.Tmem.Tmem1Protocol
 import Std.Tactic.BVDecide.Normalize.Prop
 
 @[expose] public section
-
-/-! # A released lane at a register request or at a `cp.async` operation steps
-
-Shared by the roles' progress classes: every role's first instruction is its register request
-(`reg_rel`, the lane's first by `no_reentry`), and the loader warps' row copies, their commits and
-arrivals are issued without waiting (`cpAsync_rel`). -/
-
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Top
+
+section Defs
+open PTX PTX.Proof PTX.Flow
+
+noncomputable section
+
+/-- The loader's polls: the empty-slot waits, the TMA groups' waits and the drain's waits. -/
+def Loader.isWait : Loader.Site → Prop
+  | .slot _ _ | .tw _ | .dw _ | .dq => True
+  | _ => False
+
+instance (s : Loader.Site) : Decidable (Loader.isWait s) := by
+  cases s <;> simp only [Loader.isWait] <;> infer_instance
+
+/-- The descent step of an obligation under tml-fa4's time table. -/
+abbrev StepsAt (p : Params) (L : Launch) (m : Mem0) (X : Execution) (o : Descent.Obligation) :
+    Prop :=
+  Sched.Steps (Progress.timed p L) m X o
+
+/-- A released pending lane of a maximal execution whose state at the end of its trace
+satisfies `P` steps. -/
+def RelSteps (p : Params) (L : Launch) (m : Mem0) (P : (g : Nat) → (thread p L g).D → Prop) :
+    Prop :=
+  ∀ X, Maximal L kernel Assumptions.all m X → ∀ g σ, Frame.Pending L X g →
+    Step.Released L X g → Frame.stateAt (thread p L) X g (X.tr g).length = some (some σ) →
+    P g σ → StepsAt p L m X (.thread g)
+
+/-- **A state at a warp collective**: its instruction is outside the released template and is a
+warp collective. -/
+def CollAt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
+  RestAt p L g σ ∧ ∀ ins, kernel.code[(thread p L g).pc σ]? = some ins →
+    Descent.opKind ins.op = .warp
+
+/-- The warp key of a lane: its CTA and warp. -/
+def warpKey (L : Launch) (g : Nat) : Nat × Nat := (g / L.block, g % L.block / 32)
+
+end
+end Defs
+
+section Issue
 open PTX PTX.Proof PTX.Flow
 
 variable {p : Params} {L : Launch} {m : Mem0}
@@ -122,5 +156,6 @@ theorem site_rel (hp : Pre p L m) (hs : SafeGoal kernel Assumptions.all L m)
       (fun ins' h' => by rw [one ins' h']; exact h)
   · exact reg_rel hp hs X hmax g _ hpd hrel hσ
       ⟨i, d, n, rfl, he he', fun ins' h' => by rw [one ins' h']; exact h⟩
+end Issue
 
 end PTX.Kernels.TmlFa4Fwd.Proof.Top

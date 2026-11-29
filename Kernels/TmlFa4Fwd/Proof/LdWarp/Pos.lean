@@ -89,7 +89,6 @@ def Band (p : Params) (L : Launch) (g : Nat) (s : Epilogue.Site) (ns nv nc : Nat
     nc = pkts (r28Ref p L g R bal) ∧ nC R bal + 32 * nc ≤ ns ∧
     (eEnd s = true → nC R bal + 7 + 32 * nc ≤ ns))
 
-set_option maxHeartbeats 1000000 in
 /-- **Where a scheduler, request or drain state stands**, at its count shifted by its committed
 packets: the first pass before the CTA's choice with no packet committed, or the second pass after
 the choice and all the tile's packets. -/
@@ -174,7 +173,6 @@ theorem nc_lt_pkts {s : Site} {v : V} {nc : Nat} (hp : s.pkt = true) (hR : Round
         omega
       omega
 
-set_option maxHeartbeats 1000000 in
 /-- **Where a block state stands**: at the CTA's choice plus the shuffles of its committed
 packets and of the current packet; a row shuffle before the end of the tile's last packet. -/
 theorem bband {d : D} {ns nv nc : Nat} (hF : LFits p L g d ns nv nc) (hb : d.site.blk = true) :

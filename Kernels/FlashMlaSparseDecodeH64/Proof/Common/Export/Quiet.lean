@@ -11,8 +11,9 @@ public import Lemmas.Kernel.Progress.NextEv
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RestAt
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # A released lane at an ordinary instruction steps
 

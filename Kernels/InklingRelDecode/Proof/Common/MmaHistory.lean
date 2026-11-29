@@ -7,6 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 public import Kernels.InklingRelDecode.Proof.Common.Where
 public import Kernels.InklingRelDecode.Proof.Common.WorkerCall
 import Lemmas.Flow.GlueStep
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof

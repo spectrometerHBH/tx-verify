@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Common.Frame
 
-@[expose] public section
+public section
 
 /-! # The startup of warps 8 to 15 is no undefined behaviour and does not die
 

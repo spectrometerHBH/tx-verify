@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.StepsKeepB2
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBarrB
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsMaxB
 
-@[expose] public section
+public section
 
 /-! # The bias round's updated maximum -/
 
@@ -19,8 +19,6 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Mma (neg32)
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 theorem maxB_lt_top (p : Params) (v : V) : maxB p v < ⊤ := by

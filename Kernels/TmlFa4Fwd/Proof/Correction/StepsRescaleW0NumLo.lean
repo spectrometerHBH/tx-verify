@@ -12,7 +12,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 import Kernels.TmlFa4Fwd.Gen.StepCorrection
 
-@[expose] public section
+public section
 
 /-! # The implicit waits of the first four rescale loads of stage 0, at a factor that is a number
 

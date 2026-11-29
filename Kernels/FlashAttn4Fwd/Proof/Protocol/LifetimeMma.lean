@@ -1,12 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.LifetimeReach
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Exit
+public import Kernels.FlashAttn4Fwd.Proof.Interface.OAcc
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
+import Kernels.FlashAttn4Fwd.Proof.Protocol.LifetimeReach
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.OAccReady
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Async
 public import Lemmas.Protocol.UnitHandoff
 
-@[expose] public section
+public section
 
 /-! # An MMA finishes before the CTAs of its operands exit
 

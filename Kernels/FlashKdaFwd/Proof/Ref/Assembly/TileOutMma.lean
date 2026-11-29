@@ -5,7 +5,7 @@ public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Example
 public import Kernels.FlashKdaFwd.Proof.Values.TileClaim
 public import Kernels.FlashKdaFwd.Proof.Top.Wire
 
-@[expose] public section
+public section
 
 /-!
 # The operands of every warp-level multiply-accumulate, from the claim of the tile induction

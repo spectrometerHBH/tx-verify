@@ -1,13 +1,21 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Result
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Rings
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Stats
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Values
+public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Spec
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.Values
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsBaseCausality
+import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsBaseCausality
 public import Lemmas.Flow.NthEv
 public import Lemmas.Real.Softmax
 public import Lemmas.Real.Rescale
 
-@[expose] public section
+public section
 
 /-! # The staged values are an online softmax
 

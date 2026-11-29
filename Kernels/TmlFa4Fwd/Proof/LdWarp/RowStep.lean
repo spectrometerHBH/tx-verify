@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.RefStepBlock
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Every block state of a loader lane has its rows' words (`row_inv`) -/
 
@@ -33,7 +33,6 @@ variable (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) (hg : g
   (hw : Prologue.warpIndex L g = 14 ∨ Prologue.warpIndex L g = 15)
 include hp hX hg hw
 
-set_option maxHeartbeats 4000000 in
 /-- **Every block state of a loader lane has its rows' words.** -/
 theorem row_inv {bb : Nat} (hlo : tilePrefix p bb * p.heads ≤ g / L.block)
     (hhi : g / L.block < tilePrefix p (bb + 1) * p.heads) : ∀ k, k ≤ (X.tr g).length → ∀ b d n,

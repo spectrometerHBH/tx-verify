@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.Visible
 import Kernels.InklingRelDecode.Proof.Common.Export.PairAddress
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.Writers
-import Kernels.InklingRelDecode.Proof.Lib.WriteKinds
+import Kernels.InklingRelDecode.Proof.Lib.ReadKinds
 import Kernels.InklingRelDecode.Proof.Prologue.Export.Publish
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Mem
 import Lemmas.Order.ReadSame

@@ -1,9 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Values.Ends.Gen.Steps
+public import Kernels.FlashKdaFwd.Proof.Values.Ends.Lib
+import Kernels.FlashKdaFwd.Proof.Values.Ends.Gen.Steps
 
-@[expose] public section
+public section
 
 /-!
 # A. The conversion loop: `state_acc` receives the bfloat16 payloads of the initial state

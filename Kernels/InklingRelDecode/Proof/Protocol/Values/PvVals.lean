@@ -3,11 +3,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.PvElems
-public import Kernels.InklingRelDecode.Proof.Protocol.Values.StoreElement
+import Kernels.InklingRelDecode.Proof.Protocol.Values.StoreElement
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.ResultReal
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteStore
 import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
-import Kernels.InklingRelDecode.Proof.Lib.QkCell
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 
 @[expose] public section

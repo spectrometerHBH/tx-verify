@@ -2,11 +2,9 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Lib.PollSpin
-public import Lemmas.Flow.NotBulk
-public import Lemmas.Flow.NotRmw
-public import Lemmas.Flow.NotThreadFence
+import Lemmas.V5.Cert.StaticTc
 
-@[expose] public section
+public section
 
 /-! # Guarded synchronization
 
@@ -23,12 +21,8 @@ private theorem noReleaseCode : kernel.code.all (fun ins => !PTX.releaseOp ins.o
   decide +kernel
 
 theorem noReleasingStore (hX : Consistent l kernel A m X) {i : EvId} {pc : Nat} {a : Acc}
-    {bs : List Byte} (he : X.get i = some ⟨pc, .wr a bs⟩) : a.release = false := by
-  rcases get_source hX he with ⟨_, hu⟩ | ⟨_, ins, _, _, hc, hf⟩
-  · cases hu
-  have hOp : PTX.releaseOp ins.op = false := by
-    simpa using List.all_eq_true.mp noReleaseCode ins (List.mem_of_getElem? hc)
-  exact fires_write_release hf hOp rfl
+    {bs : List Byte} (he : X.get i = some ⟨pc, .wr a bs⟩) : a.release = false :=
+  V5.Cert.noReleasingStore_of_scan hX noReleaseCode he
 
 private theorem noAtomicCode : kernel.code.all (fun ins => !atomicOp ins.op) = true := by
   decide +kernel
@@ -36,21 +30,15 @@ private theorem noAtomicCode : kernel.code.all (fun ins => !atomicOp ins.op) = t
 theorem noAtomicEvent (hX : Consistent l kernel A m X) {i : EvId} {pc : Nat} {a : Acc}
     {old : List (Option Byte)} {new : Option (List Byte)} (he : X.get i = some ⟨pc, .rmw a old new⟩)
     : False :=
-  no_kind_of_code hX atomicOp (fun k => ∃ a old new, k = .rmw a old new)
-    (fun _ ⟨_, _, _, hk⟩ => by cases hk)
-    (fun hf ⟨_, _, _, hk⟩ => fires_rmw_op hf hk) noAtomicCode he ⟨_, _, _, rfl⟩
+  V5.Cert.noAtomicEvent_of_scan hX noAtomicCode he
 
 private theorem noThreadFenceCode :
     kernel.code.all (fun ins => !threadFenceOp ins.op) = true := by
   decide +kernel
 
 theorem noThreadFence (hX : Consistent l kernel A m X) {i : EvId} {s : FenceSem} {scope : MbarScope}
-    :
-    ¬ X.ThreadFence i s scope := by
-  rintro ⟨_, he⟩
-  exact no_kind_of_code hX threadFenceOp (fun k => ∃ s scope, k = .fence s scope)
-    (fun _ ⟨_, _, hk⟩ => by cases hk)
-    (fun hf ⟨_, _, hk⟩ => fires_threadFence_op hf hk) noThreadFenceCode he ⟨_, _, rfl⟩
+    : ¬ X.ThreadFence i s scope :=
+  V5.Cert.noThreadFence_of_scan hX noThreadFenceCode
 
 /-- Canonical polls and the absence of ordinary release or thread-fence events reduce
 guarded synchronization to history prefixes ending in successful polls. -/
@@ -67,8 +55,8 @@ theorem guardedOfNoFaultBeforeSuccess (hX : Consistent l kernel A m X)
 /-- Fault-free object histories suffice for guarded synchronization. -/
 theorem guardedOfNoObjectFault (hX : Consistent l kernel A m X)
     (hf : ∀ mb r, r ∈ X.objects mb → r.fault = none) : SyncGuarded l kernel X :=
-  guardedOfNoFaultBeforeSuccess hX
-    (fun mb _ _ r _ hr _ _ _ => hf mb r (List.mem_of_getElem? hr))
+  V5.Cert.guarded_of_scans hX noReleaseCode noAtomicCode noThreadFenceCode
+    (fun _ _ _ _ _ _ he => poll_canonical hX he) hf
 
 theorem guardedOfTmaSafe (hX : Consistent l kernel A m X) (hSafe : ¬ TmaUnsafe l m X)
     : SyncGuarded l kernel X := by

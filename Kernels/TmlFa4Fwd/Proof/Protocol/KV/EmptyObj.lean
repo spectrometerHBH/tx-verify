@@ -54,7 +54,6 @@ theorem empty_init {o : Nat} (ho : EmptyOff o) : ∃ q : Fin 34, initOff q = o �
   · exact ⟨8, rfl, rfl⟩
   · exact ⟨9, rfl, rfl⟩
 
-set_option maxHeartbeats 8000000 in
 /-- **An empty barrier is completed by commits alone**: a unit-transaction history without
 bytes, whose arrival units are its phase number. -/
 theorem emptyObj (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

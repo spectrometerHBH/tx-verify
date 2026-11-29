@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Loader.Shape
 import Kernels.InklingRelDecode.Gen.StepLoader
 import Lemmas.Flow.TensorLoadFacts
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow PTX.Proof
 

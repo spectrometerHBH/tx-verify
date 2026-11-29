@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.LdWarp.Src
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A loader fact with a count of the trace
 
@@ -50,7 +50,6 @@ private theorem start_no {s s' : Startup.D} {e : Event} (hEv : Startup.Ev L g s 
       simp only [Startup.Ev] at hEv
       rcases hEv with ⟨_, _, hk'⟩ | ⟨_, hk'⟩ <;> rw [hk] at hk' <;> cases hk'
 
-set_option maxHeartbeats 1000000 in
 /-- **A loader fact with a count holds at every loader state**, the steps at the trace's events. -/
 theorem count_on {I : Nat → D × (Cnt → Nat) → Nat → Prop} {c : Event → Bool}
     (hc : ∀ e, c e = true → (∃ s, e.kind = .copy s) ∨ ∃ a s, e.kind = .tensorIssue a s)

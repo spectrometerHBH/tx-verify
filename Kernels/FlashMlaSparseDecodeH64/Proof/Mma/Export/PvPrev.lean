@@ -2,9 +2,12 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QkPrev
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Mma
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QkPrev
 
-@[expose] public section
+public section
 
 /-! # The MMA two before a PV MMA is the PV MMA with its D column
 

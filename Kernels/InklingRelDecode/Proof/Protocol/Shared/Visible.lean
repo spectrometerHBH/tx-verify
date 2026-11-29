@@ -4,11 +4,12 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.Reuse
 public import Kernels.InklingRelDecode.Proof.Lib.RoleWord
 public import Kernels.InklingRelDecode.Proof.Lib.Rounds
-public import Kernels.InklingRelDecode.Proof.Prologue.Export.Published
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
+import Kernels.InklingRelDecode.Proof.Prologue.Export.Published
 import Kernels.InklingRelDecode.Proof.Common.Export.Publisher
 import Lemmas.Kernel.Safety.HandoffPhased
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Proof PTX.Frame
 

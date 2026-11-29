@@ -3,8 +3,8 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdOrderO
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.StoreMma
-public import Kernels.InklingRelDecode.Proof.Lib.MmaPcs
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.StoreMma
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteOrder
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.MmaDone
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.BlockCounts

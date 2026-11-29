@@ -3,13 +3,13 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.QkElems
-public import Kernels.InklingRelDecode.Proof.Lib.QueryCoord
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Protocol.Values.QueryElement
 import Kernels.InklingRelDecode.Proof.Protocol.Values.QueryTile
 import Kernels.InklingRelDecode.Proof.Prologue.Export.QueryWord
 import Kernels.InklingRelDecode.Proof.Prologue.Export.QueryLane
 import Kernels.InklingRelDecode.Proof.Lib.QkAGeom
-import Kernels.InklingRelDecode.Proof.Lib.ZeroElement
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscA
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
 import Lemmas.Tcgen05.TcMmaF16Sum

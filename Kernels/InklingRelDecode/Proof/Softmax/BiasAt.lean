@@ -2,7 +2,7 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Iface.GlobalReads
+public import Kernels.InklingRelDecode.Proof.Iface.Regions
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.Occurs
 public import Kernels.InklingRelDecode.Proof.Softmax.Control.Machine
@@ -11,10 +11,9 @@ import Kernels.InklingRelDecode.Proof.Common.SoftmaxEntry
 import Kernels.InklingRelDecode.Proof.Common.BiasEntry
 import Kernels.InklingRelDecode.Proof.Common.LaunchRounds
 import Kernels.InklingRelDecode.Proof.Softmax.BiasValue
-public import Kernels.InklingRelDecode.Proof.Lib.GlobalLoad
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Lib.Geometry
-import Kernels.InklingRelDecode.Proof.Lib.Rows
 import Kernels.InklingRelDecode.Proof.Lib.WideBits
 import Kernels.InklingRelDecode.Proof.Softmax.TcCount
 import Kernels.InklingRelDecode.Proof.Common.WorkerEvent

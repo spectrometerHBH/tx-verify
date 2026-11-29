@@ -10,7 +10,7 @@ public import Lemmas.Kernel.NoUbStrictQPLane
 import Kernels.InklingRelDecode.Proof.Softmax.LateHalf
 import Kernels.InklingRelDecode.Proof.Softmax.Strict.Pieces
 
-@[expose] public section
+public section
 
 /-! # The fact of the late lanes, for the windows of the epilogue
 

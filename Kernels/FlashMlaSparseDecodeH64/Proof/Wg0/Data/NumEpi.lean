@@ -9,7 +9,7 @@ public import Lemmas.Flow.SetpReads
 public import Lemmas.Flow.Recip
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.EpiFacts
 
-@[expose] public section
+public section
 
 /-! # The epilogue's row-sum stages against the extended reals
 

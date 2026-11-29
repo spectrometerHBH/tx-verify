@@ -9,7 +9,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Objs
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Pred
 
-@[expose] public section
+public section
 
 /-! # A dequant lane's store follows its Q poll
 

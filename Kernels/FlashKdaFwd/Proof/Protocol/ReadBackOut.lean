@@ -2,6 +2,8 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Protocol.ReadBack
+import Kernels.FlashKdaFwd.Proof.Protocol.Union
+import Kernels.FlashKdaFwd.Proof.Protocol.Fences
 public import Lemmas.TensorStore.SourceBytes
 
 @[expose] public section

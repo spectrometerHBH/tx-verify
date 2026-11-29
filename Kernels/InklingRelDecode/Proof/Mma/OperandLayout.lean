@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.MmaFoot
 import Lemmas.Flow.Step.TcDesc
 import Lemmas.Flow.TcTmpl
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow PTX.EventFrame
 

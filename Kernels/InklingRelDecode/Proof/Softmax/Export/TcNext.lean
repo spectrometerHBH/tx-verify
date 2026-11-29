@@ -2,10 +2,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Time
-public import Kernels.InklingRelDecode.Proof.Lib.TcVec
-public import Kernels.InklingRelDecode.Proof.Lib.BarClock
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
+public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX PTX.Flow Control
 

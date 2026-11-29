@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.KvRead
 import Kernels.InklingRelDecode.Proof.Protocol.Values.KvByte
 import Kernels.InklingRelDecode.Proof.Protocol.Values.KvBlock
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
 import Lemmas.Tcgen05.MmaBytePair
 import Lemmas.Tcgen05.TcMmaF16Sum

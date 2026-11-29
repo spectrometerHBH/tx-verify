@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsScheduleRoles
 public import Kernels.FlashAttn4Fwd.Proof.Thread.Origin
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsOrigin
 
-@[expose] public section
+public section
 
 /-! # The exit sites of the roles
 

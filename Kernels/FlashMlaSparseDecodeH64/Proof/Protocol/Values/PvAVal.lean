@@ -2,15 +2,35 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvAProof
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.PvAt
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ProbAddr
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
+import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Wg0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Result.Gemm
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Assumption.IdealReal
+public import Core.Data.AsyncTypes
+public import Core.Tc.TcMmaOperands
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
+public import Mathlib.Basic.Real.Basic
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvAProof
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.PvAt
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CellGeom
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FinLen
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaElem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Value
 
-@[expose] public section
+public section
 
 /-! # The value of a PV MMA's A element
 

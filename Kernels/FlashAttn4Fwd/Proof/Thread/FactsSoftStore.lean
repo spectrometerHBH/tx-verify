@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Floats
 public import Lemmas.Flow.StoreValue
 public import Lemmas.Flow.BarRegAny
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' statistics words
 

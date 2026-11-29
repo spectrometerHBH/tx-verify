@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsPlainRsKinds
 import Kernels.TmlFa4Fwd.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # Kinds of the plain round's sum
 
@@ -15,7 +15,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 200000
-set_option maxHeartbeats 8000000
 set_option linter.unusedTactic false
 
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}

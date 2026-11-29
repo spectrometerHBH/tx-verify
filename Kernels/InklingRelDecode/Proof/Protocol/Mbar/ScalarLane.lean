@@ -7,10 +7,10 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.PeerBar
 import Kernels.InklingRelDecode.Proof.Common.Export.BarZero
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleChain
 import Kernels.InklingRelDecode.Proof.Softmax.Export.ArrivalCredit
-import Kernels.InklingRelDecode.Proof.Lib.NoBarArrive
+import Kernels.InklingRelDecode.Proof.Lib.BarSync
 import Lemmas.Protocol.NamedBarPhaseKeys
 
-@[expose] public section
+public section
 
 /-! # Every data lane's polls of a commit slot reach lane zero's later publication
 

@@ -1,8 +1,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StoreVals
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StatValsIndex
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemSite
+import Kernels.TmlFa4Fwd.Proof.SmWarp.PrefixReads
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Ref
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Row
+public import Kernels.TmlFa4Fwd.Proof.SmWarp.Fits
+public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.BiasSrc
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Def
+public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
+public import Kernels.TmlFa4Fwd.Proof.Common.Roles
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StoreVals
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StatValsIndex
 import Kernels.TmlFa4Fwd.Proof.SmWarp.DataFiring
 import Kernels.TmlFa4Fwd.Proof.Common.DataSound
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Open
@@ -11,7 +22,7 @@ import Kernels.TmlFa4Fwd.Proof.Startup.Export.Mem
 import Lemmas.Order.OrderWaits
 import Lemmas.Flow.NthEv
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax
 open PTX.Flow PTX.Proof
 

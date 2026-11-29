@@ -1,11 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RowSum.Proof.Values
-public import Lemmas.Tcgen05.MemFloat
-public import Lemmas.Kernel.Goals
+public import Kernels.RowSum.Proof.Interface
+import Kernels.RowSum.Proof.Events
+import Kernels.RowSum.Proof.Values
+import Lemmas.Kernel.Memory
+import Lemmas.Execution.NoAsync
+import Lemmas.Flow.Scalars
+import Lemmas.Flow.FloatOp
+import Lemmas.Tcgen05.MemFloat
 
-@[expose] public section
+public section
 
 /-! # `row_sum`: the result
 

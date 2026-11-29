@@ -2,6 +2,8 @@
 -- domain: valid-rows
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Sync9
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.RowMax
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxPeer
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PeerPlace
@@ -10,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.Ring
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Region
 import Lemmas.Order.ReadLastAll
 
-@[expose] public section
+public section
 
 
 /-! # The exchange load returns the partner's store

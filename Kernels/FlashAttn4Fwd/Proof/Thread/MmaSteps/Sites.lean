@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaSteps.Ring6
 public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaSteps.Ring11
 
-@[expose] public section
+public section
 
 /-! The MMA warp's polls, broadcasts, commit elections and commits outside the asm blocks,
 and its single sites, by `mma_cases` and the ring advances (`Ring*.lean`). -/
@@ -13,8 +13,6 @@ namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
   (hg : g < L.threads) (pro : Nat → Value) (i tr : Nat) (base : Value) (pr : Nat → Value)
 

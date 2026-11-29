@@ -3,15 +3,14 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Qt
-public import Kernels.InklingRelDecode.Proof.Lib.IntStep
 public import Kernels.InklingRelDecode.Proof.Lib.RawArith
-public import Kernels.InklingRelDecode.Proof.Lib.RulesFrame
+public import Kernels.InklingRelDecode.Proof.Lib.Havoc
 public import Lemmas.Flow.SegQOps
 public import Lemmas.Flow.Arith32Word
 public import Kernels.InklingRelDecode.Proof.Prologue.Control.Route
 import Lemmas.Flow.CtlStepsU
 
-@[expose] public section
+public section
 
 /-! # A signed division of two non-negative facts is a strict piece
 

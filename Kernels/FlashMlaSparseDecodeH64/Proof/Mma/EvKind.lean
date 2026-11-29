@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.RefStep
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Objs
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Time
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's sites by their event's kind
 

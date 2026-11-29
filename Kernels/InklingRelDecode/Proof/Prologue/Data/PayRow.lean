@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.Carry
 
-@[expose] public section
+public section
 
 /-! # Where the row of a block-table word comes from
 

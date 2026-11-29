@@ -2,7 +2,7 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Next
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.LagTma
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.LagTma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Lag
 public import Lemmas.Kernel.Progress.Blocked
 public import Lemmas.Step.StoreDone

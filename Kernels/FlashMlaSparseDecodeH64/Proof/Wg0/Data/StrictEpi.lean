@@ -8,7 +8,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Rescale0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Sink
 public import Lemmas.Flow.Mul2NVal
 
-@[expose] public section
+public section
 
 /-! # Conditions of the epilogue's small runs
 

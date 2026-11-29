@@ -17,7 +17,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Region
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's row-maximum exchange between barrier 9's events
 

@@ -163,7 +163,6 @@ theorem ldPos_rel {d : D} (h : d.site.rel = true) : 4 * (d.t + 1) ≤ ldPos d :=
   all_goals (try cases lp)
   all_goals simp_all [Site.rel, ldPos, tileNo, Site.tile0, Site.inTrip]
 
-set_option maxHeartbeats 1000000 in
 /-- **`Counts.refs` is kept by every step.** -/
 theorem counts_step_refs {L : Launch} {g : Nat} {d d' : D} {e : Event} {es : List Event}
     (hi : Inv L g d) (hev : Ev L g d e) (hn : next L g d e = some (some d'))

@@ -1,10 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Order
-public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Layout
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Order
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Layout
+import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
 
-@[expose] public section
+public section
 
 /-! # The output ring orders its staging bytes
 

@@ -46,7 +46,6 @@ private theorem par_word (n : Nat) :
 private theorem par_word0 : (truncBits 32 (Epilogue.i32 0)).toNat % 2 = 0 := by decide
 private theorem par_word1 : (truncBits 32 (Epilogue.i32 1)).toNat % 2 = 1 := by decide
 
-set_option maxHeartbeats 4000000 in
 /-- **The parity of a softmax poll** is that of its reference count. -/
 private theorem poll_par {d : Softmax.D} {c : Softmax.Cnt → Nat} {rb rp : Nat}
     (hQ : RefQ p L h d c rb rp) (hs : d.site.isPoll = true) :

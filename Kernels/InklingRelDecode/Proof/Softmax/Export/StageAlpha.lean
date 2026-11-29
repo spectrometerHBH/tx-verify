@@ -2,10 +2,12 @@
 -- domain: valid-rows
 module
 
-public import Kernels.InklingRelDecode.Proof.Softmax.Export.WordsEv
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
+public import Kernels.InklingRelDecode.Proof.Lib.WinHalf
+import Kernels.InklingRelDecode.Proof.Softmax.Export.WordsEv
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.Butterfly
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
-public import Kernels.InklingRelDecode.Proof.Lib.ShuffleRounds
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
+public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.MxInv
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.WinState
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.EntGlue
@@ -21,7 +23,7 @@ import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 import Kernels.InklingRelDecode.Proof.Softmax.Data.Update
 import Kernels.InklingRelDecode.Proof.Softmax.Data.CodeS
 import Kernels.InklingRelDecode.Proof.Softmax.Data.Site
-import Kernels.InklingRelDecode.Proof.Lib.ShuffleOperand
+import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Flow.Code.Part035
 import Lemmas.Kernel.FrameU
 

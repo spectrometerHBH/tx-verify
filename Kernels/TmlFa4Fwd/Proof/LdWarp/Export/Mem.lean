@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Count
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 public import Kernels.TmlFa4Fwd.Proof.Lib.MemKind
 public import Kernels.TmlFa4Fwd.Proof.Loader.Export.KvSlot
-public import Kernels.TmlFa4Fwd.Proof.Common.Open
+import Kernels.TmlFa4Fwd.Proof.Common.Open
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.ReadAddr
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Mbar
@@ -126,7 +126,6 @@ theorem ld_cp (hw : Prologue.warpIndex L g = 14 ∨ Prologue.warpIndex L g = 15)
     rw [hcc]
     exact ringCnt_div _
 
-set_option maxHeartbeats 4000000 in
 /-- **The loader warps' memory events.** -/
 theorem ld_mem (hw : Prologue.warpIndex L g = 14 ∨ Prologue.warpIndex L g = 15) {e : Event}
     (he : X.get (g, k) = some e) (hm : MemKind e.kind) :

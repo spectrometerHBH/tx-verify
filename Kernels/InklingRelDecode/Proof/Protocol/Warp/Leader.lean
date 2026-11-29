@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.KV.Decl
 import Lemmas.Order.ElectOrdinal
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Warp
 open PTX PTX.Flow
 

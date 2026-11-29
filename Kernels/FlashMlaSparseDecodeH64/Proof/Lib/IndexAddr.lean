@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexVal
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LaunchReads
 public import Lemmas.Flow.Arith32WordW
 
-@[expose] public section
+public section
 
 /-! # The index pair loads' address words as numbers
 

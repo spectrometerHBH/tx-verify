@@ -1,11 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.UbLoader
+public import Kernels.Fp16Gemm8192.Proof.Thread.ClcQuery
+import Kernels.Fp16Gemm8192.Proof.Thread.UbLoader
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClcCount
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerAcc
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOut
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutEvents
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerAcc
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOut
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutEvents
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerStart
+import Kernels.Fp16Gemm8192.Proof.Thread.RingUsers
 
 @[expose] public section
 
@@ -58,7 +61,6 @@ theorem pack_bytes {L : Launch} {g : Nat} {d : D} {r : Nat} (h0 : dataTable.look
   rw [valueOf_pack h0 hab]
   exact Flow.cvtPairV_bytes _ _
 
-set_option maxHeartbeats 8000000 in
 /-- The epilogue's staging stores are not undefined behaviour. -/
 theorem store_ok (hpre : Pre P L mem0) {d : D} {ins : Instr} (htid : tidOf L g < 256) {k : Fin 8}
     {i el : Fin 4} (hs : d.site = .store k i el) (hat : (code L g).AtD (.inr (.cons d)) t)
@@ -151,7 +153,6 @@ theorem tmaStore_ok (hpre : Pre P L mem0) {r src c1 c2 p : Nat}
   rw [tmaStore_tmpl hpre hr0 hs hst h128 hc1 hx1 hc2 hx2 hp hx18]
   simp
 
-set_option maxHeartbeats 8000000 in
 /-- The epilogue's TMA stores are not undefined behaviour. -/
 theorem tma_ok (hpre : Pre P L mem0) {d : D} {ins : Instr} (hi : Inv d) (htid : tidOf L g < 256)
     {k : Fin 8} (hs : d.site = .tma k) (hat : (code L g).AtD (.inr (.cons d)) t)
@@ -179,7 +180,6 @@ theorem tma_ok (hpre : Pre P L mem0) {d : D} {ins : Instr} (hi : Inv d) (htid : 
       ((holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
         (congrArg some (by cons_values; rfl))) (by omega) f
 
-set_option maxHeartbeats 8000000 in
 /-- The Tensor Memory loads are not undefined behaviour. -/
 theorem load_ok (hpre : Pre P L mem0) {d : D} {ins : Instr} (htid : tidOf L g < 256) {j : Fin 16}
     (hs : d.site = .load j) (hat : (code L g).AtD (.inr (.cons d)) t)

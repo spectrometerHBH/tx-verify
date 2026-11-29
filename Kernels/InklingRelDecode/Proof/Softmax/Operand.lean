@@ -4,12 +4,13 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Control.Machine
 public import Kernels.InklingRelDecode.Proof.Common.Where
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Lib.ShuffleOperand
+import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Lemmas.Kernel.Frame
 import Lemmas.Kernel.FrameU
 import Kernels.InklingRelDecode.Proof.Common.FollowControl
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX PTX.Proof PTX.Flow Control
 

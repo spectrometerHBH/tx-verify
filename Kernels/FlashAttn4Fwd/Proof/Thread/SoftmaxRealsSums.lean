@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxReals
 public import Lemmas.Real.Rescale
 public import Mathlib.Algebra.BigOperators.Intervals
 
-@[expose] public section
+public section
 
 /-! # The real numbers of a softmax row as sums
 

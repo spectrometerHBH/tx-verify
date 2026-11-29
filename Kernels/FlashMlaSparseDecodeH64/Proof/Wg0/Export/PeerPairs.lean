@@ -2,6 +2,7 @@
 -- domain: valid-rows
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
@@ -13,7 +14,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.TraceBase
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PldEl
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PfNth
 
-@[expose] public section
+public section
 
 /-! # The two peer reads of a block
 

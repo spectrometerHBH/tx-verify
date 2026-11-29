@@ -12,7 +12,7 @@ public import Lemmas.Flow.NotTcAny
 public import Lemmas.Flow.NotBulk
 public import Lemmas.Execution.NoBarArrive
 
-@[expose] public section
+public section
 
 /-!
 # The assumption and code premises of the progress skeleton, for the FlashKDA kernel

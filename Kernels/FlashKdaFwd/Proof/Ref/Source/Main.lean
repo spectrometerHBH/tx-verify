@@ -3,6 +3,7 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Source.Sources
 public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Direct
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Exports
 
 @[expose] public section
 

@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
 
-@[expose] public section
+public section
 
 /-! # The output a row's lane stores is the reference's
 

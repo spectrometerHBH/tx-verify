@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.RefSucc
 
-@[expose] public section
+public section
 
 /-! # The softmax machine's successors: the scheduler -/
 
@@ -18,7 +18,6 @@ set_option linter.unusedSimpArgs false
 variable {p : Params} {L : Launch} {g : Nat}
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- The reads of the scan. -/
 theorem succOk_word (sk : Epilogue.Scan) : SuccOk p L g (.word sk) := by
   intro v k acc e d' h
@@ -26,7 +25,6 @@ theorem succOk_word (sk : Epilogue.Scan) : SuccOk p L g (.word sk) := by
   all_goals sc_close
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- The first shuffles of the scan. -/
 theorem succOk_down (sk : Epilogue.Scan) : SuccOk p L g (.down sk) := by
   intro v k acc e d' h
@@ -34,7 +32,6 @@ theorem succOk_down (sk : Epilogue.Scan) : SuccOk p L g (.down sk) := by
   all_goals sc_close
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- The prefix shuffles of the scan. -/
 theorem succOk_up (sk : Epilogue.Scan) (j : Fin 5) : SuccOk p L g (.up sk j) := by
   intro v k acc e d' h
@@ -42,7 +39,6 @@ theorem succOk_up (sk : Epilogue.Scan) (j : Fin 5) : SuccOk p L g (.up sk j) := 
   all_goals sc_close
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- The totals of the scan. -/
 theorem succOk_total (sk : Epilogue.Scan) : SuccOk p L g (.total sk) := by
   intro v k acc e d' h
@@ -50,7 +46,6 @@ theorem succOk_total (sk : Epilogue.Scan) : SuccOk p L g (.total sk) := by
   all_goals sc_close
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- The ballots. -/
 theorem succOk_vote (l : Bool) : SuccOk p L g (.vote l) := by
   intro v k acc e d' h
@@ -58,7 +53,6 @@ theorem succOk_vote (l : Bool) : SuccOk p L g (.vote l) := by
   all_goals sc_close
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- The chosen prefixes. -/
 theorem succOk_pre (l : Bool) : SuccOk p L g (.pre l) := by
   intro v k acc e d' h
@@ -66,7 +60,6 @@ theorem succOk_pre (l : Bool) : SuccOk p L g (.pre l) := by
   all_goals sc_close
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- The tile counts. -/
 theorem succOk_tiles (l : Bool) : SuccOk p L g (.tiles l) := by
   intro v k acc e d' h

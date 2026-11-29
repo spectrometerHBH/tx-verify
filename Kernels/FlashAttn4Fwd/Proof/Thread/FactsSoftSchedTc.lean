@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedSoftTc
 public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxCounts
 
-@[expose] public section
+public section
 
 /-! # The softmax `tcgen05` count in the schedule's form
 

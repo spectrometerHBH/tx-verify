@@ -1,9 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.ShFrame
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.ShFrame
 
-@[expose] public section
+public section
 
 /-! # The tensor stores are the output warp's -/
 

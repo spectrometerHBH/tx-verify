@@ -9,7 +9,7 @@ import Lemmas.Flow.BitForms
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's shared descriptor words, decoded
 

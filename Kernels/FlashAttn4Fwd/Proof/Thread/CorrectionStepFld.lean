@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionStepLoad
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory loads of the final normalization
 
@@ -16,7 +16,6 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
 
-set_option maxHeartbeats 8000000 in
 /-- The facts at the wait of a final load: its destinations hold the chunk, the other live
 registers keep their values. -/
 theorem fld_facts {L : Launch} {g : Nat} (st : Fin 2) (j : Fin 8) {i tt : Nat} {aw : Value}

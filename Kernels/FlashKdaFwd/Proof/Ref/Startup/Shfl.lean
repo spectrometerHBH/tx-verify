@@ -3,8 +3,8 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Trace
 public import Kernels.FlashKdaFwd.Proof.Thread.Never
-public import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Count
-public import Lemmas.Flow.WarpScan
+import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Count
+import Lemmas.Flow.WarpScan
 
 @[expose] public section
 
@@ -70,31 +70,6 @@ set_option linter.unusedVariables false
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : Nat}
 
 /-! ### After the phase -/
-
-/-- The thread left the startup phase at or before its event `k`: the exit condition `Out` held
-at an earlier position. -/
-def Left (P : Params) (L : Launch) (X : Execution) (g k : Nat) : Prop :=
-  ∃ j ≤ k, ∃ s0, Frame.stateAt (code L) X g j = some (some s0) ∧ Out P X g j s0
-
-/-- **What the startup phase needs from the later phases** (for tracking only): a followed
-state of a launched thread that has left the startup phase is at no site of the startup
-phase. -/
-def Later (P : Params) (L : Launch) (X : Execution) : Prop :=
-  ∀ g k s, g < L.threads → Left P L X g k → Frame.stateAt (code L) X g k = some (some s) →
-    ∀ pos : Pos, s.site ≠ pos.site
-
-/-- The thread left the startup phase at or before its event `k`, with the count of its warp
-collectives at the exit (`OutE`). -/
-def LeftE (P : Params) (L : Launch) (X : Execution) (g k : Nat) : Prop :=
-  ∃ j ≤ k, ∃ s0, Frame.stateAt (code L) X g j = some (some s0) ∧ OutE P X g j s0
-
-theorem LeftE.left {k : Nat} (h : LeftE P L X g k) : Left P L X g k :=
-  let ⟨j, hj, s0, h1, h2⟩ := h
-  ⟨j, hj, s0, h1, h2.1⟩
-
-theorem Left.mono {j k : Nat} (h : Left P L X g j) (hjk : j ≤ k) : Left P L X g k :=
-  let ⟨i, hi, s0, h1, h2⟩ := h
-  ⟨i, by omega, s0, h1, h2⟩
 
 /-- A thread that has left the phase has made its three shuffles. -/
 theorem Left.shfls {k : Nat} (h : Left P L X g k) :

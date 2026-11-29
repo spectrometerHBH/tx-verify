@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
 import Kernels.TmlFa4Fwd.Flow.Code
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The bias round's exponents: the software path's facts as facts of their values (part 2)
 

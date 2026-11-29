@@ -1,12 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Shared.TileWriters
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
+public import Kernels.InklingRelDecode.Proof.Protocol.Shared.PairRead
+import Kernels.InklingRelDecode.Proof.Protocol.Shared.TileWriters
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.Writers
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Mem
 import Kernels.InklingRelDecode.Proof.Prologue.Export.Publish
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Proof
 

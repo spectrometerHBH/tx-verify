@@ -9,7 +9,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionCountsDataTrip1
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionCountsDataVote0
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionCountsDataVote1
 
-@[expose] public section
+public section
 
 /-! # `Counts`: the steps of the data of the final part
 

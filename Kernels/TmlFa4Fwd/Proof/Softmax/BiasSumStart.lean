@@ -9,7 +9,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.BiasSumKindsB
 import Tactics.KernelRfl
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The bias round’s row-sum rescale -/
 
@@ -18,8 +18,6 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 theorem sumStart_has (hp : Pre p L m) (v : V) {r : Nat}

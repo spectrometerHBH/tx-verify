@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Data.SumPos
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Numerics
 import Lemmas.Flow.NthEv
 
-@[expose] public section
+public section
 
 /-! # The row sum of a softmax lane's row data is nonnegative -/
 

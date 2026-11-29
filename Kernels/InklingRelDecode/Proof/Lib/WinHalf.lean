@@ -4,7 +4,6 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Lib.PvFold
 public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
-import Kernels.InklingRelDecode.Proof.Lib.Rows
 
 @[expose] public section
 

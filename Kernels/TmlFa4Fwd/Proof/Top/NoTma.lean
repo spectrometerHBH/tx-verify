@@ -50,7 +50,6 @@ variable (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
   (hFw : Follow p L X)
 include hp hX hFw
 
-set_option maxHeartbeats 4000000 in
 /-- **An object with a record has an initialization.** -/
 theorem obj_of_rec {o : Loc} {r : MBarrier.Record AsyncCopy.Ref} (hr : r ∈ X.objects o) :
     ∃ e c, X.MbInit e o c := by

@@ -9,7 +9,7 @@ import Lemmas.Flow.Recip
 import Lemmas.Flow.Step.RuleStep
 import Lemmas.Flow.MulERealBot
 
-@[expose] public section
+public section
 
 /-! # The rescale factor is a number
 

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlot
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.InitFirst
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Base
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 public import Lemmas.Protocol.PairTmaRing.Waiter
 public import Lemmas.Protocol.MbarPending
 public import Lemmas.Kernel.Obligation

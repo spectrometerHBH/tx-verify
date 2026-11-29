@@ -82,7 +82,6 @@ theorem bc_per {s : Site} {per : Per} (h : perOf s = some per) :
            simp [h4, h6, blkOfPer]
          · cases h)
 
-set_option maxHeartbeats 1000000 in
 /-- **The round of a block state**: its tile round, and the later blocks' words. -/
 theorem blk_round {d : D} {ns nv nc b : Nat} {per : Per} (hb : d.site.blk = true)
     (hF : LFits p L g d ns nv nc) (hN : TileNum p L g d.v d.v.su b)
@@ -142,7 +141,6 @@ theorem nBlk_bound (hp : Pre p L m) {b : Nat} (hb : b < p.batch)
   unfold nBlk tileBlocks
   omega
 
-set_option maxHeartbeats 1000000 in
 /-- **The row of a page round.** -/
 theorem row0_num (hp : Pre p L m) {d : D} {ns nv nc b : Nat} {per : Per} (hb : d.site.blk = true)
     (hF : LFits p L g d ns nv nc) (hN : TileNum p L g d.v d.v.su b)
@@ -197,7 +195,6 @@ theorem row0_num (hp : Pre p L m) {d : D} {ns nv nc b : Nat} {per : Per} (hb : d
       exact congrArg W (by omega)
   rw [key, toNat_W (by omega)]
 
-set_option maxHeartbeats 1000000 in
 /-- **The length of a lane's rows in a block.** -/
 theorem len_num (hp : Pre p L m) {d : D} {ns nv nc b : Nat} {per : Per} (hb : d.site.blk = true)
     (hF : LFits p L g d ns nv nc) (hN : TileNum p L g d.v d.v.su b)
@@ -266,7 +263,6 @@ def keyAt (p : Params) (L : Launch) (b g nc : Nat) (it : Fin 2) : Nat :=
 /-- The page of a key: the first one past the used length. -/
 def pageAt (p : Params) (b key : Nat) : Nat := if key < p.kLength b then p.page b (key / 16) else 0
 
-set_option maxHeartbeats 1000000 in
 /-- **The address of a lane's row.** -/
 theorem adW_num (hp : Pre p L m) {d : D} {ns nv nc b : Nat} {per : Per} (hb : d.site.blk = true)
     (hF : LFits p L g d ns nv nc) (hT : TileW p L g d.v) (hN : TileNum p L g d.v d.v.su b)

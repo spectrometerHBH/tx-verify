@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Soft.Ind
-public import Kernels.InklingRelDecode.Proof.Lib.BiasEv
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 
 @[expose] public section
 

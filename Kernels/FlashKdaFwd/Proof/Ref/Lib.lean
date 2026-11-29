@@ -1,7 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Machine
+public import Kernels.FlashKdaFwd.Proof.Thread.Entry
+public import Kernels.FlashKdaFwd.Proof.Thread.ParamBridge
+public import Kernels.FlashKdaFwd.Proof.Ref.Common
 public import Lemmas.Kernel.CountClosed
 public import Lemmas.Kernel.UbLast
 public import Lemmas.Flow.Step.SiteShape
@@ -175,6 +177,34 @@ theorem phase_event {K : Kernel} {A : List Assumption} {C : (g : Nat) → Flow.C
   · exact .inr h
 
 /-! ### The five forms of a successor -/
+
+/-- The successor after an election: the elected lane goes to `f ld true`, the others to
+`f ld false`. -/
+def elNext (L : Launch) (g : Nat) (e : Event) (f : Nat → Bool → D) : Option (Option D) :=
+  match e.kind with
+  | .elect _ _ ld => some (some (if laneOf L g = ld then f ld true else f ld false))
+  | _ => none
+
+/-- The successor after an election, with "this lane is the elected one" as a Boolean. -/
+def elNextB (L : Launch) (g : Nat) (e : Event) (f : Nat → Bool → D) : Option (Option D) :=
+  match e.kind with
+  | .elect _ _ ld => some (some (f ld (laneOf L g == ld)))
+  | _ => none
+
+/-- The successor after a shuffle whose received value is read as an integer. -/
+def shNext (e : Event) (f : BitVec 64 → Bool → D) : Option (Option D) :=
+  match e.kind with
+  | .shfl _ _ _ _ v ok =>
+    match wordOf v with
+    | some n => some (some (f (BitVec.ofNat 64 n) ok))
+    | none => none
+  | _ => none
+
+/-- The successor after a poll of an mbarrier. -/
+def wtNext (e : Event) (f : Bool → D) : Option (Option D) :=
+  match e.kind with
+  | .wait _ _ ok _ _ => some (some (f ok))
+  | _ => none
 
 variable {e : Event} {d' : D}
 

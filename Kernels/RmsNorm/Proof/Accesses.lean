@@ -1,9 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.Protocol.Order
+public import Kernels.RmsNorm.Proof.Protocol.Events
 public import Lemmas.Protocol.RegionOrder
-public import Lemmas.Execution.NoAsync
+import Kernels.RmsNorm.Proof.Protocol.Order
+import Lemmas.Execution.NoAsync
 
 @[expose] public section
 

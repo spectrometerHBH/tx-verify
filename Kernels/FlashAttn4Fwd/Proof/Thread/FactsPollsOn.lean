@@ -3,13 +3,13 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsFire
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStatic
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Base
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 public import Lemmas.Flow.WaitTmpl
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMachine
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedule
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLoader
 
-@[expose] public section
+public section
 
 /-! # A waiting thread's next event polls its site's barrier
 

@@ -1,7 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
 public import Kernels.Fp16Gemm8192.Proof.Thread.TmemDefs
 public import Lemmas.Flow.Resource
 public import Lemmas.Flow.OpPcsFast
@@ -139,7 +140,6 @@ theorem Consumer.next_tmem {c c' : Consumer.D} {e : Event} {w0 : Bool}
   all_goals (try simp_all [ThreadD.tmemOps, ThreadD.TmemWarp, Consumer.tidOf])
   all_goals (split_ifs <;> omega)
 
-set_option maxHeartbeats 8000000 in
 /-- **A step keeps the paired Tensor Memory operations**: the operations of a thread's events
 without undefined behaviour count its state's, and only warp 0 holds the states around them. -/
 theorem tmem_step {d d' : ThreadD} {t : TState} {ins : Instr} {e : Event} {o : Option TState}

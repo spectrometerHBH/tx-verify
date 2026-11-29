@@ -1,26 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.Global
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
-public import Kernels.TmlFa4Fwd.Proof.Top.Base
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Top.Base
 public import Kernels.TmlFa4Fwd.Proof.Top.NoTma
-public import Kernels.TmlFa4Fwd.Proof.Top.Safe.NoAligned
-public import Kernels.TmlFa4Fwd.Proof.Top.Safe.NoCtaBar
-public import Kernels.TmlFa4Fwd.Proof.Top.Safe.NoMixed
-public import Kernels.TmlFa4Fwd.Proof.Top.Safe.NoRace
-public import Kernels.TmlFa4Fwd.Proof.Top.Safe.NoSharedLifetime
-public import Kernels.TmlFa4Fwd.Proof.Top.Safe.NoTmemInstruction
-public import Kernels.TmlFa4Fwd.Proof.Top.Safe.NoTmemReads
-public import Kernels.TmlFa4Fwd.Proof.Top.Safe.NoTmemSource
-public import Kernels.TmlFa4Fwd.Proof.Top.Safe.NoTmemWrites
-public import Kernels.TmlFa4Fwd.Proof.Top.Safe.NoUnalloc
-public import Kernels.TmlFa4Fwd.Proof.Top.Safe.NoWarpDivergence
-public import Kernels.TmlFa4Fwd.Proof.Top.Safe.TmaRest
+import Kernels.TmlFa4Fwd.Proof.Top.Safe
 public import Lemmas.Kernel.Goals
-import Kernels.TmlFa4Fwd.Proof.Lib.PollShape
+import Kernels.TmlFa4Fwd.Proof.Lib.PollSpin
 import Kernels.TmlFa4Fwd.Proof.Lib.StaticCode
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InputSafe
-public import Kernels.TmlFa4Fwd.Proof.Top.Safe.NoUb
 import Kernels.TmlFa4Fwd.Proof.Lib.StoreForm
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Assign
 import Kernels.TmlFa4Fwd.Proof.Epilogue.NoUb
@@ -34,7 +24,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Word
 import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.StoreWarp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Safety by class (Proof top level)
 
@@ -129,7 +119,9 @@ theorem safe (hp : Pre p l m) : SafeGoal kernel Assumptions.all l m := by
     noBarMismatch hp hX hFw, noTma hp hX, Safe.noTmemSource hp hX, hAssume,
     Safe.noAligned hp hX (noUb hp hX), Safe.noSharedLifetime hp hX, noClcUnsafe hX,
     noTensor hp hX hFw, noTensorStore hX, noTensorAllocation hp hX hFw, noTmemResource hp hX hFw,
-    noTmemRelease hp hX hFw, noPollShapeUnsafe hX, noTmemAccess hp hX hFw,
+    noTmemRelease hp hX hFw,
+    (show ¬ PollShapeUnsafe kernel X from
+      fun ⟨_, _, _, _, _, _, _, he, hn, _⟩ => hn (poll_canonical hX he)), noTmemAccess hp hX hFw,
     noTcCommitUnsafe hp hX, Safe.noTmemWrites hp hX, Safe.noTmemInstruction hp hX,
     Safe.noTmemReads hp hX, noRegister hp hX hFw, Safe.noCtaBar hp hX, noClusterFault hX,
     Safe.noWarpDivergence hp hX, noMatrixUnsafe hX, noUninit hp hX hFw, or_self] at hBad

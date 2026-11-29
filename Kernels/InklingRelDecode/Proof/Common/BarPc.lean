@@ -13,6 +13,7 @@ import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Kernels.InklingRelDecode.Proof.Common.ShuffleOrdinal
 import Kernels.InklingRelDecode.Proof.Common.Where
 import Mathlib.Tactic.FinCases
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 @[expose] public section
 

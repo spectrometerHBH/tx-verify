@@ -1,11 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
 public import Lemmas.Flow.RoundTrip
 public import Lemmas.Flow.AllocTmpl
 
-@[expose] public section
+public section
 
 /-! # The undefined-behaviour branch of `Unsafe`, from the interface
 

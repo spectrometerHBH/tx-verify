@@ -2,7 +2,8 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Machine
-public import Kernels.TmlFa4Fwd.Proof.Correction.SafeSt
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.SafeSt
 public import Lemmas.Flow.Arith32Interval
 public import Lemmas.Flow.Arith32LineWord
 public import Lemmas.Flow.StoreAt
@@ -215,7 +216,6 @@ set_option hygiene false in
 /-- The final store at stage `st`, chunk `j`, half `hh` (one theorem per site, so that the site's
 indices are literals). -/
 macro "fst_site " n:ident st:num j:num hh:num k:num q:num : command => `(
-set_option maxHeartbeats 4000000 in
 theorem $n (hp : Pre p L m) {d : Control.D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (h : (Control.code p L g).AtD d t)
     (hc : kernel.code[(Control.code p L g).pc d]? = some ins)
@@ -371,7 +371,6 @@ theorem fst_at (hp : Pre p L m) {d : Control.D} {t : TState} {ins : Instr} {e : 
   · exact fst_1_15_0 hp h hc hf hs hk
   · exact fst_1_15_1 hp h hc hf hs hk
 
-set_option maxHeartbeats 4000000 in
 /-- **An LSE store of the correction warps writes in the global space.** -/
 theorem lse_wr {d : Control.D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (h : (Control.code p L g).AtD d t)

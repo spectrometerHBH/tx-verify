@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Lib.StaticCode
 public import Kernels.TmlFa4Fwd.Spec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A commit's target -/
 

@@ -59,7 +59,6 @@ theorem cp_size {A : List Assumption} {t : TState} {db sb r pc : Nat} {doff soff
 set_option hygiene false in
 /-- The theorem of one row copy. -/
 macro "size_site " n:ident per:term:max b:term:max i:num c:num : command => `(
-set_option maxHeartbeats 4000000 in
 theorem $n {v : V} {kk : Fin 2} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} (h : (code p L g w ent).AtD ⟨.cp $per $b $i $c, v, kk⟩ t)
     (hc : kernel.code[(Site.cp $per $b $i $c).pc]? = some ins)

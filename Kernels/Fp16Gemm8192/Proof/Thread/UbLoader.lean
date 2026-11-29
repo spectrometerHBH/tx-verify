@@ -1,10 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
-public import Kernels.Fp16Gemm8192.Proof.Thread.AccessAddr
+import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
+import Kernels.Fp16Gemm8192.Proof.Thread.AccessAddr
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClcQuery
 public import Lemmas.Flow.UbStop
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Thread.RingUsers
+import Kernels.Fp16Gemm8192.Proof.Thread.PollRead
 
 @[expose] public section
 
@@ -133,7 +136,6 @@ def QueryResp (d : D) : Prop :=
   (d.site = .clcStatus → ∃ r, d.resp = .clc r) ∧
     (d.site = .clcFirst → ∃ r, d.resp = .clc r ∧ r.firstCta.isSome)
 
-set_option maxHeartbeats 8000000 in
 /-- The loader's loads are not undefined behaviour. -/
 theorem load_ok (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {ins : Instr} (hi : Inv d)
     (b : Fin 8) (j : Fin 3) (hs : d.site = .load b j) (h : At t d.site.pc (facts L g d))
@@ -158,7 +160,6 @@ theorem load_ok (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {ins : Instr}
       (by omega) (by omega) (reg_b32 h.2.2.2.2 (by lit_mem) (by loader_values; rfl))
       (reg_b32 h.2.2.2.2 (by lit_mem) (by loader_values; rfl)) (by omega) (by omega) f
 
-set_option maxHeartbeats 4000000 in
 /-- **No site of the loader has an undefined-behaviour template**, given the response its
 queries hold. -/
 theorem tmpl_ok (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {ins : Instr} (hi : Inv d)

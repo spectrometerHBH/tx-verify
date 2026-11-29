@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Raw.Observe
 import Lemmas.Protocol.UnitNotify
 
-@[expose] public section
+public section
 
 /-! # What the dequantized buffer ring's waits observe
 

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Kernels.FlashMlaSparseDecodeH64.Data.TensorMaps
 
-@[expose] public section
+public section
 
 /-! ## The four published tensor maps are valid under `Pre` -/
 

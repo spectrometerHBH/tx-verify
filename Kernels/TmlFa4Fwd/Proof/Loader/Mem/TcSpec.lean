@@ -67,7 +67,6 @@ theorem tc_issue (hp : Pre p L m) (hg : g < L.threads) {A : List Assumption} (j 
 
 set_option hygiene false in
 macro "spec_site " n:ident tt:num c:num j:num : command => `(
-set_option maxHeartbeats 4000000 in
 theorem $n (hp : Pre p L m) (hg : g < L.threads) {v : V} {kk : Fin 2} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState}
     (h : (code p L g w ent).AtD ⟨.tc $tt $c, v, kk⟩ t)
@@ -97,7 +96,6 @@ spec_site spec_5_1 5 1 11
 spec_site spec_6_0 6 0 12
 spec_site spec_6_1 6 1 13
 
-set_option maxHeartbeats 4000000 in
 /-- **What a tensor copy of warp 14 issues.** -/
 theorem tc_spec (hp : Pre p L m) (hg : g < L.threads) {tt : Fin 7} {c : Fin 2} {v : V}
     {kk : Fin 2} {t : TState} {ins : Instr} {e : Event} {o : Option TState}

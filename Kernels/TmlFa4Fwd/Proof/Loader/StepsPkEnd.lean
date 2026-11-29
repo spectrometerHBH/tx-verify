@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.StepsArrSteady
 import Kernels.TmlFa4Fwd.Proof.Loader.StepsArrWarm
 import Kernels.TmlFa4Fwd.Proof.Loader.StepsCommit
 
-@[expose] public section
+public section
 
 /-! # The packets' commits and arrivals
 
@@ -22,7 +22,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 40000000
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 

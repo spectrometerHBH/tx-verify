@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.TensorSource
-import Kernels.InklingRelDecode.Proof.Lib.WriteKinds
+import Kernels.InklingRelDecode.Proof.Lib.ReadKinds
 import Kernels.InklingRelDecode.Proof.Lib.RoleWord
 import Kernels.InklingRelDecode.Proof.Prologue.Export.Publish
 import Lemmas.Flow.NotBulk

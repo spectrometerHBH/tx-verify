@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Prologue.Steps.Sub
 import Kernels.InklingRelDecode.Flow.Code.Part000
 import Lemmas.Flow.SegChain
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof Arith32
 set_option maxRecDepth 100000

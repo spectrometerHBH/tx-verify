@@ -9,7 +9,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrUb
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMachine
 public import Kernels.FlashAttn4Fwd.Proof.Thread.PrologueRun
 
-@[expose] public section
+public section
 
 /-! # `Cross.SitesTmplOk`: no site of a thread's machine has an undefined-behaviour template
 
@@ -62,7 +62,6 @@ theorem reg_at {g pc r : Nat} {t : TState}
     t.regs r = some (valueOf L g (warpOf L g) (rankOf L g) r) :=
   holds_mem h (mem_factsFrom hl)
 
-set_option maxHeartbeats 4000000 in
 /-- **No prologue site has an undefined-behaviour template.** -/
 theorem tmpl_ok (hpre : Pre P L mem0) {g : Nat} {p : D} {t : TState} {ins : Instr}
     (h : At t p.site.pc (facts L g p)) (hc : kernel.code[p.site.pc]? = some ins) (f : Fault) :

@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
 
-@[expose] public section
+public section
 
 /-! # A row-maximum word is a finite number or negative infinity
 

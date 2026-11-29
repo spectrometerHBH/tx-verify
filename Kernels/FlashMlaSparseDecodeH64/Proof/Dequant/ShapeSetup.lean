@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.ShapeBase
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's events by state: the set-up, the polls, the arrivals, the barrier, the exit -/
 

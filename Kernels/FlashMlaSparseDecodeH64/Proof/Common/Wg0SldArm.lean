@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Pred
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.SldArm
 
-@[expose] public section
+public section
 
 /-! # The stage of a lane's score loads
 

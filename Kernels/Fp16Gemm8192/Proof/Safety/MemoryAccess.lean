@@ -1,10 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.Fp16Gemm8192.Proof.Interface
 public import Kernels.Fp16Gemm8192.Proof.Safety.MemoryGlobal
+import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
 public import Lemmas.Protocol.Region
 
-@[expose] public section
+public section
 
 /-! # Where the kernel's accesses of global memory are
 

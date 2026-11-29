@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.TileGeom
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.RowSource
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The row copies read the rows of the tile's keys (`kvRows`) -/
 

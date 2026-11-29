@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Data
 public import Kernels.TmlFa4Fwd.Proof.Startup.Machine
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' first state and its hand-off from the startup
 

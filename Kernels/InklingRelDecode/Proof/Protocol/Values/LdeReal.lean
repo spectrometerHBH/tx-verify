@@ -6,6 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdSrc
 import Kernels.InklingRelDecode.Proof.Mma.Export.PvOrdinal
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleBound
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteStore
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdCand
 import Kernels.InklingRelDecode.Proof.Common.Export.TcOperand
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 

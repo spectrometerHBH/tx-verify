@@ -23,8 +23,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The registers the first run reads. -/

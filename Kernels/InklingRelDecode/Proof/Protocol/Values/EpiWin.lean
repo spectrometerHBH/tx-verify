@@ -3,10 +3,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.EpiRcp
-public import Kernels.InklingRelDecode.Proof.Protocol.Values.EpiProd
+import Kernels.InklingRelDecode.Proof.Protocol.Values.EpiProd
 import Kernels.InklingRelDecode.Proof.Softmax.Export.EpiChain
 import Kernels.InklingRelDecode.Proof.Lib.WinEvent
-import Kernels.InklingRelDecode.Proof.Lib.LanePre
+import Kernels.InklingRelDecode.Proof.Lib.LaneField
 import Kernels.InklingRelDecode.Flow.Code.Part040
 
 @[expose] public section

@@ -1,12 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Progress.Async
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
+import Kernels.Fp16Gemm8192.Proof.Progress.Async
 public import Lemmas.Step.Cluster
 public import Lemmas.Step.Issue
 public import Lemmas.Protocol.ClusterLaneCount
+public import Kernels.Fp16Gemm8192.Proof.Thread.ClusterDefs
 
-@[expose] public section
+public section
 
 /-! # The cluster stages of the rank table
 

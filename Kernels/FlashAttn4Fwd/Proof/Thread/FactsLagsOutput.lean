@@ -2,10 +2,9 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLags
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Staged
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Free
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 
-@[expose] public section
+public section
 
 /-! # Producer lag at the output polls (`StagedPollFacts.lag`, `FreePollFacts.lag`)
 

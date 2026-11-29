@@ -4,12 +4,13 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowFeed
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.IndexPair
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.RefStep
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Nc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Nc
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Nc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Nc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.PairWord
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The following, step by step: warpgroup 1's sub-roles
 

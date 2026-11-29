@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.Tracked
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Floats
 
-@[expose] public section
+public section
 
 /-! # The shuffle fields of `FloatFacts`
 

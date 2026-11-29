@@ -7,7 +7,7 @@ import Kernels.InklingRelDecode.Proof.Loader.Export.Count
 import Lemmas.Protocol.CountNth
 import Lemmas.Flow.NthEv
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX PTX.Flow MbarRow
 

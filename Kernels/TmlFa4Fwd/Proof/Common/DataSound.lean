@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Startup.Abi
 import Kernels.TmlFa4Fwd.Proof.Startup.Steps
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The threadD machine is sound
 

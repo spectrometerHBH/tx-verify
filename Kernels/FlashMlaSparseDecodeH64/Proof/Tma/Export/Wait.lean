@@ -18,7 +18,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.ObjCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefStep
 import Lemmas.Step.ExitLast
 
-@[expose] public section
+public section
 
 /-! # The TMA lane's waits
 

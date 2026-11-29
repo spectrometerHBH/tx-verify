@@ -1,10 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Sources
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Sources
 public import Lemmas.Async.ReadReuse
+import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Cover
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Layout
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Barrier
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Order
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Safe
 
-@[expose] public section
+public section
 
 /-! # The bytes an output tensor store reads
 
@@ -46,7 +53,6 @@ theorem source_offset {sb T t' par x y b : Nat}
   simp only [Consumer.stagingOff, Consumer.stage, Consumer.stagingBase, hxor]
   omega
 
-set_option maxHeartbeats 8000000 in
 /-- **The byte a TMA store reads** is the byte its row's thread wrote there in the slice. -/
 theorem staging_value (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     (ht : ThreadFacts L X) (hagree : AllResponsesAgree L X)

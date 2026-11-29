@@ -1,19 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoUb
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Lemmas.Kernel.Goals
+import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.Late
 import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Inputs
 import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Bound
 import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.Output
 import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.Lse
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Followed
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
-public import Lemmas.Kernel.Goals
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Assembly
 import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safety
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoTmemRest
 
-@[expose] public section
+public section
 
 /-! # The kernel is correct, from the precondition
 

@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Lib.KvBox
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 public import Lemmas.Flow.TensorLoadFacts
 import Lemmas.Tensor.TensorMulticast
 import Lemmas.Flow.NotObject

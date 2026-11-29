@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Lib.WarpIndex
 public import Kernels.TmlFa4Fwd.Proof.Top.JR
 import Kernels.TmlFa4Fwd.Proof.Top.JRView
 
-@[expose] public section
+public section
 
 /-! # The lane of a followed state, by role: no stub, and warp 12 for the MMA role -/
 

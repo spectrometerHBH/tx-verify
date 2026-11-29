@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteU
 import Kernels.InklingRelDecode.Flow.Code.Part034
 import Lemmas.Flow.StepsQFOa
-@[expose] public section
+public section
 /-! # The strict step of the shuffle that ends the row sum (pc 2234) -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Flow.Havoc PTX.Assumption

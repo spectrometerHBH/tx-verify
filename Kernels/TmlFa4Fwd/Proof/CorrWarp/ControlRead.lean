@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.CorrWarp.EvR
 import Kernels.TmlFa4Fwd.Proof.Correction.Control.SchedulerProjection
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Read
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Correction.Control
 open PTX.Flow PTX.Proof
 

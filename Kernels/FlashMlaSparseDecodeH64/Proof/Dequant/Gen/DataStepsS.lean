@@ -9,7 +9,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataStepsS1
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataStepsS2
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataStepsS3
 
-@[expose] public section
+public section
 
 /-! # The strict step of warpgroup 2's data machine at every state
 

@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Numeric.Dequant
 public import Lemmas.Flow.OutCore
 
-@[expose] public section
+public section
 
 /-! # Core's values of the dequantizer's integer instructions and moves
 

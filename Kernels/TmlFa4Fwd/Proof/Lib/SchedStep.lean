@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Next
 
-@[expose] public section
+public section
 
 /-! # The output warp's step without its shape table
 

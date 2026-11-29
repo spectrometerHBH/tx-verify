@@ -1,10 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.GlobalWrites
-public import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.GlobalWrites
+import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
 public import Lemmas.Flow.TensorOrigin
+import Kernels.Fp16Gemm8192.Proof.Thread.InputOps
+import Kernels.Fp16Gemm8192.Proof.Thread.RingUsers
 
 @[expose] public section
 
@@ -19,8 +22,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 namespace Consumer
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}

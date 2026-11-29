@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Iface.MbarRows.Softmax
+public import Kernels.InklingRelDecode.Proof.Iface.MbarRows
 import Kernels.InklingRelDecode.Proof.Common.SoftmaxEvent
 public import Kernels.InklingRelDecode.Proof.Common.Occurs
 import Kernels.InklingRelDecode.Proof.Softmax.Shape

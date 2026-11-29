@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftPack
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftPKeys
 public import Lemmas.Flow.TmplOkMore
 
-@[expose] public section
+public section
 
 /-! # The softmax sites are not undefined behaviour
 

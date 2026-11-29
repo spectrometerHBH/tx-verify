@@ -2,9 +2,10 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Shapes
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Arith
 public import Kernels.FlashKdaFwd.Proof.Ref.Swizzle
 
-@[expose] public section
+public section
 
 /-! # Epilogue phase: the bytes of the sixteen tensor stores of the final state
 

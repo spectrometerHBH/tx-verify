@@ -1,8 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Epilogue.Assign
-public import Kernels.TmlFa4Fwd.Proof.Top.Table
+public import Kernels.TmlFa4Fwd.Proof.Lib.ScheduleCoords
+public import Kernels.TmlFa4Fwd.Proof.Lib.Schedule
+public import Kernels.TmlFa4Fwd.Proof.Lib.OutputSlots
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Epilogue.Assign
+import Kernels.TmlFa4Fwd.Proof.Top.Table
 import Kernels.TmlFa4Fwd.Proof.Common.View
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Facts
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Ledger
@@ -11,7 +15,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.WorkPicked
 import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Arrive
 import Lemmas.Protocol.CountNth
 
-@[expose] public section
+public section
 
 /-! # An output lane that exits issued its work item's eight boxes -/
 

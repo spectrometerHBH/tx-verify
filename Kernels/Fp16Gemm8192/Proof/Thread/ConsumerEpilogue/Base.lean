@@ -2,7 +2,7 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.Consumer
-public import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 public import Lemmas.Flow.Local
 public import Lemmas.Flow.Async
 public import Mathlib.Tactic.FinCases

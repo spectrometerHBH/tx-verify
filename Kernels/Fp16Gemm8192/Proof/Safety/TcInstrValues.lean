@@ -1,9 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
-public import Kernels.Fp16Gemm8192.Proof.Safety.MemoryAccess
-public import Kernels.Fp16Gemm8192.Proof.Support.Numerics
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
+import Kernels.Fp16Gemm8192.Proof.Safety.MemoryAccess
+import Kernels.Fp16Gemm8192.Proof.Support.Numerics
 public import Lemmas.Protocol.Region
 public import Lemmas.Tcgen05.MmaReadSources
 public import Lemmas.Tensor.TensorReadSources

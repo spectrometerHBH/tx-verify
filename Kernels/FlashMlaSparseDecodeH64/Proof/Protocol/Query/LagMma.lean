@@ -1,15 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.Lag
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Commit
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Commit
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
 public import Lemmas.Protocol.NotifyBlocker
 public import Lemmas.Protocol.UnitReachBlocker
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.StartInit
 import Lemmas.MBarrier.MBarrierInitOrder
 
-@[expose] public section
+public section
 
 /-! # The MMA lane's own `qUtccp` wait row (pc 1983)
 

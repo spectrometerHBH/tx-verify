@@ -6,13 +6,13 @@ public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
 import Kernels.InklingRelDecode.Proof.Protocol.KV.Decl
 import Kernels.InklingRelDecode.Proof.Mma.Export.DoneCredit
 import Kernels.InklingRelDecode.Proof.Mma.Export.Coll
-import Kernels.InklingRelDecode.Proof.Lib.ShuffleCredit
-import Kernels.InklingRelDecode.Proof.Lib.IssueCount
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscA
+import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 import Kernels.InklingRelDecode.Proof.Protocol.OFinal.Obj
 import Lemmas.Protocol.NotifyBlocker
 import Lemmas.Protocol.PollLe
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.P
 open PTX PTX.Flow PTX.Sched PTX.MbarRing Scalar
 

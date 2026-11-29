@@ -6,7 +6,7 @@ import Kernels.InklingRelDecode.Proof.Softmax.Data.Init
 import Kernels.InklingRelDecode.Proof.Softmax.Data.Constants
 import Kernels.InklingRelDecode.Flow.Code
 import Lemmas.Flow.BarSyncNone
-@[expose] public section
+public section
 /-! The strict step of the barrier before the setup -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Flow.Havoc PTX.Assumption

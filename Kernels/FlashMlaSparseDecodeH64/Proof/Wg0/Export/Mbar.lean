@@ -4,9 +4,10 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Wg0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Lane
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Wg0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Objs
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's mbarrier row
 
@@ -20,7 +21,7 @@ state's words (`LoopOk`) are those of `Wg0Use`; in the epilogue the QK count is 
 blocks `R` and the SV slot and parity are the last block's (`EpiOk`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof PTX.Flow MbarRow RoleView
 
 noncomputable section
 

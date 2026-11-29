@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionCountsDataChunk
 
-@[expose] public section
+public section
 
 /-! # `Counts`: the data of the final part, the staging stores
 
@@ -15,7 +15,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 
-set_option maxHeartbeats 8000000 in
 theorem pre_wDone {L : Launch} {g : Nat} {d d' : D} {e : Event}
     (hn : next L g d e = some (some d')) {st : Fin 2} {j : Fin 8} {h : Fin 2} {el : Fin 4}
     (hw : wDone d' st j h el) :

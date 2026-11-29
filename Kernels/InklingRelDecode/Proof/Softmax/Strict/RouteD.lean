@@ -2,7 +2,7 @@
 -- domain: consistent
 module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.RouteW
-@[expose] public section
+public section
 /-! # The loop's route: the test at pc 1050 sends the state to the epilogue, the loads, the poll -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Flow.Havoc PTX.Assumption

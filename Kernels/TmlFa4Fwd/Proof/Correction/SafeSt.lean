@@ -15,7 +15,7 @@ import Kernels.TmlFa4Fwd.Flow.Code.Part140
 import Kernels.TmlFa4Fwd.Flow.Code.Part141
 import Lemmas.Flow.MemAl
 
-@[expose] public section
+public section
 
 /-! # The correction warps' final shared stores and LSE stores are no undefined behaviour
 

@@ -1,7 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Top.Base
+import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.Global
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Top.Base
 public import Kernels.TmlFa4Fwd.Proof.Top.Released
 import Kernels.TmlFa4Fwd.Assumptions.WellFormed
 import Kernels.TmlFa4Fwd.Flow.Code.Part029
@@ -11,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Ops
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Words
 import Kernels.TmlFa4Fwd.Proof.Top.Safety
 
-@[expose] public section
+public section
 
 /-! # E5a: the execution facts of a released lane's step outside `Rest`
 

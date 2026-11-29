@@ -1,11 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.SoftStats
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.StatVals
+public import Kernels.TmlFa4Fwd.Proof.Correction.Data.State
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Values.SoftStats
 import Lemmas.Flow.FloatOutcome
 import Lemmas.Flow.Step.RuleStep
 
-@[expose] public section
+public section
 
 /-! # What the correction lanes' statistics reads return
 

@@ -1,9 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Sites
+public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Shapes
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Steps
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Sites
 public import Kernels.FlashKdaFwd.Proof.Ref.Chain
-public import Kernels.FlashKdaFwd.Proof.Thread.Sound
+import Kernels.FlashKdaFwd.Proof.Thread.Sound
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P4
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.Traps
 
 @[expose] public section
 
@@ -286,14 +290,6 @@ theorem epilogue_followed {k0 k : Nat} {s : D} (he : X.get (g, k) = some e)
 end
 
 /-! ### In the form of `Ref/Chain.lean` -/
-
-/-- **The epilogue as a phase of a thread's run**: entry `In`, invariant `Inv`, and no exit
-condition (the invariant holds up to the state before the `ret` event, after which the thread
-has no state). -/
-def phase (P : Params) (L : Launch) (X : Execution) (g : Nat) : Ref.Phase (code L) g where
-  In := In P X g
-  Inv := Inv P L X g
-  Out := fun _ _ _ => False
 
 /-- **The theorem of the epilogue**, in the form that chains with the other phases. -/
 theorem traces (hpre : Pre P L mem0) (hX : Consistent L kernel Assumptions.all mem0 X)

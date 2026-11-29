@@ -4,10 +4,9 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsOn
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftEvents
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftRegs
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Credit
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.SFull
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' polls
 

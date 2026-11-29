@@ -5,12 +5,12 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Data
 public import Kernels.InklingRelDecode.Proof.Common.DataRef
 import Kernels.InklingRelDecode.Proof.Prologue.PreloadCount
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Lib.Geometry
 import Lemmas.Flow.Arith32Norm
 import Lemmas.Flow.Arith32WordWide
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Proof Arith32
 

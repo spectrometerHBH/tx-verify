@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Rings
 public import Lemmas.Tensor.BoxWrite
 public import Kernels.FlashAttn4Fwd.Proof.Interface.MmaBox
 
-@[expose] public section
+public section
 
 /-! # Where the ring copies write
 

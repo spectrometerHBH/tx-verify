@@ -2,10 +2,10 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrWarp
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits.Bar
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits
 public import Lemmas.Flow.Final
 
-@[expose] public section
+public section
 
 /-! # The correction warps' named barriers: participants and counts at the exit
 

@@ -3,14 +3,14 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchPublish
-public import Kernels.InklingRelDecode.Proof.Lib.ExitPC
+public import Kernels.InklingRelDecode.Proof.Lib.BarSync
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchRound
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchExit
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
 import Lemmas.Kernel.Safety.HandoffPhased
 import Lemmas.Flow.NthEv
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Frame
 

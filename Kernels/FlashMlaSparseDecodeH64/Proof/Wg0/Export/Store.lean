@@ -2,10 +2,12 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Mem
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Wg0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Mem
 public import Lemmas.Protocol.Region
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's tensor stores: their footprints
 

@@ -6,7 +6,7 @@ public import Lemmas.Protocol.TmaUnitsBlock
 public import Lemmas.Protocol.UnitReachBlocker
 public import Lemmas.Protocol.MbarUnitTx
 
-@[expose] public section
+public section
 
 /-! # The `qTma` wait row
 

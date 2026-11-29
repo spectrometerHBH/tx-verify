@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0BarCnt
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowStep
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.Machine
 
-@[expose] public section
+public section
 
 /-! # The state before a state of warpgroup 0
 

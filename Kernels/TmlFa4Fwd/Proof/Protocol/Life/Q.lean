@@ -4,7 +4,8 @@ module
 public import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Count
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Life.Def
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Handoff
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Exit
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.Count
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.QCommit
@@ -23,7 +24,7 @@ import Lemmas.Kernel.CommitNextExit
 import Lemmas.Order.GuardOrder
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The Q stages' asynchronous uses end before their CTA's exit
 

@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Wf
 
-@[expose] public section
+public section
 
 /-! # `Ok` is closed under the machine's steps on well-formed events -/
 

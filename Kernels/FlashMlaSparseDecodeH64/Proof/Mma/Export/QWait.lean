@@ -4,12 +4,12 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.EvKind
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.LocCnt
 
-@[expose] public section
+public section
 
 /-! # The query wait comes before the query copies
 
@@ -18,7 +18,7 @@ A `tcgen05.cp` of the MMA lane (pcs 1936 to 1980) follows the lane's one success
 (`mma_cp_qWait`, from the role's counts at the copy sites `qCopy k`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof PTX.Flow MbarRow RoleView
 
 noncomputable section
 

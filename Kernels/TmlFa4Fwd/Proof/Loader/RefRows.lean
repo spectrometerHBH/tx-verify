@@ -177,7 +177,6 @@ macro "rows_counts" : tactic => `(tactic| (
     | omega
     | (rw [h3]; omega)))
 
-set_option maxHeartbeats 4000000 in
 /-- **The reference invariant is kept along a packet's rows.** -/
 theorem ref_step_rows {d : D} {n : Cnt → Nat} {e : Event} {d' : D} {k A : Nat}
     (hJ : RefRing p L g w d k A) (hC : RefCounts L g w (d, n) k A) (hrows : d.site.inRows = true)

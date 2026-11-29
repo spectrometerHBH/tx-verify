@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Iface.GlobalReads
+public import Kernels.InklingRelDecode.Proof.Iface.Regions
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.GlobalWrites
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.Readers
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.Writers
@@ -15,14 +15,13 @@ import Kernels.InklingRelDecode.Proof.Softmax.Export.Mem
 import Kernels.InklingRelDecode.Proof.Dispatch.Export.RoleAddress
 import Kernels.InklingRelDecode.Proof.Common.Export.PairAddress
 import Kernels.InklingRelDecode.Proof.Mma.Export.Operands
-import Kernels.InklingRelDecode.Proof.Lib.NoLocalConst
-import Kernels.InklingRelDecode.Proof.Lib.WriteCta
 import Kernels.InklingRelDecode.Proof.Lib.ReadKinds
-import Kernels.InklingRelDecode.Proof.Lib.WriteKinds
+import Kernels.InklingRelDecode.Proof.Lib.WriteCta
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
+import Lemmas.Flow.NotBulk
 import Lemmas.Protocol.NamedBarSources
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Alloc
 open PTX PTX.Flow PTX.Proof
 

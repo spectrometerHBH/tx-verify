@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBarr1
 import Tactics.KernelRfl
 import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # The first round's bias and score products
 
@@ -20,8 +20,6 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Epilogue (andi scmpi)
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The unpack and product run from pc 3591 to pc 3850. -/

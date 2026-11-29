@@ -1,14 +1,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.UbMma
-public import Kernels.Fp16Gemm8192.Proof.Thread.UbSched
-public import Kernels.Fp16Gemm8192.Proof.Thread.UbConsSites
-public import Kernels.Fp16Gemm8192.Proof.Thread.UbPro
-public import Kernels.Fp16Gemm8192.Proof.Thread.UbPred
-public import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.ClcQuery
+import Kernels.Fp16Gemm8192.Proof.Thread.UbMma
+import Kernels.Fp16Gemm8192.Proof.Thread.UbSched
+import Kernels.Fp16Gemm8192.Proof.Thread.UbConsSites
+import Kernels.Fp16Gemm8192.Proof.Thread.UbPro
+import Kernels.Fp16Gemm8192.Proof.Thread.UbPred
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+import Kernels.Fp16Gemm8192.Proof.Thread.AccessAddr
 
-@[expose] public section
+public section
 
 /-! # Undefined behaviour fires only after the machine stopped
 

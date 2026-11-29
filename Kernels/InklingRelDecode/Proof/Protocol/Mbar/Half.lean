@@ -1,14 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Common.Export.BarZero
+public import Kernels.InklingRelDecode.Assumptions
+public import Lemmas.Protocol.NamedBarPhaseKeys
+import Kernels.InklingRelDecode.Proof.Common.Export.BarZero
 import Kernels.InklingRelDecode.Proof.Common.Export.FinalSync
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
 import Lemmas.Kernel.Safety.HandoffPhased
-import Kernels.InklingRelDecode.Proof.Lib.NoBarArrive
+import Kernels.InklingRelDecode.Proof.Lib.BarSync
 import Lemmas.Flow.NthEv
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Mbar
 open PTX PTX.Frame
 

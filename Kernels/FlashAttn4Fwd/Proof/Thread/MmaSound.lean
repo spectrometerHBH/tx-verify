@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaSteps
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's obligations as a code machine
 
@@ -20,8 +20,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 /-- Every MMA state satisfies the code machine's obligation. -/
 theorem stepAt {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
     (hg : g < L.threads) (pro : Nat → Value) (d : D) : (code asms L g pro).StepAt d := by

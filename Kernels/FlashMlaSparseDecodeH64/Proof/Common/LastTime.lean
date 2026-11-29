@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
 public import Lemmas.Kernel.Progress.NextEv
 
-@[expose] public section
+public section
 
 /-! # A lane's time at its trace's end
 

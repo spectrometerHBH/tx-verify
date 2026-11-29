@@ -1,9 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.TcInstrValues
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Safety.TcInstrValues
+import Kernels.Fp16Gemm8192.Proof.Safety.MemoryAccess
 
-@[expose] public section
+public section
 
 /-! # The element a loader's load copies
 

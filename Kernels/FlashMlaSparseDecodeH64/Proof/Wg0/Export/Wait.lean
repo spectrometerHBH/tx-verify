@@ -18,7 +18,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Nc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.EarlyCore
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's time at its waits and before its arrivals
 

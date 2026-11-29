@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Common.DataBounds
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+import Kernels.InklingRelDecode.Proof.Common.DataBounds
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Prologue.Checked
 import Kernels.InklingRelDecode.Proof.Softmax.StepAt
 import Kernels.InklingRelDecode.Proof.Epilogue.StepAt
@@ -10,7 +10,7 @@ public import Kernels.InklingRelDecode.Proof.Common.ValueThread
 import Lemmas.Flow.GlueU
 import Lemmas.Flow.Scalars
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Proof Arith32
 

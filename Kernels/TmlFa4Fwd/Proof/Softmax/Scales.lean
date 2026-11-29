@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
 import Kernels.TmlFa4Fwd.Proof.Softmax.NegScale
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The two scale words and the bias products
 

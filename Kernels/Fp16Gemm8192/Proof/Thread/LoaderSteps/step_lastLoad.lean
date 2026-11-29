@@ -1,10 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderSteps.Base
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderSteps.trip_end
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Loader
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderSteps.Base
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderLoop
 
-@[expose] public section
+public section
 
 /-! One step of `LoaderSteps`. -/
 
@@ -12,8 +14,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Loader
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 /-- After block `b`'s last load the leader arrives; the other CTA goes to the next block,
 or past the last block to the end of the trip. -/
 theorem step_lastLoad {P : Params} {L : Launch} {mem0 : Mem0} {g m n q cp x : Nat} {r : Value}

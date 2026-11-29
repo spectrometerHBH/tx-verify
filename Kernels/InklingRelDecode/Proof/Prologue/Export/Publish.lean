@@ -3,8 +3,8 @@
 module
 
 public import Kernels.InklingRelDecode.Assumptions
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
-import Kernels.InklingRelDecode.Proof.Common.FollowSub
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Prologue
 import Kernels.InklingRelDecode.Proof.Prologue.ShapePublish
 import Lemmas.Flow.Final
 
@@ -25,17 +25,12 @@ public theorem pair_bytes {Q L m X g k a bs} (hp : Pre Q L m)
         else Q.numIters ((L.ctaidOf (g/L.block)).get .z)
           ((L.ctaidOf (g/L.block)).get .x))).toBytes := by
   have hg := Frame.lt_of_get hX he
-  have ht := control_tracked hp hX g k hg
-  obtain ⟨s,hs,_⟩ := Frame.good_stateU (J := fun _ _ => True) (fun g hg => thread_sound hp hg)
-    hX he (by simp) ⟨ht,fun _ _ => trivial⟩
-  have pc := Frame.event_pcU (fun g hg => thread_sound hp hg) hX he hs (by simp)
-  obtain ⟨w,d,n,rfl⟩ := (pc ▸ state_role s).prologue
-    (by decide : 27<571) (by decide : 571<574)
-  obtain ⟨t,ins,o,hat,_,hc,fire⟩ := Frame.fired_siteU (fun g hg => thread_sound hp hg)
-    hX he hs (by simp)
+  obtain ⟨w, d, hs, pc⟩ := Common.RoleView.atPrologue_of_pc hp hX he (by simp)
+    (by decide : 27 < 571) (by decide : 571 < 574)
+  obtain ⟨-, t, ins, o, hat, hc, fire⟩ := Common.RoleView.atPrologue_fired hp hX hs he (by simp)
   change 571=d.site.pc at pc
   obtain ⟨j,site⟩ := pair_site _ pc.symm
-  have known := pro_known hp hX (List.getElem?_eq_some_iff.mp he).1.le hs
+  have known := Common.RoleView.atPrologue_known hp hX (List.getElem?_eq_some_iff.mp he).1.le hs
   change kernel.code[d.site.pc]? = _ at hc
   change Fires d.site.pc (eventTmpl Assumptions.all L g t ins.op) ⟨571,.wr a bs⟩ o at fire
   rw [←pc] at hc fire

@@ -1,7 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Progress.MmaPoll
+import Kernels.TmlFa4Fwd.Proof.Protocol.P.Reach
+public import Kernels.TmlFa4Fwd.Proof.Progress.Time
+public import Kernels.TmlFa4Fwd.Proof.Progress.Clock
+public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Count
+public import Kernels.TmlFa4Fwd.Proof.Common.Inj
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Progress.MmaPoll
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Block.Channels
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.Lag
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Pick
@@ -13,7 +19,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Lag
 import Lemmas.Kernel.Progress.HandoffBlockers
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The P polls of the MMA warp are blocked by an earlier lane -/
 

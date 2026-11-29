@@ -3,10 +3,9 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsOn
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrSync
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.OFull
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Free
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 
-@[expose] public section
+public section
 
 /-! # The correction warps' O-full and staging-free poll events
 
@@ -24,7 +23,6 @@ set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
-set_option maxHeartbeats 8000000 in
 theorem corr_wait_live :
     (3250 ∈ Flow.live (Correction.Site.oWait 0).pc ∧
       3937 ∈ Flow.live (Correction.Site.oWait 0).pc) ∧
@@ -39,7 +37,6 @@ theorem corr_wait_live :
   simp only [Correction.Site.pc]
   decide +kernel
 
-set_option maxHeartbeats 8000000 in
 theorem corr_wait_values (L : Launch) (g : Nat) (d : Correction.D) :
     Correction.valueOf L g d 3250 = b32 (Correction.sb L + 192) ∧
     Correction.valueOf L g d 3252 = b32 (Correction.sb L + 200) ∧

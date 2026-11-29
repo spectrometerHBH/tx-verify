@@ -11,7 +11,7 @@ import Kernels.InklingRelDecode.Flow.Code.Part020
 import Kernels.InklingRelDecode.Flow.Code.Part035
 import Kernels.InklingRelDecode.Flow.Code.Part036
 
-@[expose] public section
+public section
 
 /-! # No site of the softmax is undefined behaviour
 

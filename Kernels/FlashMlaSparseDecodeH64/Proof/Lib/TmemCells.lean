@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Mma
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory cells of the MMA warp's operations
 

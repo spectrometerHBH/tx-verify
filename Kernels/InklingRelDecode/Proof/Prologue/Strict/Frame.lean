@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Qt
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Entry
-public import Kernels.InklingRelDecode.Proof.Lib.RulesFrame
+public import Kernels.InklingRelDecode.Proof.Lib.Havoc
 public import Lemmas.Flow.SegQCtlV
 public import Lemmas.Flow.Scalars
 

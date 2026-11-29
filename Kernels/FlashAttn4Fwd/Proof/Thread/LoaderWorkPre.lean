@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.LoaderWork
 public import Lemmas.Flow.SignedBits
 
-@[expose] public section
+public section
 
 /-! # The schedule under `Pre`
 

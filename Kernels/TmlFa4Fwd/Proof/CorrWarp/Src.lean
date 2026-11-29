@@ -316,7 +316,6 @@ theorem cexpect (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     obtain ⟨s,v,k⟩ := d
     cases s <;> first | exact hx | exact True.intro
 
-set_option maxHeartbeats 1000000 in
 /-- **Every event of a lane of correction warp `w` at a state that holds `Ref` makes a good step**
 once no lane of the warp is bad at an earlier collective position. -/
 theorem step (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

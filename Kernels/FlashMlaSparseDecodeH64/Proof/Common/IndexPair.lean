@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.IndexLive
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.IndexLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Time
 
-@[expose] public section
+public section
 
 /-! # The index state at a pair load
 

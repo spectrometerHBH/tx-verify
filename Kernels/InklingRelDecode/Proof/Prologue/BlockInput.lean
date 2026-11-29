@@ -2,10 +2,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Control.Values
-public import Kernels.InklingRelDecode.Proof.Iface.GlobalReads
-import Kernels.InklingRelDecode.Proof.Lib.Rows
+public import Kernels.InklingRelDecode.Proof.Iface.Regions
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open PTX PTX.Proof PTX.Flow Arith32 Control
 

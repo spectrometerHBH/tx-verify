@@ -1,11 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.RingUsers
-public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerSites
-public import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Prologue
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.RingUsers
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerSites
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 
-@[expose] public section
+public section
 
 /-! # The cancellation requests multicast to their whole cluster
 
@@ -51,7 +55,6 @@ theorem fires_clcIssue_all {A : List Assumption} {L : Launch} {g : Nat} {t : TSt
         rw [hf.1] at hk
         cases hk
 
-set_option maxHeartbeats 4000000 in
 /-- **Every cancellation request of a thread names every CTA of its cluster below the grid.** The
 request is the scheduler's (`ring_event`), at its `tryCancel` site (`Scheduler.clcIssue_site`),
 whose

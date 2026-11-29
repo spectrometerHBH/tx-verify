@@ -7,7 +7,7 @@ import Kernels.InklingRelDecode.Proof.Common.Sound
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 import all Kernels.InklingRelDecode.Proof.Common.Follow
 import Lemmas.Kernel.FrameU
-import Kernels.InklingRelDecode.Proof.Epilogue.Time
+import Kernels.InklingRelDecode.Proof.Epilogue.Ledger
 import Kernels.InklingRelDecode.Proof.Softmax.Time
 import Kernels.InklingRelDecode.Proof.Prologue.Time
 import Kernels.InklingRelDecode.Proof.Loader.Time

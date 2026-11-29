@@ -6,7 +6,7 @@ public import Lemmas.Flow.SegDead
 public import Lemmas.Flow.RunFrame
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.Machine
 
-@[expose] public section
+public section
 
 /-! # Strict run windows: the shared lemmas
 

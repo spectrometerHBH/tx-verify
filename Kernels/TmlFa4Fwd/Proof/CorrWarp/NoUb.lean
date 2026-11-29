@@ -73,7 +73,6 @@ set_option maxRecDepth 100000
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat} {w : Nat}
 
-set_option maxHeartbeats 4000000 in
 /-- **The scheduler's and the request's reads are no undefined behaviour** under the reference
 values: their addresses are 4-aligned. -/
 theorem rd_safe (hp : Pre p L m) {d : D} {ns nv : Nat} (hF : CFits p L g d ns nv) {t : TState}
@@ -139,7 +138,6 @@ theorem al_statW (hp : Pre p L m) : Al 2 (statW L g) := by
   simp only [statW]
   al_tac
 
-set_option maxHeartbeats 4000000 in
 /-- **The statistics reads are no undefined behaviour**: the row's statistics word plus a
 multiple of 4. -/
 theorem stat_safe (hp : Pre p L m) {d : D} {t : TState} {ins : Instr} {e : Event}
@@ -160,7 +158,6 @@ theorem stat_safe (hp : Pre p L m) {d : D} {t : TState} {ins : Instr} {e : Event
     exact ldShared_ok (n := 4) rfl rfl rfl rfl rfl rfl (by decide) (by decide) (by decide)
       (hreg _ (by lit_mem)) hal (by decide) f hu
 
-set_option maxHeartbeats 4000000 in
 /-- **The rescale loads' implicit waits are no undefined behaviour**: the kernel's
 `tcLdDataflow` assumption selects them (`tcLd_wait_ok`). -/
 theorem rldw_safe {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
@@ -179,7 +176,6 @@ theorem rldw_safe {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TSt
   · obtain rfl := Option.some.inj (hc.symm.trans (by code_lookup))
     exact tcLd_wait_ok (by rw [hpc]; ld_wait) hsub f hu
 
-set_option maxHeartbeats 4000000 in
 /-- **No event a state of a correction warp fires under its reference invariant and values is
 undefined behaviour.** -/
 theorem fired_safe (hp : Pre p L m) (hg : g < L.threads) {d : D} {n : Cnt → Nat} {ns nv : Nat}
@@ -214,7 +210,6 @@ theorem fired_safe (hp : Pre p L m) (hg : g < L.threads) {d : D} {n : Cnt → Na
     subst hk
     simp [Ev, Epilogue.Ev, Site.toE] at hev
 
-set_option maxHeartbeats 4000000 in
 /-- **The role machine dies only at the exit** on an event of its shape that is no undefined
 behaviour and returns what the references say: the reads rebuild, and the first pass's tile count
 is the reference one (the output warp's `tiles_next` on the scan state). -/
@@ -281,7 +276,6 @@ theorem next_none (hp : Pre p L m) (hg : g < L.threads) {d : D} {ns nv : Nat} {e
        repeat' split at hn
        all_goals simp_all)
 
-set_option maxHeartbeats 4000000 in
 private theorem data_event {k d n e} (hp : Pre p L m)
     (hX : Consistent L kernel Assumptions.all m X) (he : X.get (g,k) = some e)
     (hs : Frame.stateAt (threadD p L) X g k = some (some (.inr ⟨.correction,d⟩,n))) :

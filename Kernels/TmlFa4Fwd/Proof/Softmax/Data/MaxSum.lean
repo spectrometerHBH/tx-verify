@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.LaterSums
 import Kernels.TmlFa4Fwd.Proof.Softmax.Data.FirstSum
 import Kernels.TmlFa4Fwd.Proof.Softmax.RefSucc
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Flow
 

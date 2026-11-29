@@ -2,7 +2,9 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Compute.ExportsProtocolAccess
-public import Kernels.FlashKdaFwd.Proof.Ref.Kinds
+public import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Table
+import Kernels.FlashKdaFwd.Proof.Ref.Compute.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Kinds
 
 @[expose] public section
 

@@ -6,7 +6,7 @@ public import Lemmas.Flow.PhaseTableJump
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.Havoc
 
-@[expose] public section
+public section
 
 /-! # Facts by position with jumps, at the first stop
 

@@ -4,7 +4,7 @@ module
 public import Lemmas.Real.Exp2
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
-@[expose] public section
+public section
 
 /-! # Sparse online softmax in base 2
 

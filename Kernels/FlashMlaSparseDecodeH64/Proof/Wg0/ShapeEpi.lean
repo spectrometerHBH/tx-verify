@@ -7,7 +7,7 @@ import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Lemmas.Flow.Step.ShapeTc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Grid
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's events by state: the epilogue
 

@@ -2,10 +2,12 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Protocol.StoreCover
+import Kernels.FlashKdaFwd.Proof.Protocol.Union
+import Kernels.FlashKdaFwd.Proof.Protocol.Fences
 public import Lemmas.Order.GuardObserver
 public import Lemmas.Protocol.RegionOrder
 
-@[expose] public section
+public section
 
 /-! # Which write a read of the union region returns
 

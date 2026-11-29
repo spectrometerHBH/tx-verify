@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.TcStates
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.TcPlace
 import Kernels.TmlFa4Fwd.Proof.Common.Coll
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
@@ -10,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.CorrWarp.Src
 import Lemmas.Flow.VoteSeq
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The correction warps' collective `tcgen05` events agree across a warp
 

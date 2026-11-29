@@ -7,7 +7,7 @@ import Lemmas.Flow.CtlStepsU
 import Lemmas.Flow.SegJump
 import Lemmas.Flow.SegPieces
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Epilogue.Control
 open PTX PTX.Flow PTX.Proof
 set_option maxRecDepth 100000

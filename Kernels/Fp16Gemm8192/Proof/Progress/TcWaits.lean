@@ -1,13 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Progress.BarLag
-public import Kernels.Fp16Gemm8192.Proof.Progress.BarPart
-public import Kernels.Fp16Gemm8192.Proof.Progress.ClusterWaits
-public import Kernels.Fp16Gemm8192.Proof.Progress.TcTime
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
+import Kernels.Fp16Gemm8192.Proof.Progress.BarLag
+import Kernels.Fp16Gemm8192.Proof.Progress.BarPart
+import Kernels.Fp16Gemm8192.Proof.Progress.ClusterWaits
+import Kernels.Fp16Gemm8192.Proof.Progress.TcTime
 public import Lemmas.Step.Issue
+import Kernels.Fp16Gemm8192.Proof.Progress.ClusterStage
 
-@[expose] public section
+public section
 
 /-! # Progress at a blocked warp-collective `tcgen05` wait
 

@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.Stage
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Lemmas.Flow.Step.ShapeClasses
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's vote names the full mask (`w0_vote_tmpl`)
 

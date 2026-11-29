@@ -5,10 +5,10 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.GatherVocab
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.CoordLoad
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Tma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmaLane
 
-@[expose] public section
+public section
 
 /-! # An event at a coordinate load's pc is a coordinate read
 
@@ -16,7 +16,7 @@ An event of a TMA lane at the pc of coordinate quadruple `q`'s load, which is no
 behaviour, is a read at a pc of the role (`tma_coordRd`): the four elements of the load. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.Flow RoleView
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g i : Nat}
 

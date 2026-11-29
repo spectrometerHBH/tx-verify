@@ -11,7 +11,7 @@ import all Kernels.InklingRelDecode.Proof.Common.Follow
 import all Kernels.InklingRelDecode.Proof.Common.EndTime
 import all Kernels.InklingRelDecode.Proof.Common.Time
 
-@[expose] public section
+public section
 
 /-! # The clock rises after a barrier-0 event
 

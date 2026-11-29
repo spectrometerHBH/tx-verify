@@ -2,7 +2,7 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Progress.OutputColl
-public import Kernels.TmlFa4Fwd.Proof.Top.Prog.CollCommon
+public import Kernels.TmlFa4Fwd.Proof.Top.Prog.Coll
 import Kernels.TmlFa4Fwd.Flow.Code
 import Kernels.TmlFa4Fwd.Proof.Common.Migrated
 import Kernels.TmlFa4Fwd.Proof.Common.NoUb

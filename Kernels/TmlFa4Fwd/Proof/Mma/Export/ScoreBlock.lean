@@ -1,15 +1,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.TmemSite
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.Before
+public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
 public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Count
-public import Kernels.TmlFa4Fwd.Proof.Mma.Export.RelBlock
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.RelBlock
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
 import Kernels.TmlFa4Fwd.Proof.Mma.Counts
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Mma.Poll
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The QK block before an S-full commit, and the first S-full commit of a stage
 

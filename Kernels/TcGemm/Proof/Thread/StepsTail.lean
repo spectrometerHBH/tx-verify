@@ -2,8 +2,13 @@
 module
 
 public import Kernels.TcGemm.Proof.Thread.Steps
+import Kernels.TcGemm.Proof.Thread.Tmpl
+import Lemmas.Flow.Footprint
+import Lemmas.Flow.Local
+import Lemmas.Flow.Code
+import Lemmas.Flow.Next
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm`: the steps after the read
 

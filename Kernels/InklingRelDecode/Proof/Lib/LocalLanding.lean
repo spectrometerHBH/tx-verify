@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Lib.RulesFrame
+public import Kernels.InklingRelDecode.Proof.Lib.Havoc
 public import Kernels.InklingRelDecode.Proof.Lib.Segments
 public import Lemmas.Flow.PollLands
 public import Lemmas.Register.RegisterFrame

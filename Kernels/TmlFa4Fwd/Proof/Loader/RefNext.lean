@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.RefStepScan
 import Kernels.TmlFa4Fwd.Proof.Loader.RefStepTma
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader warps' reference invariant is kept by every step
 

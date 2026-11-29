@@ -3,6 +3,10 @@ module
 
 public import Kernels.RmsNorm.Proof.Values
 public import Kernels.RmsNorm.Proof.Protocol.Shfl
+import Kernels.RmsNorm.Proof.Protocol.Pos
+import Kernels.RmsNorm.Proof.Protocol.Sync
+import Lemmas.Flow.Scalars
+import Lemmas.Step.WarpShfl
 
 @[expose] public section
 

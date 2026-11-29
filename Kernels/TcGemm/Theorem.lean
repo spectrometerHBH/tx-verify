@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Correct
-public import Lemmas.Kernel.Existence
+public import Kernels.TcGemm.Spec
+import Kernels.TcGemm.Proof.Correct
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TcGemm
 open PTX
@@ -95,13 +95,13 @@ theorem correct (hpre : Pre L A B D a b mem0) : Correct kernel [] L mem0 (Post D
 /-- The correctness theorem is non-vacuous: its model admits a completed execution. -/
 theorem completed_execution (hpre : Pre L A B D a b mem0) :
     ∃ X, Consistent L kernel [] mem0 X ∧ Complete L X :=
-  (correct hpre).complete_exists (Proof.valid hpre) (by simp )
+  Proof.completed_execution hpre
 
 /-- A completed execution and output satisfying this kernel's postcondition exist. -/
 theorem realizable_result (hpre : Pre L A B D a b mem0) :
     ∃ X mf, Consistent L kernel [] mem0 X ∧ Complete L X ∧
       IsFinal L mem0 X mf ∧ Post D a b mem0 mf :=
-  (correct hpre).output_exists (Proof.valid hpre) (by simp )
+  Proof.realizable_result hpre
 
 end
 

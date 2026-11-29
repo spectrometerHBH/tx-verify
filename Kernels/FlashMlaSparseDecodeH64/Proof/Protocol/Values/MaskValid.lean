@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MaskWord
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.ValidCore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Seen
 
-@[expose] public section
+public section
 
 /-! # The validity read keeps warpgroup 0's trace valid
 

@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxCounts
 
-@[expose] public section
+public section
 
 /-! # `Counts`: the rounds of the poll sites
 

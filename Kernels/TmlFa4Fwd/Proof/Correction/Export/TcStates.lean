@@ -6,7 +6,7 @@ import Kernels.TmlFa4Fwd.Proof.Common.Coll
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Common.View
-import Kernels.TmlFa4Fwd.Proof.Correction.Control.Representative
+import Kernels.TmlFa4Fwd.Proof.Correction.Control.Ref
 import Kernels.TmlFa4Fwd.Proof.Correction.RefCases
 import Kernels.TmlFa4Fwd.Proof.Correction.RefEv
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Open
@@ -15,7 +15,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Count
 import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The rescale ballots and the collective `tcgen05` events at a correction lane's states
 

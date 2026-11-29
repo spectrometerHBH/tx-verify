@@ -2,7 +2,8 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Mbar
-public import Kernels.TmlFa4Fwd.Proof.Lib.LdKvWait
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Lib.LdKvWait
 public import Kernels.TmlFa4Fwd.Proof.Loader.Export.BiasLag
 public import Kernels.TmlFa4Fwd.Proof.Loader.Facts.ElectNum
 import Kernels.TmlFa4Fwd.Proof.Common.Frame

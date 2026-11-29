@@ -1,11 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerStoreBytes
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerTc
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutEvents
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerStoreBytes
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerTc
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.Base
 public import Lemmas.Flow.TcLdTmpl
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClcCount
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOut
 
 @[expose] public section
 
@@ -47,7 +49,6 @@ def ValRel (L : Launch) (g : Nat) (d : D) (es : List Event) : Prop :=
     ∀ m, m < n → ∃ pc a bs, es[es.length - n + m]? = some ⟨pc, .wr a bs⟩ ∧
       bs = (storeWord d.acc k (m / 4) (m % 4)).toBytes)
 
-set_option maxHeartbeats 8000000 in
 /-- The address register of load `j` holds the warp group's accumulator column of chunk `j`. -/
 theorem ld_addr {c : D} {t : TState} {j : Fin 16} (hat : (code L g).AtD (.inr (.cons c)) t)
     (hs : c.site = .load j) :
@@ -61,7 +62,6 @@ theorem ld_addr {c : D} {t : TState} {j : Fin 16} (hat : (code L g).AtD (.inr (.
     exact (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
       (congrArg some (by cons_values))
 
-set_option maxHeartbeats 8000000 in
 /-- A step that is not a load keeps the accumulator; the loaded chunks shrink or stay, and while
 some are held the epilogue flag stays, except at the release. -/
 theorem next_vals {d d' : D} {e : Event} (hn : next L g d e = some (some d'))
@@ -89,7 +89,6 @@ theorem arrivals_frame {d : D} {t : TState} {ins : Instr} {e : Event} {o : Optio
   rw [arrivals_snoc, h0]
   simp
 
-set_option maxHeartbeats 8000000 in
 /-- One step of a consumer's run keeps its values. -/
 theorem valRel_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} {pre : List Event}

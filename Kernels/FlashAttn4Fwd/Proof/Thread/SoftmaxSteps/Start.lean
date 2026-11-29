@@ -1,28 +1,74 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.Signed
+public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxBase
+public import Lemmas.Flow.ParamObject
 public import Lemmas.Flow.Pointer
+public import Lemmas.Flow.SignedBits
 
 @[expose] public section
 
-/-! # The start of the softmax warps
-
-After the start barrier the thread computes its warp's index in its stage (`k`, by the signed
-remainder sequence), the trip count's last index `n - 1` (the signed ceiling of `sk / 128`,
-whose rounding predicate is false, `sk` being a multiple of `128`), its stage's named barrier
-and barrier base, and branches past the item loop when the cluster has no item
-(`Work.start_branch`). Entering the loop it maps the leader CTA's P-ready barriers (`mapa` to
-rank 0), sets the parities, loads the scale parameter and reaches the first statistics poll.
-The stage enters the code through selections on `w > 3`: each segment that selects on it is
-proved for the warp's value of the comparison (`hb`). -/
+/-! # Softmax prologue, scale load, signed-segment tactic, and `bar0` step -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
 open PTX PTX.Proof PTX.Flow Work
 
 noncomputable section
+
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
+
+/-- The load of the scale parameter as one step. -/
+theorem ld_scale {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
+    {d : D} {t : TState} {pc dst : Nat} {ty : DType}
+    (hc : kernel.code[pc]? = some ⟨none, .mem
+      { kind := .load, space := some .param, sem := .weak, elem := ty,
+        addr := ⟨.param (param "8") false, 0⟩, dsts := [some dst] }⟩)
+    (h : At t pc (factsAt L g pc d)) (hv : valueOf L g d dst = scaleV L)
+    (hd : dst ∉ Flow.live pc) (hl : ∀ x ∈ Flow.live (pc + 1), x = dst ∨ x ∈ Flow.live pc)
+    (hsf : Assumption.SegFreePc asms pc) (hw : ty.width = 32 := by rfl)
+    (hr : MemAccess.rule
+      { kind := .load, space := some .param, sem := .weak, elem := ty,
+        addr := ⟨.param (param "8") false, 0⟩, dsts := [some dst] } = some .threadMove := by
+      rfl) :
+    ∃ t', run kernel asms L g 1 t = some t' ∧ At t' (pc + 1) (factsAt L g (pc + 1) d) := by
+  obtain ⟨bits, -, hp, -⟩ := hpre.paramScale
+  refine ⟨_, run_local hc rfl h
+    (exec_ldParam hp (Assumption.SegFreePc.of_eq h.1 hsf) asms_localRule_none hw hr), ?_⟩
+  have h1 := At.set (r := dst) (v := .bits 32 (truncBits 32 (BitVec.ofNat 64 bits))) h
+    (facts_ne hd)
+  refine At.mono h1 (holds_of_pointwise fun x hx => ?_)
+  rcases hl x hx with rfl | hx'
+  · rw [hv, scaleV, hp]
+    simp [PTX.next, setReg]
+  · exact holds_mem h1.2.2.2.2 (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨x, hx', rfl⟩))
+
+section
+
+/-- Evaluate a softmax segment with the signed normal form (`norm_signed`) besides `sm_seg`'s
+closers. The item register's operations (`w_rfl`) come last because its unfolding `rfl` can
+exceed the recursion depth on a goal that another closer proves. -/
+syntax "sm_segs" term:max term:max (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+macro_rules
+  | `(tactic| sm_segs $h $hpre $[[$extra,*]]?) => do
+    let extra := (extra.map (·.getElems)).getD #[]
+    `(tactic| (
+      have hbase := ($hpre).sharedRange
+      unfold sharedBytes at hbase
+      seg_fp $h using
+        try simp only [valueX, valueOf, ctrlValues, floatValues, PTX.Flow.lookupLit,
+          Option.getD_some, Option.getD_none, Prologue.sb, Prologue.valueOf, Prologue.values,
+          List.lookup_cons, List.lookup_nil, Nat.reduceBEq]
+        all_goals (try launch_norm $hpre)
+        all_goals first
+          | with_reducible rfl
+          | tmem_close
+          | norm_signed [stOf, kOf, statsIdx, $extra,*]
+          | seg_close [stOf, kOf, statsIdx, $extra,*]
+          | w_rfl))
+
+end
+
+section
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
@@ -230,6 +276,8 @@ theorem step_bar0 (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t u : TSta
         fun h => by simp at h, fun h => by simp [Site.tile0] at h,
         fun h => by simp [Site.inTrip] at h, fun h => by simp at h, hi.lBytes⟩ rfl rfl
         ⟨_, t', hr, ht'⟩
+
+end
 
 end
 end PTX.Kernels.FlashAttn4Fwd.Proof.Softmax

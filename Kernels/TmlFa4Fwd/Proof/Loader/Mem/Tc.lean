@@ -63,7 +63,6 @@ def boxOrigin (xc xr xh : BitVec 64) : Fin 3 → Int := fun axis =>
   (BitVec.ofNat 32
     ([truncBits 32 xc, truncBits 32 xr, truncBits 32 xh].getD axis.val 0).toNat).toInt
 
-set_option maxHeartbeats 2000000 in
 /-- **A tensor copy of the decoded form issues its box** when its map resolves to a launch
 descriptor of `bf16` elements, its destination is the shared base plus a multiple of 128 inside
 the window, its column word is a multiple of 8, its barrier address a multiple of 8 and its
@@ -164,7 +163,6 @@ macro "al3_tac" : tactic => `(tactic| repeat (first | (with_reducible apply al_s
 set_option hygiene false in
 /-- The theorem of one tensor copy (`j`: its decoded load). -/
 macro "tc_site " n:ident tt:num c:num j:num : command => `(
-set_option maxHeartbeats 4000000 in
 theorem $n (hp : Pre p L m) (hg : g < L.threads) {v : V} {kk : Fin 2} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState}
     (h : (code p L g w ent).AtD ⟨.tc $tt $c, v, kk⟩ t)
@@ -198,7 +196,6 @@ tc_site tc_5_1 5 1 11
 tc_site tc_6_0 6 0 12
 tc_site tc_6_1 6 1 13
 
-set_option maxHeartbeats 4000000 in
 /-- **No tensor copy of warp 14 is undefined behaviour.** -/
 theorem tc_safe (hp : Pre p L m) (hg : g < L.threads) {tt : Fin 7} {c : Fin 2} {v : V}
     {kk : Fin 2} {t : TState} {ins : Instr} {e : Event} {o : Option TState}

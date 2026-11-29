@@ -1,11 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Protocol.S.Notify
+public import Kernels.TmlFa4Fwd.Proof.Protocol.O.Obj
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Block.Channels
-public import Kernels.TmlFa4Fwd.Proof.Protocol.O.Hist
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.O.Hist
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Who blocks a poll of a final O barrier
 

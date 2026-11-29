@@ -4,9 +4,9 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ShiftExact
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpVal6
-public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpTyped
+import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpTyped
 
-@[expose] public section
+public section
 
 /-! # The exponent window's exact inputs
 

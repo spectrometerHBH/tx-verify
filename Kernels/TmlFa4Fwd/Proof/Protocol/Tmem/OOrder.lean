@@ -1,8 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.TmlFa4Fwd.Proof.Protocol.S.HandoffDef
+public import Kernels.TmlFa4Fwd.Proof.Protocol.P.HandoffDef
 public import Kernels.TmlFa4Fwd.Proof.Protocol.O.HandoffDef
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.SOrder
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.SOrder
 
 @[expose] public section
 

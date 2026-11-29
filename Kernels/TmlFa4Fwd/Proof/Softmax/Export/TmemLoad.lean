@@ -7,7 +7,8 @@ public import Core.Data.Types
 public import Core.Data.Value
 public import Kernels.TmlFa4Fwd.Assumptions
 public import Kernels.TmlFa4Fwd.Proof.Common.Roles
-public import Kernels.TmlFa4Fwd.Proof.SmWarp.Code
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.SmWarp.Code
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
 public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.Flow.Regs
@@ -55,7 +56,6 @@ def LdPend (r : Softmax.Rd) (d : Softmax.Control.D) : Prop :=
 def LdWaitSt (d : Softmax.Control.D) : Prop :=
   (∃ r, d.site = .pst r 0 ∧ d.k = 0) ∨ (∃ c, d.site = .sldw c ∧ d.k = 1)
 
-set_option maxHeartbeats 16000000 in
 /-- The successor of a region state that is not the wait is in the region. -/
 theorem ldp_next {r : Softmax.Rd} {d d' : Softmax.Control.D} {e : Event} (hp : LdPend r d)
     (hw : ¬ LdWaitSt d) (hn : Softmax.Control.succ p L g d e = some (some d')) : LdPend r d' := by
@@ -84,7 +84,6 @@ theorem ldp_next {r : Softmax.Rd} {d d' : Softmax.Control.D} {e : Event} (hp : L
   · exact absurd (.inl ⟨r, hs, hk⟩) hw
   · exact absurd (.inr ⟨c, hs, hk⟩) hw
 
-set_option maxHeartbeats 4000000 in
 /-- The successor of a load is in its round's region. -/
 theorem sld_next {r : Softmax.Rd} {c : Fin 4} {v : Softmax.Control.V} {k : Fin 4} {acc : List Value}
     {d' : Softmax.Control.D} {e : Event}
@@ -98,7 +97,6 @@ theorem sld_next {r : Softmax.Rd} {c : Fin 4} {v : Softmax.Control.V} {k : Fin 4
     repeat' split at hn
     all_goals first | (cases hn; done) | (cases hn; exact .inr (.inr ⟨c, rfl, rfl, rfl⟩))
 
-set_option maxHeartbeats 8000000 in
 /-- **From a score load, the lane stays in its round's region until a `wait::ld`** (or an
 undefined-behaviour event). -/
 theorem soft_ld_pend (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

@@ -10,7 +10,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowStep
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 
-@[expose] public section
+public section
 
 /-! # The collectives of a startup state
 

@@ -83,7 +83,6 @@ theorem relOf_ce (c : Fin 12) {d d0 : Mma.D} {e : Event} (h : d0.site = .cm c âˆ
   all_goals (repeat' split at hw)
   all_goals simp [relSite, Mma.scAt] at hw
 
-set_option maxHeartbeats 4000000 in
 /-- **The site before a site of `relSite`.** -/
 theorem rel_pred {d d' : Mma.D} {e : Event}
     (hn : Mma.succ p L g d e = some (some d')) (hw : relSite d'.site = true) :

@@ -7,7 +7,7 @@ import Lemmas.Flow.TcAddr
 import Lemmas.Flow.Arith32WordW
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Flow.Arith32
 

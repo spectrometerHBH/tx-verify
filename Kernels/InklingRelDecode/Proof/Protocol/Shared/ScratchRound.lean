@@ -2,15 +2,17 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Shared.Scratch
-public import Kernels.InklingRelDecode.Proof.Protocol.Shared.Reuse
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
+public import Kernels.InklingRelDecode.Proof.Protocol.Shared.PairRead
+import Kernels.InklingRelDecode.Proof.Protocol.Shared.Scratch
+import Kernels.InklingRelDecode.Proof.Protocol.Shared.Reuse
 import Kernels.InklingRelDecode.Proof.Common.Export.Publication
 import Kernels.InklingRelDecode.Proof.Common.Export.BarZero
 import Lemmas.Protocol.NamedBarPhaseKeys
 import Lemmas.Kernel.Frame
-import Kernels.InklingRelDecode.Proof.Lib.NoBarArrive
+import Kernels.InklingRelDecode.Proof.Lib.BarSync
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Frame
 

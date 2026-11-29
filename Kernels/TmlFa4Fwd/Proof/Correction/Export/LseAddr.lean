@@ -26,7 +26,7 @@ import Lemmas.Flow.WordBound
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The address of a log-sum-exp store
 
@@ -222,7 +222,6 @@ private theorem stGlobal_at {A : List Assumption} {t : TState} {a : MemAccess} {
   rw [eventTmpl, memTmpl_store hrule hs hb hk hsem] at hf
   exact storeTmpl_wr (effAddr_global_bits hr) hf he
 
-set_option maxHeartbeats 4000000 in
 /-- **The footprint of a log-sum-exp store.** -/
 private theorem lse_loc {d : Control.D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (h : (Control.code p L g).AtD d t) (hk0 : d.k = 0)

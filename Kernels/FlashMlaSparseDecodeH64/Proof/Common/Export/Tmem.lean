@@ -6,11 +6,11 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Place
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Tmem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Tmem
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Export.Tmem
-import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Tmem
-import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Tmem
-import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Tmem
-import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Tmem
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Export.All
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Misc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Misc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Mem
+import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Misc
 
 @[expose] public section
 

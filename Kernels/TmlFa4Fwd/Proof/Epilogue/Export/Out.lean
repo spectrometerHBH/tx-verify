@@ -15,7 +15,7 @@ import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output lanes' free arrivals: after the ready poll, and their time -/
 

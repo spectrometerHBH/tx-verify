@@ -1,8 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.NoStop
-public import Kernels.RmsNorm.Proof.Arrivals
+public import Kernels.RmsNorm.Proof.Protocol.Pos
+public import Kernels.RmsNorm.Proof.Protocol.Shfl
+import Kernels.RmsNorm.Proof.Protocol.Sync
+import Kernels.RmsNorm.Proof.NoStop
+import Kernels.RmsNorm.Proof.Arrivals
 
 @[expose] public section
 

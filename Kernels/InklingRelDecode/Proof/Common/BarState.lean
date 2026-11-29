@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.EndTime
 public import Kernels.InklingRelDecode.Proof.Common.PublicationPrefix
 public import Kernels.InklingRelDecode.Proof.Common.WorkerBar
-public import Kernels.InklingRelDecode.Proof.Lib.BarClock
+public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 import all Kernels.InklingRelDecode.Proof.Common.EndTime
 import all Kernels.InklingRelDecode.Proof.Common.Time
 import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
@@ -15,7 +15,7 @@ import Kernels.InklingRelDecode.Proof.Prologue.Export.BarCap
 import Kernels.InklingRelDecode.Proof.Loader.Export.BarCap
 import Kernels.InklingRelDecode.Proof.Mma.Export.BarCap
 
-@[expose] public section
+public section
 
 /-! # The clock of every state against the generations of barrier 1
 

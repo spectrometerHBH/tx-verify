@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.CodeS
 
-@[expose] public section
+public section
 
 /-! # The first window's inputs do not depend on the words the round's events bring
 

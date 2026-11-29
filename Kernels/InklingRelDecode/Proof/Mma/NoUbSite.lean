@@ -21,7 +21,7 @@ import Lemmas.Flow.ReadLive
 import Lemmas.Flow.Next
 import Lemmas.Flow.Step.ShapeClasses
 
-@[expose] public section
+public section
 
 /-! # The sites of the MMA warp are not undefined behaviour: strict steps, templates, no death. -/
 

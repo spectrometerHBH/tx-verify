@@ -1,14 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Mem
-public import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Mem
+import Kernels.TmlFa4Fwd.Proof.Lib.GlobalWrites
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.MemWrite
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.MemRead
+public import Kernels.TmlFa4Fwd.Proof.Loader.Input
+public import Kernels.TmlFa4Fwd.Proof.Correction.Export.MemWrite
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.Mem
+import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Mem
 public import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Mem
 public import Kernels.TmlFa4Fwd.Proof.Lib.SmemElements
 public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
 public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Mem
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.WFrame
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Mem
+import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.WFrame
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Mem
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.MemStore
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Issue

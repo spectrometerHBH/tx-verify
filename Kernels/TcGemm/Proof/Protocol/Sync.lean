@@ -1,12 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Protocol.Events
-public import Lemmas.Step.CtaBarNamed
+public import Kernels.TcGemm.Proof.Protocol.Wit
 public import Lemmas.Protocol.NamedBarSync
-public import Kernels.TcGemm.Proof.NoBarArrive
+import Kernels.TcGemm.Proof.Protocol.Events
+import Lemmas.Step.CtaBarNamed
+import Kernels.TcGemm.Proof.NoBarArrive
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm`: the CTA barrier
 

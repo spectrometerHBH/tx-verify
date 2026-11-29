@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Roles
 public import Kernels.InklingRelDecode.Proof.Prologue.Measure
 public import Kernels.InklingRelDecode.Proof.Softmax.MeasureNext
-public import Kernels.InklingRelDecode.Proof.Epilogue.MeasureNext
+public import Kernels.InklingRelDecode.Proof.Epilogue.Ledger
 import Lemmas.Flow.GlueStep
 
 @[expose] public section

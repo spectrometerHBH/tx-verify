@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Common.Export.WorkerPoll
+import Kernels.InklingRelDecode.Proof.Common.Export.WorkerPoll
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Lemmas.Flow.PollSynced
-import Kernels.InklingRelDecode.Proof.Lib.PollMeetExit
-import Kernels.InklingRelDecode.Proof.Lib.Elect
+import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 import Kernels.InklingRelDecode.Proof.Loader.Export.Coll
 import Kernels.InklingRelDecode.Proof.Loader.Export.Mbar
 import Kernels.InklingRelDecode.Proof.Mma.Export.Coll

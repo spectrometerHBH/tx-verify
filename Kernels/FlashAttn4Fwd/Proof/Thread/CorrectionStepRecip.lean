@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionAll
 public import Lemmas.Flow.Recip
 public import Lemmas.Flow.SegDead
 
-@[expose] public section
+public section
 
 /-! # The reciprocal of the row sum
 
@@ -89,7 +89,6 @@ theorem recip_steps {L : Launch} {g : Nat} {u : TState} {pc p l s r : Nat} {aw :
       exact Machine.dead_of_tau o1 (Machine.dead_of_tau o2
         (dead_of_error (f := f) hc3 rfl hf (by rw [hex3, hfl]; rfl)))
 
-set_option maxHeartbeats 8000000 in
 /-- **The credit after the load of `l` of stage 0**, then the reciprocal of `l'` and the
 poll of the final accumulator. -/
 theorem step_credit4 {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
@@ -132,7 +131,6 @@ theorem step_credit4 {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
     simp [PTX.next, setReg, Holds, Flow.factsFrom, valueOf, values, chunkValues,
       loadValues, PTX.Flow.lookupLit, hrv]
 
-set_option maxHeartbeats 8000000 in
 /-- **The credit after the load of `l` of stage 1**, then the reciprocal of `l'` and the
 poll of the final accumulator. -/
 theorem step_credit5 {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}

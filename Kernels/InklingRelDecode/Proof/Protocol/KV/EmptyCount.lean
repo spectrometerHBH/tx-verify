@@ -2,12 +2,15 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.KV.CommitBudget
+public import Kernels.InklingRelDecode.Proof.Common.Follow
+public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
+public import Kernels.InklingRelDecode.Proof.Protocol.KV.PollCount
+import Kernels.InklingRelDecode.Proof.Protocol.KV.CommitBudget
 import Kernels.InklingRelDecode.Proof.Mma.Export.Count
 import Kernels.InklingRelDecode.Proof.Mma.Export.EmptyCredit
 import Lemmas.Protocol.CountNth
 
-@[expose] public section
+public section
 
 /-! # The empty commits before an issue are counted exactly
 

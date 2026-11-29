@@ -1,11 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.Fp16Gemm8192.Proof.Interface
 public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
 public import Lemmas.Protocol.MbarPending
 public import Lemmas.MBarrier.MBarrierInitOrder
 public import Lemmas.Protocol.CountNth
 public import Lemmas.Order.ElectOrdinal
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 
 @[expose] public section
 

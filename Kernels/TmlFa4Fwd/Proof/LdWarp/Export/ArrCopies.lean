@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The row copies before a packet's arrival
 

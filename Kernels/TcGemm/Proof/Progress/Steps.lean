@@ -1,11 +1,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Progress.Async
-public import Lemmas.Step.ReadSource
-public import Lemmas.Step.TcLoad
+public import Kernels.TcGemm.Proof.Progress.Rank
+public import Kernels.TcGemm.Proof.Protocol.Tmem
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Protocol.Mma
+import Kernels.TcGemm.Proof.Protocol.Mbar
+import Kernels.TcGemm.Proof.Values
+import Kernels.TcGemm.Proof.MemoryFacts
+import Kernels.TcGemm.Proof.Progress.Lag
+import Kernels.TcGemm.Proof.Progress.Async
+import Lemmas.Step.ReadSource
+import Lemmas.Step.TcLoad
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm` progress: a released pending thread steps
 

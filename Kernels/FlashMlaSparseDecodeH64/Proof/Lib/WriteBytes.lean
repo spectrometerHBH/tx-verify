@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticCommit
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticCode
 public import Lemmas.Flow.WriteBytes
 
-@[expose] public section
+public section
 
 /-! # A covering write has a byte at every place it covers
 

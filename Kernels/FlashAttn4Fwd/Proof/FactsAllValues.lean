@@ -1,19 +1,32 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.SafeFacts
-public import Kernels.FlashAttn4Fwd.Proof.ResultFacts
+import Kernels.FlashAttn4Fwd.Proof.SafeFacts
+import Kernels.FlashAttn4Fwd.Proof.ResultFacts
 public import Kernels.FlashAttn4Fwd.Proof.ValuesGlue
-public import Kernels.FlashAttn4Fwd.Proof.FactsAll2
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.SmemElementsMma
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesInputs
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesScore
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesStats
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesPv
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaUses
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaCover
+import Kernels.FlashAttn4Fwd.Proof.FactsAll2
+import Kernels.FlashAttn4Fwd.Proof.Protocol.SmemElementsMma
+import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesInputs
+import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesScore
+import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesStats
+import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesPv
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaUses
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaCover
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlot
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.SmemElements
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsCreditGate
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.TcMmaSourcesValues
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReachPath
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.Values
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesOperands
+public import Kernels.FlashAttn4Fwd.Proof.SafeGlue2
+public import Kernels.FlashAttn4Fwd.Spec
+import Kernels.FlashAttn4Fwd.Proof.Thread.Tracked
+import Kernels.FlashAttn4Fwd.Proof.FactsAll
+import Kernels.FlashAttn4Fwd.Proof.Result.Writes
+public import Lemmas.Kernel.Goals
 
-@[expose] public section
+public section
 
 /-! # The protocol premises of the safety and value goals
 

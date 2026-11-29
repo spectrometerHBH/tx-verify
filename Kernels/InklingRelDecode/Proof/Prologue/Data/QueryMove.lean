@@ -2,7 +2,7 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Lib.MoveStep
+public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 public import Kernels.InklingRelDecode.Proof.Prologue.QLoadPair
 import Lemmas.Flow.OutRun
 import Lemmas.Flow.DataCompute

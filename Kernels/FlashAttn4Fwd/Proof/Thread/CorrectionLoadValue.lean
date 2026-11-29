@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.Correction
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.IntervalCases
 
-@[expose] public section
+public section
 
 /-! # The value table at the destinations of a load
 

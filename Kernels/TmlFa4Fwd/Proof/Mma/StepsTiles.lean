@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Base
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Gen.StepMma
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Mma
 open PTX PTX.Proof PTX.Flow

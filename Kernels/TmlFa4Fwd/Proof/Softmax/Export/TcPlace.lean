@@ -139,7 +139,6 @@ private theorem st_z : ∀ (r : Rd) (q k : Fin 4), ¬ ((Site.pst r q).delayed &&
   intro r
   cases r <;> decide
 
-set_option maxHeartbeats 4000000 in
 /-- **The site of a softmax state's collective `tcgen05` event**, with its kind. -/
 theorem tcS_of {d : Softmax.Control.D} {pc : Nat} {tk : TcKind} {t : TState} {ins : Instr}
     {o : Option TState} (hev : Softmax.Ev p L g d ⟨pc, .tc tk⟩)

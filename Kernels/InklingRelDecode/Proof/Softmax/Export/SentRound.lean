@@ -3,9 +3,9 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Lib.ShuffleRounds
+public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 public import Lemmas.Flow.PollRounds
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.SentState
 import Kernels.InklingRelDecode.Proof.Softmax.Export.ShufflePartner
 import Kernels.InklingRelDecode.Proof.Softmax.ShuffleCount

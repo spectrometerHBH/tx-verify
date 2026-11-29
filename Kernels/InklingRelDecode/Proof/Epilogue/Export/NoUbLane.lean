@@ -4,16 +4,14 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Export.EpiEntry
 import all Kernels.InklingRelDecode.Proof.Common.Export.EpiEntry
-import Kernels.InklingRelDecode.Proof.Common.LateThread
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 public import Lemmas.Flow.StepsQFT
 public import Lemmas.Kernel.NoUbStrictQPLane
-public import Kernels.InklingRelDecode.Proof.Iface.RcpStep
 public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Lane
 
-@[expose] public section
+public section
 
 /-! # No undefined behaviour in the epilogue of a data lane
 

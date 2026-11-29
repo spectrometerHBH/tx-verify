@@ -1,9 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.WarpFacts
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Slot
+public import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpPro
+import Kernels.Fp16Gemm8192.Proof.Thread.WarpFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+import Kernels.Fp16Gemm8192.Proof.Thread.WarpStage
+import Kernels.Fp16Gemm8192.Proof.Thread.TmemFacts
 
-@[expose] public section
+public section
 
 /-! # A thread at a collective site, and the lanes of its warp
 

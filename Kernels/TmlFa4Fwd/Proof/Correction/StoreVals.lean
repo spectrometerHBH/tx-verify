@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Correction.SafeSt
 import Lemmas.Isa.Tmpl
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The values of the correction warps' stores
 
@@ -92,7 +92,6 @@ theorem tcSt_vals {A : List Assumption} {t : TState} {ta : Nat} {ss : List Opnd}
     · exact key { t with sub := 0 } rfl hf
   · exact key t rfl hf
 
-set_option maxHeartbeats 4000000 in
 /-- **The bytes of a log-sum-exp store.** -/
 theorem lse_val {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
     (h : (code p L g).AtD d t) (hk0 : d.k = 0) (hc : kernel.code[(code p L g).pc d]? = some ins)

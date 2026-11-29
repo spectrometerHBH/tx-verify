@@ -6,9 +6,9 @@ public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.UbPrefix
 public import Kernels.InklingRelDecode.Proof.Common.BarCount0
 import Kernels.InklingRelDecode.Proof.Common.Export.TcForward
-import Kernels.InklingRelDecode.Proof.Lib.BarZero
+import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 
-@[expose] public section
+public section
 
 /-! # A lane never visits the optional rendezvous twice in a row
 

@@ -8,7 +8,8 @@ public import Core.Data.Types
 public import Core.Data.Value
 public import Kernels.TmlFa4Fwd.Assumptions
 public import Kernels.TmlFa4Fwd.Proof.Common.Roles
-public import Kernels.TmlFa4Fwd.Proof.Correction.Machine
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Machine
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
 public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount

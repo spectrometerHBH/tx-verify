@@ -9,7 +9,7 @@ import Lemmas.Flow.Step.TcSteps
 import Kernels.TmlFa4Fwd.Proof.Softmax.Base
 import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # A bias round's arrival at the correction warps' named barrier
 
@@ -22,8 +22,6 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption PTX.Kernels.TmlFa4Fwd
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- **A bias round's arrival at the correction warps' named barrier.** -/

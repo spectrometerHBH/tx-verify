@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Base
 import Kernels.TmlFa4Fwd.Proof.Softmax.ShapeTcProof
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # Event shapes after a P store's implicit wait -/
 
@@ -17,8 +17,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 theorem shapeAt_tc1_st (_hp : Pre p L m) (d : D) (hk : d.k = 1)

@@ -1,6 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Use
+public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Count
 public import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.TmaWait
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Block.Channels
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Tma
@@ -17,7 +19,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.BiasPoll
 import Lemmas.Protocol.KindRingLane
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Progress at the loader's waits of the TMA groups and the drain's Q wait
 

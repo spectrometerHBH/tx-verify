@@ -16,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Places
 import Kernels.TmlFa4Fwd.Proof.Mma.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Every state of the MMA warp's code follows its first barrier-2 rendezvous
 
@@ -61,7 +61,6 @@ theorem enter_mma {s : Startup.D} {d : Mma.D}
   · cases h
   · cases h
 
-set_option maxHeartbeats 4000000 in
 /-- **A state of the MMA warp's code was preceded by the code's initial state.** -/
 theorem mma_entered : ∀ (k : Nat) (d : Mma.D) (n : Cls → Nat),
     Frame.stateAt (thread p L) X g k = some (some (minj p L g d n)) →

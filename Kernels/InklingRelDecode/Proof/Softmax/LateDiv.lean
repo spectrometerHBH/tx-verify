@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.GenRulesC
 public import Lemmas.Flow.TypedFloatJ
 
-@[expose] public section
+public section
 
 /-! # `div.full.f32` at pc 600 on two numbers
 

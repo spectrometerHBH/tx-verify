@@ -2,9 +2,9 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.Flow.PollRounds
-import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Mma
 public import Kernels.InklingRelDecode.Proof.Common.Occurs
 import Kernels.InklingRelDecode.Proof.Mma.Shape
 
@@ -28,8 +28,8 @@ public theorem poll (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m
       (pc = 2462 ∧ l = Iface.kvReadyLoc L (g / L.block) ⟨n % 3, by omega⟩ ∧ q = n / 3 % 2 ∨
        pc = 2510 ∧ l = ⟨.shared, g / L.block, L.sharedBase + Iface.pReady ⟨n % 2, by omega⟩⟩ ∧
          q = n / 2 % 2) := by
-  obtain ⟨w,x,⟨s,i,v⟩,t,ins,o,hat,_,hpc,hc,fire,hq,hp'⟩ :=
-    mma_occ hp hX hf hw he (fun _ => nofun) (by change 2422 < pc; omega)
+  obtain ⟨w,regs,⟨s,i,v⟩,t,ins,o,hat,_,hpc,hc,fire,hq,hp'⟩ :=
+    Common.RoleView.mma_occ_view hp hX hf hw he (fun _ => nofun) (by change 2422 < pc; omega)
       (by change pc < 2557; omega)
   change pc = s.pc at hpc
   rcases hs with rfl | rfl

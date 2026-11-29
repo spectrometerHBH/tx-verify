@@ -8,7 +8,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Dequant
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Lag
 
-@[expose] public section
+public section
 
 /-! # Two dequant lanes' chunk stores
 

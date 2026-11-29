@@ -8,10 +8,10 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0BarLag
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.TcCmp
-import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.TcOrd
+import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Time
 import Lemmas.Kernel.VoteSame
 
-@[expose] public section
+public section
 
 /-! # The collective lag of warps 0–3 on the time table
 

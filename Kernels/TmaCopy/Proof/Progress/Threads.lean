@@ -1,15 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmaCopy.Proof.NoBarArrive
-public import Kernels.TmaCopy.Proof.MemoryFacts
+public import Kernels.TmaCopy.Proof.Contracts
+public import Lemmas.Kernel.Obligation
+public import Lemmas.Kernel.Descent
 public import Lemmas.Kernel.Next
 public import Lemmas.Step.BulkDrain
 public import Lemmas.Step.ReadSource
-public import Lemmas.Flow.SpinsAtLoop
-public import Mathlib.Tactic.IntervalCases
+import Kernels.TmaCopy.Proof.Protocol.Events
+import Kernels.TmaCopy.Proof.Protocol.Mbar
+import Kernels.TmaCopy.Proof.Values
+import Kernels.TmaCopy.Proof.NoBarArrive
+import Kernels.TmaCopy.Proof.MemoryFacts
+import Mathlib.Tactic.IntervalCases
 
-@[expose] public section
+public section
 
 /-! # Every maximal execution is complete
 
@@ -38,10 +43,10 @@ def oblRank (_ : Execution) : Descent.Obligation → Nat
 theorem wfFree {L : Launch} {mem0 : Mem0} : Assumption.WfFree L mem0 ([] : List Assumption) :=
   fun _ ha => by cases ha
 
-variable {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0} {X : Execution}
+variable {P : SitePcs} {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0} {X : Execution}
 
 section
-variable (ht : ThreadFacts L A B X) (hX : Consistent L kernel [] mem0 X)
+variable (ht : ThreadFacts P L A B X) (hX : Consistent L kernel [] mem0 X)
 include ht hX
 
 /-- No write releases. -/
@@ -52,7 +57,7 @@ theorem no_release {e : EvId} {pc : Nat} {a : Acc} {bs : List Byte}
 /-- **Synchronization is guarded**: the poll is the canonical spin (`spin`), no write releases,
 the kernel has no thread fence and no record faults. -/
 theorem syncGuarded : SyncGuarded L kernel X :=
-  ⟨fun _ _ _ _ _ _ he => by rw [wait_pc ht hX he]; exact spin,
+  ⟨fun _ _ _ _ _ _ he => by rw [wait_pc ht hX he]; exact ht.spin,
     fun e f => ⟨(fun ⟨a, b, bs, cs, hw, _, hrel, _⟩ => by
         rcases memWrites_cases ht hX hw with ⟨i, -, rfl, -⟩ | ⟨h, -⟩
         · cases hrel
@@ -90,7 +95,7 @@ theorem copyReadOk : CopyReadOk L [] mem0 X :=
 
 end
 
-variable (hpre : Pre L A B x mem0) (ht : ThreadFacts L A B X) (hX : Consistent L kernel [] mem0 X)
+variable (hpre : Pre L A B x mem0) (ht : ThreadFacts P L A B X) (hX : Consistent L kernel [] mem0 X)
 
 include hpre ht hX in
 /-- The copy writes `buf` whole from the 16 allocated bytes at `A`, which no write covers. -/
@@ -116,8 +121,11 @@ theorem thread_steps (hsafe : ¬ Unsafe L kernel [] mem0 X) (hmax : Maximal L ke
   have hnrmw : ∀ e pc a o n, X.get e = some ⟨pc, .rmw a o n⟩ → a.release = false :=
     fun _ _ _ _ _ he => (no_rmw ht hX he).elim
   have hnf : ∀ e sem s, ¬ X.ThreadFence e sem s := fun _ _ _ => no_threadFence ht hX
-  cases hσ : stateAt L A B X g (X.tr g).length with
-  | none => exact Descent.dead_steps wfFree hmax hub ht.sound hp hσ hrel
+  cases hσ : ht.stateAt g (X.tr g).length with
+  | none =>
+    obtain ⟨t, hrun⟩ := Frame.run_some hX hub hp
+    obtain ⟨hne, t1, f, hl, hout⟩ := ht.end_dead hg hrun hσ
+    exact Descent.ub_steps wfFree hX hg hne hrel hrun hl hout
   | some σ =>
     cases σ with
     | none => exact absurd hσ (ht.tracked g _ hg)
@@ -164,17 +172,17 @@ theorem thread_steps (hsafe : ¬ Unsafe L kernel [] mem0 X) (hmax : Maximal L ke
         obtain ⟨h0, n, htr⟩ := hJ
         subst h0
         have hne' : X.tr 0 ≠ [] := hne _ _ (by rw [htr]; rfl)
-        have h3 : X.get (0, 3) = some (bulkE A L.sharedBase) := by
+        have h3 : X.get (0, 3) = some (bulkE P A L.sharedBase) := by
           change (X.tr 0)[3]? = _
           rw [htr, issue_get (by decide)]
           rfl
         obtain ⟨before, hstate, hphase⟩ := final_state ht hX h3 (by decide)
         refine Descent.mbar_wait_steps wfFree hub hmax hp hrel hne' (m := mbar L.sharedBase)
-          (pcw := Flow.mbarWait_0) (par := 0) (Q := fun _ => True) (fun t' hrun' ok => ?_) hstate
+          (pcw := P.wait) (par := 0) (Q := fun _ => True) (fun t' hrun' ok => ?_) hstate
           fun sc _ hph _ => ⟨.bulk, fun hall => ?_, by simp [oblRank]⟩
         · obtain ⟨t1', m', hl', hpc', hout', k', rfl⟩ := ht.fire hg hσ hrun'
           exact ⟨t1', k' ok, .cta, hl', ⟨_, hout', ok, by rw [hpc']; rfl, rfl⟩, fun _ => trivial⟩
-        · have hbY : (Step.failedPoll X 0 Flow.mbarWait_0 0 (mbar L.sharedBase) true sc before).Copy
+        · have hbY : (Step.failedPoll X 0 P.wait 0 (mbar L.sharedBase) true sc before).Copy
               (0, 3) (copySpec A L.sharedBase) :=
             ⟨_, Execution.le_get (Execution.le_trans le_snoc (Execution.le_appendObject _ _ _)) h3⟩
           have hn : (X.async.copies (0, 3)).notified = true := hall _ _ hbY
@@ -205,7 +213,7 @@ theorem thread_steps (hsafe : ¬ Unsafe L kernel [] mem0 X) (hmax : Maximal L ke
 omit ht hX in
 include hpre in
 /-- **Every maximal execution is complete.** -/
-theorem progress_goal (hT : ∀ X, Consistent L kernel [] mem0 X → ThreadFacts L A B X)
+theorem progress_goal (hT : ∀ X, Consistent L kernel [] mem0 X → ThreadFacts P L A B X)
     (hS : SafeGoal kernel [] L mem0) : ProgressGoal kernel [] L mem0 :=
   Descent.progress_of_steps (Descent.Obl L) oblRank
     (fun _ _ hn => Descent.cover hn)

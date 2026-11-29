@@ -5,9 +5,10 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 public import Lemmas.Flow.Counted
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Lane
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Wg0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Objs
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's arrival counts
 
@@ -29,7 +30,7 @@ reference invariant's counts there (`Wg0/Objs.lean`) are the lane's prefix count
 (`wg0_okPolls`, `wg0_arrivals`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof PTX.Flow MbarRow RoleView
 
 noncomputable section
 

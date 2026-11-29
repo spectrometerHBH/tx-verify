@@ -296,7 +296,6 @@ theorem expect_uk (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X
   simp only [b32, ukv, hc, r32_W (show i < 2 ^ 32 by omega),
     toNat_W (show i < 2 ^ 64 by omega)]
 
-set_option maxHeartbeats 4000000 in
 /-- **What a softmax lane's scheduler event returns is what the references say.** -/
 theorem sexpect (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hReads : Epilogue.CuQReadsFromLaunch p X)
@@ -349,7 +348,6 @@ theorem sexpect (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
   case uk => exact absurd rfl hu
   all_goals exact fun h => by cases h
 
-set_option maxHeartbeats 1000000 in
 /-- **Every event of a lane of softmax warp `w` at a state that holds `Ref` makes a good
 step.** -/
 theorem step (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) (hw8 : w < 8)

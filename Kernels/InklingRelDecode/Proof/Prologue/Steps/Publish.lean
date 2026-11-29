@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Frame
 import Kernels.InklingRelDecode.Flow.Code.Part008
 import Lemmas.Flow.Vector
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof
 

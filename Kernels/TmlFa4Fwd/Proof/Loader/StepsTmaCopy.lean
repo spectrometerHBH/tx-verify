@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Base
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Gen.StepEarly
 
-@[expose] public section
+public section
 
 /-! # Warp 14's TMA groups: tensor copies
 

@@ -2,12 +2,16 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Tracked
-public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Contract
-public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Contract
-public import Kernels.FlashKdaFwd.Proof.Ref.Kinds
+public import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Table
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Shfl
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Contract
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Contract
+import Kernels.FlashKdaFwd.Proof.Ref.Kinds
 public import Kernels.FlashKdaFwd.Proof.Protocol.Export
-public import Lemmas.Flow.NthEv
-public import Lemmas.Step.ExitLast
+import Lemmas.Flow.NthEv
+import Lemmas.Step.ExitLast
 
 @[expose] public section
 

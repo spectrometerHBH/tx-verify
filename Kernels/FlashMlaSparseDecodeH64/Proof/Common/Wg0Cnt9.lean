@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0BarCnt
 
-@[expose] public section
+public section
 
 /-! # Barrier 9's ordinals among the role's
 

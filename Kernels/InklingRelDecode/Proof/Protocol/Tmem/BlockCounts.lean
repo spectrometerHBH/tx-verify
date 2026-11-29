@@ -6,9 +6,9 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarCommits
 import Kernels.InklingRelDecode.Proof.Mma.Export.ScoreCredit
 import Kernels.InklingRelDecode.Proof.Mma.Export.DoneCredit
 import Kernels.InklingRelDecode.Proof.Protocol.P.DoneBudget
-import Kernels.InklingRelDecode.Proof.Lib.IssueCount
+import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 
-@[expose] public section
+public section
 
 /-! # The commits before an MMA issue
 

@@ -2,8 +2,10 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteStore
-public import Kernels.InklingRelDecode.Proof.Iface.BaseRead
+public import Kernels.InklingRelDecode.Proof.Common.Follow
+public import Lemmas.Tmem.AccessCp
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteStore
+public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.DataStatic
 import Kernels.InklingRelDecode.Proof.Common.Export.TcOperand
 import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent

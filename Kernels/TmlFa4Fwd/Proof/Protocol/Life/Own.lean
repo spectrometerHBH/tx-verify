@@ -2,7 +2,8 @@
 module
 
 public import Kernels.TmlFa4Fwd.Assumptions
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
 public import Lemmas.Flow.NotBulkPrefetch
 public import Lemmas.Flow.NotRmw
 public import Lemmas.Flow.OwnCta
@@ -12,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InitOne
 import Lemmas.Flow.TensorStoreBase
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A lane uses the shared memory of its own CTA
 

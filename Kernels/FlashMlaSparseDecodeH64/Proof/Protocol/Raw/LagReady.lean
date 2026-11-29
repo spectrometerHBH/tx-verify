@@ -2,7 +2,7 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Raw.Observe
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.ObjNe
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.ObjNe
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.TmaLane
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.MbarUse.Kinds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Tma

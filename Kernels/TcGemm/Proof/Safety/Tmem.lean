@@ -1,9 +1,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Values
+public import Kernels.TcGemm.Proof.Protocol.Wit
+public import Kernels.TcGemm.Proof.Protocol.Tmem
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Protocol.Memory
+import Kernels.TcGemm.Proof.Protocol.Sync
+import Kernels.TcGemm.Proof.Protocol.Address
+import Kernels.TcGemm.Proof.Protocol.Mma
+import Kernels.TcGemm.Proof.Protocol.Objects
+import Kernels.TcGemm.Proof.Protocol.Mbar
+import Kernels.TcGemm.Proof.Protocol.Intents
+import Kernels.TcGemm.Proof.Values
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory branches of `Unsafe`: collectives, resources, conflicts
 

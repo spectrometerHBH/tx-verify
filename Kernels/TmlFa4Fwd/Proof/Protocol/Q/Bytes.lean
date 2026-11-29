@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Full
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Input
 
-@[expose] public section
+public section
 
 /-! # Every tensor copy moves 16384 bytes -/
 

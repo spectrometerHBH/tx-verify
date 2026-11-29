@@ -10,7 +10,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StepEld
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.WinBlk
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.RescaleFacts
 
-@[expose] public section
+public section
 
 /-! # The conditions of the windows of the rescale
 

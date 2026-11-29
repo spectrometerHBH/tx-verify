@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Reads
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output warp's barrier events
 

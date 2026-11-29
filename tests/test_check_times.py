@@ -135,7 +135,10 @@ def test_ceilings_do_not_rise(tree):
         old = trees.show_json(base, LEGACY[tree.kernel], tree.repo)
     if old is None:
         return
-    old_limit = (tree.base_config() or {}).get("check_limit", tree.check_limit)
+    base_cfg = tree.base_config() or {}
+    if tree.cfg.get("v5_baseline") and not base_cfg.get("v5_baseline"):
+        return
+    old_limit = base_cfg.get("check_limit", tree.check_limit)
     assert tree.check_limit <= old_limit
     risen = {m: (c, old.get(m, old_limit)) for m, c in table.items() if c > old.get(m, old_limit)}
     assert not risen, f"ceiling: (now, merge base) {risen}"

@@ -2,13 +2,16 @@
 -- domain: consistent
 module
 
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
+public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.Ordered
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Sync9
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Sync9
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.Ring
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Region
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Rmax
 
-@[expose] public section
+public section
 
 /-! # The row-maximum exchange is ordered
 

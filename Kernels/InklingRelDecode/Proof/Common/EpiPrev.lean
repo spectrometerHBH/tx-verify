@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Common.Where
 public import Kernels.InklingRelDecode.Proof.Common.FollowHead
 import Lemmas.Flow.GlueStep
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Proof
 

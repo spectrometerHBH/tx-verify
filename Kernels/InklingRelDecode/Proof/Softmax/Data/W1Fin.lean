@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Bias
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Kinds
 
-@[expose] public section
+public section
 
 /-! # The first window's word on the paths without a mask
 

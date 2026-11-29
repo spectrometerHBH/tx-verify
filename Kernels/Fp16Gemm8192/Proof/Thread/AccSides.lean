@@ -1,11 +1,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerAcc
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoadWords
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerAcc
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoadWords
+public import Lemmas.Kernel.Frame
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.Wait
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaCounts
 
-@[expose] public section
+public section
 
 /-! # The two sides of the accumulator ring at its Tensor Memory accesses
 

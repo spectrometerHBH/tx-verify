@@ -1,7 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Correction.Export.PollLag
+public import Kernels.TmlFa4Fwd.Proof.Progress.Time
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.PollLag
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Block.Channels
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Out
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Pick
@@ -19,7 +21,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Arrive
 import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Obj
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Progress at the correction polls: a blocked poll has an earlier blocker
 

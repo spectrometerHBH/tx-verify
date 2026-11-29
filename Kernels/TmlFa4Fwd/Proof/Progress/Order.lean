@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Progress.Time
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The inequalities of the time table, by wait
 

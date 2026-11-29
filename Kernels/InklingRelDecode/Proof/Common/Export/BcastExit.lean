@@ -10,8 +10,9 @@ import Kernels.InklingRelDecode.Proof.Common.LaunchRounds
 import Kernels.InklingRelDecode.Proof.Common.FollowControl
 import Kernels.InklingRelDecode.Proof.Softmax.Export.ExitShuffles
 import Lemmas.Kernel.FrameU
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # No lane of a warp has exited before a warp-index broadcast
 

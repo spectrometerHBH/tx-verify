@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Elect
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.PreloadGate
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Divide
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.Frame
-import Kernels.InklingRelDecode.Proof.Lib.CtlSteps
+import Kernels.InklingRelDecode.Proof.Lib.Havoc
 
 @[expose] public section
 

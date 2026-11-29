@@ -4,14 +4,14 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.ShapeCopy
 public import Kernels.InklingRelDecode.Proof.Lib.KvFoot
 public import Kernels.InklingRelDecode.Proof.Iface.Regions
-public import Kernels.InklingRelDecode.Proof.Iface.PreloadBox
+public import Kernels.InklingRelDecode.Proof.Iface.Contracts
 import Kernels.InklingRelDecode.Flow.Code.Part003
 import Kernels.InklingRelDecode.Flow.Code.Part004
 import Lemmas.Flow.TensorLoadFacts
 import Lemmas.Flow.TensorStoreOrigin
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open PTX PTX.Proof PTX.Flow Control Arith32
 

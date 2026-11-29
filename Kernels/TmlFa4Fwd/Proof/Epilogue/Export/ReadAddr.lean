@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Epilogue.Facts
 public import Kernels.TmlFa4Fwd.Proof.Lib.MemKind
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Reads
 
-@[expose] public section
+public section
 
 /-! # What the scheduler reads
 

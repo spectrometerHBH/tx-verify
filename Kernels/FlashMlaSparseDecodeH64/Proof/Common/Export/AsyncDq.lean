@@ -17,7 +17,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Gather
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Store
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticAsyncRef
 
-@[expose] public section
+public section
 
 /-! # The asynchronous accesses of a dequantized tile, by kind
 

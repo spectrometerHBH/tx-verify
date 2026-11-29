@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Lib.MmaFoot
 public import Lemmas.Tcgen05.TcMmaZeroMask
 
-@[expose] public section
+public section
 
 /-! # A QK issue writes every cell a PV issue reads as A
 

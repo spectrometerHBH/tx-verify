@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.SmWarp.Src
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Read
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.Mem
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' memory events
 

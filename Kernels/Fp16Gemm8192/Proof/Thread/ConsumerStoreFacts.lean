@@ -1,11 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
-public import Kernels.Fp16Gemm8192.Proof.Thread.GlobalWrites
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
+import Kernels.Fp16Gemm8192.Proof.Thread.GlobalWrites
 
-@[expose] public section
+public section
 
 /-! # A consumer's staging stores and TMA stores, along an execution
 

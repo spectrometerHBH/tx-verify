@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Cnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.ShapeQ
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.ShapeLoop
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's events by state
 

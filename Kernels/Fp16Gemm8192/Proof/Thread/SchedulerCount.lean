@@ -4,6 +4,8 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClcCount
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClcQuery
 public import Kernels.Fp16Gemm8192.Proof.Thread.ExitDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerSites
+import Lemmas.Flow.Machine
 
 @[expose] public section
 
@@ -96,7 +98,6 @@ def LeadRel (L : Launch) (g : Nat) (d : D) (es : List Event) : Prop :=
     es.countP (clcIssuesTo (clcResp L g)) =
       arrivals (clcResp L g) es + (if d.site = .arriveTx then 1 else 0)
 
-set_option maxHeartbeats 4000000 in
 /-- The request at `tryCancel` names the own CTA's response barrier as its mbar. Its response buffer
 is 16-byte aligned, so the event is no undefined behaviour. -/
 theorem tryCancel_request (hal : L.sharedBase % 1024 = 0)
@@ -135,7 +136,6 @@ theorem reqOpen_next {L : Launch} {g : Nat} (hl : Loader.leader L g = true) {d d
   cases site <;> simp only [next, loopHead, hl, ↓reduceIte] at hn <;> clc_sweep hn <;>
     simp_all [D.reqOpen]
 
-set_option maxHeartbeats 8000000 in
 /-- One step of the leader's acknowledgement polls, response polls and open request. -/
 theorem ack_step (hpre : Pre P L mem0) {d d' : D} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} {pre : List Event} (hi : Inv d)
@@ -326,7 +326,6 @@ theorem HeldRead.snoc {L : Launch} {g : Nat} {es : List Event} {rr : ClcResponse
   · rw [List.getElem?_append_left hl]
     exact hr
 
-set_option maxHeartbeats 8000000 in
 /-- One step of the exit facts. -/
 theorem exit_step (hpre : Pre P L mem0) {d d' : D} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} {pre : List Event} (hi : Inv d)
@@ -637,7 +636,6 @@ def SchedInv (L : Launch) (g : Nat) : ThreadD → List Event → Prop
   | .inr (.sched s), es => Run L g s es
   | _, _ => True
 
-set_option maxHeartbeats 8000000 in
 theorem sched_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} (hi : Inv d) (hat : At t d.site.pc (facts L g d))
     (hc : kernel.code[d.site.pc]? = some ins)
@@ -692,7 +690,6 @@ theorem sched_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TS
   all_goals (simp only [GateStep, D.ackView, D.respView, hok1, hok2]; split_ifs <;> simp_all)
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 /-- One step of the leader's requests and response arrivals. -/
 theorem lead_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} {pre : List Event}
@@ -752,7 +749,6 @@ theorem lead_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSt
   clc_sweep hn
   all_goals simp_all
 
-set_option maxHeartbeats 8000000 in
 theorem stop_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {pre : List Event} (hi : Inv d) (hat : At t d.site.pc (facts L g d))
     (hc : kernel.code[d.site.pc]? = some ins)

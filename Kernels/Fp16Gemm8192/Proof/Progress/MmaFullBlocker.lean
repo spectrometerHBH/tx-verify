@@ -1,8 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Progress.MmaFullArith
+import Kernels.Fp16Gemm8192.Proof.Progress.MmaFullArith
 public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 
 @[expose] public section
 

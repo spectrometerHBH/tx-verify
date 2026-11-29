@@ -6,13 +6,13 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
 public import Lemmas.Flow.Polls
 public import Lemmas.Flow.Counted
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.EvKind
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.LocCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 
-@[expose] public section
+public section
 
 /-! # The MMA lane's block of a QK MMA
 
@@ -23,7 +23,7 @@ polls of `soReady j` and its commits to `qkDone j` are both the uses of slot `j`
 `0 … d - 1` (`mma_qkMmaBlock`), read off the reference invariant's counts at the `qk` site. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof PTX.Flow MbarRow RoleView
 
 noncomputable section
 

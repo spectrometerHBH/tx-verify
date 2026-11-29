@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Values.Forms
 
-@[expose] public section
+public section
 
 /-!
 # Form-level rules of the scalar instructions of a tile

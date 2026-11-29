@@ -9,7 +9,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # The plain round's closing poll
 
@@ -20,7 +20,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 200000
-set_option maxHeartbeats 40000000
 set_option seg_sym.decideHeartbeats 40000
 
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}

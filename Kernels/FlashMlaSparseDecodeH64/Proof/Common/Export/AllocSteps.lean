@@ -15,7 +15,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Tmem
 
-@[expose] public section
+public section
 
 /-! # The time table after the allocation
 

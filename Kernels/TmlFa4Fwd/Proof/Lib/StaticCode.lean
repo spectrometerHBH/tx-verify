@@ -7,11 +7,11 @@ public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.Clc.ClcExecution
 public import Lemmas.Execution.ShapeExecution
 public import Lemmas.Flow.CommitTarget
-public import Lemmas.Flow.NotBulk
 public import Lemmas.Flow.NotClc
 public import Lemmas.Flow.NotMatrix
+import Lemmas.V5.Cert.StaticSafe
 
-@[expose] public section
+public section
 
 /-! # The classes the decoded code excludes
 
@@ -60,9 +60,8 @@ theorem noAssumptionUb {l : Launch} {m : Mem0} {X : Execution}
     | exact hInput hu
 
 theorem noClcUnsafe {l : Launch} {m : Mem0} {A : List Assumption} {X : Execution}
-    (hX : Consistent l kernel A m X) : ¬ ClcUnsafe l X := by
-  rintro ⟨_, _, _, _, _, _, hi, _⟩
-  exact noClcIssue hX hi
+    (hX : Consistent l kernel A m X) : ¬ ClcUnsafe l X :=
+  V5.Cert.noClcUnsafe_of_scan hX kernel_noClc
 
 private theorem noMatrixCode : kernel.code.all (fun ins => !matrixOp ins.op) = true := by
   decide +kernel
@@ -83,11 +82,8 @@ private theorem noMbarInvalCode : kernel.code.all (fun ins => !invalOp ins.op) =
 
 /-- The kernel keeps each initialized mbarrier for the lifetime of its CTA. -/
 theorem noMbarInval {l : Launch} {m : Mem0} {A : List Assumption} {X : Execution}
-    (hX : Consistent l kernel A m X) {i : EvId} {loc : Loc} (hi : X.MbInval i loc) : False := by
-  obtain ⟨_, he⟩ := hi
-  exact no_kind_of_code hX invalOp (fun kind => ∃ loc, kind = .mbInval loc)
-    (fun _ ⟨_, hk⟩ => by cases hk)
-    (fun hf ⟨_, hk⟩ => fires_mbInval_op hf hk) noMbarInvalCode he ⟨loc, rfl⟩
+    (hX : Consistent l kernel A m X) {i : EvId} {loc : Loc} (hi : X.MbInval i loc) : False :=
+  V5.Cert.noMbarInval_of_scan hX noMbarInvalCode hi
 
 private theorem noClusterCode : kernel.code.all (fun ins => !clusterOp ins.op) = true := by
   decide +kernel
@@ -95,41 +91,12 @@ private theorem noClusterCode : kernel.code.all (fun ins => !clusterOp ins.op) =
 theorem noClusterEvent {l : Launch} {m : Mem0} {A : List Assumption} {X : Execution}
     (hX : Consistent l kernel A m X) {i : EvId} {pc : Nat} {op : ClusterOp}
     (he : X.get i = some ⟨pc, .cluster op⟩) : False :=
-  no_kind_of_code hX clusterOp (fun k => ∃ op, k = .cluster op)
-    (fun _ ⟨_, h⟩ => by cases h)
-    (fun hf ⟨_, hk⟩ => by simp [fires_cluster_op hf hk, clusterOp])
-    noClusterCode he ⟨op, rfl⟩
+  V5.Cert.noClusterEvent_of_scan hX noClusterCode he
 
 /-- An exit record can only fail with a malformed thread and no cluster collective is issued. -/
 theorem noClusterFault {l : Launch} {m : Mem0} {A : List Assumption} {X : Execution}
-    (hX : Consistent l kernel A m X) : ¬ ClusterFault l X := by
-  rintro ⟨c, _, s, _, record, err, hsrc, _, hperform, herr⟩
-  cases record with
-  | exit =>
-    simp only [ClusterBarrier.Record.perform, ClusterBarrier.perform] at hperform
-    split at hperform
-    · cases hperform
-      cases herr
-    · cases hperform
-  | arrival cta warp release lanes =>
-    cases lanes with
-    | nil =>
-      simp only [ClusterBarrier.Record.perform, List.map_nil, List.any_nil, Bool.false_eq_true,
-        ↓reduceIte, ClusterBarrier.performAll] at hperform
-      split at hperform <;> cases hperform
-      cases herr
-    | cons pair rest =>
-      obtain ⟨_, _, pc, aligned, he⟩ := hsrc pair (by simp)
-      exact noClusterEvent hX he
-  | wait cta warp lanes =>
-    cases lanes with
-    | nil =>
-      simp only [ClusterBarrier.Record.perform, List.map_nil, ClusterBarrier.performAll] at hperform
-      split at hperform <;> cases hperform
-      cases herr
-    | cons pair rest =>
-      obtain ⟨_, _, pc, aligned, he⟩ := hsrc pair (by simp)
-      exact noClusterEvent hX he
+    (hX : Consistent l kernel A m X) : ¬ ClusterFault l X :=
+  V5.Cert.noClusterFault_of_scan hX noClusterCode
 
 private def singleCommitOp : Op → Bool
   | .tcCommit group .. => group == .one

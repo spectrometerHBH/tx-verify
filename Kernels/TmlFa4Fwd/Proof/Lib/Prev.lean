@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Common.Roles
 public import Lemmas.Kernel.Frame
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The step into a role state
 

@@ -3,8 +3,9 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Items
 public import Lemmas.Protocol.PairTmaRing.Order
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Joint
 
-@[expose] public section
+public section
 
 /-! # The input ring's records are fault-free
 
@@ -52,6 +53,12 @@ theorem notification_iff (hpre : Pre P L mem0) (hX : Consistent L kernel Prod me
     simp only [PairTmaRing.notifies, hid, pslot, PairTmaRing.rankOf, ha, decide_true, and_true]
 
 end InputRing
+
+/-- The input ring's interface (`InputFacts`) holds in every execution with the thread facts. -/
+theorem inputFacts {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} (hpre : Pre P L mem0)
+    (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X) :
+    InputFacts L X :=
+  ⟨fun hm _ hr => InputRing.fault_free hpre hX ht hm hr⟩
 
 end
 end PTX.Kernels.Fp16Gemm8192.Proof

@@ -1,11 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.Thread.StepBar
-public import Kernels.RmsNorm.Proof.Thread.Pieces
-public import Kernels.RmsNorm.Assumptions
+public import Kernels.RmsNorm.Proof.Thread.SiteTmpl
+import Kernels.RmsNorm.Proof.Thread.Tmpl
+import Kernels.RmsNorm.Proof.Thread.StepBf
+import Kernels.RmsNorm.Proof.Thread.StepBar
+import Kernels.RmsNorm.Proof.Thread.Pieces
+import Kernels.RmsNorm.Assumptions
+import Lemmas.Flow.Footprint
+import Lemmas.Flow.Async
+import Lemmas.Flow.Widen
 
-@[expose] public section
+public section
 
 /-! # The scalar shared loads
 

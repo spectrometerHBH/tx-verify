@@ -184,7 +184,6 @@ variable (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) (hFw : 
   (hw1 : Prologue.warpIndex L g ≤ 11) (hT : ∃ R bal, Epilogue.Picked p L g R bal) (q : Fin 4)
 include hp hX hFw hub hg hw hw1 hT
 
-set_option maxHeartbeats 1000000 in
 /-- **A state of a correction lane** of a CTA with a tile. -/
 theorem corr_state {σ : (thread p L g).D}
     (hσ : Frame.stateAt (thread p L) X g k = some (some σ)) :

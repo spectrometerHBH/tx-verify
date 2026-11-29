@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionStepBase
 
-@[expose] public section
+public section
 
 /-! # The entry to the trips of an item
 
@@ -17,8 +17,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 /-- Stage 1's first barrier generation, then the loop or the credit after it. -/
 theorem step_sync1First {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
     {d : D} {t u : TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0)

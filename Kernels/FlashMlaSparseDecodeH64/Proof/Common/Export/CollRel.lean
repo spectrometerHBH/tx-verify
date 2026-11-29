@@ -2,10 +2,12 @@
 -- domain: consistent
 module
 
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.WfStep
+public import Lemmas.Quiet.StoreDrain
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CollKey
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.PendAt
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.WfAppend
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TraceHelpers
 public import Lemmas.Quiet.Progress.Released
 public import Lemmas.Kernel.Progress.WarpNoBallotOp
 public import Lemmas.Kernel.Progress.NextEv
@@ -23,6 +25,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticCode
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollClsOf
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollElectAt
 import Lemmas.Kernel.Progress.WarpCollPairV
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
 @[expose] public section
 

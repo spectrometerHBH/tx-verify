@@ -2,8 +2,7 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.TmEnv
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.Completed
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.Base
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.ResultFloat
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaResults
 import Lemmas.Tcgen05.AccumulateStored

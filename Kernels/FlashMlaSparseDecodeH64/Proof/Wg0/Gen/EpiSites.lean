@@ -10,11 +10,11 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.EpiOut0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.EpiOut1
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.EpiOut2
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.EpiOut3
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RulesFrame
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RulesFrame
 public import Lemmas.Flow.ReachFrame
 public import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data
 open PTX PTX.Proof PTX.Flow PTX.Flow.Code PTX.Kernels.FlashMlaSparseDecodeH64

@@ -2,9 +2,12 @@
 module
 
 public import Kernels.TcGemm.Proof.Interface
-public import Kernels.TcGemm.Proof.Thread.Machine
+import Kernels.TcGemm.Proof.Thread.Tmpl
+import Kernels.TcGemm.Proof.Thread.StepsTail
+import Kernels.TcGemm.Proof.Thread.Machine
+import Lemmas.Flow.Footprint
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm`: the template and the event of each site
 

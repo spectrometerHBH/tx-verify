@@ -2,6 +2,7 @@
 -- domain: complete
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Vote
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
@@ -19,7 +20,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Closed
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.BlockList
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.VoteCmp
 
-@[expose] public section
+public section
 
 /-! # The vote of every block of a complete lane
 

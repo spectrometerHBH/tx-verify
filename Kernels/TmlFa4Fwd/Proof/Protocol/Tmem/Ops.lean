@@ -18,7 +18,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Export.TmemCount
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory operations of the MMA warp (`Tmem.One.Tmem1Ops`)
 
@@ -39,7 +39,6 @@ set_option linter.unreachableTactic false
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
-set_option maxHeartbeats 8000000 in
 /-- **A resource event is fired from a state of the MMA warp.** -/
 theorem tev_res {σ : (thread p L g).D} {e : Event} {grp : CtaGroup} {dst : Option Loc}
     {act : Tmem.Request} (hJ : JR p L g σ) (hi : (thread p L g).inv σ) (hev : TEv p L g σ e)
@@ -81,7 +80,6 @@ theorem tev_res {σ : (thread p L g).D} {e : Event} {grp : CtaGroup} {dst : Opti
   | stub r =>
     exact (jr_stub hJ).elim
 
-set_option maxHeartbeats 8000000 in
 /-- **The Tensor Memory operations of the MMA warp.** -/
 theorem tmem1Ops (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) :
@@ -125,7 +123,6 @@ theorem tmem1Ops (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
       obtain ⟨rfl, -, rfl⟩ := h
       exact ⟨rfl, a, rfl⟩
 
-set_option maxHeartbeats 8000000 in
 /-- The MMA warp's role returns only at its exit site. -/
 theorem Mma.ev_exit {d : Mma.D} {e : Event} (hev : Mma.Ev p L g d e) (hk : e.kind = .exit) :
     ∃ l, d.site = .exit l := by
@@ -140,7 +137,6 @@ theorem Mma.ev_exit {d : Mma.D} {e : Event} (hev : Mma.Ev p L g d e) (hk : e.kin
     | (unfold Epilogue.Ev at hev; split at hev <;> simp_all [Epilogue.isStore, Mma.Site.toE])
     | simp_all
 
-set_option maxHeartbeats 8000000 in
 /-- **A lane of the MMA warp returns after its three operations.** -/
 theorem tmem1_exit (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) {k pc : Nat}

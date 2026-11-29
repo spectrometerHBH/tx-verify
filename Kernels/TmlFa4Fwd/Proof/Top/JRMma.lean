@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Mma.Warp
 public import Kernels.TmlFa4Fwd.Proof.Top.JR
 import Kernels.TmlFa4Fwd.Proof.Top.JRView
 
-@[expose] public section
+public section
 
 /-! # The invariant of a followed MMA state -/
 

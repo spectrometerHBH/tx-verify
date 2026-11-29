@@ -7,7 +7,7 @@ public import Lemmas.Kernel.Safety.Classes
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The startup names an mbarrier by an initialization only -/
 

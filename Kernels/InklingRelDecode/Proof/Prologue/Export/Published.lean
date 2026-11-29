@@ -3,60 +3,58 @@
 module
 
 public import Kernels.InklingRelDecode.Assumptions
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
-public import Kernels.InklingRelDecode.Proof.Lib.SymbolStore
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
+public import Kernels.InklingRelDecode.Proof.Lib.RoleWord
 import Kernels.InklingRelDecode.Proof.Prologue.ShapePublish
 import Kernels.InklingRelDecode.Proof.Prologue.PublishTail
-import Kernels.InklingRelDecode.Proof.Common.FollowSub
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Prologue
 import Kernels.InklingRelDecode.Flow.Code.Part008
 import Lemmas.Flow.Final
+import Lemmas.Flow.RoleTemplates
 import Lemmas.Step.ExitLast
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Export
 open PTX PTX.Flow PTX.Proof Control
 
-private theorem previous {Q L X g w d n k} (hk : k≤(X.tr g).length) (i : Fin 3)
-    (live : Frame.stateAt (thread Q L) X g k=some (some (proState w d n)))
+private theorem previous {Q L X g w d k} (hk : k≤(X.tr g).length) (i : Fin 3)
+    (live : Common.RoleView.AtPrologue Q L X g k w d)
     (site : d.site=pubSite i.succ) :
-    ∃ u old cnt, u+1=k ∧ Frame.stateAt (thread Q L) X g u=some (some (proState w old cnt)) ∧
+    ∃ u old, u+1=k ∧ Common.RoleView.AtPrologue Q L X g u w old ∧
       old.site=pubSite i.castSucc := by
   have later : d≠{} := by
     rintro rfl
     fin_cases i <;> contradiction
-  obtain ⟨u,old,cnt,ev,eq,hs,_,step⟩ := pro_prev hk later live
-  exact ⟨u,old,cnt,eq,hs,pub_predecessor i step site⟩
+  obtain ⟨u,old,ev,eq,hs,_,step⟩ := Common.RoleView.atPrologue_prev hk later live
+  exact ⟨u,old,eq,hs,pub_predecessor i step site⟩
 
 private theorem before_sync {Q L m X g k} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X)
     (he : X.get (g,k)=some ⟨573,.bar 1 none .sync⟩) (i : Fin 3) :
-    ∃ u w d n, u<k ∧ Frame.stateAt (thread Q L) X g u=some (some (proState w d n)) ∧
+    ∃ u w d, u<k ∧ Common.RoleView.AtPrologue Q L X g u w d ∧
       d.site=pubSite i.castSucc := by
   have hk : k<(X.tr g).length := (List.getElem?_eq_some_iff.mp he).1
-  obtain ⟨s,hs,_⟩ := Frame.good_stateU (J := fun _ _ => True) (fun g hg => thread_sound hp hg)
-    hX he (by simp) ⟨control_tracked hp hX g k (Frame.lt_of_get hX he),fun _ _ => trivial⟩
-  have pc := Frame.event_pcU (fun g hg => thread_sound hp hg) hX he hs (by simp)
-  obtain ⟨w,d,n,rfl⟩ := (pc ▸ state_role s).prologue (by decide : 27<573) (by decide : 573<574)
+  obtain ⟨w, d, hs, pc⟩ := Common.RoleView.atPrologue_of_pc hp hX he (by simp)
+    (by decide : 27 < 573) (by decide : 573 < 574)
   have only (s : Site) : 573=s.pc → s=.bar18 := by
     cases s <;> repeat' first | decide +kernel | (rename_i j; revert j)
-  obtain ⟨u₂,d₂,n₂,h₂,s₂,t₂⟩ := previous hk.le 2 hs (only _ pc)
-  obtain ⟨u₁,d₁,n₁,h₁,s₁,t₁⟩ := previous (by omega) 1 s₂ t₂
-  obtain ⟨u₀,d₀,n₀,h₀,s₀,t₀⟩ := previous (by omega) 0 s₁ t₁
+  obtain ⟨u₂,d₂,h₂,s₂,t₂⟩ := previous hk.le 2 hs (only _ pc)
+  obtain ⟨u₁,d₁,h₁,s₁,t₁⟩ := previous (by omega) 1 s₂ t₂
+  obtain ⟨u₀,d₀,h₀,s₀,t₀⟩ := previous (by omega) 0 s₁ t₁
   fin_cases i
-  · exact ⟨_,_,_,_,by omega,s₀,t₀⟩
-  · exact ⟨_,_,_,_,by omega,s₁,t₁⟩
-  · exact ⟨_,_,_,_,by omega,s₂,t₂⟩
+  · exact ⟨_,_,_,by omega,s₀,t₀⟩
+  · exact ⟨_,_,_,by omega,s₁,t₁⟩
+  · exact ⟨_,_,_,by omega,s₂,t₂⟩
 
-private theorem store_fired {Q L m X g k w d n u} (hp : Pre Q L m)
+private theorem store_fired {Q L m X g k w d u} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (he : X.get (g,k)=some ⟨573,.bar 1 none .sync⟩)
-    (before : u<k) (hs : Frame.stateAt (thread Q L) X g u=some (some (proState w d n))) :
+    (before : u<k) (hs : Common.RoleView.AtPrologue Q L X g u w d) :
     ∃ ev t ins t', X.get (g,u)=some ev ∧ (code Q L g w).AtD d t ∧
       kernel.code[d.site.pc]?=some ins ∧ Fires d.site.pc (eventTmpl Assumptions.all L g t ins.op)
         ev (some t') := by
   have hk : k<(X.tr g).length := (List.getElem?_eq_some_iff.mp he).1
   have get := List.getElem?_eq_getElem (l := X.tr g) (i := u) (by omega)
   have clear := Frame.noUbBefore_of_get hX he u before _ get
-  obtain ⟨t,ins,o,ht,_,hc,fire⟩ :=
-    Frame.fired_siteU (fun g hg => thread_sound hp hg) hX get hs clear
+  obtain ⟨-, t, ins, o, ht, hc, fire⟩ := Common.RoleView.atPrologue_fired hp hX hs get clear
   cases o with
   | some t' => exact ⟨_,t,ins,t',get,ht,hc,fire⟩
   | none =>
@@ -76,12 +74,12 @@ public theorem published_pair {Q L m X g k} (hp : Pre Q L m)
       (b32 (if j=0 then Iface.preloadCount Q L (g/L.block)
         else Q.numIters ((L.ctaidOf (g/L.block)).get .z)
           ((L.ctaidOf (g/L.block)).get .x))).toBytes⟩ := by
-  obtain ⟨u,w,d,n,uk,hs,site⟩ := before_sync hp hX he j.succ
+  obtain ⟨u,w,d,uk,hs,site⟩ := before_sync hp hX he j.succ
   have st : d.site=.st9 j := by fin_cases j <;> exact site
   obtain ⟨ev,t,ins,t',get,ht,hc,fire⟩ := store_fired hp hX he uk hs
   have pc : d.site.pc=571 := st ▸ rfl
   rw [pc] at hc fire
-  have know := pro_known hp hX (List.getElem?_eq_some_iff.mp get).1.le hs
+  have know := Common.RoleView.atPrologue_known hp hX (List.getElem?_eq_some_iff.mp get).1.le hs
   have eq := pair_store hp (Frame.lt_of_get hX he) j st ht know hc fire
   rw [eq] at get
   refine ⟨u,uk,?_⟩
@@ -92,7 +90,7 @@ same issuing lane. Its payload is the immediate at PC 570. -/
 public theorem published_role {Q L m X g k} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (he : X.get (g,k)=some ⟨573,.bar 1 none .sync⟩) :
     ∃ u a bs, u<k ∧ X.get (g,u)=some ⟨570,.wr a bs⟩ := by
-  obtain ⟨u,w,d,n,uk,hs,site⟩ := before_sync hp hX he 0
+  obtain ⟨u,w,d,uk,hs,site⟩ := before_sync hp hX he 0
   have st : d.site=.st8 := site
   obtain ⟨ev,t,ins,t',get,ht,hc,fire⟩ := store_fired hp hX he uk hs
   have pc : d.site.pc=570 := st ▸ rfl
@@ -114,9 +112,9 @@ public theorem published_role {Q L m X g k} (hp : Pre Q L m)
   obtain ⟨v,_,eq⟩ := row (by assumption)
   exact ⟨u,_,_,uk,get.trans (congrArg some eq)⟩
 
-private theorem event_pc {Q L m X g k w d n u} (hp : Pre Q L m)
+private theorem event_pc {Q L m X g k w d u} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (he : X.get (g,k)=some ⟨573,.bar 1 none .sync⟩)
-    (before : u<k) (hs : Frame.stateAt (thread Q L) X g u=some (some (proState w d n))) :
+    (before : u<k) (hs : Common.RoleView.AtPrologue Q L X g u w d) :
     ∃ ev, X.get (g,u)=some ev ∧ ev.pc=d.site.pc := by
   obtain ⟨ev,t,ins,t',get,ht,hc,fire⟩ := store_fired hp hX he before hs
   exact ⟨ev,get,EventFrame.fires_source_pc fire⟩
@@ -128,19 +126,17 @@ public theorem published_fence {Q L m X g k} (hp : Pre Q L m)
     ∃ u, u+4=k ∧ X.get (g,u)=some ⟨569,.fenceProxy (.async (some (.shared .cta))) none⟩ ∧
       ∀ j, u<j → j<k → ∃ ev, X.get (g,j)=some ev ∧ (ev.pc=570 ∨ ev.pc=571) := by
   have hk : k<(X.tr g).length := (List.getElem?_eq_some_iff.mp he).1
-  obtain ⟨s,hs,_⟩ := Frame.good_stateU (J := fun _ _ => True) (fun g hg => thread_sound hp hg)
-    hX he (by simp) ⟨control_tracked hp hX g k (Frame.lt_of_get hX he),fun _ _ => trivial⟩
-  have pc := Frame.event_pcU (fun g hg => thread_sound hp hg) hX he hs (by simp)
-  obtain ⟨w,d,n,rfl⟩ := (pc ▸ state_role s).prologue (by decide : 27<573) (by decide : 573<574)
+  obtain ⟨w, d, hs, pc⟩ := Common.RoleView.atPrologue_of_pc hp hX he (by simp)
+    (by decide : 27 < 573) (by decide : 573 < 574)
   have only (s : Site) : 573=s.pc → s=.bar18 := by
     cases s <;> repeat' first | decide +kernel | (rename_i j; revert j)
-  obtain ⟨u₂,d₂,n₂,h₂,s₂,t₂⟩ := previous hk.le 2 hs (only _ pc)
-  obtain ⟨u₁,d₁,n₁,h₁,s₁,t₁⟩ := previous (by omega) 1 s₂ t₂
-  obtain ⟨u₀,d₀,n₀,h₀,s₀,t₀⟩ := previous (by omega) 0 s₁ t₁
+  obtain ⟨u₂,d₂,h₂,s₂,t₂⟩ := previous hk.le 2 hs (only _ pc)
+  obtain ⟨u₁,d₁,h₁,s₁,t₁⟩ := previous (by omega) 1 s₂ t₂
+  obtain ⟨u₀,d₀,h₀,s₀,t₀⟩ := previous (by omega) 0 s₁ t₁
   have later : d₀≠{} := by
     rintro rfl
     exact absurd t₀ (by decide)
-  obtain ⟨uf,old,cnt,ev,eq,sf,getf,step⟩ := pro_prev (by omega) later s₀
+  obtain ⟨uf,old,ev,eq,sf,getf,step⟩ := Common.RoleView.atPrologue_prev (by omega) later s₀
   have fnc : old.site=.fnc1 := fence_predecessor step t₀
   obtain ⟨evf,t,ins,t',get,ht,hc,fire⟩ := store_fired hp hX he (by omega) sf
   have pcf : d₀.site.pc=570 := by rw [t₀]; rfl
@@ -150,7 +146,7 @@ public theorem published_fence {Q L m X g k} (hp : Pre Q L m)
   obtain ⟨shape,_⟩ := fires_fence_proxy fire
   have here : evf=⟨569,.fenceProxy (.async (some (.shared .cta))) none⟩ := shape
   refine ⟨uf,by omega,by rw [get,here],fun j lo hi => ?_⟩
-  have pcs : ∀ {u d n}, u<k → Frame.stateAt (thread Q L) X g u=some (some (proState w d n)) →
+  have pcs : ∀ {u d}, u<k → Common.RoleView.AtPrologue Q L X g u w d →
       ∃ ev, X.get (g,u)=some ev ∧ ev.pc=d.site.pc := fun lt hs => event_pc hp hX he lt hs
   have c0 : j=u₀ ∨ j=u₁ ∨ j=u₂ := by omega
   rcases c0 with rfl|rfl|rfl

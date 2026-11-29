@@ -6,7 +6,7 @@ public import Lemmas.Protocol.SingleTmaRing.Faults
 import Kernels.InklingRelDecode.Proof.Loader.Export.CopyPeers
 import Kernels.InklingRelDecode.Proof.Mma.Export.Count
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX PTX.Flow PTX.SingleTmaRing PTX.MbarRing
 

@@ -106,7 +106,6 @@ theorem chunk_ok {acc : Nat → Value} {j : Fin 16} (h : chunkOk acc j = true)
   | ok v => exact ⟨v, rfl⟩
   | error f => rw [hv] at this; cases this
 
-set_option maxHeartbeats 4000000 in
 /-- The conversions after load `j`'s wait: they reach the instruction after them with the
 packed registers written when no conversion faults, and fault otherwise. -/
 theorem loadWait_conv {L : Launch} {g : Nat} {d : D} {t : TState} {j : Fin 16} (ht : CvtTable j)

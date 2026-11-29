@@ -4,10 +4,9 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsOn
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrSync
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsCorrRegs
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.OFull
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Free
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 
-@[expose] public section
+public section
 
 /-! # The correction warps' polls
 

@@ -2,6 +2,7 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Stage
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Progress
 public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Progress
 
 @[expose] public section

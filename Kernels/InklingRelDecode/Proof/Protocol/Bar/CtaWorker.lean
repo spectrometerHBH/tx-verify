@@ -12,11 +12,11 @@ import Kernels.InklingRelDecode.Proof.Common.Export.BarHalf
 import Kernels.InklingRelDecode.Proof.Common.Export.FinalSync
 import Kernels.InklingRelDecode.Proof.Common.Export.WorkerBarPc
 import Kernels.InklingRelDecode.Proof.Common.Export.RegLedger
-import Kernels.InklingRelDecode.Proof.Lib.WorkerBarSchedule
+import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 import Lemmas.Flow.NthEv
 import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # The workers' final rendezvous follows the loop's half-CTA rendezvous
 

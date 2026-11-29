@@ -1,11 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClusterCount
-public import Kernels.Fp16Gemm8192.Proof.Thread.AccTiles
+import Kernels.Fp16Gemm8192.Proof.Thread.AccTiles
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerExit
 
-@[expose] public section
+public section
 
 /-! # The cluster barrier count at a thread's state, and the claimless read of a consumer in its
 exit stage

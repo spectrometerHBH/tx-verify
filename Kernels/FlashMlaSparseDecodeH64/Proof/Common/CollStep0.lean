@@ -9,9 +9,10 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Coll
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollStart
-import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.RefNext
+import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Ref
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The startup's collectives in the pc count
 

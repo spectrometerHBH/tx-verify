@@ -9,7 +9,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.TensorOrigin
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Out
 
-@[expose] public section
+public section
 
 /-! # An output tensor store is issued once per CTA, warp and chunk
 

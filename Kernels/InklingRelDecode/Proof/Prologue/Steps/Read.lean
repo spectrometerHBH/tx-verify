@@ -7,7 +7,7 @@ import Lemmas.Flow.SegChain
 import Lemmas.Flow.CtlStepsU
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.Frame
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof Arith32
 

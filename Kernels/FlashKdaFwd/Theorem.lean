@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Main
-public import Kernels.FlashKdaFwd.Proof.Top.Reading
+public import Kernels.FlashKdaFwd.Spec
+public import Kernels.FlashKdaFwd.Assumptions
+import Kernels.FlashKdaFwd.Proof.Correct
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashKdaFwd
 open PTX
@@ -115,20 +116,20 @@ terminates and writes the outputs and the final state that `Post` specifies, und
 shape, input and storage precondition `Pre` and the kernel assumptions `Assumptions.all`. -/
 theorem correct {P : Params} {L : Launch} {mem0 : Mem0}
     (hpre : Pre P L mem0) : Correct kernel Assumptions.all L mem0 (Post P mem0) :=
-  Proof.Top.correct_of_contracts hpre (Proof.Ref.Assembly.contracts hpre)
+  Proof.correct hpre
 
 /-- The model admits a completed execution. -/
 theorem completed_execution {P : Params} {L : Launch} {mem0 : Mem0}
     (hpre : Pre P L mem0) :
     ∃ X, Consistent L kernel Assumptions.all mem0 X ∧ Complete L X :=
-  Proof.Top.completed_execution_of_correct hpre (correct hpre)
+  Proof.completed_execution hpre
 
 /-- A completed execution with the specified final memory exists. -/
 theorem realizable_result {P : Params} {L : Launch} {mem0 : Mem0}
     (hpre : Pre P L mem0) :
     ∃ X mf, Consistent L kernel Assumptions.all mem0 X ∧ Complete L X ∧
       IsFinal L mem0 X mf ∧ Post P mem0 mf :=
-  Proof.Top.realizable_result_of_correct hpre (correct hpre)
+  Proof.realizable_result hpre
 
 end
 end PTX.Kernels.FlashKdaFwd

@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.GenRules
 public import Lemmas.Flow.OutCoreRules
 
-@[expose] public section
+public section
 
 /-! # No assumption reads the dequantizer's integer instructions and moves
 

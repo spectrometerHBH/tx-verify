@@ -23,7 +23,7 @@ import Lemmas.Flow.TmplOkMore
 import Lemmas.Flow.UbFree
 import Lemmas.Flow.WordBound
 
-@[expose] public section
+public section
 
 /-! # The correction warps' Tensor Memory loads are no undefined behaviour
 

@@ -11,9 +11,9 @@ import Kernels.InklingRelDecode.Proof.Softmax.Data.PredIn
 import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Fin
 import Kernels.InklingRelDecode.Proof.Softmax.Data.MaskFin
 import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Score
-import Kernels.InklingRelDecode.Proof.Lib.Rows
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 
-@[expose] public section
+public section
 
 /-! # The first window's maximum is the lane's half maximum
 

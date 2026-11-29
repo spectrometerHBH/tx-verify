@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Ideal
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Position
 
-@[expose] public section
+public section
 
 /-! # The picked tile is the CTA's -/
 

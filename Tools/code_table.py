@@ -64,7 +64,17 @@ def fit(lines: list[str]) -> str:
 
 
 def generate(
-    decoded: Path, flow: Path, namespace: str, kernel: str, spec: str, out: Path, *, slices=False
+    decoded: Path,
+    flow: Path,
+    namespace: str,
+    kernel: str,
+    spec: str,
+    out: Path,
+    *,
+    slices=False,
+    no_alias_root=False,
+    no_cvt_runs=False,
+    prune_unused=None,
 ):
     """The files of the table: parts of `PART` instructions, which Lean checks in parallel,
     and `out`, which imports them and names the sites."""
@@ -143,17 +153,31 @@ def generate(
         "open PTX",
         "",
     ]
-    for s in sites:
-        lines += [
-            f"theorem code_{s['name']} : {kernel}.code[{s['pc']}]? = some {instrs[s['pc']]} :=",
-            f"  code_{s['pc']}",
-            "",
-        ]
+    if not no_alias_root:
+        if prune_unused is not None:
+            proof_txt = "\n".join(
+                p.read_text(errors="replace") for p in Path(prune_unused).rglob("*.lean")
+            )
+            used = set(re.findall(r"\bcode_[A-Za-z_]\w*\b", proof_txt))
+            for s in sites:
+                aname = f"code_{s['name']}"
+                if aname in used:
+                    lines.append(f"abbrev {aname} := code_{s['pc']}")
+            if any(f"code_{s['name']}" in used for s in sites):
+                lines.append("")
+        else:
+            for s in sites:
+                lines += [
+                    f"theorem code_{s['name']} : {kernel}.code[{s['pc']}]? = some {instrs[s['pc']]} :=",
+                    f"  code_{s['pc']}",
+                    "",
+                ]
     lines += [f"end {namespace}", ""]
     files[out] = fit(lines)
-    runs = cvt_runs(instrs)
-    if runs:
-        files[out.with_name("CvtRuns.lean")] = cvt_runs_file(runs, namespace, kernel, module)
+    if not no_cvt_runs:
+        runs = cvt_runs(instrs)
+        if runs:
+            files[out.with_name("CvtRuns.lean")] = cvt_runs_file(runs, namespace, kernel, module)
     return files
 
 
@@ -255,8 +279,35 @@ def main():
     p.add_argument(
         "--slices", action="store_true", help="prove lookups through decoder-cache slices"
     )
+    p.add_argument(
+        "--no-alias-root",
+        action="store_true",
+        help="omit redundant `code_<site>` alias theorems in Code.lean",
+    )
+    p.add_argument(
+        "--no-cvt-runs",
+        action="store_true",
+        help="do not emit CvtRuns.lean",
+    )
+    p.add_argument(
+        "--prune-unused",
+        type=Path,
+        default=None,
+        help="emit compact 1-line aliases only for `code_<site>` names referenced under this dir",
+    )
     a = p.parse_args()
-    files = generate(a.decoded, a.flow, a.namespace, a.kernel, a.spec, a.out, slices=a.slices)
+    files = generate(
+        a.decoded,
+        a.flow,
+        a.namespace,
+        a.kernel,
+        a.spec,
+        a.out,
+        slices=a.slices,
+        no_alias_root=a.no_alias_root,
+        no_cvt_runs=a.no_cvt_runs,
+        prune_unused=a.prune_unused,
+    )
     parts = a.out.with_suffix("")
     stale = set(parts.glob("*.lean")) - set(files) if parts.exists() else set()
     if a.check:

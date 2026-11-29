@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Ev
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 
-@[expose] public section
+public section
 
 /-! # The index warp's mbarrier words as the named objects
 

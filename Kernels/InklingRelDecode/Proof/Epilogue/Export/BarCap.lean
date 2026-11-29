@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Epilogue.Time
-public import Kernels.InklingRelDecode.Proof.Epilogue.Publication
-public import Kernels.InklingRelDecode.Proof.Lib.BarClock
+public import Kernels.InklingRelDecode.Proof.Epilogue.Ledger
+public import Kernels.InklingRelDecode.Proof.Epilogue.Meta
+public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Epilogue.Export
 open PTX PTX.Flow Control
 

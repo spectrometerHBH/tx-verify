@@ -43,7 +43,6 @@ theorem tcStLen_spec {pc n : Nat} (h : tcStLen pc n = true) :
     exact ⟨ta, ss, hc, by simpa using h⟩
   · cases h
 
-set_option maxHeartbeats 4000000 in
 theorem rst_len (st : Fin 2) (j : Fin 8) : tcStLen (Correction.Site.rst st j).pc 16 = true := by
   simp only [Correction.Site.pc]
   fin_cases st <;> fin_cases j <;> decide +kernel

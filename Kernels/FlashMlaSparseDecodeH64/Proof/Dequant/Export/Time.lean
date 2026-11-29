@@ -6,13 +6,13 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Slots
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 public import Lemmas.Kernel.Progress.NextEv
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Dequant
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Wait
+import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Wait
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantAt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.SitePc
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's time facts
 

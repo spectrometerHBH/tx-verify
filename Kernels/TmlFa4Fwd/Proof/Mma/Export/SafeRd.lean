@@ -8,7 +8,7 @@ import Lemmas.Flow.LoadAl
 import Kernels.TmlFa4Fwd.Proof.Mma.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's request reads are no undefined behaviour under its reference values
 
@@ -26,7 +26,6 @@ set_option maxRecDepth 100000
 
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat} {ent : Nat → Value}
 
-set_option maxHeartbeats 4000000 in
 /-- **No request read of the MMA warp under its reference values is undefined behaviour.** -/
 theorem read_safe (hp : Pre p L m) {d : D} {ns nv : Nat} (hF : MFits p L g d ns nv) {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} (h : (code p L g ent).AtD d t)

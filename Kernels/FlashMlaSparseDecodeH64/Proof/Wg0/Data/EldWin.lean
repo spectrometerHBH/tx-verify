@@ -3,14 +3,14 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StepKinds
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.SegLib
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.SegLib
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.StrictEld
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.EpiFacts
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Epi
 public import Lemmas.Flow.SegFrameSet
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part018
 
-@[expose] public section
+public section
 
 /-! # The strict window after the row-sum read (pcs 1158 to the LSE store or the poll)
 

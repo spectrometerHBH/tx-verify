@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Match
 import Lemmas.Protocol.CountNth
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A lane's first barrier-2 event is a `bar.sync`
 

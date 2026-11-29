@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Ring
 
-@[expose] public section
+public section
 
 /-! # The accumulator ring's phases and fault freedom
 

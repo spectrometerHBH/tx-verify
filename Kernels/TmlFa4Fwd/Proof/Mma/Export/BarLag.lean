@@ -1,7 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Mma.Export.TcTime
+public import Lemmas.Kernel.Progress.Rank
+public import Kernels.TmlFa4Fwd.Proof.Startup.Shape
+public import Kernels.TmlFa4Fwd.Proof.Progress.Time
+public import Kernels.TmlFa4Fwd.Proof.Progress.Clock
+public import Kernels.TmlFa4Fwd.Proof.Mma.Shape
+public import Kernels.TmlFa4Fwd.Proof.Mma.Machine
+public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Time
+public import Kernels.TmlFa4Fwd.Proof.Epilogue.Ideal
+public import Kernels.TmlFa4Fwd.Proof.Common.Roles
+public import Kernels.TmlFa4Fwd.Proof.Common.Inj
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.TcTime
 import Kernels.TmlFa4Fwd.Proof.Common.Migrated
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Lib.ThreadTime
@@ -65,7 +76,6 @@ private theorem bt_afterTiles {d d' : D} {x : BitVec 64}
   dsimp only [afterTiles] at h
   split_ifs at h <;> simp only [Option.some.injEq] at h <;> subst h <;> rfl
 
-set_option maxHeartbeats 8000000 in
 set_option linter.unusedSimpArgs false in
 set_option linter.unusedTactic false in
 set_option linter.unreachableTactic false in
@@ -90,7 +100,6 @@ private theorem succ_bt {d d' : D} {e : Event} (h : succ p L g d e = some (some 
        repeat' split
        all_goals first | rfl | (simp_all; done))
 
-set_option maxHeartbeats 4000000 in
 set_option linter.unusedTactic false in
 set_option linter.unreachableTactic false in
 /-- A barrier event is at a barrier site. -/

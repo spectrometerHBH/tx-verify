@@ -7,13 +7,13 @@ public import Kernels.InklingRelDecode.Proof.Common.Time
 public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
 public import Kernels.InklingRelDecode.Proof.Lib.Rounds
 public import Kernels.InklingRelDecode.Proof.Lib.Slots
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.Flow.ElectLead
 public import Lemmas.Flow.PollRounds
-import Kernels.InklingRelDecode.Proof.Common.WorkerDeadline
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
 import Kernels.InklingRelDecode.Proof.Loader.Producer
 import Kernels.InklingRelDecode.Proof.Loader.CopyShape
-import Kernels.InklingRelDecode.Proof.Lib.ResPcs
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Flow.Final
 import Lemmas.Flow.TensorIssue
 import Lemmas.Flow.NotBulk
@@ -34,27 +34,22 @@ private def kind (op : Issue) (Q : Params) (L : Launch) (g r : Nat) (e : Event) 
   | .copy .. => ∃ sp, e.kind=.tensorIssue Q.kvMap sp ∧ sp.mbar=obj ∧
       TensorTransfer.bytes sp.descriptor=8192
 
-private theorem issue {Q L m X g w x call d n k e r} (hp : Pre Q L m)
+private theorem issue {Q L m X g d k e r} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (hf : Follow Q L X)
-    (he : X.get (g,k)=some e)
-    (hs : stateAt (thread Q L) X g k=some (some (workerState w x (.loader call) d n)))
+    (he : X.get (g,k)=some e) (hs : Common.RoleView.AtLoader Q L X g k d)
     (nu : ∀ f, e.kind≠.ub f) (op : Issue) (site : d.site=op.site)
     (atBlock : (bits d.counter).toNat=r) (lim : r<2^31) :
     Issued Q L X g op.site.pc r (kind op Q L g r) := by
-  have count := (reached_table hf (lt_of_get hX he) (noUbBefore_of_get hX he) hs).2
-  obtain ⟨_,_,ord,_⟩ := count
-  have p := event_pcU (fun g hg => thread_sound hp hg) hX he hs nu
-  change e.pc=d.site.pc at p
+  obtain ⟨p, hc', w, rest, t, ins, o, hat, hc, fire, h1949⟩ :=
+    Common.RoleView.atLoader_fired_info hp hX hf he hs nu
   rw [site] at p
-  obtain ⟨t,ins,o,hat,_,hc,fire⟩ := fired_siteU (fun g hg => thread_sound hp hg) hX he hs nu
-  have hc' := (fcount hs (.poll 2374)).symm.trans ord
   obtain ⟨s,i,v,a,b⟩ := d
   change s=op.site at site
   subst s
   refine ⟨k,e,he,p,?_,?_⟩
   · cases op with
     | arrival =>
-      have hit := arrive_slot (regs := inputs Q L g (dispatchRegs Q L g w x))
+      have hit := arrive_slot (regs := inputs Q L g rest)
         (w := w) (i := i) (n := v) (a := a) (b := b) hp (atBlock ▸ lim) hat hc fire
       simpa only [kind,←atBlock] using hit
     | copy z half =>
@@ -72,9 +67,9 @@ private theorem issue {Q L m X g w x call d n k e r} (hp : Pre Q L m)
       obtain ⟨u,rfl⟩ := live
       obtain ⟨addr,sp,ev,_,_⟩ := fires_cpTensor_issue fire
       have kd := congrArg Event.kind ev
-      obtain ⟨rfl,bar,bytes⟩ := copy_slot (regs := inputs Q L g (dispatchRegs Q L g w x))
+      obtain ⟨rfl,bar,bytes⟩ := copy_slot (regs := inputs Q L g rest)
         (w := w) (p := z) (half := half) (i := i) (n := v) (a := a) (b := b)
-        hp (atBlock ▸ lim) rfl hat code fire kd
+        hp (atBlock ▸ lim) h1949 hat code fire kd
       exact ⟨sp,kd,by simpa only [←atBlock] using bar,bytes⟩
   · cases op <;> exact atBlock ▸ hc'
 
@@ -86,21 +81,16 @@ private theorem short {Q L m X g r} (hp : Pre Q L m)
     (missing : ¬Issued Q L X g op.site.pc r (kind op Q L g r)) :
     threadTime (schedule Q L) X g≤op.slot r ∧ ∀ k p, X.get (g,k)≠some ⟨p,.exit⟩ := by
   have size := Lib.blocksOf_lt hp hg
-  apply worker_deadline hp hX words (hu.worker (by omega)) hg (.inl warp) (by
-    unfold Issue.slot slotTime Lib.Slots.frame; omega) (op.before r) (fun _ => False)
-    (fun _ => trivial) (by omega) (fun _ => Issue.early) (fun _ => False.elim)
-  · intro w x call d n k e he hs old eq
-    obtain ⟨site,pos⟩ := Issue.at_slot old eq
-    have nu (f : Fault) : e.kind≠.ub f := by
-      obtain ⟨pc,kd⟩ := e; rintro rfl; exact (hu.worker (by omega)).kind he _ rfl
+  apply Common.RoleView.loader_deadline_view hp hX hf words hu hg warp
+    (by unfold Issue.slot slotTime Lib.Slots.frame; omega) (op.before r) trivial
+    (fun _ => Issue.early)
+  intro d k e he nu old hs ref
+  refine ⟨fun eq => ?_, fun dn step => ?_⟩
+  · obtain ⟨site, pos⟩ := Issue.at_slot old eq
     exact missing (issue hp hX hf he hs nu op site pos (by omega))
-  · intros; contradiction
-  · intro w x call d n k e dn he hs nu old step
-    obtain ⟨_,ref,_,_⟩ := (reached_table hf hg (noUbBefore_of_get hX he) hs).2
-    have next := Issue.before_next step ref size lo hi old (owns e (List.mem_of_getElem? he))
+  · have next := Issue.before_next step ref size lo hi old (owns e (List.mem_of_getElem? he))
       (fun site pos => missing (issue hp hX hf he hs nu op site pos (by omega)))
-    exact ⟨next,by obtain ⟨s,i,v,a,b⟩ := dn; rintro rfl; exact next⟩
-  · intros; contradiction
+    exact ⟨next, by obtain ⟨s, i, v, a, b⟩ := dn; rintro rfl; exact next⟩
 
 /-- A missing recurrent arrival bounds the producer's clock without a next event.
 A producer that has exited issued the arrival in every assigned block. -/

@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Store
 
-@[expose] public section
+public section
 
 /-! # A masked output row skips every store, strictly -/
 

@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Info
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Role
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Tmem
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory facts, from the role exports -/
 

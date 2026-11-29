@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaSteps.Base
 
-@[expose] public section
+public section
 
 /-! The pair allocation of the MMA warp: the request, then lane 0's store of the address, the
 instruction's second event (sub-step 1). -/
@@ -12,8 +12,6 @@ namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 /-- The pair allocation request: lane 0 goes on to its address store, the others to
 `bar.sync 2`. -/
 theorem step_alloc {L : Launch} {g : Nat} {d : D} {t u : TState} {e : Event} {ins : Instr}

@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Elements
 import Kernels.TmlFa4Fwd.Proof.Protocol.Values.SoftStores
 import Kernels.TmlFa4Fwd.Proof.Protocol.Values.StatPayload
 
-@[expose] public section
+public section
 
 /-! # The statistics reads return what the correction lanes' data machines follow -/
 

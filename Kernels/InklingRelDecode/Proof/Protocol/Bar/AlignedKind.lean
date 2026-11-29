@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Lemmas.MBarrier.BarrierOrdinal
 public import Kernels.InklingRelDecode.Proof.Lib.BarOne
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Bar
 open PTX
 

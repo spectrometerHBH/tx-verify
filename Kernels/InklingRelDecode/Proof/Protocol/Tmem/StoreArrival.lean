@@ -2,12 +2,12 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.PeerBar
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.PeerBar
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.Handoff
 import Kernels.InklingRelDecode.Proof.Common.Export.TcOperand
 import Kernels.InklingRelDecode.Proof.Common.Export.LdWait
 
-@[expose] public section
+public section
 
 /-! # A softmax store is done before lane zero's publication of its round or a later one
 

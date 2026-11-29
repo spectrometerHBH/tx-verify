@@ -2,13 +2,13 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Control.Live
-public import Kernels.InklingRelDecode.Proof.Lib.CtlSteps
+public import Kernels.InklingRelDecode.Proof.Lib.Havoc
 public import Lemmas.Flow.CtlStepsU
 import Kernels.InklingRelDecode.Flow.Code.Part020
 import Kernels.InklingRelDecode.Flow.Code.Part022
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow
 

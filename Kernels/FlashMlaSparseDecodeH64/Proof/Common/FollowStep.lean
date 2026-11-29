@@ -2,7 +2,7 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Recv
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.RefNext
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Ref
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.RefStepAt
 import Lemmas.Flow.AllocTmpl
 

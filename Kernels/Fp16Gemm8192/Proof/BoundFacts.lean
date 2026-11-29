@@ -1,15 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.Facts
-public import Kernels.Fp16Gemm8192.Proof.Region.Accessors
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.TaskBound
-public import Kernels.Fp16Gemm8192.Proof.Bound.Work
-public import Lemmas.Kernel.Correct
-public import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
+public import Kernels.Fp16Gemm8192.Spec
+public import Kernels.Fp16Gemm8192.Assumptions
+public import Lemmas.Kernel.Goals
+import Lemmas.Kernel.Correct
+import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.Region.Accessors
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.TaskBound
+import Kernels.Fp16Gemm8192.Proof.Bound.Work
+import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
 
-@[expose] public section
+public section
 
 /-! # `BoundGoal`
 
@@ -27,7 +30,8 @@ noncomputable section
 variable {P : Params} {L : Launch} {mem0 : Mem0}
 
 /-- **Every thread's counted events are bounded**, uniformly over consistent executions. -/
-theorem counted_le {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
+private theorem counted_le {X : Execution} (hpre : Pre P L mem0)
+    (hX : Consistent L kernel Prod mem0 X)
     {g : Nat} (hg : g < L.threads) :
     (X.tr g).countP Event.counts ≤ 2002 + Bound.resetBudget * 513 := by
   have ht := threadFacts hpre hX

@@ -23,6 +23,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.ValidSnoc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.LseSeq
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.NcRead
 import Lemmas.Kernel.FrameU
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
 @[expose] public section
 

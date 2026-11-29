@@ -3,17 +3,14 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Lib.BiasEv
-public import Kernels.InklingRelDecode.Proof.Lib.ScoreEv
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 public import Kernels.InklingRelDecode.Proof.Lib.WinHalf
-public import Kernels.InklingRelDecode.Proof.Lib.EvWord
+public import Kernels.InklingRelDecode.Proof.Lib.SoftWords
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.SentState
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.WinState
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.WinMax
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.EntGlue
 import Kernels.InklingRelDecode.Proof.Common.ValueSound
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
-import Kernels.InklingRelDecode.Proof.Lib.Rows
 
 /-! # The word a lane sends at pc 1838 is its half's maximum
 

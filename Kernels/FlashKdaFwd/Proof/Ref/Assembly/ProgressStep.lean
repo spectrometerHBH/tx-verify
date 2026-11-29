@@ -2,8 +2,15 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.ProgressState
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Steps
+import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Trace
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.Traps
 
-@[expose] public section
+public section
 
 /-!
 # The progress contract along one step: barriers and the counted events left

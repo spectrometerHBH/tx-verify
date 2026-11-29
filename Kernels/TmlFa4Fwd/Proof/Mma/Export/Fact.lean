@@ -39,7 +39,6 @@ theorem factAt_enter {I : D → Prop} (s : Startup.D) (n : Cls → Nat) :
     cases i <;> trivial
   · trivial
 
-set_option maxHeartbeats 8000000 in
 /-- **A fact kept by the role's steps holds at every role state of a lane of warp 12.** -/
 theorem fact_at (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hg : g < L.threads) (h12 : Prologue.warpIndex L g = 12) {I : D → Prop} (h0 : I ⟨.bar1, {}⟩)

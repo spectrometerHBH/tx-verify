@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.MmaSteps.Base
 
-@[expose] public section
+public section
 
 /-! The MMA steps whose local segments are short: the accumulator poll, the acknowledgement and the
 exit. -/
@@ -12,8 +12,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Mma
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 /-- A poll of slot `s`'s accumulator-empty barrier: a failed poll returns to it; a successful
 one reaches the first slot, with the accumulator's first trip (`q = 0`). -/
 theorem step_accWait {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}

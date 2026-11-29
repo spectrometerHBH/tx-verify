@@ -6,7 +6,7 @@ public import Lemmas.Tensor.TensorSwizzle
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-! # The output arrays' bytes
 

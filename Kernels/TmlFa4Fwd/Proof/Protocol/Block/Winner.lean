@@ -10,7 +10,7 @@ import Lemmas.Kernel.ElectSource
 import Lemmas.Kernel.Frame
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The lane of a warp that wins its elections, and the final state of a barrier -/
 

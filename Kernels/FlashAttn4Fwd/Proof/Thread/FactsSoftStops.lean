@@ -8,7 +8,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftAccept2
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftAccept3
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
 
-@[expose] public section
+public section
 
 /-! # The softmax part of `Cross.NextStopsAtExitOrBadRead`
 

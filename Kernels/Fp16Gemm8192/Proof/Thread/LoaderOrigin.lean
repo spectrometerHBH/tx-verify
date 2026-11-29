@@ -1,8 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Support.Geometry
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerTileDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.RankDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
 public import Lemmas.Flow.TensorCoords
+public import Lemmas.Kernel.Frame
 
 @[expose] public section
 
@@ -28,7 +37,6 @@ namespace Loader
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
-set_option maxHeartbeats 8000000 in
 /-- **The origin of a load's box.** -/
 theorem load_origin {d : D} {t u : TState} {ins : Instr} {e : Event}
     {b : Fin 8} {j : Fin 3} (hs : d.site = .load b j) (h : At t d.site.pc (facts L g d))
@@ -70,7 +78,6 @@ theorem map_param (hpre : Pre P L mem0) {t : TState} {r : Nat} {name : String} {
     exact hma.symm
   exact hpar
 
-set_option maxHeartbeats 8000000 in
 /-- **The map a load reads**: the A parameter's for an A part, the B parameter's for the B part. -/
 theorem load_param (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : Instr} {e : Event}
     {b : Fin 8} {j : Fin 3} (hs : d.site = .load b j) (h : At t d.site.pc (facts L g d))

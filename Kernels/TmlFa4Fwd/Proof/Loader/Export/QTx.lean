@@ -2,12 +2,13 @@
 module
 
 public import Kernels.TmlFa4Fwd.Assumptions
-public import Kernels.TmlFa4Fwd.Proof.LdWarp.Open
-public import Kernels.TmlFa4Fwd.Proof.Loader.Shape
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.LdWarp.Open
+import Kernels.TmlFa4Fwd.Proof.Loader.Shape
 import Kernels.TmlFa4Fwd.Proof.Common.Inj
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The transaction bytes of the loader's TMA groups
 

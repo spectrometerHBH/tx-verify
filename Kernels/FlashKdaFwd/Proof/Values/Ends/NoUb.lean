@@ -1,9 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashKdaFwd.Proof.Values.Ends.Contract
+public import Kernels.FlashKdaFwd.Proof.Values.Ends.FinalStore
 public import Kernels.FlashKdaFwd.Proof.Values.Ends.StorePath
+import Kernels.FlashKdaFwd.Proof.Values.Ends.CarryLoad
+import Kernels.FlashKdaFwd.Proof.Values.Ends.Conversion
+import Kernels.FlashKdaFwd.Proof.Values.Ends.Gen.Steps
 
-@[expose] public section
+public section
 
 /-!
 # The data half of "no undefined behaviour" at the ends of the tile loop

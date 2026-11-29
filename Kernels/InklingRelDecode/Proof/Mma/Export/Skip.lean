@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
 import Kernels.InklingRelDecode.Proof.Mma.Export.Broadcast
 
-@[expose] public section
+public section
 
 /-! # No broadcast of the MMA loop is skipped
 

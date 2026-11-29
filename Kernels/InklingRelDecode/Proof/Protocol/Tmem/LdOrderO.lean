@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.StoreMma
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteStore
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteStore
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.AccessInfo
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.BlockCounts
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.MmaDone
@@ -20,7 +20,7 @@ import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Lemmas.Kernel.Frame
 import Lemmas.Tcgen05.TcProgramOrder
 
-@[expose] public section
+public section
 
 /-! # An accumulator load is ordered with every writer of its cells
 

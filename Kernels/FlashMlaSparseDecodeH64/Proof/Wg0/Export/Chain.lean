@@ -23,7 +23,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.VoteCmp
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.SuccRst
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.StepInto
 
-@[expose] public section
+public section
 
 /-! # The events around the row-maximum exchange follow the code's chain
 

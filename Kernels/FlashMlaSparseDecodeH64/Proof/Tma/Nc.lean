@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Ref
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LenRead
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.NcRead
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's two length loads read the row's lengths
 

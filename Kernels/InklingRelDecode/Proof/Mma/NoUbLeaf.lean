@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Mma.Machine
 public import Kernels.InklingRelDecode.Proof.Mma.Segments
-public import Kernels.InklingRelDecode.Proof.Lib.IntStep
+public import Kernels.InklingRelDecode.Proof.Lib.RawArith
 public import Kernels.InklingRelDecode.Proof.Lib.AddBase
 import Kernels.InklingRelDecode.Gen.StepMma
 import Kernels.InklingRelDecode.Gen.StepMma01

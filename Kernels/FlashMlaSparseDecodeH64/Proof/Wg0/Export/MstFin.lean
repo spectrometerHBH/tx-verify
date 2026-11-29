@@ -2,14 +2,16 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
 public import Lemmas.Flow.ScalarOut
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.EpiValue
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.WordsExt
 
-@[expose] public section
+public section
 
 /-! # The stored maximum of a block that closes
 

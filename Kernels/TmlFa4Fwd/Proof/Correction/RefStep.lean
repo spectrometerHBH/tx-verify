@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Correction.RefEv
 import Lemmas.Flow.Counter32
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The correction warps' counts are kept by every step
 

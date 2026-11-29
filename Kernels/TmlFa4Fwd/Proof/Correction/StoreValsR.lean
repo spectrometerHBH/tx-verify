@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Flow.Code.Part131
 import Kernels.TmlFa4Fwd.Proof.Correction.SafeTm
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The values of the rescale stores (`rst_val`) -/
 

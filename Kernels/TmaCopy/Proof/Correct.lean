@@ -1,24 +1,23 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmaCopy.Proof.Thread.Facts
-public import Kernels.TmaCopy.Proof.Safety.Safe
-public import Kernels.TmaCopy.Proof.Progress.Threads
-public import Kernels.TmaCopy.Proof.Bound
-public import Kernels.TmaCopy.Proof.Result.Final
+public import Kernels.TmaCopy.Spec
+import Kernels.TmaCopy.Proof.Ref.Thread
+import Kernels.TmaCopy.Proof.Safety.Safe
+import Kernels.TmaCopy.Proof.Progress.Threads
+import Kernels.TmaCopy.Proof.Bound
+import Kernels.TmaCopy.Proof.Result.Final
+import Lemmas.V5.Contracts
+import Lemmas.Kernel.Existence
 
-@[expose] public section
+public section
 
 /-! # The kernel's correctness
 
-The four conclusions, each from the launch's precondition and the thread facts of every
-consistent execution (`thread_facts`): no consistent execution is unsafe (`safe`), every maximal
-execution is complete (`progress_goal`), consistent executions have bounded size (`bound_goal`),
-and a complete execution leaves the specified output (`result`). Together they are `Correct`
-(`PTX.correct_of`). -/
+Assembled via `PTX.V5.CorrectBundle`. -/
 
 namespace PTX.Kernels.TmaCopy.Proof
-open PTX PTX.Proof
+open PTX PTX.Proof PTX.V5
 
 /-- The launches `Pre` describes are ones the kernel's declarations admit (CORRECT-LAUNCH). -/
 theorem valid {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0} (hpre : Pre L A B x mem0) :
@@ -33,9 +32,26 @@ theorem valid {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0} (hpre : Pre L A
 /-- **The kernel is correct** on every launch that satisfies its precondition. -/
 theorem correct {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0} (hpre : Pre L A B x mem0) :
     Correct kernel [] L mem0 (Post B x mem0) :=
-  correct_of ⟨rfl, fun _ hX => safe hpre (thread_facts hpre hX) hX⟩
-    (progress_goal hpre fun _ hX => thread_facts hpre hX)
-    (bound_goal hpre fun _ hX => thread_facts hpre hX)
-    (fun _ _ hX hc hfin => result hpre (thread_facts hpre hX) hX hc hfin)
+  CorrectBundle.toCorrect
+    { tcGroup := fun _ => rfl
+      safe := fun _ _ hX => safe hpre (thread_facts hpre hX) hX
+      progress := fun _ =>
+        progress_goal hpre (fun _ hX => thread_facts hpre hX)
+          ⟨rfl, fun _ hX => safe hpre (thread_facts hpre hX) hX⟩
+      terminates := fun _ => bound_goal hpre fun _ hX => thread_facts hpre hX
+      result := fun _ _ _ hX hc hfin => result hpre (thread_facts hpre hX) hX hc hfin }
+
+/-- The correctness theorem is non-vacuous: its model admits a completed execution. -/
+theorem completed_execution {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0}
+    (hpre : Pre L A B x mem0) :
+    ∃ X, Consistent L kernel [] mem0 X ∧ Complete L X :=
+  (correct hpre).complete_exists (valid hpre) (by simp)
+
+/-- A completed execution and output satisfying this kernel's postcondition exist. -/
+theorem realizable_result {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0}
+    (hpre : Pre L A B x mem0) :
+    ∃ X mf, Consistent L kernel [] mem0 X ∧ Complete L X ∧
+      IsFinal L mem0 X mf ∧ Post B x mem0 mf :=
+  (correct hpre).output_exists (valid hpre) (by simp)
 
 end PTX.Kernels.TmaCopy.Proof

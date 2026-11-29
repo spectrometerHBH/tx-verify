@@ -1,20 +1,21 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.LseSum
+
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.GlobalCls
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.StoreUnique
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.StoreUnique
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Reads
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.OutCol
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.OutStage
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.OutWord
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.OutStage
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.OutWord
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvChain
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Inputs
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.Lse
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.PvEnv
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.PvTele
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.ScoreRead
+import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.ScoreRead
 public import Lemmas.Kernel.Goals
 public import Lemmas.Kernel.Memory
 public import Lemmas.Tcgen05.MemFloat
@@ -22,8 +23,6 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Async
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.TensorOrigin
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Grid
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.OutGeom
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.OutLdLen
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.OutWrite
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RoundsPos
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdExists
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdOrder
@@ -32,10 +31,10 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.EpiPin
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.ResultFloat
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxSum
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.VoteAgree
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.Store
+import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.Core
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.EpiFree
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Mem
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.OfPc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MiscA
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.OldAt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Out
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.SinkRd

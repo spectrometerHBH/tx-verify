@@ -2,7 +2,7 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Progress.Waits
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits.Reg
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits
 public import Lemmas.Step.SetMaxNReg
 
 @[expose] public section

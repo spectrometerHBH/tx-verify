@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Export.Win
 import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Obj
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The final O barriers are one-shot objects
 
@@ -73,7 +73,6 @@ theorem o_event {st : Fin 2} {h k : Nat} {e : Event} (he : X.get (h, k) = some e
   obtain ⟨hc, h2⟩ := o_use hp hX he hσ hJ hi hev hm hni
   exact ⟨σ, hσ, hJ, hc, h2⟩
 
-set_option maxHeartbeats 4000000 in
 /-- **Two stage-`st` commits of one CTA are one event.** -/
 theorem commit_same {st : Fin 2} {z jc h k pc pc' : Nat} {s s' : TcCommit.Spec}
     {rank rank' : Fin 16}
@@ -124,7 +123,6 @@ theorem commit_same {st : Fin 2} {z jc h k pc pc' : Nat} {s s' : TcCommit.Spec}
     rw [hs, postSite_cm] at hp2
     cases hp2
 
-set_option maxHeartbeats 8000000 in
 /-- **The final O barrier of stage `st` is a one-shot object** with the commit's notification as
 its one arrival. -/
 theorem o_hist {st : Fin 2} {z jc pc : Nat} {s : TcCommit.Spec} {rank : Fin 16}
@@ -194,7 +192,6 @@ theorem o_hist {st : Fin 2} {z jc pc : Nat} {s : TcCommit.Spec} {rank : Fin 16}
     | tensor hid' _ _ _ | arriveOn hid' _ _ _ _ | bulk hid' _ _ _ _ | clc hid' _ _ _ _ =>
       rw [hid'] at hid; cases hid
 
-set_option maxHeartbeats 8000000 in
 /-- Without an arrival record, the final O barrier's history is one-shot for any notification
 id (it has no arrival). -/
 theorem o_hist_none {st : Fin 2} {z : Nat} {R : AsyncCopy.Ref}
@@ -253,7 +250,6 @@ theorem o_hist_none {st : Fin 2} {z : Nat} {R : AsyncCopy.Ref}
     | tensor hid' _ _ _ | arriveOn hid' _ _ _ _ | bulk hid' _ _ _ _ | clc hid' _ _ _ _ =>
       rw [hid'] at hid; cases hid
 
-set_option maxHeartbeats 8000000 in
 /-- **A successful parity-0 poll of a final O barrier follows a stage commit's notification**:
 the object has an arrival record, a commit's. -/
 theorem o_commit_exists {st : Fin 2} {z h k pc : Nat} {acq : Bool} {ws : MbarScope}

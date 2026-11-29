@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Count
 import Std.Tactic.BVDecide.Normalize.Prop
 set_option linter.unnecessarySeqFocus false
 
-@[expose] public section
+public section
 
 /-! # The states between an access and its wait fire no barrier-2 event
 

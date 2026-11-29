@@ -15,7 +15,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.ObjCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefStep
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Won
 
-@[expose] public section
+public section
 
 /-! # A TMA gather is of a use below the CTA's uses of its slot
 

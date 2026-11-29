@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Gen.MaxB
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
 import Lemmas.Flow.Step.RuleStep
 
-@[expose] public section
+public section
 
 /-! # The bias round's maximum
 

@@ -5,6 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaWon
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Machine
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Nc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
 @[expose] public section
 

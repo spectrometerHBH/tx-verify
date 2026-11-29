@@ -4,12 +4,12 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Wf
-import Kernels.InklingRelDecode.Proof.Common.PrologueEvent
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Prologue
 import Kernels.InklingRelDecode.Proof.Common.Export.PshRecv
 import Kernels.InklingRelDecode.Proof.Prologue.Export.BlockAddress
 import Kernels.InklingRelDecode.Proof.Prologue.Export.QueryHalf
 
-@[expose] public section
+public section
 
 /-! # The events of a lane are well-formed for the strict prologue
 
@@ -49,7 +49,8 @@ theorem wf_event {ev : Event} (hp : Pre Q L m) (hX : Consistent L kernel Assumpt
     change kd = _ at hk
     subst hk
     have rng := ld_range i
-    obtain ⟨w, d, t, ins, u, ht, -, pce, hc, fire, -, -⟩ := prologue_event hp hX hf he clean
+    obtain ⟨w, d, t, ins, u, ht, -, pce, hc, fire, -, -⟩ :=
+      Common.RoleView.prologue_event_view hp hX hf he clean
       (by change 27 < pc; omega) (by change pc < 574; omega)
     have hs := ld_site_eq d.site i (pce.symm.trans hpc)
     change pc = d.site.pc at pce

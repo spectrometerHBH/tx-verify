@@ -1,9 +1,26 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.UbSite
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.ClcQuery
+import Kernels.Fp16Gemm8192.Proof.Thread.UbSite
+public import Lemmas.Flow.NotTcData
+import Kernels.Fp16Gemm8192.Proof.Thread.PollRead
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.Base
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderEvents
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaEvents
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerSites
+import Lemmas.Flow.Alloc
+import Lemmas.Flow.TraceInduction
+import Lemmas.Flow.Machine
+import Lemmas.Flow.UbStop
+import Kernels.Fp16Gemm8192.Proof.Thread.AccessAddr
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.Wait
 
-@[expose] public section
+public section
 
 /-! # Where a thread's machine stops
 
@@ -23,7 +40,6 @@ set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {t u : TState}
 
-set_option maxHeartbeats 4000000 in
 theorem Loader.next_none (hpre : Pre P L mem0) {d : Loader.D} {ins : Instr} {e : Event}
     (h : At t d.site.pc (Loader.facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e (some u))
@@ -61,7 +77,6 @@ theorem Loader.next_none (hpre : Pre P L mem0) {d : Loader.D} {ins : Instr} {e :
     try split_ifs
     all_goals simp
 
-set_option maxHeartbeats 4000000 in
 theorem Mma.next_none (hpre : Pre P L mem0) {d : Mma.D} {ins : Instr} {e : Event} (hi : Mma.Inv d)
     (h : At t d.site.pc (Mma.facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e (some u))
@@ -104,7 +119,6 @@ theorem Mma.next_none (hpre : Pre P L mem0) {d : Mma.D} {ins : Instr} {e : Event
     try split_ifs
     all_goals simp
 
-set_option maxHeartbeats 4000000 in
 theorem Scheduler.next_none (hpre : Pre P L mem0) {d : Scheduler.D} {ins : Instr} {e : Event}
     (hi : Scheduler.Inv d) (h : At t d.site.pc (Scheduler.facts L g d))
     (hc : kernel.code[d.site.pc]? = some ins)
@@ -149,7 +163,6 @@ theorem Scheduler.next_none (hpre : Pre P L mem0) {d : Scheduler.D} {ins : Instr
     try split_ifs
     all_goals simp
 
-set_option maxHeartbeats 4000000 in
 theorem Consumer.next_none (hpre : Pre P L mem0) {d : Consumer.D} {ins : Instr} {e : Event}
     (hi : Consumer.Inv d) (hat : (code L g).AtD (.inr (.cons d)) t)
     (hc : kernel.code[d.site.pc]? = some ins)
@@ -202,7 +215,6 @@ theorem Consumer.next_none (hpre : Pre P L mem0) {d : Consumer.D} {ins : Instr} 
     try split_ifs
     all_goals simp
 
-set_option maxHeartbeats 4000000 in
 theorem Prologue.next_none {d : Prologue.D} {ins : Instr} {e : Event}
     (hat : (code L g).AtD (.inl d) t) (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e (some u))
@@ -252,7 +264,6 @@ theorem poll_before (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   rw [List.getElem?_take_of_lt (by omega)] at hl
   exact hl
 
-set_option maxHeartbeats 4000000 in
 /-- **Where a followed thread's machine stops**: after a read of its CTA's response buffer whose
 bytes are no response, after a read of the base word whose bytes do not rebuild to a value, or
 after a Tensor Memory data event. -/

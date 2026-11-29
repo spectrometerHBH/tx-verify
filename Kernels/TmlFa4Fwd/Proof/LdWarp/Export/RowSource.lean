@@ -23,7 +23,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Mem.Local
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The exact source of a row copy
 
@@ -70,7 +70,6 @@ private theorem cp_ad (hp : Pre p L m) (w : Nat) (per : Per) (b : Bool) (i : Fin
   case warm.true => exact ⟨_, h2, by fin_cases i <;> rfl⟩
   all_goals exact ⟨_, h1, by fin_cases i <;> rfl⟩
 
-set_option maxHeartbeats 4000000 in
 /-- **The exact source of a row copy.** -/
 theorem ld_row_src (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) (hw : Prologue.warpIndex L g = 14 ∨ Prologue.warpIndex L g = 15) {pc : Nat}

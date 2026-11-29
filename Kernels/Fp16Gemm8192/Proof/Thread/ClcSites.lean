@@ -2,6 +2,8 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Rings
+import Lemmas.Flow.Events
 
 @[expose] public section
 
@@ -47,7 +49,6 @@ theorem truncBits_parity (cp : Nat) :
   unfold truncBits
   rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, h1, h2, h3]
 
-set_option maxHeartbeats 8000000 in
 /-- A poll of the response barrier at a CLC poll site, whose barrier register holds the response
 barrier's address and whose phase register holds `cp`, waits on the response barrier with the phase
 bit of `cp`. -/

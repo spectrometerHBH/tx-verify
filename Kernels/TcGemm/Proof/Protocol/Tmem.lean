@@ -1,11 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Protocol.Address
+public import Kernels.TcGemm.Proof.Protocol.Wit
 public import Lemmas.Tmem.TmemPairHistory
 public import Lemmas.Tmem.TmemPairRecord
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Protocol.Address
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm`: the Tensor Memory allocator's history
 
@@ -45,11 +47,11 @@ theorem tslot_at (hm : 1 < m 0) : X.get (0, 1) = some (tslotE L.sharedBase (P 0)
   rfl
 
 /-- The request of warp 0's allocation. -/
-def allocReq (S col : Nat) : Requests :=
+@[expose] def allocReq (S col : Nat) : Requests :=
   ⟨⟨0, 0, fun _ => 0, Flow.tmemAlloc_0, some (tslot S), .alloc 32⟩, .one, .alloc 32 col⟩
 
 /-- The request of warp 0's release. -/
-def deallocReq (P : Nat → Par) : Requests :=
+@[expose] def deallocReq (P : Nat → Par) : Requests :=
   ⟨⟨0, 0, fun lane => ldIdx lane.val (P lane.val) + 13, Flow.tmemDealloc_0, none, .dealloc (P 0).c
     32⟩, .one,
     .dealloc (P 0).c 32⟩

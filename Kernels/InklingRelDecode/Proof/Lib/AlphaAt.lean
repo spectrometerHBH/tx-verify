@@ -6,7 +6,7 @@ import Kernels.InklingRelDecode.Proof.Lib.Segments
 import Lemmas.Flow.RcpCore
 import Lemmas.Flow.Ex2Core
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX PTX.Proof PTX.Flow PTX.Assumption
 

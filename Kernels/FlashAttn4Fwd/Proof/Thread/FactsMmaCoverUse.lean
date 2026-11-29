@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaNth
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaUses
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaRead
 
-@[expose] public section
+public section
 
 /-! # The MMAs of a released ring use
 

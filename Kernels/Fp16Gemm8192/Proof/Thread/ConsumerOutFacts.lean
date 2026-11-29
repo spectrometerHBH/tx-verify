@@ -7,6 +7,9 @@ public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerTiles
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerVals
 public import Lemmas.Flow.OpPcsFast
 public import Kernels.Fp16Gemm8192.Proof.Thread.ReaderExitCons
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOut
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerExit
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerEpilogue.Base
 
 @[expose] public section
 
@@ -154,7 +157,6 @@ theorem TmaRel.keep {d d' : D} {es : List Event} {e : Event} (h : TmaRel L g d e
   rw [storeIssues_snoc, (counts_snoc (L := L) (g := g) es e).2, hs, hc, hp]
   simpa using h.2 fun x hx => hnu x (List.mem_append_left _ hx)
 
-set_option maxHeartbeats 8000000 in
 theorem tmaRel_step {d d' : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
     {pre : List Event} (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) (hn : next L g d e = some (some d'))

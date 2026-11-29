@@ -1,12 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Top.Base
+import Kernels.TmlFa4Fwd.Proof.CorrWarp.Open
+public import Kernels.TmlFa4Fwd.Proof.Correction.Export.CollState
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.CollSite
-public import Kernels.TmlFa4Fwd.Proof.Top.Prog.CollOfCls
+public import Kernels.TmlFa4Fwd.Proof.Top.Prog.Coll
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Src
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Warp
-import Kernels.TmlFa4Fwd.Proof.Correction.Control.Representative
+import Kernels.TmlFa4Fwd.Proof.Correction.Control.Ref
 import Kernels.TmlFa4Fwd.Proof.Correction.RefCases
 import Std.Tactic.BVDecide.Normalize.Prop
 

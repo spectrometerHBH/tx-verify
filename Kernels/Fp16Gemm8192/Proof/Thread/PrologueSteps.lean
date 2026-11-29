@@ -2,7 +2,7 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.Prologue
-public import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 public import Lemmas.Flow.Local
 public import Lemmas.Flow.Scalars
 
@@ -22,9 +22,6 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
-
 /-- A concrete state of a prologue or loader state. -/
 def Good (L : Launch) (g : Nat) : D ⊕ Role → TState → Prop
   | .inl p, t => (t.pc = p.site.pc ∧ t.sub = sub p ∧ t.acc = [] ∧ t.fault = none ∧

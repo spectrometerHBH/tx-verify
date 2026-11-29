@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.NumEs
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StrictLib
 
-@[expose] public section
+public section
 
 /-! # Conditions of the epilogue's output words
 

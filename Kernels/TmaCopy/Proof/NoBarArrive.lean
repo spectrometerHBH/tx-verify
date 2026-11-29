@@ -4,7 +4,7 @@ module
 public import Kernels.TmaCopy.Spec
 public import Lemmas.Execution.NoBarArrive
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmaCopy
 

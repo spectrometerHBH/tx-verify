@@ -2,12 +2,13 @@
 -- domain: consistent
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Result.Gemm
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaResults
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.SourceDone
 import Lemmas.Tcgen05.TcMmaIdealEval
 import Lemmas.Tcgen05.MmaOperandObservations
 
-@[expose] public section
+public section
 
 /-! # The value of an MMA result: the sixteen products and the old value
 

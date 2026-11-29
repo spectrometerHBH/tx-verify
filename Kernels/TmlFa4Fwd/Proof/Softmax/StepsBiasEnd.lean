@@ -15,7 +15,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Base
 import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 import Lemmas.Flow.SegJump
 
-@[expose] public section
+public section
 
 /-! # A bias round's closing poll -/
 
@@ -26,8 +26,6 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Mma (neg32)
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 private theorem pwB_after (hp : Pre p L m) (v : V) (b : Bool) (r x : ℝ) (take : Bool)

@@ -1,19 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.PrologueDispatch
-public import Kernels.Fp16Gemm8192.Proof.Thread.PrologueEntry
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderWait
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderSteps
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTask
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderClc
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaSteps
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaEvents
-public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerSteps
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerStart
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerEntry
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerEpilogue
+public import Kernels.Fp16Gemm8192.Proof.Thread.Prologue
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueDispatch
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueEntry
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderWait
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderSteps
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTask
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderClc
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaSteps
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaEvents
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerSteps
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerStart
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerEntry
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerEpilogue
 
 @[expose] public section
 
@@ -54,7 +55,6 @@ theorem step_exitArrive {L : Launch} {g : Nat} {d : D} {t u : TState} {e : Event
   exact At.mono (At.next h) (Flow.holds_factsFrom_mono (live := Flow.live Site.exitArrive.pc)
     (live' := Flow.live Site.exitWait.pc) h.2.2.2.2 (by table_decide))
 
-set_option maxHeartbeats 10000000 in
 /-- The cluster wait of the exit, then the branch past warp 0's deallocation. -/
 theorem step_exitWait {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}
     {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site = .exitWait) (hi : Inv d)
@@ -384,7 +384,7 @@ theorem Consumer.next_sub {L : Launch} {g : Nat} {d d' : Consumer.D} {e : Event}
   all_goals simp_all [Consumer.Site.sub]
 
 /-- A consumer step in the form of `step_store`. -/
-theorem of_consS {L : Launch} {g : Nat} {c : Consumer.D} {e : Event} {u : TState}
+private theorem of_consS {L : Launch} {g : Nat} {c : Consumer.D} {e : Event} {u : TState}
     (ht : Consumer.tidOf L g < 256)
     (h : Consumer.next L g c e = some none ∨ ∃ d' t', Consumer.next L g c e = some (some d') ∧
       Relation.ReflTransGen (Tau kernel Prod L g) u t' ∧ Consumer.AtS L g t' d' ∧ Consumer.Inv d') :
@@ -417,7 +417,7 @@ theorem of_consD {L : Launch} {g : Nat} {c : Consumer.D} {e : Event} {u : TState
   · exact .inl (of_cons hs ht h)
   · exact .inr ⟨by simp [code, hn], hd⟩
 
-theorem of_prologue {L : Launch} {g : Nat} {p : Prologue.D} {e : Event} {u : TState}
+private theorem of_prologue {L : Launch} {g : Nat} {p : Prologue.D} {e : Event} {u : TState}
     (h : Prologue.Step L g p u e) : ThreadStep L g (.inl p) e u := by
   rcases h with hn | ⟨d', t', hn, hr, hg⟩
   · exact .inl hn
@@ -441,9 +441,8 @@ theorem at_of_atD {L : Launch} {g : Nat} {p : Prologue.D} {t : TState}
   · simpa [code, Prologue.sub, hs] using h2
   · simpa [code] using h3
 
-theorem Mma.slotPred_eq : ∀ s : Fin 4, Mma.fullPred s = Mma.slotPred s := by decide
+private theorem Mma.slotPred_eq : ∀ s : Fin 4, Mma.fullPred s = Mma.slotPred s := by decide
 
-set_option maxHeartbeats 8000000 in
 /-- Every thread of a launch satisfying the precondition is simulated by its code machine. -/
 theorem sound {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
     (hg : g < L.threads) : (code L g).Sound where

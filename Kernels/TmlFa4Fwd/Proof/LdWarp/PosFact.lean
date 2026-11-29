@@ -17,7 +17,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 import Lemmas.Flow.GlueStep
 import Kernels.TmlFa4Fwd.Proof.Loader.RefNext
 
-@[expose] public section
+public section
 
 /-! # A fact of the positions of a loader lane
 

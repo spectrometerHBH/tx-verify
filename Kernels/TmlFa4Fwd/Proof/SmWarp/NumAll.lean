@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.SmWarp.Code
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBiasEnd
 import Kernels.TmlFa4Fwd.Proof.Softmax.Base
 
-@[expose] public section
+public section
 
 /-! # The numeric steps of every softmax lane
 

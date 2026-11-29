@@ -23,16 +23,14 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 # The kernels whose proofs follow the layered site-machine style and are checked for it.
+# Pure-PCC v5 kernels (`AddOne`, `CopyDynamic`, `CopyLdg`) are checked by `Tools/v5_lint.py`.
 FRAMEWORK_KERNELS = [
     "Fp16Gemm8192",
-    "CopyDynamic",
-    "CopyLdg",
     "RowSum",
     "BlockSum",
     "TmaCopy",
     "TcGemm",
     "RmsNorm",
-    "AddOne",
     "FlashAttn4Fwd",
 ]
 GEMM = ROOT / "Kernels" / "Fp16Gemm8192"
@@ -94,25 +92,15 @@ def test_v2_site_machines_check_fast():
     assert not bad, bad[:20]
 
 
-def test_v2_layers_import_only_interfaces():
-    """Protocol and conclusion layers see lower layers only through Interface.lean."""
-    order = ["Thread", "Protocol", "Safety", "Progress", "Bound", "Result"]
-    # The region layer sits with the protocols: it places the protocols' accesses.
-    rank = {name: i for i, name in enumerate(order)} | {"Region": order.index("Protocol")}
+def test_theorem_files_firewall_proof_imports():
+    """Every kernel's `Theorem.lean` must import `Proof.*` privately (never `public import`), so
+    proof-body edits never cascade into `Tests/Kernel/Statements.lean` or downstream consumers."""
     bad = []
-    for p, t in _v2_files().items():
-        parts = p.relative_to(_proof_root(p)).parts
-        if len(parts) < 2 or parts[0] not in rank:
-            continue
-        layer = rank[parts[0]]
-        for m in IMPORT.findall(t):
-            prefix = f"Kernels.{_proof_root(p).parent.name}.Proof."
-            if not m.startswith(prefix):
-                continue
-            target = m[len(prefix) :].split(".")
-            if target[0] in rank and target[0] != parts[0] and rank[target[0]] < layer:
-                if not (target[0] == "Thread" and target[-1] in ("Sites", "Roles")):
-                    bad.append((str(p.relative_to(ROOT)), m))
+    for thm in sorted((ROOT / "Kernels").glob("*/Theorem.lean")):
+        txt = thm.read_text(errors="replace")
+        for m in re.finditer(r"^public\s+import\s+(?:all\s+)?(\S+)", txt, re.M):
+            if ".Proof." in m.group(1) or m.group(1).endswith(".Proof"):
+                bad.append((str(thm.relative_to(ROOT)), m.group(1)))
     assert not bad, bad
 
 

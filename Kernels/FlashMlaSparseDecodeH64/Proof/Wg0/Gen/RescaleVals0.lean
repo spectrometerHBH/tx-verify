@@ -8,7 +8,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Rescale0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Rescale1
 public import Lemmas.Flow.Mul2NVal
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen
 open PTX PTX.Flow PTX.Proof

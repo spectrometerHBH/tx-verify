@@ -14,7 +14,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.Values.RescaleCell
 import Kernels.InklingRelDecode.Proof.Common.Export.TcOperand
 import Kernels.InklingRelDecode.Proof.Common.Export.TcCount
 
-@[expose] public section
+public section
 
 /-! # The probability stores hold the fold's probabilities
 

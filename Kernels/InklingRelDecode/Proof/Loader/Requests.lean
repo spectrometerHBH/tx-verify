@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Loader.Machine
-public import Kernels.InklingRelDecode.Proof.Lib.RequestSites
+public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 import Kernels.InklingRelDecode.Proof.Loader.RefNext
 
 @[expose] public section

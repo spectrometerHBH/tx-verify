@@ -331,7 +331,6 @@ theorem pv_site (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) 
 
 set_option linter.unusedTactic false in
 set_option linter.unreachableTactic false in
-set_option maxHeartbeats 8000000 in
 /-- **An MMA is fired at a QK or PV site.** -/
 theorem mma_site {d : D} {pc dd : Nat} {sp : TcMma.OperandSpec} {acc : Bool} {mask : List Nat}
     (hev : Ev p L g d ⟨pc, .tc (.mma dd sp acc mask)⟩) :
@@ -382,7 +381,6 @@ theorem mma_state (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X
 
 set_option linter.unusedTactic false in
 set_option linter.unreachableTactic false in
-set_option maxHeartbeats 8000000 in
 /-- **A commit is fired at a commit site.** -/
 theorem commit_site {d : D} {pc : Nat} {s : TcCommit.Spec}
     (hev : Ev p L g d ⟨pc, .tc (.commit s)⟩) : ∃ c, d.site = .cm c := by

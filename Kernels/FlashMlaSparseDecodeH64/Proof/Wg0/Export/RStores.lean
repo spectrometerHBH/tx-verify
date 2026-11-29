@@ -21,7 +21,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Sites
 import Lemmas.Flow.CountTake
 import Lemmas.Flow.Arith32Norm
 
-@[expose] public section
+public section
 
 /-! # A block's end names its rescale arm
 

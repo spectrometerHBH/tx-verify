@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.SoftWords
 import Lemmas.Flow.Step.RuleStep
 import Lemmas.Flow.W0Reads
 
-@[expose] public section
+public section
 
 /-! # The running sum of the rounds is the fold's
 

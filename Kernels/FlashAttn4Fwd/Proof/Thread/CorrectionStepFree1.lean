@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionStepStage0b
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionStepStage1a
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionStepStage1b
 
-@[expose] public section
+public section
 
 /-! # Stage 1's first O-free arrival
 
@@ -19,8 +19,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
 /-- The same concrete state at a restated program counter. -/

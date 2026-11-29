@@ -19,8 +19,9 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Class
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Lane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.WfStep
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The exports of every role, by role: the progress rows
 

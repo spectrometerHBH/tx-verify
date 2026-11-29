@@ -3,7 +3,8 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Inv
 public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Arith
-public import Kernels.FlashKdaFwd.Proof.Thread.RunPtr
+public import Kernels.FlashKdaFwd.Proof.Thread.PtrEval
+import Kernels.FlashKdaFwd.Proof.Thread.RunPtr
 
 @[expose] public section
 

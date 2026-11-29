@@ -1,8 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.CtlEv
+public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
+public import Kernels.TmlFa4Fwd.Proof.Lib.Schedule
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Count
-public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Tmem
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.Tmem
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.TcCount
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.BarLag
@@ -11,11 +15,11 @@ import Kernels.TmlFa4Fwd.Proof.Correction.Export.RescaleTrace
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.TcEv
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.TcStates
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Open
-public import Kernels.TmlFa4Fwd.Proof.Epilogue.WorkPicked
+import Kernels.TmlFa4Fwd.Proof.Epilogue.WorkPicked
 import Lemmas.Kernel.Source.WarpColl
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The rescale ballots of a correction lane that exits
 

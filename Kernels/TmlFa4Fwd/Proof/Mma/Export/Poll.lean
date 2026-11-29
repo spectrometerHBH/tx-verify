@@ -1,9 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.MbarSite
+import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 public import Kernels.TmlFa4Fwd.Assumptions
-public import Kernels.TmlFa4Fwd.Proof.Common.Frame
-public import Kernels.TmlFa4Fwd.Proof.Mma.Open
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Common.Frame
+import Kernels.TmlFa4Fwd.Proof.Mma.Open
 public import Lemmas.Flow.PollSynced
 import Kernels.TmlFa4Fwd.Proof.Lib.EvPc
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.Coll
@@ -13,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Sites
 import Lemmas.Flow.PollRounds
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Two lanes of the MMA warp polling at one position -/
 

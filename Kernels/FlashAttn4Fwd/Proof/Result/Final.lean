@@ -1,11 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Result.Writes
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Result
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Schedule
+public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Thread.Store
+public import Kernels.FlashAttn4Fwd.Spec
+public import Lemmas.Flow.Polls
+import Kernels.FlashAttn4Fwd.Proof.Result.Writes
 public import Lemmas.Kernel.IdenticalWrites
 public import Lemmas.Tcgen05.MemFloat
 
-@[expose] public section
+public section
 
 /-! # The memory after a complete execution
 

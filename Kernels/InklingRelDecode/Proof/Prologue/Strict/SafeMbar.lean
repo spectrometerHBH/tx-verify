@@ -13,7 +13,7 @@ import Kernels.InklingRelDecode.Proof.Prologue.Steps.Shuffle
 import Kernels.InklingRelDecode.Flow.Code.Part004
 import Kernels.InklingRelDecode.Flow.Code.Part005
 
-@[expose] public section
+public section
 
 /-! # The prologue's barrier initialisations and arrivals are not undefined behaviour
 

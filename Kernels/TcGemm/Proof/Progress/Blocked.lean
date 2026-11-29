@@ -1,12 +1,24 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Progress.Steps
+public import Kernels.TcGemm.Proof.Progress.Rank
 public import Lemmas.Step.TmemPair
-public import Lemmas.Step.CtaBarNamed
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Protocol.Sync
+import Kernels.TcGemm.Proof.Protocol.Address
+import Kernels.TcGemm.Proof.Protocol.Tmem
+import Kernels.TcGemm.Proof.Protocol.Mma
+import Kernels.TcGemm.Proof.Protocol.Mbar
+import Kernels.TcGemm.Proof.Values
+import Kernels.TcGemm.Proof.MemoryFacts
+import Kernels.TcGemm.Proof.NoBarArrive
+import Kernels.TcGemm.Proof.Progress.Lag
+import Kernels.TcGemm.Proof.Progress.Async
+import Kernels.TcGemm.Proof.Progress.Steps
+import Lemmas.Step.CtaBarNamed
 import Lemmas.Tmem.AllocResult
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm` progress: a thread that its last event blocks
 

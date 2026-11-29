@@ -2,6 +2,7 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Lib
+public import Lemmas.Kernel.Progress.Warp
 
 @[expose] public section
 
@@ -339,6 +340,177 @@ def Inv (k : Nat) (d : D) : Prop :=
 /-- **The exit condition of the startup phase** before the thread's event `k`. -/
 def Out (k : Nat) (d : D) : Prop :=
   Exit P g d ∧ ledOf ((X.tr g).take k) = ledExit g
+
+/-- 1 in warp 0 (threads 0 to 31 of a block), 0 elsewhere. -/
+def w0 (g : Nat) : Nat := if tid g < 32 then 1 else 0
+
+/-- 1 in the load warp (threads 128 to 159 of a block), 0 elsewhere. -/
+def w4 (g : Nat) : Nat := if 128 ≤ tid g ∧ tid g < 160 then 1 else 0
+
+theorem w0_cases (g : Nat) : (tid g < 32 ∧ w0 g = 1) ∨ (¬ tid g < 32 ∧ w0 g = 0) := by
+  unfold w0
+  split_ifs with h
+  · exact .inl ⟨h, rfl⟩
+  · exact .inr ⟨h, rfl⟩
+
+theorem w4_cases (g : Nat) :
+    ((128 ≤ tid g ∧ tid g < 160) ∧ w4 g = 1) ∨ (¬ (128 ≤ tid g ∧ tid g < 160) ∧ w4 g = 0) := by
+  unfold w4
+  split_ifs with h
+  · exact .inl ⟨h, rfl⟩
+  · exact .inr ⟨h, rfl⟩
+
+/-- **The elections a thread has made before a position.** -/
+def elects (g : Nat) : Pos → Nat
+  | .elect j =>
+    match j.val with
+    | 0 => 0
+    | 1 => w4 g
+    | 2 => w4 g + 1
+    | 3 => w4 g + 1 + w0 g
+    | _ => w4 g + 1 + 2 * w0 g
+  | .shfl j =>
+    match j.val with
+    | 0 => w4 g
+    | 1 => w4 g + 1
+    | _ => w4 g + 1 + w0 g
+  | .init j =>
+    match j.val with
+    | 0 | 1 | 2 | 3 | 4 | 5 => w4 g + 2
+    | 6 | 7 | 8 | 9 => w4 g + 2 + w0 g
+    | _ => w4 g + 2 + 2 * w0 g
+  | .fence j =>
+    match j.val with
+    | 0 => w4 g + 1 + w0 g
+    | 1 => w4 g + 1 + 2 * w0 g
+    | _ => w4 g + 2 + 2 * w0 g
+  | .bar j =>
+    match j.val with
+    | 0 => w4 g + 1 + w0 g
+    | 1 => w4 g + 1 + 2 * w0 g
+    | _ => w4 g + 2 + 2 * w0 g
+  | .load _ => w4 g + 1 + 2 * w0 g
+  | .arrive => w4 g + 2 + 2 * w0 g
+  | .copy _ => w4 g + 2 + 2 * w0 g
+  | .wait => w4 g + 2 + 2 * w0 g
+
+/-- The elections a thread has made when it leaves the phase. -/
+def electsExit (g : Nat) : Nat := w4 g + 2 + 2 * w0 g
+
+/-- **The invariant with the count of warp collectives.** -/
+def InvE (P : Params) (X : Execution) (g k : Nat) (d : D) : Prop :=
+  ∃ pos, RefAt P g pos d ∧ ledOf ((X.tr g).take k) = led g pos ∧
+    ((X.tr g).take k).countP Sched.isWarpColl = (led g pos).shfls + elects g pos
+
+/-- **The exit condition with the count of warp collectives.** -/
+def OutE (P : Params) (X : Execution) (g k : Nat) (d : D) : Prop :=
+  Out P X g k d ∧ ((X.tr g).take k).countP Sched.isWarpColl = 3 + electsExit g
+
+theorem InvE.inv {P : Params} {X : Execution} {g k : Nat} {d : D} (h : InvE P X g k d) :
+    Inv P X g k d :=
+  let ⟨pos, h1, h2, _⟩ := h
+  ⟨pos, h1, h2⟩
+
+/-- The thread left the startup phase at or before its event `k`: the exit condition `Out` held
+at an earlier position. -/
+def Left (P : Params) (L : Launch) (X : Execution) (g k : Nat) : Prop :=
+  ∃ j ≤ k, ∃ s0, Frame.stateAt (code L) X g j = some (some s0) ∧ Out P X g j s0
+
+/-- **What the startup phase needs from the later phases** (for tracking only): a followed
+state of a launched thread that has left the startup phase is at no site of the startup
+phase. -/
+def Later (P : Params) (L : Launch) (X : Execution) : Prop :=
+  ∀ g k s, g < L.threads → Left P L X g k → Frame.stateAt (code L) X g k = some (some s) →
+    ∀ pos : Pos, s.site ≠ pos.site
+
+/-- The thread left the startup phase at or before its event `k`, with the count of its warp
+collectives at the exit (`OutE`). -/
+def LeftE (P : Params) (L : Launch) (X : Execution) (g k : Nat) : Prop :=
+  ∃ j ≤ k, ∃ s0, Frame.stateAt (code L) X g j = some (some s0) ∧ OutE P X g j s0
+
+theorem LeftE.left {P : Params} {L : Launch} {X : Execution} {g k : Nat} (h : LeftE P L X g k) :
+    Left P L X g k :=
+  let ⟨j, hj, s0, h1, h2⟩ := h
+  ⟨j, hj, s0, h1, h2.1⟩
+
+theorem Left.mono {P : Params} {L : Launch} {X : Execution} {g j k : Nat} (h : Left P L X g j)
+    (hjk : j ≤ k) : Left P L X g k :=
+  let ⟨i, hi, s0, h1, h2⟩ := h
+  ⟨i, by omega, s0, h1, h2⟩
+
+/-- **The first exit from the startup phase.** -/
+def FirstOut (P : Params) (L : Launch) (X : Execution) (g j : Nat) : Prop :=
+  ∃ s0, Frame.stateAt (code L) X g j = some (some s0) ∧ Out P X g j s0 ∧
+    ∀ i < j, ∀ si, Frame.stateAt (code L) X g i = some (some si) → Inv P X g i si
+
+theorem FirstOut.left {P : Params} {L : Launch} {X : Execution} {g j : Nat}
+    (h : FirstOut P L X g j) : Left P L X g j :=
+  let ⟨s0, h1, h2, _⟩ := h
+  ⟨j, le_rfl, s0, h1, h2⟩
+
+/-- 1 at an election position: the elections of the event fired there. -/
+def elOf : Pos → Nat
+  | .elect _ => 1
+  | _ => 0
+
+/-- The instruction index of a position (`pos.site.pc`, as a table of numbers). -/
+def pcOf : Pos → Nat
+  | .elect j => [32, 52, 61, 93, 312].getD j.val 0
+  | .shfl j => [48, 55, 87].getD j.val 0
+  | .init j => [69, 72, 74, 76, 78, 80, 101, 104, 106, 108, 324].getD j.val 0
+  | .fence j => [81, 109, 325].getD j.val 0
+  | .bar j => [85, 110, 379].getD j.val 0
+  | .load j => [115, 116, 126, 131, 141, 150, 159, 168, 177, 186, 196, 215, 216, 226, 235, 245,
+      260, 264, 265, 276, 291].getD j.val 0
+  | .arrive => 327
+  | .copy j => 333 + 3 * j.val
+  | .wait => 384
+
+/-- The sequences the scan's loop of eight still has to scan, seen from a position. -/
+def loopOf (P : Params) (g : Nat) : Pos → (Nat → BitVec 64) → Nat
+  | .load j, w =>
+    match j.val with
+    | 0 | 1 | 2 => seqOf P g - seqOf P g % 8
+    | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 => seqOf P g - seqOf P g % 8 - (w 2097).toNat
+    | _ => 0
+  | .elect j, _ =>
+    match j.val with
+    | 4 => 0
+    | _ => seqOf P g - seqOf P g % 8
+  | .shfl _, _ => seqOf P g - seqOf P g % 8
+  | .init j, _ =>
+    match j.val with
+    | 10 => 0
+    | _ => seqOf P g - seqOf P g % 8
+  | .fence j, _ =>
+    match j.val with
+    | 2 => 0
+    | _ => seqOf P g - seqOf P g % 8
+  | .bar j, _ =>
+    match j.val with
+    | 2 => 0
+    | _ => seqOf P g - seqOf P g % 8
+  | .arrive, _ => 0
+  | .copy _, _ => 0
+  | .wait, _ => 0
+
+/-- **The counted events a thread at a position still makes in the phase, at most.** -/
+def leftP (P : Params) (g : Nat) (pos : Pos) (w : Nat → BitVec 64) : Nat :=
+  (400 - pcOf pos) + 100 * loopOf P g pos w
+
+/-- **A successor inside the phase**: the state `d'` is at a position with its invariant, and
+that position's ledger is the ledger of `pos` plus `δ`. -/
+def Succ (P : Params) (g : Nat) (pos : Pos) (w : Nat → BitVec 64) (δ : Led) (d' : D) :
+    Prop :=
+  ∃ pos', RefAt P g pos' d' ∧ led g pos' = led g pos + δ ∧
+    elects g pos' = elects g pos + elOf pos ∧ leftP P g pos' d'.w + 1 ≤ leftP P g pos w
+
+/-- **A load of the scan**: it reads entry `b + k` through the pointer register `ptr`, and the
+transition `aft` on that entry keeps the invariant. -/
+def LoadOK (P : Params) (g : Nat) (j : Fin 21) (ptr k : Nat) (w : Nat → BitVec 64)
+    (aft : BitVec 64 → D) : Prop :=
+  ∃ b, w ptr = W (P.offsetsBase + 8 * b) ∧ b + k ≤ P.sequences ∧
+    Succ P g (.load j) w ⟨0, 0, 0, 0, 0, 0⟩ (aft (W (cu P (b + k))))
 
 end
 

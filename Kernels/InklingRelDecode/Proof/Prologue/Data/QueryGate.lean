@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Data.QueryCarry
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.PreloadGate
 public import Lemmas.Flow.DataAdvanceF
 
-@[expose] public section
+public section
 
 /-! # The barrier before the preload loop: the data step
 

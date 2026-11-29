@@ -1,9 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ProgressFacts
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+import Kernels.Fp16Gemm8192.Proof.Thread.ProgressFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaCommits
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaEvents
 
-@[expose] public section
+public section
 
 /-! # The accumulator commits' targets
 
@@ -20,7 +25,6 @@ noncomputable section
 
 set_option maxRecDepth 100000
 
-set_option maxHeartbeats 4000000 in
 /-- An accumulator commit of an MMA thread `g` of a leader CTA, to the accumulator-full barrier of
 buffer `j`, targets that barrier in CTA `g / L.block + r` at rank `r < 2`. -/
 theorem acc_commit_ranks_fact {P : Params} {L : Launch} {mem0 : Mem0} {g k : Nat} {X : Execution}

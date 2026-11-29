@@ -2,12 +2,19 @@
 -- domain: complete
 module
 
-public import Kernels.InklingRelDecode.Proof.Top.Assembly
-public import Kernels.InklingRelDecode.Proof.Top.Safety
-public import Kernels.InklingRelDecode.Proof.Top.Bound
+public import Kernels.InklingRelDecode.Assumptions
+public import Kernels.InklingRelDecode.Spec
+public import Lemmas.Kernel.Goals
+import Kernels.InklingRelDecode.Proof.Top.Assembly
+import Kernels.InklingRelDecode.Proof.Top.Safety
+import Kernels.InklingRelDecode.Proof.Top.Bound
 import Kernels.InklingRelDecode.Proof.Top.Result.Entry
+import Kernels.InklingRelDecode.Proof.Top.Result.Output
+import Kernels.InklingRelDecode.Proof.Top.Result.Lse
+import Kernels.InklingRelDecode.Proof.Top.Result.Frame
+import Kernels.InklingRelDecode.Proof.Top.Followed
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Top
 open PTX

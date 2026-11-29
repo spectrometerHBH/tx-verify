@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Common.Where
 import Kernels.InklingRelDecode.Proof.Common.FollowControl
 import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The collectives a data lane has made
 

@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.KV.Ready
 public import Kernels.InklingRelDecode.Proof.Common.Time
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX PTX.Flow PTX.Sched MbarRow
 

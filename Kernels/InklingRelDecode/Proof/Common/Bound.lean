@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.DataRank
 public import Kernels.InklingRelDecode.Proof.Common.WorkerRank
-public import Kernels.InklingRelDecode.Proof.Startup.Measure
+public import Kernels.InklingRelDecode.Proof.Startup.Shape
 import Lemmas.Flow.GlueStep
 
 @[expose] public section

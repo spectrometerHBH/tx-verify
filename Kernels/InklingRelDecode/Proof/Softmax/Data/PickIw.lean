@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.MaskConst
 
-@[expose] public section
+public section
 
 /-! # The two predicates that choose the path of the first window
 

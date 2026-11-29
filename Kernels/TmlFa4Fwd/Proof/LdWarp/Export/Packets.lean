@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Facts.CpCount
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.Mem
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The packet of a row copy is one of the tile's -/
 

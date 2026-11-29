@@ -3,8 +3,8 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Iface.LateValues
-import Kernels.InklingRelDecode.Proof.Lib.WinKeep
-import Kernels.InklingRelDecode.Proof.Lib.LanePre
+import Kernels.InklingRelDecode.Proof.Lib.WinEvent
+import Kernels.InklingRelDecode.Proof.Lib.LaneField
 import Kernels.InklingRelDecode.Proof.Softmax.Data.EpiKinds
 import Kernels.InklingRelDecode.Proof.Softmax.Export.EpiChain
 import Kernels.InklingRelDecode.Flow.Sites.Part000

@@ -27,8 +27,6 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption PTX.Kernels.TmlFa4Fwd
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
-
 /-- The start kinds of run 0: the scaled-product run's end kinds. -/
 def bK0 : List (Nat × Kd) :=
   kList ((Gen.expoBB0_facts0 fun _ => .pred false).map Prod.fst) (kOf eB5)

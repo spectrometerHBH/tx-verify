@@ -2,11 +2,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Roles
-import Kernels.InklingRelDecode.Proof.Dispatch.InvNext
+import Kernels.InklingRelDecode.Proof.Dispatch.Meta
 import Kernels.InklingRelDecode.Proof.Loader.InvNext
 import Kernels.InklingRelDecode.Proof.Mma.InvNext
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow
 

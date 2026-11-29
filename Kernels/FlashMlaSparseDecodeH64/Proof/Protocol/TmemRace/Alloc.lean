@@ -2,6 +2,7 @@
 -- domain: consistent
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Mbar
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
 public import Lemmas.Tmem.AccessCp
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar0
@@ -10,7 +11,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Tmem
 import Lemmas.Protocol.CountNth
 import Lemmas.Protocol.NamedBarMember
 
-@[expose] public section
+public section
 
 /-! # Every Tensor Memory access follows lane 0 of warp 0's allocation (`LifeCp.alloc_before`)
 

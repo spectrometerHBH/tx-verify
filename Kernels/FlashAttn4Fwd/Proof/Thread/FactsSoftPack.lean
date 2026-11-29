@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftTc
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftF16
 public import Kernels.FlashAttn4Fwd.Proof.Interface.TcMmaThread
 
-@[expose] public section
+public section
 
 /-! # The softmax probability stores write packed half-precision pairs
 

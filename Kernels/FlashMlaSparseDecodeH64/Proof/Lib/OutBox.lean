@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Data.TensorMaps
 public import Core.Async.Tensor.TensorCopy
 
-@[expose] public section
+public section
 
 /-! # The shared source bytes of an output tile store
 

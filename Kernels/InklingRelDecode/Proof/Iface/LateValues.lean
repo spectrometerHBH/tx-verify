@@ -1,5 +1,4 @@
 -- SPDX-License-Identifier: Apache-2.0
--- iface: LateValues producer=W status=proved domain=consistent
 module
 
 public import Kernels.InklingRelDecode.Spec
@@ -7,6 +6,8 @@ public import Kernels.InklingRelDecode.Assumptions
 public import Lemmas.Flow.FmaTotal
 public import Lemmas.Flow.TypedHalfG
 public import Lemmas.Flow.Regs
+public import Kernels.InklingRelDecode.Gen.TypedLateQt
+public import Lemmas.Flow.TypedG
 
 @[expose] public section
 
@@ -125,3 +126,75 @@ patterns). Producer: the value lane (`Vals.ld`/`Vals.cur`, `bias_half`). -/
     ∃ v, rebuild 3 bs = .ok v ∧ TyG.Dat32 v
 
 end PTX.Kernels.InklingRelDecode.Proof.Iface
+end
+
+@[expose] public section
+
+namespace PTX.Kernels.InklingRelDecode.Proof.Iface
+open PTX
+
+def BaseRead (L : Launch) (X : Execution) : Prop :=
+  ∀ {g k a bs}, X.get (g, k) = some ⟨13, .rd a bs⟩ →
+    a.loc = ⟨.shared, g / L.block, L.sharedBase⟩ → a.size = 4 →
+    bs = (PTX.Proof.b32 0).toBytes.map some
+
+end PTX.Kernels.InklingRelDecode.Proof.Iface
+end
+
+@[expose] public section
+
+/-! # The words of the softmax's probability store
+
+Values the value chain proves (exact values of the probabilities): an infinite or NaN
+operand does not fault a floating instruction, so the store's words are numbers only through
+the finiteness of the whole chain from the loaded scores. -/
+
+namespace PTX.Kernels.InklingRelDecode.Proof.Iface
+open PTX
+
+/-- **The probability store (pc 1009) writes pairs of bf16 numbers.** -/
+def PWords (X : Execution) : Prop :=
+  ∀ {t sk a vals sh}, X.get (t, sk) = some ⟨1009, .tc (.st a vals sh)⟩ →
+    ∀ v ∈ vals, ∃ x y : ℝ, v = .pair (.float .bf16 x) (.float .bf16 y)
+
+end PTX.Kernels.InklingRelDecode.Proof.Iface
+end
+
+@[expose] public section
+
+/-! # The words of the softmax's rescale store
+
+Values the value chain proves (exact values of the rescaled accumulator): an infinite or NaN
+operand does not fault a floating instruction, so the store's words are numbers only through
+the finiteness of the whole chain from the loaded scores. -/
+
+namespace PTX.Kernels.InklingRelDecode.Proof.Iface
+open PTX
+
+/-- **The rescale store (pc 2328) writes f32 numbers**: every word reads as a real number. -/
+def RescaleWords (X : Execution) : Prop :=
+  ∀ {t sk a vals sh}, X.get (t, sk) = some ⟨2328, .tc (.st a vals sh)⟩ →
+    ∀ v ∈ vals, ∃ r : ℝ, valFloat .f32 v = .ok r
+
+end PTX.Kernels.InklingRelDecode.Proof.Iface
+end
+
+@[expose] public section
+
+/-! # The reciprocal of the epilogue
+
+The epilogue's windows take the step of `rcp.approx.ftz.f32` at pc 2602 as a fact: on a typed
+state that satisfies the lane's fact it does not fault and writes a datum
+(`Top.rcpStep_of`, from the value fact that the operand is not a zero). -/
+
+namespace PTX.Kernels.InklingRelDecode.Proof.Iface
+open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Kernels.InklingRelDecode.Gen.TypedLateQt
+
+/-- **The reciprocal at 2602** does not fault, and writes a datum (the value chain's fact `R`). -/
+def RcpStep (L : Launch) (g : Nat) (R : TState → Prop) : Prop :=
+  ∀ op, kernel.code[2602]? = some ⟨none, op⟩ → ∀ t : TState, t.pc = 2602 →
+    TypedF (lateQt 2602) t → R t →
+    ∃ x, execLocalA Assumptions.all L g t op = .ok (PTX.next (setReg t 1761 x)) ∧ Dat32 x
+
+end PTX.Kernels.InklingRelDecode.Proof.Iface
+end

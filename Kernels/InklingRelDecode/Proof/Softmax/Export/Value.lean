@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.Start
 import Kernels.InklingRelDecode.Proof.Softmax.GenRules
 import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Seq
 
-@[expose] public section
+public section
 
 /-! # The softmax's value machine, for the glue above the roles
 

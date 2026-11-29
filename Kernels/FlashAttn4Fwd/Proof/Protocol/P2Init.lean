@@ -1,10 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.InitFirst
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Cluster
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Init
+public import Kernels.FlashAttn4Fwd.Proof.Interface.P2
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
+public import Kernels.FlashAttn4Fwd.Spec
+import Kernels.FlashAttn4Fwd.Proof.Protocol.InitFirst
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.P2Obj
+public import Lemmas.Kernel.Goals
 
-@[expose] public section
+public section
 
 /-! # The second P-ready objects are initialized first
 

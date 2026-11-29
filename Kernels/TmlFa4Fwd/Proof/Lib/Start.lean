@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Common.Frame
 public import Kernels.TmlFa4Fwd.Proof.Startup.Shape
 
-@[expose] public section
+public section
 
 /-! # What the startup fires
 

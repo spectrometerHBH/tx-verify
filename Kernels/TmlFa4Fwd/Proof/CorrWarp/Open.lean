@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.Top.Table
 import Kernels.TmlFa4Fwd.Proof.Common.Open
 import Kernels.TmlFa4Fwd.Proof.Common.View
 
-@[expose] public section
+public section
 
 /-! # An event of the correction warps and the followed state it is fired from
 

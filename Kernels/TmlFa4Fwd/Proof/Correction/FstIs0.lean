@@ -50,7 +50,6 @@ theorem fstIs_of (hp : Pre p L m) {st : Fin 2} {k : Fin 8} {s q : Nat} {off : In
 set_option hygiene false in
 /-- The final store at stage `st`, chunk `j`, half `hh`. -/
 macro "fst_is " n:ident st:num j:num hh:num k:num q:num : command => `(
-set_option maxHeartbeats 4000000 in
 theorem $n (hp : Pre p L m) {d : Control.D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (h : (Control.code p L g).AtD d t)
     (hc : kernel.code[(Control.code p L g).pc d]? = some ins)

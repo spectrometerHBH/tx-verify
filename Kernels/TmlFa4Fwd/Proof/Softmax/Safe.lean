@@ -117,7 +117,6 @@ macro "safe_lds" : tactic => `(tactic| (
   simp (disch := decide) only [lo_bAddr ‹Pre _ _ _›, lo_bAddr0 ‹Pre _ _ _›]
   decide))
 
-set_option maxHeartbeats 4000000
 variable (hp : Pre p L m)
 include hp
 set_option linter.unusedSectionVars false

@@ -30,7 +30,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Arrive
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Ops
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Every MMA is done before the deallocation (`Tmem.Access.MmaDoneDealloc`)
 
@@ -58,7 +58,6 @@ variable (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
   (hFw : Follow p L X)
 include hp hX hFw
 
-set_option maxHeartbeats 8000000 in
 /-- **A lane of warps 0 to 11 of a deallocating CTA arrives at barrier 2's second rendezvous,
 and its events before that arrival precede the deallocation.** -/
 theorem dealloc_arrival {z j pc : Nat} {grp : CtaGroup} {dst : Option Loc} {da nn : Nat}
@@ -100,7 +99,6 @@ theorem acq144_barEnd (l : Bool) (r : Nat) :
   obtain ⟨h1, h2⟩ := h l
   simp only [Correction.passed, h1, h2, Nat.mul_zero, Nat.add_zero]
 
-set_option maxHeartbeats 8000000 in
 /-- **A correction lane's second barrier-2 arrival in a CTA with a tile follows its successful
 poll of the final O barrier of stage 0.** -/
 theorem corr_arrival_poll {h i pci : Nat} {mi : BarMode}
@@ -177,7 +175,6 @@ theorem corr_arrival_poll {h i pci : Nat} {mi : BarMode}
     all_goals simp_all [Proof.cls, Correction.cls]
   all_goals simp [CorrWarp.Ref] at hR
 
-set_option maxHeartbeats 8000000 in
 /-- **The observer of an MMA**: a correction lane's poll of its CTA's final commit, before a
 deallocation of its CTA. -/
 theorem mma_observer {i d : EvId} {pc a n : Nat} {grp : CtaGroup} {dst : Option Loc}

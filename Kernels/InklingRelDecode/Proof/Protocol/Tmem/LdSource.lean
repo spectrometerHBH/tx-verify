@@ -3,14 +3,14 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdCand
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.Live
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.Wrote
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.Live
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.Wrote
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdstBefore
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.DataStatic
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Lemmas.Tcgen05.TmemLatestSource
 
-@[expose] public section
+public section
 
 /-! # A load register has a source with a value
 

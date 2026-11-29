@@ -7,7 +7,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrRstSite
 public import Lemmas.Flow.TmplOkVec
 public import Lemmas.Flow.TmplOkOff
 
-@[expose] public section
+public section
 
 /-! # The correction sites are not undefined behaviour
 

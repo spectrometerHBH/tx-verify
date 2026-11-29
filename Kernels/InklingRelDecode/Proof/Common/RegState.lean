@@ -12,6 +12,7 @@ import Kernels.InklingRelDecode.Proof.Common.RequestCount
 import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 import Lemmas.Step.CtaBarNamed
 public import Kernels.InklingRelDecode.Proof.Lib.Slots
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof

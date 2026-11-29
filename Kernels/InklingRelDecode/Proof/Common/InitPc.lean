@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Table
 import Kernels.InklingRelDecode.Proof.Common.Time
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Proof
 

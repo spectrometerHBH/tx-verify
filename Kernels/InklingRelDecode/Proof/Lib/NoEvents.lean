@@ -1,18 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Iface.Regions
+public import Kernels.InklingRelDecode.Spec
 public import Kernels.InklingRelDecode.Assumptions
-public import Lemmas.Flow.NotBulk
-public import Lemmas.Flow.NotAsyncArrive
-public import Lemmas.Flow.NotRmw
-public import Lemmas.Flow.NotClc
-public import Lemmas.Flow.NotBulkPrefetch
-public import Lemmas.Flow.NotTensorPrefetch
-public import Lemmas.Flow.NotNc
-public import Lemmas.Execution.NoTcCp
+import Lemmas.Flow.NotBulk
+import Lemmas.Flow.NotAsyncArrive
+import Lemmas.Flow.NotClc
+import Lemmas.Flow.NotBulkPrefetch
+import Lemmas.Flow.NotTensorPrefetch
+import Lemmas.Flow.NotNc
+import Lemmas.Execution.NoTcCp
+import Lemmas.V5.Cert.StaticSafe
 
-@[expose] public section
+public section
 
 /-! Event kinds excluded by the kernel code or its assumptions. -/
 
@@ -24,27 +24,27 @@ noncomputable section
 
 variable {L : Launch} {mem0 : Mem0} {X : Execution}
 
-theorem kernel_noBulk : kernel.code.all (fun ins => !bulkOp ins.op) = true := by
+private theorem kernel_noBulk : kernel.code.all (fun ins => !bulkOp ins.op) = true := by
   decide +kernel
 
-theorem kernel_noClc : kernel.code.all (fun ins => !clcOp ins.op) = true := by
+private theorem kernel_noClc : kernel.code.all (fun ins => !clcOp ins.op) = true := by
   decide +kernel
 
-theorem kernel_noTensorStore : kernel.code.all (fun ins => !tensorStoreOp ins.op) = true := by
+private theorem kernel_noTensorStore :
+    kernel.code.all (fun ins => !tensorStoreOp ins.op) = true := by
   decide +kernel
 
-theorem kernel_noInval : kernel.code.all (fun ins => !invalOp ins.op) = true := by
+private theorem kernel_noInval : kernel.code.all (fun ins => !invalOp ins.op) = true := by
   decide +kernel
 
-theorem kernel_noAsyncArrive : kernel.code.all (fun ins => !asyncArriveOp ins.op) = true := by
+private theorem kernel_noAsyncArrive :
+    kernel.code.all (fun ins => !asyncArriveOp ins.op) = true := by
   decide +kernel
 
 /-- **The kernel has no `mbarrier.inval`.** -/
 theorem no_inval (hX : Consistent L kernel Assumptions.all mem0 X) :
     ∀ {i : EvId} {pc : Nat} {m : Loc}, X.get i ≠ some ⟨pc, .mbInval m⟩ :=
-  fun he => no_kind_of_code hX invalOp (fun k => ∃ m, k = .mbInval m)
-    (fun _ ⟨_, h⟩ => by cases h) (fun hf ⟨_, hk⟩ => fires_mbInval_op hf hk)
-    kernel_noInval he ⟨_, rfl⟩
+  fun he => PTX.V5.Cert.noMbarInval_of_scan hX kernel_noInval ⟨_, he⟩
 
 /-- **The kernel has no `cp.async.mbarrier.arrive`.** -/
 theorem no_asyncArrive (hX : Consistent L kernel Assumptions.all mem0 X) :
@@ -56,9 +56,7 @@ theorem no_asyncArrive (hX : Consistent L kernel Assumptions.all mem0 X) :
 /-- **The kernel has no bulk copy.** -/
 theorem no_copy (hX : Consistent L kernel Assumptions.all mem0 X) :
     ∀ {i : EvId} {pc : Nat} {s : AsyncCopy.Spec}, X.get i ≠ some ⟨pc, .copy s⟩ :=
-  fun he => no_kind_of_code hX bulkOp (fun k => ∃ s, k = .copy s)
-    (fun _ ⟨_, h⟩ => by cases h) (fun hf ⟨_, hk⟩ => fires_bulk_op hf hk)
-    kernel_noBulk he ⟨_, rfl⟩
+  fun he => PTX.V5.Cert.noCopy_of_scan hX kernel_noBulk ⟨_, he⟩
 
 /-- **The kernel has no cancellation request.** -/
 theorem no_clc (hX : Consistent L kernel Assumptions.all mem0 X) :
@@ -77,7 +75,8 @@ theorem no_tensorStore (hX : Consistent L kernel Assumptions.all mem0 X) :
     kernel_noTensorStore he ⟨_, _, rfl⟩
 
 
-theorem kernel_noBulkPrefetch : kernel.code.all (fun ins => !bulkPrefetchOp ins.op) = true := by
+private theorem kernel_noBulkPrefetch :
+    kernel.code.all (fun ins => !bulkPrefetchOp ins.op) = true := by
   decide +kernel
 
 /-- **The kernel has no bulk prefetch.** -/
@@ -87,16 +86,14 @@ theorem no_bulkPrefetch (hX : Consistent L kernel Assumptions.all mem0 X) :
     (fun _ ⟨_, h⟩ => by cases h) (fun hf ⟨_, hk⟩ => fires_bulkPrefetch_op hf hk)
     kernel_noBulkPrefetch he ⟨_, rfl⟩
 
-theorem kernel_noTensorPrefetch :
+private theorem kernel_noTensorPrefetch :
     kernel.code.all (fun ins => !tensorPrefetchOp ins.op) = true := by decide +kernel
 
 /-- **The kernel has no tensor prefetch.** -/
 theorem no_tensorPrefetch (hX : Consistent L kernel Assumptions.all mem0 X) :
     ∀ {i : EvId} {pc a : Nat} {s : TensorPrefetch.Spec},
       X.get i ≠ some ⟨pc, .tensorPrefetch a s⟩ :=
-  fun he => no_kind_of_code hX tensorPrefetchOp (fun k => ∃ a s, k = .tensorPrefetch a s)
-    (fun _ ⟨_, _, h⟩ => by cases h) (fun hf ⟨_, _, hk⟩ => fires_tensorPrefetch_op hf hk)
-    kernel_noTensorPrefetch he ⟨_, _, rfl⟩
+  fun he => PTX.V5.Cert.noTensorPrefetch_of_scan hX kernel_noTensorPrefetch ⟨_, he⟩
 
 /-- **The kernel has no non-coherent load**: no assumption of the kernel allows one at any
 position (`Assumption.ncLoads`). -/
@@ -108,7 +105,7 @@ theorem no_nc (hX : Consistent L kernel Assumptions.all mem0 X) :
   · cases hf
   · exact fires_not_nc (by rw [htpc]; rfl) hfire rfl
 
-theorem kernel_noTcCp : kernel.NoTcCp = true := by decide +kernel
+private theorem kernel_noTcCp : kernel.NoTcCp = true := by decide +kernel
 
 /-- **The kernel issues no `tcgen05.cp`.** -/
 theorem no_cp (hX : Consistent L kernel Assumptions.all mem0 X) : ∀ i c, ¬ X.CpIssue i c :=

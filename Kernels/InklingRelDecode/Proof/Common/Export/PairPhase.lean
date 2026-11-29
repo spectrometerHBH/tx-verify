@@ -8,6 +8,7 @@ public import Lemmas.Flow.Regs
 public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
 import Kernels.InklingRelDecode.Proof.Common.WorkerCall
 import Kernels.InklingRelDecode.Proof.Common.Where
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Export
 open PTX PTX.Flow PTX.Proof PTX.Frame

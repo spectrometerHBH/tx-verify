@@ -1,9 +1,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.OFullHandoff
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.P2Obj
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReadyObj
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.ScoreSFullUnits
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReachPath
+public import Lemmas.Flow.NthEv
+public import Lemmas.Protocol.UnitItems
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReachContent
+public import Kernels.FlashAttn4Fwd.Spec
+public import Lemmas.Kernel.Goals
 
-@[expose] public section
+public section
 
 /-! # The reuse of the P-ready, S-full and O-full objects
 

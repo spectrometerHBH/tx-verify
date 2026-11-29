@@ -5,8 +5,9 @@ public import Kernels.InklingRelDecode.Proof.Common.EpiPrev
 public import Kernels.InklingRelDecode.Proof.Common.ReferenceInduction
 public import Kernels.InklingRelDecode.Proof.Softmax.BarrierCount
 import Lemmas.Flow.GlueStep
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame
 noncomputable section

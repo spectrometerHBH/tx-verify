@@ -4,10 +4,9 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Lemmas.Flow.PollRounds
-import Kernels.InklingRelDecode.Proof.Common.History
-import Kernels.InklingRelDecode.Proof.Common.Successor
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Mma
 import Kernels.InklingRelDecode.Proof.Mma.Commit
-public import Kernels.InklingRelDecode.Proof.Lib.MmaPcs
 
 /-! # The notification after the last PV step
 
@@ -31,21 +30,20 @@ public theorem pv_commit_next {Q L m X g k pc dst s acc mask ev} (hp : Pre Q L m
   subst h7
   have hg := Frame.lt_of_get hX he
   have nuk (f : Fault) : (⟨Lib.pvIssue 7,.tc (.mma dst s acc mask)⟩ : Event).kind ≠ .ub f := nofun
-  obtain ⟨w,x,r,⟨st,i,v⟩,n,hs,pcs⟩ := mma_state hp hX hf he nuk
+  obtain ⟨⟨st, i, v⟩, hs, pcs, -⟩ := Common.RoleView.mma_state_view hp hX hf he nuk
     (by change 2422 < Lib.pvIssue 7; decide) (by change Lib.pvIssue 7 < 2557; decide)
   obtain rfl := pv_seven st pcs.symm
-  obtain ⟨d',hd,keep⟩ := mma_successor hp hX hf hs he hn hu
+  obtain ⟨d', hd, keep⟩ := Common.RoleView.atMma_succ hp hX hf hs he hn hu
   simp only [Mma.next, Mma.issueNext] at hd
   obtain rfl := Option.some.inj (Option.some.inj hd)
   have hs' := keep (by simp)
-  obtain ⟨t,ins,o,hat,-,hc,ff⟩ := Frame.fired_siteU (fun g hg => thread_sound hp hg) hX hn hs' hu
-  have kind := commit_shape (regs := dispatchRegs Q L g w x) (w := w) hp hg .empty hat hc ff
-  have pc' := Frame.event_pcU (fun g hg => thread_sound hp hg) hX hn hs' hu
-  obtain ⟨epc,ek⟩ := ev
+  obtain ⟨pc', w, regs, t, ins, o, hat, hc, ff⟩ := Common.RoleView.atMma_fired hp hX hs' hn hu
+  have kind := commit_shape (regs := regs) (w := w) hp hg .empty hat hc ff
+  obtain ⟨epc, ek⟩ := ev
   change epc = 2546 at pc'
   change ek = _ at kind
   subst pc' kind
-  refine ⟨_,rfl,?_⟩
+  refine ⟨_, rfl, ?_⟩
   rw [List.take_add_one, show (X.tr g)[k]? = _ from he]
   simp [pollRound, okPollAt]
 

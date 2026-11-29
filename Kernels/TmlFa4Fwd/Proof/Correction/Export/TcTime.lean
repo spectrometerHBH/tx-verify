@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.Place
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.TcCount
 public import Kernels.TmlFa4Fwd.Proof.Correction.Order
 public import Kernels.TmlFa4Fwd.Proof.Progress.Time
@@ -22,7 +23,7 @@ import Lemmas.Kernel.Safety.Schedule
 import Lemmas.Kernel.Source.WarpColl
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The correction warps' warp-collective `tcgen05` events in the time table
 

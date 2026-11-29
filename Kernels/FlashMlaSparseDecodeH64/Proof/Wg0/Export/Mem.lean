@@ -4,13 +4,13 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Wg0
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Wg0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Lane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Addr
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.OutBox
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.OutBoxEq
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's memory accesses
 
@@ -24,7 +24,7 @@ The consumers' facts: `wg0_mem_region` (each shared access lies in `tokenValid`,
 `bytes`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.Flow RoleView
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 

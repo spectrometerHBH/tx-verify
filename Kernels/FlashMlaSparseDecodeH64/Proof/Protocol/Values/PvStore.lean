@@ -2,7 +2,13 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PexAsync
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Score.LagQk
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PExchange
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Order
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PexAsync
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Base
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PvVisible
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.PvFoot
@@ -19,7 +25,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Sync9
 import Lemmas.Order.ReadLast
 import Lemmas.Tcgen05.MmaOperandObservations
 
-@[expose] public section
+public section
 
 /-! # The lane's P store of the block a PV MMA reads
 

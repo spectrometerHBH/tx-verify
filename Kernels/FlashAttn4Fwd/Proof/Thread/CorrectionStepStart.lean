@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionStepBase
 
-@[expose] public section
+public section
 
 /-! # The correction warps' first steps
 
@@ -14,8 +14,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 /-- `setmaxnreg.dec 88`, then the start barrier. -/
 theorem step_setMaxReg {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
     {d : D} {t u : TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0)

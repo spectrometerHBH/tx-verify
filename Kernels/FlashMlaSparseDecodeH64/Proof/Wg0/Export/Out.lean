@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Wg0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.OutFence
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.OutFence
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 import Lemmas.Kernel.FrameEnd
 import Lemmas.Kernel.ElectSource
@@ -24,7 +24,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.PredArr
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticAsyncRef
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's output trace facts
 

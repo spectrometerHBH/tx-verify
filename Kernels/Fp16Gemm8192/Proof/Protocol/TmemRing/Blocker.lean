@@ -1,10 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Bounds
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Bounds
 public import Lemmas.Protocol.MbarRingBlocker
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Joint
 
-@[expose] public section
+public section
 
 /-! # Who blocks an MMA warp at its accumulator-empty wait
 

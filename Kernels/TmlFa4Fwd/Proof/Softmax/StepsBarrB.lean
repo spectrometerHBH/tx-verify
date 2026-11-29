@@ -10,7 +10,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # The bias round's barrier steps
 

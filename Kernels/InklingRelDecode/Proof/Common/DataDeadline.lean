@@ -8,7 +8,7 @@ import all Kernels.InklingRelDecode.Proof.Common.Time
 import all Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Lemmas.Flow.GlueStep
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame PTX.Sched
 

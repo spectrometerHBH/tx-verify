@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Machine
 
-@[expose] public section
+public section
 
 /-! # The correction warps' first state, for the startup's hand-off
 

@@ -18,7 +18,7 @@ import Lemmas.Tcgen05.MmaObservedReads
 import Lemmas.Flow.NthEv
 import Lemmas.Protocol.NotifyBlocker
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow AsyncCopy
 

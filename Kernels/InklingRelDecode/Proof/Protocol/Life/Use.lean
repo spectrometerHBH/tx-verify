@@ -3,19 +3,20 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Life.Def
-public import Kernels.InklingRelDecode.Proof.Protocol.Life.Own
+public import Kernels.InklingRelDecode.Proof.Common.Export.Mbar
+public import Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Protocol.Life.Own
 public import Lemmas.Kernel.Safety.Lifetime
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.AccessInfo
 import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Kernels.InklingRelDecode.Proof.Lib.ReadKinds
-import Kernels.InklingRelDecode.Proof.Lib.WriteKinds
 import Kernels.InklingRelDecode.Proof.Protocol.Alloc.Access
-public import Kernels.InklingRelDecode.Proof.Iface.BaseRead
+public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 import Lemmas.Cluster.Unit
 import Lemmas.Protocol.ObjectSource
 
-@[expose] public section
+public section
 
 /-! # Every use of a CTA's shared memory is of the issuer's CTA, and finished with the CTA
 

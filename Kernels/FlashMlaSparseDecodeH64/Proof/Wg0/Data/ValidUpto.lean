@@ -2,7 +2,7 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.LdStep
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.LdStep
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FollowW
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.ValidStep
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DataSound
@@ -14,7 +14,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.SuccRst
 import Lemmas.Flow.RoleStep
 import Lemmas.Kernel.FrameU
 
-@[expose] public section
+public section
 
 /-! # A lane's prefix is valid up to a live event
 

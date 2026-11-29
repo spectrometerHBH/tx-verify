@@ -2,6 +2,7 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Machine
+public import Kernels.TmlFa4Fwd.Proof.Epilogue.Machine
 import Std.Tactic.BVDecide.Normalize.Prop
 
 @[expose] public section

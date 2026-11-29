@@ -3,14 +3,16 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.CreditDef
-public import Kernels.InklingRelDecode.Proof.Protocol.P.Ahead
+public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
+public import Kernels.InklingRelDecode.Proof.Protocol.Shared.RescaleInduction
+import Kernels.InklingRelDecode.Proof.Protocol.P.Ahead
 import Kernels.InklingRelDecode.Proof.Mma.Export.ScoreCredit
 import Kernels.InklingRelDecode.Proof.Protocol.KV.Decl
 import Kernels.InklingRelDecode.Proof.Protocol.OFinal.Obj
-import Kernels.InklingRelDecode.Proof.Lib.IssueCount
+import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 import Lemmas.Protocol.NotifyBlocker
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.S
 open PTX PTX.Flow PTX.Sched PTX.MbarRing Scalar
 

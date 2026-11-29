@@ -5,7 +5,7 @@ public import Kernels.FlashKdaFwd.Proof.Progress.Wf
 public import Lemmas.Step.TensorDrainInOrder
 public import Lemmas.Kernel.Progress.Async
 
-@[expose] public section
+public section
 
 /-!
 # A maximal execution has completed every tensor load, under a same-trace premise

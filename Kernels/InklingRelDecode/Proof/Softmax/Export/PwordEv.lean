@@ -2,8 +2,10 @@
 -- domain: valid-rows
 module
 
-public import Kernels.InklingRelDecode.Proof.Softmax.Export.WordsEv
-public import Kernels.InklingRelDecode.Proof.Lib.LaneFold
+public import Kernels.InklingRelDecode.Proof.Common.Follow
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
+public import Kernels.InklingRelDecode.Proof.Lib.WinHalf
+import Kernels.InklingRelDecode.Proof.Softmax.Export.WordsEv
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.PwEx
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.WinState
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.EntGlue
@@ -11,8 +13,6 @@ import Kernels.InklingRelDecode.Proof.Common.SoftmaxEntry
 import Kernels.InklingRelDecode.Proof.Common.ValueThread
 import Kernels.InklingRelDecode.Proof.Common.ValueSound
 import Kernels.InklingRelDecode.Proof.Common.ValueFollow
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
-import Kernels.InklingRelDecode.Proof.Lib.Rows
 import Lemmas.Flow.TcStValsAny
 import Lemmas.Kernel.FrameU
 

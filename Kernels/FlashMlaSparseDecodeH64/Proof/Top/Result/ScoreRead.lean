@@ -2,21 +2,26 @@
 -- domain: valid-rows
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FinLen
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Closed
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Reads
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.QkPairSum
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.LoWords
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.ScoreWord
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.QkPairSum
+import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.LoWords
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.QueryTile
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.ResultFloat
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.Base
+import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.ScoreWord
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PExchange
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MaskRead
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PeerPair
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.OfPc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MiscA
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.SegEvent
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.SldArm
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.SldCol
 
-@[expose] public section
+public section
 
 /-! # The scores a lane read (valid rows)
 

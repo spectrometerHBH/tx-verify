@@ -12,7 +12,7 @@ import Kernels.InklingRelDecode.Flow.Code.Part019
 import Kernels.InklingRelDecode.Flow.Code.Part034
 import Kernels.InklingRelDecode.Flow.Code.Part035
 
-@[expose] public section
+public section
 
 /-! # The softmax is not lost on an event that is not undefined behaviour
 

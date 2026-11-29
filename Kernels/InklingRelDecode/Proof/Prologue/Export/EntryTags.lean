@@ -3,10 +3,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Iface.BaseRead
+public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 public import Lemmas.Flow.TypedG
 public import Lemmas.Flow.TauStar
-public import Kernels.InklingRelDecode.Proof.Iface.EntryEnv
+public import Kernels.InklingRelDecode.Proof.Iface.Contracts
 import Kernels.InklingRelDecode.Proof.Prologue.Export.NoUbWfG
 import Kernels.InklingRelDecode.Proof.Prologue.Export.NoUbWf
 import Kernels.InklingRelDecode.Proof.Prologue.Strict.OkNext
@@ -28,7 +28,7 @@ import Lemmas.Kernel.NoUbStrictQLane
 import Lemmas.Kernel.FrameU
 import Lemmas.Execution.EventFrameSource
 
-@[expose] public section
+public section
 
 /-! # The tags the softmax entry takes over from the prologue
 

@@ -3,6 +3,7 @@ module
 
 public import Kernels.RmsNorm.Proof.Thread.Machine
 public import Lemmas.Kernel.Frame
+public import Lemmas.Kernel.Goals
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 
 @[expose] public section

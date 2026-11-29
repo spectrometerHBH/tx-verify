@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.InitFirst
 import Lemmas.Protocol.NamedBarSources
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Alloc
 open PTX
 

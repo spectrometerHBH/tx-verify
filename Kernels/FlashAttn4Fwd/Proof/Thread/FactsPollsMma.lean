@@ -3,12 +3,9 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsOn
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaBase
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.MmaRing
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.PReady
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.P2
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Handshake
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 
-@[expose] public section
+public section
 
 /-! # The MMA lane's polls
 

@@ -1,9 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.UbLoader
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.UbLoader
+import Kernels.Fp16Gemm8192.Proof.Thread.Warp
 
-@[expose] public section
+public section
 
 /-! # The prologue's sites are not undefined behaviour
 
@@ -25,7 +29,6 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {t : TState}
 
 namespace Prologue
 
-set_option maxHeartbeats 8000000 in
 /-- **No site of the prologue has an undefined-behaviour template.** -/
 theorem tmpl_ok (hpre : Pre P L mem0) {d : D} {ins : Instr}
     (hat : (code L g).AtD (.inl d) t) (hc : kernel.code[d.site.pc]? = some ins) (f : Fault) :

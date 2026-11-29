@@ -2,9 +2,12 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Contract
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Arith
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Final
 public import Kernels.FlashKdaFwd.Proof.Values.Ends.Contract
 
-@[expose] public section
+public section
 
 /-! # Epilogue phase: its share of the value layer's contract for the final state
 

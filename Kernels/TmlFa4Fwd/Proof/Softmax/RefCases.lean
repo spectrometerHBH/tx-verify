@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.RefSuccP
 import Kernels.TmlFa4Fwd.Proof.Softmax.RefSuccScan
 import Kernels.TmlFa4Fwd.Proof.Softmax.RefSuccStart
 
-@[expose] public section
+public section
 
 /-! # The successors of the softmax machine's states
 

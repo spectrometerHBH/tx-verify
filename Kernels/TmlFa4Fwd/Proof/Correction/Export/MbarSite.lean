@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.MbarSite
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The correction warps' sites that name an mbarrier -/
 
@@ -24,7 +24,6 @@ set_option linter.unreachableTactic false
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
-set_option maxHeartbeats 8000000 in
 /-- `corr_mbar` with the offsets of the sites that have a barrier. -/
 theorem corr_mbar2 {d : Correction.D} {e : Event} {l : Loc} (hev : Correction.Ev p L g d e)
     (hm : MbarOf e l) :
@@ -47,7 +46,6 @@ theorem corr_mbar2 {d : Correction.D} {e : Event} {l : Loc} (hev : Correction.Ev
   all_goals (try (rename_i a; fin_cases a))
   all_goals simp_all [Correction.rdOrUb, Correction.arrOff, Correction.pollOff]
 
-set_option maxHeartbeats 8000000 in
 /-- A correction lane's poll is at a poll site, with the site's parity. -/
 theorem corr_poll_par {d : Correction.D} {e : Event} {l : Loc} {par : Nat} {ok acq : Bool}
     {sc : MbarScope} (hev : Correction.Ev p L g d e) (hk : e.kind = .wait l par ok acq sc) :
@@ -75,7 +73,6 @@ theorem corr_poll_par {d : Correction.D} {e : Event} {l : Loc} {par : Nat} {ok a
   all_goals shape_destruct hev
   all_goals simp_all [Correction.rdOrUb]
 
-set_option maxHeartbeats 8000000 in
 /-- The named-barrier event of a correction lane, by its site. -/
 theorem corr_bar_site {d : Correction.D} {pc id : Nat} {cnt : Option Nat} {mode : BarMode}
     (hev : Correction.Ev p L g d ⟨pc, .bar id cnt mode⟩) :

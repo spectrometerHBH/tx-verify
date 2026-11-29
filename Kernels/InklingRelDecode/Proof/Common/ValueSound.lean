@@ -11,7 +11,7 @@ import Lemmas.Flow.CountedU
 import Kernels.InklingRelDecode.Proof.Common.DataSound
 import Kernels.InklingRelDecode.Proof.Common.WorkerSound
 
-@[expose] public section
+public section
 
 /-! # The value thread machine is sound and followed
 

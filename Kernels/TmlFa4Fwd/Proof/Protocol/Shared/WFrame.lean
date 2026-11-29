@@ -143,7 +143,6 @@ theorem start_wr {s : Startup.D} {e : Event} (hev : Startup.Ev L g s e)
     | bar => simp [Startup.Ev] at hev
     | enter r => simp [exit] at hx
 
-set_option maxHeartbeats 4000000 in
 /-- The MMA warp's role writes no memory. -/
 theorem mma_wr {d : Mma.D} {e : Event} (hev : Mma.Ev p L g d e) (hw : WrKind e) : False := by
   obtain ⟨site, v⟩ := d
@@ -155,7 +154,6 @@ theorem mma_wr {d : Mma.D} {e : Event} (hev : Mma.Ev p L g d e) (hw : WrKind e) 
   all_goals obtain ⟨pc, h⟩ := wrKind_cases hw
   all_goals rcases h with ⟨a, bs, rfl⟩ | ⟨a, o, n, rfl⟩ | ⟨s, rfl⟩ <;> simp_all
 
-set_option maxHeartbeats 4000000 in
 /-- The correction warps write memory only at their final and LSE stores. -/
 theorem corr_wr {d : Correction.D} {e : Event} (hev : Correction.Ev p L g d e) (hw : WrKind e) :
     (∃ st j hh, d.site = .fst st j hh) ∨ ∃ hh, d.site = .lse hh := by
@@ -171,7 +169,6 @@ theorem corr_wr {d : Correction.D} {e : Event} (hev : Correction.Ev p L g d e) (
   all_goals rcases h with ⟨a, bs, rfl⟩ | ⟨a, o, n, rfl⟩ | ⟨s, rfl⟩ <;>
     simp_all [Correction.rdOrUb]
 
-set_option maxHeartbeats 4000000 in
 /-- The softmax warps write memory only at their statistics stores. -/
 theorem soft_wr {d : Softmax.D} {e : Event} (hev : Softmax.Ev p L g d e) (hw : WrKind e) :
     (∃ pl, d.site = .stat pl) ∨ ∃ k, d.site = .fin k := by
@@ -187,7 +184,6 @@ theorem soft_wr {d : Softmax.D} {e : Event} (hev : Softmax.Ev p L g d e) (hw : W
   all_goals rcases h with ⟨a, bs, rfl⟩ | ⟨a, o, n, rfl⟩ | ⟨s, rfl⟩ <;>
     (try split at hev) <;> simp_all [Softmax.rdOrUb, Softmax.tcLdOrUb]
 
-set_option maxHeartbeats 4000000 in
 /-- The loader warps write shared memory only by their row copies. -/
 theorem ld_wr {w : Nat} {d : Loader.D} {e : Event} (hev : Loader.Ev p L g w d e) (hw : WrKind e)
     {dst : Acc} (hwo : WriteOf e dst) (hsh : dst.loc.space = .shared) :
@@ -230,7 +226,6 @@ theorem ld_wr {w : Nat} {d : Loader.D} {e : Event} (hev : Loader.Ev p L g w d e)
       | exact epi_wr hev hw
       | simp_all
 
-set_option maxHeartbeats 8000000 in
 /-- **A thread write or linear copy that lands in shared memory below `sb + 316` is the MMA warp's
 allocation store**: it is fired from the allocation prefix's address-store state. -/
 theorem wr_low (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) {k : Nat}

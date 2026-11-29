@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Addr
 public import Lemmas.Flow.StepsQFT
 import Kernels.InklingRelDecode.Flow.Code.Part044
 
-@[expose] public section
+public section
 
 /-! # The strict step of the tensor memory load of the accumulator row -/
 

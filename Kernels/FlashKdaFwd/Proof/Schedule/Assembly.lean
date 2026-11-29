@@ -1,12 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Schedule.Free
-public import Kernels.FlashKdaFwd.Proof.Schedule.Poll
-public import Kernels.FlashKdaFwd.Proof.Progress.Guard
+public import Kernels.FlashKdaFwd.Proof.Schedule.Contract
+public import Kernels.FlashKdaFwd.Proof.Protocol.Export
 public import Kernels.FlashKdaFwd.Proof.Protocol.StoreCover
+public import Lemmas.Kernel.Goals
+import Kernels.FlashKdaFwd.Proof.Schedule.Free
+import Kernels.FlashKdaFwd.Proof.Schedule.Poll
+import Kernels.FlashKdaFwd.Proof.Progress.Guard
 
-@[expose] public section
+public section
 
 /-!
 # Progress of the FlashKDA kernel from the layers' contracts
@@ -60,7 +63,7 @@ theorem progress_of_ref (hpre : Pre P L mem0)
     (hs : SafeGoal kernel Assumptions.all L mem0) :
     ProgressGoal kernel Assumptions.all L mem0 :=
   have hsound : ∀ g < L.threads, (Thread.code L g).Sound := fun _ hg => Thread.sound hpre hg
-  progress_of2 (M := timed L I) (cls := cls) (key := wkey L) (pollEv := pollEv L) (G := barG)
+  progress_of (M := timed L I) (cls := cls) (key := wkey L) (pollEv := pollEv L) (G := barG)
     asmOk codeOk
     { sound := hsound
       tracked := fun X hX => (hR X hX).tracked

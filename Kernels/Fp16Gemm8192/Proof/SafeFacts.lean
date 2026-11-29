@@ -1,36 +1,44 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.MemoryFacts
-public import Kernels.Fp16Gemm8192.Proof.TensorFacts
-public import Kernels.Fp16Gemm8192.Proof.CommitFacts
-public import Kernels.Fp16Gemm8192.Proof.TmemAccessFacts
-public import Kernels.Fp16Gemm8192.Proof.TcInstrFacts
-public import Kernels.Fp16Gemm8192.Proof.TcLoadFacts
-public import Kernels.Fp16Gemm8192.Proof.Safety.Clc
-public import Kernels.Fp16Gemm8192.Proof.Safety.SyncBar
-public import Kernels.Fp16Gemm8192.Proof.Safety.SyncCluster
-public import Kernels.Fp16Gemm8192.Proof.Safety.Tma
-public import Kernels.Fp16Gemm8192.Proof.PollFacts
-public import Kernels.Fp16Gemm8192.Proof.Safety.TensorStore
-public import Kernels.Fp16Gemm8192.Proof.Safety.ThreadUb
-public import Kernels.Fp16Gemm8192.Proof.Safety.ThreadTc
-public import Kernels.Fp16Gemm8192.Proof.Safety.Resource
-public import Kernels.Fp16Gemm8192.Proof.Safety.ResourceTensor
-public import Kernels.Fp16Gemm8192.Proof.Safety.ResourceTmem
-public import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
-public import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
-public import Kernels.Fp16Gemm8192.Proof.Thread.WaitSpins
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemAlloc.BaseValue
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Requests
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Exit
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Joint
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Complete
-public import Kernels.Fp16Gemm8192.Proof.ClusterLaneFacts
-public import Lemmas.CtaBarrier.CtaBarrierFault
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Joint
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Spec
+public import Kernels.Fp16Gemm8192.Assumptions
+public import Lemmas.Kernel.Correct
+import Kernels.Fp16Gemm8192.Proof.MemoryFacts
+import Kernels.Fp16Gemm8192.Proof.TensorFacts
+import Kernels.Fp16Gemm8192.Proof.CommitFacts
+import Kernels.Fp16Gemm8192.Proof.TmemAccessFacts
+import Kernels.Fp16Gemm8192.Proof.TcInstrFacts
+import Kernels.Fp16Gemm8192.Proof.TcLoadFacts
+import Kernels.Fp16Gemm8192.Proof.Safety.Clc
+import Kernels.Fp16Gemm8192.Proof.Safety.SyncBar
+import Kernels.Fp16Gemm8192.Proof.Safety.SyncCluster
+import Kernels.Fp16Gemm8192.Proof.Safety.Tma
+import Kernels.Fp16Gemm8192.Proof.PollFacts
+import Kernels.Fp16Gemm8192.Proof.Safety.TensorStore
+import Kernels.Fp16Gemm8192.Proof.Safety.ThreadUb
+import Kernels.Fp16Gemm8192.Proof.Safety.ThreadTc
+import Kernels.Fp16Gemm8192.Proof.Safety.Resource
+import Kernels.Fp16Gemm8192.Proof.Safety.ResourceTmem
+import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
+import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
+import Kernels.Fp16Gemm8192.Proof.Thread.WaitSpins
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemAlloc.BaseValue
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Requests
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Exit
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Joint
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Faults
+import Kernels.Fp16Gemm8192.Proof.ClusterLaneFacts
+import Lemmas.CtaBarrier.CtaBarrierFault
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Joint
+import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+import Kernels.Fp16Gemm8192.Proof.Region.Accessors
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
+import Kernels.Fp16Gemm8192.Proof.Region.Window
 
-@[expose] public section
+public section
 
 /-! # `SafeGoal`
 

@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchRound
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Scratch
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Mem
 import Kernels.InklingRelDecode.Proof.Common.Export.BarZero
-import Kernels.InklingRelDecode.Proof.Lib.NoBarArrive
+import Kernels.InklingRelDecode.Proof.Lib.BarSync
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
 import Lemmas.Kernel.Safety.HandoffPhased
 

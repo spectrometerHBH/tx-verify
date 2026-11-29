@@ -3,11 +3,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Iface.BaseRead
+public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
-public import Kernels.InklingRelDecode.Proof.Lib.TcVec
-public import Kernels.InklingRelDecode.Proof.Lib.ShuffleRounds
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.Flow.PollRounds
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.RoundBar
 import Kernels.InklingRelDecode.Proof.Common.SoftFixed
@@ -16,7 +15,7 @@ import Kernels.InklingRelDecode.Proof.Common.ShuffleOrdinal
 import Kernels.InklingRelDecode.Proof.Common.BaseWord
 import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 import Kernels.InklingRelDecode.Proof.Common.TcCount
-import Kernels.InklingRelDecode.Proof.Epilogue.Tmem
+import Kernels.InklingRelDecode.Proof.Epilogue.Meta
 import Kernels.InklingRelDecode.Proof.Lib.AddBase
 import Lemmas.Flow.TcStAddr
 import Kernels.InklingRelDecode.Flow.Code.Part015
@@ -26,8 +25,9 @@ import Kernels.InklingRelDecode.Flow.Code.Part035
 import Kernels.InklingRelDecode.Flow.Code.Part036
 import Kernels.InklingRelDecode.Flow.Code.Part040
 import Kernels.InklingRelDecode.Flow.Code.Part044
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # What a collective `tcgen05` event shows, as the lanes of a warp must agree on it
 

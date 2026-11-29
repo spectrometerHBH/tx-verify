@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Flow.Code.Part021
 import Kernels.TmlFa4Fwd.Flow.Code.Part029
 import Lemmas.Flow.TmplOkSync
 
-@[expose] public section
+public section
 
 /-! # The loader warps' elections are no undefined behaviour
 
@@ -28,7 +28,6 @@ set_option maxRecDepth 100000
 
 variable {p : Params} {L : Launch} {g w : Nat} {ent : Nat → Value}
 
-set_option maxHeartbeats 4000000 in
 /-- **No election of a loader lane is undefined behaviour.** -/
 theorem elect_safe {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
     (hc : kernel.code[(code p L g w ent).pc d]? = some ins)

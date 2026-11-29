@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpSite
 import Lemmas.Kernel.FrameU
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof
 open PTX.Flow PTX.Proof
 set_option maxRecDepth 20000

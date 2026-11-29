@@ -4,8 +4,8 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
-public import Kernels.InklingRelDecode.Proof.Iface.CopyIndex
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
+public import Kernels.InklingRelDecode.Proof.Iface.Contracts
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.Flow.PollRounds
 public import Lemmas.Flow.NotTensor
 import Kernels.InklingRelDecode.Proof.Loader.Export.CopyCount

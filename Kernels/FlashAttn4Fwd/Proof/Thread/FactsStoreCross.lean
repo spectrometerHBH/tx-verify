@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStore
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsFire
 public import Lemmas.Flow.PollRounds
 
-@[expose] public section
+public section
 
 /-! # The store warp's parts of the cross-warp premises
 

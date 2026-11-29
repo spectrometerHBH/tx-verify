@@ -4,10 +4,11 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Mma.Shape
 public import Kernels.TmlFa4Fwd.Proof.Correction.Shape
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Shape
-public import Kernels.TmlFa4Fwd.Proof.Mma.Places
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Mma.Places
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
 public import Kernels.TmlFa4Fwd.Proof.Lib.OutputSlots
-public import Kernels.TmlFa4Fwd.Proof.Common.Sound
+import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.Loader.Ref
 public import Kernels.TmlFa4Fwd.Proof.Loader.Shape
@@ -79,14 +80,12 @@ macro "noclc_close" : tactic => `(tactic| (
   all_goals (try simp_all [Epilogue.isStore, Correction.rdOrUb, Softmax.rdOrUb,
     Softmax.tcLdOrUb])))
 
-set_option maxHeartbeats 4000000 in
 theorem epi_noclc {d : Epilogue.D} {pc : Nat} {sp : Clc.Spec} {tg : List Nat}
     (hev : Epilogue.Ev p L g d ⟨pc, .clcIssue sp tg⟩) : False := by
   obtain ⟨s, rest⟩ := d
   cases s <;> simp only [Epilogue.Ev] at hev
   noclc_close
 
-set_option maxHeartbeats 4000000 in
 theorem corr_noclc {d : Correction.D} {pc : Nat} {sp : Clc.Spec} {tg : List Nat}
     (hev : Correction.Ev p L g d ⟨pc, .clcIssue sp tg⟩) : False := by
   obtain ⟨s, v, k⟩ := d
@@ -94,7 +93,6 @@ theorem corr_noclc {d : Correction.D} {pc : Nat} {sp : Clc.Spec} {tg : List Nat}
   all_goals first | exact epi_noclc hev | skip
   noclc_close
 
-set_option maxHeartbeats 4000000 in
 theorem soft_noclc {d : Softmax.D} {pc : Nat} {sp : Clc.Spec} {tg : List Nat}
     (hev : Softmax.Ev p L g d ⟨pc, .clcIssue sp tg⟩) : False := by
   obtain ⟨s, v, k, acc⟩ := d
@@ -102,7 +100,6 @@ theorem soft_noclc {d : Softmax.D} {pc : Nat} {sp : Clc.Spec} {tg : List Nat}
   all_goals first | exact epi_noclc hev | skip
   noclc_close
 
-set_option maxHeartbeats 4000000 in
 theorem mma_noclc {d : Mma.D} {pc : Nat} {sp : Clc.Spec} {tg : List Nat}
     (hev : Mma.Ev p L g d ⟨pc, .clcIssue sp tg⟩) : False := by
   obtain ⟨s, rest⟩ := d
@@ -110,7 +107,6 @@ theorem mma_noclc {d : Mma.D} {pc : Nat} {sp : Clc.Spec} {tg : List Nat}
   all_goals first | exact epi_noclc hev | skip
   noclc_close
 
-set_option maxHeartbeats 4000000 in
 theorem ld_noclc {w : Nat} {d : Loader.D} {pc : Nat} {sp : Clc.Spec} {tg : List Nat}
     (hev : Loader.Ev p L g w d ⟨pc, .clcIssue sp tg⟩) : False := by
   obtain ⟨s, rest⟩ := d
@@ -118,7 +114,6 @@ theorem ld_noclc {w : Nat} {d : Loader.D} {pc : Nat} {sp : Clc.Spec} {tg : List 
   all_goals first | exact epi_noclc hev | skip
   noclc_close
 
-set_option maxHeartbeats 4000000 in
 /-- **No event is a CLC request.** -/
 theorem no_clc (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) :
@@ -170,7 +165,6 @@ theorem kv_init {o : Nat} (ho : KvOff o) :
   · exact ⟨5, rfl, rfl⟩
   · exact ⟨6, rfl, rfl⟩
 
-set_option maxHeartbeats 8000000 in
 /-- **A K/V full barrier is an object of no-increment arrive-ons** with count 64. -/
 theorem kvObj (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) {o : Nat} (ho : KvOff o)
@@ -221,7 +215,6 @@ theorem q_init {o : Nat} (ho : QOff o) : ∃ q : Fin 34, initOff q = o ∧ initC
   · exact ⟨0, rfl, rfl⟩
   · exact ⟨1, rfl, rfl⟩
 
-set_option maxHeartbeats 8000000 in
 /-- **A Q stage's full barrier is a one-CTA TMA unit object** of the CTA's loader lanes. -/
 theorem qObj (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) {o : Nat} (ho : QOff o)

@@ -1,9 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Reuse
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Records
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Reuse
+import Lemmas.Protocol.PairTmaRing.Order
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Items
 
-@[expose] public section
+public section
 
 /-! # The order of a tensor load and an MMA read of one slot
 

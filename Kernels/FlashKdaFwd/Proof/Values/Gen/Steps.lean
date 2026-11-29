@@ -3,10 +3,12 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Values.Induction
-public import Kernels.FlashKdaFwd.Proof.Values.Gen.Runs
-public import Kernels.FlashKdaFwd.Flow.Code
+import Kernels.FlashKdaFwd.Proof.Values.Gen.Runs
+import Kernels.FlashKdaFwd.Flow.Code
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P3
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.Traps
 
-@[expose] public section
+public section
 
 /-! # The steps of the value induction, ordinal by ordinal (generated)
 

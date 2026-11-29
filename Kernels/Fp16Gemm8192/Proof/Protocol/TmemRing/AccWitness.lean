@@ -1,10 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Blocker
-public import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.ClusterAll
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Blocker
+import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.ClusterAll
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 
-@[expose] public section
+public section
 
 /-! # The accumulator-empty witness of an MMA leader's failed poll
 

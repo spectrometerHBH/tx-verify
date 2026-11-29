@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Spec
 
-@[expose] public section
+public section
 
 /-!
 # Geometry and split arithmetic of the Inkling relative decode kernel

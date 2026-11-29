@@ -2,9 +2,29 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.W0Bot
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.W0Out
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.LseSum
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Wg0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.W0Slots
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Regions
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TraceHelpers
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxCarry
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.VoteAgree
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Reads
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Result.Run
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxPeer
+public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Mathlib.Order.Notation
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ValHelpers
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.W0Out
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.LseSum
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RoundsPos
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxSum
@@ -12,7 +32,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.BlockList
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.EpiFree
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FinLen
 
-@[expose] public section
+public section
 
 /-! # The words a lane stages are the reference's output
 

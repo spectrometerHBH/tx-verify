@@ -9,7 +9,7 @@ public import Kernels.InklingRelDecode.Proof.Common.Where
 public import Kernels.InklingRelDecode.Proof.Softmax.Soft.Step
 import Kernels.InklingRelDecode.Proof.Common.ValueSound
 import Kernels.InklingRelDecode.Proof.Common.SoftmaxEntry
-import Kernels.InklingRelDecode.Proof.Lib.ShuffleOperand
+import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Value
 import Kernels.InklingRelDecode.Proof.Softmax.Operand
 import Kernels.InklingRelDecode.Proof.Softmax.LateStep

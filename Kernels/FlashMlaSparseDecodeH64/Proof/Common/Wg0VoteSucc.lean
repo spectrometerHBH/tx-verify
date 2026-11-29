@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollW0Seg
 
-@[expose] public section
+public section
 
 /-! # The vote of warpgroup 0 is reached only from the row-maximum load
 

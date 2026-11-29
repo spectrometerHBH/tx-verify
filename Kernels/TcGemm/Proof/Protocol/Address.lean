@@ -1,10 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Protocol.Sync
-public import Kernels.TcGemm.Proof.Protocol.Memory
+public import Kernels.TcGemm.Proof.Protocol.Wit
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Protocol.Sync
+import Kernels.TcGemm.Proof.Protocol.Memory
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm`: the address of the allocation
 

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Proof.Ref.Store.Ends
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.ValuesEndsRef
 
-@[expose] public section
+public section
 
 /-! # What the Store phase owes the assembly of the value-ends contracts
 

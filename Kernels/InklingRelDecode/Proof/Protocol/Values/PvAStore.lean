@@ -3,8 +3,8 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.ASource
-public import Kernels.InklingRelDecode.Proof.Softmax.Export.StoreRank
-public import Kernels.InklingRelDecode.Proof.Iface.BaseRead
+import Kernels.InklingRelDecode.Proof.Softmax.Export.StoreRank
+public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Kernels.InklingRelDecode.Proof.Protocol.Values.ACellForm
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.DataStatic
@@ -16,6 +16,8 @@ import Kernels.InklingRelDecode.Proof.Protocol.Tmem.Handoff
 import Kernels.InklingRelDecode.Proof.Protocol.Values.QkStoreRound
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.StoreMma
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteStore
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.AccessInfo
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.BlockCounts
 import Kernels.InklingRelDecode.Proof.Common.UbPrefix
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
@@ -24,7 +26,7 @@ import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleChain
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 import Lemmas.Tcgen05.TcFence
 
-@[expose] public section
+public section
 
 /-! # The source of a PV MMA's A read is a probability store
 

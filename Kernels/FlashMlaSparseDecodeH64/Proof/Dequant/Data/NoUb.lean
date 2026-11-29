@@ -29,7 +29,7 @@ import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part054
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part055
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part056
 
-@[expose] public section
+public section
 
 /-! # The chunk stores fire no undefined behaviour, and the data machine's states with them
 

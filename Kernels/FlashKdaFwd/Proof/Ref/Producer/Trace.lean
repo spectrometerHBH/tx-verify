@@ -1,12 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Producer.LoadsA
-public import Kernels.FlashKdaFwd.Proof.Ref.Producer.LoadsB
-public import Kernels.FlashKdaFwd.Proof.Ref.Producer.LoadsC
-public import Kernels.FlashKdaFwd.Proof.Thread.Sound
+public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Shapes
+public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Ledger
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.Glue
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.LoadsA
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.LoadsB
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.LoadsC
+import Kernels.FlashKdaFwd.Proof.Thread.Sound
 
-@[expose] public section
+public section
 
 /-! # The reference invariant of the Producer phase along a thread of the load warp
 

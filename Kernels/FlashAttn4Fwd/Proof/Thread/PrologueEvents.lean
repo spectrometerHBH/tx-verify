@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.PrologueWarp0
 
-@[expose] public section
+public section
 
 /-! # The events of the prologue's sites
 

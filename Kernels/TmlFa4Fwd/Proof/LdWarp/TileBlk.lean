@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.LdWarp.TileInv
 public import Kernels.TmlFa4Fwd.Proof.LdWarp.TileNum
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The tile words of a block state in numbers (`blk_num`) -/
 

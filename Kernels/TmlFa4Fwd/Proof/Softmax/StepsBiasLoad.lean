@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBiasLoadFirst12To15
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBiasLoadFirst4To7
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBiasLoadFirst8To11
 
-@[expose] public section
+public section
 
 /-! # The last element of each first bias load -/
 
@@ -17,7 +17,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 40000000
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 

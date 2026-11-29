@@ -2,8 +2,10 @@
 -- domain: valid-rows
 module
 
-public import Kernels.InklingRelDecode.Proof.Softmax.Export.RecvHalf
-public import Kernels.InklingRelDecode.Proof.Lib.LaneFold
+public import Kernels.InklingRelDecode.Proof.Common.Follow
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
+public import Kernels.InklingRelDecode.Proof.Lib.WinHalf
+import Kernels.InklingRelDecode.Proof.Softmax.Export.RecvHalf
 import Kernels.InklingRelDecode.Proof.Softmax.Export.AlphaOperand
 
 /-! # The words of a lane's rounds are exact

@@ -3,15 +3,13 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Seg
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Sites
-public import Kernels.FlashMlaSparseDecodeH64.Flow.Code
-public import Lemmas.Flow.Code
-public import Lemmas.Flow.Footprint
 public import Lemmas.Flow.Next
 public import Lemmas.Flow.Local
-public import Lemmas.Flow.ParamObject
+import Lemmas.Flow.Code
+import Lemmas.Flow.Footprint
+import Lemmas.Flow.ParamObject
 
-@[expose] public section
+public section
 
 /-! # The local steps no assumption names, and the parameter-pointer steps
 

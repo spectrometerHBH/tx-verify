@@ -2,15 +2,16 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Tc.Agree
+public import Lemmas.Flow.OrdinalCount
+import Kernels.InklingRelDecode.Proof.Protocol.Tc.Agree
 public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 import Kernels.InklingRelDecode.Proof.Common.Export.BcastExit
 public import Kernels.InklingRelDecode.Proof.Common.Export.TcOperand
 import Kernels.InklingRelDecode.Proof.Common.Export.TcCount
-import Kernels.InklingRelDecode.Proof.Lib.TcVec
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Flow.PollRendezvous
 
-@[expose] public section
+public section
 
 /-! # ERR-ALIGNED, `tcgen05` collectives: the lanes of a warp agree on the operands
 

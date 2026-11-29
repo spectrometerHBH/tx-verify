@@ -6,7 +6,7 @@ public import Lemmas.Kernel.FullVote
 public import Lemmas.Kernel.Source.Warp
 import Lemmas.Kernel.Source.WarpColl
 
-@[expose] public section
+public section
 
 /-! # The source of a warp collective, for a lane of any warp
 

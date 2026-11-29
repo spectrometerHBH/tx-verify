@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.Results
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdSource
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdSource
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdOrderO
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteOrder
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteStore
@@ -12,7 +12,7 @@ import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Lemmas.Tcgen05.TcFence
 import Lemmas.Tcgen05.TcMmaRead
 
-@[expose] public section
+public section
 
 /-! # The words an accumulator load returns are numbers
 

@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticCode
 
-@[expose] public section
+public section
 
 /-! # The side conditions of a warp-level step
 

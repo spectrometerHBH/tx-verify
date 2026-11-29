@@ -2,11 +2,12 @@
 -- domain: valid-rows
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Values.ScratchWord
-public import Kernels.InklingRelDecode.Proof.Lib.ScoreEv
+public import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchEqual
+public import Lemmas.Flow.MinSimple
+import Kernels.InklingRelDecode.Proof.Protocol.Values.ScratchWord
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 public import Kernels.InklingRelDecode.Proof.Lib.PvFold
 public import Kernels.InklingRelDecode.Proof.Lib.FoldPw
-public import Kernels.InklingRelDecode.Proof.Lib.BiasEv
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.StageCover
 import Kernels.InklingRelDecode.Proof.Protocol.Alpha.RoundNi
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchButterfly
@@ -17,7 +18,7 @@ import Kernels.InklingRelDecode.Proof.Softmax.Export.ReadRound
 import Kernels.InklingRelDecode.Proof.Softmax.Export.PollKeep
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Mem
 
-@[expose] public section
+public section
 
 /-! # A rescale decision of a round does not skip when a row's factor is below one
 

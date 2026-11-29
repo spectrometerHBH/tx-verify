@@ -6,7 +6,7 @@ import Kernels.InklingRelDecode.Proof.Lib.LaneField
 import Kernels.InklingRelDecode.Proof.Lib.AddBase
 import Kernels.InklingRelDecode.Flow.Code.Part019
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 

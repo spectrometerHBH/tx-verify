@@ -105,7 +105,7 @@
     }
   },
   "status": {
-    "proof": "in progress",
+    "proof": "complete",
     "decode": "complete (all 3612 instructions)"
   }
 }

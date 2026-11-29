@@ -6,12 +6,12 @@ public import Kernels.InklingRelDecode.Proof.Lib.Rounds
 
 public import Kernels.InklingRelDecode.Proof.Loader.PollCount
 public import Kernels.InklingRelDecode.Proof.Loader.PageRef
-public import Kernels.InklingRelDecode.Proof.Lib.PageWord
+public import Kernels.InklingRelDecode.Proof.Lib.RoleWord
 public import Kernels.InklingRelDecode.Proof.Mma.Ref
 public import Kernels.InklingRelDecode.Proof.Prologue.History
-public import Kernels.InklingRelDecode.Proof.Epilogue.Ref
+public import Kernels.InklingRelDecode.Proof.Epilogue.Ledger
 public import Kernels.InklingRelDecode.Proof.Softmax.Ref
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
 
 @[expose] public section
 

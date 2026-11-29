@@ -2,10 +2,27 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdOrder
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.SourceDone
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemLoad
+import Lemmas.Flow.TcStLen
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Core.Data.AsyncTypes
+public import Core.Data.Value
+public import Core.Source.Instr
+public import Core.Tc.TcDataAddress
+public import Core.Tc.TcMmaOrder
+public import Core.Tc.TcMmaResultLayout
+public import Core.Tc.TmemStore
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdOrder
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.SourceDone
 
-@[expose] public section
+public section
 
 /-! # The source of a load of warpgroup 0 is a done MMA or a store
 

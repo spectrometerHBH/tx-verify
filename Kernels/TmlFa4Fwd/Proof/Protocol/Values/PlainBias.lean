@@ -1,10 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Protocol.Values.BiasElement
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.TileGeom
+public import Kernels.TmlFa4Fwd.Proof.LdWarp.TileNum
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Links
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.PlainWindow
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.BiasColumn
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Values
 
 /-- All columns of a plain round are attended, with zero bias. -/

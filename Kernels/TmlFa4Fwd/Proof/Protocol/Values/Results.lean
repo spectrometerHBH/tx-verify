@@ -1,7 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
+public import Lemmas.Tcgen05.TcDataCell
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Def
 public import Core.Tc.TcMmaSafety
 public import Lemmas.Order.GuardOrder
@@ -18,7 +20,7 @@ import Lemmas.Tcgen05.TcMmaACell
 import Lemmas.Tcgen05.TcMmaF16Sum
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The values of the MMAs' results
 

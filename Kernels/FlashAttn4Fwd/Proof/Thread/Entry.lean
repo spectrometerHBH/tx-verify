@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionSound
 public import Kernels.FlashAttn4Fwd.Proof.Thread.Softmax
 public import Lemmas.Flow.Compose
 
-@[expose] public section
+public section
 
 /-! # The entries of the composed roles
 

@@ -1,34 +1,30 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RowSum.Proof.Thread.Facts
-public import Kernels.RowSum.Proof.Safety.Goal
-public import Kernels.RowSum.Proof.Progress.Goal
-public import Kernels.RowSum.Proof.Bound.Goal
-public import Kernels.RowSum.Proof.Result.Final
+public import Kernels.RowSum.Spec
+public import Kernels.RowSum.Assumptions
+import Kernels.RowSum.Proof.Thread.Facts
+import Kernels.RowSum.Proof.Safety.Goal
+import Kernels.RowSum.Proof.Progress.Goal
+import Kernels.RowSum.Proof.Bound.Goal
+import Kernels.RowSum.Proof.Result.Final
+import Lemmas.V5.Contracts
+import Lemmas.Kernel.Existence
 
-@[expose] public section
+public section
 
-/-! # `row_sum`: the kernel's correctness
-
-The four conclusions, each from the launch's precondition alone: no consistent execution is
-unsafe, every maximal execution is complete, consistent executions have bounded size, and a
-complete execution leaves the row sums. Together they are `Correct` (`PTX.correct_of`). -/
+/-! # `row_sum`: the kernel's correctness (v5 `CorrectBundle`) -/
 
 namespace PTX.Kernels.RowSum.Proof
-open PTX PTX.Proof
+open PTX PTX.Proof PTX.V5
 
 local notation "Prod" => [Assumptions.idealAdd]
 
 variable {L : Launch} {A B M K : Nat} {x : Nat → ℝ} {mem0 : Mem0}
 
-theorem safe_goal (hpre : Pre L A B M K x mem0) : SafeGoal kernel Prod L mem0 :=
-  ⟨rfl, fun _ hX => safe hpre (threadFacts hpre hX) hX⟩
-
 /-- The launches `Pre` describes are ones the kernel's declarations admit (CORRECT-LAUNCH). -/
-theorem valid {L : Launch} {A B M K : Nat} {x : Nat → ℝ} {mem0 : Mem0} (hpre : Pre L A B M K x mem0)
-    :
-    L.Valid kernel := by
+theorem valid {L : Launch} {A B M K : Nat} {x : Nat → ℝ} {mem0 : Mem0}
+    (hpre : Pre L A B M K x mem0) : L.Valid kernel := by
   refine ⟨Launch.oneDimLaunch_clusterGridValid hpre.oneDimLaunch, fun n h => ?_,
     fun n h => ?_, fun name p v h => ?_⟩
   all_goals first
@@ -39,9 +35,25 @@ theorem valid {L : Launch} {A B M K : Nat} {x : Nat → ℝ} {mem0 : Mem0} (hpre
 /-- **The kernel is correct** on every launch that satisfies its precondition. -/
 theorem correct (hpre : Pre L A B M K x mem0) :
     Correct kernel Prod L mem0 (Post L B M K x mem0) :=
-  correct_of (safe_goal hpre)
-    (progress (codeFacts hpre) (fun _ hX => threadFacts hpre hX))
-    (bound (codeFacts hpre) fun _ hX => threadFacts hpre hX)
-    (result hpre fun _ hX => threadFacts hpre hX)
+  let hsafe : SafeGoal kernel Prod L mem0 := ⟨rfl, fun _ hX => safe hpre (threadFacts hpre hX) hX⟩
+  CorrectBundle.toCorrect
+    { tcGroup := fun _ => hsafe.1
+      safe := fun _ => hsafe.2
+      progress := fun _ => progress (codeFacts hpre) (fun _ hX => threadFacts hpre hX) hsafe
+      terminates := fun _ => bound (codeFacts hpre) fun _ hX => threadFacts hpre hX
+      result := fun _ => result hpre fun _ hX => threadFacts hpre hX }
+
+/-- The correctness theorem is non-vacuous: its model admits a completed execution. -/
+theorem completed_execution (hpre : Pre L A B M K x mem0) :
+    ∃ X, Consistent L kernel Prod mem0 X ∧ Complete L X :=
+  (correct hpre).complete_exists (valid hpre) (by
+    simp [Assumptions.idealAdd, Assumption.idealReal])
+
+/-- A completed execution and output satisfying this kernel's postcondition exist. -/
+theorem realizable_result (hpre : Pre L A B M K x mem0) :
+    ∃ X mf, Consistent L kernel Prod mem0 X ∧ Complete L X ∧
+      IsFinal L mem0 X mf ∧ Post L B M K x mem0 mf :=
+  (correct hpre).output_exists (valid hpre) (by
+    simp [Assumptions.idealAdd, Assumption.idealReal])
 
 end PTX.Kernels.RowSum.Proof

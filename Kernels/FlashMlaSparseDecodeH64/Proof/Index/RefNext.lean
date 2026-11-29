@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.RefLoop
 
-@[expose] public section
+public section
 
 /-! # The index warp's reference invariant is kept by every step
 

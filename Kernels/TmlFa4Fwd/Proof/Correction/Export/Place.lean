@@ -18,7 +18,7 @@ import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The place of a correction lane's state in its tile
 

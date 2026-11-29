@@ -4,9 +4,10 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 public import Lemmas.Kernel.Safety.StateInvU
 public import Lemmas.Flow.ElectLead
+import Kernels.InklingRelDecode.Proof.Common.Sound
 import all Kernels.InklingRelDecode.Proof.Common.Follow
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame
 

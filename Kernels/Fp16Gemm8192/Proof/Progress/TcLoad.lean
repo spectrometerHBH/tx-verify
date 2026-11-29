@@ -1,12 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Progress.TcWaits
-public import Kernels.Fp16Gemm8192.Proof.Progress.NextFire
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
+import Kernels.Fp16Gemm8192.Proof.Progress.TcWaits
+import Kernels.Fp16Gemm8192.Proof.Progress.NextFire
 public import Lemmas.Tcgen05.TcLoadSource
 public import Lemmas.Step.TcLoad
 
-@[expose] public section
+public section
 
 /-! # Progress at a Tensor Memory load and its wait
 

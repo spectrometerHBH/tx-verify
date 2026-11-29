@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Base
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Kernels.FlashMlaSparseDecodeH64.Gen.StepIndex
 
-@[expose] public section
+public section
 
 /-! # The index warp's obligations at its length loads and first index pairs
 

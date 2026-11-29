@@ -1,12 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.Fire
+public import Kernels.Fp16Gemm8192.Proof.Thread.NextKind
+import Kernels.Fp16Gemm8192.Proof.Thread.Fire
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClusterDefs
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaLeader
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaLeader
 public import Lemmas.Flow.NotArrive
+public import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # mbarrier arrivals come before the exit arrival
 

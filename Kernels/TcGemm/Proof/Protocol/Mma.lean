@@ -1,11 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Protocol.Tmem
-public import Lemmas.Tcgen05.TcMmaResultLayout
-public import Lemmas.Tcgen05.TcSharedAddress
+public import Kernels.TcGemm.Proof.Protocol.Wit
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Protocol.Memory
+import Kernels.TcGemm.Proof.Protocol.Sync
+import Kernels.TcGemm.Proof.Protocol.Address
+import Kernels.TcGemm.Proof.Protocol.Tmem
+import Lemmas.Tcgen05.TcMmaResultLayout
+import Lemmas.Tcgen05.TcSharedAddress
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm`: the MMA's layout and the Tensor Memory accesses
 

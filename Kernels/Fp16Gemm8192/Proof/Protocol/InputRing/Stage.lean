@@ -1,7 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
+public import Kernels.Fp16Gemm8192.Proof.Rings
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
 public import Kernels.Fp16Gemm8192.Proof.Support.TmaMma
 
 @[expose] public section

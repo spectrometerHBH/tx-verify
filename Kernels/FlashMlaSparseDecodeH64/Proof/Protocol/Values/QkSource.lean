@@ -2,11 +2,15 @@
 -- domain: consistent
 module
 
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.AccSource
+import Lemmas.Flow.TcStLen
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaResults
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.SourceDone
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QkPrev
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.SourceDone
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QkPrev
 
-@[expose] public section
+public section
 
 /-! # The accumulator source of QK MMA `k` is QK MMA `k - 1` of its block
 

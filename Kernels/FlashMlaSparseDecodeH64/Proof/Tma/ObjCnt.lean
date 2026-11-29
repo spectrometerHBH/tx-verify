@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Objs
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's counts on the named objects
 

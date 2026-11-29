@@ -6,16 +6,15 @@ public import Kernels.InklingRelDecode.Proof.Common.Export.Mbar
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Protocol.Alloc.Access
 import Kernels.InklingRelDecode.Proof.Mma.Export.Operands
-import Kernels.InklingRelDecode.Proof.Lib.CopyCta
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscA
 import Kernels.InklingRelDecode.Proof.Lib.WriteCta
 import Kernels.InklingRelDecode.Proof.Lib.ReadKinds
-import Kernels.InklingRelDecode.Proof.Lib.WriteKinds
 import Lemmas.Flow.NotTensor
 import Lemmas.Flow.NotBulk
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.Readers
 
-@[expose] public section
+public section
 
 /-! # Every use of a CTA's shared memory is of the issuer's CTA
 

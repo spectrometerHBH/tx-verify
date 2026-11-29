@@ -1,13 +1,24 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.BiasWindow
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Bias.Read
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.BiasReadAt
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StageBar
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Bias.Handoff
+public import Lemmas.Flow.NotTensor
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Full
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InputBytes
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Credit.Named
+public import Kernels.TmlFa4Fwd.Proof.Loader.Input
+public import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Input
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.BiasWindow
+import Kernels.TmlFa4Fwd.Proof.Protocol.Bias.Read
 import Kernels.TmlFa4Fwd.Proof.Protocol.Bias.Ordered
 import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.Global
 import Lemmas.Order.ReadLast
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Values
 open PTX.Flow PTX.Proof
 

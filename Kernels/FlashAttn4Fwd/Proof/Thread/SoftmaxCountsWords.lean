@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxCounts
 
-@[expose] public section
+public section
 
 /-! # `Counts`: the words of a state
 
@@ -63,7 +63,6 @@ theorem ldPos_ld {d : D} {lp : Bool} {c : Fin 4} (hs : d.site = .ld lp c) :
   subst hs
   cases lp <;> simp [ldPos, Site.tile0, Site.inTrip]
 
-set_option maxHeartbeats 1000000 in
 /-- **`Counts.words` is kept by every step.** -/
 theorem counts_step_words {L : Launch} {g : Nat} {d d' : D} {e : Event} {es : List Event}
     (hi : Inv L g d) (hev : Ev L g d e) (hn : next L g d e = some (some d'))

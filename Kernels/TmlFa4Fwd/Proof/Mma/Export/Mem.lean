@@ -5,7 +5,7 @@ import Lemmas.Kernel.FrameU
 
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 public import Kernels.TmlFa4Fwd.Proof.Lib.MemKind
-public import Kernels.TmlFa4Fwd.Proof.Common.Open
+import Kernels.TmlFa4Fwd.Proof.Common.Open
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.ReadAddr
 import Kernels.TmlFa4Fwd.Proof.Mma.Open

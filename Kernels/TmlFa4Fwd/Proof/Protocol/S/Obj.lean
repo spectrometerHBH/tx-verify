@@ -53,7 +53,6 @@ theorem sfull_init {o : Nat} (ho : SOff o) : ∃ q : Fin 34, initOff q = o ∧ i
   · exact ⟨10, rfl, rfl⟩
   · exact ⟨11, rfl, rfl⟩
 
-set_option maxHeartbeats 8000000 in
 /-- **An S-full barrier is completed by commits alone**: a unit-transaction history without
 bytes. -/
 theorem sfullObj (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

@@ -3,37 +3,18 @@ module
 
 import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Inputs
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Followed
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.QTmaPoll
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.QUtccpPoll
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.QUtccpRestPoll
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.Tc
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.DequantReadyPoll
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.ClosePoll
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.RawFreePoll
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.SoReadyPoll
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.QkDonePoll
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.SvDonePoll
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.RawReadyPoll
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.CoordReadyPoll
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.CoordFreePoll
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.Other
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.Store
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.Tensor
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.Tmem
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.Blocked
+import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.Poll
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CollPcs
+public import Lemmas.Flow.NotAsyncWait
+public import Lemmas.Quiet.Progress.AsyncCp
+public import Lemmas.Quiet.Step.CpDrainVisible
+public import Lemmas.Tmem.Tmem1Protocol
+import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.Core
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.Quiet
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.QuietRows
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.QuietIndex
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.QuietTma
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.QuietWg1
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.QuietMma
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.QuietStartup
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.QuietWg0
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.NextRow
 public import Lemmas.Kernel.Descent
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticPoll
 
-@[expose] public section
+public section
 
 /-! # The progress assembly: every open obligation steps
 

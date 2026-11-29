@@ -13,7 +13,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.KV.Decl
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 import Lemmas.Protocol.ObjectSource
 
-@[expose] public section
+public section
 
 /-! # A score commit of an exited CTA is observed
 

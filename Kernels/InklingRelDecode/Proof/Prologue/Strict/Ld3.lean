@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Ld2
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 
 @[expose] public section
 

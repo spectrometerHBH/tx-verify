@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionCounts
 
-@[expose] public section
+public section
 
 /-! # `Counts`: the statistics credits
 

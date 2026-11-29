@@ -6,14 +6,15 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Lag
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Life.Obs
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Life.Base
+public import Lemmas.Kernel.SharedEnabled
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.Observe
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Raw.LagReady
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Raw.Obj
 public import Lemmas.Flow.Counted
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.GatherLt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Place
-import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Count
+import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Rows
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticAsyncRef
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
@@ -24,7 +25,7 @@ import Lemmas.Protocol.ClusterTrace
 import Lemmas.Protocol.CountNth
 import Lemmas.Protocol.PollIndex
 
-@[expose] public section
+public section
 
 /-! # A tensor load's arrival finishes before its CTA exits
 

@@ -1,13 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerClc
-public import Kernels.Fp16Gemm8192.Proof.Thread.AccTiles
-public import Kernels.Fp16Gemm8192.Proof.Thread.ReaderExitCons
-public import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.ClcQuery
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerClc
+import Kernels.Fp16Gemm8192.Proof.Thread.AccTiles
+import Kernels.Fp16Gemm8192.Proof.Thread.ReaderExitCons
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutDefs
+public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
 
-@[expose] public section
+public section
 
 /-! # A consumer's named barrier arrivals and response reads at its trace's end
 

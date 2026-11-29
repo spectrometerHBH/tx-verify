@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.Machine
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Schedule
 public import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 
 /-! # The item count of the roles
 

@@ -16,7 +16,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Index.RefLoop
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.IndexAt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.LastTime
 
-@[expose] public section
+public section
 
 /-! # The index warp's time facts
 

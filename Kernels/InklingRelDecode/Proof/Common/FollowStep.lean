@@ -2,12 +2,12 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Roles
-import Kernels.InklingRelDecode.Proof.Dispatch.Nc
+import Kernels.InklingRelDecode.Proof.Dispatch.Meta
 import Kernels.InklingRelDecode.Proof.Loader.Nc
 import Kernels.InklingRelDecode.Proof.Mma.Nc
 import Kernels.InklingRelDecode.Proof.Prologue.Nc
 import Kernels.InklingRelDecode.Proof.Softmax.Nc
-import Kernels.InklingRelDecode.Proof.Epilogue.Nc
+import Kernels.InklingRelDecode.Proof.Epilogue.Meta
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof

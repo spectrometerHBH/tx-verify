@@ -2,11 +2,11 @@
 module
 
 public import Kernels.RmsNorm.Proof.Thread.Sites
-public import Lemmas.Flow.Footprint
-public import Lemmas.Flow.Events
-public import Lemmas.Flow.Vector
-public import Lemmas.Flow.MemTmpl
-public import Lemmas.Isa.Tmpl
+import Lemmas.Flow.Footprint
+import Lemmas.Flow.Events
+import Lemmas.Flow.Vector
+import Lemmas.Flow.MemTmpl
+import Lemmas.Isa.Tmpl
 
 @[expose] public section
 

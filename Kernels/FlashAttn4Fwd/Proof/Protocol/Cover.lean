@@ -1,12 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
+public import Kernels.FlashAttn4Fwd.Proof.Interface.TcMmaThread
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.FloatsSources
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.ScoreHandoff
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReachPath
+public import Lemmas.Tcgen05.TcMmaPairLayout
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Cover
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.ORoute
+import Kernels.FlashAttn4Fwd.Proof.Protocol.ORoute
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.OAccReady
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesOperands
 
-@[expose] public section
+public section
 
 /-! # The MMAs of a tile cover the cells its loads read
 

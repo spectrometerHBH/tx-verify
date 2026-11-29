@@ -11,7 +11,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Use
 import Lemmas.Order.ReadLast
 import Lemmas.Protocol.UnitHandoff
 
-@[expose] public section
+public section
 
 /-! # The bytes the TMA lane reads from the coordinate ring
 

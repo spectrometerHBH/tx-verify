@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Addr
-public import Kernels.InklingRelDecode.Proof.Lib.AddSeg
+public import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 public import Lemmas.Flow.SegQDat
 import Kernels.InklingRelDecode.Flow.Code.Part041
 

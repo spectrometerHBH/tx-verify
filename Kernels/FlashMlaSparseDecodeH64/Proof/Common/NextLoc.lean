@@ -18,7 +18,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Class
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Lane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 
-@[expose] public section
+public section
 
 /-! # The object a lane's wait polls, from the lane's state
 

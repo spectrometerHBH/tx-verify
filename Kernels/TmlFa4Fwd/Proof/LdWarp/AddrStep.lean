@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.RefStepBlock
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Every loader state has its address words (`addr_ok`) -/
 
@@ -102,7 +102,6 @@ theorem lw_half {k : Nat} {b : Bool} {n : Cls → Nat} {a : Acc} {bs : List (Opt
   · omega
   · exact ⟨j, a', y, hy, hL, rebuild_part (.inr ⟨rfl, hkk⟩) hlen hb hx⟩
 
-set_option maxHeartbeats 4000000 in
 /-- **Every loader state has its address words.** -/
 theorem addr_ok : ∀ k, k ≤ (X.tr g).length → ∀ b d n,
     Frame.stateAt (thread p L) X g k = some (some (linj p L g b d n)) → n .ub = 0 →

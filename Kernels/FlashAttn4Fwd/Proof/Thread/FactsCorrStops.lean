@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.PrologueRun
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
 public import Lemmas.Flow.SplitJoin
 
-@[expose] public section
+public section
 
 /-! # The correction part of `Cross.NextStopsAtExitOrBadRead`
 
@@ -33,7 +33,6 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 namespace Correction
 
-set_option maxHeartbeats 8000000 in
 /-- The sites where the machine can stop. -/
 theorem next_none {L : Launch} {g : Nat} {d : D} {e : Event} (hev : Ev L g d e)
     (hn : next L g d e = none) :

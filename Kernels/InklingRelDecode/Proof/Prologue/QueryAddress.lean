@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Control.Values
-public import Kernels.InklingRelDecode.Proof.Lib.QTile
+public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Kernels.InklingRelDecode.Spec
 import Lemmas.Flow.Arith32Word
 import Mathlib.Tactic.FinCases

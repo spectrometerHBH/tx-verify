@@ -1,14 +1,28 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Correction.Export.BarLag
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.Place
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.CtlEv
+public import Kernels.TmlFa4Fwd.Proof.Startup.Shape
+public import Kernels.TmlFa4Fwd.Proof.Progress.Time
+public import Kernels.TmlFa4Fwd.Proof.Progress.Clock
+public import Kernels.TmlFa4Fwd.Proof.Epilogue.Ideal
+public import Kernels.TmlFa4Fwd.Proof.Correction.Places
+public import Kernels.TmlFa4Fwd.Proof.Correction.Order
+public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Time
+public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Count
+public import Kernels.TmlFa4Fwd.Proof.Correction.Control.Machine
+public import Kernels.TmlFa4Fwd.Proof.Common.Roles
+public import Kernels.TmlFa4Fwd.Proof.Common.Inj
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.BarLag
 import Kernels.TmlFa4Fwd.Proof.Common.View
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Counts
 import Kernels.TmlFa4Fwd.Proof.Lib.NoPicked
 import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A correction lane's barrier events in the time table
 

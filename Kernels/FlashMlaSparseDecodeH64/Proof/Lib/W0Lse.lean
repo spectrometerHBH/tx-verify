@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
 
-@[expose] public section
+public section
 
 /-! # The LSE word a row's lane computes is the reference's
 

@@ -4,7 +4,7 @@ module
 import Lemmas.Kernel.FrameU
 
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
-public import Kernels.TmlFa4Fwd.Proof.Lib.Start
+import Kernels.TmlFa4Fwd.Proof.Lib.Start
 public import Kernels.TmlFa4Fwd.Proof.Loader.Input
 public import Lemmas.Flow.NotTensor
 import Kernels.TmlFa4Fwd.Proof.Common.Frame

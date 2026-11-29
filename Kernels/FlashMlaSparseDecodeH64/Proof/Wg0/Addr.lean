@@ -8,7 +8,7 @@ public import Lemmas.Flow.Swizzle
 public import Lemmas.Flow.Arith32WordW
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LaunchReads
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's shared address words as workspace offsets
 

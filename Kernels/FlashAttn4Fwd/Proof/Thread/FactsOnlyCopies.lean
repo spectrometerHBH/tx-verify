@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Rings
 public import Lemmas.Protocol.Region
 public import Lemmas.Flow.NotClc
 
-@[expose] public section
+public section
 
 /-! # Only tensor copies write the ring regions (`RingFacts.only_copies`)
 

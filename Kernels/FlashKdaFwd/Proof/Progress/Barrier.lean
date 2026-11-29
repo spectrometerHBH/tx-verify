@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Proof.Progress.Wf
 public import Lemmas.Kernel.Progress.BarGroup
 
-@[expose] public section
+public section
 
 /-!
 # Progress at a blocked `bar.sync`, under a same-trace premise

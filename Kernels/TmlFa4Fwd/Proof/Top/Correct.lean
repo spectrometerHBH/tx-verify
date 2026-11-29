@@ -6,11 +6,12 @@ public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.Kernel.Goals
 import Kernels.TmlFa4Fwd.Proof.Bound.Assembly
 import Kernels.TmlFa4Fwd.Proof.Top.Assembly
+import Kernels.TmlFa4Fwd.Proof.Top.Base
 import Kernels.TmlFa4Fwd.Proof.Top.Result.Lse
 import Kernels.TmlFa4Fwd.Proof.Top.Result.Output
 import Kernels.TmlFa4Fwd.Proof.Top.Safety
 
-@[expose] public section
+public section
 
 /-! # The kernel is correct
 

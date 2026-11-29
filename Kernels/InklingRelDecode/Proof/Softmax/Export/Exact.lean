@@ -2,7 +2,6 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Lib.SoftKernel
 public import Kernels.InklingRelDecode.Proof.Lib.SoftWords
 import Kernels.InklingRelDecode.Proof.Softmax.Data.LExact
 import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Fin
@@ -16,7 +15,6 @@ import Kernels.InklingRelDecode.Proof.Softmax.Soft.Ledger
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.CurStep
 import Kernels.InklingRelDecode.Proof.Softmax.Export.BiasEv
 import Kernels.InklingRelDecode.Proof.Lib.SoftLane
-import Kernels.InklingRelDecode.Proof.Lib.ScoreEv
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.ScoreAt
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RecvHalf
 import Kernels.InklingRelDecode.Proof.Softmax.Export.PwordEv
@@ -24,7 +22,7 @@ import Kernels.InklingRelDecode.Proof.Softmax.Data.ScaleEv
 import Kernels.InklingRelDecode.Proof.Lib.FoldPw
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleEv
 
-@[expose] public section
+public section
 
 /-! # The carried maximum and sum of a row are the fold's
 

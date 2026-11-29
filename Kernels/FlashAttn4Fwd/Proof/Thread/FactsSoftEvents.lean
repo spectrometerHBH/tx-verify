@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftBase
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftRegs
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' polls and arrivals
 

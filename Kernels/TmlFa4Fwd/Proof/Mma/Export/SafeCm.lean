@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Flow.Code.Part041
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.Safe
 import Kernels.TmlFa4Fwd.Proof.Mma.Shape
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's commits are no undefined behaviour
 
@@ -60,7 +60,6 @@ theorem commit_ok (hp : Pre p L m) (hg : g < L.threads) {t : TState} {base : Nat
   | none => exact hres (by simpa [smLoc] using hres')
   | some s => simp [hres'] at h
 
-set_option maxHeartbeats 4000000 in
 /-- **No commit of the MMA warp is undefined behaviour.** -/
 theorem commit_safe (hp : Pre p L m) (hg : g < L.threads) {d : D} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} (h : (code p L g ent).AtD d t)

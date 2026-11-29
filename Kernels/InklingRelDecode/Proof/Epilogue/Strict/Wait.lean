@@ -3,12 +3,12 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Gate
-public import Kernels.InklingRelDecode.Proof.Iface.RcpStep
+public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 public import Lemmas.Flow.StepsQFW
 public import Lemmas.Flow.SegQDat
 public import Lemmas.Flow.SegQTSat
 import Kernels.InklingRelDecode.Gen.TypedLateLane06
-import Kernels.InklingRelDecode.Proof.Lib.CtlSteps
+import Kernels.InklingRelDecode.Proof.Lib.Havoc
 import Kernels.InklingRelDecode.Flow.Code.Part040
 
 @[expose] public section

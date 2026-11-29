@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.BlockSum.Proof.Correct
-public import Lemmas.Kernel.Existence
+public import Kernels.BlockSum.Spec
+public import Kernels.BlockSum.Assumptions
+import Kernels.BlockSum.Proof.Correct
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.BlockSum
 open PTX
@@ -65,14 +66,12 @@ theorem correct (hpre : Pre L A B x mem0) : Correct kernel [Assumptions.idealAdd
 /-- The correctness theorem is non-vacuous: its model admits a completed execution. -/
 theorem completed_execution (hpre : Pre L A B x mem0) :
     ∃ X, Consistent L kernel [Assumptions.idealAdd] mem0 X ∧ Complete L X :=
-  (correct hpre).complete_exists (Proof.valid hpre) (by
-    simp [Assumptions.idealAdd, Assumption.idealReal])
+  Proof.completed_execution hpre
 
 /-- A completed execution and output satisfying this kernel's postcondition exist. -/
 theorem realizable_result (hpre : Pre L A B x mem0) :
     ∃ X mf, Consistent L kernel [Assumptions.idealAdd] mem0 X ∧ Complete L X ∧
       IsFinal L mem0 X mf ∧ Post L B x mem0 mf :=
-  (correct hpre).output_exists (Proof.valid hpre) (by
-    simp [Assumptions.idealAdd, Assumption.idealReal])
+  Proof.realizable_result hpre
 
 end PTX.Kernels.BlockSum

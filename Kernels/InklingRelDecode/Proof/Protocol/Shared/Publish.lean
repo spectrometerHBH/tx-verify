@@ -8,7 +8,7 @@ import Lemmas.Kernel.Safety.HandoffPhased
 import Lemmas.Protocol.NamedBarExitCycle
 import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Frame
 

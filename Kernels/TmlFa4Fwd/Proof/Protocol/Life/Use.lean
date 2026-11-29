@@ -1,8 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
+public import Lemmas.Tmem.AccessClass
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Life.Def
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Life.Own
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Life.Own
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Drain
 import Kernels.TmlFa4Fwd.Proof.Protocol.Credit.Handoff
 import Kernels.TmlFa4Fwd.Proof.Protocol.Life.Commits
@@ -18,7 +21,7 @@ import Lemmas.Protocol.RegionOrder
 import Lemmas.Step.BulkWaitReady
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Every use of a CTA's shared memory ends before the CTA exits
 

@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxCounts
 
-@[expose] public section
+public section
 
 /-! # `Counts`: the polls, the P-ready arrivals and the named barriers
 
@@ -20,7 +20,6 @@ noncomputable section
 
 variable {L : Launch} {g : Nat} {d d' : D} {e : Event} {es : List Event}
 
-set_option maxHeartbeats 8000000 in
 theorem step_stats (hi : Inv L g d) (hev : Ev L g d e) (hn : next L g d e = some (some d'))
     (h : okPolls (ownLoc L g (240 + 8 * stOf L g)) es =
       (trips L + 1) * d.i + (if d.site.inItem then statsPos d else tailPos d)) :
@@ -36,7 +35,6 @@ theorem step_stats (hi : Inv L g d) (hev : Ev L g d e) (hn : next L g d e = some
     tailPos, Nat.mul_add] at htr hla ht0 hit hst htl ⊢
   all_goals omega
 
-set_option maxHeartbeats 8000000 in
 theorem step_score (hi : Inv L g d) (hev : Ev L g d e) (hn : next L g d e = some (some d'))
     (h : okPolls (ownLoc L g (128 + 8 * stOf L g)) es = trips L * d.i + sPos d) :
     okPolls (ownLoc L g (128 + 8 * stOf L g)) (es ++ [e]) = trips L * d'.i + sPos d' := by
@@ -50,7 +48,6 @@ theorem step_score (hi : Inv L g d) (hev : Ev L g d e) (hn : next L g d e = some
     sPos, Nat.mul_add] at htr hla ht0 hit hst htl ⊢
   all_goals omega
 
-set_option maxHeartbeats 8000000 in
 theorem step_pReady (hi : Inv L g d) (hev : Ev L g d e) (hn : next L g d e = some (some d'))
     (h : arrivals (leadLoc L g (144 + 8 * stOf L g)) es = trips L * d.i + pPos d) :
     arrivals (leadLoc L g (144 + 8 * stOf L g)) (es ++ [e]) = trips L * d'.i + pPos d' := by
@@ -64,7 +61,6 @@ theorem step_pReady (hi : Inv L g d) (hev : Ev L g d e) (hn : next L g d e = som
     pPos, tileNo, Nat.mul_add] at htr hla ht0 hit hst htl ⊢
   all_goals omega
 
-set_option maxHeartbeats 8000000 in
 theorem step_gen (hi : Inv L g d) (hev : Ev L g d e) (hn : next L g d e = some (some d'))
     (h : barEvents (kOf L g + 3 + 4 * stOf L g) 64 .arrive es = (trips L + 1) * d.i + genPos d) :
     barEvents (kOf L g + 3 + 4 * stOf L g) 64 .arrive (es ++ [e]) =
@@ -79,7 +75,6 @@ theorem step_gen (hi : Inv L g d) (hev : Ev L g d e) (hn : next L g d e = some (
     Nat.mul_add] at htr hla ht0 hit hst htl ⊢
   all_goals omega
 
-set_option maxHeartbeats 8000000 in
 theorem step_bar2 (hev : Ev L g d e) (hn : next L g d e = some (some d'))
     (h : barEvents 2 416 .sync es = bar2Sync d ∧ barEvents 2 416 .arrive es = bar2Arrive d) :
     barEvents 2 416 .sync (es ++ [e]) = bar2Sync d' ∧

@@ -8,7 +8,7 @@ public import Kernels.TmlFa4Fwd.Proof.Epilogue.Assign
 import Lemmas.Tensor.TensorSwizzle
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Assign
 
-@[expose] public section
+public section
 
 /-! # A tensor store's bytes and its ready poll (`store_read_ready`) -/
 

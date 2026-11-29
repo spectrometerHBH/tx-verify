@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticPoll
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.TmaLane
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.MbarUse.UnitObj
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.MbarUse.UnitObj
 public import Lemmas.Protocol.KindRing
 public import Lemmas.Protocol.PairTmaRing.Order
 public import Lemmas.Protocol.UnitCounted

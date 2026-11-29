@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.MbarSite
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' sites that name an mbarrier -/
 
@@ -24,7 +24,6 @@ set_option linter.unreachableTactic false
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
-set_option maxHeartbeats 8000000 in
 /-- The softmax warps name an object by an arrival at their stage's arrival offset or a poll at
 its poll offset, both at a site that has a barrier. -/
 theorem soft_mbar {d : Softmax.D} {e : Event} {l : Loc} (hev : Softmax.Ev p L g d e)
@@ -45,7 +44,6 @@ theorem soft_mbar {d : Softmax.D} {e : Event} {l : Loc} (hev : Softmax.Ev p L g 
   all_goals simp only [MbarOf] at hm
   all_goals simp_all [Softmax.rdOrUb, Softmax.tcLdOrUb, Softmax.arrOff, Softmax.pollOff]
 
-set_option maxHeartbeats 8000000 in
 /-- A softmax lane's poll is at a poll site, with the site's parity word. -/
 theorem soft_poll_par {d : Softmax.D} {e : Event} {l : Loc} {par : Nat} {ok acq : Bool}
     {sc : MbarScope} (hev : Softmax.Ev p L g d e) (hk : e.kind = .wait l par ok acq sc) :
@@ -67,7 +65,6 @@ theorem soft_poll_par {d : Softmax.D} {e : Event} {l : Loc} {par : Nat} {ok acq 
   all_goals shape_destruct hev
   all_goals simp_all [Softmax.rdOrUb, Softmax.tcLdOrUb]
 
-set_option maxHeartbeats 8000000 in
 /-- A softmax lane's election is at an election site. -/
 theorem soft_elect_site {d : Softmax.D} {e : Event} {mask inst ld : Nat}
     (hev : Softmax.Ev p L g d e) (hk : e.kind = .elect mask inst ld) :
@@ -92,7 +89,6 @@ theorem soft_elect_site {d : Softmax.D} {e : Event} {mask inst ld : Nat}
   all_goals shape_destruct hev
   all_goals simp_all [Softmax.rdOrUb, Softmax.tcLdOrUb]
 
-set_option maxHeartbeats 8000000 in
 /-- A softmax lane exits at the role's exit. -/
 theorem soft_exit_site' {d : Softmax.D} {pc : Nat} (hev : Softmax.Ev p L g d ⟨pc, .exit⟩) :
     ∃ l, d.site = .exit l := by

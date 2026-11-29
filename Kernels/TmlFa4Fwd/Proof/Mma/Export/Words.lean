@@ -263,7 +263,6 @@ theorem ord_afterTotal (k : Epilogue.Scan) (d : D) (x : BitVec 64) :
   cases k <;> simp only [afterTotal, scanExit, loopHead] <;> split_ifs <;>
     simp [Site.ord, Epilogue.Scan.late, Epilogue.loopOf]
 
-set_option maxHeartbeats 16000000 in
 /-- **A step keeps the recorded words.** -/
 theorem succ_words {d d' : D} {e : Event} (h : WOk L d)
     (hR : ∀ i, d.site = .sh i → ∀ md a b c r o, e.kind = .shfl md a b c r o →

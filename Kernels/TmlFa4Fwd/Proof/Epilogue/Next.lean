@@ -72,7 +72,6 @@ theorem prefixD_eq {late : Bool} {r : Nat} {d : D} (h : RoundVals p late (laneOf
   simp only [prefixD, prefixOf, psum, upd, htl, h0, h1, h2, h3, h4]
   norm_num
 
-set_option maxHeartbeats 4000000 in
 theorem fits_next_start {d d' : D} {e : Event} (hs : d.site = .start) (hF : Fits p L g d ns nv)
     (hn : (code p L g ent).next d e = some (some d')) : Fits p L g d' ns nv := by
   obtain ⟨s, w, dn, tl, u1, u2, u4, u8, u16, tot, grp, acc, gx, cur, bal, pv, nt, c0, c1⟩ := d
@@ -89,7 +88,6 @@ theorem fits_next_start {d d' : D} {e : Event} (hs : d.site = .start) (hF : Fits
       by simp⟩, rfl, rfl, fun h => absurd rfl h, ?_⟩
     simp_all [reads, req, batchOf, Scan.late]
 
-set_option maxHeartbeats 4000000 in
 theorem fits_next_word {d d' : D} {e : Event} {k : Scan} (hs : d.site = .word k)
     (hF : Fits p L g d ns nv) (hE : Expect p L g d ns e)
     (hn : (code p L g ent).next d e = some (some d')) : Fits p L g d' ns nv := by
@@ -105,7 +103,6 @@ theorem fits_next_word {d d' : D} {e : Event} {k : Scan} (hs : d.site = .word k)
   subst hn
   exact ⟨r, n0, v0, hP, hR, hns, hnv, hL, by simp [wv, hrd]⟩
 
-set_option maxHeartbeats 4000000 in
 theorem fits_next_down {d d' : D} {e : Event} {k : Scan} (hs : d.site = .down k)
     (hF : Fits p L g d ns nv) (hE : Expect p L g d ns e)
     (hn : (code p L g ent).next d e = some (some d')) : Fits p L g d' (ns + 1) nv := by
@@ -137,7 +134,6 @@ theorem fits_next_down {d d' : D} {e : Event} {k : Scan} (hs : d.site = .down k)
     subst hg
     simp [tlOf, tlv, skipv, skipLoop, hw, h0, req, reqOf, Scan.late]
 
-set_option maxHeartbeats 4000000 in
 theorem fits_next_up {d d' : D} {e : Event} {k : Scan} {j : Fin 5} (hs : d.site = .up k j)
     (hF : Fits p L g d ns nv) (hE : Expect p L g d ns e)
     (hn : (code p L g ent).next d e = some (some d')) : Fits p L g d' (ns + 1) nv := by
@@ -252,7 +248,6 @@ theorem fits_afterTotal {d : D} {k : Scan} {r n0 v0 : Nat}
         by simp [curv, atTotal, h1], by simp [gxv, atTotal, h1]; simpa using h3⟩,
         by omega, hnv, htl, hu⟩
 
-set_option maxHeartbeats 4000000 in
 theorem fits_next_total {d d' : D} {e : Event} {k : Scan} (hs : d.site = .total k)
     (hF : Fits p L g d ns nv) (hE : Expect p L g d ns e)
     (hn : (code p L g ent).next d e = some (some d')) : Fits p L g d' (ns + 1) nv := by
@@ -268,7 +263,6 @@ theorem fits_next_total {d d' : D} {e : Event} {k : Scan} (hs : d.site = .total 
   subst hn
   exact fits_afterTotal hP hR hns hnv hL hRV
 
-set_option maxHeartbeats 4000000 in
 theorem fits_next_vote {d d' : D} {e : Event} {late : Bool} (hs : d.site = .vote late)
     (hF : Fits p L g d ns nv) (hE : Expect p L g d ns e)
     (hn : (code p L g ent).next d e = some (some d')) : Fits p L g d' ns (nv + 1) := by
@@ -289,7 +283,6 @@ theorem fits_next_vote {d d' : D} {e : Event} {late : Bool} (hs : d.site = .vote
       fun _ => by simp only [pvv, h0, ↓reduceIte]⟩
   · exact ⟨R, n0, v0, hP, hEV, hns, by omega, hRV, hB, by simpa using h0⟩
 
-set_option maxHeartbeats 4000000 in
 theorem fits_next_pre {d d' : D} {e : Event} {late : Bool} (hs : d.site = .pre late)
     (hF : Fits p L g d ns nv) (hE : Expect p L g d ns e)
     (hn : (code p L g ent).next d e = some (some d')) : Fits p L g d' (ns + 1) nv := by
@@ -325,7 +318,6 @@ def tilesD (p : Params) (d : D) (x : BitVec 64) : D :=
   if scmp .lt .s (chosen c) (paramW p.batch) then { c with site := .q0 }
   else { c with site := .exit false }
 
-set_option maxHeartbeats 4000000 in
 /-- **The first pass's choice**: after the reference tile count, the state holds the choice. -/
 theorem fits_tilesD {d : D} (hs : d.site = .tiles false) (hF : Fits p L g d ns nv)
     (hx : ∀ R n0 v0, PassStart p L g false n0 v0 → End p (g / L.block) false R →
@@ -351,7 +343,6 @@ theorem fits_tilesD {d : D} (hs : d.site = .tiles false) (hF : Fits p L g d ns n
       by omega, fun _ hPk => h3 ?_⟩⟩
     simpa only [chosen, chosenD] using hPk.2.2.2
 
-set_option maxHeartbeats 4000000 in
 theorem fits_next_tiles {d d' : D} {e : Event} {late : Bool} (hs : d.site = .tiles late)
     (hF : Fits p L g d ns nv) (hE : Expect p L g d ns e)
     (hn : (code p L g ent).next d e = some (some d')) : Fits p L g d' (ns + 1) nv := by
@@ -400,7 +391,6 @@ theorem fits_pass2 {R : Nat} {bal : BitVec 64} {d : D} (hC : ChosenVals p L g R 
   · exact ⟨0, ns, nv, hP, ⟨fun _ h => absurd h (Nat.not_lt_zero _), by simp⟩, rfl, rfl,
       fun h => absurd rfl h, by simpa [reads, req, batchOf, Scan.late] using hb⟩
 
-set_option maxHeartbeats 4000000 in
 /-- The writeback's steps keep the first pass's choice; the last frees lead to the second pass. -/
 theorem fits_next_write {d d' : D} {e : Event} (hs : ∃ R bal, ChosenVals p L g R bal d ns nv)
     (hsite : d.site ≠ .start ∧ (∀ k, d.site ≠ .word k) ∧ (∀ k, d.site ≠ .down k) ∧
@@ -471,7 +461,6 @@ theorem fits_next_write {d d' : D} {e : Event} (hs : ∃ R bal, ChosenVals p L g
       subst hn
       exact fits_pass2 hC
 
-set_option maxHeartbeats 4000000 in
 /-- **The machine never gives up on a state that holds the reference values** when the event
 returns what the reference says. -/
 theorem next_ne {d : D} {e : Event} (hF : Fits p L g d ns nv) (hE : Expect p L g d ns e) :

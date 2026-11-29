@@ -11,7 +11,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Pred
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.Machine
 import Lemmas.Kernel.SameAccPc
 
-@[expose] public section
+public section
 
 /-! # Two elements of one vector access of warpgroup 0 are at one pc
 

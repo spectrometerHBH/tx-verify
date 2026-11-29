@@ -1,11 +1,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Progress.Lag
+public import Kernels.TcGemm.Proof.Progress.Rank
 public import Lemmas.Step.BulkDrain
 public import Lemmas.Step.MmaDrain
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Protocol.Memory
+import Kernels.TcGemm.Proof.Protocol.Mma
+import Kernels.TcGemm.Proof.Protocol.Mbar
+import Kernels.TcGemm.Proof.Protocol.Intents
+import Kernels.TcGemm.Proof.Values
+import Kernels.TcGemm.Proof.MemoryFacts
+import Kernels.TcGemm.Proof.Progress.Lag
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm` progress: the asynchronous operations of a maximal execution
 

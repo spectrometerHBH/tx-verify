@@ -1,11 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.BlockSum.Proof.Protocol.Events
+public import Kernels.BlockSum.Proof.Interface
 public import Lemmas.Step.CtaBarNamed
-public import Kernels.BlockSum.Proof.NoBarArrive
+import Kernels.BlockSum.Proof.Protocol.Events
+import Kernels.BlockSum.Proof.NoBarArrive
 
-@[expose] public section
+public section
 
 /-! # The CTA barrier
 
@@ -112,7 +113,7 @@ theorem key_of_released (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod
 /-- The CTA barrier orders each thread's shared store before the reads of its CTA's threads after
 their barrier: every thread of the CTA has arrived at the barrier (its third event), and its
 second event happens before. -/
-def SharedSync (L : Launch) (X : Execution) : Prop :=
+@[expose] def SharedSync (L : Launch) (X : Execution) : Prop :=
   ∀ r w k pc a bs, w < L.threads → w / 256 = r / 256 → X.get (r, k) = some ⟨pc, .rd a bs⟩ →
     2 < k → 2 < (X.tr w).length ∧ baseCausality L X (w, 1) (r, k)
 

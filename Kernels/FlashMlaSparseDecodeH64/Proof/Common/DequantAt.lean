@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Bar
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Class
 
-@[expose] public section
+public section
 
 /-! # A warpgroup-2 lane's states
 

@@ -3,7 +3,8 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqClass
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.StageEpi
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.StageEpi
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Bar9
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.AsyncDq
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mem
@@ -14,7 +15,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Store
 import Lemmas.TensorStore.SourceBytes
 import Lemmas.TensorStore.StoreWrite
 
-@[expose] public section
+public section
 
 /-! # An output slot's byte is the staging store's byte
 

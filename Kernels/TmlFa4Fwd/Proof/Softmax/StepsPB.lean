@@ -28,7 +28,6 @@ open PTX PTX.Proof PTX.Flow PTX.EventFrame
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
 set_option linter.unusedTactic false
 
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}

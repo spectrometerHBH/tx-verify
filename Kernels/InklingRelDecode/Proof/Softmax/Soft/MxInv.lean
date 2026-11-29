@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Soft.CurStep
 public import Kernels.InklingRelDecode.Proof.Softmax.Soft.WinMax
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ScaleEv
 public import Kernels.InklingRelDecode.Proof.Lib.WinHalf
-public import Kernels.InklingRelDecode.Proof.Lib.LaneFold
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Softmax.Data.MExact
 import Kernels.InklingRelDecode.Proof.Lib.ShuffleEvent
 import Kernels.InklingRelDecode.Proof.Softmax.PollStep

@@ -174,7 +174,6 @@ macro_rules
       | (split at hn <;> kp_kind)
       | (simp at hn; done))
 
-set_option maxHeartbeats 4000000 in
 /-- **A step keeps the page word, zeroes it, or records a page-table load's word.** -/
 theorem succ_pw {d d' : D} {e : Event} (hs : ∀ per it, d.site ≠ .pgLd per it)
     (hn : succ p L g w d e = some (some d')) : KeepP d d' := by

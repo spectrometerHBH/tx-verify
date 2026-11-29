@@ -3,9 +3,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.P.Arrived
-public import Kernels.InklingRelDecode.Proof.Protocol.Shared.PeerRound
+public import Kernels.InklingRelDecode.Proof.Protocol.Shared.RescaleInduction
+import Kernels.InklingRelDecode.Proof.Protocol.Shared.PeerRound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.P
 open PTX PTX.Flow
 

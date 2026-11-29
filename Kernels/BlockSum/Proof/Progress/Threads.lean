@@ -1,11 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.BlockSum.Proof.Values
+public import Kernels.BlockSum.Proof.Interface
 public import Lemmas.Kernel.Descent
-public import Lemmas.Execution.ExecutionGrowth
+import Kernels.BlockSum.Proof.NoBarArrive
+import Kernels.BlockSum.Proof.Protocol.Events
+import Kernels.BlockSum.Proof.Protocol.Sync
+import Kernels.BlockSum.Proof.Thread.Facts
+import Kernels.BlockSum.Proof.Values
+import Lemmas.Execution.NoAsync
+import Lemmas.Execution.ExecutionGrowth
 
-@[expose] public section
+public section
 
 /-! # Every maximal execution is complete
 

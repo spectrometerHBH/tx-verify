@@ -1,12 +1,22 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Floats
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Stats
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsCredit
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsCreditGate
+public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Spec
 public import Kernels.FlashAttn4Fwd.Proof.Safety.HasUb
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.FloatsLoad
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.FloatsStats
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.FloatsShfl
+import Kernels.FlashAttn4Fwd.Proof.Protocol.FloatsStats
+import Kernels.FlashAttn4Fwd.Proof.Protocol.FloatsShfl
+public import Lemmas.Kernel.Goals
 
-@[expose] public section
+public section
 
 /-! # The value premises of the undefined-behaviour branch
 

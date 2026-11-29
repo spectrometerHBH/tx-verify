@@ -5,8 +5,11 @@ module
 public import Kernels.FlashKdaFwd.Proof.Values.Ends.Lib
 public import Kernels.FlashKdaFwd.Proof.Thread.Sound
 public import Tactics.KernelRfl
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P0
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P1
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P4
 
-@[expose] public section
+public section
 
 /-! # The machine's successor at the regular sites at the ends of the tile loop
 

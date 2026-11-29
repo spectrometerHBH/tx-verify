@@ -2,6 +2,8 @@
 module
 
 public import Kernels.RmsNorm.Proof.Thread.Cont
+import Lemmas.Flow.Async
+import Lemmas.Flow.Vector
 
 @[expose] public section
 

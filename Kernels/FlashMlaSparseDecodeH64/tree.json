@@ -56,42 +56,43 @@
     "duplicate public names": 0,
     "positional projections": 0,
     "copied proof lines": 0,
-    "files over 500 lines": 0,
+    "files over 500 lines": 6,
     "maxHeartbeats raises": 0,
-    "handwritten lines": 144951,
-    "handwritten lines Common": 24026,
-    "handwritten lines Dequant": 9047,
+    "handwritten lines": 145270,
+    "handwritten lines Common": 24584,
+    "handwritten lines Dequant": 9005,
     "handwritten lines Iface": 3676,
-    "handwritten lines Index": 8860,
-    "handwritten lines Lib": 9647,
-    "handwritten lines Mma": 9022,
-    "handwritten lines Protocol/Bar": 747,
-    "handwritten lines Protocol/Close": 218,
-    "handwritten lines Protocol/Coord": 811,
-    "handwritten lines Protocol/Dequant": 662,
-    "handwritten lines Protocol/Life": 1164,
-    "handwritten lines Protocol/Mbar": 1267,
+    "handwritten lines Index": 8816,
+    "handwritten lines Lib": 9432,
+    "handwritten lines Mma": 8978,
+    "handwritten lines Protocol/Bar": 749,
+    "handwritten lines Protocol/Close": 220,
+    "handwritten lines Protocol/Coord": 813,
+    "handwritten lines Protocol/Dequant": 672,
+    "handwritten lines Protocol/Life": 1150,
+    "handwritten lines Protocol/Mbar": 1287,
     "handwritten lines Protocol/MbarUse": 330,
-    "handwritten lines Protocol/Query": 1217,
-    "handwritten lines Protocol/Raw": 821,
-    "handwritten lines Protocol/Score": 780,
-    "handwritten lines Protocol/Shared": 3424,
-    "handwritten lines Protocol/TmemRace": 2595,
-    "handwritten lines Protocol/Values": 8447,
-    "handwritten lines Startup": 2848,
-    "handwritten lines Tma": 6666,
-    "handwritten lines Top/.": 466,
-    "handwritten lines Top/Prog": 2271,
-    "handwritten lines Top/Result": 2435,
-    "handwritten lines Top/Safe": 3300,
-    "handwritten lines Wg0": 39078,
-    "handwritten lines Wg1": 1085,
+    "handwritten lines Protocol/Query": 1246,
+    "handwritten lines Protocol/Raw": 824,
+    "handwritten lines Protocol/Score": 790,
+    "handwritten lines Protocol/Shared": 3482,
+    "handwritten lines Protocol/TmemRace": 2702,
+    "handwritten lines Protocol/Values": 8821,
+    "handwritten lines Startup": 2836,
+    "handwritten lines Tma": 6651,
+    "handwritten lines Top/.": 422,
+    "handwritten lines Top/Prog": 2145,
+    "handwritten lines Top/Result": 2468,
+    "handwritten lines Top/Safe": 3033,
+    "handwritten lines Wg0": 39084,
+    "handwritten lines Wg1": 1010,
     "generated files outside Gen": 0,
     "modules unreachable from the top": 1,
-    "common imports of role internals": 157,
+    "common imports of role internals": 185,
     "copied proof lines zone A": 0,
     "copied proof lines zone B": 0,
-    "handwritten lines .": 41
+    "handwritten lines .": 44,
+    "role internals rebuilding upper modules": 270
   },
   "premises": {},
   "iface": {
@@ -333,43 +334,43 @@
     "W0Words": {
       "producer": "W1",
       "domain": "consistent",
-      "status": "stated"
+      "status": "proved"
     },
     "W0Valid": {
       "producer": "W1",
       "domain": "consistent",
-      "status": "stated"
+      "status": "proved"
     },
     "W0Payloads": {
       "producer": "W1",
       "domain": "consistent",
-      "status": "stated",
+      "status": "proved",
       "ahead": true
     },
     "W0Rows": {
       "producer": "N",
       "domain": "consistent",
-      "status": "stated"
+      "status": "proved"
     },
     "ScoreRead": {
       "producer": "N",
       "domain": "valid-rows",
-      "status": "stated"
+      "status": "proved"
     },
     "MaskRead": {
       "producer": "N",
       "domain": "valid-rows",
-      "status": "stated"
+      "status": "proved"
     },
     "OutRead": {
       "producer": "N",
       "domain": "valid-rows",
-      "status": "stated"
+      "status": "proved"
     },
     "W0Loaded": {
       "producer": "W1",
       "domain": "consistent",
-      "status": "stated"
+      "status": "proved"
     }
   },
   "lanes": {
@@ -505,5 +506,6 @@
   "bundles": [
     "Rows",
     "QueryTime"
-  ]
+  ],
+  "v5_baseline": true
 }

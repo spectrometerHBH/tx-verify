@@ -26,7 +26,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Arrive
 import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Obj
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Softmax and correction lanes exit after two barrier-2 events
 
@@ -57,7 +57,6 @@ theorem exit_bar2_corr (l : Bool) (r : Nat) :
   simp only [Correction.passed, ctc_bar2_all.2, Nat.mul_zero, Nat.add_zero]
   cases l <;> decide +kernel
 
-set_option maxHeartbeats 8000000 in
 theorem soft_exit_site {d : Softmax.D} {pc : Nat} (hev : Softmax.Ev p L g d ⟨pc, .exit⟩) :
     ∃ l, d.site = .exit l := by
   obtain ⟨s, v, kk, acc⟩ := d
@@ -74,7 +73,6 @@ theorem soft_exit_site {d : Softmax.D} {pc : Nat} (hev : Softmax.Ev p L g d ⟨p
   all_goals (try subst_vars)
   all_goals simp_all [Softmax.rdOrUb, Softmax.tcLdOrUb]
 
-set_option maxHeartbeats 8000000 in
 /-- **A softmax or correction lane exits after two barrier-2 events.** -/
 theorem sc_exit_bar2 (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) {j pc : Nat}

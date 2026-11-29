@@ -2,12 +2,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Epilogue.Control.Machine
-public import Kernels.InklingRelDecode.Proof.Lib.ControlSpan
-public import Kernels.InklingRelDecode.Proof.Lib.CtlSteps
+public import Kernels.InklingRelDecode.Proof.Lib.Havoc
 public import Lemmas.Flow.Step.SiteCases
 public import Lemmas.Flow.LandsU
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Epilogue.Control
 open PTX PTX.Flow PTX.Proof
 

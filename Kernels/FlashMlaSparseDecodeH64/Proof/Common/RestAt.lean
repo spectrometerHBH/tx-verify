@@ -15,8 +15,9 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.AllocAt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.AllocSteps
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegReq
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # A released lane at an ordinary instruction steps, from its state
 

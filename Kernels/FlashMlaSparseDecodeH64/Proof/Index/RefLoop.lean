@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Ref
 
-@[expose] public section
+public section
 
 /-! # The index warp's loop counters along the transitions
 

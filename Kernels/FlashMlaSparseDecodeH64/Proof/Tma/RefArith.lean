@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Ref
 public import Lemmas.Flow.Arith32WordW
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's block words
 

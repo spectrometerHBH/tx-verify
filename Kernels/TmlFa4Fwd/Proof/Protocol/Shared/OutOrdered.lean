@@ -1,8 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Lib.OutputGeom
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.TileGeom
+public import Kernels.TmlFa4Fwd.Proof.Lib.ScheduleCoords
+public import Kernels.TmlFa4Fwd.Proof.Lib.OutputSlots
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.MemOrdered
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.OutSource
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Values.OutSource
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.LseAddr
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.StoreReady
 import Kernels.TmlFa4Fwd.Proof.Lib.GlobalWrites
@@ -14,7 +19,7 @@ import Lemmas.Arith.MixedRadix
 import Lemmas.TensorStore.StoreWrite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output writes of one byte are ordered, or write the same value
 

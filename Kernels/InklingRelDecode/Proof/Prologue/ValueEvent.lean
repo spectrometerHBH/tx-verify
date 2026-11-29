@@ -12,8 +12,9 @@ import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 import Lemmas.Kernel.StateMap
 import Lemmas.Kernel.FrameU
 import Lemmas.Kernel.CountClosed
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The value state of the prologue along a trace
 

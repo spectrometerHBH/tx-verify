@@ -4,11 +4,11 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.TileWriters
 public import Kernels.InklingRelDecode.Proof.Iface.Regions
 public import Lemmas.Protocol.RegionByte
-import Kernels.InklingRelDecode.Proof.Lib.WriteKinds
+import Kernels.InklingRelDecode.Proof.Lib.ReadKinds
 import Kernels.InklingRelDecode.Proof.Lib.RoleWord
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.Writers
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Proof
 

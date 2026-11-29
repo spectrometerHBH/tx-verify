@@ -3,8 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Progress.Waits
 public import Kernels.FlashAttn4Fwd.Proof.Progress.NextFire
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits.Tmem
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits.Tc
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits
 public import Lemmas.Kernel.NextInOrder
 public import Lemmas.Step.DrainInOrder
 public import Lemmas.Tmem.AllocResult

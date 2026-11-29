@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Common.Roles
 public import Lemmas.Kernel.Frame
 import Lemmas.Flow.GlueStep
 
-@[expose] public section
+public section
 
 /-! # Induction over the data states of a role
 

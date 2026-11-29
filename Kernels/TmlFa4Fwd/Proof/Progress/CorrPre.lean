@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.CorrWarp.Warp
 public import Kernels.TmlFa4Fwd.Proof.Progress.Time
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Src
 
-@[expose] public section
+public section
 
 /-! # The correction warps' collective bound in `CorrPre`
 

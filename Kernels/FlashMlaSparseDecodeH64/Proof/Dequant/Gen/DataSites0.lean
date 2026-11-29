@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.Kinds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.ChunksRaw0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.ChunksRaw1
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.ChunksRaw2
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.ChunksRaw3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.ChunksRaw3
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.ChunksScaleA0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.ChunksScaleB0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.ChunksScaleB1
@@ -17,10 +17,10 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.ChunksScaleB4
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.ChunksScaleB5
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.ScaleWords
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.GenRules
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RulesFrame
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RulesFrame
 public import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data
 open PTX PTX.Proof PTX.Flow PTX.Flow.Code PTX.Kernels.FlashMlaSparseDecodeH64

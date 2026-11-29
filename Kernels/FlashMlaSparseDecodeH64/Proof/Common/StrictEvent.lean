@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Steps
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.NoUbAt
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.NoUbRole
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.StrictGlue
@@ -8,10 +9,10 @@ public import Lemmas.Kernel.StrictSite
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.NoUbView
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Steps
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.StepsElect
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.StepFor
 import Lemmas.Flow.RoleStep
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # An event at a state of warpgroup 1 fires from a strictly good concrete state
 

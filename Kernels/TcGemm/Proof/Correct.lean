@@ -1,13 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Thread.Facts
-public import Kernels.TcGemm.Proof.Safety.Safe
-public import Kernels.TcGemm.Proof.Progress.Threads
-public import Kernels.TcGemm.Proof.Bound
-public import Kernels.TcGemm.Proof.Result.Final
+public import Kernels.TcGemm.Spec
+import Kernels.TcGemm.Proof.Thread.Machine
+import Kernels.TcGemm.Proof.Thread.Facts
+import Kernels.TcGemm.Proof.Safety.Safe
+import Kernels.TcGemm.Proof.Progress.Threads
+import Kernels.TcGemm.Proof.Bound
+import Kernels.TcGemm.Proof.Result.Final
+import Lemmas.Kernel.Existence
 
-@[expose] public section
+public section
 
 /-! # The kernel's correctness
 
@@ -40,5 +43,18 @@ theorem correct {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : M
     (progress_goal hpre (fun _ hg => sound hpre hg) fun _ hX => thread_facts hpre hX)
     (bound_goal hpre (fun _ hg => sound hpre hg) fun _ hX => thread_facts hpre hX)
     (fun _ _ hX hc hfin => result hpre (thread_facts hpre hX) hX hc hfin)
+
+/-- The correctness theorem is non-vacuous: its model admits a completed execution. -/
+theorem completed_execution {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+    (hpre : Pre L A B D a b mem0) :
+    ∃ X, Consistent L kernel [] mem0 X ∧ Complete L X :=
+  (correct hpre).complete_exists (valid hpre) (by simp)
+
+/-- A completed execution and output satisfying this kernel's postcondition exist. -/
+theorem realizable_result {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
+    (hpre : Pre L A B D a b mem0) :
+    ∃ X mf, Consistent L kernel [] mem0 X ∧ Complete L X ∧
+      IsFinal L mem0 X mf ∧ Post D a b mem0 mf :=
+  (correct hpre).output_exists (valid hpre) (by simp)
 
 end PTX.Kernels.TcGemm.Proof

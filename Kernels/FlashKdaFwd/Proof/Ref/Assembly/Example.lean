@@ -2,8 +2,9 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Tracked
+public import Kernels.FlashKdaFwd.Proof.Ref.Kinds
 
-@[expose] public section
+public section
 
 /-!
 # A worked example of the case principle

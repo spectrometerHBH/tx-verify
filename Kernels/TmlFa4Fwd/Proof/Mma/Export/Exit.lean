@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Common.Frame
 import Kernels.TmlFa4Fwd.Proof.Mma.Counts
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # An MMA lane's P-full polls at its exit
 
@@ -25,7 +25,6 @@ set_option linter.unreachableTactic false
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
-set_option maxHeartbeats 8000000 in
 /-- An exit is fired at an exit site. -/
 private theorem exit_site {d : D} {e : Event} (hev : Ev p L g d e) (hk : e.kind = .exit) :
     ∃ l, d.site = .exit l := by

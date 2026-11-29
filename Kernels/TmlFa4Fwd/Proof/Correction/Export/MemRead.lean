@@ -64,7 +64,6 @@ theorem statRd_of (hp : Pre p L m) {n st : Fin 2} {off : Int} {acc : Acc}
   simp only [Loc.mk.injEq, true_and]
   omega
 
-set_option maxHeartbeats 4000000 in
 /-- **What a statistics load of the correction warps reads.** -/
 theorem stat_rd (hp : Pre p L m) {d : Control.D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (h : (Control.code p L g).AtD d t) (hi : (Control.code p L g).inv d)

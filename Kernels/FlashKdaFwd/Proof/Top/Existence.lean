@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Proof.Top.Correct
 public import Lemmas.Kernel.Existence
 
-@[expose] public section
+public section
 
 /-! # A completed execution exists
 

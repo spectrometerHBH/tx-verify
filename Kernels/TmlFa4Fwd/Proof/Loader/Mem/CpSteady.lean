@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpOk
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpSite
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.Local
 
-@[expose] public section
+public section
 
 /-! # The steady block's row copies are no undefined behaviour
 
@@ -92,7 +92,6 @@ cp_site cp_steady_t_14_1 .steady true 14 1
 cp_site cp_steady_t_15_0 .steady true 15 0
 cp_site cp_steady_t_15_1 .steady true 15 1
 
-set_option maxHeartbeats 4000000 in
 /-- **No row copy of the steady block is undefined behaviour** at a state that keeps the row-address
 pattern. -/
 theorem cp_safe_steady (hp : Pre p L m) {b : Bool} {i : Fin 16} {c : Fin 2} {v : V} {kk : Fin 2}

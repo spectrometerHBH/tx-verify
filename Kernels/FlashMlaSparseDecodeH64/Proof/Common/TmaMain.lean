@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmaWords
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.IndexVal
 
-@[expose] public section
+public section
 
 /-! # The TMA lane's main-cache test is the block count's
 

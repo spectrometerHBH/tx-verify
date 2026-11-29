@@ -1,12 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Safety.Tmem
-public import Lemmas.MBarrier.BarrierOrdinal
-public import Lemmas.CtaBarrier.CtaBarrierFault
-public import Kernels.TcGemm.Proof.NoBarArrive
+public import Kernels.TcGemm.Proof.Protocol.Wit
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Protocol.Sync
+import Kernels.TcGemm.Proof.Safety.Tmem
+import Lemmas.MBarrier.BarrierOrdinal
+import Lemmas.CtaBarrier.CtaBarrierFault
+import Kernels.TcGemm.Proof.NoBarArrive
 
-@[expose] public section
+public section
 
 /-! # The CTA barrier branches of `Unsafe`
 

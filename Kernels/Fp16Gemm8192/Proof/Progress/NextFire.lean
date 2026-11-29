@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Progress.Descent
 public import Lemmas.Step.Issue
 
-@[expose] public section
+public section
 
 /-! # The next event of a released pending thread
 

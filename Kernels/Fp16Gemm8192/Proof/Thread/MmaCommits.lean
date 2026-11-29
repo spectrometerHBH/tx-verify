@@ -1,13 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaDiscipline
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaDiscipline
 public import Kernels.Fp16Gemm8192.Proof.Thread.MmaEvents
-public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Interface
 public import Lemmas.Flow.TraceInduction
 public import Lemmas.Flow.Polls
 public import Lemmas.Flow.NotCommit
 public import Mathlib.Tactic.FinCases
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaSteps.Base
 
 @[expose] public section
 
@@ -143,7 +147,6 @@ theorem notCommit_fires {L : Launch} {g : Nat} {t : TState} (s : Site) (hs : s.c
 def accSpec (L : Launch) (g w : Nat) : TcCommit.Spec :=
   ⟨.two, ⟨.shared, g / L.block, L.sharedBase + 8 * (w % 2) + 72⟩, 3, (g / L.block) / 2 * 2, 2⟩
 
-set_option maxHeartbeats 4000000 in
 /-- The accumulator commit resolves to `accSpec`. -/
 theorem accCommit_spec {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
     {o : Option TState}

@@ -1,10 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmaCopy.Proof.MemoryFacts
-public import Kernels.TmaCopy.Proof.NoBarArrive
+public import Kernels.TmaCopy.Proof.Contracts
+import Kernels.TmaCopy.Proof.Protocol.Events
+import Kernels.TmaCopy.Proof.Protocol.Mbar
+import Kernels.TmaCopy.Proof.Values
+import Kernels.TmaCopy.Proof.MemoryFacts
+import Kernels.TmaCopy.Proof.NoBarArrive
 
-@[expose] public section
+public section
 
 /-! # No consistent execution is unsafe
 
@@ -23,8 +27,8 @@ namespace PTX.Kernels.TmaCopy.Proof
 open PTX PTX.Proof AsyncCopy MBarrier
 noncomputable section
 
-variable {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0} {X : Execution}
-variable (hpre : Pre L A B x mem0) (ht : ThreadFacts L A B X) (hX : Consistent L kernel [] mem0 X)
+variable {P : SitePcs} {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0} {X : Execution}
+variable (hpre : Pre L A B x mem0) (ht : ThreadFacts P L A B X) (hX : Consistent L kernel [] mem0 X)
 include hpre ht hX
 omit hpre in
 /-- Every mbarrier operand other than an initialization is an event of thread 0 after its
@@ -66,7 +70,7 @@ theorem exit_has_wait {j pc : Nat} (he : X.get (0, j) = some ⟨pc, .exit⟩) :
     ⟨_, _, hh⟩ | ⟨_, _, hh⟩ | ⟨_, _, _, ⟨ok, hh⟩ | ⟨i, _, _, hw, _⟩⟩
   · exact (hn rfl).elim
   all_goals try (simp [initE, fenceE, arriveE, bulkE, waitE] at hh)
-  exact ⟨(0, i), 13, 0, .cta, hw⟩
+  exact ⟨(0, i), P.wait, 0, .cta, hw⟩
 
 omit hpre in
 theorem exit_copy_notified {j pc : Nat} (he : X.get (0, j) = some ⟨pc, .exit⟩) :
@@ -88,7 +92,7 @@ theorem notify_finished (hx : CtaExited L X 0) :
     ⟨_, _, hh⟩ | ⟨_, _, hh⟩ | ⟨_, _, _, ⟨ok, hh⟩ | ⟨i, -, hil, hw, _⟩⟩
   · exact (hn rfl).elim
   all_goals try (simp [initE, fenceE, arriveE, bulkE, waitE] at hh)
-  obtain ⟨ws, ho⟩ := wait_observes_copy ht hX (w := (0, i)) ⟨13, 0, .cta, hw⟩
+  obtain ⟨ws, ho⟩ := wait_observes_copy ht hX (w := (0, i)) ⟨P.wait, 0, .cta, hw⟩
   obtain ⟨-, -, ⟨-, -, hn, -⟩, -⟩ := ho.copy
   refine ⟨hn, (0, (X.tr 0).length - 1), pc, threads_pos hpre, by simp, he,
     CompletedBefore.of_copyRelease (.inl rfl) ho ?_ ⟨rfl, hil, by simp only; omega, ?_⟩⟩
@@ -180,7 +184,7 @@ omit hpre in
 theorem no_pollShapeUnsafe : ¬ PollShapeUnsafe kernel X := by
   rintro ⟨e, pc, m, q, ok, acq, sc, he, hs, -⟩
   rw [wait_pc ht hX he] at hs
-  exact hs spin
+  exact hs ht.spin
 
 omit hpre in
 /-- No event is of an aligned class: no barrier, `tcgen05`, cluster barrier, register request

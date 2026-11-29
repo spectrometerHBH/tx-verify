@@ -6,7 +6,7 @@ public import Lemmas.Cluster.ClusterStartAny
 public import Lemmas.Protocol.ClusterLaneCount
 public import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # The cluster start
 

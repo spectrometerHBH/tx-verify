@@ -8,11 +8,11 @@ import Kernels.InklingRelDecode.Proof.Startup.Export.AllocWrite
 import Kernels.InklingRelDecode.Proof.Dispatch.Export.RoleAddress
 import Kernels.InklingRelDecode.Proof.Common.Export.PairAddress
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.Writers
-import Kernels.InklingRelDecode.Proof.Lib.WriteKinds
+import Kernels.InklingRelDecode.Proof.Lib.ReadKinds
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Lemmas.Protocol.Region
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX
 

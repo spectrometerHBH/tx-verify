@@ -6,6 +6,7 @@ public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutDefs
 public import Lemmas.Flow.Bar
 public import Lemmas.Flow.BulkCount
 public import Lemmas.Flow.OpPcsFast
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerEpilogue.Base
 
 @[expose] public section
 
@@ -21,8 +22,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 /-- The kernel's named barriers are at its barrier sites (decided on the code). -/
 theorem kernel_bar_pcs : OpPcs kernel.code barOp Flow.bar.toList = true :=
   OpPcsFast.opPcs (by decide +kernel)
@@ -188,7 +187,6 @@ theorem arrives_acc_site (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t :
   · simp only [Bar.loc, Bar.off, accIdx] at hl
     omega
 
-set_option maxHeartbeats 8000000 in
 theorem tile_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} {pre : List Event}
     (hat : (code L g).AtD (.inr (.cons d)) t) (hc : kernel.code[d.site.pc]? = some ins)

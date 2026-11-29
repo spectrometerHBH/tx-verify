@@ -7,7 +7,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bound
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticCommit
 import Lemmas.Kernel.Correct
 
-@[expose] public section
+public section
 
 /-! # Bounded executions
 

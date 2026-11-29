@@ -2,9 +2,9 @@
 module
 
 public import Kernels.RowSum.Proof.Interface
-public import Lemmas.Execution.NoAsync
+import Lemmas.Execution.NoAsync
 
-@[expose] public section
+public section
 
 /-! # `row_sum`: the events of an execution
 

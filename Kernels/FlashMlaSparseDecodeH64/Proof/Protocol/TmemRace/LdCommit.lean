@@ -2,7 +2,20 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdSource
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Objects
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Lemmas.Flow.NotCommit
+public import Lemmas.Flow.Polls
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdSource
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.SvCount
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
@@ -11,7 +24,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Score.LagQk
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.PvStore
 import Lemmas.Protocol.UnitHandoff
 
-@[expose] public section
+public section
 
 /-! # A successful `qkDone` poll of warpgroup 0 observes the commit of its block
 

@@ -2,11 +2,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.WorkerCall
-public import Kernels.InklingRelDecode.Proof.Dispatch.IdleWarp
+public import Kernels.InklingRelDecode.Proof.Dispatch.Rounds
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Lemmas.Flow.GlueStep
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Proof PTX.Frame
 

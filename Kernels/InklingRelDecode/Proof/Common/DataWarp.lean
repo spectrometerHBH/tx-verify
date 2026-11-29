@@ -9,7 +9,7 @@ import Kernels.InklingRelDecode.Proof.Common.UbPrefix
 import Kernels.InklingRelDecode.Proof.Lib.Rounds
 import all Kernels.InklingRelDecode.Proof.Common.Time
 
-@[expose] public section
+public section
 
 /-! # The classification of a data warp
 

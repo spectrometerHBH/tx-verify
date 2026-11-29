@@ -8,7 +8,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Older
 public import Lemmas.Flow.AccessLocal
 public import Lemmas.Flow.NotRmw
 
-@[expose] public section
+public section
 
 /-! # The threads' memory accesses and polls (fields of `AsyncFacts`, `OlderFacts`, `ExitFacts`)
 

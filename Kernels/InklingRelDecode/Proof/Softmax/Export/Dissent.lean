@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.TcState
-public import Kernels.InklingRelDecode.Proof.Lib.Dissent
+public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleChain
 import Kernels.InklingRelDecode.Proof.Softmax.Export.PredBar
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
@@ -12,9 +12,10 @@ import Kernels.InklingRelDecode.Proof.Common.DataOrdinal
 import Kernels.InklingRelDecode.Proof.Common.EpiPrev
 import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 import Kernels.InklingRelDecode.Proof.Common.Staged.Early
-import Kernels.InklingRelDecode.Proof.Lib.BarZero
+import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Flow.NthEv
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export

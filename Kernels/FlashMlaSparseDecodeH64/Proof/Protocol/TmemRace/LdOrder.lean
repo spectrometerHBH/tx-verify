@@ -2,17 +2,31 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.PvStore
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Dealloc
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemLoad
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QkBlock
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.LdWait
+public import Lemmas.Flow.Counted
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Block
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Wg0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Order
+public import Lemmas.Flow.NotCommit
+public import Lemmas.Tmem.Tmem1Protocol
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.PvStore
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Dealloc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemLoad
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QkBlock
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.LdWait
 public import Lemmas.Tcgen05.TcProgramOrder
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Live
 public import Lemmas.Tcgen05.TmemLatestSource
 
-@[expose] public section
+public section
 
 /-! # A Tensor Memory load is ordered with every write of its cells
 

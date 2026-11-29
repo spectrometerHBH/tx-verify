@@ -8,7 +8,7 @@ public import Lemmas.Flow.EventCont
 public import Lemmas.Flow.SegDead
 public import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 
 /-! # The kernel's assumptions at the correction warps' code
 
@@ -109,7 +109,6 @@ theorem tcLdWait_of {pc : Nat} (h : Assumptions.tcLd.tcLdWait pc = true) :
   List.any_eq_true.mpr ⟨_, by simp [asms, Assumptions.all], h⟩
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The loads of the rescale have the implicit wait. -/
 theorem tcLdWait_rld (st : Fin 2) (j : Fin 8) :
     asms.any (·.tcLdWait (Site.rld st j).pc) = true := by
@@ -117,7 +116,6 @@ theorem tcLdWait_rld (st : Fin 2) (j : Fin 8) :
   fin_cases st <;> fin_cases j <;> decide +kernel
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 /-- The loads of the final normalization have the implicit wait. -/
 theorem tcLdWait_fld (st : Fin 2) (j : Fin 8) :
     asms.any (·.tcLdWait (Site.fld st j).pc) = true := by

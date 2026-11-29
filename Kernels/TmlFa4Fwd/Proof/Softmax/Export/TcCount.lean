@@ -4,12 +4,12 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Count
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Soft
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Places
+import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Places
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Lib.NoTc
 import Kernels.TmlFa4Fwd.Proof.Common.View
 
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Representative
+import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Ref
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Open
 import Std.Tactic.BVDecide.Normalize.Prop
 
@@ -65,7 +65,6 @@ end Softmax
 private theorem ind_eq (b : Bool) : (ind b : Int) = if b then 1 else 0 := by
   cases b <;> rfl
 
-set_option maxHeartbeats 8000000 in
 /-- **A softmax event's share of the count.** -/
 theorem soft_tc_ev (hw : g % L.block / 32 < 8) {d : Softmax.D} {e : Event}
     (hev : Softmax.Ev p L g d e) (hub : ∀ f, e.kind ≠ .ub f)

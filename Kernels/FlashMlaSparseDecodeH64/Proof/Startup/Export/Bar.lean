@@ -4,9 +4,9 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.BarRows.Startup
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Startup
 
-@[expose] public section
+public section
 
 /-! # The startup's named barrier
 
@@ -27,7 +27,7 @@ private theorem startup_kind (hp : Pre P L m) (hX : Consistent L kernel Assumpti
     (hFw : Follow P L X) {g k pc : Nat} {kd : Kind} (he : X.get (g, k) = some ⟨pc, kd⟩)
     (hub : ∀ f, kd ≠ .ub f) (hpc : pc < 103) :
     (∀ id cnt md, kd = .bar id cnt md → pc = 97 ∧ kd = .bar 0 none .sync) ∧ kd ≠ .exit := by
-  obtain ⟨⟨site, x1, x2⟩, hR, -, hev, hx, -, hpc'⟩ := startup_at hp hX hFw he hub hpc
+  obtain ⟨⟨site, x1, x2⟩, _, hR, -, hev, hx, hpc'⟩ := RoleView.startup_at hp hX hFw he hub hpc
   cases site with
   | sh j => fin_cases j <;> obtain ⟨r, ok, hk⟩ := hev <;> subst hk <;> simp
   | elect j =>

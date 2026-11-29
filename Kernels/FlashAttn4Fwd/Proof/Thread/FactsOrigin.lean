@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.Origin
 public import Lemmas.Flow.Final
 public import Lemmas.Flow.UbStop
 
-@[expose] public section
+public section
 
 /-! # The origin of a continuing event
 

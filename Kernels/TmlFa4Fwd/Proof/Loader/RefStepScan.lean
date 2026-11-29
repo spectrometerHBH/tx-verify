@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.RefBase
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's reference invariant across the scheduler and the request's reads
 
@@ -25,7 +25,6 @@ set_option linter.unusedSimpArgs false
 
 variable {p : Params} {L : Launch} {g w : Nat}
 
-set_option maxHeartbeats 4000000 in
 theorem step_setmax : StepRef p L g w .setmax := by
   intro v kk n e d' k A hJ hC hev hub hn
   simp only [Ev] at hev
@@ -34,7 +33,6 @@ theorem step_setmax : StepRef p L g w .setmax := by
   sc_split
   all_goals sc_close
 
-set_option maxHeartbeats 4000000 in
 theorem step_word (sk : Epilogue.Scan) : StepRef p L g w (.word sk) := by
   intro v kk n e d' k A hJ hC hev hub hn
   simp only [Ev, Epilogue.Ev, Site.toE] at hev
@@ -44,7 +42,6 @@ theorem step_word (sk : Epilogue.Scan) : StepRef p L g w (.word sk) := by
   cases sk <;> sc_split
   all_goals sc_close
 
-set_option maxHeartbeats 4000000 in
 theorem step_down (sk : Epilogue.Scan) : StepRef p L g w (.down sk) := by
   intro v kk n e d' k A hJ hC hev hub hn
   simp only [Ev, Epilogue.Ev, Site.toE] at hev
@@ -53,7 +50,6 @@ theorem step_down (sk : Epilogue.Scan) : StepRef p L g w (.down sk) := by
   cases sk <;> sc_split
   all_goals sc_close
 
-set_option maxHeartbeats 4000000 in
 theorem step_up (sk : Epilogue.Scan) (j : Fin 5) : StepRef p L g w (.up sk j) := by
   intro v kk n e d' k A hJ hC hev hub hn
   simp only [Ev, Epilogue.Ev, Site.toE] at hev
@@ -62,7 +58,6 @@ theorem step_up (sk : Epilogue.Scan) (j : Fin 5) : StepRef p L g w (.up sk j) :=
   cases sk <;> fin_cases j <;> sc_split
   all_goals sc_close
 
-set_option maxHeartbeats 4000000 in
 theorem step_total (sk : Epilogue.Scan) : StepRef p L g w (.total sk) := by
   intro v kk n e d' k A hJ hC hev hub hn
   simp only [Ev, Epilogue.Ev, Site.toE] at hev
@@ -71,7 +66,6 @@ theorem step_total (sk : Epilogue.Scan) : StepRef p L g w (.total sk) := by
   cases sk <;> sc_split
   all_goals sc_close
 
-set_option maxHeartbeats 4000000 in
 theorem step_vote (l : Bool) : StepRef p L g w (.vote l) := by
   intro v kk n e d' k A hJ hC hev hub hn
   simp only [Ev, Epilogue.Ev, Site.toE] at hev
@@ -80,7 +74,6 @@ theorem step_vote (l : Bool) : StepRef p L g w (.vote l) := by
   cases l <;> sc_split
   all_goals sc_close
 
-set_option maxHeartbeats 4000000 in
 theorem step_pre (l : Bool) : StepRef p L g w (.pre l) := by
   intro v kk n e d' k A hJ hC hev hub hn
   simp only [Ev, Epilogue.Ev, Site.toE] at hev
@@ -89,7 +82,6 @@ theorem step_pre (l : Bool) : StepRef p L g w (.pre l) := by
   cases l <;> sc_split
   all_goals sc_close
 
-set_option maxHeartbeats 4000000 in
 theorem step_tiles (l : Bool) : StepRef p L g w (.tiles l) := by
   intro v kk n e d' k A hJ hC hev hub hn
   simp only [Ev, Epilogue.Ev, Site.toE] at hev
@@ -98,7 +90,6 @@ theorem step_tiles (l : Bool) : StepRef p L g w (.tiles l) := by
   cases l <;> sc_split
   all_goals sc_close
 
-set_option maxHeartbeats 4000000 in
 /-- The request's reads. -/
 theorem step_req (s : Site) (hs : s = .q0 ∨ s = .q1 ∨ s = .uk) : StepRef p L g w s := by
   intro v kk n e d' k A hJ hC hev hub hn

@@ -18,8 +18,6 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption PTX.Kernels.TmlFa4Fwd
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
-
 /-- The tail's first start kinds after path B. -/
 def tBK0 : List (Nat × Kd) :=
   kList ((Gen.expoBTB0_facts0 fun _ => .pred false).map Prod.fst) (kOf bB8_1)

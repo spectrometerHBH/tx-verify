@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.MbarUse.Kinds
 public import Lemmas.Protocol.UnitObject
 public import Lemmas.Protocol.ObjectSource
 
-@[expose] public section
+public section
 
 /-! # A barrier whose updates are its producers' unit arrivals
 

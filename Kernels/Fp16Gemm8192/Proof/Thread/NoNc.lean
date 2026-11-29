@@ -1,10 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.RingUsers
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+import Kernels.Fp16Gemm8192.Proof.Thread.RingUsers
 public import Lemmas.Flow.NotNc
+public import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # The kernel performs no non-coherent read
 

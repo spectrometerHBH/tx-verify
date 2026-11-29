@@ -3,15 +3,18 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.EpiStore
-public import Kernels.InklingRelDecode.Proof.Protocol.Values.FinalOut
-public import Kernels.InklingRelDecode.Proof.Lib.Rows
+public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdeReal
+public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdoReal
+public import Kernels.InklingRelDecode.Proof.Protocol.Values.PvWords
+import Kernels.InklingRelDecode.Proof.Protocol.Values.FinalOut
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Protocol.Values.EpiRun
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.DataStatic
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdOrderO
-import Kernels.InklingRelDecode.Proof.Lib.EpiWords
+import Kernels.InklingRelDecode.Proof.Lib.SoftWords
 
 
-@[expose] public section
+public section
 
 /-! # The output words the epilogue stores
 

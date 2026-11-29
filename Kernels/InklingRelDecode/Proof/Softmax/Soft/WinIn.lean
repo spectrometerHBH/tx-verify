@@ -8,7 +8,7 @@ import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Inp
 import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Pair
 import Kernels.InklingRelDecode.Proof.Softmax.Data.Constants
 
-@[expose] public section
+public section
 
 /-! # The inputs of the first window read as the exact scores, biases and scale
 

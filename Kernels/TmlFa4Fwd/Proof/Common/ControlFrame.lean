@@ -8,7 +8,7 @@ public import Kernels.TmlFa4Fwd.Proof.Startup.Shape
 import Lemmas.Kernel.Counted
 import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof
 open PTX.Flow
 

@@ -1,14 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Sync
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Barrier
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Sync
 public import Lemmas.CtaBarrier.CtaBarrierIdentity
 public import Lemmas.Protocol.ClusterPhase
 public import Lemmas.Flow.BulkCount
 public import Kernels.Fp16Gemm8192.Proof.NoBarArrive
 public import Lemmas.Step.BulkWaitReady
+import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
 
-@[expose] public section
+public section
 
 /-! # The order of the output ring
 

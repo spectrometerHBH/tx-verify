@@ -1,7 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderLoop
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Loader
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderLoop
 
 @[expose] public section
 
@@ -48,7 +50,6 @@ theorem taskPred_not_live (s : Site) (hs : s = .clcWait ∨ ∃ i, s = .drain i)
   · revert i
     table_decide
 
-set_option maxHeartbeats 10000000 in
 /-- A poll at the end of a task: retry, or continue to the read (CLC) or the next slot. -/
 theorem step_taskWait {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D}
     {t u : TState} {e : Event} {base par : Nat} (hpre : Pre P L mem0)

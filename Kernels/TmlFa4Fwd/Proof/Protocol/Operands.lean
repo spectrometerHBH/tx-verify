@@ -15,7 +15,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.Lifetime
 import Lemmas.Flow.WriteBytes
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMAs' shared operand bytes have visible writes (`operandVisible`)
 

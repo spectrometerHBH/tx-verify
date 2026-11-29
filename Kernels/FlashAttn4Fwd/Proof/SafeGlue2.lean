@@ -2,7 +2,7 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Safety.TcAccess
-public import Kernels.FlashAttn4Fwd.Proof.Safety.WarpSync
+public import Kernels.FlashAttn4Fwd.Proof.Safety.Warp
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReach
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReachGates
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.ORoute

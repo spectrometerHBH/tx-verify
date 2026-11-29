@@ -1,11 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.StartInit
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
 public import Lemmas.Protocol.UnitReachBlocker
 import Lemmas.MBarrier.MBarrierInitOrder
 
-@[expose] public section
+public section
 
 /-! # An mbarrier of a lane past barrier 0 has records
 

@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmaCopy.Proof.Protocol.Events
+public import Kernels.TmaCopy.Proof.Contracts
 public import Lemmas.Protocol.MbarOneShot
+import Kernels.TmaCopy.Proof.Protocol.Events
 
-@[expose] public section
+public section
 
 /-! # `tma_copy`: the mbarrier's event table
 
@@ -21,8 +22,8 @@ namespace PTX.Kernels.TmaCopy.Proof
 open PTX PTX.Proof AsyncCopy MBarrier
 noncomputable section
 
-variable {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0} {X : Execution}
-variable (ht : ThreadFacts L A B X) (hX : Consistent L kernel [] mem0 X)
+variable {P : SitePcs} {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0} {X : Execution}
+variable (ht : ThreadFacts P L A B X) (hX : Consistent L kernel [] mem0 X)
 include ht hX
 
 /-- Every object operation is the initialization, the one expect-tx arrival, this
@@ -34,7 +35,7 @@ theorem object_action_cases {m : Loc} {id : Ref} {act : Action}
       (id = .async (0, 3) (.notify .copy) ∧ act = .completeTx 16 ∧
         (X.async.copies (0, 3)).notified = true) ∨
       (∃ j ok, 4 ≤ j ∧ id = .thread (0, j) ∧ act = .pollParity 0 ok ∧
-        X.get (0, j) = some (waitE L.sharedBase ok))) := by
+        X.get (0, j) = some (waitE P L.sharedBase ok))) := by
   cases id with
   | thread i =>
     unfold objectAction at ha
@@ -61,14 +62,7 @@ theorem object_action_cases {m : Loc} {id : Ref} {act : Action}
           obtain ⟨g, j⟩ := i
           simp only at hg hj
           subst g
-          have hpc : pc = 13 := by
-            rcases (event_cases ht hX he).2 with ⟨hn, _⟩ | ⟨_, _, hh⟩ | ⟨_, _, hh⟩ |
-              ⟨_, _, hh⟩ | ⟨_, _, hh⟩ | ⟨_, _, _, ⟨ok', hh⟩ | ⟨_, _, _, _, hh⟩⟩
-            · exact (hn rfl).elim
-            all_goals try (simp [initE, fenceE, arriveE, bulkE] at hh)
-            · exact (Event.mk.inj hh).1
-            · rcases hh with ⟨_, hh⟩ | ⟨_, _, _, _, _, hh⟩ | hh | ⟨_, _, hh, _⟩ <;>
-                simp [rdE, wrE] at hh
+          have hpc := wait_pc ht hX he
           subst pc
           exact ⟨hm.symm, .inr (.inr (.inr ⟨j, ok, hj, rfl, rfl, he⟩))⟩
   | async i p =>
@@ -121,12 +115,12 @@ theorem object_record_cases {m : Loc} {r : Record Ref} (hr : r ∈ X.objects m) 
       (r.id = .async (0, 3) (.notify .copy) ∧ r.action = .completeTx 16 ∧
         (X.async.copies (0, 3)).notified = true) ∨
       (∃ j ok, 4 ≤ j ∧ r.id = .thread (0, j) ∧ r.action = .pollParity 0 ok ∧
-        X.get (0, j) = some (waitE L.sharedBase ok))) :=
+        X.get (0, j) = some (waitE P L.sharedBase ok))) :=
   object_action_cases ht hX (((hX.tma.2.2.1 m).2.1 r hr).1)
 
 /-- Reaching any source event at or after the arrival includes that arrival. -/
 theorem arrive_get {j : Nat} {ev : Event} (he : X.get (0, j) = some ev) (hj : 2 ≤ j) :
-    X.get (0, 2) = some (arriveE L.sharedBase) := by
+    X.get (0, 2) = some (arriveE P L.sharedBase) := by
   obtain ⟨ev', h2⟩ := pre_of he hj
   rcases (event_cases ht hX h2).2 with ⟨hne, _⟩ | ⟨_, hi, _⟩ | ⟨_, hi, _⟩ |
     ⟨_, _, hev⟩ | ⟨_, hi, _⟩ | ⟨_, hi, _⟩

@@ -1,9 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Progress.WarpWaits
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
+public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerCount
+import Kernels.Fp16Gemm8192.Proof.Progress.WarpWaits
+import Lemmas.Step.WarpElect
+import Lemmas.Step.WarpShfl
+import Lemmas.Step.WarpBar
+import Kernels.Fp16Gemm8192.Proof.Support.Scheduling
+import Kernels.Fp16Gemm8192.Proof.Progress.TmemLanes
+import Kernels.Fp16Gemm8192.Proof.Progress.WarpWaitsLane
+import Kernels.Fp16Gemm8192.Proof.Progress.TmemWaits
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 
-@[expose] public section
+public section
 
 /-! # The warp collective class: the step
 

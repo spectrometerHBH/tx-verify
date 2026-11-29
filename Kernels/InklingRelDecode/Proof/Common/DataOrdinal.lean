@@ -4,12 +4,13 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.DataRef
 public import Kernels.InklingRelDecode.Proof.Softmax.BarrierCount
 public import Kernels.InklingRelDecode.Proof.Prologue.BarrierCount
-public import Kernels.InklingRelDecode.Proof.Lib.BarZero
-public import Kernels.InklingRelDecode.Proof.Epilogue.FinalSync
+public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
+import Kernels.InklingRelDecode.Proof.Epilogue.Meta
 public import Kernels.InklingRelDecode.Proof.Softmax.ShuffleCount
 import Lemmas.Flow.GlueStep
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame
 

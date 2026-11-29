@@ -34,13 +34,11 @@ theorem stAt_spec {pc ta : Nat} (h : stAt pc ta = true) :
     exact ⟨ss, by rw [hc, h]⟩
   · cases h
 
-set_option maxHeartbeats 4000000 in
 theorem code_rst (st : Fin 2) (j : Fin 8) :
     ∃ ss, kernel.code[(Site.rst st j).pc]? = some ⟨none, .tcSt (ldAddr st j) ss⟩ := by
   apply stAt_spec
   fin_cases st <;> fin_cases j <;> decide +kernel
 
-set_option maxHeartbeats 4000000 in
 theorem ldAddr_live_rst (st : Fin 2) (j : Fin 8) : ldAddr st j ∈ Flow.live (Site.rst st j).pc := by
   fin_cases st <;> fin_cases j <;> decide +kernel
 
@@ -48,7 +46,6 @@ theorem ldAddr_live_rst (st : Fin 2) (j : Fin 8) : ldAddr st j ∈ Flow.live (Si
 def afterRst (st : Fin 2) (j : Fin 8) : Site :=
   if h : j.val + 1 < 8 then .rld st ⟨j.val + 1, h⟩ else .rwait st
 
-set_option maxHeartbeats 8000000 in
 /-- **A rescale store**: the event stores the stage's columns; the next chunk's load or the
 rescale's wait follows. -/
 theorem step_rst {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}
@@ -108,7 +105,6 @@ theorem stvAt_spec {pc : Nat} (h : stvAt pc = true) :
     exact ⟨base, off, srcs, hc, h2⟩
   · cases h
 
-set_option maxHeartbeats 4000000 in
 theorem code_fst (st : Fin 2) (j : Fin 8) (h : Fin 2) (el : Fin 4) :
     ∃ base off srcs, kernel.code[(Site.fst st j h el).pc]? = some ⟨none, .mem
       { kind := .store, space := some (.shared .cta), sem := .weak, elem := .int .b 32,
@@ -123,7 +119,6 @@ def afterFst (st : Fin 2) (j : Fin 8) (h : Fin 2) : Site :=
   if h.val = 0 then .fst st j 1 0 else if hj : j.val + 1 < 8 then .fld st ⟨j.val + 1, hj⟩
   else .fence st
 
-set_option maxHeartbeats 8000000 in
 /-- **An element of a final store**: the event writes; the next element, the second store, the
 next chunk's load or the proxy fence follows. -/
 theorem step_fst {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}

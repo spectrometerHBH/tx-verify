@@ -9,10 +9,11 @@ public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Bound
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Bound
 public import Kernels.TmlFa4Fwd.Proof.Bound.Startup
 public import Kernels.TmlFa4Fwd.Proof.Common.Roles
-public import Kernels.TmlFa4Fwd.Proof.CorrWarp.Warp
-public import Kernels.TmlFa4Fwd.Proof.SmWarp.Code
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.CorrWarp.Warp
+import Kernels.TmlFa4Fwd.Proof.SmWarp.Code
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
-public import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
+import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.Lib.GlobalWrites
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Common.FollowView

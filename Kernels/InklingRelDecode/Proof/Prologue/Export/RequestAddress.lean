@@ -4,8 +4,8 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.Occurs
-public import Kernels.InklingRelDecode.Proof.Iface.GlobalReads
-import Kernels.InklingRelDecode.Proof.Common.PrologueEvent
+public import Kernels.InklingRelDecode.Proof.Iface.Regions
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Prologue
 import Kernels.InklingRelDecode.Proof.Prologue.Input
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Export
@@ -21,7 +21,8 @@ public theorem request_address {Q L m X g k pc a bs} (hp : Pre Q L m)
     (he : Occurs L X g k ⟨pc,.rd a bs⟩) (site : pc = 34 ∨ pc = 37 ∨ pc = 41) :
     Iface.InputAcc Q a := by
   have hg := he.lt hX
-  obtain ⟨w,d,t,ins,u,ht,_,pce,hc,fire,_⟩ := prologue_occ hp hX hf he (by simp)
+  obtain ⟨w,d,t,ins,u,ht,_,pce,hc,fire,_⟩ :=
+    Common.RoleView.prologue_occ_view hp hX hf he (by simp)
     (by change 27 < pc; omega) (by change pc < 574; omega)
   have pc : pc = d.site.pc := pce
   subst pc

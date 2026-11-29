@@ -31,7 +31,6 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Mma (neg32)
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 40000000
 set_option seg_sym.decideHeartbeats 40000
 set_option linter.unusedTactic false
 

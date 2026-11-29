@@ -1,10 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Top.Correct
+public import Kernels.InklingRelDecode.Assumptions
+public import Kernels.InklingRelDecode.Spec
+public import Lemmas.Kernel.Goals
 public import Lemmas.Kernel.Existence
+import Kernels.InklingRelDecode.Proof.Top.Correct
 
-@[expose] public section
+public section
 
 /-! # The public theorems
 

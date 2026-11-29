@@ -8,7 +8,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Lane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.BarSite
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's barrier ordinals
 

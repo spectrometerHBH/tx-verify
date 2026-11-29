@@ -10,7 +10,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Pred
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.LseSeq
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Addr
 
-@[expose] public section
+public section
 
 /-! # The LSE store's lane has an index below 64
 

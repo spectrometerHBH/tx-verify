@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrOut
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrSwizzle
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
 
-@[expose] public section
+public section
 
 /-! # The correction warps' staging values (`CorrValues.final`)
 

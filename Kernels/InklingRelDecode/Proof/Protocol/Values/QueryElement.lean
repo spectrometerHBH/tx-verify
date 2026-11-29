@@ -2,18 +2,18 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Iface.QueryTile
+public import Kernels.InklingRelDecode.Proof.Iface.Regions
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Lemmas.Flow.Regs
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.QueryOrder
 import Kernels.InklingRelDecode.Proof.Mma.Export.Operands
 import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
-import Kernels.InklingRelDecode.Proof.Lib.ZeroElement
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscA
 import Lemmas.Tcgen05.MmaBytePair
 import Lemmas.Tcgen05.MmaOperandObservations
 import Lemmas.Tcgen05.TcMmaF16Sum
 
-@[expose] public section
+public section
 
 /-! # The A elements of a QK MMA are numbers
 

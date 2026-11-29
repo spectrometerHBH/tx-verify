@@ -3,7 +3,7 @@ module
 
 public import Lemmas.Isa.Tmpl
 public import Kernels.Fp16Gemm8192.Proof.Thread.Mma
-public import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 public import Lemmas.Flow.Local
 public import Lemmas.Flow.Tc
 public import Lemmas.Flow.Pointer

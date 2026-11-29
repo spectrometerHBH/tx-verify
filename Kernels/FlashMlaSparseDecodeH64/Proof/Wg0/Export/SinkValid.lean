@@ -13,8 +13,9 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Pred
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.LseSeq
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.NcRead
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LenAlloc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The sink load of warpgroup 0 reads the head's float word
 

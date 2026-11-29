@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionCounts
 public import Lemmas.Flow.LoadShared
 public import Lemmas.Flow.Recip
 
-@[expose] public section
+public section
 
 /-! # The loads of the row statistics
 
@@ -31,7 +31,6 @@ theorem stat_bound {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}
 
-set_option maxHeartbeats 8000000 in
 /-- **The load of `α` of stage 0** and its comparison with `1`. -/
 theorem step_ldA0 {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site = .ldA 0)
     (hi : Inv L g d) (h : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
@@ -88,7 +87,6 @@ theorem step_ldA0 {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site =
       simp [PTX.next, setReg, u1, Holds, Flow.factsFrom, valueOf, values, chunkValues,
         loadValues, PTX.Flow.lookupLit, hlt]
 
-set_option maxHeartbeats 8000000 in
 /-- **The load of `α` of stage 1** and its comparison with `1`. -/
 theorem step_ldA1 {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site = .ldA 1)
     (hi : Inv L g d) (h : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
@@ -146,7 +144,6 @@ theorem step_ldA1 {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site =
         loadValues, PTX.Flow.lookupLit, hlt]
 
 
-set_option maxHeartbeats 8000000 in
 /-- **The load of `l` of stage 0**, then the credit of its statistics barrier. -/
 theorem step_ldL0 {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site = .ldL 0)
     (hi : Inv L g d) (h : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
@@ -183,7 +180,6 @@ theorem step_ldL0 {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site =
     simp [setReg, Holds, Flow.factsFrom, valueOf, values, chunkValues, loadValues,
       PTX.Flow.lookupLit]
 
-set_option maxHeartbeats 8000000 in
 /-- **The load of `l` of stage 1**, then the credit of its statistics barrier. -/
 theorem step_ldL1 {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site = .ldL 1)
     (hi : Inv L g d) (h : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)

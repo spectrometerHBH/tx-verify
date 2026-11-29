@@ -1,0 +1,280 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Tests for TxVerify v5.2 tools: sym_cert, v5_lint, bench_metrics, perturbation invariance,
+and big-kernel O(N) scale checks."""
+
+import importlib
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TOOLS = ROOT / "Tools"
+LEAN_BIN = Path("/home/bohanhou/.claude/jobs/2aebafa4/tmp/upgrade/lean-4.35.0-linux/bin")
+
+
+def _lean_env() -> dict[str, str]:
+    env = os.environ.copy()
+    if LEAN_BIN.exists():
+        env["PATH"] = f"{LEAN_BIN}:{env.get('PATH', '')}"
+    return env
+
+
+def test_sym_cert_all_14_kernels_and_unrolls():
+    sys.path.insert(0, str(ROOT))
+    sym_cert = importlib.import_module("Tools.ptx_cert.sym_cert")
+    ptx_files = sorted((ROOT / "Kernels").rglob("*.ptx"))
+    assert len(ptx_files) >= 14
+    for ptx in ptx_files:
+        rep = sym_cert.analyze_ptx(ptx)
+        others = [s for s in rep["sites"] if s["kind"] == "other"]
+        assert not others, f"{ptx}: unclassified sites {others}"
+        assert rep["instructions"] > 0
+        assert rep["local_instructions"] + len(rep["sites"]) == rep["instructions"]
+        if rep["sites"]:
+            assert rep["semantic_registers"], f"{ptx}: missing semantic register anchors"
+
+    add_rep = sym_cert.analyze_ptx(ROOT / "Kernels" / "AddOne" / "add_one.ptx")
+    assert add_rep["instructions"] == 9
+    assert add_rep["static_absences"]["no_tc"] is True
+    assert add_rep["static_absences"]["no_clc"] is True
+
+    gemm_rep = sym_cert.analyze_ptx(ROOT / "Kernels" / "Fp16Gemm8192" / "fp16_gemm_8192.ptx")
+    assert len(gemm_rep["unroll_families"]) >= 5
+
+
+def test_sym_cert_freshness_v5_kernels(tmp_path):
+    for kernel, ptx_name in [
+        ("AddOne", "add_one.ptx"),
+        ("CopyDynamic", "copy_dynamic.ptx"),
+        ("CopyLdg", "copy_ldg.ptx"),
+        ("TmaCopy", "tma_copy.ptx"),
+    ]:
+        out_lean = tmp_path / f"{kernel}_Cert.lean"
+        r = subprocess.run(
+            [
+                sys.executable,
+                str(TOOLS / "ptx_cert" / "sym_cert.py"),
+                str(ROOT / "Kernels" / kernel / ptx_name),
+                "--kernel-spec",
+                f"Kernels.{kernel}.Spec",
+                "--kernel-val",
+                f"PTX.Kernels.{kernel}.kernel",
+                "--namespace",
+                f"PTX.Kernels.{kernel}.Proof",
+                "--lean",
+                str(out_lean),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert (
+            out_lean.read_text() == (ROOT / "Kernels" / kernel / "Proof" / "Cert.lean").read_text()
+        ), f"{kernel}/Proof/Cert.lean is out of sync with sym_cert.py"
+
+
+def test_flow_gen_site_live_only_shrinks_output():
+    sys.path.insert(0, str(TOOLS))
+    flow_gen = importlib.import_module("flow_gen")
+    ptx = next((ROOT / "Kernels" / "RmsNorm").glob("*.ptx"))
+    full_lean, _ = flow_gen.generate(ptx, "PTX.Test.Flow")
+    slim_lean, _ = flow_gen.generate(ptx, "PTX.Test.Flow", site_live_only=True)
+    assert len(slim_lean["Sites.lean"]) < len(full_lean["Sites.lean"])
+    assert "noncomputable def live " in slim_lean["Sites.lean"]
+
+
+def test_v5_lint_and_lightweight_cert_graph():
+    r = subprocess.run(
+        [sys.executable, str(TOOLS / "v5_lint.py")],
+        capture_output=True,
+        text=True,
+    )
+    assert r.returncode == 0, r.stdout + r.stderr
+
+    # Verify CodeCert keeps Cert.lean import graph lightweight (< 40 modules vs 161 in v5.1)
+    sys.path.insert(0, str(TOOLS))
+    modcost = importlib.import_module("modcost")
+    g = modcost.Graph.from_tree(ROOT)
+    assert len(g.upstream(["Lemmas.V5.Cert.CodeCert"])) <= 30
+
+
+def test_ptx_perturbation_invariance(tmp_path):
+    """Criterion 6 gate: shift all PCs (+2/+3) and renumber all PTX registers in add_one.ptx,
+    regenerate Cert.lean, and prove the semantic path + site verification compiles in Lean
+    with ZERO edits to symbolic proof logic."""
+    sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(TOOLS))
+    sym_cert = importlib.import_module("Tools.ptx_cert.sym_cert")
+    export_lean = importlib.import_module("export_lean")
+
+    orig_ptx = (ROOT / "Kernels" / "AddOne" / "add_one.ptx").read_text()
+    # 1. Renumber every PTX register (%r1..3 -> %r11..13, %rd1..3 -> %rd21..23)
+    mut_ptx = orig_ptx.replace(".reg .b32 \t%r<4>;", ".reg .b32 \t%r<20>;").replace(
+        ".reg .b64 \t%rd<4>;", ".reg .b64 \t%rd<30>;"
+    )
+    for old, new in [
+        ("%rd3", "%rd23"),
+        ("%rd2", "%rd22"),
+        ("%rd1", "%rd21"),
+        ("%r3", "%r13"),
+        ("%r2", "%r12"),
+        ("%r1", "%r11"),
+    ]:
+        mut_ptx = re.sub(rf"{re.escape(old)}\b", new, mut_ptx)
+    # 2. Insert 2 dead local instructions at PC 0 (shifts all PCs by +2)
+    #    and 1 dead local instruction between ld.global and add.s32 (shifts store/exit by +3)
+    mut_ptx = mut_ptx.replace(
+        "\tld.param.u64",
+        "\tmov.u32 \t%r18, 0;\n\tadd.s32 \t%r18, %r18, 1;\n\tld.param.u64",
+        1,
+    )
+    mut_ptx = mut_ptx.replace(
+        "\tadd.s32 \t%r13,",
+        "\tmov.u32 \t%r19, 42;\n\tadd.s32 \t%r13,",
+        1,
+    )
+    mut_path = tmp_path / "add_one_mut.ptx"
+    mut_path.write_text(mut_ptx)
+
+    # Verify PCs actually shifted and registers actually renumbered
+    rep = sym_cert.analyze_ptx(mut_path)
+    assert rep["instructions"] == 12  # was 9 (+3 dead instrs)
+    site_pcs = {s["name"]: s["pc"] for s in rep["sites"]}
+    assert site_pcs == {"load_0": 7, "store_0": 10, "exit_0": 11}  # was {5, 7, 8}
+    sem_regs = {r["alias"]: r["id"] for r in rep["semantic_registers"]}
+    assert sem_regs["reg_load_0_addr"] != 6  # renumbered!
+    assert sem_regs["reg_load_0_dst"] != 2  # renumbered!
+    assert sem_regs["reg_store_0_val"] != 3  # renumbered!
+
+    # Decode mutated PTX to concrete Lean `Instr` literals via Lean `#eval` (exact same pipeline
+    # as `Tools/export_decoded.py` -> `Tools/ptx_cert/sym_cert.py`), then verify the symbolic
+    # `pcc_run` proof compiles using ONLY semantic anchors (zero raw PCs/regs).
+    ast_src = export_lean.export(mut_ptx, "PTX.TestMut.Ptx")
+    idx_def = ast_src.index("open PTX.Syntax")
+    ast_body = ast_src[idx_def:].rsplit("end ", 1)[0]
+
+    eval_src = f"""import Core.Source.Decode
+open PTX
+{ast_body}
+#eval IO.println (Std.Format.pretty (repr (match Decode.kernel add_one with | .ok k => k.code | .error _ => [])) 100)
+"""
+    ev = subprocess.run(
+        ["lake", "env", "lean", "--stdin"],
+        input=eval_src,
+        text=True,
+        capture_output=True,
+        cwd=ROOT,
+        env=_lean_env(),
+    )
+    assert ev.returncode == 0, ev.stderr + ev.stdout
+    code_lit = ev.stdout.strip()
+    assert code_lit.startswith("[") and code_lit.endswith("]")
+
+    check_lean = f"""import Lemmas.V5.Cert.SymExec
+import Tactics.ExecRun
+import Tactics.KernelRfl
+open PTX PTX.Proof PTX.Flow PTX.V5.Cert PTX.V5.Tactics
+
+def mutCode : List Instr :=
+{code_lit}
+
+def mutKernel : Kernel :=
+  {{ name := "add_one", params := [("add_one_param_0", 64)], code := mutCode }}
+
+abbrev reg_load_0_addr : Nat := {sem_regs['reg_load_0_addr']}
+abbrev reg_load_0_dst : Nat := {sem_regs['reg_load_0_dst']}
+abbrev reg_store_0_addr : Nat := {sem_regs['reg_store_0_addr']}
+abbrev reg_store_0_val : Nat := {sem_regs['reg_store_0_val']}
+abbrev pc_load_0 : Nat := {site_pcs['load_0']}
+abbrev pc_store_0 : Nat := {site_pcs['store_0']}
+abbrev pc_exit_0 : Nat := {site_pcs['exit_0']}
+
+def siteCert : List SiteEntry :=
+  [⟨pc_load_0, .load, none⟩, ⟨pc_store_0, .store, none⟩, ⟨pc_exit_0, .exit, none⟩]
+
+theorem siteCert_ok : checkSitesLinear mutKernel siteCert = true := by decide +kernel
+theorem siteExh_ok : checkSiteExhaustiveLinear mutKernel [pc_load_0, pc_store_0, pc_exit_0] = true := by
+  decide +kernel
+
+def entryPath : List (Nat × Instr) :=
+  List.zip (List.range pc_load_0) (mutKernel.code.take pc_load_0)
+
+theorem entry_unchanged_proof (L : Launch) (A g : Nat)
+    (hp0 : L.params "add_one_param_0" = some (BitVec.ofNat 64 A))
+    (hsreg : sregValue L g {{ name := .tid, dim := some .x }} = some g)
+    (htr64 : ∀ y : BitVec 64, truncBits 64 y = y) :
+    ∃ t', execPath [] L g entryPath {{}} = some t' ∧ t'.pc = pc_load_0 ∧
+      (t'.regs reg_load_0_addr).isSome = true := by
+  refine ⟨_, by dsimp only [entryPath, mutKernel, mutCode, pc_load_0, List.range, List.range.loop,
+    List.take, List.zip, List.zipWith]; pcc_run [hp0, hsreg, htr64], rfl, rfl⟩
+"""
+    t0 = time.monotonic()
+    r = subprocess.run(
+        ["lake", "env", "lean", "--stdin"],
+        input=check_lean,
+        text=True,
+        capture_output=True,
+        cwd=ROOT,
+        env=_lean_env(),
+    )
+    dt = time.monotonic() - t0
+    assert r.returncode == 0, f"Perturbation invariance failed ({dt:.2f}s):\n{r.stderr}\n{r.stdout}"
+
+
+def test_v5_2_big_kernel_sharded_scale(tmp_path):
+    """Criteria 3 & 4 scale gate: verify sharded O(N) cert generation on Fp16Gemm8192 (1,097 instrs)
+    and single-pass O(N) siteExhaustive + scanStaticFlags on TmlFa4Fwd (9,206 instrs) in < 15s."""
+    sys.path.insert(0, str(ROOT))
+    sym_cert = importlib.import_module("Tools.ptx_cert.sym_cert")
+
+    # 1. Generate sharded Cert/ for Fp16Gemm8192 (1,097 instrs -> Partition + 3 shards)
+    sh_dir = tmp_path / "GemmCert"
+    r = subprocess.run(
+        [
+            sys.executable,
+            str(TOOLS / "ptx_cert" / "sym_cert.py"),
+            str(ROOT / "Kernels" / "Fp16Gemm8192" / "fp16_gemm_8192.ptx"),
+            "--kernel-spec",
+            "Kernels.Fp16Gemm8192.Data.Decoded",
+            "--kernel-val",
+            "PTX.Kernels.Fp16Gemm8192.Decoded.kernel",
+            "--namespace",
+            "PTX.Kernels.Fp16Gemm8192.Proof.Cert",
+            "--sharded-dir",
+            str(sh_dir),
+            "--chunk-size",
+            "512",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (sh_dir / "Partition.lean").exists()
+    assert (sh_dir / "Shard0.lean").exists()
+    assert (sh_dir / "Shard2.lean").exists()
+
+    # 2. Verify O(N) checkSiteExhaustiveLinear + scanStaticFlags on 9,206-instr TmlFa4Fwd in Lean
+    rep = sym_cert.analyze_ptx(ROOT / "Kernels" / "TmlFa4Fwd" / "full_p16_s1.ptx")
+    pcs = ", ".join(str(s["pc"]) for s in rep["sites"])
+    src = f"""import Kernels.TmlFa4Fwd.Data.Decoded
+import Lemmas.V5.Cert.CodeCert
+open PTX.V5.Cert
+def tmlSitePcs : List Nat := [{pcs}]
+theorem tml_exh : checkSiteExhaustiveLinear PTX.Kernels.TmlFa4Fwd.Decoded.kernel tmlSitePcs = true := by
+  decide +kernel
+"""
+    t0 = time.monotonic()
+    r2 = subprocess.run(
+        ["lake", "env", "lean", "--stdin"],
+        input=src,
+        text=True,
+        capture_output=True,
+        cwd=ROOT,
+        env=_lean_env(),
+    )
+    dt = time.monotonic() - t0
+    assert r2.returncode == 0, f"TmlFa4Fwd O(N) check failed:\n{r2.stderr}\n{r2.stdout}"
+    assert dt < 20.0, f"TmlFa4Fwd O(N) check too slow: {dt:.2f}s"

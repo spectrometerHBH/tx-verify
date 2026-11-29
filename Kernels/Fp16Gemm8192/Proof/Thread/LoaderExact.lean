@@ -2,10 +2,10 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
-public import Kernels.Fp16Gemm8192.Proof.Interface
-public import Kernels.Fp16Gemm8192.Proof.Thread.RankCounts
+import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Thread.RankCounts
 
-@[expose] public section
+public section
 
 /-! # The loader's exact counts on a trace without undefined behaviour
 
@@ -34,7 +34,6 @@ theorem noUb_of_no_ub {g : Nat} (hub : ∀ k pc f, X.get (g, k) ≠ some ⟨pc, 
   subst hk
   exact hub i pc f (by show (X.tr g)[i]? = _; rw [List.getElem?_eq_getElem hlt, hi])
 
-set_option maxHeartbeats 4000000 in
 /-- The elected loader's counts are exact on a trace without undefined behaviour, outside its exit
 stage. -/
 theorem loader_exact_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) :

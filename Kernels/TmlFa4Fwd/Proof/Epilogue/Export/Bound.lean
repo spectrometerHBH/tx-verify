@@ -2,6 +2,7 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Ideal
+public import Kernels.TmlFa4Fwd.Proof.Epilogue.Machine
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Select
 import Std.Tactic.BVDecide.Normalize.Prop
 

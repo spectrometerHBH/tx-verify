@@ -4,14 +4,13 @@ module
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Spec
 import Kernels.InklingRelDecode.Proof.Lib.RoleWord
-import Kernels.InklingRelDecode.Proof.Lib.WriteKinds
-import Kernels.InklingRelDecode.Proof.Lib.SharedStores
+import Kernels.InklingRelDecode.Proof.Lib.ReadKinds
 import Kernels.InklingRelDecode.Proof.Prologue.Export.Publish
 import Kernels.InklingRelDecode.Proof.Prologue.Export.QueryStore
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Mem
 import Kernels.InklingRelDecode.Proof.Startup.Export.AllocWrite
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow PTX.Proof
 

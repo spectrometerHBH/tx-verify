@@ -3,12 +3,12 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Soft.At574
-public import Kernels.InklingRelDecode.Proof.Iface.BaseRead
+public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 import Kernels.InklingRelDecode.Proof.Common.BaseWord
 public import Kernels.InklingRelDecode.Proof.Common.LaunchRounds
 import Lemmas.Kernel.FrameU
 
-@[expose] public section
+public section
 
 /-! # The state of the lane at its first softmax event
 

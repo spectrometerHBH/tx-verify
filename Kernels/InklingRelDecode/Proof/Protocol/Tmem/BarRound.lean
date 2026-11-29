@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Export.BarRounds
 public import Lemmas.Flow.PollRounds
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Tmem
 open PTX PTX.Flow

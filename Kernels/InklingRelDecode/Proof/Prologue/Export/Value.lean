@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.Step
 
-@[expose] public section
+public section
 
 /-! # The prologue's value machine, for the glue above the roles
 

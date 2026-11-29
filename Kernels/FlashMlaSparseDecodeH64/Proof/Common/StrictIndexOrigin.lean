@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.StrictIndex
 import Lemmas.Flow.RoleStep
 
-@[expose] public section
+public section
 
 /-! # Where the index warp's states come from
 

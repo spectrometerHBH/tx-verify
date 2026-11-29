@@ -8,7 +8,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaFoot
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
 public import Lemmas.Flow.Counted
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.EvKind
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Desc
@@ -21,7 +21,7 @@ import Lemmas.Flow.Polls
 import Lemmas.Flow.NotCommit
 import Lemmas.Protocol.CountNth
 
-@[expose] public section
+public section
 
 /-! # What a PV MMA is: its slot, block, accumulate flag and descriptors
 
@@ -31,7 +31,7 @@ A PV MMA (D below column 256) of the MMA lane is PV MMA `k < 8` at `pvPc k`, wit
 in shared memory (`mma_pvAt`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof PTX.Flow MbarRow RoleView
 
 noncomputable section
 

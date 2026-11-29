@@ -1,10 +1,22 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReach
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Async
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Cluster
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Output
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.OAccReady
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReady
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReachContent
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReachPath
+public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Spec
+public import Lemmas.Flow.Polls
+import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReach
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.OtherFaultFree
+public import Lemmas.Kernel.Goals
 
-@[expose] public section
+public section
 
 /-! # The gates of the P-ready, S-full and O-full objects
 

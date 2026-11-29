@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
 import Kernels.InklingRelDecode.Proof.Common.Roles
 public import Lemmas.Flow.PollRounds
-public import Kernels.InklingRelDecode.Proof.Lib.MmaPcs
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Kernels.InklingRelDecode.Proof.Common.MmaHistory
 import Kernels.InklingRelDecode.Proof.Common.History
 import Kernels.InklingRelDecode.Proof.Mma.CoverHist
@@ -16,7 +16,7 @@ import Kernels.InklingRelDecode.Proof.Mma.PvBalance
 import Kernels.InklingRelDecode.Proof.Mma.Export.Broadcast
 import Kernels.InklingRelDecode.Proof.Mma.Export.Election
 import Kernels.InklingRelDecode.Proof.Mma.Export.Count
-import Kernels.InklingRelDecode.Proof.Lib.Elect
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 import Kernels.InklingRelDecode.Proof.Lib.KvCover
 import Kernels.InklingRelDecode.Proof.Mma.Export.Operands
 import Kernels.InklingRelDecode.Proof.Mma.OperandWords

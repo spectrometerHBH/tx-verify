@@ -62,7 +62,6 @@ variable {p : Params} {L : Launch} {m : Mem0} {g : Nat} {ns nv : Nat}
 
 /-! ### Event counts -/
 
-set_option maxHeartbeats 4000000 in
 /-- An event is a shuffle at a scan shuffle site and a full-mask ballot at a ballot site. -/
 theorem ev_counts {d : D} {e : Event} (hev : Softmax.Ev p L g d e) :
     Epilogue.sh e = (if (epi d.site).shfl then 1 else 0) ∧
@@ -205,7 +204,6 @@ macro "fs_close" : tactic => `(tactic| (
     | (split <;> exact ⟨rfl, rfl, rfl⟩)
     | (cases hn; done)))
 
-set_option maxHeartbeats 8000000 in
 /-- **A step inside the region keeps the scan state and the used-K word, and stays in it**
 (its last site, the final arrival, excepted). -/
 theorem frameS {d d' : D} {e : Event} (hr : d.site.rgn = true)
@@ -238,7 +236,6 @@ theorem frameS {d d' : D} {e : Event} (hr : d.site.rgn = true)
 theorem epi_hasUk {s : Site} (h : s.hasUk = true) : epi s = .ready 0 := by
   cases s <;> simp_all [Site.hasUk, Site.rgn, epi]
 
-set_option maxHeartbeats 8000000 in
 /-- **Every step of a softmax lane keeps the scheduler reference values.** -/
 theorem sfits_next (hc : ctaR p L g = Epilogue.ctaW L g) {d d' : D} {e : Event}
     (hF : SFits p L g d ns nv) (hE : SExpect p L g d ns e) (hev : Softmax.Ev p L g d e)

@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Proof.Iface.BarRows.Base
-public import Kernels.InklingRelDecode.Proof.Lib.ExitPC
+public import Kernels.InklingRelDecode.Proof.Lib.BarSync
 import Kernels.InklingRelDecode.Flow.Code.Part044
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 import Lemmas.Flow.NotBulk

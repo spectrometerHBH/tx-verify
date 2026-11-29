@@ -16,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Lemmas.Flow.NthEv
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The row copies of a published packet
 

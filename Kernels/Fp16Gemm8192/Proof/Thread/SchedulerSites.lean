@@ -1,8 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
-public import Kernels.Fp16Gemm8192.Proof.Thread.ClcSites
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderEvents
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
+import Kernels.Fp16Gemm8192.Proof.Thread.ClcSites
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+public import Lemmas.Flow.NotObject
 
 @[expose] public section
 
@@ -45,7 +52,6 @@ theorem code_object (s : Site) (hs : s.object = false) {ins : Instr}
   all_goals (code_at hc; subst hc; rfl)
 
 
-set_option maxHeartbeats 4000000 in
 /-- The acknowledgement poll names the own CTA's acknowledgement barrier and polls with `ap`. -/
 theorem ackWait_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
     {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hi : Inv d)
@@ -75,7 +81,6 @@ theorem ackWait_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} 
     simp [ackBar, Bar.loc, Bar.off]
   exact ⟨ok, acq, sc, by rw [he, hpar, hl]⟩
 
-set_option maxHeartbeats 4000000 in
 /-- The CLC poll names the own CTA's CLC response barrier and polls with `cp`. -/
 theorem clcWait_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
     {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hi : Inv d)
@@ -95,7 +100,6 @@ theorem clcWait_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} 
   obtain ⟨ok, acq, sc, he⟩ := clcWait_fire hpre hr hp hf
   exact ⟨ok, acq, sc, by rw [he, truncBits_phase hcp]⟩
 
-set_option maxHeartbeats 4000000 in
 /-- The response arrival is on the own CTA's CLC response barrier. -/
 theorem arriveTx_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
     {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site = .arriveTx)
@@ -124,7 +128,6 @@ theorem arriveTx_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D}
   exact ⟨(truncBits 32 (BitVec.ofNat 64 16)).toNat, (truncBits 32 (BitVec.ofInt 64 1)).toNat,
     rel, sc, by rw [he, hl]⟩
 
-set_option maxHeartbeats 4000000 in
 /-- The acknowledgement is an arrival on the leader CTA's acknowledgement barrier. -/
 theorem ack_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
     {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hg : g < L.threads)

@@ -2,8 +2,9 @@
 -- domain: valid-rows
 module
 
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PrevPc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
@@ -17,7 +18,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.StepInto
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.SuccOld
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.SuccRst
 
-@[expose] public section
+public section
 
 /-! # The words a staging store reads are its chunk's load
 

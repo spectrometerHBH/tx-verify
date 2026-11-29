@@ -2,12 +2,12 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Data
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Lib.StoreIndex
 import Kernels.InklingRelDecode.Proof.Prologue.Control.TripBound
 import Lemmas.Flow.WordBound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Proof Arith32
 

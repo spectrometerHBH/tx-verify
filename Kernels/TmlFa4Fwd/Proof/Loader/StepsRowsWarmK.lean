@@ -6,7 +6,7 @@ import Kernels.TmlFa4Fwd.Flow.Code
 import Kernels.TmlFa4Fwd.Proof.Loader.StepsRowsWarmKC
 import Kernels.TmlFa4Fwd.Proof.Loader.StepsRowsWarmKS
 
-@[expose] public section
+public section
 
 /-! # The rows of a warm block's K packet
 
@@ -18,7 +18,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 40000000
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 

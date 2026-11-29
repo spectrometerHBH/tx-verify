@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumRd
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumRd
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.VoteInv
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Carry
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.TraceBase

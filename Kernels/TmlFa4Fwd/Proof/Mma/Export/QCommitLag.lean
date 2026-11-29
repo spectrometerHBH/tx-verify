@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Mma.Export.CommitLag
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's release of the second Q stage in the time table
 

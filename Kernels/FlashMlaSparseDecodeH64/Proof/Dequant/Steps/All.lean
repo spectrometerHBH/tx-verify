@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Steps.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Steps.Entry
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Steps.Head
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Steps.Row3
+import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Steps.Row3
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Steps.Tail
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part042
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part043
@@ -18,7 +18,7 @@ import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part050
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part051
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part052
 
-@[expose] public section
+public section
 
 /-! # Every state of warpgroup 2's control machine steps
 

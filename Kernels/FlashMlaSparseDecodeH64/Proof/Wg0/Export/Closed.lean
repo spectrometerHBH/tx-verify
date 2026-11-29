@@ -2,12 +2,17 @@
 -- domain: complete
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Poll
 
-@[expose] public section
+public section
 
 /-! # Every store of the exchange belongs to a closed block
 

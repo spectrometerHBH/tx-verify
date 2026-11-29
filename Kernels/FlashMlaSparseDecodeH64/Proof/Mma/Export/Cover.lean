@@ -5,8 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Mma
 public import Lemmas.Flow.Counted
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CommitSites
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
@@ -17,7 +16,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaCover
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
 import Lemmas.Protocol.CountNth
 
-@[expose] public section
+public section
 
 /-! # The QK MMAs of a block read the block's whole dequantized tile
 
@@ -30,7 +29,7 @@ of the dequantized tile `r % 2` of the lane's CTA is read, before the commit, by
 to `svDone` before it. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow MmaFoot
+open PTX PTX.Proof PTX.Flow MbarRow MmaFoot RoleView
 
 noncomputable section
 

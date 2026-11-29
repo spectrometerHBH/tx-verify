@@ -2,10 +2,9 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsMma
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.PReady
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.P2
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 
-@[expose] public section
+public section
 
 /-! # Producer lag at the P-ready polls (`PReadyPollFacts.lag_soft`, `lag_corr`,
 `P2PollFacts.lag_soft`)

@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LaunchReads
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 public import Lemmas.Flow.MemTmpl
 
-@[expose] public section
+public section
 
 /-! # A length load reads its row's word
 

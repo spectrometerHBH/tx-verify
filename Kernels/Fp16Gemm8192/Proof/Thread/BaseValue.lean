@@ -1,12 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.BaseAccess
-public import Kernels.Fp16Gemm8192.Proof.Thread.TmemFacts
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
+import Kernels.Fp16Gemm8192.Proof.Thread.BaseAccess
+import Kernels.Fp16Gemm8192.Proof.Thread.TmemFacts
 public import Lemmas.Flow.AllocTmpl
-public import Kernels.Fp16Gemm8192.Proof.Thread.UbSite
+import Kernels.Fp16Gemm8192.Proof.Thread.UbSite
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueCluster
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory base word's write
 
@@ -34,7 +37,6 @@ theorem first_site {g k : Nat} {p : Prologue.D} (hf : Prologue.first L g = true)
   cases site <;> simp only [Prologue.index, Prologue.fenceIdx, hf, hw, hw0, ↓reduceIte] at hidx <;>
     constructor <;> intro h <;> first | rfl | omega
 
-set_option maxHeartbeats 8000000 in
 /-- **CTA thread 0's allocation request and address store.** -/
 theorem first_alloc (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat}
     (hg : g < L.threads) (hf0 : g % L.block = 0) (hlen : 21 < (X.tr g).length) :

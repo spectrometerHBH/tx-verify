@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.LoaderCoords
 public import Kernels.FlashAttn4Fwd.Proof.Thread.StoreBase
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Result
 
-@[expose] public section
+public section
 
 /-! # The store warp's coordinates
 

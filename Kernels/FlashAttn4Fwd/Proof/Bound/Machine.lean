@@ -1,12 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Bound.Prologue
-public import Kernels.FlashAttn4Fwd.Proof.Bound.Loader
-public import Kernels.FlashAttn4Fwd.Proof.Bound.Mma
-public import Kernels.FlashAttn4Fwd.Proof.Bound.Store
-public import Kernels.FlashAttn4Fwd.Proof.Bound.Softmax
-public import Kernels.FlashAttn4Fwd.Proof.Bound.Correction
+public import Kernels.FlashAttn4Fwd.Proof.Bound.Roles
 
 @[expose] public section
 

@@ -171,8 +171,11 @@ structure Premises (M : Timed K A L) (mem0 : Mem0) (cls : ∀ g, (M.code g).D �
     {o : Option TState}, g < L.threads → cls g d = .poll → (M.code g).AtD d t →
     (M.code g).inv d → K.code[(M.code g).pc d]? = some ins →
     Fires ((M.code g).pc d) (eventTmpl A L g t ins.op) e o → pollEv g d e
-  /-- The barrier a poll state polls has a state (it was initialized). -/
+  /-- The barrier a released thread at a poll state polls has a state (it was initialized).
+  The thread's release matters at a poll that directly follows a barrier: only the release of
+  that barrier shows that the thread that initializes the mbarrier has passed it. -/
   pollState : ∀ X, Maximal L K A mem0 X → ∀ {g : Nat} {d : (M.code g).D}, Frame.Pending L X g →
+    Step.Released L X g →
     Frame.stateAt M.code X g (X.tr g).length = some (some d) → cls g d = .poll →
     ∀ l q ok sc, pollEv g d ⟨(M.code g).pc d, .wait l q ok true sc⟩ →
     ∃ before, MBarrier.stateBefore (X.objects l) (X.objects l).length = some before
@@ -327,7 +330,7 @@ theorem poll_steps (hmax : Maximal L K A mem0 X) {g : Nat} (hpd : Frame.Pending 
   exact wait_site_stepsE ha.step hmax hub P.sound hpd hσ (P.started X hX hpd.1 hσ (.inr hcls))
     hrel (P.pollOp hcls) (P := pollEv g d)
     (fun hat hinv hi hf => P.pollShape hpd.1 hcls hat hinv hi hf)
-    (fun l q ok sc hP => P.pollState X hmax hpd hσ hcls l q ok sc hP)
+    (fun l q ok sc hP => P.pollState X hmax hpd hrel hσ hcls l q ok sc hP)
     (fun l q sc before hP hst hY hpar =>
       P.pollBlk X hmax hpd hrel hσ hcls l q sc before hP hst hY hpar)
     (P.pollTime hcls)

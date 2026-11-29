@@ -2,11 +2,14 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Tracked
+public import Kernels.FlashKdaFwd.Proof.Schedule.Contract
+public import Kernels.FlashKdaFwd.Proof.Protocol.Export
+public import Kernels.FlashKdaFwd.Proof.Ref.Compute.ExportsProgress
 public import Kernels.FlashKdaFwd.Proof.Ref.Store.Progress
 public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Progress
+public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Progress
 public import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Exports
 public import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Exports
-public import Kernels.FlashKdaFwd.Proof.Ref.Compute.ExportsProgress
 public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Contract
 
 @[expose] public section

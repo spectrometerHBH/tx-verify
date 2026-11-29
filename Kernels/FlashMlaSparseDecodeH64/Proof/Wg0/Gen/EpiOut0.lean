@@ -11,7 +11,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RulesFrame
 public import Lemmas.Flow.ReachFrame
 public import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data
 open PTX PTX.Proof PTX.Flow PTX.Flow.Code PTX.Kernels.FlashMlaSparseDecodeH64

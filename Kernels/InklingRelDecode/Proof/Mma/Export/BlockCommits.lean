@@ -5,13 +5,9 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
 public import Lemmas.Flow.PollRounds
-import Kernels.InklingRelDecode.Proof.Common.RankOrder
-import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
-import Kernels.InklingRelDecode.Proof.Common.History
-import Kernels.InklingRelDecode.Proof.Mma.Machine
-import Kernels.InklingRelDecode.Proof.Common.BaseWord
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Mma
 import Kernels.InklingRelDecode.Proof.Mma.OperandWords
-public import Kernels.InklingRelDecode.Proof.Lib.MmaPcs
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 
 /-! # The block of a QK or PV issue
 
@@ -52,22 +48,16 @@ public theorem qk_block {Q L m X g k pc dst s acc mask} (hp : Pre Q L m)
     obtain ⟨j,rfl⟩ := qk
     fin_cases j <;> decide
   have range : ∀ p ∈ qkLits, 2422 < p ∧ p < 2557 := by decide +kernel
-  obtain ⟨w,x,r,d,n,hs,pcs⟩ := mma_state hp hX hf he (fun _ => nofun)
-    (range _ lits).1 (range _ lits).2
-  have tab := reached_table hf (lt_of_get hX he) (noUbBefore_of_get hX he) hs
-  obtain ⟨warp,ref,hq,hp',-⟩ := tab.2
-  have hk : k ≤ (X.tr g).length := (List.getElem?_eq_some_iff.mp he).1.le
-  have zero : w = PTX.Proof.b32 0 :=
-    recorded_zero hp hX base hk (noUbBefore_of_get hX he) hs
-  obtain ⟨t,ins,o,ht,_,hc,ff⟩ := fired_siteU (fun g hg => thread_sound hp hg) hX he hs
-    (fun _ => nofun)
+  obtain ⟨d, hs, pcs, warp, -, -, qr, pr, -⟩ :=
+    Common.RoleView.mma_state_view hp hX hf he (fun _ => nofun) (range _ lits).1 (range _ lits).2
+  obtain ⟨-, regs, t, ins, o, ht, hc, ff⟩ :=
+    Common.RoleView.atMma_fired_zero hp hX base hs he (fun _ => nofun)
+  have zero : PTX.Proof.b32 0 = PTX.Proof.b32 0 := rfl
   change pc = d.site.pc at pcs
   subst pcs
   obtain ⟨st,i,v⟩ := d
   obtain ⟨jj,rfl⟩ := qk_site st lits
   obtain ⟨dstEq,-,hacc⟩ := q_dst zero jj ht hc ff
-  have qr := (fcount hs (.poll 2462)).symm.trans hq
-  have pr := (fcount hs (.poll 2510)).symm.trans hp'
   change pollRound 2462 _ = i+1 at qr
   change pollRound 2510 _ = i-1 at pr
   refine ⟨i,dstEq,qr,pr,warp,fun j hj => ?_⟩
@@ -95,24 +85,17 @@ private theorem pv_block' {Q L m X g k pc dst s acc mask} (hp : Pre Q L m)
     obtain ⟨j,rfl⟩ := pv
     fin_cases j <;> decide
   have range : ∀ p ∈ pvLits, 2422 < p ∧ p < 2557 := by decide +kernel
-  obtain ⟨w,x,r,d,n,hs,pcs⟩ := mma_state hp hX hf he (fun _ => nofun)
-    (range _ lits).1 (range _ lits).2
-  have tab := reached_table hf (lt_of_get hX he) (noUbBefore_of_get hX he) hs
-  obtain ⟨warp,ref,hq,hp',-⟩ := tab.2
-  have hk : k ≤ (X.tr g).length := (List.getElem?_eq_some_iff.mp he).1.le
-  have zero : w = PTX.Proof.b32 0 :=
-    recorded_zero hp hX base hk (noUbBefore_of_get hX he) hs
-  obtain ⟨t,ins,o,ht,_,hc,ff⟩ := fired_siteU (fun g hg => thread_sound hp hg) hX he hs
-    (fun _ => nofun)
+  obtain ⟨d, hs, pcs, warp, loop, -, qr, pr, -⟩ :=
+    Common.RoleView.mma_state_view hp hX hf he (fun _ => nofun) (range _ lits).1 (range _ lits).2
+  obtain ⟨-, regs, t, ins, o, ht, hc, ff⟩ :=
+    Common.RoleView.atMma_fired_zero hp hX base hs he (fun _ => nofun)
+  have zero : PTX.Proof.b32 0 = PTX.Proof.b32 0 := rfl
   change pc = d.site.pc at pcs
   subst pcs
   obtain ⟨st,i,v⟩ := d
   obtain ⟨jj,rfl⟩ := pv_site st lits
   obtain ⟨dstEq,aEq,-,hacc⟩ := v_dst zero jj ht hc ff
-  have loop : Mma.Inv ⟨.pv jj,i,v⟩ := tab.1.1
-  have pr := (fcount hs (.poll 2510)).symm.trans hp'
   change pollRound 2510 _ = i at pr
-  have qr := (fcount hs (.poll 2462)).symm.trans hq
   change pollRound 2462 _ = min (i+1) (low v) at qr
   change 0 < i ∧ _ at loop
   obtain ⟨-, -, -, hb, -⟩ := v_operands hp jj ht hc ff

@@ -2,7 +2,15 @@
 -- domain: complete
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxCarry
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
+public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxPeer
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxCarry
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Vote
 public import Lemmas.Kernel.VotePair
 public import Lemmas.Kernel.FullVote
@@ -10,7 +18,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.VoteExist
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Bar
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.VoteBlock
 
-@[expose] public section
+public section
 
 /-! # The two lanes of a pair vote alike
 

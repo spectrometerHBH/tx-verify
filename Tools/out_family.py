@@ -111,15 +111,20 @@ def render(decl, header):
     code = flow_gen.flatten(function)
     ids = flow_gen.register_ids(function)
     shape, body = shape_of((ROOT / decl["template"]).read_text())
+    tpl_line = f"-- Template: {decl['template']}"
+    if len(tpl_line) > 100:
+        tpl_line = f"-- Template: {Path(decl['template']).name}"
+    section_line = "@[expose] public section" if decl.get("expose", True) else "public section"
     lines = [
         "-- SPDX-License-Identifier: Apache-2.0",
         *header(decl["ptx"]),
-        f"-- Template: {decl['template']}",
+        tpl_line,
         "module",
         "",
         *[f"public import {m}" for m in decl.get("imports", [])],
+        *[f"import {m}" for m in decl.get("private_imports", [])],
         "",
-        "@[expose] public section",
+        section_line,
         "",
         f"namespace {decl['namespace']}",
         "open " + " ".join(["PTX PTX.Flow PTX.Proof", *decl.get("open", [])]),

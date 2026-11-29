@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.SegQ
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Kernels.FlashMlaSparseDecodeH64.Gen.StepMma
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's obligations at the query's load and copy
 

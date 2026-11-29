@@ -141,7 +141,6 @@ theorem slot_addr (hp : Pre p L m) {x : BitVec 64} (i : Fin 16) (c : Fin 2) {lo 
   rw [hv, cpAddr]
   omega
 
-set_option maxHeartbeats 8000000 in
 /-- **A row copy of packet `k` writes its lane's column in ring slot `k mod 3`.** -/
 theorem cp_slot (hp : Pre p L m) {per : Per} {b : Bool} {i : Fin 16} {c : Fin 2} {v : V}
     {kk : Fin 2} {k A : Nat} (hR : RefRing p L g w ⟨.cp per b i c, v, kk⟩ k A) :

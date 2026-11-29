@@ -3,9 +3,13 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Compute.Ledger
-public import Kernels.FlashKdaFwd.Proof.Ref.Compute.Steps
+import Kernels.FlashKdaFwd.Proof.Ref.Compute.Control
+import Kernels.FlashKdaFwd.Proof.Ref.Compute.Steps
 public import Kernels.FlashKdaFwd.Proof.Ref.Chain
-public import Kernels.FlashKdaFwd.Proof.Thread.Sound
+import Kernels.FlashKdaFwd.Proof.Thread.Sound
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P1
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P3
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.Traps
 
 @[expose] public section
 

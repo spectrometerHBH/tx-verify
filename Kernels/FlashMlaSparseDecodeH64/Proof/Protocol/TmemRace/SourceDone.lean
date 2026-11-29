@@ -2,6 +2,8 @@
 -- domain: consistent
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
+import Lemmas.Flow.TcStLen
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Writers
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.ASource
 import Lemmas.Tcgen05.TcMmaSource
@@ -9,7 +11,7 @@ import Lemmas.Tcgen05.TcMmaIdealEval
 import Lemmas.Tcgen05.TcFence
 import Lemmas.Tcgen05.TcProgramOrder
 
-@[expose] public section
+public section
 
 /-! # The word of a read source exists once the completed MMAs have their results
 

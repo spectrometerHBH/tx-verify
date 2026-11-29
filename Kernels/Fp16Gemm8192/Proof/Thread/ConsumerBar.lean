@@ -1,10 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOut
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOut
 public import Lemmas.Flow.EndSite
 
-@[expose] public section
+public section
 
 /-! # A consumer at a named barrier can arrive
 
@@ -21,7 +25,6 @@ namespace Consumer
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
-set_option maxHeartbeats 8000000 in
 /-- At a named barrier site the arrival's template is the arrival on the site's barrier. -/
 theorem bar_tmpl (hpre : Pre P L mem0) {d : D} {t : TState}
     (hat : (code L g).AtD (.inr (.cons d)) t)

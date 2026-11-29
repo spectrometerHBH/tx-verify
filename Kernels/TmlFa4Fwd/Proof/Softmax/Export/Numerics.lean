@@ -2,11 +2,12 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Code
-public import Kernels.TmlFa4Fwd.Proof.Softmax.DataStoreSite
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Softmax.DataStoreSite
 import Kernels.TmlFa4Fwd.Proof.SmWarp.NumAll
 import Kernels.TmlFa4Fwd.Proof.Softmax.DataStore
 
-@[expose] public section
+public section
 
 /-! # The softmax fragment's numeric steps and data stores -/
 

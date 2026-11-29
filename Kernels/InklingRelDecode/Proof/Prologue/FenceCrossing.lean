@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Ledger
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open PTX Control
 

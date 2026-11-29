@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.QueryStq
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.Column
 
-@[expose] public section
+public section
 
 /-! # The data step of every state of the prologue -/
 

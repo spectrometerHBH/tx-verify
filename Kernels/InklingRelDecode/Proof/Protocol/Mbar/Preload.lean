@@ -11,7 +11,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.Warp.Leader
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
 import Lemmas.Kernel.Safety.HandoffPhased
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Mbar
 open PTX PTX.Frame MbarRow
 

@@ -85,7 +85,6 @@ local macro "no_mbar" : tactic => `(tactic| (
          | exact (False.elim hm)
          | (cases hm; done))))
 
-set_option maxHeartbeats 4000000 in
 /-- **Every use of an object by the loader.** -/
 theorem ld_use (hp : Pre p L m) {w : Nat} {d : Loader.D} {k A : Nat} {e : Event} {l : Loc}
     (hR : Loader.RefRing p L g w d k A) (hev : Loader.Ev p L g w d e) (hm : MbarOf e l) :

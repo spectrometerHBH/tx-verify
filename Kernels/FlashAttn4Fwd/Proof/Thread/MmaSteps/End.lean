@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaSteps.Base
 
-@[expose] public section
+public section
 
 /-! The steps at the end of the MMA warp that `site_cases` does not take: after `bar.sync 2`
 the peer pointer (`mapa`, evaluated on its own), and the poll of the own `+320` barrier, which
@@ -13,8 +13,6 @@ namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {t u : TState} {e : Event}
   {ins : Instr}
 

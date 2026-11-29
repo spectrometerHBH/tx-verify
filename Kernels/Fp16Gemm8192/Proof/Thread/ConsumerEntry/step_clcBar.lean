@@ -3,9 +3,10 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerEntry.Base
 public import Lemmas.Flow.Pointer
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerEntry.tile_seg
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerEntry.tile_seg
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 
-@[expose] public section
+public section
 
 /-! One step of `ConsumerEntry`. -/
 
@@ -13,8 +14,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Consumer
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 /-- The group's barrier: the first thread of the group goes to the acknowledgement, the others
 to the claimed tile. -/
 theorem step_clcBar {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}

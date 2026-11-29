@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionStepSetup
 public import Kernels.FlashAttn4Fwd.Proof.Thread.LoaderWorkPre
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionStepTrip
 
-@[expose] public section
+public section
 
 /-! # The end of an item
 
@@ -19,8 +19,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
 /-- Item `i` exists exactly when its index is below the item count. -/

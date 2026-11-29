@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Cnt9
 
-@[expose] public section
+public section
 
 /-! # The warp-pair barrier's ordinals among the role's
 

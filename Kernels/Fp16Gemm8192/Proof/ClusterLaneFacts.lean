@@ -4,7 +4,7 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Interface
 public import Lemmas.Protocol.ClusterLaneCount
 
-@[expose] public section
+public section
 
 /-! # The lanes of the cluster barrier, and `ClusterFault`
 

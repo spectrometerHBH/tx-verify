@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.LdWarp.Open
 import Kernels.TmlFa4Fwd.Proof.Loader.Shape
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output and loader warps have no `tcgen05` event -/
 
@@ -45,7 +45,6 @@ private theorem epi_notc {d : Epilogue.D} (hev : Epilogue.Ev p L g d e) : isTcCo
   all_goals shape_destruct hev
   all_goals rfl
 
-set_option maxHeartbeats 4000000 in
 private theorem ld_notc {w : Nat} {d : Loader.D} (hev : Loader.Ev p L g w d e) :
     isTcColl e = false := by
   obtain ⟨s, v, kk⟩ := d

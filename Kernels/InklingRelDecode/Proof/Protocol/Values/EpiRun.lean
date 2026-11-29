@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Lib.Rounds
 import Kernels.InklingRelDecode.Proof.Common.Export.EpiWait
 
-@[expose] public section
+public section
 
 /-! # The epilogue's wait carries its flag and the zero word -/
 

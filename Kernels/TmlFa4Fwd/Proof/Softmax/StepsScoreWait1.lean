@@ -11,7 +11,7 @@ import Lemmas.Flow.Step.TcSteps
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # One implicit wait of a plain round's score load
 
@@ -23,7 +23,6 @@ namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxRecDepth 100000
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false

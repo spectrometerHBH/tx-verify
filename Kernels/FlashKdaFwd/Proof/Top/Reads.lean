@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Proof.Top.Safety
 public import Lemmas.Order.Order
 
-@[expose] public section
+public section
 
 /-! # The conflicts at the bytes that are read are ordered
 

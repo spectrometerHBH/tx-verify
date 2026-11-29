@@ -5,12 +5,12 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MaskWord
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Reads
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.BlockLoad
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.OfPc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MiscA
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FinLen
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.BlockList
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.SegEvent
 
-@[expose] public section
+public section
 
 /-! # The masks a lane of warpgroup 0 read (valid rows)
 

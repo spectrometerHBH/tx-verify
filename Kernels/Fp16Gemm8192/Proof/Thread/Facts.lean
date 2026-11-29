@@ -2,89 +2,96 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Interface
-public import Kernels.Fp16Gemm8192.Proof.Thread.RingPolls
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderArrivals
-public import Kernels.Fp16Gemm8192.Proof.Thread.RoleActors
-public import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderIssues
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaCommits
-public import Kernels.Fp16Gemm8192.Proof.Thread.RingCounts
+import Kernels.Fp16Gemm8192.Proof.Thread.RingPolls
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderArrivals
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleActors
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderIssues
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaCommits
+import Kernels.Fp16Gemm8192.Proof.Thread.RingCounts
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
-public import Kernels.Fp16Gemm8192.Proof.Thread.WaitAcquire
-public import Kernels.Fp16Gemm8192.Proof.Thread.WaitSpins
-public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerCount
-public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerTime
-public import Kernels.Fp16Gemm8192.Proof.Thread.ClcMulticast
-public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerLead
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+import Kernels.Fp16Gemm8192.Proof.Thread.WaitAcquire
+import Kernels.Fp16Gemm8192.Proof.Thread.WaitSpins
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerCount
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerTime
+import Kernels.Fp16Gemm8192.Proof.Thread.ClcMulticast
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerLead
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerExit
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerClc
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerClc
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClusterCount
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderRetry
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaOdd
-public import Kernels.Fp16Gemm8192.Proof.Thread.RankCounts
-public import Kernels.Fp16Gemm8192.Proof.Thread.NoTcCp
-public import Kernels.Fp16Gemm8192.Proof.Thread.NoNc
-public import Kernels.Fp16Gemm8192.Proof.Thread.BaseAccess
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderRetry
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaOdd
+import Kernels.Fp16Gemm8192.Proof.Thread.RankCounts
+import Kernels.Fp16Gemm8192.Proof.Thread.NoTcCp
+import Kernels.Fp16Gemm8192.Proof.Thread.NoNc
+import Kernels.Fp16Gemm8192.Proof.Thread.BaseAccess
 public import Kernels.Fp16Gemm8192.Proof.Thread.ReadPoll
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerTileFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.ArrivePhase
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaLead
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaAccPrev
-public import Kernels.Fp16Gemm8192.Proof.Thread.ProgressFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
-public import Kernels.Fp16Gemm8192.Proof.Thread.ClusterStart
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaUnelected
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaLeader
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaPoll
-public import Kernels.Fp16Gemm8192.Proof.Thread.AccPoll
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderExact
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDrainPoll
-public import Kernels.Fp16Gemm8192.Proof.Thread.ElectOnce
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderUnelected
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderFailWait
-public import Kernels.Fp16Gemm8192.Proof.Thread.SchedElectedExit
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaExact
-public import Kernels.Fp16Gemm8192.Proof.Thread.ClcPoll
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerTileFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.ArrivePhase
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaLead
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaAccPrev
+import Kernels.Fp16Gemm8192.Proof.Thread.ProgressFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
+import Kernels.Fp16Gemm8192.Proof.Thread.ClusterStart
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaUnelected
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaLeader
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaPoll
+import Kernels.Fp16Gemm8192.Proof.Thread.AccPoll
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderExact
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDrainPoll
+import Kernels.Fp16Gemm8192.Proof.Thread.ElectOnce
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderUnelected
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderFailWait
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedElectedExit
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaExact
+import Kernels.Fp16Gemm8192.Proof.Thread.ClcPoll
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClcCount
-public import Kernels.Fp16Gemm8192.Proof.Thread.AccExit
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerInit
-public import Kernels.Fp16Gemm8192.Proof.Thread.AccCommitRanks
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaExitAcc
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaElectState
-public import Kernels.Fp16Gemm8192.Proof.Thread.AckSites
-public import Kernels.Fp16Gemm8192.Proof.Thread.ReaderExitCons
-public import Kernels.Fp16Gemm8192.Proof.Thread.PollRead
-public import Kernels.Fp16Gemm8192.Proof.Thread.AccessAddr
-public import Kernels.Fp16Gemm8192.Proof.Thread.RegFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerBar
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerBars
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerTcFact
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoadWords
-public import Kernels.Fp16Gemm8192.Proof.Thread.AccSides
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerBulk
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerStoreFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.TmemFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.TcSpecs
-public import Kernels.Fp16Gemm8192.Proof.Thread.UbStopRead
-public import Kernels.Fp16Gemm8192.Proof.Thread.TensorBounds
-public import Kernels.Fp16Gemm8192.Proof.Thread.BaseValue
-public import Kernels.Fp16Gemm8192.Proof.Thread.TmemAt
-public import Kernels.Fp16Gemm8192.Proof.Thread.TcColl
-public import Kernels.Fp16Gemm8192.Proof.Thread.Fire
-public import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
-public import Kernels.Fp16Gemm8192.Proof.Thread.GlobalWrites
-public import Kernels.Fp16Gemm8192.Proof.Thread.WarpPeers
-public import Kernels.Fp16Gemm8192.Proof.Thread.TensorAligned
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerValFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaPrev
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderOrigin
-public import Kernels.Fp16Gemm8192.Proof.Thread.ExitTasks
-public import Kernels.Fp16Gemm8192.Proof.Thread.TmemAccess
-public import Kernels.Fp16Gemm8192.Proof.Thread.TcSources
+import Kernels.Fp16Gemm8192.Proof.Thread.AccExit
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerInit
+import Kernels.Fp16Gemm8192.Proof.Thread.AccCommitRanks
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaExitAcc
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaElectState
+import Kernels.Fp16Gemm8192.Proof.Thread.AckSites
+import Kernels.Fp16Gemm8192.Proof.Thread.ReaderExitCons
+import Kernels.Fp16Gemm8192.Proof.Thread.PollRead
+import Kernels.Fp16Gemm8192.Proof.Thread.AccessAddr
+import Kernels.Fp16Gemm8192.Proof.Thread.RegFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerBar
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerBars
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerTcFact
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoadWords
+import Kernels.Fp16Gemm8192.Proof.Thread.AccSides
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerBulk
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerStoreFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.TmemFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.TcSpecs
+import Kernels.Fp16Gemm8192.Proof.Thread.UbStopRead
+import Kernels.Fp16Gemm8192.Proof.Thread.TensorBounds
+import Kernels.Fp16Gemm8192.Proof.Thread.BaseValue
+import Kernels.Fp16Gemm8192.Proof.Thread.TmemAt
+import Kernels.Fp16Gemm8192.Proof.Thread.TcColl
+import Kernels.Fp16Gemm8192.Proof.Thread.Fire
+import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
+import Kernels.Fp16Gemm8192.Proof.Thread.GlobalWrites
+import Kernels.Fp16Gemm8192.Proof.Thread.WarpPeers
+import Kernels.Fp16Gemm8192.Proof.Thread.TensorAligned
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerValFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaPrev
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderOrigin
+import Kernels.Fp16Gemm8192.Proof.Thread.ExitTasks
+import Kernels.Fp16Gemm8192.Proof.Thread.TmemAccess
+import Kernels.Fp16Gemm8192.Proof.Thread.TcSources
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueOps
+import Kernels.Fp16Gemm8192.Proof.Thread.RingUsers
+import Kernels.Fp16Gemm8192.Proof.Thread.AccTiles
+import Kernels.Fp16Gemm8192.Proof.Thread.ExitSite
+import Kernels.Fp16Gemm8192.Proof.Thread.WarpFire
+import Kernels.Fp16Gemm8192.Proof.Thread.WarpLane
+import Kernels.Fp16Gemm8192.Proof.Thread.UbSite
 
-@[expose] public section
+public section
 
 /-! # The thread facts of an execution
 

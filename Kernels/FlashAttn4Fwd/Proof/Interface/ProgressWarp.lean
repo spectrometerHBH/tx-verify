@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressNext
 public import Kernels.FlashAttn4Fwd.Proof.Interface.WarpSync
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits.Time
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits
 public import Lemmas.Kernel.Progress.Warp
 
 @[expose] public section

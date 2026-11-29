@@ -13,8 +13,6 @@ namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
 /-- The loop trip's state at the end of PV block 0. -/

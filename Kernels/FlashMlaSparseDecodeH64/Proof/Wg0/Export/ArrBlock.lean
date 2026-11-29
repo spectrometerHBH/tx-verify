@@ -2,13 +2,19 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FinLen
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Objects
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Closed
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FinLen
 public import Lemmas.Flow.Counted
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.BlockLoad
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.RStores
 
-@[expose] public section
+public section
 
 /-! # The closing arrival of a finished block
 

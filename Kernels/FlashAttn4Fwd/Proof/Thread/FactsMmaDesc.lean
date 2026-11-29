@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.MmaSmem
 public import Kernels.FlashAttn4Fwd.Proof.Interface.TcMmaThread
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Floats
 
-@[expose] public section
+public section
 
 /-! # The MMAs' descriptors
 

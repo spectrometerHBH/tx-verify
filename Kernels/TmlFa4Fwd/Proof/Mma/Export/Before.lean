@@ -1,6 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.TmemSite
+public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Win
+public import Kernels.TmlFa4Fwd.Proof.Mma.Export.TmemCount
 public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Tmem
 public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Prev
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
@@ -13,7 +16,7 @@ import Lemmas.Flow.NthEv
 import Lemmas.Protocol.UnitHandoff
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The QK MMAs before an MMA or a commit
 

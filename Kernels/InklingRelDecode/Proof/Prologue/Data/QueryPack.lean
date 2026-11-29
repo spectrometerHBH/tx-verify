@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Data.QueryMove
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.Carry
 public import Lemmas.Flow.SegFrameR
 import Lemmas.Flow.DataCompute
-import Kernels.InklingRelDecode.Proof.Lib.RulesFrame
+import Kernels.InklingRelDecode.Proof.Lib.Havoc
 
 @[expose] public section
 

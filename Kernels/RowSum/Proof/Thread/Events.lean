@@ -2,7 +2,12 @@
 module
 
 public import Kernels.RowSum.Proof.Thread.Machine
-public import Mathlib.Tactic.Ring
+import Lemmas.Flow.Footprint
+import Lemmas.Flow.Scalars
+import Lemmas.Flow.MemTmpl
+import Lemmas.Flow.Async
+import Lemmas.Flow.Local
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 

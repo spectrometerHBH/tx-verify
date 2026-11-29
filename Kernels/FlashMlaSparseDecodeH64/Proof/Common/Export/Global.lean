@@ -11,7 +11,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Grid
 
-@[expose] public section
+public section
 
 /-! # The global bytes of the threads' accesses
 

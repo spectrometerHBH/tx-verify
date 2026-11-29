@@ -8,7 +8,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.RoundNum
 import Lemmas.Flow.SetpReads
 import Lemmas.Flow.MulERealBot
 
-@[expose] public section
+public section
 
 /-! # The exponent window's inputs are typed
 

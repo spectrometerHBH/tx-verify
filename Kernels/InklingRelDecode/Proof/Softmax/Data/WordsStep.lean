@@ -2,11 +2,11 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsKeep
+import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsKeep
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsLoad
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsSteps
 
-@[expose] public section
+public section
 
 /-! # The bias words at every state
 

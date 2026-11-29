@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Next
 import Kernels.TmlFa4Fwd.Proof.Lib.SchedBand
 
-@[expose] public section
+public section
 
 /-! # A scheduler that returned from its first pass picked no tile -/
 

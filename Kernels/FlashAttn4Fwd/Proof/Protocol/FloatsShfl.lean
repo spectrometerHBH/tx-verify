@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Floats
 public import Lemmas.Flow.Shuffle
 
-@[expose] public section
+public section
 
 /-! # Every shuffle returns its own source value
 

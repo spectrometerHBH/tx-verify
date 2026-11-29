@@ -6,7 +6,7 @@ import Kernels.TmlFa4Fwd.Proof.Lib.InputRead
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Reads
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output warp over the whole thread
 

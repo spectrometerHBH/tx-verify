@@ -2,9 +2,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Export.Followed
-public import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
+public import Kernels.InklingRelDecode.Proof.Protocol.Shared.PairRead
+import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Top
 open PTX

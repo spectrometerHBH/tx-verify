@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxCounts
 
-@[expose] public section
+public section
 
 /-! # `Counts`: the elected lane's arrivals
 
@@ -20,7 +20,6 @@ noncomputable section
 
 variable {L : Launch} {g : Nat} {d d' : D} {e : Event} {es : List Event}
 
-set_option maxHeartbeats 8000000 in
 theorem step_pReady2 (hi : Inv L g d) (hev : Ev L g d e) (hn : next L g d e = some (some d'))
     (h : ElectLead L g es →
       arrivals (leadLoc L g (160 + 8 * stOf L g)) es = trips L * d.i + p2Pos d) :
@@ -42,7 +41,6 @@ theorem step_pReady2 (hi : Inv L g d) (hev : Ev L g d e) (hn : next L g d e = so
     Site.afterP2, p2Pos, tileNo, Nat.mul_add] at htr hla ht0 hit hst htl ⊢
   all_goals omega
 
-set_option maxHeartbeats 8000000 in
 theorem step_pReady2Non (hev : Ev L g d e) (hn : next L g d e = some (some d'))
     (h : ElectNonLead L g es → arrivals (leadLoc L g (160 + 8 * stOf L g)) es = 0)
     (hl : ∀ lp, d.site = .p2Arr lp → ¬ ElectNonLead L g es) :
@@ -59,7 +57,6 @@ theorem step_pReady2Non (hev : Ev L g d e) (hn : next L g d e = some (some d'))
     | exact absurd hN0 (hl _ rfl)
     | simp [arrivesOn, sourceArrive]
 
-set_option maxHeartbeats 8000000 in
 theorem step_lead (hev : Ev L g d e) (hn : next L g d e = some (some d')) :
     ∀ lp, d'.site = .p2Arr lp → ¬ ElectNonLead L g (es ++ [e]) := by
   intro lp' hs' hN
@@ -73,7 +70,6 @@ theorem step_lead (hev : Ev L g d e) (hn : next L g d e = some (some d')) :
   all_goals (try (exact hne _ _ _ rfl rfl))
   all_goals simp at hs'
 
-set_option maxHeartbeats 8000000 in
 theorem counts_step_warpBar (hi : Inv L g d) (hev : Ev L g d e) (hn : next L g d e = some (some d'))
     (h : es.countP Execution.isWarpBar = trips L * d.i + wbPos d) :
     (es ++ [e]).countP Execution.isWarpBar = trips L * d'.i + wbPos d' := by

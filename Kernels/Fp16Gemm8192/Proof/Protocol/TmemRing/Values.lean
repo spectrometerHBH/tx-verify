@@ -1,12 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
 public import Lemmas.Tcgen05.TcMmaSource
 public import Lemmas.Tcgen05.TcMmaResultLayout
 public import Lemmas.Assumption.Facts
 
-@[expose] public section
+public section
 
 /-! # The values of the accumulator ring
 

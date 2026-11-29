@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.ScoreHandoff
 
-@[expose] public section
+public section
 
 /-! # P is published to the PV MMAs
 

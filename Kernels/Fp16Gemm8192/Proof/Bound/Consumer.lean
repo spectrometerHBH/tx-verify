@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Bound.Ranks
 
-@[expose] public section
+public section
 
 /-! # A consumer's work per task
 

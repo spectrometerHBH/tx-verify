@@ -20,7 +20,7 @@ public import Lemmas.Clc.ClcExecution
 public import Lemmas.Flow.WaitAcquire
 public import Lemmas.Execution.NoTcCp
 
-@[expose] public section
+public section
 
 /-! # The thread facts decided on the code
 

@@ -3,9 +3,9 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsOn
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStore
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Staged
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 
-@[expose] public section
+public section
 
 /-! # The store lane's staged polls
 

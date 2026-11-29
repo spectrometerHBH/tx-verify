@@ -2,13 +2,17 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PexAsync
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.PvStore
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Score.LagQk
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PExchange
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Order
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PexAsync
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvStore
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PStoreAt
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MiscB
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.PvFoot
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
 
-@[expose] public section
+public section
 
 /-! # A P store of block `d` is before the PV MMA of block `d` in the tcgen05 order
 

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.RefBar
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Nc
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's barrier sites by their ordinal
 

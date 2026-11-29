@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaFootprint
 public import Lemmas.Tensor.TensorSwizzle
 
-@[expose] public section
+public section
 
 /-! # Every byte of a ring region is an MMA step's operand byte
 

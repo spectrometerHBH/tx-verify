@@ -70,7 +70,6 @@ theorem ceNext_nv {d : Mma.D} (c : Fin 12) :
 
 theorem qkDone_nv (b : Fin 4) : pvSite (Mma.qkDone b) = false := by fin_cases b <;> rfl
 
-set_option maxHeartbeats 4000000 in
 /-- **The site before a site of `pvSite`.** -/
 theorem pred_pv {d d' : Mma.D} {e : Event}
     (hn : Mma.succ p L g d e = some (some d')) (hw : pvSite d'.site = true) :

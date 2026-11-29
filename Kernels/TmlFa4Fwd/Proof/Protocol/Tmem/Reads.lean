@@ -1,6 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Lemmas.Tcgen05.TcProgramOrder
+import Lemmas.Tcgen05.TmemWriters
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Writes
 
 @[expose] public section

@@ -4,7 +4,7 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderLoop
 public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
 public import Lemmas.Flow.Events
-public import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 
 @[expose] public section
 

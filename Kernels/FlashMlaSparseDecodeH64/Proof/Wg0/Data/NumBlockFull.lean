@@ -10,7 +10,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.CondRmax
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.NumPld
 import Lemmas.Flow.SetpReads
 
-@[expose] public section
+public section
 
 /-! # The value of one block, and the conditions of its runs
 

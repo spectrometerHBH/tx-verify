@@ -2,8 +2,12 @@
 module
 
 public import Kernels.RmsNorm.Proof.Thread.SiteTmpl
+import Kernels.RmsNorm.Proof.Thread.Tmpl
+import Lemmas.Flow.Footprint
+import Lemmas.Flow.Async
+import Lemmas.Flow.Vector
 
-@[expose] public section
+public section
 
 /-! # The local instructions of the code as pieces
 

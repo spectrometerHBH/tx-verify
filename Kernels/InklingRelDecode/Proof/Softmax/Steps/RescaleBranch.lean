@@ -6,9 +6,9 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Rescale
 import Kernels.InklingRelDecode.Proof.Lib.AddBase
 import Kernels.InklingRelDecode.Flow.Code.Part035
 import Lemmas.Flow.BranchU
-import Kernels.InklingRelDecode.Proof.Lib.ShuffleOperand
+import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 

@@ -1,17 +1,33 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.ResultFacts
-public import Kernels.Fp16Gemm8192.Proof.TcInstrFacts
-public import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.Order
-public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Values
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Last
-public import Kernels.Fp16Gemm8192.Proof.Safety.TcInstrPrev
-public import Kernels.Fp16Gemm8192.Proof.Safety.OperandValues
-public import Kernels.Fp16Gemm8192.Proof.Result.Values
-public import Kernels.Fp16Gemm8192.Proof.GuardFacts
+public import Kernels.Fp16Gemm8192.Spec
+public import Kernels.Fp16Gemm8192.Assumptions
+public import Lemmas.Kernel.Goals
+import Lemmas.Kernel.Correct
+import Kernels.Fp16Gemm8192.Proof.ResultFacts
+import Kernels.Fp16Gemm8192.Proof.TcInstrFacts
+import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.Order
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Values
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Last
+import Kernels.Fp16Gemm8192.Proof.Safety.TcInstrPrev
+import Kernels.Fp16Gemm8192.Proof.Safety.OperandValues
+import Kernels.Fp16Gemm8192.Proof.Result.Values
+import Kernels.Fp16Gemm8192.Proof.GuardFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.Region.Accessors
+import Kernels.Fp16Gemm8192.Proof.TcLoadFacts
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Pairs
+import Kernels.Fp16Gemm8192.Proof.TmemAccessFacts
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Values
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Sources
+import Lemmas.Tcgen05.MmaOperandObservations
+import Kernels.Fp16Gemm8192.Proof.Support.Numerics
+import Lemmas.Tcgen05.MmaReadSources
+import Kernels.Fp16Gemm8192.Proof.Safety.TcInstrValues
 
-@[expose] public section
+public section
 
 /-! # The values of `ResultGoal`
 
@@ -33,7 +49,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- **The MMAs' operand elements** (`OperandValues`). -/
-theorem operand_values (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) :
+private theorem operand_values (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) :
     OperandValues P L X := by
   have ht := threadFacts hpre hX
   have hacc := Region.inputAccessors hpre hX ht
@@ -75,7 +91,7 @@ theorem operand_values (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
   simp [Value.toBytes, Value.bytes, FloatFmt.bytes, List.range_succ]
 
 /-- **The output values** (`OutputValues`) of a consistent execution. -/
-theorem output_values_of (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) :
+private theorem output_values_of (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) :
     OutputValues P L X := by
   have ht := threadFacts hpre hX
   have hub : ∀ g j pc f, X.get (g, j) ≠ some ⟨pc, .ub f⟩ :=

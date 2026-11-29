@@ -1,11 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Progress.ClusterWaits
-public import Kernels.Fp16Gemm8192.Proof.ClusterLaneFacts
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
+import Kernels.Fp16Gemm8192.Proof.Progress.ClusterWaits
+import Kernels.Fp16Gemm8192.Proof.ClusterLaneFacts
 public import Lemmas.Step.ClusterReady
+import Kernels.Fp16Gemm8192.Proof.Progress.ClusterStage
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 
-@[expose] public section
+public section
 
 /-! # Progress at an unrecorded cluster operation
 

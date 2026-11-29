@@ -7,9 +7,9 @@ import Kernels.InklingRelDecode.Proof.Lib.AddBase
 import Kernels.InklingRelDecode.Flow.Code.Part034
 import Kernels.InklingRelDecode.Flow.Code.Part035
 import Lemmas.Flow.WaitU
-import Kernels.InklingRelDecode.Proof.Lib.PollBranch
+import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 

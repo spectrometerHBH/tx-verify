@@ -4,9 +4,9 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarHistory
 import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarCommits
-import Kernels.InklingRelDecode.Proof.Lib.IssueCount
+import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Scalar
 open PTX PTX.Flow PTX.MbarRing MbarRow
 

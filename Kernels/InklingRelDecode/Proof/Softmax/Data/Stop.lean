@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.Site
 public import Kernels.InklingRelDecode.Proof.Softmax.StepAt
 public import Lemmas.Flow.Determinism
 
-@[expose] public section
+public section
 
 /-! # Where the thread stops after an event
 

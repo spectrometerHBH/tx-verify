@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.CorrWarp.Src
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Src
 import all Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
 
-@[expose] public section
+public section
 
 /-! # The fields of the following premises -/
 

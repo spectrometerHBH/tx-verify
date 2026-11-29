@@ -8,7 +8,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Epi
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.EpiFacts
 public import Lemmas.Flow.BranchU
 
-@[expose] public section
+public section
 
 /-! # The data step of the softmax-ready arrival
 

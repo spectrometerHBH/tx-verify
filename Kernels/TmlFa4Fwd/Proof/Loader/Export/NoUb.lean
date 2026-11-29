@@ -11,7 +11,8 @@ public import Kernels.TmlFa4Fwd.Assumptions
 public import Kernels.TmlFa4Fwd.Proof.Lib.WarpIndex
 public import Kernels.TmlFa4Fwd.Proof.Common.Roles
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Machine
-public import Kernels.TmlFa4Fwd.Proof.Lib.AfterTiles
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Lib.AfterTiles
 public import Kernels.TmlFa4Fwd.Proof.LdWarp.Fits
 public import Kernels.TmlFa4Fwd.Proof.LdWarp.Sim
 public import Kernels.TmlFa4Fwd.Proof.Loader.Machine
@@ -47,7 +48,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpWarm
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.Tc
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # No event of the loader warps is undefined behaviour
 
@@ -79,7 +80,6 @@ set_option linter.unreachableTactic false
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g w : Nat} {ent : Nat → Value}
 
-set_option maxHeartbeats 4000000 in
 /-- **The scheduler's reads are no undefined behaviour**: their cuQ words are 4-aligned. -/
 theorem word_safe (hp : Pre p L m) {d : D} {ns nv nc : Nat} (hF : LFits p L g d ns nv nc)
     {t : TState} {ins : Instr} {e : Event} {o : Option TState}
@@ -101,7 +101,6 @@ theorem word_safe (hp : Pre p L m) {d : D} {ns nv nc : Nat} (hF : LFits p L g d 
     refine ldGlobal_ok' rfl rfl rfl rfl rfl rfl (by decide) (lreg h (by lit_mem) rfl) ?_ f hu
     exact hal
 
-set_option maxHeartbeats 8000000 in
 /-- **No event a role state of a loader lane fires under its reference values is undefined
 behaviour.** -/
 theorem role_safe (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
@@ -158,7 +157,6 @@ theorem afterTiles_none {d : D} {x : BitVec 64} (h : afterTiles p L g d x = none
   dsimp only [scAt] at h ⊢
   exact afterTiles_none_of rfl rfl rfl rfl h
 
-set_option maxHeartbeats 4000000 in
 theorem tiles_none {d : D} {e : Event} (hs : d.site = .tiles false)
     (h : succ p L g w d e = none) : Epilogue.succ p L g (toE d) e = none := by
   obtain ⟨site, v, kk⟩ := d
@@ -179,7 +177,6 @@ theorem tiles_none {d : D} {e : Event} (hs : d.site = .tiles false)
     exact afterTiles_none (d := ⟨.tiles false, v, kk⟩) h
   · cases h
 
-set_option maxHeartbeats 8000000 in
 /-- **A role state of a loader lane dies only at the exit** on an event that is no undefined
 behaviour. -/
 theorem role_live (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
@@ -284,7 +281,6 @@ theorem role_live (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X
        repeat' split at hn
        all_goals simp_all)
 
-set_option maxHeartbeats 8000000 in
 /-- **No event of a lane of the loader warps is undefined behaviour.** -/
 theorem ld_noUb (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hg : g < L.threads) (hw14 : Prologue.warpIndex L g = 14 ∨ Prologue.warpIndex L g = 15)

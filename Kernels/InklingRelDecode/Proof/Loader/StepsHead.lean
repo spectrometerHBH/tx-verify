@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Loader.Machine
-public import Kernels.InklingRelDecode.Proof.Lib.IntStep
+public import Kernels.InklingRelDecode.Proof.Lib.RawArith
 import Kernels.InklingRelDecode.Gen.StepLoader
 import Lemmas.Flow.Step.SiteCases
 

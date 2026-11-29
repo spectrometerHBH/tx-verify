@@ -2,14 +2,22 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.BlockList
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FinLen
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Closed
+public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.BlockList
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Seen
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PeerPlace
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.PcBound
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 
-@[expose] public section
+public section
 
 /-! # Every closed block has its exchange load
 

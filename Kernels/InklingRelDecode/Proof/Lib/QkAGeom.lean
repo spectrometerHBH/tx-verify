@@ -2,11 +2,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Lib.MmaIssue
-public import Kernels.InklingRelDecode.Proof.Lib.B128
-public import Kernels.InklingRelDecode.Proof.Lib.QTile
-public import Kernels.InklingRelDecode.Proof.Lib.QueryCoord
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
+public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 
-@[expose] public section
+public section
 
 /-! # Where a QK MMA reads the query tile against where the prologue stored it
 

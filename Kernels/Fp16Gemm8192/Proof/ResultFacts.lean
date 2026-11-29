@@ -1,13 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.TcLoadFacts
-public import Kernels.Fp16Gemm8192.Proof.Safety.MemoryAccess
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.TaskCover
-public import Kernels.Fp16Gemm8192.Proof.Result.Writes
-public import Kernels.Fp16Gemm8192.Proof.Result.Final
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.TcLoadFacts
+import Kernels.Fp16Gemm8192.Proof.Safety.MemoryAccess
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.TaskCover
+import Kernels.Fp16Gemm8192.Proof.Result.Writes
+import Kernels.Fp16Gemm8192.Proof.Result.Final
+import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.Region.Accessors
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.PartitionTiles
 
-@[expose] public section
+public section
 
 /-! # The write structure of `ResultGoal`
 

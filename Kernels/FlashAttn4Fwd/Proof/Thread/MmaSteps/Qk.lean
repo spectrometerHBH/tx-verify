@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaSteps.Base
 
-@[expose] public section
+public section
 
 /-! The MMA warp's QK blocks (0, 1, 3, 5): the elections and the MMAs, by `mma_cases`. -/
 

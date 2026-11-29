@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionCountsDataChunk
 
-@[expose] public section
+public section
 
 /-! # `Counts`: the ballot of a running rescale
 
@@ -16,7 +16,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 
-set_option maxHeartbeats 8000000 in
 theorem pre_rsNz {L : Launch} {g : Nat} {d d' : D} {e : Event}
     (hn : next L g d e = some (some d')) (h : 0 < tcLack d') :
     (∃ st, d.site = .vote st ∧ ∃ m a b, e.kind = .vote m a b ∧ b ≠ 0) ∨ 0 < tcLack d := by

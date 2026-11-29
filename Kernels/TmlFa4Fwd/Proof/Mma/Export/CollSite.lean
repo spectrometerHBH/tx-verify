@@ -2,7 +2,8 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Mma.Export.CollState
-public import Kernels.TmlFa4Fwd.Proof.Top.Prog.CollCommon
+public import Kernels.TmlFa4Fwd.Proof.Top.Prog.Coll
+import Kernels.TmlFa4Fwd.Proof.Top.Prog.Issue
 import Kernels.TmlFa4Fwd.Flow.Code
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Common.Migrated
@@ -63,20 +64,20 @@ private theorem mma_mem (s : Mma.Site) : s ∈ allMma := by
   | qk b j | pv b j => simp [allMma]
 
 /-- The instruction at a site of the MMA warp. -/
-private def insAt (n : Nat) : Option Instr :=
+private def mmaInsAt (n : Nat) : Option Instr :=
   if n < 2141 then codeFrom 1907 n else if n < 2294 then codeFrom 2141 n
   else if n < 2419 then codeFrom 2294 n else if n < 2545 then codeFrom 2419 n
   else codeFrom 2545 n
 
-private theorem insAt_eq {n : Nat} (h : 1907 ≤ n) : insAt n = kernel.code[n]? := by
-  unfold insAt
+private theorem mmaInsAt_eq {n : Nat} (h : 1907 ≤ n) : mmaInsAt n = kernel.code[n]? := by
+  unfold mmaInsAt
   split_ifs <;> exact codeFrom_eq (by omega)
 
 private def chk (s : Mma.Site) : Bool :=
   decide (1907 ≤ s.pc) && (
-  warpO (insAt s.pc) == s.wcoll && (insAt s.pc).isSome &&
-    (!s.wcoll || dyn s || staticO (insAt s.pc)) && (!dyn s ||
-      match insAt s.pc with
+  warpO (mmaInsAt s.pc) == s.wcoll && (mmaInsAt s.pc).isSome &&
+    (!s.wcoll || dyn s || staticO (mmaInsAt s.pc)) && (!dyn s ||
+      match mmaInsAt s.pc with
       | some ins => !ins.op.isLocal && ins.op.isShfl
       | none => false))
 
@@ -96,7 +97,7 @@ private theorem mma_site (s : Mma.Site) : warpPc s.pc = s.wcoll ∧
   have hc := List.all_eq_true.mp mma_chk s (mma_mem s)
   rw [chk, Bool.and_eq_true, decide_eq_true_eq] at hc
   obtain ⟨h0, this⟩ := hc
-  rw [insAt_eq h0] at this
+  rw [mmaInsAt_eq h0] at this
   simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', beq_iff_eq] at this
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := this
   refine ⟨h1, h2, fun hc => ?_, fun hd ins hi => ?_⟩

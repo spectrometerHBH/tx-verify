@@ -2,8 +2,7 @@
 -- domain: valid-rows
 module
 
-public import Kernels.InklingRelDecode.Proof.Lib.LaneFold
-import Kernels.InklingRelDecode.Proof.Lib.Rows
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 
 @[expose] public section
 

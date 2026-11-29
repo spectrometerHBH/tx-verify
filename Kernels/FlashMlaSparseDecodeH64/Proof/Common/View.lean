@@ -2,14 +2,14 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 public import Lemmas.Kernel.Safety.TableU
 public import Lemmas.Kernel.Counted
 public import Lemmas.Kernel.Progress.NextEv
 public import Lemmas.Kernel.FrameU
 public import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 
 /-! # The state behind an event (for the roles' exports)
 

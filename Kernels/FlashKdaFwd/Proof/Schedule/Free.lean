@@ -2,9 +2,9 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Schedule.Sites
-public import Kernels.FlashKdaFwd.Proof.Schedule.Dispatch
+public import Kernels.FlashKdaFwd.Proof.Progress.Progress
 
-@[expose] public section
+public section
 
 /-!
 # The premise `freeTmpl`: a thread at a free site performs a free event

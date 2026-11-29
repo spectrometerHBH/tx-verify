@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Loader.Machine
 import Lemmas.Flow.Bits
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Proof PTX.Flow Arith32
 

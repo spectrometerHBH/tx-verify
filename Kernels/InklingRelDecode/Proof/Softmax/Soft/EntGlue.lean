@@ -8,13 +8,11 @@ import Kernels.InklingRelDecode.Proof.Common.Where
 import Kernels.InklingRelDecode.Proof.Common.BiasEntry
 import Kernels.InklingRelDecode.Proof.Common.LaunchRounds
 import Kernels.InklingRelDecode.Proof.Softmax.Data.MaskConst
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
-import Kernels.InklingRelDecode.Proof.Lib.Geometry
 public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
-public import Kernels.InklingRelDecode.Proof.Lib.QueryCoord
+import Kernels.InklingRelDecode.Proof.Lib.Geometry
 import Lemmas.Flow.Arith32Norm
 
-@[expose] public section
+public section
 
 /-! # What the entry of a softmax state says about the launch
 

@@ -2,8 +2,9 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.ProgressNums
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Shfl
 
-@[expose] public section
+public section
 
 /-!
 # The progress contract at one followed state: tile index, ledgers, arrival bounds, polls

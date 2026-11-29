@@ -4,9 +4,8 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Progress.CollectiveReg
 public import Kernels.FlashAttn4Fwd.Proof.Progress.CollectiveTc
 public import Kernels.FlashAttn4Fwd.Proof.Progress.CollectiveTmem
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits.Cluster
-public import Kernels.FlashAttn4Fwd.Proof.Progress.CollectiveBarGroup
 public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits
+public import Kernels.FlashAttn4Fwd.Proof.Progress.CollectiveBarGroup
 public import Lemmas.Step.BulkWaitReady
 
 @[expose] public section

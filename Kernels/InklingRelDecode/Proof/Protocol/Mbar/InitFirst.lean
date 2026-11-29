@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Export.Mbar
-public import Kernels.InklingRelDecode.Proof.Lib.MbarInit
+public import Kernels.InklingRelDecode.Proof.Lib.RoleWord
 public import Kernels.InklingRelDecode.Assumptions
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Lemmas.Flow.NthEv

@@ -2,8 +2,9 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClusterOpsKeep
+import Kernels.Fp16Gemm8192.Proof.Thread.ClusterOps
 
-@[expose] public section
+public section
 
 /-! # A step counts the cluster operations
 
@@ -18,7 +19,6 @@ set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
-set_option maxHeartbeats 8000000 in
 /-- The loader's step counts the cluster operations. -/
 theorem clOp_step_loader {x : Loader.D} {d' : ThreadD} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {pre : List Event}
@@ -38,7 +38,6 @@ theorem clOp_step_loader {x : Loader.D} {d' : ThreadD} {t : TState} {ins : Instr
   obtain ⟨site, m, n, q, cp, r, x⟩ := x
   cl_ops_role next_of_loader [Loader.next, Loader.endOfTrip]
 
-set_option maxHeartbeats 8000000 in
 /-- The MMA thread's step counts the cluster operations. -/
 theorem clOp_step_mma {x : Mma.D} {d' : ThreadD} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {pre : List Event}
@@ -58,7 +57,6 @@ theorem clOp_step_mma {x : Mma.D} {d' : ThreadD} {t : TState} {ins : Instr} {e :
   obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := x
   cl_ops_role next_of_mma [Mma.next, Mma.endOfTrip]
 
-set_option maxHeartbeats 8000000 in
 /-- The scheduler's step counts the cluster operations. -/
 theorem clOp_step_sched {x : Scheduler.D} {d' : ThreadD} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {pre : List Event}
@@ -78,7 +76,6 @@ theorem clOp_step_sched {x : Scheduler.D} {d' : ThreadD} {t : TState} {ins : Ins
   obtain ⟨site, ap, cp, r, x⟩ := x
   cl_ops_role next_of_sched [Scheduler.next, Scheduler.loopHead]
 
-set_option maxHeartbeats 8000000 in
 /-- **A step counts the cluster operations.** -/
 theorem clOp_step {d d' : ThreadD} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
     {pre : List Event} (hc : kernel.code[(code L g).pc d]? = some ins)

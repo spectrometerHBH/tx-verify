@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Ev
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.RefNext
 
-@[expose] public section
+public section
 
 /-! # The index warp's reference invariant: the step
 

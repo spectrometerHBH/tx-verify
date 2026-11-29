@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Softmax.RefCases
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.MaxSum
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Region
 

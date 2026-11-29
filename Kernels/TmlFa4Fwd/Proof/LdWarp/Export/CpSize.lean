@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Common.Open
+import Kernels.TmlFa4Fwd.Proof.Common.Open
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Startup.Export.Mem
 
 import Lemmas.Kernel.FrameU
 
-@[expose] public section
+public section
 
 /-! # A row copy reads sixteen bytes or none (`ld_cp_size`) -/
 

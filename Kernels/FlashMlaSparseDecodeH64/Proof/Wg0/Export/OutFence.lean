@@ -12,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.OutSeq
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.PredArr
 
-@[expose] public section
+public section
 
 /-! # The proxy fence before warpgroup 0's softmax-ready arrival
 

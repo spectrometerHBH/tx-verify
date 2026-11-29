@@ -17,7 +17,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.ClsRd
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.ObjCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefStep
 
-@[expose] public section
+public section
 
 /-! # The block and the map of a TMA gather
 

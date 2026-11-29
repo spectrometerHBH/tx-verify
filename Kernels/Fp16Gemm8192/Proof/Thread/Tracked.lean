@@ -4,7 +4,7 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Thread.Warp
 public import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
 
-@[expose] public section
+public section
 
 /-! # Every thread is followed by its machine
 

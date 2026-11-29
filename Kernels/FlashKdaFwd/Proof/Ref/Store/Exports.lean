@@ -2,6 +2,10 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Store.Walk
+public import Kernels.FlashKdaFwd.Proof.Ref.Store.Shapes
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Arith
+import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Count
 public import Kernels.FlashKdaFwd.Proof.Protocol.ResultGlue
 public import Kernels.FlashKdaFwd.Proof.Protocol.StoreCover
 public import Lemmas.Async.BulkCommitted
@@ -67,7 +71,6 @@ set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 set_option linter.unusedVariables false
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : Nat}
 

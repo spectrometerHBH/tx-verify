@@ -7,7 +7,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.KV.Decl
 import Lemmas.Protocol.NotifyBlocker
 import Lemmas.Protocol.UnitReachBlocker
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.OFinal
 open PTX PTX.Flow PTX.Sched PTX.MbarRing MbarRow
 

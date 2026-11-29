@@ -5,9 +5,9 @@ module
 public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.WaitLd
 public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Shfl
 public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Load
-public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Tail
+import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Tail
 
-@[expose] public section
+public section
 
 /-! # The strict step of every site of the epilogue
 

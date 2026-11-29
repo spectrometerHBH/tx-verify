@@ -1,11 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.RingUsers
-public import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
-public import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+import Kernels.Fp16Gemm8192.Proof.Thread.RingUsers
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
+public import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # A consumer's accumulator-full barrier is initialized before its accumulator wait
 

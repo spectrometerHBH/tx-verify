@@ -1,10 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Joint
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Records
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Joint
 public import Lemmas.Order.OrderNotAccess
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 
-@[expose] public section
+public section
 
 /-! # The accumulator ring's records, by phase
 

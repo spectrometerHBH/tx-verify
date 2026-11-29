@@ -1,7 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.BuffersCompute
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Trace
+public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.BuffersLib
+import Kernels.FlashKdaFwd.Proof.Ref.Compute.ExportsProtocol
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Shfl
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.Direct
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Arith
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Contract
+import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Event
 
 @[expose] public section
 
@@ -563,6 +574,17 @@ theorem stateIssued {s h e pce : Nat} (hs : s < P.sequences) (hh : h < P.heads)
   exact ⟨i, pc, al, sp, x, y, z, h1, h2⟩
 
 end
+
+private theorem computeOwes (hpre : Pre P L mem0)
+    (hX : Consistent L kernel Assumptions.all mem0 X) : ComputeOwes P L X where
+  thread _ hO _ _ _ hs hI hacc hcov hl :=
+    let ⟨h1, _, h2⟩ := Compute.Proto.union_thread hpre hX hs hI hO hacc hcov hl
+    ⟨h1, h2⟩
+  out_cover o _ hg h0 hin hs hI he hl hown :=
+    Compute.Proto.out_cover hpre hX hg h0 hin hs hI o he hl hown
+  matrix_len hg h0 hin hs hI he :=
+    Compute.Proto.matrix_len hpre hX hg h0 hin hs hI he
+  wr_shared _ hs hI he := Compute.Proto.wr_shared hpre hX hs hI he
 
 end Buffers
 

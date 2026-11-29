@@ -6,8 +6,19 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.MmaBox
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.SmemElements
 public import Lemmas.Tcgen05.TcSharedAddress
 public import Lemmas.Tcgen05.MmaOperandObservations
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Async
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
+public import Kernels.FlashAttn4Fwd.Proof.Interface.TcMmaThread
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.OutputRegion
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlot
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotFacts
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.SmemElementsLoad
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.TcMmaSourcesValues
+import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotBox
 
-@[expose] public section
+public section
 
 /-! # Which ring byte an MMA reads for each operand element
 

@@ -10,7 +10,7 @@ import Lemmas.Step.ExitLast
 import Lemmas.Order.WaitOrderEnables
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Frame
 

@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Closed
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.TraceBase
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 
-@[expose] public section
+public section
 
 /-! # The peer reads of a block are the trace's events, in order
 

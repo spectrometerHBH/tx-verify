@@ -2,10 +2,11 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Schedule.Contract
-public import Kernels.FlashKdaFwd.Proof.Schedule.Dispatch
+public import Kernels.FlashKdaFwd.Proof.Protocol.Export
+public import Kernels.FlashKdaFwd.Proof.Progress.Progress
 public import Kernels.FlashKdaFwd.Proof.Thread.Sound
 
-@[expose] public section
+public section
 
 /-!
 # The progress instance: the time table's arithmetic and the premises proved so far

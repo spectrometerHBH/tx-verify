@@ -3,12 +3,14 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.CoordWords
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.CoordRead
-import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.StoreWr
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IdxStore
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.TmaCoord
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.CoordRead
+import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Store
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Use
 import Lemmas.Data.RebuildBits
 
-@[expose] public section
+public section
 
 /-! # The coordinate words the TMA lane reads are 32-bit words
 

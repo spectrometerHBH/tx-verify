@@ -6,11 +6,10 @@ public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.GlobalWrites
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.GlobalInject
 import Kernels.InklingRelDecode.Proof.Lib.Geometry
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
-import Kernels.InklingRelDecode.Proof.Lib.Rows
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Lemmas.Kernel.Memory
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Top
 open PTX

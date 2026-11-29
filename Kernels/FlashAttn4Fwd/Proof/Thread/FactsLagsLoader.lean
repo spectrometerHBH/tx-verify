@@ -2,9 +2,9 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsRing
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Loader
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 
-@[expose] public section
+public section
 
 /-! # Producer lag at the loader's empty polls (`LoaderPollFacts.lag`)
 

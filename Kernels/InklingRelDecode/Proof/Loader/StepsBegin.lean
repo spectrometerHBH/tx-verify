@@ -9,7 +9,7 @@ import Kernels.InklingRelDecode.Gen.StepLoader
 import Lemmas.Flow.LandsU
 import Lemmas.Flow.Step.SiteCases
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow PTX.Proof

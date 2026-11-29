@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.RefNext
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Nc
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.RefBar
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's reference invariant: the block's end, and every step
 

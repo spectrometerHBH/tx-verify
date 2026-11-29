@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedWarpBase
 
-@[expose] public section
+public section
 
 /-! # A lane waiting at a warp collective is past the first state (`Cross.WarpLagPos`)
 

@@ -23,8 +23,6 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Epilogue (andi scmpi)
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The bias round's arrival state. -/

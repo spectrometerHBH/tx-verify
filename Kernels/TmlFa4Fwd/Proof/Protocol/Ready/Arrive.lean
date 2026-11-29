@@ -30,7 +30,7 @@ import Lemmas.Protocol.UnitReachBlocker
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # `ReadyArrive`: a ready barrier at an even phase has a correction lane before its arrival
 
@@ -115,7 +115,6 @@ theorem jr_corr_role {y : Nat} {i : Role} {d : (frag p L y i).D} {n : Cls → Na
   | correction => exact ⟨d, rfl, hJ⟩
   | _ => simp [CorrWarp.Ref] at hJ
 
-set_option maxHeartbeats 4000000 in
 /-- **A correction lane's machine dies only at its exit** (`CorrWarp.noUb`'s liveness). -/
 theorem corr_live (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     {w y k : Nat} (hw8 : 8 ≤ w ∧ w ≤ 11) (hy : y < L.threads)
@@ -150,7 +149,6 @@ theorem jr_corrRef {y : Nat} {σ : (thread p L y).D} (hJ : JR p L y σ)
   have h14 : ¬ (Prologue.warpIndex L y = 14 ∨ Prologue.warpIndex L y = 15) := by omega
   simpa only [h12, h13, h14, ite_false] using hJ
 
-set_option maxHeartbeats 4000000 in
 theorem epi_exit {d : Epilogue.D} {pc : Nat} (hev : Epilogue.Ev p L g d ⟨pc, .exit⟩) :
     ∃ l, d.site = .exit l := by
   obtain ⟨s, rest⟩ := d
@@ -160,7 +158,6 @@ theorem epi_exit {d : Epilogue.D} {pc : Nat} (hev : Epilogue.Ev p L g d ⟨pc, .
   all_goals shape_destruct hev
   all_goals simp_all [Epilogue.isStore]
 
-set_option maxHeartbeats 4000000 in
 /-- A correction exit event is fired at an exit site. -/
 theorem corr_exit_site {s : Correction.Site} {v : Correction.V} {k : Fin 4} {pc : Nat}
     (hev : Correction.Ev p L g ⟨s, v, k⟩ ⟨pc, .exit⟩) : ∃ l, s = .exit l := by
@@ -177,7 +174,6 @@ theorem readyLoc_off (L : Launch) (g : Nat) (st : Fin 2) :
     Epilogue.readyLoc L g st = obj L g (208 + 8 * st.val) ∧ ObjOff (208 + 8 * st.val) := by
   fin_cases st <;> exact ⟨rfl, by decide⟩
 
-set_option maxHeartbeats 16000000 in
 /-- **A ready barrier at an even phase has a correction lane before its arrival.** -/
 theorem ready_arrive (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) {st : Fin 2}

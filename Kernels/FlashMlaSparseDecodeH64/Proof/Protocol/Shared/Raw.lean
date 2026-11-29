@@ -16,7 +16,7 @@ import Lemmas.Protocol.UnitGate
 import Lemmas.Tensor.BoxNone
 import Lemmas.Tensor.BoxNoneInj
 
-@[expose] public section
+public section
 
 /-! # The raw tiles are ordered
 

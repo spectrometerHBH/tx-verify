@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Flow.Code
+public import Kernels.InklingRelDecode.Spec
 public import Lemmas.Flow.OpPcsFast
 public import Lemmas.Flow.NotClc
 public import Lemmas.Flow.WriteSpace
-public import Lemmas.Flow.AccessLocal
+import Lemmas.Flow.AccessLocal
 
 @[expose] public section
 

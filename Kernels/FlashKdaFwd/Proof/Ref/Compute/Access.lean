@@ -3,6 +3,7 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Compute.Events
+import Kernels.FlashKdaFwd.Flow.Code
 public import Lemmas.Flow.Matrix
 public import Lemmas.Flow.LoadShared
 

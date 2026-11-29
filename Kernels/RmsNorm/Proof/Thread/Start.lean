@@ -1,9 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.Thread.Tmpl
+public import Kernels.RmsNorm.Proof.Thread.Sites
+import Kernels.RmsNorm.Proof.Thread.Tmpl
+import Lemmas.Flow.Footprint
 
-@[expose] public section
+public section
 
 /-! # The first site of a thread
 

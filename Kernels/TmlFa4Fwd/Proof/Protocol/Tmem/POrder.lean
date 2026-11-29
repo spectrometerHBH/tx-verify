@@ -9,7 +9,7 @@ public import Lemmas.Order.OrderWaits
 public import Lemmas.Tcgen05.TcProgramOrder
 public import Lemmas.Tcgen05.TmemWriters
 
-@[expose] public section
+public section
 
 /-! # The orders through the P-full objects (`overwrite_gate`, `store_done`) -/
 

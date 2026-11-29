@@ -1,14 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.SafeFacts
-public import Kernels.FlashAttn4Fwd.Proof.ProgressFacts
-public import Kernels.FlashAttn4Fwd.Proof.BoundFacts
-public import Kernels.FlashAttn4Fwd.Proof.ValuesGlue
-public import Kernels.FlashAttn4Fwd.Proof.FactsAllValues
-public import Lemmas.Kernel.Existence
+public import Kernels.FlashAttn4Fwd.Spec
+public import Kernels.FlashAttn4Fwd.Assumptions
+import Kernels.FlashAttn4Fwd.Proof.SafeFacts
+import Kernels.FlashAttn4Fwd.Proof.ProgressFacts
+import Kernels.FlashAttn4Fwd.Proof.BoundFacts
+import Kernels.FlashAttn4Fwd.Proof.ValuesGlue
+import Kernels.FlashAttn4Fwd.Proof.FactsAllValues
+import Lemmas.Kernel.Existence
+import Kernels.FlashAttn4Fwd.Proof.FactsAll
+import Kernels.FlashAttn4Fwd.Proof.FactsAll2
 
-@[expose] public section
+public section
 
 /-! # The kernel's correctness
 
@@ -39,7 +43,7 @@ theorem valid {P : Params} {L : Launch} {mem0 : Mem0} (hpre : Pre P L mem0) :
 
 /-- **The kernel is correct** on every launch that satisfies its precondition. -/
 theorem correct {P : Params} {L : Launch} {mem0 : Mem0} (hpre : Pre P L mem0) :
-    Correct kernel asms L mem0 (Post P mem0) :=
+    Correct kernel Assumptions.all L mem0 (Post P mem0) :=
   have hR : SafeRemaining P L mem0 := fun _ hX =>
     ⟨FactsAll.threadInputs hpre hX, ⟨FactsAll.smemElements hpre hX⟩⟩
   correct_of (safe_goal hpre hR)
@@ -49,9 +53,9 @@ theorem correct {P : Params} {L : Launch} {mem0 : Mem0} (hpre : Pre P L mem0) :
       FactsAll.valueInputs hpre hX)
 
 /-- The assumptions are well-formed on the empty execution. -/
-theorem assumptions_wf {L : Launch} {mem0 : Mem0} :
-    ∀ a ∈ asms, a.wf L mem0 Execution.empty := by
-  simp [asms, Assumptions.all, Assumptions.idealArith, Assumptions.clusterMbar,
+private theorem assumptions_wf {L : Launch} {mem0 : Mem0} :
+    ∀ a ∈ Assumptions.all, a.wf L mem0 Execution.empty := by
+  simp [Assumptions.all, Assumptions.idealArith, Assumptions.clusterMbar,
     Assumptions.approx, Assumptions.swExp2, Assumptions.peerBit, Assumptions.tcLd,
     Assumptions.commitOrder, Assumptions.pollAgree, Assumption.idealReal,
     Assumption.clusterScopeMbarAt, Assumption.approxExact, Assumption.segmentExact,
@@ -63,13 +67,13 @@ theorem assumptions_wf {L : Launch} {mem0 : Mem0} :
 /-- The model admits a completed execution. -/
 theorem completed_execution {P : Params} {L : Launch} {mem0 : Mem0}
     (hpre : Pre P L mem0) :
-    ∃ X, Consistent L kernel asms mem0 X ∧ Complete L X :=
+    ∃ X, Consistent L kernel Assumptions.all mem0 X ∧ Complete L X :=
   (correct hpre).complete_exists (valid hpre) assumptions_wf
 
 /-- A completed execution with the specified output exists. -/
 theorem realizable_result {P : Params} {L : Launch} {mem0 : Mem0}
     (hpre : Pre P L mem0) :
-    ∃ X mf, Consistent L kernel asms mem0 X ∧ Complete L X ∧
+    ∃ X mf, Consistent L kernel Assumptions.all mem0 X ∧ Complete L X ∧
       IsFinal L mem0 X mf ∧ Post P mem0 mf :=
   (correct hpre).output_exists (valid hpre) assumptions_wf
 

@@ -8,6 +8,7 @@ public import Lemmas.Flow.GlueStep
 import all Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.Export.TcCount
 public import Kernels.InklingRelDecode.Proof.Common.TcCount
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof.TcState

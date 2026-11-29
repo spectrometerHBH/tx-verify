@@ -5,9 +5,9 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.P.Phase
 public import Kernels.InklingRelDecode.Proof.Common.Export.Publication
 import Kernels.InklingRelDecode.Proof.Protocol.Mbar.Publication
-import Kernels.InklingRelDecode.Proof.Lib.OneProducer
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscA
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.P
 open PTX PTX.Flow PTX.Sched PTX.MbarRing Scalar MbarRow
 

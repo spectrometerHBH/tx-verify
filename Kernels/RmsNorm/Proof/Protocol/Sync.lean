@@ -3,7 +3,7 @@ module
 
 public import Kernels.RmsNorm.Proof.Protocol.Pos
 public import Lemmas.Step.CtaBarNamed
-public import Kernels.RmsNorm.Proof.NoBarArrive
+import Kernels.RmsNorm.Proof.NoBarArrive
 
 @[expose] public section
 

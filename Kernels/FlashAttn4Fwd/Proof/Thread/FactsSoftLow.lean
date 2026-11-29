@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftSt
 public import Lemmas.Flow.CountFirst
 
-@[expose] public section
+public section
 
 /-! # `TcMmaThreadFacts.soft_low` and `soft_high`
 

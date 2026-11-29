@@ -4,6 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.SubWon
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Nc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
 @[expose] public section
 

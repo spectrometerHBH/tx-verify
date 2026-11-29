@@ -1,11 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.LifetimeReach
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Exit
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Stats
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemAllocHandshake
+public import Lemmas.Kernel.ExitChain
+import Kernels.FlashAttn4Fwd.Proof.Protocol.LifetimeReach
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Async
 public import Lemmas.Protocol.ObjectSource
 
-@[expose] public section
+public section
 
 /-! # A thread's uses of the other CTA of its pair finish before that CTA exits
 

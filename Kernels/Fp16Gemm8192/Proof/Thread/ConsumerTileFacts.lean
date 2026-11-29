@@ -1,11 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerStoreTile
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaLeader
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.ClcSites
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerTileDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerStoreTile
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaLeader
+public import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # A tensor store's output tile, along an execution
 

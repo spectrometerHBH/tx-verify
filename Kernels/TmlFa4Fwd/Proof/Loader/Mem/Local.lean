@@ -12,7 +12,7 @@ import Lemmas.Kernel.Source.LocalSrc
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A packet's address load returns a multiple of 16
 
@@ -120,7 +120,6 @@ theorem pt_m16 (hp : Pre p L m) {per : Per} {b : Bool} {it : Fin 2} {v : V} {kk 
     simp only at hsu
     rw [hsu]; exact rd13_m16 hp v₀
 
-set_option maxHeartbeats 4000000 in
 /-- **An 8-byte store of a loader state with its reference values** is a pointer round's: byte 0
 of its bytes is byte 0 of an address that is a multiple of 16. -/
 theorem wr8_ev (hp : Pre p L m) {d : D} {e : Event} {ns nv nc : Nat}
@@ -234,7 +233,6 @@ theorem rebuild_low {b0 : Option Byte} {rest : List (Option Byte)} {y x : BitVec
   simp only [BitVec.toNat_ofNat]
   omega
 
-set_option maxHeartbeats 2000000 in
 /-- **A packet's address load at sub-step 0 returns a multiple of 16**: the low word of a row
 address that a pointer round of the lane stored. -/
 theorem lw_low (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) {k : Nat}

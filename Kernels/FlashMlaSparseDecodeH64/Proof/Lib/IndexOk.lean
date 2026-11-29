@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexWord
 
-@[expose] public section
+public section
 
 /-! # The index warp's validity test is the slot's validity
 

@@ -180,7 +180,6 @@ macro_rules
       | (split at hn <;> ka_kind)
       | (simp at hn; done))
 
-set_option maxHeartbeats 4000000 in
 /-- **A step keeps the row-address pattern** when the word an address load records at sub-step 0
 and the word a row shuffle receives have it. -/
 theorem succ_aok {d d' : D} {e : Event} (h : AOk d.v)

@@ -2,11 +2,12 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Guarded
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticCommit
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticCommit
 public import Lemmas.Flow.WeakAccess
 public import Lemmas.Order.Order
+import Lemmas.Flow.NotBulk
 
-@[expose] public section
+public section
 
 /-! # No strong operation
 

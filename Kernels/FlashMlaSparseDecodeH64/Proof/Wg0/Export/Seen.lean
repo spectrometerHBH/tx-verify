@@ -12,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DataSound
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Pre103
 import Lemmas.Kernel.FrameU
 
-@[expose] public section
+public section
 
 /-! # What a block has seen when an event of warpgroup 0 fires
 

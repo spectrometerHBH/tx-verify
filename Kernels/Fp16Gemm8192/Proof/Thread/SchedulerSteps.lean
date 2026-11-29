@@ -2,7 +2,7 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.Scheduler
-public import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 public import Lemmas.Flow.Local
 public import Lemmas.Flow.Tc
 
@@ -19,8 +19,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Scheduler
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 /-- The continuation of a scheduler step: the thread leaves the role, or steps to `d'` at `t'`
 by a run of `Tau` (the conclusion of each step lemma). -/
 syntax "sched_cont " term:max term:max term:max term:max term:max : term

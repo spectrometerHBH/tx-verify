@@ -25,7 +25,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Nc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Gather
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefStep
 
-@[expose] public section
+public section
 
 /-! # The TMA warp makes no undefined behaviour
 

@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.MemWrite
 public import Kernels.TmlFa4Fwd.Proof.Common.Inj
-public import Kernels.TmlFa4Fwd.Proof.CorrWarp.Warp
+import Kernels.TmlFa4Fwd.Proof.CorrWarp.Warp
 public import Kernels.TmlFa4Fwd.Proof.Correction.FstPos
 public import Kernels.TmlFa4Fwd.Proof.Correction.Shape
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
@@ -17,9 +17,9 @@ import Kernels.TmlFa4Fwd.Proof.Correction.RefCases
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-public import Kernels.TmlFa4Fwd.Proof.Correction.Control.Representative
+public import Kernels.TmlFa4Fwd.Proof.Correction.Control.Ref
 
-@[expose] public section
+public section
 
 /-! # A correction lane's final stores before its ready arrival
 

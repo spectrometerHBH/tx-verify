@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.CodeS
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Init
 import Kernels.InklingRelDecode.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The derived constants after the entry and after the last preload
 

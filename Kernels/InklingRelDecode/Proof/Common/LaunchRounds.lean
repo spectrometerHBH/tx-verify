@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.FollowSub
 public import Kernels.InklingRelDecode.Proof.Prologue.PreloadCount
 import Kernels.InklingRelDecode.Proof.Lib.Geometry
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Lemmas.Flow.GlueStep
 
 @[expose] public section

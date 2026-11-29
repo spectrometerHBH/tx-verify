@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.TmemSite
 public import Kernels.TmlFa4Fwd.Proof.Lib.Obj
 public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Tmem
 
-@[expose] public section
+public section
 
 /-! # The K/V ring's counts by slot at an MMA
 

@@ -2,8 +2,11 @@
 -- The case analysis of `good_at` is written by Gen/ref_startup_trace.py.
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Scan
+public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Arith
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Scan
+import Kernels.FlashKdaFwd.Proof.Ref.Machine
 public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Shapes
+public import Lemmas.Kernel.Progress.Warp
 
 @[expose] public section
 
@@ -436,21 +439,6 @@ theorem Ev.coll {pos : Pos} (h : Ev P L g pos e) :
   · obtain ⟨ok, rfl⟩ := h
     rfl
 
-/-- **The invariant with the count of warp collectives**: `Inv`, and the thread's shuffles and
-elections before position `k` are the position's shuffles (ledger) plus its elections
-(`elects`). -/
-def InvE (P : Params) (X : Execution) (g k : Nat) (d : D) : Prop :=
-  ∃ pos, RefAt P g pos d ∧ ledOf ((X.tr g).take k) = led g pos ∧
-    ((X.tr g).take k).countP Sched.isWarpColl = (led g pos).shfls + elects g pos
-
-/-- **The exit condition with the count of warp collectives.** -/
-def OutE (P : Params) (X : Execution) (g k : Nat) (d : D) : Prop :=
-  Out P X g k d ∧ ((X.tr g).take k).countP Sched.isWarpColl = 3 + electsExit g
-
-theorem InvE.inv {k : Nat} {d : D} (h : InvE P X g k d) : Inv P X g k d :=
-  let ⟨pos, h1, h2, _⟩ := h
-  ⟨pos, h1, h2⟩
-
 section
 variable (hpre : Pre P L mem0) (hC : ∀ g < L.threads, (code L g).Sound)
   (hX : Consistent L kernel Assumptions.all mem0 X) (hg : g < L.threads)
@@ -530,6 +518,37 @@ theorem left_step (k : Nat) (e : Event) (s s' : D) (t : TState) (ins : Instr)
       rfl
     rw [h13]
     exact h4
+
+omit hC hX hg in
+/-- **The first state of a thread** is at the first election in the load warp and at the
+first shuffle elsewhere, with the role flags of its class. -/
+theorem st_init :
+    ∃ pos, RefAt P g pos (init L g) ∧ led g pos = ⟨0, 0, 0, 0, 0, 0⟩ ∧ elects g pos = 0 := by
+  have ht := tid_lt g
+  have e1 := tidWord (g := g) hpre
+  have e2 := offsetsWord hpre
+  by_cases h1 : tid g < 128
+  · refine ⟨.shfl 0, ⟨?_, ⟨?_, ?_, ?_⟩, ?_⟩, rfl, (by
+          simp only [elects, finVal]
+          have := w4_cases g
+          omega)⟩ <;>
+      file_simp [init, entry, e1, e2, warpWord, tid_lt128, tid_lt160, h1, decide_true,
+        Arith32.sel, cmpLit, ↓reduceIte, AtPos, finVal, Flags, flagsOf, roleFlags, Pos.site,
+        and_self]
+  · by_cases h2 : tid g < 160
+    · have hw : warp g = 4 := (warp_eq4_iff g).mpr ⟨by omega, h2⟩
+      refine ⟨.elect 0, ⟨?_, ⟨?_, ?_, ?_⟩, ?_⟩, rfl, rfl⟩ <;>
+        file_simp [init, entry, e1, e2, warpWord, tid_lt128, tid_lt160, h1, h2, decide_true,
+          decide_false, Arith32.sel, cmpLit, ↓reduceIte, Bool.false_eq_true, AtPos, finVal,
+          Pos.site, hw, and_self, true_and]
+      rfl
+    · refine ⟨.shfl 0, ⟨?_, ⟨?_, ?_, ?_⟩, ?_⟩, rfl, (by
+          simp only [elects, finVal]
+          have := w4_cases g
+          omega)⟩ <;>
+        file_simp [init, entry, e1, e2, warpWord, tid_lt128, tid_lt160, h1, h2, decide_true,
+          decide_false, Arith32.sel, cmpLit, ↓reduceIte, Bool.false_eq_true, AtPos, finVal,
+          Flags, flagsOf, roleFlags, Pos.site, and_self]
 
 set_option maxRecDepth 8000 in
 /-- **The invariant with the count of warp collectives, up to position `n`**: it needs the

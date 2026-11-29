@@ -1,12 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Protocol.KV.Obj
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InitOne
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Obj
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Start
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.KV.Obj
+import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InitOne
+import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Obj
 public import Lemmas.Protocol.MbarCommitObj
 
-@[expose] public section
+public section
 
 /-! # A mbarrier object without a transaction
 

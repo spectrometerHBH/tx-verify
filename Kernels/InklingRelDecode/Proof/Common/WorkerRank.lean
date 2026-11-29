@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Common.WorkerCall
 public import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 public import Kernels.InklingRelDecode.Proof.Loader.MeasureNext
 public import Kernels.InklingRelDecode.Proof.Mma.MeasureNext
-public import Kernels.InklingRelDecode.Proof.Dispatch.Measure
+public import Kernels.InklingRelDecode.Proof.Dispatch.Rounds
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 
 @[expose] public section

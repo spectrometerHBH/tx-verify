@@ -41,7 +41,6 @@ theorem mdesc_enter (s : Startup.D) (n : Cls → Nat) :
     cases i <;> trivial
   · trivial
 
-set_option maxHeartbeats 8000000 in
 /-- **Every state of a lane of warp 12 keeps its descriptor words.** -/
 theorem mma_desc (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hg : g < L.threads) (h12 : Prologue.warpIndex L g = 12) :

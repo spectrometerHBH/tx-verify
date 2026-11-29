@@ -9,7 +9,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.Init
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.RescaleSteps
 public import Kernels.InklingRelDecode.Proof.Softmax.StepAt
 
-@[expose] public section
+public section
 
 /-! # The softmax value machine takes every step the control machine takes -/
 

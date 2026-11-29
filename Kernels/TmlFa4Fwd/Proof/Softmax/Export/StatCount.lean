@@ -2,7 +2,8 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Count
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.MemWrite
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.MemWrite
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Mem
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Mbar
@@ -12,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.SmWarp.Counts
 import Kernels.TmlFa4Fwd.Proof.Lib.NoPicked
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.Mem
 
-@[expose] public section
+public section
 
 /-! # The softmax lanes' counts at their statistics stores
 

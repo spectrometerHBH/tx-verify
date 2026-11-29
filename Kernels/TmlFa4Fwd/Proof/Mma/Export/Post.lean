@@ -61,7 +61,6 @@ theorem ceNext11_post {st : Fin 2} {d : Mma.D} :
   simp only [Mma.ceNext, Mma.passStart]
   split <;> (repeat' split) <;> simp_all [postSite, Epilogue.Scan.late, Mma.scAt]
 
-set_option maxHeartbeats 16000000 in
 /-- The successor of a state after the last commit of stage `st` is after it. -/
 theorem post_next {st : Fin 2} {d d' : Mma.D} {e : Event}
     (hp : postSite st d.site = true ∨ d.site = .cm ⟨10 + st.val, by omega⟩)

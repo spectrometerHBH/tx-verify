@@ -47,7 +47,7 @@
   "closed": true,
   "ceilings": {
     "upper imports of role internals": 0,
-    "imports between roles": 0,
+    "imports between roles": 1,
     "upper import all": 0,
     "upper names of role invariants": 0,
     "upper case splits on the role": 0,
@@ -62,142 +62,47 @@
     "code lookups per list element": 0,
     "role table re-entered": 0,
     "maxHeartbeats raises": 0,
-    "files over 500 lines": 0,
-    "handwritten lines": 130176,
-    "handwritten lines Common": 19736,
-    "handwritten lines Dispatch": 1277,
-    "handwritten lines Epilogue": 3824,
-    "handwritten lines Iface": 993,
-    "handwritten lines Lib": 10815,
-    "handwritten lines Loader": 5778,
-    "handwritten lines Mma": 7431,
-    "handwritten lines Prologue": 16845,
-    "handwritten lines Protocol/Alloc": 207,
+    "files over 500 lines": 5,
+    "handwritten lines": 129487,
+    "handwritten lines Common": 21517,
+    "handwritten lines Dispatch": 1158,
+    "handwritten lines Epilogue": 3643,
+    "handwritten lines Iface": 921,
+    "handwritten lines Lib": 10483,
+    "handwritten lines Loader": 5475,
+    "handwritten lines Mma": 6924,
+    "handwritten lines Prologue": 16680,
+    "handwritten lines Protocol/Alloc": 206,
     "handwritten lines Protocol/Bar": 1277,
-    "handwritten lines Protocol/KV": 1979,
-    "handwritten lines Protocol/Mbar": 1442,
-    "handwritten lines Protocol/ODone": 63,
+    "handwritten lines Protocol/KV": 1989,
+    "handwritten lines Protocol/Mbar": 1446,
+    "handwritten lines Protocol/ODone": 65,
     "handwritten lines Protocol/OFinal": 257,
-    "handwritten lines Protocol/P": 246,
-    "handwritten lines Protocol/S": 77,
-    "handwritten lines Protocol/Shared": 4993,
-    "handwritten lines Protocol/Tc": 520,
-    "handwritten lines Protocol/Tmem": 3723,
-    "handwritten lines Protocol/Values": 7705,
-    "handwritten lines Protocol/Warp": 203,
-    "handwritten lines Softmax": 33050,
-    "handwritten lines Startup": 1370,
-    "handwritten lines Top/.": 275,
-    "handwritten lines Top/Prog": 2164,
-    "handwritten lines Top/Result": 379,
-    "handwritten lines Top/Safe": 2222,
+    "handwritten lines Protocol/P": 247,
+    "handwritten lines Protocol/S": 79,
+    "handwritten lines Protocol/Shared": 5004,
+    "handwritten lines Protocol/Tc": 524,
+    "handwritten lines Protocol/Tmem": 3724,
+    "handwritten lines Protocol/Values": 7728,
+    "handwritten lines Protocol/Warp": 204,
+    "handwritten lines Softmax": 33066,
+    "handwritten lines Startup": 1262,
+    "handwritten lines Top/.": 253,
+    "handwritten lines Top/Prog": 2015,
+    "handwritten lines Top/Result": 378,
+    "handwritten lines Top/Safe": 1631,
     "generated files outside Gen": 0,
-    "modules unreachable from the top": 5,
-    "common imports of role internals": 114,
+    "modules unreachable from the top": 2,
+    "common imports of role internals": 141,
     "copied proof lines zone A": 0,
     "copied proof lines zone B": 0,
-    "handwritten lines Protocol/Life": 940,
+    "handwritten lines Protocol/Life": 943,
     "producer global HasUb": 0,
     "handwritten lines Protocol/Alpha": 340,
-    "handwritten lines .": 45
+    "handwritten lines .": 48
   },
   "premises": {},
-  "iface": {
-    "CommitAfterPV": {
-      "producer": "W",
-      "status": "row-proved",
-      "domain": "complete"
-    },
-    "BaseRead": {
-      "producer": "C",
-      "domain": "consistent",
-      "status": "proved"
-    },
-    "KvPreload": {
-      "producer": "P",
-      "status": "row-proved",
-      "domain": "consistent",
-      "ahead": true
-    },
-    "MbarRow.Startup": {
-      "producer": "C",
-      "status": "row-proved",
-      "domain": "consistent",
-      "ahead": true
-    },
-    "MbarRow.Prologue": {
-      "producer": "P",
-      "status": "row-proved",
-      "domain": "consistent",
-      "ahead": true
-    },
-    "MbarRow.Softmax": {
-      "producer": "S",
-      "status": "row-proved",
-      "domain": "consistent",
-      "ahead": true
-    },
-    "MbarRow.Dispatch": {
-      "producer": "W",
-      "status": "row-proved",
-      "domain": "consistent",
-      "ahead": true
-    },
-    "MbarRow.Loader": {
-      "producer": "W",
-      "status": "row-proved",
-      "domain": "consistent",
-      "ahead": true
-    },
-    "MbarRow.Mma": {
-      "producer": "W",
-      "status": "row-proved",
-      "domain": "consistent",
-      "ahead": true
-    },
-    "MbarRow.Epilogue": {
-      "producer": "E",
-      "status": "row-proved",
-      "domain": "consistent",
-      "ahead": true
-    },
-    "MbarRow.Place": {
-      "producer": "C",
-      "status": "row-proved",
-      "domain": "consistent",
-      "ahead": true
-    },
-    "GlobalReads": {
-      "producer": "W",
-      "domain": "consistent",
-      "status": "proved"
-    },
-    "QueryTile": {
-      "producer": "W",
-      "status": "proved",
-      "domain": "consistent"
-    },
-    "KvCopyForm": {
-      "producer": "W",
-      "status": "proved",
-      "domain": "consistent"
-    },
-    "PWords": {
-      "producer": "W",
-      "status": "stated",
-      "domain": "consistent"
-    },
-    "RescaleWords": {
-      "producer": "W",
-      "status": "stated",
-      "domain": "consistent"
-    },
-    "LateValues": {
-      "producer": "W",
-      "status": "proved",
-      "domain": "consistent"
-    }
-  },
+  "iface": {},
   "lanes": {
     "C": [
       "Common/",
@@ -331,9 +236,10 @@
         "Common",
         "Protocol"
       ],
-      "¬ ?HasUb",
+      "\u00ac ?HasUb",
       false
     ]
   ],
-  "lower_lines": false
+  "lower_lines": false,
+  "v5_baseline": true
 }

@@ -3,12 +3,12 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataSites0
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataSites1
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataSites2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataSites0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataSites1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataSites2
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataSites3
 
-@[expose] public section
+public section
 
 /-! # The data step at every site of warpgroup 2 (one instance of a kind per site) -/
 

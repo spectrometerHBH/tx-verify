@@ -17,7 +17,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Nc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.RefStep
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RoundsPos
 
-@[expose] public section
+public section
 
 /-! # The MMA warp makes no undefined behaviour
 

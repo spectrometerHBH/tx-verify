@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.Column
 public import Lemmas.Flow.DataLoadG
 
-@[expose] public section
+public section
 
 /-! # The query loads and stores in the value machine
 

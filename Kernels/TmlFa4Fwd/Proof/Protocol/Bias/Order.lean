@@ -1,8 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Bias.Lanes
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InputBytes
+public import Lemmas.Flow.NotTensor
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StageBar
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Full
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Credit.Named
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Credit.Handoff
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Bias.Handoff
+public import Kernels.TmlFa4Fwd.Proof.Loader.Input
+public import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Input
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Bias.Lanes
+import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InputBytes
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.Coll
 import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Ring
 import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.ShFrame

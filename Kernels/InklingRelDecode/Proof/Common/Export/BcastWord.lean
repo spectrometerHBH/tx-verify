@@ -14,11 +14,12 @@ import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 import Kernels.InklingRelDecode.Proof.Common.Export.BcastExit
 import Kernels.InklingRelDecode.Proof.Common.Export.PshRecv
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
-import Kernels.InklingRelDecode.Proof.Lib.ShuffleOperand
+import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Proof.Lib.ShuffleEvent
 import Kernels.InklingRelDecode.Flow.Code.Part019
 import Kernels.InklingRelDecode.Flow.Code.Part040
 import Lemmas.Kernel.FrameU
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 /-! # The broadcast word names the warp
 

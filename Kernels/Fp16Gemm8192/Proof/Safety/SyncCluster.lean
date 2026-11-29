@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Interface
 
-@[expose] public section
+public section
 
 /-! # The `barrier.cluster` clauses of `AlignedMismatch`, from the thread facts
 

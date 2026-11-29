@@ -4,7 +4,7 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Thread.PrologueEvents
 public import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 
 /-! # The prologue's remaining events and the role dispatch
 
@@ -34,7 +34,6 @@ theorem code_init (i : Fin 18) :
     | exact ⟨_, Flow.code_mbarInit_14, trivial⟩ | exact ⟨_, Flow.code_mbarInit_15, trivial⟩
     | exact ⟨_, Flow.code_mbarInit_16, trivial⟩ | exact ⟨_, Flow.code_mbarInit_17, trivial⟩
 
-set_option maxHeartbeats 10000000 in
 /-- A barrier initialization continues to the next one, or after the last to the pointer
 and the test for warp 0. -/
 theorem step_init {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}
@@ -170,7 +169,6 @@ theorem step_arrive {L : Launch} {g : Nat} {d : D} {t u : TState} {e : Event} {i
   exact step_adv (s' := .wait) (by exact trivial) rfl (by simp) (by table_decide) (by simp [next])
     hi h hf
 
-set_option maxHeartbeats 10000000 in
 /-- The cluster wait, then the dispatch: warps 8 to 11 lower their register count, warps 0
 to 7 become consumers. -/
 theorem step_wait {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}
@@ -253,7 +251,6 @@ theorem step_wait {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u
     · left
       simp [next, hw, hc]
 
-set_option maxHeartbeats 10000000 in
 /-- Lowering the register count, then the dispatch within warps 8 to 11: warp 11 goes to
 the loader's election, warp 10 to the scheduler, warps 8 and 9 to the MMA warps. -/
 theorem step_setMaxReg {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}

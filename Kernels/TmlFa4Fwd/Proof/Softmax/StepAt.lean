@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Open
 import Kernels.TmlFa4Fwd.Proof.Softmax.Steps
 
-@[expose] public section
+public section
 
 /-! # The step obligation of the softmax warps, from the numeric steps -/
 

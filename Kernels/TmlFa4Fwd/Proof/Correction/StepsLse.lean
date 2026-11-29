@@ -14,7 +14,7 @@ import Lemmas.Flow.Step.SiteIte
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Gen.StepCorrection
 
-@[expose] public section
+public section
 
 /-! # The LSE stores
 
@@ -30,7 +30,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 40000000
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 

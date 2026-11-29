@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Steps.QuerySkip
 import Lemmas.Flow.Step.GuardedLoadU
 import Lemmas.Flow.CtlStepsU
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof
 

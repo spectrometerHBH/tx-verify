@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Loader.Export.Count
-public import Kernels.InklingRelDecode.Proof.Mma.Export.Count
-public import Kernels.InklingRelDecode.Proof.Mma.Export.Mbar
+import Kernels.InklingRelDecode.Proof.Loader.Export.Count
+import Kernels.InklingRelDecode.Proof.Mma.Export.Count
+import Kernels.InklingRelDecode.Proof.Mma.Export.Mbar
 public import Kernels.InklingRelDecode.Proof.Loader.Export.Mbar
 
 @[expose] public section

@@ -4,12 +4,11 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.Occurs
-public import Kernels.InklingRelDecode.Proof.Iface.GlobalReads
-public import Kernels.InklingRelDecode.Proof.Lib.QueryCoord
-import Kernels.InklingRelDecode.Proof.Common.PrologueEvent
+public import Kernels.InklingRelDecode.Proof.Iface.Regions
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Prologue
 import Kernels.InklingRelDecode.Proof.Prologue.QueryInput
-import Kernels.InklingRelDecode.Proof.Lib.GlobalLoad
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Proof.Lib.Geometry
 import Lemmas.Flow.Arith32Word
 
@@ -42,7 +41,8 @@ public theorem query_read {Q L m X g k pc a bs} (hp : Pre Q L m)
       a.size = 2 := by
   have hj := site
   have hg := he.lt hX
-  obtain ⟨w,d,t,ins,u,ht,inv,pce,hc,fire,lane,hist⟩ := prologue_occ hp hX hf he (by simp)
+  obtain ⟨w,d,t,ins,u,ht,inv,pce,hc,fire,lane,hist⟩ :=
+    Common.RoleView.prologue_occ_view hp hX hf he (by simp)
     (by change 27 < pc; omega) (by change pc < 574; omega)
   have pc' : pc = d.site.pc := pce
   subst pc'

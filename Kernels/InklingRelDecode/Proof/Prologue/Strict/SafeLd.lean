@@ -3,9 +3,9 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Close
-public import Kernels.InklingRelDecode.Proof.Lib.GlobalLoad
+public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Lemmas.Flow.MemAl
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Prologue.Input
 import Kernels.InklingRelDecode.Flow.Code.Part000
 import Kernels.InklingRelDecode.Flow.Code.Part001

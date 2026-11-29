@@ -17,7 +17,7 @@ import Lemmas.Protocol.UnitHandoff
 import Lemmas.Tensor.LoadWritten
 import Lemmas.Tensor.LoadWrittenZero
 
-@[expose] public section
+public section
 
 /-! # The bytes a dequant lane loads from a raw tile
 

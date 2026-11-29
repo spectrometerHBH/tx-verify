@@ -1,14 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.TmlFa4Fwd.Proof.Top.JR
+public import Kernels.TmlFa4Fwd.Proof.Mma.Shape
+public import Kernels.TmlFa4Fwd.Proof.Loader.Shape
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Shape
+public import Kernels.TmlFa4Fwd.Proof.Correction.Shape
 import Lemmas.Kernel.FrameU
 
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
-public import Kernels.TmlFa4Fwd.Proof.Common.Sound
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Common.Sound
 public import Lemmas.Protocol.InitFirst
 import Kernels.TmlFa4Fwd.Proof.Softmax.Fragment
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Count
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Init
+import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Count
+import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Init
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Start
 import Kernels.TmlFa4Fwd.Proof.Top.Register
 public import Lemmas.CtaBarrier.CtaBarrierFault
@@ -54,14 +60,12 @@ macro "noinit_close" : tactic => `(tactic| (
   all_goals shape_destruct hev
   all_goals (try simp_all [Epilogue.isStore])))
 
-set_option maxHeartbeats 4000000 in
 theorem epi_noinit {d : Epilogue.D} {pc c : Nat} {l : Loc}
     (hev : Epilogue.Ev p L g d ⟨pc, .mbInit l c⟩) : False := by
   obtain ⟨s, rest⟩ := d
   cases s <;> simp only [Epilogue.Ev] at hev
   noinit_close
 
-set_option maxHeartbeats 4000000 in
 theorem corr_noinit {d : Correction.D} {pc c : Nat} {l : Loc}
     (hev : Correction.Ev p L g d ⟨pc, .mbInit l c⟩) : False := by
   obtain ⟨s, v, k⟩ := d
@@ -70,7 +74,6 @@ theorem corr_noinit {d : Correction.D} {pc c : Nat} {l : Loc}
   noinit_close
   all_goals simp_all [Correction.rdOrUb]
 
-set_option maxHeartbeats 4000000 in
 theorem soft_noinit {d : Softmax.D} {pc c : Nat} {l : Loc}
     (hev : Softmax.Ev p L g d ⟨pc, .mbInit l c⟩) : False := by
   obtain ⟨s, v, k, acc⟩ := d
@@ -79,7 +82,6 @@ theorem soft_noinit {d : Softmax.D} {pc c : Nat} {l : Loc}
   noinit_close
   all_goals simp_all [Softmax.rdOrUb, Softmax.tcLdOrUb]
 
-set_option maxHeartbeats 4000000 in
 theorem mma_noinit {d : Mma.D} {pc c : Nat} {l : Loc}
     (hev : Mma.Ev p L g d ⟨pc, .mbInit l c⟩) : False := by
   obtain ⟨s, rest⟩ := d
@@ -87,7 +89,6 @@ theorem mma_noinit {d : Mma.D} {pc c : Nat} {l : Loc}
   all_goals first | exact epi_noinit hev | skip
   noinit_close
 
-set_option maxHeartbeats 4000000 in
 theorem ld_noinit {w : Nat} {d : Loader.D} {pc c : Nat} {l : Loc}
     (hev : Loader.Ev p L g w d ⟨pc, .mbInit l c⟩) : False := by
   obtain ⟨s, rest⟩ := d
@@ -311,7 +312,6 @@ theorem path_init_pos : ∀ k ≤ 54, ∀ q : Fin 34, pathSite.getD k .bar = .in
 
 theorem initOff_inj : ∀ q q' : Fin 34, initOff q = initOff q' → q = q' := by decide
 
-set_option maxHeartbeats 4000000 in
 /-- **Every initialization event is the startup's**: an `mbarrier.init` event of a lane is fired
 from a startup state at an initialization site `q` of a lane of warp 0, and initializes
 `obj (initOff q)` of the lane's CTA with count `initCnt q`. -/
@@ -372,7 +372,6 @@ theorem init_event (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m 
 
 theorem pathSite_54 : pathSite.getD 54 .bar = .bar := by decide
 
-set_option maxHeartbeats 4000000 in
 /-- **The winner lane initializes an object at one position**: a lane of warp 0 that won an
 election is at initialization site `q` only at position `initPos q`. -/
 theorem init_pos (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) {h k j0 : Nat}
@@ -421,7 +420,6 @@ theorem init_pos (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     have := countP_take_mono' (Execution.isBarId 0) (X.tr h) (show 55 ≤ k by omega)
     omega
 
-set_option maxHeartbeats 4000000 in
 /-- **Each object is initialized by one event, with one count.** -/
 theorem init_unique (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) {i i' : EvId}
@@ -490,7 +488,6 @@ theorem rec_issuer (hX : Consistent L kernel Assumptions.all m X) {o : Loc}
 
 theorem initCnt_valid : ∀ q, MBarrier.validCount (initCnt q) := by decide
 
-set_option maxHeartbeats 4000000 in
 /-- **An initialization of an object, published to every other use of it.** Every event that
 names `obj L g (initOff q)` and is no initialization of it has the object's initialization, with
 count `initCnt q`, published to it. -/
@@ -518,7 +515,6 @@ theorem pub_of_use (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m 
   subst hc
   exact ⟨j, ⟨pcj, hj⟩, hpub⟩
 
-set_option maxHeartbeats 4000000 in
 /-- **Every object is initialized first**: its history starts with its one initialization,
 without fault, with count `initCnt q`. -/
 theorem obj_initFirst (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

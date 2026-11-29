@@ -4,7 +4,8 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Bias.Handoff
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Free.Obj
 public import Kernels.TmlFa4Fwd.Proof.Protocol.KV.Handoff
-public import Kernels.TmlFa4Fwd.Proof.Protocol.P.Reach
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.P.Reach
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Handoff
 public import Lemmas.Kernel.Progress.HandoffBlockers
 public import Lemmas.Protocol.TmaUnitsBlock

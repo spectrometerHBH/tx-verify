@@ -8,7 +8,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaSteps.Qk
 public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaSteps.Pv
 public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaSteps.Sites
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's steps
 

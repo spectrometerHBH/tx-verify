@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.Startup.Machine
 import Kernels.TmlFa4Fwd.Proof.Loader.Steps
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader warps' fragment and its hand-off from the startup
 

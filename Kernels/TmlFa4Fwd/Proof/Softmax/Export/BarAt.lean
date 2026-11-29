@@ -1,13 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.PlaceLag
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StageBar
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.BarLag
 import Kernels.TmlFa4Fwd.Proof.Lib.NoPicked
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Counts
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A softmax lane's barrier events in the time table
 

@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Soft.CurStep
 public import Kernels.InklingRelDecode.Proof.Softmax.Soft.ScoreAt
 
-@[expose] public section
+public section
 
 /-! # The words the first window reads, along the trace
 

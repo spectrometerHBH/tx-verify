@@ -4,7 +4,7 @@ module
 public import Lemmas.Kernel.Followed
 import Lemmas.Kernel.FrameStop
 
-@[expose] public section
+public section
 
 /-! # No undefined behaviour from a followed thread, death clause on defined events (library
 candidate)

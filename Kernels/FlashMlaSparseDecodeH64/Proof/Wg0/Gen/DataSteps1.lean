@@ -5,7 +5,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.DataSteps0
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data
 open PTX PTX.Proof PTX.Flow PTX.Flow.Code PTX.Kernels.FlashMlaSparseDecodeH64

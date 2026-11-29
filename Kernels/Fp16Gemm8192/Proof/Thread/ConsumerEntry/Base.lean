@@ -2,8 +2,8 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.Consumer
-public import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
-public import Kernels.Fp16Gemm8192.Proof.Thread.Claims
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Thread.Claims
 public import Lemmas.Flow.Local
 public import Lemmas.Flow.Async
 public import Mathlib.Tactic.FinCases
@@ -70,6 +70,10 @@ theorem cmp_ne_zero (X : Nat) (hX : X < 2 ^ 32) :
   simp only [PTX.compare, toNat_ofNat_lt (show X < 2 ^ 64 by omega),
     toNat_ofNat_lt (show 0 < 2 ^ 64 by omega)]
   simp
+
+set_option maxRecDepth 100000
+theorem lead_lt (tid : Nat) : tid / 32 % 4 ||| tid % 32 < 2 ^ 32 :=
+  Nat.or_lt_two_pow (by omega) (by omega)
 
 end
 end PTX.Kernels.Fp16Gemm8192.Proof.Consumer

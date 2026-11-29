@@ -2,8 +2,8 @@
 -- domain: consistent
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Core
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.SubWon
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Machine
 
 @[expose] public section
 

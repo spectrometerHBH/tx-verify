@@ -3,7 +3,10 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.GatherSlot
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.CoordBits
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.CoordWords
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IdxStore
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.TmaCoord
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.CoordBits
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.CoordWord
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.GatherRows
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.GatherBlk
@@ -13,7 +16,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.CoordStore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LastRun
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Grid
 
-@[expose] public section
+public section
 
 /-! # The slot of every gather row
 

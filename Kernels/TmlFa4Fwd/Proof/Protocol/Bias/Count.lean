@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Ld.TmaBlk
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.BiasPoll
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's Bias groups are the softmax lanes' bias polls
 

@@ -57,7 +57,6 @@ macro "corr_st_addr" : tactic => `(tactic| (
     (by first | exact truncBits_lt _ | exact ori_lt _ _) hf hk
   exact ⟨rfl, rfl⟩))
 
-set_option maxHeartbeats 40000000 in
 /-- **A rescale load's address.** -/
 theorem rld_addr {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} (hat : (Control.code p L g).AtD ⟨.rld st c, v, k⟩ t)
@@ -68,7 +67,6 @@ theorem rld_addr {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TStat
   fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hat hc hf ⊢ <;>
     corr_ld_addr
 
-set_option maxHeartbeats 40000000 in
 /-- **A rescale store's address.** -/
 theorem rst_addr {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} (hat : (Control.code p L g).AtD ⟨.rst st c, v, k⟩ t)
@@ -79,7 +77,6 @@ theorem rst_addr {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TStat
   fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hat hc hf ⊢ <;>
     corr_st_addr
 
-set_option maxHeartbeats 40000000 in
 /-- **A final load's address.** -/
 theorem fld_addr {st : Fin 2} {c : Fin 16} {v : Control.V} {k : Fin 4} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} (hat : (Control.code p L g).AtD ⟨.fld st c, v, k⟩ t)

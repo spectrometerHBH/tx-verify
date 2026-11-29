@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.LdWarp.Page
 import Kernels.TmlFa4Fwd.Proof.Protocol.KV.TileAgree
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A tile's rounds are within the time table's slots -/
 

@@ -3,7 +3,8 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Lib.CollSched
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Count
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.CollCount
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.CollCount
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Position
 import Kernels.TmlFa4Fwd.Proof.Lib.RoundsBound
 import Kernels.TmlFa4Fwd.Proof.Protocol.P.Rounds

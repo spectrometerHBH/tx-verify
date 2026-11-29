@@ -41,7 +41,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.StepsSelect
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsStart
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax machine's steps, except at the numeric states
 

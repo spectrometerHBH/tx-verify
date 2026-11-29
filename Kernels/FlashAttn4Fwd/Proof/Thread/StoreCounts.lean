@@ -213,7 +213,6 @@ theorem ind_other {e : Event} (hw : ∀ l p ok acq sc, e.kind ≠ .wait l p ok a
     (∀ m', okPoll m' e = false) ∧ (∀ m', arrivesOn m' e = false) :=
   ⟨fun _ => okPoll_notWait hw, fun _ => arrivesOn_notArrive ha⟩
 
-set_option maxHeartbeats 4000000 in
 /-- Every event fired at a store state keeps `Counts`. -/
 theorem counts_step {A : List Assumption} {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
     (hpre : Pre P L mem0) {d d' : D} {pre : List Event} {e : Event} {t : TState} {ins : Instr}

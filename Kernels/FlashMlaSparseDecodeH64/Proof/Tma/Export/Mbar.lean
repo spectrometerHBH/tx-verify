@@ -3,11 +3,13 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Tma
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmaLen
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Tma
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmaLane
+import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Gather
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.ObjCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefStep
 
-@[expose] public section
+public section
 
 /-! # The TMA lane's mbarrier row
 
@@ -20,7 +22,7 @@ arrives on slot `r % 4` of the coordinate ring and `r % 2` of the raw tile. A ga
 bytes (`tma_gather_bytes`, `Common/TmaLen.lean`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof PTX.Flow MbarRow RoleView
 
 noncomputable section
 

@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Align
 import Kernels.TmlFa4Fwd.Proof.Softmax.Safe
 import Lemmas.Flow.UbFree
 
-@[expose] public section
+public section
 
 /-! # The bias loads without undefined behaviour
 

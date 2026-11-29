@@ -1,9 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderLoop
-public import Kernels.Fp16Gemm8192.Proof.Thread.Claims
-public import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Loader
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderLoop
+import Kernels.Fp16Gemm8192.Proof.Thread.Claims
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 public import Lemmas.Flow.Pointer
 public import Lemmas.Flow.Local
 public import Lemmas.Flow.RoundTrip
@@ -31,7 +33,6 @@ theorem facts_set {L : Launch} {g pc : Nat} {d : D} {r : Nat} (hr : r ∉ Flow.l
   obtain ⟨r', hr', rfl⟩ := hp
   exact hr (he ▸ hr')
 
-set_option maxHeartbeats 10000000 in
 /-- The response read: a response value reaches the status query. -/
 theorem step_clcLoad {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D}
     {t u : TState} {e : Event} (_hpre : Pre P L mem0) (hs : d.site = .clcLoad) (hi : Inv d)
@@ -72,7 +73,6 @@ theorem resp_of {L : Launch} {g : Nat} {d : D} {t : TState} {r : ClcResponse}
   simp only [readValue, readReg, hreg, pure, Except.pure] at hr
   exact Except.ok.inj hr
 
-set_option maxHeartbeats 10000000 in
 /-- The status query: a cancelling response reaches the first-CTA query, any other the fence. -/
 theorem step_clcStatus {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D}
     {t u : TState} {e : Event} (hpre : Pre P L mem0) (hs : d.site = .clcStatus) (hi : Inv d)
@@ -115,7 +115,6 @@ theorem step_clcStatus {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D}
       ⟨hix.1, hix.2, hix.3, hix.4, hix.5, hix.6⟩⟩
     simp [next, hc]
 
-set_option maxHeartbeats 10000000 in
 /-- The first-CTA query records the claimed CTA and reaches the fence. -/
 theorem step_clcFirst {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D}
     {t u : TState} {e : Event} (hpre : Pre P L mem0) (hs : d.site = .clcFirst) (hi : Inv d)
@@ -161,7 +160,6 @@ abbrev ackPtr (L : Launch) (g : Nat) : Value :=
   .ptr 32 false (.shared (g / L.block) (2 * ((g / L.block) / 2)))
       (BitVec.ofNat 64 (L.sharedBase + 128))
 
-set_option maxHeartbeats 10000000 in
 /-- The fence reaches the acknowledgement. -/
 theorem step_clcFence {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D}
     {t u : TState} {e : Event} (hpre : Pre P L mem0) (hg : g < L.threads) (hs : d.site = .clcFence)
@@ -209,7 +207,6 @@ theorem step_clcFence {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D}
     ⟨hi.1, hi.2, hi.3, hi.4, hi.5, hi.6⟩⟩
   simp [next]
 
-set_option maxHeartbeats 40000000 in
 /-- After the acknowledgement: no claimed CTA drains the slots; otherwise the claimed tile
 (or the code's fallback tile) starts with the opposite CLC phase. -/
 theorem step_ack {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D}

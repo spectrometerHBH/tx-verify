@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Correction.RefSuccFinal
 import Kernels.TmlFa4Fwd.Proof.Correction.RefSuccRound
 import Kernels.TmlFa4Fwd.Proof.Correction.RefSuccScan
 
-@[expose] public section
+public section
 
 /-! # The successors of the correction machine's states
 

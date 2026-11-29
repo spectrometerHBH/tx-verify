@@ -6,8 +6,8 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Place
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Mem
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Export.Mem
-import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Mem
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Export.All
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Misc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Mem

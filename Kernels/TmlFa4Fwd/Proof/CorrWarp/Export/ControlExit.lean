@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.CorrWarp.Src
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.NoUb
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.CorrWarp
 open PTX.Flow Correction
 variable {p : Params} {L : Launch} {m : Mem0} {g ns nv : Nat} {e : Event}

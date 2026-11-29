@@ -1,7 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Trace
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.DirectMem
+public import Kernels.FlashKdaFwd.Proof.Protocol.ResultGlue
+public import Kernels.FlashKdaFwd.Proof.Ref.Store.Shapes
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Contract
 
 @[expose] public section
 

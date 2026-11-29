@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Ref
 public import Lemmas.Flow.Arith32WordW
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's block counter
 

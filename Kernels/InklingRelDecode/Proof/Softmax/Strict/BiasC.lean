@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Bias
 public import Lemmas.Flow.TypedIntG
 import Kernels.InklingRelDecode.Flow.Code
-@[expose] public section
+public section
 /-! # The strict step of the loop's bias loads: the checks of the tables (pcs 1124 to 1250) -/
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Strict
 open PTX PTX.Proof PTX.Flow PTX.Flow.TyG PTX.Flow.Havoc PTX.Assumption

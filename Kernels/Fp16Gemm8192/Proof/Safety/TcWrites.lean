@@ -1,11 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.Resource
-public import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Safety.Resource
+import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
 public import Lemmas.Tcgen05.TcMmaResultLayout
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory conflict branches of `Unsafe`, from the interface
 

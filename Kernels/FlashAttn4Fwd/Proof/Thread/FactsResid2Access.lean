@@ -9,7 +9,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsBar2
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsTmemAlloc
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Output
 
-@[expose] public section
+public section
 
 /-! # The named barriers and accesses of warps 12-15
 

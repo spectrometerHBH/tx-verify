@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.KV.Receipts
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX PTX.Flow PTX.SingleTmaRing
 open PTX.MBarrier hiding okPolls

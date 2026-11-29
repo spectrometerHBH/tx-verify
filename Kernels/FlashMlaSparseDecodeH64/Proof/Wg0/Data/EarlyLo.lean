@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.GenRules
 
-@[expose] public section
+public section
 
 /-! # The low score words of a block are half words
 

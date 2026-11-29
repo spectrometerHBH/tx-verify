@@ -1,10 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Faults
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Records
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Faults
 public import Lemmas.Protocol.PairTmaRing.Order
 
-@[expose] public section
+public section
 
 /-! # A tensor load of the input ring is visible to the MMA reads that follow its phase's poll
 

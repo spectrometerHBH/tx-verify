@@ -1,12 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
 public import Kernels.Fp16Gemm8192.Proof.Thread.RegDefs
 public import Lemmas.Flow.NotRegister
 public import Lemmas.Flow.OpPcsFast
 
-@[expose] public section
+public section
 
 /-! # The register request along a thread's run
 
@@ -96,7 +97,6 @@ theorem reg_fire {d : ThreadD} {t : TState} {ins : Instr} {e : Event} {o : Optio
     obtain rfl := Option.some.inj (hc.symm.trans Flow.code_setMaxReg_1)
     exact fires_of_setMaxReg_op (n := 224) (by decide) hf
 
-set_option maxHeartbeats 8000000 in
 /-- **A step keeps the register requests**: the requests of a thread's events count its state's. -/
 theorem reg_step {d d' : ThreadD} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
     {pre : List Event} (hc : kernel.code[(code L g).pc d]? = some ins)

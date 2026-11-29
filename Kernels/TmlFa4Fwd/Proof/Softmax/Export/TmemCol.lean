@@ -97,7 +97,6 @@ macro "col_stp " X:term:max n:num : tactic => `(tactic| (
     (pst_plain_mem (by lit_mem) rfl (by kernel_rfl)) (ori_lt _ _) hf hk
   exact ⟨rfl, ori_col L g (n := $n) (by decide), hl⟩))
 
-set_option maxHeartbeats 4000000 in
 /-- **A score load's columns.** -/
 theorem sld_col {r : Rd} {c : Fin 4} {v : V} {k : Fin 4} {acc : List Value} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState}
@@ -120,7 +119,6 @@ theorem sld_col {r : Rd} {c : Fin 4} {v : V} {k : Fin 4} {acc : List Value} {t :
   · col_ld (Mma.ori (tmS L g) 64) 64
   · col_ld (Mma.ori (tmS L g) 96) 96
 
-set_option maxHeartbeats 4000000 in
 /-- **A P store's columns.** -/
 theorem pst_col {r : Rd} {q : Fin 4} {v : V} {k : Fin 4} {acc : List Value} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState}

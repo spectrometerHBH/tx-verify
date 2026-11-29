@@ -2,6 +2,7 @@
 -- domain: valid-rows
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StrictPeer
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
@@ -13,7 +14,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Pre103
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.EarlyLo
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FollowW
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PstPack
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PstAt
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MiscB
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.PstSite
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part006
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part007
@@ -22,7 +23,7 @@ import Lemmas.Flow.StoreElem
 import Lemmas.Kernel.FrameU
 import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 
 /-! # The bytes of a peer store
 

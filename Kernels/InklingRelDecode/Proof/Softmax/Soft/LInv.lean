@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Soft.MxInv
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.LStep
-public import Kernels.InklingRelDecode.Proof.Lib.LaneSum
+public import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 import Kernels.InklingRelDecode.Proof.Softmax.Data.LExact
 import Kernels.InklingRelDecode.Proof.Lib.ShuffleEvent
 

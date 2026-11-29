@@ -9,6 +9,7 @@ import Kernels.InklingRelDecode.Proof.Common.FollowControl
 import Kernels.InklingRelDecode.Flow.Code.Part035
 import Lemmas.Flow.StoreValid
 import Lemmas.Flow.TmemOperands
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX PTX.Proof PTX.Flow Control

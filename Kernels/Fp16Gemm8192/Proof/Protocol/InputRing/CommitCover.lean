@@ -1,10 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Reuse
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.ExitCover
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Reuse
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.ExitCover
+import Lemmas.Protocol.ClusterTrace
+import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.ClusterAll
+import Kernels.Fp16Gemm8192.Proof.Protocol.Elected
+import Lemmas.Kernel.ExitChain
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Lemmas.Protocol.PollIndex
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Records
+import Lemmas.Protocol.PairTmaRing.Order
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Items
 
-@[expose] public section
+public section
 
 /-! # A slot's commits notified an exited CTA
 

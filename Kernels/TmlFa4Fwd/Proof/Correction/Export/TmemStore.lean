@@ -7,7 +7,8 @@ public import Core.Data.Types
 public import Core.Data.Value
 public import Kernels.TmlFa4Fwd.Assumptions
 public import Kernels.TmlFa4Fwd.Proof.Common.Roles
-public import Kernels.TmlFa4Fwd.Proof.Correction.Machine
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Machine
 public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.Flow.Regs
 public import Lemmas.Kernel.Frame
@@ -69,7 +70,6 @@ theorem pend_next {st0 : Fin 2} {d d' : Correction.Control.D} {e : Event}
       cases hn
   case rwait s => exact absurd rfl (hw s)
 
-set_option maxHeartbeats 8000000 in
 /-- **From a correction store, the lane stays in its stage's loop until a `wait::st`** (or an
 undefined-behaviour event). -/
 theorem corr_st_pend (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

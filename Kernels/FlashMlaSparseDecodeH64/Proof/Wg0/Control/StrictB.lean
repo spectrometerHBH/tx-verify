@@ -16,7 +16,7 @@ import Lemmas.Flow.IssueNext
 import Lemmas.Flow.CtlStepsU
 import Lemmas.Flow.Step.TcSteps
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's strict steps at the output chunks' sites -/
 

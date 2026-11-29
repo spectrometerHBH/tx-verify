@@ -7,11 +7,12 @@ public import Kernels.InklingRelDecode.Proof.Prologue.BarrierCount
 public import Kernels.InklingRelDecode.Proof.Lib.ShuffleEvent
 public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 public import Kernels.InklingRelDecode.Proof.Softmax.HeldNext
-public import Kernels.InklingRelDecode.Proof.Epilogue.HeldNext
+public import Kernels.InklingRelDecode.Proof.Epilogue.Meta
 import Kernels.InklingRelDecode.Proof.Common.ShuffleShape
 import Lemmas.Flow.GlueStep
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame
 

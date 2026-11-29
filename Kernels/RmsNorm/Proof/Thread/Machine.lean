@@ -1,12 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.Thread.Start
-public import Kernels.RmsNorm.Proof.Thread.StepShfl0
-public import Kernels.RmsNorm.Proof.Thread.StepSt
-public import Kernels.RmsNorm.Proof.Thread.StepLd1
-public import Kernels.RmsNorm.Proof.Thread.StepOut
+public import Kernels.RmsNorm.Proof.Thread.SiteTmpl
 public import Lemmas.Flow.UbStop
+import Kernels.RmsNorm.Proof.Thread.Start
+import Kernels.RmsNorm.Proof.Thread.StepShfl0
+import Kernels.RmsNorm.Proof.Thread.StepSt
+import Kernels.RmsNorm.Proof.Thread.StepBf
+import Kernels.RmsNorm.Proof.Thread.StepBar
+import Kernels.RmsNorm.Proof.Thread.StepLd1
+import Kernels.RmsNorm.Proof.Thread.StepLdx
+import Kernels.RmsNorm.Proof.Thread.StepLdw
+import Kernels.RmsNorm.Proof.Thread.StepOut
 
 @[expose] public section
 

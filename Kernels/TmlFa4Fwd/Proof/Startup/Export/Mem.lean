@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Common.Roles
 public import Kernels.TmlFa4Fwd.Proof.Lib.MemKind
 public import Kernels.TmlFa4Fwd.Proof.Startup.Shape
 
-@[expose] public section
+public section
 
 /-! # The startup accesses no memory -/
 

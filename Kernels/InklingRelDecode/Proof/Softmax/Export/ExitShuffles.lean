@@ -3,18 +3,19 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Lib.ShuffleRounds
+public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 public import Kernels.InklingRelDecode.Proof.Lib.Rounds
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
 import Kernels.InklingRelDecode.Proof.Common.ShuffleOrdinal
 import Kernels.InklingRelDecode.Proof.Common.LaunchRounds
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Kernels.InklingRelDecode.Proof.Common.FollowControl
-import Kernels.InklingRelDecode.Proof.Lib.ResPcs
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
 import Lemmas.Flow.NotBulk
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX PTX.Proof PTX.Flow PTX.Frame
 

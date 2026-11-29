@@ -1,14 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.BlockSum.Proof.Thread.Tmpl
-public import Lemmas.Flow.Async
-public import Lemmas.Flow.Footprint
-public import Lemmas.Flow.Cvt
+public import Kernels.BlockSum.Proof.Thread.Sites
 public import Lemmas.Flow.FloatOp
-public import Lemmas.Flow.Widen
+import Kernels.BlockSum.Proof.Thread.Tmpl
+import Lemmas.Flow.Async
+import Lemmas.Flow.Footprint
+import Lemmas.Flow.Cvt
+import Lemmas.Flow.Widen
 
-@[expose] public section
+public section
 
 /-! # The steps of a thread
 

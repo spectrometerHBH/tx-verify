@@ -2,11 +2,9 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsOutput
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.OFull
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.SFull
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Handshake
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 
-@[expose] public section
+public section
 
 /-! # Producer lag of the MMA warp (`OFullPollFacts.lag`, `SFullPollFacts.lag`,
 `HandshakePollFacts.lag`)

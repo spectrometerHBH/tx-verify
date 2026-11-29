@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.StepsTiles
 import Kernels.TmlFa4Fwd.Proof.Epilogue.StepsWrite
 import Kernels.TmlFa4Fwd.Gen.StepEpilogue
 
-@[expose] public section
+public section
 
 /-! # The output warp's obligations
 

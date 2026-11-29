@@ -11,7 +11,7 @@ import Lemmas.Flow.NotBulk
 import Lemmas.Flow.TcStBytes
 import Lemmas.Tcgen05.TmemWriters
 
-@[expose] public section
+public section
 
 /-! # Every Tensor Memory write leaves a 4-byte word in its cell
 

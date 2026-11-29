@@ -1,10 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReach
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReady
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReadyObj
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReachPath
+public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Spec
+import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReach
 public import Lemmas.Protocol.UnitReachBlocker
 
-@[expose] public section
+public section
 
 /-! # Who blocks the MMA warp at a P-ready poll
 

@@ -2,9 +2,13 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Dealloc
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Lemmas.Tmem.AccessCp
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Dealloc
 
-@[expose] public section
+public section
 
 /-! # An MMA's source is live
 

@@ -8,7 +8,7 @@ public import Lemmas.Tcgen05.TcMmaIdealEval
 import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteOrder
 
-@[expose] public section
+public section
 
 /-! # The source of an accumulator read is done
 

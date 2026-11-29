@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Position
 import Lemmas.Step.WarpShfl
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A row shuffle receives a row address's low word
 
@@ -71,7 +71,6 @@ theorem pktSh_xl {s : Site} {per : Per} {b : Bool} {i : Fin 16} (hp : s.pkt = tr
     subst this; rfl
   · simp only [pktSh] at h; omega
 
-set_option maxHeartbeats 4000000 in
 /-- **A row shuffle receives a multiple of 16**, given the row-address pattern at the source
 lanes' states with at most the receiver's collectives before them. -/
 theorem recv_low (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

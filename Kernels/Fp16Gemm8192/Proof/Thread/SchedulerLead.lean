@@ -1,9 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerCount
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerCount
+public import Lemmas.Flow.Polls
+public import Lemmas.Flow.RunInv
 
-@[expose] public section
+public section
 
 /-! # The leader's requests and their response arrivals
 

@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Progress.MmaPoll
 public import Kernels.TmlFa4Fwd.Proof.Top.Prog.Issue
 import Kernels.TmlFa4Fwd.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The kind of the instruction at each site of the MMA warp -/
 

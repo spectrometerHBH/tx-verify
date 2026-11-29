@@ -6,10 +6,10 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Wg0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Origin
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Wg0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Lane
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's output tensor stores: their box origin
 
@@ -18,7 +18,7 @@ whose box starts at column `128 w + col` (`col` of its chunk), head `0`, the que
 of the lane's CTA (`wg0_storeOrigin`; a later warp does not store). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.Flow RoleView
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 

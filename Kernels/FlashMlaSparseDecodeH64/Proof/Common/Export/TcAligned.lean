@@ -12,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.TcCmp
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Poll
 
-@[expose] public section
+public section
 
 /-! # The collective `tcgen05` events of the lanes of a warp agree
 

@@ -9,7 +9,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefArith
 import Lemmas.Flow.Step.SiteShape
 import Lemmas.Flow.Step.SegSym
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's gathers move 2304 bytes
 

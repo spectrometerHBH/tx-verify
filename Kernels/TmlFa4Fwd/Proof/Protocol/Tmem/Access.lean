@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.O.Dealloc
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Info
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Word
 
-@[expose] public section
+public section
 
 /-! # ERR-TMEM-ACCESS-LIFETIME
 

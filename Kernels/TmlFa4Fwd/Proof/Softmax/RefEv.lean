@@ -50,7 +50,6 @@ theorem nbW_ne_sb (hp : Pre p L m) (c : Bool) : (nbW L g).toNat ≠ if c then 12
 def Cnt.sited (c : Cnt) : Bool := c.pointed || c == .arrive 112
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- **The class of an event**: an event of the state's shape that is neither undefined behaviour
 nor a failed poll nor the implicit wait of a delayed P store, at a plain load's implicit wait at
 sub-step 1, belongs to the class of its site among the sited classes. -/

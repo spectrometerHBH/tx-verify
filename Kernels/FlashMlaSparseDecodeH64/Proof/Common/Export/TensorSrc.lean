@@ -11,7 +11,7 @@ import Lemmas.Order.Order
 import Lemmas.Tensor.TensorCompleteConsistentRead
 import Lemmas.Tensor.TensorCopy
 
-@[expose] public section
+public section
 
 /-! # The global sources of the tensor loads
 

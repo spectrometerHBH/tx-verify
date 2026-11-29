@@ -1,12 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Store.Family
+public import Kernels.FlashKdaFwd.Proof.Ref.Store.Inv
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Arith
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Family
 public import Kernels.FlashKdaFwd.Proof.Ref.TensorStore
-public import Kernels.FlashKdaFwd.Proof.Ref.ParamBridge
-public import Kernels.FlashKdaFwd.Flow.Code
-public import Lemmas.Flow.TcTmpl
-public import Lemmas.Flow.Step.ShapeClasses
+import Kernels.FlashKdaFwd.Proof.Ref.ParamBridge
+import Kernels.FlashKdaFwd.Flow.Code
+import Lemmas.Flow.TcTmpl
+import Lemmas.Flow.Step.ShapeClasses
 
 @[expose] public section
 
@@ -66,7 +68,6 @@ set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 set_option linter.unusedVariables false
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
 
 /-! ### The closed forms -/
 

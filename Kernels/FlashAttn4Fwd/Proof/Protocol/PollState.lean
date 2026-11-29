@@ -1,10 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.InitFirst
+public import Kernels.FlashAttn4Fwd.Proof.Bars
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Cluster
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Init
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
+public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Spec
+import Kernels.FlashAttn4Fwd.Proof.Protocol.InitFirst
 public import Lemmas.Protocol.MbarPending
+public import Lemmas.Kernel.Goals
 
-@[expose] public section
+public section
 
 /-! # A polled table barrier has a state, and a safe execution's histories do not fault
 

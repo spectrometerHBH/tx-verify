@@ -8,8 +8,9 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollIxCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.IndexLive
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # What an index event is, from its strictly good state
 

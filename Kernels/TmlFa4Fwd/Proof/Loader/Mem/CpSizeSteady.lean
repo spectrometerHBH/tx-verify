@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Flow.Code.Part026
 import Kernels.TmlFa4Fwd.Flow.Code.Part027
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpOk
 
-@[expose] public section
+public section
 
 /-! # The source sizes of the steady block's row copies (`cp_size_steady`) -/
 

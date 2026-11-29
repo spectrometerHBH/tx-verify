@@ -9,12 +9,12 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Place
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticAsyncRef
-import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Origin
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Misc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Gather
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Origin
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Out
 
-@[expose] public section
+public section
 
 /-! # The box origin of the query loads and the output stores
 

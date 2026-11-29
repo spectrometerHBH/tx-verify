@@ -1,16 +1,23 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.CvtCheck0
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.CvtCheck1
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.CvtCheck2
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.CvtCheck3
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.Cvt
 
-@[expose] public section
+public section
 
 /-! The table facts of every load's conversions. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Consumer
+
+private theorem cvtCheck_q0 : ∀ j : Fin 16, j.val < 4 → cvtCheck j = true := by decide +kernel
+
+private theorem cvtCheck_q1 : ∀ j : Fin 16, 4 ≤ j.val → j.val < 8 → cvtCheck j = true := by
+  decide +kernel
+
+private theorem cvtCheck_q2 : ∀ j : Fin 16, 8 ≤ j.val → j.val < 12 → cvtCheck j = true := by
+  decide +kernel
+
+private theorem cvtCheck_q3 : ∀ j : Fin 16, 12 ≤ j.val → cvtCheck j = true := by decide +kernel
 
 theorem cvtCheck_all (j : Fin 16) : cvtCheck j = true := by
   by_cases h0 : j.val < 4

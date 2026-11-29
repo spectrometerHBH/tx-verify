@@ -20,7 +20,7 @@ import Lemmas.Flow.VoteIn
 import Lemmas.Kernel.FrameU
 import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 
 /-! # The input of the rescale vote, off the trace
 

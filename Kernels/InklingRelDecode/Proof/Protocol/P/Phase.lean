@@ -4,12 +4,12 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.P.DoneBudget
 import Kernels.InklingRelDecode.Proof.Protocol.Mbar.Publication
 import Kernels.InklingRelDecode.Proof.Softmax.Export.ArrivalCredit
-import Kernels.InklingRelDecode.Proof.Lib.IssueCount
+import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarArrivals
 import Lemmas.Protocol.PollLe
 import Lemmas.Protocol.NotifyBlocker
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.P
 open PTX PTX.Flow PTX.Sched PTX.MbarRing Scalar
 

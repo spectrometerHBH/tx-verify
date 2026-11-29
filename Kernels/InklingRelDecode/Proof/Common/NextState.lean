@@ -5,9 +5,10 @@ public import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 public import Kernels.InklingRelDecode.Proof.Common.Table
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Lemmas.Kernel.Progress.NextEv
+import Kernels.InklingRelDecode.Proof.Common.Sound
 import all Kernels.InklingRelDecode.Proof.Common.Follow
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame PTX.Sched
 

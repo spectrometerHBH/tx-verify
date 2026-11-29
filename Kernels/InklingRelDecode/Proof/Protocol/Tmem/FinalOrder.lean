@@ -7,9 +7,9 @@ import Kernels.InklingRelDecode.Proof.Protocol.Bar.AlignedLanes
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchRound
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.FinalWitness
 public import Kernels.InklingRelDecode.Proof.Common.Export.FinalSync
-public import Kernels.InklingRelDecode.Proof.Lib.ExitPC
+public import Kernels.InklingRelDecode.Proof.Lib.BarSync
 
-@[expose] public section
+public section
 
 /-! # The final rendezvous of two data lanes of a CTA is one barrier-0 generation
 

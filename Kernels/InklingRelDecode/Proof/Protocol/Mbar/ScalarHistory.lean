@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Mma.Export.Election
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Lemmas.Protocol.ObjectSource
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Scalar
 open PTX PTX.Flow PTX.MbarRing MbarRow PTX.MbarRow
 

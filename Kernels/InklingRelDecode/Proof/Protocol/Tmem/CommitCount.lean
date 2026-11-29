@@ -2,11 +2,14 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarCommits
+public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
+public import Kernels.InklingRelDecode.Proof.Protocol.KV.Handoff
+public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarTime
+import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarCommits
 import Kernels.InklingRelDecode.Proof.Mma.Export.ScoreCredit
-import Kernels.InklingRelDecode.Proof.Lib.IssueCount
+import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 
-@[expose] public section
+public section
 
 /-! # The commits before a score commit
 

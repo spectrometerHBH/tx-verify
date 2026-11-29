@@ -6,7 +6,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.Shared.Writers
 import Kernels.InklingRelDecode.Proof.Dispatch.Export.RoleAddress
 import Lemmas.Order.ReadSame
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Proof
 

@@ -10,8 +10,9 @@ public import Kernels.InklingRelDecode.Proof.Common.Occurs
 import Kernels.InklingRelDecode.Proof.Common.OccursSite
 import Kernels.InklingRelDecode.Proof.Common.PublicationPrefix
 import Lemmas.Kernel.Safety.TableU
-import Kernels.InklingRelDecode.Proof.Lib.ResPcs
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Flow.NotBulk
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Export

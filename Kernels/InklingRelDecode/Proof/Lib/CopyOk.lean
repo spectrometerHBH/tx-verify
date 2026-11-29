@@ -13,7 +13,7 @@ import Lemmas.Flow.TensorStoreOrigin
 import Lemmas.Flow.Step.ShapeClasses
 import Lemmas.Flow.Next
 
-@[expose] public section
+public section
 
 /-! # A K/V tensor copy into the CTA's window is not undefined behaviour
 

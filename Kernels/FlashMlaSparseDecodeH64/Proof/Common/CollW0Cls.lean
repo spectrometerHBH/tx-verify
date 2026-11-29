@@ -10,6 +10,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0BarCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Cnt9
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Lane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
 @[expose] public section
 

@@ -2,6 +2,12 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Counts
+public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Shfl
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Contract
+import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Count
+import Kernels.FlashKdaFwd.Flow.Code
 
 @[expose] public section
 

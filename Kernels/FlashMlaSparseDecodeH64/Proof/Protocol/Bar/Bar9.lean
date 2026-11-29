@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Ord
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Wg0
 public import Lemmas.Protocol.NamedBarSources
 public import Lemmas.Protocol.CountNth
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.NoBarArrive
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticChecks
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 public import Lemmas.TensorStore.TensorStoreCompleteConsistentReadSource
 

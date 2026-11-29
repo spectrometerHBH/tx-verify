@@ -2,6 +2,7 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueSteps
 public import Lemmas.Kernel.Frame
 public import Lemmas.Flow.Shuffle
 public import Lemmas.Flow.Polls

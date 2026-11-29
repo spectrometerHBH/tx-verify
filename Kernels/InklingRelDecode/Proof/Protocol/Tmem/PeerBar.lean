@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchExit
 import Kernels.InklingRelDecode.Proof.Protocol.Bar.AlignedLanes
 import Kernels.InklingRelDecode.Proof.Softmax.Export.PhysicalBar
 
-@[expose] public section
+public section
 
 /-! # A mandatory rendezvous of one data lane has a peer of the same round in every other
 

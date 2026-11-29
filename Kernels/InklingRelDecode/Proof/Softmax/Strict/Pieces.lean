@@ -3,14 +3,14 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Base
-public import Kernels.InklingRelDecode.Proof.Softmax.LateDiv
+import Kernels.InklingRelDecode.Proof.Softmax.LateDiv
 public import Lemmas.Flow.SegQFH
 import Lemmas.Flow.Recip
 import Kernels.InklingRelDecode.Proof.Lib.RoundWords
 import Lemmas.Flow.TypedDeclI
 import Kernels.InklingRelDecode.Flow.Code.Part009
 
-@[expose] public section
+public section
 
 /-! # The pieces of the setup between the generated windows: the division at pc 600
 

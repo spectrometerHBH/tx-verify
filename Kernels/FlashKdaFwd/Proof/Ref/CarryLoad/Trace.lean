@@ -2,7 +2,9 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Shapes
+import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Steps
 public import Kernels.FlashKdaFwd.Proof.Ref.Chain
+import Kernels.FlashKdaFwd.Proof.Thread.Sound
 
 @[expose] public section
 
@@ -197,15 +199,6 @@ theorem exit_event {k : Nat} {s : D} (he : X.get (g, k) = some e)
     Frame.fired_site (fun g hg => Thread.sound hpre hg) hX he hσ
   exact ev_exit hc hf
 
-omit hpre hX hg in
-/-- **The successor of the exit state is a state**: the transition of the barrier at 1402 has
-no condition. -/
-theorem exit_next {s : D} (ho : Exit P g s) (e : Event) :
-    Thread.next L g s e = some (some (after_bar_5 L g s)) := by
-  obtain ⟨site, w, p, x⟩ := s
-  obtain rfl : site = .bar 5 := ho.site
-  exact st_bar
-
 end
 
 /-! ### The phase, for the chain of the run -/
@@ -213,11 +206,6 @@ end
 /-- **The CarryLoad phase of thread `g`** in the form of `Ref/Chain.lean`: the entry is the
 exit of the Conversion phase; the exit (the state at `bar_5`, before its event) is reached
 exactly `len g` events after the entry. -/
-def phase (P : Params) (L : Launch) (X : Execution) (g : Nat) : Phase (code L) g where
-  In k s := In P X g k s
-  Inv k0 k s := Inv P X g k0 k s
-  Out k0 j s := j = k0 + len g ∧ Out P X g j s
-
 theorem traces (hpre : Pre P L mem0) (hX : Consistent L kernel Assumptions.all mem0 X)
     (hg : g < L.threads) : (phase P L X g).Traces X := by
   intro k0 s0 k s h0 hin hk0 hk hs

@@ -1,13 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Trace
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 public import Lemmas.Kernel.Source.WarpColl
 public import Lemmas.Kernel.FrameU
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.RefNext
 import Lemmas.Flow.WarpScan
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The startup's shuffles return the launch's words, and the dispatch's gates pass
 

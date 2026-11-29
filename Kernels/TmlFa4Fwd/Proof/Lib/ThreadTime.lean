@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Progress.Time
 
-@[expose] public section
+public section
 
 /-! # A lane's time from its last two states -/
 

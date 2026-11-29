@@ -5,7 +5,7 @@ public import Kernels.FlashKdaFwd.Math.Batches
 public import Kernels.FlashKdaFwd.Proof.Values.Tables
 public import Kernels.FlashKdaFwd.Proof.Values.TileInputs
 
-@[expose] public section
+public section
 
 /-!
 # The real arrays of the tiles compute the specified result

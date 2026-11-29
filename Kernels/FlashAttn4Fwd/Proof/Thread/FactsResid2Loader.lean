@@ -9,7 +9,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsMma
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLoaderPollColl
 public import Lemmas.Flow.CountFirst
 
-@[expose] public section
+public section
 
 /-! # The loader's polls: its start and its warp's elections
 

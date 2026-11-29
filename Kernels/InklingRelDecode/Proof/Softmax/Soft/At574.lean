@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Soft.Window
 import Kernels.InklingRelDecode.Proof.Common.Where
 
-@[expose] public section
+public section
 
 /-! # A state of the value machine at position 574 is the first softmax state
 

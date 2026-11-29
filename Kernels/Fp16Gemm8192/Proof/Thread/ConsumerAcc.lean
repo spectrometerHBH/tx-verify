@@ -3,8 +3,9 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClcSites
-public import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 public import Kernels.Fp16Gemm8192.Proof.Rings
+import Lemmas.Kernel.Frame
 
 @[expose] public section
 
@@ -261,7 +262,6 @@ def ConsRel (L : Launch) (g : Nat) (c : D) (es : List Event) : Prop :=
     okPolls (accFull L g (accIdx L g)) es % 2 = (c.ap + inTile c) % 2) ∧
   (c.site = .setMaxReg → c.ap = 0)
 
-set_option maxHeartbeats 4000000 in
 /-- One step of a consumer's run keeps the accumulator counts. -/
 theorem consRel_step (hpre : Pre P L mem0) (hg : g < L.threads) {c c' : D} {pre : List Event}
     {e : Event} {t : TState} {ins : Instr} {o : Option TState} (hq : ConsRel L g c pre)

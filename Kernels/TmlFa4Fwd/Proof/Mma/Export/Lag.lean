@@ -1,12 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.TmlFa4Fwd.Proof.Common.Frame
 public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Count
 public import Kernels.TmlFa4Fwd.Proof.Progress.MmaPoll
 import Kernels.TmlFa4Fwd.Proof.Mma.Fits
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The round and the time of the MMA warp at a P poll -/
 

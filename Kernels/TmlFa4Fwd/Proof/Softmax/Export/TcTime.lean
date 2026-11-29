@@ -7,13 +7,13 @@ import Kernels.TmlFa4Fwd.Proof.Lib.RoundsBound
 import Kernels.TmlFa4Fwd.Proof.Protocol.P.Rounds
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Open
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Representative
+import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Ref
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.BarLag
 import Kernels.TmlFa4Fwd.Proof.Softmax.RefCases
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.Tc
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' warp-collective `tcgen05` events in the time table
 

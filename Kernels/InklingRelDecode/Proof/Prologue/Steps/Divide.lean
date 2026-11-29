@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Frame
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Proof PTX.Flow Arith32
 

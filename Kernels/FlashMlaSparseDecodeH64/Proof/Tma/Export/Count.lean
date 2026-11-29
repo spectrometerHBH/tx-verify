@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Wait
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Tma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Slots
@@ -8,12 +9,12 @@ public import Lemmas.Flow.NotTensor
 public import Lemmas.Kernel.Progress.NextEv
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmaLane
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Time
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Tma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.ObjCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefStep
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Won
 
-@[expose] public section
+public section
 
 /-! # The TMA lane's counts the channels take
 
@@ -29,7 +30,7 @@ CTA's TMA thread, a lane of warp 5 of the CTA. A TMA lane waiting at 2205 is no 
 slot of `bar_q_utccp` (`tma_query_slot`: `QueryTime.tmaSlot`, `Protocol/Query/Lag.lean`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof PTX.Flow MbarRow RoleView
 
 noncomputable section
 

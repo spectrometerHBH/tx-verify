@@ -12,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part018
 import Lemmas.Flow.IssueNext
 import Lemmas.Flow.CtlStepsU
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's strict steps at the rescale stores -/
 

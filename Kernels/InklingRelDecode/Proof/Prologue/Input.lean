@@ -2,8 +2,8 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Control.Machine
-public import Kernels.InklingRelDecode.Proof.Iface.GlobalReads
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+public import Kernels.InklingRelDecode.Proof.Iface.Regions
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Flow.Code.Part000
 import Lemmas.Flow.Step.ShapeRegs
 import Lemmas.Kernel.Source.Launch

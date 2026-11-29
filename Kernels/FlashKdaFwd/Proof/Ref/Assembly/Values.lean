@@ -1,16 +1,25 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.TileHyps
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.TileOut
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.TileNoUb
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.TileEnds
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.ValuesEnds
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.FactsB
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Buffers
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Direct
+public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.BuffersLib
+public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.DirectData
+public import Kernels.FlashKdaFwd.Proof.Protocol.ResultGlue
+public import Kernels.FlashKdaFwd.Proof.Values.TileClaim
+public import Kernels.FlashKdaFwd.Proof.Values.Ends.Contract
+public import Kernels.FlashKdaFwd.Proof.Ref.Source.Main
+public import Kernels.FlashKdaFwd.Proof.Ref.Source.Inputs
+public import Lemmas.Step.TensorDrain
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.TileHyps
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.TileOut
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.TileOutMma
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.TileNoUb
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.TileEnds
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.ValuesEnds
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.FactsB
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Buffers
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Direct
 
-@[expose] public section
+public section
 
 /-!
 # The value side, collected for its two consumers

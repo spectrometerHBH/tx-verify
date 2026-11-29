@@ -3,9 +3,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.RescaleOrdinal
-public import Kernels.InklingRelDecode.Proof.Softmax.Export.DecisionFour
+public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
+import Kernels.InklingRelDecode.Proof.Softmax.Export.DecisionFour
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow Softmax.Export
 

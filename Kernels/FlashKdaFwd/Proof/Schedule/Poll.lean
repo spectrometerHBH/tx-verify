@@ -6,7 +6,7 @@ public import Lemmas.Protocol.NamedBarReady
 public import Lemmas.Protocol.UnitsTrace
 public import Lemmas.Protocol.MbarUnitTx
 
-@[expose] public section
+public section
 
 /-!
 # The premises about a thread at an `mbarrier.try_wait`: `pollState` and `pollBlk`

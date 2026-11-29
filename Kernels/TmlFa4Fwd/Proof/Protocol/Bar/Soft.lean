@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Places
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
@@ -139,7 +140,6 @@ theorem soft_reg : [Site.bar1, .bsync false, .narr .first, .barEnd false].all pr
 /-- The sum of the role's barrier classes. -/
 abbrev sbar (c : Softmax.Cnt → Nat) : Nat := c .bar2 + c .nb + c .sb
 
-set_option maxHeartbeats 4000000 in
 /-- **The softmax warps' barrier classes at their barrier sites.** -/
 theorem soft_ord {d : D} {c : Softmax.Cnt → Nat} {rb rp : Nat} (hQ : RefQ p L g d c rb rp) :
     (d.site = .bar1 → sbar c = 0) ∧ (d.site = .bsync false → sbar c = 1) ∧
@@ -188,7 +188,6 @@ theorem late_entryS (b : Bool) : allSites.all (fun s => (nexts b s).all fun s' =
     !s'.late || s.late || s == .finarr) = true := by
   cases b <;> decide +kernel
 
-set_option maxHeartbeats 4000000 in
 /-- No event of the second pass is at the stage's or the correction warps' named barrier, and the
 final arrival only at the latter. -/
 theorem late_nosb {d : D} {e : Event} (hw : g % L.block / 32 < 8) (hev : Softmax.Ev p L g d e)
@@ -222,7 +221,6 @@ def SLate (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Prop
 theorem done_toNat {r : Nat} {n : Int} (h : Done r n) : n.toNat = r := by
   rcases h with h | ⟨rfl, h⟩ <;> omega
 
-set_option maxHeartbeats 8000000 in
 /-- **Every state of a lane keeps `SLate`.** -/
 theorem soft_late (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) (hg : g < L.threads) :
@@ -363,7 +361,6 @@ theorem softB_end {B P k : Nat} (h2 : 4 + 2 * B + P < k) :
   have e3 : ¬ k ≤ 4 + 2 * B + P := by omega
   simp only [softB, e0, e1, e2, e3, ↓reduceIte]
 
-set_option maxHeartbeats 8000000 in
 /-- **A softmax lane's barrier event has its ordinal's operands in the schedule.** -/
 theorem soft_sched {d : D} {n : Cls → Nat} {c : Softmax.Cnt → Nat} {rb rp ns nv : Nat}
     {pc id : Nat} {cnt : Option Nat} {mode : BarMode} (hQ : RefQ p L g d c rb rp)

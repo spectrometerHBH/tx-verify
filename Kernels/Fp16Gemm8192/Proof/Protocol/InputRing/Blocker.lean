@@ -1,10 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Final
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Final
 public import Lemmas.Protocol.PairTmaRing.Blocker
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Items
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Joint
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Faults
 
-@[expose] public section
+public section
 
 /-! # Who blocks a loader at an empty slot
 

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaFoot
 import Lemmas.Tensor.TensorSwizzle
 
-@[expose] public section
+public section
 
 /-! # The two bytes of a 16-bit operand element are adjacent
 

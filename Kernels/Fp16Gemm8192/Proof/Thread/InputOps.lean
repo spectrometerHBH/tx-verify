@@ -1,14 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.RingUsers
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Layout
+public import Kernels.Fp16Gemm8192.Proof.Support.TmaMma
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Stage
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.RingUsers
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Layout
 public import Lemmas.Flow.TensorRoute
 public import Lemmas.Flow.NotTcMma
 public import Lemmas.Flow.OpPcsFast
 public import Lemmas.Flow.TcTmpl
 public import Kernels.Fp16Gemm8192.Proof.Thread.MmaSteps.Base
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 
 @[expose] public section
 
@@ -123,7 +129,6 @@ theorem copy_stage (hpre : Pre P L mem0) {dst mb r : Nat} {cs : List Opnd} {pc :
   · exact .inl hpar
   · exact .inr hpar
 
-set_option maxHeartbeats 8000000 in
 /-- **The loader's loads.** The load at block `b`, part `j`, is a tensor issue completing on slot
 `b % 4`'s full barrier in the cluster's leader CTA: the copy of the A or B map's 64 x 128 box
 into tile `j` of slot `b % 4` of the loader's CTA. -/

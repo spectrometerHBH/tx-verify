@@ -1,15 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Score.Obj
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticPoll
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Count
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Objects
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticPoll
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Close.Obj
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Score.Obj
 public import Lemmas.Protocol.KindRingOff
 public import Lemmas.Protocol.UnitCounted
 public import Lemmas.Protocol.UnitReachBlocker
 public import Lemmas.Protocol.ReachJoint
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Count
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 
 @[expose] public section
 

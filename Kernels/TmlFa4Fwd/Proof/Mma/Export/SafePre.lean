@@ -9,7 +9,7 @@ import Lemmas.Flow.LoadShared
 import Lemmas.Flow.Step.SiteShape
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's allocation prefix is no undefined behaviour
 
@@ -24,7 +24,6 @@ noncomputable section
 
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
-set_option maxHeartbeats 4000000 in
 /-- **No event of the allocation prefix is undefined behaviour.** -/
 theorem pre_safe (hp : Pre p L m) {s : Start} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (hat : (S p L g (ent p L)).AtD s t) (hx : Start.exit s = none)
@@ -60,7 +59,6 @@ theorem pre_safe (hp : Pre p L m) {s : Start} {t : TState} {ins : Instr} {e : Ev
     simp [Tmem.validColumns, pure, Except.pure]
     split_ifs <;> simp
 
-set_option maxHeartbeats 4000000 in
 /-- **The events of the allocation prefix**: the `setmaxnreg.dec 80`, the request of 512 columns
 at `sb + 312` (sub-step 0), the store of the allocated column there (sub-step 1). -/
 theorem pre_kind (hp : Pre p L m) {s : Start} {t : TState} {ins : Instr} {e : Event}

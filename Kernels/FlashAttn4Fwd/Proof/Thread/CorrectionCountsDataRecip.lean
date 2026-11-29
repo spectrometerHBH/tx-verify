@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionCountsDataRecip0
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionCountsDataRecip1
 
-@[expose] public section
+public section
 
 /-! # `Counts`: the data of the final part, the reading of the statistics word
 

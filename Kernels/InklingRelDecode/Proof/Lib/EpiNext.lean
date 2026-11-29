@@ -7,7 +7,7 @@ public import Lemmas.Kernel.FrameEnd
 public import Lemmas.Step.ExitLast
 public import Lemmas.Flow.ReturningPrefix
 
-@[expose] public section
+public section
 
 /-! # The event after a state at pc 2562
 

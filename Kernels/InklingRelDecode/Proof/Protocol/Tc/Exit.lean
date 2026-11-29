@@ -2,11 +2,14 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Tc.Agree
+public import Kernels.InklingRelDecode.Proof.Common.Follow
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
+public import Lemmas.Flow.OrdinalCount
+import Kernels.InklingRelDecode.Proof.Protocol.Tc.Agree
 import Kernels.InklingRelDecode.Proof.Common.Export.TcCount
-import Kernels.InklingRelDecode.Proof.Lib.TcInject
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 
-@[expose] public section
+public section
 
 /-! # ERR-ALIGNED, `tcgen05` collectives: no lane exits early
 

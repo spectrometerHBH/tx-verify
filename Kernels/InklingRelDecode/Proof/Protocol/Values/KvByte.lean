@@ -8,7 +8,7 @@ public import Lemmas.Tensor.LoadBoxOnto
 public import Lemmas.Tensor.LoadWritten
 import Lemmas.Tcgen05.MmaBytePair
 
-@[expose] public section
+public section
 
 /-! # The bytes of a K or V tensor copy
 

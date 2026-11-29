@@ -1,15 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Open
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Open
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Post
-public import Kernels.TmlFa4Fwd.Proof.Top.Base
+import Kernels.TmlFa4Fwd.Proof.Top.Base
 import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.Global
 import Kernels.TmlFa4Fwd.Proof.Protocol.Values.CompleteSoft
 import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Final
 import Kernels.TmlFa4Fwd.Proof.Protocol.Values.LinksAll
 
-@[expose] public section
+public section
 
 /-! # F1: the stored output tile values
 

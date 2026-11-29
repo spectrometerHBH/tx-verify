@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStoreTma
 public import Kernels.FlashAttn4Fwd.Proof.Safety.TensorAlloc
 
-@[expose] public section
+public section
 
 /-! # The store warp's tensor stores: `StoreFacts.issued` and `AsyncFacts.store_bounds`
 

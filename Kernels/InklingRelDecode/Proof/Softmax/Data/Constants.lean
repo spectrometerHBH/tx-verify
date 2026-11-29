@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.DerivedRun
 public import Lemmas.Flow.ArithCore
 public import Lemmas.Flow.Recip
 
-@[expose] public section
+public section
 
 /-! # The derived constants as numbers
 

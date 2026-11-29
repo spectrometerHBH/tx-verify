@@ -1,14 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.TileOutMma
-public import Kernels.FlashKdaFwd.Proof.Ref.Compute.ExportsValues
-public import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Exports
-public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Contract
-public import Kernels.FlashKdaFwd.Proof.Values.TileAlgebra
+public import Kernels.FlashKdaFwd.Proof.Ref.Compute.Inv
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.TileOutMma
+import Kernels.FlashKdaFwd.Proof.Ref.Compute.ExportsValues
+import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Contract
+public import Kernels.FlashKdaFwd.Proof.Values.TileClaim
+import Kernels.FlashKdaFwd.Proof.Values.TileAlgebra
 public import Kernels.FlashKdaFwd.Proof.Protocol.ResultGlue
 
-@[expose] public section
+public section
 
 /-!
 # The outputs of a tile, from the claim of the tile induction

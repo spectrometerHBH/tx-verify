@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.RefArith
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RoundsPos
 public import Kernels.FlashMlaSparseDecodeH64.Data.Indices
 
-@[expose] public section
+public section
 
 /-! # The index warp's block counts are the data's
 

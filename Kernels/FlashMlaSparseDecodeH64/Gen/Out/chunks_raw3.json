@@ -7,8 +7,7 @@
     "Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.Runs20",
     "Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.Runs27",
     "Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.Runs6",
-    "Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.Chunk",
-    "Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.CoreVals"
+    "Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.Chunk"
   ],
   "open": [
     "PTX.Kernels.FlashMlaSparseDecodeH64",
@@ -48,5 +47,9 @@
         "name": "raw_3572"
       }
     }
-  ]
+  ],
+  "private_imports": [
+    "Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.CoreVals"
+  ],
+  "expose": false
 }

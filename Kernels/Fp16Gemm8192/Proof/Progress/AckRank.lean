@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Interface
 
-@[expose] public section
+public section
 
 /-! # An acknowledging thread ranks below the block after its acknowledgements
 

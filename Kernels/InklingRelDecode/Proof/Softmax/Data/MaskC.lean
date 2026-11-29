@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.MaskB
 
-@[expose] public section
+public section
 
 /-! # The select run of the mask
 

@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Interface
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClcCount
 public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
 
-@[expose] public section
+public section
 
 /-! # The MMA threads of a non-leader CTA poll no CLC response
 

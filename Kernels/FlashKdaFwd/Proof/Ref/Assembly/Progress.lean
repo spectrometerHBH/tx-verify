@@ -1,9 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.ProgressLast
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Trace
 
-@[expose] public section
+public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.ProgressLast
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.Arith
+
+public section
 
 /-!
 # The progress contract of the reference layer, for every consistent execution

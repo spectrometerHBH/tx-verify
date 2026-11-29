@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Mma.Ref
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The counts at the pipeline's polls -/
 
@@ -18,7 +18,6 @@ set_option linter.unusedSimpArgs false
 
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
-set_option maxHeartbeats 4000000 in
 /-- The counts across a poll outside the PV blocks. -/
 theorem step_wt (hp : Pre p L m) (k : Fin 10) : StepRef p L g (.wt k) := by
   intro v n r w pc kd d' hQ hE hev hub hn
@@ -33,7 +32,6 @@ theorem step_wt (hp : Pre p L m) (k : Fin 10) : StepRef p L g (.wt k) := by
     | (subst hok; loc_tac
        exact refc_poll hQ (by decide) (by decide) (by cnt_tac) (by cnt_tac) (by cnt_tac))
 
-set_option maxHeartbeats 4000000 in
 /-- The counts across the poll inside a PV block. -/
 theorem step_mw (hp : Pre p L m) (b : Fin 4) (ld : Bool) : StepRef p L g (.mw b ld) := by
   intro v n r w pc kd d' hQ hE hev hub hn

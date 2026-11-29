@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
 public import Lemmas.Tmem.Alloc512
 public import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory allocation of a CTA pair
 

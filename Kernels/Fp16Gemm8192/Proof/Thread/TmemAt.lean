@@ -1,12 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.TmemFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.UbSite
-public import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Thread.TmemFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.UbSite
+import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
 public import Lemmas.Flow.AllocTmpl
+import Kernels.Fp16Gemm8192.Proof.Thread.ExitSite
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
 
-@[expose] public section
+public section
 
 /-! # A thread's paired Tensor Memory operations, at each event
 
@@ -34,7 +39,6 @@ theorem tmem_ops_at (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   obtain ⟨o, hrun⟩ := hX.thr g hg
   exact ⟨hi.1 (run_noUb_take hrun k hk), hi.2⟩
 
-set_option maxHeartbeats 8000000 in
 /-- **A paired operation is warp 0's `n`-th, of its shape**, at every event. -/
 theorem tmem_event_at (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     (hg : g < L.threads) {k pc : Nat}
@@ -119,7 +123,6 @@ theorem tmem_event_at (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 
       rw [hsucc]
       exact ⟨_, rfl, _, rfl, rfl⟩
 
-set_option maxHeartbeats 4000000 in
 /-- **A thread of warp 0 exits after its three operations**, at every exit. -/
 theorem tmem_exit_at (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     (hg : g < L.threads)
@@ -153,7 +156,6 @@ theorem tmem_exit_at (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
     case exit => rfl
     all_goals (exfalso; clear * - hp; revert hp; decide +revert)
 
-set_option maxHeartbeats 4000000 in
 /-- **A deallocation frees the base its thread read** from its CTA's base word right before it: the
 column the read's bytes hold, as a 32-bit integer. -/
 theorem dealloc_base_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)

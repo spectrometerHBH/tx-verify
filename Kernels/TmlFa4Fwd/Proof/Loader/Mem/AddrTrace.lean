@@ -64,7 +64,6 @@ theorem aokT_enter (s : Startup.D) (n : Cls → Nat) :
     cases i <;> first | trivial | exact ⟨rfl, rfl⟩
   · trivial
 
-set_option maxHeartbeats 4000000 in
 /-- **Every state after an event of a lane of loader warp `w` keeps the row-address pattern.** -/
 theorem aok_step (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hw14 : w = 14 ∨ w = 15) :

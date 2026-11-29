@@ -1,7 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Contract
+public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Shapes
+public import Kernels.FlashKdaFwd.Proof.Protocol.Layout
+public import Lemmas.Flow.BulkCount
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Shfl
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Contract
+import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Count
 
 @[expose] public section
 
@@ -44,16 +50,6 @@ set_option linter.unusedSimpArgs false
 set_option linter.unusedVariables false
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : Nat}
-
-/-- **The thread leaves the startup phase at position `j`**: the exit condition holds at `j`
-and the invariant holds at every position before it. -/
-def FirstOut (P : Params) (L : Launch) (X : Execution) (g j : Nat) : Prop :=
-  ∃ s0, Frame.stateAt (code L) X g j = some (some s0) ∧ Out P X g j s0 ∧
-    ∀ i < j, ∀ si, Frame.stateAt (code L) X g i = some (some si) → Inv P X g i si
-
-theorem FirstOut.left {j : Nat} (h : FirstOut P L X g j) : Left P L X g j :=
-  let ⟨s0, h1, h2, _⟩ := h
-  ⟨j, le_rfl, s0, h1, h2⟩
 
 /-- The kinds of events of the startup phase. -/
 def phaseKind : Kind → Bool

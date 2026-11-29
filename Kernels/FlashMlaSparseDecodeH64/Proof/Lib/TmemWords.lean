@@ -4,30 +4,24 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Core.Tc.TcMmaValue
-public import Lemmas.Flow.TcStBytes
-public import Lemmas.Flow.TcStLen
-public import Lemmas.Execution.ShapeExecution
+import Lemmas.Execution.ShapeExecution
+import Lemmas.V5.Cert.StaticTc
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory words that stores, copies and shifts leave are 4 bytes wide
 
 A `tcgen05.st` of the program never has the packed 16-bit shape (a static scan), so it stores
-4-byte values (`fires_tcSt_bytes`); a `tcgen05.cp` word is four bytes (`TcCopy.word`) or a 32-bit
-decompressed word, whatever the copy; the program issues no `tcgen05.shift` (a static scan). So
-every Tensor Memory write leaves a 4-byte word as soon as the MMA results do (`tmem_words`: the
-field `NextEnvQ.words` of a released lane's step, given the MMA results' widths). -/
+4-byte values (`tcSt_value_bytes_of_scan`); a `tcgen05.cp` word is four bytes (`cpWord_bytes`);
+the program issues no `tcgen05.shift` (a static scan). So every Tensor Memory write leaves a
+4-byte word as soon as the MMA results do (`tmem_words`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Flow TcMma
+open PTX PTX.Flow PTX.V5.Cert TcMma
 
 variable {l : Launch} {m : Mem0} {A : List Assumption} {X : Execution}
 
-private def notPacked : Op → Bool
-  | .tcSt _ _ (.packed16 _) => false
-  | _ => true
-
-private theorem notPackedCode : kernel.code.all (fun i => notPacked i.op) = true := by
+private theorem notPackedCode : kernel.code.all (fun i => notPackedTcSt i.op) = true := by
   decide +kernel
 
 private theorem noShiftCode : kernel.code.all (fun ins => !tcShiftOp ins.op) = true := by
@@ -35,49 +29,14 @@ private theorem noShiftCode : kernel.code.all (fun ins => !tcShiftOp ins.op) = t
 
 /-- **A copy's word is four bytes wide.** -/
 theorem cpWord_bytes {c : TcCopy.Spec} {bytes : List (Option Byte)} {row col : Nat} {v : Value}
-    (h : TcCopy.cpWord c bytes row col = some v) : v.bytes = 4 := by
-  unfold TcCopy.cpWord at h
-  split at h
-  · simp only [TcCopy.word, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def,
-      Option.some.injEq] at h
-    obtain ⟨_, -, _, -, _, -, _, -, rfl⟩ := h
-    rfl
-  · simp only [TcCopy.decompressedWord, Option.bind_eq_bind, Option.bind_eq_some_iff,
-      Option.pure_def, Option.some.injEq] at h
-    obtain ⟨_, -, rfl⟩ := h
-    rfl
-
-/-- A plain store's event has the instruction's shape. -/
-private theorem st_shape {g pc : Nat} {t : TState} {e : Event} {o : Option TState} {ta : Nat}
-    {ss : List Opnd} {s' : TcShape} (hnp : ∀ s, s' ≠ .packed16 s)
-    (hf : Fires pc (eventTmpl A l g t (.tcSt ta ss s')) e o) {a : Nat} {vals : List Value}
-    {sh : TcShape} (hk : e.kind = .tc (.st a vals sh)) : sh = s' := by
-  obtain ⟨u, _, hf⟩ := fires_tcSt_core hf hk (by intro h; cases h)
-  rw [tcTmpl_tcSt_plain hnp] at hf
-  cases ha : readBits l g u 32 (.reg ta) <;> cases hm : ss.mapM (readValue l g u 32) <;>
-    simp only [ofExec, ha, hm, bind, Except.bind, pure, Except.pure, throw, throwThe,
-      MonadExceptOf.throw] at hf <;>
-    split_ifs at hf <;> simp only [Fires] at hf <;> rw [hf.1] at hk <;>
-    simp only [reduceCtorEq, Kind.tc.injEq, TcKind.st.injEq] at hk
-  exact hk.2.2.symm
+    (h : TcCopy.cpWord c bytes row col = some v) : v.bytes = 4 :=
+  PTX.V5.Cert.cpWord_bytes h
 
 /-- **A store's value is four bytes wide.** -/
 theorem tcSt_value_bytes (hX : Consistent l kernel A m X) {st : EvId} {a : Nat}
     {vals : List Value} {sh : TcShape} (hs : X.TSt st a vals sh) {v : Value} (hv : v ∈ vals) :
-    v.bytes = 4 := by
-  obtain ⟨pc, he⟩ := hs
-  rcases get_source hX he with ⟨_, hb⟩ | ⟨t, ins, o, -, hc, hf⟩
-  · cases hb
-  have hop := fires_tcSt_op hf rfl
-  have hn := List.all_eq_true.mp notPackedCode ins (List.mem_of_getElem? hc)
-  cases hIns : ins.op <;> simp only [hIns, tcStOp, Bool.false_eq_true] at hop
-  rename_i ta ss s'
-  have hnp : ∀ s, s' ≠ .packed16 s := by
-    rintro s rfl
-    simp [hIns, notPacked] at hn
-  rw [hIns] at hf
-  have hsh := st_shape hnp hf rfl
-  exact fires_tcSt_bytes hf rfl (by rw [hsh]; exact hnp) v hv
+    v.bytes = 4 :=
+  tcSt_value_bytes_of_scan hX notPackedCode hs hv
 
 /-- An MMA cell of kind `f16` with bf16 inputs and an f32 accumulator is evaluated by the ideal
 real rule (`idealArith`, the first assumption), whose results are f32 words. -/

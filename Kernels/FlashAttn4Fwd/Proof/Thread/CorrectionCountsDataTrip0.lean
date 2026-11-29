@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionCountsDataChunk
 
-@[expose] public section
+public section
 
 /-! # `Counts`: the data of a trip, stage 0
 
@@ -16,7 +16,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 
-set_option maxHeartbeats 8000000 in
 theorem pre_rsChunk0 {L : Launch} {g : Nat} {d d' : D} {e : Event}
     (hn : next L g d e = some (some d')) {st : Fin 2} (hst : st = 0) {j : Fin 8}
     (h : rsChunk d' st j) :
@@ -30,7 +29,6 @@ theorem pre_rsChunk0 {L : Launch} {g : Nat} {d d' : D} {e : Event}
   all_goals (try (simp at h; done))
   all_goals simp_all
 
-set_option maxHeartbeats 8000000 in
 theorem pre_rsSite0 {L : Launch} {g : Nat} {d d' : D} {e : Event}
     (hn : next L g d e = some (some d')) {st : Fin 2} (hst : st = 0) (h : rsSite d' st) :
     ((d.site = .ldA st ∧ ∃ ac bs, e.kind = .rd ac bs ∧ rebuild 3 bs = .ok d'.aw) ∨

@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Progress.NextFire
+import Kernels.FlashAttn4Fwd.Proof.Progress.NextFire
 public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWarp
 
-@[expose] public section
+public section
 
 /-! # Progress at a warp collective
 

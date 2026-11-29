@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStore
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStoreCross
 public import Kernels.FlashAttn4Fwd.Proof.Thread.InitFacts
 
-@[expose] public section
+public section
 
 /-! # The store and idle warps' parts of the warp-level premises
 

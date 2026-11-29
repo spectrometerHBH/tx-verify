@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Steps.Butterfly
 import Kernels.InklingRelDecode.Flow.Code
 import Lemmas.Flow.Step.DataLoadU
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof
 

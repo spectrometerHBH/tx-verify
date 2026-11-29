@@ -6,6 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 public import Kernels.InklingRelDecode.Proof.Common.BarCount0
 public import Lemmas.Kernel.UbLast
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 @[expose] public section
 

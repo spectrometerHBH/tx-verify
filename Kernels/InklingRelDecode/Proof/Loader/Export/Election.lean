@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Lemmas.Flow.ElectLead
-import Kernels.InklingRelDecode.Proof.Common.History
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
 import Kernels.InklingRelDecode.Proof.Loader.Facts.Election
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader.Export
@@ -22,14 +22,7 @@ public theorem elected {Q L m X g k e} (hp : Pre Q L m)
     (pc : e.pc ∈ [2389,2391,2394,2396,2404,2406,2410,2412]) :
     Elected ((X.tr g).take k) (laneOf L g) := by
   have range : ∀ pc ∈ sites, 2344 < pc ∧ pc < 2422 := by decide
-  obtain ⟨w,x,r,d,n,hs,hd⟩ := loader_state hp hX hf he hu (range _ pc).1 (range _ pc).2
-  let I := fun (s : D) (nm : Cls → Nat) => s.site.won = true → 0 < nm (.winner (laneOf L g))
-  have hh := loader_history hp hX hf (Frame.lt_of_get hX he) I
-    (fun _ => fun h => by cases h) (fun s n e s' _ h hn hw => by
-      rcases predecessor_won hn hw with hold | ⟨mask,inst,hwin⟩
-      · exact Nat.lt_of_lt_of_le (h hold) (Nat.le_add_right ..)
-      · simp only [Code.bump,cls,hwin,beq_self_eq_true,↓reduceIte]
-        omega) (Frame.noUbBefore_of_get hX he) hs
-  exact elected_of_count hs (hh (won_site _ (hd ▸ pc)))
+  exact Common.RoleView.loader_elected_view hp hX hf he hu (range _ pc).1 (range _ pc).2
+    (fun s h => won_site s (h ▸ pc)) predecessor_won
 
 end PTX.Kernels.InklingRelDecode.Proof.Loader.Export

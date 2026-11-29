@@ -18,8 +18,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
 /-- Chunk `c0 + 2^k` of the swizzled row from chunk `c0` (bit `k` clear): `16 · 2^k` up when

@@ -7,7 +7,7 @@ import Kernels.InklingRelDecode.Proof.Mma.Export.Election
 public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.InitFirst
 public import Lemmas.Protocol.UnitNotify
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
-import Kernels.InklingRelDecode.Proof.Lib.Elect
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV

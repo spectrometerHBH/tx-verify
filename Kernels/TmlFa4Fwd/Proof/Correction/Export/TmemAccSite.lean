@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Correction.Shape
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.NoLdSt
 
-@[expose] public section
+public section
 
 /-! # The sites of the correction stores: a correction store is fired at a rescale store -/
 
@@ -19,7 +19,6 @@ set_option linter.unreachableTactic false
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
-set_option maxHeartbeats 8000000 in
 theorem corr_st_site {d : Correction.D} {pc a : Nat} {vals : List Value} {sh : TcShape}
     (hev : Correction.Ev p L g d ⟨pc, .tc (.st a vals sh)⟩) : ∃ st c, d.site = .rst st c := by
   obtain ⟨s, v, kk⟩ := d

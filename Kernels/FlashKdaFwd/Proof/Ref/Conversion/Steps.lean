@@ -2,6 +2,9 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Arith
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part001
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part002
+import Kernels.FlashKdaFwd.Proof.Thread.RunPtr
 
 @[expose] public section
 
@@ -198,9 +201,6 @@ theorem tail_467_at (hpre : Pre P L mem0) (hg : g < L.threads) (hs : w 2307 = W 
 /-! ### The entry -/
 
 /-- The state at the entry of the phase is at the position `fence`. -/
-theorem entry_at {d : D} (h : Entry P g d) : RefAt P g .fence d :=
-  ⟨h.site, Keep.of_exit h, trivial⟩
-
 theorem st_fence (hpre : Pre P L mem0) (hg : g < L.threads)
     (h : RefAt P g .fence ⟨.fenceProxy 0, w, p, x⟩) :
     ∃ d', after_fenceProxy_0 L g ⟨.fenceProxy 0, w, p, x⟩ = some (some d') ∧

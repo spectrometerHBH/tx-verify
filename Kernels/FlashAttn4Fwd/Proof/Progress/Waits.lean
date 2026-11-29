@@ -2,12 +2,12 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Roles
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Base
+import Kernels.FlashAttn4Fwd.Proof.Thread.Roles
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 public import Lemmas.Kernel.Progress.Blocked
 public import Lemmas.Step.CommitOrderExtend
 
-@[expose] public section
+public section
 
 /-! # FA4's ranks and the steps at its waits
 

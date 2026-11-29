@@ -2,13 +2,23 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdCommit
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.QkSource
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.SourceDone
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.LdWait
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdSource
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
+public import Lemmas.Flow.Counted
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemLoad
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdOrder
+import Lemmas.Tcgen05.TcMmaResultLayout
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdCommit
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaResults
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.QkSource
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QkAt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QkPrev
 
-@[expose] public section
+public section
 
 /-! # A score load of warpgroup 0 reads QK MMA 15 of its block
 

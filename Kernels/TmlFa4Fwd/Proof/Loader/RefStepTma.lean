@@ -100,7 +100,6 @@ macro "tma_close" : tactic => `(tactic| (
     | exact ⟨⟨k, A, by tma_ring, counts_other hC hcs.1 hcs.2 rfl⟩, by move_tac⟩
     | exact ⟨⟨k, k, by tma_ring, counts_other hC hcs.1 hcs.2 rfl⟩, by move_tac⟩))
 
-set_option maxHeartbeats 8000000 in
 theorem step_tw (hp : Pre p L m) (t : Fin 7) : StepRef p L g w (.tw t) := by
   intro v kk n e d' k A hJ hC hev hub hn
   have hw14 : w = 14 := hJ.1 rfl
@@ -120,7 +119,6 @@ theorem step_tw (hp : Pre p L m) (t : Fin 7) : StepRef p L g w (.tw t) := by
     exact ⟨⟨k, A, refRing_congr hJ rfl rfl rfl rfl rfl rfl rfl,
       counts_other hC (by simp [cls, hk]) (fun _ => by simp [cls, hk]) rfl⟩, by move_tac⟩
 
-set_option maxHeartbeats 8000000 in
 theorem step_te (t : Fin 7) (i : Fin 3) : StepRef p L g w (.te t i) := by
   intro v kk n e d' k A hJ hC hev hub hn
   have hw14 : w = 14 := hJ.1 rfl
@@ -149,7 +147,6 @@ theorem step_te (t : Fin 7) (i : Fin 3) : StepRef p L g w (.te t i) := by
     all_goals try split_ifs
     all_goals tma_close
 
-set_option maxHeartbeats 8000000 in
 theorem step_ta (hp : Pre p L m) (t : Fin 7) : StepRef p L g w (.ta t) := by
   intro v kk n e d' k A hJ hC hev hub hn
   have hw14 : w = 14 := hJ.1 rfl
@@ -162,7 +159,6 @@ theorem step_ta (hp : Pre p L m) (t : Fin 7) : StepRef p L g w (.ta t) := by
   exact ⟨⟨k, A, refRing_congr hJ rfl rfl rfl rfl rfl rfl rfl,
     counts_other hC (by simp [cls, hev]) (fun _ => by simp [cls, hev]) rfl⟩, by move_tac⟩
 
-set_option maxHeartbeats 8000000 in
 theorem step_tc (t : Fin 7) (c : Fin 2) : StepRef p L g w (.tc t c) := by
   intro v kk n e d' k A hJ hC hev hub hn
   have hw14 : w = 14 := hJ.1 rfl
@@ -199,7 +195,6 @@ theorem dw_loc (hp : Pre p L m) (j : Fin 3) {v : V} {kk : Fin 2} {k A : Nat}
       show addi (add32 (sbW L) (shl (nslot (nslot v.slot)) 3)) 56 = _
       rw [show nslot (nslot v.slot) = _ from (slotIs_roundV hS).1])).trans (smLoc_empty hp (A + 2))
 
-set_option maxHeartbeats 8000000 in
 theorem step_dw (hp : Pre p L m) (hw : w = 14 ∨ w = 15) (j : Fin 3) :
     StepRef p L g w (.dw j) := by
   intro v kk n e d' k A hJ hC hev hub hn
@@ -227,7 +222,6 @@ theorem step_dw (hp : Pre p L m) (hw : w = 14 ∨ w = 15) (j : Fin 3) :
       | (simp [Site.isTma] at h; done)
       | exact w14_of hw (by simpa using ‹¬not14 w = true›)
 
-set_option maxHeartbeats 8000000 in
 theorem step_dq (hp : Pre p L m) : StepRef p L g w .dq := by
   intro v kk n e d' k A hJ hC hev hub hn
   have hw14 : w = 14 := hJ.1 rfl
@@ -248,7 +242,6 @@ theorem step_dq (hp : Pre p L m) : StepRef p L g w .dq := by
     exact ⟨⟨k, A, ⟨fun _ => rfl, hJ.2⟩,
       counts_other hC (by simp [cls, hk]) (fun _ => by simp [cls, hk]) rfl⟩, by move_tac⟩
 
-set_option maxHeartbeats 8000000 in
 theorem step_de : StepRef p L g w .de := by
   intro v kk n e d' k A hJ hC hev hub hn
   have hw14 : w = 14 := hJ.1 rfl
@@ -270,7 +263,6 @@ theorem step_de : StepRef p L g w .de := by
     exact ⟨⟨k, A, ⟨fun h => by simp [Site.isTma] at h, hJ.2⟩,
       counts_quiet hC (cls_lost hk hl) rfl⟩, by move_tac⟩
 
-set_option maxHeartbeats 8000000 in
 theorem step_da (hp : Pre p L m) : StepRef p L g w .da := by
   intro v kk n e d' k A hJ hC hev hub hn
   have hw14 : w = 14 := hJ.1 rfl

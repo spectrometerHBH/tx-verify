@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Spec
 public import Lemmas.Tcgen05.MemFloat
 
-@[expose] public section
+public section
 
 /-! # Reading the postcondition as numbers
 

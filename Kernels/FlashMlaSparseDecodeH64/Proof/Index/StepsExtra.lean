@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.WalkVal
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Kernels.FlashMlaSparseDecodeH64.Gen.StepIndex
 
-@[expose] public section
+public section
 
 /-! # The index warp's obligations in its extra loop and at its end
 

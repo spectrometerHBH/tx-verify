@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.GenRulesC
 public import Lemmas.Flow.TypedPackF
 
-@[expose] public section
+public section
 
 /-! # `cvt.rn.bf16x2.f32` on operands that read as extended reals
 

@@ -3,7 +3,9 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.KvCopies
-public import Kernels.InklingRelDecode.Proof.Protocol.Shared.BaseOrder
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
+public import Kernels.InklingRelDecode.Proof.Protocol.Shared.PairRead
+import Kernels.InklingRelDecode.Proof.Protocol.Shared.BaseOrder
 import Kernels.InklingRelDecode.Proof.Protocol.KV.CommitBudget
 import Kernels.InklingRelDecode.Proof.Protocol.KV.ReadUse
 import Kernels.InklingRelDecode.Proof.Mma.Export.Operands
@@ -13,7 +15,7 @@ import Lemmas.Tcgen05.MmaBytePair
 import Lemmas.Tcgen05.MmaOperandObservations
 import Lemmas.Protocol.SingleTmaRing.RingFacts
 
-@[expose] public section
+public section
 
 /-! # The operand bytes an MMA reads from a ring slot
 

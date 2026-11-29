@@ -1,9 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.PrologueDispatch
+public import Kernels.Fp16Gemm8192.Proof.Thread.Prologue
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueDispatch
 
-@[expose] public section
+public section
 
 /-! # The operations of the prologue's instructions
 

@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.NcApart
 
-@[expose] public section
+public section
 
 /-! # The bytes of a launch-word read are allocated inputs
 

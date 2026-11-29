@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Init
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InitOne
 import Lemmas.Flow.NthEv
 
-@[expose] public section
+public section
 
 /-! # The objects' bytes, the copies' groups and masks
 

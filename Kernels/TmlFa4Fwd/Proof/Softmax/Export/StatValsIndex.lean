@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Row
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Lag
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax
 open PTX.Flow
 

@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 public import Lemmas.Flow.Arith32WordW
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's mbarrier words as the named objects
 

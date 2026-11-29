@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.Tmem.PeerBar
 import Lemmas.Kernel.Frame
 import Lemmas.Kernel.Safety.TableU
 
-@[expose] public section
+public section
 
 /-! # An MMA of the lane is done before a probability store of the round whose score it precedes
 

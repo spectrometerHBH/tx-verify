@@ -2,9 +2,9 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsMma
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.MmaRing
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 
-@[expose] public section
+public section
 
 /-! # Producer lag at the MMA warp's ring polls (`MmaRingPollFacts.arrive`, `copies`)
 

@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Mma.Places
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's K/V ring counts
 

@@ -63,7 +63,6 @@ theorem Mma.ta_afterTiles {d d' : Mma.D} {x : BitVec 64}
   split_ifs at h <;> simp only [Option.some.injEq, reduceCtorEq] at h <;> subst h <;>
     exact ⟨rfl, rfl⟩
 
-set_option maxHeartbeats 8000000 in
 /-- **A step from a state past the read keeps its allocation word.** -/
 theorem Mma.succ_ta {d d' : Mma.D} {e : Event} (hp : Mma.past d.site = true)
     (h : Mma.succ p L g d e = some (some d')) : d'.v.ta = d.v.ta ∧ Mma.past d'.site := by

@@ -1,9 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmaCopy.Proof.Values
+public import Kernels.TmaCopy.Proof.Contracts
+public import Lemmas.Kernel.MbarBulk
+import Kernels.TmaCopy.Proof.Protocol.Events
+import Kernels.TmaCopy.Proof.Protocol.Mbar
+import Kernels.TmaCopy.Proof.Values
 
-@[expose] public section
+public section
 
 /-! # `tma_copy`: the memory accesses
 
@@ -17,8 +21,8 @@ shared access and mbarrier operation is in its issuer's CTA (`intent_local`, `ob
 namespace PTX.Kernels.TmaCopy.Proof
 open PTX PTX.Proof AsyncCopy MBarrier
 noncomputable section
-variable {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0} {X : Execution}
-variable (hpre : Pre L A B x mem0) (ht : ThreadFacts L A B X) (hX : Consistent L kernel [] mem0 X)
+variable {P : SitePcs} {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0} {X : Execution}
+variable (hpre : Pre L A B x mem0) (ht : ThreadFacts P L A B X) (hX : Consistent L kernel [] mem0 X)
 include hpre ht hX
 
 

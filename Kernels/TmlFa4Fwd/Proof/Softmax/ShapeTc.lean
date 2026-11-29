@@ -6,7 +6,7 @@ import Kernels.TmlFa4Fwd.Flow.Code
 import Kernels.TmlFa4Fwd.Proof.Softmax.ShapeTcLd
 import Kernels.TmlFa4Fwd.Proof.Softmax.ShapeTcSt
 
-@[expose] public section
+public section
 
 /-! # Event shapes at Tensor Memory sub-step zero -/
 

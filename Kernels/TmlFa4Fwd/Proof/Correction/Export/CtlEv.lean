@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Control.Shape
 
-@[expose] public section
+public section
 
 /-! # The event shapes of a correction control state -/
 

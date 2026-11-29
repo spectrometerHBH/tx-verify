@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionStepEntryF
 
-@[expose] public section
+public section
 
 /-! # Stage 0's staging addresses (chunks 5 to 7)
 

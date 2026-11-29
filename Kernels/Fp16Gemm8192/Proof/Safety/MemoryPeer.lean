@@ -1,12 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.MemoryAccess
+import Kernels.Fp16Gemm8192.Proof.Safety.MemoryAccess
 public import Kernels.Fp16Gemm8192.Proof.Safety.TmaSource
-public import Kernels.Fp16Gemm8192.Proof.Safety.TcCommit
-public import Kernels.Fp16Gemm8192.Proof.Safety.TensorStore
+import Kernels.Fp16Gemm8192.Proof.Safety.TcCommit
+import Kernels.Fp16Gemm8192.Proof.Safety.TensorStore
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
+import Kernels.Fp16Gemm8192.Proof.Safety.Tensor
 
-@[expose] public section
+public section
 
 /-! # Shared memory lifetimes, from the interface
 

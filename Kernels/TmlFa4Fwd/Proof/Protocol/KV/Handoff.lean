@@ -2,7 +2,8 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Protocol.KV.Bound
-public import Kernels.TmlFa4Fwd.Proof.Protocol.S.Notify
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.S.Notify
 public import Lemmas.Protocol.NoIncUnits
 public import Lemmas.Protocol.UnitNotify
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Count

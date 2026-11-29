@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.OutStep
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.KindsS
 
-@[expose] public section
+public section
 
 /-! # The strict data step of an election
 

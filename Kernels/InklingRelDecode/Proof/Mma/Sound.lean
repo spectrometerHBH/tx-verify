@@ -12,7 +12,7 @@ import Kernels.InklingRelDecode.Proof.Mma.StepsPrepare
 import Kernels.InklingRelDecode.Proof.Mma.Broadcast
 import Kernels.InklingRelDecode.Gen.StepDispatch
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow
 

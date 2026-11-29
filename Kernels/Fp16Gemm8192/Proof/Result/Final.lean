@@ -5,7 +5,7 @@ public import Kernels.Fp16Gemm8192.Proof.Interface
 public import Lemmas.Tcgen05.MemFloat
 public import Lemmas.Kernel.Memory
 
-@[expose] public section
+public section
 
 /-! # The memory after a complete execution
 

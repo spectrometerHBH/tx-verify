@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Common.Frame
 public import Kernels.TmlFa4Fwd.Proof.Startup.Shape
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The startup makes no warp-collective `tcgen05` event -/
 

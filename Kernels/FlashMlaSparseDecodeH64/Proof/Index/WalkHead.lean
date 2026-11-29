@@ -3,12 +3,12 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexWalk
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ParamSteps
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ParamSteps
 public import Lemmas.Flow.DivStep
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Kernels.FlashMlaSparseDecodeH64.Gen.StepIndex
 
-@[expose] public section
+public section
 
 /-! # The index warp's block heads: the divisions by the page size
 

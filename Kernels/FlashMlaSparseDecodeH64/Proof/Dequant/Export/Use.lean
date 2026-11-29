@@ -13,7 +13,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Pred
 import Lemmas.Kernel.UbLast
 import Lemmas.Order.WaitOrderEnables
 
-@[expose] public section
+public section
 
 /-! # The proxy fence before a raw release
 

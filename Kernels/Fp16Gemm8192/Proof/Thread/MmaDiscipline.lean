@@ -1,13 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.Fp16Gemm8192.Proof.Rings
 public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
-public import Kernels.Fp16Gemm8192.Proof.Thread.ClcSites
-public import Kernels.Fp16Gemm8192.Proof.Thread.PrologueOps
+import Kernels.Fp16Gemm8192.Proof.Thread.ClcSites
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueOps
 public import Lemmas.Flow.Polls
 public import Lemmas.Flow.TraceInduction
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaEvents
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaSteps
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaEvents
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaSteps
 
 @[expose] public section
 /-! # The MMA warps' polls: their sites, their events and the parities of their polls

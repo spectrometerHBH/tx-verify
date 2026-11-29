@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Common.Frame
 
-@[expose] public section
+public section
 
 /-! # A fact about a followed lane's state and the number of its earlier events of a class -/
 

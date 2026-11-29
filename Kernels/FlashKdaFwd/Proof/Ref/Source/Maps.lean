@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Source.Address
 
-@[expose] public section
+public section
 
 /-! # The bytes of a load through each tensor map of the kernel
 

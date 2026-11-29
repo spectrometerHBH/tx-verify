@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
+public import Kernels.Fp16Gemm8192.Proof.Thread.Warp
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
 public import Kernels.Fp16Gemm8192.Proof.Interface
 
-@[expose] public section
+public section
 
 /-! # Roles follow the warp index
 

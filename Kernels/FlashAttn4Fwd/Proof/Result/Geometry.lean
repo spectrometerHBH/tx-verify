@@ -7,7 +7,7 @@ public import Lemmas.Arith.MixedRadix
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 
 /-! # The bytes of an output tensor store
 

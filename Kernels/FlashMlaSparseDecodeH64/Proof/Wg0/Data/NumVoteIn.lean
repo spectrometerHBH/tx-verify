@@ -8,7 +8,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Vote
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumChain2
 import Lemmas.Flow.SetpReads
 
-@[expose] public section
+public section
 
 /-! # The predicate the vote takes
 

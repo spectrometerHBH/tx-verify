@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Loop.StepAt
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Epi.StepAt
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's step obligations
 

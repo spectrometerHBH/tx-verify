@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Cnt
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.GatherVocab
 
-@[expose] public section
+public section
 
 /-! # The `rd` class of the TMA role
 

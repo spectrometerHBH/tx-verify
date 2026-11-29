@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Steps
+public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Inv
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.Arith
 public import Kernels.FlashKdaFwd.Proof.Ref.TensorLoad
-public import Kernels.FlashKdaFwd.Proof.Ref.ParamBridge
-public import Kernels.FlashKdaFwd.Flow.Code
+import Kernels.FlashKdaFwd.Proof.Ref.ParamBridge
+import Kernels.FlashKdaFwd.Flow.Code
 
 @[expose] public section
 
@@ -248,6 +249,13 @@ theorem ev_tile (hpre : Pre P L mem0) (hg : g < L.threads) {i : Nat} (hi : i < 7
   exact (tensorLoad_event hpre hg (mapName i hi) hf hrm hdst (by omega) (by omega) hmb (by omega)
     (by omega) hpol (forall₂_and hcs (coords_lt hpre hg ht i hi))
     (hcs.length_eq.trans (coords_len P g tt i hi)) (coords_box P g tt i hi)).1
+
+/-- **One good step from a position**: the event is the closed-form event, the machine has a
+successor state, and that state is a successor of the position. -/
+def Good (P : Params) (L : Launch) (g : Nat) (pos : Pos) (w : Nat → BitVec 64)
+    (p : Nat → Bool) (x : Nat → Value) (e : Event) : Prop :=
+  Ev P L g pos e ∧ ∃ d', Thread.next L g ⟨pos.site, w, p, x⟩ e = some (some d') ∧
+    Succ P g pos (ledEv L (g / L.block) e) d'
 
 end
 

@@ -1,11 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.TcColl
-public import Kernels.Fp16Gemm8192.Proof.Thread.TcSpecs
-public import Kernels.Fp16Gemm8192.Proof.Thread.RankCounts
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.TcColl
+import Kernels.Fp16Gemm8192.Proof.Thread.TcSpecs
+import Kernels.Fp16Gemm8192.Proof.Thread.RankCounts
+public import Lemmas.Kernel.Frame
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoadWords
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.Wait
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaCounts
+import Kernels.Fp16Gemm8192.Proof.Thread.InputIssues
 
-@[expose] public section
+public section
 
 /-! # The writes a Tensor Memory load can read
 

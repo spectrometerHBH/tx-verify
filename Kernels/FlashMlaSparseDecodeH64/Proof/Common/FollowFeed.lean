@@ -4,6 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowHead
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.StartEv
 public import Lemmas.Kernel.Followed
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
 @[expose] public section
 

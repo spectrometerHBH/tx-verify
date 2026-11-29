@@ -3,10 +3,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteOrder
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.QkPv
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.PstDone
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.QkPv
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.PstDone
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.StoreMma
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteStore
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteStore
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.BlockCounts
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.QkStore
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
@@ -18,7 +18,7 @@ import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Kernels.InklingRelDecode.Proof.Common.Export.TcOperand
 import Lemmas.Tcgen05.TcProgramOrder
 
-@[expose] public section
+public section
 
 /-! # A PV MMA's read of the probabilities is ordered with every writer of its cells
 

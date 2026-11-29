@@ -3,7 +3,11 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.UbLoader
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClcCount
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaDiscipline
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaDiscipline
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaCommits
+import Kernels.Fp16Gemm8192.Proof.Thread.PollRead
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaEvents
+import Kernels.Fp16Gemm8192.Proof.Thread.InputOps
 
 @[expose] public section
 
@@ -32,7 +36,6 @@ def QueryResp (d : D) : Prop :=
   (d.site = .clcStatus → ∃ r, d.resp = .clc r) ∧
     (d.site = .clcFirst → ∃ r, d.resp = .clc r ∧ r.firstCta.isSome)
 
-set_option maxHeartbeats 4000000 in
 /-- **No site of the MMA thread has an undefined-behaviour template**, given the response its
 queries hold. -/
 theorem tmpl_ok (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {ins : Instr} (hi : Inv d)

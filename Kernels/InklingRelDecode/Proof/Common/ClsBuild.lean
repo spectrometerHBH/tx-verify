@@ -6,13 +6,14 @@ public import Kernels.InklingRelDecode.Proof.Common.WarpColl
 public import Kernels.InklingRelDecode.Proof.Common.Export.WarpRel
 public import Kernels.InklingRelDecode.Proof.Common.ScriptFacts
 public import Lemmas.Kernel.Progress.WarpCls
-import Kernels.InklingRelDecode.Proof.Lib.ResPcs
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 public import Kernels.InklingRelDecode.Proof.Lib.Block
 import Lemmas.Flow.NotBulk
 import Lemmas.Kernel.FrameU
 import all Kernels.InklingRelDecode.Proof.Common.Time
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # A warp's classification from the facts of its states
 

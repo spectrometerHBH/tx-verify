@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.WorkerLedger
 public import Kernels.InklingRelDecode.Proof.Loader.ElectBalance
 public import Kernels.InklingRelDecode.Proof.Loader.CopyPend
-import Kernels.InklingRelDecode.Proof.Lib.ResPcs
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Flow.OpPcsFast
 import Kernels.InklingRelDecode.Proof.Loader.CopyShape
 import Lemmas.Flow.TensorIssue

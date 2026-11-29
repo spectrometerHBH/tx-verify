@@ -4,10 +4,11 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.PreElect
 public import Kernels.InklingRelDecode.Proof.Common.Time
 import all Kernels.InklingRelDecode.Proof.Common.Time
-import Kernels.InklingRelDecode.Proof.Lib.ResPcs
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Flow.NotBulk
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame PTX.Sched
 

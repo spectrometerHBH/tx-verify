@@ -11,7 +11,7 @@ import Kernels.InklingRelDecode.Proof.Common.Export.WorkerBarPc
 import Kernels.InklingRelDecode.Proof.Common.Export.FinalSync
 import Lemmas.Flow.OrdinalCount
 
-@[expose] public section
+public section
 
 /-! # ERR-ALIGNED, divergence at `barrier{.cta}`
 

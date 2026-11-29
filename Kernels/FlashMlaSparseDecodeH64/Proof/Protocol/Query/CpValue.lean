@@ -2,11 +2,13 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.CpBytes
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.CpOnce
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.CpSource
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.CpBytes
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.ASource
 import Lemmas.Async.ReadReuse
 
-@[expose] public section
+public section
 
 /-! # The words of a done query copy are defined
 

@@ -13,7 +13,7 @@ import Kernels.InklingRelDecode.Proof.Softmax.Export.Mem
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Butterfly
 import Kernels.InklingRelDecode.Proof.Softmax.Export.PollKeep
 
-@[expose] public section
+public section
 
 /-! # A scratch read returns the bytes of one scratch store of its warp and round
 

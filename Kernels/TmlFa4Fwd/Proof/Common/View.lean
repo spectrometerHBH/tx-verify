@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.Common.Open
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Top.JRView
 
-@[expose] public section
+public section
 
 /-! # The thread view: a role's invariant from the thread invariant
 

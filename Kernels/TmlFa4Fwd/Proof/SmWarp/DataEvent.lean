@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Common.DataState
 import Kernels.TmlFa4Fwd.Proof.Common.DataSound
 import Kernels.TmlFa4Fwd.Proof.Softmax.Fragment
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.SmWarp
 open PTX.Flow Softmax
 

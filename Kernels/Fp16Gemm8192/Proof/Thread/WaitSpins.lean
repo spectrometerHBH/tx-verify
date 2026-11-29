@@ -1,14 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
 public import Lemmas.Flow.Bound
 public import Lemmas.Flow.PollFacts
 public import Lemmas.Flow.WaitLoopPcs
 public import Lemmas.Snoc.ObjectAppend
 public import Lemmas.Snoc.SnocObjectOrder
 
-@[expose] public section
+public section
 
 /-! # The kernel's polls spin and its stores do not release
 

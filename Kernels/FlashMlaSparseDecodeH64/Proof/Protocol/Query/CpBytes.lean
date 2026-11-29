@@ -2,8 +2,19 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.CpSource
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.QueryTile
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Objects
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Regions
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.CpSource
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.QueryTile
 public import Lemmas.Tcgen05.MmaSources
 import Lemmas.Tcgen05.TcProgramOrder
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqClass
@@ -12,10 +23,10 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.CpOnce
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QWait
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CopyByte
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ValHelpers
 import Lemmas.Tensor.LoadWrittenZero
 
-@[expose] public section
+public section
 
 /-! # The bytes a query copy reads
 

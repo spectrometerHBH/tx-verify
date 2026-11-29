@@ -4,12 +4,12 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Base
 import Kernels.InklingRelDecode.Flow.Code.Part044
-import Kernels.InklingRelDecode.Proof.Lib.CtlSteps
+import Kernels.InklingRelDecode.Proof.Lib.Havoc
 import Lemmas.Flow.SegJump
 import Lemmas.Flow.Async
 import Lemmas.Flow.IssueNext
 
-@[expose] public section
+public section
 
 /-! # The strict steps of the closing sites: the barriers, the role word and the deallocation -/
 

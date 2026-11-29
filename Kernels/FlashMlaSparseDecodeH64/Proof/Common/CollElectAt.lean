@@ -4,10 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CollPcs
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollElectSt
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollElectMma
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollElectTma
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollElectW0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollElect
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollSite
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollW0
 

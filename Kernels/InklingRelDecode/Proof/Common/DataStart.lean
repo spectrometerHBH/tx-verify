@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.ReferenceInduction
 public import Kernels.InklingRelDecode.Proof.Common.Table
-public import Kernels.InklingRelDecode.Proof.Startup.BarrierLedger
+public import Kernels.InklingRelDecode.Proof.Startup.Shape
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof

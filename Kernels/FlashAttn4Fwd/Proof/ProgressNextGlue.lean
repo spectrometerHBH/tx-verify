@@ -2,17 +2,26 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Progress.Assembly
-public import Kernels.FlashAttn4Fwd.Proof.SafeGlue3
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Tracked
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsOrigin
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaDesc
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsTmemAlloc
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStatic
+import Kernels.FlashAttn4Fwd.Proof.SafeGlue3
+import Kernels.FlashAttn4Fwd.Proof.Thread.Tracked
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsOrigin
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaDesc
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsTmemAlloc
+import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStatic
 public import Lemmas.Flow.TcStBytes
 public import Lemmas.Tmem.Alloc512
 public import Lemmas.Assumption.Facts
+public import Kernels.FlashAttn4Fwd.Proof.Progress.NextFire
+public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Spec
+public import Lemmas.Kernel.Goals
+public import Lemmas.Protocol.RegionOrder
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Older
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressAsync
+public import Lemmas.Order.Order
+public import Kernels.FlashAttn4Fwd.Proof.Safety.Memory
 
-@[expose] public section
+public section
 
 /-! # The facts of the whole execution at a thread's next event
 

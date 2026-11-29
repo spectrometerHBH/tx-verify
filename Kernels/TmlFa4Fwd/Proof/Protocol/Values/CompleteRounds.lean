@@ -1,16 +1,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.LinksAll
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StatLast
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Count
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.TileGeom
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Values.LinksAll
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StatLast
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Lag
-import Kernels.TmlFa4Fwd.Proof.Protocol.Credit.Named
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Credit.Named
 import Kernels.TmlFa4Fwd.Proof.Protocol.P.Rounds
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.RescaleBallot
 import Kernels.TmlFa4Fwd.Proof.Lib.GlobalWrites
 import Lemmas.Kernel.FrameEnd
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Values
 open PTX PTX.Proof PTX.Flow
 

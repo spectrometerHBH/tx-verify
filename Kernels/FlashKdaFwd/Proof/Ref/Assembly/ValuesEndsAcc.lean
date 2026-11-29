@@ -2,10 +2,16 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.ValuesEndsRef
-public import Kernels.FlashKdaFwd.Proof.Values.Ends.Conversion
+import Kernels.FlashKdaFwd.Proof.Values.Ends.Conversion
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Shfl
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Event
+import Kernels.FlashKdaFwd.Proof.Protocol.ResultGuard
 public import Kernels.FlashKdaFwd.Proof.Protocol.Export
 
-@[expose] public section
+public section
 
 /-!
 # What a compute thread reads from a row of the bfloat16 state copy

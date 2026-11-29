@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxReads
 public import Lemmas.Flow.ReadRunTyMore
 
-@[expose] public section
+public section
 
 /-! # Shapes of the softmax words
 

@@ -28,8 +28,6 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Epilogue (chosen)
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 400000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 set_option hygiene false in

@@ -9,7 +9,7 @@ public import Lemmas.Kernel.Progress.NextEv
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Bar
 
-@[expose] public section
+public section
 
 /-! # Barrier 0 comes first
 

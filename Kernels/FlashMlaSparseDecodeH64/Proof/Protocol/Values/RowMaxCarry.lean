@@ -2,18 +2,21 @@
 -- domain: complete
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxRead
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PeerWord
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
+public import Lemmas.Flow.ScalarOut
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FinLen
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxPeer
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxRead
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MiscB
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.StepPlumb
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Bar
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.BlockList
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.BlockLoad
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Closed
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PmFin
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PmRd
 
-@[expose] public section
+public section
 
 /-! # The two lanes of a pair carry the same maximum
 

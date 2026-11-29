@@ -1,10 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Thread.Along
-public import Lemmas.Flow.RunInv
+public import Kernels.TcGemm.Proof.Interface
+import Kernels.TcGemm.Proof.Thread.Machine
+import Kernels.TcGemm.Proof.Thread.Events
+import Kernels.TcGemm.Proof.Thread.Along
+import Lemmas.Flow.RunInv
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm`: the thread facts
 

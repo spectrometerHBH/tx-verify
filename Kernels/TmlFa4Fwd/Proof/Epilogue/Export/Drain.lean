@@ -11,7 +11,7 @@ import Lemmas.Async.BulkCommitted
 import Lemmas.Flow.NotClc
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output warp's tensor stores are drained before its exits
 

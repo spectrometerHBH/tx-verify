@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.QueryTile
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-@[expose] public section
+public section
 
 /-! # The two lanes of a row pair cover the 512 features
 

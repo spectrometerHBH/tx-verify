@@ -5,18 +5,18 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.StrictH
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.ArrLWin
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StepArrS
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StepKinds
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StepKinds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.WinCond
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StrictDataSites0
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StrictDataSites1
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StrictDataSites2
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StrictDataSteps0
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StrictEpiSites
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StrictDataSites0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StrictDataSites1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StrictDataSites2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StrictDataSteps0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StrictEpiSites
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.StepAt
 public import Lemmas.Flow.DataStepE
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part003
 
-@[expose] public section
+public section
 
 /-! # The strict step of warpgroup 0's data machine at every state
 

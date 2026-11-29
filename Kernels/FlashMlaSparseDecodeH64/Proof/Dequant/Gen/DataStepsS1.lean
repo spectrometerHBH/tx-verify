@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.StrictKinds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataSegs1a
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataSegs1b
 
-@[expose] public section
+public section
 
 /-! # The strict step at every data site of row 1 (one instance of a kind per site) -/
 

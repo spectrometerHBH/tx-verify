@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Cnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.ShapeSetup
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.ShapeRows
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's events by state
 

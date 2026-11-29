@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's tensor-core events
 

@@ -3,12 +3,12 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Gather
 public import Lemmas.Tensor.LoadBox
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.KvMapAt
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ValHelpers
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Objs
 import Lemmas.Flow.Step.SiteShape
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's gathers land in the raw tile
 

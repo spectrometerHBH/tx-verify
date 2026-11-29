@@ -3,13 +3,13 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.EvKind
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Desc
 import Lemmas.Protocol.CountNth
 
-@[expose] public section
+public section
 
 /-! # An accumulating MMA of the lane has an earlier MMA of the lane with its D column
 
@@ -23,7 +23,7 @@ is the block counter's). Its accumulator's previous MMA is the lane's MMA one sl
 two MMA issues back (PV), found by the count (`mma_prev`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof PTX.Flow MbarRow RoleView
 
 noncomputable section
 

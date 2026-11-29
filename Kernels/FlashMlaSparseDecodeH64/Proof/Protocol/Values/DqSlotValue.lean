@@ -9,20 +9,22 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Dequant
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Regions
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Numeric.Dequant
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Raw.Observe
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.DqValid
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.CoordWords
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IdxStore
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.TmaCoord
+public import Lemmas.Kit.IntBytes
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.DqValid
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.GatherBytes
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.GatherSlotProof
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.GatherSlotProof
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Region
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.LoadLoc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Loads
-import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.ScaleBytes
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Grid
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RawBytes
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Gather
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.GatherBlkUse
-import Lemmas.Kit.IntBytes
 
-@[expose] public section
+public section
 
 /-! # The value a chunk store dequantizes
 

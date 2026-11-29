@@ -10,13 +10,14 @@ import Kernels.InklingRelDecode.Proof.Common.EpilogueEvent
 import Kernels.InklingRelDecode.Proof.Common.LaunchRounds
 import Kernels.InklingRelDecode.Proof.Epilogue.Export.WaitValue
 import Kernels.InklingRelDecode.Proof.Lib.WinEvent
-import Kernels.InklingRelDecode.Proof.Lib.LanePre
+import Kernels.InklingRelDecode.Proof.Lib.LaneField
 import Kernels.InklingRelDecode.Proof.Lib.WinLane
 public import Kernels.InklingRelDecode.Proof.Lib.Rounds
 import Kernels.InklingRelDecode.Flow.Code.Part040
 import Lemmas.Kernel.PostEvent
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The state after the epilogue's wait
 

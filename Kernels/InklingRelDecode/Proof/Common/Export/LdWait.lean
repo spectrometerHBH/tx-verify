@@ -12,8 +12,9 @@ import all Kernels.InklingRelDecode.Proof.Common.Follow
 import Lemmas.Flow.NotTcData
 import Lemmas.Flow.TcStAddr
 import Lemmas.Flow.GlueStep
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # A load or a store is followed by its wait
 

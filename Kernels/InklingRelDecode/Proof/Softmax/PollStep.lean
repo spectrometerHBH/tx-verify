@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Spec
 public import Lemmas.Flow.PollRounds
 
-@[expose] public section
+public section
 
 /-! # The round of the score poll along one event
 

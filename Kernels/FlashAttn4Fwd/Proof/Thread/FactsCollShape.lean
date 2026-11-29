@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCollShapePc
 
-@[expose] public section
+public section
 
 /-! # `WarpCollFacts.shape`
 

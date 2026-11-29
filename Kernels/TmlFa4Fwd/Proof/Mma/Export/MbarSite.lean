@@ -45,7 +45,6 @@ inductive MmaUse (L : Launch) (g : Nat) (d : Mma.D) (e : Event) (l : Loc) : Prop
   | commit (c : Fin 12) (s : TcCommit.Spec) (hs : d.site = .cm c) (hk : e.kind = .tc (.commit s))
       (hb : s.mbar = smLoc L g (Mma.cmOp L d.v c).1 (Mma.cmOp L d.v c).2)
 
-set_option maxHeartbeats 4000000 in
 /-- **Every use of an object by the MMA warp.** -/
 theorem mma_use {d : Mma.D} {e : Event} {l : Loc} (hev : Mma.Ev p L g d e) (hm : MbarOf e l) :
     MmaUse L g d e l := by
@@ -81,7 +80,6 @@ theorem pollO_cases' (r : Nat) (s : Mma.Site) :
   case mw b ld => split <;> simp
   all_goals simp
 
-set_option maxHeartbeats 8000000 in
 /-- An MMA lane's election is at an election site of the pipeline. -/
 theorem mma_elect_site {d : Mma.D} {e : Event} {mask inst ld : Nat} (hev : Mma.Ev p L g d e)
     (hk : e.kind = .elect mask inst ld) :
@@ -100,7 +98,6 @@ theorem mma_elect_site {d : Mma.D} {e : Event} {mask inst ld : Nat} (hev : Mma.E
   all_goals shape_destruct hev
   all_goals (simp only [reduceCtorEq] at *)
 
-set_option maxHeartbeats 8000000 in
 /-- An MMA lane's commit is at a commit site of the pipeline, on the site's barrier. -/
 theorem mma_commit_site {d : Mma.D} {e : Event} {s : TcCommit.Spec} (hev : Mma.Ev p L g d e)
     (hk : e.kind = .tc (.commit s)) :

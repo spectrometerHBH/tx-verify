@@ -6,7 +6,7 @@ import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Lemmas.Flow.Step.TcCpWs
 import Lemmas.Flow.CommitSelf
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's events by state: the block loop, the CTA barrier and the exit
 

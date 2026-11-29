@@ -5,9 +5,9 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarInit
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Startup
 public import Lemmas.Kernel.Safety.Classes
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Startup
 
-@[expose] public section
+public section
 
 /-! # The startup's mbarrier and barrier-0 rows
 
@@ -23,7 +23,7 @@ Over the events of a launched thread before which it passed no barrier-0 event (
 and every other startup event is neither (`kind_cases`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.Flow RoleView
 
 noncomputable section
 
@@ -132,7 +132,7 @@ theorem mbarRow_startup (hp : Pre P L m) (hX : Consistent L kernel Assumptions.a
     simp only at hk
     subst hk
     simp [Frame.MbarOf] at hm
-  obtain ⟨d, hR, hW, hev, hx, -⟩ := startup_at hp hX hFw he hub hpc
+  obtain ⟨d, _, hR, hW, hev, hx, -⟩ := startup_at hp hX hFw he hub hpc
   rcases kind_cases hev hR hx with ⟨n, hk, hn, hs⟩ | ⟨hk, -⟩ | ⟨-, -, h3⟩
   · simp only [Startup.RefW, hs] at hW
     obtain ⟨-, -, -, hw0⟩ := hW

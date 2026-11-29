@@ -2,14 +2,14 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.ARead
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.ARead
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.QkStore
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.PvStore
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.PvStore
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.MmaCells
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.AccessInfo
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 
-@[expose] public section
+public section
 
 /-! # Tensor Memory reads are ordered with the writes of their cells
 

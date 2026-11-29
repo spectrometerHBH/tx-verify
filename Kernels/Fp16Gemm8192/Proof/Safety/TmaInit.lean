@@ -3,8 +3,9 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Safety.TmaSource
 public import Lemmas.Protocol.BarTable
+import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
 
-@[expose] public section
+public section
 
 /-! # The initialization of every mbarrier object
 

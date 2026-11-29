@@ -1,24 +1,31 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Progress.Assembly
-public import Kernels.Fp16Gemm8192.Proof.MmaFullFacts
-public import Kernels.Fp16Gemm8192.Proof.AsyncFacts
-public import Kernels.Fp16Gemm8192.Proof.ConsAccBlocked
-public import Kernels.Fp16Gemm8192.Proof.ClcBlockedFacts
-public import Kernels.Fp16Gemm8192.Proof.AckBlockedFacts
-public import Kernels.Fp16Gemm8192.Proof.Region.Accessors
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Blocker
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Commits
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.AccWitness
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Values
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaExact
-public import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
-public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Sources
-public import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.Order
-public import Kernels.Fp16Gemm8192.Proof.GuardFacts
+public import Kernels.Fp16Gemm8192.Spec
+public import Kernels.Fp16Gemm8192.Assumptions
+public import Lemmas.Kernel.Goals
+import Lemmas.Kernel.Correct
+import Kernels.Fp16Gemm8192.Proof.Progress.Assembly
+import Kernels.Fp16Gemm8192.Proof.MmaFullFacts
+import Kernels.Fp16Gemm8192.Proof.AsyncFacts
+import Kernels.Fp16Gemm8192.Proof.ConsAccBlocked
+import Kernels.Fp16Gemm8192.Proof.ClcBlockedFacts
+import Kernels.Fp16Gemm8192.Proof.AckBlockedFacts
+import Kernels.Fp16Gemm8192.Proof.Region.Accessors
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Blocker
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Commits
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.AccWitness
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Values
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaExact
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Sources
+import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.Order
+import Kernels.Fp16Gemm8192.Proof.GuardFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
+import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.ClusterAll
 
-@[expose] public section
+public section
 
 /-! # ProgressGoal from the safety goal
 
@@ -38,7 +45,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0}
 /-- **A consumer at its CLC response wait finds its CTA's response barrier initialized.** Its
 last event was fired from a role state: the prologue enters the consumers at their register
 request (`Prologue.next_cons`), not at the response wait. -/
-theorem cons_clc_init (hpre : Pre P L mem0) {Y : Execution}
+private theorem cons_clc_init (hpre : Pre P L mem0) {Y : Execution}
     (hY : Consistent L kernel Prod mem0 Y) {g : Nat} {c : Consumer.D} (hg : g < L.threads)
     (hub : ¬ HasUb Y) (hσ : Frame.stateAt (code L) Y g (Y.tr g).length =
       some (some (.inr (.cons c))))
@@ -68,7 +75,8 @@ theorem cons_clc_init (hpre : Pre P L mem0) {Y : Execution}
 
 /-- **The machine does not stop after a cluster operation, a named barrier arrival or a bulk-group
 wait**: every cluster site, named barrier site and drain site has a successor state. -/
-theorem live_after (hpre : Pre P L mem0) {Y : Execution} (hY : Consistent L kernel Prod mem0 Y)
+private theorem live_after (hpre : Pre P L mem0) {Y : Execution}
+    (hY : Consistent L kernel Prod mem0 Y)
     {g : Nat} (hg : g < L.threads) (hub : ¬ HasUb Y) (hl : 0 < (Y.tr g).length)
     (hk : (∃ pc op, Y.get (g, (Y.tr g).length - 1) = some ⟨pc, .cluster op⟩) ∨
       (∃ pc id cnt, Y.get (g, (Y.tr g).length - 1) = some ⟨pc, .bar id cnt⟩) ∨
@@ -106,7 +114,7 @@ theorem live_after (hpre : Pre P L mem0) {Y : Execution} (hY : Consistent L kern
       simp [code, Consumer.next, hs]
 
 /-- **The proved classes' facts**, from the safety goal. -/
-theorem class_facts (hpre : Pre P L mem0) (hs : SafeGoal kernel Prod L mem0) :
+private theorem class_facts (hpre : Pre P L mem0) (hs : SafeGoal kernel Prod L mem0) :
     Progress.ClassFacts L mem0 := by
   have hub : ∀ Y : Execution, Consistent L kernel Prod mem0 Y → ¬ HasUb Y :=
     fun Y hY => Progress.noUb_of_safe (hs.2 Y hY)

@@ -34,8 +34,6 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Epilogue (r32 i32 addi andi shru scmp mad32 sub
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 40000000
-
 /-- The shared offset of the barrier an arrival site signals. -/
 def arrOff : Site → Nat
   | .arr 0 => 96

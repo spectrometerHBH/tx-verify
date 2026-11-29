@@ -3,18 +3,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Export.WarpRel
-import Kernels.InklingRelDecode.Proof.Common.Roles
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Lib.Block
-import Kernels.InklingRelDecode.Proof.Common.BarPc
-import Kernels.InklingRelDecode.Proof.Common.Where
-import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
-import Kernels.InklingRelDecode.Proof.Common.ClsBuild
-import Kernels.InklingRelDecode.Proof.Common.DataOrdinal
-import Kernels.InklingRelDecode.Proof.Common.LaunchLane
-import all Kernels.InklingRelDecode.Proof.Common.Time
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Epilogue
 
-@[expose] public section
+public section
 
 /-! # What follows a blocking event of the epilogue
 
@@ -45,19 +38,8 @@ public theorem block {Q L m X g k e} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (hf : Follow Q L X)
     (he : X.get (g, k) = some e) (hu : ∀ f, e.kind ≠ .ub f) (nu : NoUbBefore X g k)
     (hr : 2565 ≤ e.pc ∧ e.pc < 2853) (hb : e.pc ∈ Lib.blockPcs) :
-    Lib.BlockFacts (schedule Q L).code (CollAt Q L) X g k e := by
-  obtain ⟨σ, hs, -⟩ := event_table hf hX hp he hu
-  have pc := Frame.event_pcU (fun g hg => thread_sound hp hg) hX he hs hu
-  have inv := (reached_table hf (Frame.lt_of_get hX he) nu hs).1
-  obtain ⟨w, ent, d, n, rfl⟩ := (state_role σ).epilogue (by omega) (by omega) inv
-  have step := Frame.stateAt_succ (C := thread Q L) (X := X) (show (X.tr g)[k]? = some e from he)
-  rw [hs] at step
-  change e.pc = d.site.pc at pc
-  obtain ⟨d', hd', hw⟩ := next_block (ent := epiEntry ent (g % L.block)) (L := L) (g := g) d e
-    (pc ▸ hb)
-  simp only [epiState, thread, Code.roleThread, Code.counted, Code.toMachine, Code.glue, hd',
-    Option.map_some, Option.bind_some] at step
-  exact Lib.BlockFacts.of_step hs (Lib.not_coll hb pc) step
-    (fun h2 => pc ▸ hw (collAt_iff_warp.mp h2))
+    Lib.BlockFacts (schedule Q L).code (CollAt Q L) X g k e :=
+  Common.RoleView.epilogue_block hp hX hf he hu nu hr hb
+    (fun ent d hpc => next_block (ent := ent) d e (hpc ▸ hb))
 
 end PTX.Kernels.InklingRelDecode.Proof.Epilogue.Export

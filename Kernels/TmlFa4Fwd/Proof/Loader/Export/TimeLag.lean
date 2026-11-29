@@ -16,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Export.Parity
 import Kernels.TmlFa4Fwd.Proof.Loader.Export.ArrRing
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A loader lane short of a packet is early
 

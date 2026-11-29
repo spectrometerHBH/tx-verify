@@ -3,11 +3,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpVal6
-public import Kernels.InklingRelDecode.Proof.Lib.EvWord
+public import Kernels.InklingRelDecode.Proof.Lib.SoftWords
 import Kernels.InklingRelDecode.Proof.Softmax.Data.RoundNum
 import Kernels.InklingRelDecode.Proof.Softmax.Data.Constants
 
-@[expose] public section
+public section
 
 /-! # The scale word of the launch is exactly `scale * log2 e` -/
 

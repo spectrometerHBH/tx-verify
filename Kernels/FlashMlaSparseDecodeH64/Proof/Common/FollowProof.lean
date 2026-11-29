@@ -4,12 +4,13 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantWords
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowFeed
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowSub
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Lane
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Lane
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Nc
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.RefNextLoop
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The following theorem of one execution
 

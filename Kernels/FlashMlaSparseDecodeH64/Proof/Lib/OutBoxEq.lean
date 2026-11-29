@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.OutBox
 
-@[expose] public section
+public section
 
 /-! # The source byte of an output slot, as an equation
 

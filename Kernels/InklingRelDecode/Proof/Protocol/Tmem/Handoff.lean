@@ -3,16 +3,16 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.PeerBar
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LastBar
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LastBar
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchRound
 import Lemmas.Kernel.Frame
 public import Lemmas.Kernel.Safety.TableU
 import Lemmas.Flow.NthEv
-import Kernels.InklingRelDecode.Proof.Lib.BarZero
+import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleChain
 import Kernels.InklingRelDecode.Proof.Softmax.Export.ArrivalCredit
 
-@[expose] public section
+public section
 
 /-! # A mandatory rendezvous between two events of data lanes orders them
 

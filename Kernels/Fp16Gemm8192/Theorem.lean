@@ -1,10 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Correct
-public import Lemmas.Kernel.Existence
+public import Kernels.Fp16Gemm8192.Spec
+public import Kernels.Fp16Gemm8192.Assumptions
+import Kernels.Fp16Gemm8192.Proof.Correct
+import Lemmas.Kernel.Existence
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.Fp16Gemm8192
 open PTX

@@ -3,7 +3,7 @@ module
 
 public import Kernels.RmsNorm.Spec
 public import Mathlib.Algebra.BigOperators.Intervals
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 

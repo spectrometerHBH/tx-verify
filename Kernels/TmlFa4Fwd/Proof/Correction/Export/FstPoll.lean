@@ -1,8 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Count
-public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Mem
+public import Kernels.TmlFa4Fwd.Proof.Correction.Export.MemWrite
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.Count
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.Mem
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Counts
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Open
@@ -13,7 +15,7 @@ import Kernels.TmlFa4Fwd.Proof.Startup.Export.Mem
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Lemmas.Protocol.UnitHandoff
 
-@[expose] public section
+public section
 
 /-! # A final O store follows the stage's final O poll
 

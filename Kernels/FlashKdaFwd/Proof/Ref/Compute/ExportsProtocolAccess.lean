@@ -3,6 +3,9 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Compute.Reach
+import Kernels.FlashKdaFwd.Proof.Ref.Compute.Access
+import Kernels.FlashKdaFwd.Proof.Ref.Compute.StepLib
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.Traps
 
 @[expose] public section
 

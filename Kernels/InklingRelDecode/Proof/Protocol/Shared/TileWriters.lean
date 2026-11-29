@@ -2,14 +2,14 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.PairRead
-public import Kernels.InklingRelDecode.Proof.Lib.TensorSites
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Kernels.InklingRelDecode.Proof.Loader.Export.CopyFoot
 import Kernels.InklingRelDecode.Proof.Prologue.Export.CopyFoot
 import Lemmas.Flow.NotTensor
 import Lemmas.Flow.NotBulk
 import Lemmas.Flow.OpPcsFast
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow PTX.Kernels.InklingRelDecode.Proof.Lib
 

@@ -1,12 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderEvents
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderEvents
 public import Lemmas.Flow.Polls
 public import Lemmas.Order.CausalThreadCount
 public import Lemmas.Flow.TraceInduction
 public import Lemmas.Flow.NotArrive
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 
 @[expose] public section
 
@@ -119,7 +124,6 @@ theorem notArrive_fires {L : Launch} {g : Nat} {t : TState} (s : Site) (hs : s.a
     ∀ (l : Loc) (tx c : Nat) (rel : Bool) (sc : MbarScope), e.kind ≠ .arrive l tx c rel sc :=
   fires_notArrive (eventTmpl_notArrive (arriveOp_ne (code_arriveOp s hs hc))) hf
 
-set_option maxHeartbeats 4000000 in
 /-- The acknowledgement arrives on the leader CTA's acknowledgement barrier. -/
 theorem ack_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState} {o :
     Option TState}
@@ -153,7 +157,6 @@ theorem ack_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t :
       simp [readBits, pure, Except.pure]) hf
   exact ⟨_, _, rel', sc', he⟩
 
-set_option maxHeartbeats 4000000 in
 /-- At a loader's arrival on slot `s`'s full barrier, the loader's batch is on slot `s`. -/
 theorem arrive_pending {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
     (hg : g < L.threads) {l : D} {e : Event} {t : TState} {ins : Instr} {o : Option TState}

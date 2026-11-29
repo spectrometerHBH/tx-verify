@@ -1,10 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.AckBlocker
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.AckExit
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.AckCount
-public import Kernels.Fp16Gemm8192.Proof.Protocol.Elected
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.AckBlocker
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.AckExit
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.AckCount
+import Kernels.Fp16Gemm8192.Proof.Protocol.Elected
+import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 
 @[expose] public section
 

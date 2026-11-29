@@ -1,19 +1,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Steps
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Table
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.LoopGlueU
 public import Lemmas.Flow.GlueU
 public import Lemmas.Flow.CountedU
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Sound
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Steps
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Steps
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Steps.All
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.StepAt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Steps
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Steps
 
-@[expose] public section
+public section
 
 /-! # The thread machine is sound (UB-tolerant)
 

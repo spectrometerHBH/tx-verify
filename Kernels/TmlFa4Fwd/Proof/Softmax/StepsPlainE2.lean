@@ -25,8 +25,6 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption
 
 noncomputable section
 set_option maxRecDepth 200000
-set_option maxHeartbeats 8000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The control registers live through a plain round's exponent stretch. -/

@@ -7,7 +7,7 @@ public import Lemmas.Flow.Counted
 import Kernels.TmlFa4Fwd.Proof.Mma.Steps
 import Lemmas.Kernel.Counted
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's ledger
 

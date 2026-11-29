@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Protocol.KV.Handoff
 public import Kernels.TmlFa4Fwd.Proof.Protocol.KV.Order
 import Kernels.TmlFa4Fwd.Proof.Lib.SmemCover
 import Kernels.TmlFa4Fwd.Proof.Loader.Export.KvSlot

@@ -72,7 +72,6 @@ theorem ceNext_nw {d : Mma.D} (c : Fin 12) :
   fin_cases c <;> simp only [Mma.ceNext, Mma.enterLoop, Mma.loopEnd, Mma.passStart] <;>
     (repeat' split) <;> rfl
 
-set_option maxHeartbeats 4000000 in
 /-- **A winning site is entered from a winning site or on a won election.** -/
 theorem pred_win {d d' : Mma.D} {e : Event}
     (hn : Mma.succ p L g d e = some (some d')) (hw : winSite d'.site = true) :

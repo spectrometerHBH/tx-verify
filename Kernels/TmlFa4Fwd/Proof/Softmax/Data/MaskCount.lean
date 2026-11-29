@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Lib.OutputMap
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.MaskRow
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.Diagonal
 import Kernels.TmlFa4Fwd.Proof.Lib.BiasRounds
@@ -8,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Values.TileGeom
 import Lemmas.Flow.Arith32WordW
 import Lemmas.Flow.Arith32Interval
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Flow.Arith32
 

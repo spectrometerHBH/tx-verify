@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.PvVals
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdSource
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdSource
 import Kernels.InklingRelDecode.Proof.Protocol.Values.LdsWord
 import Kernels.InklingRelDecode.Proof.Protocol.Values.PvSource
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdOrderO
@@ -19,7 +19,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 import Lemmas.Tcgen05.TcFence
 import Lemmas.Tcgen05.TcMmaRead
 
-@[expose] public section
+public section
 
 /-! # The word an accumulator load returns, from its source
 

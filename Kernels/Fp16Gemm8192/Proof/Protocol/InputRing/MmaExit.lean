@@ -1,11 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.ExitCover
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Layout
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Blocker
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.ExitCover
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Layout
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Blocker
+import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.ClusterAll
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 
-@[expose] public section
+public section
 
 /-! # An MMA completes before a CTA of its pair exits
 

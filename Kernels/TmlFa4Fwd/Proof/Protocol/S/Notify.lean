@@ -1,8 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Obj
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Count
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Obj
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Count
 public import Lemmas.Protocol.UnitNotify
 import Kernels.TmlFa4Fwd.Proof.Protocol.KV.Obj
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InitOne
@@ -11,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Ring
 import Kernels.TmlFa4Fwd.Proof.Protocol.S.Obj
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The S-full barriers are completed by one lane's commits
 

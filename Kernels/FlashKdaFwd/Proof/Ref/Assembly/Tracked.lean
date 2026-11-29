@@ -2,7 +2,14 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Sites
-public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Tracked
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Shfl
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Tracked
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Progress
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Event
 
 @[expose] public section
 
@@ -87,7 +94,7 @@ theorem tracked : Frame.Tracked (code L) X :=
 
 /-- Every shuffle of a launched thread returned a value whose word is the thread's warp
 index. -/
-theorem shflWarp : ∀ g < L.threads, Startup.ShflWarp X g :=
+private theorem shflWarp : ∀ g < L.threads, Startup.ShflWarp X g :=
   Startup.shflWarp hpre hX (later hpre hX)
 
 /-- **An event that is not undefined behaviour fires from a followed state.** -/

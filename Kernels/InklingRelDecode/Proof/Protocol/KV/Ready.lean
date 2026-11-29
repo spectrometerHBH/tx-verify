@@ -11,7 +11,7 @@ import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 import Kernels.InklingRelDecode.Proof.Protocol.KV.LoaderBudget
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX PTX.Flow PTX.MbarRow MbarRow
 

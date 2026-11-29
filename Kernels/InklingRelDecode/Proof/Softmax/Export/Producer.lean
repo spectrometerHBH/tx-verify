@@ -3,11 +3,12 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.Time
-public import Kernels.InklingRelDecode.Proof.Iface.MbarRows.Softmax
+public import Kernels.InklingRelDecode.Proof.Iface.MbarRows
 import Kernels.InklingRelDecode.Proof.Common.DataDeadline
 import Kernels.InklingRelDecode.Proof.Common.LaunchRounds
 import Kernels.InklingRelDecode.Proof.Softmax.Producer
 import Kernels.InklingRelDecode.Proof.Softmax.Shape
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX PTX.Flow PTX.Frame PTX.Sched

@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Base
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 import Kernels.FlashMlaSparseDecodeH64.Gen.StepTma
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's obligations at its waits and arrivals
 

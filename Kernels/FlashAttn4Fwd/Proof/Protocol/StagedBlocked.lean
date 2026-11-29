@@ -1,10 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Output
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.OutputStaging
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsCreditGate
+public import Kernels.FlashAttn4Fwd.Spec
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.OutputHandoff
 public import Lemmas.Protocol.UnitsTrace
 
-@[expose] public section
+public section
 
 /-! # Who blocks a store lane at its staged poll, by trace counts
 

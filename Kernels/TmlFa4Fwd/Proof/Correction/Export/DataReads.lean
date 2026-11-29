@@ -88,7 +88,6 @@ private theorem not_tail_next {d d' : D} {e : Event} (hn : succ p L g d e = some
       · exact .inl h2
       · exact .inr h2
 
-set_option maxHeartbeats 1000000 in
 /-- A step in the final stages keeps the row sums and maxima it does not read. -/
 private theorem tail_keep {d d' : D} {e : Event} (hn : succ p L g d e = some (some d'))
     (ht : tailS d.site = true) (st : Fin 2) :

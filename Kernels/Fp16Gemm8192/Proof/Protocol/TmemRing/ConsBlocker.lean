@@ -1,12 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Bounds
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Records
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Bounds
 public import Lemmas.Protocol.MbarRingBlocker
 public import Lemmas.Protocol.RecordCount
 public import Mathlib.Algebra.BigOperators.Fin
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Joint
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Order
 
-@[expose] public section
+public section
 
 /-! # Who blocks a consumer at its accumulator-full wait
 

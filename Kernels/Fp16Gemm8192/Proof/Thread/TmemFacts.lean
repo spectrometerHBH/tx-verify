@@ -2,12 +2,12 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClusterCount
-public import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
-public import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerExit
-public import Kernels.Fp16Gemm8192.Proof.Thread.ExitSite
+import Kernels.Fp16Gemm8192.Proof.Thread.ExitSite
 
-@[expose] public section
+public section
 
 /-! # A thread's paired Tensor Memory operations in an execution
 
@@ -79,7 +79,6 @@ theorem dealloc_cols {d : Consumer.D} {t : TState} (h : Holds t.regs (Consumer.f
 theorem toNat_512 : (truncBits 32 (BitVec.ofNat 64 512)).toNat = 512 := by
   simp [truncBits]
 
-set_option maxHeartbeats 8000000 in
 /-- **A paired Tensor Memory operation** is made by warp 0, in group two; it is the thread's
 `n`-th, at the `n`-th operation's site and of its shape, and the state after it is the `n`-th
 operation's successor. -/

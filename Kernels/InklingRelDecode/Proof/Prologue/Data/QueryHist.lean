@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.QueryAll
-public import Kernels.InklingRelDecode.Proof.Lib.QueryCoord
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 
 @[expose] public section
 

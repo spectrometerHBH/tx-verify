@@ -8,7 +8,8 @@ public import Core.Data.Value
 public import Core.Source.Instr
 public import Kernels.TmlFa4Fwd.Assumptions
 public import Kernels.TmlFa4Fwd.Proof.Common.Roles
-public import Kernels.TmlFa4Fwd.Proof.Correction.Machine
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Machine
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
 public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.Flow.FmaRun
@@ -22,7 +23,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.Tmem
 
-@[expose] public section
+public section
 
 /-! # A correction lane's load is followed at once by its `wait::ld`
 
@@ -43,7 +44,6 @@ set_option linter.unreachableTactic false
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
-set_option maxHeartbeats 8000000 in
 /-- **The event after a correction lane's load is a `wait::ld`.** -/
 theorem corr_ld_wait (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) {f pc a : Nat}

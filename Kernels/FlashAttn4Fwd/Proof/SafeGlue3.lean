@@ -7,12 +7,16 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.RingOrdered
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.SmemElementsLoad
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.FloatsLoad
 public import Kernels.FlashAttn4Fwd.Proof.Safety.Memory
-public import Kernels.FlashAttn4Fwd.Proof.Safety.TcLoads
+public import Kernels.FlashAttn4Fwd.Proof.Safety.TcMmaInstr
 public import Kernels.FlashAttn4Fwd.Proof.Result.Final
 public import Kernels.FlashAttn4Fwd.Proof.ResultFacts
 public import Lemmas.Tensor.BoxRead
+import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotBox
+import Kernels.FlashAttn4Fwd.Proof.Result.Geometry
+import Kernels.FlashAttn4Fwd.Proof.Result.Writes
+import Lemmas.TensorStore.StoreWrite
 
-@[expose] public section
+public section
 
 /-! # The memory regions' and the loads' protocol inputs
 

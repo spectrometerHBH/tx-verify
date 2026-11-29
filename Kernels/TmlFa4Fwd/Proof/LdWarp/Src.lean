@@ -15,7 +15,7 @@ import Kernels.TmlFa4Fwd.Proof.LdWarp.Page
 import Lemmas.Step.WarpShfl
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # What the loader warps' events return, and the never-dropped theorem
 
@@ -47,7 +47,6 @@ theorem lex_lt {j k : Nat} (h : j < k) : Frame.lexOrder (μ X) (g, j) (g, k) := 
   · exact .inl h'
   · exact .inr ⟨h', h⟩
 
-set_option maxHeartbeats 4000000 in
 /-- **What a loader lane's event at a role state returns is what the references say**: the
 launch words at the scheduler's reads, the source lanes' values at its collectives, a word at
 every shuffle, the lane's stores at its local loads, and the launch's page-table words at the
@@ -163,7 +162,6 @@ theorem lexpect (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
   all_goals exact ⟨by simp [LExpect, Site.sched, Site.scan],
     by simp only [Loader.Expect, ret]; exact RetKind.accepts_none _⟩
 
-set_option maxHeartbeats 1000000 in
 /-- **Every event of a lane of loader warp `w` at a state that holds `Ref` makes a good step**
 once no lane of the warp is bad at an earlier collective position. -/
 theorem step (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

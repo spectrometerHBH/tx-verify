@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Flow.Code.Part139
 import Kernels.TmlFa4Fwd.Flow.Code.Part140
 import Kernels.TmlFa4Fwd.Flow.Code.Part141
 
-@[expose] public section
+public section
 
 /-! # The address of every final store of a correction lane, stage 1
 

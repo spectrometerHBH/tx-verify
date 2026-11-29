@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StCount
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexAddr
 
-@[expose] public section
+public section
 
 /-! # The validity byte's stores of a lane are those of its thread index
 

@@ -1,10 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.AccessAddr
-public import Kernels.Fp16Gemm8192.Proof.Thread.PrologueCluster
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+import Kernels.Fp16Gemm8192.Proof.Thread.AccessAddr
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueCluster
+public import Lemmas.Flow.NotClc
+public import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # The writer and the readers of the Tensor Memory base word
 

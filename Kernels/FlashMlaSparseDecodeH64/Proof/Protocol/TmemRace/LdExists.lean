@@ -2,12 +2,29 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdOrder
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.SvCount
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Dealloc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.LdWait
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemLoad
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Score.LagQk
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Objects
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+public import Lemmas.Flow.NotCommit
+public import Lemmas.Flow.Polls
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdOrder
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.SvCount
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Final
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCells
 
-@[expose] public section
+public section
 
 /-! # A Tensor Memory load of warpgroup 0 has a write before it
 

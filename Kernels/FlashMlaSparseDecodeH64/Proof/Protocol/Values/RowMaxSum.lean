@@ -2,7 +2,20 @@
 -- domain: complete
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxCarry
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FinLen
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxPeer
+public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Flow.ScalarOut
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxCarry
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.BlockLoad
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.BlockList
@@ -13,7 +26,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Closed
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.StepPlumb
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Bar
 
-@[expose] public section
+public section
 
 /-! # The row sum the epilogue reads from its partner
 

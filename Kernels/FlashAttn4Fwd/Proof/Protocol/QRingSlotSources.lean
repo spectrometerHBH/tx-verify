@@ -1,12 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotOrder
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotBox
+public import Kernels.FlashAttn4Fwd.Proof.Bars
+public import Kernels.FlashAttn4Fwd.Proof.Interface.MmaBox
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Rings
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlot
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotFacts
+public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Spec
+import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotOrder
+import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotBox
 public import Lemmas.Protocol.PairTmaRing.CopyExists
 public import Lemmas.Order.Order
 
-@[expose] public section
+public section
 
 /-! # The bytes an MMA reads from a ring slot
 

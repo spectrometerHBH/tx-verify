@@ -1,13 +1,21 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Protocol.Mbar
-public import Kernels.TcGemm.Proof.Protocol.Intents
-public import Lemmas.Async.ReadSources
-public import Lemmas.Async.AsyncExecution
-public import Lemmas.Tcgen05.TcCommit
+public import Kernels.TcGemm.Proof.Protocol.Wit
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Protocol.Memory
+import Kernels.TcGemm.Proof.Protocol.Sync
+import Kernels.TcGemm.Proof.Protocol.Address
+import Kernels.TcGemm.Proof.Protocol.Tmem
+import Kernels.TcGemm.Proof.Protocol.Mma
+import Kernels.TcGemm.Proof.Protocol.Objects
+import Kernels.TcGemm.Proof.Protocol.Mbar
+import Kernels.TcGemm.Proof.Protocol.Intents
+import Lemmas.Async.ReadSources
+import Lemmas.Async.AsyncExecution
+import Lemmas.Tcgen05.TcCommit
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm`: the values of the copies, the MMA and the loads
 

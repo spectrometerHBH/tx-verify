@@ -2,8 +2,10 @@
 module
 
 public import Kernels.RmsNorm.Proof.Thread.Cont
+import Kernels.RmsNorm.Proof.Thread.Tmpl
+import Lemmas.Flow.Footprint
 
-@[expose] public section
+public section
 
 /-! # The step of the warp-index shuffle
 

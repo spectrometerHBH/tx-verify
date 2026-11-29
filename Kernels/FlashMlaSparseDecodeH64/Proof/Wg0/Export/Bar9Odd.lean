@@ -13,7 +13,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.BarLoop
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Bar
 
-@[expose] public section
+public section
 
 /-! # The barrier-9 event after an odd number of barrier-9 events
 

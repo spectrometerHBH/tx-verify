@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedBarW
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrStep
 
-@[expose] public section
+public section
 
 /-! # The state after a named-barrier event (`Cross.BarStepUp`)
 

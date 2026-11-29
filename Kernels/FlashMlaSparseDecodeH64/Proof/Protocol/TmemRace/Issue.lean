@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Writers
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaFoot
 public import Lemmas.Tcgen05.TcReadFinishMma
 
-@[expose] public section
+public section
 
 /-! # Every MMA is the MMA lane's, with a valid descriptor
 

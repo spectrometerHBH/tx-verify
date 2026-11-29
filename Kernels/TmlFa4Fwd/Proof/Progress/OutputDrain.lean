@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Progress.Time
 public import Lemmas.Kernel.Progress.Blocked
 import Lemmas.Step.BulkWaitReady
 
-@[expose] public section
+public section
 
 /-! # Progress at the output warp's read waits
 

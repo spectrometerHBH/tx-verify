@@ -6,12 +6,13 @@ public import Kernels.InklingRelDecode.Proof.Common.DataStart
 public import Kernels.InklingRelDecode.Proof.Common.PublicationPrefix
 public import Kernels.InklingRelDecode.Proof.Common.WorkerIdle
 public import Kernels.InklingRelDecode.Proof.Dispatch.Rounds
-public import Kernels.InklingRelDecode.Proof.Lib.WorkerBarSchedule
+public import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Lemmas.Flow.GlueStep
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The pc of a worker lane's rendezvous, by its ordinal
 

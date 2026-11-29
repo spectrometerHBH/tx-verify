@@ -4,8 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Safety.Memory
 public import Kernels.FlashAttn4Fwd.Proof.Safety.Resource
 public import Kernels.FlashAttn4Fwd.Proof.Safety.SyncBar
-public import Kernels.FlashAttn4Fwd.Proof.Safety.TensorStore
-public import Kernels.FlashAttn4Fwd.Proof.Safety.TcLoads
+public import Kernels.FlashAttn4Fwd.Proof.Safety.TcMmaInstr
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.ClusterStart
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemAlloc
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsGen
@@ -24,6 +23,10 @@ public import Lemmas.Kernel.Goals
 public import Lemmas.Flow.NotMatrix
 public import Kernels.FlashAttn4Fwd.Proof.Progress.Async
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStatic
+import Kernels.FlashAttn4Fwd.Proof.Safety.Warp
+import Kernels.FlashAttn4Fwd.Proof.Safety.TcMmaReads
+import Kernels.FlashAttn4Fwd.Proof.Safety.Tma
+import Kernels.FlashAttn4Fwd.Proof.Protocol.FloatsStats
 
 @[expose] public section
 

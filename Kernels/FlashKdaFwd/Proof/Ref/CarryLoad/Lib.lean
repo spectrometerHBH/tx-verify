@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Inv
 public import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Lib
 
-@[expose] public section
+public section
 
 /-! # Tools of the CarryLoad phase
 

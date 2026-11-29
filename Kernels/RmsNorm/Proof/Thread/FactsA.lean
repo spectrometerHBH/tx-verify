@@ -2,8 +2,9 @@
 module
 
 public import Kernels.RmsNorm.Proof.Thread.FactsStep
+import Kernels.RmsNorm.Proof.Thread.FactsInv
 
-@[expose] public section
+public section
 
 /-! # The run invariant along the steps of the warp-index shuffle, the input loads and the
 staging stores -/
@@ -15,7 +16,6 @@ noncomputable section
 
 variable {P : Params} {g : Nat}
 
-set_option maxHeartbeats 4000000 in
 theorem rf_shfl0 {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Option TState}
     (hJ : RunFacts P g d pre) (hs : d.site = .shfl0)
     (hev : Fires d.site.pc (siteTmpl P g d t) e o) (hn : next P g d e = some (some d')) :
@@ -101,7 +101,6 @@ theorem rf_shfl0 {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Opt
       rf_cond [hs]
     case i0 => intro h; cases h
 
-set_option maxHeartbeats 4000000 in
 theorem rf_ldxa {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Option TState}
     (hJ : RunFacts P g d pre) (hs : d.site = .ldxa)
     (hev : Fires d.site.pc (siteTmpl P g d t) e o) (hn : next P g d e = some (some d')) :
@@ -195,7 +194,6 @@ theorem rf_ldxa {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Opti
     exact keep_rs1b hD hl rfl rfl (by rf_cond [hs])
   case i0 => intro h; cases h
 
-set_option maxHeartbeats 4000000 in
 theorem rf_stxa0 {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Option TState}
     (hJ : RunFacts P g d pre) (hs : d.site = .stxa0)
     (hev : Fires d.site.pc (siteTmpl P g d t) e o) (hn : next P g d e = some (some d')) :
@@ -280,7 +278,6 @@ theorem rf_stxa0 {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Opt
       exact keep_rs1b hD hl rfl rfl (by rf_cond [hs])
     case i0 => intro h; cases h
 
-set_option maxHeartbeats 4000000 in
 theorem rf_stxa1 {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Option TState}
     (hJ : RunFacts P g d pre) (hs : d.site = .stxa1)
     (hev : Fires d.site.pc (siteTmpl P g d t) e o) (hn : next P g d e = some (some d')) :
@@ -365,7 +362,6 @@ theorem rf_stxa1 {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Opt
       exact keep_rs1b hD hl rfl rfl (by rf_cond [hs])
     case i0 => intro h; cases h
 
-set_option maxHeartbeats 4000000 in
 theorem rf_ldxb {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Option TState}
     (hJ : RunFacts P g d pre) (hs : d.site = .ldxb)
     (hev : Fires d.site.pc (siteTmpl P g d t) e o) (hn : next P g d e = some (some d')) :
@@ -459,7 +455,6 @@ theorem rf_ldxb {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Opti
     exact keep_rs1b hD hl rfl rfl (by rf_cond [hs])
   case i0 => intro h; cases h
 
-set_option maxHeartbeats 4000000 in
 theorem rf_stxb0 {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Option TState}
     (hJ : RunFacts P g d pre) (hs : d.site = .stxb0)
     (hev : Fires d.site.pc (siteTmpl P g d t) e o) (hn : next P g d e = some (some d')) :
@@ -544,7 +539,6 @@ theorem rf_stxb0 {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Opt
       exact keep_rs1b hD hl rfl rfl (by rf_cond [hs])
     case i0 => intro h; cases h
 
-set_option maxHeartbeats 4000000 in
 theorem rf_stxb1 {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Option TState}
     (hJ : RunFacts P g d pre) (hs : d.site = .stxb1)
     (hev : Fires d.site.pc (siteTmpl P g d t) e o) (hn : next P g d e = some (some d')) :

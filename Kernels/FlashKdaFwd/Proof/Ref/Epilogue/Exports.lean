@@ -1,11 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Trace
-public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Final
+public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Shapes
+public import Kernels.FlashKdaFwd.Proof.Ref.Chain
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Final
 public import Kernels.FlashKdaFwd.Proof.Protocol.Layout
 public import Lemmas.Async.BulkCommitted
-public import Lemmas.Step.ExitLast
+import Lemmas.Step.ExitLast
 public import Lemmas.Kernel.Progress.Warp
 
 @[expose] public section

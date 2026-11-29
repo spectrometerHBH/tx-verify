@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Common.Open
+import Kernels.TmlFa4Fwd.Proof.Common.Open
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 import Kernels.TmlFa4Fwd.Proof.LdWarp.AddrRecv
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.Local
@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpOk
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.Mem
 import Lemmas.Flow.WordBound
 
-@[expose] public section
+public section
 
 /-! # The sources of the loader's row copies
 

@@ -1,8 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Protocol.KV.CopyOrder
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Staging.Final
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Facts
+import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.StoreReady
+public import Kernels.TmlFa4Fwd.Proof.Epilogue.Shape
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.KV.CopyOrder
+import Kernels.TmlFa4Fwd.Proof.Protocol.Staging.Final
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.Fence
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.FstPoll
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.MemStore
@@ -22,7 +27,7 @@ import Lemmas.Order.OrderWaits
 import Lemmas.Protocol.PairTmaRing.Order
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The staging writes before the tensor stores' reads
 

@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Base
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Gen.StepEarly
 
-@[expose] public section
+public section
 
 /-! # The slot waits
 
@@ -20,7 +20,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 40000000
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 

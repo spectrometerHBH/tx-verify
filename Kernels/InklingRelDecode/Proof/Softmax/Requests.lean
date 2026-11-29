@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Control.Machine
-public import Kernels.InklingRelDecode.Proof.Lib.RequestSites
+public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax

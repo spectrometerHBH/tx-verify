@@ -61,7 +61,6 @@ variable (hpre : Pre P L mem0) (hX : Consistent L kernel asms mem0 X)
   (ht : Frame.Tracked (code L) X)
 include hpre hX ht
 
-set_option maxHeartbeats 1000000 in
 /-- **`SoftValues.pStore`.** -/
 theorem SoftValues_pStore {h : Nat} {S : Nat → Nat → ℝ} (hw : warpOf L h < 8)
     (hS : SoftLoads L X h S) :
@@ -168,7 +167,6 @@ theorem soft_store_gen {g i pc : Nat} {a : Acc} {ws : List Byte} (hw : warpOf L 
   · exact .inl ⟨by have := hi.trip (by rw [h]; rfl); omega, h, hw'⟩
   · exact .inr ⟨by have := hi.last (.inl h); omega, h, hw'⟩
 
-set_option maxHeartbeats 1000000 in
 /-- **`SoftValues.alphaStore`.** -/
 theorem SoftValues_alphaStore {h : Nat} {S : Nat → Nat → ℝ} (hw : warpOf L h < 8)
     (hS : SoftLoads L X h S) {i pc j t : Nat} {a : Acc} {ws : List Byte}

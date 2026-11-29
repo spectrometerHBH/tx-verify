@@ -2,10 +2,11 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReadyBlocked
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Base
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 public import Lemmas.Order.ElectOrdinal
+import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReach
 
-@[expose] public section
+public section
 
 /-! # Who blocks the MMA warp at a second P-ready poll
 

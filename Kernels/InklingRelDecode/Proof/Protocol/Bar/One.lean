@@ -6,9 +6,9 @@ public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Lemmas.Protocol.NamedBarSources
 public import Lemmas.Protocol.NamedBarMember
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
-import Kernels.InklingRelDecode.Proof.Lib.NoBarArrive
+import Kernels.InklingRelDecode.Proof.Lib.BarSync
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Bar
 open PTX PTX.Flow
 

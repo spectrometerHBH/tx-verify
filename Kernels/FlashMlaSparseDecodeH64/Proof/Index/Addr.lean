@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Ev
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Regions
 public import Lemmas.Flow.Bits
 
-@[expose] public section
+public section
 
 /-! # The index warp's store address words as workspace offsets
 

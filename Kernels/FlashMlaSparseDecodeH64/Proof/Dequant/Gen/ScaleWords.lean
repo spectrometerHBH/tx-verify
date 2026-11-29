@@ -10,7 +10,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.Runs14
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.Runs21
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.ScaleVals
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant
 open PTX PTX.Flow PTX.Proof PTX.Kernels.FlashMlaSparseDecodeH64

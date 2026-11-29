@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Ref
 public import Kernels.TmlFa4Fwd.Proof.Loader.Shape
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Where the loader warps' row copies write
 
@@ -97,7 +97,6 @@ theorem cpDst_reg (k : Nat) (i : Fin 16) (c : Fin 2) :
   simp only [cpDst]
   rcases Nat.mod_two_eq_zero_or_one i.val with h | h <;> rw [h] <;> simp
 
-set_option maxHeartbeats 8000000 in
 /-- **A row copy of the loader warps writes at `sb + 68496` or above.** -/
 theorem cp_lo (hp : Pre p L m) {per : Per} {b : Bool} {i : Fin 16} {c : Fin 2} {v : V}
     {kk : Fin 2} {k A : Nat} (hR : RefRing p L g w ⟨.cp per b i c, v, kk⟩ k A) :

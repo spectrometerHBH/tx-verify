@@ -1,10 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Correct
+public import Kernels.TmlFa4Fwd.Assumptions
+public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.Kernel.Existence
+import Kernels.TmlFa4Fwd.Proof.Correct
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd
 open PTX

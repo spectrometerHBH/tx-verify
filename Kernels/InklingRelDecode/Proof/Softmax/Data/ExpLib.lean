@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.NumExp
 public import Kernels.InklingRelDecode.Proof.Softmax.GenRulesE
 import Lemmas.Flow.W0Reads
 
-@[expose] public section
+public section
 
 /-! # Words that read as numbers: the selection, the sums and the pack of the exponents
 

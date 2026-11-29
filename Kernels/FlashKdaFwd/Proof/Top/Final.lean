@@ -2,9 +2,13 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Top.Layers
-public import Kernels.FlashKdaFwd.Proof.Top.Reads
-public import Kernels.FlashKdaFwd.Proof.Protocol.ResultGuard
-public import Kernels.FlashKdaFwd.Proof.Schedule.Assembly
+public import Kernels.FlashKdaFwd.Proof.Schedule.Contract
+public import Kernels.FlashKdaFwd.Proof.Protocol.StoreCover
+public import Kernels.FlashKdaFwd.Proof.Protocol.ResultGlue
+import Kernels.FlashKdaFwd.Proof.Top.Reads
+import Kernels.FlashKdaFwd.Proof.Protocol.ResultGuard
+import Kernels.FlashKdaFwd.Proof.Schedule.Assembly
+import Kernels.FlashKdaFwd.Proof.Schedule.Instance
 
 @[expose] public section
 

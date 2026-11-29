@@ -2,7 +2,8 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Progress.Clock
-public import Kernels.TmlFa4Fwd.Proof.Epilogue.Glue
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Epilogue.Glue
 
 @[expose] public section
 

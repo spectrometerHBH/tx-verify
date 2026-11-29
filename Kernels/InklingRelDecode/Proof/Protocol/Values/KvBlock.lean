@@ -8,11 +8,11 @@ import Kernels.InklingRelDecode.Proof.Loader.Export.CopyOrigin
 import Kernels.InklingRelDecode.Proof.Loader.Export.CopyCount
 import Kernels.InklingRelDecode.Proof.Loader.Export.CopyDest
 import Kernels.InklingRelDecode.Proof.Prologue.Export.PreloadSlab
-import Kernels.InklingRelDecode.Proof.Lib.TensorSites
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Kernels.InklingRelDecode.Proof.Protocol.KV.Ready
 import Kernels.InklingRelDecode.Proof.Protocol.KV.PollCount
 
-@[expose] public section
+public section
 
 /-! # A copy of the ring is the copy of one block, its use is the block over three
 

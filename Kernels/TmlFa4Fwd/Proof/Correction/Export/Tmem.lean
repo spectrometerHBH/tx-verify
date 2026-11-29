@@ -1,16 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.TmemCol
 import Lemmas.Kernel.FrameU
 
-public import Kernels.TmlFa4Fwd.Proof.CorrWarp.Open
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.CorrWarp.Open
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.TmemSite
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.TmemAccSite
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.TmemWait
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The correction warps' Tensor Memory operations, on their traces
 
@@ -58,7 +60,6 @@ theorem role_state (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m 
     · exact ⟨d, n, r, ℓ, hσ, hQ, h⟩
     · rcases hk with ⟨_,_,_,hk⟩ | ⟨_,_,_,hk⟩ <;> rw [hk] at hv <;> cases hv
 
-set_option maxHeartbeats 8000000 in
 /-- **A load is fired at a rescale or a final load**, not at an implicit wait. -/
 theorem ld_site {d : D} {pc a : Nat} {vals : List Value} {sh : TcShape}
     (hev : Ev p L g d ⟨pc, .tc (.ld a vals sh)⟩) :

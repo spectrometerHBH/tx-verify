@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Lib.RowBias
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Select
 import Lemmas.Flow.Arith32WordW
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax
 open PTX.Flow.Arith32
 

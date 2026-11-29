@@ -1,10 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Ordered
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Joint
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Ordered
 public import Lemmas.Step.MmaDrain
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Records
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Items
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Layout
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Pairs
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Production
 
-@[expose] public section
+public section
 
 /-! # The bytes an MMA reads
 

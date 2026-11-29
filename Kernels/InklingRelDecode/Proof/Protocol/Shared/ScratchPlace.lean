@@ -6,14 +6,14 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Shared.KvAccess
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.TensorSource
 public import Kernels.InklingRelDecode.Proof.Iface.Regions
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.Writers
-import Kernels.InklingRelDecode.Proof.Lib.WriteKinds
+import Kernels.InklingRelDecode.Proof.Lib.ReadKinds
 import Kernels.InklingRelDecode.Proof.Lib.RoleWord
 import Kernels.InklingRelDecode.Proof.Prologue.Export.Publish
 import Lemmas.Flow.NotBulk
 import Lemmas.Flow.OpPcsFast
 import Lemmas.Flow.WriteSpace
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow PTX.Proof
 

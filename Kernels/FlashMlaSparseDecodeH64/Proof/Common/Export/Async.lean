@@ -15,7 +15,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Store
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticAsyncRef
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.OutDest
 
-@[expose] public section
+public section
 
 /-! # The asynchronous accesses of shared memory, placed
 

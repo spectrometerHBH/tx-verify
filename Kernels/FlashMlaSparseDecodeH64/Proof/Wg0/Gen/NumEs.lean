@@ -4,14 +4,14 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumEpi
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumP
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumP
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Epi0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Epi1
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Epi2
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Epi3
 public import Lemmas.Flow.Mul2NReads
 
-@[expose] public section
+public section
 
 /-! # The scaled output words against the numbers
 

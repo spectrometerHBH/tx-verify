@@ -1,10 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Order
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.ExitCover
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Order
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.ExitCover
+import Lemmas.Protocol.ClusterTrace
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.Order
+import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.ClusterAll
 
-@[expose] public section
+public section
 
 /-! # The accumulator ring's completion before the release
 

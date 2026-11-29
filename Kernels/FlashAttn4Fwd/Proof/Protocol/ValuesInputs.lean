@@ -4,8 +4,13 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface.MmaUses
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesOperands
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.SmemElementsMma
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Result
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
+public import Kernels.FlashAttn4Fwd.Proof.Interface.TcMmaThread
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotFacts
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.SmemElementsLoad
 
-@[expose] public section
+public section
 
 /-! # The shared operand elements of the MMAs are the tile's inputs
 

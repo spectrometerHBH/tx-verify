@@ -1,10 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOut
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.Wait
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerAcc
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOut
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.Wait
 public import Lemmas.Flow.NotTcData
 public import Lemmas.Flow.OpPcsFast
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutDefs
 
 @[expose] public section
 
@@ -66,7 +70,6 @@ theorem data_site {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TSt
   clear hc hf hd
   site_of_pc d hpc
 
-set_option maxHeartbeats 8000000 in
 theorem tc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} {pre : List Event}
     (hat : (code L g).AtD (.inr (.cons d)) t) (hc : kernel.code[d.site.pc]? = some ins)

@@ -1,18 +1,30 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Safety.TcAccess
+public import Kernels.FlashAttn4Fwd.Proof.Bars
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Cluster
+public import Kernels.FlashAttn4Fwd.Proof.Interface.OAcc
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReady
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.ScoreHandoff
+public import Kernels.FlashAttn4Fwd.Proof.Safety.TcMmaWrites
+public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Spec
+import Kernels.FlashAttn4Fwd.Proof.Safety.TcAccess
 public import Kernels.FlashAttn4Fwd.Proof.Safety.TcCommit
-public import Kernels.FlashAttn4Fwd.Proof.Safety.TcMmaReads
+import Kernels.FlashAttn4Fwd.Proof.Safety.TcMmaReads
 public import Kernels.FlashAttn4Fwd.Proof.Safety.TcMmaInstr
 public import Kernels.FlashAttn4Fwd.Proof.Safety.HasUb
-public import Kernels.FlashAttn4Fwd.Proof.Safety.Warp
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemAlloc
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReadyPublished
+import Kernels.FlashAttn4Fwd.Proof.Safety.Warp
+import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemAlloc
+import Kernels.FlashAttn4Fwd.Proof.Protocol.PReadyPublished
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.OAcc
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.InitFirst
+import Kernels.FlashAttn4Fwd.Proof.Protocol.InitFirst
+public import Lemmas.Kernel.Goals
 
-@[expose] public section
+public section
 
 /-! # The Tensor Core branches' protocol inputs
 

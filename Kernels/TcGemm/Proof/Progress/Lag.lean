@@ -2,8 +2,15 @@
 module
 
 public import Kernels.TcGemm.Proof.Progress.Rank
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Protocol.Sync
+import Kernels.TcGemm.Proof.Protocol.Tmem
+import Kernels.TcGemm.Proof.Protocol.Mma
+import Kernels.TcGemm.Proof.Protocol.Mbar
+import Kernels.TcGemm.Proof.Values
+import Kernels.TcGemm.Proof.MemoryFacts
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm` progress: threads that lag behind
 

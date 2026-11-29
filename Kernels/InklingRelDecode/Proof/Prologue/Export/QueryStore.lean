@@ -2,16 +2,14 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Lib.QTile
+public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
 public import Kernels.InklingRelDecode.Assumptions
-import Kernels.InklingRelDecode.Proof.Common.FollowControl
-import Kernels.InklingRelDecode.Proof.Common.Where
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Prologue
 import Kernels.InklingRelDecode.Proof.Prologue.QueryAddress
 import Kernels.InklingRelDecode.Proof.Prologue.QueryStoreAt
 import Kernels.InklingRelDecode.Proof.Prologue.Export.QueryLane
-import Kernels.InklingRelDecode.Proof.Common.RankOrder
 import Lemmas.Flow.Store
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Export
@@ -25,21 +23,16 @@ private theorem store_site (s : Site) (i : Fin 8) : s.pc=526+6*i.val → ∃ j, 
 private theorem store_state {Q L m X g k a bs} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (i : Fin 8)
     (he : X.get (g,k) = some ⟨526+6*i.val,.wr a bs⟩) :
-    ∃ w d n, ∃ j : Fin 4, Frame.stateAt (thread Q L) X g k = some (some (proState w d n)) ∧
+    ∃ w d, ∃ j : Fin 4, Common.RoleView.AtPrologue Q L X g k w d ∧
       d.site = .stq i j ∧ a.loc = ⟨.shared, g/L.block, queryAddress L g i + 4*j.val⟩ ∧
       a.size = 4 := by
-  have hg := Frame.lt_of_get hX he
-  obtain ⟨s,hs,_⟩ := Frame.good_stateU (J := fun _ _ => True) (fun g hg => thread_sound hp hg)
-    hX he (by simp) ⟨control_tracked hp hX g k hg,fun _ _ => trivial⟩
-  have pc := Frame.event_pcU (fun g hg => thread_sound hp hg) hX he hs (by simp)
-  change 526+6*i.val = _ at pc
-  obtain ⟨w,d,n,rfl⟩ := (pc ▸ state_role s).prologue (by omega) (by omega)
+  obtain ⟨w, d, hs, pc⟩ :=
+    Common.RoleView.atPrologue_of_pc hp hX he (by simp) (by dsimp; omega) (by dsimp; omega)
   change _ = d.site.pc at pc
-  obtain ⟨j,site⟩ := store_site d.site i pc.symm
-  obtain ⟨t,ins,o,ht,_,hc,fire⟩ := Frame.fired_siteU (fun g hg => thread_sound hp hg) hX he hs
-    (by simp)
-  obtain ⟨addr,size⟩ := (query_store_at hp i j site ht hc fire).2 _ _ rfl
-  exact ⟨w,d,n,j,hs,site,addr,size⟩
+  obtain ⟨j, site⟩ := store_site d.site i pc.symm
+  obtain ⟨-, t, ins, o, ht, hc, fire⟩ := Common.RoleView.atPrologue_fired hp hX hs he (by simp)
+  obtain ⟨addr, size⟩ := (query_store_at hp i j site ht hc fire).2 _ _ rfl
+  exact ⟨w, d, j, hs, site, addr, size⟩
 
 /-- Each element of a vector store stays in the query tile. The two bounds
 exclude any overlap with the count pair, even at the last byte of the tile. -/
@@ -49,7 +42,7 @@ public theorem query_store {Q L m X g k a bs} (hp : Pre Q L m)
     (∃ j : Fin 4, a.loc = ⟨.shared,g/L.block,
       L.sharedBase + Lib.qSwz (g%L.block) + (196608+2048*Lib.qGroup i) + 4*j.val⟩) ∧
     a.size=4 ∧ L.sharedBase+196608 ≤ a.loc.addr ∧ a.loc.addr+a.size ≤ L.sharedBase+212992 := by
-  obtain ⟨-,-,-,j,-,-,addr,size⟩ := store_state hp hX i he
+  obtain ⟨-,-,j,-,-,addr,size⟩ := store_state hp hX i he
   have range := queryAddress_range hp g i
   exact ⟨⟨j,addr⟩,size,by rw [addr]; dsimp only; omega,by rw [addr,size]; dsimp only; omega⟩
 
@@ -59,8 +52,8 @@ public theorem query_once {Q L m X g k g' k' a a' bs bs'} {i i' : Fin 8} (hp : P
     (he : X.get (g,k) = some ⟨526+6*i.val,.wr a bs⟩)
     (he' : X.get (g',k') = some ⟨526+6*i'.val,.wr a' bs'⟩) (loc : a.loc = a'.loc) :
     g = g' ∧ k = k' := by
-  obtain ⟨w,d,n,j,hs,site,addr,-⟩ := store_state hp hX i he
-  obtain ⟨w',d',n',j',hs',site',addr',-⟩ := store_state hp hX i' he'
+  obtain ⟨w,d,j,hs,site,addr,-⟩ := store_state hp hX i he
+  obtain ⟨w',d',j',hs',site',addr',-⟩ := store_state hp hX i' he'
   have lane := query_lane hp hX hf he
   have lane' := query_lane hp hX hf he'
   rw [addr, addr'] at loc
@@ -86,12 +79,10 @@ public theorem query_once {Q L m X g k g' k' a a' bs bs'} {i i' : Fin 8} (hp : P
   have len' := (List.getElem?_eq_some_iff.mp he').1
   refine ⟨rfl, ?_⟩
   rcases lt_trichotomy k k' with h | h | h
-  · have := later_rank hp hX hf words he wr hs h len'.le hs'
-    change 75 + softMaxRank + Prologue.measure d' < 75 + softMaxRank + Prologue.measure d at this
+  · have := Common.RoleView.atPrologue_later_measure hp hX hf words he wr hs hs' h len'.le
     omega
   · exact h
-  · have := later_rank hp hX hf words he' wr' hs' h len.le hs
-    change 75 + softMaxRank + Prologue.measure d < 75 + softMaxRank + Prologue.measure d' at this
+  · have := Common.RoleView.atPrologue_later_measure hp hX hf words he' wr' hs' hs h len.le
     omega
 
 end PTX.Kernels.InklingRelDecode.Proof.Prologue.Export

@@ -3,9 +3,9 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteOrder
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.StoreMma
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.StoreMma
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.MmaDone
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.BlockCounts
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.BlockCounts
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LastBar
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 import Lemmas.Kernel.Frame
@@ -15,7 +15,7 @@ import Kernels.InklingRelDecode.Proof.Common.Export.TcOperand
 import Kernels.InklingRelDecode.Proof.Common.Export.TcCount
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 
-@[expose] public section
+public section
 
 /-! # A PV MMA and a rescale store are ordered
 

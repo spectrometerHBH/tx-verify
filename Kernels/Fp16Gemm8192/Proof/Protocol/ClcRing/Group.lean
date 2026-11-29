@@ -7,7 +7,7 @@ public import Lemmas.Protocol.NamedBarSync
 public import Lemmas.CtaBarrier.CtaBarrierIdentity
 public import Kernels.Fp16Gemm8192.Proof.NoBarArrive
 
-@[expose] public section
+public section
 
 /-! # The CLC barriers of the consumer warp groups
 

@@ -1,7 +1,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.PlaceLag
+public import Lemmas.Kernel.Progress.Rank
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Places
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Order
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Ledger
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Time
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Place
+public import Kernels.TmlFa4Fwd.Proof.SmWarp.Fits
+public import Kernels.TmlFa4Fwd.Proof.Progress.Clock
+public import Kernels.TmlFa4Fwd.Proof.Epilogue.Ideal
+public import Kernels.TmlFa4Fwd.Proof.Common.Roles
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.PlaceLag
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Bound
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Position
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Select

@@ -3,15 +3,15 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Iface.PreloadBox
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
+public import Kernels.InklingRelDecode.Proof.Iface.Contracts
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Kernels.InklingRelDecode.Proof.Common.Export.Mbar
 import Kernels.InklingRelDecode.Proof.Prologue.Export.CopyFoot
 import Kernels.InklingRelDecode.Proof.Prologue.Export.BroadcastAt
 import Kernels.InklingRelDecode.Proof.Common.Export.PshRecv
 import Kernels.InklingRelDecode.Proof.Protocol.KV.Handoff
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow PTX.Proof
 

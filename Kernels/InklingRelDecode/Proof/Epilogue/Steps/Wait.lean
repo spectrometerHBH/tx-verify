@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Epilogue.Steps.Gate
-import Kernels.InklingRelDecode.Proof.Lib.PollBranch
+import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 import Kernels.InklingRelDecode.Flow.Code.Part040
 import Lemmas.Flow.BranchU
 import Lemmas.Flow.WaitU

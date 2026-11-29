@@ -105,7 +105,6 @@ theorem sb_toNat0 (hp : Pre p L m) : (BitVec.ofNat 64 L.sharedBase).toNat = L.sh
   have := hp.shared.2.1
   rw [BitVec.toNat_ofNat]; omega
 
-set_option maxHeartbeats 8000000 in
 /-- **The object each initialization initializes**: at a startup state of initialization `q`
 with the shared base recorded, the event initializes `obj (initOff q)`, or is undefined
 behaviour. -/
@@ -145,7 +144,6 @@ theorem readBits_bits {L : Launch} {g : Nat} {t : TState} {r : Nat} {x : BitVec 
     (h : t.regs r = some (.bits 32 x)) : readBits L g t 32 (.reg r) = .ok (truncBits 32 x) := by
   simp only [readBits, readReg, h, bind, Except.bind, pure, Except.pure]
 
-set_option maxHeartbeats 8000000 in
 /-- **The object and count of each initialization**: at a startup state of initialization `q`
 with the shared base recorded, the event initializes `obj (initOff q)` with count `initCnt q`, or
 is undefined behaviour. -/

@@ -10,7 +10,7 @@ import Lemmas.Flow.Step.Alloc
 import Lemmas.Flow.Step.SiteCases
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMA warp from its `setmaxnreg`: a startup machine glued before the role machine
 
@@ -26,7 +26,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 40000000
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 

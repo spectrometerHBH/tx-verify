@@ -5,12 +5,12 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StrictDataSteps1
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.GenRules
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Fac
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Fac
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StrictEpiOut0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StrictEpiOut1
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StrictEpiOut2
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.StrictEpiOut3
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RulesFrame
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RulesFrame
 public import Lemmas.Flow.ReachFrame
 public import Tactics.KernelRfl
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.KindsS
@@ -18,7 +18,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.OutStepS
 public import Lemmas.Flow.DataOverFor
 public import Lemmas.Flow.DataStepEKinds
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data
 open PTX PTX.Proof PTX.Flow PTX.Flow.Code PTX.Kernels.FlashMlaSparseDecodeH64

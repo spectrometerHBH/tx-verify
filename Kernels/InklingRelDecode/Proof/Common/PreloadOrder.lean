@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Common.DataOrdinal
 public import Kernels.InklingRelDecode.Proof.Common.EndTime
 public import Kernels.InklingRelDecode.Proof.Iface.BarRows.Base
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow
 

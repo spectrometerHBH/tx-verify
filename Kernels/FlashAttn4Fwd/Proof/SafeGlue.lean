@@ -5,8 +5,11 @@ public import Kernels.FlashAttn4Fwd.Proof.Safety.Lifetime
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotFacts
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.HsInitProof
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.Schedule
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.InitFirst
+public import Kernels.FlashAttn4Fwd.Proof.Safety.Memory
+import Kernels.FlashAttn4Fwd.Proof.Safety.Tma
 
-@[expose] public section
+public section
 
 /-! # The memory-operation branches' protocol inputs
 

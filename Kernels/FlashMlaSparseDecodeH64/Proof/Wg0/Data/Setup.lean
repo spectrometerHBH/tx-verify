@@ -9,7 +9,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Loop.StepsSetup
 public import Lemmas.Flow.BranchU
 public import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The data steps of the set-up's two value sources
 

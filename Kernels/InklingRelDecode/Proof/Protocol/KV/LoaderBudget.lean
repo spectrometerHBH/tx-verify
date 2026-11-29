@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.KV.PacketBudget
 import Kernels.InklingRelDecode.Proof.Loader.Export.PacketIndex
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX PTX.Flow MbarRow
 

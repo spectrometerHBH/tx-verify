@@ -4,11 +4,10 @@ module
 
 public import Lemmas.Flow.Regs
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Lib.MmaPcs
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 public import Kernels.InklingRelDecode.Proof.Lib.MmaFoot
-public import Kernels.InklingRelDecode.Proof.Lib.MmaIssue
-import Kernels.InklingRelDecode.Proof.Common.BaseWord
-import Kernels.InklingRelDecode.Proof.Common.History
+import Kernels.InklingRelDecode.Proof.Lib.MmaIssue
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Mma
 import Kernels.InklingRelDecode.Proof.Mma.OperandWords
 import Lemmas.Flow.NotTcMma
 import Lemmas.Flow.OpPcsFast
@@ -54,13 +53,12 @@ private theorem core {Q L m X g k pc dst s acc mask} (hp : Pre Q L m)
   · cases bad
   have hit := OpPcsFast.mem checked code (fires_tcMma_op fire rfl)
   have range : ∀ p ∈ positions, 2422<p ∧ p<2557 := by decide +kernel
-  obtain ⟨w,x,r,d,n,hs,pcEq⟩ := mma_state hp hX hf he (fun _ => nofun)
+  obtain ⟨d, hs, pcEq, -⟩ := Common.RoleView.mma_state_view hp hX hf he (fun _ => nofun)
     (range _ hit).1 (range _ hit).2
   have hg := Frame.lt_of_get hX he
-  have hk : k ≤ (X.tr g).length := (List.getElem?_eq_some_iff.mp he).1.le
-  have zero : w=b32 0 := recorded_zero hp hX base hk (Frame.noUbBefore_of_get hX he) hs
-  obtain ⟨t,ins,o,ht,_,hc,ff⟩ := Frame.fired_siteU (fun g hg => thread_sound hp hg) hX he hs
-    (fun _ => nofun)
+  obtain ⟨-, regs, t, ins, o, ht, hc, ff⟩ :=
+    Common.RoleView.atMma_fired_zero hp hX base hs he (fun _ => nofun)
+  have zero : b32 0 = b32 0 := rfl
   change pc=d.site.pc at pcEq
   subst pc
   obtain ⟨site,i,v⟩ := d

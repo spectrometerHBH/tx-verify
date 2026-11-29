@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
 public import Lemmas.Flow.TcLdLen
 
-@[expose] public section
+public section
 
 /-! # The kernel's Tensor Memory loads
 

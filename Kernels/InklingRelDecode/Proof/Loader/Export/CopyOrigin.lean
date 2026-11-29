@@ -4,13 +4,13 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Lib.KvSlab
-public import Kernels.InklingRelDecode.Proof.Iface.CopyIndex
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
+public import Kernels.InklingRelDecode.Proof.Iface.Contracts
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.Flow.PollRounds
-import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
 import Kernels.InklingRelDecode.Proof.Loader.Export.CopyDest
 import Kernels.InklingRelDecode.Proof.Loader.CopyFoot
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Flow.Code.Part037
 import Lemmas.Flow.Arith32Word
 
@@ -129,8 +129,8 @@ public theorem copy_slab_at {Q L m X g k pc addr sp} (hp : Pre Q L m)
     simp only [List.mem_cons, List.not_mem_nil, or_false] at site
     omega
   have hg := Frame.lt_of_get hX he
-  obtain ⟨w,x,⟨s,i,n,a,b⟩,t,ins,o,hat,hpc,hc,fire,hr,hq,pg⟩ :=
-    loader_event hp hX hf warp he (by simp) range.1 range.2
+  obtain ⟨w,rest,⟨s,i,n,a,b⟩,t,ins,o,hat,hpc,hc,fire,hr,hq,pg,h1949⟩ :=
+    Common.RoleView.loader_event_view hp hX hf warp he (by simp) range.1 range.2
   change pc = s.pc at hpc
   obtain ⟨p,half,rfl⟩ := copy_site s (hpc ▸ site)
   subst hpc
@@ -139,14 +139,14 @@ public theorem copy_slab_at {Q L m X g k pc addr sp} (hp : Pre Q L m)
     fin_cases p <;> cases half <;> decide +kernel
   obtain ⟨guard,dst,rc,rr,hop,hrc,hrr,lrc,lrr⟩ := shape p half
   obtain rfl := Option.some.inj (hc.symm.trans hop)
-  obtain ⟨desc,-,-,base⟩ := copy_footprint (regs := Loader.inputs Q L g (dispatchRegs Q L g w x))
-    (w := w) hp rfl hat hc fire rfl
+  obtain ⟨desc,-,-,base⟩ := copy_footprint (regs := Loader.inputs Q L g rest)
+    (w := w) hp h1949 hat hc fire rfl
   have load := fires_cpTensor_copy fire rfl
   obtain ⟨_,_,_,_,hregs⟩ := hat
   have hc4 : 2 * (p.val % 2) + half.toNat < 4 := by
     have := p.isLt
     cases half <;> simp <;> omega
-  have hcv := col_value hp hg w (dispatchRegs Q L g w x) p half i n a b hc4 hrc
+  have hcv := col_value hp hg w rest p half i n a b hc4 hrc
   obtain ⟨hpa, hpb⟩ := pg
   have hrr' : (rr = 584 ∧ Lib.PageAt Q ((L.ctaidOf (g / L.block)).get .z)
         ((L.ctaidOf (g / L.block)).get .x) 0 i a) ∨
@@ -155,7 +155,7 @@ public theorem copy_slab_at {Q L m X g k pc addr sp} (hp : Pre Q L m)
     rcases hrr with ⟨rfl, h⟩ | ⟨rfl, h⟩
     · exact .inl ⟨rfl, hpa (by simp [Site.pages, h])⟩
     · exact .inr ⟨rfl, hpb (by simp [Site.pages, h])⟩
-  obtain ⟨j', sl, hj', hjb', hsl, hlt, hrv⟩ := row_value hp hg w (dispatchRegs Q L g w x) p half
+  obtain ⟨j', sl, hj', hjb', hsl, hlt, hrv⟩ := row_value hp hg w rest p half
     i n a b hrr'
   have r0 := holds_mem hregs (mem_factsFrom lrc)
   have r1 := holds_mem hregs (mem_factsFrom lrr)
@@ -166,7 +166,7 @@ public theorem copy_slab_at {Q L m X g k pc addr sp} (hp : Pre Q L m)
   have small : (bits i).toNat < 2 ^ 31 := ref_counter_lt hr (by rfl) (Lib.iter_range hp hg)
   obtain ⟨j, hlo, hjh, hcnt, -⟩ := ref_loop hr (by rfl)
   change i = b32 j at hcnt
-  have hhi : iterCount Q L (g / L.block) < 2 ^ 31 := Lib.iter_range hp hg
+  have hhi : Lib.blocksOf Q L (g / L.block) < 2 ^ 31 := Lib.iter_range hp hg
   have hjj : j' = j := by
     have e := congrArg bits (hj'.symm.trans hcnt)
     rw [bits_b32 (by omega), bits_b32 (by omega)] at e

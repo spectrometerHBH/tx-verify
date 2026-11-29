@@ -2,6 +2,7 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Contract
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Exports
 public import Kernels.FlashKdaFwd.Proof.Top.Wire
 
 @[expose] public section

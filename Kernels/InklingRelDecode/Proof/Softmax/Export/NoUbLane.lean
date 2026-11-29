@@ -3,9 +3,8 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Iface.BaseRead
 public import Kernels.InklingRelDecode.Proof.Iface.LateValues
-public import Kernels.InklingRelDecode.Proof.Iface.EntryEnv
+public import Kernels.InklingRelDecode.Proof.Iface.Contracts
 public import Kernels.InklingRelDecode.Proof.Common.Export.EpiEntry
 import all Kernels.InklingRelDecode.Proof.Common.Export.EpiEntry
 import Kernels.InklingRelDecode.Proof.Common.LateThread

@@ -2,10 +2,15 @@
 module
 
 public import Kernels.RmsNorm.Proof.Accesses
-public import Lemmas.Kernel.Memory
-public import Lemmas.Flow.Scalars
-public import Kernels.RmsNorm.Proof.NoBarArrive
 public import Kernels.RmsNorm.Proof.Readings
+import Kernels.RmsNorm.Proof.Protocol.Pos
+import Kernels.RmsNorm.Proof.Protocol.Sync
+import Kernels.RmsNorm.Proof.Protocol.Order
+import Lemmas.Execution.NoAsync
+import Lemmas.Protocol.CountNth
+import Lemmas.Kernel.Memory
+import Lemmas.Flow.Scalars
+import Kernels.RmsNorm.Proof.NoBarArrive
 
 @[expose] public section
 
@@ -481,7 +486,7 @@ theorem lds_bytes {g k pc t h : Nat} {d : D} {a : Acc} {bs : List (Option Byte)}
 /-- **A thread reached the barriers of its CTA's peers**: when a thread's state has passed the
 arrival on barrier `0` of number `2 i + b`, every thread of its CTA has its arrival `b` of row `i`
 (the row's first barrier for `b = 0`, its second for `b = 1`). -/
-theorem peer_reached {y k x i b : Nat} {dy : D} {e : Event} (he : X.get (y, k) = some e)
+private theorem peer_reached {y k x i b : Nat} {dy : D} {e : Event} (he : X.get (y, k) = some e)
     (hA : At P L X y k dy e) (hx : x < L.threads) (hc : x / 256 = y / 256) (hb : b < 2)
     (hn : 2 * i + b < dy.bc0) :
     ∃ pc, X.get (x, rowBase x i + barPos x b) = some ⟨pc, .bar 0 none⟩ := by

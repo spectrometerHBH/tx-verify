@@ -2,8 +2,35 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvSource
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaSum
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.PvAt
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.SourceDone
+import Lemmas.Tcgen05.TcMmaResultLayout
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Assumption.IdealReal
+public import Core.Data.AsyncTypes
+public import Core.Tc.TcMmaOperands
+public import Core.Tc.TcMmaResultLayout
+public import Core.Tc.TcMmaValue
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.RescaleStep
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Order
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaResults
+public import Lemmas.Order.GuardOrder
+public import Lemmas.Tmem.AccessCp
+public import Lemmas.Tmem.Tmem1Protocol
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvSource
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaSum
 
 @[expose] public section
 

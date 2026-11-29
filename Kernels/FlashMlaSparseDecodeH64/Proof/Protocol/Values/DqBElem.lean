@@ -2,19 +2,20 @@
 -- domain: valid-rows
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Reads
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqMma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.DqValue
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Numeric.Dequant
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqVisible
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Dequant
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqVisible
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Region
-import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Chunks
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Value
-import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.WrSite
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaBytePair
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Dq
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Lag
-import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqClass
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqCover
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqWw
@@ -27,7 +28,7 @@ import Lemmas.Tcgen05.MmaObservedReads
 import Lemmas.Tcgen05.MmaOperandObservations
 import Lemmas.Tcgen05.TcMmaIdealEval
 
-@[expose] public section
+public section
 
 /-! # The B elements an MMA reads from a dequantized tile are numbers
 

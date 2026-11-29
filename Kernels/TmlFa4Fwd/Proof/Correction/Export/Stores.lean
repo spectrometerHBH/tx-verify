@@ -2,10 +2,11 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.CorrWarp.ReadPayloads
-public import Kernels.TmlFa4Fwd.Proof.Common.DataState
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Common.DataState
 import Kernels.TmlFa4Fwd.Proof.Common.DataSound
 public import Kernels.TmlFa4Fwd.Proof.CorrWarp.NoUb
-public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Tmem
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.Tmem
 import Kernels.TmlFa4Fwd.Proof.Correction.StoreValsR
 
 @[expose] public section

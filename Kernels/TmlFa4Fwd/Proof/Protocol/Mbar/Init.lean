@@ -21,7 +21,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 
 import Lemmas.Kernel.Safety.InitU
 
-@[expose] public section
+public section
 
 /-! # ERR-MBAR-UNINITIALIZED on the role table
 
@@ -83,7 +83,6 @@ theorem epi_nobar {d : Epilogue.D} {e : Event} (hev : Epilogue.Ev p L g d e) (id
   unfold Epilogue.Ev at hev
   split at hev <;> simp_all [Epilogue.isStore]
 
-set_option maxHeartbeats 8000000 in
 /-- **Every barrier-0 event of the shape tables is the startup's `bar.sync 0`.** -/
 theorem bar0_ev (hp : Pre p L m) {σ : (thread p L g).D} {e : Event} {cnt : Option Nat}
     {mode : BarMode} (hJ : JR p L g σ) (hi : (thread p L g).inv σ) (hev : TEv p L g σ e)
@@ -253,7 +252,6 @@ theorem path_bar_lt {ℓ i : Nat} {pc : Nat} {mode : BarMode}
     subst hr
     simp [StartAt0] at hS
 
-set_option maxHeartbeats 4000000 in
 /-- **Every object of a lane's CTA is initialized before the elected lane's barrier**, once the
 lane has passed its CTA barrier. -/
 theorem init_exists {k : Nat} (hg : g < L.threads) (hk : k < (X.tr g).length)

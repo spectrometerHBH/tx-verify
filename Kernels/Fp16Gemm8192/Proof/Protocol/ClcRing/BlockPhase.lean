@@ -1,10 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
-public import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Select
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
+import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Observes
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Values
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Ring
+public import Lemmas.MBarrier.MBarrierTransactions
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Joint
 
-@[expose] public section
+public section
 
 /-! # The response phase of a blocked reader
 

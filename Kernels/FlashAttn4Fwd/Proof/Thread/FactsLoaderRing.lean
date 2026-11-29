@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLoader
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Async
 
-@[expose] public section
+public section
 
 /-! # The loader's thread facts: its copies on the ring
 

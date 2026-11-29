@@ -9,7 +9,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0BarCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.PlaceWalk
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.EpiRd
 
-@[expose] public section
+public section
 
 /-! # One LSE store per lane
 

@@ -3,12 +3,12 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface.TmemLife
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemAllocHandshake
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsGen
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReadyObj
+import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsGen
+import Kernels.FlashAttn4Fwd.Proof.Protocol.PReadyObj
 public import Lemmas.Protocol.NamedBarMember
 public import Lemmas.Tcgen05.TcExtend
 
-@[expose] public section
+public section
 
 /-! # Barrier 2 and the deallocation handshake
 

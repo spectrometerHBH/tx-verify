@@ -2,14 +2,16 @@
 -- domain: consistent
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqMma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.Ordered
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqClass
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Bar9
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqCover
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqCover
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqWw
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.QueryTile
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.StageEpi
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.Observe
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.QueryTile
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.StageEpi
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.StageStore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QWait
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.CpOnce
@@ -18,7 +20,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Dq
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.StageOnce
 
-@[expose] public section
+public section
 
 /-! # The dequantized tiles are ordered
 

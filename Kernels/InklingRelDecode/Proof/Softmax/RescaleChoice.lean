@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Lemmas.Flow.MinSwap
 import Lemmas.Flow.Step.RuleStep
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow PTX.Proof PTX.Assumption
 

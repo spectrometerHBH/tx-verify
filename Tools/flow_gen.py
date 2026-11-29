@@ -521,7 +521,14 @@ PART_PCS = 500
 LIVE_DOC = "Registers live before instruction `pc`."
 
 
-def generate(ptx: Path, namespace: str, *, core_events: bool = False):
+def generate(
+    ptx: Path,
+    namespace: str,
+    *,
+    core_events: bool = False,
+    site_live_only: bool = False,
+    extra_live_from: Path | None = None,
+):
     global CORE_EVENTS
     CORE_EVENTS = core_events
     program = parse_ptx.parse(ptx.read_text())
@@ -660,6 +667,72 @@ def generate(ptx: Path, namespace: str, *, core_events: bool = False):
         "entry of a program counter takes logarithmically many steps. -/",
     ]
     n = len(code)
+    branch_targets = set()
+    for ins in code:
+        if ins.get("target") is not None and 0 <= ins["target"] < n:
+            branch_targets.add(ins["target"])
+        if ins.get("table") is not None:
+            for t in ins["table"]:
+                if 0 <= t < n:
+                    branch_targets.add(t)
+    extra_pcs = set()
+    if extra_live_from is not None:
+        proof_root = Path(extra_live_from)
+        kernel_root = proof_root.parent
+        site_by_name = {s["name"]: s["pc"] for s in site_list}
+        for b in branch_pcs_all:
+            site_by_name[f"bra_{b}"] = b
+        # 1. Include site +/- 2 and exact `Flow.<site> +/- k` expressions from Proof/
+        for s in site_list:
+            for delta in (-2, -1, 1, 2):
+                if 0 <= s["pc"] + delta < n:
+                    extra_pcs.add(s["pc"] + delta)
+        # 2. Include start/end PCs from Gen/**/*.json (out_gen runs)
+        gen_dir = kernel_root / "Gen"
+        if gen_dir.exists():
+            for jp in gen_dir.rglob("*.json"):
+                try:
+                    data = json.loads(jp.read_text())
+                    if isinstance(data, dict):
+                        for r in data.get("runs", []):
+                            for key in ("start", "end"):
+                                if key in r and 0 <= int(r[key]) < n:
+                                    extra_pcs.add(int(r[key]))
+                except Exception:
+                    pass
+        # 3. Include literal PCs on lines referencing live/facts/Seg/Path/At/pc/code_/bra_/Site
+        #    and exact `Flow.<name> +/- k` offsets
+        pat = re.compile(r"\b(?:live|Live|facts|Facts|Seg|SegU|SegD|Path|At|code_|pc|bra_|Site)\b")
+        off_pat = re.compile(r"Flow\.([A-Za-z_]\w*)\s*([+-])\s*(\d+)")
+        for p in proof_root.rglob("*.lean"):
+            text = p.read_text(errors="replace")
+            for name, op, k_s in off_pat.findall(text):
+                if name in site_by_name:
+                    pc_v = site_by_name[name] + (int(k_s) if op == "+" else -int(k_s))
+                    if 0 <= pc_v < n:
+                        extra_pcs.add(pc_v)
+            for line in text.splitlines():
+                if pat.search(line):
+                    for m in re.findall(r"\b(\d+)\b", line):
+                        pc_v = int(m)
+                        if 0 <= pc_v < n:
+                            extra_pcs.add(pc_v)
+    kept_pcs = (
+        sorted(
+            {0}
+            | {s["pc"] for s in site_list}
+            | {s["pc"] + 1 for s in site_list if s["pc"] + 1 < n}
+            | branch_pcs_all
+            | {b + 1 for b in branch_pcs_all if b + 1 < n}
+            | branch_targets
+            | {l["entry"] for l in loop_info}
+            | {l["backedge"] for l in loop_info}
+            | {l["exit"] for l in loop_info if l["exit"] < n}
+            | extra_pcs
+        )
+        if site_live_only
+        else list(range(n))
+    )
 
     def live_def(pc):
         regs = ", ".join(str(r) for r in sorted(ids[r] for r in live[pc]))
@@ -688,8 +761,42 @@ def generate(ptx: Path, namespace: str, *, core_events: bool = False):
             "  else []",
         ]
 
+    def sparse_search(name, pcs, doc):
+        def stree(lo, hi, depth):
+            pad = "  " * depth
+            if hi - lo == 1:
+                pc_v = pcs[lo]
+                return [f"{pad}(bif pc == {pc_v} then live_{pc_v} else [])"]
+            mid = (lo + hi) // 2
+            return (
+                [f"{pad}(bif Nat.blt pc {pcs[mid]} then"]
+                + stree(lo, mid, depth + 1)
+                + [f"{pad}else"]
+                + stree(mid, hi, depth + 1)
+                + [f"{pad})"]
+            )
+
+        if not pcs:
+            return ["", f"/-- {doc} -/", f"noncomputable def {name} (_ : Nat) : List Nat := []"]
+        return [
+            "",
+            f"/-- {doc} -/",
+            f"noncomputable def {name} (pc : Nat) : List Nat :=",
+            *stree(0, len(pcs), 1),
+        ]
+
     files = {}
-    if n <= SPLIT_AT:
+    if site_live_only:
+        module = namespace.removeprefix("PTX.") + ".Sites"
+        header, rest = lines[:6], lines[6:]
+        part0 = header + rest + ["", f"end {namespace}", ""]
+        files["Sites/Part000.lean"] = part0
+        top = lines[:3] + ["", f"public import {module}.Part000", "", *lines[4:6], f"namespace {namespace}", ""]
+        top += [live_def(pc) for pc in kept_pcs]
+        top += sparse_search("live", kept_pcs, LIVE_DOC)
+        top += ["", f"end {namespace}", ""]
+        files["Sites.lean"] = top
+    elif n <= SPLIT_AT:
         lines += [live_def(pc) for pc in range(n)]
         lines += search("live", lambda i: f"live_{i}", lambda i: i, 0, n, LIVE_DOC)
         lines += ["", f"end {namespace}", ""]
@@ -739,17 +846,39 @@ def main():
         action="store_true",
         help="a generic `ld` (no state space), `trap` and `brkpt` are sites, as in the Core",
     )
+    parser.add_argument(
+        "--site-live-only",
+        action="store_true",
+        help="emit `live_<pc>` only at event sites and control-flow cut points (70%+ smaller)",
+    )
+    parser.add_argument(
+        "--extra-live-from",
+        type=Path,
+        default=None,
+        help="also keep `live_<pc>` for literal PCs referenced in `Flow.live <pc>` under this dir",
+    )
     args = parser.parse_args()
-    lean, flow = generate(args.ptx, args.namespace, core_events=args.core_events)
+    lean, flow = generate(
+        args.ptx,
+        args.namespace,
+        core_events=args.core_events,
+        site_live_only=args.site_live_only,
+        extra_live_from=args.extra_live_from,
+    )
     targets = {args.out / name: text for name, text in lean.items()}
     targets[args.out / "flow.json"] = flow
+    sites_dir = args.out / "Sites"
+    stale_parts = set(sites_dir.glob("Part*.lean")) - set(targets) if sites_dir.exists() else set()
     if args.check:
         stale = [str(p) for p, text in targets.items() if not p.exists() or p.read_text() != text]
+        stale += [str(p) for p in sorted(stale_parts)]
         if stale:
             print("stale:", *stale)
             return 1
         return 0
     args.out.mkdir(parents=True, exist_ok=True)
+    for p in stale_parts:
+        p.unlink()
     for path, text in targets.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)

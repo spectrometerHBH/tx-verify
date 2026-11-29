@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Wait
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Wait
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Slots
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
@@ -19,7 +19,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Nc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.EarlyCore
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's time without a next event
 

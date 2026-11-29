@@ -2,8 +2,7 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Iface.PWords
-public import Kernels.InklingRelDecode.Proof.Iface.RescaleWords
+public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.PvAStore
 import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
@@ -11,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.Values.ACellForm
 import Lemmas.Tcgen05.TcMmaACell
 import Lemmas.Tcgen05.TcMmaF16Sum
 
-@[expose] public section
+public section
 
 /-! # The A elements of a PV MMA are numbers
 

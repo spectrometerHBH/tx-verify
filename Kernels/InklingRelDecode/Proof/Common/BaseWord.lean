@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.StartupEvents
-public import Kernels.InklingRelDecode.Proof.Iface.BaseRead
+public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 import Lemmas.Flow.GlueStep
 import Lemmas.Flow.AllocTmpl
 

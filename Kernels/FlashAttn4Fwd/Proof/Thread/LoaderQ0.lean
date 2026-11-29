@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.LoaderBase
 
-@[expose] public section
+public section
 
 /-! # The loader's first query half of an item (`q0`)
 
@@ -18,8 +18,6 @@ open Prologue (sb)
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
 /-- After the second copy: the next KV slot and parity, then the poll of the stage-1 Q slot. -/

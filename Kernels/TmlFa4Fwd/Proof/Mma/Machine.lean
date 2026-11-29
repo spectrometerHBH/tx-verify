@@ -1,8 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Epilogue.Base
-public import Kernels.TmlFa4Fwd.Proof.Epilogue.Machine
+public import Kernels.TmlFa4Fwd.Proof.Epilogue.Sched
 public import Kernels.TmlFa4Fwd.Proof.Lib.SchedWords
 
 @[expose] public section

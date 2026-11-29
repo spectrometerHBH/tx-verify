@@ -2,28 +2,17 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSound
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.ArithSpec
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.ArithMax0
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.ArithExp0
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.ArithMax1
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.ArithExp1
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.Start
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.Waits
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.Stats1
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.Stats2
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.LoadFirst
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.LoadFirst2
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.LoadLoop
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.LoadLoop2
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.LoadWaitFirst
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.LoadWaitLoop
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.Item
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.PstFirst
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.PstLoop
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.Publish
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.Elect
+public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.WaitLd
+import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.ArithMax0
+import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.ArithMax1
+import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.ArithExp
+import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.Start
+import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.Control
+import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.StatsSum
+import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.Load
+import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxSteps.Publish
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' obligations as a code machine
 

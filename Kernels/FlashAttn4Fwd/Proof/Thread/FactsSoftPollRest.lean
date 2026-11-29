@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftP2
 public import Lemmas.Order.WarpBarOrdinal
 public import Lemmas.Flow.NthEv
 
-@[expose] public section
+public section
 
 /-! # The softmax part of `Cross.PollRest`
 

@@ -1,11 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Safety.Tc
-public import Kernels.TcGemm.Proof.Safety.Bar
-public import Lemmas.Flow.WarpUniform
+public import Kernels.TcGemm.Proof.Interface
+public import Kernels.TcGemm.Proof.Protocol.Wit
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Values
+import Kernels.TcGemm.Proof.MemoryFacts
+import Kernels.TcGemm.Proof.Safety.Tmem
+import Kernels.TcGemm.Proof.Safety.Objects
+import Kernels.TcGemm.Proof.Safety.Tc
+import Kernels.TcGemm.Proof.Safety.Bar
+import Lemmas.Flow.WarpUniform
 
-@[expose] public section
+public section
 
 /-! # No consistent execution is unsafe
 

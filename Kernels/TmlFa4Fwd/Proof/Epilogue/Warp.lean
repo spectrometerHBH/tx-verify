@@ -322,7 +322,6 @@ theorem truncBits_popc (x : BitVec 64) : truncBits 32 (popc x) = popc x := by
   obtain ⟨n, hn, h⟩ := popc_W x
   rw [h]; exact r32_W (by omega)
 
-set_option maxHeartbeats 4000000 in
 /-- **What a scan shuffle must return, from its source lane**: the value the source lane sends
 from the same site with the same shuffle count. Pure: the source fact comes from the execution
 (`shfl_recv`, or the MMA warp's). -/
@@ -501,7 +500,6 @@ theorem start_step (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m 
       · simp [Code.bump, cls]; omega)
     he hσ hR hprev
 
-set_option maxHeartbeats 1000000 in
 /-- **Every event of a lane of warp 13 at a state that holds `Ref` makes a good step** once no
 lane of warp 13 is bad at an earlier collective position. -/
 theorem step (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

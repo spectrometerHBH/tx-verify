@@ -59,7 +59,6 @@ def pollPar (L : Launch) (d : Mma.D) : Nat :=
   | .mw _ _ => (truncBits 32 d.v.pp).toNat % 2
   | _ => 0
 
-set_option maxHeartbeats 4000000 in
 /-- **The barrier and parity of a poll**: a poll site addresses the barrier `pollO r s` with
 the parity of the successful polls the counts record. -/
 theorem par_eq (hp : Pre p L m) {d : Mma.D} {n : Mma.Cnt → Nat} {r : Nat} {w : Bool}

@@ -1,10 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.MemoryAccess
-public import Kernels.Fp16Gemm8192.Proof.Safety.Tma
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Safety.MemoryGlobal
+import Kernels.Fp16Gemm8192.Proof.Safety.MemoryAccess
+import Kernels.Fp16Gemm8192.Proof.Safety.Tma
 
-@[expose] public section
+public section
 
 /-! # The memory branches of `Unsafe`, from the interface
 

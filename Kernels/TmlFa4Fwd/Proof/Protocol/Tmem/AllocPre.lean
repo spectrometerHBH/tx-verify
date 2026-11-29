@@ -44,7 +44,6 @@ def IsPre : (thread p L g).D → Prop
   | (.inr ⟨.mma, .inl _⟩, _) => True
   | _ => False
 
-set_option maxHeartbeats 8000000 in
 /-- The role's code fires no allocation at program counter 1909. -/
 theorem code_noalloc {d : Mma.D} {grp : CtaGroup} {dst : Option Loc} {nn : Nat}
     (hev : Mma.Ev p L g d ⟨1909, .tc (.resource grp dst (.alloc nn))⟩)
@@ -61,7 +60,6 @@ variable (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
   (hFw : Follow p L X)
 include hp hX hFw
 
-set_option maxHeartbeats 4000000 in
 /-- **No barrier-2 event precedes a startup or allocation-prefix state.** -/
 theorem pre_bar2_zero : ∀ (k : Nat) (σ : (thread p L g).D),
     Frame.stateAt (thread p L) X g k = some (some σ) → IsPre σ →

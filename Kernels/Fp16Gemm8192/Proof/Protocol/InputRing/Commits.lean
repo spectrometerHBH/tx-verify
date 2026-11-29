@@ -5,7 +5,7 @@ public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Slot
 public import Kernels.Fp16Gemm8192.Proof.Interface
 public import Lemmas.Protocol.RecordCount
 
-@[expose] public section
+public section
 
 /-! # Commits leave notifications
 

@@ -33,7 +33,7 @@ import Lemmas.Flow.WordBound
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's page-table loads read the launch's page table
 
@@ -437,7 +437,6 @@ theorem rv_pg (w : Nat) (v : V) (kk : Fin 2) (per : Per) (it : Fin 2) :
   · simp [rv, valueOf, values, valuesPgWarm, lookupLit, pgLdA, truncBits64, Epilogue.vbits]
   · simp [rv, valueOf, values, valuesPgSteady, lookupLit, pgLdA, truncBits64, Epilogue.vbits]
 
-set_option maxHeartbeats 1000000 in
 /-- **The address of a page-table load**: the launch's page-table word of the chosen request's row.
 -/
 theorem pg_addr (hp : Pre p L m) {d : D} {ns nv nc : Nat} {per : Per} {it : Fin 2}
@@ -595,7 +594,6 @@ theorem pg_word (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) 
     exact acc_rd rfl hx
   · exact acc_ub ⟨f, hk'⟩
 
-set_option maxHeartbeats 4000000 in
 /-- **No page-table load of a loader lane under its reference values is undefined behaviour**:
 its address is a page-table word (`pg_addr`), 4-aligned since `pageTableBase` is. -/
 theorem pg_safe (hp : Pre p L m) {w : Nat} {ent : Nat → Value} {d : D} {ns nv nc : Nat}

@@ -8,7 +8,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Output
 public import Kernels.FlashAttn4Fwd.Proof.Interface.TmemRoute
 public import Lemmas.Flow.EventCont
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's commits
 

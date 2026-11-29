@@ -5,7 +5,7 @@ public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Inv
 public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Arith
 public import Lemmas.Flow.Arith32WordWide
 
-@[expose] public section
+public section
 
 /-! # The arithmetic of the Producer phase, in closed form
 

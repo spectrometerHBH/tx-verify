@@ -48,7 +48,6 @@ theorem fires_unblocking {pc : Nat} {k : NextKind} {m : Tmpl} {e : Event} {o : O
   all_goals subst_vars
   all_goals simp [Sched.Unblocking, isTcColl]
 
-set_option maxHeartbeats 4000000 in
 /-- A softmax thread steps to a warp collective from a state of a blocking kind, or to a warp
 barrier, only from the tile's second `tcgen05.wait::st` to its warp barrier. -/
 theorem soft_pred {g : Nat} {d d' : Softmax.D} {e : Event}
@@ -69,7 +68,6 @@ theorem soft_pred {g : Nat} {d d' : Softmax.D} {e : Event}
   all_goals (try subst hn)
   all_goals simp_all [softmaxKind, Blocking]
 
-set_option maxHeartbeats 4000000 in
 /-- The correction machine steps to a warp collective from no state of a blocking kind. -/
 theorem corr_pred {g : Nat} {d d' : Correction.D} {e : Event}
     (hn : Correction.next L g d e = some (some d')) (hk : corrKind d'.site = .warp)

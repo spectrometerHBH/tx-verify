@@ -2,10 +2,11 @@
 -- domain: consistent
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCells
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Writers
 public import Lemmas.Tcgen05.MmaFinishTmemA
 
-@[expose] public section
+public section
 
 /-! # No MMA writes a cell another MMA reads as operand A
 

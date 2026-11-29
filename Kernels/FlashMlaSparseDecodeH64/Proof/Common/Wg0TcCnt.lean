@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0BarCnt
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.TcStep
-import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.TcOrd
+import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowStep
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime

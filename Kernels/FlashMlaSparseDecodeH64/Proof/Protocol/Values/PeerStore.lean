@@ -2,17 +2,17 @@
 -- domain: valid-rows
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxPeer
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PExchange
 public import Lemmas.Tcgen05.TcFence
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Pex
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Bar
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Bar1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MiscA
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.SyncId
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Ord
 
-@[expose] public section
+public section
 
 /-! # The partner's peer store of a block
 

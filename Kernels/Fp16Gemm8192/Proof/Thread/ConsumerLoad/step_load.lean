@@ -2,9 +2,9 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.Base
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.load_value
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.load_value
 
-@[expose] public section
+public section
 
 /-! One step of `ConsumerLoad`. -/
 

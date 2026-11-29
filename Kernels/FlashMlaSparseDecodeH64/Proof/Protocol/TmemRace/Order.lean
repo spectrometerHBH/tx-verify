@@ -1,9 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCells
+import Lemmas.Flow.TcStLen
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Writers
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.CpOnce
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.CpOnce
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
 public import Lemmas.Tcgen05.TcProgramOrder
 
 @[expose] public section

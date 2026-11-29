@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Steps.Divide
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.CopyRoute
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.BlockPointer
 import Kernels.InklingRelDecode.Gen.StepPrologue
-import Kernels.InklingRelDecode.Proof.Lib.CtlSteps
+import Kernels.InklingRelDecode.Proof.Lib.Havoc
 import Lemmas.Flow.SegPieces
 import Lemmas.Flow.IssueNext
 

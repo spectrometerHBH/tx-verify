@@ -56,7 +56,6 @@ macro "ns_all" : tactic => `(tactic| (
   all_goals ns_close))
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_word (sk : Epilogue.Scan)
     {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.word sk, v, k, acc⟩ e)
@@ -64,7 +63,6 @@ private theorem not_stop_word (sk : Epilogue.Scan)
   cases sk <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_down (sk : Epilogue.Scan)
     {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.down sk, v, k, acc⟩ e)
@@ -72,7 +70,6 @@ private theorem not_stop_down (sk : Epilogue.Scan)
   cases sk <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_total (sk : Epilogue.Scan)
     {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.total sk, v, k, acc⟩ e)
@@ -80,7 +77,6 @@ private theorem not_stop_total (sk : Epilogue.Scan)
   cases sk <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_up (sk : Epilogue.Scan) (j : Fin 5)
     {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.up sk j, v, k, acc⟩ e)
@@ -88,140 +84,120 @@ private theorem not_stop_up (sk : Epilogue.Scan) (j : Fin 5)
   cases sk <;> fin_cases j <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_vote (l : Bool) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.vote l, v, k, acc⟩ e)
     (h : succ p L g ⟨.vote l, v, k, acc⟩ e = some none) : False := by
   cases l <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_pre (l : Bool) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.pre l, v, k, acc⟩ e)
     (h : succ p L g ⟨.pre l, v, k, acc⟩ e = some none) : False := by
   cases l <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_tiles (l : Bool) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.tiles l, v, k, acc⟩ e)
     (h : succ p L g ⟨.tiles l, v, k, acc⟩ e = some none) : False := by
   cases l <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_wend (l : Bool) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.wend l, v, k, acc⟩ e)
     (h : succ p L g ⟨.wend l, v, k, acc⟩ e = some none) : False := by
   cases l <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_barEnd (l : Bool) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.barEnd l, v, k, acc⟩ e)
     (h : succ p L g ⟨.barEnd l, v, k, acc⟩ e = some none) : False := by
   cases l <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_exit (l : Bool) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.exit l, v, k, acc⟩ e)
     (h : succ p L g ⟨.exit l, v, k, acc⟩ e = some none) : False := by
   cases l <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_wb (l : Bool) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.wb l, v, k, acc⟩ e)
     (h : succ p L g ⟨.wb l, v, k, acc⟩ e = some none) : False := by
   cases l <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_fence (l : Bool) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.fence l, v, k, acc⟩ e)
     (h : succ p L g ⟨.fence l, v, k, acc⟩ e = some none) : False := by
   cases l <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_bsync (l : Bool) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.bsync l, v, k, acc⟩ e)
     (h : succ p L g ⟨.bsync l, v, k, acc⟩ e = some none) : False := by
   cases l <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_barr (l : Bool) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.barr l, v, k, acc⟩ e)
     (h : succ p L g ⟨.barr l, v, k, acc⟩ e = some none) : False := by
   cases l <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_stat (l : Bool) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.stat l, v, k, acc⟩ e)
     (h : succ p L g ⟨.stat l, v, k, acc⟩ e = some none) : False := by
   cases l <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_ws (r : Rd) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.ws r, v, k, acc⟩ e)
     (h : succ p L g ⟨.ws r, v, k, acc⟩ e = some none) : False := by
   cases r <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_narr (r : Rd) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.narr r, v, k, acc⟩ e)
     (h : succ p L g ⟨.narr r, v, k, acc⟩ e = some none) : False := by
   cases r <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_parr (r : Rd) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.parr r, v, k, acc⟩ e)
     (h : succ p L g ⟨.parr r, v, k, acc⟩ e = some none) : False := by
   cases r <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_pws (r : Rd) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.pws r, v, k, acc⟩ e)
     (h : succ p L g ⟨.pws r, v, k, acc⟩ e = some none) : False := by
   cases r <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_pel (r : Rd) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.pel r, v, k, acc⟩ e)
     (h : succ p L g ⟨.pel r, v, k, acc⟩ e = some none) : False := by
   cases r <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_parr2 (r : Rd) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.parr2 r, v, k, acc⟩ e)
     (h : succ p L g ⟨.parr2 r, v, k, acc⟩ e = some none) : False := by
   cases r <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_pwend (r : Rd) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.pwend r, v, k, acc⟩ e)
     (h : succ p L g ⟨.pwend r, v, k, acc⟩ e = some none) : False := by
   cases r <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_pst (r : Rd) (q : Fin 4) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.pst r q, v, k, acc⟩ e)
     (h : succ p L g ⟨.pst r q, v, k, acc⟩ e = some none) : False := by
   cases r <;> fin_cases q <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_pwst (r : Rd) (j : Fin 2)
     {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.pwst r j, v, k, acc⟩ e)
@@ -229,14 +205,12 @@ private theorem not_stop_pwst (r : Rd) (j : Fin 2)
   cases r <;> fin_cases j <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 private theorem not_stop_fin (j : Fin 2) {v : V} {k : Fin 4} {acc : List Value} {e : Event}
     (hE : ExpectD p L g ⟨.fin j, v, k, acc⟩ e)
     (h : succ p L g ⟨.fin j, v, k, acc⟩ e = some none) : False := by
   fin_cases j <;> ns_all
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- **Under `Ref`, an expected event does not stop the machine.** -/
 theorem not_stop {d : D} {e : Event} {n : Cnt → Nat} (hJ : Ref p L g (d, n))
     (hE : ExpectD p L g d e) (h : succ p L g d e = some none) : False := by
@@ -321,7 +295,6 @@ macro "ne_all" : tactic => `(tactic| (
          | (split at h <;> cases h))))
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
 /-- **No death before the exit**: an expected event of the state's shape whose successor is
 `none` (the thread has no rule to continue) is undefined behaviour or the exit. -/
 theorem next_ends {d : D} {e : Event} (hE : ExpectD p L g d e) (hev : Ev p L g d e)

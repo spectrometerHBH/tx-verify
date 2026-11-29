@@ -5,13 +5,13 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.PvWords
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdoReal
 import Kernels.InklingRelDecode.Proof.Protocol.Values.PvSum
-import Kernels.InklingRelDecode.Proof.Lib.QkCell
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteStore
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdOrderO
 import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 
-@[expose] public section
+public section
 
 /-! # The PV accumulator is the closed form
 

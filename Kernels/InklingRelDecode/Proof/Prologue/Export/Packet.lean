@@ -3,37 +3,35 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Iface.MbarRows.Prologue
+public import Kernels.InklingRelDecode.Proof.Iface.MbarRows.Base
 public import Lemmas.Flow.ElectLead
-import Kernels.InklingRelDecode.Proof.Common.FollowSub
-import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
-import all Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Prologue
 import Kernels.InklingRelDecode.Proof.Prologue.PacketCrossing
 import Kernels.InklingRelDecode.Proof.Prologue.ShapeCopy
-import Kernels.InklingRelDecode.Proof.Lib.ResPcs
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Flow.Final
 import Lemmas.Flow.TensorIssue
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Export
 open PTX PTX.Flow PTX.Frame Control
 
-private theorem crossed {Q L m X g w k d n} (hp : Pre Q L m)
+private theorem crossed {Q L m X g w k d} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (hf : Follow Q L X) (hg : g<L.threads)
     (b : Fin 3) (op : Option (Fin 4)) (active : b.val<Iface.preloadCount Q L (g/L.block))
     (arr : op=none → g%L.block%128=0)
     (copy : op.isSome → g%L.block%128<64 ∧ ElectLead L g (X.tr g))
-    (len : k≤(X.tr g).length) (state : stateAt (thread Q L) X g k=some (some (proState w d n)))
+    (len : k≤(X.tr g).length) (state : Common.RoleView.AtPrologue Q L X g k w d)
     (later : (packetSite b op).pc<d.site.pc) :
-    ∃ u s cnt, u<k ∧ stateAt (thread Q L) X g u=some (some (proState w s cnt)) ∧
-      s.site=packetSite b op := by
-  induction k using Nat.strong_induction_on generalizing d n with
+    ∃ u s, u<k ∧ Common.RoleView.AtPrologue Q L X g u w s ∧ s.site=packetSite b op := by
+  induction k using Nat.strong_induction_on generalizing d with
   | h k ih =>
     have ne : d≠{} := by rintro rfl; exact (by decide : ∀ b op, ¬(packetSite b op).pc<27) b op later
-    obtain ⟨u,old,cnt,ev,eq,prev,get,step⟩ := pro_prev len ne state
+    obtain ⟨u,old,ev,eq,prev,get,step⟩ := Common.RoleView.atPrologue_prev len ne state
     by_cases lo : old.site.pc≤(packetSite b op).pc
-    · obtain ⟨_,hist⟩ := (reached_table hf hg (noUbBefore_of_get hX get) prev).2
+    · obtain ⟨_,hist⟩ :=
+        Common.RoleView.atPrologue_history hp hX hf hg (noUbBefore_of_get hX get) prev
       apply Exists.intro u
-      refine ⟨old,cnt,by omega,prev,packet_cross step b op ?_ arr ?_ lo later⟩
+      refine ⟨old,by omega,prev,packet_cross step b op ?_ arr ?_ lo later⟩
       · intro l
         have e := preload_count hp hg (hist.known.first (by omega)) (hist.known.last (by omega))
           (hist.known.seq l)
@@ -42,9 +40,8 @@ private theorem crossed {Q L m X g w k d n} (hp : Pre Q L m)
       · intro someOp
         obtain ⟨tid,wins⟩ := copy someOp
         exact ⟨tid,wins _ (List.mem_of_getElem? get)⟩
-    · obtain ⟨v,s,c,hv,hs,site⟩ := ih u (by omega)
-        (by omega) prev (by omega)
-      exact ⟨v,s,c,by omega,hs,site⟩
+    · obtain ⟨v,s,hv,hs,site⟩ := ih u (by omega) (by omega) prev (by omega)
+      exact ⟨v,s,by omega,hs,site⟩
 
 private theorem seen {Q L m X g k} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (hf : Follow Q L X)
@@ -57,20 +54,17 @@ private theorem seen {Q L m X g k} (hp : Pre Q L m)
       Fires d.site.pc (eventTmpl Assumptions.all L g t ins.op) e o ∧ e.pc=d.site.pc ∧
       (∀ f, e.kind≠.ub f) := by
   have hg := lt_of_get hX sync
-  obtain ⟨st,hs,_⟩ := good_stateU (fun g h => thread_sound hp h) hX sync
-    (by simp) (hf g hg k)
-  have pc := event_pcU (fun g h => thread_sound hp h) hX sync hs (by simp)
-  obtain ⟨w,d,n,rfl⟩ := (pc ▸ state_role st).prologue (by decide) (by decide)
+  obtain ⟨w, d, hs, pc⟩ :=
+    Common.RoleView.atPrologue_of_pc hp hX sync (by simp) (by decide) (by decide)
   have len := (List.getElem?_eq_some_iff.mp sync).1
   change k<(X.tr g).length at len
   change 573=d.site.pc at pc
-  obtain ⟨u,s,c,uk,prev,site⟩ := crossed hp hX hf hg
+  obtain ⟨u,s,uk,prev,site⟩ := crossed hp hX hf hg
     b op active arr copy len.le hs (pc ▸ (by decide : ∀ b op, (packetSite b op).pc<573) b op)
   have get := List.getElem?_eq_getElem (l := X.tr g) (i := u) (by omega)
   have clean := noUbBefore_of_get hX sync u uk _ get
-  obtain ⟨t,ins,o,hat,_,hc,fire⟩ := fired_siteU (fun g h => thread_sound hp h) hX get prev clean
-  exact ⟨_,_,_,_,_,_,_,get,site,hat,hc,fire,
-    event_pcU (fun g h => thread_sound hp h) hX get prev clean,clean⟩
+  obtain ⟨pc', t, ins, o, hat, hc, fire⟩ := Common.RoleView.atPrologue_fired hp hX prev get clean
+  exact ⟨_,_,_,_,_,_,_,get,site,hat,hc,fire,pc',clean⟩
 
 public theorem preload_arrived {Q L m X g k} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (hf : Follow Q L X)

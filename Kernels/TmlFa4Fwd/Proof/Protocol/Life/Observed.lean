@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Life.Exit
 import Lemmas.Kernel.ExitChain
 import Lemmas.Protocol.ObjectSource
 
-@[expose] public section
+public section
 
 /-! # An observed stage ends before the observing lane's exit
 

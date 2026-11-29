@@ -2,7 +2,10 @@
 -- domain: complete
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Values.SoftPw
+public import Kernels.InklingRelDecode.Proof.Lib.FoldPw
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
+public import Kernels.InklingRelDecode.Proof.Protocol.Values.PvWords
+import Kernels.InklingRelDecode.Proof.Protocol.Values.SoftPw
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.PvSource
 import Kernels.InklingRelDecode.Proof.Protocol.Values.DecisionBound
 import Kernels.InklingRelDecode.Proof.Protocol.Values.RescaleCell
@@ -17,7 +20,7 @@ import Kernels.InklingRelDecode.Proof.Softmax.Export.PollKeep
 import Kernels.InklingRelDecode.Proof.Softmax.Export.BiasEv
 import Kernels.InklingRelDecode.Proof.Softmax.Export.AlphaOperand
 
-@[expose] public section
+public section
 
 /-! # A cell no rescale store covers in a round that runs has the factor one
 

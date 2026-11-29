@@ -1,7 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Trace
 public import Kernels.FlashKdaFwd.Proof.Ref.Store.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Steps
+import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Count
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P3
 
 @[expose] public section
 
@@ -58,7 +62,6 @@ set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 set_option linter.unusedVariables false
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : Nat}
 

@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Export.Mbar
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Mbar
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The kernel's tensor copies
 

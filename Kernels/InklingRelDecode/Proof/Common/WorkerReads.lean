@@ -3,15 +3,16 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.WorkerCall
 public import Kernels.InklingRelDecode.Proof.Common.Where
-public import Kernels.InklingRelDecode.Proof.Lib.CountLoad
+public import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 public import Kernels.InklingRelDecode.Proof.Common.Table
 public import Kernels.InklingRelDecode.Proof.Loader.RefNext
 public import Kernels.InklingRelDecode.Proof.Loader.PageValue
 public import Kernels.InklingRelDecode.Proof.Mma.RefNext
 import Kernels.InklingRelDecode.Gen.StepLoader
 import Lemmas.Flow.AllocTmpl
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame PTX.Proof
 

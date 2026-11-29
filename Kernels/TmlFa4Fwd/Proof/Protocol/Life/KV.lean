@@ -1,9 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.Count
+import Kernels.TmlFa4Fwd.Proof.Protocol.S.Notify
+import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Mbar
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.Mbar
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.Mbar
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Mbar
 public import Kernels.TmlFa4Fwd.Proof.Protocol.KV.Handoff
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Life.Def
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Exit
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Mbar
 import Kernels.TmlFa4Fwd.Proof.Protocol.KV.Order
@@ -15,7 +22,7 @@ import Lemmas.Flow.NthEv
 import Lemmas.Kernel.SharedLifetime
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The K/V ring's asynchronous uses end before their CTA's exit
 

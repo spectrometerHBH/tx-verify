@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Protocol.KV.Lag
 public import Lemmas.Protocol.PairTmaRing.Blocker
 public import Lemmas.Protocol.SingleTmaRing.RingFacts
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX PTX.Flow PTX.AsyncCopy
 open PTX.MBarrier hiding okPolls

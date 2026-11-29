@@ -4,14 +4,16 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Coord.Observe
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.FaultQuery
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.FaultScore
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.FaultTma
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.FaultQuery
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Score.Observe
+public import Lemmas.Protocol.KindRingOffGate
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.FaultScore
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.FaultTma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Raw.Observe
 public import Lemmas.Protocol.GatedFaults
 public import Lemmas.Protocol.KindRingGate
 
-@[expose] public section
+public section
 
 /-! # No record of an mbarrier object faults
 

@@ -2,7 +2,7 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Protocol.Init
-public import Kernels.FlashKdaFwd.Proof.Protocol.Fences
+import Kernels.FlashKdaFwd.Proof.Protocol.Fences
 public import Lemmas.Protocol.TmaSizedRing
 
 @[expose] public section

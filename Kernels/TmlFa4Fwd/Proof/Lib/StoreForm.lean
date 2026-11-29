@@ -3,11 +3,12 @@ module
 
 public import Kernels.TmlFa4Fwd.Assumptions
 public import Kernels.TmlFa4Fwd.Spec
-public import Lemmas.Flow.NotBulkPrefetch
-public import Lemmas.Flow.NotTensorPrefetch
-public import Lemmas.Flow.StoreValid
+import Lemmas.Flow.NotBulkPrefetch
+import Lemmas.Flow.NotTensorPrefetch
+import Lemmas.Flow.StoreValid
+import Lemmas.V5.Cert.StaticSafe
 
-@[expose] public section
+public section
 
 /-! # The forms of the tensor prefetches and stores, from the code
 
@@ -24,11 +25,8 @@ private theorem noTensorPrefetchCode :
 /-- The startup prefetches are of map descriptors; no tensor element prefetch is issued. -/
 theorem noTensorPrefetch {l : Launch} {m : Mem0} {A : List Assumption} {X : Execution}
     (hX : Consistent l kernel A m X) {i : EvId} {address : Nat} {s : TensorPrefetch.Spec}
-    (hi : X.TensorPrefetchIssue i address s) : False := by
-  obtain ⟨_, he⟩ := hi
-  exact no_kind_of_code hX tensorPrefetchOp (fun k => ∃ address s, k = .tensorPrefetch address s)
-    (fun _ ⟨_, _, hk⟩ => by cases hk)
-    (fun hf ⟨_, _, hk⟩ => fires_tensorPrefetch_op hf hk) noTensorPrefetchCode he ⟨_, _, rfl⟩
+    (hi : X.TensorPrefetchIssue i address s) : False :=
+  V5.Cert.noTensorPrefetch_of_scan hX noTensorPrefetchCode hi
 
 private def plainTileStore : Op → Bool
   | .cpTensorStore _ _ _ _ _ .tile none => true

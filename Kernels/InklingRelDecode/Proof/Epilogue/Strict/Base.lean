@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Epilogue.Control.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.FloatPlain3
-public import Kernels.InklingRelDecode.Proof.Lib.RulesFrame
+public import Kernels.InklingRelDecode.Proof.Lib.Havoc
 public import Kernels.InklingRelDecode.Gen.TypedLateQt
 public import Lemmas.Flow.SegQFLane
 public import Lemmas.Flow.SegQFSkip

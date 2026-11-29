@@ -3,12 +3,12 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.KV.Wait
 public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
-public import Kernels.InklingRelDecode.Proof.Lib.ProducerLag
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 import Kernels.InklingRelDecode.Proof.Protocol.Warp.Leader
 import Kernels.InklingRelDecode.Proof.Loader.Export.Time
 import Kernels.InklingRelDecode.Proof.Mma.Export.Producer
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX PTX.Flow PTX.Sched PTX.MbarRing
 

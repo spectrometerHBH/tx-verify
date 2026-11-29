@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Bound.Ranks
 
-@[expose] public section
+public section
 
 /-! # The scheduler's work per task
 

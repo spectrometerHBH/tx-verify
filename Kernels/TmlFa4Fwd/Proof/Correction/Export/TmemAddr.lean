@@ -128,7 +128,6 @@ macro "corr_st_case" : tactic => `(tactic| (
 
 set_option linter.unusedSimpArgs false
 
-set_option maxHeartbeats 40000000 in
 theorem rld_tc {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} (hat : (Control.code p L g).AtD ⟨.rld st c, v, k⟩ t)
     (hc : kernel.code[(Site.rld st c).pc]? = some ins)
@@ -138,7 +137,6 @@ theorem rld_tc {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TState}
   fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hat hc hf ⊢ <;>
     corr_ld_case
 
-set_option maxHeartbeats 40000000 in
 theorem rldw_tc {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} (hat : (Control.code p L g).AtD ⟨.rldw st c, v, k⟩ t)
     (hc : kernel.code[(Site.rldw st c).pc]? = some ins)
@@ -148,7 +146,6 @@ theorem rldw_tc {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TState
   fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hat hc hf ⊢ <;>
     corr_ld_case
 
-set_option maxHeartbeats 40000000 in
 theorem rst_tc {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} (hat : (Control.code p L g).AtD ⟨.rst st c, v, k⟩ t)
     (hc : kernel.code[(Site.rst st c).pc]? = some ins)
@@ -158,7 +155,6 @@ theorem rst_tc {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TState}
   fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hat hc hf ⊢ <;>
     corr_st_case
 
-set_option maxHeartbeats 40000000 in
 theorem fld_tc {st : Fin 2} {j : Fin 16} {v : Control.V} {k : Fin 4} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} (hat : (Control.code p L g).AtD ⟨.fld st j, v, k⟩ t)
     (hc : kernel.code[(Site.fld st j).pc]? = some ins)
@@ -170,7 +166,6 @@ theorem fld_tc {st : Fin 2} {j : Fin 16} {v : Control.V} {k : Fin 4} {t : TState
 
 set_option linter.unreachableTactic false in
 set_option linter.unusedTactic false in
-set_option maxHeartbeats 40000000 in
 /-- **Every Tensor Memory load and store of a correction warp** is a `.32x32b` access below
 column 512. -/
 theorem corr_tc (hp : Pre p L m) {d : Control.D} {t : TState} {ins : Instr} {e : Event}

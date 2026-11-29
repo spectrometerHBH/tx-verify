@@ -1,8 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Correction.Export.CtlEv
-public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Place
+public import Kernels.TmlFa4Fwd.Proof.Progress.Time
+public import Lemmas.Kernel.Progress.Rank
+public import Kernels.TmlFa4Fwd.Proof.Progress.Clock
+public import Kernels.TmlFa4Fwd.Proof.Epilogue.Ideal
+public import Kernels.TmlFa4Fwd.Proof.Correction.Places
+public import Kernels.TmlFa4Fwd.Proof.Correction.Order
+public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Time
+public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Count
+public import Kernels.TmlFa4Fwd.Proof.Correction.Data.State
+public import Kernels.TmlFa4Fwd.Proof.CorrWarp.Fits
+public import Kernels.TmlFa4Fwd.Proof.Common.Roles
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.CtlEv
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.Place
 import Kernels.TmlFa4Fwd.Proof.Common.View
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Counts
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Bound
@@ -17,7 +29,7 @@ import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Lemmas.Kernel.Safety.Schedule
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A correction lane short of a barrier event is early
 

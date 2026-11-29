@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Interface
 
-@[expose] public section
+public section
 
 /-! # A no-claim query is a successful poll followed by a read of a response that claims nothing
 

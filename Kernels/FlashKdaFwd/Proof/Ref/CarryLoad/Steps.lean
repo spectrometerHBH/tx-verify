@@ -2,8 +2,9 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Sites
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P1
 
-@[expose] public section
+public section
 
 /-! # The reference invariant of the CarryLoad phase is kept: the steps
 
@@ -85,11 +86,6 @@ theorem st_fence (h : RefAt P g .fence ⟨.fenceProxy 1, w, p, x⟩) :
     Thread.next L g ⟨.fenceProxy 1, w, p, x⟩ e = some (some ⟨.bar 5, w, p, x⟩) ∧
       Exit P g ⟨.bar 5, w, p, x⟩ :=
   ⟨Thread.next_fenceProxy_1 w p x e, keep_frame h.keep, rfl⟩
-
-/-- **The step from the exit state**: the transition of the barrier at 1402 is a state. -/
-theorem st_bar :
-    Thread.next L g ⟨.bar 5, w, p, x⟩ e = some (some (after_bar_5 L g ⟨.bar 5, w, p, x⟩)) :=
-  Thread.next_bar_5 w p x e
 
 end
 

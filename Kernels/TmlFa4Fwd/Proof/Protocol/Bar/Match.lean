@@ -69,7 +69,6 @@ theorem cls_bar : cls L g (.mma .bar) = Execution.isBar := by
 
 /-! ### The roles that make no barrier event -/
 
-set_option maxHeartbeats 4000000 in
 theorem ld_nobar {w : Nat} {d : Loader.D} {pc id : Nat} {cnt : Option Nat} {mode : BarMode}
     (hev : Loader.Ev p L g w d ⟨pc, .bar id cnt mode⟩) : False := by
   obtain ⟨s, rest⟩ := d
@@ -79,7 +78,6 @@ theorem ld_nobar {w : Nat} {d : Loader.D} {pc id : Nat} {cnt : Option Nat} {mode
   all_goals shape_destruct hev
   all_goals (try simp_all)
 
-set_option maxHeartbeats 4000000 in
 theorem mma_bar {d : Mma.D} {pc id : Nat} {cnt : Option Nat} {mode : BarMode}
     (hev : Mma.Ev p L g d ⟨pc, .bar id cnt mode⟩) : (id, cnt, mode) = (2, some 416, .sync) := by
   obtain ⟨s, rest⟩ := d
@@ -113,7 +111,6 @@ theorem start_barOps {s : Startup.D} {n : Cls → Nat} (hJ : JR p L g (.inl s, n
 
 /-! ### The class -/
 
-set_option maxHeartbeats 4000000 in
 /-- **Every barrier event of a lane has its ordinal's operands in the lane's schedule.** -/
 theorem bar_sched (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) {k pc id : Nat}

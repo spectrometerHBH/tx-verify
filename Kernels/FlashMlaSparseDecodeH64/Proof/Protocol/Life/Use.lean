@@ -2,18 +2,19 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Async
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticAsyncRef
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TensorIn
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Async
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mem
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Life.Def
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Life.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.MbarUse.Kinds
 public import Lemmas.Kernel.Safety.Lifetime
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Place
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaLayout
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticAsync
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticAsyncRef
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticChecks
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticCommit
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Foot
@@ -23,7 +24,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Mem
 import Lemmas.Protocol.ObjectSource
 import Lemmas.Protocol.Region
 
-@[expose] public section
+public section
 
 /-! # Every use of a CTA's shared memory is of the issuer's CTA
 

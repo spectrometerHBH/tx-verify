@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Window
 import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 import Kernels.InklingRelDecode.Proof.Common.Staged.Early
 
-@[expose] public section
+public section
 
 /-! # The pieces of the strict window of the prologue
 

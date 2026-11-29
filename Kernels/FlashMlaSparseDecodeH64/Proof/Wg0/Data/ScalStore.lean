@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumBlk
 public import Lemmas.Flow.ScalarOut
 
-@[expose] public section
+public section
 
 /-! # The words a lane exchanges are scalar
 

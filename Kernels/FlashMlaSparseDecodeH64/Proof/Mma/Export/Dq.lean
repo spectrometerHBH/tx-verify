@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Mma
 public import Lemmas.Flow.NotCommit
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Desc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.EvKind
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.LocCnt
@@ -14,7 +14,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
 import Lemmas.Tensor.LoadBox
 
-@[expose] public section
+public section
 
 /-! # The use of a dequantized tile an MMA reads
 
@@ -26,7 +26,7 @@ blocks `0 … r` and committed `svDone (r % 2)` for those among blocks `0 … r 
 (`Mma.cnt_ready`, `Mma.cnt_sv`): `u + 1` and `u` for `u = ringUses 2 (r % 2) r`. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MmaFoot MbarRow
+open PTX PTX.Proof PTX.Flow MmaFoot MbarRow RoleView
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 

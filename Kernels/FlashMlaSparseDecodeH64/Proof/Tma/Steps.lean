@@ -7,9 +7,9 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.StepsElect
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.StepsLens
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.StepsLoop
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.StepsCoord
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IdleEvent
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TraceHelpers
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's obligations
 

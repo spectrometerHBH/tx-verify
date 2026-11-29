@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.FollowStartup
 public import Kernels.InklingRelDecode.Proof.Common.FollowStep
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Proof
 

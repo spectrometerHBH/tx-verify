@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Stable
 
-@[expose] public section
+public section
 
 /-! # The facts of the early sites
 

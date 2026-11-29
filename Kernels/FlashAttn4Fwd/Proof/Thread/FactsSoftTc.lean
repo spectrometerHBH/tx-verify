@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftSync
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' Tensor Memory loads and stores
 

@@ -9,7 +9,7 @@ public import Lemmas.Kernel.Progress.WarpCollPairU
 public import Lemmas.Kernel.Progress.WarpNoBallotOp
 import Lemmas.Flow.NotWarpColl
 import Kernels.InklingRelDecode.Proof.Common.Sound
-import Kernels.InklingRelDecode.Proof.Lib.Elect
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 import all Kernels.InklingRelDecode.Proof.Common.Time
 import Kernels.InklingRelDecode.Proof.Common.ElectOrdinal
 import Lemmas.Kernel.Progress.WarpCls

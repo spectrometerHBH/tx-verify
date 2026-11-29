@@ -20,8 +20,6 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption
 
 noncomputable section
 set_option maxRecDepth 200000
-set_option maxHeartbeats 8000000
-
 /-- A lane input that reads as a real or is the `-∞` encoding: the software `exp2` lane accepts
 it, and `laneR` is its reading. -/
 theorem lane_ok {v : Value}

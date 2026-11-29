@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.KV.TileAgree
 import Kernels.TmlFa4Fwd.Proof.Correction.Base
 import Std.Tactic.BVDecide.Normalize.BitVec
 
-@[expose] public section
+public section
 
 /-! # The MMA, softmax and correction warps agree on the tile's rounds
 

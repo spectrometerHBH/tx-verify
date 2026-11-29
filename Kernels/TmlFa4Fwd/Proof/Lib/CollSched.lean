@@ -134,7 +134,6 @@ private theorem start_lt : (∀ j : Fin 3, shPc j.val < 40) ∧
     (∀ a b : Fin 3, a < b → shPc a.val < shPc b.val) ∧
     ∀ a b : Fin 16, a < b → (Startup.Site.elect a).pc < (Startup.Site.elect b).pc := by decide
 
-set_option maxHeartbeats 4000000 in
 /-- **The number of collectives gives the collective**, and the lag of a lane not at it. -/
 theorem SCls.order {R : Mid p L β τ} {E0 N N' t t' : Nat} {x : STag β} {o : Option (STag β)}
     (hp : Pre p L m) (hh : h < L.threads) (hc : h / L.block = g / L.block)

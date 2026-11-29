@@ -8,7 +8,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Control.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.ChunkLoc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Ev
 
-@[expose] public section
+public section
 
 /-! # The locations of warpgroup 2's shared reads
 

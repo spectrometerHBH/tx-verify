@@ -2,13 +2,22 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqMma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Dequant
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Objects
+public import Lemmas.Flow.NotCommit
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqMma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Cover
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Region
 
-@[expose] public section
+public section
 
 /-! # Every tile byte a dequant store writes is read by an MMA of its use
 

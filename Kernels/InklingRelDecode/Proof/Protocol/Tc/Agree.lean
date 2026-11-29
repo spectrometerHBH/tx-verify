@@ -5,18 +5,18 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Common.Export.TcCount
 import Kernels.InklingRelDecode.Proof.Common.Export.TcForward
-import Kernels.InklingRelDecode.Proof.Lib.TcInject
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.RescaleAgree
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.RescaleInduction
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleChain
 import Kernels.InklingRelDecode.Proof.Softmax.Export.PhysicalBar
-import Kernels.InklingRelDecode.Proof.Lib.BarZero
+import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 public import Lemmas.Flow.OrdinalCount
 public import Lemmas.Kernel.Safety.TableU
 import Lemmas.Flow.NthEv
 
-@[expose] public section
+public section
 
 /-! # ERR-ALIGNED, `tcgen05` collectives: the lanes of a warp agree
 

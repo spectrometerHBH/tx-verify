@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsGoal
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.DerivedSite
 import Kernels.InklingRelDecode.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The bias words after the barrier of the entry, the last preload and the loop's barriers
 

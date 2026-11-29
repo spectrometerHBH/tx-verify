@@ -4,7 +4,7 @@ module
 public import Lemmas.Flow.Bits
 public import Lemmas.Flow.BitForms
 
-@[expose] public section
+public section
 
 /-! # Bit arithmetic of the MMA warp's loop
 

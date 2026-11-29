@@ -3,8 +3,9 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Export.Mbar
-public import Kernels.InklingRelDecode.Proof.Protocol.Warp.PollAgree
-public import Kernels.InklingRelDecode.Proof.Protocol.Warp.ScoreOrder
+import Kernels.InklingRelDecode.Proof.Protocol.Warp.PollAgree
+public import Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Protocol.Warp.ScoreOrder
 import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Warp

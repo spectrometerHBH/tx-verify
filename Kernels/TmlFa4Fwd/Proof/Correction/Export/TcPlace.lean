@@ -1,13 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Lemmas.Flow.OrdinalCount
+public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Time
+public import Kernels.TmlFa4Fwd.Proof.Correction.Export.TcCount
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.TcAddr
-public import Kernels.TmlFa4Fwd.Proof.Correction.Export.TcStates
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.TcStates
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Corr
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Lib.NoTc
-import Kernels.TmlFa4Fwd.Proof.Correction.Control.TensorRld0
-import Kernels.TmlFa4Fwd.Proof.Correction.Control.TensorRld1
+import Kernels.TmlFa4Fwd.Proof.Correction.Control.Tensor
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.MemWrite
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Open
 import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Bar2Exit

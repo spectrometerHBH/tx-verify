@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.GenRulesL
 public import Lemmas.Flow.RcpCore
 public import Lemmas.Flow.SetpCore
-public import Kernels.InklingRelDecode.Proof.Lib.RcpApprox
+public import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 
 @[expose] public section
 

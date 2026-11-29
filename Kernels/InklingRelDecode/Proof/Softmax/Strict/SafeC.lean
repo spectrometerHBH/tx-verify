@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Strict.SafeA
-public import Kernels.InklingRelDecode.Proof.Lib.GlobalLoad
+public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Lemmas.Flow.MemAl
 import Kernels.InklingRelDecode.Flow.Code.Part010
 import Kernels.InklingRelDecode.Flow.Code.Part017

@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmaLen
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.CoordLoad
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LastAt
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TraceHelpers
 
 @[expose] public section
 

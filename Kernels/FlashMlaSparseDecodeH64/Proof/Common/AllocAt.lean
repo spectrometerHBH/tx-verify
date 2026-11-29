@@ -13,7 +13,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowStep
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 
-@[expose] public section
+public section
 
 /-! # The state after an allocation request
 

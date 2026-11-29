@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Protocol.Credit.Obj
 public import Kernels.TmlFa4Fwd.Assumptions
 public import Kernels.TmlFa4Fwd.Spec
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Start
@@ -27,7 +28,7 @@ import Lemmas.Protocol.KindRingGate
 import Lemmas.Protocol.MbarOneShot
 import Lemmas.Protocol.TmaUnitsFault
 
-@[expose] public section
+public section
 
 /-! # No record of an mbarrier object faults
 

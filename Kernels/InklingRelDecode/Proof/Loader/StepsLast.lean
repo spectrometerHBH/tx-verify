@@ -8,7 +8,7 @@ import Lemmas.Flow.Step.SiteCases
 import Lemmas.Flow.SegPieces
 import Lemmas.Flow.LandsU
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow PTX.Proof
 

@@ -5,7 +5,7 @@ public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.step_load
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.Wait
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.step_loadWait_15
 
-@[expose] public section
+public section
 
 /-! # The consumer warps' load steps
 

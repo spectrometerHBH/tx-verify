@@ -2,7 +2,6 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Lib.SoftKernel
 public import Kernels.InklingRelDecode.Proof.Lib.SoftWords
 
 @[expose] public section

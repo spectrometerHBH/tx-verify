@@ -3,14 +3,14 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Iface.KvCopyForm
+public import Kernels.InklingRelDecode.Proof.Iface.Contracts
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.TensorSource
 import Kernels.InklingRelDecode.Proof.Prologue.Export.PreloadSlab
 import Kernels.InklingRelDecode.Proof.Loader.Export.CopyOrigin
-import Kernels.InklingRelDecode.Proof.Lib.TensorSites
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Tensor.TensorCompleteConsistentRead
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX
 

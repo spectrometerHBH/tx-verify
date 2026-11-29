@@ -5,14 +5,15 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Time
 import Kernels.InklingRelDecode.Proof.Common.EndTime
 import Lemmas.Flow.NotBulk
-import Kernels.InklingRelDecode.Proof.Lib.ResPcs
-public import Kernels.InklingRelDecode.Proof.Lib.BarClock
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
+public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
 public import Kernels.InklingRelDecode.Proof.Common.Export.TcLag
 import Kernels.InklingRelDecode.Proof.Common.BarState
 import all Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The clocks of the whole-CTA barrier's lanes
 

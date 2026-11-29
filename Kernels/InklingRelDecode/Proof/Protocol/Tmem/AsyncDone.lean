@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Iface.MbarRows
 public import Lemmas.Tmem.AccessCp
 public import Lemmas.Flow.Regs
-public import Kernels.InklingRelDecode.Proof.Lib.MmaPcs
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.DeallocSite
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues

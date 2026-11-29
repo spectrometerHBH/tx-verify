@@ -11,7 +11,7 @@ public import Lemmas.Flow.ReachSegU
 public import Lemmas.Flow.ReachFrameGuard
 import Kernels.InklingRelDecode.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The data steps of the rescale window
 

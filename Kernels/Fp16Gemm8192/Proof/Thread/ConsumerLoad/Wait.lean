@@ -1,9 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.CvtTable
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Consumer
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.Cvt
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.CvtTable
 
-@[expose] public section
+public section
 
 /-! # The wait of loads `0` to `14`
 
@@ -41,7 +44,6 @@ theorem valueOf_wait_load (L : Launch) (g : Nat) (j j' : Fin 16) (m n m' n' cp a
   funext r
   simp only [valueOf, values, reduceCtorEq, decide_false]
 
-set_option maxHeartbeats 4000000 in
 /-- The wait of load `j < 15`: the conversions of its values and load `j + 1`, or a dead
 thread when a value does not convert. -/
 theorem step_loadWait_lt {L : Launch} {g : Nat} {d : D} {t u : TState} {e : Event}

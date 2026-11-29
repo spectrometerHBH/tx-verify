@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Thread.StepsTail
-public import Kernels.TcGemm.Proof.Thread.Start
+public import Kernels.TcGemm.Proof.Thread.Sites
+import Kernels.TcGemm.Proof.Thread.StepsTail
+import Kernels.TcGemm.Proof.Thread.Start
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm`: the thread's machine is sound
 
@@ -55,7 +56,7 @@ theorem site_ok (d : ThreadD) :
   | exit => exact ⟨_, Flow.code_exit_0, rfl, trivial⟩
 
 /-- Every site's event reaches its successor or a dead state. -/
-theorem step (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {d : ThreadD} {t u : TState}
+private theorem step (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {d : ThreadD} {t u : TState}
     {e : Event} {ins : Instr} (h : (code L A B D g).AtD d t) (hi : Inv g d)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl [] L g t ins.op) e (some u)) : Step L A B D g d u e := by

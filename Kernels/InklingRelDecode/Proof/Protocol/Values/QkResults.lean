@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.Results
-public import Kernels.InklingRelDecode.Proof.Iface.KvCopyForm
+public import Kernels.InklingRelDecode.Proof.Iface.Contracts
 import Kernels.InklingRelDecode.Proof.Protocol.Values.KvElement
 import Kernels.InklingRelDecode.Proof.Protocol.Values.QueryElement
 import Kernels.InklingRelDecode.Proof.Protocol.Values.QueryTile

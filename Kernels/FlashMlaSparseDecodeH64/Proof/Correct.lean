@@ -1,10 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Correct
-public import Lemmas.Kernel.Existence
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Lemmas.Kernel.Goals
+import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Correct
+import Lemmas.Kernel.Existence
 
-@[expose] public section
+public section
 
 /-! # The theorem's three statements, from the proof tree -/
 

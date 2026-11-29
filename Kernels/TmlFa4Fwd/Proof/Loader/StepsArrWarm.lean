@@ -9,7 +9,7 @@ import Lemmas.Flow.Step.SiteIte
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Gen.StepEarly
 
-@[expose] public section
+public section
 
 /-! # The copy arrivals of the first block's K half and of the warm rounds
 

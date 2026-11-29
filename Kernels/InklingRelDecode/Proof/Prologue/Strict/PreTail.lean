@@ -3,12 +3,12 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.PreStepB
-public import Kernels.InklingRelDecode.Proof.Prologue.Strict.QRoute
+import Kernels.InklingRelDecode.Proof.Prologue.Strict.QRoute
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.CopyRoute
 public import Lemmas.Flow.SegQOps
-import Kernels.InklingRelDecode.Proof.Lib.CtlSteps
+import Kernels.InklingRelDecode.Proof.Lib.Havoc
 
-@[expose] public section
+public section
 
 /-! # The strict tail of the last copy of a block
 

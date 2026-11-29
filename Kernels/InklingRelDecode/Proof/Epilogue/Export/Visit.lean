@@ -3,24 +3,16 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Lib.QueryCoord
-import Kernels.InklingRelDecode.Proof.Common.EpiPrev
-import Kernels.InklingRelDecode.Proof.Common.Where
-import Kernels.InklingRelDecode.Proof.Common.Data
-import Kernels.InklingRelDecode.Proof.Common.LaunchLane
-import Kernels.InklingRelDecode.Proof.Common.LaunchRounds
-import Kernels.InklingRelDecode.Proof.Common.FollowControl
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Epilogue
 import Kernels.InklingRelDecode.Proof.Epilogue.Control.Machine
-import Kernels.InklingRelDecode.Proof.Epilogue.AddrValue
-import Kernels.InklingRelDecode.Proof.Lib.ResPcs
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
-public import Kernels.InklingRelDecode.Proof.Lib.Rows
+import Kernels.InklingRelDecode.Proof.Epilogue.Meta
 import Kernels.InklingRelDecode.Flow.Code.Part041
 import Lemmas.Flow.StoreKind
 import Lemmas.Flow.StoreGlobal
 import Lemmas.Kernel.FrameEnd
 
-@[expose] public section
+public section
 
 /-! # A complete epilogue lane visits every store of its row
 
@@ -94,88 +86,48 @@ private theorem pred_store (v l : Bool) : ∀ j : Fin 64, ∀ i : Fin 64, i.val 
 private theorem pred_store0 (v : Bool) : ∀ o ∈ allSites, Site.store 0 ∈ outs v true o →
     o = .lse := by cases v <;> decide +kernel
 
-/-- **The state of a data lane at pc 2855 is the epilogue's exit site.** -/
-private theorem exit_shape (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m X)
-    (lane : g % L.block < 128) {k : Nat} (hk : k ≤ (X.tr g).length) {s : (thread Q L g).D}
-    (hs : stateAt (thread Q L) X g k = some (some s)) (hpc : (thread Q L g).pc s = 2855) :
-    ∃ w ent d n, s = epiState w ent d n ∧ d.site = Site.exit := by
-  obtain ⟨σ, n⟩ := s
-  rcases σ with ⟨st, tm, x, w⟩ | ⟨r, sub⟩
-  · exfalso
-    change st.pc = 2855 at hpc
-    revert hpc
-    cases st <;> first | decide | (rename_i r; cases r <;> decide)
-  · rcases r with r | r
-    · cases r with
-      | prologue w =>
-        rcases sub with s | ⟨e, s | ⟨⟨⟩, s⟩⟩
-        · exfalso
-          have range := s.site.pc_range
-          change s.site.pc = 2855 at hpc
-          omega
-        · exfalso
-          have range := s.site.pc_range
-          change s.site.pc = 2855 at hpc
-          rcases range with h | h
-          · omega
-          · rw [h] at hpc
-            exact absurd hpc (by decide)
-        · refine ⟨w, e, s, n, rfl, ?_⟩
-          obtain ⟨site, v⟩ := s
-          change site.pc = 2855 at hpc
-          change site = Site.exit
-          cases site <;> first | rfl | (exfalso; revert hpc; decide) |
-            (simp only [Site.pc, storePc] at hpc; omega)
-      | dispatch w x =>
-        exfalso
-        have := (worker_warp hp hX hk hs).1
-        omega
-    · exact (no_stub hp hX hk hs).elim
-
 /-- The lane is at the epilogue site `s` before its event `k`, which is at the site's pc. -/
-private def At (Q : Params) (L : Launch) (X : Execution) (g : Nat) (w : Value)
-    (ent : Softmax.Control.Entry) (k : Nat) (s : Site) : Prop :=
-  ∃ d n ev, stateAt (thread Q L) X g k = some (some (epiState w ent d n)) ∧ d.site = s ∧
+private def At (Q : Params) (L : Launch) (X : Execution) (g : Nat)
+    (ent : Entry) (k : Nat) (s : Site) : Prop :=
+  ∃ d ev, Common.RoleView.AtEpilogue Q L X g k ent d ∧ d.site = s ∧
     X.get (g, k) = some ev ∧ ev.pc = s.pc
 
 /-- **The site before**: an event of a lane past its first site is preceded by an event at a
 site it continues from. -/
 private theorem back_step (hp : Pre Q L m)
-    (hX : Consistent L kernel Assumptions.all m X) {w ent k s kx}
+    (hX : Consistent L kernel Assumptions.all m X) {ent k s kx}
     (hnu : NoUbBefore X g kx) (hk : k ≤ kx) (hkx : kx ≤ (X.tr g).length)
-    (hAt : At Q L X g w ent k s) (off : s ≠ Site.wait) :
-    ∃ u o, u < k ∧ At Q L X g w ent u o ∧
-      s ∈ outs (epiEntry ent (g % L.block)).valid (lead (g % L.block)) o := by
-  obtain ⟨d, n, ev, hs, hsite, -, -⟩ := hAt
+    (hAt : At Q L X g ent k s) (off : s ≠ Site.wait) :
+    ∃ u o, u < k ∧ At Q L X g ent u o ∧
+      s ∈ outs ent.valid (lead (g % L.block)) o := by
+  obtain ⟨d, ev, hs, hsite, -, -⟩ := hAt
   have later : d ≠ ({} : D) := fun h => off (by rw [← hsite, h])
-  obtain ⟨u, old, cnt, ev', hu, hs', get, mv⟩ := epi_prev (by omega) later hs
+  obtain ⟨u, old, ev', hu, hs', get, mv⟩ := Common.RoleView.atEpilogue_prev (by omega) later hs
   have clean : ∀ f, ev'.kind ≠ .ub f := hnu u (by omega) ev' get
-  have pc := event_pcU (fun g h => thread_sound hp h) hX get hs' clean
-  refine ⟨u, old.site, by omega, ⟨old, cnt, ev', hs', rfl, get, pc⟩, ?_⟩
+  have pc := (Common.RoleView.atEpilogue_fired hp hX hs' get clean).1
+  refine ⟨u, old.site, by omega, ⟨old, ev', hs', rfl, get, pc⟩, ?_⟩
   rw [← hsite]
   exact next_outs mv
 
-
-
 private theorem step_to (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m X)
-    {w ent k s o kx} (hnu : NoUbBefore X g kx) (hk : k ≤ kx) (hkx : kx ≤ (X.tr g).length)
-    (hAt : At Q L X g w ent k s) (off : s ≠ Site.wait)
-    (h : ∀ o' ∈ allSites, s ∈ outs (epiEntry ent (g % L.block)).valid (lead (g % L.block)) o' →
-      o' = o) : ∃ u, u < k ∧ At Q L X g w ent u o := by
+    {ent k s o kx} (hnu : NoUbBefore X g kx) (hk : k ≤ kx) (hkx : kx ≤ (X.tr g).length)
+    (hAt : At Q L X g ent k s) (off : s ≠ Site.wait)
+    (h : ∀ o' ∈ allSites, s ∈ outs ent.valid (lead (g % L.block)) o' →
+      o' = o) : ∃ u, u < k ∧ At Q L X g ent u o := by
   obtain ⟨u, o', hu, hA, hm⟩ := back_step hp hX hnu hk hkx hAt off
   obtain rfl := h o' (mem_sites o') hm
   exact ⟨u, hu, hA⟩
 
 /-- **A complete lane whose row loads fired every store and, leading, the LSE store.** -/
 private theorem visit_stores (hp : Pre Q L m)
-    (hX : Consistent L kernel Assumptions.all m X) {w ent kx}
+    (hX : Consistent L kernel Assumptions.all m X) {ent kx}
     (hnu : NoUbBefore X g kx) (hkx : kx ≤ (X.tr g).length)
-    (hv : (epiEntry ent (g % L.block)).valid = true) (hAt : At Q L X g w ent kx Site.exit) :
-    (∀ j : Fin 64, ∃ u, u < kx ∧ At Q L X g w ent u (Site.store j)) ∧
-      (lead (g % L.block) = true → ∃ u, u < kx ∧ At Q L X g w ent u Site.lse) := by
+    (hv : ent.valid = true) (hAt : At Q L X g ent kx Site.exit) :
+    (∀ j : Fin 64, ∃ u, u < kx ∧ At Q L X g ent u (Site.store j)) ∧
+      (lead (g % L.block) = true → ∃ u, u < kx ∧ At Q L X g ent u Site.lse) := by
   have e0 : kx ≤ kx := le_rfl
   obtain ⟨u1, o1, hu1, hA1, hm1⟩ := back_step hp hX hnu e0 hkx hAt (by decide)
-  obtain ⟨u2, hu2, hA2⟩ : ∃ u, u < kx ∧ At Q L X g w ent u Site.sync0 := by
+  obtain ⟨u2, hu2, hA2⟩ : ∃ u, u < kx ∧ At Q L X g ent u Site.sync0 := by
     rcases pred_exit _ _ o1 (mem_sites o1) hm1 with rfl | rfl
     · exact ⟨u1, hu1, hA1⟩
     · obtain ⟨u, hu, hA⟩ := step_to hp hX hnu (by omega) hkx hA1 (by decide)
@@ -191,9 +143,9 @@ private theorem visit_stores (hp : Pre Q L m)
     (fun o' h1 h2 => pred_setMax _ _ o' h1 h2)
   obtain ⟨u7, hu7, hA7⟩ := step_to hp hX hnu (by omega) hkx hA6 (by decide)
     (fun o' h1 h2 => pred_join _ o' h1 (by rw [hv] at h2; exact h2))
-  have down : ∀ j : Nat, ∀ hj : j < 64, ∀ u, u ≤ kx → At Q L X g w ent u (Site.store ⟨j, hj⟩) →
-      (∀ i : Fin 64, i.val ≤ j → ∃ u', u' ≤ u ∧ At Q L X g w ent u' (Site.store i)) ∧
-        (lead (g % L.block) = true → ∃ u', u' ≤ u ∧ At Q L X g w ent u' Site.lse) := by
+  have down : ∀ j : Nat, ∀ hj : j < 64, ∀ u, u ≤ kx → At Q L X g ent u (Site.store ⟨j, hj⟩) →
+      (∀ i : Fin 64, i.val ≤ j → ∃ u', u' ≤ u ∧ At Q L X g ent u' (Site.store i)) ∧
+        (lead (g % L.block) = true → ∃ u', u' ≤ u ∧ At Q L X g ent u' Site.lse) := by
     intro j
     induction j with
     | zero =>
@@ -231,16 +183,11 @@ private theorem stChk_all : ∀ j : Fin 64, stChk j.val = true := by decide +ker
 
 /-- **A store site's event is a write.** -/
 private theorem store_kind (hp : Pre Q L m)
-    (hX : Consistent L kernel Assumptions.all m X) {k w ent d n}
-    {ev : Event} (hs : stateAt (thread Q L) X g k = some (some (epiState w ent d n)))
+    (hX : Consistent L kernel Assumptions.all m X) {k ent d}
+    {ev : Event} (hs : Common.RoleView.AtEpilogue Q L X g k ent d)
     (get : X.get (g, k) = some ev) (clean : ∀ f, ev.kind ≠ .ub f) (j : Fin 64)
     (site : d.site = Site.store j) : ∃ a bs, ev = ⟨storePc j.val, .wr a bs⟩ := by
-  have hpc := event_pcU (fun g h => thread_sound hp h) hX get hs clean
-  change ev.pc = d.site.pc at hpc
-  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_siteU (fun g h => thread_sound hp h) hX get hs
-    clean
-  change kernel.code[d.site.pc]? = some ins at hc
-  change Fires d.site.pc _ _ _ at hf
+  obtain ⟨hpc, t, ins, o, -, hc, hf⟩ := Common.RoleView.atEpilogue_fired hp hX hs get clean
   rw [site] at hc hf hpc
   have hk := stChk_all j
   unfold stChk at hk
@@ -259,16 +206,11 @@ private theorem store_kind (hp : Pre Q L m)
 
 /-- **The LSE site's event is a write.** -/
 private theorem lse_kind (hp : Pre Q L m)
-    (hX : Consistent L kernel Assumptions.all m X) {k w ent d n}
-    {ev : Event} (hs : stateAt (thread Q L) X g k = some (some (epiState w ent d n)))
+    (hX : Consistent L kernel Assumptions.all m X) {k ent d}
+    {ev : Event} (hs : Common.RoleView.AtEpilogue Q L X g k ent d)
     (get : X.get (g, k) = some ev) (clean : ∀ f, ev.kind ≠ .ub f) (site : d.site = Site.lse) :
     ∃ a bs, ev = ⟨2682, .wr a bs⟩ := by
-  have hpc := event_pcU (fun g h => thread_sound hp h) hX get hs clean
-  change ev.pc = d.site.pc at hpc
-  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_siteU (fun g h => thread_sound hp h) hX get hs
-    clean
-  change kernel.code[d.site.pc]? = some ins at hc
-  change Fires d.site.pc _ _ _ at hf
+  obtain ⟨hpc, t, ins, o, -, hc, hf⟩ := Common.RoleView.atEpilogue_fired hp hX hs get clean
   rw [site] at hc hf hpc
   rw [show Site.pc Site.lse = 2682 from rfl] at hc hf hpc
   obtain ⟨mm, hmm, hgs⟩ : ∃ mm, ins.op = .mem mm ∧ GlobalStore mm 2379 1831 := by
@@ -297,36 +239,19 @@ public theorem store_visit (hp : Pre Q L m) (hX : Consistent L kernel Assumption
     (∀ j : Fin 64, ∃ k a bs, X.get (g, k) = some ⟨2751 + j.val + j.val / 2, .wr a bs⟩) ∧
       (g % L.block / 16 % 2 = 0 → ∃ k a bs, X.get (g, k) = some ⟨2682, .wr a bs⟩) := by
   obtain ⟨kx, pc, hk, he⟩ := Frame.Complete.exit_last hc hg hcl
-  obtain ⟨s, hs, -⟩ := Frame.good_stateU (J := fun _ _ => True) (fun g hg => thread_sound hp hg)
-    hX he (fun pc' f h => by cases h) ⟨control_tracked hp hX g kx hg, fun _ _ => trivial⟩
-  obtain ⟨t, ins, o, -, -, hins, hf⟩ := Frame.fired_siteU (fun g hg => thread_sound hp hg) hX he hs
-    (fun f => nofun)
-  have ret := Lib.ret_pc' hins hf rfl
-  have hpc := Frame.event_pcU (fun g hg => thread_sound hp hg) hX he hs (fun f => nofun)
-  have p2855 : (thread Q L g).pc s = 2855 := by simpa [Lib.retPcs] using ret
-  obtain rfl : pc = 2855 := hpc.trans p2855
+  obtain ⟨rfl, ent, d, hs, hsite, hv⟩ :=
+    Common.RoleView.atEpilogue_exit_valid hp hX hg lane valid he
   have hkx : kx ≤ (X.tr g).length := by omega
-  obtain ⟨w, ent, d, n, rfl, hsite⟩ := exit_shape hp hX lane hkx hs p2855
   have hnu : NoUbBefore X g kx := Frame.noUbBefore_of_get hX he
-  have nums := reached_numbers hp hX hg hkx hs
-  have hv : (epiEntry ent (g % L.block)).valid = true := by
-    obtain ⟨-, -, hq⟩ := nums
-    have h10 := hp.qLenLe _ (Lib.coordinate_bounds hp hg).2.2
-    obtain ⟨h60, htok⟩ := valid
-    have e1 : Softmax.Control.row (g % L.block) = Lib.rowM (g % L.block) := Lib.rowM_eq _
-    have e2 : Softmax.Control.token (g % L.block) = Lib.tokM (g % L.block) := Lib.tokOf_eq _
-    simp only [epiEntry, Softmax.Control.validRow, Softmax.Control.tokenFits, e1, e2, hq,
-      Bool.and_eq_true, decide_eq_true_eq]
-    exact ⟨h60, htok, by omega⟩
-  obtain ⟨c1, c2⟩ := visit_stores hp hX hnu hkx hv ⟨d, n, ⟨2855, .exit⟩, hs, hsite, he, rfl⟩
+  obtain ⟨c1, c2⟩ := visit_stores hp hX hnu hkx hv ⟨d, ⟨2855, .exit⟩, hs, hsite, he, rfl⟩
   have clean : ∀ u, u < kx → ∀ ev, X.get (g, u) = some ev → ∀ f, ev.kind ≠ .ub f := hnu
   refine ⟨fun j => ?_, fun hl => ?_⟩
-  · obtain ⟨u, hu, d', n', ev, hs', hsite', get, -⟩ := c1 j
+  · obtain ⟨u, hu, d', ev, hs', hsite', get, -⟩ := c1 j
     obtain ⟨a, bs, hev⟩ := store_kind hp hX hs' get (clean u hu ev get) j hsite'
     exact ⟨u, a, bs, hev ▸ get⟩
   · have hl' : lead (g % L.block) = true :=
       (lead_iff ⟨g % L.block, by have := hp.block; omega⟩).2 hl
-    obtain ⟨u, hu, d', n', ev, hs', hsite', get, -⟩ := c2 hl'
+    obtain ⟨u, hu, d', ev, hs', hsite', get, -⟩ := c2 hl'
     obtain ⟨a, bs, hev⟩ := lse_kind hp hX hs' get (clean u hu ev get) hsite'
     exact ⟨u, a, bs, hev ▸ get⟩
 

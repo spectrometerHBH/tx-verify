@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftUb
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftScore
 
-@[expose] public section
+public section
 
 /-! # `ScoreFacts.soft_st`
 

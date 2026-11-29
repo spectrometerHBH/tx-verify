@@ -1,11 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Final
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Final
 public import Lemmas.Protocol.PairTmaRing.Blocker
-public import Kernels.Fp16Gemm8192.Proof.Protocol.Elected
+import Kernels.Fp16Gemm8192.Proof.Protocol.Elected
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Items
 
-@[expose] public section
+public section
 
 /-! # Who blocks an MMA thread at a full wait
 

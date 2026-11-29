@@ -116,7 +116,6 @@ theorem ev_ld {d : D} {lp : Bool} {c : Fin 4} {ds : List Nat} {ta col : Nat}
 theorem at_of {d : D} (h : AtS L g d t) (hs : d.site.sub = 0) : At t d.site.pc (facts L g d) :=
   ⟨h.1, h.2.1.trans hs, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩
 
-set_option maxHeartbeats 8000000 in
 /-- **The event a state fires and continues after is the event of its site.** -/
 theorem site_event (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} (hi : Inv L g d)
     (h : AtS L g d t) (hc : kernel.code[d.site.pc]? = some ins)

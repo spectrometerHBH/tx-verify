@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.QkStoreRound
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteOrder
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Tmem
 open PTX PTX.Flow PTX.TcMma

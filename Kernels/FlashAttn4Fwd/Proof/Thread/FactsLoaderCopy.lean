@@ -11,7 +11,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Output
 public import Lemmas.Tensor.BoxWrite
 public import Lemmas.TensorStore.StoreWrite
 
-@[expose] public section
+public section
 
 /-! # The loader's thread facts: what its copies are and where they complete
 

@@ -3,8 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Lib.RoleWord
-import Kernels.InklingRelDecode.Proof.Common.EpiPrev
-import Kernels.InklingRelDecode.Proof.Common.FollowControl
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Epilogue
 import Kernels.InklingRelDecode.Flow.Code.Part044
 import Lemmas.Flow.Final
 import Lemmas.Step.ExitLast
@@ -38,20 +37,16 @@ public theorem published_exit {Q L m X g k} (hp : Pre Q L m)
     ∃ u, u+1=k ∧ X.get (g,u)=some ⟨2848,.wr
       (Lib.wordAcc ⟨.shared,g/L.block,L.sharedBase+213336⟩) (b32 50529027).toBytes⟩ := by
   have len : k<(X.tr g).length := (List.getElem?_eq_some_iff.mp he).1
-  obtain ⟨s,hs,_⟩ := Frame.good_stateU (J := fun _ _ => True) (fun g hg => thread_sound hp hg)
-    hX he (by simp) ⟨control_tracked hp hX g k (Frame.lt_of_get hX he),fun _ _ => trivial⟩
-  obtain ⟨_,_,_,_,inv,_,fire⟩ := Frame.fired_siteU (fun g hg => thread_sound hp hg) hX he hs
-    (by simp)
-  have pc := EventFrame.fires_source_pc fire
-  obtain ⟨w,ent,d,n,rfl⟩ := (pc ▸ state_role s).epilogue (by decide : 2565≤2849) (by decide) inv
+  obtain ⟨ent, d, hs, pc⟩ :=
+    Common.RoleView.atEpilogue_of_pc hp hX he (by simp) (by decide : 2565 ≤ 2849) (by decide)
   have only (s : Site) : s.pc=2849 → s=.sync1 := by
     cases s <;> repeat' first | decide +kernel | (rename_i j; revert j)
   have place := only d.site pc.symm
-  obtain ⟨u,old,cnt,ev,eq,live,get,mv⟩ := epi_prev len.le (by rintro rfl; cases place) hs
+  obtain ⟨u,old,ev,eq,live,get,mv⟩ :=
+    Common.RoleView.atEpilogue_prev len.le (by rintro rfl; cases place) hs
   have atWord := prev_word mv place
   have clear := Frame.noUbBefore_of_get hX he u (by omega) _ get
-  obtain ⟨t,ins,o,ht,_,hc,hf⟩ :=
-    Frame.fired_siteU (fun g hg => thread_sound hp hg) hX get live clear
+  obtain ⟨-, t, ins, o, sub, hc, hf⟩ := Common.RoleView.atEpilogue_fired hp hX live get clear
   change kernel.code[old.site.pc]?=some ins at hc
   change Fires old.site.pc _ _ _ at hf
   have src : old.site.pc=2848 := atWord ▸ rfl
@@ -70,7 +65,6 @@ public theorem published_exit {Q L m X g k} (hp : Pre Q L m)
         have last := Execution.exit_last hX (Frame.lt_of_get hX he) get
         omega
   | some o =>
-    have sub : t.sub=0 := ht.2.1
     have row := store_event (A := A) (L := L) (g := g) (t := t) (ev := ev) (o := o)
       50529027 rfl
     generalize eventTmpl A L g t (.mem (Lib.symStore 1 213336 [.imm 50529027])) = tpl at row hf

@@ -53,24 +53,20 @@ theorem ldAt_spec {pc ta : Nat} {ds : List Nat} (h : ldAt pc ds ta = true) :
     rw [hc, h.1, h.2]
   · cases h
 
-set_option maxHeartbeats 4000000 in
 theorem code_rld (st : Fin 2) (j : Fin 8) : kernel.code[(Site.rld st j).pc]? =
     some ⟨none, .tcLd (rldRegs (8 * st.val + j.val)) (ldAddr st j)⟩ := by
   apply ldAt_spec
   fin_cases st <;> fin_cases j <;> decide +kernel
 
-set_option maxHeartbeats 4000000 in
 theorem code_fld (st : Fin 2) (j : Fin 8) : kernel.code[(Site.fld st j).pc]? =
     some ⟨none, .tcLd (fldRegs (8 * st.val + j.val)) (ldAddr st j)⟩ := by
   apply ldAt_spec
   fin_cases st <;> fin_cases j <;> decide +kernel
 
-set_option maxHeartbeats 4000000 in
 theorem ldAddr_live (st : Fin 2) (j : Fin 8) : ldAddr st j ∈ Flow.live (Site.rld st j).pc ∧
     ldAddr st j ∈ Flow.live (Site.fld st j).pc := by
   fin_cases st <;> fin_cases j <;> exact ⟨by decide +kernel, by decide +kernel⟩
 
-set_option maxHeartbeats 4000000 in
 theorem ldAddr_val (L : Launch) (g : Nat) (d : D) (st : Fin 2) (j : Fin 8) :
     valueOf L g d (ldAddr st j) = b32 (tmem L g (256 + 128 * st.val + 16 * j.val)) := by
   fin_cases st <;> fin_cases j
@@ -82,7 +78,6 @@ theorem factsFrom_append (l l' : List Nat) (v : Nat → Value) :
     Flow.factsFrom (l ++ l') v = Flow.factsFrom l v ++ Flow.factsFrom l' v :=
   List.map_append ..
 
-set_option maxHeartbeats 8000000 in
 /-- The facts at the wait of a rescale load: its destinations hold the chunk, the other live
 registers keep their values. -/
 theorem rld_facts {L : Launch} {g : Nat} (st : Fin 2) (j : Fin 8) {i tt : Nat} {aw : Value}

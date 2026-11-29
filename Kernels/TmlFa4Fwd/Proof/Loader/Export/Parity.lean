@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Move
 public import Kernels.TmlFa4Fwd.Proof.Loader.Ref
 public import Kernels.TmlFa4Fwd.Proof.Loader.Shape
 
-@[expose] public section
+public section
 
 /-! # The parity of the loader's polls of the K/V empty barriers
 
@@ -77,7 +77,6 @@ theorem ringCnt_mod (n : Nat) : ringCnt n (n % 3) = n / 3 := by
   rw [ringCnt_eq n _ (Nat.mod_lt _ (by decide))]
   simp
 
-set_option maxHeartbeats 4000000 in
 /-- **The parity of a poll of an empty slot** at a `slot` site of packet `pkOf per v k`. -/
 theorem slot_par {per : Per} {vv : Bool} {v : V} {kk : Fin 2} {k A : Nat}
     (hR : RefRing p L g w ⟨.slot per vv, v, kk⟩ k A) :
@@ -114,7 +113,6 @@ theorem slot_par {per : Per} {vv : Bool} {v : V} {kk : Fin 2} {k A : Nat}
     rw [slotIs_npar hR.1]
     simpa [pkOf] using trunc_small (n := ((k + 1) / 3 + 1) % 2) (by omega)
 
-set_option maxHeartbeats 4000000 in
 /-- **The parity of a drain poll of an empty slot** at `dw j`, for packet `A + j`. -/
 theorem dw_par {j : Fin 3} {v : V} {kk : Fin 2} {k A : Nat}
     (hR : RefRing p L g w ⟨.dw j, v, kk⟩ k A) :

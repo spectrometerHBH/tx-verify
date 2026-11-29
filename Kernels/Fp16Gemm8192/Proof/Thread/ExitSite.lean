@@ -2,9 +2,9 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerExit
-public import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
 
-@[expose] public section
+public section
 
 /-! # An exit event is fired from an exit stage
 

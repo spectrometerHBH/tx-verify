@@ -2,6 +2,7 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Protocol.UnionClass
+import Kernels.FlashKdaFwd.Proof.Protocol.Fences
 public import Lemmas.Step.StoreDone
 
 @[expose] public section

@@ -15,7 +15,7 @@ import Kernels.InklingRelDecode.Proof.Common.BcastIdx
 import Lemmas.Kernel.FrameU
 import Lemmas.Flow.UbStop
 
-@[expose] public section
+public section
 
 /-! # No undefined behaviour in the epilogue of a data lane
 

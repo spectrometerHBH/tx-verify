@@ -1,7 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
+public import Kernels.Fp16Gemm8192.Proof.Support.TmaMma
+public import Kernels.Fp16Gemm8192.Spec
+public import Kernels.Fp16Gemm8192.Proof.Thread.Consumer
+import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
 public import Mathlib.Algebra.BigOperators.Fin
 
 @[expose] public section

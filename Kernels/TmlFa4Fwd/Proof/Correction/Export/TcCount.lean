@@ -1,17 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.TmlFa4Fwd.Proof.Common.Inj
 public import Kernels.TmlFa4Fwd.Proof.Correction.Control.Ref
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Time
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Corr
+import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Corr
 public import Lemmas.Flow.OrdinalCount
 public import Lemmas.Flow.VoteSeq
 import Kernels.TmlFa4Fwd.Proof.Common.Coll
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Common.View
-import Kernels.TmlFa4Fwd.Proof.Correction.Control.Representative
 import Kernels.TmlFa4Fwd.Proof.Correction.RefCases
 import Kernels.TmlFa4Fwd.Proof.Correction.RefEv
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Open
@@ -132,7 +132,6 @@ private theorem rb_pc : allSites.all (fun s => !(decide (s.pc = 8009) || decide 
 private theorem rv_pc : ∀ st, (Correction.Site.rvote st).pc = 8009 ∨
     (Correction.Site.rvote st).pc = 8228 := by decide
 
-set_option maxHeartbeats 2000000 in
 /-- The classes of an event, by its site. -/
 private theorem ev_cls {d : Correction.D} (hev : Correction.Ev p L g d e)
     (hne : ∀ f, e.kind ≠ .ub f) (hpc : e.pc = d.site.pc) :

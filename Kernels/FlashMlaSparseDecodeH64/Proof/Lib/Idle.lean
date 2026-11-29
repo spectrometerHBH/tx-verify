@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashMlaSparseDecodeH64.Flow.Sites
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Entry
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LdParam
 public import Lemmas.Flow.Step.SiteIte

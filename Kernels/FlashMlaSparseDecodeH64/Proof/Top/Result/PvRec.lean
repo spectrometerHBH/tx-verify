@@ -2,9 +2,12 @@
 -- domain: valid-rows
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemLoad
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.SourceDone
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FinLen
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Reads
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PWordVal
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PWordVal
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result.PvEnv
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode

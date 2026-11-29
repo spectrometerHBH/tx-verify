@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.Table
-public import Kernels.InklingRelDecode.Proof.Iface.BaseRead
+public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Window
 import Kernels.InklingRelDecode.Proof.Prologue.Export.NoUbWf
 import Kernels.InklingRelDecode.Proof.Common.ValueFollow
@@ -16,8 +16,9 @@ import Kernels.InklingRelDecode.Proof.Common.FollowStartup
 import Kernels.InklingRelDecode.Proof.Common.FollowControl
 import Kernels.InklingRelDecode.Proof.Common.Where
 import Lemmas.Kernel.FrameU
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The events of a lane are well-formed for the window of the strict prologue
 

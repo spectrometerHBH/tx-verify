@@ -1,9 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleLane
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.PollCommit
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Cnt
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleLane
 
-@[expose] public section
+public section
 
 /-! # The MMA lane's polls and commits are its role's
 

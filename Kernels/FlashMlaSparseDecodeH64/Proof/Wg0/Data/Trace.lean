@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.TraceBase
 
-@[expose] public section
+public section
 
 /-! # The data machine along the trace: the watched sites
 

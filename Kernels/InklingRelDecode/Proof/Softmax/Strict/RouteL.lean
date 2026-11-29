@@ -12,7 +12,7 @@ import Kernels.InklingRelDecode.Gen.TypedLate04
 import Kernels.InklingRelDecode.Flow.Code
 import Lemmas.Flow.DataElems
 import Kernels.InklingRelDecode.Flow.Code.Part034
-@[expose] public section
+public section
 /-! # The strict step of the wait for the score tile: pcs 1299 to 1838
 
 The control facts pass through the masks' two branches; each arm is a chain of lane windows. -/

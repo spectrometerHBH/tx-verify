@@ -1,7 +1,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.LagMma
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Commit
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Ring
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Time
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.Lag
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.Observe
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.LagMma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Elect
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.ObjNe

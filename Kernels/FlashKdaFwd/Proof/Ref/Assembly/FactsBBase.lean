@@ -1,14 +1,21 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Trace
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Tracked
-public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Contract
-public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Direct
-public import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Exports
-public import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Exports
-public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Exports
-public import Kernels.FlashKdaFwd.Proof.Ref.Store.Exports
-public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Contract
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Shfl
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Contract
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Direct
+import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Lib
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Producer.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Store.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Contract
+import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Event
 public import Kernels.FlashKdaFwd.Proof.Protocol.Export
 
 @[expose] public section

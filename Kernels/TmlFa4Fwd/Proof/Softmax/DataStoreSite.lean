@@ -7,7 +7,7 @@ import Lemmas.Flow.TmplOkMore
 import Lemmas.Flow.UbFreeStore
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A data store without undefined behaviour
 

@@ -1,13 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.Tma
-public import Kernels.Fp16Gemm8192.Proof.Thread.Facts
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Complete
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Joint
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Joint
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+import Kernels.Fp16Gemm8192.Proof.Safety.Tma
+import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Faults
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Joint
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Joint
+public import Lemmas.Order.GuardOrder
 
-@[expose] public section
+public section
 
 /-! # Guarded synchronization
 

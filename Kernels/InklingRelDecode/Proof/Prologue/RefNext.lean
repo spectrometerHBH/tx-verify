@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Ref
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 
 private theorem scalar_rank (s : Site) (hi : s.pc ≤ 315) : s.rank = 4*s.pc := by

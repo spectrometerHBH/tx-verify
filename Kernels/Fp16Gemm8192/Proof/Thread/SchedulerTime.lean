@@ -1,9 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerCount
-public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerSites
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaUnelected
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Slot
+public import Kernels.Fp16Gemm8192.Proof.Thread.ClcSites
+public import Kernels.Fp16Gemm8192.Proof.Thread.RankDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.Warp
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerCount
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerSites
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaUnelected
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
 
 @[expose] public section
 
@@ -103,7 +112,6 @@ end Scheduler
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
-set_option maxHeartbeats 4000000 in
 /-- The scheduler warp's register count is followed by its scheduler's first state (warp 10 has no
 role election: its register count leads straight to the scheduler). -/
 theorem schedPath6 (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat}
@@ -114,7 +122,6 @@ theorem schedPath6 (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) 
   rw [stateAt_succ_inl he (mmaPath5 hpre hX hg (by omega) (by omega) (by omega))]
   simp [Prologue.next, hw]
 
-set_option maxHeartbeats 8000000 in
 /-- **A warp-10 thread without an election is before its scheduler election.** Its trace has at most
 six events: a seventh would fire the scheduler's election, which the full mask makes an election
 event. Its final state is a prologue state (time at most 54) or the scheduler's first state

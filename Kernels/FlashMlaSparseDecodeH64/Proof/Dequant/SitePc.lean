@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Sites
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's sites below pc 2695
 

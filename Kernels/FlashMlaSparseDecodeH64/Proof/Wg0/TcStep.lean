@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.TcOrd
 public import Lemmas.Kernel.FullVote
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's collectives and votes along a step
 

@@ -1,11 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
 public import Lemmas.Protocol.ClusterTrace
 public import Lemmas.Kernel.ExitChain
 
-@[expose] public section
+public section
 
 /-! # The exit order
 

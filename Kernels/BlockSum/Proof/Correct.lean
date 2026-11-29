@@ -1,24 +1,22 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.BlockSum.Proof.Thread.Facts
-public import Kernels.BlockSum.Proof.Safety.Safe
-public import Kernels.BlockSum.Proof.Progress.Threads
-public import Kernels.BlockSum.Proof.Bound
-public import Kernels.BlockSum.Proof.Result.Final
+public import Kernels.BlockSum.Spec
+public import Kernels.BlockSum.Assumptions
+import Kernels.BlockSum.Proof.Thread.Facts
+import Kernels.BlockSum.Proof.Safety.Safe
+import Kernels.BlockSum.Proof.Progress.Threads
+import Kernels.BlockSum.Proof.Bound
+import Kernels.BlockSum.Proof.Result.Final
+import Lemmas.V5.Contracts
+import Lemmas.Kernel.Existence
 
-@[expose] public section
+public section
 
-/-! # The kernel's correctness
-
-The four conclusions, each from the launch's precondition and the thread facts of every
-consistent execution (`thread_facts`): no consistent execution is unsafe (`safe`), every maximal
-execution is complete (`progress_goal`), consistent executions have bounded size (`bound_goal`),
-and a complete execution leaves the specified output (`result`). Together they are `Correct`
-(`PTX.correct_of`). -/
+/-! # `block_sum`: the kernel's correctness (v5 `CorrectBundle`) -/
 
 namespace PTX.Kernels.BlockSum.Proof
-open PTX PTX.Proof
+open PTX PTX.Proof PTX.V5
 
 local notation "Prod" => [Assumptions.idealAdd]
 
@@ -35,8 +33,27 @@ theorem valid {L : Launch} {A B : Nat} {x : Nat → ℝ} {mem0 : Mem0} (hpre : P
 /-- **The kernel is correct** on every launch that satisfies its precondition. -/
 theorem correct {L : Launch} {A B : Nat} {x : Nat → ℝ} {mem0 : Mem0} (hpre : Pre L A B x mem0) :
     Correct kernel Prod L mem0 (Post L B x mem0) :=
-  correct_of ⟨rfl, fun _ hX => safe hpre hX (thread_facts hpre hX)⟩
-    (progress_goal hpre fun _ hX => thread_facts hpre hX) (bound_goal hpre)
-    (fun _ _ hX hc hfin => result hpre hX (thread_facts hpre hX) hc hfin)
+  let hsafe : SafeGoal kernel Prod L mem0 := ⟨rfl, fun _ hX => safe hpre hX (thread_facts hpre hX)⟩
+  CorrectBundle.toCorrect
+    { tcGroup := fun _ => hsafe.1
+      safe := fun _ => hsafe.2
+      progress := fun _ => progress_goal hpre (fun _ hX => thread_facts hpre hX) hsafe
+      terminates := fun _ => bound_goal hpre
+      result := fun _ _ _ hX hc hfin => result hpre hX (thread_facts hpre hX) hc hfin }
+
+/-- The correctness theorem is non-vacuous: its model admits a completed execution. -/
+theorem completed_execution {L : Launch} {A B : Nat} {x : Nat → ℝ} {mem0 : Mem0}
+    (hpre : Pre L A B x mem0) :
+    ∃ X, Consistent L kernel Prod mem0 X ∧ Complete L X :=
+  (correct hpre).complete_exists (valid hpre) (by
+    simp [Assumptions.idealAdd, Assumption.idealReal])
+
+/-- A completed execution and output satisfying this kernel's postcondition exist. -/
+theorem realizable_result {L : Launch} {A B : Nat} {x : Nat → ℝ} {mem0 : Mem0}
+    (hpre : Pre L A B x mem0) :
+    ∃ X mf, Consistent L kernel Prod mem0 X ∧ Complete L X ∧
+      IsFinal L mem0 X mf ∧ Post L B x mem0 mf :=
+  (correct hpre).output_exists (valid hpre) (by
+    simp [Assumptions.idealAdd, Assumption.idealReal])
 
 end PTX.Kernels.BlockSum.Proof

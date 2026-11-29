@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.MmaSteps.Base
 
-@[expose] public section
+public section
 
 /-! One step of `MmaSteps`. -/
 
@@ -11,8 +11,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Mma
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 /-- A commit to slot `s`'s empty barrier: the next slot's poll, or, after the last slot, the
 trip's end: the next trip (through the trip-count branch), or the accumulator commit. -/
 theorem step_commit {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}

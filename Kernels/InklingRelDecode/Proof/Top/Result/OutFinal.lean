@@ -3,26 +3,26 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Lib.Rows
-public import Kernels.InklingRelDecode.Proof.Lib.ScoreEv
-public import Kernels.InklingRelDecode.Proof.Protocol.Values.FinalOut
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
+public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdeReal
+public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdoReal
+public import Kernels.InklingRelDecode.Proof.Protocol.Values.PvWords
+import Kernels.InklingRelDecode.Proof.Protocol.Values.FinalOut
 import Kernels.InklingRelDecode.Proof.Protocol.Values.SoftPw
 import Kernels.InklingRelDecode.Proof.Protocol.Values.NoRescale
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleOrder
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Exact
-import Kernels.InklingRelDecode.Proof.Top.Safe.LateOWord
-import Kernels.InklingRelDecode.Proof.Top.Safe.NoUb
-import Kernels.InklingRelDecode.Proof.Top.Safe.NoRace
-import Kernels.InklingRelDecode.Proof.Top.Safe.NoAssumptionUb
+import Kernels.InklingRelDecode.Proof.Top.Safe.Late
+import Kernels.InklingRelDecode.Proof.Top.Safe.Base
 import Kernels.InklingRelDecode.Proof.Top.Safe.UbWeaken
-import Kernels.InklingRelDecode.Proof.Top.Safe.ValEnv
-import Kernels.InklingRelDecode.Proof.Top.Safe.NoClc
 import Kernels.InklingRelDecode.Proof.Top.Inputs
 import Kernels.InklingRelDecode.Proof.Top.Result.Frame
+import Kernels.InklingRelDecode.Proof.Lib.NoEvents
+import Kernels.InklingRelDecode.Proof.Protocol.Shared.GlobalReads
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.KvCopyForm
 
-@[expose] public section
+public section
 
 /-! # The epilogue's load returns the accumulator of the fold, in a complete execution
 

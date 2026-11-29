@@ -1,12 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.AccTiles
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerTc
+public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerCount
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.AccTiles
 public import Kernels.Fp16Gemm8192.Proof.Thread.TmemDefs
 public import Lemmas.Flow.EndSite
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.Wait
 
-@[expose] public section
+public section
 
 /-! # A consumer's warp-collective `tcgen05` events at its trace's end
 

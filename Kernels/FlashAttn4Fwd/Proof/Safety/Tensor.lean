@@ -1,10 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Safety.Tma
+public import Kernels.FlashAttn4Fwd.Proof.Bars
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Async
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Cluster
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Rings
+public import Kernels.FlashAttn4Fwd.Proof.Safety.TmaInit
+public import Kernels.FlashAttn4Fwd.Spec
+import Kernels.FlashAttn4Fwd.Proof.Safety.Tma
 public import Kernels.FlashAttn4Fwd.Proof.Safety.TensorAlloc
+public import Lemmas.Kernel.Goals
 
-@[expose] public section
+public section
 
 /-! # `TensorUnsafe`: the tensor loads
 

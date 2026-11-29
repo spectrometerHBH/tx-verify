@@ -9,11 +9,11 @@ import Kernels.InklingRelDecode.Proof.Protocol.Shared.RescaleInduction
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchLater
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchExit
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
-import Kernels.InklingRelDecode.Proof.Lib.BarZero
+import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleChain
 import Lemmas.Flow.NthEv
 
-@[expose] public section
+public section
 
 /-! # The loop generations of barrier 0: a data lane with no more events is no later
 

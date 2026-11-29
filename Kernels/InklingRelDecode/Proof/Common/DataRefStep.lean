@@ -5,8 +5,9 @@ public import Kernels.InklingRelDecode.Proof.Common.DataStart
 public import Kernels.InklingRelDecode.Proof.Common.Where
 public import Kernels.InklingRelDecode.Proof.Prologue.HistoryNext
 public import Kernels.InklingRelDecode.Proof.Softmax.RefNext
-public import Kernels.InklingRelDecode.Proof.Epilogue.RefNext
+public import Kernels.InklingRelDecode.Proof.Epilogue.Ledger
 import Lemmas.Flow.GlueStep
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof

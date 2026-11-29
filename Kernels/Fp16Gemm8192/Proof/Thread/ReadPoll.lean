@@ -2,8 +2,9 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.PollRead
-public import Kernels.Fp16Gemm8192.Proof.Thread.AccessAddr
-public import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
+import Kernels.Fp16Gemm8192.Proof.Thread.AccessAddr
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
+import Kernels.Fp16Gemm8192.Proof.Thread.ClcPoll
 
 @[expose] public section
 

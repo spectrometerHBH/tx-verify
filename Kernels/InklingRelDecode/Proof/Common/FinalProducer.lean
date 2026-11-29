@@ -5,6 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Common.PreElect
 public import Kernels.InklingRelDecode.Proof.Mma.Facts.Final
 import Kernels.InklingRelDecode.Proof.Mma.Commit
 import Lemmas.Flow.GlueStep
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof

@@ -1,9 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
+public import Kernels.FlashAttn4Fwd.Spec
+public import Lemmas.Flow.Polls
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemAllocHandshake
+public import Lemmas.Kernel.Goals
 
-@[expose] public section
+public section
 
 /-! # Who blocks an MMA lane at its deallocation handshake poll
 

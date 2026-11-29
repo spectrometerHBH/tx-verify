@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Loader.Time
 public import Kernels.InklingRelDecode.Proof.Loader.Requests
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader.Export
 open PTX
 

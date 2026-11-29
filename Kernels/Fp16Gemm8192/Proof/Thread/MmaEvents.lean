@@ -2,9 +2,9 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.Mma
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
 public import Lemmas.Flow.Events
-public import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 public import Mathlib.Tactic.FinCases
 
 @[expose] public section

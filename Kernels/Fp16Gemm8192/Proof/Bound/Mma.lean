@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Bound.Ranks
 
-@[expose] public section
+public section
 
 /-! # The MMA thread's work per task
 

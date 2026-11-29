@@ -4,6 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows
 public import Lemmas.Kernel.UbLast
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
 @[expose] public section
 

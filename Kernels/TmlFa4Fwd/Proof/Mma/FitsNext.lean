@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Mma.Ref
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A step keeps the MMA warp's fits, from its count conjuncts -/
 
@@ -21,7 +21,6 @@ set_option linter.unreachableTactic false
 
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat} {ns nv : Nat}
 
-set_option maxHeartbeats 4000000 in
 /-- **The step into the second pass**: the pipeline's broadcasts are the full pipeline's of the
 picked tile, from the loop's round count at the tail (`RefQ.tail`). -/
 theorem mfits_pass2 {d : D} {n : Cnt → Nat} (hs : d.site = .ce 11 ∨ d.site = .cm 11)
@@ -60,7 +59,6 @@ theorem ceNext_mfits {d : D} {n : Cnt → Nat} {c : Fin 12} (hs : d.site = .ce c
     exact mfits_pipe (k := 0) (by rcases hs with h | h <;> rw [h] <;> exact pmid_of rfl) h1 hF h2
       h3 h4
 
-set_option maxHeartbeats 8000000 in
 /-- **The pipeline's and the end's steps keep the reference values**, except the step into the
 second pass. -/
 theorem mfits_quiet {d d' : D} {e : Event} (hs : d.site.sched = false)

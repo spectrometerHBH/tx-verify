@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Schedule
 public import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # The static schedule
 

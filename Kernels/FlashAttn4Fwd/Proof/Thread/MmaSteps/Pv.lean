@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaSteps.Cut
 
-@[expose] public section
+public section
 
 /-! The MMA warp's PV blocks (2, 4, 6, 7): the elections, the MMAs and the inner P-ready
 polls, by `mma_cases` and the slot wrap after PV block 0 (`Cut.lean`). -/
@@ -12,8 +12,6 @@ namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
   (hg : g < L.threads) (pro : Nat → Value) (i tr : Nat) (base : Value) (pr : Nat → Value)
 

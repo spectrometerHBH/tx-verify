@@ -2,8 +2,9 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Interface
-public import Kernels.FlashKdaFwd.Proof.Thread.RunPtr
-public import Kernels.FlashKdaFwd.Proof.Thread.Sound
+public import Kernels.FlashKdaFwd.Proof.Thread.PtrEval
+import Kernels.FlashKdaFwd.Proof.Thread.RunPtr
+import Kernels.FlashKdaFwd.Proof.Thread.Sound
 
 @[expose] public section
 

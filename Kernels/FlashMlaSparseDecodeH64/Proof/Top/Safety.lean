@@ -1,38 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoUb
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoUnalloc
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoRace
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoMixed
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoTmemSource
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoAligned
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoSharedLifetime
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoTensor
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoTmemAccess
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoTmemWrites
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoTmemInstruction
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoTmemReads
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoRegister
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Lemmas.Kernel.Goals
+import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.Late
+import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.Leaf
+import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.Base
 import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Inputs
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Followed
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoTmemRest
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoClc
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoAssumptionUb
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoTensorAllocation
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoTensorStore
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoPollShape
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoTcCommit
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoClusterFault
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoWarpDivergence
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoMatrix
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoUninit
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoTma
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoBarMismatch
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoCtaBar
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.NoTmemRelease
+import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Safe.Static
 
-@[expose] public section
+public section
 
 /-! # Safety by class
 

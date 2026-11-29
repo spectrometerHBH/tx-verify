@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionAll
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionCounts
 
-@[expose] public section
+public section
 
 /-! # The end of the correction warps
 
@@ -15,8 +15,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 /-- **The end barrier**, then the exit. -/
 theorem step_barEnd {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
     {d : D} {t u : TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0)

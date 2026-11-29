@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- domain: valid-rows
--- iface: W0Rows producer=N status=stated domain=consistent
--- iface: ScoreRead producer=N status=stated domain=valid-rows
--- iface: MaskRead producer=N status=stated domain=valid-rows
--- iface: OutRead producer=N status=stated domain=valid-rows
+-- iface: W0Rows producer=N status=proved domain=consistent
+-- iface: ScoreRead producer=N status=proved domain=valid-rows
+-- iface: MaskRead producer=N status=proved domain=valid-rows
+-- iface: OutRead producer=N status=proved domain=valid-rows
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi

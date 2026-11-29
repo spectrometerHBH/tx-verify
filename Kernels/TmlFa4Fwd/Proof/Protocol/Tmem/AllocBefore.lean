@@ -21,7 +21,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Init
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.Entry
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Every Tensor Memory access follows lane 0 of warp 12's allocation (`Life.alloc_before`)
 
@@ -67,7 +67,6 @@ variable (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
   (hFw : Follow p L X)
 include hp hX hFw
 
-set_option maxHeartbeats 8000000 in
 /-- **An event of a lane of warp 12 that the allocation prefix and the startup do not fire is
 fired from a state of the role's code.** -/
 theorem w12_code {k : Nat} {e : Event} (he : X.get (g, k) = some e)
@@ -117,7 +116,6 @@ theorem w12_exit {j pc : Nat} (he : X.get (g, j) = some ⟨pc, .exit⟩)
   have h1 := bar2_pos hj' hget
   exact h1.trans (List.take_sublist _ _).countP_le
 
-set_option maxHeartbeats 8000000 in
 /-- **Every MMA, load and store follows lane 0 of warp 12's allocation** of its CTA, in
 causality, and that lane has an event after the allocation. -/
 theorem alloc_before {e : EvId} {a : Nat} {vals : List Value} {sh : TcShape}

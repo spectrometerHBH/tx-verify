@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.RefStepTma
 import Lemmas.Protocol.RecordCountPair
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A lane of warp 14 past the first TMA groups made a Q group's events
 

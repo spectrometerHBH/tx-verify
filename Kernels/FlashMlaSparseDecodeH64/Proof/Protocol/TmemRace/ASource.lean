@@ -2,10 +2,21 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Live
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.CpSource
+public import Lemmas.Tmem.AccessCp
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+public import Lemmas.Tmem.Tmem1Protocol
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Dealloc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Live
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.CpSource
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Order
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemACell
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CellGeom
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.CpOnce
 
 @[expose] public section

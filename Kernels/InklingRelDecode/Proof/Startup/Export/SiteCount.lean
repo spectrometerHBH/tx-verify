@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Startup.Tmem
+public import Kernels.InklingRelDecode.Proof.Startup.Shape
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Startup.Export
 
 /-- A lane of warp zero that has made no paired Tensor Memory operation is at the allocation. -/

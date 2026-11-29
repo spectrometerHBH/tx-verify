@@ -5,11 +5,12 @@ public import Kernels.InklingRelDecode.Proof.Lib.BarOne
 public import Kernels.InklingRelDecode.Spec
 import Kernels.InklingRelDecode.Proof.Common.FinalPrefix
 import Kernels.InklingRelDecode.Proof.Common.Where
-import Kernels.InklingRelDecode.Proof.Lib.ResPcs
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Kernel.Safety.Handoff
 import Lemmas.Flow.NotBulk
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Export
 open PTX PTX.Proof PTX.Flow PTX.Frame
 variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution}

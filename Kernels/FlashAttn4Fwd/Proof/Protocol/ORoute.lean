@@ -1,9 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
+public import Kernels.FlashAttn4Fwd.Proof.Interface.TmemRoute
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.OAccReady
+public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReachPath
+public import Kernels.FlashAttn4Fwd.Spec
+public import Lemmas.Kernel.Goals
 
-@[expose] public section
+public section
 
 /-! # The routes of the correction's loads
 

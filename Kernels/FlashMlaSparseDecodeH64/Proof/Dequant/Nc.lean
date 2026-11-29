@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Control.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LenRead
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.NcRead
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's two length loads read the row's lengths
 

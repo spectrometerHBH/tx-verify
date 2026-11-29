@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Iface.BaseRead
+public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 public import Kernels.InklingRelDecode.Proof.Common.Roles
 public import Kernels.InklingRelDecode.Proof.Common.Table
 public import Lemmas.Flow.StrictWindow
@@ -15,9 +15,10 @@ import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 import Kernels.InklingRelDecode.Proof.Common.Staged.Early
 import Lemmas.Kernel.NoUbStrictLane
 import Lemmas.Kernel.FrameU
+import Kernels.InklingRelDecode.Proof.Startup.Steps
 import Lemmas.Flow.StrictLift
 
-@[expose] public section
+public section
 
 /-! # No undefined behaviour in a lane whose states are the startup and a role's
 

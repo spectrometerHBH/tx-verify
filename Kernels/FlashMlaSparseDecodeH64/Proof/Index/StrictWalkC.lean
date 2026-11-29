@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StrictWalkHead
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Walk
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The strict walks of the extra loop -/
 

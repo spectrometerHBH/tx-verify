@@ -3,9 +3,9 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Loader.Time
 public import Kernels.InklingRelDecode.Proof.Loader.Publication
-public import Kernels.InklingRelDecode.Proof.Lib.BarClock
+public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader.Export
 open PTX
 

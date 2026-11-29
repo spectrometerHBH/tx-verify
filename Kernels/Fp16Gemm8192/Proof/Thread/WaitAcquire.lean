@@ -6,7 +6,7 @@ public import Lemmas.Kernel.Frame
 public import Lemmas.Flow.WaitAcquire
 public import Lemmas.Flow.RunInv
 
-@[expose] public section
+public section
 
 /-! # The kernel's polls acquire and its arrivals release
 

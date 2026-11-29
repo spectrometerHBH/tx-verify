@@ -8,7 +8,7 @@ public import Lemmas.Tmem.TmemPairHistory
 public import Lemmas.Tmem.TmemRun
 public import Lemmas.Tmem.TmemPairRecord
 
-@[expose] public section
+public section
 
 /-! # The allocation's store writes column 0, and it is the only early store
 

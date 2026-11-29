@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DataSound
@@ -17,7 +17,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Addr
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.SuccRst
 import Lemmas.Kernel.FrameU
 
-@[expose] public section
+public section
 
 /-! # The element of a peer load is the parity of the reads before it
 

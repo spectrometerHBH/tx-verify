@@ -1,15 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.Fp16Gemm8192.Proof.Thread.MmaCounts
 public import Kernels.Fp16Gemm8192.Proof.Interface
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaLeader
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaAcc
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaLeader
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaAcc
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerAcc
 public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerSites
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderEvents
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerClc
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Observes
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderEvents
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerClc
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Observes
 public import Lemmas.Flow.PollFacts
 public import Kernels.Fp16Gemm8192.Proof.NoBarArrive
 
@@ -82,7 +83,6 @@ theorem clc_loc_of {L : Launch} {x : Nat} {m : Loc} (ha : m.addr = L.sharedBase 
   subst ha
   rfl
 
-set_option maxHeartbeats 4000000 in
 /-- **A poll of a thread is where its role polls.** -/
 theorem poll_at {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X)

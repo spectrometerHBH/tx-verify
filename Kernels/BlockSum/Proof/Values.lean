@@ -1,15 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.BlockSum.Proof.Protocol.Sync
-public import Kernels.BlockSum.Proof.Thread.Facts
-public import Lemmas.Flow.Scalars
-public import Lemmas.Kernel.Memory
-public import Lemmas.Execution.NoAsync
-public import Lemmas.Order.Order
-public import Lemmas.Step.ExitLast
+public import Kernels.BlockSum.Proof.Interface
+import Kernels.BlockSum.Proof.Protocol.Events
+import Kernels.BlockSum.Proof.Protocol.Sync
+import Kernels.BlockSum.Proof.Thread.Facts
+import Lemmas.Flow.Scalars
+import Lemmas.Kernel.Memory
+import Lemmas.Execution.NoAsync
+import Lemmas.Order.Order
+import Lemmas.Step.ExitLast
 
-@[expose] public section
+public section
 
 /-! # The values the threads read and write
 
@@ -31,7 +33,7 @@ local notation "Prod" => [Assumptions.idealAdd]
 variable {L : Launch} {A B : Nat} {x : Nat → ℝ} {mem0 : Mem0} {X : Execution}
 
 /-- The bytes of the `f32` value `y` as a read returns them. -/
-def bytesOf (y : ℝ) : List (Option Byte) := (fl y).toBytes.map some
+@[expose] def bytesOf (y : ℝ) : List (Option Byte) := (fl y).toBytes.map some
 
 theorem rebuild_bytesOf (y : ℝ) : rebuild 3 (bytesOf y) = .ok (fl y) :=
   rebuild_scalar (by show 0 < 4; decide) rfl

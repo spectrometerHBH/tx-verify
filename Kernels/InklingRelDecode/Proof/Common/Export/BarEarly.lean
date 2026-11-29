@@ -13,7 +13,7 @@ import Kernels.InklingRelDecode.Proof.Lib.BarOne
 import all Kernels.InklingRelDecode.Proof.Common.EndTime
 import all Kernels.InklingRelDecode.Proof.Common.Follow
 
-@[expose] public section
+public section
 
 /-! # The first two rendezvous of barrier 0
 

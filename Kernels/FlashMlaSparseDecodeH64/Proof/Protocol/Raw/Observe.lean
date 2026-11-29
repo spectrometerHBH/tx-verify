@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Raw.Obj
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticPoll
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Raw.Obj
 public import Lemmas.Protocol.KindRing
 public import Lemmas.Protocol.UnitCounted
 public import Lemmas.Protocol.UnitItems

@@ -3,7 +3,7 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StepKinds
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StepKinds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StepLd2
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.SegS0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.SegS1
@@ -13,7 +13,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.SegS4
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.SegS5
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.SegS6
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data
 open PTX PTX.Proof PTX.Flow PTX.Flow.Code PTX.Kernels.FlashMlaSparseDecodeH64

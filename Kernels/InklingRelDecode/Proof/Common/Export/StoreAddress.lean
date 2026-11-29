@@ -8,11 +8,10 @@ public import Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Common.EpilogueEvent
 import Kernels.InklingRelDecode.Proof.Common.LaunchRounds
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
-import Kernels.InklingRelDecode.Proof.Epilogue.AddrValue
+import Kernels.InklingRelDecode.Proof.Epilogue.Meta
 import Kernels.InklingRelDecode.Proof.Lib.StoreIndex
-public import Kernels.InklingRelDecode.Proof.Lib.Rows
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Lib.Geometry
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
 import Lemmas.Flow.StoreGlobal
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Export

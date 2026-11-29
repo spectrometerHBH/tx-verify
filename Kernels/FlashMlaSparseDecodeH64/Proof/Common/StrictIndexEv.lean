@@ -9,7 +9,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Lemmas.Flow.StrictWindow
 
-@[expose] public section
+public section
 
 /-! # An event at an index state
 

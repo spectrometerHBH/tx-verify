@@ -1,8 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutEvents
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
 public import Lemmas.Flow.StoreBytes
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutEvents
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerStart
 
 @[expose] public section
 
@@ -65,7 +70,6 @@ theorem storeSrcs_live (k : Fin 8) (i el : Fin 4) :
     ∀ r ∈ storeSrcs k i, r ∈ Flow.live (Site.store k i el).pc := by
   fin_cases k <;> fin_cases i <;> lit_mem
 
-set_option maxHeartbeats 8000000 in
 /-- **A staging store writes its packed halves.** -/
 theorem store_bytes {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
     (hat : (code L g).AtD (.inr (.cons d)) t) (htid : tidOf L g < 256) (hpre : Pre P L mem0)

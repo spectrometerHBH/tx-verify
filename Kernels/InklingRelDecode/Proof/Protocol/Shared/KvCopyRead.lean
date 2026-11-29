@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.KvAccess
 public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.InitFirst
 public import Kernels.InklingRelDecode.Proof.Protocol.KV.Decl
-public import Kernels.InklingRelDecode.Proof.Lib.KvUse
+public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Lemmas.Protocol.SingleTmaRing.Order
 import Kernels.InklingRelDecode.Proof.Protocol.KV.Lag
 import Kernels.InklingRelDecode.Proof.Protocol.KV.CommitBudget

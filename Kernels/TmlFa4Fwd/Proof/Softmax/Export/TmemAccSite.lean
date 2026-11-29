@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Shape
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.NoLdSt
 
-@[expose] public section
+public section
 
 /-! # The sites of the softmax loads and stores
 
@@ -22,7 +22,6 @@ set_option linter.unreachableTactic false
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
-set_option maxHeartbeats 8000000 in
 theorem soft_st_site {d : Softmax.D} {pc a : Nat} {vals : List Value} {sh : TcShape}
     (hev : Softmax.Ev p L g d ⟨pc, .tc (.st a vals sh)⟩) : ∃ r q, d.site = .pst r q := by
   obtain ⟨s, v, kk, acc⟩ := d
@@ -36,7 +35,6 @@ theorem soft_st_site {d : Softmax.D} {pc a : Nat} {vals : List Value} {sh : TcSh
   all_goals (try subst_vars)
   all_goals simp_all [Softmax.rdOrUb, Softmax.tcLdOrUb]
 
-set_option maxHeartbeats 8000000 in
 theorem soft_ld_site {d : Softmax.D} {pc a : Nat} {vals : List Value} {sh : TcShape}
     (hev : Softmax.Ev p L g d ⟨pc, .tc (.ld a vals sh)⟩) :
     (∃ r c, d.site = .sld r c) ∨ ∃ c, d.site = .sldw c ∧ d.k ≠ 1 := by

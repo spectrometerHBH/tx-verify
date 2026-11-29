@@ -1,13 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsCredit
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Floats
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsBaseCausality
+import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsBaseCausality
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsCreditGate
 public import Lemmas.Order.ReadLast
 public import Lemmas.Flow.MemTmpl
 
-@[expose] public section
+public section
 
 /-! # Every statistics load returns a single-precision float
 

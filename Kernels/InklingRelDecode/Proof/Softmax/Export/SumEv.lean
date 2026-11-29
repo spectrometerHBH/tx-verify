@@ -2,10 +2,13 @@
 -- domain: valid-rows
 module
 
-public import Kernels.InklingRelDecode.Proof.Softmax.Export.RecvHalf
-public import Kernels.InklingRelDecode.Proof.Lib.LaneSum
-public import Kernels.InklingRelDecode.Proof.Lib.ShuffleRounds
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
+public import Kernels.InklingRelDecode.Proof.Common.Follow
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
+public import Kernels.InklingRelDecode.Proof.Lib.WinHalf
+import Kernels.InklingRelDecode.Proof.Softmax.Export.RecvHalf
+public import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
+public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.SumEx
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.LInv
 import Kernels.InklingRelDecode.Proof.Softmax.Export.WordsEv
@@ -20,9 +23,7 @@ import Kernels.InklingRelDecode.Proof.Common.ValueSound
 import Kernels.InklingRelDecode.Proof.Common.ShuffleOrdinal
 import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 import Kernels.InklingRelDecode.Proof.Common.StartupEvents
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
-import Kernels.InklingRelDecode.Proof.Lib.Rows
-import Kernels.InklingRelDecode.Proof.Lib.ShuffleOperand
+import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Proof.Softmax.Operand
 import Kernels.InklingRelDecode.Flow.Code.Part035
 

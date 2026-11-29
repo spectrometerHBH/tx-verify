@@ -2,8 +2,8 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Roles
-public import Kernels.InklingRelDecode.Proof.Dispatch.FinalSync
-public import Kernels.InklingRelDecode.Proof.Epilogue.FinalSync
+public import Kernels.InklingRelDecode.Proof.Dispatch.Meta
+public import Kernels.InklingRelDecode.Proof.Epilogue.Meta
 import Lemmas.Flow.GlueStep
 
 @[expose] public section

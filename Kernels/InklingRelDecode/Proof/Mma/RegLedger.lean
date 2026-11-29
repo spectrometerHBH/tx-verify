@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Mma.Requests
 public import Kernels.InklingRelDecode.Proof.Mma.Publication
 public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX
 

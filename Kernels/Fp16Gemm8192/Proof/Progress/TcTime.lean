@@ -1,7 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.ClcSites
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.RankDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.TmemDefs
+import Kernels.Fp16Gemm8192.Proof.Interface
 
 @[expose] public section
 

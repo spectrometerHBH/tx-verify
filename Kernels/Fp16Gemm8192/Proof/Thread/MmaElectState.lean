@@ -1,11 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaLeader
-public import Kernels.Fp16Gemm8192.Proof.Thread.ClusterStart
-public import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaLeader
+import Kernels.Fp16Gemm8192.Proof.Thread.ClusterStart
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+public import Lemmas.Kernel.Frame
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
 
-@[expose] public section
+public section
 
 /-! # An elected MMA lane's final state is an MMA state
 
@@ -22,7 +27,6 @@ noncomputable section
 
 set_option maxRecDepth 100000
 
-set_option maxHeartbeats 8000000 in
 /-- **The state of an elected MMA lane at the end of its trace.** -/
 theorem mma_elect_state {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g j pc mask inst : Nat}

@@ -2,7 +2,9 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.SldSite
@@ -10,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Addr
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.StepInto
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Machine
 
-@[expose] public section
+public section
 
 /-! # The arm of the score loads is the lane's half
 

@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Lib.QueryCoord
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Prologue.QueryInput
 import Kernels.InklingRelDecode.Proof.Prologue.Export.QueryReadAddress
 import Lemmas.Kernel.Source.Launch

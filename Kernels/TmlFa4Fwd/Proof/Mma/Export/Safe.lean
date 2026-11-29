@@ -21,7 +21,7 @@ import Lemmas.Flow.LoadShared
 import Lemmas.Flow.TmplOkSync
 import Lemmas.Flow.WordBound
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's polls, elections and Tensor Memory resource operations are no undefined
 behaviour
@@ -81,7 +81,6 @@ theorem elect_safe {t : TState} {dst : Option Nat} {pr : Nat} {ty : Option DType
       (.warp ⟨.elect, ty, [dst, some pr], [], some (.imm (-1))⟩)) e o) (f : Fault) :
     e.kind ≠ .ub f := fun hk => elect_imm_ok f (fires_ub hf hk)
 
-set_option maxHeartbeats 4000000 in
 /-- **No poll, election or Tensor Memory resource operation of the MMA warp is undefined
 behaviour.** -/
 theorem sync_safe (hp : Pre p L m) {d : D} {t : TState} {ins : Instr} {e : Event}
@@ -120,7 +119,6 @@ theorem sync_safe (hp : Pre p L m) {d : D} {t : TState} {ins : Instr} {e : Event
     · refine (show eventTmpl Assumptions.all L g t _ ≠ .ub f from ?_) (fires_ub hf hk)
       simp [eventTmpl, tcTmpl, hblk, ofExec, pure, Except.pure]
 
-set_option maxHeartbeats 4000000 in
 /-- **The MMA warp's read of the allocated Tensor Memory address is no undefined behaviour**: it
 reads the shared word at the shared base plus 312, 4-aligned. -/
 theorem alloc_read_safe (hp : Pre p L m) {d : D} {t : TState} {ins : Instr} {e : Event}

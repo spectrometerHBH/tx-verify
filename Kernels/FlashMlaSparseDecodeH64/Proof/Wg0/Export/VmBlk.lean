@@ -2,16 +2,17 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Use
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Wg0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Use
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Closed
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.FinLen
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Wg0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0Lane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Addr
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Objs
 
-@[expose] public section
+public section
 
 /-! # The block of a validity read
 
@@ -20,7 +21,7 @@ number of blocks the lane has closed before it (`w0Closed`), at use `u = r / 4`:
 (`wg0_vmBlk`; `wg0_vmUse` without the block). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.Flow RoleView
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 

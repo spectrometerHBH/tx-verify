@@ -1,14 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderEvents
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderEvents
 public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
-public import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
 public import Lemmas.Flow.Retry
 
-@[expose] public section
+public section
 
 /-! # A waiting loader can poll again
 
@@ -99,7 +102,6 @@ theorem loader_wait_parity {X : Execution} (hpre : Pre P L mem0)
   simp only [Loader.emptyOf] at h1
   omega
 
-set_option maxHeartbeats 4000000 in
 /-- A loader at a slot's empty wait after its whole trace, whose last event is a failed poll,
 polled that slot's empty barrier: a failed poll keeps a thread at its wait. -/
 theorem loader_last_wait {X : Execution} (hpre : Pre P L mem0)

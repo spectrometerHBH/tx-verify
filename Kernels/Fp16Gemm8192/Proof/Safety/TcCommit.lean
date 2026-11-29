@@ -1,12 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
 public import Lemmas.Order.OrderBaseCausality
 public import Lemmas.Cluster.ClusterBarrierExecution
 public import Lemmas.Kernel.SharedLifetime
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 
-@[expose] public section
+public section
 
 /-! # The commit branch of `Unsafe`, from the interface
 

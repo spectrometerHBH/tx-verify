@@ -19,7 +19,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.FollowD
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Loads
 import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 
 /-! # Where a dequantizer lane's raw and scale loads read
 

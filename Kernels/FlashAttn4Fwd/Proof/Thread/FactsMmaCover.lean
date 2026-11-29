@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaSteps
 
-@[expose] public section
+public section
 
 /-! # The MMA blocks before the commits (`CoverFacts`)
 

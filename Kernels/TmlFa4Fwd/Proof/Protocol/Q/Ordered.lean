@@ -1,8 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Use
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
+import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Input
+public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Full
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.ShFrame
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.ShFrame
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.InputBar
 import Kernels.TmlFa4Fwd.Proof.Loader.Export.QIssue
 import Kernels.TmlFa4Fwd.Proof.Protocol.Bias.Ordered
@@ -15,7 +20,7 @@ import Lemmas.Tensor.TensorCompleteConsistentRead
 import Lemmas.Tensor.TensorTransfer
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The Q stages' copies and operand reads are ordered
 

@@ -374,7 +374,6 @@ theorem start_bump {w : Nat} {s : Startup.D} {n : Cls → Nat} {e : Event} (hS :
   · exact absurd (this h) hc
   · simp [Code.bump, h]
 
-set_option maxHeartbeats 1000000 in
 /-- **The startup steps a lane of warp `w` well before the barrier**: given that its shuffles
 return the shared base and the warp index, the step is to a startup state that keeps `StartAt`. At
 the barrier the step enters the role of the warp index (`enterOf`). -/

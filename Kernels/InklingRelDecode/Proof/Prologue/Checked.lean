@@ -8,7 +8,7 @@ import Kernels.InklingRelDecode.Flow.Code.Part000
 import Lemmas.Flow.LandsU
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Control
 open PTX PTX.Flow PTX.Proof
 

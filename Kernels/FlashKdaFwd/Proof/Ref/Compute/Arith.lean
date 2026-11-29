@@ -6,7 +6,7 @@ public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Arith
 public import Lemmas.Flow.Arith32WordWide
 public import Lemmas.Flow.Arith32WordW
 
-@[expose] public section
+public section
 
 /-! # The arithmetic of the Compute phase, in closed form
 

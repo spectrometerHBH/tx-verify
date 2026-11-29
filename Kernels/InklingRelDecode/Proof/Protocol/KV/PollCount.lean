@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.KV.Uses
-import Kernels.InklingRelDecode.Proof.Lib.PollEvent
+import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV

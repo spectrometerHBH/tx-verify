@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Steps.QueryStart
 
 import Lemmas.Flow.SegPieces
 
-@[expose] public section
+public section
 
 /-! # The facts of the first query site
 

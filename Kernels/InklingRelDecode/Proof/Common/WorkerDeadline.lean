@@ -6,11 +6,11 @@ public import Kernels.InklingRelDecode.Proof.Common.Time
 public import Kernels.InklingRelDecode.Proof.Mma.Time
 import all Kernels.InklingRelDecode.Proof.Common.Time
 import all Kernels.InklingRelDecode.Proof.Common.LaunchLane
-import Kernels.InklingRelDecode.Proof.Lib.ResPcs
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Flow.GlueStep
 import Kernels.InklingRelDecode.Proof.Common.Deadline
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame PTX.Sched
 

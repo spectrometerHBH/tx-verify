@@ -7,7 +7,7 @@ public import Lemmas.Flow.CommitTarget
 import Lemmas.Flow.NotBulk
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A commit notifies the barrier it names
 

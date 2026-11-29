@@ -3,14 +3,15 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchLater
-public import Kernels.InklingRelDecode.Proof.Softmax.Export.ReadRound
+public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
+import Kernels.InklingRelDecode.Proof.Softmax.Export.ReadRound
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
 
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Scratch
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchExit
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Mem
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow Softmax.Export
 

@@ -16,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Facts
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Select
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output warp's stores are the CTA's work item
 

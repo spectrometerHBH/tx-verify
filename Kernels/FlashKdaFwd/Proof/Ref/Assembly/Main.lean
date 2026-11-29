@@ -1,14 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Top.Final
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.FactsB
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Buffers
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Values
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Direct
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Progress
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.DirectNoUb
 
-@[expose] public section
+public import Kernels.FlashKdaFwd.Proof.Top.Final
+public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.ProgressNums
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.FactsB
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Buffers
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Values
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Direct
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Progress
+
+public section
 
 /-!
 # Everything the reference layer and the value layer deliver

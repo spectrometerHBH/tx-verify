@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.Flow.TcTmpl
 
-@[expose] public section
+public section
 
 /-! # The single-CTA group of a lane -/
 

@@ -9,7 +9,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DataSound
 import Lemmas.Kernel.StrictSite
 import Lemmas.Kernel.FrameU
 
-@[expose] public section
+public section
 
 /-! # The strict chain of a dequantizer lane
 

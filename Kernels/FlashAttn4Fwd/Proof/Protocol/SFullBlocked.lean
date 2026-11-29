@@ -1,13 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReach
+public import Kernels.FlashAttn4Fwd.Proof.Interface.P2
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReachPath
+import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReach
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Base
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 public import Lemmas.Protocol.NotifyBlocker
 public import Lemmas.Flow.ElectActor
 
-@[expose] public section
+public section
 
 /-! # Who blocks a softmax thread at its S-full wait
 

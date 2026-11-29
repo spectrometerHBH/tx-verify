@@ -15,7 +15,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.StepsExpoBBS4
 import Tactics.KernelRfl
 import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # The bias round's exponents: the software path as one segment
 
@@ -28,8 +28,6 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption PTX.Kernels.TmlFa4Fwd
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 40000000
-
 variable {L : Launch} {g : Nat}
 
 /-- **The software path.** -/

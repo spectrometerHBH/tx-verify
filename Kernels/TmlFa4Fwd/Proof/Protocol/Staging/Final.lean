@@ -2,7 +2,8 @@
 module
 
 public import Lemmas.Tmem.AccessClass
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.ShFrame
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.ShFrame
 public import Core.Memory.CommitOperandOrder
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.FstPoll
 import Kernels.TmlFa4Fwd.Proof.Protocol.KV.CopyOrder
@@ -14,7 +15,7 @@ import Lemmas.Order.Order
 import Lemmas.Order.OrderWaits
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The final O stores against the MMA operands and each other
 

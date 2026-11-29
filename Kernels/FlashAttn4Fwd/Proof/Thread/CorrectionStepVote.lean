@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionStepBase
 
-@[expose] public section
+public section
 
 /-! # The vote of a trip (both outcomes)
 
@@ -17,8 +17,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 /-- The vote of stage 0: the event votes `α < 1`; a zero ballot skips the rescale. -/
 theorem step_vote0 {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
     {d : D} {t u : TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0)

@@ -11,7 +11,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.SldSite
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Mem
 
-@[expose] public section
+public section
 
 /-! # The columns of the score loads
 

@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaSteps.Ring
 
-@[expose] public section
+public section
 
 /-! The end of a loop trip (after commit 6): the next V use (slot increment with its wrap), the
 P parity flip, the trip counter, then the next trip's V poll or the Q releases. -/
@@ -12,8 +12,6 @@ namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
 theorem seg_c6a (hpre : Pre P L mem0) (hg : g < L.threads) (i tr : Nat) (base : Value)

@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.PvVals
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdsScore
 public import Kernels.InklingRelDecode.Proof.Lib.PvFold
-public import Kernels.InklingRelDecode.Proof.Lib.QueryCoord
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 
 @[expose] public section
 

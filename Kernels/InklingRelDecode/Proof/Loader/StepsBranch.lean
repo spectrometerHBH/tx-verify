@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Loader.Machine
 public import Lemmas.Flow.Havoc
-import Kernels.InklingRelDecode.Proof.Lib.IntStep
+import Kernels.InklingRelDecode.Proof.Lib.RawArith
 import Kernels.InklingRelDecode.Gen.StepLoader
 import Lemmas.Flow.LandsU
 import Lemmas.Flow.Step.SiteCases

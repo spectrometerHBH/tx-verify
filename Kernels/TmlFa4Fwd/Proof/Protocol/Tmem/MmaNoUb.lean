@@ -13,7 +13,8 @@ public import Kernels.TmlFa4Fwd.Assumptions
 public import Kernels.TmlFa4Fwd.Proof.Lib.WarpIndex
 public import Kernels.TmlFa4Fwd.Proof.Common.Roles
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Machine
-public import Kernels.TmlFa4Fwd.Proof.Lib.AfterTiles
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Lib.AfterTiles
 public import Kernels.TmlFa4Fwd.Proof.Mma.Fits
 public import Kernels.TmlFa4Fwd.Proof.Mma.Machine
 public import Kernels.TmlFa4Fwd.Proof.Mma.Ref
@@ -45,7 +46,7 @@ import Lemmas.Kernel.NoUbFollowedSites
 import Kernels.TmlFa4Fwd.Proof.Common.SharedSites
 import Kernels.TmlFa4Fwd.Proof.Common.DataSound
 
-@[expose] public section
+public section
 
 /-! # No event of the MMA warp is undefined behaviour
 
@@ -72,7 +73,6 @@ set_option linter.unreachableTactic false
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
-set_option maxHeartbeats 4000000 in
 /-- **The scheduler's reads are no undefined behaviour**: their cuQ words are 4-aligned. -/
 theorem word_safe (hp : Pre p L m) {d : D} {ns nv : Nat} (hF : MFits p L g d ns nv) {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} (h : (code p L g (ent p L)).AtD d t)
@@ -95,7 +95,6 @@ theorem word_safe (hp : Pre p L m) {d : D} {ns nv : Nat} (hF : MFits p L g d ns 
     refine ldGlobal_ok' rfl rfl rfl rfl rfl rfl (by decide) (reg_of h (by lit_mem)) ?_ f hu
     exact hal
 
-set_option maxHeartbeats 8000000 in
 /-- **No event a role state of the MMA warp fires under its reference values is undefined
 behaviour.** -/
 theorem role_safe (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
@@ -148,7 +147,6 @@ theorem afterTiles_none {d : D} {x : BitVec 64} (h : afterTiles p L g d x = none
   dsimp only [scAt] at h ⊢
   exact afterTiles_none_of rfl rfl rfl rfl h
 
-set_option maxHeartbeats 4000000 in
 theorem tiles_none {d : D} {e : Event} (hs : d.site = .tiles false)
     (h : succ p L g d e = none) : Epilogue.succ p L g (toE d) e = none := by
   obtain ⟨site, v⟩ := d
@@ -169,7 +167,6 @@ theorem tiles_none {d : D} {e : Event} (hs : d.site = .tiles false)
     exact afterTiles_none (d := ⟨.tiles false, v⟩) h
   · cases h
 
-set_option maxHeartbeats 8000000 in
 /-- **A role state of the MMA warp dies only at the exit** on an event that is no undefined
 behaviour: the scheduler's steps as the output warp's (`Epilogue.next_none`, through `succ_scan`
 and `tiles_none`), the used-K read by its reference, the allocation word's read by `ld_word`. -/
@@ -231,7 +228,6 @@ theorem role_live (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X
        repeat' split at hn
        all_goals simp_all)
 
-set_option maxHeartbeats 8000000 in
 /-- **No event of a lane of the MMA warp is undefined behaviour.** -/
 theorem mma_noUb (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X)

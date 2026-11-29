@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Proof.Protocol.Layout
 public import Lemmas.Protocol.StagingCounts
 
-@[expose] public section
+public section
 
 /-! # Proxy fences and bulk-group waits: how a buffer changes hands
 

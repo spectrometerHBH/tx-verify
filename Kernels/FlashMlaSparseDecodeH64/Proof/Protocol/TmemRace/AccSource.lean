@@ -2,12 +2,21 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Live
+public import Lemmas.Tmem.AccessCp
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+public import Lemmas.Order.GuardOrder
+public import Lemmas.Tmem.Tmem1Protocol
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Live
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Order
 public import Lemmas.Tcgen05.TmemLatestSource
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Prev
 
-@[expose] public section
+public section
 
 /-! # The accumulator reads of the MMAs have a source
 

@@ -14,7 +14,7 @@ import Lemmas.Flow.AllocTmpl
 import Lemmas.Flow.UbStop
 import Lemmas.Flow.RoleStep
 
-@[expose] public section
+public section
 
 /-! # The startup's events are no undefined behaviour
 

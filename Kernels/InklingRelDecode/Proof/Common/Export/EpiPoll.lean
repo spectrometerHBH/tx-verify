@@ -8,8 +8,9 @@ import Kernels.InklingRelDecode.Proof.Common.EpilogueEvent
 import Kernels.InklingRelDecode.Proof.Common.Where
 import Kernels.InklingRelDecode.Proof.Epilogue.Control.Machine
 import Lemmas.Kernel.Safety.TableU
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # An epilogue lane past its first site has made the final poll
 

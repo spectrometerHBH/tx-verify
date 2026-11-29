@@ -1,9 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Production
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Production
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Records
+import Lemmas.Protocol.PairTmaRing.Order
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Items
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Faults
 
-@[expose] public section
+public section
 
 /-! # A loader reuses a slot only after the MMA reads of its earlier productions
 

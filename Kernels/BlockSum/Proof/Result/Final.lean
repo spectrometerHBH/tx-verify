@@ -1,10 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.BlockSum.Proof.Values
-public import Lemmas.Tcgen05.MemFloat
+public import Kernels.BlockSum.Proof.Interface
+import Kernels.BlockSum.Proof.Thread.Facts
+import Kernels.BlockSum.Proof.Protocol.Events
+import Kernels.BlockSum.Proof.Values
+import Lemmas.Kernel.Memory
+import Lemmas.Execution.NoAsync
+import Lemmas.Flow.Scalars
+import Lemmas.Tcgen05.MemFloat
 
-@[expose] public section
+public section
 
 /-! # The output of a complete execution
 

@@ -6,7 +6,7 @@ public import Lemmas.Flow.NotBulk
 public import Lemmas.Flow.NotCommit
 public import Lemmas.Flow.OpPcsFast
 
-@[expose] public section
+public section
 
 /-! # The commit sites of the code
 

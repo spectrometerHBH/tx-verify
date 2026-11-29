@@ -1,10 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaUnelected
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Slot
+public import Kernels.Fp16Gemm8192.Proof.Thread.RankDefs
+public import Kernels.Fp16Gemm8192.Proof.Thread.Warp
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaUnelected
+import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
 
-@[expose] public section
+public section
 
 /-! # The loader warp's path to its role election
 
@@ -25,7 +32,6 @@ set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
-set_option maxHeartbeats 4000000 in
 /-- The register count of warp 11 is followed by its role election. -/
 theorem loaderPath6 (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat}
     (hg : g < L.threads) (hw : Prologue.warpOf L g = 11) (h5 : 5 < (X.tr g).length) :
@@ -35,7 +41,6 @@ theorem loaderPath6 (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   rw [stateAt_succ_inl he (mmaPath5 hpre hX hg (by omega) (by omega) (by omega))]
   simp [Prologue.next, hw]
 
-set_option maxHeartbeats 8000000 in
 /-- **A warp-11 thread without an election is before its role election.** Its trace has at most six
 events, and its final state is a prologue state with no exit and time at most 56. -/
 theorem loader_unelected_thm (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) :

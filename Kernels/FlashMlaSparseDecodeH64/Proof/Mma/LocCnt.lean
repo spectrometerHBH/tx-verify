@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Objs
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.RefStep
 
-@[expose] public section
+public section
 
 /-! # The MMA lane's counts on its named objects
 

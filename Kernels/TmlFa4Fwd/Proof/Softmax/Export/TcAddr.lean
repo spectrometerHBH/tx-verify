@@ -1,7 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemCol
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemCol
 import Kernels.TmlFa4Fwd.Flow.Code.Part053
 import Kernels.TmlFa4Fwd.Flow.Code.Part054
 import Kernels.TmlFa4Fwd.Flow.Code.Part075
@@ -51,7 +53,6 @@ macro "addr_st " X:term:max : tactic => `(tactic| (
     (by first | exact tmS_lt L g | exact ori_lt _ _) hf hk
   exact ⟨rfl, rfl⟩))
 
-set_option maxHeartbeats 4000000 in
 /-- **A score load's address.** -/
 theorem sld_addr {r : Rd} {c : Fin 4} {v : V} {k : Fin 4} {acc : List Value} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState}
@@ -74,7 +75,6 @@ theorem sld_addr {r : Rd} {c : Fin 4} {v : V} {k : Fin 4} {acc : List Value} {t 
   · addr_ld (Mma.ori (tmS L g) 64)
   · addr_ld (Mma.ori (tmS L g) 96)
 
-set_option maxHeartbeats 4000000 in
 /-- **A P store's address.** -/
 theorem pst_addr {r : Rd} {q : Fin 4} {v : V} {k : Fin 4} {acc : List Value} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState}

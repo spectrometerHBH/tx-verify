@@ -2,14 +2,15 @@
 -- domain: consistent
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Score.Observe
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Count
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Count
 public import Lemmas.Protocol.GatedFaults
 public import Lemmas.Protocol.KindRingOffGate
 public import Lemmas.Protocol.KindRingGate
 
-@[expose] public section
+public section
 
 /-! # The score ring's barriers do not fault
 

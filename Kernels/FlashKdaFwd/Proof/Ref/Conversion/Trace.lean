@@ -2,7 +2,12 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Shapes
+public import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Lib
+import Kernels.FlashKdaFwd.Proof.Ref.Conversion.Steps
 public import Kernels.FlashKdaFwd.Proof.Ref.Chain
+import Kernels.FlashKdaFwd.Proof.Thread.Sound
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P0
+import all Kernels.FlashKdaFwd.Proof.Thread.Next
 
 @[expose] public section
 
@@ -45,45 +50,45 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : Nat}
 
 /-! ### The machine's successor at the ten loads, in the form `ldNext` -/
 
-theorem next_ld_0 : Thread.next L g ⟨.load 21, w, p, x⟩ e = ldNext e
+private theorem next_ld_0 : Thread.next L g ⟨.load 21, w, p, x⟩ e = ldNext e
     (fun v => Run.r427_cond (valueOf ⟨.load 21, w, p, valueEx x [(539, v)]⟩))
-    (fun v => after_load_21 L g ⟨.load 21, w, p, x⟩ v) := rfl
+    (fun v => after_load_21 L g ⟨.load 21, w, p, x⟩ v) := by rfl
 
-theorem next_ld_1 : Thread.next L g ⟨.load 22, w, p, x⟩ e = ldNext e
+private theorem next_ld_1 : Thread.next L g ⟨.load 22, w, p, x⟩ e = ldNext e
     (fun v => Run.r444_cond (valueOf ⟨.load 22, w, p, valueEx x [(540, v)]⟩))
-    (fun v => after_load_22 L g ⟨.load 22, w, p, x⟩ v) := rfl
+    (fun v => after_load_22 L g ⟨.load 22, w, p, x⟩ v) := by rfl
 
-theorem next_ld_2 : Thread.next L g ⟨.load 23, w, p, x⟩ e = ldNext e
+private theorem next_ld_2 : Thread.next L g ⟨.load 23, w, p, x⟩ e = ldNext e
     (fun v => Run.r474_cond (valueOf ⟨.load 23, w, p, valueEx x [(564, v)]⟩))
-    (fun v => after_load_23 L g ⟨.load 23, w, p, x⟩ v) := rfl
+    (fun v => after_load_23 L g ⟨.load 23, w, p, x⟩ v) := by rfl
 
-theorem next_ld_3 : Thread.next L g ⟨.load 24, w, p, x⟩ e = ldNext e
+private theorem next_ld_3 : Thread.next L g ⟨.load 24, w, p, x⟩ e = ldNext e
     (fun v => Run.r491_cond (valueOf ⟨.load 24, w, p, valueEx x [(565, v)]⟩))
-    (fun v => after_load_24 L g ⟨.load 24, w, p, x⟩ v) := rfl
+    (fun v => after_load_24 L g ⟨.load 24, w, p, x⟩ v) := by rfl
 
-theorem next_ld_4 : Thread.next L g ⟨.load 25, w, p, x⟩ e = ldNext e
+private theorem next_ld_4 : Thread.next L g ⟨.load 25, w, p, x⟩ e = ldNext e
     (fun v => Run.r514_cond (valueOf ⟨.load 25, w, p, valueEx x [(566, v)]⟩))
-    (fun v => after_load_25 L g ⟨.load 25, w, p, x⟩ v) := rfl
+    (fun v => after_load_25 L g ⟨.load 25, w, p, x⟩ v) := by rfl
 
-theorem next_ld_5 : Thread.next L g ⟨.load 26, w, p, x⟩ e = ldNext e
+private theorem next_ld_5 : Thread.next L g ⟨.load 26, w, p, x⟩ e = ldNext e
     (fun v => Run.r531_cond (valueOf ⟨.load 26, w, p, valueEx x [(567, v)]⟩))
-    (fun v => after_load_26 L g ⟨.load 26, w, p, x⟩ v) := rfl
+    (fun v => after_load_26 L g ⟨.load 26, w, p, x⟩ v) := by rfl
 
-theorem next_ld_6 : Thread.next L g ⟨.load 27, w, p, x⟩ e = ldNext e
+private theorem next_ld_6 : Thread.next L g ⟨.load 27, w, p, x⟩ e = ldNext e
     (fun v => Run.r554_cond (valueOf ⟨.load 27, w, p, valueEx x [(568, v)]⟩))
-    (fun v => after_load_27 L g ⟨.load 27, w, p, x⟩ v) := rfl
+    (fun v => after_load_27 L g ⟨.load 27, w, p, x⟩ v) := by rfl
 
-theorem next_ld_7 : Thread.next L g ⟨.load 28, w, p, x⟩ e = ldNext e
+private theorem next_ld_7 : Thread.next L g ⟨.load 28, w, p, x⟩ e = ldNext e
     (fun v => Run.r571_cond (valueOf ⟨.load 28, w, p, valueEx x [(569, v)]⟩))
-    (fun v => after_load_28 L g ⟨.load 28, w, p, x⟩ v) := rfl
+    (fun v => after_load_28 L g ⟨.load 28, w, p, x⟩ v) := by rfl
 
-theorem next_ld_8 : Thread.next L g ⟨.load 29, w, p, x⟩ e = ldNext e
+private theorem next_ld_8 : Thread.next L g ⟨.load 29, w, p, x⟩ e = ldNext e
     (fun v => Run.r594_cond (valueOf ⟨.load 29, w, p, valueEx x [(570, v)]⟩))
-    (fun v => after_load_29 L g ⟨.load 29, w, p, x⟩ v) := rfl
+    (fun v => after_load_29 L g ⟨.load 29, w, p, x⟩ v) := by rfl
 
-theorem next_ld_9 : Thread.next L g ⟨.load 30, w, p, x⟩ e = ldNext e
+private theorem next_ld_9 : Thread.next L g ⟨.load 30, w, p, x⟩ e = ldNext e
     (fun v => Run.r611_cond (valueOf ⟨.load 30, w, p, valueEx x [(571, v)]⟩))
-    (fun v => after_load_30 L g ⟨.load 30, w, p, x⟩ v) := rfl
+    (fun v => after_load_30 L g ⟨.load 30, w, p, x⟩ v) := by rfl
 
 /-! ### One step -/
 
@@ -112,8 +117,7 @@ theorem link_of_ne {pos : Pos} {d : D} {k : Nat} (h : ∀ j u, pos ≠ .st j u) 
 
 variable {k : Nat} {pos : Pos} {d' : D}
 
-/-- A step at a site whose successor does not depend on the event. -/
-theorem step_of_succ {oo : Option (Option D)} {δ : Startup.Led}
+private theorem step_of_succ {oo : Option (Option D)} {δ : Startup.Led}
     (hnx : Thread.next L g ⟨pos.site, w, p, x⟩ e = oo)
     (hs : ∃ d0, oo = some (some d0) ∧ Succ P g pos δ d0) (hδ : Startup.ledEv e = δ)
     (hn : Thread.next L g ⟨pos.site, w, p, x⟩ e = some (some d')) : Step P X g k pos e d' := by
@@ -122,8 +126,7 @@ theorem step_of_succ {oo : Option (Option D)} {δ : Startup.Led}
   obtain rfl := Option.some.inj (Option.some.inj hn)
   exact .inl ⟨pos', h2, by rw [h3, hδ], h4, fun _ => link_of_ne h5⟩
 
-/-- A step at a load: the successor is the store of the same element, with its link. -/
-theorem step_of_ld {j : Fin 10} {u : Nat} {c : Value → Prop} {f : Value → D}
+private theorem step_of_ld {j : Fin 10} {u : Nat} {c : Value → Prop} {f : Value → D}
     (hnx : Thread.next L g ⟨(Pos.ld j u).site, w, p, x⟩ e = ldNext e c f)
     (hev : Ev P g (.ld j u) ⟨(Pos.ld j u).site, w, p, x⟩ e)
     (hc : ∀ v, c v → ∃ y, Rules.narrowE [v] = .ok y)
@@ -141,7 +144,7 @@ theorem step_of_ld {j : Fin 10} {u : Nat} {c : Value → Prop} {f : Value → D}
   refine .inl ⟨.st j u, (hst v).1, rfl, by simp only [done]; omega, fun he => ?_⟩
   exact ⟨bs', v, y, Nat.succ_pos k, he, hv, hy, (hst v).2.trans (okVal_of_ok hy)⟩
 
-theorem ledEv_wr {j : Fin 10} {u : Nat} {d : D} (hev : Ev P g (.st j u) d e) :
+private theorem ledEv_wr {j : Fin 10} {u : Nat} {d : D} (hev : Ev P g (.st j u) d e) :
     Startup.ledEv e = led0 := by
   rcases hev with ⟨v', -, rfl⟩ | ⟨f, -, rfl⟩ <;> rfl
 
@@ -285,6 +288,10 @@ theorem inv_step {k0 k : Nat} {s s' : D} (he : X.get (g, k) = some e)
   · exact .inl ⟨pos', h1, by rw [hled, hl, h2], by omega, h4 he⟩
   · exact .inr ⟨by omega, h1, by rw [hled, hl, h2]⟩
 
+omit hpre hg in
+theorem entry_at {d : D} (h : Entry P g d) : RefAt P g .fence d :=
+  ⟨h.site, Keep.of_exit h, trivial⟩
+
 include hX
 
 /-- **The reference invariant of the Conversion phase**: for a thread that entered the phase
@@ -322,11 +329,6 @@ end
 
 /-- **The Conversion phase of thread `g`** in the form of `Ref/Chain.lean`: the entry is the
 exit of the startup phase; the exit is reached exactly `len g` events after the entry. -/
-def phase (P : Params) (L : Launch) (X : Execution) (g : Nat) : Phase (code L) g where
-  In k s := In P X g k s
-  Inv k0 k s := Inv P X g k0 k s
-  Out k0 j s := j = k0 + len g ∧ Out P X g j s
-
 theorem traces (hpre : Pre P L mem0) (hX : Consistent L kernel Assumptions.all mem0 X)
     (hg : g < L.threads) : (phase P L X g).Traces X := by
   intro k0 s0 k s h0 hin hk0 hk hs

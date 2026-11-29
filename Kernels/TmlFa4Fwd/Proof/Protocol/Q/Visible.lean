@@ -1,8 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InputBytes
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Ordered
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Ordered
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.InputBar
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Tma
 import Kernels.TmlFa4Fwd.Proof.Protocol.Bias.Order
@@ -14,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Handoff
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Every Q operand byte has a visible write
 

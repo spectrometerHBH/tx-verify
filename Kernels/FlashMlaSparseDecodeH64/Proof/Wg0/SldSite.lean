@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Sites
 
-@[expose] public section
+public section
 
 /-! # The site of a score load's pc -/
 

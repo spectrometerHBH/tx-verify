@@ -254,7 +254,6 @@ def add64V (va vb : Value) : Exec Value :=
     let y ← readBitsOf 64 vb
     pure (.bits 64 (truncBits 64 (x + y)))
 
-set_option maxHeartbeats 1600000 in
 theorem execInt_add64 {t : TState} {d a b : Nat} {va vb : Value} (ha : t.regs a = some va)
     (hb : t.regs b = some vb) :
     execInt L g t ⟨.add, .int .s 64, false, [some d], [.reg a, .reg b]⟩ =

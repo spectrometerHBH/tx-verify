@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowProof
 
-@[expose] public section
+public section
 
 /-! # The following theorem of the launch
 

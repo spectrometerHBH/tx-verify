@@ -3,10 +3,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteOrder
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.StoreMma
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.MmaDone
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.StoreMma
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.MmaDone
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.PstDone
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.BlockCounts
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.BlockCounts
 public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LastBar
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
@@ -17,7 +17,7 @@ import Kernels.InklingRelDecode.Proof.Common.Export.TcOperand
 import Kernels.InklingRelDecode.Proof.Common.Export.TcCount
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 
-@[expose] public section
+public section
 
 /-! # A QK MMA and a probability store of one score buffer are ordered, by the rounds
 

@@ -9,7 +9,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Count
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's Bias groups are the softmax lanes' biased rounds
 

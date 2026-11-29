@@ -19,8 +19,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 /-- `mapa` of a barrier of the thread's CTA to rank 0: the leader CTA's barrier. -/
 theorem run_mapa_lead {P : Params} {L : Launch} {mem0 : Mem0} {g pc d r off : Nat} {t : TState}
     {F : List (Nat × Value)} (hpre : Pre P L mem0) (hg : g < L.threads) (hoff : off < 1024)

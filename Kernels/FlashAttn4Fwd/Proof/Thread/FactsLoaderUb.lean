@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLoader
 
-@[expose] public section
+public section
 
 /-! # The loader's sites are not undefined behaviour
 

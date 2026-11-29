@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashAttn4Fwd.Proof.Safety.Tma
 public import Kernels.FlashAttn4Fwd.Proof.Safety.Tensor
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Output
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Score

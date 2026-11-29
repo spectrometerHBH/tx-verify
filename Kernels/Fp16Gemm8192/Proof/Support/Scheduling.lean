@@ -5,7 +5,7 @@ public import Lemmas.Clc.ClcOwnership
 public import Lemmas.Clc.ClcExecution
 public import Mathlib.Data.Finset.Card
 
-@[expose] public section
+public section
 
 /-! CLC ownership and finite task accounting for the unchanged production launch.
 

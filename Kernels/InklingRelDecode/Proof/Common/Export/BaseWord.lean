@@ -9,8 +9,9 @@ import Kernels.InklingRelDecode.Proof.Common.Staged.Alloc
 import Kernels.InklingRelDecode.Proof.Common.DataOrdinal
 import Kernels.InklingRelDecode.Proof.Common.Where
 import Kernels.InklingRelDecode.Proof.Common.FollowControl
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Export
 open PTX PTX.Flow PTX.Proof
 

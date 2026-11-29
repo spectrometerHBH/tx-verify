@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.PollLag
 public import Kernels.TmlFa4Fwd.Proof.Progress.Time
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Block.Channels
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Tma
@@ -14,7 +15,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.BiasPoll
 import Lemmas.Protocol.KindRingLane
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Progress at the softmax lanes' Bias-full polls
 

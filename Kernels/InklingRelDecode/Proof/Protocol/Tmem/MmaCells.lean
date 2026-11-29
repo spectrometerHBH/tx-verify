@@ -6,7 +6,7 @@ public import Lemmas.Flow.Regs
 import Lemmas.Tcgen05.TcMmaZeroMask
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
-public import Kernels.InklingRelDecode.Proof.Lib.MmaPcs
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 public import Kernels.InklingRelDecode.Proof.Lib.MmaFoot
 
 /-! # The cells of the MMAs

@@ -1,15 +1,25 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaLeader
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
-public import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderUnelected
-public import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
-public import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
-public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerTime
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Slot
+public import Kernels.Fp16Gemm8192.Proof.Thread.ClcSites
+public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
+public import Kernels.Fp16Gemm8192.Proof.Thread.MmaDiscipline
+public import Kernels.Fp16Gemm8192.Proof.Thread.RankCounts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Warp
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaLeader
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderUnelected
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerTime
 public import Lemmas.Flow.OpPcsFast
 public import Lemmas.Flow.RunInv
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaUnelected
 
 @[expose] public section
 
@@ -173,7 +183,6 @@ theorem electOp_of_fires {A : List Assumption} {t : TState} {op : Op} {pc : Nat}
   by_contra h
   exact fires_notElect_op (fun w h' hk => h (by simp [electOp, h', hk])) hf mask inst leader he
 
-set_option maxHeartbeats 8000000 in
 /-- **Every election event of a thread is at event 1 (warp 0) or event 6 (the other warps).** -/
 theorem elect_pos (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     {j pc mask inst leader : Nat} (hg : g < L.threads)

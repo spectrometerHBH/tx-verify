@@ -23,6 +23,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.IndexVal
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.StrictIndexOrigin
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
 @[expose] public section
 

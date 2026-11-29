@@ -5,13 +5,13 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Mma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.EvKind
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Desc
 import Lemmas.Protocol.CountNth
 
-@[expose] public section
+public section
 
 /-! # The MMA before a QK MMA is the QK MMA before it in its block
 
@@ -21,7 +21,7 @@ an MMA is `24 r + slot`, QK MMA `k` has slot `k`, and the event with count `24 r
 one with that slot. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof PTX.Flow MbarRow RoleView
 
 noncomputable section
 

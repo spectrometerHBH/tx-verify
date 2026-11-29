@@ -2,15 +2,24 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.QkAElem
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.DqBElem
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Result.Gemm
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.DqValue
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Dequant
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Numeric.Dequant
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.QueryTile
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaResults
+public import Lemmas.Tcgen05.MmaSources
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.QkAElem
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.DqBElem
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvAElem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Foot
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Dq
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaBytePair
 import Lemmas.Tcgen05.MmaOperandObservations
 
-@[expose] public section
+public section
 
 /-! # The operand elements of the completed MMAs are numbers, but the P tile's
 

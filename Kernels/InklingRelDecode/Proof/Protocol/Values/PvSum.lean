@@ -5,6 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.PvSource
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.QkSum
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
+import Lemmas.Tcgen05.TcMmaResultLayout
 
 @[expose] public section
 

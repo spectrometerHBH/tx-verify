@@ -2,10 +2,11 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Writers
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemLoad
+public import Lemmas.Flow.TcLdLen
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemLoad
 public import Lemmas.Tmem.AccessCp
 
-@[expose] public section
+public section
 
 /-! # Every Tensor Memory access is of its thread's CTA, below column 512
 

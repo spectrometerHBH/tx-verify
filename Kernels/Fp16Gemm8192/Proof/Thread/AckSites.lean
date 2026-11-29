@@ -1,14 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
-public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerSites
-public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerCount
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerSites
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerCount
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerExit
-public import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
-public import Kernels.Fp16Gemm8192.Proof.Thread.ExitSite
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+import Kernels.Fp16Gemm8192.Proof.Thread.ExitSite
 
-@[expose] public section
+public section
 
 /-! # Thread facts at the acknowledgement waits
 

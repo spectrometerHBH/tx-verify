@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Control.Route
 public import Kernels.InklingRelDecode.Proof.Prologue.Control.Live
 public import Kernels.InklingRelDecode.Proof.Prologue.CopyAddress
-public import Kernels.InklingRelDecode.Proof.Iface.MbarRows.Prologue
+public import Kernels.InklingRelDecode.Proof.Iface.MbarRows.Base
 public import Kernels.InklingRelDecode.Proof.Lib.WideBits
 
 @[expose] public section

@@ -15,8 +15,9 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Class
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Class
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Poll
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.WfStep
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # A released lane at a wait that cannot fail steps
 

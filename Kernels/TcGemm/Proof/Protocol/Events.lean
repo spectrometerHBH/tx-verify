@@ -4,7 +4,7 @@ module
 public import Kernels.TcGemm.Proof.Protocol.Wit
 public import Lemmas.Kernel.MbarBulk
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm`: the events of an execution, kind by kind
 

@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Softmax.Soft.PwEx
 import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpVal6
 
-@[expose] public section
+public section
 
 /-! # The row sum register is the sum of the lane's half of the probabilities
 

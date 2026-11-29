@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Common.Export.Tmem
 import Lemmas.Protocol.CountNth
 import Lemmas.Protocol.NamedBarEarlyMember
 
-@[expose] public section
+public section
 
 /-! # An event past the first barrier 0 follows its CTA's allocation
 

@@ -13,9 +13,10 @@ import Lemmas.CtaBarrier.CtaBarrierRoundHistory
 public import Kernels.InklingRelDecode.Proof.Lib.RegSchedule
 import Lemmas.Flow.UbStop
 import Lemmas.Flow.NotBulk
-import Kernels.InklingRelDecode.Proof.Lib.ResPcs
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Export
 open PTX PTX.Flow PTX.Frame
 

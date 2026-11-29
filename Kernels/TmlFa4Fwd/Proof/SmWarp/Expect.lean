@@ -39,7 +39,6 @@ def ExpectRest (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   | .bld _ _ | .sld _ _ => ExpectD p L g d e
   | _ => True
 
-set_option maxHeartbeats 4000000 in
 /-- **The first pass's tile count has division rules**: on the reference tile count, the chosen
 request's coordinate divisions have rules. -/
 theorem tiles_divOk (hp : Pre p L m) (hg : g < L.threads) {c : Epilogue.D} {ns nv : Nat}
@@ -71,7 +70,6 @@ theorem tiles_divOk (hp : Pre p L m) (hg : g < L.threads) {c : Epilogue.D} {ns n
     ⟨hPk, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
   exact Epilogue.chosen_divOk hp hg hC
 
-set_option maxHeartbeats 4000000 in
 /-- **At a scheduler site the fragment's expected values hold**, from the reference values and
 what the event returns; elsewhere they are `ExpectRest`. -/
 theorem expectD_of (hp : Pre p L m) (hg : g < L.threads) {d : D} {ns nv : Nat} {e : Event}

@@ -6,7 +6,7 @@ public import Lemmas.Kernel.Safety.Classes
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output warp's sites that name an mbarrier -/
 
@@ -22,7 +22,6 @@ set_option linter.unreachableTactic false
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
-set_option maxHeartbeats 4000000 in
 /-- The output warp names its ready barriers at its ready polls and its free barriers at its
 free arrivals. -/
 theorem epi_site {d : Epilogue.D} {e : Event} {l : Loc} (hev : Epilogue.Ev p L g d e)

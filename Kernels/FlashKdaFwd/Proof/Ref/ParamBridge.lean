@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Thread.ParamNames
 
-@[expose] public section
+public section
 
 /-! # The literal names of the parameter objects 1 to 9 are the specification's names
 

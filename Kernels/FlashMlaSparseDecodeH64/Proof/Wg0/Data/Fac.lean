@@ -12,7 +12,7 @@ public import Lemmas.Flow.ReachFrame
 public import Tactics.KernelRfl
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code.Part018
 
-@[expose] public section
+public section
 
 /-! # The factor word (pcs 1188-1201)
 

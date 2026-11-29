@@ -19,8 +19,6 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Mma (neg32)
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 def loopInputs : List Nat := [1062, 2535, 7249]
 
 def loopWritten : List Nat :=

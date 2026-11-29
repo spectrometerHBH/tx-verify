@@ -3,9 +3,9 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Progress.Kda
 public import Kernels.FlashKdaFwd.Proof.Progress.Bound
-public import Kernels.FlashKdaFwd.Proof.Thread.StepAt
-public import Kernels.FlashKdaFwd.Proof.Thread.Start
-public import Kernels.FlashKdaFwd.Proof.Protocol.Export
+public import Kernels.FlashKdaFwd.Proof.Thread.Entry
+public import Kernels.FlashKdaFwd.Proof.Protocol.Layout
+public import Kernels.FlashKdaFwd.Proof.Top.Safety
 
 @[expose] public section
 

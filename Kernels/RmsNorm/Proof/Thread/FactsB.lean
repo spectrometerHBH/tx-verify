@@ -2,8 +2,9 @@
 module
 
 public import Kernels.RmsNorm.Proof.Thread.FactsStep
+import Kernels.RmsNorm.Proof.Thread.FactsInv
 
-@[expose] public section
+public section
 
 /-! # The run invariant along the steps of the butterflies, the barriers and the
 scalar shared accesses -/
@@ -15,7 +16,6 @@ noncomputable section
 
 variable {P : Params} {g : Nat}
 
-set_option maxHeartbeats 4000000 in
 theorem rf_bfa {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Option TState}
     (hJ : RunFacts P g d pre) (hs : d.site = Site.bfa k)
     (hev : Fires d.site.pc (siteTmpl P g d t) e o) (hn : next P g d e = some (some d')) :
@@ -178,7 +178,6 @@ theorem rf_bfa {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Optio
       exact keep_rs1b hD hl rfl rfl (by rf_cond [hs])
     case i0 => intro h; cases h
 
-set_option maxHeartbeats 4000000 in
 theorem rf_stws {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Option TState}
     (hJ : RunFacts P g d pre) (hs : d.site = .stws)
     (hev : Fires d.site.pc (siteTmpl P g d t) e o) (hn : next P g d e = some (some d')) :
@@ -228,7 +227,6 @@ theorem rf_stws {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Opti
     exact keep_rs1b hD hl rfl rfl (by rf_cond [hs])
   case i0 => intro h; cases h
 
-set_option maxHeartbeats 4000000 in
 theorem rf_bar0 {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Option TState}
     (hJ : RunFacts P g d pre) (hs : d.site = .bar0)
     (hev : Fires d.site.pc (siteTmpl P g d t) e o) (hn : next P g d e = some (some d')) :
@@ -348,7 +346,6 @@ theorem rf_bar0 {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Opti
       exact keep_rs1b hD hl rfl rfl (by rf_cond [hs])
     case i0 => intro h; cases h
 
-set_option maxHeartbeats 4000000 in
 theorem rf_ldws {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Option TState}
     (hJ : RunFacts P g d pre) (hs : d.site = .ldws)
     (hev : Fires d.site.pc (siteTmpl P g d t) e o) (hn : next P g d e = some (some d')) :
@@ -407,7 +404,6 @@ theorem rf_ldws {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Opti
     exact keep_rs1b hD hl rfl rfl (by rf_cond [hs])
   case i0 => intro h; cases h
 
-set_option maxHeartbeats 4000000 in
 theorem rf_bfb {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Option TState}
     (hJ : RunFacts P g d pre) (hs : d.site = Site.bfb k)
     (hev : Fires d.site.pc (siteTmpl P g d t) e o) (hn : next P g d e = some (some d')) :
@@ -624,7 +620,6 @@ theorem rf_bfb {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Optio
       exact keep_rs1b hD hl rfl rfl (by rf_cond [hs])
     case i0 => intro h; cases h
 
-set_option maxHeartbeats 4000000 in
 theorem rf_stts {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Option TState}
     (hJ : RunFacts P g d pre) (hs : d.site = .stts)
     (hev : Fires d.site.pc (siteTmpl P g d t) e o) (hn : next P g d e = some (some d')) :
@@ -674,7 +669,6 @@ theorem rf_stts {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Opti
     exact keep_rs1b hD hl rfl rfl (by rf_cond [hs])
   case i0 => intro h; cases h
 
-set_option maxHeartbeats 4000000 in
 theorem rf_bar1 {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Option TState}
     (hJ : RunFacts P g d pre) (hs : d.site = .bar1)
     (hev : Fires d.site.pc (siteTmpl P g d t) e o) (hn : next P g d e = some (some d')) :
@@ -723,7 +717,6 @@ theorem rf_bar1 {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Opti
     exact keep_rs1b hD hl rfl rfl (by rf_cond [hs])
   case i0 => intro h; cases h
 
-set_option maxHeartbeats 4000000 in
 theorem rf_ldts {d d' : D} {pre : List Event} {e : Event} {t : TState} {o : Option TState}
     (hJ : RunFacts P g d pre) (hs : d.site = .ldts)
     (hev : Fires d.site.pc (siteTmpl P g d t) e o) (hn : next P g d e = some (some d')) :

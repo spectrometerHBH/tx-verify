@@ -3,7 +3,8 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Time
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
-public import Kernels.TmlFa4Fwd.Proof.Common.Frame
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Common.Frame
 
 @[expose] public section
 

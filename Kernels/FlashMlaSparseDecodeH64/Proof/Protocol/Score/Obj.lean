@@ -1,11 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.MbarUse.UnitObj
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Close.Obj
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.MbarUse.NotifyObj
+public import Lemmas.Protocol.UnitNotify
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.MbarUse.NotifyObj
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
 
-@[expose] public section
+public section
 
 /-! # The main loop's score and PV barriers as objects
 

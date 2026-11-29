@@ -15,6 +15,7 @@ import Kernels.InklingRelDecode.Proof.Prologue.PreloadCount
 import Kernels.InklingRelDecode.Proof.Softmax.Export.ExitShuffles
 import Kernels.InklingRelDecode.Proof.Lib.ShuffleEvent
 import Lemmas.Kernel.FrameU
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Export
 open PTX PTX.Flow PTX.Proof

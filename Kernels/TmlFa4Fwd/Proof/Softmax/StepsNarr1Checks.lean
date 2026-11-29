@@ -16,8 +16,6 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-! ### The condition of the run -/

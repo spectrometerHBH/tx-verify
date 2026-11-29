@@ -6,7 +6,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.StepAt
 import Kernels.TmlFa4Fwd.Proof.Softmax.Handoff
 import Kernels.TmlFa4Fwd.Proof.Softmax.Steps
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' machine meets its step obligations -/
 

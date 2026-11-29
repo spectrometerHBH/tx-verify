@@ -2,8 +2,9 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Protocol.KV.Obj
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Obj
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Count
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Obj
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Count
 public import Lemmas.Protocol.TmaUnit
 public import Lemmas.Protocol.UnitObject
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InitOne

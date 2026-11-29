@@ -1,9 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.RingUsers
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.RingUsers
+public import Lemmas.Kernel.Frame
+import Kernels.Fp16Gemm8192.Proof.Thread.PrologueCluster
 
-@[expose] public section
+public section
 
 /-! # Cluster members have started
 
@@ -21,7 +27,6 @@ set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
-set_option maxHeartbeats 4000000 in
 /-- After a role's event, every thread of the cluster has started: its trace is nonempty. -/
 theorem cluster_started_thm (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g j h :
     Nat}
@@ -41,7 +46,6 @@ theorem cluster_started_thm (hpre : Pre P L mem0) (hX : Consistent L kernel Prod
   rw [hnil, List.length_nil] at ha
   exact absurd ha (Nat.not_lt_zero a)
 
-set_option maxHeartbeats 4000000 in
 /-- **The ring initialization before a warp 8 to 11 role.** A role state of such a thread lies
 past its cluster wait, and the state after the wait is the register lowering, a prologue state.
 So the event after the wait is in the trace, and the cluster barrier orders thread 0's

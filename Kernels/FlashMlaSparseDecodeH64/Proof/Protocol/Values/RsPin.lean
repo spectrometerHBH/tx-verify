@@ -2,8 +2,30 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdCommit
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvCell
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdSource
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.PvStore
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.SourceDone
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Mma
+public import Lemmas.Flow.Counted
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemLoad
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Core.Data.AsyncTypes
+public import Core.Data.Value
+public import Core.Source.Instr
+public import Core.Tc.TcMmaOrder
+public import Core.Tc.TcMmaResultLayout
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
+public import Lemmas.Flow.Polls
+public import Lemmas.Order.GuardOrder
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdOrder
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdCommit
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvCell
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QkAt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdExists
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.SvCount
@@ -14,7 +36,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.PvAt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.RldRst
 
-@[expose] public section
+public section
 
 /-! # A rescale load reads PV MMA `6 + p` of the previous block
 

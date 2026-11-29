@@ -268,7 +268,6 @@ theorem stepAt_store {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : P
     (hg : g < L.threads) (d : Store.D) : (code L g).StepAt (.inr (.store d)) :=
   (embeds_store L g).stepAt id (Store.stepAt hpre hg d)
 
-set_option maxHeartbeats 1000000 in
 /-- Every thread of a launch satisfying the precondition is simulated by its code machine. -/
 theorem sound {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
     (hg : g < L.threads) : (code L g).Sound where

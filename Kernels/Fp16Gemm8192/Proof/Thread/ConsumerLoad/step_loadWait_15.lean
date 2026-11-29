@@ -1,11 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.Cvt
 public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.Base
 public import Lemmas.Flow.Pointer
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.CvtTable
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.CvtTable
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 
-@[expose] public section
+public section
 
 /-! One step of `ConsumerLoad`. -/
 
@@ -13,8 +15,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Consumer
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 /-- The last load's wait: its conversions, the acknowledgement's `mapa`, then the arrival on the
 accumulator barrier. -/
 theorem step_loadWait_15 {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}

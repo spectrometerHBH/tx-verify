@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLoader
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsWarp
 
-@[expose] public section
+public section
 
 /-! # The loader's part of `Cross.PollAgree`
 

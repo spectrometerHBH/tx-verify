@@ -104,7 +104,6 @@ theorem rv_adOf (p : Params) (L : Launch) (g w : Nat) (per : Per) (c : Bool) (it
       adOf p v c v.lp v.lr := by
   cases per <;> cases c <;> rfl
 
-set_option maxHeartbeats 4000000 in
 /-- **The store of a loader state**, exactly. -/
 theorem wr_exact (hp : Pre p L m) {d : D} {e : Event} (hev : Ev p L g w d e) {a : Acc}
     {bs : List Byte} (hk : e.kind = .wr a bs) :
@@ -234,7 +233,6 @@ def skChk (_ : Bool) (s s' : Site) : Bool :=
   | _ => true
 theorem sk_edges : Edges skChk := by unfold Edges AllSites; decide +kernel
 
-set_option maxHeartbeats 4000000 in
 /-- **A page round that skips its load** starts with a zero page word, for a row past the used
 length. -/
 theorem pg_skip {d d' : D} {e : Event} (hl : ∀ per it, d.site ≠ .pgLd per it)

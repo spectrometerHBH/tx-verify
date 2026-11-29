@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaPollAgree
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsWarp
 public import Kernels.FlashAttn4Fwd.Proof.Interface.TmemRoute
 
-@[expose] public section
+public section
 
 /-! # The lanes of the MMA warp at their elections of one ordinal
 

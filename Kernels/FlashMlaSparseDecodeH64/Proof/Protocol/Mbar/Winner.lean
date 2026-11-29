@@ -2,6 +2,7 @@
 -- domain: consistent
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Mbar
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Won
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Coll
@@ -9,7 +10,7 @@ import Lemmas.Protocol.CountNth
 import Lemmas.Protocol.NamedBarMemberDone
 import Lemmas.Order.DependencyWitness
 
-@[expose] public section
+public section
 
 /-! # A thread past barrier 0 has a winner of the pc-31 election in its CTA
 

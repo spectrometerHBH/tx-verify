@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantAt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Bar
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Ev
 
-@[expose] public section
+public section
 
 /-! # An index lane's states
 

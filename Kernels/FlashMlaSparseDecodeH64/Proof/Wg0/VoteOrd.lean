@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.BarLoop
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.TcOrd
 
-@[expose] public section
+public section
 
 /-! # A loop site's vote ordinal
 

@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.PrologueSteps
 
-@[expose] public section
+public section
 
 /-! # The shuffle of the cluster rank
 
@@ -25,7 +25,6 @@ theorem rank_cases (hpre : Pre P L mem0) (g : Nat) : rankOf L g = 0 ∨ rankOf L
   rw [rankOf_eq hpre]
   omega
 
-set_option maxHeartbeats 4000000 in
 /-- The warps other than warp 0 pass every test for warp 0 to the second fence. -/
 theorem other_fence1 (hpre : Pre P L mem0) {t : TState} (hw : warpOf L g ≠ 0)
     (h : At t (Site.shfl3.pc + 1) (factsAt L g (warpOf L g) (rankOf L g) (Site.shfl3.pc + 1))) :
@@ -81,7 +80,6 @@ theorem other_fence1 (hpre : Pre P L mem0) {t : TState} (hw : warpOf L g ≠ 0)
     (run_comp (run_comp (run_comp (run_comp (run_comp (run_comp (run_comp (run_comp hr1 hr2)
     hr3) hr4) hr5) hr6) hr7) hr8) hr9) hr10) hr11) hr12) hr13) hr14) hr15) hr16, h16⟩
 
-set_option maxHeartbeats 4000000 in
 /-- The shuffle of the cluster rank: lane 0's operand is followed, to warp 0's third election
 or to the second fence. -/
 theorem step_shfl3 (hpre : Pre P L mem0) (hs : d.site = .shfl3)

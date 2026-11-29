@@ -2,7 +2,7 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Lib.ResPcs
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 public import Lemmas.Flow.NotBulk
 public import Lemmas.Flow.NotTcData
 public import Lemmas.Flow.NotRegister

@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Select
 
-@[expose] public section
+public section
 
 /-! # A CTA with a work item picks it
 

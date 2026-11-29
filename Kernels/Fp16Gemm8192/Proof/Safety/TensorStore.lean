@@ -1,15 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.SyncCluster
-public import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Safety.SyncCluster
+import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
 public import Lemmas.Async.BulkGroup
 public import Lemmas.TensorStore.TensorStore
 public import Lemmas.Order.OrderBaseCausality
 public import Lemmas.Kernel.SharedLifetime
 public import Lemmas.Kernel.ExitChain
 
-@[expose] public section
+public section
 
 /-! # `TensorStoreUnsafe` and the tensor stores' source lifetimes, from the thread facts
 

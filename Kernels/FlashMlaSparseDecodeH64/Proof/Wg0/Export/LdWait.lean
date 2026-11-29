@@ -17,7 +17,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Wg0TcCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemLoad
 import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 
 /-! # A load of warpgroup 0 is waited for
 

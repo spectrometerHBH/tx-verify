@@ -12,12 +12,12 @@ import Kernels.InklingRelDecode.Proof.Protocol.Shared.TileWriters
 import Kernels.InklingRelDecode.Proof.Mma.Export.Operands
 import Kernels.InklingRelDecode.Proof.Prologue.Export.QueryStore
 import Kernels.InklingRelDecode.Proof.Prologue.Export.QueryLane
-public import Kernels.InklingRelDecode.Proof.Lib.QTile
+public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Proof.Lib.NoEvents
-import Kernels.InklingRelDecode.Proof.Lib.WriteKinds
+import Kernels.InklingRelDecode.Proof.Lib.ReadKinds
 import Lemmas.Order.Order
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Proof
 

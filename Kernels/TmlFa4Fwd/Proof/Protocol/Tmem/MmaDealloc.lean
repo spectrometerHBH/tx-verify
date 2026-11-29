@@ -3,14 +3,15 @@ module
 
 import Lemmas.Kernel.FrameU
 
-public import Kernels.TmlFa4Fwd.Proof.Common.Inj
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Common.Inj
 public import Core.Assembly.Execution
 public import Core.Data.Types
 public import Core.Data.Value
 public import Core.Isa.Tc
 public import Kernels.TmlFa4Fwd.Assumptions
-public import Kernels.TmlFa4Fwd.Proof.Common.Roles
-public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Pred
+import Kernels.TmlFa4Fwd.Proof.Common.Roles
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.Pred
 public import Kernels.TmlFa4Fwd.Proof.Mma.Machine
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
 public import Kernels.TmlFa4Fwd.Spec
@@ -27,7 +28,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Ops
 import Std.Tactic.BVDecide.Normalize.Prop
 set_option linter.unnecessarySeqFocus false
 
-@[expose] public section
+public section
 
 /-! # The MMA warp deallocates after its second barrier-2 event
 
@@ -64,7 +65,6 @@ theorem afterTiles_ne {d d' : Mma.D} {x : BitVec 64}
   repeat' split at h
   all_goals (cases h <;> (try split) <;> (try simp))
 
-set_option maxHeartbeats 16000000 in
 /-- **The deallocation site is entered only from `bar2`.** -/
 theorem pred_dealloc {d d' : Mma.D} {e : Event} {l : Bool}
     (hn : Mma.succ p L g d e = some (some d')) (hs : d'.site = .dealloc l) : d.site = .bar2 l := by
@@ -95,7 +95,6 @@ theorem pred_dealloc {d d' : Mma.D} {e : Event} {l : Bool}
     | exact absurd hs (qkDone_ne _ _)
     | exact absurd hs (pvDone_ne _ _)
 
-set_option maxHeartbeats 8000000 in
 /-- **A deallocation follows two barrier-2 events of its lane.** -/
 theorem dealloc_bar2 (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) {j pc : Nat}

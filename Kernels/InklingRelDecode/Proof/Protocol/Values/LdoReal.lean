@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdSrc
-public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdoSource
+import Kernels.InklingRelDecode.Proof.Protocol.Values.LdoSource
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteStore
 import Kernels.InklingRelDecode.Proof.Common.Export.TcOperand
 import Kernels.InklingRelDecode.Proof.Common.Export.TcCount

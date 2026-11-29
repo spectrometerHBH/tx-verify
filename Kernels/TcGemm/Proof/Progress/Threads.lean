@@ -1,9 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Progress.Blocked
+public import Kernels.TcGemm.Proof.Interface
+import Kernels.TcGemm.Proof.Protocol.Wit
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Progress.Rank
+import Kernels.TcGemm.Proof.Progress.Async
+import Kernels.TcGemm.Proof.Progress.Steps
+import Kernels.TcGemm.Proof.Progress.Blocked
+import Lemmas.Kernel.Descent
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm`: every maximal execution is complete
 

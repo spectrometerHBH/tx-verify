@@ -1,6 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.ShFrame
+public import Kernels.TmlFa4Fwd.Proof.Correction.Export.MemWrite
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.Global
 import Kernels.TmlFa4Fwd.Proof.Common.Open
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.MemStore
@@ -8,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Init
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InitOne
 import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.Lifetime
 
-@[expose] public section
+public section
 
 /-! # Every accessed byte is allocated
 

@@ -21,7 +21,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.StepsTiles
 import Kernels.TmlFa4Fwd.Proof.Mma.StepsWait
 import Kernels.TmlFa4Fwd.Gen.StepMma
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's obligations
 

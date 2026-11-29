@@ -9,7 +9,7 @@ import Kernels.InklingRelDecode.Proof.Softmax.Strict.Emu
 import Kernels.InklingRelDecode.Proof.Softmax.Strict.Live
 import Kernels.InklingRelDecode.Proof.Common.LateThread
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX
 

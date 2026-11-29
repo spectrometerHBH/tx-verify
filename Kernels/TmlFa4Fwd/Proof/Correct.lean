@@ -1,11 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Top.Correct
+public import Kernels.TmlFa4Fwd.Assumptions
+public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.Kernel.Existence
 import Kernels.TmlFa4Fwd.Assumptions.WellFormed
+import Kernels.TmlFa4Fwd.Proof.Top.Correct
 
-@[expose] public section
+public section
 
 /-! # The theorem's three statements, from the proof tree -/
 

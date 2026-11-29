@@ -4,8 +4,10 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Shapes
 public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Steps
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P4
+import Kernels.FlashKdaFwd.Proof.Thread.RunPtr
 
-@[expose] public section
+public section
 
 /-! # Epilogue phase: the 128 stores and the 16 tensor stores, site by site
 

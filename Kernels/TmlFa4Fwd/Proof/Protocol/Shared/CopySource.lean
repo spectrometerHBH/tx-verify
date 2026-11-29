@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.Global
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Source
 import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.Lifetime
 
-@[expose] public section
+public section
 
 /-! # The sources of the row copies are K/V elements (`cpSrc`) -/
 

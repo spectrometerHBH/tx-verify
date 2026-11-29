@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Shared.Reuse
 import Kernels.InklingRelDecode.Proof.Common.Export.Publisher
 import Lemmas.Kernel.Safety.HandoffPhased
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Proof PTX.Frame
 

@@ -6,7 +6,8 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Slots
 public import Lemmas.Flow.Counted
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RoundsPos
+public import Lemmas.Flow.Arith32WordW
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RoundsPos
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Wg0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
@@ -15,7 +16,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Class
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.EarlyCore
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's performed poll of `svDone`
 

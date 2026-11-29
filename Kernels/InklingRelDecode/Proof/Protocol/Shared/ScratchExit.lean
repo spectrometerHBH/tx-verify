@@ -2,16 +2,15 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchPublish
-public import Kernels.InklingRelDecode.Proof.Lib.ExitPC
+public import Kernels.InklingRelDecode.Proof.Lib.BarSync
 import Kernels.InklingRelDecode.Proof.Common.Export.FinalSync
 import Kernels.InklingRelDecode.Proof.Common.Export.BarZero
 import Lemmas.Protocol.NamedBarGenLedger
 import Lemmas.Kernel.Safety.HandoffPhased
 import Lemmas.Flow.NthEv
 import Lemmas.Kernel.Frame
-import Kernels.InklingRelDecode.Proof.Lib.NoBarArrive
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Frame PTX.CtaBarrier
 

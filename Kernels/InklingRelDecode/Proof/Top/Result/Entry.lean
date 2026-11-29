@@ -6,12 +6,12 @@ public import Kernels.InklingRelDecode.Proof.Top.Result.OutRest
 import Kernels.InklingRelDecode.Proof.Softmax.Export.EpiEntry
 import Kernels.InklingRelDecode.Proof.Lib.EpiNext
 public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
-import Kernels.InklingRelDecode.Proof.Top.Safe.NoUb
+import Kernels.InklingRelDecode.Proof.Top.Safe.Late
 import Kernels.InklingRelDecode.Proof.Softmax.Export.BiasEv
 import Kernels.InklingRelDecode.Proof.Top.Result.OutFinal
-import Kernels.InklingRelDecode.Proof.Lib.KStD
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 
-@[expose] public section
+public section
 
 /-! # The entry of the epilogue, from the softmax's export
 

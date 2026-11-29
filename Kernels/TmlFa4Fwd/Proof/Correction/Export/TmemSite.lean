@@ -3,7 +3,8 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
 public import Kernels.TmlFa4Fwd.Proof.CorrWarp.Warp
-public import Kernels.TmlFa4Fwd.Proof.Correction.Export.TmemCol
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.TmemCol
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
 import Kernels.TmlFa4Fwd.Proof.Correction.Ref
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.TmemStore

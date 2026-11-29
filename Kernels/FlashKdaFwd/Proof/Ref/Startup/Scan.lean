@@ -2,6 +2,8 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Steps
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part000
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part001
 
 @[expose] public section
 
@@ -41,13 +43,6 @@ set_option linter.unusedSimpArgs false
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 set_option linter.unusedVariables false
-
-/-- **A load of the scan**: it reads entry `b + k` through the pointer register `ptr`, and the
-transition `aft` on that entry keeps the invariant. -/
-def LoadOK (P : Params) (g : Nat) (j : Fin 21) (ptr k : Nat) (w : Nat → BitVec 64)
-    (aft : BitVec 64 → D) : Prop :=
-  ∃ b, w ptr = W (P.offsetsBase + 8 * b) ∧ b + k ≤ P.sequences ∧
-    Succ P g (.load j) w ⟨0, 0, 0, 0, 0, 0⟩ (aft (W (cu P (b + k))))
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
   {w : Nat → BitVec 64} {p : Nat → Bool} {x : Nat → Value}

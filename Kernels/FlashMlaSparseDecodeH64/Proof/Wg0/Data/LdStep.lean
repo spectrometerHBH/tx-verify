@@ -8,7 +8,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.SuccPc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.OkSite
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.SuccRst
 
-@[expose] public section
+public section
 
 /-! # The loaded words along a lane's steps
 

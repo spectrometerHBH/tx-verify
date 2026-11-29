@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.ShapeTc
 import Kernels.TmlFa4Fwd.Proof.Softmax.ShapeTcWait
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' shape table at every state
 

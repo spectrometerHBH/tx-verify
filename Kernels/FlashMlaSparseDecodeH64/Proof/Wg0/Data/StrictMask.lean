@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumMask
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StrictLib
 
-@[expose] public section
+public section
 
 /-! # Conditions of the valid-mask chain
 

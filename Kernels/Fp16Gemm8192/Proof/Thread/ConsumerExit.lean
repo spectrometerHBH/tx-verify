@@ -16,8 +16,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-set_option maxHeartbeats 8000000
-
 /-- Whether an instruction returns or exits. -/
 def retOp : Op → Bool
   | .ret | .exit => true

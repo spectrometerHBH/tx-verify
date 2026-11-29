@@ -4,13 +4,11 @@ module
 
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.Flow.PollRounds
 public import Lemmas.Order.ElectOrdinal
-import Kernels.InklingRelDecode.Proof.Common.PrologueEvent
-import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
-import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
-import Kernels.InklingRelDecode.Proof.Lib.CollectiveAt
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
+import Kernels.InklingRelDecode.Proof.Lib.BarSync
 import Lemmas.Flow.NotBulk
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader.Export
@@ -39,28 +37,17 @@ public theorem election_round {Q L m X g k pc mask inst lane} (hp : Pre Q L m)
     (warp : g%L.block/32=6) (he : X.get (g,k)=some ⟨pc,.elect mask inst lane⟩) :
     pollRound 2374 ((X.tr g).take k)=((X.tr g).take k).countP isElectEv/4+1 := by
   rcases elect_region hX he with ⟨lo,hi⟩|⟨lo,hi,nentry⟩
-  · obtain ⟨_,_,_,_,_,_,_,_,_,_,hw,_⟩ := prologue_event hp hX hf he (by simp) lo hi
+  · exact (Common.RoleView.loader_not_prologue hp hX hf warp he (by simp) lo hi).elim
+  · obtain ⟨d, t, ins, o, hc, fire, -, bal⟩ :=
+      Common.RoleView.loader_elect_view hp hX hf warp he (by simp) lo hi nentry
+    have enabled : Lib.canElect d.site.pc=true := by
+      cases h : Lib.canElect d.site.pc
+      · cases (Lib.collective_at hc fire).election h
+      · rfl
+    have range (s : Site) : Lib.canElect s.pc=true → 1≤owed s ∧ owed s≤4 := by
+      cases s <;> repeat' first | decide +kernel | (rename_i j; revert j)
+    have ⟨_,_⟩ := range d.site enabled
     omega
-  · obtain ⟨w,x,r,d,n,hs,inv⟩ := worker_event hp hX hf he (by simp) lo hi nentry
-    cases r with
-    | mma =>
-      have other : g%L.block/32=7 := inv.1
-      omega
-    | loader =>
-      obtain ⟨_,_,_,_,_,hc,fire⟩ := Frame.fired_siteU (fun g hg => thread_sound hp hg)
-        hX he hs (by simp)
-      have enabled : Lib.canElect d.site.pc=true := by
-        cases h : Lib.canElect d.site.pc
-        · cases (Lib.collective_at hc fire).election h
-        · rfl
-      have range (s : Site) : Lib.canElect s.pc=true → 1≤owed s ∧ owed s≤4 := by
-        cases s <;> repeat' first | decide +kernel | (rename_i j; revert j)
-      have ⟨_,_⟩ := range d.site enabled
-      have bal := loader_balance hp hX hf (Frame.lt_of_get hX he) warp
-        (Frame.noUbBefore_of_get hX he) hs
-      have cn : n .elect=((X.tr g).take k).countP isElectEv := fcount hs _
-      have cr : n (.poll 2374)=pollRound 2374 ((X.tr g).take k) := fcount hs _
-      omega
 
 /-- When the preload covers the split, no thread in warp 6 runs an election.
 This remains true through the final event of an exited CTA. -/
@@ -72,22 +59,14 @@ public theorem no_election_of_preloaded {Q L m X g} (hp : Pre Q L m)
     X.get (g,k) ≠ some ⟨pc,.elect mask inst lane⟩ := by
   intro he
   rcases elect_region hX he with ⟨lo,hi⟩|⟨lo,hi,nentry⟩
-  · obtain ⟨_,_,_,_,_,_,_,_,_,_,hw,_⟩ := prologue_event hp hX hf he (by simp) lo hi
-    omega
-  · obtain ⟨w,x,r,d,n,hs,inv⟩ := worker_event hp hX hf he (by simp) lo hi nentry
-    cases r with
-    | mma =>
-      have other : g%L.block/32=7 := inv.1
-      omega
-    | loader =>
-      obtain ⟨t,ins,o,_,_,hc,fire⟩ := Frame.fired_siteU (fun g hg => thread_sound hp hg)
-        hX he hs (by simp)
-      have enabled : Lib.canElect d.site.pc = true := by
-        cases h : Lib.canElect d.site.pc
-        · cases (Lib.collective_at hc fire).election h
-        · rfl
-      obtain ⟨_,ref,_⟩ := inv
-      obtain ⟨j,lo,hi,_⟩ := ref_loop ref (loop_of_elect d.site enabled)
-      exact (Nat.not_lt_of_ge full) (lo.trans_lt hi)
+  · exact Common.RoleView.loader_not_prologue hp hX hf warp he (by simp) lo hi
+  · obtain ⟨d, t, ins, o, hc, fire, ref, -⟩ :=
+      Common.RoleView.loader_elect_view hp hX hf warp he (by simp) lo hi nentry
+    have enabled : Lib.canElect d.site.pc = true := by
+      cases h : Lib.canElect d.site.pc
+      · cases (Lib.collective_at hc fire).election h
+      · rfl
+    obtain ⟨j,lo,hi,_⟩ := ref_loop ref (loop_of_elect d.site enabled)
+    exact (Nat.not_lt_of_ge full) (lo.trans_lt hi)
 
 end PTX.Kernels.InklingRelDecode.Proof.Loader.Export

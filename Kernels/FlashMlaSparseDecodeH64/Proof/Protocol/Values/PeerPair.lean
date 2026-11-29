@@ -2,15 +2,21 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PeerRead
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PeerPairs
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PstValue
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PeerStore
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Closed
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PExchange
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxPeer
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PeerRead
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PeerPairs
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PstValue
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Pex
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.SegEvent
 import Lemmas.Flow.MemTmpl
 
-@[expose] public section
+public section
 
 /-! # The peer reads of a finished block are the partner's low words
 

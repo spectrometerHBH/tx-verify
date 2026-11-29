@@ -13,9 +13,10 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Bound
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RegTime
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowStep
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Measure
-import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.TcOrd
+import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Time
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # Progress at a warp-collective `tcgen05` event
 

@@ -1,10 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Values
-public import Lemmas.Kernel.Memory
+public import Kernels.TcGemm.Proof.Interface
+public import Kernels.TcGemm.Proof.Protocol.Wit
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Protocol.Memory
+import Kernels.TcGemm.Proof.Protocol.Mma
+import Kernels.TcGemm.Proof.Protocol.Mbar
+import Kernels.TcGemm.Proof.Protocol.Intents
+import Kernels.TcGemm.Proof.Values
+import Lemmas.Kernel.Memory
+import Lemmas.Clc.ClcExecution
 
-@[expose] public section
+public section
 
 /-! # The output of a complete execution
 
@@ -29,7 +37,7 @@ variable (hpre : Pre L A B D a b mem0) (hX : Consistent L kernel [] mem0 X)
 include hpre hX hW
 
 /-- In a complete execution every thread performed its whole trace. -/
-theorem complete_m (hc : Complete L X) {g : Nat} (hg : g < 128) :
+private theorem complete_m (hc : Complete L X) {g : Nat} (hg : g < 128) :
     m g = (fullE A B D L.sharedBase g (P g)).length := by
   have hT := threads_eq hpre
   obtain ⟨pc, hl⟩ : ∃ pc, (X.tr g).getLast? = some ⟨pc, .exit⟩ := by
@@ -48,7 +56,7 @@ theorem complete_m (hc : Complete L X) {g : Nat} (hg : g < 128) :
   split_ifs at hpos this ⊢ <;> omega
 
 /-- **A complete execution leaves `D = A * B`** and every other global byte unchanged. -/
-theorem result_of (hc : Complete L X) {mf : FinalMem} (hf : IsFinal L mem0 X mf) :
+private theorem result_of (hc : Complete L X) {mf : FinalMem} (hf : IsFinal L mem0 X mf) :
     Post D a b mem0 mf := by
   have hT := threads_eq hpre
   intro l hsp

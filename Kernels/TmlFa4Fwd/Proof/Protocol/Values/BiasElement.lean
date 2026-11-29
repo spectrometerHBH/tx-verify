@@ -1,10 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.TileGeom
+import Kernels.TmlFa4Fwd.Proof.Lib.OutputMap
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Links
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Values.TileGeom
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InputBytes
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Values
 
 variable {p : Params} {L : Launch} {m : Mem0} {b row h j : Nat}

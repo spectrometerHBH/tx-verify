@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.QueryTile
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Dequant
 import Lemmas.Tensor.TensorSwizzle
 
-@[expose] public section
+public section
 
 /-! # The geometry of the key tile a QK MMA reads and the dequantizer writes
 

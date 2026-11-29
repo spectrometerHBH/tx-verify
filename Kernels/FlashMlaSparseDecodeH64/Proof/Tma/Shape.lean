@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Cnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.ShapeA
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.ShapeB
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's shape table
 

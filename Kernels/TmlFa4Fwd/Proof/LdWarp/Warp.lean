@@ -389,7 +389,6 @@ theorem lshfl_src (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X
       omega)
   exact ⟨j, pc', b', c', r', o', hj, hG, hjs⟩
 
-set_option maxHeartbeats 1000000 in
 /-- **A ballot's bits are the predicates of all lanes at the same ballot**, in the output warp's
 terms of their scan states. -/
 theorem lvote_bits (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

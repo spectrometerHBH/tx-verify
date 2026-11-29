@@ -18,7 +18,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.LseSeq
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.PollNoUb
 import Lemmas.Kernel.FrameU
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0 makes no undefined behaviour
 

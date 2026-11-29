@@ -1,9 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Correct
+public import Kernels.InklingRelDecode.Spec
+public import Kernels.InklingRelDecode.Assumptions
+import Kernels.InklingRelDecode.Proof.Correct
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode
 open PTX

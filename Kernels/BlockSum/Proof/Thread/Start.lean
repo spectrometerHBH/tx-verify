@@ -2,9 +2,9 @@
 module
 
 public import Kernels.BlockSum.Proof.Thread.Sites
-public import Lemmas.Flow.Footprint
+import Lemmas.Flow.Footprint
 
-@[expose] public section
+public section
 
 /-! # The first site of a thread
 

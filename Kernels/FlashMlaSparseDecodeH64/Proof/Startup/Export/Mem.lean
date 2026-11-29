@@ -6,9 +6,9 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Regions
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 public import Lemmas.Flow.Regs
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Startup
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Startup
 
-@[expose] public section
+public section
 
 /-! # The startup's memory accesses
 
@@ -37,8 +37,8 @@ theorem startup_mem (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m
   by_cases hu : ∃ f, e.kind = .ub f
   · obtain ⟨f, hf⟩ := hu
     simp [hf]
-  obtain ⟨⟨site, x1, x2⟩, -, hW, hev, hx, -, hpc'⟩ :=
-    startup_at hp hX hFw he (fun f h => hu ⟨f, h⟩) hpc
+  obtain ⟨⟨site, x1, x2⟩, _, -, hW, hev, hx, hpc'⟩ :=
+    RoleView.startup_at hp hX hFw he (fun f h => hu ⟨f, h⟩) hpc
   cases site with
   | allocSt =>
     obtain ⟨-, -, -, hw⟩ := hW

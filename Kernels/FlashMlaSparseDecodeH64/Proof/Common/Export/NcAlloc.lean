@@ -6,13 +6,13 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mem
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.NcApart
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Nc
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Export.Nc
-import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Nc
-import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Nc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Export.All
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Misc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Misc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Nc
-import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Nc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Misc
 
-@[expose] public section
+public section
 
 /-! # The non-coherent reads of the kernel are allocated
 

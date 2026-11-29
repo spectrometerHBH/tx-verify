@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.EpiStore
 import Kernels.InklingRelDecode.Proof.Lib.EpiLse
-import Kernels.InklingRelDecode.Proof.Lib.EvLane
+import Kernels.InklingRelDecode.Proof.Lib.LaneField
 import Lemmas.Flow.StoreAdvance
 import Lemmas.Flow.StoreSrc
 import Lemmas.Flow.StoreGlobal

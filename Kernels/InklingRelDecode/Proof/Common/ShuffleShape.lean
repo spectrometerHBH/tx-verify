@@ -6,11 +6,11 @@ public import Kernels.InklingRelDecode.Proof.Common.Where
 public import Lemmas.Kernel.Frame
 import Lemmas.Kernel.FrameU
 import Kernels.InklingRelDecode.Proof.Common.Sound
-import Kernels.InklingRelDecode.Proof.Lib.ShuffleOperand
+import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Flow.Code.Part019
 import Kernels.InklingRelDecode.Flow.Code.Part040
 
-@[expose] public section
+public section
 
 /-! # The warp-index broadcasts are index shuffles of lane zero
 

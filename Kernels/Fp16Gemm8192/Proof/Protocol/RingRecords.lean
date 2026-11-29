@@ -7,6 +7,7 @@ public import Lemmas.Protocol.MbarInit
 public import Lemmas.MBarrier.MBarrierInitOrder
 public import Lemmas.Flow.ElectActor
 public import Lemmas.Protocol.PollPhase
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
 
 @[expose] public section
 

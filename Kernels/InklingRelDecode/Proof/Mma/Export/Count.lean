@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.Flow.PollRounds
 import Kernels.InklingRelDecode.Proof.Mma.Commit
-import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Mma
 import Lemmas.Flow.NotCommit
 import Lemmas.Flow.NotBulk
 import Lemmas.Flow.OpPcsFast
@@ -42,17 +42,7 @@ public theorem commit_warp {Q L m X g k pc sp} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (hf : Follow Q L X)
     (he : X.get (g,k)=some ⟨pc,.tc (.commit sp)⟩) : g%L.block/32=7 := by
   have ⟨lo,hi⟩ := region _ (commit_site hX he)
-  obtain ⟨w,x,r,d,n,hs,inv⟩ := worker_event hp hX hf he (by simp) (by dsimp; omega) hi
-    (by dsimp; omega)
-  cases r with
-  | mma => exact inv.1
-  | loader =>
-    have eq := Frame.event_pcU (fun g hg => thread_sound hp hg) hX he hs (by simp)
-    change pc=d.site.pc at eq
-    have bound (s : Loader.Site) : s.pc<2422 := by
-      cases s <;> repeat' first | decide +kernel | (rename_i j; revert j)
-    have := bound d.site
-    omega
+  exact Common.RoleView.mma_warp_of_range hp hX hf he (by simp) lo hi
 
 /-- Each commit targets rank zero of the issuing CTA. The ready/empty slot counts use
 the successful polls that the warp has already made on that half of the loop. -/
@@ -66,8 +56,9 @@ public theorem commit (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all
        (pc = 2546 ∧ off = Iface.kvEmpty ⟨(pollRound 2510 es - 1) % 3, by omega⟩) ∨
        (pc = 2548 ∧ off = Iface.oDone) ∨ (pc = 2553 ∧ off = Iface.oFinal)) := by
   have hpcs := commit_site hX he
-  obtain ⟨w,x,⟨s,i,v⟩,t,ins,o,hat,_,hpc,hc,fire,hq,hp'⟩ :=
-    mma_event hp hX hF hw he (fun _ => nofun) (region _ hpcs).1 (region _ hpcs).2
+  obtain ⟨w,regs,⟨s,i,v⟩,t,ins,o,hat,_,hpc,hc,fire,hq,hp'⟩ :=
+    Common.RoleView.mma_event_view hp hX hF hw he (fun _ => nofun)
+      (region _ hpcs).1 (region _ hpcs).2
   change pc = s.pc at hpc
   obtain ⟨a,rfl⟩ := commits s (hpc ▸ hpcs)
   have hs := commit_shape hp (Frame.lt_of_get hX he) a hat hc fire

@@ -1,9 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.Tmem
+import Kernels.TmlFa4Fwd.Proof.Common.DataState
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Stores
 import Kernels.TmlFa4Fwd.Proof.Common.DataSound
-import Kernels.TmlFa4Fwd.Proof.Correction.Control.Representative
+import Kernels.TmlFa4Fwd.Proof.Correction.Control.Ref
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.TcEv
 import Kernels.TmlFa4Fwd.Proof.Correction.Loads
 import Kernels.TmlFa4Fwd.Proof.Correction.RefCases

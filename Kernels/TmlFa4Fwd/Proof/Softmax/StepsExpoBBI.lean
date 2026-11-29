@@ -20,8 +20,6 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption PTX.Kernels.TmlFa4Fwd
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 40000000
-
 /-- The key lists of the runs' end and start facts. -/
 abbrev eKeys0 : List Nat := (Gen.expoBB0_facts3 fun _ => .pred false).map Prod.fst
 abbrev eKeys1 : List Nat := (Gen.expoBB1_facts1 fun _ => .pred false).map Prod.fst

@@ -12,7 +12,7 @@ public import Lemmas.Tensor.TensorDescriptor
 public import Lemmas.Tensor.TensorTile
 public import Lemmas.Flow.NotBulk
 
-@[expose] public section
+public section
 
 /-! # The tensor loads of the code: unicast, routed, with a valid nonempty descriptor
 

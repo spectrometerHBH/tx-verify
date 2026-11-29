@@ -5,6 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Common.FinalStep
 public import Kernels.InklingRelDecode.Proof.Common.FollowControl
 import Lemmas.Kernel.Safety.StateInvU
 import Lemmas.Flow.GlueStep
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof

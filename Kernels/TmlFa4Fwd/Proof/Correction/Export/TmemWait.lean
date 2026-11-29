@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Flow.Code.Part131
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Control.Shape
 
-@[expose] public section
+public section
 
 /-! # A correction lane's rescale load is followed by its implicit wait
 
@@ -31,7 +31,6 @@ theorem rld_tcLdWait : ∀ (st : Fin 2) (c : Fin 8),
     Assumptions.all.any (·.tcLdWait (rldPc st c)) = true := by
   decide +kernel
 
-set_option maxHeartbeats 4000000 in
 /-- **The event at an implicit-wait state of a rescale load is its `wait::ld`.** -/
 theorem rldw_wait {st : Fin 2} {c : Fin 8} {v : Control.V} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (hat : (Control.code p L g).AtD ⟨.rldw st c, v, 1⟩ t)

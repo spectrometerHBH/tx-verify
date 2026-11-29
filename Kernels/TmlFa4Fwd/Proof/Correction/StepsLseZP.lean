@@ -9,7 +9,7 @@ import Lemmas.Flow.Step.SiteIte
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Gen.StepCorrection
 
-@[expose] public section
+public section
 
 /-! # The LSE stores: the last final arrival, zero first and positive second row sum
 

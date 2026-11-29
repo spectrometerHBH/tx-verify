@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Use
 import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.Lifetime
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Every K/V operand byte has a visible write
 

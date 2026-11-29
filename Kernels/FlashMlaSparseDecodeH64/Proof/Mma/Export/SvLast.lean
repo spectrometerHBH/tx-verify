@@ -1,16 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
+public import Lemmas.Kernel.Progress.NextEv
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaWords
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.EvKind
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.LocCnt
 
-@[expose] public section
+public section
 
 /-! # The last `svDone` commit follows every MMA and copy of the MMA lane
 
@@ -47,12 +48,8 @@ theorem mma_asyncSv (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m
       (blocksOf P L (y / L.block) - 1) / 2 := by
   obtain ⟨-, hlo, hhi⟩ := hat
   have hub : ∀ f, (⟨pc, .tc k⟩ : Event).kind ≠ .ub f := fun _ h => by cases h
-  obtain ⟨σ, hσ, hJ, hi, hev, hpc⟩ := ev_at hp hX hFw he hub
-  obtain ⟨d, n, rfl, hR, ⟨-, hE⟩, hl, hw⟩ := mma_state hJ hi hev hpc ⟨hlo, hhi⟩
-  have hR := hR (state_ub hX hσ he)
-  have hc : (fun c => n (.mma c)) = fun c => ((X.tr y).take i).countP (Mma.cls c) :=
-    funext fun c => state_count hσ (.mma c)
-  rw [hc] at hR
+  obtain ⟨d, hR, ⟨-, hE⟩, hl, hw, hrd⟩ :=
+    RoleView.mma_at_rounds hp hX hFw he hub ⟨h1853, hhi⟩
   have hR := hR (take_noUb hX he)
   set s := slot2 (blocksOf P L (y / L.block) - 1) with hsd
   have hC := lane4_commits hp hX hFw hw i (loc L y (.svDone s))
@@ -62,8 +59,7 @@ theorem mma_asyncSv (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m
       ((X.tr y).take i).countP (Mma.cls (.commit (loc L y (.svDone s)))) ≤
         (blocksOf P L (y / L.block) - 1) / 2 := fun j hs _ => by
     obtain ⟨⟨-, -, -, hrR, -⟩, hn⟩ := (Mma.core_loop hs).mp hR
-    have hrd := mma_rounds hp hX hFw he hub ⟨h1853, hhi⟩ le_rfl hσ
-      (fun h => by rw [h] at hs; cases hs) (fun h => by rw [h] at hs; cases hs)
+    have hrd := hrd (fun h => by rw [h] at hs; cases hs) (fun h => by rw [h] at hs; cases hs)
     rw [hn _ (by simp), Mma.cnt_sv hp]
     rw [hrd] at hrR
     exact ru_last hrR

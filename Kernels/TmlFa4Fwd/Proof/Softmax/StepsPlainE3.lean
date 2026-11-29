@@ -10,7 +10,7 @@ import Lemmas.Flow.RunFrame
 import Tactics.KernelRfl
 import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # A plain round's exponent stretch: the composition, the later runs
 
@@ -23,8 +23,6 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption
 
 noncomputable section
 set_option maxRecDepth 200000
-set_option maxHeartbeats 8000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 

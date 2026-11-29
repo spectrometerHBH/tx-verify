@@ -4,7 +4,7 @@ module
 public import Kernels.RmsNorm.Spec
 public import Lemmas.Execution.NoBarArrive
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.RmsNorm
 

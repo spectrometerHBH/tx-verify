@@ -3,6 +3,7 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Interface
 public import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Tables
+public import Kernels.FlashKdaFwd.Proof.Ref.Chain
 
 @[expose] public section
 
@@ -122,6 +123,11 @@ event `k`: the exit condition held at event `k0 + len g`. -/
 def Left (L : Launch) (k0 k : Nat) : Prop :=
   k0 + len g ≤ k ∧ ∃ s1, Frame.stateAt (code L) X g (k0 + len g) = some (some s1) ∧
     Out P X g (k0 + len g) s1
+
+def phase (P : Params) (L : Launch) (X : Execution) (g : Nat) : Phase (code L) g where
+  In k s := In P X g k s
+  Inv k0 k s := Inv P X g k0 k s
+  Out k0 j s := j = k0 + len g ∧ Out P X g j s
 
 end
 

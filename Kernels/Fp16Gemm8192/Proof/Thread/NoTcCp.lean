@@ -1,13 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.RingUsers
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+import Kernels.Fp16Gemm8192.Proof.Thread.RingUsers
 public import Lemmas.Flow.OpPcsFast
 public import Lemmas.Flow.NotTcCp
 public import Lemmas.Flow.NotTcSt
 public import Lemmas.Flow.NotTensorPrefetch
+public import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # The kernel issues no Tensor Core copy, Tensor Memory store or tensor prefetch
 

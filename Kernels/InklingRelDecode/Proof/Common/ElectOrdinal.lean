@@ -4,11 +4,12 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.DataRef
 public import Kernels.InklingRelDecode.Proof.Common.ShuffleOrdinal
-public import Kernels.InklingRelDecode.Proof.Lib.CollectiveAt
+public import Kernels.InklingRelDecode.Proof.Lib.BarSync
 import Lemmas.Flow.NotBulk
 import Lemmas.Flow.GlueStep
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The elections a data lane has made
 

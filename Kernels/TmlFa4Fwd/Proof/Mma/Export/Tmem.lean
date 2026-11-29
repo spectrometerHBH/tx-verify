@@ -1,11 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.TmlFa4Fwd.Proof.Mma.Ref
+public import Kernels.TmlFa4Fwd.Proof.Mma.Machine
+public import Kernels.TmlFa4Fwd.Proof.Common.Roles
+public import Kernels.TmlFa4Fwd.Proof.Common.Inj
 import Lemmas.Kernel.FrameU
 
 public import Kernels.TmlFa4Fwd.Spec
 public import Kernels.TmlFa4Fwd.Assumptions
-public import Kernels.TmlFa4Fwd.Proof.Mma.Export.TmemSite
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.TmemSite
 public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.DescOf
@@ -15,7 +20,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Proof.Common.DataSound
 import Kernels.TmlFa4Fwd.Proof.Common.SharedSites
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's Tensor Memory operations, on its trace
 

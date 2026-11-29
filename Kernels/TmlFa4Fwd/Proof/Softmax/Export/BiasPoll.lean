@@ -1,7 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.PollLag
+public import Kernels.TmlFa4Fwd.Proof.Progress.Time
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.PollLag
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StageBar
 import Kernels.TmlFa4Fwd.Proof.Common.View
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Select
@@ -16,7 +18,7 @@ import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Lemmas.Flow.NthEv
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax lanes' bias polls and releases in the time table
 
@@ -194,7 +196,6 @@ theorem soft_late_stage {k A : Nat} (hw : Prologue.warpIndex L g < 8)
   rw [← he]
   exact countP_take_mono _ (X.tr g) hj.le
 
-set_option maxHeartbeats 1000000 in
 /-- **A state of lane 0 of a softmax warp** of a CTA with a tile: in the score part of the slot of
 its releases of the bias empty barrier at the latest, or past the biased rounds. -/
 theorem soft_free_state (hw : Prologue.warpIndex L g < 8) (hlz : Softmax.lz L g = true)

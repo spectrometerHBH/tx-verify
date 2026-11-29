@@ -68,7 +68,6 @@ def lwChk (_ : Bool) (s s' : Site) : Bool :=
   match s' with | .lw .. => (match s with | .ptS .. | .cp .. => true | _ => false) | _ => true
 theorem lw_edges : Edges lwChk := by unfold Edges AllSites; decide +kernel
 
-set_option maxHeartbeats 4000000 in
 /-- **A store of a loader state with its address words.** -/
 theorem store_ok (hp : Pre p L m) {d : D} {e : Event} {k : Nat} (hA : AddrOk p L X g k d)
     (hev : Ev p L g w d e) : ∀ a bs, e.kind = .wr a bs → StoreOk p L g a bs := by

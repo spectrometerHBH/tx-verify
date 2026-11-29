@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Export.Entry
 import Std.Tactic.BVDecide.Normalize.Prop
 set_option linter.unnecessarySeqFocus false
 
-@[expose] public section
+public section
 
 /-! # The state of the MMA warp's code before a state of it -/
 

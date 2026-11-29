@@ -8,13 +8,13 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
 public import Lemmas.Flow.Polls
 public import Lemmas.Flow.Counted
 public import Lemmas.Flow.NotCommit
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.EvKind
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.LocCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 
-@[expose] public section
+public section
 
 /-! # The block and slot of a QK MMA together
 
@@ -23,7 +23,7 @@ MMA issue of the lane, and at it the lane's successful polls of `soReady j` and 
 `qkDone j` are the uses of slot `j` among the blocks before `d` (`mma_qkAt`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof PTX.Flow MbarRow RoleView
 
 noncomputable section
 

@@ -11,7 +11,7 @@ import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 import Kernels.InklingRelDecode.Proof.Common.LaunchRounds
 import all Kernels.InklingRelDecode.Proof.Common.Follow
 
-@[expose] public section
+public section
 
 /-! # The rescale store is in a round below the number of blocks
 

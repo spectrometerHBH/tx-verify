@@ -8,7 +8,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Steps.CopyElection
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.CopySpan
 public import Lemmas.Flow.SegQFam
 
-@[expose] public section
+public section
 
 /-! # The strict spans of a preload block
 

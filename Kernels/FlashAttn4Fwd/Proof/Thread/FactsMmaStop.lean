@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaUb
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMachine
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaBase
 
-@[expose] public section
+public section
 
 /-! # Where the MMA warp's machine stops
 
@@ -30,7 +30,6 @@ namespace Mma
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
-set_option maxHeartbeats 1000000 in
 /-- **The successor function rejects a continuing event** only at the read-back, when its
 bytes rebuild to nothing, or at the hand-off poll, when the carried address has no bit
 pattern. -/

@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 public import Lemmas.Flow.StrictLift
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.StrictRole
 
-@[expose] public section
+public section
 
 /-! # The hand-offs of warpgroup 1's dispatch level, and its strict step for one event
 

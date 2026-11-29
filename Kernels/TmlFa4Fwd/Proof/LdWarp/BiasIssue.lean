@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.LdWarp.Open
 import Kernels.TmlFa4Fwd.Proof.Lib.Start
 import Kernels.TmlFa4Fwd.Proof.Loader.Facts.CpCount
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.LdWarp
 open PTX.Flow
 

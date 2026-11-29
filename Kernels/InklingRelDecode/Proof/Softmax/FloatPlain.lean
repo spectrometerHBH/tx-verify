@@ -16,7 +16,7 @@ import Kernels.InklingRelDecode.Gen.TypedLateLane06
 import Kernels.InklingRelDecode.Gen.TypedLateLane07
 import Lemmas.Flow.F32DatTag
 
-@[expose] public section
+public section
 
 /-! # What the typed float windows of the Softmax warp need of the assumptions
 

@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StrictPeer
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Peer1
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.Peer2
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data
 open PTX PTX.Flow PTX.Proof PTX.Assumption PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen

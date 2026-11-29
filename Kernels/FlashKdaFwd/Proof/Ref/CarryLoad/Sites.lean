@@ -3,8 +3,11 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Lib
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P0
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P1
+import Kernels.FlashKdaFwd.Proof.Thread.RunPtr
 
-@[expose] public section
+public section
 
 /-! # The 128 carry loads: the machine's successor and the event, per site and as a family
 

@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A loader lane's counts at its exit
 
@@ -33,7 +33,6 @@ set_option linter.unreachableTactic false
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {h k : Nat}
 
-set_option maxHeartbeats 8000000 in
 /-- An exit is fired at the exit site. -/
 theorem ld_exit_at {w : Nat} {d : Loader.D} {e : Event} (hev : Loader.Ev p L h w d e)
     (hk : e.kind = .exit) : d.site = .exit := by

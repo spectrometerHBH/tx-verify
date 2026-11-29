@@ -6,13 +6,14 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Values.QkSource
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdCand
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdOrderS
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.WriteOrder
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.Wrote
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.MmaCells
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
 import Kernels.InklingRelDecode.Proof.Mma.Export.Cover
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 import Lemmas.Tcgen05.TcFence
 
-@[expose] public section
+public section
 
 /-! # The source of a score load is step 7 of the block of its round
 

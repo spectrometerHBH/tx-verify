@@ -23,7 +23,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 
 import Lemmas.Kernel.FrameU
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof
 open PTX PTX.Proof PTX.Flow

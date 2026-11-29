@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.History
 public import Kernels.InklingRelDecode.Proof.Prologue.ShapeMbar
 import Lemmas.Flow.NotClc
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open PTX PTX.Flow PTX.Proof Control MbarRow
 

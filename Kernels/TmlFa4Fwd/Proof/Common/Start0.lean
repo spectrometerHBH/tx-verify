@@ -166,7 +166,6 @@ theorem mid_afterBlock (d : Startup.D) (j : Fin 16) : (Startup.afterBlock d j).s
 theorem mid_initSucc (n : Fin 34) : (Startup.initSucc n).mid = true := by
   fin_cases n <;> rfl
 
-set_option maxHeartbeats 1000000 in
 /-- **The startup steps a lane of warp 0 well before the barrier**: given that its shuffles
 return the shared base and the warp index 0, the step is to a startup state that keeps
 `StartAt0`. At the barrier the step enters the role of the warp index (`enterOf`). -/

@@ -1,11 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.Reduce
-public import Lemmas.CtaBarrier.CtaBarrierIdentity
-public import Kernels.RmsNorm.Proof.NoBarArrive
+public import Kernels.RmsNorm.Proof.Protocol.Events
+import Kernels.RmsNorm.Proof.Protocol.Pos
+import Kernels.RmsNorm.Proof.Protocol.Sync
+import Kernels.RmsNorm.Proof.Reduce
+import Lemmas.CtaBarrier.CtaBarrierIdentity
+import Kernels.RmsNorm.Proof.NoBarArrive
 
-@[expose] public section
+public section
 
 /-! # The barrier arrivals of the threads
 

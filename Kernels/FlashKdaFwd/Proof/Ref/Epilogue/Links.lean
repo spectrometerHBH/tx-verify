@@ -6,7 +6,7 @@ public import Kernels.FlashKdaFwd.Proof.Ref.Compute.Inv
 public import Kernels.FlashKdaFwd.Proof.Ref.Producer.Inv
 public import Kernels.FlashKdaFwd.Proof.Ref.Store.Inv
 
-@[expose] public section
+public section
 
 /-! # Epilogue phase: the exits of the three tile loops give its entry
 

@@ -1,10 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Progress.NextPlain
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
+import Kernels.Fp16Gemm8192.Proof.Progress.NextPlain
 public import Lemmas.Step.Object
+import Kernels.Fp16Gemm8192.Proof.Progress.NextFire
 
-@[expose] public section
+public section
 
 /-! # Progress at an mbarrier initialization or arrival
 

@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaCount
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Exit
 public import Kernels.FlashAttn4Fwd.Proof.Interface.TmemLife
 
-@[expose] public section
+public section
 
 /-! # The MMA thread's polls and commits at its MMAs
 

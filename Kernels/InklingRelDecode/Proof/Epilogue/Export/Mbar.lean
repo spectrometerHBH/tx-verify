@@ -3,9 +3,9 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.Occurs
-public import Kernels.InklingRelDecode.Proof.Iface.MbarRows.Epilogue
-import Kernels.InklingRelDecode.Proof.Common.EpilogueEvent
-import Kernels.InklingRelDecode.Proof.Epilogue.Shape
+public import Kernels.InklingRelDecode.Proof.Iface.MbarRows
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Epilogue
+import Kernels.InklingRelDecode.Proof.Epilogue.StepAt
 import Kernels.InklingRelDecode.Proof.Epilogue.Ledger
 import Lemmas.Protocol.MbarRowSource
 
@@ -17,7 +17,8 @@ public theorem wait_occ {Q L m X g k ev} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (hf : Follow Q L X) (he : Occurs L X g k ev)
     (nu : ∀ f, ev.kind≠.ub f) (pc : ev.pc=2565) :
     ∃ ok, ev.kind = .wait (loc L g Iface.oFinal) 0 ok true .cta := by
-  obtain ⟨ent,d,t,ins,u,ht,eq,hc,fire⟩ := epilogue_occ hp hX hf he nu (by omega) (by omega)
+  obtain ⟨ent,d,t,ins,u,ht,eq,hc,fire⟩ :=
+    Common.RoleView.epilogue_occ_view hp hX hf he nu (by omega) (by omega)
   obtain ⟨s,v⟩ := d
   have wait : s = .wait := by
     have h : s.pc=2565 := eq.symm.trans pc

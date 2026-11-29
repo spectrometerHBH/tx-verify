@@ -1,10 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
-public import Kernels.Fp16Gemm8192.Proof.Safety.MemoryPeer
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
+import Kernels.Fp16Gemm8192.Proof.Safety.MemoryPeer
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Lemmas.V5.Cert.StaticTc
 
-@[expose] public section
+public section
 
 /-! # The MMAs' issue shape and operands, from the interface
 
@@ -103,10 +106,8 @@ theorem copy_safe (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X) 
   exact absurd rfl (ht.no_tc_cp (Frame.lt_of_get hX he) he hσ)
 
 /-- **The kernel's MMAs reuse no collector buffer.** -/
-theorem collector_safe (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X) :
+theorem collector_safe (hX : Consistent L kernel Prod mem0 X) (_ht : ThreadFacts L X) :
     CollectorSafe X :=
-  collectorSafe_of_noReuse fun _ _ _ _ _ hu => by
-    obtain ⟨-, -, -, ⟨sl, j, rfl⟩, -⟩ := mma_source hX ht hu
-    exact ⟨rfl, rfl⟩
+  V5.Cert.collectorSafe_of_scan hX (by decide +kernel)
 
 end PTX.Kernels.Fp16Gemm8192.Proof.Safety

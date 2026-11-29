@@ -3,7 +3,9 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.KvOrder
-public import Kernels.InklingRelDecode.Proof.Protocol.Shared.Ordered
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
+public import Kernels.InklingRelDecode.Proof.Protocol.Shared.PairRead
+import Kernels.InklingRelDecode.Proof.Protocol.Shared.Ordered
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Iface.Regions
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.BaseFence
@@ -16,7 +18,7 @@ import Kernels.InklingRelDecode.Proof.Mma.Export.Operands
 import Lemmas.Kernel.Frame
 import Lemmas.Order.Order
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Proof
 

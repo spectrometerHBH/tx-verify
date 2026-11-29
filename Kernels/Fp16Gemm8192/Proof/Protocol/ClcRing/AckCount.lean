@@ -1,9 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Joint
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Slot
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Slot
+public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Slot
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Joint
+public import Lemmas.Flow.Polls
 
-@[expose] public section
+public section
 
 /-! # A thread's acknowledgements are at most its selector's notifications
 

@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.ValInv
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexAddr
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.RefNext
 
-@[expose] public section
+public section
 
 /-! # The pair words are kept by every step
 

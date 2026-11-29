@@ -1,17 +1,21 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.Memory
-public import Kernels.Fp16Gemm8192.Proof.Region.Window
-public import Kernels.Fp16Gemm8192.Proof.Region.Base
-public import Kernels.Fp16Gemm8192.Proof.Region.Response
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Ordered
-public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Safe
-public import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.Order
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.PartitionTiles
-public import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+import Kernels.Fp16Gemm8192.Proof.Safety.Memory
+import Kernels.Fp16Gemm8192.Proof.Region.Window
+import Kernels.Fp16Gemm8192.Proof.Region.Base
+import Kernels.Fp16Gemm8192.Proof.Region.Response
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Ordered
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Safe
+import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.Order
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.PartitionTiles
+import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+public import Lemmas.Protocol.RegionOrder
+import Kernels.Fp16Gemm8192.Proof.Region.Accessors
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
 
-@[expose] public section
+public section
 
 /-! # The memory branches of `Unsafe`
 

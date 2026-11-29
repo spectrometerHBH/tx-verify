@@ -1,7 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Correction.Export.LseAddr
+public import Kernels.TmlFa4Fwd.Proof.CorrWarp.Fits
+public import Lemmas.Flow.Arith32
+public import Kernels.TmlFa4Fwd.Proof.Lib.ScheduleCoords
+public import Kernels.TmlFa4Fwd.Proof.Lib.Schedule
+public import Kernels.TmlFa4Fwd.Proof.Correction.Data.State
+public import Kernels.TmlFa4Fwd.Proof.Correction.Data.Machine
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.LseAddr
 import Kernels.TmlFa4Fwd.Proof.Common.View
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Open
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.FinalStores
@@ -10,7 +17,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.WorkPicked
 import Kernels.TmlFa4Fwd.Proof.Lib.OutputFrame
 import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Arrive
 
-@[expose] public section
+public section
 
 /-! # A correction lane that exits stored its rows' log-sum-exp words
 

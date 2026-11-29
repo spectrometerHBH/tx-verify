@@ -17,6 +17,7 @@ public import Kernels.Fp16Gemm8192.Proof.Thread.RankDefs
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClcSites
 public import Kernels.Fp16Gemm8192.Proof.Thread.ExitDefs
 public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderIssues
+public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
 public import Kernels.Fp16Gemm8192.Proof.Rings
 public import Lemmas.Flow.RunInv
 public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Slot

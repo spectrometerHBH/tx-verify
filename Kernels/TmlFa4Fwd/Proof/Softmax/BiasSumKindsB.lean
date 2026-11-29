@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.BiasSumKinds
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # Bias row-sum kinds at the end of exponent path B -/
 
@@ -13,8 +13,6 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 theorem sumStartKB :

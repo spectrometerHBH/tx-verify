@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LenRead
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.NcRead
 
-@[expose] public section
+public section
 
 /-! # The index warp's two length loads read the row's lengths
 

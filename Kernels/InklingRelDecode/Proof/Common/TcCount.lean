@@ -5,11 +5,12 @@ public import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 public import Kernels.InklingRelDecode.Proof.Common.LaunchRounds
 public import Kernels.InklingRelDecode.Proof.Common.ReferenceInduction
 public import Kernels.InklingRelDecode.Proof.Softmax.TcCount
-public import Kernels.InklingRelDecode.Proof.Epilogue.TcCount
+public import Kernels.InklingRelDecode.Proof.Epilogue.Meta
 public import Kernels.InklingRelDecode.Proof.Softmax.ShuffleCount
 import Kernels.InklingRelDecode.Proof.Common.Where
 import Kernels.InklingRelDecode.Proof.Common.DataStart
 import Lemmas.Flow.GlueStep
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 @[expose] public section
 

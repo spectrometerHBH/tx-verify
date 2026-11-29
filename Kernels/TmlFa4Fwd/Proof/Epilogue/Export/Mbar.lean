@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Open
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output warp's mbarrier uses
 

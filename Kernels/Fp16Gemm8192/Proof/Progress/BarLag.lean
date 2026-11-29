@@ -1,9 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
 public import Kernels.Fp16Gemm8192.Proof.Progress.BarTime
-public import Kernels.Fp16Gemm8192.Proof.Progress.ClusterStage
+import Kernels.Fp16Gemm8192.Proof.Progress.ClusterStage
 public import Lemmas.Step.CtaBarNamed
+public import Kernels.Fp16Gemm8192.Proof.Thread.ClusterDefs
+public import Kernels.Fp16Gemm8192.Proof.Interface
 
 @[expose] public section
 

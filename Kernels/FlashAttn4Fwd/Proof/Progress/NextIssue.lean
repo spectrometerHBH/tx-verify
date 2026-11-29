@@ -1,9 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressNext
+public import Lemmas.Kernel.Frame
+public import Lemmas.Step.Released
 public import Kernels.FlashAttn4Fwd.Proof.Progress.NextFire
 
-@[expose] public section
+public section
 
 /-! # Progress at an mbarrier event, an issue or a cluster barrier operation
 

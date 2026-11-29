@@ -2,9 +2,9 @@
 module
 
 public import Kernels.RowSum.Proof.Interface
-public import Lemmas.Kernel.Bound
+import Lemmas.Kernel.Bound
 
-@[expose] public section
+public section
 
 /-! # `row_sum`: bounded executions
 

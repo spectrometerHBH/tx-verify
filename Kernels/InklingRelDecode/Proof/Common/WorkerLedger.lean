@@ -3,6 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.History
 import all Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof

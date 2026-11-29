@@ -4,12 +4,13 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Time
 import Kernels.InklingRelDecode.Proof.Softmax.Export.TcLag
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Dissent
-public import Kernels.InklingRelDecode.Proof.Lib.Dissent
+public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Proof.Startup.Export.SiteCount
 import Kernels.InklingRelDecode.Proof.Common.ResourceCount
 import Kernels.InklingRelDecode.Proof.Common.ShuffleOrdinal
 public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import all Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Export

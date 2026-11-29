@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.UbPrefix
 
-@[expose] public section
+public section
 
 /-! # Consumers derive the weaker forms from the global hypothesis -/
 

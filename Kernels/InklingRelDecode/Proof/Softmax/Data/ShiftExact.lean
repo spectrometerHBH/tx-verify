@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.AlphaExact
 
-@[expose] public section
+public section
 
 /-! # The shift of the exponent window on exact inputs
 

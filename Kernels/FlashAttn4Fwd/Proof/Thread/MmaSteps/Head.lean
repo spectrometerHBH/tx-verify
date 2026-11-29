@@ -14,8 +14,6 @@ namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 /-- The first item's state (also the registers on entry to the item loop). -/
 abbrev d0 (base : Value) (pro : Nat → Value) : D := ⟨.qWait 0, 0, 0, base, pro⟩
 

@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Common.Where
 public import Kernels.InklingRelDecode.Proof.Loader.Time
 public import Kernels.InklingRelDecode.Proof.Mma.Time
 public import Kernels.InklingRelDecode.Proof.Softmax.Time
-public import Kernels.InklingRelDecode.Proof.Epilogue.Time
+public import Kernels.InklingRelDecode.Proof.Epilogue.Ledger
 import Kernels.InklingRelDecode.Proof.Prologue.Export.RegBand
 import all Kernels.InklingRelDecode.Proof.Common.Time
 public import Lemmas.Kernel.Progress.Blocked

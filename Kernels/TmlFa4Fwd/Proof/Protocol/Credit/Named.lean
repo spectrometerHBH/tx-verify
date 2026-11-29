@@ -1,7 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Protocol.P.Rounds
+public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Count
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.P.Rounds
 public import Lemmas.Protocol.NamedBarArrive
 import Lemmas.Protocol.PollIndex
 import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Match

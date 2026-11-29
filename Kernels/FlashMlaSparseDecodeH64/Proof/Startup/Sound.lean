@@ -4,11 +4,11 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ParamLoad
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ParamSteps
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Machine
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Seg
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Shape
 public import Lemmas.Flow.SegChain
 public import Lemmas.Flow.Step.Alloc
 public import Lemmas.Flow.Step.SiteIte
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ParamName
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ValHelpers
 
 @[expose] public section
 

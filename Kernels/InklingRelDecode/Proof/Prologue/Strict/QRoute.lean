@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.QLoad
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.QEntry
 
-@[expose] public section
+public section
 
 /-! # The strict query entry as far as the first query site -/
 

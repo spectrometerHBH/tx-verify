@@ -10,7 +10,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollTmaLast
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollIxCls
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollW0Cls
 
-@[expose] public section
+public section
 
 /-! # Every lane's warp has a collective classification
 

@@ -1,7 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Epilogue.Position
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Epilogue.Position
 public import Lemmas.Flow.Arith32Interval
 public import Kernels.TmlFa4Fwd.Proof.Mma.Warp
 public import Lemmas.Kernel.Source.WarpColl
@@ -81,7 +82,6 @@ theorem four_of {d : D} {ns nv : Nat} (hF : MFits p L g d ns nv) (he : d.site.ea
   have := Epilogue.fits_three h2
   omega
 
-set_option maxHeartbeats 4000000 in
 /-- **A broadcast site receives a broadcast word**: the Q base at `bcast`, a word of the pattern at
 a pipeline broadcast. -/
 theorem recv_word (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

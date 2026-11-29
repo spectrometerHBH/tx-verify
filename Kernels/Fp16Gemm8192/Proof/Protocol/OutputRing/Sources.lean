@@ -1,11 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Safe
-public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Cover
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Safe
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Cover
 public import Lemmas.Step.StoreDone
-public import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
+import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
 public import Lemmas.TensorStore.TensorStoreCompleteConsistentWriteBytes
+import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Layout
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Barrier
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Order
 
 @[expose] public section
 

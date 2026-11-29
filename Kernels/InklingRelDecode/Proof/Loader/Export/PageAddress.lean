@@ -2,12 +2,12 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Iface.GlobalReads
+public import Kernels.InklingRelDecode.Proof.Iface.Regions
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.Occurs
-import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
 import Kernels.InklingRelDecode.Proof.Loader.PageAddr
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader.Export
 open PTX PTX.Flow PTX.Proof Arith32
@@ -18,8 +18,9 @@ public theorem page_address {Q L m X g k pc a bs} (hp : Pre Q L m)
     (warp : g % L.block / 32 = 6) (he : Occurs L X g k ⟨pc,.rd a bs⟩)
     (site : pc = 2382 ∨ pc = 2399) : Iface.InputAcc Q a := by
   have hg := he.lt hX
-  obtain ⟨w,x,d,t,ins,o,hat,hpc,hc,fire,hr,_⟩ := loader_occ hp hX hf warp he
-    (by simp) (by change 2344 < pc; omega) (by change pc < 2422; omega)
+  obtain ⟨w,rest,d,t,ins,o,hat,hpc,hc,fire,hr,_⟩ :=
+    Common.RoleView.loader_occ_view hp hX hf warp he
+      (by simp) (by change 2344 < pc; omega) (by change pc < 2422; omega)
   change pc = d.site.pc at hpc
   subst hpc
   obtain ⟨-, s, -, -, -, hs, rfl⟩ := page_acc hp hg hat hc fire rfl hr site

@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Mma.Machine
-import Kernels.InklingRelDecode.Proof.Lib.IntStep
+import Kernels.InklingRelDecode.Proof.Lib.RawArith
 import Kernels.InklingRelDecode.Gen.StepMma
 import Kernels.InklingRelDecode.Gen.StepMma01
 import Lemmas.Flow.LandsU

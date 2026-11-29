@@ -3,7 +3,7 @@ module
 
 public import Kernels.RmsNorm.Proof.Interface
 
-@[expose] public section
+public section
 
 /-! # The invariant and the event kind along a step
 

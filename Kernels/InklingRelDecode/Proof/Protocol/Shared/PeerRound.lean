@@ -3,14 +3,14 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.RescaleInduction
-public import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleChain
-public import Kernels.InklingRelDecode.Proof.Softmax.Export.BarPolls
-public import Kernels.InklingRelDecode.Proof.Softmax.Export.ArrivalCredit
+import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleChain
+import Kernels.InklingRelDecode.Proof.Softmax.Export.BarPolls
+import Kernels.InklingRelDecode.Proof.Softmax.Export.ArrivalCredit
 import Kernels.InklingRelDecode.Proof.Prologue.Export.PreloadOrdinal
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchExit
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow Softmax.Export
 

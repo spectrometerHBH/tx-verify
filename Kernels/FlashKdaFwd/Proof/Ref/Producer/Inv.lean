@@ -218,6 +218,12 @@ def Inv (k : Nat) (d : D) : Prop :=
 def Out (k : Nat) (d : D) : Prop :=
   Exit P g d ∧ ledOf L (g / L.block) ((X.tr g).take k) = ledExit P g
 
+/-- **A successor inside the phase or at its exit**: the state `d'` is at a position with its
+invariant, or at the exit, and the ledger has advanced by `δ`. -/
+def Succ (P : Params) (g : Nat) (pos : Pos) (δ : Led) (d' : D) : Prop :=
+  (∃ pos', RefAt P g pos' d' ∧ led P g pos' = led P g pos + δ) ∨
+    (Exit P g d' ∧ ledExit P g = led P g pos + δ)
+
 end
 
 end PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer

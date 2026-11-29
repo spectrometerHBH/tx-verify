@@ -9,12 +9,12 @@ public import Lemmas.Flow.SegQFX
 public import Lemmas.Flow.StepsQFOp
 public import Lemmas.Flow.TypedDeclI
 import Lemmas.Flow.TypedFloatH
-import Kernels.InklingRelDecode.Proof.Lib.ShuffleOperand
+import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Lemmas.Isa.Tmpl
 import Kernels.InklingRelDecode.Flow.Code.Part035
 import Kernels.InklingRelDecode.Flow.Code.Part034
 
-@[expose] public section
+public section
 
 /-! # The strict steps of the row reductions' shuffles: the minimum after a butterfly
 

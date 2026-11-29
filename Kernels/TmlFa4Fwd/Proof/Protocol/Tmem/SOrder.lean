@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Protocol.S.HandoffDef
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.POrder
 
-@[expose] public section
+public section
 
 /-! # The orders through the S-full objects, and the sources of the score loads -/
 

@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
 public import Kernels.TmlFa4Fwd.Proof.Softmax.PlainFold
 import Kernels.TmlFa4Fwd.Proof.Softmax.BiasMax
 
-@[expose] public section
+public section
 
 /-! # A plain round's maximum: the run's value
 

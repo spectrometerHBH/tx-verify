@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.Stop
 public import Lemmas.Flow.Step.TcSteps
 import Kernels.InklingRelDecode.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The data steps that leave the round
 

@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Gate
-public import Kernels.InklingRelDecode.Proof.Lib.LaneStrict
+public import Kernels.InklingRelDecode.Proof.Lib.LaneField
 public import Lemmas.Flow.StepsQFO
 import Kernels.InklingRelDecode.Flow.Code.Part040
 

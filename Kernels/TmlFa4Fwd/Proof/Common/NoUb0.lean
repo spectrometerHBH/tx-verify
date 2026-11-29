@@ -12,7 +12,7 @@ import Lemmas.Flow.MemAl
 import Lemmas.Flow.Arith32WordAlign
 import Lemmas.Flow.TmplOkSync
 
-@[expose] public section
+public section
 
 /-! # The startup of warp 0 is no undefined behaviour and does not die
 
@@ -31,7 +31,6 @@ set_option maxRecDepth 100000
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
-set_option maxHeartbeats 8000000 in
 /-- **No event of a startup state of warp 0 is undefined behaviour.** -/
 theorem start0_safe (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) {k : Nat}
     {s : Startup.D} {n : Cls → Nat} {e : Event} (he : X.get (g, k) = some e)

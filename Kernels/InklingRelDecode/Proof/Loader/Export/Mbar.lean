@@ -3,16 +3,16 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.Occurs
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.Flow.PollRounds
-import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
 import Kernels.InklingRelDecode.Proof.Loader.Shape
-import Kernels.InklingRelDecode.Proof.Lib.IterRange
+import Kernels.InklingRelDecode.Proof.Lib.Rounds
 import Kernels.InklingRelDecode.Gen.StepLoader
 import Lemmas.Flow.NotBulk
 import Lemmas.Flow.Ledger
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader.Export
 open PTX PTX.Flow
 
@@ -51,14 +51,14 @@ theorem poll (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m X)
     let j := Iface.preloadCount Q L (g / L.block) + pollRound 2374 ((X.tr g).take k)
     l = ⟨.shared, g / L.block, L.sharedBase + Iface.kvEmpty ⟨j % 3, by omega⟩⟩ ∧
       q = 1 - j / 3 % 2 ∧ acq = true ∧ sc = .cta := by
-  obtain ⟨w,x,⟨s,i,n,a,b⟩,t,ins,o,hat,hpc,hc,fire,hr,hcount,_⟩ :=
-    loader_occ hp hX hf hw he (fun _ => nofun) (by change 2344 < 2374; decide)
+  obtain ⟨w,rest,⟨s,i,n,a,b⟩,t,ins,o,hat,hpc,hc,fire,hr,hcount,_⟩ :=
+    Common.RoleView.loader_occ_view hp hX hf hw he (fun _ => nofun) (by change 2344 < 2374; decide)
       (by change 2374 < 2422; decide)
   obtain rfl := (barrier_pc s).1 hpc.symm
   have hn := Lib.iter_range hp (he.lt hX)
   obtain ⟨j,hlo,hhi,rfl,_⟩ := (ref_loop hr (by rfl))
-  change j < iterCount Q L (g / L.block) at hhi
-  change iterCount Q L (g / L.block) < 2^31 at hn
+  change j < Lib.blocksOf Q L (g / L.block) at hhi
+  change Lib.blocksOf Q L (g / L.block) < 2^31 at hn
   have hj : (bits (PTX.Proof.b32 j)).toNat = j := by
     rw [bits_b32 (by omega), BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
   obtain ⟨_,hk⟩ := poll_slot hp (by rw [hj]; omega) hat hc fire

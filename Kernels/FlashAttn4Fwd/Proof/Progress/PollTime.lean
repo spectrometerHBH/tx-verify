@@ -2,11 +2,11 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Roles
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits.Time
+import Kernels.FlashAttn4Fwd.Proof.Thread.Roles
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits
 public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressNext
 
-@[expose] public section
+public section
 
 /-! # Every mbarrier poll site is in a slot or the tail
 

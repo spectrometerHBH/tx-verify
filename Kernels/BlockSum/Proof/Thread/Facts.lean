@@ -2,9 +2,15 @@
 module
 
 public import Kernels.BlockSum.Proof.Interface
-public import Lemmas.Flow.RunInv
+import Kernels.BlockSum.Proof.Thread.Tmpl
+import Kernels.BlockSum.Proof.Thread.Steps
+import Lemmas.Flow.RunInv
+import Lemmas.Flow.Scalars
+import Lemmas.Flow.FloatOp
+import Lemmas.Flow.Cvt
+import Lemmas.Flow.Widen
 
-@[expose] public section
+public section
 
 /-! # The thread facts
 

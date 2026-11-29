@@ -1,12 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.Fp16Gemm8192.Proof.Rings
 public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaUnelected
-public import Kernels.Fp16Gemm8192.Proof.Thread.Warp
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaUnelected
+import Kernels.Fp16Gemm8192.Proof.Thread.Warp
 public import Lemmas.Flow.EndSite
 
-@[expose] public section
+public section
 
 /-! # A thread at a collective site can perform its collective
 

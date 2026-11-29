@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.ScratchIteration
-public import Kernels.InklingRelDecode.Proof.Lib.ShuffleRounds
+public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax

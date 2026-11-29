@@ -1,9 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TcGemm.Proof.Protocol.Mma
+public import Kernels.TcGemm.Proof.Protocol.Wit
+import Kernels.TcGemm.Proof.Protocol.Events
+import Kernels.TcGemm.Proof.Protocol.Memory
+import Kernels.TcGemm.Proof.Protocol.Sync
+import Kernels.TcGemm.Proof.Protocol.Address
+import Kernels.TcGemm.Proof.Protocol.Tmem
+import Kernels.TcGemm.Proof.Protocol.Mma
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm`: the access intents of an execution
 
@@ -15,14 +21,14 @@ namespace PTX.Kernels.TcGemm.Proof
 open PTX PTX.Proof AsyncCopy
 noncomputable section
 
-def WriteShape (D S : Nat) (P : Nat → Par) (e : Ref) (dst : Acc) : Prop :=
+@[expose] def WriteShape (D S : Nat) (P : Nat → Par) (e : Ref) (dst : Acc) : Prop :=
   (e = .thread (0, 1) ∧ dst = { loc := tslot S, size := 4 }) ∨
   (∃ g < 128, ∃ k < 8, e = .thread (g, ldIdx g (P g) + 2 + k) ∧
     dst = stAcc D g k) ∨
   (e = .async (0, 6) (.write .copy) ∧ dst = { loc := sA S, size := 4096 }) ∨
   (e = .async (0, 7) (.write .copy) ∧ dst = { loc := sB S, size := 256 })
 
-def ReadShape (A B S : Nat) (P : Nat → Par) (e : Ref) (src : Acc) : Prop :=
+@[expose] def ReadShape (A B S : Nat) (P : Nat → Par) (e : Ref) (src : Acc) : Prop :=
   (∃ g < 128, e = .thread (g, hd g) ∧ src = { loc := tslot S, size := 4 }) ∨
   (e = .async (0, 6) (.read .copy) ∧ src = { loc := gA A, size := 4096 }) ∨
   (e = .async (0, 7) (.read .copy) ∧ src = { loc := gB B, size := 256 }) ∨

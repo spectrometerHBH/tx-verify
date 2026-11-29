@@ -1,11 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Ordered
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Cells
-public import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Records
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Ordered
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Cells
+import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Order
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Values
 
-@[expose] public section
+public section
 
 /-! # The sources of the Tensor Memory loads
 

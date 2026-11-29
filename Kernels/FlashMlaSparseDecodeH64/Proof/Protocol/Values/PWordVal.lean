@@ -2,14 +2,26 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.LseSum
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.VoteAgree
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.W0Slots
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Reads
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxPeer
+public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.LseSum
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.VoteAgree
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.W0Slots
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.EvBlock
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Value
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.VoteBlock
 
-@[expose] public section
+public section
 
 /-! # The probabilities a lane stores are the reference's weights
 

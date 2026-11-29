@@ -15,7 +15,7 @@ import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Lemmas.Flow.NthEv
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A softmax lane short of a round is early
 
@@ -169,7 +169,6 @@ variable (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) (hFw : 
   (hT : ∃ R bal, Epilogue.Picked p L g R bal)
 include hp hX hFw hub hg hw hT
 
-set_option maxHeartbeats 1000000 in
 /-- **A state of a softmax lane** of a CTA with a tile. -/
 theorem soft_state {σ : (thread p L g).D}
     (hσ : Frame.stateAt (thread p L) X g k = some (some σ)) :

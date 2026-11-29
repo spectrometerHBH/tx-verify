@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.MaskFin
 
-@[expose] public section
+public section
 
 /-! # The two predicates the first window leaves are predicates
 

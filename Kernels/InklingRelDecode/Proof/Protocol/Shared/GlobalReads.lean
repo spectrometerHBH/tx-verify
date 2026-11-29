@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.Occurs
-public import Kernels.InklingRelDecode.Proof.Iface.GlobalReads
+public import Kernels.InklingRelDecode.Proof.Iface.Regions
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.TensorSource
 import Kernels.InklingRelDecode.Proof.Lib.ReadKinds
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.OperandRead
@@ -21,7 +21,7 @@ import Lemmas.Flow.NotBulk
 import Lemmas.Flow.AccessLocal
 import Lemmas.Flow.OpPcsFast
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow PTX.Proof
 

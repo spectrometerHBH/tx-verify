@@ -2,9 +2,10 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Protocol.Life
-public import Kernels.FlashKdaFwd.Proof.Protocol.Fences
-public import Lemmas.Tensor.TensorTransfer
-public import Lemmas.Tensor.TensorCompleteConsistentRead
+import Kernels.FlashKdaFwd.Proof.Protocol.Union
+import Kernels.FlashKdaFwd.Proof.Protocol.Fences
+import Lemmas.Tensor.TensorTransfer
+import Lemmas.Tensor.TensorCompleteConsistentRead
 
 @[expose] public section
 

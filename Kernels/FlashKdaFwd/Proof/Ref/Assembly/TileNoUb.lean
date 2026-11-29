@@ -2,8 +2,10 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.DirectData
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Sites
-public import Kernels.FlashKdaFwd.Proof.Ref.Compute.ExportsValues
+public import Kernels.FlashKdaFwd.Proof.Ref.Compute.Inv
+public import Kernels.FlashKdaFwd.Proof.Ref.Chain
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Sites
+import Kernels.FlashKdaFwd.Proof.Ref.Compute.ExportsValues
 public import Kernels.FlashKdaFwd.Proof.Values.TileClaim
 
 @[expose] public section

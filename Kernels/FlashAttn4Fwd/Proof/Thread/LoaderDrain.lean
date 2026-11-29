@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.LoaderBase
 
-@[expose] public section
+public section
 
 /-! # The loader's drain and tail
 
@@ -19,8 +19,6 @@ open Prologue (sb)
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
 variable {d : D} {t u : TState} {e : Event} {ins : Instr}

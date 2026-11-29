@@ -6,15 +6,16 @@ public import Kernels.RowSum.Assumptions
 public import Kernels.RowSum.Flow.Sites
 public import Kernels.RowSum.Flow.Code
 public import Lemmas.Flow.Code
-public import Lemmas.Flow.Footprint
-public import Lemmas.Flow.Next
-public import Lemmas.Flow.Async
-public import Lemmas.Flow.Local
-public import Lemmas.Flow.Final
-public import Lemmas.Flow.Scalars
+public import Lemmas.Flow.Facts
+import Lemmas.Flow.Footprint
+import Lemmas.Flow.Next
+import Lemmas.Flow.Async
+import Lemmas.Flow.Local
+import Lemmas.Flow.Final
+import Lemmas.Flow.Scalars
 public import Lemmas.Flow.FloatOp
-public import Lemmas.Flow.MemTmpl
-public import Lemmas.Flow.Widen
+import Lemmas.Flow.MemTmpl
+import Lemmas.Flow.Widen
 
 @[expose] public section
 
@@ -222,7 +223,6 @@ theorem row_le (hgM : g < M) {i : Nat} (hi : i ≤ K) : K * g + i ≤ M * K := b
 /-- The start state of the code: before the branch past the rows. -/
 def d0 : ThreadD := ⟨.load, 0, b32 0⟩
 
-set_option maxHeartbeats 4000000 in
 /-- The opening code reaches the first event: the exit past the last row, else the store of an
 empty row, else the first load. -/
 theorem start (hpre : Pre L A B M K x mem0) (hg : g < L.threads) :
@@ -511,7 +511,6 @@ theorem good_of_24 {i : Nat} {a' : Value} {s0 t24 : TState} (hacc : AccOk a') (h
     · simp only [code, hlt, ↓reduceIte]; exact ht'
     · exact ⟨hacc, fun h => by simp [hlt] at h, fun _ => ⟨hiK, hgM⟩⟩
 
-set_option maxHeartbeats 4000000 in
 /-- The read of an element adds it to the accumulator and continues the loop, or stores the sum
 after the last element. -/
 theorem step_load (hpre : Pre L A B M K x mem0) {i : Nat} {a : Value} {t u : TState} {e : Event}

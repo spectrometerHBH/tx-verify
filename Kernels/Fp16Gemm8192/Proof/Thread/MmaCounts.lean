@@ -5,6 +5,8 @@ public import Kernels.Fp16Gemm8192.Proof.Thread.MmaCommits
 public import Kernels.Fp16Gemm8192.Proof.Thread.RoleRun
 public import Kernels.Fp16Gemm8192.Proof.Thread.RankDefs
 public import Kernels.Fp16Gemm8192.Proof.Rings
+import Lemmas.Kernel.Frame
+public import Kernels.Fp16Gemm8192.Proof.Thread.MmaDiscipline
 
 @[expose] public section
 

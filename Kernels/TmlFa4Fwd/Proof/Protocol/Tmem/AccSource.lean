@@ -1,11 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.SOrder
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.POrder
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.SourceDef
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.OOrder
 public import Lemmas.Tcgen05.TcMmaIdealEval
 
-@[expose] public section
+public section
 
 /-! # The accumulator sources of the MMAs
 

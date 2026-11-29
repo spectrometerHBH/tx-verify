@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Data.QueryLoad
 public import Kernels.InklingRelDecode.Proof.Prologue.Steps.QueryAddr
 import Lemmas.Flow.SegPieces
 
-@[expose] public section
+public section
 
 /-! # The packs of the query words, after the control run to the store
 

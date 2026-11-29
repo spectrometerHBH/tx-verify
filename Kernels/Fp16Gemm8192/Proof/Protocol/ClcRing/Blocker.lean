@@ -1,11 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.BlockLedger
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Select
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.BlockLedger
 public import Lemmas.Order.CausalThreadCount
-public import Kernels.Fp16Gemm8192.Proof.Protocol.Elected
+import Kernels.Fp16Gemm8192.Proof.Protocol.Elected
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Values
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.BlockPhase
 
-@[expose] public section
+public section
 
 /-! # The blocker of a failed response poll
 

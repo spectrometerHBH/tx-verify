@@ -12,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowStep
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Objs
 import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's block of a Tensor Memory store
 

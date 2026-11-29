@@ -7,8 +7,10 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Bar12
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Wg0
+public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Bar12
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DataSound
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.StepPlumb
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
@@ -24,7 +26,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.VoteCmp
 import Lemmas.Kernel.FrameU
 import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 
 /-! # A complete lane of warpgroup 0 below thread 64 makes its LSE store
 

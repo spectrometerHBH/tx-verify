@@ -256,7 +256,6 @@ theorem mmaEnable_reg {t : TState} {r : Nat} {b : Bool} (h : t.regs r = some (.p
 set_option hygiene false in
 /-- The QK issue of block `b`, step `j` (one theorem per issue, with literal indices). -/
 macro "qk_site " n:ident b:num j:num k:num : command => `(
-set_option maxHeartbeats 4000000 in
 theorem $n (hp : Pre p L m) (hg : g < L.threads) {v : V} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} (h : (code p L g (ent p L)).AtD ⟨.qk $b $j, v⟩ t)
     (hc : kernel.code[(code p L g (ent p L)).pc ⟨.qk $b $j, v⟩]? = some ins)
@@ -279,7 +278,6 @@ theorem $n (hp : Pre p L m) (hg : g < L.threads) {v : V} {t : TState} {ins : Ins
 set_option hygiene false in
 /-- The PV issue of block `b`, step `j`. -/
 macro "pv_site " n:ident b:num j:num ka:num kb:num : command => `(
-set_option maxHeartbeats 4000000 in
 theorem $n (hp : Pre p L m) (hg : g < L.threads) {v : V} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} (h : (code p L g (ent p L)).AtD ⟨.pv $b $j, v⟩ t)
     (hc : kernel.code[(code p L g (ent p L)).pc ⟨.pv $b $j, v⟩]? = some ins)

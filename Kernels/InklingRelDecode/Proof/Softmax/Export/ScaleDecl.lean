@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 public import Kernels.InklingRelDecode.Flow.Sites.Part000
-import Kernels.InklingRelDecode.Proof.Lib.WinKeep
+import Kernels.InklingRelDecode.Proof.Lib.WinEvent
 import Kernels.InklingRelDecode.Proof.Softmax.Data.LaneStop
 import Kernels.InklingRelDecode.Proof.Softmax.Data.Decline
 import Kernels.InklingRelDecode.Proof.Softmax.Data.Constants

@@ -1,13 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Values.Gen.Steps
+import Kernels.FlashKdaFwd.Proof.Values.Gen.Steps
 public import Kernels.FlashKdaFwd.Proof.Values.TileClaim
-public import Kernels.FlashKdaFwd.Proof.Values.StageReads
+import Kernels.FlashKdaFwd.Proof.Values.StageReads
 public import Kernels.FlashKdaFwd.Proof.Values.TileAlgebra
-public import Kernels.FlashKdaFwd.Proof.Values.AccRows
+import Kernels.FlashKdaFwd.Proof.Values.AccRows
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P3
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.Traps
 
-@[expose] public section
+public section
 
 /-!
 # The induction over the tiles

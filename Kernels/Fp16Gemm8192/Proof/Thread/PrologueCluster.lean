@@ -4,6 +4,8 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
 public import Lemmas.Cluster.ClusterFirstPhase
 public import Lemmas.Flow.NotClc
+import Lemmas.Flow.Alloc
+import Kernels.Fp16Gemm8192.Proof.Thread.ExitDefs
 
 @[expose] public section
 
@@ -222,7 +224,6 @@ theorem fires_cluster_event {L : Launch} {g : Nat} {t : TState} {cop : ClusterOp
   simp only [eventTmpl, Fires] at hf
   exact hf.1
 
-set_option maxHeartbeats 4000000 in
 /-- **The cluster barrier before the arrive.** Every event of a thread before its cluster
 arrive is neither a cluster operation nor an exit. -/
 theorem cluster_before {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
@@ -264,7 +265,6 @@ theorem cluster_before {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     | setMaxReg => exact (hsites.2.2.1 rfl).elim
     | roleElect => exact (hsites.2.2.2 rfl).elim
 
-set_option maxHeartbeats 4000000 in
 /-- **The cluster arrive.** A thread whose trace reaches its arrive index performs a cluster
 arrive there. -/
 theorem cluster_arrive {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
@@ -288,7 +288,6 @@ theorem cluster_arrive {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   obtain ⟨pc, hpc⟩ : ∃ pc, e = ⟨pc, .cluster (.arrive true true)⟩ := ⟨_, fires_cluster_event hf⟩
   exact ⟨pc, by show (X.tr g)[clusterIndex L g]? = _; rw [he, hpc]⟩
 
-set_option maxHeartbeats 4000000 in
 /-- **The cluster wait.** A thread whose trace reaches the index after its arrive performs a
 cluster wait there. -/
 theorem cluster_wait {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}

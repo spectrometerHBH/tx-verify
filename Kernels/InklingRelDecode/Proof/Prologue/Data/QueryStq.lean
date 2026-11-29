@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.QueryElect
 public import Lemmas.Flow.DataStoreR
 
-@[expose] public section
+public section
 
 /-! # The last element of a vector store: the data step
 

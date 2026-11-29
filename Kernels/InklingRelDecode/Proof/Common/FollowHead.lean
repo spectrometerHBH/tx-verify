@@ -3,8 +3,9 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
 public import Lemmas.Kernel.Source.WarpColl
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Proof

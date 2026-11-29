@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftStore
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftSt
 public import Lemmas.Flow.MemTmpl
 
-@[expose] public section
+public section
 
 /-! # The softmax statistics words as single-precision words
 

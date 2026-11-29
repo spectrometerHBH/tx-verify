@@ -8,10 +8,8 @@ public import Kernels.TmlFa4Fwd.Proof.Common.Start0
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Fits
 public import Kernels.TmlFa4Fwd.Proof.Softmax.RefDef
 import Lemmas.Kernel.FrameU
+import Kernels.TmlFa4Fwd.Proof.SmWarp.Fits
 import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Shape
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Fits
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.NoStop
-import Kernels.TmlFa4Fwd.Proof.Softmax.Control.RefNext
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Sound
 import Kernels.TmlFa4Fwd.Proof.Softmax.Base
@@ -239,7 +237,21 @@ theorem role_step (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X
       refine ⟨h3.trans (bump_ge _ _ _), fun _ => ⟨⟨_,Control.ref_kept hp hRef hev hu hn,
         fun c' hc => ?_⟩, ?_⟩⟩
       · simp only [Code.bump, Proof.cls, hc, hw, decide_true, Bool.and_true, hL c' hc]
-      · exact Control.fits_next (Softmax.ctaR_eq hp (Frame.lt_of_get hX he)) rep hF hSE
+      · have hc := Softmax.ctaR_eq hp (Frame.lt_of_get hX he)
+        obtain ⟨a, ev, hev, _, hs, hsite, hv, _, _, hm⟩ := rep
+        have h : SFits p L g a (n .shfl + Epilogue.sh e) (n .vote + Epilogue.vt e) := by
+          rcases hm with rfl | ⟨site, _, hsh, hvote⟩
+          · exact sfits_next hc hF hSE hev hs
+          · have e' : SExpect p L g d.scheduler (n .shfl) ev := by
+              obtain ⟨s, v, k, acc⟩ := d
+              change Control.payloadSite s at site
+              rcases site with ⟨i, j, rfl⟩ | ⟨b, c, rfl⟩ <;> exact fun h => by cases h
+            have hsh' : Epilogue.sh ev = Epilogue.sh e := by unfold Epilogue.sh; rw [hsh]
+            have hv' : Epilogue.vt ev = Epilogue.vt e := by unfold Epilogue.vt; rw [hvote]
+            rw [← hsh', ← hv']
+            exact sfits_next hc hF e' hev hs
+        cases d' with
+        | mk s v k acc => cases hsite; cases hv; exact h
 
 end
 end PTX.Kernels.TmlFa4Fwd.Proof.SmWarp

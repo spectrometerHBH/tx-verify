@@ -16,8 +16,9 @@ import Kernels.InklingRelDecode.Proof.Common.WorkerBar
 import Kernels.InklingRelDecode.Proof.Lib.BarOne
 import all Kernels.InklingRelDecode.Proof.Common.EndTime
 import all Kernels.InklingRelDecode.Proof.Common.Follow
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The last generation of barrier 0
 

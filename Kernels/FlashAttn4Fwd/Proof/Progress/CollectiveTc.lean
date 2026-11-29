@@ -1,12 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Progress.Waits
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits.Tc
+import Kernels.FlashAttn4Fwd.Proof.Progress.Waits
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits
 public import Lemmas.Step.CtaBarNamed
 public import Lemmas.Kernel.Progress.Bar
 
-@[expose] public section
+public section
 
 /-! # Progress at a warp-collective `tcgen05` event
 

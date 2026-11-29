@@ -2,16 +2,47 @@
 -- domain: valid-rows
 module
 
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaResults
+public import Core.Tc.TcMmaValue
+public import Core.Tc.TmemStore
+public import Core.Thread.Local
+public import Mathlib.Basic.Real.Basic
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QkPrev
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.SourceDone
+import Lemmas.Tcgen05.TcMmaResultLayout
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.DqValue
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.QueryTile
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Coord.Observe
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Raw.Observe
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Order
+public import Lemmas.Order.GuardOrder
+public import Lemmas.Tcgen05.TcFence
+public import Lemmas.Tmem.AccessCp
+public import Lemmas.Tmem.Tmem1Protocol
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Reads
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.DqTile
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.QkCellGeom
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Result.Gemm
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QkB
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.DqBElem
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.DqSlotValue
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaSum
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.QkAElem
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.QkSource
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.DqTile
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CellGeom
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Result.Gemm
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QkB
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.DqBElem
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.DqSlotValue
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaSum
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.QkAElem
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.QkSource
 
 @[expose] public section
 

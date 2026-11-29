@@ -1,11 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.BlockSum.Proof.Values
-public import Lemmas.Kernel.PlainSafety
-public import Kernels.BlockSum.Proof.NoBarArrive
+public import Kernels.BlockSum.Proof.Interface
+import Kernels.BlockSum.Proof.Thread.Facts
+import Kernels.BlockSum.Proof.Protocol.Events
+import Kernels.BlockSum.Proof.Protocol.Sync
+import Kernels.BlockSum.Proof.Values
+import Lemmas.Execution.NoAsync
+import Lemmas.Order.Order
+import Lemmas.Kernel.PlainSafety
+import Kernels.BlockSum.Proof.NoBarArrive
 
-@[expose] public section
+public section
 
 /-! # No consistent execution is unsafe
 
@@ -145,7 +151,7 @@ theorem write_before_read (hpre : Pre L A B x mem0) (hX : Consistent L kernel Pr
   · cases ha
 
 /-- **Conflicting accesses are ordered.** -/
-theorem conflicts_ordered (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
+private theorem conflicts_ordered (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
     (ht : ThreadFacts A B L X) : ConflictsOrdered L X fun _ => True := by
   intro e f a b l ⟨hne, we, wf, he, hf, hw, hov⟩ _ _ _
   have hn := noTma_of_consistent noTma hX

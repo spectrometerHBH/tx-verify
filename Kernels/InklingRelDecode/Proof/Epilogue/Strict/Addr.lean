@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Skip
 public import Kernels.InklingRelDecode.Proof.Epilogue.Steps.Address
 
-@[expose] public section
+public section
 
 /-! # The strict address chain of the word stores
 

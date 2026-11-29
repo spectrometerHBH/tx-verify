@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Steps.LoopRoute
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Control
 open PTX PTX.Flow
 

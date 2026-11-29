@@ -1,9 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutEvents
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutEvents
+import Lemmas.Flow.TcTmpl
 
-@[expose] public section
+public section
 
 /-! # The output tile of a consumer's TMA store
 
@@ -73,7 +78,6 @@ namespace Consumer
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
-set_option maxHeartbeats 8000000 in
 /-- **The origin of slice `k`'s TMA store**: column `256 n + 32 k`, row `512 m + 128 q + 256 r`. -/
 theorem tma_origin {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
     (hat : (code L g).AtD (.inr (.cons d)) t) (hi : Inv d) (htid : tidOf L g < 256)

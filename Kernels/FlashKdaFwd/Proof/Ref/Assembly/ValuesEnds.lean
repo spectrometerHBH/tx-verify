@@ -2,10 +2,16 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.ValuesEndsAcc
-public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.ValuesEndsCompute
+import Kernels.FlashKdaFwd.Proof.Ref.Compute.ExportsProtocol
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly.DirectData
-public import Kernels.FlashKdaFwd.Proof.Ref.Store.ValuesOwes
+import Kernels.FlashKdaFwd.Proof.Ref.Store.ValuesOwes
 public import Kernels.FlashKdaFwd.Proof.Values.Ends.NoUb
+import Kernels.FlashKdaFwd.Proof.Values.Ends.Lib
+import Kernels.FlashKdaFwd.Proof.Values.Ends.Conversion
+import Kernels.FlashKdaFwd.Proof.Values.Ends.CarryLoad
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.ValueEnds
+import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Event
+import Kernels.FlashKdaFwd.Proof.Protocol.ResultGuard
 
 @[expose] public section
 
@@ -87,6 +93,12 @@ noncomputable section
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : Nat}
 
 namespace ValuesEnds
+
+private theorem computeOwes (hpre : Pre P L mem0)
+    (hX : Consistent L kernel Assumptions.all mem0 X) : ComputeOwes P L X where
+  wr_shared _ _ _ _ _ _ _ _ hs hI he := Compute.Proto.wr_shared hpre hX hs hI he
+  acc_row _ _ _ _ _ _ _ _ _ hs hI hacc hcov hl :=
+    Compute.Proto.stateAcc_row hpre hX hs hI hacc hcov hl
 
 /-- The window of a block starts at a multiple of 32 (of 128, in fact). -/
 theorem sharedBase_mod (hpre : Pre P L mem0) : L.sharedBase % 32 = 0 := by

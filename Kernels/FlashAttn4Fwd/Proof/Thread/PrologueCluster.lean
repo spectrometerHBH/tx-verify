@@ -33,7 +33,6 @@ load before it for the others. -/
 def dispatchEnd (w : Nat) : Nat :=
   if RoleKind.ofWarp w = .idle then (RoleKind.ofWarp w).entry else (RoleKind.ofWarp w).entry - 1
 
-set_option maxHeartbeats 20000000 in
 /-- The role tests, evaluated for warp `w`. -/
 theorem dispatch_seg (hpre : Pre P L mem0) (hg : g < L.threads) (w : Nat) (hw : w < 16)
     {u : TState} (h : At u (Site.clWait.pc + 1) (factsAt L g w (rankOf L g) Site.clWait.pc)) :

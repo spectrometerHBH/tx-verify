@@ -3,10 +3,10 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Iface.BaseRead
+public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 public import Lemmas.Flow.TypedG
 public import Lemmas.Flow.TauStar
-public import Kernels.InklingRelDecode.Proof.Iface.EntryEnv
+public import Kernels.InklingRelDecode.Proof.Iface.Contracts
 import Kernels.InklingRelDecode.Proof.Prologue.Export.NoUbLane
 import Kernels.InklingRelDecode.Proof.Prologue.Export.NoUbWfG
 import Kernels.InklingRelDecode.Proof.Prologue.Export.NoUbWf
@@ -29,7 +29,7 @@ import Lemmas.Kernel.NoUbStrictQLane
 import Lemmas.Kernel.FrameU
 import Lemmas.Execution.EventFrameSource
 
-@[expose] public section
+public section
 
 /-! # A data lane's event from 574 on has an event at 573 before it
 

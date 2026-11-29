@@ -1,12 +1,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.ProgressSources
+import Kernels.FlashAttn4Fwd.Proof.ProgressSources
 public import Lemmas.Step.CtaBarArrive
-public import Kernels.FlashAttn4Fwd.Proof.Polls.Waits
-public import Kernels.FlashAttn4Fwd.Proof.ProgressNextGlue
+import Kernels.FlashAttn4Fwd.Proof.Polls.Waits
+import Kernels.FlashAttn4Fwd.Proof.ProgressNextGlue
+public import Kernels.FlashAttn4Fwd.Proof.Progress.Assembly
+public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Spec
+public import Lemmas.Kernel.Goals
+public import Lemmas.Protocol.RegionOrder
+import Kernels.FlashAttn4Fwd.Proof.Thread.Tracked
+public import Kernels.FlashAttn4Fwd.Proof.Safety.Memory
 
-@[expose] public section
+public section
 
 /-! # ProgressGoal from the safety goal (draft)
 

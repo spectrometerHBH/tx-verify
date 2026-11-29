@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Result
 
-@[expose] public section
+public section
 
 /-! # The output values are the attention
 

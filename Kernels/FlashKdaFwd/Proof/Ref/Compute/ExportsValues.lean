@@ -2,6 +2,7 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Compute.ExportsValuesAccess
+import Kernels.FlashKdaFwd.Proof.Ref.Compute.Trace
 public import Kernels.FlashKdaFwd.Proof.Top.Wire
 
 @[expose] public section

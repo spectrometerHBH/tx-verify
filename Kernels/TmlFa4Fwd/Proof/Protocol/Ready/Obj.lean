@@ -1,17 +1,23 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Correction.Places
+public import Kernels.TmlFa4Fwd.Proof.Top.JR
+public import Kernels.TmlFa4Fwd.Proof.Loader.Shape
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Shape
+public import Kernels.TmlFa4Fwd.Proof.Mma.Shape
+public import Kernels.TmlFa4Fwd.Proof.Correction.Shape
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Places
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
 public import Kernels.TmlFa4Fwd.Proof.Lib.OutputSlots
-public import Kernels.TmlFa4Fwd.Proof.Common.Sound
-public import Kernels.TmlFa4Fwd.Proof.Epilogue.Facts
+import Kernels.TmlFa4Fwd.Proof.Common.Sound
+import Kernels.TmlFa4Fwd.Proof.Epilogue.Facts
 import Kernels.TmlFa4Fwd.Proof.Softmax.Fragment
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InitOne
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Start
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Use
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.Count
-public import Kernels.TmlFa4Fwd.Proof.Top.Table
+import Kernels.TmlFa4Fwd.Proof.Top.Table
 public import Lemmas.Execution.ControlProjection
 public import Lemmas.Kernel.Safety.Classes
 public import Lemmas.Kernel.Safety.StateInv
@@ -55,14 +61,12 @@ macro "noinval_close" : tactic => `(tactic| (
   all_goals (try simp_all [Epilogue.isStore, Correction.rdOrUb, Softmax.rdOrUb,
     Softmax.tcLdOrUb])))
 
-set_option maxHeartbeats 4000000 in
 theorem epi_noinval {d : Epilogue.D} {pc : Nat} {l : Loc}
     (hev : Epilogue.Ev p L g d ⟨pc, .mbInval l⟩) : False := by
   obtain ⟨s, rest⟩ := d
   cases s <;> simp only [Epilogue.Ev] at hev
   noinval_close
 
-set_option maxHeartbeats 4000000 in
 theorem corr_noinval {d : Correction.D} {pc : Nat} {l : Loc}
     (hev : Correction.Ev p L g d ⟨pc, .mbInval l⟩) : False := by
   obtain ⟨s, v, k⟩ := d
@@ -70,7 +74,6 @@ theorem corr_noinval {d : Correction.D} {pc : Nat} {l : Loc}
   all_goals first | exact epi_noinval hev | skip
   noinval_close
 
-set_option maxHeartbeats 4000000 in
 theorem soft_noinval {d : Softmax.D} {pc : Nat} {l : Loc}
     (hev : Softmax.Ev p L g d ⟨pc, .mbInval l⟩) : False := by
   obtain ⟨s, v, k, acc⟩ := d
@@ -78,7 +81,6 @@ theorem soft_noinval {d : Softmax.D} {pc : Nat} {l : Loc}
   all_goals first | exact epi_noinval hev | skip
   noinval_close
 
-set_option maxHeartbeats 4000000 in
 theorem mma_noinval {d : Mma.D} {pc : Nat} {l : Loc}
     (hev : Mma.Ev p L g d ⟨pc, .mbInval l⟩) : False := by
   obtain ⟨s, rest⟩ := d
@@ -86,7 +88,6 @@ theorem mma_noinval {d : Mma.D} {pc : Nat} {l : Loc}
   all_goals first | exact epi_noinval hev | skip
   noinval_close
 
-set_option maxHeartbeats 4000000 in
 theorem ld_noinval {w : Nat} {d : Loader.D} {pc : Nat} {l : Loc}
     (hev : Loader.Ev p L g w d ⟨pc, .mbInval l⟩) : False := by
   obtain ⟨s, rest⟩ := d
@@ -94,7 +95,6 @@ theorem ld_noinval {w : Nat} {d : Loader.D} {pc : Nat} {l : Loc}
   all_goals first | exact epi_noinval hev | skip
   noinval_close
 
-set_option maxHeartbeats 4000000 in
 /-- **No event invalidates an mbarrier.** -/
 theorem no_inval (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) :
@@ -205,7 +205,6 @@ theorem readyLoc_cta {h : Nat} (hc : h / L.block = g / L.block) (st : Fin 2) :
     Epilogue.readyLoc L h st = Epilogue.readyLoc L g st := by
   simp only [Epilogue.readyLoc, hc]
 
-set_option maxHeartbeats 8000000 in
 /-- **The ready barrier of stage `st` is a unit object** of the CTA's 128 correction lanes,
 polled with offset 0. -/
 theorem readyObj (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

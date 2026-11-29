@@ -10,7 +10,7 @@ import Kernels.InklingRelDecode.Proof.Common.Export.AllocBefore
 import Kernels.InklingRelDecode.Proof.Common.Export.BaseWord
 import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 
 /-! # The allocation's store exists once a thread is past the first barrier 0
 

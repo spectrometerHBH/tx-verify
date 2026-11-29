@@ -7,7 +7,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
 import Lemmas.Kernel.BoundU
 
-@[expose] public section
+public section
 
 /-! # A followed thread's events are bounded
 

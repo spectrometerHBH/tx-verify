@@ -2,10 +2,12 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClusterCount
-public import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
-public import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Thread.RegStep
 
-@[expose] public section
+public section
 
 /-! # A thread's register request in an execution
 

@@ -59,7 +59,6 @@ set_option linter.unusedSimpArgs false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 open Mma in
-set_option maxHeartbeats 4000000 in
 /-- **The event a poll site fires**: a wait on its barrier with its parity bit, or a fault on a
 misaligned barrier. -/
 theorem poll_fires {d : Mma.D} (hs : isPoll d.site = true) {t : TState}

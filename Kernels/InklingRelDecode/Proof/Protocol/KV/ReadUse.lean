@@ -4,13 +4,13 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.KV.EmptyCount
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
-public import Kernels.InklingRelDecode.Proof.Lib.MmaPcs
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Kernels.InklingRelDecode.Proof.Mma.Export.Cover
 import Kernels.InklingRelDecode.Proof.Mma.Export.CommitNext
 import Kernels.InklingRelDecode.Proof.Mma.Export.EmptyCredit
 import Lemmas.Flow.NthEv
 
-@[expose] public section
+public section
 
 /-! # The use of the ring slot an MMA reads is its block over three
 

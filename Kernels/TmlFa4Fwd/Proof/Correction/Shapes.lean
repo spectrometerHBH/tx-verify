@@ -4,42 +4,15 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Correction.Shape
 import Kernels.TmlFa4Fwd.Flow.Code
 import Kernels.TmlFa4Fwd.Proof.Correction.ShapeScan
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.End
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Final
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.FinalWait
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fld00
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fld01
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fld10
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fld11
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fst000
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fst001
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fst010
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fst011
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fst100
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fst101
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fst110
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fst111
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fwl00
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fwl01
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fwl10
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fwl11
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Lse
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Rld0
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Rld1
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Rldw0
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Rldw1
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.RldwZ0
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.RldwZ1
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Round
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.RoundArr
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Rst0
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Rst1
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Select
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Start1
-import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Start2
+import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fld
+import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fwl
+import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fst0
+import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Fst1
+import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.RoundLdSt
+import Kernels.TmlFa4Fwd.Proof.Correction.ShapeSet.Control
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The correction warps' shape table at every state
 

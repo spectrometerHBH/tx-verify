@@ -3,6 +3,10 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClcCount
 public import Lemmas.Flow.OpPcsFast
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaDiscipline
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerAcc
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerSites
 
 @[expose] public section
 
@@ -90,7 +94,6 @@ namespace Loader
 def D.clcStage (d : D) : Nat :=
   match d.site with | .clcLoad => 1 | .clcStatus => 2 | .clcFirst => 3 | _ => 0
 
-set_option maxHeartbeats 8000000 in
 theorem query_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {pre : List Event} (hat : At t d.site.pc (facts L g d))
     (hc : kernel.code[d.site.pc]? = some ins)
@@ -174,7 +177,6 @@ namespace Mma
 def D.clcStage (d : D) : Nat :=
   match d.site with | .clcLoad => 1 | .clcStatus => 2 | .clcFirst => 3 | _ => 0
 
-set_option maxHeartbeats 8000000 in
 theorem query_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {pre : List Event} (hat : At t d.site.pc (facts L g d))
     (hc : kernel.code[d.site.pc]? = some ins)
@@ -258,7 +260,6 @@ namespace Scheduler
 def D.clcStage (d : D) : Nat :=
   match d.site with | .clcLoad => 1 | .clcStatus => 2 | .clcFirst => 3 | _ => 0
 
-set_option maxHeartbeats 8000000 in
 theorem query_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {pre : List Event} (hi : Inv d) (hat : At t d.site.pc (facts L g d))
     (hc : kernel.code[d.site.pc]? = some ins)
@@ -342,7 +343,6 @@ namespace Consumer
 def D.clcStage (d : D) : Nat :=
   match d.site with | .clcLoad => 1 | .clcStatus => 2 | .clcFirst => 3 | _ => 0
 
-set_option maxHeartbeats 8000000 in
 theorem query_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {pre : List Event} (hat : (code L g).AtD (.inr (.cons d)) t)
     (hc : kernel.code[d.site.pc]? = some ins)

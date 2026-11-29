@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.Round
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsKeepB
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 noncomputable section
 set_option maxRecDepth 100000

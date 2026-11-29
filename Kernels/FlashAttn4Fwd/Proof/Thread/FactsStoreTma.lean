@@ -9,7 +9,7 @@ public import Lemmas.Flow.CountFirst
 public import Lemmas.Flow.CountTake
 public import Lemmas.Tensor.BoxWrite
 
-@[expose] public section
+public section
 
 /-! # The store warp's tensor stores: `StoreFacts.spec` and `OutputFacts.store_tma`
 

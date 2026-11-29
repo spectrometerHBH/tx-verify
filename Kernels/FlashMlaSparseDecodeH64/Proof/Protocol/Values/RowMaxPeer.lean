@@ -2,8 +2,15 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.RowMax
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
+public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.RowMax
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 public import Lemmas.Tcgen05.TcFence
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Bar9Odd

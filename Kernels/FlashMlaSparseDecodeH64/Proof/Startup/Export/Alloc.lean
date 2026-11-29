@@ -10,13 +10,13 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmemCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.StartEv
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowStep
-import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Measure
+import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Tmem
 import Lemmas.Flow.NthEv
 import Lemmas.Flow.AllocTmpl
 
-@[expose] public section
+public section
 
 /-! # The startup's allocation word
 

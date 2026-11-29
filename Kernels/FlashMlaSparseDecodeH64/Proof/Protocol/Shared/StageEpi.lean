@@ -2,8 +2,15 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqCover
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Final
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Dequant
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqCover
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Final
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Wg0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Score.Obj
@@ -18,7 +25,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.RoundsPos
 import Lemmas.Tcgen05.MmaObservedReads
 import Lemmas.Order.OrderWaits
 
-@[expose] public section
+public section
 
 /-! # The epilogue's stores follow the MMAs and the dequant stores of their tile
 

@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.WinRes
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.EpiRd
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumEpi
 
-@[expose] public section
+public section
 
 /-! # The conditions of the windows of the epilogue
 

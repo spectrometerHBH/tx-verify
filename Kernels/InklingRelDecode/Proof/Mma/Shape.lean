@@ -7,7 +7,7 @@ import Kernels.InklingRelDecode.Gen.StepMma
 import Kernels.InklingRelDecode.Gen.StepMma01
 import Lemmas.Flow.Step.ShapeRegs
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma
 open PTX PTX.Flow PTX.Proof

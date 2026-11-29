@@ -1,13 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.TcInstr
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Sources
-public import Kernels.Fp16Gemm8192.Proof.Region.Accessors
-public import Kernels.Fp16Gemm8192.Proof.Thread.Facts
-public import Kernels.Fp16Gemm8192.Proof.TmemAccessFacts
+public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
+import Kernels.Fp16Gemm8192.Proof.Safety.TcInstrResult
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Sources
+import Kernels.Fp16Gemm8192.Proof.Region.Accessors
+import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.TmemAccessFacts
 
-@[expose] public section
+public section
 
 /-! # The MMA instruction branch of `Unsafe`
 

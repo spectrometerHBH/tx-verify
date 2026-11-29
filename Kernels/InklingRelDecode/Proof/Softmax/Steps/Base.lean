@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Control.Machine
-public import Kernels.InklingRelDecode.Proof.Lib.CtlSteps
+public import Kernels.InklingRelDecode.Proof.Lib.Havoc
 public import Lemmas.Flow.AdvanceU
 public import Lemmas.Flow.CtlStepsU
 public import Lemmas.Flow.Step.SiteCases

@@ -171,7 +171,6 @@ macro "site_code" : tactic => `(tactic| (
   try dsimp only [Fin.reduceFinMk, Fin.isValue] at h hc hf ⊢
   obtain rfl := Option.some.inj (hc.symm.trans (by code_lookup))))
 
-set_option maxHeartbeats 4000000 in
 /-- **The event a state of the MMA warp fires is the event of its site.** -/
 theorem shape (hp : Pre p L m) : (code p L g ent).Shape (Ev p L g) := by
   intro d t ins e o h hi hc hf

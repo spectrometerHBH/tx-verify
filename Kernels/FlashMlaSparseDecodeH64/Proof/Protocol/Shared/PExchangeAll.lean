@@ -2,11 +2,18 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PexAsync
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Score.LagQk
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PExchange
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Order
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PexAsync
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Async
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Region
 
-@[expose] public section
+public section
 
 /-! # The P exchange is ordered
 

@@ -8,7 +8,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.StepsQ
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.StepsLoop
 import Kernels.FlashMlaSparseDecodeH64.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's obligations
 

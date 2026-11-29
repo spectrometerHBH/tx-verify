@@ -1,7 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Async
+public import Lemmas.Step.TensorDrain
+public import Lemmas.Kernel.Progress.AsyncCp
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Async
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InputBytes
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.Global
 import Kernels.TmlFa4Fwd.Proof.Lib.GlobalWrites

@@ -2,10 +2,13 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Loader.Export.Coll
+public import Kernels.InklingRelDecode.Proof.Common.Follow
+public import Lemmas.Flow.PollRounds
+public import Lemmas.Order.ElectOrdinal
+import Kernels.InklingRelDecode.Proof.Loader.Export.Coll
 import Kernels.InklingRelDecode.Proof.Loader.Export.NoElection
 import Kernels.InklingRelDecode.Proof.Loader.Export.Count
-import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
 import Lemmas.Flow.NthEv
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader.Export
@@ -20,11 +23,8 @@ public theorem copy_peers {Q L m X g k pc a sp} (hp : Pre Q L m)
     ∃ j, j<(X.tr h).length ∧ pollRound 2374 ((X.tr h).take j)=pollRound 2374 ((X.tr g).take k) ∧
       Relation.TransGen (DepStep L kernel X) (.thread (h,j),false) (.thread (g,k),false) := by
   have bounds : ∀ p ∈ [2389,2391,2394,2396,2404,2406,2410,2412], 2344<p ∧ p<2422 := by decide
-  obtain ⟨w,x,r,d,n,hs,pos⟩ := loader_state hp hX hf he (by simp)
+  obtain ⟨d, pos, bal, -⟩ := Common.RoleView.loader_balance_view hp hX hf warp he (by simp)
     (bounds _ site).1 (bounds _ site).2
-  have bal := loader_balance hp hX hf (lt_of_get hX he) warp (noUbBefore_of_get hX he) hs
-  have ord : n .elect=((X.tr g).take k).countP isElectEv := fcount hs _
-  have round : n (.poll 2374)=pollRound 2374 ((X.tr g).take k) := fcount hs _
   have ranges (s : Site) : s.pc ∈ [2389,2391,2394,2396,2404,2406,2410,2412] → owed s<4 := by
     cases s <;> repeat' first | decide +kernel | (rename_i i; revert i)
   have debt := ranges d.site (pos ▸ site)

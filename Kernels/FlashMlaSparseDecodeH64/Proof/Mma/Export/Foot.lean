@@ -5,12 +5,13 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Desc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.MmaIssue
 import Lemmas.Tensor.LoadBox
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's asynchronous shared reads and issue checks
 
@@ -20,7 +21,7 @@ MMA warp is a byte of its CTA's dequantized tile or P tile. The event is fired f
 (`Mma/Desc.lean`) and the descriptors' footprints (`Lib/MmaFoot.lean`) place the byte. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MmaFoot
+open PTX PTX.Proof PTX.Flow MmaFoot RoleView
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 

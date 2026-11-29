@@ -2,12 +2,32 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.QkSource
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.PvStore
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.PvPrev
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.PvAt
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Order
+public import Lemmas.Order.GuardOrder
+public import Lemmas.Tmem.AccessCp
+public import Lemmas.Tmem.Tmem1Protocol
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.AccSource
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.SourceDone
+import Lemmas.Flow.TcStLen
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.QkSource
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.PvStore
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.PvPrev
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.PvAt
 
-@[expose] public section
+public section
 
 /-! # The accumulator source of PV MMA `k ≥ 2` is PV MMA `k - 2` of its block
 

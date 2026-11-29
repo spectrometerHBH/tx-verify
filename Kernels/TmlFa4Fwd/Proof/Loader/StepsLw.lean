@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Base
 import Kernels.TmlFa4Fwd.Proof.Loader.Base
 import Kernels.TmlFa4Fwd.Gen.StepEarly
 
-@[expose] public section
+public section
 
 /-! # The packets' address loads
 

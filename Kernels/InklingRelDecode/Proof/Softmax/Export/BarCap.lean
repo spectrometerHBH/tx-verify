@@ -1,11 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Softmax.Export.TcLag
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
+public import Kernels.InklingRelDecode.Proof.Softmax.ScratchIteration
+public import Kernels.InklingRelDecode.Proof.Softmax.TcCount
+public import Kernels.InklingRelDecode.Proof.Softmax.Time
+import Kernels.InklingRelDecode.Proof.Softmax.Export.TcLag
 public import Kernels.InklingRelDecode.Proof.Softmax.Publication
-public import Kernels.InklingRelDecode.Proof.Lib.BarClock
+public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX PTX.Flow Control
 

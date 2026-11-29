@@ -3,8 +3,9 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.FloatsStats
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.Values
+import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsBaseCausality
 
-@[expose] public section
+public section
 
 /-! # A statistics load returns its partner's store of the generation
 

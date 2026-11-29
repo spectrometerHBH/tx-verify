@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Ord
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar0
 
-@[expose] public section
+public section
 
 /-! # The barrier class of the `.aligned` rule
 

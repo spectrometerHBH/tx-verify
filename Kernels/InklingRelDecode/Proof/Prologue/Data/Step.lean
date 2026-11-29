@@ -3,9 +3,9 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.QueryAll
-public import Kernels.InklingRelDecode.Proof.Prologue.Checked
+import Kernels.InklingRelDecode.Proof.Prologue.Checked
 
-@[expose] public section
+public section
 
 /-! # The value machine's step obligations -/
 

@@ -1,14 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Pairs
-public import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.Order
-public import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.ClusterAll
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Pairs
+import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.Order
+import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.ClusterAll
 public import Lemmas.TensorStore.TensorExecution
 public import Lemmas.Kernel.SharedLifetime
-public import Kernels.Fp16Gemm8192.Proof.Protocol.Elected
+import Kernels.Fp16Gemm8192.Proof.Protocol.Elected
+import Lemmas.Protocol.PollIndex
+import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Visibility
 
-@[expose] public section
+public section
 
 /-! # The input ring's exit coverage
 

@@ -6,8 +6,8 @@ public import Kernels.InklingRelDecode.Proof.Common.PublicationPrefix
 public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 import Kernels.InklingRelDecode.Proof.Prologue.RegLedger
 import Kernels.InklingRelDecode.Proof.Softmax.RegLedger
-import Kernels.InklingRelDecode.Proof.Epilogue.RegLedger
-import Kernels.InklingRelDecode.Proof.Dispatch.RegLedger
+import Kernels.InklingRelDecode.Proof.Epilogue.Meta
+import Kernels.InklingRelDecode.Proof.Dispatch.Meta
 import Kernels.InklingRelDecode.Proof.Loader.RegLedger
 import Kernels.InklingRelDecode.Proof.Mma.RegLedger
 

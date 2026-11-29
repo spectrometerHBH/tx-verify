@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Dispatch.Sound
 public import Kernels.InklingRelDecode.Proof.Loader.Sound
 public import Kernels.InklingRelDecode.Proof.Mma.Sound
 import Lemmas.Flow.StrictLift
-import Kernels.InklingRelDecode.Proof.Lib.LoopGlueU
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscA
 import Lemmas.Flow.Arith32Word
 
 namespace PTX.Kernels.InklingRelDecode.Proof

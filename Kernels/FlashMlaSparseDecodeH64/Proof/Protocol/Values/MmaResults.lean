@@ -2,11 +2,28 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.AccSource
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.SourceDone
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Result.Gemm
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Order
+public import Lemmas.Order.GuardOrder
+public import Lemmas.Tmem.AccessCp
+public import Lemmas.Tmem.Tmem1Protocol
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.AccSource
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdOrder
+import Lemmas.Flow.TcStLen
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.SourceDone
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Result.Gemm
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.RescaleStep
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdSource
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdSource
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.LdExists
 import Lemmas.Tcgen05.AccumulateStored
 import Lemmas.Tcgen05.ValuesByTcOrder

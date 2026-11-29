@@ -2,13 +2,14 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.ShFrame
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.ShFrame
 public import Lemmas.Tcgen05.MmaFinishTmemA
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Issue
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMAs' Tensor Memory operands are apart from their accumulators
 

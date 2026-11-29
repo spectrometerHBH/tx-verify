@@ -1,13 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.NoStop
-public import Kernels.RmsNorm.Proof.Arrivals
-public import Lemmas.Kernel.PlainSafety
-public import Lemmas.MBarrier.BarrierOrdinal
-public import Kernels.RmsNorm.Proof.NoBarArrive
+public import Kernels.RmsNorm.Proof.Interface
+import Kernels.RmsNorm.Proof.Protocol.Events
+import Kernels.RmsNorm.Proof.Protocol.Pos
+import Kernels.RmsNorm.Proof.Accesses
+import Kernels.RmsNorm.Proof.NoStop
+import Kernels.RmsNorm.Proof.Arrivals
+import Lemmas.Execution.NoAsync
+import Lemmas.Kernel.PlainSafety
+import Lemmas.MBarrier.BarrierOrdinal
+import Kernels.RmsNorm.Proof.NoBarArrive
 
-@[expose] public section
+public section
 
 /-! # No consistent execution is unsafe
 

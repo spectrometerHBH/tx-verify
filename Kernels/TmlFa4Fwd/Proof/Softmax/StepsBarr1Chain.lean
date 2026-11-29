@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1Kinds
 import Tactics.KernelRfl
 import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # The first bias round from its bias-slot arrival
 
@@ -21,8 +21,6 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Epilogue (andi scmpi)
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- **From pc 3591 to the first round's named-barrier arrival.** -/

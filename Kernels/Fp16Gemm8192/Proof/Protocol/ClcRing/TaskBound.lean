@@ -1,10 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Exit
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Select
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Exit
 public import Lemmas.Protocol.ClcOwner
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Values
 
-@[expose] public section
+public section
 
 /-! # The number of a cluster's tasks
 

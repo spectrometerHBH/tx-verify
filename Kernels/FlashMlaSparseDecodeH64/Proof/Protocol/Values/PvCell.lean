@@ -2,10 +2,21 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvSource
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.SourceDone
+import Lemmas.Tcgen05.TcMmaResultLayout
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Core.Tc.TcMmaOperands
+public import Core.Tc.TcMmaResultLayout
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Mma
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvSource
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Elect
 
-@[expose] public section
+public section
 
 /-! # The PV MMAs of a lane with one D column write the same cells
 

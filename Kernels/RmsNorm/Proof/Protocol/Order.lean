@@ -1,11 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.Protocol.Sync
-public import Lemmas.Protocol.CountNth
-public import Kernels.RmsNorm.Proof.NoBarArrive
+public import Kernels.RmsNorm.Proof.Protocol.Events
+import Kernels.RmsNorm.Proof.Protocol.Sync
+import Lemmas.Protocol.CountNth
+import Kernels.RmsNorm.Proof.NoBarArrive
 
-@[expose] public section
+public section
 
 /-! # The order the barriers give
 

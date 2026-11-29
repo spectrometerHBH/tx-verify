@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.Lag
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.Classes
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Raw.Observe
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Coord.Observe
@@ -12,24 +13,18 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Won
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Winner
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Mbar
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export.Bar
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Export.Bar
-import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Bar
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Export.Mbar
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Export.All
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Misc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Mbar
-import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Mbar
-import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Bar
-import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Count
-import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Mbar
-import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Bar
-import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Count
+import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Rows
+import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Rows
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Mbar
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Bar
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MiscA
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Count
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.BarOrd
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Mbar
-import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Bar
-import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Elect
+import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Misc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Count
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count

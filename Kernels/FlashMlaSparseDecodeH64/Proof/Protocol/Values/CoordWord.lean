@@ -2,13 +2,15 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.CoordRead
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IdxStore
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.TmaCoord
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.CoordRead
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.CoordLoad
-import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.StoreWr
+import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Store
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Use
 import Lemmas.Flow.MemTmpl
 
-@[expose] public section
+public section
 
 /-! # The word a coordinate read returns is the index lane's stored word
 

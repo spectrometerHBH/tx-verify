@@ -10,7 +10,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.SinkValid
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumRd
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LaunchReads
 
-@[expose] public section
+public section
 
 /-! # The sink word of a lane reads as the reference's
 

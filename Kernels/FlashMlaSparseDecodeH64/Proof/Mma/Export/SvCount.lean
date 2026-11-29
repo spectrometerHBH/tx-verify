@@ -1,20 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
+public import Lemmas.Kernel.Progress.NextEv
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaWords
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Mma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaExit
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.EvKind
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.LocCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CommitSites
 import Lemmas.Protocol.NotifyBlocker
 
-@[expose] public section
+public section
 
 /-! # The MMA lane's commits to `qkDone` and `svDone`: at most the CTA's uses of the slot
 
@@ -24,7 +24,7 @@ A commit to `svDone s` of CTA `c` is the PV commit of a block `r` below the CTA'
 trace (`mma_svCommits_le`): the last one would otherwise be a commit with that many before it. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof PTX.Flow MbarRow RoleView
 
 noncomputable section
 
@@ -50,21 +50,15 @@ private theorem commit_block {i pc : Nat} {sp : TcCommit.Spec}
   have h := commit_pcs hX he
   simp only [List.mem_cons, List.not_mem_nil, or_false] at h
   have hub : ∀ f, (⟨pc, .tc (.commit sp)⟩ : Event).kind ≠ .ub f := fun _ h => by cases h
-  obtain ⟨σ, hσ, hJ, hi, hev, hpc⟩ := ev_at hp hX hFw he hub
-  obtain ⟨d, n, rfl, hR, hE, hl, hw⟩ := mma_state hJ hi hev hpc
-    ⟨by simp only; omega, by simp only; omega⟩
-  have hR := hR (state_ub hX hσ he)
-  have hc : (fun c => n (.mma c)) = fun c => ((X.tr y).take i).countP (Mma.cls c) :=
-    funext fun c => state_count hσ (.mma c)
-  rw [hc] at hR
+  obtain ⟨d, hR, hE, hl, hw, hrd⟩ :=
+    RoleView.mma_at_rounds hp hX hFw he hub ⟨by simp only; omega, by simp only; omega⟩
   have hR := hR (take_noUb hX he)
   rcases Mma.ev_commit hl hE with ⟨hs, hm'⟩ | ⟨hs, hm'⟩ | ⟨hs, hm'⟩
   · refine ⟨fun c s hm => ?_, fun c s hm => ?_⟩ <;>
       cases (Mma.mloc_fam (hm.symm.trans (hm'.trans (Mma.qUt_loc hp)))).2
   · obtain ⟨⟨-, -, -, hrR, -, hpha, -⟩, hn⟩ := (Mma.core_loop (by rw [hs]; rfl)).mp hR
     rw [hpha] at hm'
-    have hrd := mma_rounds hp hX hFw he hub ⟨by simp only; omega, by simp only; omega⟩ le_rfl hσ
-      (fun h => by rw [h] at hs; cases hs) (fun h => by rw [h] at hs; cases hs)
+    have hrd := hrd (fun h => by rw [h] at hs; cases hs) (fun h => by rw [h] at hs; cases hs)
     refine ⟨fun c s hm => ?_, fun c s hm => ?_⟩
     · obtain ⟨rfl, hf⟩ :=
         Mma.mloc_fam (hm.symm.trans (hm'.trans (Mma.qk_loc hp (slot2 d.cnt.toNat))))
@@ -81,8 +75,7 @@ private theorem commit_block {i pc : Nat} {sp : TcCommit.Spec}
     · cases (Mma.mloc_fam (hm.symm.trans (hm'.trans (Mma.qk_loc hp (slot2 d.cnt.toNat))))).2
   · obtain ⟨⟨-, -, -, hrR, -, hpha, -⟩, hn⟩ := (Mma.core_loop (by rw [hs]; rfl)).mp hR
     rw [hpha] at hm'
-    have hrd := mma_rounds hp hX hFw he hub ⟨by simp only; omega, by simp only; omega⟩ le_rfl hσ
-      (fun h => by rw [h] at hs; cases hs) (fun h => by rw [h] at hs; cases hs)
+    have hrd := hrd (fun h => by rw [h] at hs; cases hs) (fun h => by rw [h] at hs; cases hs)
     refine ⟨fun c s hm => ?_, fun c s hm => ?_⟩
     · cases (Mma.mloc_fam (hm.symm.trans (hm'.trans (Mma.sv_loc hp (slot2 d.cnt.toNat))))).2
     · obtain ⟨rfl, hf⟩ :=

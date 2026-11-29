@@ -12,7 +12,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # The first round's closing poll
 
@@ -25,8 +25,6 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Mma (neg32)
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 1200000
-
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- `r431` reads only the scan and the used-K length. -/

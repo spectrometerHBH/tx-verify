@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxEvents
 
-@[expose] public section
+public section
 
 /-! # The softmax registers of the polls and arrivals
 

@@ -2,6 +2,10 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Arith
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part018
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part021
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part022
+import Kernels.FlashKdaFwd.Proof.Thread.RunPtr
 
 @[expose] public section
 
@@ -39,18 +43,6 @@ set_option linter.unusedVariables false
 
 /-! ### The successor position -/
 
-/-- The position after `pos` in the sequence of the role of thread `g` (`exit` is the last). -/
-def nxt (g : Nat) : Pos → Pos
-  | .bar7 => if tid g < 128 then .st 0 else .fence
-  | .st j => if h : j.val + 1 < 128 then .st ⟨j.val + 1, h⟩ else .fence
-  | .fence => .bar8
-  | .bar8 => if tid g = 160 then .ts 0 else .bar9
-  | .ts i => if h : i.val + 1 < 16 then .ts ⟨i.val + 1, h⟩ else .commit
-  | .commit => .bwait
-  | .bwait => .bar9
-  | .bar9 => .exit
-  | .exit => .exit
-
 theorem nxt_st {g : Nat} {j j' : Fin 128} (h : j'.val = j.val + 1) : nxt g (.st j) = .st j' := by
   have hlt : j.val + 1 < 128 := by have := j'.isLt; omega
   rw [nxt, dite_eq_left hlt]
@@ -67,88 +59,8 @@ theorem nxt_ts {g : Nat} {i i' : Fin 16} (h : i'.val = i.val + 1) : nxt g (.ts i
 
 theorem nxt_ts_last {g : Nat} : nxt g (.ts 15) = .commit := rfl
 
-/-- Whether a position is one of the three barriers. -/
-def Pos.isBar : Pos → Bool
-  | .bar7 | .bar8 | .bar9 => true
-  | _ => false
-
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {site : Site}
   {w : Nat → BitVec 64} {p : Nat → Bool} {x : Nat → Value}
-
-theorem onPath_nxt {pos : Pos} (h : OnPath g pos) : OnPath g (nxt g pos) := by
-  cases pos with
-  | bar7 =>
-    by_cases hc : tid g < 128
-    · rw [nxt, ite_eq_left hc]; exact hc
-    · rw [nxt, ite_eq_right hc]; trivial
-  | st j =>
-    by_cases hj : j.val + 1 < 128
-    · rw [nxt, dite_eq_left hj]; exact h
-    · rw [nxt, dite_eq_right hj]; trivial
-  | fence => trivial
-  | bar8 =>
-    by_cases hc : tid g = 160
-    · rw [nxt, ite_eq_left hc]; exact hc
-    · rw [nxt, ite_eq_right hc]; trivial
-  | ts i =>
-    by_cases hi : i.val + 1 < 16
-    · rw [nxt, dite_eq_left hi]; exact h
-    · rw [nxt, dite_eq_right hi]; exact h
-  | commit => exact h
-  | bwait => trivial
-  | bar9 => trivial
-  | exit => trivial
-
-theorem ord_nxt {pos : Pos} (h : OnPath g pos) (he : pos ≠ .exit) :
-    ord g (nxt g pos) = ord g pos + 1 := by
-  cases pos with
-  | bar7 =>
-    by_cases hc : tid g < 128
-    · rw [nxt, ite_eq_left hc]; rfl
-    · rw [nxt, ite_eq_right hc]; simp only [ord, ite_eq_right hc]
-  | st j =>
-    have hc : tid g < 128 := h
-    have hlt := j.isLt
-    by_cases hj : j.val + 1 < 128
-    · rw [nxt, dite_eq_left hj]
-      show 1 + (j.val + 1) = 1 + j.val + 1
-      omega
-    · rw [nxt, dite_eq_right hj]
-      simp only [ord, ite_eq_left hc]
-      omega
-  | fence =>
-    by_cases hc : tid g < 128
-    · simp only [nxt, ord, ite_eq_left hc]
-    · simp only [nxt, ord, ite_eq_right hc]
-  | bar8 =>
-    by_cases hc : tid g = 160
-    · rw [nxt, ite_eq_left hc]
-      simp only [ord, ite_eq_right (show ¬ tid g < 128 by omega), Fin.val_zero]
-    · rw [nxt, ite_eq_right hc]
-      by_cases h1 : tid g < 128
-      · simp only [ord, ite_eq_left h1]
-      · simp only [ord, ite_eq_right h1, ite_eq_right hc]
-  | ts i =>
-    have hc : tid g = 160 := h
-    have hlt := i.isLt
-    by_cases hi : i.val + 1 < 16
-    · rw [nxt, dite_eq_left hi]
-      show 3 + (i.val + 1) = 3 + i.val + 1
-      omega
-    · rw [nxt, dite_eq_right hi]
-      simp only [ord]
-      omega
-  | commit => rfl
-  | bwait =>
-    have hc : tid g = 160 := h
-    simp only [nxt, ord, ite_eq_right (show ¬ tid g < 128 by omega), ite_eq_left hc]
-  | bar9 =>
-    by_cases h1 : tid g < 128
-    · simp only [nxt, ord, ite_eq_left h1]
-    · by_cases hc : tid g = 160
-      · simp only [nxt, ord, ite_eq_right h1, ite_eq_left hc]
-      · simp only [nxt, ord, ite_eq_right h1, ite_eq_right hc]
-  | exit => exact absurd rfl he
 
 theorem bars_nxt (pos : Pos) (he : pos ≠ .exit) :
     bars (nxt g pos) = bars pos + if pos.isBar then 1 else 0 := by
@@ -174,52 +86,6 @@ theorem bars_nxt (pos : Pos) (he : pos ≠ .exit) :
   | bwait => rfl
   | bar9 => rfl
   | exit => exact absurd rfl he
-
-/-- The position with a given ordinal in the sequence of the role of thread `g`. -/
-def posAt (g n : Nat) : Pos :=
-  if tid g < 128 then
-    if n = 0 then .bar7 else if h : n - 1 < 128 then .st ⟨n - 1, h⟩ else if n = 129 then .fence
-    else if n = 130 then .bar8 else if n = 131 then .bar9 else .exit
-  else if tid g = 160 then
-    if n = 0 then .bar7 else if n = 1 then .fence else if n = 2 then .bar8
-    else if h : n - 3 < 16 then .ts ⟨n - 3, h⟩ else if n = 19 then .commit
-    else if n = 20 then .bwait else if n = 21 then .bar9 else .exit
-  else
-    if n = 0 then .bar7 else if n = 1 then .fence else if n = 2 then .bar8
-    else if n = 3 then .bar9 else .exit
-
-theorem posAt_ord {pos : Pos} (h : OnPath g pos) : posAt g (ord g pos) = pos := by
-  by_cases h1 : tid g < 128
-  · have h2 : tid g ≠ 160 := by omega
-    cases pos with
-    | st j =>
-      have hlt := j.isLt
-      simp only [posAt, ord, ite_eq_left h1, show ¬ 1 + j.val = 0 by omega,
-        show 1 + j.val - 1 = j.val by omega, hlt, ↓reduceIte, ↓reduceDIte, Fin.eta]
-    | ts i => exact absurd (show tid g = 160 from h) h2
-    | commit => exact absurd (show tid g = 160 from h) h2
-    | bwait => exact absurd (show tid g = 160 from h) h2
-    | _ => simp [posAt, ord, h1]
-  · by_cases h2 : tid g = 160
-    · cases pos with
-      | st j => exact absurd (show tid g < 128 from h) h1
-      | ts i =>
-        have hlt := i.isLt
-        simp only [posAt, ord, ite_eq_right h1, ite_eq_left h2, show ¬ 3 + i.val = 0 by omega,
-          show ¬ 3 + i.val = 1 by omega, show ¬ 3 + i.val = 2 by omega,
-          show 3 + i.val - 3 = i.val by omega, hlt, ↓reduceIte, ↓reduceDIte, Fin.eta]
-      | _ => simp [posAt, ord, h1, h2]
-    · cases pos with
-      | st j => exact absurd (show tid g < 128 from h) h1
-      | ts i => exact absurd (show tid g = 160 from h) h2
-      | commit => exact absurd (show tid g = 160 from h) h2
-      | bwait => exact absurd (show tid g = 160 from h) h2
-      | _ => simp [posAt, ord, h1, h2]
-
-/-- The ordinal names a position of the role. -/
-theorem ord_inj {q pos : Pos} (hq : OnPath g q) (hp : OnPath g pos)
-    (h : ord g q = ord g pos) : q = pos := by
-  rw [← posAt_ord hq, ← posAt_ord hp, h]
 
 /-! ### Reads of rewritten files -/
 

@@ -10,13 +10,13 @@ import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarLane
 import Kernels.InklingRelDecode.Proof.Protocol.P.DoneBudget
 import Kernels.InklingRelDecode.Proof.Mma.Export.DoneCredit
 import Kernels.InklingRelDecode.Proof.Mma.Export.Cover
-import Kernels.InklingRelDecode.Proof.Lib.IssueCount
+import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 import Kernels.InklingRelDecode.Proof.Common.Export.TcOperand
 import Kernels.InklingRelDecode.Proof.Common.Export.TcCount
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 import Kernels.InklingRelDecode.Proof.Protocol.KV.Decl
 
-@[expose] public section
+public section
 
 /-! # The PV step an accumulator load reads
 

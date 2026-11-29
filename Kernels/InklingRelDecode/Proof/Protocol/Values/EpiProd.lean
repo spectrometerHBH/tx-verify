@@ -10,7 +10,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.WinBack
 import Lemmas.Flow.OutRunCond
 import Lemmas.Flow.Mul2NVal
 
-@[expose] public section
+public section
 
 /-! # The epilogue's products: packs and packed multiplications
 

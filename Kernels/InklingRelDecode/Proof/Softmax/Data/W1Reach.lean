@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpKinds
 public import Lemmas.Flow.ReachSegU
 public import Lemmas.Flow.ReachFrameGuard
 
-@[expose] public section
+public section
 
 /-! # The first window as a reach to the shuffle of pc 1838
 

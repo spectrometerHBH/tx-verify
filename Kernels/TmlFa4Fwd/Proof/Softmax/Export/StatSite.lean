@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Lag
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The site of a statistics store from its word and its named-barrier ordinal
 

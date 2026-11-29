@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.KvCopyRead
-public import Kernels.InklingRelDecode.Proof.Protocol.Shared.KvCover
+import Kernels.InklingRelDecode.Proof.Protocol.Shared.KvCover
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.KvPreSame
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.Readers
 import Kernels.InklingRelDecode.Proof.Protocol.KV.Ready
@@ -11,13 +11,13 @@ import Kernels.InklingRelDecode.Proof.Protocol.KV.Lag
 import Kernels.InklingRelDecode.Proof.Loader.Export.CopySame
 import Kernels.InklingRelDecode.Proof.Loader.Export.CopyDest
 import Kernels.InklingRelDecode.Proof.Loader.Export.CopyCount
-import Kernels.InklingRelDecode.Proof.Lib.TensorSites
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Kernels.InklingRelDecode.Proof.Prologue.Export.CopyFoot
 import Lemmas.Tensor.BoxInj
 public import Lemmas.Protocol.RegionByte
 import Lemmas.Protocol.SingleTmaRing.Ordered
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Flow PTX.Proof AsyncCopy Lib
 

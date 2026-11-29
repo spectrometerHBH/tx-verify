@@ -1,0 +1,779 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Pure-PTX v5.2 O(N) reflective certificate generator for `Lemmas.V5.Cert.CodeCert`.
+
+Reads any frozen `.ptx` file and its decoded `Instr` table (`Data/Decoded.lean` or `Spec.lean`)
+to emit lightweight (`CodeCert`-only, ~23 upstream modules) O(N) Lean certificates with:
+  1. PTX operand- & def-use-derived semantic register aliases (`reg_<site>_addr`, `reg_<site>_dst`,
+     `reg_<site>_val`, `reg_<site>_addr_lhs/rhs`, `reg_param_<i>`) — 100% immune to PTX register
+     renumbering.
+  2. Single-pass O(N) event-site & exhaustiveness certificates (`checkSitesLinear`,
+     `checkSiteExhaustiveLinear`) and one-pass `StaticFlags` (`scanStaticFlags`).
+  3. Single-pass O(N) pre-extracted site instructions (`extractAt` + `kernel_rfl`) and O(1)
+     `code_<site>` lookups.
+  4. Label/site-anchored local basic-block paths (`path_<anchor>`, `path_<anchor>_ok`) immune to
+     upstream PC shifts and unrelated basic-block edits.
+  5. Sharded multi-role mode (`--sharded-dir DIR`) emitting `Partition.lean` (one O(N) split of
+     `K.code` into contiguous chunks) + parallel per-role `<Role>.lean` modules.
+  6. Unrolled-loop family detection (`detect_unroll_families`) subsuming legacy `cert_gen.py`.
+
+Usage:
+    python3 Tools/ptx_cert/sym_cert.py Kernels/<K>/<k>.ptx [--json OUT.json] [--lean OUT.lean]
+    python3 Tools/ptx_cert/sym_cert.py Kernels/<K>/<k>.ptx \\
+        --kernel-spec Kernels.<K>.Data.Decoded --kernel-val PTX.Kernels.<K>.Decoded.kernel \\
+        --namespace PTX.Kernels.<K>.Proof --lean Kernels/<K>/Proof/Cert.lean
+    python3 Tools/ptx_cert/sym_cert.py Kernels/<K>/<k>.ptx \\
+        --kernel-spec Kernels.<K>.Data.Decoded --kernel-val PTX.Kernels.<K>.Decoded.kernel \\
+        --namespace PTX.Kernels.<K>.Proof.Cert --sharded-dir Kernels/<K>/Proof/Cert
+"""
+
+import argparse
+import collections
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "Tools"))
+import code_table  # noqa: E402
+import flow_gen  # noqa: E402
+import parse_ptx  # noqa: E402
+from lean_wrap import wrap_lines  # noqa: E402
+
+VARYING_SREGS = (
+    "%warpid",
+    "%smid",
+    "%clock",
+    "%clock_hi",
+    "%clock64",
+    "%globaltimer",
+    "%globaltimer_lo",
+    "%globaltimer_hi",
+)
+
+
+def classify_site_kind(opcode: str, operands: list[str] | None = None) -> str:
+    if opcode.startswith(("ld.", "ldu.")):
+        return "load"
+    if opcode.startswith("st."):
+        return "store"
+    if opcode in ("ret", "exit"):
+        return "exit"
+    if opcode.startswith(
+        (
+            "bar.sync",
+            "barrier.sync",
+            "bar.arrive",
+            "barrier.arrive",
+            "bar.warp",
+            "barrier.cluster",
+        )
+    ):
+        return "bar"
+    if opcode.startswith("mbarrier.init"):
+        return "mbarInit"
+    if opcode.startswith("mbarrier.arrive"):
+        return "mbarArrive"
+    if opcode.startswith(("mbarrier.try_wait", "mbarrier.test_wait")):
+        return "mbarWait"
+    if opcode.startswith(("fence.", "membar.")):
+        return "fence"
+    if opcode.startswith(("cp.async.bulk", "cp.reduce.async.bulk", "cp.async.")):
+        return "bulkCopy"
+    if opcode.startswith(("atom.", "red.")):
+        return "rmw"
+    if opcode.startswith("elect."):
+        return "elect"
+    if opcode.startswith("shfl."):
+        return "shfl"
+    if opcode.startswith("vote."):
+        return "vote"
+    if opcode.startswith("clusterlaunchcontrol."):
+        return "clc"
+    if opcode.startswith("setmaxnreg."):
+        return "setMaxReg"
+    if opcode.startswith(("tcgen05.mma", "mma.", "ldmatrix.", "stmatrix.", "movmatrix.")):
+        return "mma"
+    if opcode.startswith("tcgen05."):
+        return "tc"
+    if operands and any(any(s in opnd for s in VARYING_SREGS) for opnd in operands):
+        return "sreg"
+    return "other"
+
+
+def sanitize_ident(name: str) -> str:
+    clean = re.sub(r"[^A-Za-z0-9_]", "_", name.lstrip("%$"))
+    clean = re.sub(r"_+", "_", clean).strip("_")
+    return clean or "anon"
+
+
+def sanitize_reg_ident(name: str) -> str:
+    return f"reg_{sanitize_ident(name)}"
+
+
+def parse_guard(guard, reg_ids: dict[str, int]):
+    if not guard:
+        return None
+    if isinstance(guard, dict):
+        reg = guard.get("register")
+        neg = bool(guard.get("negated", False))
+        if reg in reg_ids:
+            return {"reg": reg_ids[reg], "raw": reg, "ident": sanitize_reg_ident(reg), "neg": neg}
+    elif isinstance(guard, tuple):
+        reg, neg = guard
+        if reg in reg_ids:
+            return {
+                "reg": reg_ids[reg],
+                "raw": reg,
+                "ident": sanitize_reg_ident(reg),
+                "neg": bool(neg),
+            }
+    elif isinstance(guard, str):
+        neg = guard.startswith("!")
+        reg = guard[1:] if neg else guard
+        if reg in reg_ids:
+            return {"reg": reg_ids[reg], "raw": reg, "ident": sanitize_reg_ident(reg), "neg": neg}
+    return None
+
+
+def extract_addr_regs(operands: list[str], reg_ids: dict[str, int]) -> list[str]:
+    """Extract registers appearing inside `[...]` memory-address operands."""
+    out: list[str] = []
+    for opnd in operands:
+        if opnd.startswith("[") and opnd.endswith("]"):
+            for m in re.findall(r"%[A-Za-z0-9_]+", opnd):
+                if m in reg_ids and m not in out:
+                    out.append(m)
+    return out
+
+
+def extract_non_addr_read_regs(
+    operands: list[str], reads: list[str], addr_regs: list[str], reg_ids: dict[str, int]
+) -> list[str]:
+    addr_set = set(addr_regs)
+    out: list[str] = []
+    for r in reads:
+        if r in reg_ids and r not in addr_set and r not in out:
+            out.append(r)
+    return out
+
+
+def detect_static_absences(opcodes: list[str]) -> dict[str, bool]:
+    """Predict which Core `Unsafe` classes are statically absent from the PTX."""
+    return {
+        "no_tc": not any(op.startswith("tcgen05.") for op in opcodes),
+        "no_clc": not any(op.startswith("clusterlaunchcontrol.") for op in opcodes),
+        "no_cluster": not any(op.startswith("barrier.cluster.") for op in opcodes),
+        "no_setmaxnreg": not any(op.startswith("setmaxnreg.") for op in opcodes),
+        "no_tensor_store": not any(
+            op.startswith("cp.async.bulk.tensor.") and ".shared" in op and ".global" in op
+            for op in opcodes
+        ),
+        "no_tensor_prefetch": not any(op.startswith("cp.async.bulk.prefetch.") for op in opcodes),
+        "no_matrix": not any(
+            op.startswith(("ldmatrix.", "stmatrix.", "movmatrix.", "mma.")) for op in opcodes
+        ),
+        "no_bar_arrive": not any(
+            op.startswith(("bar.arrive", "barrier.arrive")) for op in opcodes
+        ),
+        "no_mbar": not any(op.startswith("mbarrier.") for op in opcodes),
+        "no_rmw": not any(op.startswith(("atom.", "red.")) for op in opcodes),
+        "no_thread_fence": not any(
+            op.startswith(("fence.sc", "fence.acq_rel", "membar.")) for op in opcodes
+        ),
+    }
+
+
+def detect_unroll_families(
+    opcodes: list[str], min_copies: int = 3
+) -> list[dict]:
+    """Find non-overlapping repeated straight-line opcode signatures (unrolled loop bodies)."""
+    n = len(opcodes)
+    seen: dict[tuple[str, ...], list[int]] = collections.defaultdict(list)
+    families = []
+    used_pcs: set[int] = set()
+    for w in (16, 12, 8, 6, 4):
+        seen.clear()
+        i = 0
+        while i + w <= n:
+            if any(pc in used_pcs for pc in range(i, i + w)):
+                i += 1
+                continue
+            sig = tuple(opcodes[i : i + w])
+            if not any(op.startswith(("bra", "ret", "exit")) for op in sig):
+                seen[sig].append(i)
+            i += 1
+        for sig, starts in sorted(seen.items(), key=lambda kv: -len(kv[1]) * len(kv[0])):
+            non_ov = []
+            last = -w
+            for s in starts:
+                if s >= last + w and not any(pc in used_pcs for pc in range(s, s + w)):
+                    non_ov.append(s)
+                    last = s
+            if len(non_ov) >= min_copies:
+                for s in non_ov:
+                    used_pcs.update(range(s, s + w))
+                families.append(
+                    {
+                        "length": w,
+                        "copies": len(non_ov),
+                        "total_instrs": w * len(non_ov),
+                        "opcodes": list(sig),
+                        "starts": non_ov,
+                    }
+                )
+    families.sort(key=lambda f: -f["total_instrs"])
+    return families
+
+
+def _label_map_from_ptx(fn) -> dict[int, str]:
+    """Map instruction PC -> PTX basic-block label immediately preceding it."""
+    pc_to_label: dict[int, str] = {}
+    pc = 0
+
+    def walk(stmts):
+        nonlocal pc
+        pending_label: str | None = None
+        for st in stmts:
+            cls = type(st).__name__
+            if cls == "Label":
+                pending_label = st.name
+            elif cls == "Block":
+                walk(st.statements)
+            elif cls == "Instruction":
+                if pending_label is not None:
+                    pc_to_label[pc] = pending_label
+                    pending_label = None
+                pc += 1
+
+    walk(fn.body)
+    return pc_to_label
+
+
+def analyze_ptx(ptx_path: Path) -> dict:
+    mod = parse_ptx.parse(ptx_path.read_text())
+    fn = next(f for f in mod.functions if not f.declaration)
+    flat = flow_gen.flatten(fn)
+    reg_ids = flow_gen.register_ids(fn)
+    pc_to_label = _label_map_from_ptx(fn)
+
+    registers = [
+        {"name": name, "ident": sanitize_reg_ident(name), "id": rid}
+        for name, rid in sorted(reg_ids.items(), key=lambda kv: kv[1])
+    ]
+
+    branch_targets = {s["target"] for s in flat if s.get("target") is not None} | {
+        t for s in flat for t in (s.get("table") or [])
+    }
+
+    sites: list[dict] = []
+    kind_counts: dict[str, int] = collections.defaultdict(int)
+    local_paths: list[dict] = []
+    local_slices: list[dict] = []
+    semantic_regs: dict[str, int] = {}
+    last_def: dict[str, dict] = {}
+    param_count = 0
+
+    cur_label = "entry"
+    label_path_counts: dict[str, int] = collections.defaultdict(int)
+    cur_path_pcs: list[int] = []
+    cur_path_ops: list[str] = []
+    cur_path_label = "entry"
+    cur_slice_start: int | None = None
+    cur_slice_len = 0
+    prev_site_name: str | None = None
+
+    def add_sem_reg(alias: str, reg_name: str):
+        if reg_name in reg_ids and alias not in semantic_regs:
+            semantic_regs[alias] = reg_ids[reg_name]
+
+    def flush_slice():
+        nonlocal cur_slice_start, cur_slice_len
+        if cur_slice_start is not None and cur_slice_len > 0:
+            local_slices.append({"lo": cur_slice_start, "len": cur_slice_len})
+        cur_slice_start = None
+        cur_slice_len = 0
+
+    def flush_path(branch_target: int | None = None, next_site: str | None = None):
+        nonlocal cur_path_pcs, cur_path_ops
+        if cur_path_pcs:
+            lbl = sanitize_ident(cur_path_label)
+            lidx = label_path_counts[lbl]
+            label_path_counts[lbl] += 1
+            anchor = f"{lbl}_{lidx}"
+            # Semantic alias when path connects entry/site -> next_site cleanly
+            sem_alias = None
+            if next_site is not None:
+                if prev_site_name is None and cur_path_pcs[0] == 0:
+                    sem_alias = f"entry_to_{next_site}"
+                elif prev_site_name is not None:
+                    sem_alias = f"{prev_site_name}_to_{next_site}"
+            local_paths.append(
+                {
+                    "startPc": cur_path_pcs[0],
+                    "pcs": cur_path_pcs,
+                    "opcodes": cur_path_ops,
+                    "branchTarget": branch_target,
+                    "label": cur_path_label,
+                    "anchor": anchor,
+                    "semAlias": sem_alias,
+                }
+            )
+        cur_path_pcs = []
+        cur_path_ops = []
+
+    for stmt in flat:
+        pc = stmt["pc"]
+        op = stmt["opcode"]
+        operands = stmt.get("operands") or []
+        writes = stmt.get("writes") or []
+        reads = stmt.get("reads") or []
+        gd = parse_guard(stmt["guard"], reg_ids)
+
+        if pc in pc_to_label:
+            flush_slice()
+            flush_path()
+            cur_label = pc_to_label[pc]
+            cur_path_label = cur_label
+        elif pc in branch_targets:
+            flush_slice()
+            flush_path()
+            cur_path_label = cur_label
+
+        if stmt["event"]:
+            kind = classify_site_kind(op, operands)
+            sidx = kind_counts[kind]
+            kind_counts[kind] += 1
+            sname = f"{kind}_{sidx}"
+            flush_slice()
+            flush_path(next_site=sname)
+            prev_site_name = sname
+
+            addr_regs = extract_addr_regs(operands, reg_ids)
+            val_reads = extract_non_addr_read_regs(operands, reads, addr_regs, reg_ids)
+            if addr_regs:
+                add_sem_reg(f"reg_{sname}_addr", addr_regs[0])
+                for ai, ar in enumerate(addr_regs):
+                    add_sem_reg(f"reg_{sname}_addr{ai}", ar)
+                # 1-hop def-use anchor for address computation (e.g. add.s64 %rd7, %rd4, %rd5)
+                defn = last_def.get(addr_regs[0])
+                if defn and len(defn.get("reads") or []) >= 2:
+                    dreads = [r for r in defn["reads"] if r in reg_ids]
+                    if len(dreads) >= 2:
+                        add_sem_reg(f"reg_{sname}_addr_lhs", dreads[0])
+                        add_sem_reg(f"reg_{sname}_addr_rhs", dreads[1])
+            if writes:
+                add_sem_reg(f"reg_{sname}_dst", writes[0])
+                for wi, wr in enumerate(writes):
+                    add_sem_reg(f"reg_{sname}_dst{wi}", wr)
+            if val_reads:
+                add_sem_reg(f"reg_{sname}_val", val_reads[0])
+                for vi, vr in enumerate(val_reads):
+                    add_sem_reg(f"reg_{sname}_src{vi}", vr)
+            if gd is not None:
+                add_sem_reg(f"reg_{sname}_guard", gd["raw"])
+
+            sites.append(
+                {
+                    "name": sname,
+                    "pc": pc,
+                    "kind": kind,
+                    "guard": gd,
+                    "opcode": op,
+                    "label": cur_label,
+                }
+            )
+        else:
+            if op.startswith("ld.param.") and writes:
+                add_sem_reg(f"reg_param_{param_count}", writes[0])
+                param_count += 1
+            for wr in writes:
+                last_def[wr] = stmt
+
+            is_branch = op.startswith(("bra", "brx"))
+            if gd is None and not is_branch:
+                if cur_slice_start is None:
+                    cur_slice_start = pc
+                cur_slice_len += 1
+            else:
+                flush_slice()
+            if not cur_path_pcs:
+                cur_path_label = cur_label
+            cur_path_pcs.append(pc)
+            cur_path_ops.append(op)
+            if is_branch:
+                flush_path(branch_target=stmt.get("target"))
+                prev_site_name = None
+    flush_slice()
+    flush_path()
+
+    opcodes = [s["opcode"] for s in flat]
+    local_total = sum(len(p["pcs"]) for p in local_paths)
+    return {
+        "ptx": str(ptx_path.relative_to(ROOT)) if ptx_path.is_relative_to(ROOT) else str(ptx_path),
+        "instructions": len(flat),
+        "local_instructions": local_total,
+        "registers": registers,
+        "semantic_registers": [
+            {"alias": alias, "id": rid} for alias, rid in semantic_regs.items()
+        ],
+        "sites": sites,
+        "local_paths": local_paths,
+        "local_slices": local_slices,
+        "static_absences": detect_static_absences(opcodes),
+        "unroll_families": detect_unroll_families(opcodes),
+    }
+
+
+def discover_decoded(ptx_path: Path) -> Path:
+    dec = ptx_path.parent / "Data" / "Decoded.lean"
+    if dec.exists():
+        return dec
+    spec = ptx_path.parent / "Spec.lean"
+    if spec.exists():
+        return spec
+    raise FileNotFoundError(f"Could not find Data/Decoded.lean or Spec.lean near {ptx_path}")
+
+
+def render_lean(report: dict, namespace: str) -> str:
+    """Render lightweight metadata-only certificate (no Kernel value imported)."""
+    lines = [
+        "-- SPDX-License-Identifier: Apache-2.0",
+        "-- Generated by Tools/ptx_cert/sym_cert.py; do not edit.",
+        "module",
+        "",
+        "public import Lemmas.V5.Cert.CodeCert",
+        "",
+        "@[expose] public section",
+        "",
+        f"namespace {namespace}",
+        "open PTX PTX.V5.Cert",
+        "",
+    ]
+    for sr in report["semantic_registers"]:
+        lines.append(f"abbrev {sr['alias']} : Nat := {sr['id']}")
+    if report["semantic_registers"]:
+        lines.append("")
+    for s in report["sites"]:
+        lines.append(f"abbrev pc_{s['name']} : Nat := {s['pc']}")
+    if report["sites"]:
+        lines.append("")
+    lines.append("def siteCert : List SiteEntry := [")
+    for i, s in enumerate(report["sites"]):
+        gd = (
+            "none"
+            if s["guard"] is None
+            else f"some ({s['guard']['reg']}, {str(s['guard']['neg']).lower()})"
+        )
+        comma = "," if i + 1 < len(report["sites"]) else ""
+        lines.append(f"  ⟨pc_{s['name']}, .{s['kind']}, {gd}⟩{comma} -- {s['opcode']}")
+    lines.append("]")
+    lines.append("")
+    site_pcs = ", ".join(f"pc_{s['name']}" for s in report["sites"])
+    lines.append(f"def sitePcs : List Nat := [{site_pcs}]")
+    lines.append("")
+    lines.append(f"end {namespace}")
+    return "\n".join(wrap_lines(lines)) + "\n"
+
+
+def render_kernel_cert(
+    report: dict,
+    instrs: list[str],
+    namespace: str,
+    kernel_spec: str,
+    kernel_val: str,
+) -> str:
+    """Render single-file O(N) certificate for small/single-role kernels (<= 500 instrs)."""
+    if len(instrs) != report["instructions"]:
+        raise ValueError(
+            f"Decoded instruction count ({len(instrs)}) != PTX count ({report['instructions']})"
+        )
+    lines = [
+        "-- SPDX-License-Identifier: Apache-2.0",
+        "-- Generated by Tools/ptx_cert/sym_cert.py (v5.2); do not edit.",
+        "module",
+        "",
+        f"public import {kernel_spec}",
+        "public import Lemmas.V5.Cert.CodeCert",
+        "public import Tactics.KernelRfl",
+        "",
+        "@[expose] public section",
+        "",
+        f"namespace {namespace}",
+        "open PTX PTX.V5.Cert",
+        "",
+        "/-! ## 1. Semantic Register Anchors (PTX Operand & Def-Use Derived) -/",
+        "",
+    ]
+    for sr in report["semantic_registers"]:
+        lines.append(f"abbrev {sr['alias']} : Nat := {sr['id']}")
+    lines += [
+        "",
+        "/-! ## 2. O(N) Event Sites, Exhaustiveness, and Static-Safety Certificate -/",
+        "",
+    ]
+    for s in report["sites"]:
+        lines.append(f"abbrev pc_{s['name']} : Nat := {s['pc']}")
+    lines.append("")
+    cert_entries = []
+    for s in report["sites"]:
+        gd = (
+            "none"
+            if s["guard"] is None
+            else f"some (reg_{s['name']}_guard, {str(s['guard']['neg']).lower()})"
+        )
+        cert_entries.append(f"⟨pc_{s['name']}, .{s['kind']}, {gd}⟩")
+    lines.append(f"def siteCert : List SiteEntry := [{', '.join(cert_entries)}]")
+    lines.append("")
+    lines.append(
+        f"theorem siteCert_ok : checkSitesLinear {kernel_val} siteCert = true := by"
+    )
+    lines.append("  decide +kernel")
+    lines.append("")
+    site_pcs = ", ".join(f"pc_{s['name']}" for s in report["sites"])
+    lines.append(f"def sitePcs : List Nat := [{site_pcs}]")
+    lines.append("")
+    lines.append(
+        f"theorem siteExhaustive_ok : checkSiteExhaustiveLinear {kernel_val} sitePcs = true := by"
+    )
+    lines.append("  decide +kernel")
+    lines.append("")
+    lines.append(
+        f"abbrev staticFlags : StaticFlags := scanStaticFlags {kernel_val}.code"
+    )
+    lines.append("")
+
+    lines += [
+        "/-! ## 3. O(N) Pre-Extracted Site Instructions & O(1) Lookups -/",
+        "",
+    ]
+    for s in report["sites"]:
+        lines.append(f"def instr_{s['name']} : Instr := {instrs[s['pc']]}")
+        lines.append("")
+    table_entries = ", ".join(f"(pc_{s['name']}, instr_{s['name']})" for s in report["sites"])
+    lines.append(f"def siteTable : List (Nat × Instr) := [{table_entries}]")
+    lines.append("")
+    lines.append(
+        f"theorem siteTable_ok : checkCodeTable {kernel_val} siteTable :="
+    )
+    lines.append(
+        "  checkCodeTable_of_extractAt (pcs := sitePcs) (by kernel_rfl)"
+    )
+    lines.append("")
+    for idx, s in enumerate(report["sites"]):
+        lines.append(
+            f"theorem code_{s['name']} : {kernel_val}.code[pc_{s['name']}]? = "
+            f"some instr_{s['name']} :="
+        )
+        lines.append(f"  codeTable_at siteTable_ok (i := {idx}) rfl")
+        lines.append("")
+
+    lines += [
+        "/-! ## 4. Label- & Site-Anchored O(N) Local Basic-Block Paths -/",
+        "",
+    ]
+    emitted_aliases: set[str] = set()
+    for p in report["local_paths"]:
+        aname = p["anchor"]
+        pcs_list = ", ".join(str(pc) for pc in p["pcs"])
+        path_entries = ", ".join(f"({pc}, {instrs[pc]})" for pc in p["pcs"])
+        lines.append(f"abbrev pc_path_{aname} : Nat := {p['startPc']}")
+        lines.append(f"def path_{aname} : List (Nat × Instr) := [{path_entries}]")
+        lines.append(
+            f"theorem path_{aname}_ok : checkCodeTable {kernel_val} path_{aname} :="
+        )
+        lines.append(
+            f"  checkCodeTable_of_extractAt (pcs := [{pcs_list}]) (by kernel_rfl)"
+        )
+        sem = p.get("semAlias")
+        if sem and sem != aname and sem not in emitted_aliases:
+            emitted_aliases.add(sem)
+            lines.append(f"abbrev pc_path_{sem} : Nat := pc_path_{aname}")
+            lines.append(f"abbrev path_{sem} : List (Nat × Instr) := path_{aname}")
+            lines.append(
+                f"abbrev path_{sem}_ok : checkCodeTable {kernel_val} path_{sem} := path_{aname}_ok"
+            )
+        lines.append("")
+
+    lines.append(f"end {namespace}")
+    return "\n".join(wrap_lines(lines)) + "\n"
+
+
+def render_sharded_cert(
+    report: dict,
+    instrs: list[str],
+    namespace: str,
+    kernel_spec: str,
+    kernel_val: str,
+    out_dir: Path,
+    chunk_size: int = 512,
+) -> list[Path]:
+    """Emit sharded `Partition.lean` + parallel `Shard<k>.lean` modules for large kernels.
+
+    `Partition.lean` splits `K.code` ONCE in O(N) (`K.code = chunks.flatten`) and runs one O(N)
+    `checkSiteExhaustiveLinear`. Each `Shard<k>.lean` checks only its contiguous chunk in
+    O(|chunk|) and compiles in full parallel.
+    """
+    n = len(instrs)
+    if n != report["instructions"]:
+        raise ValueError(f"Decoded count ({n}) != PTX count ({report['instructions']})")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+
+    ranges = [(lo, min(lo + chunk_size, n)) for lo in range(0, n, chunk_size)]
+    num_chunks = len(ranges)
+
+    # 1. Partition.lean
+    plines = [
+        "-- SPDX-License-Identifier: Apache-2.0",
+        "-- Generated by Tools/ptx_cert/sym_cert.py (v5.2 sharded); do not edit.",
+        "module",
+        "",
+        f"public import {kernel_spec}",
+        "public import Lemmas.V5.Cert.CodeCert",
+        "public import Tactics.KernelRfl",
+        "",
+        "@[expose] public section",
+        "",
+        f"namespace {namespace}",
+        "open PTX PTX.V5.Cert",
+        "",
+    ]
+    for ci, (lo, hi) in enumerate(ranges):
+        ch_entries = ", ".join(instrs[lo:hi])
+        plines.append(f"def chunk_{ci} : List Instr := [{ch_entries}]")
+        plines.append("")
+    ch_names = ", ".join(f"chunk_{ci}" for ci in range(num_chunks))
+    plines.append(f"def chunks : List (List Instr) := [{ch_names}]")
+    plines.append("")
+    plines.append(
+        f"theorem chunks_ok : {kernel_val}.code = chunks.flatten := by kernel_rfl"
+    )
+    plines.append("")
+    site_pcs = ", ".join(str(s["pc"]) for s in report["sites"])
+    plines.append(f"def sitePcs : List Nat := [{site_pcs}]")
+    plines.append("")
+    plines.append(
+        f"theorem siteExhaustive_ok : checkSiteExhaustiveLinear {kernel_val} sitePcs = true := by"
+    )
+    plines.append("  decide +kernel")
+    plines.append("")
+    plines.append(f"end {namespace}")
+    part_path = out_dir / "Partition.lean"
+    part_path.write_text("\n".join(wrap_lines(plines)) + "\n")
+    written.append(part_path)
+
+    # 2. Per-shard Shard<i>.lean
+    part_mod = f"{namespace.replace('PTX.', '')}.Partition"
+    for ci, (lo, hi) in enumerate(ranges):
+        sh_sites = [s for s in report["sites"] if lo <= s["pc"] < hi]
+        slines = [
+            "-- SPDX-License-Identifier: Apache-2.0",
+            "-- Generated by Tools/ptx_cert/sym_cert.py (v5.2 sharded); do not edit.",
+            "module",
+            "",
+            f"public import {part_mod}",
+            "public import Tactics.KernelRfl",
+            "",
+            "@[expose] public section",
+            "",
+            f"namespace {namespace}.Shard{ci}",
+            f"open PTX PTX.V5.Cert {namespace}",
+            "",
+            f"abbrev basePc : Nat := {lo}",
+            "",
+        ]
+        if sh_sites:
+            for s in sh_sites:
+                slines.append(f"abbrev pc_{s['name']} : Nat := {s['pc']}")
+            slines.append("")
+            cert_entries = []
+            for s in sh_sites:
+                gd = (
+                    "none"
+                    if s["guard"] is None
+                    else f"some ({s['guard']['reg']}, {str(s['guard']['neg']).lower()})"
+                )
+                cert_entries.append(f"⟨pc_{s['name']}, .{s['kind']}, {gd}⟩")
+            slines.append(f"def siteCert : List SiteEntry := [{', '.join(cert_entries)}]")
+            slines.append(
+                f"theorem siteCert_ok : checkSitesLinearGo {lo} chunk_{ci} siteCert = true := by"
+            )
+            slines.append("  decide +kernel")
+            slines.append("")
+            sh_pcs = ", ".join(f"pc_{s['name']}" for s in sh_sites)
+            sh_tbl = ", ".join(f"(pc_{s['name']}, {instrs[s['pc']]})" for s in sh_sites)
+            slines.append(f"def siteTable : List (Nat × Instr) := [{sh_tbl}]")
+            slines.append(
+                f"theorem siteTable_ok : checkCodeTable {kernel_val} siteTable :="
+            )
+            slines.append(
+                f"  checkCodeTable_of_chunk_extractAt chunks_ok (idx := {ci}) (lo := {lo})"
+            )
+            slines.append(
+                f"    rfl rfl (pcs := [{sh_pcs}]) (by kernel_rfl)"
+            )
+            slines.append("")
+        slines.append(f"end {namespace}.Shard{ci}")
+        sp = out_dir / f"Shard{ci}.lean"
+        sp.write_text("\n".join(wrap_lines(slines)) + "\n")
+        written.append(sp)
+    return written
+
+
+def main() -> int:
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("ptx", type=Path)
+    cli.add_argument("--json", type=Path)
+    cli.add_argument("--lean", type=Path)
+    cli.add_argument("--sharded-dir", type=Path, help="Emit Partition.lean + parallel Shard*.lean")
+    cli.add_argument("--chunk-size", type=int, default=512, help="Instructions per shard chunk")
+    cli.add_argument("--namespace", default="PTX.Cert")
+    cli.add_argument("--decoded", type=Path, help="Path to Data/Decoded.lean or Spec.lean")
+    cli.add_argument("--kernel-spec", help="Lean Spec/Decoded module to import")
+    cli.add_argument("--kernel-val", help="Lean Kernel value")
+    args = cli.parse_args()
+    ptx_resolved = args.ptx.resolve()
+    report = analyze_ptx(ptx_resolved)
+    print(
+        f"{report['ptx']}: {report['instructions']} instrs, "
+        f"{len(report['semantic_registers'])} semantic regs, "
+        f"{len(report['sites'])} sites, "
+        f"{len(report['local_paths'])} local paths "
+        f"({report['local_instructions']} local instrs, 100% coverage), "
+        f"{len(report['unroll_families'])} unroll families"
+    )
+    if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps(report, indent=2) + "\n")
+    if args.sharded_dir:
+        if not (args.kernel_spec and args.kernel_val):
+            raise SystemExit("--sharded-dir requires --kernel-spec and --kernel-val")
+        dec_path = args.decoded.resolve() if args.decoded else discover_decoded(ptx_resolved)
+        instrs = code_table.items(dec_path.read_text())
+        written = render_sharded_cert(
+            report,
+            instrs,
+            args.namespace,
+            args.kernel_spec,
+            args.kernel_val,
+            args.sharded_dir,
+            chunk_size=args.chunk_size,
+        )
+        print(f"Wrote {len(written)} sharded cert files to {args.sharded_dir}")
+    elif args.lean:
+        args.lean.parent.mkdir(parents=True, exist_ok=True)
+        if args.kernel_spec and args.kernel_val:
+            dec_path = args.decoded.resolve() if args.decoded else discover_decoded(ptx_resolved)
+            instrs = code_table.items(dec_path.read_text())
+            lean_txt = render_kernel_cert(
+                report, instrs, args.namespace, args.kernel_spec, args.kernel_val
+            )
+        else:
+            lean_txt = render_lean(report, args.namespace)
+        args.lean.write_text(lean_txt)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

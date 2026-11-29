@@ -1,10 +1,20 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.RmsNorm.Proof.Interface
 public import Kernels.RmsNorm.Proof.Progress.Lanes
-public import Lemmas.Execution.ExecutionGrowth
+import Kernels.RmsNorm.Proof.Protocol.Events
+import Kernels.RmsNorm.Proof.Protocol.Pos
+import Kernels.RmsNorm.Proof.Protocol.Sync
+import Kernels.RmsNorm.Proof.Accesses
+import Kernels.RmsNorm.Proof.NoStop
+import Kernels.RmsNorm.Proof.Arrivals
+import Kernels.RmsNorm.Proof.NoBarArrive
+import Lemmas.Protocol.CountNth
+import Lemmas.Execution.NoAsync
+import Lemmas.Execution.ExecutionGrowth
 
-@[expose] public section
+public section
 
 /-! # Every maximal execution is complete
 

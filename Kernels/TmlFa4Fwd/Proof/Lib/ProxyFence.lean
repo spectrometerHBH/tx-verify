@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.Flow.NotBulk
 public import Lemmas.Flow.NotProxyFence
 
-@[expose] public section
+public section
 
 /-! # Every proxy fence is of the CTA's shared bytes (`proxy_fence`) -/
 

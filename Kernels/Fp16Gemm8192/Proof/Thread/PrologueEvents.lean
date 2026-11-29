@@ -36,7 +36,6 @@ theorem good_after {L : Launch} {g : Nat} {w : Nat} (hw : w < 12) {t : TState}
     Good L g (.inl ⟨afterElect L g w, w⟩) t :=
   good_of_at (by unfold afterElect afterInits; split_ifs <;> simp) h ⟨hw⟩
 
-set_option maxHeartbeats 10000000 in
 /-- The shuffle: a warp index of the block is followed to the election (warp 0) or to the
 test for thread 0. -/
 theorem step_shfl {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}
@@ -91,7 +90,6 @@ theorem step_shfl {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u
       simp [next, hv]
   all_goals left; simp [next]
 
-set_option maxHeartbeats 10000000 in
 /-- The election in warp 0: the leader prefetches the three tensor maps; every lane then
 goes to the test for thread 0. -/
 theorem step_elect {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}

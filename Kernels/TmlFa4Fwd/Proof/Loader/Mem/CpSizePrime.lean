@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Flow.Code.Part013
 import Kernels.TmlFa4Fwd.Flow.Code.Part014
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpOk
 
-@[expose] public section
+public section
 
 /-! # The source sizes of the prime block's row copies (`cp_size_prime`) -/
 

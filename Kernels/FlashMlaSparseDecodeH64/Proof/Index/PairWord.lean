@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.PairCore
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LaunchReads
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 
-@[expose] public section
+public section
 
 /-! # The index warp's pair loads read the row's int32 words: the cores
 

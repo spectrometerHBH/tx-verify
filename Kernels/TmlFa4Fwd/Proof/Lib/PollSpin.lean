@@ -11,7 +11,7 @@ public import Lemmas.Flow.PollFacts
 public import Lemmas.Order.GuardSnoc
 public import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # Every poll of the kernel is a canonical spin
 

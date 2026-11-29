@@ -1,9 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Values
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Values
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Joint
 
-@[expose] public section
+public section
 
 /-! # A request happens before every observer of its notification
 

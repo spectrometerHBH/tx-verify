@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsOk
 public import Lemmas.Flow.PhaseTableItem
 import Kernels.InklingRelDecode.Flow.Code
 
-@[expose] public section
+public section
 
 /-! # The moves of the bias words as jumps of the table
 

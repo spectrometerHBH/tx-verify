@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.ShapeScanLoop2
 import Kernels.TmlFa4Fwd.Proof.Softmax.ShapeScanSecond
 import Kernels.TmlFa4Fwd.Proof.Softmax.ShapeSelect
 
-@[expose] public section
+public section
 
 /-! # Scheduler event shapes -/
 

@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Common.DataState
 public import Lemmas.Kernel.NoUbFirstStop
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof
 open PTX.Flow
 

@@ -10,10 +10,8 @@ public import Kernels.TmlFa4Fwd.Proof.Correction.Control.Ref
 import Kernels.TmlFa4Fwd.Proof.Common.ControlFrame
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.ControlRead
+import Kernels.TmlFa4Fwd.Proof.CorrWarp.Fits
 import Kernels.TmlFa4Fwd.Proof.Correction.Control.Shape
-import Kernels.TmlFa4Fwd.Proof.Correction.Control.RefNext
-import Kernels.TmlFa4Fwd.Proof.Correction.Control.NoStop
-import Kernels.TmlFa4Fwd.Proof.Correction.Control.Fits
 import Kernels.TmlFa4Fwd.Proof.Correction.Steps
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Position
 import Std.Tactic.BVDecide.Normalize.Prop
@@ -307,7 +305,22 @@ theorem role_step (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X
       subst h
       intro _
       refine ⟨Control.scheduler_ref (Control.ref_kept hRef hev hub' hn), ?_⟩
-      have := Control.fits_next (ctaR_eq hp hg) (Control.represents hRef hev hub' hn) hF hCE
+      have : CFits p L g d'.scheduler (n .shfl + Epilogue.sh e) (n .vote + Epilogue.vt e) := by
+        obtain ⟨a, ev, hev', _, hs, hsite, hv, _, _, hm⟩ := Control.represents hRef hev hub' hn
+        have h : CFits p L g a (n .shfl + Epilogue.sh e) (n .vote + Epilogue.vt e) := by
+          rcases hm with rfl | ⟨site, _, hsh, hvote⟩
+          · exact cfits_next (ctaR_eq hp hg) hF hCE hev' hs
+          · have e' : CExpect p L g d.scheduler (n .shfl) ev := by
+              obtain ⟨s, v, k⟩ := d
+              change Control.payloadSite s at site
+              rcases site with ⟨st, rfl | rfl | rfl | rfl⟩ | ⟨st, c, rfl⟩ | ⟨st, j, rfl⟩ <;>
+                exact fun h => by cases h
+            have hsh' : Epilogue.sh ev = Epilogue.sh e := by unfold Epilogue.sh; rw [hsh]
+            have hv' : Epilogue.vt ev = Epilogue.vt e := by unfold Epilogue.vt; rw [hvote]
+            rw [← hsh', ← hv']
+            exact cfits_next (ctaR_eq hp hg) hF e' hev' hs
+        cases d' with
+        | mk s v k => cases hsite; cases hv; exact h
       have h1 : Code.bump (Proof.cls L g) n e .shfl = n .shfl + Epilogue.sh e := rfl
       have h2 : Code.bump (Proof.cls L g) n e .vote = n .vote + Epilogue.vt e := rfl
       rw [h1, h2]

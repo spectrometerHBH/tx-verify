@@ -24,7 +24,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.MmaDealloc
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Ops
 import Lemmas.Flow.NthEv
 
-@[expose] public section
+public section
 
 /-! # The deallocation hand-off through barrier 2's second rendezvous
 
@@ -61,7 +61,6 @@ theorem w12_sync {h j pc : Nat} {cnt : Option Nat} {mode : BarMode}
   simp only [Prod.mk.injEq] at this
   exact this.2.2
 
-set_option maxHeartbeats 8000000 in
 /-- **The second barrier-2 arrival of a lane of warps 0 to 11 of a deallocating CTA, and
 its events before that arrival precede the deallocation.** -/
 theorem dealloc_ord1 {z j pc : Nat} {grp : CtaGroup} {dst : Option Loc} {da nn : Nat}
@@ -123,7 +122,6 @@ theorem dealloc_ord1 {z j pc : Nat} {grp : CtaGroup} {dst : Option Loc} {da nn :
     simp only
     omega
 
-set_option maxHeartbeats 8000000 in
 /-- **The deallocation hand-off.** -/
 theorem dealloc_handoff {z j pc : Nat} {grp : CtaGroup} {dst : Option Loc} {da nn : Nat}
     (hd : X.get (z, j) = some ⟨pc, .tc (.resource grp dst (.dealloc da nn))⟩) {h f pcf : Nat}

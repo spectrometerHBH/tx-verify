@@ -3,13 +3,14 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 public import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
-public import Kernels.InklingRelDecode.Proof.Lib.ResPcs
-public import Kernels.InklingRelDecode.Proof.Epilogue.Tmem
-public import Kernels.InklingRelDecode.Proof.Startup.Tmem
+public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
+public import Kernels.InklingRelDecode.Proof.Epilogue.Meta
+public import Kernels.InklingRelDecode.Proof.Startup.Shape
 import Kernels.InklingRelDecode.Flow.Code.Part044
 import Lemmas.Flow.NotBulk
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame PTX.Tmem.Pair
 

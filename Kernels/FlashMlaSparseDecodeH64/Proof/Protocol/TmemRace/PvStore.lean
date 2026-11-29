@@ -3,14 +3,14 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Order
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Score.LagQk
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Block
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Block
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Block
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Block
 public import Lemmas.Protocol.StagingHandoff
 public import Lemmas.Protocol.UnitHandoff
 public import Lemmas.Order.OrderWaits
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.Ring
 
-@[expose] public section
+public section
 
 /-! # The PV/rescale order (`PvStoreOrder`)
 

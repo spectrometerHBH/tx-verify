@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Init
 import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Obj
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Barrier 2: the 416 threads of the softmax, correction and MMA warps
 
@@ -52,7 +52,6 @@ theorem jr_soft {d : (frag p L g .softmax).D} {n : Cls → Nat}
   · unfold RefAll at hJ
     split_ifs at hJ <;> simp_all [Mma.Ref, Epilogue.Ref, LdWarp.Ref, CorrWarp.Ref]
 
-set_option maxHeartbeats 8000000 in
 /-- **Every barrier-2 event of the shape tables** passes 416 threads, from a lane of warps 0 to
 12. -/
 theorem bar2_ev (hp : Pre p L m) {σ : (thread p L g).D} {e : Event} {cnt : Option Nat}

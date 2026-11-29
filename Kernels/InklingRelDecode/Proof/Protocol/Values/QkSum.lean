@@ -7,8 +7,9 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Values.ResultReal
 import Kernels.InklingRelDecode.Proof.Protocol.Values.QkResults
 import Lemmas.Tcgen05.TcMmaZeroMask
 import Kernels.InklingRelDecode.Proof.Mma.Export.BlockCommits
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.Wrote
 
-@[expose] public section
+public section
 
 /-! # The real a QK step leaves is the sum of the steps of its block
 

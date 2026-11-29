@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.StoreCounts
 public import Lemmas.Flow.TensorStoreOrigin
 public import Lemmas.Flow.TensorStoreOk
 
-@[expose] public section
+public section
 
 /-! # The specification of a TMA store
 

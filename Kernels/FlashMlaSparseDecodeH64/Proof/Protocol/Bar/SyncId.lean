@@ -2,13 +2,15 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Group
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.BarGroup
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Ord
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Group
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.NoBarArrive
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.StaticChecks
 public import Lemmas.Protocol.NamedBarSources
 import Lemmas.Protocol.ClusterTrace
 
-@[expose] public section
+public section
 
 /-! # A named barrier orders its participants by their counts
 

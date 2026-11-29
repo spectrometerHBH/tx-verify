@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Ref
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax
 open PTX PTX.Flow Control
 

@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Trace
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantLane
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowHead
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowSub
@@ -13,11 +14,10 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Measure
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Measure
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Measure
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.RefCount
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Measure
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Time
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Measure
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefCount
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Measure
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Measure
 
 @[expose] public section
 

@@ -6,7 +6,7 @@ public import Core.Tc.TcMmaOperands
 public import Lemmas.Tcgen05.TcSharedAddress
 import Lemmas.Tensor.BoxWrite
 
-@[expose] public section
+public section
 
 /-! # The bytes of the MMA operands in shared memory
 

@@ -1,6 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.Tmem
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.POrder
+import Kernels.TmlFa4Fwd.Proof.Protocol.P.Reach
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Orders
 public import Lemmas.Order.WarpBarOrdinal
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.TmemRoute
@@ -10,11 +13,12 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.P.Handoff
 import Kernels.TmlFa4Fwd.Proof.Protocol.O.Hist
 import Kernels.TmlFa4Fwd.Proof.Protocol.P.Rounds
 import Kernels.TmlFa4Fwd.Proof.Protocol.S.Notify
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemWarp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The hand-offs the Tensor Memory orders need
 

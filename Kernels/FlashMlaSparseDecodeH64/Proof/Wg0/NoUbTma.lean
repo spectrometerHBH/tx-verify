@@ -11,7 +11,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Wg0
 import Lemmas.Flow.TensorIssueCopy
 import Lemmas.Flow.UbStop
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's output store fires no undefined behaviour
 

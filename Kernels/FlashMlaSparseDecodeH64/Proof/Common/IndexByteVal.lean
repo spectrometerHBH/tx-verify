@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StoreVal
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexByte
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.View
 
-@[expose] public section
+public section
 
 /-! # The validity byte a lane of the index warp stores
 

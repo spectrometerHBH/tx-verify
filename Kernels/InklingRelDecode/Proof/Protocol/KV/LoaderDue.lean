@@ -1,13 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.KV.PreElect
+public import Kernels.InklingRelDecode.Proof.Lib.Slots
+public import Kernels.InklingRelDecode.Proof.Protocol.KV.Due
+public import Lemmas.Order.ElectOrdinal
+import Kernels.InklingRelDecode.Proof.Protocol.KV.PreElect
 import Kernels.InklingRelDecode.Proof.Loader.Export.Producer
 import Kernels.InklingRelDecode.Proof.Mma.Export.Time
 import Kernels.InklingRelDecode.Proof.Protocol.Warp.Leader
-public import Kernels.InklingRelDecode.Proof.Lib.ProducerLag
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.KV
 open PTX PTX.Flow PTX.Sched PTX.MbarRing MbarRow
 

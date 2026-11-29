@@ -1,9 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Safety.ResourceTmem
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Safety.ResourceTmem
 
-@[expose] public section
+public section
 
 /-! # The `tcgen05` clauses of `AlignedMismatch`, from the interface
 

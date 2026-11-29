@@ -3,7 +3,7 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.AccessRef
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TraceHelpers
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Wg0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Mma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Dequant

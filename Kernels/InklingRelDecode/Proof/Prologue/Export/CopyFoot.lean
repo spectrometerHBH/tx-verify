@@ -4,18 +4,16 @@ module
 
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Spec
-import Kernels.InklingRelDecode.Proof.Common.FollowControl
-import Kernels.InklingRelDecode.Proof.Common.Where
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
+public import Kernels.InklingRelDecode.Proof.Iface.Regions
+public import Kernels.InklingRelDecode.Proof.Iface.Contracts
+public import Kernels.InklingRelDecode.Proof.Common.Follow
+public import Kernels.InklingRelDecode.Proof.Lib.RawArith
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Prologue
 import Kernels.InklingRelDecode.Proof.Prologue.CopyFoot
 import Kernels.InklingRelDecode.Proof.Prologue.ShapeCopy
 import Kernels.InklingRelDecode.Proof.Lib.ShuffleEvent
-import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
 import Kernels.InklingRelDecode.Proof.Prologue.History
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
-public import Kernels.InklingRelDecode.Proof.Iface.Regions
-public import Kernels.InklingRelDecode.Proof.Iface.PreloadBox
-public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Lib.RawArith
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Export
 open PTX PTX.Flow PTX.Proof
@@ -37,20 +35,14 @@ private theorem preload_core {Q L m X g k pc addr sp} (hp : Pre Q L m)
     ∃ b : Fin 3, sp.mbar=Iface.kvReadyLoc L (g/L.block) b ∧
       ∀ {x y z l}, TensorCopy.writeLoc sp x y z=some l →
         l.cta=g/L.block ∧ Iface.InSlot L b.val l.addr := by
-  have hg := Frame.lt_of_get hX he
-  obtain ⟨s,hs,_⟩ := Frame.good_stateU (J := fun _ _ => True) (fun g hg => thread_sound hp hg)
-    hX he (by simp) ⟨control_tracked hp hX g k hg,fun _ _ => trivial⟩
-  have pos := Frame.event_pcU (fun g hg => thread_sound hp hg) hX he hs (by simp)
-  change pc=_ at pos
   have region : 27<pc ∧ pc<574 := by
     simp only [List.mem_cons,List.not_mem_nil,or_false] at site
     omega
-  obtain ⟨w,d,n,rfl⟩ := (pos ▸ state_role s).prologue region.1 region.2
+  obtain ⟨w, d, hs, pos⟩ := Common.RoleView.atPrologue_of_pc hp hX he (by simp) region.1 region.2
   change pc=d.site.pc at pos
   change pc ∈ sites at site
   obtain ⟨b,j,kind⟩ := issue_site d.site (pos ▸ site)
-  obtain ⟨_,_,_,hat,_,fetch,step⟩ := Frame.fired_siteU (fun g hg => thread_sound hp hg) hX he hs
-    (by simp)
+  obtain ⟨-, _, _, _, hat, fetch, step⟩ := Common.RoleView.atPrologue_fired hp hX hs he (by simp)
   obtain ⟨_,_,kd,bar,_⟩ := copy_shape hp hat b j kind fetch step rfl
   obtain ⟨-,rfl⟩ := Kind.tensorIssue.inj kd
   obtain ⟨desc,foot,slot,_⟩ := preload_footprint hp hat b j kind fetch step rfl
@@ -96,22 +88,17 @@ public theorem preload_fresh {Q L m X g k pc addr sp} (hp : Pre Q L m)
     (he : X.get (g,k)=some ⟨pc,.tensorIssue addr sp⟩) (site : pc ∈ Iface.preloadSites) :
     ((X.tr g).take k).countP (fun e => e.pc==pc)=0 := by
   have hg := Frame.lt_of_get hX he
-  obtain ⟨s,hs,_⟩ := Frame.good_stateU (J := fun _ _ => True) (fun g hg => thread_sound hp hg)
-    hX he (by simp) ⟨control_tracked hp hX g k hg,fun _ _ => trivial⟩
-  have pos := Frame.event_pcU (fun g hg => thread_sound hp hg) hX he hs (by simp)
-  change pc=_ at pos
   have region : 27<pc ∧ pc<574 := by
     simp only [Iface.preloadSites,List.mem_cons,List.not_mem_nil,or_false] at site
     omega
-  obtain ⟨w,d,n,rfl⟩ := (pos ▸ state_role s).prologue region.1 region.2
+  obtain ⟨w, d, hs, pos⟩ := Common.RoleView.atPrologue_of_pc hp hX he (by simp) region.1 region.2
   change pc=d.site.pc at pos
   change pc ∈ sites at site
   obtain ⟨b,j,kind⟩ := issue_site d.site (pos ▸ site)
-  obtain ⟨-,hist⟩ := (reached_table hf hg (Frame.noUbBefore_of_get hX he) hs).2
+  obtain ⟨-, hist⟩ :=
+    Common.RoleView.atPrologue_history hp hX hf hg (Frame.noUbBefore_of_get hX he) hs
   have bounds : ∀ b j, 130≤ptcPc b j ∧ ptcPc b j≤315 := by decide +kernel
   have fresh := hist.visits.fresh (ptcPc b j) (bounds b j).1 (bounds b j).2 (by rw [kind]; rfl)
-  have count : n (.atPc pc)=((X.tr g).take k).countP (fun e => e.pc==pc) := fcount hs _
-  rw [←count]
   have : pc=ptcPc b j := by rw [pos,kind]; rfl
   subst this
   exact fresh

@@ -2,7 +2,7 @@
 module
 
 public import Kernels.RmsNorm.Proof.Protocol.Pos
-public import Lemmas.Step.WarpShfl
+import Lemmas.Step.WarpShfl
 
 @[expose] public section
 

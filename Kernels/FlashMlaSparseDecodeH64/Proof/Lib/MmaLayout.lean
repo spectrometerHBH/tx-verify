@@ -9,7 +9,7 @@ public import Lemmas.Tcgen05.TcMmaSingleLayout
 public import Lemmas.Tcgen05.TcMmaSource
 public import Lemmas.Tcgen05.TcMmaOperands
 
-@[expose] public section
+public section
 
 /-! # The MMAs' groups and layouts, from the code
 

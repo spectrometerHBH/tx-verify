@@ -16,7 +16,7 @@ import Kernels.TmlFa4Fwd.Flow.Code.Part141
 import Kernels.TmlFa4Fwd.Proof.Correction.SafeSt
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The bytes of the final stores of stage 0 (`fst_val0`) -/
 
@@ -29,7 +29,6 @@ set_option maxRecDepth 100000
 
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
-set_option maxHeartbeats 4000000 in
 private theorem fst_0_0 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {hh : Fin 2} (h : (code p L g).AtD ⟨.fst 0 0 hh, v, k⟩ t)
     (hc : kernel.code[(Site.fst 0 0 hh).pc]? = some ins)
@@ -45,7 +44,6 @@ private theorem fst_0_0 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Even
     fin_cases k <;>
       exact store32_val rfl rfl rfl rfl rfl rfl (by rw [hsub]; rfl) (hreg _ (by lit_mem)) rfl hf hk
 
-set_option maxHeartbeats 4000000 in
 private theorem fst_0_1 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {hh : Fin 2} (h : (code p L g).AtD ⟨.fst 0 1 hh, v, k⟩ t)
     (hc : kernel.code[(Site.fst 0 1 hh).pc]? = some ins)
@@ -61,7 +59,6 @@ private theorem fst_0_1 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Even
     fin_cases k <;>
       exact store32_val rfl rfl rfl rfl rfl rfl (by rw [hsub]; rfl) (hreg _ (by lit_mem)) rfl hf hk
 
-set_option maxHeartbeats 4000000 in
 private theorem fst_0_2 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {hh : Fin 2} (h : (code p L g).AtD ⟨.fst 0 2 hh, v, k⟩ t)
     (hc : kernel.code[(Site.fst 0 2 hh).pc]? = some ins)
@@ -77,7 +74,6 @@ private theorem fst_0_2 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Even
     fin_cases k <;>
       exact store32_val rfl rfl rfl rfl rfl rfl (by rw [hsub]; rfl) (hreg _ (by lit_mem)) rfl hf hk
 
-set_option maxHeartbeats 4000000 in
 private theorem fst_0_3 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {hh : Fin 2} (h : (code p L g).AtD ⟨.fst 0 3 hh, v, k⟩ t)
     (hc : kernel.code[(Site.fst 0 3 hh).pc]? = some ins)
@@ -93,7 +89,6 @@ private theorem fst_0_3 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Even
     fin_cases k <;>
       exact store32_val rfl rfl rfl rfl rfl rfl (by rw [hsub]; rfl) (hreg _ (by lit_mem)) rfl hf hk
 
-set_option maxHeartbeats 4000000 in
 private theorem fst_0_4 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {hh : Fin 2} (h : (code p L g).AtD ⟨.fst 0 4 hh, v, k⟩ t)
     (hc : kernel.code[(Site.fst 0 4 hh).pc]? = some ins)
@@ -109,7 +104,6 @@ private theorem fst_0_4 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Even
     fin_cases k <;>
       exact store32_val rfl rfl rfl rfl rfl rfl (by rw [hsub]; rfl) (hreg _ (by lit_mem)) rfl hf hk
 
-set_option maxHeartbeats 4000000 in
 private theorem fst_0_5 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {hh : Fin 2} (h : (code p L g).AtD ⟨.fst 0 5 hh, v, k⟩ t)
     (hc : kernel.code[(Site.fst 0 5 hh).pc]? = some ins)
@@ -125,7 +119,6 @@ private theorem fst_0_5 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Even
     fin_cases k <;>
       exact store32_val rfl rfl rfl rfl rfl rfl (by rw [hsub]; rfl) (hreg _ (by lit_mem)) rfl hf hk
 
-set_option maxHeartbeats 4000000 in
 private theorem fst_0_6 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {hh : Fin 2} (h : (code p L g).AtD ⟨.fst 0 6 hh, v, k⟩ t)
     (hc : kernel.code[(Site.fst 0 6 hh).pc]? = some ins)
@@ -141,7 +134,6 @@ private theorem fst_0_6 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Even
     fin_cases k <;>
       exact store32_val rfl rfl rfl rfl rfl rfl (by rw [hsub]; rfl) (hreg _ (by lit_mem)) rfl hf hk
 
-set_option maxHeartbeats 4000000 in
 private theorem fst_0_7 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {hh : Fin 2} (h : (code p L g).AtD ⟨.fst 0 7 hh, v, k⟩ t)
     (hc : kernel.code[(Site.fst 0 7 hh).pc]? = some ins)
@@ -157,7 +149,6 @@ private theorem fst_0_7 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Even
     fin_cases k <;>
       exact store32_val rfl rfl rfl rfl rfl rfl (by rw [hsub]; rfl) (hreg _ (by lit_mem)) rfl hf hk
 
-set_option maxHeartbeats 4000000 in
 private theorem fst_0_8 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {hh : Fin 2} (h : (code p L g).AtD ⟨.fst 0 8 hh, v, k⟩ t)
     (hc : kernel.code[(Site.fst 0 8 hh).pc]? = some ins)
@@ -173,7 +164,6 @@ private theorem fst_0_8 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Even
     fin_cases k <;>
       exact store32_val rfl rfl rfl rfl rfl rfl (by rw [hsub]; rfl) (hreg _ (by lit_mem)) rfl hf hk
 
-set_option maxHeartbeats 4000000 in
 private theorem fst_0_9 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {hh : Fin 2} (h : (code p L g).AtD ⟨.fst 0 9 hh, v, k⟩ t)
     (hc : kernel.code[(Site.fst 0 9 hh).pc]? = some ins)
@@ -189,7 +179,6 @@ private theorem fst_0_9 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Even
     fin_cases k <;>
       exact store32_val rfl rfl rfl rfl rfl rfl (by rw [hsub]; rfl) (hreg _ (by lit_mem)) rfl hf hk
 
-set_option maxHeartbeats 4000000 in
 private theorem fst_0_10 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {hh : Fin 2} (h : (code p L g).AtD ⟨.fst 0 10 hh, v, k⟩ t)
     (hc : kernel.code[(Site.fst 0 10 hh).pc]? = some ins)
@@ -205,7 +194,6 @@ private theorem fst_0_10 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Eve
     fin_cases k <;>
       exact store32_val rfl rfl rfl rfl rfl rfl (by rw [hsub]; rfl) (hreg _ (by lit_mem)) rfl hf hk
 
-set_option maxHeartbeats 4000000 in
 private theorem fst_0_11 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {hh : Fin 2} (h : (code p L g).AtD ⟨.fst 0 11 hh, v, k⟩ t)
     (hc : kernel.code[(Site.fst 0 11 hh).pc]? = some ins)
@@ -221,7 +209,6 @@ private theorem fst_0_11 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Eve
     fin_cases k <;>
       exact store32_val rfl rfl rfl rfl rfl rfl (by rw [hsub]; rfl) (hreg _ (by lit_mem)) rfl hf hk
 
-set_option maxHeartbeats 4000000 in
 private theorem fst_0_12 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {hh : Fin 2} (h : (code p L g).AtD ⟨.fst 0 12 hh, v, k⟩ t)
     (hc : kernel.code[(Site.fst 0 12 hh).pc]? = some ins)
@@ -237,7 +224,6 @@ private theorem fst_0_12 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Eve
     fin_cases k <;>
       exact store32_val rfl rfl rfl rfl rfl rfl (by rw [hsub]; rfl) (hreg _ (by lit_mem)) rfl hf hk
 
-set_option maxHeartbeats 4000000 in
 private theorem fst_0_13 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {hh : Fin 2} (h : (code p L g).AtD ⟨.fst 0 13 hh, v, k⟩ t)
     (hc : kernel.code[(Site.fst 0 13 hh).pc]? = some ins)
@@ -253,7 +239,6 @@ private theorem fst_0_13 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Eve
     fin_cases k <;>
       exact store32_val rfl rfl rfl rfl rfl rfl (by rw [hsub]; rfl) (hreg _ (by lit_mem)) rfl hf hk
 
-set_option maxHeartbeats 4000000 in
 private theorem fst_0_14 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {hh : Fin 2} (h : (code p L g).AtD ⟨.fst 0 14 hh, v, k⟩ t)
     (hc : kernel.code[(Site.fst 0 14 hh).pc]? = some ins)
@@ -269,7 +254,6 @@ private theorem fst_0_14 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Eve
     fin_cases k <;>
       exact store32_val rfl rfl rfl rfl rfl rfl (by rw [hsub]; rfl) (hreg _ (by lit_mem)) rfl hf hk
 
-set_option maxHeartbeats 4000000 in
 private theorem fst_0_15 {v : V} {k : Fin 4} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {hh : Fin 2} (h : (code p L g).AtD ⟨.fst 0 15 hh, v, k⟩ t)
     (hc : kernel.code[(Site.fst 0 15 hh).pc]? = some ins)

@@ -7,7 +7,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Output
 public import Kernels.FlashAttn4Fwd.Proof.Thread.StoreShape
 public import Lemmas.Flow.EventCont
 
-@[expose] public section
+public section
 
 /-! # The store warp's polls and arrivals
 

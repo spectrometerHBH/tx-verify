@@ -2,6 +2,7 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Bias.Obj
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Credit.Handoff
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Full
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InitOne

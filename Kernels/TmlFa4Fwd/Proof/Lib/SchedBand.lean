@@ -66,7 +66,6 @@ theorem pass2_of {n0 v0 : Nat} (hP : Epilogue.PassStart p L g true n0 v0) :
   obtain ⟨R, bal, h, rfl, rfl⟩ := hP
   exact ⟨R, bal, h, rfl, rfl⟩
 
-set_option maxHeartbeats 2000000 in
 /-- **Where an output-warp state stands in its pass**: a first-pass state is before the CTA's
 choice (strictly, unless it holds the choice), and its ballot is the warp's first; a second-pass
 state is after the choice. A first-pass return contradicts a choice. -/

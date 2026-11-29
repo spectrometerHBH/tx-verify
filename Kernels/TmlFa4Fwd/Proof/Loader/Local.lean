@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Ref
 public import Kernels.TmlFa4Fwd.Proof.Loader.Shape
 import Kernels.TmlFa4Fwd.Proof.Loader.RefBase
 
-@[expose] public section
+public section
 
 /-! # The loader's local loads and the stores they read back
 

@@ -1,9 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.BlockPhase
+public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Select
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.BlockPhase
+import Lemmas.Protocol.MbarUnitTx
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Joint
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Values
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Observes
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Ring
 
-@[expose] public section
+public section
 
 /-! # The ledger of a blocked response barrier
 

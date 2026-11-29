@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.AlphaNum
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.Constants
 public import Kernels.InklingRelDecode.Proof.Lib.RoundWords
 
-@[expose] public section
+public section
 
 /-! # The maxima of the rounds are numbers or `-inf`
 

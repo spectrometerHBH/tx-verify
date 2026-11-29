@@ -4,8 +4,9 @@ module
 public import Kernels.InklingRelDecode.Proof.Common.WorkerRefGlue
 public import Kernels.InklingRelDecode.Proof.Common.ReferenceInduction
 import Lemmas.Flow.GlueStep
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Frame PTX.Flow
 

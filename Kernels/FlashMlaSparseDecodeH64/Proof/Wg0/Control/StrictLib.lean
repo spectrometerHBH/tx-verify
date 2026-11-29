@@ -6,7 +6,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CtlSteps
 import Lemmas.Flow.CtlStepsU
 import Lemmas.Flow.Step.TcSteps
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's strict steps: kinds
 

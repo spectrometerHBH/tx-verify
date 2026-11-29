@@ -2,7 +2,7 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLoaderRing
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Loader
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 
 @[expose] public section
 

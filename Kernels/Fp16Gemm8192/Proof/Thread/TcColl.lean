@@ -1,16 +1,27 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerAcc
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerExit
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.Base
+public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerTc
 public import Kernels.Fp16Gemm8192.Proof.Thread.TcCollDefs
-public import Kernels.Fp16Gemm8192.Proof.Thread.TmemAt
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerTcFact
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerBars
-public import Kernels.Fp16Gemm8192.Proof.Thread.AccExit
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoadWords
-public import Kernels.Fp16Gemm8192.Proof.Thread.UbCons
+import Kernels.Fp16Gemm8192.Proof.Thread.TmemAt
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerTcFact
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerBars
+import Kernels.Fp16Gemm8192.Proof.Thread.AccExit
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoadWords
+import Kernels.Fp16Gemm8192.Proof.Thread.UbCons
 public import Lemmas.Flow.TcLdTmpl
+import Kernels.Fp16Gemm8192.Proof.Thread.RoleWarp
+import Kernels.Fp16Gemm8192.Proof.Thread.UbLoader
+import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerLoad.Wait
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutFacts
+import Kernels.Fp16Gemm8192.Proof.Thread.ExitSite
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerClc
 
-@[expose] public section
+public section
 
 /-! # A consumer warp's warp-collective `tcgen05` events, at each event
 
@@ -68,7 +79,6 @@ theorem cons_counts (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   exact ⟨j, rr, ⟨pc, p, acq, sc, pcr, src, bs, h1, h2, ⟨h3, h4⟩, h5⟩,
     hlast j rr ⟨pc, p, acq, sc, pcr, src, bs, h1, h2, ⟨h3, h4⟩, h5⟩ h6, h6⟩
 
-set_option maxHeartbeats 8000000 in
 /-- The address register of load `j` holds the warp group's accumulator column of chunk `j`. -/
 theorem Consumer.ld_addr_reg {c : Consumer.D} {t : TState} {j : Fin 16}
     (hat : (code L g).AtD (.inr (.cons c)) t) (hs : c.site = .load j) :
@@ -95,7 +105,6 @@ theorem state_at (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (h
   | none => exact absurd hσ (tracked hpre hX g k hg)
   | some d => exact ⟨d, hσ⟩
 
-set_option maxHeartbeats 8000000 in
 /-- **A collective event is at a position of its warp's sequence** that its count before it, with
 the thread's response polls, determines. -/
 theorem tc_coll_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
@@ -235,7 +244,6 @@ theorem tc_coll_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
         · refine ⟨fun h => absurd h (by omega), fun _ => hw0, fun h => absurd h (by omega),
             fun _ => ⟨by omega, hread hdoom⟩, fun _ => hlast⟩
 
-set_option maxHeartbeats 4000000 in
 /-- **A consumer exits after all of its collective events**: every tile's, and warp 0's three
 operations, its latest response read claiming no CTA. -/
 theorem tc_exit_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)

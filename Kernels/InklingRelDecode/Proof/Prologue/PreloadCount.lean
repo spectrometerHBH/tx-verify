@@ -4,10 +4,10 @@ module
 public import Kernels.InklingRelDecode.Proof.Lib.Rounds
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Control.Values
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Lib.Geometry
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open PTX PTX.Flow PTX.Proof Arith32 Control
 

@@ -2,11 +2,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.Flow.PollRounds
-import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
 import Kernels.InklingRelDecode.Proof.Loader.CopyShape
-import Kernels.InklingRelDecode.Proof.Lib.IterRange
+import Kernels.InklingRelDecode.Proof.Lib.Rounds
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader.Export
 open PTX PTX.Flow PTX.Proof
@@ -41,14 +41,14 @@ public theorem packet_credit (hp : Pre Q L m) (hX : Consistent L kernel Assumpti
     rcases hkind with ⟨_,_,_,_,_,he⟩ | ⟨_,_,he⟩ <;> simp [he]
   have hb : ∀ r ∈ [2378,2389,2391,2394,2396,2404,2406,2410,2412], 2344 < r ∧ r < 2422 := by
     decide
-  obtain ⟨w,x,⟨s,i,n,a,b⟩,t,ins,o,hat,hp',hc,fire,hr,hcount,_⟩ :=
-    loader_event hp hX hf hw he hnu (hb _ hpc).1 (hb _ hpc).2
+  obtain ⟨w,rest,⟨s,i,n,a,b⟩,t,ins,o,hat,hp',hc,fire,hr,hcount,-,h1949⟩ :=
+    Common.RoleView.loader_event_view hp hX hf hw he hnu (hb _ hpc).1 (hb _ hpc).2
   change e.pc = s.pc at hp'
   have hpack := packet_pc s (hp' ▸ hpc)
   have hin : s.inLoop := by rcases hpack with rfl | ⟨p,u,rfl⟩ <;> rfl
   obtain ⟨j,hlo,hhi,rfl,_⟩ := ref_loop hr hin
   have hn := Lib.iter_range hp (Frame.lt_of_get hX he)
-  change iterCount Q L (g / L.block) < 2^31 at hn
+  change Lib.blocksOf Q L (g / L.block) < 2^31 at hn
   have hj : (bits (b32 j)).toNat = j := by
     rw [bits_b32 (by omega), BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
   have hround : pollRound 2374 ((X.tr g).take k) =
@@ -72,7 +72,7 @@ public theorem packet_credit (hp : Pre Q L m) (hX : Consistent L kernel Assumpti
       have hz : arrivesOn l e = false := arrivesOn_of_arriveOp (by rfl) fire
       simp [arrivesOn, sourceArrive, h] at hz
     · obtain ⟨rfl, hobj, hbytes⟩ :=
-        copy_slot hp (by rw [hj]; omega) (by rfl) hat hc fire h
+        copy_slot hp (by rw [hj]; omega) h1949 hat hc fire h
       exact .inr ⟨sp,h,by simpa only [Iface.kvReadyLoc, Iface.kvReady, hj] using hobj,hbytes⟩
 
 end PTX.Kernels.InklingRelDecode.Proof.Loader.Export

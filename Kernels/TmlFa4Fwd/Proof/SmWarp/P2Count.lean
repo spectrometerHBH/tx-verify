@@ -220,7 +220,6 @@ private theorem step_soft {d d' : Softmax.D} {nn : Cls → Nat} {n : Nat}
             cases d.site <;> simp [midOk]
           simp [h1, h2, hm', hI]
 
-set_option maxHeartbeats 1000000 in
 /-- **A softmax lane's second P arrivals and lost elections** at every state. -/
 theorem p2_count (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) (hg : g < L.threads) :
@@ -324,7 +323,6 @@ def WonInv (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Nat → Pr
   | (.inr ⟨.softmax, d⟩, nn), n => nn .ub = 0 → d.site.isParr2 = true → 1 ≤ n
   | _, _ => True
 
-set_option maxHeartbeats 1000000 in
 /-- **A lane at its second arrival has won an election.** -/
 theorem won_count (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) (hg : g < L.threads) :

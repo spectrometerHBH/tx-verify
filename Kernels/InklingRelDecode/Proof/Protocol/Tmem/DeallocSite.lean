@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Lib.ExitPC
+public import Kernels.InklingRelDecode.Proof.Lib.BarSync
 public import Lemmas.Flow.Regs
 public import Kernels.InklingRelDecode.Proof.Common.Export.FinalSync
 import Kernels.InklingRelDecode.Proof.Common.Export.TcCount

@@ -2,6 +2,9 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Links
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P1
+import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.CarryLoad.Lib
 public import Kernels.FlashKdaFwd.Proof.Protocol.UnionClass
 
 @[expose] public section
@@ -428,12 +431,12 @@ theorem bar0_exit {k : Nat} {s : D} (ho : Out P X g k s) :
 
 variable {L : Launch} {g : Nat}
 
-theorem tail_1436_pc (d : D) : 1402 < (tail_1436 L g d).site.pc := by
+private theorem tail_1436_pc (d : D) : 1402 < (tail_1436 L g d).site.pc := by
   unfold tail_1436
   dsimp only
   decide
 
-theorem tail_1412_pc (d : D) : 1402 < (tail_1412 L g d).site.pc := by
+private theorem tail_1412_pc (d : D) : 1402 < (tail_1412 L g d).site.pc := by
   unfold tail_1412
   dsimp only
   split
@@ -441,22 +444,18 @@ theorem tail_1412_pc (d : D) : 1402 < (tail_1412 L g d).site.pc := by
     decide
   · exact tail_1436_pc _
 
-theorem tail_2117_pc (d : D) : 1402 < (tail_2117 L g d).site.pc := by
+private theorem tail_2117_pc (d : D) : 1402 < (tail_2117 L g d).site.pc := by
   unfold tail_2117
   dsimp only
   split <;> (dsimp only; decide)
 
-theorem tail_2949_pc (d : D) : 1402 < (tail_2949 L g d).site.pc := by
+private theorem tail_2949_pc (d : D) : 1402 < (tail_2949 L g d).site.pc := by
   unfold tail_2949
   dsimp only
   repeat' split
   all_goals (dsimp only; decide +kernel)
 
-/-- **The transition of the barrier at 1402 leads to a later instruction**, whatever the
-registers: every branch of the local code after it ends at a site of the tile loops or of the
-epilogue (the first poll of the role's loop, the `bar.sync 0` at 3113, or a breakpoint behind
-a condition that the tile loops' phases exclude). -/
-theorem after_bar_5_pc (d : D) : 1402 < (after_bar_5 L g d).site.pc := by
+private theorem after_bar_5_pc (d : D) : 1402 < (after_bar_5 L g d).site.pc := by
   unfold after_bar_5
   dsimp only
   split
@@ -488,10 +487,12 @@ theorem barStep_exit {k : Nat} {s s' : D} (he : X.get (g, k) = some e)
     s.site.sub = 0 ∧ s.site.pc < s'.site.pc := by
   rw [Frame.stateAt_succ he, hσ] at hσ'
   have hn : Thread.next L g s e = some (some s') := hσ'
-  rw [exit_next ho e] at hn
+  obtain ⟨site, w, p, x⟩ := s
+  obtain rfl : site = .bar 5 := ho.site
+  rw [next_bar_5] at hn
   obtain rfl := Option.some.inj (Option.some.inj hn)
   obtain ⟨h1, h2⟩ := pc_exit ho
-  exact ⟨h2, by rw [h1]; exact after_bar_5_pc s⟩
+  exact ⟨h2, by rw [h1]; exact after_bar_5_pc _⟩
 
 /-- **The events left in the phase, as a function of the state**: the distance of the state's
 instruction from the instruction after the barrier at 1402. It is at most 638 at a carry load,

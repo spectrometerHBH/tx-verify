@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaSteps.Ring
 
-@[expose] public section
+public section
 
 /-! The end of an item (after commit 11): the next item's first KV use and parities, the item
 counter, then the next item's Q poll or the end. -/
@@ -12,8 +12,6 @@ namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
 theorem seg_c11a (hpre : Pre P L mem0) (hg : g < L.threads) (i tr : Nat) (base : Value)

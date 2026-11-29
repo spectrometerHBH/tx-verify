@@ -2,6 +2,7 @@
 -- domain: valid-rows
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
@@ -9,9 +10,9 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Regions
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Wg0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.EpiValue
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.EpiPe
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MiscB
 
-@[expose] public section
+public section
 
 /-! # The epilogue's stores with the peer's row sum read off the trace
 

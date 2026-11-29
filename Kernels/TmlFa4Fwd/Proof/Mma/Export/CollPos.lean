@@ -3,7 +3,8 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Coll
 public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Count
-public import Kernels.TmlFa4Fwd.Proof.Progress.Order
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Progress.Order
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Position
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Select
 import Kernels.TmlFa4Fwd.Proof.Lib.RoundsBound
@@ -205,7 +206,6 @@ theorem early_lt (hp : Pre p L m) (hg : g < L.threads) {q r R : Nat} (h : PlaceO
   unfold Progress.Mm.pipeT endBase
   omega
 
-set_option maxHeartbeats 4000000 in
 /-- **The number of collectives gives the collective**, and the lag of a lane not at it. -/
 theorem MCls.order {N N' t t' : Nat} {x : CollTag} {o : Option CollTag} (hp : Pre p L m)
     (hh : h < L.threads) (hc : h / L.block = g / L.block)

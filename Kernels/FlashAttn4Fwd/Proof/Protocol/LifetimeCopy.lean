@@ -1,13 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Protocol.LifetimeReach
+public import Kernels.FlashAttn4Fwd.Proof.Interface.Exit
+public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemAllocHandshake
+public import Lemmas.Kernel.ExitChain
+import Kernels.FlashAttn4Fwd.Proof.Protocol.LifetimeReach
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlot
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Async
 public import Lemmas.Protocol.PairTmaRing.Order
 public import Lemmas.Protocol.UnitHandoff
 
-@[expose] public section
+public section
 
 /-! # A tensor load finishes before the CTAs it uses exit
 

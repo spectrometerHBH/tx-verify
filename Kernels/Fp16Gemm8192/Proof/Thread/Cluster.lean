@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Support.Geometry
+import Kernels.Fp16Gemm8192.Proof.Support.Geometry
 public import Kernels.Fp16Gemm8192.Spec
 
-@[expose] public section
+public section
 
 /-! # The launch's cluster layout as the threads see it
 

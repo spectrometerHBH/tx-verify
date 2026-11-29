@@ -12,7 +12,7 @@ import Kernels.InklingRelDecode.Proof.Common.TcCount
 import Lemmas.Data.CountRank
 import all Kernels.InklingRelDecode.Proof.Common.Follow
 
-@[expose] public section
+public section
 
 /-! # The probability stores before a rendezvous of a softmax lane, by round
 

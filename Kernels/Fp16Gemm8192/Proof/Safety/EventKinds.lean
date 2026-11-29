@@ -2,8 +2,10 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Interface
+import Lemmas.V5.Cert.StaticSafe
+import Lemmas.V5.Cert.StaticTc
 
-@[expose] public section
+public section
 
 /-! # Event kinds the kernel never issues
 
@@ -42,16 +44,10 @@ theorem event_tmpl (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X)
       fun grp b o nc hop => absurd ⟨grp, b, o, nc, hop⟩ ha))
 
 /-- The kernel issues no atomic read-modify-write. -/
-theorem no_rmw (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X) {e : EvId} {pc : Nat}
+theorem no_rmw (hX : Consistent L kernel Prod mem0 X) (_ht : ThreadFacts L X) {e : EvId} {pc : Nat}
     {a : Acc} {o : List (Option Byte)} {n : Option (List Byte)} :
-    X.get e ≠ some ⟨pc, .rmw a o n⟩ := by
-  intro he
-  obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he (by simp)
-  obtain ⟨pc', m, o', hf, h⟩ := event_tmpl hX ht he hσ
-  cases m <;> simp only [Fires, Event.mk.injEq, reduceCtorEq, and_false, false_and,
-    exists_false] at hf
-  rcases h with ⟨f, h⟩ | h | ⟨_, _, _, _, h⟩ | ⟨_, _, h⟩ <;> try cases h
-  cases hn : nextKind d <;> rw [hn] at h <;> simp [KindTmpl] at h
+    X.get e ≠ some ⟨pc, .rmw a o n⟩ :=
+  fun he => V5.Cert.noAtomicEvent_of_scan hX (by decide +kernel) he
 
 /-- The kernel issues no `cp.async.bulk.prefetch`. -/
 theorem no_bulkPrefetch (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X) {e : EvId}
@@ -89,15 +85,9 @@ theorem no_asyncArrive (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts 
   cases hn : nextKind d <;> rw [hn] at h <;> simp [KindTmpl] at h
 
 /-- The kernel issues no thread fence (`fence.sc`, `fence.acq_rel`). -/
-theorem no_threadFence (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X) {e : EvId}
-    {sem : FenceSem} {sc : MbarScope} : ¬ X.ThreadFence e sem sc := by
-  rintro ⟨pc, he⟩
-  obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he (by simp)
-  obtain ⟨pc', m', o', hf, h⟩ := event_tmpl hX ht he hσ
-  cases m' <;> simp only [Fires, Event.mk.injEq, reduceCtorEq, and_false, false_and,
-    exists_false] at hf
-  rcases h with ⟨f, h⟩ | h | ⟨_, _, _, _, h⟩ | ⟨_, _, h⟩ <;> try cases h
-  cases hn : nextKind d <;> rw [hn] at h <;> simp [KindTmpl] at h
+theorem no_threadFence (hX : Consistent L kernel Prod mem0 X) (_ht : ThreadFacts L X) {e : EvId}
+    {sem : FenceSem} {sc : MbarScope} : ¬ X.ThreadFence e sem sc :=
+  V5.Cert.noThreadFence_of_scan hX (by decide +kernel)
 
 /-- The kernel issues no warp-level matrix instruction (`ldmatrix`, `stmatrix`, `movmatrix`,
 `mma.sync`). -/
@@ -114,10 +104,8 @@ theorem no_matrix (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X) 
   cases hn : nextKind d <;> rw [hn] at h <;> simp [KindTmpl] at h
 
 /-- The kernel issues no linear copy (`RingEvent.copy`). -/
-theorem no_copy (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X) {i : EvId}
-    {s : AsyncCopy.Spec} : ¬ X.Copy i s := by
-  rintro ⟨pc, he⟩
-  obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he nofun
-  exact (ht.ring_event (Frame.lt_of_get hX he) he hσ).copy s rfl
+theorem no_copy (hX : Consistent L kernel Prod mem0 X) (_ht : ThreadFacts L X) {i : EvId}
+    {s : AsyncCopy.Spec} : ¬ X.Copy i s :=
+  V5.Cert.noCopy_of_scan hX (by decide +kernel)
 
 end PTX.Kernels.Fp16Gemm8192.Proof.Safety

@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.LoaderBase
 
-@[expose] public section
+public section
 
 /-! # The loader's last K tile of an item (`k0`)
 
@@ -19,8 +19,6 @@ open Prologue (sb)
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
 /-- From the instruction after the arrival to the first copy election. -/

@@ -8,7 +8,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchSample
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ScratchExit
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Scratch
 import Kernels.InklingRelDecode.Proof.Softmax.Export.Mem
-import Kernels.InklingRelDecode.Proof.Lib.BarZero
+import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 public import Lemmas.Flow.OrdinalCount
 import Lemmas.Kernel.Safety.TableU
 

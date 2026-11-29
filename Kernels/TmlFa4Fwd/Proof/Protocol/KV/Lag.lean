@@ -1,9 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.TmlFa4Fwd.Proof.Progress.Time
+public import Lemmas.Kernel.Progress.Poll
+public import Kernels.TmlFa4Fwd.Proof.Mma.Ref
+public import Kernels.TmlFa4Fwd.Proof.Mma.Poll
+public import Kernels.TmlFa4Fwd.Proof.Mma.Places
 public import Kernels.TmlFa4Fwd.Proof.LdWarp.Fits
 public import Kernels.TmlFa4Fwd.Proof.Loader.Export.AcqRing
-public import Kernels.TmlFa4Fwd.Proof.Progress.MmaPoll
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Progress.MmaPoll
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
 public import Kernels.TmlFa4Fwd.Proof.Protocol.KV.Obj
 public import Lemmas.Protocol.NoIncRing
@@ -117,7 +123,6 @@ theorem acqAt_ring (q r : Nat) (j : Fin 3) :
 
 /-! ### The electing lane's commits against another lane's polls -/
 
-set_option maxHeartbeats 4000000 in
 /-- **A lane of warp 12's commits to empty slot `j` are at most the successful polls of full slot
 `j` that another lane of the warp, at a K/V poll at the end of its trace, has made.** -/
 theorem com_rel (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
@@ -279,7 +284,6 @@ theorem ringCnt_gt {i A j : Nat} (hj : j < 3) (hi : i % 3 = j) (hA : i + 1 ≤ A
 
 /-! ### The loader lanes' exit and time -/
 
-set_option maxHeartbeats 4000000 in
 /-- A loader exit event is fired at the exit site. -/
 theorem ld_exit_site {w : Nat} {d : Loader.D} {pc : Nat}
     (hev : Loader.Ev p L g w d ⟨pc, .exit⟩) : d.site = .exit := by
@@ -312,7 +316,6 @@ theorem kv_noinc (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     · cases ni <;> simp [MbarRing.arriveOnTo, Loader.cls, hl]
   | _ => simp [MbarRing.arriveOnTo, Loader.cls]
 
-set_option maxHeartbeats 8000000 in
 /-- **A loader lane that has exited** has made `ringCnt A j` arrive-ons on full slot `j`, for the
 tile's `A` packets: none without a picked tile, `pkts` of the picked tile's block word with
 one. -/
@@ -411,7 +414,6 @@ theorem mma_prev {h k : Nat} {e : Event} {d : Mma.D} {n : Cls → Nat}
   refine prev_role (i := .mma) he hσ (fun hd => ?_)
   simp [frag, Mma.M, Mma.G, Code.glue, Code.enter, Mma.Start.exit] at hd
 
-set_option maxHeartbeats 8000000 in
 /-- **The loader half of the MMA warp's poll premise at the K/V polls**: a lane of warp 12 at a
 K/V poll at the end of its trace finds the full barrier in a state, and when its phase has the
 poll's parity the lane has a blocker: an open arrive-on, or a pending loader lane short of the

@@ -3,8 +3,8 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.ARead
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.Wrote
-public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.Live
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.Wrote
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.Live
 public import Lemmas.Tcgen05.TmemLatestSource
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.CellCover
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.MmaCells
@@ -13,7 +13,7 @@ import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
 import Kernels.InklingRelDecode.Proof.Mma.Export.Cover
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 
-@[expose] public section
+public section
 
 /-! # A PV MMA's read of the probabilities has a source
 

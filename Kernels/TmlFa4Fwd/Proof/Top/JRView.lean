@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 public import Kernels.TmlFa4Fwd.Proof.Top.JR
 import all Kernels.TmlFa4Fwd.Proof.Top.JR
 
-@[expose] public section
+public section
 
 /-! # The reference invariant of every lane, unfolded -/
 

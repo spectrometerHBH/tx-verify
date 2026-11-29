@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.BlockSum.Proof.Thread.Facts
-public import Lemmas.Kernel.Bound
+public import Kernels.BlockSum.Proof.Interface
+import Kernels.BlockSum.Proof.Thread.Facts
+import Lemmas.Kernel.Bound
 
-@[expose] public section
+public section
 
 /-! # Consistent executions have bounded size
 

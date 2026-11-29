@@ -2,6 +2,7 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Store.Interface
+public import Kernels.FlashKdaFwd.Proof.Ref.Chain
 
 @[expose] public section
 
@@ -218,6 +219,77 @@ def Out (k : Nat) (d : D) : Prop :=
 /-- The entry condition is the invariant at the entry position. -/
 theorem In.inv {k : Nat} {d : D} (h : In P X g k d) : Inv P X g k d :=
   ⟨.entry, ⟨h.1.site, h.1.keep, trivial⟩, h.2⟩
+
+/-! ### What an event adds to the ledger -/
+
+/-- Nothing counted. -/
+def dZero : Led := ⟨0, 0, 0, 0, 0, 0, 0, 0, 0, 0⟩
+/-- A `bar.sync 0`. -/
+def dBar : Led := ⟨1, 0, 0, 0, 0, 0, 0, 0, 0, 0⟩
+/-- A successful poll of the "store full" mbarrier of stage `o`. -/
+def dPoll (o : Nat) : Led :=
+  ⟨0, 0, if o = 0 then 1 else 0, if o = 0 then 0 else 1, 0, 0, 0, 0, 0, 0⟩
+/-- An arrival on the "store empty" mbarrier of stage `o`. -/
+def dArr (o : Nat) : Led :=
+  ⟨0, 0, 0, 0, if o = 0 then 1 else 0, if o = 0 then 0 else 1, 0, 0, 0, 0⟩
+/-- A tensor store, a bulk-group commit, a bulk-group wait, a global write. -/
+def dTs : Led := ⟨0, 0, 0, 0, 0, 0, 1, 0, 0, 0⟩
+def dCommit : Led := ⟨0, 0, 0, 0, 0, 0, 0, 1, 0, 0⟩
+def dWait : Led := ⟨0, 0, 0, 0, 0, 0, 0, 0, 1, 0⟩
+def dGst : Led := ⟨0, 0, 0, 0, 0, 0, 0, 0, 0, 1⟩
+
+/-- **The successor relation of the positions** of a thread whose sequence has `len` tokens:
+which position can follow which. After the entry, the poll of tile 0; a poll is repeated
+(`retry`: it failed) or followed by the first tensor store of a full tile or by the vector load
+of chunk 0 of row 0 of a partial tile; the sixteen tensor stores, the commit and the group
+wait; the four element reads and the eight global stores of a chunk, then the next chunk of
+the row, the next row, or (after the last live row) the group wait; the arrival; the poll of
+the next tile. The exit of the phase is not a position (`Done`). -/
+inductive Step (len : Nat) : Pos → Pos → Prop
+  | entry : Step len .entry (.wait 0)
+  | retry (t : Nat) : Step len (.wait t) (.wait t)
+  | full (t : Nat) (h : 16 * t + 16 ≤ len) : Step len (.wait t) (.ts t 0)
+  | part (t : Nat) (h : len < 16 * t + 16) : Step len (.wait t) (.ld0 t 0 0)
+  | ts (t : Nat) (i i' : Fin 16) (h : i'.val = i.val + 1) : Step len (.ts t i) (.ts t i')
+  | commit (t : Nat) : Step len (.ts t 15) (.commit t)
+  | cwait (t : Nat) (h : 16 * t + 16 ≤ len) : Step len (.commit t) (.bwait t)
+  | ld0 (t row c : Nat) (v : Value) : Step len (.ld0 t row c) (.ld1 t row c v)
+  | ld1 (t row c : Nat) (v0 v : Value) : Step len (.ld1 t row c v0) (.ld2 t row c v0 v)
+  | ld2 (t row c : Nat) (v0 v1 v : Value) :
+    Step len (.ld2 t row c v0 v1) (.ld3 t row c v0 v1 v)
+  | ld3 (t row c : Nat) (v0 v1 v2 : Value) : Step len (.ld3 t row c v0 v1 v2) (.gst t row c 0)
+  | gst (t row c : Nat) (j j' : Fin 8) (h : j'.val = j.val + 1) :
+    Step len (.gst t row c j) (.gst t row c j')
+  | chunk (t row c : Nat) (h : c + 1 < 16) : Step len (.gst t row c 7) (.ld0 t row (c + 1))
+  | row (t row c : Nat) (hc : c + 1 = 16) (h : row + 1 < len - 16 * t) :
+    Step len (.gst t row c 7) (.ld0 t (row + 1) 0)
+  | last (t row c : Nat) (hc : c + 1 = 16) (h : row + 1 = len - 16 * t)
+    (hp : len < 16 * t + 16) : Step len (.gst t row c 7) (.bwait t)
+  | bwait (t : Nat) : Step len (.bwait t) (.arrive t)
+  | next (t : Nat) (h : t + 1 < tiles len) : Step len (.arrive t) (.wait (t + 1))
+
+/-- **A successor inside the phase**: the state `d'` is at a position with its invariant, that
+position's ledger is the ledger of `pos` plus `δ`, and it is a successor position of `pos`. -/
+def Succ (P : Params) (g : Nat) (pos : Pos) (δ : Led) (d' : D) : Prop :=
+  ∃ pos', RefAt P g pos' d' ∧
+    led (P.length (seqOf P g)) pos' = led (P.length (seqOf P g)) pos + δ ∧
+    Step (P.length (seqOf P g)) pos pos'
+
+/-- **The exit as a successor**: the state `d'` is the exit state, and the exit ledger is the
+ledger of `pos` plus `δ`. -/
+def Done (P : Params) (g : Nat) (pos : Pos) (δ : Led) (d' : D) : Prop :=
+  Exit P g d' ∧ ledExit P g = led (P.length (seqOf P g)) pos + δ
+
+def phase (P : Params) (L : Launch) (X : Execution) (g : Nat) : Ref.Phase (code L) g where
+  In := fun k d => In P X g k d
+  Inv := fun _ k d => Inv P X g k d
+  Out := fun _ k d => Out P X g k d
+
+/-- The positions from which the phase can be left: the entry (a lane other than lane 0, or an
+empty sequence) and the arrival of the last tile. -/
+def Pos.canExit : Pos → Prop
+  | .entry | .arrive _ => True
+  | _ => False
 
 end
 

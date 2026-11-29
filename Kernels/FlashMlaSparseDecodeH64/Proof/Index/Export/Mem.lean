@@ -1,15 +1,82 @@
 -- SPDX-License-Identifier: Apache-2.0
--- domain: consistent
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Quiet
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.NoUbAt
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Index
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Index
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.NoUbView
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.StrictEvent
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.StrictIndexNoUb
+import Kernels.FlashMlaSparseDecodeH64.Proof.Index.NoUbSite
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.IndexLive
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Addr
 
-@[expose] public section
+public section
+-- Merged from Tmem.lean
+/-! # The index warp fires no `tcgen05` event
 
+`tmemRow_index`: no event of the index warp's shape table (`Index/Ev.lean`, through `index_at`)
+is a `tcgen05` event. -/
+
+namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
+open PTX PTX.Proof PTX.Flow RoleView
+
+variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
+
+/-- **Row `TmemRow.Index`**. -/
+theorem tmemRow_index (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X)
+    (hFw : Follow P L X) : TmemRow.Index P L X := by
+  intro g k e c _ he hat hk
+  obtain ⟨-, hr1, hr2⟩ := hat
+  obtain ⟨d, -, ⟨-, hE⟩, -⟩ :=
+    index_at hp hX hFw he (fun _ h => by rw [hk] at h; cases h) ⟨hr1, hr2⟩
+  obtain ⟨site, el, ac, c'⟩ := d
+  cases site <;> simp [Index.EvK, Index.NcEv, Index.NcAt, Index.PollEv, Index.ShflEv,
+      Index.StoreEv, hk] at hE
+
+end PTX.Kernels.FlashMlaSparseDecodeH64.Proof
+end
+
+public section
+-- Merged from NoUb.lean
+/-! # The index warp makes no undefined behaviour
+
+`index_noUb`: an event fired from a state of the index warp of a followed lane is no undefined
+behaviour, and the machine stops at it only if it is the exit. The state before the event is
+strictly good and satisfies the tag invariant (`ix_strictAt`: the window from the head's shuffle is
+well formed, every loaded and shuffled word being 32-bit), so the event is the site's: the loads
+read aligned words, the polls and stores name aligned words of the CTA's block, the shuffles send
+registers of 32 bits (`ix_event`, `Index/NoUbSite.lean`, `Index/NoUbAlign.lean`). -/
+
+namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
+open PTX PTX.Proof PTX.Flow
+
+noncomputable section
+
+variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
+
+/-- **The index warp makes no undefined behaviour.** -/
+theorem index_noUb (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X)
+    (hFw : Follow P L X) (g k : Nat) (e : Event) (he : X.get (g, k) = some e)
+    (ha : AliveIn P L X g k .index) :
+    (∀ f, e.kind ≠ .ub f) ∧ (StopsAt P L X g k → e.kind = .exit) := by
+  obtain ⟨σ, hσ, hr⟩ := aliveIn_iff.mp ha
+  obtain ⟨d, n, rfl⟩ : ∃ d n, σ = idxState P L g d n := by
+    cases hr
+    exact ⟨_, _, rfl⟩
+  obtain ⟨⟨-, hK⟩, hnb, -, hnc⟩ := ix_event hp hX hFw he hσ
+  refine ⟨hnb, fun hs => ?_⟩
+  exact Index.succ_exit d hK hnb hnc (thread_next_none_sub (next_none_of_stops he hσ hs))
+
+end
+end PTX.Kernels.FlashMlaSparseDecodeH64.Proof
+end
+
+public section
+-- Merged from Mem.lean
 /-! # The index warp's memory accesses
 
 `memRow_index` (`MemRow.Index`): from the shape table (`Index/Ev.lean`, through `ev_at` and
@@ -67,3 +134,4 @@ theorem ix_mem_noMbar (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all
   · exact .inr ⟨a, ⟨bs, hk⟩, MemRow.ixWr_below h⟩
 
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof
+end

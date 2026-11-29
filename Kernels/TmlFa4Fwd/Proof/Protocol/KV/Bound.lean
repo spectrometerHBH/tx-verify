@@ -86,7 +86,6 @@ theorem Loader.ringCnt_mono {a b : Nat} (h : a ≤ b) (s : Nat) :
   rw [List.range_add, List.filter_append, List.length_append]
   omega
 
-set_option maxHeartbeats 4000000 in
 /-- **A loader lane's arrive-ons on full slot `j` are at most its successful polls of empty slot
 `j`.** -/
 theorem ld_arr_le_polls (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
@@ -171,7 +170,6 @@ theorem commit_rank (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m
   simp only [Launch.oneDim_clusterSizeOf hOne, h1] at hr
   exact Fin.ext (by simp only [Fin.val_zero]; omega)
 
-set_option maxHeartbeats 4000000 in
 /-- **Two commits to an empty barrier are by one lane**, of the CTA's MMA warp, to the barrier
 itself: the committing lanes won the warp's elections (`empty_use`), whose winner is one lane
 (`elect_winner`). -/
@@ -209,7 +207,6 @@ theorem empty_one (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X
   rw [hww] at h3
   omega
 
-set_option maxHeartbeats 4000000 in
 /-- **An empty barrier's phase is at most the commits to it of one MMA lane of the CTA.** -/
 theorem empty_phase (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) {o : Nat}
@@ -254,7 +251,6 @@ theorem empty_phase (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m
 
 /-! ### The K/V bound -/
 
-set_option maxHeartbeats 4000000 in
 /-- **A K/V full barrier's phase is at most one MMA lane's commits to its empty barrier plus
 one.** -/
 theorem kv_phase (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
@@ -327,7 +323,6 @@ theorem kv_phase (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
       rwa [hobj] at this) hE hst
   omega
 
-set_option maxHeartbeats 4000000 in
 /-- **A lane of warp 12 that stops stops at its start**: no event of its fragment ends it unless
 it is the fragment's exit. -/
 theorem warp12_live (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

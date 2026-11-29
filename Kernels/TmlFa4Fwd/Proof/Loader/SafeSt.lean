@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Flow.Code.Part025
 import Lemmas.Flow.MemAl
 import Kernels.TmlFa4Fwd.Proof.Loader.Shape
 
-@[expose] public section
+public section
 
 /-! # The loader warps' local stores are no undefined behaviour
 
@@ -47,7 +47,6 @@ theorem lst_ok {A : List Assumption} {t : TState} {a : MemAccess} {base : Nat} {
   obtain ⟨acc, hacc⟩ := accessAcc_local64 hsp hb hr hnc hgo hv hsem hw hal
   exact accessStore_ok hrule hd hk hacc hsrc f hu
 
-set_option maxHeartbeats 8000000 in
 /-- **No local store of a loader lane is undefined behaviour.** -/
 theorem lst_safe (hp : Pre p L m) {d : D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (h : (code p L g w ent).AtD d t) (hk0 : d.k = 0)

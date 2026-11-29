@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrSync
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrStage
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Floats
 
-@[expose] public section
+public section
 
 /-! # The correction warps' shared-memory accesses
 

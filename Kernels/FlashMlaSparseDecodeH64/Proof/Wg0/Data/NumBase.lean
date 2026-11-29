@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumFrame
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.NumMask
 
-@[expose] public section
+public section
 
 /-! # The first link of the chain: the block's reads and the mask
 

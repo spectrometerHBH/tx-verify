@@ -1,10 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Exports
-public import Kernels.FlashKdaFwd.Proof.Thread.Never
+public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Shfl
+import Kernels.FlashKdaFwd.Proof.Ref.Startup.Exports
+import Kernels.FlashKdaFwd.Proof.Thread.Never
+import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Event
 
-@[expose] public section
+public section
 
 /-! # Tracking: the machine follows every thread
 

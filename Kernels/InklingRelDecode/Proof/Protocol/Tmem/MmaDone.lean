@@ -12,7 +12,7 @@ import Lemmas.Protocol.CountNth
 import Lemmas.Flow.NthEv
 import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # An MMA is done before what follows lane zero's poll of a commit slot
 

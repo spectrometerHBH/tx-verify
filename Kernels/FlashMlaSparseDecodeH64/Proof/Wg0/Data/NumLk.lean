@@ -5,7 +5,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.DataFacts
 public import Lemmas.Flow.OutKinds
 
-@[expose] public section
+public section
 
 /-! # Lookups in the chain of data facts
 

@@ -2,16 +2,22 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.SegEvent
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Closed
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Value
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.SegEvent
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.StepInto
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Machine
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.SldSite
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.SldCol
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.TraceBase
 
-@[expose] public section
+public section
 
 /-! # The low half is loaded before the peer stores
 

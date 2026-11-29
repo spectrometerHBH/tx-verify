@@ -145,7 +145,6 @@ macro "soft_st " X:term : tactic => `(tactic| (
   simp only [List.length_map, List.length_range, List.length_cons, List.length_nil]
   exact h _ (ori_low (tmS_low L g) (by norm_num) (by norm_num))))
 
-set_option maxHeartbeats 4000000 in
 theorem sld_tc {r : Rd} {c : Fin 4} {v : V} {k : Fin 4} {acc : List Value} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState}
     (hat : (Softmax.code p L g).AtD ⟨.sld r c, v, k, acc⟩ t)
@@ -167,7 +166,6 @@ theorem sld_tc {r : Rd} {c : Fin 4} {v : V} {k : Fin 4} {acc : List Value} {t : 
   · soft_ld Mma.ori (tmS L g) 64
   · soft_ld Mma.ori (tmS L g) 96
 
-set_option maxHeartbeats 4000000 in
 theorem sldw_tc {c : Fin 4} {v : V} {acc : List Value} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState}
     (hat : (Softmax.code p L g).AtD ⟨.sldw c, v, 0, acc⟩ t)

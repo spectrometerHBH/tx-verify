@@ -1,7 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Values.Ends.CarryLoad
+public import Kernels.FlashKdaFwd.Proof.Values.Ends.Contract
+import Kernels.FlashKdaFwd.Proof.Values.Ends.CarryLoad
+import Kernels.FlashKdaFwd.Proof.Values.Ends.Gen.Steps
 public import Kernels.FlashKdaFwd.Proof.Protocol.ResultGlue
 
 @[expose] public section

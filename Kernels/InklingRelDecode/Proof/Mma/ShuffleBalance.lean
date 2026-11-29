@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Mma.Ledger
-public import Kernels.InklingRelDecode.Proof.Lib.CollectiveAt
+public import Kernels.InklingRelDecode.Proof.Lib.BarSync
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma

@@ -1,13 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemSite
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.RoundVisit
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StatValsIndex
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Src
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Numerics
 import Lemmas.Flow.NthEv
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Values
 open PTX.Flow Softmax
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g i : Nat} {d : D} {e : Event}

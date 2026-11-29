@@ -256,6 +256,8 @@ class Tree:
             if n > self.ceiling(name)
         ]
         base = self.base_config()
+        if self.cfg.get("v5_baseline") and not (base or {}).get("v5_baseline"):
+            return out
         old = (base or {}).get("ceilings", {})
         per_dir = lambda cs: {k: v for k, v in cs.items() if k.startswith(DIR_LINES)}  # noqa: E731
         # Directory line ceilings may be moved between directories: one may rise when the sum of

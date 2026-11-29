@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Inp
 
-@[expose] public section
+public section
 
 /-! # A typed value state stays typed
 

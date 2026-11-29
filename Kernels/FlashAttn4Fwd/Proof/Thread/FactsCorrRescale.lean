@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrRstSite
 public import Kernels.FlashAttn4Fwd.Proof.Interface.TcMmaThread
 public import Lemmas.Flow.SplitJoin
 
-@[expose] public section
+public section
 
 /-! # The correction warps' rescale values (`CorrValues.rescale`, `TcMmaThreadFacts.corr_f32`)
 

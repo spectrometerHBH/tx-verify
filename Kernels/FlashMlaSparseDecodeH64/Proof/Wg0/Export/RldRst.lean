@@ -17,7 +17,7 @@ import Lemmas.Flow.TcStLen
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Rescale
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
 
-@[expose] public section
+public section
 
 /-! # A chunk's rescale load is before its store of the same block
 

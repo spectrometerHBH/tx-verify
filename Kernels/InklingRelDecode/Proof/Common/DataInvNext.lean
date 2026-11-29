@@ -2,13 +2,13 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.FollowSub
-public import Kernels.InklingRelDecode.Proof.Common.DataBounds
+import Kernels.InklingRelDecode.Proof.Common.DataBounds
 import Kernels.InklingRelDecode.Proof.Prologue.InvNext
 import Kernels.InklingRelDecode.Proof.Softmax.InvNext
-import Kernels.InklingRelDecode.Proof.Epilogue.InvNext
+import Kernels.InklingRelDecode.Proof.Epilogue.StepAt
 import Lemmas.Flow.GlueStep
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame
 

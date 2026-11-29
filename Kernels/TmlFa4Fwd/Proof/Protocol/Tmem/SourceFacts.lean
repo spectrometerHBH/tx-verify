@@ -1,8 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.POrder
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.Tmem
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.SourceDef
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.FactsProof
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.Tmem
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.TmemRoute
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.Before
@@ -19,7 +22,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemStores
 import Lemmas.Tcgen05.TcMmaACell
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The facts for the read sources (`sourceFacts`)
 

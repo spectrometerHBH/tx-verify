@@ -1,25 +1,21 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.AddOne.Proof.Thread.Facts
-public import Kernels.AddOne.Proof.Progress
-public import Kernels.AddOne.Proof.Bound
-public import Kernels.AddOne.Proof.Result
+public import Kernels.AddOne.Spec
+import Kernels.AddOne.Proof.Contracts
+import Kernels.AddOne.Proof.Ref.Thread
+import Kernels.AddOne.Proof.Top.Safety
+import Kernels.AddOne.Proof.Top.Result
+import Lemmas.V5.Contracts
+import Lemmas.Kernel.Existence
 
-@[expose] public section
+public section
 
-/-! # The kernel's correctness
-
-The four conclusions, each from the launch's precondition and the thread facts of every
-consistent execution (`threadFacts`): no consistent execution is unsafe (`safe_goal`), every
-maximal execution is complete (`progress_goal`), consistent executions have bounded size
-(`bound_goal`), and a complete execution leaves the specified output (`result_goal`). Together
-they are `Correct` (`PTX.correct_of`). -/
+/-! # `add_one`: v5 contract assembly -/
 
 namespace PTX.Kernels.AddOne.Proof
-open PTX
+open PTX PTX.V5
 
-/-- The launches `Pre` describes are ones the kernel's declarations admit (CORRECT-LAUNCH). -/
 theorem valid {L : Launch} {A : Nat} {x : Nat → BitVec 32} {mem0 : Mem0} (hpre : Pre L A x mem0) :
     L.Valid kernel := by
   refine ⟨Launch.oneDimLaunch_clusterGridValid hpre.oneDimLaunch, fun n h => ?_,
@@ -32,7 +28,24 @@ theorem valid {L : Launch} {A : Nat} {x : Nat → BitVec 32} {mem0 : Mem0} (hpre
 /-- **The kernel is correct** on every launch that satisfies its precondition. -/
 theorem correct {L : Launch} {A : Nat} {x : Nat → BitVec 32} {mem0 : Mem0}
     (hpre : Pre L A x mem0) : Correct kernel [] L mem0 (Post L A x mem0) :=
-  have hT := fun _ hX => threadFacts hpre hX
-  correct_of (safe_goal hpre hT) (progress_goal hpre hT) (bound_goal hpre hT) (result_goal hpre hT)
+  let tb := threadBundle hpre
+  let hsafe := safe_goal hpre tb.facts
+  CorrectBundle.toCorrect
+    { tcGroup := fun _ => hsafe.1
+      safe := fun _ => hsafe.2
+      progress := fun _ => tb.progress hsafe
+      terminates := fun _ => tb.bound
+      result := fun _ => result_goal hpre tb.facts }
+
+theorem completed_execution {L : Launch} {A : Nat} {x : Nat → BitVec 32} {mem0 : Mem0}
+    (hpre : Pre L A x mem0) :
+    ∃ X, Consistent L kernel [] mem0 X ∧ Complete L X :=
+  (correct hpre).complete_exists (valid hpre) (by simp)
+
+theorem realizable_result {L : Launch} {A : Nat} {x : Nat → BitVec 32} {mem0 : Mem0}
+    (hpre : Pre L A x mem0) :
+    ∃ X mf, Consistent L kernel [] mem0 X ∧ Complete L X ∧
+      IsFinal L mem0 X mf ∧ Post L A x mem0 mf :=
+  (correct hpre).output_exists (valid hpre) (by simp)
 
 end PTX.Kernels.AddOne.Proof

@@ -4,7 +4,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.SuccPc
 
-@[expose] public section
+public section
 
 /-! # The block's sites stay in the block
 

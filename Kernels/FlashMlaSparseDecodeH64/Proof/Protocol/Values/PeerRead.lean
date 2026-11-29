@@ -2,15 +2,24 @@
 -- domain: valid-rows
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PeerStore
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Sync9
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RowMaxPeer
+public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PeerStore
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.PExchange
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.PstAt
+import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MiscB
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Mem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Region
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Async
 import Lemmas.Order.ReadLast
 
-@[expose] public section
+public section
 
 /-! # The peer load returns the partner's peer store
 

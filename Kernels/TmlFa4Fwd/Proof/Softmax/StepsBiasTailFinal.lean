@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Base
 import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # A bias round's loop tail after the row sum -/
 

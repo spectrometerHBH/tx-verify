@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Cnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.ShapeLoop
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.ShapeEpi
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 0's events by state
 

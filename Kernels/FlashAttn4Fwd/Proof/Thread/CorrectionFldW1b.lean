@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionChunk
 
-@[expose] public section
+public section
 
 /-! # The products of the final chunks 4 to 7 of stage 1
 
@@ -20,7 +20,6 @@ set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch}
 
-set_option maxHeartbeats 8000000 in
 /-- The products of final chunk 4 of stage 1. -/
 theorem fldW_run_1_4 {mem0 : Mem0} {g : Nat} (_hpre : Pre P L mem0) {i tt : Nat} {aw : Value}
     {a : ℝ} {o : List Value} {t : TState} (h : At t 4745 (facts L g ⟨.fldW 1 4, i, tt, aw, a, o⟩)) :
@@ -50,7 +49,6 @@ theorem fldW_run_1_4 {mem0 : Mem0} {g : Nat} (_hpre : Pre P L mem0) {i tt : Nat}
   frame_fp hF, hframe
   exact holds_sub hW (by lit_mem)
 
-set_option maxHeartbeats 8000000 in
 /-- The products of final chunk 5 of stage 1. -/
 theorem fldW_run_1_5 {mem0 : Mem0} {g : Nat} (_hpre : Pre P L mem0) {i tt : Nat} {aw : Value}
     {a : ℝ} {o : List Value} {t : TState} (h : At t 4780 (facts L g ⟨.fldW 1 5, i, tt, aw, a, o⟩)) :
@@ -80,7 +78,6 @@ theorem fldW_run_1_5 {mem0 : Mem0} {g : Nat} (_hpre : Pre P L mem0) {i tt : Nat}
   frame_fp hF, hframe
   exact holds_sub hW (by lit_mem)
 
-set_option maxHeartbeats 8000000 in
 /-- The products of final chunk 6 of stage 1. -/
 theorem fldW_run_1_6 {mem0 : Mem0} {g : Nat} (_hpre : Pre P L mem0) {i tt : Nat} {aw : Value}
     {a : ℝ} {o : List Value} {t : TState} (h : At t 4815 (facts L g ⟨.fldW 1 6, i, tt, aw, a, o⟩)) :
@@ -110,7 +107,6 @@ theorem fldW_run_1_6 {mem0 : Mem0} {g : Nat} (_hpre : Pre P L mem0) {i tt : Nat}
   frame_fp hF, hframe
   exact holds_sub hW (by lit_mem)
 
-set_option maxHeartbeats 8000000 in
 /-- The products of final chunk 7 of stage 1. -/
 theorem fldW_run_1_7 {mem0 : Mem0} {g : Nat} (_hpre : Pre P L mem0) {i tt : Nat} {aw : Value}
     {a : ℝ} {o : List Value} {t : TState} (h : At t 4850 (facts L g ⟨.fldW 1 7, i, tt, aw, a, o⟩)) :

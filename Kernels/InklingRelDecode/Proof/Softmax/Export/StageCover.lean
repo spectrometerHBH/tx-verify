@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.Butterfly
 public import Kernels.InklingRelDecode.Proof.Lib.RoundWords
-public import Kernels.InklingRelDecode.Proof.Lib.EvWord
+public import Kernels.InklingRelDecode.Proof.Lib.SoftWords
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Lemmas.Flow.TypedG
 public import Lemmas.Flow.OutKinds

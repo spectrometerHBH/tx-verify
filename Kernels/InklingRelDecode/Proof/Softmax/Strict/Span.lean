@@ -6,11 +6,11 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Strict.Base
 public import Lemmas.Flow.SegQFCtl
 public import Lemmas.Flow.SegQFLane
 public import Lemmas.Flow.StepsQFP
-import Kernels.InklingRelDecode.Proof.Lib.RulesFrame
+import Kernels.InklingRelDecode.Proof.Lib.Havoc
 import Kernels.InklingRelDecode.Gen.StepSoftmax39
 import Kernels.InklingRelDecode.Flow.Code.Part036
 import Lemmas.Flow.IssueNext
-public import Kernels.InklingRelDecode.Proof.Lib.LaneStrict
+public import Kernels.InklingRelDecode.Proof.Lib.LaneField
 
 @[expose] public section
 

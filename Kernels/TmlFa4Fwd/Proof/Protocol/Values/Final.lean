@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.OOrder
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.SourceFacts
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The results of the value recursion
 

@@ -5,7 +5,8 @@ public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
 import Kernels.TmlFa4Fwd.Proof.Softmax.Ref
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemCol
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemCol
 import Std.Tactic.BVDecide.Normalize.Prop
 
 @[expose] public section

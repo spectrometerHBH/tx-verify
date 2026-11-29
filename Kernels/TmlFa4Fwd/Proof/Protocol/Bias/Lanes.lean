@@ -1,12 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InputBytes
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Bias.Handoff
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Bias.Obj
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Full
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Bias.Stage
 import Lemmas.Protocol.MultiObs
 import Lemmas.Protocol.ReachJoint
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Every softmax lane's bias polls
 

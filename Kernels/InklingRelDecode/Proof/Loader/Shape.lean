@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Loader.Machine
 public import Lemmas.Flow.Step.ShapeRegs
-public import Kernels.InklingRelDecode.Proof.Iface.KvPreload
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
 import Lemmas.Flow.Step.SiteShape
 import Lemmas.Flow.Bits
 import Kernels.InklingRelDecode.Proof.Loader.Ring

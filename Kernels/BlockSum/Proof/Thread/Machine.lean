@@ -1,11 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.BlockSum.Proof.Thread.Steps
-public import Kernels.BlockSum.Proof.Thread.Start
+public import Kernels.BlockSum.Proof.Thread.Sites
 public import Lemmas.Flow.UbStop
+import Kernels.BlockSum.Proof.Thread.Tmpl
+import Kernels.BlockSum.Proof.Thread.Steps
+import Kernels.BlockSum.Proof.Thread.Start
 
-@[expose] public section
+public section
 
 /-! # The thread's machine is sound
 
@@ -36,7 +38,7 @@ theorem site_ok (d : D) :
   | out => exact ⟨_, Flow.code_store_1, rfl, trivial⟩
   | exit => exact ⟨_, Flow.code_exit_0, rfl, trivial⟩
 
-theorem of_cont {d : D} {e : Event} {u : TState} (h : Cont A B L g d e u) :
+private theorem of_cont {d : D} {e : Event} {u : TState} (h : Cont A B L g d e u) :
     ((code A B L g).next d e = some none ∨ ∃ d' t', (code A B L g).next d e = some (some d') ∧
       Relation.ReflTransGen (Tau kernel Prod L g) u t' ∧ (code A B L g).Good (some d') t') ∨
     ((code A B L g).next d e = none ∧ Machine.Dead (K := kernel) (A := Prod) (L := L) (g := g) u) :=

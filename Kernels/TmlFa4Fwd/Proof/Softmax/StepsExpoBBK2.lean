@@ -24,8 +24,6 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption PTX.Kernels.TmlFa4Fwd
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
-
 @[irreducible] def bB4_1 : List (Nat × Kd) :=
   kList ((Gen.expoBB4_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf bK4) Gen.expoBB4_items0)

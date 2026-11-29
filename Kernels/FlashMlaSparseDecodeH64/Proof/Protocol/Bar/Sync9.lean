@@ -3,12 +3,12 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.Bar9
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.SyncId
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar.SyncId
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Out
 import Lemmas.Protocol.ClusterTrace
 
-@[expose] public section
+public section
 
 /-! # Barrier 9 orders warpgroup 0's accesses by their barrier counts
 

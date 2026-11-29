@@ -11,9 +11,9 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.Runs24
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.Runs25
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.Runs26
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.Chunk
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.CoreVals
+import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.CoreVals
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Dequant
 open PTX PTX.Flow PTX.Proof PTX.Kernels.FlashMlaSparseDecodeH64

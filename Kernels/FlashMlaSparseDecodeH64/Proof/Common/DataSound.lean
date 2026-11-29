@@ -8,7 +8,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Gen.DataSteps
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Gen.DataSteps
 
-@[expose] public section
+public section
 
 /-! # The value thread machine is sound (UB-tolerant)
 

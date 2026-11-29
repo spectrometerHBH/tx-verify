@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarHistory
 public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
 public import Lemmas.Protocol.ReachJoint
-public import Kernels.InklingRelDecode.Proof.Lib.DepNode
+public import Kernels.InklingRelDecode.Proof.Lib.BcastWord
 import Kernels.InklingRelDecode.Proof.Protocol.KV.Decl
 import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarCommits
 import Kernels.InklingRelDecode.Proof.Protocol.Mbar.ScalarArrivals

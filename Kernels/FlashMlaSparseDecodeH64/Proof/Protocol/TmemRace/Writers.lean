@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
 
 @[expose] public section
 

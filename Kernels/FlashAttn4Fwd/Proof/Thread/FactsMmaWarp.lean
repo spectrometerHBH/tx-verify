@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsTmemLife
 public import Lemmas.Flow.NotTcData
 public import Kernels.FlashAttn4Fwd.Proof.Interface
 
-@[expose] public section
+public section
 
 /-! # The lanes of the MMA warp agree on their barrier and Tensor Memory events
 

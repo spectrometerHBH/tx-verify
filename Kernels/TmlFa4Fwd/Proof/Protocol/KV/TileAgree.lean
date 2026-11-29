@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.LdWarp.Fits
 public import Kernels.TmlFa4Fwd.Proof.Mma.Fits
 import Std.Tactic.BVDecide.Normalize.BitVec
 
-@[expose] public section
+public section
 
 /-! # The loader and the MMA warp agree on the tile's K/V blocks
 

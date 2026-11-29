@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Correction.Control.Ref
 public import Kernels.TmlFa4Fwd.Proof.Common.Inj
 public import Kernels.TmlFa4Fwd.Proof.Common.Roles
 public import Kernels.TmlFa4Fwd.Proof.CorrWarp.Fits
@@ -56,7 +57,6 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 /-- The sum of the role's barrier classes. -/
 abbrev cbar (n : Cnt → Nat) : Nat := n .bar2 + n (.nb 0) + n (.nb 1)
 
-set_option maxHeartbeats 4000000 in
 /-- **The correction warps' barrier classes at their barrier sites**, from the counts' closed
 forms: before barrier 2 none; at named barrier `k` before the rounds `1 + k`; at a round's or the
 final stage's named barrier `st` after `r` rounds `3 + 2 r + st`; at the second pass's arrival
@@ -125,7 +125,6 @@ theorem late_entry : allSites.all (fun s => (nexts s).all fun s' =>
     !s'.late || s.late || s == .fdone 1 1 || s == .lse 0 || s == .lse 1) = true := by
   decide +kernel
 
-set_option maxHeartbeats 4000000 in
 /-- No event of the second pass, of the last final arrival or of an LSE store is at named
 barrier 0. -/
 theorem nb0_not {d : D} {e : Event} (hev : Correction.Ev p L g d e)
@@ -150,7 +149,6 @@ def CLate (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Prop
         2 * (n (.corr (.nb 0)) - 2) = rvN (Bs p L g (refV p L g R bal))
   | _ => True
 
-set_option maxHeartbeats 8000000 in
 /-- **Every state of a lane keeps `CLate`.** -/
 theorem corr_late (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) (hg : g < L.threads) :
@@ -289,7 +287,6 @@ theorem rvN_half {B : Int} {r : Nat} (h : (r : Int) + 1 = B ∨ (r = 0 ∧ B < 2
     rvN B / 2 = r := by
   simp only [rvN]; split <;> omega
 
-set_option maxHeartbeats 8000000 in
 /-- **A correction lane's barrier event has its ordinal's operands in the schedule.** -/
 theorem corr_sched {d : D} {n : Cls → Nat} {ns nv : Nat} {pc id : Nat} {cnt : Option Nat}
     {mode : BarMode} (hR : Correction.Ref p L g (d, CorrWarp.rc n))

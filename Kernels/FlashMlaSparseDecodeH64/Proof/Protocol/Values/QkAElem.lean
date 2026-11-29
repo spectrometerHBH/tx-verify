@@ -2,21 +2,27 @@
 -- domain: consistent
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.CpBytes
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.QueryTile
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.CpSource
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.SourceDone
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.UbBefore
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.QueryTile
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.CpValue
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaResults
+public import Lemmas.Tcgen05.MmaSources
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Query.CpValue
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.ASource
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.QkSource
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.QkSource
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.TensorSrc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Grid
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.QkAEx
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CellGeom
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Result.Gemm
-import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.CpAddr
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Misc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.CpOnce
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QFill
-import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QLoadSpec
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QWait
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.DqClass
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Writers
@@ -26,7 +32,7 @@ import Lemmas.Kit.CpWord
 import Lemmas.Tcgen05.TcMmaIdealEval
 import Lemmas.Tensor.TensorReadSources
 
-@[expose] public section
+public section
 
 /-! # The A elements of a QK MMA are the query values
 

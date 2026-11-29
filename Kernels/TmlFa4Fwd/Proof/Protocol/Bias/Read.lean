@@ -1,6 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Protocol.Bias.Lanes
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Full
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InputBytes
+import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Input
+import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Input
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Bias.Order
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.BiasSrc
 import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Bytes
@@ -16,7 +21,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 
 import Kernels.TmlFa4Fwd.Proof.Common.DataState
 
-@[expose] public section
+public section
 
 /-! # The bias reads see their round's copy
 

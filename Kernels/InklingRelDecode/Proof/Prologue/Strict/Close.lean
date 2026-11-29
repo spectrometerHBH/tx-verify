@@ -3,11 +3,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.PreStepC
-public import Kernels.InklingRelDecode.Proof.Prologue.Strict.QStqStep
-public import Kernels.InklingRelDecode.Proof.Prologue.Strict.QLdStep
+import Kernels.InklingRelDecode.Proof.Prologue.Strict.QStqStep
+import Kernels.InklingRelDecode.Proof.Prologue.Strict.QLdStep
 public import Kernels.InklingRelDecode.Proof.Prologue.Strict.Ld3
 
-@[expose] public section
+public section
 
 /-! # The strict step of every site of the prologue
 

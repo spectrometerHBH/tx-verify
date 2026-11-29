@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.Lib.CorrGood
 import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The counts and the time of a correction lane at a poll
 

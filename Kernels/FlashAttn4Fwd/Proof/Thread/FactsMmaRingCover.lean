@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaCoverUse
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaCoverBytes
 public import Lemmas.Tcgen05.MmaObservedReads
 
-@[expose] public section
+public section
 
 /-! # The MMAs of a released use cover its ring region
 

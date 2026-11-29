@@ -255,7 +255,6 @@ theorem zeroC_start {n : Cls → Nat} {e : Event}
     (hn _ (by simp [StartCls])).trans (h1 l).2⟩, (hn _ (by simp [StartCls])).trans h2,
     (hn _ (by simp [StartCls])).trans h3⟩
 
-set_option maxHeartbeats 1000000 in
 /-- **The startup steps a lane of warp 12 well**, into the MMA warp's allocation prefix after
 the barrier. -/
 theorem start_step (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
@@ -794,7 +793,6 @@ theorem ev_vote {d : D} {e : Event} {mk : Nat} {a : Bool} {b : BitVec 32} (hev :
   case vote l => exact ⟨l, rfl⟩
   all_goals exfalso; simp [Ev, Site.toE, Epilogue.Ev] at hev
 
-set_option maxHeartbeats 1000000 in
 /-- **A ballot's bits are the predicates of all lanes at the same ballot**, in the output warp's
 terms of their scan states. -/
 theorem mvote_bits (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
@@ -921,7 +919,6 @@ theorem expect_uk (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X
   simp only [b32, ukv, hc, r32_W (show i < 2 ^ 32 by omega),
     toNat_W (show i < 2 ^ 64 by omega)]
 
-set_option maxHeartbeats 1000000 in
 /-- **What every event of a lane of warp 12 at a role state returns is what the reference
 says**, from the launch words and the lanes of its warp before it. -/
 theorem mexpect (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
@@ -1003,7 +1000,6 @@ theorem mexpect (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     exact scan hse _ _ _ _ _ _ hk
   all_goals simp [MExpect, hs, Site.sched]
 
-set_option maxHeartbeats 1000000 in
 /-- **Every event of a lane of warp 12 at a state that holds `Ref` makes a good step** once no
 lane of warp 12 is bad at an earlier collective position. -/
 theorem step (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

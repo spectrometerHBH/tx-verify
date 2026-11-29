@@ -2,6 +2,8 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Startup.Arith
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part000
+public import Kernels.FlashKdaFwd.Proof.Thread.After.Part001
 
 @[expose] public section
 
@@ -43,132 +45,6 @@ number of elections changes: `elects g pos` is the number of elections a thread 
 `g` has made before position `pos`, and a step from `pos` adds `elOf pos` (1 at an election).
 The first election (instruction 32) is made by the load warp only, the third and the fourth
 (61, 93) by warp 0 only. -/
-
-/-- 1 in warp 0 (threads 0 to 31 of a block), 0 elsewhere. -/
-def w0 (g : Nat) : Nat := if tid g < 32 then 1 else 0
-
-/-- 1 in the load warp (threads 128 to 159 of a block), 0 elsewhere. -/
-def w4 (g : Nat) : Nat := if 128 ≤ tid g ∧ tid g < 160 then 1 else 0
-
-theorem w0_cases (g : Nat) : (tid g < 32 ∧ w0 g = 1) ∨ (¬ tid g < 32 ∧ w0 g = 0) := by
-  unfold w0
-  split_ifs with h
-  · exact .inl ⟨h, rfl⟩
-  · exact .inr ⟨h, rfl⟩
-
-theorem w4_cases (g : Nat) :
-    ((128 ≤ tid g ∧ tid g < 160) ∧ w4 g = 1) ∨ (¬ (128 ≤ tid g ∧ tid g < 160) ∧ w4 g = 0) := by
-  unfold w4
-  split_ifs with h
-  · exact .inl ⟨h, rfl⟩
-  · exact .inr ⟨h, rfl⟩
-
-/-- **The elections a thread has made before a position.** -/
-def elects (g : Nat) : Pos → Nat
-  | .elect j =>
-    match j.val with
-    | 0 => 0
-    | 1 => w4 g
-    | 2 => w4 g + 1
-    | 3 => w4 g + 1 + w0 g
-    | _ => w4 g + 1 + 2 * w0 g
-  | .shfl j =>
-    match j.val with
-    | 0 => w4 g
-    | 1 => w4 g + 1
-    | _ => w4 g + 1 + w0 g
-  | .init j =>
-    match j.val with
-    | 0 | 1 | 2 | 3 | 4 | 5 => w4 g + 2
-    | 6 | 7 | 8 | 9 => w4 g + 2 + w0 g
-    | _ => w4 g + 2 + 2 * w0 g
-  | .fence j =>
-    match j.val with
-    | 0 => w4 g + 1 + w0 g
-    | 1 => w4 g + 1 + 2 * w0 g
-    | _ => w4 g + 2 + 2 * w0 g
-  | .bar j =>
-    match j.val with
-    | 0 => w4 g + 1 + w0 g
-    | 1 => w4 g + 1 + 2 * w0 g
-    | _ => w4 g + 2 + 2 * w0 g
-  | .load _ => w4 g + 1 + 2 * w0 g
-  | .arrive => w4 g + 2 + 2 * w0 g
-  | .copy _ => w4 g + 2 + 2 * w0 g
-  | .wait => w4 g + 2 + 2 * w0 g
-
-/-- The elections a thread has made when it leaves the phase. -/
-def electsExit (g : Nat) : Nat := w4 g + 2 + 2 * w0 g
-
-/-- 1 at an election position: the elections of the event fired there. -/
-def elOf : Pos → Nat
-  | .elect _ => 1
-  | _ => 0
-
-/-! ### The counted events left, by position
-
-For termination, every step of a thread must lower a measure of its state (every event but a
-failed poll is counted). In the startup phase every control-flow edge but two goes to a later
-instruction: the back edge of the scan's loop of eight and the poll that fails. So the measure
-of a position is the distance of its instruction from instruction 400, plus 100 for each
-sequence the loop of eight still has to scan: all of `seq - seq % 8` before the loop, that
-minus the loop's index (register `%r1791`, 2097) inside it, nothing after it. The back edge
-goes back 65 instructions and lowers the second term by 800. -/
-
-/-- The instruction index of a position (`pos.site.pc`, as a table of numbers). -/
-def pcOf : Pos → Nat
-  | .elect j => [32, 52, 61, 93, 312].getD j.val 0
-  | .shfl j => [48, 55, 87].getD j.val 0
-  | .init j => [69, 72, 74, 76, 78, 80, 101, 104, 106, 108, 324].getD j.val 0
-  | .fence j => [81, 109, 325].getD j.val 0
-  | .bar j => [85, 110, 379].getD j.val 0
-  | .load j => [115, 116, 126, 131, 141, 150, 159, 168, 177, 186, 196, 215, 216, 226, 235, 245,
-      260, 264, 265, 276, 291].getD j.val 0
-  | .arrive => 327
-  | .copy j => 333 + 3 * j.val
-  | .wait => 384
-
-/-- The sequences the scan's loop of eight still has to scan, seen from a position: all
-`seq - seq % 8` before the loop, the rest inside it (`w 2097` is the loop's index), none
-after it. -/
-def loopOf (P : Params) (g : Nat) : Pos → (Nat → BitVec 64) → Nat
-  | .load j, w =>
-    match j.val with
-    | 0 | 1 | 2 => seqOf P g - seqOf P g % 8
-    | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 => seqOf P g - seqOf P g % 8 - (w 2097).toNat
-    | _ => 0
-  | .elect j, _ =>
-    match j.val with
-    | 4 => 0
-    | _ => seqOf P g - seqOf P g % 8
-  | .shfl _, _ => seqOf P g - seqOf P g % 8
-  | .init j, _ =>
-    match j.val with
-    | 10 => 0
-    | _ => seqOf P g - seqOf P g % 8
-  | .fence j, _ =>
-    match j.val with
-    | 2 => 0
-    | _ => seqOf P g - seqOf P g % 8
-  | .bar j, _ =>
-    match j.val with
-    | 2 => 0
-    | _ => seqOf P g - seqOf P g % 8
-  | .arrive, _ => 0
-  | .copy _, _ => 0
-  | .wait, _ => 0
-
-/-- **The counted events a thread at a position still makes in the phase, at most** (plus 13
-at the exit, the measure of the exit state). -/
-def leftP (P : Params) (g : Nat) (pos : Pos) (w : Nat → BitVec 64) : Nat :=
-  (400 - pcOf pos) + 100 * loopOf P g pos w
-
-/-- **A successor inside the phase**: the state `d'` is at a position with its invariant, and
-that position's ledger is the ledger of `pos` plus `δ`. -/
-def Succ (P : Params) (g : Nat) (pos : Pos) (w : Nat → BitVec 64) (δ : Led) (d' : D) :
-    Prop :=
-  ∃ pos', RefAt P g pos' d' ∧ led g pos' = led g pos + δ ∧
-    elects g pos' = elects g pos + elOf pos ∧ leftP P g pos' d'.w + 1 ≤ leftP P g pos w
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
   {w : Nat → BitVec 64} {p : Nat → Bool} {x : Nat → Value}
@@ -230,36 +106,6 @@ macro_rules
       · ref_left))
 
 /-! ### The entry -/
-
-/-- **The first state of a thread** is at the first election in the load warp and at the
-first shuffle elsewhere, with the role flags of its class. -/
-theorem st_init (hpre : Pre P L mem0) :
-    ∃ pos, RefAt P g pos (init L g) ∧ led g pos = ⟨0, 0, 0, 0, 0, 0⟩ ∧ elects g pos = 0 := by
-  have ht := tid_lt g
-  have e1 := tidWord (g := g) hpre
-  have e2 := offsetsWord hpre
-  by_cases h1 : tid g < 128
-  · refine ⟨.shfl 0, ⟨?_, ⟨?_, ?_, ?_⟩, ?_⟩, rfl, (by
-          simp only [elects, finVal]
-          have := w4_cases g
-          omega)⟩ <;>
-      file_simp [init, entry, e1, e2, warpWord, tid_lt128, tid_lt160, h1, decide_true,
-        Arith32.sel, cmpLit, ↓reduceIte, AtPos, finVal, Flags, flagsOf, roleFlags, Pos.site,
-        and_self]
-  · by_cases h2 : tid g < 160
-    · have hw : warp g = 4 := (warp_eq4_iff g).mpr ⟨by omega, h2⟩
-      refine ⟨.elect 0, ⟨?_, ⟨?_, ?_, ?_⟩, ?_⟩, rfl, rfl⟩ <;>
-        file_simp [init, entry, e1, e2, warpWord, tid_lt128, tid_lt160, h1, h2, decide_true,
-          decide_false, Arith32.sel, cmpLit, ↓reduceIte, Bool.false_eq_true, AtPos, finVal,
-          Pos.site, hw, and_self, true_and]
-      rfl
-    · refine ⟨.shfl 0, ⟨?_, ⟨?_, ?_, ?_⟩, ?_⟩, rfl, (by
-          simp only [elects, finVal]
-          have := w4_cases g
-          omega)⟩ <;>
-        file_simp [init, entry, e1, e2, warpWord, tid_lt128, tid_lt160, h1, h2, decide_true,
-          decide_false, Arith32.sel, cmpLit, ↓reduceIte, Bool.false_eq_true, AtPos, finVal,
-          Flags, flagsOf, roleFlags, Pos.site, and_self]
 
 /-! ### Elections and shuffles before the scan -/
 

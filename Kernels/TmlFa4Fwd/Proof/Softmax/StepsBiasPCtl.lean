@@ -9,7 +9,7 @@ import Lemmas.Flow.Step.TcSteps
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Gen.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # A bias round's P part: the control sites on the control machine
 

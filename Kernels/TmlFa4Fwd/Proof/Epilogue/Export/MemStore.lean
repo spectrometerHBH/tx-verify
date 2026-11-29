@@ -2,13 +2,14 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Lib.WarpIndex
-public import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.StoreReady
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.StoreReady
 public import Kernels.TmlFa4Fwd.Assumptions
 public import Kernels.TmlFa4Fwd.Spec
-public import Kernels.TmlFa4Fwd.Proof.Epilogue.Assign
+import Kernels.TmlFa4Fwd.Proof.Epilogue.Assign
 import Lemmas.Tensor.TensorSwizzle
 
-@[expose] public section
+public section
 
 /-! # What the output warp's tensor stores read
 

@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.MbarUse.Kinds
 public import Lemmas.Protocol.TmaUnits
 public import Lemmas.Protocol.ObjectSource
 
-@[expose] public section
+public section
 
 /-! # A barrier whose updates are one lane's TMA arrivals and loads
 

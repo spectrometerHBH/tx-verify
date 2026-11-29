@@ -181,7 +181,6 @@ macro "vote_close" : tactic => `(tactic|
       bar0T, freeT] <;>
     omega))
 
-set_option maxHeartbeats 1000000 in
 theorem siteW_ok {g : Nat} {d : Correction.D} (hn : 0 < Work.n L) (hi : Correction.Inv L g d) :
     SiteOkW L (Work.n L) (Work.T L g) d := by
   obtain ⟨site, i, t, aw, a, o⟩ := d

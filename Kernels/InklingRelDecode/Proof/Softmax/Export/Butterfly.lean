@@ -18,6 +18,7 @@ import Lemmas.Flow.MinSwap
 import Kernels.InklingRelDecode.Proof.Softmax.Steps.Butterfly
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
 import Kernels.InklingRelDecode.Proof.Softmax.Export.ShufflePartner
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 @[expose] public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export

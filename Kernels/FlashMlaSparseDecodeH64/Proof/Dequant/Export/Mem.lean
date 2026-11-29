@@ -14,7 +14,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.RefNext
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantWords
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's memory accesses
 

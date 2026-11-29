@@ -1,11 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.Thread.Facts
-public import Kernels.RmsNorm.Proof.Protocol.Pos
-public import Lemmas.Kernel.Bound
+public import Kernels.RmsNorm.Proof.Interface
+import Kernels.RmsNorm.Proof.Thread.Facts
+import Kernels.RmsNorm.Proof.Protocol.Pos
+import Lemmas.Kernel.Bound
 
-@[expose] public section
+public section
 
 /-! # Consistent executions have bounded size
 

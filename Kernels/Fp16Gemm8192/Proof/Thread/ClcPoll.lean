@@ -2,14 +2,14 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClcCount
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaDiscipline
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerAcc
-public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerSites
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaDiscipline
+import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerAcc
+import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerSites
 public import Kernels.Fp16Gemm8192.Proof.Thread.ClcSites
 public import Lemmas.Flow.EndSite
 public import Lemmas.Flow.Retry
 
-@[expose] public section
+public section
 
 /-! # The CLC polls of every role, with both outcomes
 
@@ -27,7 +27,6 @@ set_option maxRecDepth 100000
 
 namespace Loader
 
-set_option maxHeartbeats 8000000 in
 /-- The loader's CLC poll names the CTA's response barrier, with the exact phase of its state. -/
 theorem clcWait_exact {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {l : D} {t : TState}
     {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : l.site = .clcWait)
@@ -73,7 +72,6 @@ end Loader
 
 namespace Mma
 
-set_option maxHeartbeats 8000000 in
 /-- The MMA thread's CLC poll names the CTA's response barrier, with the exact phase of its state.
 -/
 theorem clcWait_exact {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
@@ -118,7 +116,6 @@ end Mma
 
 namespace Consumer
 
-set_option maxHeartbeats 8000000 in
 /-- A consumer's CLC poll names the CTA's response barrier, with the exact phase of its state. -/
 theorem clcWait_exact (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (hs : d.site = .clcWait) (hi : Inv d) (h : Holds t.regs (facts L g d))
@@ -241,7 +238,6 @@ theorem clc_next {L : Launch} {g : Nat} {d : ThreadD} (hd : d.AtClcWait) {m : Lo
   · exact Scheduler.clcWait_next hd
   · exact Consumer.clcWait_next hd
 
-set_option maxHeartbeats 8000000 in
 /-- A thread at a poll site of the barrier `loc` with the phase `ph` of its state, after its whole
 trace, can poll it with that phase, succeeding or failing; after a failed poll it is still at that
 site. The site's instruction is a wait with the acquire flag (`hop`), its poll is the wait with the
@@ -297,7 +293,6 @@ theorem poll_gen {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Executio
     rw [Machine.after_snoc (code L g).toMachine (some (code L g).init) (X.tr g), hσ]
     exact hnext
 
-set_option maxHeartbeats 8000000 in
 /-- A thread at its CLC poll site, after its whole trace, can poll its CTA's response barrier with
 the phase of its state, succeeding or failing; after a failed poll it is still at that site. -/
 theorem clc_poll {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Execution}
@@ -312,7 +307,6 @@ theorem clc_poll {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Executio
     clc_event hpre hinv hd hat hc hf)
     (fun {_ _ _ _} => clc_next hd) hr ok
 
-set_option maxHeartbeats 8000000 in
 /-- A leader scheduler at its acknowledgement poll, after its whole trace, can poll the
 acknowledgement barrier of its CTA with the phase of its state, succeeding or failing; after a
 failed poll it is still at that poll. -/

@@ -1,12 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.RmsNorm.Proof.Thread.FactsA
-public import Kernels.RmsNorm.Proof.Thread.FactsB
-public import Kernels.RmsNorm.Proof.Thread.FactsC
-public import Lemmas.Flow.RunInv
+public import Kernels.RmsNorm.Proof.Interface
+import Kernels.RmsNorm.Proof.Thread.FactsInv
+import Kernels.RmsNorm.Proof.Thread.FactsStep
+import Kernels.RmsNorm.Proof.Thread.FactsA
+import Kernels.RmsNorm.Proof.Thread.FactsB
+import Kernels.RmsNorm.Proof.Thread.FactsC
+import Lemmas.Flow.RunInv
 
-@[expose] public section
+public section
 
 /-! # The thread facts
 
@@ -33,7 +36,7 @@ theorem site_event (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e :
   exact ⟨t, o, hf⟩
 
 /-- One step of the run invariant. -/
-theorem runFacts_step (hpre : Pre P L mem0) {d d' : D} {pre : List Event} {e : Event}
+private theorem runFacts_step (hpre : Pre P L mem0) {d d' : D} {pre : List Event} {e : Event}
     {t : TState} {ins : Instr} {o : Option TState} (hJ : RunFacts P g d pre)
     (hat : (code P L g).AtD d t) (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o)
@@ -68,7 +71,7 @@ theorem runFacts_step (hpre : Pre P L mem0) {d d' : D} {pre : List Event} {e : E
   · exact rf_bar2 hJ hs hev hn
   · simp [next, hs] at hn
 
-theorem runFacts_init : RunFacts P g ({ site := .shfl0 } : D) [] := by
+private theorem runFacts_init : RunFacts P g ({ site := .shfl0 } : D) [] := by
   refine ⟨?_, rfl, rfl, rfl, rfl, ?_, fun _ => rfl⟩
   · show Inv P g ({ site := .shfl0 } : D)
     inv_tac
@@ -77,7 +80,7 @@ theorem runFacts_init : RunFacts P g ({ site := .shfl0 } : D) [] := by
 variable {X : Execution}
 
 /-- **The run invariant holds at every followed state.** -/
-theorem run_facts (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
+private theorem run_facts (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     (hg : g < L.threads) {k : Nat} {d : D} (hσ : stateAt P L X g k = some (some d)) :
     RunFacts P g d ((X.tr g).take k) := by
   have htr := (sound hpre hg).machine.produces (hX.thr g hg)

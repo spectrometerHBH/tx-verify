@@ -23,7 +23,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 
 import Lemmas.Kernel.FrameU
 
-@[expose] public section
+public section
 
 /-! # The boxes of the Q copies
 
@@ -49,7 +49,6 @@ private def qWords (v : V) (st q : Fin 2) : BitVec 64 × BitVec 64 × BitVec 64 
 /-- The stage of a Q group. -/
 private def qGrp (st : Fin 2) : Fin 7 := if st = 0 then 0 else 2
 
-set_option maxHeartbeats 4000000 in
 private theorem q_regs {w : Nat} {ent : Nat → Value} {v : V} {kk : Fin 2} {t : TState}
     (st q : Fin 2) (h : (code p L g w ent).AtD ⟨.tc (qGrp st) q, v, kk⟩ t) :
     t.regs (inputSite (siteOf (qGrp st) q)).colReg = some (.bits 32 (qWords v st q).1) ∧

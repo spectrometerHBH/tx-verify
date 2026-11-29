@@ -7,11 +7,10 @@ public import Kernels.InklingRelDecode.Proof.Lib.MmaFoot
 public import Kernels.InklingRelDecode.Proof.Iface.Regions
 public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
 public import Lemmas.Flow.PollRounds
-import Kernels.InklingRelDecode.Proof.Common.WorkerEvent
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Mma
 import Kernels.InklingRelDecode.Proof.Mma.Export.EmptyCredit
 import Kernels.InklingRelDecode.Proof.Mma.Export.Election
 import Lemmas.Flow.NthEv
-import Kernels.InklingRelDecode.Proof.Common.History
 import Kernels.InklingRelDecode.Proof.Mma.OperandWords
 import Lemmas.Flow.NotTcMma
 import Lemmas.Flow.OpPcsFast
@@ -115,10 +114,10 @@ public theorem operands_all {Q L m X g k pc dst s acc mask} (hp : Pre Q L m)
   have hit := OpPcsFast.mem checked code (fires_tcMma_op fire rfl)
   have range : ∀ p ∈ positions, 2422<p ∧ p<2557 := by decide +kernel
   have narrow : ∀ p ∈ positions, 2462≤p ∧ p≤2553 := by decide +kernel
-  obtain ⟨w,x,r,d,n,hs,pcEq⟩ := mma_state hp hX hf he (fun _ => nofun)
+  obtain ⟨d, hs, pcEq, -⟩ := Common.RoleView.mma_state_view hp hX hf he (fun _ => nofun)
     (range _ hit).1 (range _ hit).2
-  obtain ⟨t,ins,o,ht,_,hc,ff⟩ := Frame.fired_siteU (fun g hg => thread_sound hp hg) hX he hs
-    (fun _ => nofun)
+  obtain ⟨-, w, regs, t, ins, o, ht, hc, ff⟩ :=
+    Common.RoleView.atMma_fired hp hX hs he (fun _ => nofun)
   have hg := Frame.lt_of_get hX he
   change pc=d.site.pc at pcEq
   subst pc
@@ -174,28 +173,16 @@ public theorem read_slot {Q L m X g k pc dst s acc mask} (hp : Pre Q L m)
   have hit := OpPcsFast.mem checked code (fires_tcMma_op fire rfl)
   have range : ∀ p ∈ positions, 2422<p ∧ p<2557 := by decide +kernel
   have hpc : 2422 < pc ∧ pc < 2557 := range _ hit
-  obtain ⟨w0,x0,r0,d0,n0,hs0,inv0⟩ := worker_event hp hX hf he (fun _ => nofun)
-    (by change 2344 < pc; omega) (by change pc < 2557; omega)
-    (by change pc ≠ 2422; omega)
-  have warp : g%L.block/32 = 7 := by
-    cases r0 with
-    | mma => exact inv0.1
-    | loader =>
-      have wrong : g%L.block/32 = 6 := inv0.1
-      have := Frame.event_pcU (fun g hg => thread_sound hp hg) hX he hs0 (fun _ => nofun)
-      change pc = d0.site.pc at this
-      have h : ∀ s : Loader.Site, ¬ (2422 < s.pc ∧ s.pc < 2557) := by
-        intro s
-        cases s <;> first | decide | (rename_i p; fin_cases p <;> decide) |
-          (rename_i p b; fin_cases p <;> cases b <;> decide)
-      exact absurd (this ▸ range _ hit) (h _)
+  have warp : g%L.block/32 = 7 :=
+    Common.RoleView.mma_warp_of_range hp hX hf he (fun _ => nofun) hpc.1 hpc.2
   refine ⟨warp,elected_issue hp hX hf he (by
       have all : ∀ p ∈ positions, p ∈ [2483,2486,2488,2490,2492,2494,2496,2498,
           2530,2533,2535,2537,2539,2541,2543,2545] := by decide +kernel
       exact all _ hit),?_⟩
-  obtain ⟨w,x,d,t,ins,o,ht,loop,pcEq,hc,ff,hq,hp'⟩ := mma_event hp hX hf warp he
-    (fun _ => nofun) (by change 2422 < pc; exact (range _ hit).1)
-    (by change pc < 2557; exact (range _ hit).2)
+  obtain ⟨w,regs,d,t,ins,o,ht,loop,pcEq,hc,ff,hq,hp'⟩ :=
+    Common.RoleView.mma_event_view hp hX hf warp he
+      (fun _ => nofun) (by change 2422 < pc; exact (range _ hit).1)
+      (by change pc < 2557; exact (range _ hit).2)
   have hg := Frame.lt_of_get hX he
   obtain ⟨site,i,v⟩ := d
   change pc = site.pc at pcEq

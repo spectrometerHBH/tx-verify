@@ -3,8 +3,9 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Common.Frame
 public import Kernels.TmlFa4Fwd.Proof.Lib.CollKind
-public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Coll
-public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Count
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.Coll
+import Kernels.TmlFa4Fwd.Proof.Mma.Export.Count
 public import Kernels.TmlFa4Fwd.Proof.Mma.Shape
 public import Lemmas.Kernel.Progress.Warp
 import Kernels.TmlFa4Fwd.Proof.Common.Migrated

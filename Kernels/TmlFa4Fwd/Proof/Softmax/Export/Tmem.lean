@@ -1,10 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemCol
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Shape
+public import Kernels.TmlFa4Fwd.Proof.Softmax.Ref
+public import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
+public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
+public import Kernels.TmlFa4Fwd.Proof.Common.Inj
+public import Kernels.TmlFa4Fwd.Proof.Common.Roles
 import Lemmas.Kernel.FrameU
 
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
-public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemSite
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemSite
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Common.FollowView
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Open
@@ -13,7 +21,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemLoad
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemStore
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' Tensor Memory operations, on their traces
 

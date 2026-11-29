@@ -6,8 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Base
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Tma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TensorIn
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmaLen
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Tma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmaLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.GatherDst
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Won
@@ -15,7 +14,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.ObjCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefStep
 import Lemmas.Tensor.BoxNone
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's gathers: their shared destinations
 
@@ -29,7 +28,7 @@ import Lemmas.Tensor.BoxNone
 gather's state, `Tma.tcnt_gather`, `Tma.tcnt_free`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32 RoleView
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 

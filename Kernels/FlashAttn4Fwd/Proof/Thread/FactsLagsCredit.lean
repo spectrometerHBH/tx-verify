@@ -2,9 +2,9 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsOutput
-public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls.Credit
+public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 
-@[expose] public section
+public section
 
 /-! # Producer lag at the statistics credit polls (`CreditPollFacts.lag`)
 

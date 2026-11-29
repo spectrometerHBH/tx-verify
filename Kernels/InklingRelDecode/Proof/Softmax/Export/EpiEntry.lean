@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.SumEv
-public import Kernels.InklingRelDecode.Proof.Lib.KStD
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 public import Kernels.InklingRelDecode.Proof.Lib.ExitBack
 import Kernels.InklingRelDecode.Proof.Common.BarPc
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.EntGlue
@@ -16,10 +16,11 @@ import Lemmas.Flow.StrictWindow
 import Kernels.InklingRelDecode.Proof.Softmax.Data.ScaleEv
 import Kernels.InklingRelDecode.Proof.Softmax.Data.LKeep
 import Kernels.InklingRelDecode.Proof.Softmax.Data.LEmpty
-import Kernels.InklingRelDecode.Proof.Lib.EmptyBack
+import Kernels.InklingRelDecode.Proof.Lib.WinEvent
 import Kernels.InklingRelDecode.Proof.Lib.EpiNext
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # The sum, the maximum and the scale at the epilogue's first local code
 

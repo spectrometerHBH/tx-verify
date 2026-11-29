@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsResid3Tmpl
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStoreCross
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsOrigin
 
-@[expose] public section
+public section
 
 /-! # Where the prologue's, the loader's, the store warp's and the idle warp's machines stop
 

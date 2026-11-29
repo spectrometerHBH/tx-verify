@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Proof.Prologue.Data.QueryRun
 public import Kernels.InklingRelDecode.Proof.Prologue.Data.Carry
 import Lemmas.Flow.DataCompute
 
-@[expose] public section
+public section
 
 /-! # The facts of a query site from a run
 

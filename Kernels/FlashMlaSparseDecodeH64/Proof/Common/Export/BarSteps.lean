@@ -9,8 +9,9 @@ public import Lemmas.Quiet.Progress.BarGroupU
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Bar12
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.BarLag0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.WfStep
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # Progress at a named barrier
 

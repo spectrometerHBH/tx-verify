@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Loader.Requests
 public import Kernels.InklingRelDecode.Proof.Loader.Publication
 public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX
 

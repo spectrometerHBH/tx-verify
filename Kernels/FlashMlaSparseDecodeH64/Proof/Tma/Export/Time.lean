@@ -2,7 +2,7 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Wait
+import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export.Wait
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Time
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Slots
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
@@ -19,7 +19,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.ObjCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefStep
 import Lemmas.Step.ExitLast
 
-@[expose] public section
+public section
 
 /-! # The TMA lane's time facts
 

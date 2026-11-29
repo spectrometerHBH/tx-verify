@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.GlobalCls
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.StoreUnique
 import Lemmas.Arith.MixedRadix
 
-@[expose] public section
+public section
 
 /-! # The bytes outside shared memory are ordered
 

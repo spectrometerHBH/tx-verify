@@ -3,6 +3,7 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Thread.Steps.Tails
+import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P2
 import Kernels.FlashKdaFwd.Flow.Code
 import Tactics.KernelRfl
 

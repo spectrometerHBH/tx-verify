@@ -4,11 +4,11 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.ReadFacts
-public import Kernels.InklingRelDecode.Proof.Iface.BaseRead
+public import Kernels.InklingRelDecode.Proof.Iface.LateValues
 import Kernels.InklingRelDecode.Proof.Common.WorkerNoUb
 import Kernels.InklingRelDecode.Proof.Startup.Export.NoUb
 
-@[expose] public section
+public section
 
 /-! # An undefined-behaviour event is in a data lane past the startup
 

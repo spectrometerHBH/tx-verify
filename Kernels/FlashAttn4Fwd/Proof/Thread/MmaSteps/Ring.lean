@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaSteps.Base
 
-@[expose] public section
+public section
 
 /-! The ring advances of the MMA warp's local code: after the release of the item's first K
 (commit 2) the next V use, the test for a loop trip. The slot increment selects on whether the
@@ -14,8 +14,6 @@ namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
 open PTX PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
-
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
 /-- From the release of the first K to the wrap test of the next slot. -/

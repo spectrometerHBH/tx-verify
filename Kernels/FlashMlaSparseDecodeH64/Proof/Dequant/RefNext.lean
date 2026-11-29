@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Ref
 
-@[expose] public section
+public section
 
 /-! # Warpgroup 2's reference invariant is kept by every step
 

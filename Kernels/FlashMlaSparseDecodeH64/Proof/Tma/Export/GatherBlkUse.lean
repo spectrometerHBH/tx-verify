@@ -2,21 +2,22 @@
 -- domain: consistent
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Won
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.GatherVocab
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.CoordLoad
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Tma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 public import Lemmas.Flow.Counted
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmaLen
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Tma
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmaLane
+import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Ev
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.GatherDst
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.ClsRd
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.ObjCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefStep
 
-@[expose] public section
+public section
 
 /-! # The block of a gather and its raw tile use
 
@@ -26,7 +27,7 @@ A gather `q` of the TMA lane in block `r` (`64 r + ...` coordinate reads before 
 from the lane's loop counter, which is `r`; this file states them for one gather. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32 RoleView
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat} {e : Event}
 
@@ -49,8 +50,8 @@ theorem tma_gatherBlkUse (hp : Pre P L m) (hX : Consistent L kernel Assumptions.
     rw [hpc, hs]
     exact (by decide : ∀ i : Fin 16, 2165 < (Tma.Site.gather i).pc ∧
       (Tma.Site.gather i).pc < 2332) i
-  obtain ⟨d, n, t, ins, o, q, hσ, hat', hs', hc, hf, hmain, hL, hev, hn⟩ :=
-    tma_gather_at_n hp hX hFw he hpcR hk
+  obtain ⟨d, t, ins, o, q, hat', hs', hc, hf, hmain, hL, hev, hn⟩ :=
+    tma_gather_at hp hX hFw he hpcR hk
   have hpcq : e.pc = gatherPc q.val := by
     have h1 : e.pc = d.site.pc := hev.1
     rw [h1, hs']; unfold Tma.Site.pc gatherPc; rfl

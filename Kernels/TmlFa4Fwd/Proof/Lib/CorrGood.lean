@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Src
 import Kernels.TmlFa4Fwd.Proof.Common.FollowView
 
-@[expose] public section
+public section
 
 /-! # The correction warps are followed under the following premises -/
 

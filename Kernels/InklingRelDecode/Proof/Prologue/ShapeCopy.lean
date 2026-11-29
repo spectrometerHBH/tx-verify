@@ -8,7 +8,7 @@ import Lemmas.Flow.TensorLoadFacts
 import Lemmas.Flow.TmaTmpl
 import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue
 open PTX PTX.Proof PTX.Flow Control
 

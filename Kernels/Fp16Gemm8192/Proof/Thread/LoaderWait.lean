@@ -18,7 +18,6 @@ set_option maxRecDepth 100000
 def ptrReg : Fin 8 → Nat
   | 1 => 770 | 2 => 790 | 3 => 810 | _ => 0
 
-set_option maxHeartbeats 10000000 in
 /-- Blocks 1-3 compute their full-barrier pointer by offsetting a shared pointer, whose bound
 evaluation cannot decide; the segment is split at that instruction. -/
 theorem wait_seg_ptr {P : Params} {L : Launch} {mem0 : Mem0} {g m n q cp x : Nat} {r : Value}
@@ -76,7 +75,6 @@ theorem wait_seg_ptr {P : Params} {L : Launch} {mem0 : Mem0} {g m n q cp x : Nat
     interval_cases b <;> loader_seg ht2 hpre
   exact ⟨5 + 1 + 1, t3, run_comp (run_comp hr1 hr2) hr3, ht3⟩
 
-set_option maxHeartbeats 10000000 in
 /-- A poll of block `b`: a failed poll returns to it, a successful one reaches the first load. -/
 theorem step_wait {P : Params} {L : Launch} {mem0 : Mem0} {g m n q cp x : Nat} {r : Value}
     {t u : TState} {e : Event} {base par : Nat} (hpre : Pre P L mem0) (b : Fin 8)

@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftPKeys
 
-@[expose] public section
+public section
 
 /-! # The registers of the probability stores
 

@@ -1,11 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.PollRead
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Thread.PollRead
 public import Kernels.Fp16Gemm8192.Proof.Thread.Fire
 public import Lemmas.Flow.Region
 
-@[expose] public section
+public section
 
 /-! # Where a thread accesses memory
 

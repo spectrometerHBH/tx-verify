@@ -4,15 +4,14 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.Follow
 public import Kernels.InklingRelDecode.Proof.Common.Occurs
-public import Kernels.InklingRelDecode.Proof.Iface.GlobalReads
-import Kernels.InklingRelDecode.Proof.Common.PrologueEvent
+public import Kernels.InklingRelDecode.Proof.Iface.Regions
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Prologue
 import Kernels.InklingRelDecode.Proof.Prologue.BlockInput
 import Kernels.InklingRelDecode.Proof.Prologue.Data.Machine
 import Kernels.InklingRelDecode.Proof.Prologue.PreloadCount
 import Kernels.InklingRelDecode.Proof.Prologue.Steps.BlockPointer
-import Kernels.InklingRelDecode.Proof.Lib.GlobalLoad
-import Kernels.InklingRelDecode.Proof.Lib.Coordinates
-import Kernels.InklingRelDecode.Proof.Lib.Rows
+import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
+import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Lemmas.Kernel.Source.Launch
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Prologue.Export
@@ -41,7 +40,8 @@ public theorem block_read {Q L m X g k pc a bs} (hp : Pre Q L m)
       ∀ (b : Fin 3) (h : Fin 2), pc = lbPcAt b.val h.val →
         s = 2 * ((L.ctaidOf (g / L.block)).get .x + b.val * Q.splits) + h.val := by
   have hg := he.lt hX
-  obtain ⟨w,d,t,ins,u,ht,_,pce,hc,fire,_,hist⟩ := prologue_occ hp hX hf he (by simp)
+  obtain ⟨w,d,t,ins,u,ht,_,pce,hc,fire,_,hist⟩ :=
+    Common.RoleView.prologue_occ_view hp hX hf he (by simp)
     (by change 27 < pc; omega) (by change pc < 574; omega)
   have pc' : pc = d.site.pc := pce
   subst pc'

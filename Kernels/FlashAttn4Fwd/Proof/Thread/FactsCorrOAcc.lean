@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrUb
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrStep
 public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrTc
 
-@[expose] public section
+public section
 
 /-! # A correction load and its wait (`OAccFacts.corr_ld`); no register request after the start
 
@@ -26,7 +26,6 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 namespace Correction
 
-set_option maxHeartbeats 4000000 in
 theorem next_ne_setMaxReg {L : Launch} {g : Nat} {d d' : D} {e : Event}
     (hn : next L g d e = some (some d')) : d'.site ≠ .setMaxReg := by
   obtain ⟨site, i, t, aw, a, o⟩ := d

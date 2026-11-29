@@ -1,12 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Epilogue.Machine
+public import Kernels.TmlFa4Fwd.Proof.Epilogue.Sched
 public import Lemmas.Flow.FloatWord
 import Kernels.TmlFa4Fwd.Flow.Code
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The negated exponent scale (pc 4398)
 

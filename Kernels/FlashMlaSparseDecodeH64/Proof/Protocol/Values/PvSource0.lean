@@ -2,8 +2,36 @@
 -- domain: consistent
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvSource
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvCell
+public import Core.Tc.TcMmaOperands
+public import Core.Tc.TcMmaOrder
+public import Core.Tc.TcMmaResultLayout
+public import Kernels.FlashMlaSparseDecodeH64.Assumptions
+public import Kernels.FlashMlaSparseDecodeH64.Spec
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Mbar
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Tmem
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Base
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MmaSlot
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Objects
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Mma
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Dequant.Observe
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.Bar0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Mbar.InitFirst
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.Order
+public import Lemmas.Flow.Counted
+public import Lemmas.Flow.Polls
+public import Lemmas.Order.GuardOrder
+public import Lemmas.Tmem.AccessCp
+public import Lemmas.Tmem.Tmem1Protocol
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.AccSource
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.PvStore
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.TmemRace.SourceDone
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.MmaResults
+import Lemmas.Flow.TcStLen
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvSource
+import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.PvCell
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.RsPin
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.QkPrev
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.PvAt
@@ -12,7 +40,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Block
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.RStores
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TmemCode
 
-@[expose] public section
+public section
 
 /-! # The accumulator source of PV MMA `0` and `1` of a block `d ≥ 1`
 

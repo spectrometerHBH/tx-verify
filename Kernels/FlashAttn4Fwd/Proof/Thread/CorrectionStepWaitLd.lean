@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionStepChunk
 public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionStepLoad
 
-@[expose] public section
+public section
 
 /-! # The implicit waits of the correction warps' loads
 

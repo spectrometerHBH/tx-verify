@@ -2,8 +2,9 @@
 module
 
 public import Kernels.TcGemm.Proof.Thread.Tmpl
+import Lemmas.Flow.Footprint
 
-@[expose] public section
+public section
 
 /-! # `tc_gemm`: the first site of a thread
 

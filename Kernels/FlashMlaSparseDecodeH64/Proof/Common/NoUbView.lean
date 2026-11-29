@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.NoUbAt
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.NoUbRole
 import all Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.NoUbAt
 
-@[expose] public section
+public section
 
 /-! # The bodies of `AliveIn` and `StopsAt`
 

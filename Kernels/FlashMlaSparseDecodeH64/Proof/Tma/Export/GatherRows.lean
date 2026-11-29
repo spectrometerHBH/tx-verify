@@ -13,7 +13,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmaWon
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Won
 import Lemmas.Flow.TensorRows
 
-@[expose] public section
+public section
 
 /-! # The TMA warp's gathers: their coordinate operands
 

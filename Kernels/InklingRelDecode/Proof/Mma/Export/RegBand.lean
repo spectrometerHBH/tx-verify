@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Mma.Time
 public import Kernels.InklingRelDecode.Proof.Mma.Requests
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma.Export
 open PTX
 

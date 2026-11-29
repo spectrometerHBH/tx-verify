@@ -18,7 +18,7 @@ import Kernels.TmlFa4Fwd.Proof.LdWarp.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Proof.Loader.RefNext
 
-@[expose] public section
+public section
 
 /-! # A loader fact with everything known at a step
 

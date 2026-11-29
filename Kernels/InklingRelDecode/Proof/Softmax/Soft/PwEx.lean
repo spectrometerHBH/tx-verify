@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Soft.MxInv
 public import Kernels.InklingRelDecode.Proof.Softmax.Soft.WinMax
-public import Kernels.InklingRelDecode.Proof.Lib.LaneFold
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpInXw
 import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpVal6
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Score

@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Base
 import Kernels.TmlFa4Fwd.Proof.Loader.Base
 import Kernels.TmlFa4Fwd.Gen.StepEarly
 
-@[expose] public section
+public section
 
 /-! # The low-word shuffles of the first block's K packet
 
@@ -19,7 +19,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 40000000
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 

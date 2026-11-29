@@ -1,7 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Correction.Export.CollRound
+public import Kernels.TmlFa4Fwd.Proof.Lib.CollSched
+public import Kernels.TmlFa4Fwd.Proof.Correction.Ref
+public import Kernels.TmlFa4Fwd.Proof.Correction.Export.CollPos
+public import Kernels.TmlFa4Fwd.Proof.CorrWarp.Fits
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Correction.Export.CollRound
 public import Kernels.TmlFa4Fwd.Proof.Progress.Time
 import Kernels.TmlFa4Fwd.Proof.Common.Migrated
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Src

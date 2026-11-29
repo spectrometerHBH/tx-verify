@@ -25,7 +25,7 @@ import Kernels.InklingRelDecode.Proof.Common.StartupEvents
 import Kernels.InklingRelDecode.Proof.Common.Where
 import Kernels.InklingRelDecode.Proof.Common.FollowControl
 import Kernels.InklingRelDecode.Proof.Lib.ShuffleEvent
-import Kernels.InklingRelDecode.Proof.Lib.ShuffleOperand
+import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Lemmas.Kernel.CountClosed
 import Lemmas.Kernel.FrameU
 import Lemmas.Flow.TcLdKind
@@ -33,7 +33,7 @@ import Lemmas.Flow.TcStWord
 import Lemmas.Flow.TcStValsAny
 import Kernels.InklingRelDecode.Flow.Code.Part035
 
-@[expose] public section
+public section
 
 /-! # The rescale factor a lane sends at pc 2242, from the words of its rounds
 

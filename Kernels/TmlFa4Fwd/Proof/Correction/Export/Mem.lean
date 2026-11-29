@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.CorrWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.ReadAddr
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.Mem
 
-@[expose] public section
+public section
 
 /-! # The correction warps' memory events
 

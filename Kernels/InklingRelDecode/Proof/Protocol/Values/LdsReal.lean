@@ -2,8 +2,10 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdsSource
-public import Kernels.InklingRelDecode.Proof.Protocol.Values.QkSum
+import Kernels.InklingRelDecode.Proof.Protocol.Values.LdsSource
+public import Kernels.InklingRelDecode.Proof.Protocol.Values.QkSource
+public import Kernels.InklingRelDecode.Proof.Protocol.Values.ResultReal
+import Kernels.InklingRelDecode.Proof.Protocol.Values.QkSum
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdsWord
 import Kernels.InklingRelDecode.Proof.Protocol.Values.QkResults
 import Kernels.InklingRelDecode.Proof.Protocol.Values.QkA
@@ -14,7 +16,7 @@ import Kernels.InklingRelDecode.Proof.Protocol.Values.LdoSource
 import Kernels.InklingRelDecode.Proof.Protocol.Values.PvVals
 import Kernels.InklingRelDecode.Proof.Protocol.Values.LdoReal
 
-@[expose] public section
+public section
 
 /-! # The word a score load returns is the sum of the products of its block
 

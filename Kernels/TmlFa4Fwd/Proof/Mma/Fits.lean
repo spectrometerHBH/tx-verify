@@ -124,7 +124,6 @@ theorem mfits_ofE {d : D} {c : Epilogue.D} {ns' nv' : Nat} (hb : backE c.site = 
     fun _ h => h0 hd.2 (by rw [← hl, ← hl']; exact h)⟩
   exact hlate (by rw [← hl, ← hl']; exact h)
 
-set_option maxHeartbeats 4000000 in
 /-- **A scheduler step keeps the reference values.** -/
 theorem mfits_sched {d d' : D} {e : Event} (hs : d.site.sched = true)
     (hF : MFits p L g d ns nv) (hE : MExpect p L g d ns e) (hev : Ev p L g d e)
@@ -163,7 +162,6 @@ theorem mfits_sched {d d' : D} {e : Event} (hs : d.site.sched = true)
     refine Epilogue.fits_next_write (ent := fun _ => .pred false) hC ?_ hFit hExp hc
     rcases hq with rfl | rfl <;> simp [Site.epi]
 
-set_option maxHeartbeats 4000000 in
 /-- **The choice of a tile keeps the reference values.** -/
 theorem mfits_tiles {d d' : D} {e : Event} (hs : d.site = .tiles false)
     (hF : MFits p L g d ns nv) (hE : MExpect p L g d ns e)
@@ -189,7 +187,6 @@ theorem mfits_tiles {d d' : D} {e : Event} (hs : d.site = .tiles false)
     refine mfits_ofE (by simp [backE]) (by simp [lateE, hs, Site.late]) hd hF (by omega) ?_ <;>
     rw [hns] <;> exact hT
 
-set_option maxHeartbeats 4000000 in
 /-- **The broadcast before the scan leads to the scan's first round** with the output warp's
 first values. -/
 theorem mfits_bcast {d d' : D} {e : Event} (hs : d.site = .bcast)

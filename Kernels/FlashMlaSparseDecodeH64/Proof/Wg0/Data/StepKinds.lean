@@ -7,7 +7,7 @@ public import Lemmas.Flow.WfNext
 public import Lemmas.Flow.CutNext
 public import Lemmas.Flow.Step.TcSteps
 
-@[expose] public section
+public section
 
 /-! # The strict steps of warpgroup 0's data machine at the data-only windows, by kind
 

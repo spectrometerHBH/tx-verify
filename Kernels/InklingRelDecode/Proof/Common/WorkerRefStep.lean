@@ -3,8 +3,9 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Common.WorkerReads
 public import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof
 open PTX PTX.Flow PTX.Frame PTX.Proof
 

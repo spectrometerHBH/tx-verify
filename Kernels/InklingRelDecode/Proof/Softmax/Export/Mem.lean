@@ -11,6 +11,7 @@ import Kernels.InklingRelDecode.Flow.Code.Part035
 import Lemmas.Flow.LoadSharedSize
 import Lemmas.Flow.Final
 import Lemmas.Flow.Store
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax.Export
 open PTX PTX.Proof PTX.Flow

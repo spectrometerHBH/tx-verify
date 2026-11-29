@@ -101,7 +101,6 @@ def StoreAt (L : Launch) (g : Nat) (a : Acc) : Prop :=
     ((o = 96 ∨ o = 100 ∨ o = 64 ∨ o = 68) ∧ a.size = 4 ∨
       (o = 0 ∨ o = 8 ∨ o = 32 ∨ o = 40) ∧ a.size = 8)
 
-set_option maxHeartbeats 4000000 in
 /-- **Every store of a loader lane** writes the bytes of a 32-bit word to one of the page-table
 rounds' offsets, or the bytes of a 64-bit address to one of the pointer rounds' offsets; no loader
 site makes an atomic access. -/
@@ -235,7 +234,6 @@ theorem cover_of {o q i : Nat} {a' : Acc} (hl : a'.loc = ⟨.local, g, L.localBa
   simp only [Acc.Covers, Loc.InRange, Loc.at, hl, true_and]
   omega
 
-set_option maxHeartbeats 2000000 in
 /-- **A local load of a loader lane reads bytes that rebuild to a 32-bit word**: each loaded byte
 is a byte of an earlier store of the lane that covers it, inside that store's bytes. -/
 theorem local_rebuild (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) {k : Nat}

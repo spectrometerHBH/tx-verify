@@ -3,11 +3,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
-public import Kernels.InklingRelDecode.Proof.Lib.NoBarArrive
-public import Kernels.InklingRelDecode.Proof.Lib.Sources
+public import Kernels.InklingRelDecode.Proof.Lib.BarSync
+public import Kernels.InklingRelDecode.Proof.Lib.RoleWord
 public import Lemmas.Kernel.Safety.HandoffEarly
 
-@[expose] public section
+public section
 
 /-! # Barrier 0's first two instances
 

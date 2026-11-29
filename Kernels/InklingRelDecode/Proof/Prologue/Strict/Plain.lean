@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.FloatRules
 public import Lemmas.Flow.HavocTyped
 public import Lemmas.Flow.TypedMoveF
 
-@[expose] public section
+public section
 
 /-! # No assumption touches the prologue's plain stretches
 

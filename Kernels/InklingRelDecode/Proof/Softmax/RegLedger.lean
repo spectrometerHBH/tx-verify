@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Requests
 public import Kernels.InklingRelDecode.Proof.Softmax.Publication
 public import Kernels.InklingRelDecode.Proof.Lib.RegLedger
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Softmax
 open PTX Control
 

@@ -8,10 +8,10 @@ import Kernels.InklingRelDecode.Proof.Mma.Export.ScoreCredit
 import Kernels.InklingRelDecode.Proof.Mma.Export.DoneCredit
 import Kernels.InklingRelDecode.Proof.Protocol.OFinal.Obj
 import Kernels.InklingRelDecode.Proof.Protocol.P.DoneBudget
-import Kernels.InklingRelDecode.Proof.Lib.IssueCount
+import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 import Lemmas.Protocol.NotifyBlocker
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Scalar
 open PTX PTX.Flow PTX.MbarRing MbarRow
 

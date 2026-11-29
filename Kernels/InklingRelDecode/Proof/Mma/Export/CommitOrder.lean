@@ -1,14 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Iface.CommitAfterPV
-public import Kernels.InklingRelDecode.Proof.Mma.Export.Election
-public import Kernels.InklingRelDecode.Proof.Lib.ExitPC
-import Kernels.InklingRelDecode.Proof.Common.Successor
+public import Kernels.InklingRelDecode.Proof.Iface.Contracts
+public import Kernels.InklingRelDecode.Proof.Common.Follow
+public import Lemmas.Flow.ElectLead
+import Kernels.InklingRelDecode.Proof.Mma.Export.Election
+public import Kernels.InklingRelDecode.Proof.Lib.BarSync
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Mma
 import Kernels.InklingRelDecode.Proof.Mma.Facts.Final
 import Kernels.InklingRelDecode.Proof.Mma.Commit
-import Kernels.InklingRelDecode.Proof.Lib.Elect
-import Kernels.InklingRelDecode.Proof.Lib.ResPcs
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Flow.NotBulk
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Mma.Export
@@ -46,7 +48,7 @@ private theorem later_core {Q L m X g k pc kd z pz kz} (hp : Pre Q L m)
     (late : pz = 2855 ∨ Lib.finalSync pz = true) :
     ∃ j > k, ∃ sp', X.get (g,j) = some ⟨2553,.tc (.commit sp')⟩ := by
   have hg := Frame.lt_of_get hX he
-  obtain ⟨w,x,r,d,n,hs,hpc⟩ := mma_state hp hX hf he nuk rlo rhi
+  obtain ⟨d, hs, hpc, -⟩ := Common.RoleView.mma_state_view hp hX hf he nuk rlo rhi
   change pc = d.site.pc at hpc
   have hv := live d.site hpc.symm
   have wins := Lib.electLead_of_elected hX (show Elected (X.tr g) (laneOf L g) from
@@ -59,13 +61,12 @@ private theorem later_core {Q L m X g k pc kd z pz kz} (hp : Pre Q L m)
     · obtain rfl := Option.some.inj (get.symm.trans lastGet)
       exact nuz
   by_contra! missing
-  have alive (j : Nat) (lo : k ≤ j) (hi : j ≤ z) : ∃ s nm,
-      stateAt (thread Q L) X g j = some (some (workerState w x (.mma r) s nm)) ∧
-      s.site.beforeFinal = true := by
+  have alive (j : Nat) (lo : k ≤ j) (hi : j ≤ z) : ∃ s : Mma.D,
+      Common.RoleView.AtMma Q L X g j s ∧ s.site.beforeFinal = true := by
     induction j,lo using Nat.le_induction with
-    | base => exact ⟨_,_,hs,hv⟩
+    | base => exact ⟨_, hs, hv⟩
     | succ j lo ih =>
-      obtain ⟨s,nm,hst,live⟩ := ih (by omega)
+      obtain ⟨s, hst, live⟩ := ih (by omega)
       obtain ⟨ee,get⟩ : ∃ ev, X.get (g,j) = some ev :=
         ⟨_,List.getElem?_eq_getElem (by omega : j < (X.tr g).length)⟩
       have get' : ∃ ev, X.get (g,j+1) = some ev :=
@@ -76,8 +77,8 @@ private theorem later_core {Q L m X g k pc kd z pz kz} (hp : Pre Q L m)
         obtain ⟨site,i,v⟩ := s
         change site = .finCommit at final
         subst site
-        have pc' := Frame.event_pcU (fun g hg => thread_sound hp hg) hX get hst
-          (ordinary (by omega) get)
+        obtain ⟨pc', w, regs, t, ins, o, hat, hc, fire⟩ :=
+          Common.RoleView.atMma_fired hp hX hst get (ordinary (by omega) get)
         change ee.pc = 2553 at pc'
         have jl : k < j := by
           rcases lo.lt_or_eq with lt | rfl
@@ -85,19 +86,17 @@ private theorem later_core {Q L m X g k pc kd z pz kz} (hp : Pre Q L m)
           · obtain rfl := Option.some.inj (get.symm.trans he)
             change pc = 2553 at pc'
             exact absurd pc' ne
-        obtain ⟨t,ins,o,hat,_,hc,fire⟩ := Frame.fired_siteU (fun g hg => thread_sound hp hg)
-          hX get hst (ordinary (by omega) get)
-        have kind := commit_shape (regs := dispatchRegs Q L g w x) (w := w) (i := i) (v := v)
+        have kind := commit_shape (regs := regs) (w := w) (i := i) (v := v)
           hp hg .final hat hc fire
         have eq : ee = ⟨2553,.tc (.commit (CommitSite.final.spec L g i))⟩ := by
           cases ee
           congr 1
         exact missing j jl _ (eq ▸ get)
-      obtain ⟨s',hn,keep⟩ := mma_successor hp hX hf hst get nxt (ordinary hi nxt)
+      obtain ⟨s', hn, keep⟩ := Common.RoleView.atMma_succ hp hX hf hst get nxt (ordinary hi nxt)
       have live' := stays_before hn live nf (wins ee (List.mem_of_getElem? get))
-      exact ⟨s',_,keep (fun h => by rw [h] at live'; cases live'),live'⟩
-  obtain ⟨s,nm,hst,hbf⟩ := alive z hk le_rfl
-  have pc' := Frame.event_pcU (fun g hg => thread_sound hp hg) hX lastGet hst nuz
+      exact ⟨s', keep (fun h => by rw [h] at live'; cases live'), live'⟩
+  obtain ⟨s, hst, hbf⟩ := alive z hk le_rfl
+  have pc' := (Common.RoleView.atMma_fired hp hX hst lastGet nuz).1
   change pz = s.site.pc at pc'
   obtain ⟨no2855,nofin⟩ := late_site s.site hbf
   rcases late with h | h

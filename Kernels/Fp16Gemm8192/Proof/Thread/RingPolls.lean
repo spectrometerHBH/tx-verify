@@ -1,14 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderArrivals
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
 public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderTasks
 public import Kernels.Fp16Gemm8192.Proof.Thread.MmaDiscipline
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaCounts
+import Kernels.Fp16Gemm8192.Proof.Thread.MmaCounts
 public import Lemmas.Flow.TraceInduction
 public import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 
 /-! # The parity of the input ring's polls along a thread
 
@@ -28,7 +30,6 @@ set_option maxRecDepth 100000
 
 namespace Loader
 
-set_option maxHeartbeats 4000000 in
 /-- A loader poll on the empty barrier of slot `s` uses the parity after `polled`. -/
 theorem poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
     {l : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
@@ -72,7 +73,6 @@ end Loader
 
 namespace Mma
 
-set_option maxHeartbeats 4000000 in
 /-- An MMA poll on the full barrier of slot `s` uses the parity of `polledFull`. -/
 theorem poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
     (hg : g < L.threads) {m : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}

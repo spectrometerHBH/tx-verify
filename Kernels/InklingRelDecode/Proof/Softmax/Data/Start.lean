@@ -9,7 +9,7 @@ public import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Step
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExpStep
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.LStep
 
-@[expose] public section
+public section
 
 /-! # The launch's constants at every state of the softmax
 

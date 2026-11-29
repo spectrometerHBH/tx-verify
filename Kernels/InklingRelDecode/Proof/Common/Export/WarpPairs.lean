@@ -14,7 +14,7 @@ import Kernels.InklingRelDecode.Proof.Common.MmaState
 import all Kernels.InklingRelDecode.Proof.Common.Follow
 import all Kernels.InklingRelDecode.Proof.Common.Time
 
-@[expose] public section
+public section
 
 /-! # The facts of two lanes of a warp, from the release facts of each warp's class -/
 

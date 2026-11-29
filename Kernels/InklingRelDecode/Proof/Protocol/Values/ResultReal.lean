@@ -4,6 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.Results
 import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.AccDone
 import Kernels.InklingRelDecode.Proof.Protocol.Values.LdsWord
 import Lemmas.Tcgen05.TcMmaF16Sum
 

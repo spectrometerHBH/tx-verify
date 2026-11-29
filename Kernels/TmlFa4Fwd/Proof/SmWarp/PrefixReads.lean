@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.SmWarp.Src
 import Kernels.TmlFa4Fwd.Proof.SmWarp.NoUb
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Numerics
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.SmWarp
 open PTX.Flow PTX.Proof Softmax
 

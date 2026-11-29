@@ -56,7 +56,6 @@ theorem epi_nores {d : Epilogue.D} {e : Event} {grp : CtaGroup} {dst : Option Lo
   unfold Epilogue.Ev at hev
   split at hev <;> simp_all [Epilogue.isStore]
 
-set_option maxHeartbeats 4000000 in
 /-- **Only the relinquish and deallocation sites of the MMA warp's role fire a resource event.** -/
 theorem Mma.ev_res {d : Mma.D} {e : Event} {grp : CtaGroup} {dst : Option Loc}
     {act : Tmem.Request} (hev : Mma.Ev p L g d e) (hk : e.kind = .tc (.resource grp dst act)) :
@@ -72,7 +71,6 @@ theorem Mma.ev_res {d : Mma.D} {e : Event} {grp : CtaGroup} {dst : Option Loc}
     | exact (epi_nores hev rfl).elim
     | simp_all
 
-set_option maxHeartbeats 4000000 in
 /-- **The resource events of the MMA warp's role**: at the relinquish site the relinquishment, at
 the deallocation site the deallocation of 512 columns, in group one. -/
 theorem Mma.rd_kind (hp : Pre p L m) {d : Mma.D} {t : TState} {ins : Instr} {e : Event}
@@ -154,7 +152,6 @@ theorem tmemOps_snoc {es : List Event} {e : Event} :
       (if Tmem.Pair.isTmemOp e then 1 else 0) := by
   simp only [Tmem.Pair.tmemOps, List.countP_append, List.countP_singleton]
 
-set_option maxHeartbeats 8000000 in
 /-- A lane of the MMA warp has made `tcnt` resource operations before each state with no undefined
 behaviour so far. -/
 theorem mma_count_at (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

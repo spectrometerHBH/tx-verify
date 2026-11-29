@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Lib.MmaFoot
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Lib
 open PTX

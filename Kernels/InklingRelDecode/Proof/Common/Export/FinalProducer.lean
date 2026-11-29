@@ -10,8 +10,9 @@ public import Lemmas.Flow.ElectLead
 import Kernels.InklingRelDecode.Proof.Common.FinalProducer
 import all Kernels.InklingRelDecode.Proof.Common.Time
 import all Kernels.InklingRelDecode.Proof.Common.LaunchLane
-import Kernels.InklingRelDecode.Proof.Lib.ResPcs
+import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 import Lemmas.Flow.NotBulk
+import Kernels.InklingRelDecode.Proof.Common.Sound
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Export
 open PTX PTX.Flow PTX.Frame PTX.Sched

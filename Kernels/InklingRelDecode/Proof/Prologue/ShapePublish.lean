@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Prologue.RefWords
 public import Kernels.InklingRelDecode.Proof.Prologue.PreloadCount
-public import Kernels.InklingRelDecode.Proof.Lib.SymbolStore
+public import Kernels.InklingRelDecode.Proof.Lib.RoleWord
 import Kernels.InklingRelDecode.Flow.Code.Part008
 
 @[expose] public section

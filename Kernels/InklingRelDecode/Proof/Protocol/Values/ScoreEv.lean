@@ -3,11 +3,11 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdsScore
-public import Kernels.InklingRelDecode.Proof.Lib.ScoreEv
+public import Kernels.InklingRelDecode.Proof.Lib.SoftLane
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.LdOrderS
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.DataStatic
 
-@[expose] public section
+public section
 
 /-! # The score loads of a lane return the specification's scores
 

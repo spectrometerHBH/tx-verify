@@ -1,28 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Top.Followed
-public import Kernels.InklingRelDecode.Proof.Top.Prog.KvEmpty
-public import Kernels.InklingRelDecode.Proof.Top.Prog.KvReady
-public import Kernels.InklingRelDecode.Proof.Top.Prog.DataPoll
-public import Kernels.InklingRelDecode.Proof.Top.Prog.PReady
-public import Kernels.InklingRelDecode.Proof.Top.Prog.OFinal
-public import Kernels.InklingRelDecode.Proof.Top.Prog.Other
-public import Kernels.InklingRelDecode.Proof.Top.Prog.Blocked
-public import Kernels.InklingRelDecode.Proof.Top.Prog.Tmem
-public import Kernels.InklingRelDecode.Proof.Top.Prog.Tensor
-public import Kernels.InklingRelDecode.Proof.Top.Prog.Commit
-public import Kernels.InklingRelDecode.Proof.Top.Prog.Tc
+import Kernels.InklingRelDecode.Proof.Top.Followed
+import Kernels.InklingRelDecode.Proof.Top.Prog.Steps
+public import Kernels.InklingRelDecode.Proof.Top.Prog.Steps
 public import Lemmas.Kernel.Descent
 import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
-import Kernels.InklingRelDecode.Proof.Top.Prog.ReadStep
-import Kernels.InklingRelDecode.Proof.Top.Prog.StepAt
-import Kernels.InklingRelDecode.Proof.Top.Prog.WarpRel
+import Kernels.InklingRelDecode.Proof.Top.Prog.Next
 import Kernels.InklingRelDecode.Proof.Top.Safe.UbWeaken
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.KvCopyForm
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Top
 open PTX
 

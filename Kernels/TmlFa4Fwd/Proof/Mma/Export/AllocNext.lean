@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Export.TmemCount
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.SafePre
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Lane 0 of the MMA warp is still at the allocation after its request
 

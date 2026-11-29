@@ -15,7 +15,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.EvKind
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.LocCnt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 
-@[expose] public section
+public section
 
 /-! # The MMA lane's time against its commits
 

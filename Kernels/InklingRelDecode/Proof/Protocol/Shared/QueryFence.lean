@@ -12,7 +12,7 @@ import Lemmas.Kernel.Frame
 import Lemmas.CtaBarrier.CtaBarrierRoundHistory
 import Lemmas.Order.OrderBaseCausality
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Protocol.Shared
 open PTX PTX.Proof
 

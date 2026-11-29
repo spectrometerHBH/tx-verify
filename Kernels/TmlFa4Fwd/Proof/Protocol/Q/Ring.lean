@@ -13,7 +13,7 @@ import Lemmas.Kernel.ElectSource
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The Q stages' ring: the electing lanes and the barrier objects
 
@@ -62,7 +62,6 @@ theorem won_pos {n : Loader.Cnt → Nat} {o : Nat} (ho : QOff o)
     · exact ⟨_, by simp [Loader.tmaArrPts], h1⟩
     · exact ⟨1896, by simp [Loader.tmaArrPts], by omega⟩
 
-set_option maxHeartbeats 8000000 in
 /-- **A loader lane that arrives on a Q stage has won an election before.** -/
 theorem ld_arr_won (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) {o : Nat} (ho : QOff o)

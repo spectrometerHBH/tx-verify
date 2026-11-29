@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.AlphaNum
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.NumExp
-public import Kernels.InklingRelDecode.Proof.Lib.EvWord
+public import Kernels.InklingRelDecode.Proof.Lib.SoftWords
 import Lemmas.Flow.W0Reads
 import Lemmas.Flow.Step.RuleStep
 

@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Mma.Ref
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The counts at the pipeline's elections and commits -/
 
@@ -18,7 +18,6 @@ set_option linter.unusedSimpArgs false
 
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
-set_option maxHeartbeats 4000000 in
 /-- The counts across the election before a QK block. -/
 theorem step_eq (_hp : Pre p L m) (b : Fin 4) : StepRef p L g (.eq b) := by
   intro v n r w pc kd d' hQ hE hev hub hn
@@ -34,7 +33,6 @@ theorem step_eq (_hp : Pre p L m) (b : Fin 4) : StepRef p L g (.eq b) := by
   all_goals exact refc_elect' hQ.1 hE (by decide) (by cnt_tac) (by cnt_tac) (by cnt_tac)
                   (by cnt_tac) (fun _ => ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩) (by decide)
 
-set_option maxHeartbeats 4000000 in
 /-- The counts across the election before a PV block. -/
 theorem step_ep (_hp : Pre p L m) (b : Fin 4) : StepRef p L g (.ep b) := by
   intro v n r w pc kd d' hQ hE hev hub hn
@@ -50,7 +48,6 @@ theorem step_ep (_hp : Pre p L m) (b : Fin 4) : StepRef p L g (.ep b) := by
   all_goals exact refc_elect' hQ.1 hE (by decide) (by cnt_tac) (by cnt_tac) (by cnt_tac)
                   (by cnt_tac) (fun _ => ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩) (by decide)
 
-set_option maxHeartbeats 4000000 in
 /-- The counts across the election before a commit. -/
 theorem step_ce (_hp : Pre p L m) (c : Fin 12) : StepRef p L g (.ce c) := by
   intro v n r w pc kd d' hQ hE hev hub hn
@@ -67,7 +64,6 @@ theorem step_ce (_hp : Pre p L m) (c : Fin 12) : StepRef p L g (.ce c) := by
     | exact ceNext_ref (refc_lose hQ.1 hE (Ne.symm hl) (by decide) (by cnt_tac) (by cnt_tac)
         (by cnt_tac) (by cnt_tac) (by decide) (by cnt_tac) (by cnt_tac))
 
-set_option maxHeartbeats 4000000 in
 /-- The counts across a commit. -/
 theorem step_cm (hp : Pre p L m) (c : Fin 12) : StepRef p L g (.cm c) := by
   intro v n r w pc kd d' hQ hE hev hub hn

@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Common.FollowView
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Numerics
 import Kernels.TmlFa4Fwd.Proof.Top.Register
 
-@[expose] public section
+public section
 
 /-! # Control following from the launch and execution -/
 

@@ -1,22 +1,25 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Lemmas.Flow.NotCommit
+public import Lemmas.Kernel.Progress.NextEv
+public import Lemmas.Flow.Counted
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Slots
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Time
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Count
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaWon
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaExit
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.EvKind
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Elect.Mma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Rounds
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Ring
+import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export.Ring
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaWords
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.MmaLane
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Bar0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.LocCnt
 
-@[expose] public section
+public section
 
 /-! # The MMA lane's time facts
 

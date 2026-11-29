@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.Machine
 public import Lemmas.Flow.Swizzle
 
-@[expose] public section
+public section
 
 /-! # The staging pointers' bytes: bounds and the swizzle's normal form
 

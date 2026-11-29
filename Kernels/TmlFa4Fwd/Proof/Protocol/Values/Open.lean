@@ -1,8 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.LseStore
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.OutSource
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.TileGeom
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Links
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InputBytes
+public import Kernels.TmlFa4Fwd.Proof.Lib.Export
+import Kernels.TmlFa4Fwd.Proof.Protocol.Values.LseStore
+import Kernels.TmlFa4Fwd.Proof.Protocol.Values.OutSource
 import Kernels.TmlFa4Fwd.Proof.Protocol.Values.KvRows
 
 @[expose] public section

@@ -5,7 +5,7 @@ public import Kernels.InklingRelDecode.Proof.Loader.Time
 public import Kernels.InklingRelDecode.Proof.Loader.ElectBalance
 public import Kernels.InklingRelDecode.Proof.Loader.PollCount
 
-@[expose] public section
+public section
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
 open PTX PTX.Flow
 

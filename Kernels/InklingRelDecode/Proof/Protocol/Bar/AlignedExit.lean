@@ -9,10 +9,10 @@ import Kernels.InklingRelDecode.Proof.Common.Export.FinalSync
 import Kernels.InklingRelDecode.Proof.Common.Export.BarPc
 import Kernels.InklingRelDecode.Proof.Common.Export.WorkerBarPc
 import Kernels.InklingRelDecode.Proof.Lib.BarSchedule
-import Kernels.InklingRelDecode.Proof.Lib.WorkerBarSchedule
+import Kernels.InklingRelDecode.Proof.Lib.StaticPoll
 import Lemmas.Flow.NthEv
 
-@[expose] public section
+public section
 
 /-! # ERR-ALIGNED, early exit at `barrier{.cta}`
 

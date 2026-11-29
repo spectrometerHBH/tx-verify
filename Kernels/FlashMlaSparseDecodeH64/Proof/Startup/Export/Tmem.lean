@@ -6,10 +6,9 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Regions
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Startup
 public import Lemmas.Tmem.PairProtocol
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.TmemCnt
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Startup
 
-@[expose] public section
+public section
 
 /-! # The startup's Tensor Memory events
 
@@ -20,7 +19,7 @@ relinquishment of the allocation permit; `tmemRow_startup` is the row `TmemRow.S
 relinquishment its second (the ledger's count `Startup.RefT`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.Flow RoleView
 
 noncomputable section
 
@@ -33,7 +32,7 @@ theorem startup_tc (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m 
     warpOf L g = 0 ∧
       (c = .resource .one (some (wsLoc L (g / L.block) Region.tmemWord.lo)) (.alloc 512) ∨
         c = .resource .one none .relinquish) := by
-  obtain ⟨⟨site, x1, x2⟩, -, hW, hev, hx, -⟩ :=
+  obtain ⟨⟨site, x1, x2⟩, _, -, hW, hev, hx, -⟩ :=
     startup_at hp hX hFw he (fun f h => by rw [hk] at h; cases h) hpc
   cases site with
   | alloc =>

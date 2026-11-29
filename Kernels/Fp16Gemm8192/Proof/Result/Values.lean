@@ -1,9 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Result.ValuesMma
+public import Kernels.Fp16Gemm8192.Proof.Interface
+import Kernels.Fp16Gemm8192.Proof.Result.ValuesMma
 
-@[expose] public section
+public section
 
 /-! # The values the output's TMA stores write
 
@@ -66,7 +67,6 @@ theorem word_f32 {r : ℝ} {w : Value} (h : WordContains (.float .f32 r) w) : w 
   · exact h
   · simp [Value.bytes, FloatFmt.bytes] at h
 
-set_option maxHeartbeats 8000000 in
 /-- **The output values.** Every byte a consumer's TMA store writes is its element's byte of the
 half-precision dot product. -/
 theorem output_values (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)

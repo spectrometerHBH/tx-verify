@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.W0Sum
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ValHelpers
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Result.Run
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Reads
 
-@[expose] public section
+public section
 
 /-! # The lane's block weights are the reference's
 

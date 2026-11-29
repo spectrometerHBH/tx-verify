@@ -2,10 +2,13 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Exports
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Trace
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Final
+import Kernels.FlashKdaFwd.Proof.Ref.Epilogue.Arith
 public import Kernels.FlashKdaFwd.Proof.Protocol.StoreCover
 public import Kernels.FlashKdaFwd.Proof.Protocol.ResultGlue
 
-@[expose] public section
+public section
 
 /-! # Epilogue phase: its share of the contracts of the other layers
 

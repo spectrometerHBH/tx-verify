@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.TcCount
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The `tcgen05` events of a correction control state
 
@@ -18,7 +18,6 @@ set_option maxRecDepth 100000
 
 variable {p : Params} {L : Launch} {g : Nat} {e : Event}
 
-set_option maxHeartbeats 2000000 in
 /-- A state's event is a warp-collective `tcgen05` event where its site has one. -/
 theorem corr_tcSite {d : Correction.Control.D} (hev : Correction.Control.Ev p L g d e)
     (hne : ∀ f, e.kind ≠ .ub f) : isTcColl e = decide (0 < tw d.site) := by

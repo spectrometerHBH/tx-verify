@@ -1,9 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Slot
+public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+import Kernels.Fp16Gemm8192.Proof.Interface
 public import Kernels.Fp16Gemm8192.Proof.Thread.Warp
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
+import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
 public import Lemmas.Flow.TraceInduction
 public import Mathlib.Tactic.FinCases
 
@@ -154,7 +157,6 @@ theorem roleElect_not_inl {L : Launch} {g w : Nat} {e : Event} {q : D}
   all_goals (try split_ifs at hn)
   all_goals simp at hn
 
-set_option maxHeartbeats 4000000 in
 /-- The transitions along the path: a prologue state with the thread's warp index and canonical
 facts continues to the state at the next index, with the same warp index. -/
 theorem trans_of_next {L : Launch} {g : Nat} {p p' : D} {e : Event}
@@ -282,7 +284,6 @@ theorem roleNext_not_inl {L : Launch} {g : Nat} {r : Prologue.Role} {e : Event} 
   | sched s => exact map_inr_ne (f := Prologue.Role.sched) (o := Scheduler.next L g s e) h
   | cons c => exact map_inr_ne (f := Prologue.Role.cons) (o := Consumer.next L g c e) h
 
-set_option maxHeartbeats 4000000 in
 /-- The first event of the thread is the shuffle, and the state after it is the election (warp 0)
 or the fence (the other warps), with the warp index. -/
 theorem stateAt_one {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
@@ -318,7 +319,6 @@ theorem onPath_zero (L : Launch) (X : Execution) (g : Nat) : OnPath L X g 0 := b
   · rw [stateAt_zero] at hr
     simp at hr
 
-set_option maxHeartbeats 4000000 in
 theorem onPath_one {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat} (hg : g < L.threads)
     (h0 : 0 < (X.tr g).length) : OnPath L X g 1 := by
@@ -334,7 +334,6 @@ theorem onPath_one {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   · rw [stateAt_one hpre hX hg h0] at hr
     simp at hr
 
-set_option maxHeartbeats 4000000 in
 theorem onPath_succ {L : Launch} {X : Execution} {g k : Nat} {e : Event}
     (hk : 1 ≤ k) (he : (X.tr g)[k]? = some e) (hO : OnPath L X g k) :
     OnPath L X g (k + 1) := by
@@ -383,7 +382,6 @@ theorem onPath_succ {L : Launch} {X : Execution} {g k : Nat} {e : Event}
           have := hR r' hs
           omega
 
-set_option maxHeartbeats 4000000 in
 /-- Along the whole run, the path invariant holds before every event. -/
 theorem onPath_all {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat} (hg : g < L.threads) :
@@ -408,7 +406,6 @@ theorem stateAt_prologue {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   obtain ⟨h1, h2, -⟩ := (onPath_all hpre hX hg k hk).1 p h
   exact ⟨h1, h2⟩
 
-set_option maxHeartbeats 4000000 in
 /-- The states of a thread whose first events are the shuffle, the election and the
 initializations: with `first`, the state before event `2 + j` is initialization `j`. -/
 theorem stateAt_init_chain {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}

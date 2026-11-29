@@ -15,7 +15,7 @@ import Lemmas.Flow.ReadRun
 import Lemmas.Flow.Recip
 import Lemmas.Flow.FloatRead
 import Lemmas.Flow.ShflSrc
-import Kernels.InklingRelDecode.Proof.Lib.RcpApprox
+import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
 import Kernels.InklingRelDecode.Proof.Softmax.Data.RcpReal
 
 /-! # The operand of the reciprocal is not a zero

@@ -4,12 +4,12 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.CodeS
 public import Kernels.InklingRelDecode.Proof.Lib.RoundWords
-import Kernels.InklingRelDecode.Proof.Lib.ShuffleOperand
+import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Flow.Code
 import Lemmas.Flow.TcStWord
 import Lemmas.Flow.TcStValsAny
 
-@[expose] public section
+public section
 
 /-! # The words of the rescale store at its site
 
