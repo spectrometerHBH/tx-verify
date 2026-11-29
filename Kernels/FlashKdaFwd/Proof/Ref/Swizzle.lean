@@ -20,12 +20,13 @@ This file proves that the two agree for a tile whose base address is a multiple 
 is enough. It names no thread machine, so every layer can use it.
 -/
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref
 
 /-- **The kernel's swizzle of an absolute shared address**: bit 4 is flipped when bit 7 is
 set. -/
+@[expose]
 def swzAbs (a : Nat) : Nat := a ^^^ ((a >>> 3) &&& 16)
 
 /-- The swizzle without bit operations. -/

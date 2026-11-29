@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Proof.Values.Induction
 public import Kernels.FlashKdaFwd.Proof.Values.TileInputs
 
-@[expose] public section
+public section
 
 /-!
 # The conclusion of the induction over the tiles, as a statement
@@ -62,6 +62,7 @@ open PTX.Kernels.FlashKdaFwd.Math.Fragments
 noncomputable section
 
 /-- The real arrays of tile `b` of thread block `c`. -/
+@[expose]
 def blockInputs (P : Params) (mem0 : Mem0) (c b : ℕ) : Inputs :=
   tileInputs P mem0 (c % P.sequences) (c / P.sequences) b
 
@@ -119,6 +120,7 @@ structure TileHyps (P : Params) (L : Launch) (mem0 : Mem0) (X : Execution) : Pro
     X.get (c * L.block + 32 * w + l, k) = some ⟨pc, .wr a bs⟩ → a.size ≠ 16
 
 /-- **The statement of the induction over the tiles.** -/
+@[expose]
 def TileInduction (P : Params) (L : Launch) (mem0 : Mem0) (X : Execution) : Prop :=
   TileHyps P L mem0 X → TileClaim P L mem0 X
 

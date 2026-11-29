@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Schedule.Defs
 
-@[expose] public section
+public section
 
 /-!
 # The contract of the reference layer for progress and termination

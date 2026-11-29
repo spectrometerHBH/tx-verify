@@ -7,7 +7,7 @@ public import Lemmas.Protocol.TmaUnitsFault
 public import Lemmas.Protocol.TmaUnitsBlock
 public import Lemmas.Protocol.PairTmaRing.Order
 
-@[expose] public section
+public section
 
 /-! # The state barrier: a one-shot barrier fed by sixteen loads of one size
 

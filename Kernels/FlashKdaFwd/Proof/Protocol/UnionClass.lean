@@ -7,7 +7,7 @@ import Kernels.FlashKdaFwd.Proof.Protocol.Fences
 import Lemmas.Tensor.TensorTransfer
 import Lemmas.Tensor.TensorCompleteConsistentRead
 
-@[expose] public section
+public section
 
 /-! # The union region: classification of its accesses, and their order
 

@@ -12,7 +12,7 @@ public import Lemmas.MBarrier.MBarrierInitOrder
 public import Lemmas.Order.OrderBaseCausality
 public import Core.MBarrier.InitPublication
 
-@[expose] public section
+public section
 
 /-! # Initialization and publication of the eleven mbarriers
 

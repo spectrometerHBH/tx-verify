@@ -6,7 +6,7 @@ import Kernels.FlashKdaFwd.Proof.Protocol.Union
 import Kernels.FlashKdaFwd.Proof.Protocol.Fences
 public import Lemmas.TensorStore.SourceBytes
 
-@[expose] public section
+public section
 
 /-! # Which write a read of an output buffer returns, and what a tensor store writes
 
@@ -142,6 +142,7 @@ theorem LastWrite.exists_of {g : Nat} {l : Loc} {cnt : Nat → Nat} {n e : Nat}
 `u` of output buffer `o`**: a write event that covers `l`, with `u` arrivals of the thread on
 `storeFull o` before it, and no later write event of the thread that covers `l` has `u` arrivals
 before it. -/
+@[expose]
 def OutLast (L : Launch) (X : Execution) (c : Nat) (o : Fin 2) (ga : Fin 128) (u : Nat)
     (l : Loc) (iw : Nat) (aw : Acc) (bw : List Byte) : Prop :=
   LastWrite X (computeThread L c ga) l
@@ -151,12 +152,14 @@ def OutLast (L : Launch) (X : Execution) (c : Nat) (o : Fin 2) (ga : Fin 128) (u
 /-- **The last write of byte `l` by compute thread `ga` of block `c` in the epilogue**: a write
 event that covers `l`, with seven `bar.sync 0` of the thread before it, and no later write event
 of the thread that covers `l` has seven before it. -/
+@[expose]
 def FinalLast (L : Launch) (X : Execution) (c : Nat) (ga : Fin 128) (l : Loc) (iw : Nat)
     (aw : Acc) (bw : List Byte) : Prop :=
   LastWrite X (computeThread L c ga) l (fun i => bar0Before X (computeThread L c ga, i)) 7 iw
     aw bw
 
 /-- Byte `off` of the output buffer of store stage `o` of block `c`. -/
+@[expose]
 def outByte (L : Launch) (c o off : Nat) : Loc :=
   ⟨.shared, c, L.sharedBase + (86912 + 4096 * o + off)⟩
 

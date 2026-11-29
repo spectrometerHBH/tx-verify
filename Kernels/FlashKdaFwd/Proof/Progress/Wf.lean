@@ -6,7 +6,7 @@ public import Lemmas.Step.DrainInOrder
 public import Lemmas.Step.StoreDone
 public import Lemmas.Step.CtaBarAppendWarp
 
-@[expose] public section
+public section
 
 /-!
 # Assumptions whose execution constraints also restrict elections
@@ -43,11 +43,13 @@ variable {L : Launch} {K : Kernel} {A : List Assumption} {mem0 : Mem0} {X Y Z : 
   {sel : Nat → Bool}
 
 /-- An election event kind. -/
+@[expose]
 def isElect : Kind → Bool
   | .elect .. => true
   | _ => false
 
 /-- Every election event of `Y` is an event of `X`. -/
+@[expose]
 def NoNewElect (X Y : Execution) : Prop :=
   ∀ e ev, Y.get e = some ev → isElect ev.kind = true → X.get e = some ev
 
@@ -75,6 +77,7 @@ theorem NoNewElect.trans (hXY : NoNewElect X Y) (hYZ : NoNewElect Y Z) : NoNewEl
 /-- **The assumptions' constraints hold of every extension of a consistent execution that
 performs its new commit arrive-ons in order at the sites `sel`, adds no memory read and adds no
 election.** -/
+@[expose]
 def WfStepE (sel : Nat → Bool) (L : Launch) (K : Kernel) (mem0 : Mem0) (A : List Assumption) :
     Prop :=
   ∀ X Y, Consistent L K A mem0 X → X.le Y → X.NotifiedInOrder sel Y → X.NoNewRead Y →
@@ -110,6 +113,7 @@ theorem WfStepE.snocObject (hA : WfStepE sel L K mem0 A) (hX : Consistent L K A 
 /-- **The assumptions' constraints hold of every extension with the same thread events** (and
 the same commit arrive-ons): the stages of asynchronous operations and appended barrier
 records. -/
+@[expose]
 def WfSameTr (L : Launch) (K : Kernel) (mem0 : Mem0) (A : List Assumption) : Prop :=
   ∀ ⦃X Y : Execution⦄, Consistent L K A mem0 X → X.le Y → Y.tr = X.tr →
     Y.tcNotified = X.tcNotified → ∀ a ∈ A, a.wf L mem0 Y

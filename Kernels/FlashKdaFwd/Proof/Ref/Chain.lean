@@ -3,7 +3,7 @@ module
 
 public import Lemmas.V5.Phase
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref
 

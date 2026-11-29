@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Thread.ParamNames
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_ParamNames
 
 public section
 

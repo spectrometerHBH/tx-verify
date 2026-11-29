@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Proof.Top.Result
 public import Lemmas.Kernel.Goals
 
-@[expose] public section
+public section
 
 /-! # The kernel is correct, from stated premises (top-level skeleton)
 

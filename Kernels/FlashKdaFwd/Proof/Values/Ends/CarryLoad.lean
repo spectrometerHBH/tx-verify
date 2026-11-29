@@ -5,7 +5,7 @@ public import Kernels.FlashKdaFwd.Proof.Values.Ends.Lib
 import Kernels.FlashKdaFwd.Proof.Values.Ends.Conversion
 import Kernels.FlashKdaFwd.Proof.Values.Ends.Gen.Steps
 
-@[expose] public section
+public section
 
 /-!
 # B. The carry loads: the carry registers receive the initial state
@@ -41,6 +41,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The first `n` carries (in the order of their loads) hold the state `S`. -/
+@[expose]
 def CarriesTo (S : State) (tid n : ℕ) (val : ℕ → Value) : Prop :=
   ∀ j < n, val (carryReg j) = .float .f32 (entry S (carryElem j tid))
 

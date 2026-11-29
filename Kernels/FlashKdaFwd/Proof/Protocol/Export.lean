@@ -13,7 +13,7 @@ public import Lemmas.Flow.TensorStoreBase
 public import Lemmas.Kernel.Source.LocalOwned
 public import Lemmas.Protocol.UnitReachBlocker
 
-@[expose] public section
+public section
 
 /-! # What the protocol layer hands to the top skeleton
 
@@ -108,6 +108,7 @@ open PTX PTX.Flow PTX.Frame AsyncCopy MBarrier Recurrence
 
 /-- The number of tiles of CTA `c`: the tiles of the sequence `c % N` it works on
 (`Top.tilesOf P L g` is `ctaTiles P (g / L.block)`). -/
+@[expose]
 def ctaTiles (P : Params) (c : Nat) : Nat := tiles (P.length (c % P.sequences))
 
 /-- **The contract of the exports layer**: the thread-fact structures of the protocol layer,
@@ -393,6 +394,7 @@ theorem bar0Pcs_aligned : bar0Pcs.all kernel.alignedAt = true := by decide +kern
 /-- The number of `bar.sync 0` among the first `n` barrier events of a thread: all of them for
 a thread of the load or store warp; for a compute thread the first six, then none for `T`
 events (the named barriers of the tiles), then all again. -/
+@[expose]
 def bar0Count (compute : Bool) (T n : Nat) : Nat :=
   if compute = true then (if n ≤ 6 then n else if n ≤ 6 + T then 6 else n - T) else n
 

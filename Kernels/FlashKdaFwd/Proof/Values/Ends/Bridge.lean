@@ -6,7 +6,7 @@ public import Kernels.FlashKdaFwd.Proof.Values.Tables
 import Kernels.FlashKdaFwd.Proof.Values.Ends.NoUb
 public import Kernels.FlashKdaFwd.Proof.Ref.Swizzle
 
-@[expose] public section
+public section
 
 /-!
 # Bridges to the value induction of the tile loop and to the reference layer
@@ -35,6 +35,7 @@ noncomputable section
 theorem swzAddr_eq_swzAbs : swzAddr = Ref.swzAbs := rfl
 
 /-- The carries with their forms, in the order of `Gen.carryTable`. -/
+@[expose]
 def carryForms : Table :=
   Gen.carryTable.map fun p => (p.1, Form.carry p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1)
 

@@ -5,7 +5,7 @@ public import Kernels.FlashKdaFwd.Proof.Protocol.Init
 public import Lemmas.Kernel.Safety.Handoff
 public import Lemmas.Protocol.RegionOrder
 
-@[expose] public section
+public section
 
 /-! # Who touches which bytes when: the regions of shared memory
 

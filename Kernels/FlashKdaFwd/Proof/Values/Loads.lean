@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Proof.Values.Forms
 public import Lemmas.Matrix.Vals
 
-@[expose] public section
+public section
 
 /-!
 # The matrix loads of a tile: what the rows hold and what the registers receive
@@ -43,19 +43,25 @@ inductive LoadSrc where
   | restored (m : ℕ)
   /-- The block of `v` of value block `bi` (bit patterns). -/
   | values (bi : ℕ)
-  deriving DecidableEq, Repr
+  deriving Repr
+@[expose] section
+deriving instance DecidableEq for LoadSrc
+end
 
 /-- The load is the transposing form `ldmatrix … .trans`. -/
+@[expose]
 def LoadSrc.trans : LoadSrc → Bool
   | .restored _ => true
   | _ => false
 
 /-- The rows hold bfloat16 payloads (every source but `v`). -/
+@[expose]
 def LoadSrc.payload : LoadSrc → Bool
   | .values _ => false
   | _ => true
 
 /-- The four 8 × 8 matrices whose rows the lanes read (`0` for `v`, which is not a payload). -/
+@[expose]
 def LoadSrc.tiles (x : Inputs) (w : ℕ) : LoadSrc → ℕ → ℕ → ℕ → ℝ
   | .tilesA M => aTiles (M.eval x w)
   | .state bi m => stateTiles x.copy (halfBase w bi 0) m
@@ -63,18 +69,22 @@ def LoadSrc.tiles (x : Inputs) (w : ℕ) : LoadSrc → ℕ → ℕ → ℕ → �
   | .values _ => fun _ _ _ => 0
 
 /-- The sixteen bytes of the row lane `l` reads. -/
+@[expose]
 def LoadSrc.row (x : Inputs) (w l : ℕ) (s : LoadSrc) : List (Option Byte) :=
   rowPart (matRows bf16Enc (s.tiles x w)) l
 
 /-- The fragments the destination registers hold after the load. -/
+@[expose]
 def LoadSrc.frag (x : Inputs) (w : ℕ) (s : LoadSrc) : ℕ → ℕ → ℕ → ℝ :=
   toFrag (if s.trans then transposeMats (s.tiles x w) else s.tiles x w)
 
 /-- The values of the four destination registers of lane `l` after the load. -/
+@[expose]
 def LoadSrc.vals (x : Inputs) (w l : ℕ) (s : LoadSrc) : List Value :=
   (List.range 4).map fun r => bf16Pair (s.frag x w l r 0) (s.frag x w l r 1)
 
 /-- The forms of the four destination registers. -/
+@[expose]
 def LoadSrc.forms : LoadSrc → List Form
   | .tilesA M => [.regA M 0, .regA M 1, .regA M 2, .regA M 3]
   | .state bi m => [.regB (.stateBlock bi 0 m) 0, .regB (.stateBlock bi 0 m) 1,
@@ -146,12 +156,14 @@ theorem LoadSrc.vals_ok (x : Inputs) (w : ℕ) (s : LoadSrc) {l : ℕ} (hl : l <
 /-- The token row of the tile that lane `l` reads in a load of a tile array: lane `8 q + i`
 reads row `i` of matrix `q`, and the matrices `q` and `q + 1` hold the rows 0 to 7 and 8 to
 15. -/
+@[expose]
 def rowOfLane (l : ℕ) : ℕ := l % 8 + 8 * (l / 8 % 2)
 
 /-- **The row of `v` that lane `l` reads** (16 bytes: eight consecutive channels of one token
 row of value block `bi`): the bytes of eight finite bfloat16 bit patterns that decode to the
 values, or, for a token past the end of the array, the bytes of eight bfloat16 payload zeros
 (then the values are zero). One row is one token, so the two cases never mix inside a row. -/
+@[expose]
 def VRow (x : Inputs) (w bi l : ℕ) (row : List (Option Byte)) : Prop :=
   (∃ n : ℕ → ℕ, (∀ j < 8, n j < 65536 ∧ ∃ y : ℚ, FloatFmt.bf16.decode (n j) = some y ∧
         (y : ℝ) = x.value (rowOfLane l) (halfBase w bi 0 + 8 * (l / 16) + j)) ∧
@@ -162,6 +174,7 @@ def VRow (x : Inputs) (w bi l : ℕ) (row : List (Option Byte)) : Prop :=
 
 /-- **The row a lane holds between the two events of a load**: the row of the source, for a
 source of payloads; a row of `v` otherwise. -/
+@[expose]
 def LoadSrc.RowOk (x : Inputs) (w l : ℕ) (s : LoadSrc) (row : List (Option Byte)) : Prop :=
   match s with
   | .values bi => VRow x w bi l row
@@ -258,27 +271,35 @@ output stage), or the new state of key block `m` and value block `bi` (transpose
 inductive StoreSrc where
   | out (bi : ℕ)
   | state (bi m : ℕ)
-  deriving DecidableEq, Repr
+  deriving Repr
+@[expose] section
+deriving instance DecidableEq for StoreSrc
+end
 
 /-- The store is the transposing form `stmatrix … .trans`. -/
+@[expose]
 def StoreSrc.trans : StoreSrc → Bool
   | .out _ => false
   | .state .. => true
 
 /-- The matrix of half `q` that the store writes. -/
+@[expose]
 def StoreSrc.mat : StoreSrc → ℕ → Mat
   | .out bi, q => .output bi q
   | .state bi m, q => .nextState bi q m
 
 /-- The fragments the four source registers hold. -/
+@[expose]
 def StoreSrc.frag (x : Inputs) (w : ℕ) (s : StoreSrc) : ℕ → ℕ → ℕ → ℝ :=
   pairFrag fun q => (s.mat q).eval x w
 
 /-- The forms of the four source registers. -/
+@[expose]
 def StoreSrc.forms (s : StoreSrc) : List Form :=
   [.rowPair (s.mat 0) 0, .rowPair (s.mat 0) 1, .rowPair (s.mat 1) 0, .rowPair (s.mat 1) 1]
 
 /-- The sixteen bytes lane `l` receives from the store and writes to its row. -/
+@[expose]
 def StoreSrc.row (x : Inputs) (w l : ℕ) (s : StoreSrc) : List (Option Byte) :=
   rowPart (matRows bf16Enc
     (if s.trans then transposeMats (ofFrag (s.frag x w)) else ofFrag (s.frag x w))) l
@@ -342,9 +363,13 @@ theorem mov_vals (x : Inputs) (w : ℕ) (M : Mat) (p : ℕ) {l : ℕ} (hl : l < 
 inductive ScalarSrc where
   | logit (e : ℕ)
   | decay (m e : ℕ)
-  deriving DecidableEq, Repr
+  deriving Repr
+@[expose] section
+deriving instance DecidableEq for ScalarSrc
+end
 
 /-- The form of the register the load writes. -/
+@[expose]
 def ScalarSrc.form : ScalarSrc → Form
   | .logit e => .logitZ e
   | .decay m e => .decay m e
@@ -353,6 +378,7 @@ def ScalarSrc.form : ScalarSrc → Form
 pattern that decodes to the logit, or, for a token past the end of the array, the two bytes of
 the payload zero (then the logit is zero). An entry of `g_total`: the four bytes of its FP32
 payload. -/
+@[expose]
 def ScalarSrc.Bytes (x : Inputs) (l : ℕ) : ScalarSrc → List (Option Byte) → Prop
   | .logit e, bs =>
       (∃ n < 65536, ∃ y : ℚ, FloatFmt.bf16.decode n = some y ∧ (y : ℝ) = logitAt x l e ∧

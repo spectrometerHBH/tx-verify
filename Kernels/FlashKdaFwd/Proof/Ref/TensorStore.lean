@@ -5,7 +5,7 @@ public import Kernels.FlashKdaFwd.Proof.Ref.TensorLoad
 public import Lemmas.Flow.TensorStoreOrigin
 public import Lemmas.Flow.TensorStoreOk
 
-@[expose] public section
+public section
 
 /-! # The event of a tensor store, in closed form
 
@@ -51,6 +51,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {t : TState}
 
 /-- **The specification of a tensor store** through map `i` at the coordinates `vs`, from byte
 `src` of the shared window of block `c`: a tile store without reduction. -/
+@[expose]
 def storeSpec (P : Params) (c : Nat) (i : Fin 11) (vs : List Nat) (src : Nat) :
     TensorStore.Spec :=
   ⟨⟨(preMap P i).1, (preMap P i).2, fun axis => ((vs.getD axis.val 0 : Nat) : Int),

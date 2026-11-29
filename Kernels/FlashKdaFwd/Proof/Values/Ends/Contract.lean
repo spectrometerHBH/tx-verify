@@ -5,7 +5,7 @@ public import Kernels.FlashKdaFwd.Proof.Values.Ends.Defs
 public import Kernels.FlashKdaFwd.Proof.Protocol.ReadBack
 public import Kernels.FlashKdaFwd.Proof.Protocol.ResultGlue
 
-@[expose] public section
+public section
 
 /-!
 # What the values at the ends of the tile loop take from the other layers
@@ -130,6 +130,7 @@ structure CarryRef (L : Launch) (X : Execution) : Prop where
 /-! ## C. The final stores -/
 
 /-- The site of the `j`-th final store (`store 18` to `store 145`). -/
+@[expose]
 def finalSite (j : Fin 128) : Site := .store ⟨18 + j.val, by omega⟩
 
 /-- **From the reference layer of the Epilogue phase.** -/
@@ -190,9 +191,11 @@ structure StoreRef (P : Params) (L : Launch) (X : Execution) : Prop where
 /-! ## The control half of the stores -/
 
 /-- The register that the `j`-th conversion store writes to memory. -/
+@[expose]
 def convReg (j : ℕ) : ℕ := (Gen.convTable.getD j (0, 0)).2
 
 /-- The register that the `i`-th element store of a partial tile writes to memory. -/
+@[expose]
 def elemReg (i : ℕ) : ℕ := Gen.elemTable.getD i 0
 
 /-- **From the three phases with stores of data registers: the control half of the stores.**
@@ -232,6 +235,7 @@ block `c`, in the shape of the hypothesis `hic` of `UnionFacts.early_read`: ever
 FP32 buffer has a slot of one of the sixteen loads (the load with `q` earlier ones on the state
 barrier) whose record, once the load has notified its barrier, holds the byte
 `initBuf P L c o'`, which is defined. -/
+@[expose]
 def InitContent (P : Params) (L : Launch) (X : Execution) (c : ℕ) : Prop :=
   ∀ o', o' < 65536 → ∃ q < 16, ∃ x y z,
     ∀ i pci al sp, X.get (loadLeader L c, i) = some ⟨pci, .tensorIssue al sp⟩ →
@@ -245,6 +249,7 @@ def InitContent (P : Params) (L : Launch) (X : Execution) (c : ℕ) : Prop :=
 `bar.sync 0` before it, of bytes at the offset `o` of the buffer returns the content `initBuf`
 of the buffer. This is the conclusion of `UnionFacts.early_read` for the content `initBuf`
 (`earlyRead`). -/
+@[expose]
 def EarlyRead (P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ g k pc a bs o, X.get (g, k) = some ⟨pc, .rd a bs⟩ → bar0Before X (g, k) ≤ 5 →
     a.loc = ⟨.shared, g / L.block, L.sharedBase + (32768 + o)⟩ → o + a.size ≤ 65536 →
@@ -270,6 +275,7 @@ for tile `b` and has not released the buffer), returns the specified content
 `Protocol.outStage` of the buffer: the bytes of the bfloat16 payloads of the outputs. This is
 the premise of the field `elem` of `Protocol.OutContent` for every position; the assembly gets
 it from the read-back `UnionFacts.leader_read` and `OutContent.stage`. -/
+@[expose]
 def LeaderReads (P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {s h : ℕ}, s < P.sequences → h < P.heads →
     ∀ (j pcr : ℕ) (ar : Acc) (br : List (Option Byte)) (b off : ℕ),
@@ -284,6 +290,7 @@ def LeaderReads (P : Params) (L : Launch) (X : Execution) : Prop :=
 first final store, the 128 carry registers of a compute thread hold the binary32 payloads of
 its entries of the state after the last token of the sequence (the initial state for an empty
 sequence). -/
+@[expose]
 def FinalCarries (P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ g k d, g % L.block < 128 → stateAt (code L) X g k = some (some d) → d.site = finalSite 0 →
     CarriesHold (finalState P (g / L.block)) (g % L.block) d.x

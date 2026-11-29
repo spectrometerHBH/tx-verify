@@ -4,7 +4,7 @@ module
 public import Lemmas.Kernel.Progress.WarpCollRel
 public import Lemmas.Kernel.Progress.Matrix
 
-@[expose] public section
+public section
 
 /-! # Warp collectives when an assumption constrains elections
 
@@ -45,6 +45,7 @@ variable {K : Kernel} {A : List Assumption} {L : Launch} {mem0 : Mem0} {M : Time
   {X : Execution} {κ : Type}
 
 /-- The event kind reads no memory, and an election among such kinds elects `lead`. -/
+@[expose]
 def QuietFor (lead : Nat) (k : Kind) : Prop :=
   k.readsMem = false ∧ ∀ mask inst l, k = .elect mask inst l → l = lead
 

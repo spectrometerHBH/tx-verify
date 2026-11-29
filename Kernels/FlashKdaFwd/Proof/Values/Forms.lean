@@ -3,9 +3,9 @@ module
 
 public import Kernels.FlashKdaFwd.Math.FragmentsLayout
 public import Kernels.FlashKdaFwd.Proof.Values.Raw
-public import Kernels.FlashKdaFwd.Proof.Thread.DataLib
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_DataLib
 
-@[expose] public section
+public section
 
 /-!
 # Value forms: what a data register of a compute lane holds
@@ -44,9 +44,13 @@ noncomputable section
 inductive Arr where
   | kd
   | qd
-  deriving DecidableEq, Repr
+  deriving Repr
+@[expose] section
+deriving instance DecidableEq for Arr
+end
 
 /-- The array of the inputs that `a` names. -/
+@[expose]
 def Arr.get (x : Inputs) : Arr → ℕ → ℕ → ℝ
   | .kd => x.decayedKey
   | .qd => x.decayedQuery
@@ -76,9 +80,13 @@ inductive Mat where
   | update (bi q m : ℕ)
   /-- `nextState x (halfBase w bi q) m`: the new state of key block `m`. -/
   | nextState (bi q m : ℕ)
-  deriving DecidableEq, Repr
+  deriving Repr
+@[expose] section
+deriving instance DecidableEq for Mat
+end
 
 /-- The matrix that `M` names, for the arrays `x` of the tile and warp `w`. -/
+@[expose]
 def Mat.eval (x : Inputs) (w : ℕ) : Mat → ℕ → ℕ → ℝ
   | .keyBlock a m => Math.Fragments.keyBlock (a.get x) m
   | .keyBlockT m => Math.Fragments.keyBlockT x.restoredKey m
@@ -133,16 +141,22 @@ inductive Form where
   /-- The FP32 carry of key block `m`, value block `bi`, half `q`, accumulator register `r`,
   before its fused multiply-add of the tile. -/
   | carry (m bi q r : ℕ)
-  deriving DecidableEq, Repr
+  deriving Repr
+@[expose] section
+deriving instance DecidableEq for Form
+end
 
 /-- The real number of the element of `v` at accumulator position `r` of the half `(bi, q)`. -/
+@[expose]
 def vAt (x : Inputs) (w l bi q r : ℕ) : ℝ := x.value (cRow l r) (halfBase w bi q + cCol l r)
 
 /-- The gate logit of the row `l / 4 + 8 e` of lane `l`. -/
+@[expose]
 def logitAt (x : Inputs) (l e : ℕ) : ℝ := x.logit (l / 4 + 8 * e)
 
 /-- **What a form denotes.** `f.Holds x w l v`: the value `v` is the content the form `f`
 describes, in lane `l` of warp `w`, for the arrays `x` of the tile. -/
+@[expose]
 def Form.Holds (x : Inputs) (w l : ℕ) : Form → Value → Prop
   | .regA M r, v => v = WarpMatrix.regA (M.eval x w) l r
   | .regB M r, v => v = WarpMatrix.regB (M.eval x w) l r
@@ -171,6 +185,7 @@ def Form.Holds (x : Inputs) (w l : ℕ) : Form → Value → Prop
       v = .float .f32 (x.carry (16 * m + cRow l r) (halfBase w bi q + cCol l r))
 
 /-- The forms of 32-bit registers (every form but the two of 16-bit registers). -/
+@[expose]
 def Form.wide : Form → Bool
   | .narrowC .. | .vRaw16 .. => false
   | _ => true
@@ -205,10 +220,12 @@ abbrev Table := List (ℕ × Form)
 
 /-- The slot file `val` satisfies the table: every listed register holds what its form
 denotes. -/
+@[expose]
 def Table.Holds (T : Table) (x : Inputs) (w l : ℕ) (val : ℕ → Value) : Prop :=
   ∀ p ∈ T, p.2.Holds x w l (val p.1)
 
 /-- The table lists register `r` with form `f` (a Boolean check on literal tables). -/
+@[expose]
 def Table.has (T : Table) (r : ℕ) (f : Form) : Bool := T.any fun p => p.1 == r && decide (p.2 = f)
 
 /-- A listed register holds its form. -/
@@ -222,6 +239,7 @@ theorem Table.Holds.get {T : Table} {x : Inputs} {w l : ℕ} {val : ℕ → Valu
 /-- Every entry of `T'` is an entry of `N` (the registers an event writes, with their new
 forms) or, when `N` does not list its register, an entry of `T`: one pass over `T'` and `T`,
 which are in ascending register order (`N` is short). -/
+@[expose]
 def Table.sub : Table → Table → Table → Bool
   | [], _, _ => true
   | p :: T', T, N =>

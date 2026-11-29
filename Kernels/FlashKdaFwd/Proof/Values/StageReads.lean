@@ -5,7 +5,7 @@ public import Kernels.FlashKdaFwd.Math.Batches
 public import Kernels.FlashKdaFwd.Proof.Values.Hyps
 public import Kernels.FlashKdaFwd.Proof.Values.TileInputs
 
-@[expose] public section
+public section
 
 /-!
 # What a compute lane reads from the input stage
@@ -319,6 +319,7 @@ holds it: the number of the bit pattern of `beta` at the token `firstToken P.len
 + t` of head `h`, or zero when that element is past the end of the array `beta[heads, tokens]`.
 For a row past the end of the batch that is not past the end of the array this is a logit of
 the next head. -/
+@[expose]
 def stageLogit (P : Params) (mem0 : Mem0) (s h b t : ℕ) : ℝ :=
   if h * P.total + (firstToken P.length s + 16 * b + t) < P.heads * P.total then
     bf16Num mem0 (P.logitLoc h (firstToken P.length s + 16 * b + t))

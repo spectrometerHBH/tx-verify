@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Thread.Entry
-public import Kernels.FlashKdaFwd.Proof.Thread.ParamBridge
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_Entry
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_ParamBridge
 public import Kernels.FlashKdaFwd.Proof.Ref.Common
 public import Lemmas.Kernel.CountClosed
 public import Lemmas.Kernel.UbLast
@@ -12,7 +12,7 @@ public import Lemmas.Flow.UbFree
 public import Lemmas.Flow.MemTmpl
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 
-@[expose] public section
+public section
 
 /-! # Tools of the reference layer
 
@@ -180,18 +180,21 @@ theorem phase_event {K : Kernel} {A : List Assumption} {C : (g : Nat) → Flow.C
 
 /-- The successor after an election: the elected lane goes to `f ld true`, the others to
 `f ld false`. -/
+@[expose]
 def elNext (L : Launch) (g : Nat) (e : Event) (f : Nat → Bool → D) : Option (Option D) :=
   match e.kind with
   | .elect _ _ ld => some (some (if laneOf L g = ld then f ld true else f ld false))
   | _ => none
 
 /-- The successor after an election, with "this lane is the elected one" as a Boolean. -/
+@[expose]
 def elNextB (L : Launch) (g : Nat) (e : Event) (f : Nat → Bool → D) : Option (Option D) :=
   match e.kind with
   | .elect _ _ ld => some (some (f ld (laneOf L g == ld)))
   | _ => none
 
 /-- The successor after a shuffle whose received value is read as an integer. -/
+@[expose]
 def shNext (e : Event) (f : BitVec 64 → Bool → D) : Option (Option D) :=
   match e.kind with
   | .shfl _ _ _ _ v ok =>
@@ -201,6 +204,7 @@ def shNext (e : Event) (f : BitVec 64 → Bool → D) : Option (Option D) :=
   | _ => none
 
 /-- The successor after a poll of an mbarrier. -/
+@[expose]
 def wtNext (e : Event) (f : Bool → D) : Option (Option D) :=
   match e.kind with
   | .wait _ _ ok _ _ => some (some (f ok))
@@ -295,7 +299,7 @@ theorem wtNext_ne {f : Bool → D} : wtNext e f ≠ some none := by
 
 /-- An integer register that is live at a state's site holds the file's word. -/
 theorem reg_w {d : D} {t : TState} (hat : (code L g).AtD d t) {r : Nat}
-    (hr : r ∈ Flow.live d.site.pc) {n : Nat} (hk : kind r = .word n) :
+    (hr : r ∈ Ref.live d.site.pc) {n : Nat} (hk : kind r = .word n) :
     t.regs r = some (.bits n (d.w r)) := by
   have h := regs_of_factsFrom hat.2.2.2.2 hr
   rw [h]
@@ -303,7 +307,7 @@ theorem reg_w {d : D} {t : TState} (hat : (code L g).AtD d t) {r : Nat}
 
 /-- A predicate register that is live at a state's site holds the file's Boolean. -/
 theorem reg_p {d : D} {t : TState} (hat : (code L g).AtD d t) {r : Nat}
-    (hr : r ∈ Flow.live d.site.pc) (hk : kind r = .pred) : t.regs r = some (.pred (d.p r)) := by
+    (hr : r ∈ Ref.live d.site.pc) (hk : kind r = .pred) : t.regs r = some (.pred (d.p r)) := by
   have h := regs_of_factsFrom hat.2.2.2.2 hr
   rw [h]
   simp only [valueOf, hk]

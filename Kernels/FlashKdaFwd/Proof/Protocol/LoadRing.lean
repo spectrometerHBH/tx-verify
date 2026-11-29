@@ -5,7 +5,7 @@ public import Kernels.FlashKdaFwd.Proof.Protocol.Init
 import Kernels.FlashKdaFwd.Proof.Protocol.Fences
 public import Lemmas.Protocol.TmaSizedRing
 
-@[expose] public section
+public section
 
 /-! # The load pipeline: three stages, each a ring of kinds
 
@@ -63,12 +63,14 @@ set_option maxRecDepth 20000
 /-- The position, among the 70 loads of a tile, of the load that unit `u` belongs to: 16 loads
 of `v` (4 units each), `beta` (1 unit), 48 loads of the three row arrays (4 units each),
 `g_total` (8 units), 2 loads of `INV` and 2 of `Mqk` (4 units each). -/
+@[expose]
 def loadUnit (u : Fin 281) : Nat :=
   if u.val < 64 then u.val / 4 else if u.val = 64 then 16
   else if u.val < 257 then 17 + (u.val - 65) / 4
   else if u.val < 265 then 65 else 66 + (u.val - 265) / 4
 
 /-- The bytes the load at position `i` of a tile moves. -/
+@[expose]
 def loadBytes (i : Nat) : Nat := if i = 16 then 64 else if i = 65 then 512 else 256
 
 /-- Every unit belongs to one of the 70 loads. -/
@@ -234,6 +236,7 @@ theorem stage {c : Nat} (hc : c < L.grid) (s : Fin 3) :
   cta := fun b => sameCta_thr hb hc (by have := b.isLt; omega) (by decide)
 
 /-- **Stage `s` of the load pipeline of CTA `c` as a ring of kinds.** -/
+@[expose]
 def kring {c : Nat} (hc : c < L.grid) (s : Fin 3) : MbarRing.KRing L K X 1 128 (281 + 1) :=
   (hLd.stage hI hB hN hX hb hc s).ring hX
 

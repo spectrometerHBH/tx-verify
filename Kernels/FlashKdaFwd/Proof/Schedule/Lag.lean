@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Schedule.Instance
 public import Kernels.FlashKdaFwd.Proof.Schedule.Sites
-public import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Event
+public import Kernels.FlashKdaFwd.Proof.Ref.Kinds_Event
 public import Lemmas.Protocol.NamedBarReady
 public import Lemmas.Protocol.NamedBarArrive
 public import Lemmas.Step.CtaBarNamed

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Proof.Progress.Kda
 public import Lemmas.Kernel.Bound
 
-@[expose] public section
+public section
 
 /-!
 # The termination skeleton: bounded executions, from a rank on the machines' states

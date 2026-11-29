@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Proof.Top.Wire
 public import Kernels.FlashKdaFwd.Proof.Top.Existence
 
-@[expose] public section
+public section
 
 /-!
 # The kernel is correct, from what each layer of the proof delivers

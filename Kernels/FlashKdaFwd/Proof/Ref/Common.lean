@@ -2,12 +2,12 @@
 module
 
 public import Kernels.FlashKdaFwd.Spec
-public import Kernels.FlashKdaFwd.Proof.Thread.Base
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_Base
 public import Lemmas.Cluster.Unit
 public import Lemmas.Flow.Arith32Norm
 public import Lemmas.Flow.Arith32WordW
 
-@[expose] public section
+public section
 
 /-! # Index facts of a thread, under the launch part of the precondition
 
@@ -45,16 +45,22 @@ noncomputable section
 /-! ### Positions -/
 
 /-- The index of thread `g` in its thread block (`%tid.x`). -/
+@[expose]
 def tid (g : Nat) : Nat := g % 192
 /-- The warp of thread `g` in its thread block: 0 to 3 compute, 4 loads, 5 stores. -/
+@[expose]
 def warp (g : Nat) : Nat := g % 192 / 32
 /-- The lane of thread `g` in its warp. -/
+@[expose]
 def lane (g : Nat) : Nat := g % 192 % 32
 /-- The thread block ("CTA") of thread `g`. -/
+@[expose]
 def cta (g : Nat) : Nat := g / 192
 /-- The sequence the thread block of `g` works on (`%ctaid.x`). -/
+@[expose]
 def seqOf (P : Params) (g : Nat) : Nat := g / 192 % P.sequences
 /-- The head the thread block of `g` works on (`%ctaid.y`). -/
+@[expose]
 def headOf (P : Params) (g : Nat) : Nat := g / 192 / P.sequences
 
 theorem tid_lt (g : Nat) : tid g < 192 := Nat.mod_lt _ (by decide)

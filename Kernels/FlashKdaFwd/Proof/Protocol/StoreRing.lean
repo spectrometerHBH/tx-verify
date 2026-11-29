@@ -7,7 +7,7 @@ public import Lemmas.Protocol.UnitRingGate
 public import Lemmas.Protocol.GatedFaults
 public import Lemmas.Protocol.UnitBlocker
 
-@[expose] public section
+public section
 
 /-! # The store pipeline: two stages, each a ring of two unit objects
 

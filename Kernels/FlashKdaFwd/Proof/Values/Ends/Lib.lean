@@ -6,7 +6,7 @@ public import Lemmas.Flow.Step.ShapeClasses
 public import Lemmas.Flow.MemTmpl
 public import Lemmas.Flow.MatrixShape
 
-@[expose] public section
+public section
 
 /-!
 # Tools for the values at the ends of the tile loop
@@ -42,6 +42,7 @@ variable {L : Launch} {mem0 : Mem0} {X : Execution} {g : ℕ}
 theorem range_map4 {α : Type} (f : ℕ → α) : (List.range 4).map f = [f 0, f 1, f 2, f 3] := rfl
 
 /-- The four bytes of a binary32 payload, as a load returns them. -/
+@[expose]
 def f32Bytes (x : ℝ) : List (Option Byte) :=
   (List.range 4).map fun i => some ((Value.float .f32 x).byteAt i)
 
@@ -136,7 +137,7 @@ theorem store_bytes_direct (F : Followed L mem0 X) {k pc : ℕ} {a : Acc} {bs : 
     {w base r : ℕ} {off : Int} (hcode : kernel.code[d.site.pc]? = some ins)
     (hins : ins.op = .mem ma)
     (hT : ∀ t : TState, memTmpl Assumptions.all L g t ma = storeTmpl L g t sp w base off [.reg r])
-    (hsub : d.site.sub = 0) (hlive : (Flow.live d.site.pc).contains r = true)
+    (hsub : d.site.sub = 0) (hlive : (Ref.live d.site.pc).contains r = true)
     (ho : isOpaque r = true) : ∃ v', storeValue w (d.x r) = .ok v' ∧ bs = v'.toBytes := by
   obtain ⟨t, ins', o, hat, -, hc', hf⟩ := fired_site F.sound F.consistent he hσ
   have hi : ins' = ins := Option.some.inj (hc'.symm.trans hcode)
@@ -156,7 +157,7 @@ theorem store_bytes_generic (F : Followed L mem0 X) {k pc : ℕ} {a : Acc} {bs :
     (hcode : kernel.code[d.site.pc]? = some ins) (hins : ins.op = .mem ma)
     (hT : ∀ t : TState, memTmpl Assumptions.all L g t ma = accessTmpl Assumptions.all L g t ma)
     (hk : ma.kind = .store) (hsrcs : ma.srcs = [.reg r]) {w : ℕ} (hw : ma.elem.width = w)
-    (hsub : d.site.sub = 0) (hlive : (Flow.live d.site.pc).contains r = true)
+    (hsub : d.site.sub = 0) (hlive : (Ref.live d.site.pc).contains r = true)
     (ho : isOpaque r = true) : ∃ v', storeValue w (d.x r) = .ok v' ∧ bs = v'.toBytes := by
   obtain ⟨t, ins', o, hat, -, hc', hf⟩ := fired_site F.sound F.consistent he hσ
   have hi : ins' = ins := Option.some.inj (hc'.symm.trans hcode)

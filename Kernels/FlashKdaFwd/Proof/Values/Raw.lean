@@ -1,13 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Thread.Base
-public import Kernels.FlashKdaFwd.Proof.Thread.Rules
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_Base
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_Rules
 public import Kernels.FlashKdaFwd.Data.Recurrence
 public import Lemmas.Flow.Bf16Widen
 public import Lemmas.Matrix.Move
 
-@[expose] public section
+public section
 
 /-! # The raw inputs of the kernel: bfloat16 bit patterns widened to binary32
 
@@ -58,6 +58,7 @@ noncomputable section
 /-- **The value `v` is the bfloat16 number `x`, held as raw bits**: `v` has two bytes, and the
 16 bits an integer instruction reads from it (`readBitsOf 16`) are a pattern `n` that decodes,
 as bfloat16, to the finite number `x`. -/
+@[expose]
 def Bf16Of (v : Value) (x : ℝ) : Prop :=
   v.bytes = 2 ∧ ∃ n < 65536, ∃ q : ℚ, readBitsOf 16 v = .ok (BitVec.ofNat 64 n) ∧
     FloatFmt.bf16.decode n = some q ∧ (q : ℝ) = x
@@ -111,6 +112,7 @@ theorem Bf16Of.widen {v : Value} {x : ℝ} (h : Bf16Of v x) :
 /-- **The 32-bit register value `v` holds the two bfloat16 numbers `x0` (low half) and `x1`
 (high half) as raw bits**: `v` has four bytes, and `mov.b32 {lo, hi}, v` (outcome `unpackE 32`)
 succeeds with two halves that are `Bf16Of` the two numbers. -/
+@[expose]
 def RawPair (v : Value) (x0 x1 : ℝ) : Prop :=
   v.bytes = 4 ∧ ∃ lo hi, unpackE 32 v = .ok (lo, hi) ∧ Bf16Of lo x0 ∧ Bf16Of hi x1
 

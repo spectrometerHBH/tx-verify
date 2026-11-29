@@ -4,7 +4,7 @@ module
 public import Lemmas.Kernel.Safety.Handoff
 public import Lemmas.Protocol.BarTable
 
-@[expose] public section
+public section
 
 /-! # Names for the synchronization objects of one thread block of the FlashKDA kernel
 
@@ -39,18 +39,23 @@ open PTX PTX.Flow
 /-! ### Threads -/
 
 /-- Thread `tid` of CTA `c`. -/
+@[expose]
 def thr (L : Launch) (c tid : Nat) : Nat := c * L.block + tid
 
 /-- Compute thread `a` of CTA `c` (warps 0 to 3). -/
+@[expose]
 def computeThread (L : Launch) (c : Nat) (a : Fin 128) : Nat := thr L c a.val
 
 /-- The thread of CTA `c` that initializes the ten pipeline barriers (lane 0 of warp 0). -/
+@[expose]
 def initLeader (L : Launch) (c : Nat) : Nat := thr L c 0
 
 /-- The thread of CTA `c` that issues the asynchronous loads (lane 0 of warp 4). -/
+@[expose]
 def loadLeader (L : Launch) (c : Nat) : Nat := thr L c 128
 
 /-- The thread of CTA `c` that issues the asynchronous stores (lane 0 of warp 5). -/
+@[expose]
 def storeLeader (L : Launch) (c : Nat) : Nat := thr L c 160
 
 theorem thr_lt {L : Launch} {c tid : Nat} (hb : L.block = 192) (hc : c < L.grid)
@@ -123,11 +128,14 @@ inductive Bar
   | storeEmpty (o : Fin 2)
   /-- The barrier of the one-shot load of the initial state; polled by every thread. -/
   | state
-  deriving DecidableEq
+@[expose] section
+deriving instance DecidableEq for Bar
+end
 
 namespace Bar
 
 /-- Offset of the barrier in the CTA's shared memory. -/
+@[expose]
 def off : Bar → Nat
   | loadFull s => 98304 + 8 * s.val
   | loadEmpty s => 98328 + 8 * s.val
@@ -136,6 +144,7 @@ def off : Bar → Nat
   | state => 98384
 
 /-- The arrival count of the barrier's initialization. -/
+@[expose]
 def count : Bar → Nat
   | loadFull _ => 1
   | loadEmpty _ => 128
@@ -145,6 +154,7 @@ def count : Bar → Nat
 
 /-- How many `bar.sync 0` the initializing thread executed before it initializes the barrier:
 the barrier is published to the other threads by the `bar.sync 0` with this ordinal. -/
+@[expose]
 def gen : Bar → Nat
   | loadFull _ | loadEmpty _ => 0
   | storeFull _ | storeEmpty _ => 1
@@ -153,16 +163,19 @@ def gen : Bar → Nat
 /-- Parity offset of the barrier's polls: a successful poll passes the parity of its thread's
 earlier successful polls of the barrier plus this offset (CUTLASS starts a producer at phase 1,
 so the first poll of an "empty" barrier passes on the fresh object). -/
+@[expose]
 def delta : Bar → Nat
   | loadEmpty _ | storeEmpty _ => 1
   | _ => 0
 
 /-- The thread of CTA `c` that initializes the barrier. -/
+@[expose]
 def owner (L : Launch) (c : Nat) : Bar → Nat
   | state => loadLeader L c
   | _ => initLeader L c
 
 /-- The barrier's location in CTA `c`. -/
+@[expose]
 def loc (L : Launch) (c : Nat) (b : Bar) : Loc := ⟨.shared, c, L.sharedBase + b.off⟩
 
 theorem off_inj : ∀ {b b' : Bar}, b.off = b'.off → b = b' := by
@@ -197,24 +210,30 @@ end Bar
 /-! ### Regions of the CTA's shared memory -/
 
 /-- Bytes `[lo, hi)` of the shared memory of CTA `c`, as offsets from the shared base. -/
+@[expose]
 def InShared (L : Launch) (c lo hi : Nat) (l : Loc) : Prop :=
   l.space = .shared ∧ l.cta = c ∧ L.sharedBase + lo ≤ l.addr ∧ l.addr < L.sharedBase + hi
 
 /-- The bf16 state `state_acc`. -/
+@[expose]
 def InStateAcc (L : Launch) (c : Nat) : Loc → Prop := InShared L c 0 32768
 
 /-- The union region: the FP32 state buffer, aliased by the input and output buffers. -/
+@[expose]
 def InUnion (L : Launch) (c : Nat) : Loc → Prop := InShared L c 32768 98304
 
 /-- Input buffer of load stage `s`. -/
+@[expose]
 def InInput (L : Launch) (c s : Nat) : Loc → Prop :=
   InShared L c (32768 + 18048 * s) (32768 + 18048 * (s + 1))
 
 /-- Output staging buffer of store stage `o`. -/
+@[expose]
 def InOutput (L : Launch) (c o : Nat) : Loc → Prop :=
   InShared L c (86912 + 4096 * o) (86912 + 4096 * (o + 1))
 
 /-- The eleven mbarrier objects. -/
+@[expose]
 def InBars (L : Launch) (c : Nat) : Loc → Prop := InShared L c 98304 98392
 
 theorem InInput.union {L : Launch} {c s : Nat} {l : Loc} (hs : s < 3) (h : InInput L c s l) :
@@ -237,6 +256,7 @@ theorem input_output_apart {L : Launch} {c s o : Nat} {l : Loc} (hs : s < 3)
 
 /-- The number of tiles `t < T` with `t % n = s`: how often stage `s` of an `n`-stage pipeline
 is used by a CTA of `T` tiles. -/
+@[expose]
 def uses (n T s : Nat) : Nat := (T + n - 1 - s) / n
 
 theorem uses_zero (n s : Nat) (hs : s < n) : uses n 0 s = 0 := by
@@ -255,14 +275,17 @@ theorem div_lt_uses {n T t : Nat} (hn : 0 < n) (ht : t < T) : t / n < uses n T (
 /-! ### Counting `bar.sync 0` along a trace -/
 
 /-- The `bar.sync 0` events of the thread of `e` before `e`. -/
+@[expose]
 def bar0Before (X : Execution) (e : EvId) : Nat :=
   ((X.tr e.1).take e.2).countP (Execution.isBarId 0)
 
 /-- The `bar.sync 0` events of the thread of `e` up to and including `e`. -/
+@[expose]
 def bar0UpTo (X : Execution) (e : EvId) : Nat :=
   ((X.tr e.1).take (e.2 + 1)).countP (Execution.isBarId 0)
 
 /-- The positions of the nine `bar.sync 0` instructions, in program order. -/
+@[expose]
 def bar0Pcs : List Nat := [85, 110, 379, 620, 621, 1402, 3113, 3775, 3834]
 
 end PTX.Kernels.FlashKdaFwd.Protocol

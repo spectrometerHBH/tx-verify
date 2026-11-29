@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Proof.Progress.Wf
 public import Lemmas.Kernel.Progress.Released
 
-@[expose] public section
+public section
 
 /-!
 # A released thread at an event that needs no partner, under `WfStepE`

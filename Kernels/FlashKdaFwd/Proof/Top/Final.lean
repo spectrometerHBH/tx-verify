@@ -10,7 +10,7 @@ import Kernels.FlashKdaFwd.Proof.Protocol.ResultGuard
 import Kernels.FlashKdaFwd.Proof.Schedule.Assembly
 import Kernels.FlashKdaFwd.Proof.Schedule.Instance
 
-@[expose] public section
+public section
 
 /-!
 # The kernel is correct, from the contracts of the reference and value layers

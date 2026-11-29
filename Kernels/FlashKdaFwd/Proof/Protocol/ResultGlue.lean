@@ -7,7 +7,7 @@ public import Kernels.FlashKdaFwd.Proof.Top.Result
 public import Lemmas.Kernel.FrameEnd
 public import Lemmas.TensorStore.StoreWrite
 
-@[expose] public section
+public section
 
 /-! # The result facts, from facts about single threads
 
@@ -91,21 +91,25 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {O : Owners}
 
 /-- The block that works on sequence `s` and head `h` (`Spec.gridPlace`: block `c` has
 sequence `c % N` and head `c / N`). -/
+@[expose]
 def blockOf (P : Params) (s h : Nat) : Nat := h * P.sequences + s
 
 /-- The store stage (output buffer) that tile `b` uses. It is the tile's use `b / 2` of that
 stage. -/
+@[expose]
 def stageOf (b : Nat) : Fin 2 := ⟨b % 2, Nat.mod_lt _ (by decide)⟩
 
 /-- The offset, in an output buffer, of byte `k` of the bfloat16 element of row `row` (a token
 of the tile) and value channel `v`: the buffer is 16 blocks of 8 channels, each block 16 rows of
 16 bytes. -/
+@[expose]
 def outOff (row : Nat) (v : Fin 128) (k : Nat) : Nat :=
   256 * (v.val / 8) + 16 * row + 2 * (v.val % 8) + k
 
 /-- **The specified content of byte `off` of the output buffer in tile `b`** of sequence `s`
 and head `h`: the byte `off % 2` of the bfloat16 payload of the output of token
 `16 * b + off % 256 / 16`, value channel `8 * (off / 256) + off % 16 / 2`. -/
+@[expose]
 noncomputable def outStage (P : Params) (s h b off : Nat) : Option Byte :=
   some ((Value.float .bf16 (P.output s h (16 * b + off % 256 / 16)
     ⟨(8 * (off / 256) + off % 16 / 2) % 128, Nat.mod_lt _ (by decide)⟩)).byteAt (off % 2))

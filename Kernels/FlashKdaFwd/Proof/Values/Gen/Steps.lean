@@ -4,9 +4,9 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Values.Induction
 import Kernels.FlashKdaFwd.Proof.Values.Gen.Runs
-import Kernels.FlashKdaFwd.Flow.Code
-import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P3
-import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.Traps
+import Kernels.FlashKdaFwd.Proof.Cert.CodeAll
+import Kernels.FlashKdaFwd.Proof.Ref.Thread_NextEqs_P3
+import Kernels.FlashKdaFwd.Proof.Ref.Thread_NextEqs_Traps
 
 public section
 

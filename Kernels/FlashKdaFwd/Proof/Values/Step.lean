@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Proof.Values.Contract
 public import Lemmas.Flow.MatrixShape
 
-@[expose] public section
+public section
 
 /-!
 # Steps of the value induction, over the generated thread machine
@@ -107,7 +107,7 @@ theorem mma_shape (F : Followed L mem0 X) {g k : ℕ} {e : Event} {d : D}
     (hcode : kernel.code[d.site.pc]? = some ins) (hins : ins.op = .matrix i)
     (hop : i.op = .mma s) (hrule : i.rule = some .threadMma) (hsrcs : i.srcs = rs.map .reg)
     (ha : MmaSpec.regBits s.types.a = 32) (hc : MmaSpec.regBits s.types.c = 32)
-    (hlive : ∀ r ∈ rs, r ∈ Flow.live d.site.pc) (hb4 : ∀ r ∈ rs, (valueOf d r).bytes = 4) :
+    (hlive : ∀ r ∈ rs, r ∈ Ref.live d.site.pc) (hb4 : ∀ r ∈ rs, (valueOf d r).bytes = 4) :
     ∃ recv, e = ⟨d.site.pc, .matrix (.mma s) (ownBytes (rs.map (valueOf d))) recv⟩ := by
   obtain ⟨t, ins', o, hat, -, hc', hf⟩ := fired_site F.sound F.consistent he hσ
   have hi : ins' = ins := Option.some.inj (hc'.symm.trans hcode)
@@ -150,7 +150,7 @@ theorem mma_event (F : Followed L mem0 X) (R : ComputeRef P L X) {w0 N pc : ℕ}
     {a0 a1 a2 a3 b0 b1 c0 c1 c2 c3 : ℕ}
     (hsrcs : i.srcs = [a0, a1, a2, a3, b0, b1, c0, c1, c2, c3].map .reg)
     (hlive : ([a0, a1, a2, a3, b0, b1, c0, c1, c2, c3].all fun r =>
-      (Flow.live pc).contains r) = true)
+      (Ref.live pc).contains r) = true)
     {Am Bm Cm : ℕ → ℕ → ℝ} {rc : ℕ → ℕ → Value}
     (hops : Operands (regA Am) (regB Bm) rc Am Bm Cm)
     (hval : ∀ l < 32, ∀ k d, X.MatrixK (w0 + l, k) N →
@@ -188,7 +188,7 @@ theorem mma_event (F : Followed L mem0 X) (R : ComputeRef P L X) {w0 N pc : ℕ}
         · exact (hops.c l' hl' 2 (by omega)).bytes
         · exact (hops.c l' hl' 3 (by omega)).bytes
       exact fun r hr => hall _ (List.mem_map.mpr ⟨r, hr, rfl⟩)
-    have hlive' : ∀ r ∈ [a0, a1, a2, a3, b0, b1, c0, c1, c2, c3], r ∈ Flow.live d.site.pc := by
+    have hlive' : ∀ r ∈ [a0, a1, a2, a3, b0, b1, c0, c1, c2, c3], r ∈ Ref.live d.site.pc := by
       intro r hr
       rw [hpc']
       simpa using List.all_eq_true.mp hlive r hr
@@ -247,7 +247,7 @@ theorem move_shape (F : Followed L mem0 X) {g k : ℕ} {e : Event} {d : D}
     {ins : Instr} {i : MatrixInstr} {dst src : ℕ}
     (hcode : kernel.code[d.site.pc]? = some ins) (hins : ins.op = .matrix i)
     (hop : i.op = .transpose) (hd : i.dsts = [dst]) (hs : i.srcs = [.reg src])
-    (hlive : src ∈ Flow.live d.site.pc) (hb4 : (valueOf d src).bytes = 4) :
+    (hlive : src ∈ Ref.live d.site.pc) (hb4 : (valueOf d src).bytes = 4) :
     ∃ recv, e = ⟨d.site.pc, .matrix .transpose (ownBytes [valueOf d src]) recv⟩ := by
   obtain ⟨t, ins', o, hat, -, hc', hf⟩ := fired_site F.sound F.consistent he hσ
   have hi : ins' = ins := Option.some.inj (hc'.symm.trans hcode)
@@ -268,7 +268,7 @@ theorem store_shape (F : Followed L mem0 X) {g k : ℕ} {e : Event} {d : D}
     (hcode : kernel.code[d.site.pc]? = some ins) (hins : ins.op = .matrix i)
     (hop : i.op = .move m) (hrule : i.rule = some .threadMatrix) (hst : m.store = true)
     (hsrcs : i.srcs = rs.map .reg) (hsub : d.site.sub = 0)
-    (hlive : ∀ r ∈ rs, r ∈ Flow.live d.site.pc) (hb4 : ∀ r ∈ rs, (valueOf d r).bytes = 4) :
+    (hlive : ∀ r ∈ rs, r ∈ Ref.live d.site.pc) (hb4 : ∀ r ∈ rs, (valueOf d r).bytes = 4) :
     ∃ recv, e = ⟨d.site.pc, .matrix (.move m) (ownBytes (rs.map (valueOf d))) recv⟩ := by
   obtain ⟨t, ins', o, hat, -, hc', hf⟩ := fired_site F.sound F.consistent he hσ
   have hi : ins' = ins := Option.some.inj (hc'.symm.trans hcode)
@@ -286,7 +286,7 @@ theorem move_event (F : Followed L mem0 X) (R : ComputeRef P L X) {w0 N pc : ℕ
     {j : Fin 16} (hord : ordSite (N % 182) = .move j) (hpc : (Site.matrixMove j).pc = pc)
     {ins : Instr} {i : MatrixInstr} {dst src : ℕ} (hcode : kernel.code[pc]? = some ins)
     (hins : ins.op = .matrix i) (hop : i.op = .transpose) (hd : i.dsts = [dst])
-    (hs : i.srcs = [.reg src]) (hlive : (Flow.live pc).contains src = true)
+    (hs : i.srcs = [.reg src]) (hlive : (Ref.live pc).contains src = true)
     {S : ℕ → ℕ → ℝ}
     (hval : ∀ l < 32, ∀ k d, X.MatrixK (w0 + l, k) N →
       stateAt (code L) X (w0 + l) k = some (some d) → d.site = .matrixMove j →
@@ -322,7 +322,7 @@ theorem store_event (F : Followed L mem0 X) (R : ComputeRef P L X) {w0 N pc : �
     (hcode : kernel.code[pc]? = some ins) (hins : ins.op = .matrix i)
     (hop : i.op = .move (st4 tr)) (hrule : i.rule = some .threadMatrix)
     (hsrcs : i.srcs = rs.map .reg)
-    (hlive : (rs.all fun r => (Flow.live pc).contains r) = true)
+    (hlive : (rs.all fun r => (Ref.live pc).contains r) = true)
     {regs : ℕ → ℕ → ℕ → Option Byte}
     (hval : ∀ l < 32, ∀ k d, X.MatrixK (w0 + l, k) N →
       stateAt (code L) X (w0 + l) k = some (some d) → d.site = .matrixStore j →
@@ -355,6 +355,7 @@ theorem store_event (F : Followed L mem0 X) (R : ComputeRef P L X) {w0 N pc : �
 its operands: the four A registers `regA A`, the two B registers `regB B`, and the four C
 registers `regC C`, or, for a cleared accumulator (`C = none`), all the zero register 1168. All
 listed registers are opaque. One Boolean check on literal tables. -/
+@[expose]
 def mmaCheck (T : Table) (srcs : List ℕ) (A B : Mat) (C : Option Mat) : Bool :=
   srcs.length == 10 &&
   ((List.range 4).all fun r => T.has (srcs.getD r 0) (.regA A r) && isOpaque (srcs.getD r 0)) &&
@@ -366,11 +367,13 @@ def mmaCheck (T : Table) (srcs : List ℕ) (A B : Mat) (C : Option Mat) : Bool :
   | none => (List.range 4).all fun r => srcs.getD (6 + r) 0 == 1168
 
 /-- The real accumulator a C operand denotes: the matrix, or zero for a cleared accumulator. -/
+@[expose]
 def accEval (x : Inputs) (w : ℕ) : Option Mat → ℕ → ℕ → ℝ
   | some Cm => Cm.eval x w
   | none => fun _ _ => 0
 
 /-- The values of the C registers: FP32 payloads, or the zero word. -/
+@[expose]
 def accRegs (x : Inputs) (w : ℕ) : Option Mat → ℕ → ℕ → Value
   | some Cm => regC (Cm.eval x w)
   | none => fun _ _ => .bits 32 (BitVec.ofNat 64 0)
@@ -439,6 +442,7 @@ theorem mma_values {T : Table} {x : Inputs} {w l : ℕ} {d : D}
 /-! ## The destination registers of a multiply-accumulate -/
 
 /-- The forms of the four destination registers of a multiply-accumulate with result `D`. -/
+@[expose]
 def accForms (D : Mat) : List Form := [.regC D 0, .regC D 1, .regC D 2, .regC D 3]
 
 /-- The values the machine records for them satisfy the forms. -/

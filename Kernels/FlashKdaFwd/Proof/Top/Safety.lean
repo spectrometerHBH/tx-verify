@@ -10,7 +10,7 @@ public import Lemmas.Kernel.Safety.Schedule
 public import Lemmas.Matrix.Mma
 public import Lemmas.Protocol.RegionOrder
 
-@[expose] public section
+public section
 
 /-! # Safety by class, from stated premises (top-level skeleton)
 
@@ -67,18 +67,22 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The sequence that the CTA of thread `g` works on: the kernel reads it as `%ctaid.x`, which
 `Pre.clusterPlaces` makes the CTA number modulo the number of sequences. -/
+@[expose]
 def seqOf (P : Params) (L : Launch) (g : Nat) : Nat := g / L.block % P.sequences
 
 /-- The number of tiles of the sequence of thread `g`'s CTA: the trip count of the tile loop. -/
+@[expose]
 def tilesOf (P : Params) (L : Launch) (g : Nat) : Nat := tiles (P.length (seqOf P L g))
 
 /-- The positions of the `bar.sync 0` instructions (barrier 0, the whole CTA), in code order. -/
+@[expose]
 def wholeBarPcs : List Nat :=
   (kernel.code.zipIdx.filter fun x => match x.1.op with | .barSync .. => true | _ => false).map
     (·.2)
 
 /-- The positions of the `bar.sync id, count` instructions (a named barrier among a stated
 number of threads), in code order. -/
+@[expose]
 def namedBarPcs : List Nat :=
   (kernel.code.zipIdx.filter fun x => match x.1.op with | .barSyncN .. => true | _ => false).map
     (·.2)
@@ -86,6 +90,7 @@ def namedBarPcs : List Nat :=
 /-- The warp matrix instructions (`ldmatrix`, `stmatrix`, `movmatrix`, `mma.sync`) of the code,
 in code order: position and operation. All of them are in the body of the tile loop, which has
 no branch between the first and the last of them. -/
+@[expose]
 def matrixSites : List (Nat × MatrixOp) :=
   kernel.code.zipIdx.filterMap fun x => match x.1.op with
     | .matrix m => some (x.2, m.op)
@@ -118,6 +123,7 @@ event of thread `g` (counting from zero). Every thread arrives nine times on bar
 whole CTA: six times before the tile loop and three times after it. A compute thread also
 arrives once per tile, between the sixth and the seventh of these, on barrier 8 with the 128
 compute threads. -/
+@[expose]
 def barSchedule (P : Params) (L : Launch) (g k : Nat) : Nat × Nat × Option Nat :=
   if g % L.block < 128 then
     if k < 6 then (wholeBarPcs.getD k 0, 0, none)
@@ -127,6 +133,7 @@ def barSchedule (P : Params) (L : Launch) (g k : Nat) : Nat × Nat × Option Nat
 
 /-- The number of warp matrix events of thread `g` in a complete run: 182 per tile for a compute
 thread, none for the load and store warps. -/
+@[expose]
 def matrixTotal (P : Params) (L : Launch) (g : Nat) : Nat :=
   if g % L.block < 128 then 182 * tilesOf P L g else 0
 

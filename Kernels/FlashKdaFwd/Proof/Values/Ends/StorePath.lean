@@ -1,15 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashKdaFwd.Proof.Cert.CodeAll
 public import Kernels.FlashKdaFwd.Proof.Values.Ends.Contract
 public import Kernels.FlashKdaFwd.Proof.Protocol.ResultGlue
-public import Kernels.FlashKdaFwd.Proof.Thread.Run.Part005
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_Run_Part005
 import Kernels.FlashKdaFwd.Proof.Values.Ends.FinalStore
 import Kernels.FlashKdaFwd.Proof.Values.Ends.Gen.Steps
-import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P4
-import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.Traps
+import Kernels.FlashKdaFwd.Proof.Ref.Thread_NextEqs_P4
+import Kernels.FlashKdaFwd.Proof.Ref.Thread_NextEqs_Traps
 
-@[expose] public section
+public section
 
 /-!
 # D. The store path of a partial last tile: the outputs pass through the leader's registers
@@ -56,6 +57,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : ℕ}
 
 /-- The slots after the vector load, when its four elements are pairs of bfloat16 payloads
 `(lo m, hi m)`. -/
+@[expose]
 def pairSlots (x : ℕ → Value) (lo hi : ℕ → ℝ) : ℕ → Value :=
   valueEx x ([1126, 1127, 1128, 1129].zip [bf16Pair (lo 0) (hi 0), bf16Pair (lo 1) (hi 1),
     bf16Pair (lo 2) (hi 2), bf16Pair (lo 3) (hi 3)])
@@ -290,6 +292,7 @@ theorem outStage_eq {s h b off tok β : ℕ} {ch : Fin 128} (h1 : 16 * b + off %
   exact Fin.ext h2
 
 /-- Output `e` of chunk `c` of a token: the output of value channel `8 c + e`. -/
+@[expose]
 def chunkOut (P : Params) (s h tok c e : ℕ) : ℝ :=
   P.output s h tok ⟨(8 * c + e) % 128, Nat.mod_lt _ (by decide)⟩
 

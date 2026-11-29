@@ -5,7 +5,7 @@ public import Kernels.FlashKdaFwd.Proof.Top.Safety
 public import Lemmas.Kernel.Memory
 public import Lemmas.Order.Order
 
-@[expose] public section
+public section
 
 /-! # The result, from stated premises (top-level skeleton)
 

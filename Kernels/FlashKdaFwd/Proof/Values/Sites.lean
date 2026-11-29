@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Thread.Sites
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_Sites
 
-@[expose] public section
+public section
 
 /-!
 # The matrix sites of a tile, by ordinal
@@ -28,9 +28,13 @@ inductive MSite where
   | move (j : Fin 16)
   /-- The matrix event of the `j`-th `stmatrix` (its first event). -/
   | store (j : Fin 18)
-  deriving DecidableEq, Repr
+  deriving Repr
+@[expose] section
+deriving instance DecidableEq for MSite
+end
 
 /-- The machine is at the matrix site `m`. -/
+@[expose]
 def MSite.At : MSite → Site → Prop
   | .load j, s => ∃ row, s = .matrixLoadMx j row
   | .mma j, s => s = .warpMma j
@@ -56,9 +60,13 @@ inductive Pt where
   | wr (j : Fin 18)
   /-- Before the scalar load at the machine's load site `i`. -/
   | ld (i : Fin 178)
-  deriving DecidableEq, Repr
+  deriving Repr
+@[expose] section
+deriving instance DecidableEq for Pt
+end
 
 /-- The point at which a lane makes the matrix event of the matrix site `m`. -/
+@[expose]
 def Pt.ofMSite : MSite → Pt
   | .load j => .mx j
   | .mma j => .mma j

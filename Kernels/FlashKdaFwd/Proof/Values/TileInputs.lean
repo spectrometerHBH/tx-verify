@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Math.Fragments
 public import Kernels.FlashKdaFwd.Spec
 
-@[expose] public section
+public section
 
 /-!
 # The real arrays of a tile, from the launch
@@ -38,17 +38,20 @@ noncomputable section
 
 /-- The number of the finite bfloat16 bit pattern that launch memory holds at `l` (zero when
 the two bytes there are no such pattern). -/
+@[expose]
 def bf16Num (m : Mem0) (l : Loc) : ℝ :=
   open Classical in if h : ∃ x : ℝ, bf16Bits m l x then h.choose else 0
 
 /-- The state of sequence `s` and head `h` before tile `b`, as `[key feature][value channel]`
 (zero outside the 128 × 128 entries). -/
+@[expose]
 def tileState (P : Params) (s h b : ℕ) (k ch : ℕ) : ℝ :=
   if hk : k < 128 ∧ ch < 128 then
     P.state s h ⟨ch, hk.2⟩ (min (16 * b) (P.length s)) ⟨k, hk.1⟩
   else 0
 
 /-- **The real arrays of tile `b`** of sequence `s` and head `h`. -/
+@[expose]
 def tileInputs (P : Params) (mem0 : Mem0) (s h b : ℕ) : Inputs :=
   Inputs.ofTile (P.tile s h b)
     (fun t ch =>

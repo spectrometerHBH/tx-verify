@@ -5,7 +5,7 @@ public import Kernels.FlashKdaFwd.Proof.Protocol.UnionClass
 import Kernels.FlashKdaFwd.Proof.Protocol.Fences
 public import Lemmas.Step.StoreDone
 
-@[expose] public section
+public section
 
 /-! # The source bytes of the tensor stores
 
@@ -60,6 +60,7 @@ open PTX PTX.Flow PTX.Frame AsyncCopy MBarrier
 bf16 state copy). The write event of a `stmatrix` lane follows its matrix event, and its bytes
 are the lane's row as the thread state holds it, so their number is a fact about the thread's
 state and not about the instruction alone. -/
+@[expose]
 def stmatrixPcs : List Nat :=
   [2503, 2505, 2543, 2564, 2593, 2614, 2643, 2664, 2693, 2714, 2743, 2764, 2793, 2814, 2843,
     2864, 2889, 2910]

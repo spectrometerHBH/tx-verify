@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Count
+public import Kernels.FlashKdaFwd.Proof.Ref.Kinds_Count
 
-@[expose] public section
+public section
 
 /-! # The class of an event is determined by the kind of the site it was fired at
 

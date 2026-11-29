@@ -2,9 +2,9 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Values.Forms
-public import Kernels.FlashKdaFwd.Proof.Thread.Base
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_Base
 
-@[expose] public section
+public section
 
 /-!
 # Register tables across runs of scalar instructions, and across tiles
@@ -43,6 +43,7 @@ noncomputable section
 /-! ## The outputs of a run -/
 
 /-- The run's result list `F` gives each register of `O` a value that satisfies its form. -/
+@[expose]
 def Table.Outs (x : Inputs) (w l : ℕ) (F : List (ℕ × Value)) : Table → Prop
   | [] => True
   | p :: O => (∃ v, F.lookup p.1 = some v ∧ p.2.Holds x w l v) ∧ Table.Outs x w l F O
@@ -65,6 +66,7 @@ theorem Table.Outs.cons {x : Inputs} {w l : ℕ} {F : List (ℕ × Value)} {r : 
   ⟨⟨v, hv, hf⟩, hO⟩
 
 /-- Every register of `ks` has an entry in `O`. -/
+@[expose]
 def Table.covers (O : Table) (ks : List ℕ) : Bool := ks.all fun r => O.any fun q => q.1 == r
 
 /-- **A table across a run.** `val` is the slot file before the run (it satisfies `M`), `F` the
@@ -90,6 +92,7 @@ theorem Table.run_step {T' M O : Table} {x : Inputs} {w l : ℕ} {val : ℕ → 
     exact hM p h
 
 /-- Every entry of `I` is an entry of `M` at an opaque register. -/
+@[expose]
 def Table.readable (I M : Table) : Bool := I.all fun p => M.has p.1 p.2 && isOpaque p.1
 
 /-- **The inputs of a run.** The register file of a state whose slots satisfy `M` satisfies
@@ -117,6 +120,7 @@ theorem Table.frame {T : Table} {x : Inputs} {w l : ℕ} {val : ℕ → Value}
 /-! ## A statement for each element of a literal list -/
 
 /-- `P` holds of every element of the list, as a conjunction. -/
+@[expose]
 def AllOf {α : Type} (P : α → Prop) : List α → Prop
   | [] => True
   | a :: as => P a ∧ AllOf P as
@@ -133,6 +137,7 @@ theorem AllOf.mem {α : Type} {P : α → Prop} : ∀ {as : List α}, AllOf P as
 /-- **The tiles form a chain**: the FP32 state that tile `b + 1` starts from is the state that
 tile `b` ends with, for the 128 key features and the 128 value channels and each of the `tiles`
 tiles of the sequence (the family's entry number `tiles` is then the final state). -/
+@[expose]
 def Chain (xs : ℕ → Inputs) (tiles : ℕ) : Prop :=
   ∀ b < tiles, ∀ k ch, k < 128 → ch < 128 → (xs (b + 1)).carry k ch = stateAfter (xs b) k ch
 
@@ -160,12 +165,14 @@ theorem carry_next {x x' : Inputs}
 /-- The form of a register at the start of the next tile, for the registers that live across
 the tile boundary: an updated carry becomes the carry of the next tile (with the index bounds
 of a real carry register). -/
+@[expose]
 def Form.next : Form → Option Form
   | .regC (.nextState bi q m) r =>
     if m < 8 ∧ bi < 2 ∧ q < 2 ∧ r < 4 then some (.carry m bi q r) else none
   | _ => none
 
 /-- Every entry of `T0` is an entry of `T` with the form of the next tile. -/
+@[expose]
 def Table.nextOf (T T0 : Table) : Bool :=
   T0.all fun p => T.any fun q => q.1 == p.1 && decide (q.2.next = some p.2)
 

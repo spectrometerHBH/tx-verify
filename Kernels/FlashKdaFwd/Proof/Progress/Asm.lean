@@ -6,7 +6,7 @@ public import Kernels.FlashKdaFwd.Proof.Progress.Lead
 public import Kernels.FlashKdaFwd.Proof.Progress.Wf
 public import Lemmas.Snoc.PlainAsyncExtend
 
-@[expose] public section
+public section
 
 /-!
 # The assumptions' execution constraints on the extensions a progress proof builds
@@ -51,6 +51,7 @@ open PTX PTX.Step PTX.Kernels.FlashKdaFwd
 variable {L : Launch} {K : Kernel} {mem0 : Mem0} {X Y : Execution}
 
 /-- Every full-mask election of `Y` is an election of `X` or elects lane 0. -/
+@[expose]
 def ElectsZeroOver (X Y : Execution) : Prop :=
   ∀ e pc inst leader, Y.Elect e pc 0xffffffff inst leader →
     X.Elect e pc 0xffffffff inst leader ∨ leader = 0

@@ -9,7 +9,7 @@ public import Lemmas.Kernel.Descent
 public import Lemmas.Kernel.Progress.Blocked
 public import Lemmas.Step.BulkWaitReady
 
-@[expose] public section
+public section
 
 /-!
 # The progress skeleton: every maximal execution is complete, from one premise per class
@@ -68,6 +68,7 @@ noncomputable section
 /-- The event kinds a kernel of this shape never fires: cluster-barrier operations, register
 requests, `cp.async` group waits, Tensor Core events, linear bulk copies, `cp.async` mbarrier
 arrivals, cancellation requests and `bar.arrive`. -/
+@[expose]
 def absent : Kind → Bool
   | .cluster _ | .setMaxReg .. | .asyncWait _ | .tc _ | .copy _ | .asyncArrive .. | .clcIssue .. =>
     true
@@ -84,11 +85,14 @@ inductive Cls where
   | coll
   /-- The matrix event of a warp matrix instruction: the 32 lanes perform it together. -/
   | matrix
-  deriving DecidableEq
+@[expose] section
+deriving instance DecidableEq for Cls
+end
 
 /-- The templates of the free events: an exit, a read, a store without release semantics, a
 fence or a bulk commit, an mbarrier initialization, an mbarrier arrival, a bulk-group wait, the
 issue of a tensor load or of a tensor store, a named-barrier arrival. -/
+@[expose]
 def FreeTmpl (m : Tmpl) : Prop :=
   Descent.KindTmpl .exit m ∨ Descent.KindTmpl .read m ∨ Descent.KindTmpl .store m ∨
     Descent.KindTmpl .quiet m ∨ Descent.KindTmpl .init m ∨ Descent.KindTmpl .arrive m ∨

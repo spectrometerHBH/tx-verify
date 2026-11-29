@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Values.Step
 
-@[expose] public section
+public section
 
 /-!
 # What the induction over a tile assumes
@@ -48,17 +48,21 @@ noncomputable section
 variable {P : Params} {L : Launch} {X : Execution}
 
 /-- What the `j`-th `stmatrix` of a tile writes. -/
+@[expose]
 def storeSrc (j : ℕ) : StoreSrc := Gen.storeSrcs.getD j (.out 0)
 
 /-- What the scalar load at the machine's load site `i` (159 to 176) reads. -/
+@[expose]
 def scalarSrc (i : ℕ) : ScalarSrc := Gen.scalarSrcs.getD (i - 159) (.logit 0)
 
 /-- The program points of a lane that has made `n` matrix events of its tile, each with the
 table of its data registers (for `n = 0`: the two points of the first load only). -/
+@[expose]
 def pointsAt (n : ℕ) : List (Pt × Table) := Gen.points.getD n []
 
 /-- **The rows the loads read**: the read event of a lane at the first event of the `j`-th
 `ldmatrix` returns a row of the load's source, for the arrays of the lane's tile. -/
+@[expose]
 def RowsRead (xs : ℕ → Inputs) (w : ℕ) (X : Execution) (w0 : ℕ) : Prop :=
   ∀ l < 32, ∀ k d e (j : Fin 44),
     stateAt (code L) X (w0 + l) k = some (some d) → d.site = .matrixLoad j →
@@ -68,6 +72,7 @@ def RowsRead (xs : ℕ → Inputs) (w : ℕ) (X : Execution) (w0 : ℕ) : Prop :
 
 /-- **The bytes the scalar loads read**: the read event of a lane at a scalar load of the tile
 loop returns the bytes of the load's source, for the arrays of the lane's tile. -/
+@[expose]
 def ScalarsRead (xs : ℕ → Inputs) (X : Execution) (w0 : ℕ) : Prop :=
   ∀ l < 32, ∀ k d e (i : Fin 178), 159 ≤ i.val → i.val < 177 →
     stateAt (code L) X (w0 + l) k = some (some d) → d.site = .load i →
@@ -77,6 +82,7 @@ def ScalarsRead (xs : ℕ → Inputs) (X : Execution) (w0 : ℕ) : Prop :=
 
 /-- **The base case**: at the first `ldmatrix` of the first tile the data registers of a lane
 (its 128 carries) satisfy the table of ordinal 0 on the arrays of tile 0. -/
+@[expose]
 def Base (xs : ℕ → Inputs) (w : ℕ) (X : Execution) (w0 : ℕ) : Prop :=
   ∀ l < 32, ∀ k d, ordinal X (w0 + l) k = 0 →
     stateAt (code L) X (w0 + l) k = some (some d) → d.site = .matrixLoad 0 →
@@ -85,6 +91,7 @@ def Base (xs : ℕ → Inputs) (w : ℕ) (X : Execution) (w0 : ℕ) : Prop :=
 /-- **The second event of the first `ldmatrix` follows its first event**: when event `k` of a
 lane exists and the state after it is at the second event of the first `ldmatrix`, the state
 before it is at the first event. -/
+@[expose]
 def FirstLoad (X : Execution) (w0 : ℕ) : Prop :=
   ∀ l < 32, ∀ k e d row, X.get (w0 + l, k) = some e →
     stateAt (code L) X (w0 + l) (k + 1) = some (some d) → d.site = .matrixLoadMx 0 row →
@@ -93,6 +100,7 @@ def FirstLoad (X : Execution) (w0 : ℕ) : Prop :=
 /-- **A read of the input stage is in a tile of the sequence**: at the first event of an
 `ldmatrix` and at a scalar load of the tile loop the lane's tile is below the tile count (from
 the reference layer of the Compute phase: the lane is inside the loop). -/
+@[expose]
 def TileBound (P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ g k d, g % L.block < 128 → stateAt (code L) X g k = some (some d) →
     ((∃ j : Fin 44, d.site = .matrixLoad j) ∨
@@ -100,6 +108,7 @@ def TileBound (P : Params) (L : Launch) (X : Execution) : Prop :=
     ordinal X g k / 182 < tileCount P L g
 
 /-- **A lane that has left the tile loop has made all its matrix events.** -/
+@[expose]
 def LoopExit (P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ g k d, g % L.block < 128 → stateAt (code L) X g k = some (some d) → d.site = .bar 7 →
     ordinal X g k = 182 * tileCount P L g

@@ -13,7 +13,7 @@ public import Lemmas.Kernel.Frame
 import Lemmas.Protocol.ObjectSource
 import Lemmas.Protocol.Region
 
-@[expose] public section
+public section
 
 /-! # Asynchronous uses of shared memory end before the CTA exits
 
@@ -48,6 +48,7 @@ open PTX PTX.Flow PTX.Frame AsyncCopy MBarrier
 
 /-- **Every asynchronous load of an exited CTA has completed**: each of its writes and its
 notification completed before an exit of a thread of the CTA. -/
+@[expose]
 def LoadsFinished (L : Launch) (K : Kernel) (A : List Assumption) (X : Execution) : Prop :=
   ∀ i a (s : TensorCopy.Spec), X.TensorIssue i a s → CtaExited L X (i.1 / L.block) →
     (∀ x y k, (TensorTransfer.slotAt s.descriptor x y k).isSome →

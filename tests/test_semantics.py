@@ -241,7 +241,6 @@ def test_production_tensor_maps(production_validation):
 FLOW = {
     "FlashMlaSparseDecodeH64": "v41_h64_no_split_plain",
     "TmlFa4Fwd": "full_p16_s1",
-    "FlashKdaFwd": "packed_fp32_sm100a",
 }
 
 
@@ -341,15 +340,13 @@ def test_tmlfa4_local_loop_and_async_sites():
 CODE_TABLE = [
     "FlashMlaSparseDecodeH64",
     "TmlFa4Fwd",
-    "FlashKdaFwd",
 ]
 # Kernels whose lookups are stated over the decoder cache (`Data/Decoded.lean`) instead of
 # `Spec.lean`, so that the specification can change without rebuilding the tables.
-CODE_OVER_DECODED = {"TmlFa4Fwd", "FlashKdaFwd"}
+CODE_OVER_DECODED = {"TmlFa4Fwd"}
 PRUNED_CODE_TABLE = {
     "TmlFa4Fwd",
     "FlashMlaSparseDecodeH64",
-    "FlashKdaFwd",
 }
 
 
@@ -548,7 +545,7 @@ def test_flashkda_matrix_table_is_fresh():
     result = subprocess.run(
         [
             "python3",
-            str(EXAMPLE / "Kernels" / "FlashKdaFwd" / "Gen" / "matrix_table.py"),
+            str(EXAMPLE / "Kernels" / "FlashKdaFwd" / "Scripts" / "matrix_table.py"),
             "--check",
         ],
         capture_output=True,

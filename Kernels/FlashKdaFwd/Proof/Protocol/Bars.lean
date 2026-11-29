@@ -7,7 +7,7 @@ public import Lemmas.CtaBarrier.CtaBarrierFault
 public import Lemmas.Execution.NoBarArrive
 public import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # The CTA barrier `bar.sync 0` and the named barrier `bar.sync 8, 128`
 
@@ -39,6 +39,7 @@ open PTX PTX.Flow PTX.Frame
 
 /-- The barrier of ordinal `k` among the barrier events of a thread: six `bar.sync 0`, then in
 a compute thread one named barrier per tile, then three `bar.sync 0`. -/
+@[expose]
 def barSched (compute : Bool) (T k : Nat) : Nat × Option Nat × BarMode :=
   if compute = true ∧ 6 ≤ k ∧ k < 6 + T then (8, some 128, .sync) else (0, none, .sync)
 

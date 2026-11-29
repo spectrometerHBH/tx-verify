@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Proof.Schedule.Contract
 public import Kernels.FlashKdaFwd.Proof.Protocol.Export
 public import Kernels.FlashKdaFwd.Proof.Progress.Progress
-public import Kernels.FlashKdaFwd.Proof.Thread.Sound
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_Sound
 
 public section
 

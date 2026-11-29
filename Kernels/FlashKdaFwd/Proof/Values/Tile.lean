@@ -6,8 +6,8 @@ public import Kernels.FlashKdaFwd.Proof.Values.TileClaim
 import Kernels.FlashKdaFwd.Proof.Values.StageReads
 public import Kernels.FlashKdaFwd.Proof.Values.TileAlgebra
 import Kernels.FlashKdaFwd.Proof.Values.AccRows
-import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.P3
-import Kernels.FlashKdaFwd.Proof.Thread.NextEqs.Traps
+import Kernels.FlashKdaFwd.Proof.Ref.Thread_NextEqs_P3
+import Kernels.FlashKdaFwd.Proof.Ref.Thread_NextEqs_Traps
 
 public section
 

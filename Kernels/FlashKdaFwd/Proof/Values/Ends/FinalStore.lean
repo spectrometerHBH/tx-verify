@@ -6,7 +6,7 @@ import Kernels.FlashKdaFwd.Proof.Values.Ends.CarryLoad
 import Kernels.FlashKdaFwd.Proof.Values.Ends.Gen.Steps
 public import Kernels.FlashKdaFwd.Proof.Protocol.ResultGlue
 
-@[expose] public section
+public section
 
 /-!
 # C. The final stores: the FP32 buffer receives the state after the last token
@@ -133,6 +133,7 @@ tensor store of the store leader of the block of sequence `s` and head `h` whose
 `(x, y, z)` writes byte `b` of the final-state entry of value channel `v` and key feature `k`
 reads, at that slot, byte `b` of the element `elemOf v k` of the FP32 buffer, behind the
 swizzle. -/
+@[expose]
 def FinalSlots (P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {s h b i pc al x y z : ℕ} {sp : TensorStore.Spec} {l : Loc} {v k : Fin 128},
     s < P.sequences → h < P.heads → b < 4 →

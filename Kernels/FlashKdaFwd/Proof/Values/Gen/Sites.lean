@@ -5,7 +5,7 @@ module
 public import Kernels.FlashKdaFwd.Proof.Values.Loads
 public import Kernels.FlashKdaFwd.Proof.Values.Sites
 
-@[expose] public section
+public section
 
 /-! # The matrix sites of a tile and their register tables (generated)
 
@@ -17,6 +17,7 @@ lane by the number of matrix events it has made in its tile (`points`). -/
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values.Gen
 
 /-- The site of the matrix event of each ordinal of a tile, in program order. -/
+@[expose]
 def ordSites : List MSite :=
   [.load 0, .load 1, .load 2, .load 3, .mma 0, .mma 1, .mma 2, .mma 3, .load 4, .load 5, .load 6,
    .mma 4, .mma 5, .mma 6, .mma 7, .load 7, .mma 8, .mma 9, .mma 10, .mma 11, .load 8, .load 9,
@@ -39,6 +40,7 @@ def ordSites : List MSite :=
    .store 17]
 
 /-- What each `ldmatrix` reads, in program order. -/
+@[expose]
 def loadSrcs : List LoadSrc :=
   [.tilesA (.keyBlock .kd 0), .tilesA (.keyBlock .qd 0), .state 0 0, .state 1 0,
    .tilesA (.keyBlock .kd 1), .tilesA (.keyBlock .qd 1), .state 0 1, .state 1 1,
@@ -52,6 +54,7 @@ def loadSrcs : List LoadSrc :=
    .restored 4, .restored 5, .restored 6, .restored 7]
 
 /-- What each `stmatrix` writes, in program order. -/
+@[expose]
 def storeSrcs : List StoreSrc :=
   [.out 0, .out 1, .state 0 0, .state 1 0, .state 0 1, .state 1 1, .state 0 2, .state 1 2,
    .state 0 3, .state 1 3, .state 0 4, .state 1 4, .state 0 5, .state 1 5, .state 0 6, .state 1 6,
@@ -59,6 +62,7 @@ def storeSrcs : List StoreSrc :=
 
 /-- What each scalar load of the tile loop reads, in program order (the machine's load
 sites 159 to 176). -/
+@[expose]
 def scalarSrcs : List ScalarSrc :=
   [.logit 0, .logit 1, .decay 0 0, .decay 0 1, .decay 1 0, .decay 1 1, .decay 2 0, .decay 2 1,
    .decay 3 0, .decay 3 1, .decay 4 0, .decay 4 1, .decay 5 0, .decay 5 1, .decay 6 0, .decay 6 1,
@@ -66,6 +70,7 @@ def scalarSrcs : List ScalarSrc :=
 
 /-- The row address of each `ldmatrix`, as an offset from `shared_mem`: the constant, the
 coefficient of the input stage and the weights of the seven bits of the thread index. -/
+@[expose]
 def loadForms : List (ℕ × ℕ × List ℕ) :=
   [(36992, 18048, [16, 32, 64, 128, 256, 0, 0]), (41088, 18048, [16, 32, 64, 128, 256, 0, 0]),
    (0, 0, [16, 32, 64, 2048, 128, 512, 1024]), (256, 0, [16, 32, 64, 2048, 128, 512, 1024]),
@@ -93,6 +98,7 @@ def loadForms : List (ℕ × ℕ × List ℕ) :=
 
 /-- The row address of each `stmatrix`: the constant, the coefficient of the output stage
 and the weights of the bits of the thread index. -/
+@[expose]
 def storeForms : List (ℕ × ℕ × List ℕ) :=
   [(86912, 4096, [16, 32, 64, 128, 256, 1024, 2048]),
    (87424, 4096, [16, 32, 64, 128, 256, 1024, 2048]), (0, 0, [16, 32, 64, 2048, 128, 512, 1024]),
@@ -109,6 +115,7 @@ def storeForms : List (ℕ × ℕ × List ℕ) :=
 instruction position, size in bytes, the constant, the coefficient of the gate offset and
 the weights of the bits of the thread index (the coefficient of the input stage is
 18048). -/
+@[expose]
 def scalarForms : List (ℕ × ℕ × ℕ × ℕ × List ℕ) :=
   [(2315, 2, 36864, 2, [0, 0, 2, 4, 8, 0, 0]), (2321, 2, 36880, 2, [0, 0, 2, 4, 8, 0, 0]),
    (2513, 4, 49280, 0, [0, 0, 4, 8, 16, 0, 0]), (2514, 4, 49312, 0, [0, 0, 4, 8, 16, 0, 0]),
@@ -122,6 +129,7 @@ def scalarForms : List (ℕ × ℕ × ℕ × ℕ × List ℕ) :=
 
 /-- The data registers live at instruction 2194 (ordinal 0: ldmatrix), with
 their forms. -/
+@[expose]
 def T2194 : Table :=
   [(2118, .carry 5 1 1 3), (2119, .carry 5 1 1 2), (2120, .carry 5 1 1 1), (2121, .carry 5 1 1 0),
    (2122, .carry 5 1 0 3), (2123, .carry 5 1 0 2), (2124, .carry 5 1 0 1), (2125, .carry 5 1 0 0),
@@ -158,6 +166,7 @@ def T2194 : Table :=
 
 /-- The data registers live at instruction 2196 (ordinal 1: ldmatrix), with
 their forms. -/
+@[expose]
 def T2196 : Table :=
   [(1162, .regA (.keyBlock .kd 0) 0), (1163, .regA (.keyBlock .kd 0) 1),
    (1164, .regA (.keyBlock .kd 0) 2), (1165, .regA (.keyBlock .kd 0) 3), (2118, .carry 5 1 1 3),
@@ -196,6 +205,7 @@ def T2196 : Table :=
 
 /-- The data registers live at instruction 2197 (ordinal 2: ldmatrix), with
 their forms. -/
+@[expose]
 def T2197 : Table :=
   [(1162, .regA (.keyBlock .kd 0) 0), (1163, .regA (.keyBlock .kd 0) 1),
    (1164, .regA (.keyBlock .kd 0) 2), (1165, .regA (.keyBlock .kd 0) 3),
@@ -236,6 +246,7 @@ def T2197 : Table :=
 
 /-- The data registers live at instruction 2198 (ordinal 3: ldmatrix), with
 their forms. -/
+@[expose]
 def T2198 : Table :=
   [(1162, .regA (.keyBlock .kd 0) 0), (1163, .regA (.keyBlock .kd 0) 1),
    (1164, .regA (.keyBlock .kd 0) 2), (1165, .regA (.keyBlock .kd 0) 3),
@@ -278,6 +289,7 @@ def T2198 : Table :=
 
 /-- The data registers live at instruction 2200 (ordinal 4: mma), with
 their forms. -/
+@[expose]
 def T2200 : Table :=
   [(1162, .regA (.keyBlock .kd 0) 0), (1163, .regA (.keyBlock .kd 0) 1),
    (1164, .regA (.keyBlock .kd 0) 2), (1165, .regA (.keyBlock .kd 0) 3),
@@ -322,6 +334,7 @@ def T2200 : Table :=
 
 /-- The data registers live at instruction 2201 (ordinal 5: mma), with
 their forms. -/
+@[expose]
 def T2201 : Table :=
   [(1162, .regA (.keyBlock .kd 0) 0), (1163, .regA (.keyBlock .kd 0) 1),
    (1164, .regA (.keyBlock .kd 0) 2), (1165, .regA (.keyBlock .kd 0) 3),
@@ -368,6 +381,7 @@ def T2201 : Table :=
 
 /-- The data registers live at instruction 2202 (ordinal 6: mma), with
 their forms. -/
+@[expose]
 def T2202 : Table :=
   [(1162, .regA (.keyBlock .kd 0) 0), (1163, .regA (.keyBlock .kd 0) 1),
    (1164, .regA (.keyBlock .kd 0) 2), (1165, .regA (.keyBlock .kd 0) 3),
@@ -416,6 +430,7 @@ def T2202 : Table :=
 
 /-- The data registers live at instruction 2203 (ordinal 7: mma), with
 their forms. -/
+@[expose]
 def T2203 : Table :=
   [(1162, .regA (.keyBlock .kd 0) 0), (1163, .regA (.keyBlock .kd 0) 1),
    (1164, .regA (.keyBlock .kd 0) 2), (1165, .regA (.keyBlock .kd 0) 3),
@@ -465,6 +480,7 @@ def T2203 : Table :=
 
 /-- The data registers live at instruction 2205 (ordinal 8: ldmatrix), with
 their forms. -/
+@[expose]
 def T2205 : Table :=
   [(1162, .regA (.keyBlock .kd 0) 0), (1163, .regA (.keyBlock .kd 0) 1),
    (1164, .regA (.keyBlock .kd 0) 2), (1165, .regA (.keyBlock .kd 0) 3),
@@ -515,6 +531,7 @@ def T2205 : Table :=
 
 /-- The data registers live at instruction 2207 (ordinal 9: ldmatrix), with
 their forms. -/
+@[expose]
 def T2207 : Table :=
   [(1162, .regA (.keyBlock .kd 0) 0), (1163, .regA (.keyBlock .kd 0) 1),
    (1164, .regA (.keyBlock .kd 0) 2), (1165, .regA (.keyBlock .kd 0) 3),
@@ -567,6 +584,7 @@ def T2207 : Table :=
 
 /-- The data registers live at instruction 2208 (ordinal 10: ldmatrix), with
 their forms. -/
+@[expose]
 def T2208 : Table :=
   [(1162, .regA (.keyBlock .kd 0) 0), (1163, .regA (.keyBlock .kd 0) 1),
    (1164, .regA (.keyBlock .kd 0) 2), (1165, .regA (.keyBlock .kd 0) 3),
@@ -621,6 +639,7 @@ def T2208 : Table :=
 
 /-- The data registers live at instruction 2209 (ordinal 11: mma), with
 their forms. -/
+@[expose]
 def T2209 : Table :=
   [(1162, .regA (.keyBlock .kd 0) 0), (1163, .regA (.keyBlock .kd 0) 1),
    (1164, .regA (.keyBlock .kd 0) 2), (1165, .regA (.keyBlock .kd 0) 3),
@@ -677,6 +696,7 @@ def T2209 : Table :=
 
 /-- The data registers live at instruction 2210 (ordinal 12: mma), with
 their forms. -/
+@[expose]
 def T2210 : Table :=
   [(1162, .regA (.keyBlock .kd 0) 0), (1163, .regA (.keyBlock .kd 0) 1),
    (1164, .regA (.keyBlock .kd 0) 2), (1165, .regA (.keyBlock .kd 0) 3),
@@ -735,6 +755,7 @@ def T2210 : Table :=
 
 /-- The data registers live at instruction 2211 (ordinal 13: mma), with
 their forms. -/
+@[expose]
 def T2211 : Table :=
   [(1171, .regA (.keyBlock .qd 0) 0), (1172, .regA (.keyBlock .qd 0) 1),
    (1173, .regA (.keyBlock .qd 0) 2), (1174, .regA (.keyBlock .qd 0) 3),
@@ -793,6 +814,7 @@ def T2211 : Table :=
 
 /-- The data registers live at instruction 2212 (ordinal 14: mma), with
 their forms. -/
+@[expose]
 def T2212 : Table :=
   [(1171, .regA (.keyBlock .qd 0) 0), (1172, .regA (.keyBlock .qd 0) 1),
    (1173, .regA (.keyBlock .qd 0) 2), (1174, .regA (.keyBlock .qd 0) 3),
@@ -852,6 +874,7 @@ def T2212 : Table :=
 
 /-- The data registers live at instruction 2213 (ordinal 15: ldmatrix), with
 their forms. -/
+@[expose]
 def T2213 : Table :=
   [(1182, .regA (.keyBlock .kd 1) 0), (1183, .regA (.keyBlock .kd 1) 1),
    (1184, .regA (.keyBlock .kd 1) 2), (1185, .regA (.keyBlock .kd 1) 3),
@@ -910,6 +933,7 @@ def T2213 : Table :=
 
 /-- The data registers live at instruction 2214 (ordinal 16: mma), with
 their forms. -/
+@[expose]
 def T2214 : Table :=
   [(1182, .regA (.keyBlock .kd 1) 0), (1183, .regA (.keyBlock .kd 1) 1),
    (1184, .regA (.keyBlock .kd 1) 2), (1185, .regA (.keyBlock .kd 1) 3),
@@ -970,6 +994,7 @@ def T2214 : Table :=
 
 /-- The data registers live at instruction 2215 (ordinal 17: mma), with
 their forms. -/
+@[expose]
 def T2215 : Table :=
   [(1182, .regA (.keyBlock .kd 1) 0), (1183, .regA (.keyBlock .kd 1) 1),
    (1184, .regA (.keyBlock .kd 1) 2), (1185, .regA (.keyBlock .kd 1) 3),
@@ -1030,6 +1055,7 @@ def T2215 : Table :=
 
 /-- The data registers live at instruction 2216 (ordinal 18: mma), with
 their forms. -/
+@[expose]
 def T2216 : Table :=
   [(1182, .regA (.keyBlock .kd 1) 0), (1183, .regA (.keyBlock .kd 1) 1),
    (1184, .regA (.keyBlock .kd 1) 2), (1185, .regA (.keyBlock .kd 1) 3),
@@ -1090,6 +1116,7 @@ def T2216 : Table :=
 
 /-- The data registers live at instruction 2217 (ordinal 19: mma), with
 their forms. -/
+@[expose]
 def T2217 : Table :=
   [(1182, .regA (.keyBlock .kd 1) 0), (1183, .regA (.keyBlock .kd 1) 1),
    (1184, .regA (.keyBlock .kd 1) 2), (1185, .regA (.keyBlock .kd 1) 3),
@@ -1149,6 +1176,7 @@ def T2217 : Table :=
 
 /-- The data registers live at instruction 2219 (ordinal 20: ldmatrix), with
 their forms. -/
+@[expose]
 def T2219 : Table :=
   [(1182, .regA (.keyBlock .kd 1) 0), (1183, .regA (.keyBlock .kd 1) 1),
    (1184, .regA (.keyBlock .kd 1) 2), (1185, .regA (.keyBlock .kd 1) 3),
@@ -1207,6 +1235,7 @@ def T2219 : Table :=
 
 /-- The data registers live at instruction 2221 (ordinal 21: ldmatrix), with
 their forms. -/
+@[expose]
 def T2221 : Table :=
   [(1182, .regA (.keyBlock .kd 1) 0), (1183, .regA (.keyBlock .kd 1) 1),
    (1184, .regA (.keyBlock .kd 1) 2), (1185, .regA (.keyBlock .kd 1) 3),
@@ -1267,6 +1296,7 @@ def T2221 : Table :=
 
 /-- The data registers live at instruction 2222 (ordinal 22: ldmatrix), with
 their forms. -/
+@[expose]
 def T2222 : Table :=
   [(1182, .regA (.keyBlock .kd 1) 0), (1183, .regA (.keyBlock .kd 1) 1),
    (1184, .regA (.keyBlock .kd 1) 2), (1185, .regA (.keyBlock .kd 1) 3),
@@ -1329,6 +1359,7 @@ def T2222 : Table :=
 
 /-- The data registers live at instruction 2223 (ordinal 23: mma), with
 their forms. -/
+@[expose]
 def T2223 : Table :=
   [(1182, .regA (.keyBlock .kd 1) 0), (1183, .regA (.keyBlock .kd 1) 1),
    (1184, .regA (.keyBlock .kd 1) 2), (1185, .regA (.keyBlock .kd 1) 3),
@@ -1393,6 +1424,7 @@ def T2223 : Table :=
 
 /-- The data registers live at instruction 2224 (ordinal 24: mma), with
 their forms. -/
+@[expose]
 def T2224 : Table :=
   [(1182, .regA (.keyBlock .kd 1) 0), (1183, .regA (.keyBlock .kd 1) 1),
    (1184, .regA (.keyBlock .kd 1) 2), (1185, .regA (.keyBlock .kd 1) 3),
@@ -1457,6 +1489,7 @@ def T2224 : Table :=
 
 /-- The data registers live at instruction 2225 (ordinal 25: mma), with
 their forms. -/
+@[expose]
 def T2225 : Table :=
   [(1198, .regA (.keyBlock .qd 1) 0), (1199, .regA (.keyBlock .qd 1) 1),
    (1200, .regA (.keyBlock .qd 1) 2), (1201, .regA (.keyBlock .qd 1) 3),
@@ -1519,6 +1552,7 @@ def T2225 : Table :=
 
 /-- The data registers live at instruction 2226 (ordinal 26: mma), with
 their forms. -/
+@[expose]
 def T2226 : Table :=
   [(1198, .regA (.keyBlock .qd 1) 0), (1199, .regA (.keyBlock .qd 1) 1),
    (1200, .regA (.keyBlock .qd 1) 2), (1201, .regA (.keyBlock .qd 1) 3),
@@ -1580,6 +1614,7 @@ def T2226 : Table :=
 
 /-- The data registers live at instruction 2227 (ordinal 27: ldmatrix), with
 their forms. -/
+@[expose]
 def T2227 : Table :=
   [(1233, .regA (.keyBlock .kd 2) 0), (1234, .regA (.keyBlock .kd 2) 1),
    (1235, .regA (.keyBlock .kd 2) 2), (1236, .regA (.keyBlock .kd 2) 3),
@@ -1638,6 +1673,7 @@ def T2227 : Table :=
 
 /-- The data registers live at instruction 2228 (ordinal 28: mma), with
 their forms. -/
+@[expose]
 def T2228 : Table :=
   [(1233, .regA (.keyBlock .kd 2) 0), (1234, .regA (.keyBlock .kd 2) 1),
    (1235, .regA (.keyBlock .kd 2) 2), (1236, .regA (.keyBlock .kd 2) 3),
@@ -1698,6 +1734,7 @@ def T2228 : Table :=
 
 /-- The data registers live at instruction 2229 (ordinal 29: mma), with
 their forms. -/
+@[expose]
 def T2229 : Table :=
   [(1233, .regA (.keyBlock .kd 2) 0), (1234, .regA (.keyBlock .kd 2) 1),
    (1235, .regA (.keyBlock .kd 2) 2), (1236, .regA (.keyBlock .kd 2) 3),
@@ -1758,6 +1795,7 @@ def T2229 : Table :=
 
 /-- The data registers live at instruction 2230 (ordinal 30: mma), with
 their forms. -/
+@[expose]
 def T2230 : Table :=
   [(1233, .regA (.keyBlock .kd 2) 0), (1234, .regA (.keyBlock .kd 2) 1),
    (1235, .regA (.keyBlock .kd 2) 2), (1236, .regA (.keyBlock .kd 2) 3),
@@ -1818,6 +1856,7 @@ def T2230 : Table :=
 
 /-- The data registers live at instruction 2231 (ordinal 31: mma), with
 their forms. -/
+@[expose]
 def T2231 : Table :=
   [(1233, .regA (.keyBlock .kd 2) 0), (1234, .regA (.keyBlock .kd 2) 1),
    (1235, .regA (.keyBlock .kd 2) 2), (1236, .regA (.keyBlock .kd 2) 3),
@@ -1877,6 +1916,7 @@ def T2231 : Table :=
 
 /-- The data registers live at instruction 2233 (ordinal 32: ldmatrix), with
 their forms. -/
+@[expose]
 def T2233 : Table :=
   [(1233, .regA (.keyBlock .kd 2) 0), (1234, .regA (.keyBlock .kd 2) 1),
    (1235, .regA (.keyBlock .kd 2) 2), (1236, .regA (.keyBlock .kd 2) 3),
@@ -1935,6 +1975,7 @@ def T2233 : Table :=
 
 /-- The data registers live at instruction 2235 (ordinal 33: ldmatrix), with
 their forms. -/
+@[expose]
 def T2235 : Table :=
   [(1233, .regA (.keyBlock .kd 2) 0), (1234, .regA (.keyBlock .kd 2) 1),
    (1235, .regA (.keyBlock .kd 2) 2), (1236, .regA (.keyBlock .kd 2) 3),
@@ -1995,6 +2036,7 @@ def T2235 : Table :=
 
 /-- The data registers live at instruction 2236 (ordinal 34: ldmatrix), with
 their forms. -/
+@[expose]
 def T2236 : Table :=
   [(1233, .regA (.keyBlock .kd 2) 0), (1234, .regA (.keyBlock .kd 2) 1),
    (1235, .regA (.keyBlock .kd 2) 2), (1236, .regA (.keyBlock .kd 2) 3),
@@ -2057,6 +2099,7 @@ def T2236 : Table :=
 
 /-- The data registers live at instruction 2237 (ordinal 35: mma), with
 their forms. -/
+@[expose]
 def T2237 : Table :=
   [(1233, .regA (.keyBlock .kd 2) 0), (1234, .regA (.keyBlock .kd 2) 1),
    (1235, .regA (.keyBlock .kd 2) 2), (1236, .regA (.keyBlock .kd 2) 3),
@@ -2121,6 +2164,7 @@ def T2237 : Table :=
 
 /-- The data registers live at instruction 2238 (ordinal 36: mma), with
 their forms. -/
+@[expose]
 def T2238 : Table :=
   [(1233, .regA (.keyBlock .kd 2) 0), (1234, .regA (.keyBlock .kd 2) 1),
    (1235, .regA (.keyBlock .kd 2) 2), (1236, .regA (.keyBlock .kd 2) 3),
@@ -2185,6 +2229,7 @@ def T2238 : Table :=
 
 /-- The data registers live at instruction 2239 (ordinal 37: mma), with
 their forms. -/
+@[expose]
 def T2239 : Table :=
   [(1249, .regA (.keyBlock .qd 2) 0), (1250, .regA (.keyBlock .qd 2) 1),
    (1251, .regA (.keyBlock .qd 2) 2), (1252, .regA (.keyBlock .qd 2) 3),
@@ -2247,6 +2292,7 @@ def T2239 : Table :=
 
 /-- The data registers live at instruction 2240 (ordinal 38: mma), with
 their forms. -/
+@[expose]
 def T2240 : Table :=
   [(1249, .regA (.keyBlock .qd 2) 0), (1250, .regA (.keyBlock .qd 2) 1),
    (1251, .regA (.keyBlock .qd 2) 2), (1252, .regA (.keyBlock .qd 2) 3),
@@ -2308,6 +2354,7 @@ def T2240 : Table :=
 
 /-- The data registers live at instruction 2241 (ordinal 39: ldmatrix), with
 their forms. -/
+@[expose]
 def T2241 : Table :=
   [(1284, .regA (.keyBlock .kd 3) 0), (1285, .regA (.keyBlock .kd 3) 1),
    (1286, .regA (.keyBlock .kd 3) 2), (1287, .regA (.keyBlock .kd 3) 3),
@@ -2366,6 +2413,7 @@ def T2241 : Table :=
 
 /-- The data registers live at instruction 2242 (ordinal 40: mma), with
 their forms. -/
+@[expose]
 def T2242 : Table :=
   [(1284, .regA (.keyBlock .kd 3) 0), (1285, .regA (.keyBlock .kd 3) 1),
    (1286, .regA (.keyBlock .kd 3) 2), (1287, .regA (.keyBlock .kd 3) 3),
@@ -2426,6 +2474,7 @@ def T2242 : Table :=
 
 /-- The data registers live at instruction 2243 (ordinal 41: mma), with
 their forms. -/
+@[expose]
 def T2243 : Table :=
   [(1284, .regA (.keyBlock .kd 3) 0), (1285, .regA (.keyBlock .kd 3) 1),
    (1286, .regA (.keyBlock .kd 3) 2), (1287, .regA (.keyBlock .kd 3) 3),
@@ -2486,6 +2535,7 @@ def T2243 : Table :=
 
 /-- The data registers live at instruction 2244 (ordinal 42: mma), with
 their forms. -/
+@[expose]
 def T2244 : Table :=
   [(1284, .regA (.keyBlock .kd 3) 0), (1285, .regA (.keyBlock .kd 3) 1),
    (1286, .regA (.keyBlock .kd 3) 2), (1287, .regA (.keyBlock .kd 3) 3),
@@ -2546,6 +2596,7 @@ def T2244 : Table :=
 
 /-- The data registers live at instruction 2245 (ordinal 43: mma), with
 their forms. -/
+@[expose]
 def T2245 : Table :=
   [(1284, .regA (.keyBlock .kd 3) 0), (1285, .regA (.keyBlock .kd 3) 1),
    (1286, .regA (.keyBlock .kd 3) 2), (1287, .regA (.keyBlock .kd 3) 3),
@@ -2605,6 +2656,7 @@ def T2245 : Table :=
 
 /-- The data registers live at instruction 2247 (ordinal 44: ldmatrix), with
 their forms. -/
+@[expose]
 def T2247 : Table :=
   [(1284, .regA (.keyBlock .kd 3) 0), (1285, .regA (.keyBlock .kd 3) 1),
    (1286, .regA (.keyBlock .kd 3) 2), (1287, .regA (.keyBlock .kd 3) 3),
@@ -2663,6 +2715,7 @@ def T2247 : Table :=
 
 /-- The data registers live at instruction 2249 (ordinal 45: ldmatrix), with
 their forms. -/
+@[expose]
 def T2249 : Table :=
   [(1284, .regA (.keyBlock .kd 3) 0), (1285, .regA (.keyBlock .kd 3) 1),
    (1286, .regA (.keyBlock .kd 3) 2), (1287, .regA (.keyBlock .kd 3) 3),
@@ -2723,6 +2776,7 @@ def T2249 : Table :=
 
 /-- The data registers live at instruction 2250 (ordinal 46: ldmatrix), with
 their forms. -/
+@[expose]
 def T2250 : Table :=
   [(1284, .regA (.keyBlock .kd 3) 0), (1285, .regA (.keyBlock .kd 3) 1),
    (1286, .regA (.keyBlock .kd 3) 2), (1287, .regA (.keyBlock .kd 3) 3),
@@ -2785,6 +2839,7 @@ def T2250 : Table :=
 
 /-- The data registers live at instruction 2251 (ordinal 47: mma), with
 their forms. -/
+@[expose]
 def T2251 : Table :=
   [(1284, .regA (.keyBlock .kd 3) 0), (1285, .regA (.keyBlock .kd 3) 1),
    (1286, .regA (.keyBlock .kd 3) 2), (1287, .regA (.keyBlock .kd 3) 3),
@@ -2849,6 +2904,7 @@ def T2251 : Table :=
 
 /-- The data registers live at instruction 2252 (ordinal 48: mma), with
 their forms. -/
+@[expose]
 def T2252 : Table :=
   [(1284, .regA (.keyBlock .kd 3) 0), (1285, .regA (.keyBlock .kd 3) 1),
    (1286, .regA (.keyBlock .kd 3) 2), (1287, .regA (.keyBlock .kd 3) 3),
@@ -2913,6 +2969,7 @@ def T2252 : Table :=
 
 /-- The data registers live at instruction 2253 (ordinal 49: mma), with
 their forms. -/
+@[expose]
 def T2253 : Table :=
   [(1300, .regA (.keyBlock .qd 3) 0), (1301, .regA (.keyBlock .qd 3) 1),
    (1302, .regA (.keyBlock .qd 3) 2), (1303, .regA (.keyBlock .qd 3) 3),
@@ -2975,6 +3032,7 @@ def T2253 : Table :=
 
 /-- The data registers live at instruction 2254 (ordinal 50: mma), with
 their forms. -/
+@[expose]
 def T2254 : Table :=
   [(1300, .regA (.keyBlock .qd 3) 0), (1301, .regA (.keyBlock .qd 3) 1),
    (1302, .regA (.keyBlock .qd 3) 2), (1303, .regA (.keyBlock .qd 3) 3),
@@ -3036,6 +3094,7 @@ def T2254 : Table :=
 
 /-- The data registers live at instruction 2255 (ordinal 51: ldmatrix), with
 their forms. -/
+@[expose]
 def T2255 : Table :=
   [(1335, .regA (.keyBlock .kd 4) 0), (1336, .regA (.keyBlock .kd 4) 1),
    (1337, .regA (.keyBlock .kd 4) 2), (1338, .regA (.keyBlock .kd 4) 3),
@@ -3094,6 +3153,7 @@ def T2255 : Table :=
 
 /-- The data registers live at instruction 2256 (ordinal 52: mma), with
 their forms. -/
+@[expose]
 def T2256 : Table :=
   [(1335, .regA (.keyBlock .kd 4) 0), (1336, .regA (.keyBlock .kd 4) 1),
    (1337, .regA (.keyBlock .kd 4) 2), (1338, .regA (.keyBlock .kd 4) 3),
@@ -3154,6 +3214,7 @@ def T2256 : Table :=
 
 /-- The data registers live at instruction 2257 (ordinal 53: mma), with
 their forms. -/
+@[expose]
 def T2257 : Table :=
   [(1335, .regA (.keyBlock .kd 4) 0), (1336, .regA (.keyBlock .kd 4) 1),
    (1337, .regA (.keyBlock .kd 4) 2), (1338, .regA (.keyBlock .kd 4) 3),
@@ -3214,6 +3275,7 @@ def T2257 : Table :=
 
 /-- The data registers live at instruction 2258 (ordinal 54: mma), with
 their forms. -/
+@[expose]
 def T2258 : Table :=
   [(1335, .regA (.keyBlock .kd 4) 0), (1336, .regA (.keyBlock .kd 4) 1),
    (1337, .regA (.keyBlock .kd 4) 2), (1338, .regA (.keyBlock .kd 4) 3),
@@ -3274,6 +3336,7 @@ def T2258 : Table :=
 
 /-- The data registers live at instruction 2259 (ordinal 55: mma), with
 their forms. -/
+@[expose]
 def T2259 : Table :=
   [(1335, .regA (.keyBlock .kd 4) 0), (1336, .regA (.keyBlock .kd 4) 1),
    (1337, .regA (.keyBlock .kd 4) 2), (1338, .regA (.keyBlock .kd 4) 3),
@@ -3333,6 +3396,7 @@ def T2259 : Table :=
 
 /-- The data registers live at instruction 2261 (ordinal 56: ldmatrix), with
 their forms. -/
+@[expose]
 def T2261 : Table :=
   [(1335, .regA (.keyBlock .kd 4) 0), (1336, .regA (.keyBlock .kd 4) 1),
    (1337, .regA (.keyBlock .kd 4) 2), (1338, .regA (.keyBlock .kd 4) 3),
@@ -3391,6 +3455,7 @@ def T2261 : Table :=
 
 /-- The data registers live at instruction 2263 (ordinal 57: ldmatrix), with
 their forms. -/
+@[expose]
 def T2263 : Table :=
   [(1335, .regA (.keyBlock .kd 4) 0), (1336, .regA (.keyBlock .kd 4) 1),
    (1337, .regA (.keyBlock .kd 4) 2), (1338, .regA (.keyBlock .kd 4) 3),
@@ -3451,6 +3516,7 @@ def T2263 : Table :=
 
 /-- The data registers live at instruction 2264 (ordinal 58: ldmatrix), with
 their forms. -/
+@[expose]
 def T2264 : Table :=
   [(1335, .regA (.keyBlock .kd 4) 0), (1336, .regA (.keyBlock .kd 4) 1),
    (1337, .regA (.keyBlock .kd 4) 2), (1338, .regA (.keyBlock .kd 4) 3),
@@ -3513,6 +3579,7 @@ def T2264 : Table :=
 
 /-- The data registers live at instruction 2265 (ordinal 59: mma), with
 their forms. -/
+@[expose]
 def T2265 : Table :=
   [(1335, .regA (.keyBlock .kd 4) 0), (1336, .regA (.keyBlock .kd 4) 1),
    (1337, .regA (.keyBlock .kd 4) 2), (1338, .regA (.keyBlock .kd 4) 3),
@@ -3577,6 +3644,7 @@ def T2265 : Table :=
 
 /-- The data registers live at instruction 2266 (ordinal 60: mma), with
 their forms. -/
+@[expose]
 def T2266 : Table :=
   [(1335, .regA (.keyBlock .kd 4) 0), (1336, .regA (.keyBlock .kd 4) 1),
    (1337, .regA (.keyBlock .kd 4) 2), (1338, .regA (.keyBlock .kd 4) 3),
@@ -3641,6 +3709,7 @@ def T2266 : Table :=
 
 /-- The data registers live at instruction 2267 (ordinal 61: mma), with
 their forms. -/
+@[expose]
 def T2267 : Table :=
   [(1351, .regA (.keyBlock .qd 4) 0), (1352, .regA (.keyBlock .qd 4) 1),
    (1353, .regA (.keyBlock .qd 4) 2), (1354, .regA (.keyBlock .qd 4) 3),
@@ -3703,6 +3772,7 @@ def T2267 : Table :=
 
 /-- The data registers live at instruction 2268 (ordinal 62: mma), with
 their forms. -/
+@[expose]
 def T2268 : Table :=
   [(1351, .regA (.keyBlock .qd 4) 0), (1352, .regA (.keyBlock .qd 4) 1),
    (1353, .regA (.keyBlock .qd 4) 2), (1354, .regA (.keyBlock .qd 4) 3),
@@ -3764,6 +3834,7 @@ def T2268 : Table :=
 
 /-- The data registers live at instruction 2269 (ordinal 63: ldmatrix), with
 their forms. -/
+@[expose]
 def T2269 : Table :=
   [(1386, .regA (.keyBlock .kd 5) 0), (1387, .regA (.keyBlock .kd 5) 1),
    (1388, .regA (.keyBlock .kd 5) 2), (1389, .regA (.keyBlock .kd 5) 3),
@@ -3822,6 +3893,7 @@ def T2269 : Table :=
 
 /-- The data registers live at instruction 2270 (ordinal 64: mma), with
 their forms. -/
+@[expose]
 def T2270 : Table :=
   [(1386, .regA (.keyBlock .kd 5) 0), (1387, .regA (.keyBlock .kd 5) 1),
    (1388, .regA (.keyBlock .kd 5) 2), (1389, .regA (.keyBlock .kd 5) 3),
@@ -3882,6 +3954,7 @@ def T2270 : Table :=
 
 /-- The data registers live at instruction 2271 (ordinal 65: mma), with
 their forms. -/
+@[expose]
 def T2271 : Table :=
   [(1386, .regA (.keyBlock .kd 5) 0), (1387, .regA (.keyBlock .kd 5) 1),
    (1388, .regA (.keyBlock .kd 5) 2), (1389, .regA (.keyBlock .kd 5) 3),
@@ -3942,6 +4015,7 @@ def T2271 : Table :=
 
 /-- The data registers live at instruction 2272 (ordinal 66: mma), with
 their forms. -/
+@[expose]
 def T2272 : Table :=
   [(1386, .regA (.keyBlock .kd 5) 0), (1387, .regA (.keyBlock .kd 5) 1),
    (1388, .regA (.keyBlock .kd 5) 2), (1389, .regA (.keyBlock .kd 5) 3),
@@ -4002,6 +4076,7 @@ def T2272 : Table :=
 
 /-- The data registers live at instruction 2273 (ordinal 67: mma), with
 their forms. -/
+@[expose]
 def T2273 : Table :=
   [(1386, .regA (.keyBlock .kd 5) 0), (1387, .regA (.keyBlock .kd 5) 1),
    (1388, .regA (.keyBlock .kd 5) 2), (1389, .regA (.keyBlock .kd 5) 3),
@@ -4061,6 +4136,7 @@ def T2273 : Table :=
 
 /-- The data registers live at instruction 2275 (ordinal 68: ldmatrix), with
 their forms. -/
+@[expose]
 def T2275 : Table :=
   [(1386, .regA (.keyBlock .kd 5) 0), (1387, .regA (.keyBlock .kd 5) 1),
    (1388, .regA (.keyBlock .kd 5) 2), (1389, .regA (.keyBlock .kd 5) 3),
@@ -4119,6 +4195,7 @@ def T2275 : Table :=
 
 /-- The data registers live at instruction 2277 (ordinal 69: ldmatrix), with
 their forms. -/
+@[expose]
 def T2277 : Table :=
   [(1386, .regA (.keyBlock .kd 5) 0), (1387, .regA (.keyBlock .kd 5) 1),
    (1388, .regA (.keyBlock .kd 5) 2), (1389, .regA (.keyBlock .kd 5) 3),
@@ -4179,6 +4256,7 @@ def T2277 : Table :=
 
 /-- The data registers live at instruction 2278 (ordinal 70: ldmatrix), with
 their forms. -/
+@[expose]
 def T2278 : Table :=
   [(1386, .regA (.keyBlock .kd 5) 0), (1387, .regA (.keyBlock .kd 5) 1),
    (1388, .regA (.keyBlock .kd 5) 2), (1389, .regA (.keyBlock .kd 5) 3),
@@ -4241,6 +4319,7 @@ def T2278 : Table :=
 
 /-- The data registers live at instruction 2279 (ordinal 71: mma), with
 their forms. -/
+@[expose]
 def T2279 : Table :=
   [(1386, .regA (.keyBlock .kd 5) 0), (1387, .regA (.keyBlock .kd 5) 1),
    (1388, .regA (.keyBlock .kd 5) 2), (1389, .regA (.keyBlock .kd 5) 3),
@@ -4305,6 +4384,7 @@ def T2279 : Table :=
 
 /-- The data registers live at instruction 2280 (ordinal 72: mma), with
 their forms. -/
+@[expose]
 def T2280 : Table :=
   [(1386, .regA (.keyBlock .kd 5) 0), (1387, .regA (.keyBlock .kd 5) 1),
    (1388, .regA (.keyBlock .kd 5) 2), (1389, .regA (.keyBlock .kd 5) 3),
@@ -4369,6 +4449,7 @@ def T2280 : Table :=
 
 /-- The data registers live at instruction 2281 (ordinal 73: mma), with
 their forms. -/
+@[expose]
 def T2281 : Table :=
   [(1402, .regA (.keyBlock .qd 5) 0), (1403, .regA (.keyBlock .qd 5) 1),
    (1404, .regA (.keyBlock .qd 5) 2), (1405, .regA (.keyBlock .qd 5) 3),
@@ -4431,6 +4512,7 @@ def T2281 : Table :=
 
 /-- The data registers live at instruction 2282 (ordinal 74: mma), with
 their forms. -/
+@[expose]
 def T2282 : Table :=
   [(1402, .regA (.keyBlock .qd 5) 0), (1403, .regA (.keyBlock .qd 5) 1),
    (1404, .regA (.keyBlock .qd 5) 2), (1405, .regA (.keyBlock .qd 5) 3),
@@ -4492,6 +4574,7 @@ def T2282 : Table :=
 
 /-- The data registers live at instruction 2283 (ordinal 75: ldmatrix), with
 their forms. -/
+@[expose]
 def T2283 : Table :=
   [(1437, .regA (.keyBlock .kd 6) 0), (1438, .regA (.keyBlock .kd 6) 1),
    (1439, .regA (.keyBlock .kd 6) 2), (1440, .regA (.keyBlock .kd 6) 3),
@@ -4550,6 +4633,7 @@ def T2283 : Table :=
 
 /-- The data registers live at instruction 2284 (ordinal 76: mma), with
 their forms. -/
+@[expose]
 def T2284 : Table :=
   [(1437, .regA (.keyBlock .kd 6) 0), (1438, .regA (.keyBlock .kd 6) 1),
    (1439, .regA (.keyBlock .kd 6) 2), (1440, .regA (.keyBlock .kd 6) 3),
@@ -4610,6 +4694,7 @@ def T2284 : Table :=
 
 /-- The data registers live at instruction 2285 (ordinal 77: mma), with
 their forms. -/
+@[expose]
 def T2285 : Table :=
   [(1437, .regA (.keyBlock .kd 6) 0), (1438, .regA (.keyBlock .kd 6) 1),
    (1439, .regA (.keyBlock .kd 6) 2), (1440, .regA (.keyBlock .kd 6) 3),
@@ -4670,6 +4755,7 @@ def T2285 : Table :=
 
 /-- The data registers live at instruction 2286 (ordinal 78: mma), with
 their forms. -/
+@[expose]
 def T2286 : Table :=
   [(1437, .regA (.keyBlock .kd 6) 0), (1438, .regA (.keyBlock .kd 6) 1),
    (1439, .regA (.keyBlock .kd 6) 2), (1440, .regA (.keyBlock .kd 6) 3),
@@ -4730,6 +4816,7 @@ def T2286 : Table :=
 
 /-- The data registers live at instruction 2287 (ordinal 79: mma), with
 their forms. -/
+@[expose]
 def T2287 : Table :=
   [(1437, .regA (.keyBlock .kd 6) 0), (1438, .regA (.keyBlock .kd 6) 1),
    (1439, .regA (.keyBlock .kd 6) 2), (1440, .regA (.keyBlock .kd 6) 3),
@@ -4789,6 +4876,7 @@ def T2287 : Table :=
 
 /-- The data registers live at instruction 2289 (ordinal 80: ldmatrix), with
 their forms. -/
+@[expose]
 def T2289 : Table :=
   [(1437, .regA (.keyBlock .kd 6) 0), (1438, .regA (.keyBlock .kd 6) 1),
    (1439, .regA (.keyBlock .kd 6) 2), (1440, .regA (.keyBlock .kd 6) 3),
@@ -4847,6 +4935,7 @@ def T2289 : Table :=
 
 /-- The data registers live at instruction 2291 (ordinal 81: ldmatrix), with
 their forms. -/
+@[expose]
 def T2291 : Table :=
   [(1437, .regA (.keyBlock .kd 6) 0), (1438, .regA (.keyBlock .kd 6) 1),
    (1439, .regA (.keyBlock .kd 6) 2), (1440, .regA (.keyBlock .kd 6) 3),
@@ -4907,6 +4996,7 @@ def T2291 : Table :=
 
 /-- The data registers live at instruction 2292 (ordinal 82: ldmatrix), with
 their forms. -/
+@[expose]
 def T2292 : Table :=
   [(1437, .regA (.keyBlock .kd 6) 0), (1438, .regA (.keyBlock .kd 6) 1),
    (1439, .regA (.keyBlock .kd 6) 2), (1440, .regA (.keyBlock .kd 6) 3),
@@ -4969,6 +5059,7 @@ def T2292 : Table :=
 
 /-- The data registers live at instruction 2293 (ordinal 83: mma), with
 their forms. -/
+@[expose]
 def T2293 : Table :=
   [(1437, .regA (.keyBlock .kd 6) 0), (1438, .regA (.keyBlock .kd 6) 1),
    (1439, .regA (.keyBlock .kd 6) 2), (1440, .regA (.keyBlock .kd 6) 3),
@@ -5033,6 +5124,7 @@ def T2293 : Table :=
 
 /-- The data registers live at instruction 2294 (ordinal 84: mma), with
 their forms. -/
+@[expose]
 def T2294 : Table :=
   [(1437, .regA (.keyBlock .kd 6) 0), (1438, .regA (.keyBlock .kd 6) 1),
    (1439, .regA (.keyBlock .kd 6) 2), (1440, .regA (.keyBlock .kd 6) 3),
@@ -5097,6 +5189,7 @@ def T2294 : Table :=
 
 /-- The data registers live at instruction 2295 (ordinal 85: mma), with
 their forms. -/
+@[expose]
 def T2295 : Table :=
   [(1453, .regA (.keyBlock .qd 6) 0), (1454, .regA (.keyBlock .qd 6) 1),
    (1455, .regA (.keyBlock .qd 6) 2), (1456, .regA (.keyBlock .qd 6) 3),
@@ -5159,6 +5252,7 @@ def T2295 : Table :=
 
 /-- The data registers live at instruction 2296 (ordinal 86: mma), with
 their forms. -/
+@[expose]
 def T2296 : Table :=
   [(1453, .regA (.keyBlock .qd 6) 0), (1454, .regA (.keyBlock .qd 6) 1),
    (1455, .regA (.keyBlock .qd 6) 2), (1456, .regA (.keyBlock .qd 6) 3),
@@ -5220,6 +5314,7 @@ def T2296 : Table :=
 
 /-- The data registers live at instruction 2297 (ordinal 87: ldmatrix), with
 their forms. -/
+@[expose]
 def T2297 : Table :=
   [(1492, .regA (.keyBlock .kd 7) 0), (1493, .regA (.keyBlock .kd 7) 1),
    (1494, .regA (.keyBlock .kd 7) 2), (1495, .regA (.keyBlock .kd 7) 3),
@@ -5278,6 +5373,7 @@ def T2297 : Table :=
 
 /-- The data registers live at instruction 2298 (ordinal 88: mma), with
 their forms. -/
+@[expose]
 def T2298 : Table :=
   [(1492, .regA (.keyBlock .kd 7) 0), (1493, .regA (.keyBlock .kd 7) 1),
    (1494, .regA (.keyBlock .kd 7) 2), (1495, .regA (.keyBlock .kd 7) 3),
@@ -5338,6 +5434,7 @@ def T2298 : Table :=
 
 /-- The data registers live at instruction 2299 (ordinal 89: mma), with
 their forms. -/
+@[expose]
 def T2299 : Table :=
   [(1488, .regC (.project .kd 0 0 8) 0), (1489, .regC (.project .kd 0 0 8) 1),
    (1490, .regC (.project .kd 0 0 8) 2), (1491, .regC (.project .kd 0 0 8) 3),
@@ -5398,6 +5495,7 @@ def T2299 : Table :=
 
 /-- The data registers live at instruction 2300 (ordinal 90: mma), with
 their forms. -/
+@[expose]
 def T2300 : Table :=
   [(1488, .regC (.project .kd 0 0 8) 0), (1489, .regC (.project .kd 0 0 8) 1),
    (1490, .regC (.project .kd 0 0 8) 2), (1491, .regC (.project .kd 0 0 8) 3),
@@ -5458,6 +5556,7 @@ def T2300 : Table :=
 
 /-- The data registers live at instruction 2301 (ordinal 91: mma), with
 their forms. -/
+@[expose]
 def T2301 : Table :=
   [(1488, .regC (.project .kd 0 0 8) 0), (1489, .regC (.project .kd 0 0 8) 1),
    (1490, .regC (.project .kd 0 0 8) 2), (1491, .regC (.project .kd 0 0 8) 3),
@@ -5517,6 +5616,7 @@ def T2301 : Table :=
 
 /-- The data registers live at instruction 2302 (ordinal 92: mma), with
 their forms. -/
+@[expose]
 def T2302 : Table :=
   [(1488, .regC (.project .kd 0 0 8) 0), (1489, .regC (.project .kd 0 0 8) 1),
    (1490, .regC (.project .kd 0 0 8) 2), (1491, .regC (.project .kd 0 0 8) 3),
@@ -5575,6 +5675,7 @@ def T2302 : Table :=
 
 /-- The data registers live at instruction 2303 (ordinal 93: mma), with
 their forms. -/
+@[expose]
 def T2303 : Table :=
   [(1488, .regC (.project .kd 0 0 8) 0), (1489, .regC (.project .kd 0 0 8) 1),
    (1490, .regC (.project .kd 0 0 8) 2), (1491, .regC (.project .kd 0 0 8) 3),
@@ -5633,6 +5734,7 @@ def T2303 : Table :=
 
 /-- The data registers live at instruction 2304 (ordinal 94: mma), with
 their forms. -/
+@[expose]
 def T2304 : Table :=
   [(1488, .regC (.project .kd 0 0 8) 0), (1489, .regC (.project .kd 0 0 8) 1),
    (1490, .regC (.project .kd 0 0 8) 2), (1491, .regC (.project .kd 0 0 8) 3),
@@ -5689,6 +5791,7 @@ def T2304 : Table :=
 
 /-- The data registers live at instruction 2305 (ordinal 95: mma), with
 their forms. -/
+@[expose]
 def T2305 : Table :=
   [(1488, .regC (.project .kd 0 0 8) 0), (1489, .regC (.project .kd 0 0 8) 1),
    (1490, .regC (.project .kd 0 0 8) 2), (1491, .regC (.project .kd 0 0 8) 3),
@@ -5744,6 +5847,7 @@ def T2305 : Table :=
 
 /-- The data registers live at instruction 2309 (ordinal 96: ldmatrix), with
 their forms. -/
+@[expose]
 def T2309 : Table :=
   [(1488, .regC (.project .kd 0 0 8) 0), (1489, .regC (.project .kd 0 0 8) 1),
    (1490, .regC (.project .kd 0 0 8) 2), (1491, .regC (.project .kd 0 0 8) 3),
@@ -5796,6 +5900,7 @@ def T2309 : Table :=
 
 /-- The data registers live at instruction 2311 (ordinal 97: ldmatrix), with
 their forms. -/
+@[expose]
 def T2311 : Table :=
   [(1488, .regC (.project .kd 0 0 8) 0), (1489, .regC (.project .kd 0 0 8) 1),
    (1490, .regC (.project .kd 0 0 8) 2), (1491, .regC (.project .kd 0 0 8) 3),
@@ -5849,6 +5954,7 @@ def T2311 : Table :=
 
 /-- The data registers live at instruction 2313 (ordinal 98: ldmatrix), with
 their forms. -/
+@[expose]
 def T2313 : Table :=
   [(1488, .regC (.project .kd 0 0 8) 0), (1489, .regC (.project .kd 0 0 8) 1),
    (1490, .regC (.project .kd 0 0 8) 2), (1491, .regC (.project .kd 0 0 8) 3),
@@ -5903,6 +6009,7 @@ def T2313 : Table :=
 
 /-- The data registers live at instruction 2315 (scalar load, site 159), with
 their forms. -/
+@[expose]
 def T2315 : Table :=
   [(1488, .regC (.project .kd 0 0 8) 0), (1489, .regC (.project .kd 0 0 8) 1),
    (1490, .regC (.project .kd 0 0 8) 2), (1491, .regC (.project .kd 0 0 8) 3),
@@ -5958,6 +6065,7 @@ def T2315 : Table :=
 
 /-- The data registers live at instruction 2321 (scalar load, site 160), with
 their forms. -/
+@[expose]
 def T2321 : Table :=
   [(1488, .regC (.project .kd 0 0 8) 0), (1489, .regC (.project .kd 0 0 8) 1),
    (1490, .regC (.project .kd 0 0 8) 2), (1491, .regC (.project .kd 0 0 8) 3),
@@ -6013,6 +6121,7 @@ def T2321 : Table :=
 
 /-- The data registers live at instruction 2375 (ordinal 99: movmatrix), with
 their forms. -/
+@[expose]
 def T2375 : Table :=
   [(1524, .regC (.project .kd 1 0 8) 0), (1525, .regC (.project .kd 1 0 8) 1),
    (1526, .regC (.project .kd 1 0 8) 2), (1527, .regC (.project .kd 1 0 8) 3),
@@ -6065,6 +6174,7 @@ def T2375 : Table :=
 
 /-- The data registers live at instruction 2376 (ordinal 100: movmatrix), with
 their forms. -/
+@[expose]
 def T2376 : Table :=
   [(1524, .regC (.project .kd 1 0 8) 0), (1525, .regC (.project .kd 1 0 8) 1),
    (1526, .regC (.project .kd 1 0 8) 2), (1527, .regC (.project .kd 1 0 8) 3),
@@ -6117,6 +6227,7 @@ def T2376 : Table :=
 
 /-- The data registers live at instruction 2377 (ordinal 101: movmatrix), with
 their forms. -/
+@[expose]
 def T2377 : Table :=
   [(1524, .regC (.project .kd 1 0 8) 0), (1525, .regC (.project .kd 1 0 8) 1),
    (1526, .regC (.project .kd 1 0 8) 2), (1527, .regC (.project .kd 1 0 8) 3),
@@ -6169,6 +6280,7 @@ def T2377 : Table :=
 
 /-- The data registers live at instruction 2378 (ordinal 102: movmatrix), with
 their forms. -/
+@[expose]
 def T2378 : Table :=
   [(1524, .regC (.project .kd 1 0 8) 0), (1525, .regC (.project .kd 1 0 8) 1),
    (1526, .regC (.project .kd 1 0 8) 2), (1527, .regC (.project .kd 1 0 8) 3),
@@ -6221,6 +6333,7 @@ def T2378 : Table :=
 
 /-- The data registers live at instruction 2379 (ordinal 103: mma), with
 their forms. -/
+@[expose]
 def T2379 : Table :=
   [(1524, .regC (.project .kd 1 0 8) 0), (1525, .regC (.project .kd 1 0 8) 1),
    (1526, .regC (.project .kd 1 0 8) 2), (1527, .regC (.project .kd 1 0 8) 3),
@@ -6274,6 +6387,7 @@ def T2379 : Table :=
 
 /-- The data registers live at instruction 2380 (ordinal 104: mma), with
 their forms. -/
+@[expose]
 def T2380 : Table :=
   [(1524, .regC (.project .kd 1 0 8) 0), (1525, .regC (.project .kd 1 0 8) 1),
    (1526, .regC (.project .kd 1 0 8) 2), (1527, .regC (.project .kd 1 0 8) 3),
@@ -6328,6 +6442,7 @@ def T2380 : Table :=
 
 /-- The data registers live at instruction 2441 (ordinal 105: movmatrix), with
 their forms. -/
+@[expose]
 def T2441 : Table :=
   [(1579, .regA (.inv) 0), (1580, .regA (.inv) 1), (1581, .regA (.inv) 2), (1582, .regA (.inv) 3),
    (1603, .rowPair (.residual 1 0) 0), (1604, .rowPair (.residual 1 0) 1),
@@ -6377,6 +6492,7 @@ def T2441 : Table :=
 
 /-- The data registers live at instruction 2442 (ordinal 106: movmatrix), with
 their forms. -/
+@[expose]
 def T2442 : Table :=
   [(1579, .regA (.inv) 0), (1580, .regA (.inv) 1), (1581, .regA (.inv) 2), (1582, .regA (.inv) 3),
    (1604, .rowPair (.residual 1 0) 1), (1605, .rowPair (.residual 1 1) 0),
@@ -6426,6 +6542,7 @@ def T2442 : Table :=
 
 /-- The data registers live at instruction 2443 (ordinal 107: movmatrix), with
 their forms. -/
+@[expose]
 def T2443 : Table :=
   [(1579, .regA (.inv) 0), (1580, .regA (.inv) 1), (1581, .regA (.inv) 2), (1582, .regA (.inv) 3),
    (1605, .rowPair (.residual 1 1) 0), (1606, .rowPair (.residual 1 1) 1),
@@ -6475,6 +6592,7 @@ def T2443 : Table :=
 
 /-- The data registers live at instruction 2444 (ordinal 108: movmatrix), with
 their forms. -/
+@[expose]
 def T2444 : Table :=
   [(1579, .regA (.inv) 0), (1580, .regA (.inv) 1), (1581, .regA (.inv) 2), (1582, .regA (.inv) 3),
    (1606, .rowPair (.residual 1 1) 1), (1607, .regB (.residual 1 0) 0),
@@ -6524,6 +6642,7 @@ def T2444 : Table :=
 
 /-- The data registers live at instruction 2445 (ordinal 109: mma), with
 their forms. -/
+@[expose]
 def T2445 : Table :=
   [(1579, .regA (.inv) 0), (1580, .regA (.inv) 1), (1581, .regA (.inv) 2), (1582, .regA (.inv) 3),
    (1607, .regB (.residual 1 0) 0), (1608, .regB (.residual 1 0) 1),
@@ -6573,6 +6692,7 @@ def T2445 : Table :=
 
 /-- The data registers live at instruction 2446 (ordinal 110: mma), with
 their forms. -/
+@[expose]
 def T2446 : Table :=
   [(1579, .regA (.inv) 0), (1580, .regA (.inv) 1), (1581, .regA (.inv) 2), (1582, .regA (.inv) 3),
    (1609, .regB (.residual 1 1) 0), (1610, .regB (.residual 1 1) 1),
@@ -6623,6 +6743,7 @@ def T2446 : Table :=
 
 /-- The data registers live at instruction 2460 (ordinal 111: ldmatrix), with
 their forms. -/
+@[expose]
 def T2460 : Table :=
   [(1620, .rowPair (.correction 0 0) 0), (1621, .rowPair (.correction 0 0) 1),
    (1622, .rowPair (.correction 0 1) 0), (1623, .rowPair (.correction 0 1) 1),
@@ -6671,6 +6792,7 @@ def T2460 : Table :=
 
 /-- The data registers live at instruction 2461 (ordinal 112: movmatrix), with
 their forms. -/
+@[expose]
 def T2461 : Table :=
   [(1620, .rowPair (.correction 0 0) 0), (1621, .rowPair (.correction 0 0) 1),
    (1622, .rowPair (.correction 0 1) 0), (1623, .rowPair (.correction 0 1) 1),
@@ -6720,6 +6842,7 @@ def T2461 : Table :=
 
 /-- The data registers live at instruction 2462 (ordinal 113: movmatrix), with
 their forms. -/
+@[expose]
 def T2462 : Table :=
   [(1621, .rowPair (.correction 0 0) 1), (1622, .rowPair (.correction 0 1) 0),
    (1623, .rowPair (.correction 0 1) 1), (1624, .regA (.mqk) 0), (1625, .regA (.mqk) 1),
@@ -6769,6 +6892,7 @@ def T2462 : Table :=
 
 /-- The data registers live at instruction 2463 (ordinal 114: movmatrix), with
 their forms. -/
+@[expose]
 def T2463 : Table :=
   [(1622, .rowPair (.correction 0 1) 0), (1623, .rowPair (.correction 0 1) 1),
    (1624, .regA (.mqk) 0), (1625, .regA (.mqk) 1), (1626, .regA (.mqk) 2), (1627, .regA (.mqk) 3),
@@ -6818,6 +6942,7 @@ def T2463 : Table :=
 
 /-- The data registers live at instruction 2464 (ordinal 115: movmatrix), with
 their forms. -/
+@[expose]
 def T2464 : Table :=
   [(1623, .rowPair (.correction 0 1) 1), (1624, .regA (.mqk) 0), (1625, .regA (.mqk) 1),
    (1626, .regA (.mqk) 2), (1627, .regA (.mqk) 3), (1628, .regB (.correction 0 0) 0),
@@ -6867,6 +6992,7 @@ def T2464 : Table :=
 
 /-- The data registers live at instruction 2465 (ordinal 116: mma), with
 their forms. -/
+@[expose]
 def T2465 : Table :=
   [(1624, .regA (.mqk) 0), (1625, .regA (.mqk) 1), (1626, .regA (.mqk) 2), (1627, .regA (.mqk) 3),
    (1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
@@ -6916,6 +7042,7 @@ def T2465 : Table :=
 
 /-- The data registers live at instruction 2466 (ordinal 117: mma), with
 their forms. -/
+@[expose]
 def T2466 : Table :=
   [(1624, .regA (.mqk) 0), (1625, .regA (.mqk) 1), (1626, .regA (.mqk) 2), (1627, .regA (.mqk) 3),
    (1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
@@ -6965,6 +7092,7 @@ def T2466 : Table :=
 
 /-- The data registers live at instruction 2479 (ordinal 118: movmatrix), with
 their forms. -/
+@[expose]
 def T2479 : Table :=
   [(1624, .regA (.mqk) 0), (1625, .regA (.mqk) 1), (1626, .regA (.mqk) 2), (1627, .regA (.mqk) 3),
    (1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
@@ -7012,6 +7140,7 @@ def T2479 : Table :=
 
 /-- The data registers live at instruction 2480 (ordinal 119: movmatrix), with
 their forms. -/
+@[expose]
 def T2480 : Table :=
   [(1624, .regA (.mqk) 0), (1625, .regA (.mqk) 1), (1626, .regA (.mqk) 2), (1627, .regA (.mqk) 3),
    (1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
@@ -7059,6 +7188,7 @@ def T2480 : Table :=
 
 /-- The data registers live at instruction 2481 (ordinal 120: movmatrix), with
 their forms. -/
+@[expose]
 def T2481 : Table :=
   [(1624, .regA (.mqk) 0), (1625, .regA (.mqk) 1), (1626, .regA (.mqk) 2), (1627, .regA (.mqk) 3),
    (1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
@@ -7106,6 +7236,7 @@ def T2481 : Table :=
 
 /-- The data registers live at instruction 2482 (ordinal 121: movmatrix), with
 their forms. -/
+@[expose]
 def T2482 : Table :=
   [(1624, .regA (.mqk) 0), (1625, .regA (.mqk) 1), (1626, .regA (.mqk) 2), (1627, .regA (.mqk) 3),
    (1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
@@ -7153,6 +7284,7 @@ def T2482 : Table :=
 
 /-- The data registers live at instruction 2483 (ordinal 122: mma), with
 their forms. -/
+@[expose]
 def T2483 : Table :=
   [(1624, .regA (.mqk) 0), (1625, .regA (.mqk) 1), (1626, .regA (.mqk) 2), (1627, .regA (.mqk) 3),
    (1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
@@ -7200,6 +7332,7 @@ def T2483 : Table :=
 
 /-- The data registers live at instruction 2484 (ordinal 123: mma), with
 their forms. -/
+@[expose]
 def T2484 : Table :=
   [(1624, .regA (.mqk) 0), (1625, .regA (.mqk) 1), (1626, .regA (.mqk) 2), (1627, .regA (.mqk) 3),
    (1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
@@ -7247,6 +7380,7 @@ def T2484 : Table :=
 
 /-- The data registers live at instruction 2503 (ordinal 124: stmatrix), with
 their forms. -/
+@[expose]
 def T2503 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -7291,6 +7425,7 @@ def T2503 : Table :=
 
 /-- The data registers live at instruction 2505 (ordinal 125: stmatrix), with
 their forms. -/
+@[expose]
 def T2505 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -7333,6 +7468,7 @@ def T2505 : Table :=
 
 /-- The data registers live at instruction 2510 (ordinal 126: ldmatrix), with
 their forms. -/
+@[expose]
 def T2510 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -7373,6 +7509,7 @@ def T2510 : Table :=
 
 /-- The data registers live at instruction 2513 (scalar load, site 161), with
 their forms. -/
+@[expose]
 def T2513 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -7415,6 +7552,7 @@ def T2513 : Table :=
 
 /-- The data registers live at instruction 2514 (scalar load, site 162), with
 their forms. -/
+@[expose]
 def T2514 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -7457,6 +7595,7 @@ def T2514 : Table :=
 
 /-- The data registers live at instruction 2515 (ordinal 127: mma), with
 their forms. -/
+@[expose]
 def T2515 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -7499,6 +7638,7 @@ def T2515 : Table :=
 
 /-- The data registers live at instruction 2516 (ordinal 128: mma), with
 their forms. -/
+@[expose]
 def T2516 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -7543,6 +7683,7 @@ def T2516 : Table :=
 
 /-- The data registers live at instruction 2517 (ordinal 129: mma), with
 their forms. -/
+@[expose]
 def T2517 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -7589,6 +7730,7 @@ def T2517 : Table :=
 
 /-- The data registers live at instruction 2518 (ordinal 130: mma), with
 their forms. -/
+@[expose]
 def T2518 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -7637,6 +7779,7 @@ def T2518 : Table :=
 
 /-- The data registers live at instruction 2520 (ordinal 131: ldmatrix), with
 their forms. -/
+@[expose]
 def T2520 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -7686,6 +7829,7 @@ def T2520 : Table :=
 
 /-- The data registers live at instruction 2521 (scalar load, site 163), with
 their forms. -/
+@[expose]
 def T2521 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -7736,6 +7880,7 @@ def T2521 : Table :=
 
 /-- The data registers live at instruction 2522 (scalar load, site 164), with
 their forms. -/
+@[expose]
 def T2522 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -7786,6 +7931,7 @@ def T2522 : Table :=
 
 /-- The data registers live at instruction 2543 (ordinal 132: stmatrix), with
 their forms. -/
+@[expose]
 def T2543 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -7836,6 +7982,7 @@ def T2543 : Table :=
 
 /-- The data registers live at instruction 2564 (ordinal 133: stmatrix), with
 their forms. -/
+@[expose]
 def T2564 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -7884,6 +8031,7 @@ def T2564 : Table :=
 
 /-- The data registers live at instruction 2565 (ordinal 134: mma), with
 their forms. -/
+@[expose]
 def T2565 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -7930,6 +8078,7 @@ def T2565 : Table :=
 
 /-- The data registers live at instruction 2566 (ordinal 135: mma), with
 their forms. -/
+@[expose]
 def T2566 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -7978,6 +8127,7 @@ def T2566 : Table :=
 
 /-- The data registers live at instruction 2567 (ordinal 136: mma), with
 their forms. -/
+@[expose]
 def T2567 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8027,6 +8177,7 @@ def T2567 : Table :=
 
 /-- The data registers live at instruction 2568 (ordinal 137: mma), with
 their forms. -/
+@[expose]
 def T2568 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8078,6 +8229,7 @@ def T2568 : Table :=
 
 /-- The data registers live at instruction 2570 (ordinal 138: ldmatrix), with
 their forms. -/
+@[expose]
 def T2570 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8130,6 +8282,7 @@ def T2570 : Table :=
 
 /-- The data registers live at instruction 2571 (scalar load, site 165), with
 their forms. -/
+@[expose]
 def T2571 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8184,6 +8337,7 @@ def T2571 : Table :=
 
 /-- The data registers live at instruction 2572 (scalar load, site 166), with
 their forms. -/
+@[expose]
 def T2572 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8238,6 +8392,7 @@ def T2572 : Table :=
 
 /-- The data registers live at instruction 2593 (ordinal 139: stmatrix), with
 their forms. -/
+@[expose]
 def T2593 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8292,6 +8447,7 @@ def T2593 : Table :=
 
 /-- The data registers live at instruction 2614 (ordinal 140: stmatrix), with
 their forms. -/
+@[expose]
 def T2614 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8344,6 +8500,7 @@ def T2614 : Table :=
 
 /-- The data registers live at instruction 2615 (ordinal 141: mma), with
 their forms. -/
+@[expose]
 def T2615 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8394,6 +8551,7 @@ def T2615 : Table :=
 
 /-- The data registers live at instruction 2616 (ordinal 142: mma), with
 their forms. -/
+@[expose]
 def T2616 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8446,6 +8604,7 @@ def T2616 : Table :=
 
 /-- The data registers live at instruction 2617 (ordinal 143: mma), with
 their forms. -/
+@[expose]
 def T2617 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8499,6 +8658,7 @@ def T2617 : Table :=
 
 /-- The data registers live at instruction 2618 (ordinal 144: mma), with
 their forms. -/
+@[expose]
 def T2618 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8554,6 +8714,7 @@ def T2618 : Table :=
 
 /-- The data registers live at instruction 2620 (ordinal 145: ldmatrix), with
 their forms. -/
+@[expose]
 def T2620 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8610,6 +8771,7 @@ def T2620 : Table :=
 
 /-- The data registers live at instruction 2621 (scalar load, site 167), with
 their forms. -/
+@[expose]
 def T2621 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8668,6 +8830,7 @@ def T2621 : Table :=
 
 /-- The data registers live at instruction 2622 (scalar load, site 168), with
 their forms. -/
+@[expose]
 def T2622 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8726,6 +8889,7 @@ def T2622 : Table :=
 
 /-- The data registers live at instruction 2643 (ordinal 146: stmatrix), with
 their forms. -/
+@[expose]
 def T2643 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8784,6 +8948,7 @@ def T2643 : Table :=
 
 /-- The data registers live at instruction 2664 (ordinal 147: stmatrix), with
 their forms. -/
+@[expose]
 def T2664 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8840,6 +9005,7 @@ def T2664 : Table :=
 
 /-- The data registers live at instruction 2665 (ordinal 148: mma), with
 their forms. -/
+@[expose]
 def T2665 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8894,6 +9060,7 @@ def T2665 : Table :=
 
 /-- The data registers live at instruction 2666 (ordinal 149: mma), with
 their forms. -/
+@[expose]
 def T2666 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -8950,6 +9117,7 @@ def T2666 : Table :=
 
 /-- The data registers live at instruction 2667 (ordinal 150: mma), with
 their forms. -/
+@[expose]
 def T2667 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -9007,6 +9175,7 @@ def T2667 : Table :=
 
 /-- The data registers live at instruction 2668 (ordinal 151: mma), with
 their forms. -/
+@[expose]
 def T2668 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -9066,6 +9235,7 @@ def T2668 : Table :=
 
 /-- The data registers live at instruction 2670 (ordinal 152: ldmatrix), with
 their forms. -/
+@[expose]
 def T2670 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -9126,6 +9296,7 @@ def T2670 : Table :=
 
 /-- The data registers live at instruction 2671 (scalar load, site 169), with
 their forms. -/
+@[expose]
 def T2671 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -9188,6 +9359,7 @@ def T2671 : Table :=
 
 /-- The data registers live at instruction 2672 (scalar load, site 170), with
 their forms. -/
+@[expose]
 def T2672 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -9250,6 +9422,7 @@ def T2672 : Table :=
 
 /-- The data registers live at instruction 2693 (ordinal 153: stmatrix), with
 their forms. -/
+@[expose]
 def T2693 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -9312,6 +9485,7 @@ def T2693 : Table :=
 
 /-- The data registers live at instruction 2714 (ordinal 154: stmatrix), with
 their forms. -/
+@[expose]
 def T2714 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -9372,6 +9546,7 @@ def T2714 : Table :=
 
 /-- The data registers live at instruction 2715 (ordinal 155: mma), with
 their forms. -/
+@[expose]
 def T2715 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -9430,6 +9605,7 @@ def T2715 : Table :=
 
 /-- The data registers live at instruction 2716 (ordinal 156: mma), with
 their forms. -/
+@[expose]
 def T2716 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -9490,6 +9666,7 @@ def T2716 : Table :=
 
 /-- The data registers live at instruction 2717 (ordinal 157: mma), with
 their forms. -/
+@[expose]
 def T2717 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -9551,6 +9728,7 @@ def T2717 : Table :=
 
 /-- The data registers live at instruction 2718 (ordinal 158: mma), with
 their forms. -/
+@[expose]
 def T2718 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -9614,6 +9792,7 @@ def T2718 : Table :=
 
 /-- The data registers live at instruction 2720 (ordinal 159: ldmatrix), with
 their forms. -/
+@[expose]
 def T2720 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -9678,6 +9857,7 @@ def T2720 : Table :=
 
 /-- The data registers live at instruction 2721 (scalar load, site 171), with
 their forms. -/
+@[expose]
 def T2721 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -9744,6 +9924,7 @@ def T2721 : Table :=
 
 /-- The data registers live at instruction 2722 (scalar load, site 172), with
 their forms. -/
+@[expose]
 def T2722 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -9810,6 +9991,7 @@ def T2722 : Table :=
 
 /-- The data registers live at instruction 2743 (ordinal 160: stmatrix), with
 their forms. -/
+@[expose]
 def T2743 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -9876,6 +10058,7 @@ def T2743 : Table :=
 
 /-- The data registers live at instruction 2764 (ordinal 161: stmatrix), with
 their forms. -/
+@[expose]
 def T2764 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -9940,6 +10123,7 @@ def T2764 : Table :=
 
 /-- The data registers live at instruction 2765 (ordinal 162: mma), with
 their forms. -/
+@[expose]
 def T2765 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -10002,6 +10186,7 @@ def T2765 : Table :=
 
 /-- The data registers live at instruction 2766 (ordinal 163: mma), with
 their forms. -/
+@[expose]
 def T2766 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -10066,6 +10251,7 @@ def T2766 : Table :=
 
 /-- The data registers live at instruction 2767 (ordinal 164: mma), with
 their forms. -/
+@[expose]
 def T2767 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -10131,6 +10317,7 @@ def T2767 : Table :=
 
 /-- The data registers live at instruction 2768 (ordinal 165: mma), with
 their forms. -/
+@[expose]
 def T2768 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -10198,6 +10385,7 @@ def T2768 : Table :=
 
 /-- The data registers live at instruction 2770 (ordinal 166: ldmatrix), with
 their forms. -/
+@[expose]
 def T2770 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -10266,6 +10454,7 @@ def T2770 : Table :=
 
 /-- The data registers live at instruction 2771 (scalar load, site 173), with
 their forms. -/
+@[expose]
 def T2771 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -10336,6 +10525,7 @@ def T2771 : Table :=
 
 /-- The data registers live at instruction 2772 (scalar load, site 174), with
 their forms. -/
+@[expose]
 def T2772 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -10406,6 +10596,7 @@ def T2772 : Table :=
 
 /-- The data registers live at instruction 2793 (ordinal 167: stmatrix), with
 their forms. -/
+@[expose]
 def T2793 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -10476,6 +10667,7 @@ def T2793 : Table :=
 
 /-- The data registers live at instruction 2814 (ordinal 168: stmatrix), with
 their forms. -/
+@[expose]
 def T2814 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -10544,6 +10736,7 @@ def T2814 : Table :=
 
 /-- The data registers live at instruction 2815 (ordinal 169: mma), with
 their forms. -/
+@[expose]
 def T2815 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -10610,6 +10803,7 @@ def T2815 : Table :=
 
 /-- The data registers live at instruction 2816 (ordinal 170: mma), with
 their forms. -/
+@[expose]
 def T2816 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -10678,6 +10872,7 @@ def T2816 : Table :=
 
 /-- The data registers live at instruction 2817 (ordinal 171: mma), with
 their forms. -/
+@[expose]
 def T2817 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -10747,6 +10942,7 @@ def T2817 : Table :=
 
 /-- The data registers live at instruction 2818 (ordinal 172: mma), with
 their forms. -/
+@[expose]
 def T2818 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -10818,6 +11014,7 @@ def T2818 : Table :=
 
 /-- The data registers live at instruction 2820 (ordinal 173: ldmatrix), with
 their forms. -/
+@[expose]
 def T2820 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -10890,6 +11087,7 @@ def T2820 : Table :=
 
 /-- The data registers live at instruction 2821 (scalar load, site 175), with
 their forms. -/
+@[expose]
 def T2821 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -10964,6 +11162,7 @@ def T2821 : Table :=
 
 /-- The data registers live at instruction 2822 (scalar load, site 176), with
 their forms. -/
+@[expose]
 def T2822 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -11038,6 +11237,7 @@ def T2822 : Table :=
 
 /-- The data registers live at instruction 2843 (ordinal 174: stmatrix), with
 their forms. -/
+@[expose]
 def T2843 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -11112,6 +11312,7 @@ def T2843 : Table :=
 
 /-- The data registers live at instruction 2864 (ordinal 175: stmatrix), with
 their forms. -/
+@[expose]
 def T2864 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -11184,6 +11385,7 @@ def T2864 : Table :=
 
 /-- The data registers live at instruction 2865 (ordinal 176: mma), with
 their forms. -/
+@[expose]
 def T2865 : Table :=
   [(1628, .regB (.correction 0 0) 0), (1629, .regB (.correction 0 0) 1),
    (1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
@@ -11254,6 +11456,7 @@ def T2865 : Table :=
 
 /-- The data registers live at instruction 2866 (ordinal 177: mma), with
 their forms. -/
+@[expose]
 def T2866 : Table :=
   [(1634, .regB (.correction 0 1) 0), (1635, .regB (.correction 0 1) 1),
    (1652, .regB (.correction 1 0) 0), (1653, .regB (.correction 1 0) 1),
@@ -11325,6 +11528,7 @@ def T2866 : Table :=
 
 /-- The data registers live at instruction 2867 (ordinal 178: mma), with
 their forms. -/
+@[expose]
 def T2867 : Table :=
   [(1652, .regB (.correction 1 0) 0), (1653, .regB (.correction 1 0) 1),
    (1658, .regB (.correction 1 1) 0), (1659, .regB (.correction 1 1) 1),
@@ -11396,6 +11600,7 @@ def T2867 : Table :=
 
 /-- The data registers live at instruction 2868 (ordinal 179: mma), with
 their forms. -/
+@[expose]
 def T2868 : Table :=
   [(1658, .regB (.correction 1 1) 0), (1659, .regB (.correction 1 1) 1),
    (1892, .regC (.update 0 0 7) 0), (1893, .regC (.update 0 0 7) 1),
@@ -11468,6 +11673,7 @@ def T2868 : Table :=
 
 /-- The data registers live at instruction 2889 (ordinal 180: stmatrix), with
 their forms. -/
+@[expose]
 def T2889 : Table :=
   [(1904, .regC (.update 1 0 7) 0), (1905, .regC (.update 1 0 7) 1),
    (1906, .regC (.update 1 0 7) 2), (1907, .regC (.update 1 0 7) 3),
@@ -11540,6 +11746,7 @@ def T2889 : Table :=
 
 /-- The data registers live at instruction 2910 (ordinal 181: stmatrix), with
 their forms. -/
+@[expose]
 def T2910 : Table :=
   [(1917, .rowPair (.nextState 1 0 7) 0), (1918, .rowPair (.nextState 1 0 7) 1),
    (1919, .rowPair (.nextState 1 1 7) 0), (1920, .rowPair (.nextState 1 1 7) 1),
@@ -11609,6 +11816,7 @@ def T2910 : Table :=
    (2244, .regC (.nextState 1 1 7) 2), (2245, .regC (.nextState 1 1 7) 3)]
 
 /-- The table at the matrix instruction of each ordinal. -/
+@[expose]
 def tables : List Table :=
   [T2194, T2196, T2197, T2198, T2200, T2201, T2202, T2203, T2205, T2207, T2208, T2209, T2210, T2211,
    T2212, T2213, T2214, T2215, T2216, T2217, T2219, T2221, T2222, T2223, T2224, T2225, T2226, T2227,
@@ -11629,6 +11837,7 @@ order, each with the table of its data registers: the row write of a store that 
 `n - 1`, the scalar loads before the matrix instruction of ordinal `n`, and that
 instruction (two points for an `ldmatrix`: before its row read and before its matrix
 event). For `n = 0` only the first load: the points between two tiles are not listed. -/
+@[expose]
 def points : List (List (Pt × Table)) :=
   [[(.rd 0, T2194), (.mx 0, T2194)], [(.rd 1, T2196), (.mx 1, T2196)],
    [(.rd 2, T2197), (.mx 2, T2197)], [(.rd 3, T2198), (.mx 3, T2198)], [(.mma 0, T2200)],

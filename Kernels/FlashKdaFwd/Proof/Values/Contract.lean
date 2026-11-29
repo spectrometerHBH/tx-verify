@@ -2,11 +2,11 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Values.Gen.Sites
-public import Kernels.FlashKdaFwd.Proof.Thread.Entry
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_Entry
 public import Kernels.FlashKdaFwd.Proof.Protocol.Layout
 public import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-!
 # What the value induction takes from the other layers
@@ -52,45 +52,55 @@ noncomputable section
 /-! ## The generated tables, as functions -/
 
 /-- The site of the matrix event of ordinal `n` of a tile. -/
+@[expose]
 def ordSite (n : ℕ) : MSite := Gen.ordSites.getD n (.load 0)
 
 /-- What the `j`-th `ldmatrix` of a tile reads. -/
+@[expose]
 def loadSrc (j : ℕ) : LoadSrc := Gen.loadSrcs.getD j (.values 0)
 
 /-- The table of the data registers live at the matrix instruction of ordinal `n` (empty for
 the ordinals not generated yet: no claim). -/
+@[expose]
 def tableAt (n : ℕ) : Table := Gen.tables.getD n []
 
 /-- The part of an address that depends on the thread: the sum of the weights of the set bits
 of its index in the block. -/
+@[expose]
 def bitsOff (ws : List ℕ) (tid : ℕ) : ℕ := (ws.zipIdx.map fun p => p.1 * (tid / 2 ^ p.2 % 2)).sum
 
 /-- The offset from `shared_mem` of the row the `j`-th `ldmatrix` reads, in tile `b`, for the
 thread of index `tid` in its block. -/
+@[expose]
 def loadOff (j b tid : ℕ) : ℕ :=
   match Gen.loadForms[j]? with
   | some (c, s, ws) => c + s * (b % 3) + bitsOff ws tid
   | none => 0
 
 /-- The offset from `shared_mem` of the row the `j`-th `stmatrix` writes, in tile `b`. -/
+@[expose]
 def storeOff (j b tid : ℕ) : ℕ :=
   match Gen.storeForms[j]? with
   | some (c, s, ws) => c + s * (b % 2) + bitsOff ws tid
   | none => 0
 
 /-- The sequence that the thread block of `g` works on. -/
+@[expose]
 def seqOf (P : Params) (L : Launch) (g : ℕ) : ℕ := g / L.block % P.sequences
 
 /-- The head that the thread block of `g` works on. -/
+@[expose]
 def headOf (P : Params) (L : Launch) (g : ℕ) : ℕ := g / L.block / P.sequences
 
 /-- The number of tiles of the sequence of the thread block of `g`: the trip count of the tile
 loop (`Top.tilesOf`). -/
+@[expose]
 def tileCount (P : Params) (L : Launch) (g : ℕ) : ℕ := tiles (P.length (seqOf P L g))
 
 /-- The position of the first gate logit of a tile in the 32-element `beta` buffer: the global
 index of the tile's first token in the `[H, T]` array, modulo 8 (it does not depend on the
 tile, whose first token is a multiple of 16 after the sequence's). -/
+@[expose]
 def gateOff (P : Params) (L : Launch) (g : ℕ) : ℕ :=
   (P.total * headOf P L g + firstToken P.length (seqOf P L g)) % 8
 
@@ -176,6 +186,7 @@ byte of the bfloat16 payload zero where the box of `v` or `beta` is past the end
 The layout of a stage: `v` at 0, `beta` at 4096 (64 bytes, then 64 bytes of padding that no
 load writes), `k_decayed` at 4224, `q_decayed` at 8320, `k_restored` at 12416, `g_total` at
 16512, `INV` at 17024, `Mqk` at 17536. -/
+@[expose]
 def stageByte (P : Params) (mem0 : Mem0) (s h b o : ℕ) : Option Byte :=
   let slot := P.slot s h b
   let tok := firstToken P.length s + 16 * b
@@ -208,6 +219,7 @@ def stageByte (P : Params) (mem0 : Mem0) (s h b o : ℕ) : Option Byte :=
 /-- **The byte at offset `o` of `state_acc` after the conversion loop**: the bfloat16 payload of
 the initial state. The element of value channel `n` and key feature `k` is at the element index
 `64 (n / 8) + 1024 (k / 8) + 8 (n % 8) + k % 8`. -/
+@[expose]
 def accInitByte (P : Params) (s h o : ℕ) : Option Byte :=
   let e := o / 2
   if hn : 8 * (e / 64 % 16) + e / 8 % 8 < 128 ∧ 8 * (e / 1024) + e % 8 < 128 then

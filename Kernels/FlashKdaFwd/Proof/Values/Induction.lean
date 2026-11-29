@@ -4,7 +4,7 @@ module
 public import Kernels.FlashKdaFwd.Proof.Values.Hyps
 public import Kernels.FlashKdaFwd.Proof.Values.Tables
 
-@[expose] public section
+public section
 
 /-!
 # The invariant of the value induction and its steps
@@ -57,6 +57,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 /-! ## Program points -/
 
 /-- The machine's site is the site of the point (the row it holds is left open). -/
+@[expose]
 def Pt.Shape : Pt → Site → Prop
   | .rd j, s => s = .matrixLoad j
   | .mx j, s => ∃ row, s = .matrixLoadMx j row
@@ -67,6 +68,7 @@ def Pt.Shape : Pt → Site → Prop
   | .ld i, s => s = .load i
 
 /-- **The state is at the point**, with the row of the arrays `x` at a second event. -/
+@[expose]
 def Pt.At (x : Inputs) (w l : ℕ) (d : D) : Pt → Prop
   | .rd j => d.site = .matrixLoad j
   | .mx j => ∃ row, d.site = .matrixLoadMx j row ∧ (loadSrc j).RowOk x w l row
@@ -96,11 +98,13 @@ theorem Pt.ofMSite_shape {m : MSite} {s : Site} (h : m.At s) : (Pt.ofMSite m).Sh
 
 /-- **The invariant at one point**: the state is at the point and its data slots satisfy the
 point's table. -/
+@[expose]
 def PtOk (x : Inputs) (w l : ℕ) (q : Pt × Table) (d : D) : Prop :=
   q.1.At x w l d ∧ q.2.Holds x w l d.x
 
 /-- **The invariant of a state inside a tile**: lane `l` of warp `w` has made `n` matrix events
 of its tile, whose arrays are `x`; it is at one of the points of that count. -/
+@[expose]
 def SiteOk (x : Inputs) (w l n : ℕ) (d : D) : Prop := ∃ q ∈ pointsAt n, PtOk x w l q d
 
 theorem pts_mem {n ip : ℕ} {q : Pt × Table} (h : (pointsAt n)[ip]? = some q) : q ∈ pointsAt n :=
@@ -122,6 +126,7 @@ theorem SiteOk.pick {x : Inputs} {w l n : ℕ} {d : D} (h : SiteOk x w l n d) {p
 /-- The control sites between the last store of a tile and the first load of the next, the
 site after the exit branch of the loop, and the five traps that the checks of the tail branch
 to (a thread at a trap has no further state; the reference layer shows they are not reached). -/
+@[expose]
 def TailSite (s : Site) : Prop :=
   s = .bar 6 ∨ s = .fenceProxy 2 ∨ s = .mbarArrive 4 ∨ s = .mbarArrive 5 ∨ s = .mbarWait 7 ∨
     s = .mbarWait 8 ∨ s = .bar 7 ∨ s = .trap 7 ∨ s = .trap 8 ∨ s = .trap 9 ∨ s = .trap 10 ∨
@@ -130,23 +135,27 @@ def TailSite (s : Site) : Prop :=
 /-- **The invariant between two tiles.** `xp` are the arrays of the tile that ended and `x`
 those of the next: the lane is at the row write of the last store, holding the row of `xp`, or
 at a control site of the tail, and its data slots satisfy the table of ordinal 0 on `x`. -/
+@[expose]
 def TailOk (xp x : Inputs) (w l : ℕ) (d : D) : Prop :=
   ((∃ row, d.site = .matrixStoreWr 17 row ∧ row = (storeSrc 17).row xp w l) ∨ TailSite d.site) ∧
     (tableAt 0).Holds x w l d.x
 
 /-- The lane has been at the first `ldmatrix` of the tile loop at or before position `k`. -/
+@[expose]
 def Entered (X : Execution) (g k : ℕ) : Prop :=
   ∃ k' ≤ k, ∃ d, stateAt (code L) X g k' = some (some d) ∧
     (d.site = .matrixLoad 0 ∨ ∃ row, d.site = .matrixLoadMx 0 row)
 
 /-- The lane was at the site after the exit branch of the tile loop at an earlier position,
 with the number of matrix events it has now. -/
+@[expose]
 def Left (X : Execution) (g k : ℕ) : Prop :=
   ∃ k' < k, ordinal X g k' = ordinal X g k ∧
     ∃ d, stateAt (code L) X g k' = some (some d) ∧ d.site = .bar 7
 
 /-- **The invariant of one state**: `d` is the state of lane `l` (thread `g`) before position
 `k` of its trace, where it has made `N` matrix events. -/
+@[expose]
 def Inv (xs : ℕ → Inputs) (w l : ℕ) (X : Execution) (g k N : ℕ) (d : D) : Prop :=
   SiteOk (xs (N / 182)) w l (N % 182) d ∨
     (N % 182 = 0 ∧ 1 ≤ N / 182 ∧ TailOk (xs (N / 182 - 1)) (xs (N / 182)) w l d) ∨
@@ -154,11 +163,13 @@ def Inv (xs : ℕ → Inputs) (w l : ℕ) (X : Execution) (g k N : ℕ) (d : D) 
     (N = 0 ∧ ¬ Entered (L := L) X g k)
 
 /-- **The invariant at a position of a lane's trace.** -/
+@[expose]
 def ValAt (xs : ℕ → Inputs) (w : ℕ) (X : Execution) (w0 l k : ℕ) : Prop :=
   ∀ d, stateAt (code L) X (w0 + l) k = some (some d) →
     Inv (L := L) xs w l X (w0 + l) k (ordinal X (w0 + l) k) d
 
 /-- **The invariant of the warp after `N` matrix events.** -/
+@[expose]
 def Val (xs : ℕ → Inputs) (w : ℕ) (X : Execution) (w0 N : ℕ) : Prop :=
   ∀ l < 32, ∀ k, ordinal X (w0 + l) k = N → ValAt (L := L) xs w X w0 l k
 
@@ -351,7 +362,7 @@ theorem mma_step (F : Followed L mem0 X) (R : ComputeRef P L X) (E : LoopExit P 
     {a0 a1 a2 a3 b0 b1 c0 c1 c2 c3 : ℕ}
     (hsrcs : i.srcs = [a0, a1, a2, a3, b0, b1, c0, c1, c2, c3].map .reg)
     (hlive : ([a0, a1, a2, a3, b0, b1, c0, c1, c2, c3].all fun r =>
-      (Flow.live pc).contains r) = true)
+      (Ref.live pc).contains r) = true)
     {T : Table} {ip : ℕ} (hnd : ((pointsAt n).map Prod.fst).Nodup)
     (hT : (pointsAt n)[ip]? = some (.mma jj, T)) {A B Z : Mat} {C : Option Mat}
     (hchk : mmaCheck T [a0, a1, a2, a3, b0, b1, c0, c1, c2, c3] A B C = true)
@@ -401,7 +412,7 @@ theorem mma_parts (F : Followed L mem0 X) (R : ComputeRef P L X) {w0 w : ℕ} (W
     {a0 a1 a2 a3 b0 b1 c0 c1 c2 c3 : ℕ}
     (hsrcs : i.srcs = [a0, a1, a2, a3, b0, b1, c0, c1, c2, c3].map .reg)
     (hlive : ([a0, a1, a2, a3, b0, b1, c0, c1, c2, c3].all fun r =>
-      (Flow.live pc).contains r) = true)
+      (Ref.live pc).contains r) = true)
     {T : Table} {A B : Mat} {C : Option Mat}
     (hchk : mmaCheck T [a0, a1, a2, a3, b0, b1, c0, c1, c2, c3] A B C = true)
     {x : Inputs} {l k : ℕ} (hl : l < 32) {d : D} {e : Event}
@@ -434,7 +445,7 @@ theorem mma_parts (F : Followed L mem0 X) (R : ComputeRef P L X) {w0 w : ℕ} (W
       · exact (hops.c l hl 3 (by omega)).bytes
     exact fun r hr => hall _ (List.mem_map.mpr ⟨r, hr, rfl⟩)
   have hlive' : ∀ r ∈ [a0, a1, a2, a3, b0, b1, c0, c1, c2, c3],
-      r ∈ Flow.live d.site.pc := by
+      r ∈ Ref.live d.site.pc := by
     intro r hr
     rw [hpc']
     simpa using List.all_eq_true.mp hlive r hr
@@ -453,7 +464,7 @@ theorem mma_local (F : Followed L mem0 X) (R : ComputeRef P L X) {w0 w : ℕ} (W
     {a0 a1 a2 a3 b0 b1 c0 c1 c2 c3 : ℕ}
     (hsrcs : i.srcs = [a0, a1, a2, a3, b0, b1, c0, c1, c2, c3].map .reg)
     (hlive : ([a0, a1, a2, a3, b0, b1, c0, c1, c2, c3].all fun r =>
-      (Flow.live pc).contains r) = true)
+      (Ref.live pc).contains r) = true)
     {T : Table} {A B : Mat} {C : Option Mat}
     (hchk : mmaCheck T [a0, a1, a2, a3, b0, b1, c0, c1, c2, c3] A B C = true)
     {x : Inputs} {l k : ℕ} (hl : l < 32) {d : D} {e : Event}
@@ -467,6 +478,7 @@ theorem mma_local (F : Followed L mem0 X) (R : ComputeRef P L X) {w0 w : ℕ} (W
 an `mma` (all 32 lanes at their matrix event of ordinal `N`) is the bf16 `m16n8k16` form and
 its lanes contribute the registers of real matrices (the statement of
 `DirectFacts.mmaOperands`, for one warp and one ordinal). -/
+@[expose]
 def MmaClaim (X : Execution) (w0 N : ℕ) : Prop :=
   ∀ pc s parts, WarpInstance X w0 N pc (.mma s) parts →
     s = mma16 ∧ ∃ ra rb rc a b c, Operands ra rb rc a b c ∧
@@ -481,7 +493,7 @@ theorem mma_claim (F : Followed L mem0 X) (R : ComputeRef P L X) (E : LoopExit P
     {a0 a1 a2 a3 b0 b1 c0 c1 c2 c3 : ℕ}
     (hsrcs : i.srcs = [a0, a1, a2, a3, b0, b1, c0, c1, c2, c3].map .reg)
     (hlive : ([a0, a1, a2, a3, b0, b1, c0, c1, c2, c3].all fun r =>
-      (Flow.live pc).contains r) = true)
+      (Ref.live pc).contains r) = true)
     {T : Table} {ip : ℕ} (hnd : ((pointsAt n).map Prod.fst).Nodup)
     (hT : (pointsAt n)[ip]? = some (.mma jj, T)) {A B : Mat} {C : Option Mat}
     (hchk : mmaCheck T [a0, a1, a2, a3, b0, b1, c0, c1, c2, c3] A B C = true)
@@ -505,6 +517,7 @@ theorem mma_claim (F : Followed L mem0 X) (R : ComputeRef P L X) (E : LoopExit P
 /-! ## The steps of a load -/
 
 /-- `e` is a warp matrix event of an operation that is no multiply-accumulate. -/
+@[expose]
 def MoveEv (e : Event) : Prop :=
   ∃ pc op own recv, e = ⟨pc, .matrix op own recv⟩ ∧ ∀ s, op ≠ .mma s
 
@@ -663,6 +676,7 @@ theorem load_step (F : Followed L mem0 X) (R : ComputeRef P L X) (E : LoopExit P
 /-- **The row a lane reads**, as a statement about one state `d` and its event `e`: if the state
 is at the first event of an `ldmatrix`, the event is a read that returns a row of the load's
 source for the arrays `x`. -/
+@[expose]
 def RowRead (x : Inputs) (w l : ℕ) (d : D) (e : Event) : Prop :=
   ∀ j : Fin 44, d.site = .matrixLoad j →
     ∃ pc a row, e = ⟨pc, .rd a row⟩ ∧ (loadSrc j).RowOk x w l row
@@ -670,6 +684,7 @@ def RowRead (x : Inputs) (w l : ℕ) (d : D) (e : Event) : Prop :=
 /-- **The local step at a point.** A lane at the point `q` (of count `n`, in tile `N / 182`)
 whose next event is no matrix event, and reads a row of its tile if it is a row read
 (`RowRead`), is alive after it, at a point of the same count. -/
+@[expose]
 def PtStep (xs : ℕ → Inputs) (w : ℕ) (X : Execution) (w0 l k N n : ℕ) (q : Pt × Table) : Prop :=
   ∀ d e, stateAt (code L) X (w0 + l) k = some (some d) → X.get (w0 + l, k) = some e →
     isMatrix e = false → ordinal X (w0 + l) k = N → RowRead (xs (N / 182)) w l d e →
@@ -678,12 +693,14 @@ def PtStep (xs : ℕ → Inputs) (w : ℕ) (X : Execution) (w0 l k N n : ℕ) (q
       ∃ q' ∈ pointsAt n, PtOk (xs (N / 182)) w l q' d'
 
 /-- The points at which a lane makes its matrix event. -/
+@[expose]
 def Pt.isMatrix : Pt → Bool
   | .mx _ | .mma _ | .mov _ | .st _ => true
   | _ => false
 
 /-- **At a matrix point only a matrix event occurs**, and it is a multiply-accumulate only at
 the point of an `mma.sync`. -/
+@[expose]
 def PtMatrix (xs : ℕ → Inputs) (w : ℕ) (X : Execution) (w0 l k N : ℕ) (q : Pt × Table) : Prop :=
   ∀ d e, stateAt (code L) X (w0 + l) k = some (some d) → X.get (w0 + l, k) = some e →
     PtOk (xs (N / 182)) w l q d →
@@ -692,6 +709,7 @@ def PtMatrix (xs : ℕ → Inputs) (w : ℕ) (X : Execution) (w0 l k N : ℕ) (q
 
 /-- **What is proved at each point of a count**: the local step, and for a matrix point that
 only its matrix event occurs there. -/
+@[expose]
 def PtLocal (xs : ℕ → Inputs) (w : ℕ) (X : Execution) (w0 l k N n : ℕ) (q : Pt × Table) : Prop :=
   PtStep (L := L) xs w X w0 l k N n q ∧
     (q.1.isMatrix = true → PtMatrix (L := L) xs w X w0 l k N q)
@@ -861,7 +879,7 @@ theorem move_step (F : Followed L mem0 X) (R : ComputeRef P L X) (E : LoopExit P
     (hord : ordSite n = .move j) {pc : ℕ} (hpc : (Site.matrixMove j).pc = pc) {ins : Instr}
     {i : MatrixInstr} {dst src : ℕ} (hcode : kernel.code[pc]? = some ins)
     (hins : ins.op = .matrix i) (hop : i.op = .transpose) (hd : i.dsts = [dst])
-    (hs : i.srcs = [.reg src]) (hlive : (Flow.live pc).contains src = true)
+    (hs : i.srcs = [.reg src]) (hlive : (Ref.live pc).contains src = true)
     {T : Table} {ip : ℕ} (hnd : ((pointsAt n).map Prod.fst).Nodup)
     (hT : (pointsAt n)[ip]? = some (.mov j, T)) {M : Mat} {p : ℕ}
     (hsrc : (T.has src (.rowPair M p) && isOpaque src) = true)
@@ -904,7 +922,7 @@ theorem mov_event (F : Followed L mem0 X) {w0 w : ℕ} {j : Fin 16} {pc : ℕ}
     (hpc : (Site.matrixMove j).pc = pc) {ins : Instr} {i : MatrixInstr} {dst src : ℕ}
     (hcode : kernel.code[pc]? = some ins) (hins : ins.op = .matrix i) (hop : i.op = .transpose)
     (hd : i.dsts = [dst]) (hs : i.srcs = [.reg src])
-    (hlive : (Flow.live pc).contains src = true) {T : Table} {M : Mat} {p : ℕ}
+    (hlive : (Ref.live pc).contains src = true) {T : Table} {M : Mat} {p : ℕ}
     (hsrc : (T.has src (.rowPair M p) && isOpaque src) = true) {x : Inputs} {l k : ℕ} {d : D}
     {e : Event} (hσ : stateAt (code L) X (w0 + l) k = some (some d))
     (he : X.get (w0 + l, k) = some e) (hok : PtOk x w l (.mov j, T) d) : MoveEv e := by
@@ -919,6 +937,7 @@ theorem mov_event (F : Followed L mem0 X) {w0 w : ℕ} {j : Fin 16} {pc : ℕ}
 
 /-- The Boolean check that the four source registers of a store have the forms of its source
 in the table and are opaque. -/
+@[expose]
 def stCheck (T : Table) (rs : List ℕ) (s : StoreSrc) : Bool :=
   (List.range 4).all fun r =>
     T.has (rs.getD r 0) (s.forms.getD r (.logitZ 0)) && isOpaque (rs.getD r 0)
@@ -958,7 +977,7 @@ theorem store_core (F : Followed L mem0 X) (R : ComputeRef P L X) (E : LoopExit 
     {i : MatrixInstr} (hcode : kernel.code[pc]? = some ins) (hins : ins.op = .matrix i)
     (hop : i.op = .move (st4 (storeSrc j).trans)) (hrule : i.rule = some .threadMatrix)
     {r0 r1 r2 r3 : ℕ} (hsrcs : i.srcs = [r0, r1, r2, r3].map .reg)
-    (hlive : ([r0, r1, r2, r3].all fun r => (Flow.live pc).contains r) = true)
+    (hlive : ([r0, r1, r2, r3].all fun r => (Ref.live pc).contains r) = true)
     {T : Table} {ip : ℕ} (hnd : ((pointsAt n).map Prod.fst).Nodup)
     (hT : (pointsAt n)[ip]? = some (.st j, T))
     (hchk : stCheck T [r0, r1, r2, r3] (storeSrc j) = true)
@@ -993,7 +1012,7 @@ theorem store_step (F : Followed L mem0 X) (R : ComputeRef P L X) (E : LoopExit 
     {i : MatrixInstr} (hcode : kernel.code[pc]? = some ins) (hins : ins.op = .matrix i)
     (hop : i.op = .move (st4 (storeSrc j).trans)) (hrule : i.rule = some .threadMatrix)
     {r0 r1 r2 r3 : ℕ} (hsrcs : i.srcs = [r0, r1, r2, r3].map .reg)
-    (hlive : ([r0, r1, r2, r3].all fun r => (Flow.live pc).contains r) = true)
+    (hlive : ([r0, r1, r2, r3].all fun r => (Ref.live pc).contains r) = true)
     {T : Table} {ip : ℕ} (hnd : ((pointsAt n).map Prod.fst).Nodup)
     (hT : (pointsAt n)[ip]? = some (.st j, T))
     (hchk : stCheck T [r0, r1, r2, r3] (storeSrc j) = true)
@@ -1019,7 +1038,7 @@ theorem store_last (F : Followed L mem0 X) (R : ComputeRef P L X) (E : LoopExit 
     {i : MatrixInstr} (hcode : kernel.code[pc]? = some ins) (hins : ins.op = .matrix i)
     (hop : i.op = .move (st4 (storeSrc 17).trans)) (hrule : i.rule = some .threadMatrix)
     {r0 r1 r2 r3 : ℕ} (hsrcs : i.srcs = [r0, r1, r2, r3].map .reg)
-    (hlive : ([r0, r1, r2, r3].all fun r => (Flow.live pc).contains r) = true)
+    (hlive : ([r0, r1, r2, r3].all fun r => (Ref.live pc).contains r) = true)
     {T : Table} {ip : ℕ} (hnd : ((pointsAt 181).map Prod.fst).Nodup)
     (hT : (pointsAt 181)[ip]? = some (.st 17, T))
     (hchk : stCheck T [r0, r1, r2, r3] (storeSrc 17) = true)
@@ -1059,7 +1078,7 @@ theorem st_event (F : Followed L mem0 X) {w0 w : ℕ} {j : Fin 18} {pc : ℕ}
     (hcode : kernel.code[pc]? = some ins) (hins : ins.op = .matrix i)
     (hop : i.op = .move (st4 tr)) (hrule : i.rule = some .threadMatrix) {r0 r1 r2 r3 : ℕ}
     (hsrcs : i.srcs = [r0, r1, r2, r3].map .reg)
-    (hlive : ([r0, r1, r2, r3].all fun r => (Flow.live pc).contains r) = true) {T : Table}
+    (hlive : ([r0, r1, r2, r3].all fun r => (Ref.live pc).contains r) = true) {T : Table}
     {s : StoreSrc} (hchk : stCheck T [r0, r1, r2, r3] s = true) {x : Inputs} {l k : ℕ} {d : D}
     {e : Event} (hσ : stateAt (code L) X (w0 + l) k = some (some d))
     (he : X.get (w0 + l, k) = some e) (hok : PtOk x w l (.st j, T) d) : MoveEv e := by

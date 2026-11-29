@@ -2,12 +2,12 @@
 module
 
 import Kernels.FlashKdaFwd.Proof.Values.Gen.Steps
-import Kernels.FlashKdaFwd.Flow.Code
+import Kernels.FlashKdaFwd.Proof.Cert.CodeAll
 public import Kernels.FlashKdaFwd.Proof.Values.TileClaim
 public import Kernels.FlashKdaFwd.Proof.Values.TileAlgebra
 public import Lemmas.Flow.NotClc
 
-@[expose] public section
+public section
 
 /-!
 # The rows of `state_acc` that the loads of a tile read
@@ -89,6 +89,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The weights of the seven bits of the thread index in the address of a row of `state_acc`
 (the same list for the sixteen loads and the sixteen stores). -/
+@[expose]
 def accWeights : List ℕ := [16, 32, 64, 2048, 128, 512, 1024]
 
 /-- The thread-dependent part of the address of a row of `state_acc`, for lane `l` of warp
@@ -106,6 +107,7 @@ theorem bitsOff_acc_le (tid : ℕ) : bitsOff accWeights tid ≤ 3824 := by
   omega
 
 /-- The ordinal in the tile of the matrix event of the `j`-th `stmatrix`. -/
+@[expose]
 def storeOrd (j : Fin 18) : ℕ := Gen.ordSites.idxOf (.store j)
 
 /-- The matrix event of each `stmatrix` has an ordinal from 124 to 181, and the site of that

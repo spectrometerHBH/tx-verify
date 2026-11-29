@@ -7,7 +7,7 @@ public import Lemmas.Flow.TmplOkSync
 public import Lemmas.Tensor.BoxWrite
 public import Lemmas.Tensor.BoxRead
 
-@[expose] public section
+public section
 
 /-! # A tensor load of the kernel, in closed form
 
@@ -64,6 +64,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {t : TState}
 /-! ### The tensor maps of the launch -/
 
 /-- The index of parameter object `i` as the specification writes it. -/
+@[expose]
 def objName (i : Fin 11) : String :=
   match i with
   | 0 => "0" | 1 => "1" | 2 => "2" | 3 => "3" | 4 => "4" | 5 => "5"
@@ -71,6 +72,7 @@ def objName (i : Fin 11) : String :=
 
 /-- **The tensor map of parameter object `i`** under the precondition: its rank minus one and
 its descriptor. -/
+@[expose]
 def preMap (P : Params) (i : Fin 11) : (outer : Nat) × Descriptor outer :=
   match i with
   | 0 => ⟨2, mapV P.valuesBase P.heads P.total (P.allocation 0)⟩
@@ -135,6 +137,7 @@ theorem preMap_valid (hpre : Pre P L mem0) (i : Fin 11) : Valid (preMap P i).2 :
 /-- The bytes one copy through map `i` moves: 8 elements of 16 rows of a bf16 array (256), the
 32 gate logits of a box of `beta` (64), the 128 FP32 entries of `g_total` (512), 8 columns of
 the 128 rows of an FP32 state plane (4096). -/
+@[expose]
 def mapBytes (i : Fin 11) : Nat :=
   match i with
   | 1 => 64
@@ -170,6 +173,7 @@ theorem preMap_bytes (P : Params) (i : Fin 11) :
 /-- **The copy of a tensor load** through map `i` at the coordinates `vs`, to byte `dst` of the
 shared window of block `c`, completing on the mbarrier at byte `mb` of that window: a tile
 copy (no row coordinates) through cluster addresses of CTA group one. -/
+@[expose]
 def loadSpec (P : Params) (c : Nat) (i : Fin 11) (vs : List Nat) (dst mb : Nat) :
     TensorCopy.Spec :=
   ⟨⟨(preMap P i).1, (preMap P i).2, fun axis => ((vs.getD axis.val 0 : Nat) : Int),
@@ -349,7 +353,7 @@ theorem noOob2 {d : Descriptor 1} (ht : ∀ a, d.box.traversal a = 1) (h1 : d.bo
 
 /-- A register of kind `gparamPtr i` (the destination of a `cvta.param.u64` of parameter
 object `i`) that is live at a state's site holds the generic address of the object. -/
-theorem reg_g {d : D} (hat : (code L g).AtD d t) {r : Nat} (hr : r ∈ Flow.live d.site.pc)
+theorem reg_g {d : D} (hat : (code L g).AtD d t) {r : Nat} (hr : r ∈ Ref.live d.site.pc)
     {i : Nat} (hk : kind r = .gparamPtr i) :
     t.regs r = some (.ptr 64 true (.param (paramName i)) 0) := by
   have h := regs_of_factsFrom hat.2.2.2.2 hr

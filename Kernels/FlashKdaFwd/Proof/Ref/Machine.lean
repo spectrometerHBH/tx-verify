@@ -3,11 +3,10 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.Lib
-public import Kernels.FlashKdaFwd.Proof.Thread.After.Part000
-public import Kernels.FlashKdaFwd.Proof.Thread.After.Part001
-import all Kernels.FlashKdaFwd.Proof.Thread.Next
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_After_Part000
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_After_Part001
 
-@[expose] public section
+public section
 
 /-! # The successor of the thread machine at the sites of the startup phase, by form
 

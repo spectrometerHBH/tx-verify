@@ -3,7 +3,8 @@ module
 
 public import Kernels.FlashKdaFwd.Spec
 public import Kernels.FlashKdaFwd.Assumptions
-import Kernels.FlashKdaFwd.Proof.Ref.Assembly.Main
+import Kernels.FlashKdaFwd.Proof.Contracts
+import Kernels.FlashKdaFwd.Proof.Ref.Assembly_Main
 import Kernels.FlashKdaFwd.Proof.Top.Reading
 
 public section

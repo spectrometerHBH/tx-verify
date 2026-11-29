@@ -3,9 +3,9 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Values.Contract
 public import Kernels.FlashKdaFwd.Proof.Values.Ends.Gen.Tables
-public import Kernels.FlashKdaFwd.Proof.Thread.PtrEval
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_PtrEval
 
-@[expose] public section
+public section
 
 /-!
 # The state in shared memory: layout and contents at the ends of the tile loop
@@ -59,6 +59,7 @@ noncomputable section
 
 /-- **The swizzled address**: bit 4 of `a` is flipped when bit 7 is set (on natural numbers;
 `swzAddr_toNat` says it is the thread layer's `Rules.swz` on pointer offsets). -/
+@[expose]
 def swzAddr (a : ℕ) : ℕ := a ^^^ (a >>> 3 &&& 16)
 
 /-- The thread layer's swizzled offset, as a number. -/
@@ -142,12 +143,15 @@ theorem swzAddr_sub {base o : ℕ} (hb : base % 32 = 0) :
 /-! ## The element index -/
 
 /-- The element index of the entry of value channel `ch` and key feature `k`. -/
+@[expose]
 def elemOf (ch k : ℕ) : ℕ := 1024 * (k / 8) + 8 * ch + k % 8
 
 /-- The value channel of element `e` (in the form of `Values.accInitByte`). -/
+@[expose]
 def chanOf (e : ℕ) : ℕ := 8 * (e / 64 % 16) + e / 8 % 8
 
 /-- The key feature of element `e`. -/
+@[expose]
 def keyOf (e : ℕ) : ℕ := 8 * (e / 1024) + e % 8
 
 theorem chanOf_lt (e : ℕ) : chanOf e < 128 := by
@@ -174,6 +178,7 @@ theorem keyOf_elemOf {ch k : ℕ} (hch : ch < 128) : keyOf (elemOf ch k) = k := 
 abbrev State := Fin 128 → Fin 128 → ℝ
 
 /-- **The entry of a state at an element index** (zero outside the array). -/
+@[expose]
 def entry (S : State) (e : ℕ) : ℝ :=
   if h : chanOf e < 128 ∧ keyOf e < 128 then S ⟨_, h.1⟩ ⟨_, h.2⟩ else 0
 
@@ -190,26 +195,32 @@ theorem entry_elemOf (S : State) (ch k : Fin 128) : entry S (elemOf ch k) = S ch
 
 /-- **The byte at offset `u` of an FP32 state in the unswizzled layout**: byte `u % 4` of the
 binary32 payload of element `u / 4`. -/
+@[expose]
 def stateByte (S : State) (u : ℕ) : Option Byte :=
   if u < 65536 then some ((Value.float .f32 (entry S (u / 4))).byteAt (u % 4)) else none
 
 /-- **The byte at offset `o` of the FP32 state buffer** (window offset `32768 + o`) of a block
 whose shared memory starts at `base`, when the buffer holds the state `S` behind the swizzle. -/
+@[expose]
 def bufByte (base : ℕ) (S : State) (o : ℕ) : Option Byte :=
   stateByte S (swzAddr (base + 32768 + o) - (base + 32768))
 
 /-- The initial state of the thread block `c` (sequence `c % N`, head `c / N`). -/
+@[expose]
 def initState (P : Params) (c : ℕ) : State := P.initial (c % P.sequences) (c / P.sequences)
 
 /-- The state of the thread block `c` after the last token of its sequence. -/
+@[expose]
 def finalState (P : Params) (c : ℕ) : State :=
   fun v => P.state (c % P.sequences) (c / P.sequences) v (P.length (c % P.sequences))
 
 /-- **The FP32 state buffer of block `c` after the sixteen loads of the initial state.** -/
+@[expose]
 def initBuf (P : Params) (L : Launch) (c : ℕ) : ℕ → Option Byte :=
   bufByte L.sharedBase (initState P c)
 
 /-- **The FP32 state buffer of block `c` after the final stores of its compute threads.** -/
+@[expose]
 def finalBuf (P : Params) (L : Launch) (c : ℕ) : ℕ → Option Byte :=
   bufByte L.sharedBase (finalState P c)
 
@@ -252,27 +263,34 @@ theorem accInitByte_elem (P : Params) (s h : ℕ) {e i : ℕ} (he : e < 16384) (
 /-! ## The carries -/
 
 /-- Entry `j` of the table of the carries. -/
+@[expose]
 def carryRow (j : ℕ) : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ := Gen.carryTable.getD j (0, 0, 0, 0, 0, 0)
 
 /-- The register of the `j`-th carry. -/
+@[expose]
 def carryReg (j : ℕ) : ℕ := (carryRow j).1
 
 /-- The constant the load and the store of the `j`-th carry add to the base pointer. -/
+@[expose]
 def carryConst (j : ℕ) : ℕ := (carryRow j).2.2.2.2.2
 
 /-- The key feature of the `j`-th carry of the thread with index `tid` in its block. -/
+@[expose]
 def carryKey (j tid : ℕ) : ℕ := 16 * (carryRow j).2.1 + cRow (tid % 32) (carryRow j).2.2.2.2.1
 
 /-- The value channel of the `j`-th carry of the thread with index `tid`. -/
+@[expose]
 def carryChan (j tid : ℕ) : ℕ :=
   halfBase (tid / 32) (carryRow j).2.2.1 (carryRow j).2.2.2.1 +
     cCol (tid % 32) (carryRow j).2.2.2.2.1
 
 /-- The element index of the `j`-th carry of the thread with index `tid`. -/
+@[expose]
 def carryElem (j tid : ℕ) : ℕ := elemOf (carryChan j tid) (carryKey j tid)
 
 /-- The offset of a compute thread's base pointer from `shared_mem`, in 4-byte entries:
 `16 (lane % 4) + lane / 4 + 256 warp`. -/
+@[expose]
 def laneOff (tid : ℕ) : ℕ := 16 * (tid % 4) + tid % 32 / 4 + 256 * (tid / 32)
 
 /-- Every row of the table is in range, and its constant is that of its entry. -/
@@ -326,10 +344,12 @@ theorem carry_addr {j : ℕ} (tid : ℕ) (hj : j < 128) :
 
 /-- **The site of the `j`-th carry load**, and for `j = 128` the site after the last of them
 (the proxy fence at instruction 1401). -/
+@[expose]
 def carrySite (j : ℕ) : Site := if h : j < 128 then .load ⟨31 + j, by omega⟩ else .fenceProxy 1
 
 /-- **The carry registers of a compute thread hold the state `S`**: each of the 128 registers
 holds the binary32 payload of its entry. -/
+@[expose]
 def CarriesHold (S : State) (tid : ℕ) (val : ℕ → Value) : Prop :=
   ∀ j < 128, val (carryReg j) = .float .f32 (entry S (carryElem j tid))
 

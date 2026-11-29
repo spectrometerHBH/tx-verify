@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Protocol.Export
 
-@[expose] public section
+public section
 
 /-!
 # The safety facts of the kernel, from the contracts of the layers below

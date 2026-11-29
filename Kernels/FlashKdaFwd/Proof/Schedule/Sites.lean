@@ -2,9 +2,9 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Schedule.Defs
-public import Kernels.FlashKdaFwd.Proof.Ref.Kinds.Table
+public import Kernels.FlashKdaFwd.Proof.Ref.Kinds_Table
 
-@[expose] public section
+public section
 
 /-!
 # Static facts about the sites of the thread machine, for the progress instance
@@ -44,6 +44,7 @@ open PTX.Kernels.FlashKdaFwd.Proof.Ref (SiteKind)
 /-! ### Sites at one instruction -/
 
 /-- The kind of the first event of the instruction whose event has kind `κ`. -/
+@[expose]
 def baseKind : SiteKind → SiteKind
   | .matrixLoadMx => .matrixLoad
   | .matrixStoreWr => .matrixStore
@@ -51,6 +52,7 @@ def baseKind : SiteKind → SiteKind
   | κ => κ
 
 /-- The site of the first event of the instruction of a site. -/
+@[expose]
 def base : Site → Site
   | .matrixLoadMx j _ => .matrixLoad j
   | .matrixStoreWr j _ => .matrixStore j
@@ -79,6 +81,7 @@ theorem sub_le (s : Site) : s.sub ≤ 3 := by
   cases s <;> simp [Site.sub]
 
 /-- The sub-step of a site by its kind. -/
+@[expose]
 def kindSub : SiteKind → Nat
   | .matrixLoadMx | .matrixStoreWr | .loadEl1 => 1
   | .loadEl2 => 2
@@ -88,6 +91,7 @@ def kindSub : SiteKind → Nat
 theorem sub_kind (s : Site) : s.sub = kindSub s.kind := by cases s <;> rfl
 
 /-- The class of an event by the kind of its site. -/
+@[expose]
 def kindCls : SiteKind → Cls
   | .elect | .shfl => .coll
   | .mbarWait => .poll
@@ -117,6 +121,7 @@ theorem sub_of_bar_pc {s : Site} (h : s.pc ∈ bar0Pcs ∨ s.pc = 2913) : s.sub 
 /-! ### Shuffles and elections -/
 
 /-- The positions of the eight shuffles and elections of the program. -/
+@[expose]
 def collAll : List Nat := [32, 48, 52, 55, 61, 87, 93, 312]
 
 theorem elect_pc : ∀ j : Fin 5, (Site.elect j).pc ∈ collAll := by decide +kernel
@@ -209,6 +214,7 @@ theorem matrixSites_all : Top.matrixSites.all (fun e =>
 
 /-- The operation of the `n`-th matrix instruction of the tile body (any operation for an
 index out of range). -/
+@[expose]
 def matOp (n : Nat) : Nat × MatrixOp := Top.matrixSites.getD n (0, .transpose)
 
 /-- Every matrix instruction of the program has results that read the 32 lanes only. -/
