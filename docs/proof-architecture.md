@@ -64,7 +64,6 @@ Kernels/<K>/
 | `Lemmas/V5/Cert/StaticSafe.lean` | One-shot `decide +kernel` elimination of absent `Unsafe` classes (`noTc`, `noClc`, `noCluster`, `noRegister`, `noCopy`, `noMbarInval`, `noTensorPrefetch`) |
 | `Lemmas/V5/Cert/StaticTc.lean` | Kernel-independent `collectorSafe_of_scan`, `guarded_of_scans`, `cpWord_bytes`, `tcSt_value_bytes_of_scan` |
 | `Lemmas/V5/Cert/UnrollCheck.lean` | $O(1)$ parameterized unroll-family checker (`checkAll_sound`, `unroll_sound`) |
-| `Lemmas/V5/Cert/SiteClass.lean` | Decidable static site-to-object / site-to-region classification (`checkSiteTags_sound`) |
 | `Lemmas/V5/Protocol/Arena.lean` | Multi-region declarative conflict ordering (`conflictsOrdered_readOnly`, `uniqueWrite`, `iUnion`, `union`) |
 | `Tools/ptx_cert/sym_cert.py` | Pure-PTX v5.2 O(N) reflective code/site/static/unroll certificate & semantic-anchor generator |
 | `Tools/flow_gen.py --site-live-only` | Emits `live_<pc>` only at sites & cut points (~70% smaller `Flow/Sites`) |

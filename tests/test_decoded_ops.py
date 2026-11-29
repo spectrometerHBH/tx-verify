@@ -2,8 +2,6 @@
 """Reading the decoder's printed output (`Tools/decoded_ops.py`) and the tools that use it."""
 
 import importlib
-import subprocess
-import sys
 from pathlib import Path
 
 import pytest

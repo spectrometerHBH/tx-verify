@@ -15,7 +15,6 @@ public import Lemmas.V5.Cert.TypedRun
 public import Lemmas.V5.Cert.StaticSafe
 public import Lemmas.V5.Cert.StaticTc
 public import Lemmas.V5.Cert.UnrollCheck
-public import Lemmas.V5.Cert.SiteClass
 
 @[expose] public section
 
@@ -27,5 +26,5 @@ only the minimal modules they need — e.g. `Cert*.lean` imports `Lemmas.V5.Cert
 * `Phase`: longitudinal `Phase` algebra and transverse `AxisLift` (`Ctrl`/`Addr`/`Val`)
 * `SiteStep` / `ThreadKit` / `SafetyKit`: declarative event-site, thread-frame, and safety kits
 * `Protocol.{Arena,MbarRing,SharedLife}`: declarative memory arenas, mbarrier rings, shared life
-* `Cert.{CodeCert,SymExec,TypedRun,StaticSafe,StaticTc,UnrollCheck,SiteClass}`: O(N) reflective
+* `Cert.{CodeCert,SymExec,TypedRun,StaticSafe,StaticTc,UnrollCheck}`: O(N) reflective
   code/site/static/typed/unroll certificates and instruction-general symbolic execution -/

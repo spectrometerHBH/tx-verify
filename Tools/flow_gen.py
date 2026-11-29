@@ -725,9 +725,9 @@ def generate(
             | branch_pcs_all
             | {b + 1 for b in branch_pcs_all if b + 1 < n}
             | branch_targets
-            | {l["entry"] for l in loop_info}
-            | {l["backedge"] for l in loop_info}
-            | {l["exit"] for l in loop_info if l["exit"] < n}
+            | {lp["entry"] for lp in loop_info}
+            | {lp["backedge"] for lp in loop_info}
+            | {lp["exit"] for lp in loop_info if lp["exit"] < n}
             | extra_pcs
         )
         if site_live_only

@@ -12,14 +12,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "Tools"
-LEAN_BIN = Path("/home/bohanhou/.claude/jobs/2aebafa4/tmp/upgrade/lean-4.35.0-linux/bin")
 
 
 def _lean_env() -> dict[str, str]:
-    env = os.environ.copy()
-    if LEAN_BIN.exists():
-        env["PATH"] = f"{LEAN_BIN}:{env.get('PATH', '')}"
-    return env
+    return os.environ.copy()
 
 
 def test_sym_cert_all_14_kernels_and_unrolls():
@@ -278,3 +274,51 @@ theorem tml_exh : checkSiteExhaustiveLinear PTX.Kernels.TmlFa4Fwd.Decoded.kernel
     dt = time.monotonic() - t0
     assert r2.returncode == 0, f"TmlFa4Fwd O(N) check failed:\n{r2.stderr}\n{r2.stdout}"
     assert dt < 20.0, f"TmlFa4Fwd O(N) check too slow: {dt:.2f}s"
+
+
+def test_repo_has_no_dead_proof_or_orphan_flow_files():
+    """Prevent dead Proof/Flow/Lemmas/Tactics Lean modules and orphan Flow/flow.json directories."""
+    import re
+
+    imp_re = re.compile(r"^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([A-Za-z0-9_.]+)", re.M)
+    all_lean: dict[str, tuple[Path, list[str]]] = {}
+    for top in ("Core", "Assumption", "Lemmas", "Tactics", "Tests", "Kernels"):
+        for p in sorted((ROOT / top).rglob("*.lean")):
+            mod = ".".join(p.relative_to(ROOT).with_suffix("").parts)
+            all_lean[mod] = (p, imp_re.findall(p.read_text(errors="replace")))
+
+    roots = [
+        m
+        for m in all_lean
+        if m.startswith("Tests.")
+        or (m.startswith("Kernels.") and m.endswith(".Theorem"))
+        or m in ("Lemmas.V5.All", "Tactics.ExecRun")
+    ]
+    visited: set[str] = set()
+    stack = list(roots)
+    while stack:
+        m = stack.pop()
+        if m in visited or m not in all_lean:
+            continue
+        visited.add(m)
+        for dep in all_lean[m][1]:
+            if dep in all_lean and dep not in visited:
+                stack.append(dep)
+
+    dead = []
+    for m in sorted(set(all_lean) - visited):
+        rel = all_lean[m][0].relative_to(ROOT)
+        parts = rel.parts
+        if parts[0] in ("Lemmas", "Tactics"):
+            dead.append(str(rel))
+        elif parts[0] == "Kernels" and len(parts) >= 3 and parts[2] in ("Proof", "Flow"):
+            dead.append(str(rel))
+    assert not dead, f"Unreachable Proof/Flow/Lemmas/Tactics modules: {dead}"
+
+    # Pure-PCC kernels must not retain orphan Flow/ directories once Flow/*.lean are removed
+    orphan_flows = []
+    for kdir in sorted((ROOT / "Kernels").iterdir()):
+        flow_dir = kdir / "Flow"
+        if flow_dir.is_dir() and not list(flow_dir.rglob("*.lean")):
+            orphan_flows.append(str(flow_dir.relative_to(ROOT)))
+    assert not orphan_flows, f"Orphan Flow/ directories with no Lean files: {orphan_flows}"
