@@ -5,14 +5,14 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.RoundVisit
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.CompletedRound
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.RoundBoundary
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Values
 open PTX.Flow Softmax
 
 noncomputable section
 
 /-- The statistics computed from the observed operands of a round are carried into v. -/
-def RoundCarry (p : Params) (L : Launch) (X : Execution) (g u : Nat) (v : V) : Prop :=
+@[expose] def RoundCarry (p : Params) (L : Launch) (X : Execution) (g u : Nat) (v : V) : Prop :=
   let rv := roundSnapshot p L X g u
   v.mf = finE (Data.maximum p L g rv.2 rv.1) ∧ v.mr = (Data.maximum p L g rv.2 rv.1).toReal ∧
     v.rs = Data.sumAfter p L g rv.2 rv.1

@@ -21,7 +21,7 @@ import Lemmas.Tcgen05.MmaOperandObservations
 import Lemmas.Tensor.BoxWrite
 import Lemmas.Tensor.TensorCompleteConsistentRead
 
-@[expose] public section
+public section
 
 /-! # The sources of the Q operand bytes
 
@@ -39,6 +39,7 @@ set_option maxRecDepth 20000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- **The copy of box `q` of Q stage `st`** of CTA `c`, at box origin `org`. -/
+@[expose]
 def QCp (p : Params) (L : Launch) (X : Execution) (c : Nat) (st q : Fin 2) (org : Fin 3 → Int)
     (i : EvId) : Prop :=
   ∃ pc al j mb, X.get i = some ⟨pc, .tensorIssue al (inputSpec p L c j org mb)⟩ ∧

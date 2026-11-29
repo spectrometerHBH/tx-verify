@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Epilogue.Machine
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Select
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output warp's events are bounded (G1)
 
@@ -27,12 +27,12 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- The rank of a scan's first site. -/
-def Scan.base : Scan → Nat
+@[expose] def Scan.base : Scan → Nat
   | .first => 1 | .loop => 9 | .second => 39 | .loop2 => 47
 
 /-- **The rank of a site**: the first scan, its loop, the choice, the writeback in code order,
 then the second pass's scan, its loop and its choice. -/
-def rank : Site → Nat
+@[expose] def rank : Site → Nat
   | .start => 0
   | .word k => k.base
   | .down k => k.base + 1
@@ -120,7 +120,7 @@ theorem succ_rank {d d' : D} {e : Event} (h : succ p L g d e = some (some d')) :
   | exit l => simp [succ] at h
 
 /-- **The measure of a state** past `ns` shuffles. -/
-def measure (d : D) (ns : Nat) : Nat := ns * 64 + rank d.site
+@[expose] def measure (d : D) (ns : Nat) : Nat := ns * 64 + rank d.site
 
 /-- **The measure never decreases along a transition, and increases at every counted event**;
 `ns'` is the count of shuffles after the event (the thread machine's ledger, `Code.bump`). -/

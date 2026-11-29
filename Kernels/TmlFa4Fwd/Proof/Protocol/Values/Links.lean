@@ -5,7 +5,7 @@ public import Lemmas.Real.OnlineFold
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.PvChain
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Score
 
-@[expose] public section
+public section
 
 /-! # The links of the value layer
 
@@ -31,12 +31,13 @@ structure Tile where
   n : Nat
 
 /-- The key of column `k` of the block of tile round `u`: the blocks are visited from the last. -/
-def Tile.key (t : Tile) (u k : Nat) : Nat := 128 * (t.n - 1 - u) + k
+@[expose] def Tile.key (t : Tile) (u k : Nat) : Nat := 128 * (t.n - 1 - u) + k
 
 /-- A request row of a tile. -/
-def Tile.rowOf (t : Tile) (st ρ : Nat) : Nat := t.row + 128 * st + ρ
+@[expose] def Tile.rowOf (t : Tile) (st ρ : Nat) : Nat := t.row + 128 * st + ρ
 
 /-- A valid row of a tile. -/
+@[expose]
 def Tile.Valid (p : Params) (t : Tile) (st ρ : Nat) : Prop := t.rowOf st ρ < p.qLength t.batch
 
 /-- **The tile's request, head and blocks are in range**, and the blocks hold the rows' keys. -/
@@ -57,13 +58,13 @@ structure InputsAre (p : Params) (t : Tile) (I : Inputs) : Prop where
     I.v u k d = p.v (p.page t.batch (t.key u k / 16)) (t.head / 6) (t.key u k % 16) d
 
 /-- The bias of a row's key, zero outside the packed columns. -/
-def biasAt (p : Params) (b h row j : Nat) : ℝ :=
+@[expose] def biasAt (p : Params) (b h row j : Nat) : ℝ :=
   if 0 ≤ p.biasColumn b row j ∧ p.biasColumn b row j < 1280 then
     (p.bias (p.qOffset b + row) h (p.biasColumn b row j).toNat).getD 0 else 0
 
 /-- **The weight of a column of a tile round**, from the score `s` the row's lane loaded: zero for a
 key the row does not attend. -/
-def weightOf (p : Params) (t : Tile) (row : Nat) (S : Nat → Nat → ℝ) (u k : Nat) : ℝ :=
+@[expose] def weightOf (p : Params) (t : Tile) (row : Nat) (S : Nat → Nat → ℝ) (u k : Nat) : ℝ :=
   if t.key u k < p.keyCount t.batch row then
     (2 : ℝ) ^ (abiFloat p.scaleLog2Bits * (S u k + abiFloat p.invScaleBits *
       biasAt p t.batch t.head row (t.key u k))) else 0
@@ -83,7 +84,7 @@ abbrev rowIx (L : Launch) (g : Nat) : Nat := g % L.block % 128
 /-- **The numeric steps of the softmax lanes**: once a lane's loads return scores `S`, the words it
 stores are the probabilities of its row, and at a valid row these are the running softmax of the
 weights of `S`, its last scale being the one of its row maximum. -/
-def SoftLink (p : Params) (L : Launch) (X : Execution) (T : Nat → Option Tile)
+@[expose] def SoftLink (p : Params) (L : Launch) (X : Execution) (T : Nat → Option Tile)
     (D : Nat → RowData) : Prop :=
   ∀ h < L.threads, Prologue.warpIndex L h < 8 → ∀ S : Nat → Nat → ℝ,
     (∀ {i a j u : Nat} {vals : List Value}, X.TLd (h, i) a vals .s32x32b → j < vals.length →
@@ -124,7 +125,7 @@ structure ValueLinks (p : Params) (L : Launch) (X : Execution) (T : Nat → Opti
 
 /-- **The route of the output bytes**: a byte of an output element of a valid row is that of a final
 load of the row's correction lane, of the credit after the last tile, over the row sum. -/
-def OutRoute (p : Params) (L : Launch) (X : Execution) (T : Nat → Option Tile)
+@[expose] def OutRoute (p : Params) (L : Launch) (X : Execution) (T : Nat → Option Tile)
     (D : Nat → RowData) : Prop :=
   ∀ b < p.batch, ∀ h < p.heads, ∀ row < p.qLength b, ∀ d < 128, ∀ k < 4, ∀ w a bytes,
     X.MemWrites w a bytes → a.Covers ((p.oLoc (p.qOffset b + row) h d).at k) →
@@ -138,7 +139,7 @@ def OutRoute (p : Params) (L : Launch) (X : Execution) (T : Nat → Option Tile)
 
 /-- **The route of the log-sum-exp stores**: a global store of a lane is the row's log-sum-exp, from
 the row's sum and maximum, at the row's word. -/
-def LseRoute (p : Params) (L : Launch) (X : Execution) (T : Nat → Option Tile)
+@[expose] def LseRoute (p : Params) (L : Launch) (X : Execution) (T : Nat → Option Tile)
     (D : Nat → RowData) : Prop :=
   ∀ i a bytes, X.Writes i a bytes → a.loc.space = .global →
     ∃ c t st ρ, T c = some t ∧ st < 2 ∧ ρ < 128 ∧ t.Valid p st ρ ∧

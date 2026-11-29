@@ -8,7 +8,7 @@ public import Lemmas.Tmem.TmemPairSize
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader warps' events are bounded (G1)
 
@@ -38,11 +38,11 @@ set_option linter.unnecessarySeqFocus false
 /-! ### Ranks -/
 
 /-- The rank of a scan's first site in its pass. -/
-def sb : Epilogue.Scan → Nat
+@[expose] def sb : Epilogue.Scan → Nat
   | .first => 1 | .loop => 9 | .second => 0 | .loop2 => 8
 
 /-- The rank of a period's first site, above the round counter `t`. -/
-def perBase (per : Per) (t : BitVec 64) : Nat :=
+@[expose] def perBase (per : Per) (t : BitVec 64) : Nat :=
   match per with
   | .prime => 0
   | .warm => 256 + (r32 t).toNat * 256
@@ -52,13 +52,13 @@ def perBase (per : Per) (t : BitVec 64) : Nat :=
 abbrev H (v : Bool) : Nat := if v then 120 else 0
 
 /-- The rank of TMA group `t`'s first site. -/
-def tBase (t : Fin 7) (r : BitVec 64) : Nat :=
+@[expose] def tBase (t : Fin 7) (r : BitVec 64) : Nat :=
   if t.val < 4 then 81 + 7 * t.val
   else if t.val < 6 then perBase .warm r + 81 + 7 * (t.val - 4)
   else 2 ^ 41
 
 /-- The rank of a block's site, with round counter `t`. -/
-def pb (s : Site) (t : BitVec 64) : Nat :=
+@[expose] def pb (s : Site) (t : BitVec 64) : Nat :=
   match s with
   | .pgLd per it => perBase per t + 3 * it.val
   | .pgSt per it => perBase per t + 3 * it.val + 1
@@ -81,7 +81,7 @@ def pb (s : Site) (t : BitVec 64) : Nat :=
   | _ => 0
 
 /-- **The rank of a state inside its region.** -/
-def lr (d : D) : Nat :=
+@[expose] def lr (d : D) : Nat :=
   match d.site with
   | .setmax => 0
   | .word k => sb k
@@ -103,7 +103,7 @@ def lr (d : D) : Nat :=
 
 /-- **The region of a site**: the first pass and the request's reads, the blocks, the second
 pass, the drain. -/
-def reg (s : Site) : Nat :=
+@[expose] def reg (s : Site) : Nat :=
   match lc s with
   | .early | .p1 | .req => 0
   | .blk => 1
@@ -111,11 +111,11 @@ def reg (s : Site) : Nat :=
   | .drain => 3
 
 /-- The rank of a region's first state. -/
-def gbase : Nat → Nat
+@[expose] def gbase : Nat → Nat
   | 0 => 0 | 1 => 64 | 2 => 2 ^ 44 + 64 | _ => 2 ^ 44 + 128
 
 /-- **The rank of a state.** -/
-def gr (d : D) : Nat := gbase (reg d.site) + lr d
+@[expose] def gr (d : D) : Nat := gbase (reg d.site) + lr d
 
 theorem r32_lt (t : BitVec 64) : (r32 t).toNat < 2 ^ 32 := by
   simp only [r32, truncBits, BitVec.toNat_ofNat]; omega
@@ -307,7 +307,7 @@ macro "rk_simp" : tactic => `(tactic|
   simp [gr, reg, lc, lr, gbase, sb, pb, perBase, tBase, H, Epilogue.Scan.late])
 
 /-- The ends of a warm and a steady round, where the round counter steps. -/
-def Site.roundEnd : Site → Bool
+@[expose] def Site.roundEnd : Site → Bool
   | .arrive .warm true | .arrive .steady true => true
   | _ => false
 
@@ -582,21 +582,21 @@ theorem succ_rank {d d' : D} {e : Event} (h : succ p L g w d e = some (some d'))
 
 /-- The bound of the shuffles in the first pass, and in the second (above the blocks' packets of
 32 shuffles each). -/
-def C1 (p : Params) : Nat := 14 * p.batch + 27
-def C2 (p : Params) : Nat := 32 * (2 ^ 32 + 20) + C1 p
+@[expose] def C1 (p : Params) : Nat := 14 * p.batch + 27
+@[expose] def C2 (p : Params) : Nat := 32 * (2 ^ 32 + 20) + C1 p
 
 /-- The measure of a region's first state. -/
-def base (p : Params) : Nat → Nat
+@[expose] def base (p : Params) : Nat → Nat
   | 0 => 0
   | 1 => (C1 p + 1) * 64
   | 2 => (C1 p + 1) * 64 + 2 ^ 44
   | _ => (C1 p + 1) * 64 + 2 ^ 44 + (C2 p + 1) * 64
 
 /-- Whether a region is a scheduler pass. -/
-def pass (r : Nat) : Bool := r = 0 || r = 2
+@[expose] def pass (r : Nat) : Bool := r = 0 || r = 2
 
 /-- **The measure of a state** past `ns` shuffles. -/
-def measure (p : Params) (d : D) (ns : Nat) : Nat :=
+@[expose] def measure (p : Params) (d : D) (ns : Nat) : Nat :=
   base p (reg d.site) + (if pass (reg d.site) then ns * 64 else 0) + lr d
 
 theorem reg_le (s : Site) : reg s ≤ 3 := by

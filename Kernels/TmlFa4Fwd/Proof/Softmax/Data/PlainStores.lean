@@ -5,13 +5,13 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.PlainWeights
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.StoreWords
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
 
-def plainStoreReg (i : Nat) :=
+@[expose] def plainStoreReg (i : Nat) :=
   let q := i/16
   let j := i%16/2
   let slot := if q = 1 ∨ q = 2 then [7,6,5,1,4,3,2,0].getD j 0 else 7-j

@@ -4,28 +4,26 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.FirstStores
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.BiasStores
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.PlainStores
-import Kernels.TmlFa4Fwd.Flow.Code.Part075
-import Kernels.TmlFa4Fwd.Flow.Code.Part101
-import Kernels.TmlFa4Fwd.Flow.Code.Part102
-import Kernels.TmlFa4Fwd.Flow.Code.Part115
-import Kernels.TmlFa4Fwd.Flow.Code.Part116
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
 public import Lemmas.Tcgen05.TcDataCell
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemCol
 import Lemmas.Flow.ElemAccess
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Proof PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
 
-def storeReg : Rd → Nat → Nat
+@[expose] def storeReg : Rd → Nat → Nat
   | .first => firstStoreReg
   | .bias => biasStoreReg
   | .plain => plainStoreReg
 
-def operands (r : Rd) (q : Fin 4) :=
+@[expose] def operands (r : Rd) (q : Fin 4) :=
   (List.range 16).map fun j => Opnd.reg (storeReg r (16*q.val+j))
 
 private theorem decoded_store (r : Rd) (q : Fin 4) :

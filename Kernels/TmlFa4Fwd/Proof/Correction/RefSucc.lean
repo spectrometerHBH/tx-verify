@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.Correction.Places
 import Kernels.TmlFa4Fwd.Proof.Correction.Ref
 public import Lemmas.Flow.Step.SiteShape
 
-@[expose] public section
+public section
 
 /-! # The successors of the correction machine's states: definitions
 
@@ -27,10 +27,10 @@ set_option linter.unreachableTactic false
 set_option linter.unusedSimpArgs false
 
 /-- The values the rounds' conjuncts read are unchanged. -/
-def frameT (v v' : V) : Prop := v'.trip = v.trip ∧ v'.ukw = v.ukw ∧ v'.sc = v.sc
+@[expose] def frameT (v v' : V) : Prop := v'.trip = v.trip ∧ v'.ukw = v.ukw ∧ v'.sc = v.sc
 
 /-- The row sums are unchanged. -/
-def frameR (v v' : V) : Prop := v'.rs0 = v.rs0 ∧ v'.rs1 = v.rs1
+@[expose] def frameR (v v' : V) : Prop := v'.rs0 = v.rs0 ∧ v'.rs1 = v.rs1
 
 variable {p : Params} {L : Launch} {g : Nat}
 
@@ -72,7 +72,7 @@ variable {p : Params} {L : Launch} {g : Nat}
   fin_cases st <;> rfl
 
 /-- The step facts of a move to a listed successor. -/
-def MoveFacts (d d' : D) (e : Event) : Prop :=
+@[expose] def MoveFacts (d d' : D) (e : Event) : Prop :=
   d'.site ∈ nexts d.site ∧ d'.k = kIn d'.site ∧ (d.site.isFst = true → d.k.val = 3) ∧
     (d.site.isPoll = true → ∀ m par a sc, e.kind ≠ .wait m par false a sc) ∧
     (d.site.special = false → (inRound d'.site.pc = true ∨ tailR d'.site = true) →
@@ -121,7 +121,7 @@ abbrev StepConcl (d d' : D) (e : Event) : Prop :=
     (d.site.isFst = true ∧ d.k.val < 3 ∧ d' = { d with k := d.k + 1 }) ∨ MoveFacts d d' e
 
 /-- The steps from the states at site `s`. -/
-def SuccOk (p : Params) (L : Launch) (g : Nat) (s : Site) : Prop :=
+@[expose] def SuccOk (p : Params) (L : Launch) (g : Nat) (s : Site) : Prop :=
   ∀ (v : V) (k : Fin 4) (e : Event) (d' : D), succ p L g ⟨s, v, k⟩ e = some (some d') →
     StepConcl ⟨s, v, k⟩ d' e
 

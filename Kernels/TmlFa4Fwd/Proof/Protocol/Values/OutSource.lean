@@ -21,7 +21,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.StoreWarp
 import Lemmas.TensorStore.StoreWrite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The staging sources of the output bytes
 
@@ -40,7 +40,7 @@ open Classical
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- Byte `k` of the staging word of column `d` of row `ρ` of stage `st`. -/
-def stageLoc (L : Launch) (c st ρ d k : Nat) : Loc :=
+@[expose] def stageLoc (L : Launch) (c st ρ d k : Nat) : Loc :=
   ⟨.shared, c, L.sharedBase + (3072 + 65536 * st + 16384 * (d / 32)) +
     TensorSwizzle.offset .b128 (L.sharedBase + (3072 + 65536 * st + 16384 * (d / 32)))
       (128 * ρ + 4 * (d % 32) + k)⟩
@@ -48,7 +48,7 @@ def stageLoc (L : Launch) (c st ρ d k : Nat) : Loc :=
 /-- **What the final stores of the correction lanes hold**: a byte of the staging word of a column
 of a valid row is that of a final load of the lane, of the credit after the tile's last round, over
 the row sum. -/
-def FinalVals (p : Params) (L : Launch) (X : Execution) (T : Nat → Option Tile)
+@[expose] def FinalVals (p : Params) (L : Launch) (X : Execution) (T : Nat → Option Tile)
     (D : Nat → RowData) : Prop :=
   ∀ h i pc a bs st d k, 8 ≤ Prologue.warpIndex L h → Prologue.warpIndex L h < 12 →
     X.get (h, i) = some ⟨pc, .wr a bs⟩ → st < 2 → d < 128 → k < 4 →

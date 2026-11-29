@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Top.JRMma
 import Kernels.TmlFa4Fwd.Proof.Top.JRLoader
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Sites
 
-@[expose] public section
+public section
 
 /-! # Who names the final O barriers
 

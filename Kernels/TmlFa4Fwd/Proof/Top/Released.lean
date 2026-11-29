@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Lib.MmaLayout
 import Kernels.TmlFa4Fwd.Proof.Lib.Guarded
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 
-@[expose] public section
+public section
 
 /-! # A released lane at an instruction that needs no partner steps (E5a)
 
@@ -41,7 +41,7 @@ variable {p : Params} {L : Launch} {m : Mem0}
 
 /-- **The instruction at a thread state needs a partner or a kernel fact**
 (`Descent.NextKind.Rest`). -/
-def RestAt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
+@[expose] def RestAt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
   ∀ ins, kernel.code[(thread p L g).pc σ]? = some ins → (Descent.opKind ins.op).Rest = true
 
 /-- **The execution facts of a released lane's step still open.** -/

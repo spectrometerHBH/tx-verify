@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Input
 import Lemmas.Flow.Arith32Word
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The tiles of the CTAs and the blocks they load
 
@@ -31,7 +31,7 @@ open Classical
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The work of request `b` holds CTA `c`. -/
-def Work (p : Params) (c b : Nat) : Prop :=
+@[expose] def Work (p : Params) (c b : Nat) : Prop :=
   b < p.batch ∧ tilePrefix p b * p.heads ≤ c ∧ c < tilePrefix p (b + 1) * p.heads
 
 theorem Work.unique {c b b' : Nat} (h : Work p c b) (h' : Work p c b') : b = b' := by
@@ -45,14 +45,14 @@ theorem Work.unique {c b b' : Nat} (h : Work p c b) (h' : Work p c b') : b = b' 
     omega
 
 /-- The tile of CTA `c` in request `b`. -/
-def workTile (p : Params) (c b : Nat) : Tile where
+@[expose] def workTile (p : Params) (c b : Nat) : Tile where
   batch := b
   head := (Epilogue.assignedCoordinates p b c).2
   row := 256 * (Epilogue.assignedCoordinates p b c).1
   n := Loader.tileBlocks p b (Epilogue.assignedCoordinates p b c).1
 
 /-- **The tile of a CTA.** -/
-def tileOf (p : Params) (L : Launch) (c : Nat) : Option Tile :=
+@[expose] def tileOf (p : Params) (L : Launch) (c : Nat) : Option Tile :=
   if h : c < L.grid ∧ ∃ b, Work p c b then some (workTile p c h.2.choose) else none
 
 theorem tileOf_eq {c b : Nat} (hc : c < L.grid) (h : Work p c b) :
@@ -112,20 +112,20 @@ theorem tile_rounds (hp : Pre p L m) {g R : Nat} (hg : g < L.threads) (hR : MmaR
 /-- **The row copies read the rows of the tile's keys**: the copy of row `row` of the K packet of
 tile round `u` reads, when the row's key is used, the key's row of the cache; the next packet reads
 V. -/
-def KvRows (p : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def KvRows (p : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ c t, tileOf p L c = some t → ∀ u < t.n, ∀ i < 2, ∀ row < 128, ∀ d < 128,
     t.key u row < p.kLength t.batch → ∀ jc sp, KvCp L X c (2 * u + i) row d jc sp →
       sp.src.size = 16 ∧ sp.src.loc = (if i = 0 then p.kLayout else p.vLayout).loc
         (p.page t.batch (t.key u row / 16)) (t.head / 6) (t.key u row % 16) (8 * (d / 8))
 
 /-- The spec's blocks of a tile. -/
-def specInputs (p : Params) (t : Tile) : Inputs where
+@[expose] def specInputs (p : Params) (t : Tile) : Inputs where
   q st ρ d := p.q (p.qOffset t.batch + t.rowOf st ρ) t.head d
   k u k d := p.k (p.page t.batch (t.key u k / 16)) (t.head / 6) (t.key u k % 16) d
   v u k d := p.v (p.page t.batch (t.key u k / 16)) (t.head / 6) (t.key u k % 16) d
 
 /-- **The blocks of a CTA**: its copies', the spec's where no copy loaded. -/
-def tileInputs (p : Params) (L : Launch) (X : Execution) : Nat → Inputs :=
+@[expose] def tileInputs (p : Params) (L : Launch) (X : Execution) : Nat → Inputs :=
   blocks p L X fun c => specInputs p ((tileOf p L c).getD ⟨0, 0, 0, 0⟩)
 
 section

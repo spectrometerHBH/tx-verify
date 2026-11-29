@@ -13,7 +13,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.EvS
 public import Kernels.TmlFa4Fwd.Proof.Startup.Shape
 public import Lemmas.Flow.Step.Alloc
 public import Lemmas.Kernel.Safety.Table
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Common.SiteCode
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.ControlRead
 import Kernels.TmlFa4Fwd.Proof.Correction.Control.Shape
 import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Shape
@@ -23,7 +23,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.ShapeAll
 public import Lemmas.Kernel.Safety.TableU
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Numerics
 
-@[expose] public section
+public section
 
 /-! # The role table of the thread machine
 
@@ -46,13 +46,13 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The events of the MMA warp's allocation prefix: its `setmaxnreg`, the allocation request,
 the store of the allocated column, or undefined behaviour. -/
-def Mma.PreEv (e : Event) : Prop :=
+@[expose] def Mma.PreEv (e : Event) : Prop :=
   (∃ inc n inst, e.kind = .setMaxReg inc n inst) ∨
     (∃ grp dst act, e.kind = .tc (.resource grp dst act)) ∨
     (∃ a bs, e.kind = .wr a bs) ∨ ∃ f, e.kind = .ub f
 
 /-- The shape table of a state of the thread machine: its fragment's. -/
-def TEv (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Event → Prop
+@[expose] def TEv (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Event → Prop
   | (.inl s, _) => Startup.Ev L g s
   | (.inr ⟨.epilogue, d⟩, _) => Epilogue.Ev p L g d
   | (.inr ⟨.mma, .inl _⟩, _) => Mma.PreEv
@@ -63,7 +63,7 @@ def TEv (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Event → Pro
   | (.inr ⟨.stub _, _⟩, _) => fun _ => True
 
 /-- **The role table of the thread machine.** -/
-def table (p : Params) (L : Launch) : Frame.RoleTable (thread p L) where
+@[expose] def table (p : Params) (L : Launch) : Frame.RoleTable (thread p L) where
   J := JR p L
   Ev := TEv p L
 
@@ -99,13 +99,13 @@ theorem Mma.pre_shape {s : Mma.Start} {t : TState} {ins : Instr} {e : Event} {o 
         exact .inr (.inr (.inr ⟨_, rfl⟩))
   cases s with
   | set =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_1907)
+    obtain rfl := Option.some.inj (hc.symm.trans SiteCode.code_1907)
     exact key _ (.inr ⟨_, _, rfl⟩) hf
   | alloc =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_1909)
+    obtain rfl := Option.some.inj (hc.symm.trans SiteCode.code_1909)
     exact key _ (.inl allocT) hf
   | wr =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_1909)
+    obtain rfl := Option.some.inj (hc.symm.trans SiteCode.code_1909)
     exact key _ (.inl allocT) hf
   | enter => exact absurd hi.2 (by simp [Mma.Start.exit])
 

@@ -18,7 +18,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Places
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' barrier schedule
 
@@ -51,7 +51,7 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The softmax values of the tile the first pass picked after its scan ended at round `R` with
 ballot `bal`: the scan state and the used-K length. -/
-def refVS (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : V :=
+@[expose] def refVS (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : V :=
   let c := Epilogue.chosenD p (g / L.block) R bal
   { sc := { c with c0 := Epilogue.qv p (chosen c), c1 := Epilogue.qv p (addi (chosen c) 1) },
     ukw := ukv p (chosen c) }
@@ -79,7 +79,7 @@ theorem nBP_ref {d : D} {ns nv R : Nat} {bal : BitVec 64}
 open Classical in
 /-- **The CTA's tile for the softmax warps**: none when the first pass picked no tile, else its
 biased and plain round counts. -/
-def tileS (p : Params) (L : Launch) (g : Nat) : Option (Nat × Nat) :=
+@[expose] def tileS (p : Params) (L : Launch) (g : Nat) : Option (Nat × Nat) :=
   if h : ∃ R bal, Picked p L g R bal then
     some ((nB p L g (refVS p L g h.choose h.choose_spec.choose)).toNat,
       (nP p L g (refVS p L g h.choose h.choose_spec.choose)).toNat)
@@ -178,7 +178,7 @@ theorem soft_ord {d : D} {c : Softmax.Cnt → Nat} {rb rp : Nat} (hQ : RefQ p L 
 /-! ### The rounds at the second pass -/
 
 /-- The second pass's sites and the end after it. -/
-def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Site.late : Site → Bool
+@[expose] def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Site.late : Site → Bool
   | .word k | .down k | .up k _ | .total k => k.late
   | .vote l | .pre l | .tiles l | .wend l | .barEnd l | .exit l => l
   | _ => false
@@ -210,7 +210,7 @@ theorem late_nosb {d : D} {e : Event} (hw : g % L.block / 32 < 8) (hev : Softmax
 
 /-- **The softmax warps' barrier counts at the second pass**: the picked tile's rounds (after an
 undefined-behaviour event, nothing). -/
-def SLate (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Prop
+@[expose] def SLate (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Prop
   | (.inr ⟨.softmax, d⟩, n) => n .ub = 0 → d.site.late = true →
       ∃ R bal, Picked p L g R bal ∧
         n (.soft .sb) = 1 + (nB p L g (refVS p L g R bal)).toNat ∧
@@ -325,7 +325,7 @@ theorem soft_late (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X
 
 /-- **The softmax warps' barrier schedule**: the operands of the `k`-th barrier event of a lane
 of the CTA's tile `T` (its biased and plain round counts). -/
-def softB (L : Launch) (g : Nat) (T : Option (Nat × Nat)) (k : Nat) :
+@[expose] def softB (L : Launch) (g : Nat) (T : Option (Nat × Nat)) (k : Nat) :
     Nat × Option Nat × BarMode :=
   if k = 0 then (0, none, .sync) else if k = 1 then (2, some 416, .sync) else
   match T with

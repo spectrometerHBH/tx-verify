@@ -24,7 +24,7 @@ import Kernels.TmlFa4Fwd.Proof.Top.JRStub
 import Kernels.TmlFa4Fwd.Proof.Top.JRMma
 import Kernels.TmlFa4Fwd.Proof.Top.JRLoader
 
-@[expose] public section
+public section
 
 /-! # Every mbarrier a role names is one of the startup's objects
 
@@ -50,9 +50,10 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- One of the startup's objects of lane `g`'s CTA. -/
-def IsObj (L : Launch) (g : Nat) (l : Loc) : Prop := ∃ o, ObjOff o ∧ l = obj L g o
+@[expose] def IsObj (L : Launch) (g : Nat) (l : Loc) : Prop := ∃ o, ObjOff o ∧ l = obj L g o
 
 /-- One of the objects of lane `g`'s CTA at an offset of `P`. -/
+@[expose]
 def IsObjIn (L : Launch) (g : Nat) (l : Loc) (P : Nat → Prop) : Prop := ∃ o, P o ∧ l = obj L g o
 
 /-- The offsets the softmax warps name: their stage's barriers at 80 to 120, the request barrier

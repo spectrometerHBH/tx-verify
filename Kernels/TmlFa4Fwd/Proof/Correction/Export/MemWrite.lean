@@ -7,20 +7,12 @@ import Kernels.TmlFa4Fwd.Proof.Correction.SafeSt
 public import Lemmas.Flow.Arith32Interval
 public import Lemmas.Flow.Arith32LineWord
 public import Lemmas.Flow.StoreAt
-import Kernels.TmlFa4Fwd.Flow.Code.Part132
-import Kernels.TmlFa4Fwd.Flow.Code.Part133
-import Kernels.TmlFa4Fwd.Flow.Code.Part134
-import Kernels.TmlFa4Fwd.Flow.Code.Part135
-import Kernels.TmlFa4Fwd.Flow.Code.Part136
-import Kernels.TmlFa4Fwd.Flow.Code.Part137
-import Kernels.TmlFa4Fwd.Flow.Code.Part138
-import Kernels.TmlFa4Fwd.Flow.Code.Part139
-import Kernels.TmlFa4Fwd.Flow.Code.Part140
-import Kernels.TmlFa4Fwd.Flow.Code.Part141
+import Kernels.TmlFa4Fwd.Proof.Cert.Code16
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Control.Machine
 
-@[expose] public section
+public section
 
 /-! # Where the correction warps' final shared stores write
 
@@ -80,7 +72,7 @@ theorem stg0_val (hp : Pre p L m) : (stg0 L g).toNat = L.sharedBase + 128 * rowN
   omega
 
 /-- The line of a row in a staging buffer. -/
-def lineAt (L : Launch) (g : Nat) (st : Fin 2) : Nat :=
+@[expose] def lineAt (L : Launch) (g : Nat) (st : Fin 2) : Nat :=
   L.sharedBase + 3072 + 65536 * st.val + 128 * rowN L g
 
 /-- **The swizzled staging address of each stage** is column 0 of the row's line. -/
@@ -154,7 +146,7 @@ theorem col_d4 (hp : Pre p L m) {st : Fin 2} {k : Nat} {x : BitVec 64}
 
 /-- **What a final store writes**: 4 bytes of the line of its lane's row, in one of the four
 16384-byte quarters of its stage's staging buffer. -/
-def FstAt (L : Launch) (g : Nat) (st : Fin 2) (acc : Acc) : Prop :=
+@[expose] def FstAt (L : Launch) (g : Nat) (st : Fin 2) (acc : Acc) : Prop :=
   acc.size = 4 ∧ ∃ q < 4, ∃ w, w + 4 ≤ 128 ∧
     acc.loc = ⟨.shared, g / L.block,
       L.sharedBase + 3072 + 65536 * st.val + 16384 * q + 128 * rowN L g + w⟩
@@ -180,7 +172,7 @@ theorem fstAt_of_col (hp : Pre p L m) {st : Fin 2} {k s : Nat} {x : BitVec 64} {
   omega
 
 /-- The base word of a final store: column `2 (j mod 4) + hh`. -/
-def colW (L : Launch) (g : Nat) (st : Fin 2) (k : Fin 8) : BitVec 64 :=
+@[expose] def colW (L : Launch) (g : Nat) (st : Fin 2) (k : Fin 8) : BitVec 64 :=
   let a := fStage st (xor32 (andi (shru (stg1 L g) 3) 112) (stg1 L g))
     (xor32 (andi (shru (addi (stg0 L g) 68608) 3) 112) (addi (stg0 L g) 68608))
   let d1 := sel (scmpi .eq .b (andi (tidW L g) 1) 0) (i32 16) (i32 (-16))

@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Use
 import Lemmas.Protocol.ReachJoint
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The Q stages' hand-offs
 
@@ -96,7 +96,7 @@ theorem qNotify (g : Nat) (s : Fin 2) :
     exact (ld_tma_empty_par hp hX hFw hw (q_tmaOff s) he).2
 
 /-- **Q stage `s` as a ring of kinds.** -/
-def qRing (hB : TmaBytes X) (g : Nat) (hg : g < L.threads) (s : Fin 2) :
+@[expose] def qRing (hB : TmaBytes X) (g : Nat) (hg : g < L.threads) (s : Fin 2) :
     KRing L kernel X 1 1 3 :=
   have hs := s.isLt
   have o := tmaFull hp hX hFw hB g (q_tmaOff s)

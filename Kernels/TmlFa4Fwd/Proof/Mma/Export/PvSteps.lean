@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Fits
 import Lemmas.Flow.NthEv
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The order of the PV MMAs of a stage
 
@@ -47,7 +47,7 @@ theorem pv_eq {k st u st' u' : Nat} {j j' : Fin 8} (h : Tm.Pv L X g k st u j)
   exact ⟨rfl, by omega, Fin.ext (by omega)⟩
 
 /-- The elections before a PV MMA of tile `u` of stage `st`, in a tile of `R` rounds. -/
-def pvElections (R st u : Nat) : Nat :=
+@[expose] def pvElections (R st u : Nat) : Nat :=
   5 + 8 * u + (if u < R then (if st = 0 then 1 else 4) else (if st = 0 then 3 else 4))
 
 private theorem electAll_lin (q r : Nat) : electAll q r = electAll q 0 + 8 * r := by

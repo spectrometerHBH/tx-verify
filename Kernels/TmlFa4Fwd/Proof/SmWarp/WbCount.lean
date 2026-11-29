@@ -14,7 +14,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 
 import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Places
 
-@[expose] public section
+public section
 
 /-! # A softmax lane's warp barriers
 
@@ -34,17 +34,17 @@ set_option linter.unusedTactic false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat} {e : Event}
 
 /-- A warp barrier. -/
-def isWb (e : Event) : Bool := match e.kind with | .warpBar .. => true | _ => false
+@[expose] def isWb (e : Event) : Bool := match e.kind with | .warpBar .. => true | _ => false
 
 /-- A round's sites from its P-full arrival to its warp barrier. -/
-def midWb : Softmax.Site → Nat
+@[expose] def midWb : Softmax.Site → Nat
   | .pst _ q => if q.val = 3 then 1 else 0
   | .pwst _ c => if c.val = 1 then 1 else 0
   | .pws _ => 1
   | _ => 0
 
 /-- How a move from `s` changes `midWb`. -/
-def wbOk (s s' : Softmax.Site) : Bool :=
+@[expose] def wbOk (s s' : Softmax.Site) : Bool :=
   match s with
   | .parr _ => midWb s' == 1
   | .pws _ => midWb s' == 0
@@ -81,7 +81,7 @@ theorem soft_wb_site {d : Softmax.D} (hev : Softmax.Ev p L g d e) {mask inst : N
   all_goals simp_all [Softmax.rdOrUb, Softmax.tcLdOrUb]
 
 /-- **The relation at a thread state.** -/
-def WbInv (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Nat → Prop
+@[expose] def WbInv (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Nat → Prop
   | (.inl _, nn), n => n = 0 ∧ nn (.soft (.arrive 96)) = 0
   | (.inr ⟨.softmax, d⟩, nn), n =>
       nn .ub = 0 → n + midWb d.site = nn (.soft (.arrive 96))

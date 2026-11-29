@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Loader.Machine
 public import Kernels.TmlFa4Fwd.Proof.Loader.Shape
 
-@[expose] public section
+public section
 
 /-! # The loader warps' row-address words keep a 16-byte pattern
 
@@ -23,10 +23,10 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {g w : Nat}
 
 /-- **The row-address words of a state are multiples of 16.** -/
-def AOk (v : V) : Prop := v.l0.toNat % 16 = 0 ∧ v.x0.toNat % 16 = 0
+@[expose] def AOk (v : V) : Prop := v.l0.toNat % 16 = 0 ∧ v.x0.toNat % 16 = 0
 
 /-- A successor that keeps both row-address words. -/
-def KeepA (d d' : D) : Prop := d'.v.l0 = d.v.l0 ∧ d'.v.x0 = d.v.x0
+@[expose] def KeepA (d d' : D) : Prop := d'.v.l0 = d.v.l0 ∧ d'.v.x0 = d.v.x0
 
 theorem aok_of {d d' : D} (h : AOk d.v) (hk : KeepA d d') : AOk d'.v := by
   unfold AOk; rw [hk.1, hk.2]; exact h

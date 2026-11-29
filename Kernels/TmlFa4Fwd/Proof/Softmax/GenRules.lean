@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Assumptions.Transparency
 import Std.Tactic.BVDecide.Normalize.Bool
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' readings for generated runs
 
@@ -162,17 +162,17 @@ theorem rule_mov {d a : Nat} (_pc : Nat) :
 /-! ### The probability packs -/
 
 /-- The kernel's reading of a probability operand: its real value when finite. -/
-def finV (v : Value) : Option (Exec ℝ) :=
+@[expose] def finV (v : Value) : Option (Exec ℝ) :=
   bindRead (readEReal .f32 v) fun x => if x = ⊤ ∨ x = ⊥ then none else some (pure x.toReal)
 
 /-- What `cvt.rn.bf16x2.f32` at a probability-pack site writes: the two finite reals as `bf16`
 payloads, a read fault, or the Core conversion. -/
-def packE : List Value → Exec Value
+@[expose] def packE : List Value → Exec Value
   | [va, vb] => (bindRead (finV va) fun x => bindRead (finV vb) fun y =>
       some (pure (.pair (.float .bf16 y) (.float .bf16 x)))).getD (coreCvtBf va vb)
   | _ => .error .typeMismatch
 
-def cvtOp (d : Nat) (s : List Nat) : Op := .cvt (cvtBfInstr d (s.getD 0 0) (s.getD 1 0))
+@[expose] def cvtOp (d : Nat) (s : List Nat) : Op := .cvt (cvtBfInstr d (s.getD 0 0) (s.getD 1 0))
 
 theorem rule_cvt {d a b : Nat} (pc : Nat)
     (hp : Assumptions.probPackSites.contains pc = true)
@@ -214,16 +214,16 @@ theorem rule_cvt {d a b : Nat} (pc : Nat)
 /-! ### The bias widenings -/
 
 /-- The kernel's reading of a bias half: its real value when finite. -/
-def finBf (v : Value) : Option (Exec ℝ) :=
+@[expose] def finBf (v : Value) : Option (Exec ℝ) :=
   bindRead (readEReal .bf16 v) fun x => if x = ⊤ ∨ x = ⊥ then none else some (pure x.toReal)
 
 /-- What `cvt.f32.bf16` at a bias-widening site writes: a finite payload as itself in `f32`, a
 read fault, or the Core conversion. -/
-def widenE : List Value → Exec Value
+@[expose] def widenE : List Value → Exec Value
   | [h] => (bindRead (finBf h) fun x => some (pure (.float .f32 x))).getD (coreWidenBf h)
   | _ => .error .typeMismatch
 
-def widenOp (d : Nat) (s : List Nat) : Op := .cvt (widenBfC d (.reg (s.getD 0 0)))
+@[expose] def widenOp (d : Nat) (s : List Nat) : Op := .cvt (widenBfC d (.reg (s.getD 0 0)))
 
 theorem rule_widen {d a : Nat} (pc : Nat)
     (hp : Assumptions.biasWidenSites.contains pc = true)

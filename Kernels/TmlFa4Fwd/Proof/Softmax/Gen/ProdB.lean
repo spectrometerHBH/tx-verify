@@ -4,10 +4,10 @@ module
 
 public import Lemmas.Flow.OutLit
 public import Tactics.KernelRfl
-public import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
 public import Kernels.TmlFa4Fwd.Proof.Softmax.GenRulesB
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -16,521 +16,521 @@ noncomputable section
 
 /-! ## `prodB`: pcs 5279–5534 -/
 
-def prodB_v5279 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5279 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 921])
-def prodB_v5280 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5280 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 920])
-def prodB_v5281 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5281 (V : Nat → Value) : Value :=
   joinValue (prodB_v5279 V) (prodB_v5280 V)
-def prodB_v5282 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5282 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5281 V) (V 7896) (V 7367))
-def prodB_v5283 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5283 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 919])
-def prodB_v5284 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5284 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 918])
-def prodB_v5285 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5285 (V : Nat → Value) : Value :=
   joinValue (prodB_v5283 V) (prodB_v5284 V)
-def prodB_v5286 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5286 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5285 V) (V 7896) (V 7368))
-def prodB_v5287 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5287 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 917])
-def prodB_v5288 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5288 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 916])
-def prodB_v5289 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5289 (V : Nat → Value) : Value :=
   joinValue (prodB_v5287 V) (prodB_v5288 V)
-def prodB_v5290 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5290 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5289 V) (V 7896) (V 7369))
-def prodB_v5291 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5291 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 915])
-def prodB_v5292 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5292 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 914])
-def prodB_v5293 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5293 (V : Nat → Value) : Value :=
   joinValue (prodB_v5291 V) (prodB_v5292 V)
-def prodB_v5294 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5294 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5293 V) (V 7896) (V 7370))
-def prodB_v5295 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5295 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 929])
-def prodB_v5296 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5296 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 928])
-def prodB_v5297 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5297 (V : Nat → Value) : Value :=
   joinValue (prodB_v5295 V) (prodB_v5296 V)
-def prodB_v5298 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5298 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5297 V) (V 7896) (V 7371))
-def prodB_v5299 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5299 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 927])
-def prodB_v5300 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5300 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 926])
-def prodB_v5301 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5301 (V : Nat → Value) : Value :=
   joinValue (prodB_v5299 V) (prodB_v5300 V)
-def prodB_v5302 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5302 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5301 V) (V 7896) (V 7372))
-def prodB_v5303 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5303 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 925])
-def prodB_v5304 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5304 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 924])
-def prodB_v5305 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5305 (V : Nat → Value) : Value :=
   joinValue (prodB_v5303 V) (prodB_v5304 V)
-def prodB_v5306 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5306 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5305 V) (V 7896) (V 7373))
-def prodB_v5307 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5307 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 923])
-def prodB_v5308 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5308 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 922])
-def prodB_v5309 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5309 (V : Nat → Value) : Value :=
   joinValue (prodB_v5307 V) (prodB_v5308 V)
-def prodB_v5310 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5310 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5309 V) (V 7896) (V 7374))
-def prodB_v5311 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5311 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 937])
-def prodB_v5312 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5312 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 936])
-def prodB_v5313 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5313 (V : Nat → Value) : Value :=
   joinValue (prodB_v5311 V) (prodB_v5312 V)
-def prodB_v5314 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5314 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5313 V) (V 7896) (V 7375))
-def prodB_v5315 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5315 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 935])
-def prodB_v5316 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5316 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 934])
-def prodB_v5317 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5317 (V : Nat → Value) : Value :=
   joinValue (prodB_v5315 V) (prodB_v5316 V)
-def prodB_v5318 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5318 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5317 V) (V 7896) (V 7376))
-def prodB_v5319 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5319 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 933])
-def prodB_v5320 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5320 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 932])
-def prodB_v5321 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5321 (V : Nat → Value) : Value :=
   joinValue (prodB_v5319 V) (prodB_v5320 V)
-def prodB_v5322 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5322 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5321 V) (V 7896) (V 7377))
-def prodB_v5323 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5323 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 931])
-def prodB_v5324 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5324 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 930])
-def prodB_v5325 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5325 (V : Nat → Value) : Value :=
   joinValue (prodB_v5323 V) (prodB_v5324 V)
-def prodB_v5326 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5326 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5325 V) (V 7896) (V 7378))
-def prodB_v5327 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5327 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 945])
-def prodB_v5328 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5328 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 944])
-def prodB_v5329 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5329 (V : Nat → Value) : Value :=
   joinValue (prodB_v5327 V) (prodB_v5328 V)
-def prodB_v5330 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5330 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5329 V) (V 7896) (V 7379))
-def prodB_v5331 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5331 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 943])
-def prodB_v5332 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5332 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 942])
-def prodB_v5333 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5333 (V : Nat → Value) : Value :=
   joinValue (prodB_v5331 V) (prodB_v5332 V)
-def prodB_v5334 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5334 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5333 V) (V 7896) (V 7380))
-def prodB_v5335 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5335 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 941])
-def prodB_v5336 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5336 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 940])
-def prodB_v5337 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5337 (V : Nat → Value) : Value :=
   joinValue (prodB_v5335 V) (prodB_v5336 V)
-def prodB_v5338 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5338 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5337 V) (V 7896) (V 7381))
-def prodB_v5339 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5339 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 939])
-def prodB_v5340 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5340 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 938])
-def prodB_v5341 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5341 (V : Nat → Value) : Value :=
   joinValue (prodB_v5339 V) (prodB_v5340 V)
-def prodB_v5342 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5342 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5341 V) (V 7896) (V 7382))
-def prodB_v5343 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5343 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 953])
-def prodB_v5344 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5344 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 952])
-def prodB_v5345 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5345 (V : Nat → Value) : Value :=
   joinValue (prodB_v5343 V) (prodB_v5344 V)
-def prodB_v5346 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5346 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5345 V) (V 7896) (V 7383))
-def prodB_v5347 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5347 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 951])
-def prodB_v5348 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5348 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 950])
-def prodB_v5349 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5349 (V : Nat → Value) : Value :=
   joinValue (prodB_v5347 V) (prodB_v5348 V)
-def prodB_v5350 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5350 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5349 V) (V 7896) (V 7384))
-def prodB_v5351 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5351 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 949])
-def prodB_v5352 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5352 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 948])
-def prodB_v5353 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5353 (V : Nat → Value) : Value :=
   joinValue (prodB_v5351 V) (prodB_v5352 V)
-def prodB_v5354 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5354 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5353 V) (V 7896) (V 7385))
-def prodB_v5355 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5355 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 947])
-def prodB_v5356 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5356 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 946])
-def prodB_v5357 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5357 (V : Nat → Value) : Value :=
   joinValue (prodB_v5355 V) (prodB_v5356 V)
-def prodB_v5358 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5358 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5357 V) (V 7896) (V 7386))
-def prodB_v5359 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5359 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 961])
-def prodB_v5360 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5360 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 960])
-def prodB_v5361 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5361 (V : Nat → Value) : Value :=
   joinValue (prodB_v5359 V) (prodB_v5360 V)
-def prodB_v5362 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5362 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5361 V) (V 7896) (V 7387))
-def prodB_v5363 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5363 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 959])
-def prodB_v5364 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5364 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 958])
-def prodB_v5365 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5365 (V : Nat → Value) : Value :=
   joinValue (prodB_v5363 V) (prodB_v5364 V)
-def prodB_v5366 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5366 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5365 V) (V 7896) (V 7388))
-def prodB_v5367 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5367 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 957])
-def prodB_v5368 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5368 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 956])
-def prodB_v5369 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5369 (V : Nat → Value) : Value :=
   joinValue (prodB_v5367 V) (prodB_v5368 V)
-def prodB_v5370 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5370 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5369 V) (V 7896) (V 7389))
-def prodB_v5371 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5371 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 955])
-def prodB_v5372 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5372 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 954])
-def prodB_v5373 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5373 (V : Nat → Value) : Value :=
   joinValue (prodB_v5371 V) (prodB_v5372 V)
-def prodB_v5374 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5374 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5373 V) (V 7896) (V 7390))
-def prodB_v5375 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5375 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 969])
-def prodB_v5376 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5376 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 968])
-def prodB_v5377 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5377 (V : Nat → Value) : Value :=
   joinValue (prodB_v5375 V) (prodB_v5376 V)
-def prodB_v5378 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5378 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5377 V) (V 7896) (V 7391))
-def prodB_v5379 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5379 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 967])
-def prodB_v5380 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5380 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 966])
-def prodB_v5381 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5381 (V : Nat → Value) : Value :=
   joinValue (prodB_v5379 V) (prodB_v5380 V)
-def prodB_v5382 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5382 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5381 V) (V 7896) (V 7392))
-def prodB_v5383 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5383 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 965])
-def prodB_v5384 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5384 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 964])
-def prodB_v5385 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5385 (V : Nat → Value) : Value :=
   joinValue (prodB_v5383 V) (prodB_v5384 V)
-def prodB_v5386 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5386 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5385 V) (V 7896) (V 7393))
-def prodB_v5387 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5387 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 963])
-def prodB_v5388 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5388 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 962])
-def prodB_v5389 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5389 (V : Nat → Value) : Value :=
   joinValue (prodB_v5387 V) (prodB_v5388 V)
-def prodB_v5390 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5390 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5389 V) (V 7896) (V 7394))
-def prodB_v5391 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5391 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 977])
-def prodB_v5392 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5392 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 976])
-def prodB_v5393 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5393 (V : Nat → Value) : Value :=
   joinValue (prodB_v5391 V) (prodB_v5392 V)
-def prodB_v5394 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5394 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5393 V) (V 7896) (V 7395))
-def prodB_v5395 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5395 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 975])
-def prodB_v5396 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5396 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 974])
-def prodB_v5397 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5397 (V : Nat → Value) : Value :=
   joinValue (prodB_v5395 V) (prodB_v5396 V)
-def prodB_v5398 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5398 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5397 V) (V 7896) (V 7396))
-def prodB_v5399 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5399 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 973])
-def prodB_v5400 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5400 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 972])
-def prodB_v5401 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5401 (V : Nat → Value) : Value :=
   joinValue (prodB_v5399 V) (prodB_v5400 V)
-def prodB_v5402 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5402 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5401 V) (V 7896) (V 7397))
-def prodB_v5403 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5403 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 971])
-def prodB_v5404 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5404 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 970])
-def prodB_v5405 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5405 (V : Nat → Value) : Value :=
   joinValue (prodB_v5403 V) (prodB_v5404 V)
-def prodB_v5406 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5406 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5405 V) (V 7896) (V 7398))
-def prodB_v5407 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5407 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 985])
-def prodB_v5408 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5408 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 984])
-def prodB_v5409 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5409 (V : Nat → Value) : Value :=
   joinValue (prodB_v5407 V) (prodB_v5408 V)
-def prodB_v5410 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5410 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5409 V) (V 7896) (V 7399))
-def prodB_v5411 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5411 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 983])
-def prodB_v5412 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5412 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 982])
-def prodB_v5413 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5413 (V : Nat → Value) : Value :=
   joinValue (prodB_v5411 V) (prodB_v5412 V)
-def prodB_v5414 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5414 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5413 V) (V 7896) (V 7400))
-def prodB_v5415 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5415 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 981])
-def prodB_v5416 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5416 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 980])
-def prodB_v5417 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5417 (V : Nat → Value) : Value :=
   joinValue (prodB_v5415 V) (prodB_v5416 V)
-def prodB_v5418 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5418 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5417 V) (V 7896) (V 7401))
-def prodB_v5419 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5419 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 979])
-def prodB_v5420 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5420 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 978])
-def prodB_v5421 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5421 (V : Nat → Value) : Value :=
   joinValue (prodB_v5419 V) (prodB_v5420 V)
-def prodB_v5422 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5422 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5421 V) (V 7896) (V 7402))
-def prodB_v5423 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5423 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 993])
-def prodB_v5424 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5424 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 992])
-def prodB_v5425 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5425 (V : Nat → Value) : Value :=
   joinValue (prodB_v5423 V) (prodB_v5424 V)
-def prodB_v5426 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5426 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5425 V) (V 7896) (V 7403))
-def prodB_v5427 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5427 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 991])
-def prodB_v5428 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5428 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 990])
-def prodB_v5429 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5429 (V : Nat → Value) : Value :=
   joinValue (prodB_v5427 V) (prodB_v5428 V)
-def prodB_v5430 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5430 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5429 V) (V 7896) (V 7404))
-def prodB_v5431 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5431 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 989])
-def prodB_v5432 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5432 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 988])
-def prodB_v5433 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5433 (V : Nat → Value) : Value :=
   joinValue (prodB_v5431 V) (prodB_v5432 V)
-def prodB_v5434 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5434 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5433 V) (V 7896) (V 7405))
-def prodB_v5435 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5435 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 987])
-def prodB_v5436 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5436 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 986])
-def prodB_v5437 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5437 (V : Nat → Value) : Value :=
   joinValue (prodB_v5435 V) (prodB_v5436 V)
-def prodB_v5438 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5438 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5437 V) (V 7896) (V 7406))
-def prodB_v5439 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5439 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1001])
-def prodB_v5440 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5440 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1000])
-def prodB_v5441 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5441 (V : Nat → Value) : Value :=
   joinValue (prodB_v5439 V) (prodB_v5440 V)
-def prodB_v5442 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5442 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5441 V) (V 7896) (V 7407))
-def prodB_v5443 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5443 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 999])
-def prodB_v5444 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5444 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 998])
-def prodB_v5445 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5445 (V : Nat → Value) : Value :=
   joinValue (prodB_v5443 V) (prodB_v5444 V)
-def prodB_v5446 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5446 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5445 V) (V 7896) (V 7408))
-def prodB_v5447 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5447 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 997])
-def prodB_v5448 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5448 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 996])
-def prodB_v5449 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5449 (V : Nat → Value) : Value :=
   joinValue (prodB_v5447 V) (prodB_v5448 V)
-def prodB_v5450 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5450 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5449 V) (V 7896) (V 7409))
-def prodB_v5451 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5451 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 995])
-def prodB_v5452 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5452 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 994])
-def prodB_v5453 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5453 (V : Nat → Value) : Value :=
   joinValue (prodB_v5451 V) (prodB_v5452 V)
-def prodB_v5454 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5454 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5453 V) (V 7896) (V 7410))
-def prodB_v5455 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5455 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1009])
-def prodB_v5456 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5456 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1008])
-def prodB_v5457 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5457 (V : Nat → Value) : Value :=
   joinValue (prodB_v5455 V) (prodB_v5456 V)
-def prodB_v5458 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5458 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5457 V) (V 7896) (V 7411))
-def prodB_v5459 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5459 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1007])
-def prodB_v5460 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5460 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1006])
-def prodB_v5461 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5461 (V : Nat → Value) : Value :=
   joinValue (prodB_v5459 V) (prodB_v5460 V)
-def prodB_v5462 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5462 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5461 V) (V 7896) (V 7412))
-def prodB_v5463 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5463 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1005])
-def prodB_v5464 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5464 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1004])
-def prodB_v5465 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5465 (V : Nat → Value) : Value :=
   joinValue (prodB_v5463 V) (prodB_v5464 V)
-def prodB_v5466 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5466 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5465 V) (V 7896) (V 7413))
-def prodB_v5467 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5467 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1003])
-def prodB_v5468 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5468 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1002])
-def prodB_v5469 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5469 (V : Nat → Value) : Value :=
   joinValue (prodB_v5467 V) (prodB_v5468 V)
-def prodB_v5470 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5470 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5469 V) (V 7896) (V 7414))
-def prodB_v5471 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5471 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1017])
-def prodB_v5472 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5472 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1016])
-def prodB_v5473 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5473 (V : Nat → Value) : Value :=
   joinValue (prodB_v5471 V) (prodB_v5472 V)
-def prodB_v5474 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5474 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5473 V) (V 7896) (V 7415))
-def prodB_v5475 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5475 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1015])
-def prodB_v5476 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5476 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1014])
-def prodB_v5477 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5477 (V : Nat → Value) : Value :=
   joinValue (prodB_v5475 V) (prodB_v5476 V)
-def prodB_v5478 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5478 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5477 V) (V 7896) (V 7416))
-def prodB_v5479 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5479 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1013])
-def prodB_v5480 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5480 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1012])
-def prodB_v5481 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5481 (V : Nat → Value) : Value :=
   joinValue (prodB_v5479 V) (prodB_v5480 V)
-def prodB_v5482 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5482 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5481 V) (V 7896) (V 7417))
-def prodB_v5483 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5483 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1011])
-def prodB_v5484 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5484 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1010])
-def prodB_v5485 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5485 (V : Nat → Value) : Value :=
   joinValue (prodB_v5483 V) (prodB_v5484 V)
-def prodB_v5486 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5486 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5485 V) (V 7896) (V 7418))
-def prodB_v5487 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5487 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1025])
-def prodB_v5488 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5488 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1024])
-def prodB_v5489 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5489 (V : Nat → Value) : Value :=
   joinValue (prodB_v5487 V) (prodB_v5488 V)
-def prodB_v5490 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5490 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5489 V) (V 7896) (V 7419))
-def prodB_v5491 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5491 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1023])
-def prodB_v5492 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5492 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1022])
-def prodB_v5493 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5493 (V : Nat → Value) : Value :=
   joinValue (prodB_v5491 V) (prodB_v5492 V)
-def prodB_v5494 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5494 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5493 V) (V 7896) (V 7420))
-def prodB_v5495 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5495 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1021])
-def prodB_v5496 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5496 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1020])
-def prodB_v5497 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5497 (V : Nat → Value) : Value :=
   joinValue (prodB_v5495 V) (prodB_v5496 V)
-def prodB_v5498 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5498 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5497 V) (V 7896) (V 7421))
-def prodB_v5499 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5499 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1019])
-def prodB_v5500 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5500 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1018])
-def prodB_v5501 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5501 (V : Nat → Value) : Value :=
   joinValue (prodB_v5499 V) (prodB_v5500 V)
-def prodB_v5502 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5502 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5501 V) (V 7896) (V 7422))
-def prodB_v5503 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5503 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1033])
-def prodB_v5504 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5504 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1032])
-def prodB_v5505 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5505 (V : Nat → Value) : Value :=
   joinValue (prodB_v5503 V) (prodB_v5504 V)
-def prodB_v5506 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5506 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5505 V) (V 7896) (V 7423))
-def prodB_v5507 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5507 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1031])
-def prodB_v5508 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5508 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1030])
-def prodB_v5509 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5509 (V : Nat → Value) : Value :=
   joinValue (prodB_v5507 V) (prodB_v5508 V)
-def prodB_v5510 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5510 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5509 V) (V 7896) (V 7424))
-def prodB_v5511 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5511 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1029])
-def prodB_v5512 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5512 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1028])
-def prodB_v5513 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5513 (V : Nat → Value) : Value :=
   joinValue (prodB_v5511 V) (prodB_v5512 V)
-def prodB_v5514 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5514 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5513 V) (V 7896) (V 7425))
-def prodB_v5515 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5515 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1027])
-def prodB_v5516 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5516 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1026])
-def prodB_v5517 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5517 (V : Nat → Value) : Value :=
   joinValue (prodB_v5515 V) (prodB_v5516 V)
-def prodB_v5518 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5518 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5517 V) (V 7896) (V 7426))
-def prodB_v5519 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5519 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1041])
-def prodB_v5520 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5520 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1040])
-def prodB_v5521 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5521 (V : Nat → Value) : Value :=
   joinValue (prodB_v5519 V) (prodB_v5520 V)
-def prodB_v5522 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5522 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5521 V) (V 7896) (V 7427))
-def prodB_v5523 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5523 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1039])
-def prodB_v5524 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5524 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1038])
-def prodB_v5525 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5525 (V : Nat → Value) : Value :=
   joinValue (prodB_v5523 V) (prodB_v5524 V)
-def prodB_v5526 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5526 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5525 V) (V 7896) (V 7428))
-def prodB_v5527 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5527 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1037])
-def prodB_v5528 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5528 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1036])
-def prodB_v5529 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5529 (V : Nat → Value) : Value :=
   joinValue (prodB_v5527 V) (prodB_v5528 V)
-def prodB_v5530 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5530 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5529 V) (V 7896) (V 7429))
-def prodB_v5531 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5531 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1035])
-def prodB_v5532 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5532 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE [V 1034])
-def prodB_v5533 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5533 (V : Nat → Value) : Value :=
   joinValue (prodB_v5531 V) (prodB_v5532 V)
-def prodB_v5534 (V : Nat → Value) : Value :=
+@[expose] def prodB_v5534 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (prodB_v5533 V) (V 7896) (V 7430))
 
 /-- The facts at pc 5279. -/
-def prodB_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def prodB_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (914, V 914),
   (915, V 915),
   (916, V 916),
@@ -727,7 +727,7 @@ def prodB_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5311. -/
-def prodB_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def prodB_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (930, V 930),
   (931, V 931),
   (932, V 932),
@@ -908,7 +908,7 @@ def prodB_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5343. -/
-def prodB_facts2 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def prodB_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (946, V 946),
   (947, V 947),
   (948, V 948),
@@ -1073,7 +1073,7 @@ def prodB_facts2 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5375. -/
-def prodB_facts3 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def prodB_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (962, V 962),
   (963, V 963),
   (964, V 964),
@@ -1222,7 +1222,7 @@ def prodB_facts3 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5407. -/
-def prodB_facts4 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def prodB_facts4 (V : Nat → Value) : List (Nat × Value) := [
   (978, V 978),
   (979, V 979),
   (980, V 980),
@@ -1355,7 +1355,7 @@ def prodB_facts4 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5439. -/
-def prodB_facts5 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def prodB_facts5 (V : Nat → Value) : List (Nat × Value) := [
   (994, V 994),
   (995, V 995),
   (996, V 996),
@@ -1472,7 +1472,7 @@ def prodB_facts5 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5471. -/
-def prodB_facts6 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def prodB_facts6 (V : Nat → Value) : List (Nat × Value) := [
   (1010, V 1010),
   (1011, V 1011),
   (1012, V 1012),
@@ -1573,7 +1573,7 @@ def prodB_facts6 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5503. -/
-def prodB_facts7 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def prodB_facts7 (V : Nat → Value) : List (Nat × Value) := [
   (1026, V 1026),
   (1027, V 1027),
   (1028, V 1028),
@@ -1658,7 +1658,7 @@ def prodB_facts7 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5535. -/
-def prodB_facts8 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def prodB_facts8 (V : Nat → Value) : List (Nat × Value) := [
   (7896, V 7896),
   (8317, prodB_v5282 V),
   (8319, prodB_v5286 V),
@@ -1726,7 +1726,7 @@ def prodB_facts8 (V : Nat → Value) : List (Nat × Value) := [
   (8443, prodB_v5534 V)
 ]
 
-def prodB_items0 : List XItem := [
+@[expose] def prodB_items0 : List XItem := [
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenOp 4239 [921]) 4239
       [921] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE,
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenOp 4240 [920]) 4240
@@ -1881,7 +1881,7 @@ theorem prodB_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def prodB_items1 : List XItem := [
+@[expose] def prodB_items1 : List XItem := [
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenOp 4255 [937]) 4255
       [937] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE,
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenOp 4256 [936]) 4256
@@ -2036,7 +2036,7 @@ theorem prodB_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def prodB_items2 : List XItem := [
+@[expose] def prodB_items2 : List XItem := [
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenOp 4271 [953]) 4271
       [953] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE,
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenOp 4272 [952]) 4272
@@ -2191,7 +2191,7 @@ theorem prodB_piece2 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def prodB_items3 : List XItem := [
+@[expose] def prodB_items3 : List XItem := [
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenOp 4287 [969]) 4287
       [969] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE,
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenOp 4288 [968]) 4288
@@ -2346,7 +2346,7 @@ theorem prodB_piece3 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def prodB_items4 : List XItem := [
+@[expose] def prodB_items4 : List XItem := [
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenOp 4303 [985]) 4303
       [985] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE,
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenOp 4304 [984]) 4304
@@ -2501,7 +2501,7 @@ theorem prodB_piece4 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def prodB_items5 : List XItem := [
+@[expose] def prodB_items5 : List XItem := [
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenOp 4319 [1001]) 4319
       [1001] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE,
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenOp 4320 [1000]) 4320
@@ -2656,7 +2656,7 @@ theorem prodB_piece5 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def prodB_items6 : List XItem := [
+@[expose] def prodB_items6 : List XItem := [
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenOp 4335 [1017]) 4335
       [1017] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE,
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenOp 4336 [1016]) 4336
@@ -2811,7 +2811,7 @@ theorem prodB_piece6 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def prodB_items7 : List XItem := [
+@[expose] def prodB_items7 : List XItem := [
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenOp 4351 [1033]) 4351
       [1033] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenE,
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.widenOp 4352 [1032]) 4352
@@ -2967,7 +2967,7 @@ theorem prodB_piece7 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `prodB`: each piece's outcomes are no fault. -/
-def prodB_cond (V : Nat → Value) : Prop :=
+@[expose] def prodB_cond (V : Nat → Value) : Prop :=
   (((((((xCond (lookupD (prodB_facts0 V)) prodB_items0) ∧
                 (xCond (lookupD (prodB_facts1 V)) prodB_items1)) ∧
               (xCond (lookupD (prodB_facts2 V)) prodB_items2)) ∧

@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Data
 public import Kernels.TmlFa4Fwd.Proof.Softmax.GenRules
 public import Lemmas.Flow.RegionFrame
 
-@[expose] public section
+public section
 
 /-! # Control steps of the data machine from the control machine
 
@@ -24,7 +24,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {g : Nat}
 
 /-- The data registers a state names. -/
-noncomputable def dataAt (d : D) : List Nat := (liveD (livePc d)).filter fun r => !ctl r
+@[expose] noncomputable def dataAt (d : D) : List Nat := (liveD (livePc d)).filter fun r => !ctl r
 
 theorem mem_liveD_live {pc r : Nat} (h : r ∈ liveD pc) :
     r ∈ PTX.Kernels.TmlFa4Fwd.Flow.live pc := by

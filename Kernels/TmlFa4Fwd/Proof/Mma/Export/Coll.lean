@@ -16,7 +16,7 @@ import Lemmas.Flow.PollMeet
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The lanes of the MMA warp meet through their elections
 
@@ -39,7 +39,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- An `elect.sync` with the immediate mask `-1`. -/
-def electFullOp : Op → Bool
+@[expose] def electFullOp : Op → Bool
   | .warp ⟨.elect, _, _, _, some (.imm (-1))⟩ => true
   | .warp ⟨.elect, _, _, _, _⟩ => false
   | _ => true

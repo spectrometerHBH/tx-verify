@@ -20,7 +20,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Proof.Common.DataSound
 import Kernels.TmlFa4Fwd.Proof.Common.SharedSites
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's Tensor Memory resource events in the time table
 
@@ -36,7 +36,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- The end's sites. -/
-def Site.isEnd : Site → Option Bool
+@[expose] def Site.isEnd : Site → Option Bool
   | .relinq l | .bar2 l | .dealloc l | .exit l => some l
   | _ => none
 
@@ -53,7 +53,7 @@ private theorem site_lt (s : Site) (h : s.pipe = true) : s.ord < 86 := by
   case mw b l => revert b l; decide
 
 /-- Whether a thread state of the MMA warp is at a resource event. -/
-def tcAt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Bool :=
+@[expose] def tcAt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Bool :=
   match σ with
   | (.inr ⟨.mma, .inl .alloc⟩, _) => true
   | (.inr ⟨.mma, .inr ⟨_, d⟩⟩, _) => isRD d.site
@@ -240,7 +240,7 @@ theorem mma_end_picked {d : D} {n : Cls → Nat} {l : Bool}
 
 /-- The time of a Tensor Memory resource event: the allocation request, the hand-back, the
 deallocation, at the end `l`. -/
-def tcT (p : Params) (l : Bool) (c : Nat) : Nat :=
+@[expose] def tcT (p : Params) (l : Bool) (c : Nat) : Nat :=
   if c = 0 then scanBase + 1 else if c = 1 then endT p l 0 else endT p l 6
 
 /-- **A state with at most `c` resource events** is no later than resource event `c`, and earlier

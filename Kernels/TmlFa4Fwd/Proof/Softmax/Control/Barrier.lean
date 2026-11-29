@@ -6,8 +6,18 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Data
 import Lemmas.Flow.Havoc
 import Lemmas.Flow.ProjectU
 import Kernels.TmlFa4Fwd.Proof.Softmax.Base
-import Kernels.TmlFa4Fwd.Flow.Code
-import Kernels.TmlFa4Fwd.Gen.StepSoftmax
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
+import Kernels.TmlFa4Fwd.Proof.Ref.StepSoftmax
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsFirstCtl
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBiasPCtl
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsPlainCtl
@@ -20,8 +30,6 @@ import Lemmas.Flow.AdvanceU
 
 public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Control
-
-set_option maxHeartbeats 900000
 set_option maxRecDepth 100000
 
 section Projection
@@ -176,6 +184,19 @@ private theorem bf_keys {v : Nat → Value} {rs : List Nat} :
   simp only [factsFrom, List.map_map, Function.comp_def]
   exact List.map_id _
 
+private theorem barrFirstSpan_mid (v : V) :
+    SegU kernel Assumptions.all L g 3593
+      (factsFrom (ctlLive 3593) (vProd1 p L g v.scheduler)) 3850
+      (factsFrom (ctlLive 3850) (valueOfD p L g ⟨.narr .first, v.scheduler, 0, []⟩)) := by
+  seg_ctl rules_frame, hooks_ok
+
+private theorem barrFirstSpan_tail (v : V) :
+    SegU kernel Assumptions.all L g 3872
+      (factsFrom (ctlLive 3872) (vMc p L g v.scheduler))
+      (Site.pc (.narr .first)) (Softmax.facts p L g ⟨.narr .first, v.scheduler, 0, []⟩) := by
+  dsimp only [Softmax.facts]
+  seg_ctl rules_frame, hooks_ok
+
 private theorem barrFirstSpan {m} (hp : Pre p L m) (v : V) :
     SegU kernel Assumptions.all L g 3591
       (factsFrom (ctlLive 3591) (valueOf p L g ⟨.barr false,v.scheduler,0,[]⟩))
@@ -187,12 +208,9 @@ private theorem barrFirstSpan {m} (hp : Pre p L m) (v : V) :
     rw [valueOfD_ctl _ (List.mem_filter.mp hr).2]
   obtain ⟨_,ld⟩ := ldp1 (g := g) hp v.scheduler
   rw [eqC] at ld
-  refine (SegU.of_seg ld).comp ?_
   obtain ⟨_,mc⟩ := mcnt1 (g := g) hp v.scheduler
-  refine SegU.comp ?_ ((SegU.of_seg mc).comp ?_)
-  · seg_ctl rules_frame, hooks_ok
-  · dsimp only [Softmax.facts]
-    seg_ctl rules_frame, hooks_ok
+  exact (SegU.of_seg ld).comp
+    ((barrFirstSpan_mid v).comp ((SegU.of_seg mc).comp (barrFirstSpan_tail v)))
 
 theorem stepAt_barrFirstU {m} (hp : Pre p L m) (v : V) :
     (code p L g).StepAtU ⟨.barr false,v,0,[]⟩ := by
@@ -217,19 +235,28 @@ private theorem bb_keys {v : Nat → Value} {rs : List Nat} :
   simp only [factsFrom, List.map_map, Function.comp_def]
   exact List.map_id _
 
+private theorem barrBiasSpan_1 (v : V) :
+    SegU kernel Assumptions.all L g 5279
+      (factsFrom (ctlLive 5279) (valueOf p L g ⟨.barr true,v.scheduler,0,[]⟩)) 5675
+      (factsFrom (ctlLive 5675) (valueOf p L g ⟨.barr true,v.scheduler,0,[]⟩)) := by
+  seg_ctl rules_frame, hooks_ok
+
+private theorem barrBiasSpan_2 {m} (hp : Pre p L m) (v : V) :
+    SegU kernel Assumptions.all L g 5675
+      (factsFrom (ctlLive 5675) (valueOf p L g ⟨.barr true,v.scheduler,0,[]⟩))
+      (Site.pc (.stat false)) (Softmax.facts p L g ⟨.stat false,v.scheduler,0,[]⟩) := by
+  have hparams := params hp
+  suffices h : ∃ n, Seg kernel Assumptions.all L g n 5675
+      (factsFrom (ctlLive 5675) (valueOf p L g ⟨.barr true,v.scheduler,0,[]⟩)) 5682
+      (Softmax.facts p L g ⟨.stat false,v.scheduler,0,[]⟩) from
+    h.elim fun _ hs => SegU.of_seg hs
+  seg_sym using (soft_seg)
+
 private theorem barrBiasSpan {m} (hp : Pre p L m) (v : V) :
     SegU kernel Assumptions.all L g 5279
       (factsFrom (ctlLive 5279) (valueOf p L g ⟨.barr true,v.scheduler,0,[]⟩))
-      (Site.pc (.stat false)) (Softmax.facts p L g ⟨.stat false,v.scheduler,0,[]⟩) := by
-  have hparams := params hp
-  refine SegU.comp (b := 5675)
-    (G := factsFrom (ctlLive 5675) (valueOf p L g ⟨.barr true,v.scheduler,0,[]⟩)) ?_ ?_
-  · seg_ctl rules_frame, hooks_ok
-  · suffices h : ∃ n, Seg kernel Assumptions.all L g n 5675
-        (factsFrom (ctlLive 5675) (valueOf p L g ⟨.barr true,v.scheduler,0,[]⟩)) 5682
-        (Softmax.facts p L g ⟨.stat false,v.scheduler,0,[]⟩) from
-      h.elim fun _ hs => SegU.of_seg hs
-    seg_sym using (soft_seg)
+      (Site.pc (.stat false)) (Softmax.facts p L g ⟨.stat false,v.scheduler,0,[]⟩) :=
+  (barrBiasSpan_1 v).comp (barrBiasSpan_2 hp v)
 
 theorem stepAt_barrBiasU {m} (hp : Pre p L m) (v : V) :
     (code p L g).StepAtU ⟨.barr true,v,0,[]⟩ := by

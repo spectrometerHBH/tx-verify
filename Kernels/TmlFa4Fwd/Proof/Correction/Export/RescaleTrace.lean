@@ -17,7 +17,7 @@ import Kernels.TmlFa4Fwd.Proof.CorrWarp.Open
 import Lemmas.Flow.GlueStep
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The data of a correction lane's rescale rounds
 
@@ -35,7 +35,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- **The loaded bytes are a scale word** of factor `x`: a number, or the pattern of one. -/
-def ReadsAs (bs : List (Option Byte)) (x : ℝ) : Prop :=
+@[expose] def ReadsAs (bs : List (Option Byte)) (x : ℝ) : Prop :=
   ∃ s : Sc, rebuild 3 bs = .ok s.val ∧ s.real = x
 
 theorem ReadsAs.unique {bs : List (Option Byte)} {x y : ℝ} (h : ReadsAs bs x) (h' : ReadsAs bs y) :
@@ -46,17 +46,17 @@ theorem ReadsAs.unique {bs : List (Option Byte)} {x y : ℝ} (h : ReadsAs bs x) 
   cases s <;> cases s' <;> simp_all [Sc.val, Sc.real]
 
 /-- **The scale reads of a lane before a position** returned scale words. -/
-def ScaleTo (X : Execution) (g K : Nat) : Prop :=
+@[expose] def ScaleTo (X : Execution) (g K : Nat) : Prop :=
   ∀ i < K, ∀ (st : Fin 2) a bs, X.get (g, i) = some ⟨(Site.rscale st).pc, .rd a bs⟩ →
     ∃ x, ReadsAs bs x
 
 /-- The sites from stage `st`'s rescale ballot to its last store. -/
-def Site.inResc (st : Fin 2) : Site → Bool
+@[expose] def Site.inResc (st : Fin 2) : Site → Bool
   | .rvote s | .rld s _ | .rldw s _ | .rst s _ => s == st
   | _ => false
 
 /-- The sites from the final stage on. -/
-def Site.final : Site → Bool
+@[expose] def Site.final : Site → Bool
   | .farr0 | .fbar _ | .fsum _ | .fmax _ | .farr _ | .fw _ _ | .fld _ _ | .fwl _ _ | .fst _ _ _
   | .fence _ | .fdone _ _ | .lse _ => true
   | .word k | .down k | .up k _ | .total k => k.late

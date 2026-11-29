@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Common.Frame
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's elections, by its TMA polls
 
@@ -22,7 +22,7 @@ noncomputable section
 set_option maxRecDepth 100000
 
 /-- The elections still to come in the group a site is in. -/
-def elRem : Site → Nat
+@[expose] def elRem : Site → Nat
   | .te _ e => 3 - e.val
   | .ta _ => 2
   | .tc _ c => 1 - c.val
@@ -31,7 +31,7 @@ def elRem : Site → Nat
   | _ => 0
 
 /-- The edge check. -/
-def totChk (b : Bool) (s s' : Site) : Bool :=
+@[expose] def totChk (b : Bool) (s s' : Site) : Bool :=
   if b then !s.isEl else
     (s' != s || !s.isEl) && elRem s' + (if s.isEl then 1 else 0) ==
       elRem s + 3 * ([16, 24, 336, 344].countP fun o => tag s s' == .acq o)
@@ -39,7 +39,7 @@ def totChk (b : Bool) (s s' : Site) : Bool :=
 theorem tot_edges : Edges totChk := by unfold Edges AllSites; decide +kernel
 
 /-- An election of a role, past the startup. -/
-def roleEl (e : Event) : Bool := isElectEv e && decide (173 < e.pc)
+@[expose] def roleEl (e : Event) : Bool := isElectEv e && decide (173 < e.pc)
 
 /-- The elections of its role before a state of a loader lane. -/
 abbrev els (X : Execution) (g k : Nat) : Nat := ((X.tr g).take k).countP roleEl
@@ -48,7 +48,7 @@ theorem el_pc : AllSites fun s => (!s.isEl || decide (173 < s.pc)) = true := by
   unfold AllSites; decide +kernel
 
 /-- The successful polls of the Q and Bias empty barriers. -/
-def tmaPolls (L : Launch) (g : Nat) (n : Cnt → Nat) : Nat :=
+@[expose] def tmaPolls (L : Launch) (g : Nat) (n : Cnt → Nat) : Nat :=
   n (.acquire (bl L g 16)) + n (.acquire (bl L g 24)) + n (.acquire (bl L g 336)) +
     n (.acquire (bl L g 344))
 

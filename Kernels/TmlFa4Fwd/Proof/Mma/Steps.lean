@@ -2,7 +2,12 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Mma.Machine
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
+import Kernels.TmlFa4Fwd.Proof.Cert.Code4
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Mma.StepsCommit
 import Kernels.TmlFa4Fwd.Proof.Mma.StepsEnd
 import Kernels.TmlFa4Fwd.Proof.Mma.StepsPv01
@@ -19,7 +24,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.StepsSetup
 import Kernels.TmlFa4Fwd.Proof.Mma.StepsShfl
 import Kernels.TmlFa4Fwd.Proof.Mma.StepsTiles
 import Kernels.TmlFa4Fwd.Proof.Mma.StepsWait
-import Kernels.TmlFa4Fwd.Gen.StepMma
+import Kernels.TmlFa4Fwd.Proof.Ref.StepMma
 
 public section
 

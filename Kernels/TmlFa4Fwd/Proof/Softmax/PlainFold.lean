@@ -3,7 +3,7 @@ module
 
 public import Mathlib.Basic.Real.Basic
 
-@[expose] public section
+public section
 
 /-! # A plain round's maximum: the code's fold
 
@@ -19,7 +19,7 @@ namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax
 noncomputable section
 
 /-- The fold from the finite maximum `mr`. -/
-def foldPT (mr : ℝ) (x : Nat → ℝ) : ℝ :=
+@[expose] def foldPT (mr : ℝ) (x : Nat → ℝ) : ℝ :=
   let a5318 := max (max mr (x 0)) (x 1)
   let a5321 := max (x 2) (x 3)
   let a5324 := max (x 4) (x 5)
@@ -89,7 +89,7 @@ def foldPT (mr : ℝ) (x : Nat → ℝ) : ℝ :=
   a5509
 
 /-- The fold from `-∞`. -/
-def foldPF (x : Nat → ℝ) : ℝ :=
+@[expose] def foldPF (x : Nat → ℝ) : ℝ :=
   let a5318 := max (x 0) (x 1)
   let a5321 := max (x 2) (x 3)
   let a5324 := max (x 4) (x 5)
@@ -160,7 +160,7 @@ def foldPF (x : Nat → ℝ) : ℝ :=
 /-- A plain round's row sum as the code adds it (pcs 7466 to 7598): two lanes, the first from
 `x0` (the rescaled sum before the round), the second from 0, each with four accumulators over
 the 128 weights `w` in the reduction's order, then the two lanes. -/
-def rowSumT (x0 : ℝ) (w : Nat → ℝ) : ℝ :=
+@[expose] def rowSumT (x0 : ℝ) (w : Nat → ℝ) : ℝ :=
   x0 + (w 0) + (w 8) + (w 16) + (w 24) + (w 32) + (w 40) + (w 48) + (w 56) + (w 64) + (w 72) +
     (w 80) + (w 88) + (w 96) + (w 104) + (w 112) + (w 120) + (w 2 + (w 10) + (w 18) + (w 26) +
     (w 34) + (w 42) + (w 50) + (w 58) + (w 66) + (w 74) + (w 82) + (w 90) + (w 98) + (w 106) +

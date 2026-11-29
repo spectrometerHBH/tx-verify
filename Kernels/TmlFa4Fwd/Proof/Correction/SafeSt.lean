@@ -3,16 +3,8 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Machine
 public import Lemmas.Flow.Arith32WordAlign
-import Kernels.TmlFa4Fwd.Flow.Code.Part132
-import Kernels.TmlFa4Fwd.Flow.Code.Part133
-import Kernels.TmlFa4Fwd.Flow.Code.Part134
-import Kernels.TmlFa4Fwd.Flow.Code.Part135
-import Kernels.TmlFa4Fwd.Flow.Code.Part136
-import Kernels.TmlFa4Fwd.Flow.Code.Part137
-import Kernels.TmlFa4Fwd.Flow.Code.Part138
-import Kernels.TmlFa4Fwd.Flow.Code.Part139
-import Kernels.TmlFa4Fwd.Flow.Code.Part140
-import Kernels.TmlFa4Fwd.Flow.Code.Part141
+import Kernels.TmlFa4Fwd.Proof.Cert.Code16
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Lemmas.Flow.MemAl
 
 public section
@@ -70,24 +62,16 @@ theorem al_stg0 (hp : Pre p L m) : Al 4 (stg0 L g) := by
 theorem al_fStage {st : Fin 2} {a b : BitVec 64} (ha : Al 4 a) (hb : Al 4 b) :
     Al 4 (fStage st a b) := by
   fin_cases st <;> assumption
-
-set_option maxHeartbeats 16000000 in
-/-- **No final shared store of the correction warps is undefined behaviour.** -/
-theorem fst_safe (hp : Pre p L m) {d : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} (h : (code p L g).AtD d t)
-    (hc : kernel.code[(code p L g).pc d]? = some ins)
-    (hf : Fires ((code p L g).pc d) (eventTmpl Assumptions.all L g t ins.op) e o)
-    (hs : ∃ st j hh, d.site = .fst st j hh) (f : Fault) : e.kind ≠ .ub f := by
-  have hreg : ∀ r ∈ Flow.live (livePc d), t.regs r = some (valueOf p L g d r) :=
+set_option hygiene false in
+local macro "fst_safe_4" : tactic => `(tactic| (
+  have hreg : ∀ r ∈ Flow.live (livePc _),
+      t.regs r = some (valueOf p L g _ r) :=
     fun r hr => holds_mem h.2.2.2.2 (mem_factsFrom hr)
-  have hsub : t.sub < 4 := by rw [h.2.1]; exact d.k.isLt
+  have hsub : t.sub < 4 := by rw [h.2.1]; exact k.isLt
   have h0 := al_stg0 (g := g) hp
-  replace hc : kernel.code[d.site.pc]? = some ins := hc
-  obtain ⟨site, v, k⟩ := d
   intro hk
   have hu := fires_ub hf hk
-  obtain ⟨st, j, hh, rfl⟩ := hs
-  fin_cases st <;> fin_cases j <;> fin_cases hh <;>
+  fin_cases j <;>
   · obtain rfl := Option.some.inj (hc.symm.trans (by code_lookup))
     refine stShared_ok (n := 16) rfl rfl rfl rfl rfl rfl (by decide) (by decide)
       (hreg _ (by lit_mem)) ?_ (by decide) ?_ f hu
@@ -96,7 +80,197 @@ theorem fst_safe (hp : Pre p L m) {d : D} {t : TState} {ins : Instr} {e : Event}
         exact ⟨_, hreg _ (by lit_mem), by simp [valueOf, values, fChunk, lookupLit, fv,
           Value.bytes, FloatFmt.bytes, DType.width]⟩
     show Al 4 _
-    repeat (first | (with_reducible apply al_fStage) | al_step)
+    repeat (first | (with_reducible apply al_fStage) | al_step)))
+
+private theorem fst_safe_00_0 (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (j : Fin 4)
+    (h : (code p L g).AtD ⟨.fst 0 ⟨j.val, by omega⟩ 0, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.fst 0 ⟨j.val, by omega⟩ 0)]? = some ins)
+    (hf : Fires (Site.pc (.fst 0 ⟨j.val, by omega⟩ 0))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by fst_safe_4
+
+private theorem fst_safe_00_1 (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (j : Fin 4)
+    (h : (code p L g).AtD ⟨.fst 0 ⟨j.val + 4, by omega⟩ 0, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.fst 0 ⟨j.val + 4, by omega⟩ 0)]? = some ins)
+    (hf : Fires (Site.pc (.fst 0 ⟨j.val + 4, by omega⟩ 0))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by fst_safe_4
+
+private theorem fst_safe_00_2 (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (j : Fin 4)
+    (h : (code p L g).AtD ⟨.fst 0 ⟨j.val + 8, by omega⟩ 0, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.fst 0 ⟨j.val + 8, by omega⟩ 0)]? = some ins)
+    (hf : Fires (Site.pc (.fst 0 ⟨j.val + 8, by omega⟩ 0))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by fst_safe_4
+
+private theorem fst_safe_00_3 (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (j : Fin 4)
+    (h : (code p L g).AtD ⟨.fst 0 ⟨j.val + 12, by omega⟩ 0, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.fst 0 ⟨j.val + 12, by omega⟩ 0)]? = some ins)
+    (hf : Fires (Site.pc (.fst 0 ⟨j.val + 12, by omega⟩ 0))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by fst_safe_4
+
+private theorem fst_safe_01_0 (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (j : Fin 4)
+    (h : (code p L g).AtD ⟨.fst 0 ⟨j.val, by omega⟩ 1, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.fst 0 ⟨j.val, by omega⟩ 1)]? = some ins)
+    (hf : Fires (Site.pc (.fst 0 ⟨j.val, by omega⟩ 1))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by fst_safe_4
+
+private theorem fst_safe_01_1 (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (j : Fin 4)
+    (h : (code p L g).AtD ⟨.fst 0 ⟨j.val + 4, by omega⟩ 1, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.fst 0 ⟨j.val + 4, by omega⟩ 1)]? = some ins)
+    (hf : Fires (Site.pc (.fst 0 ⟨j.val + 4, by omega⟩ 1))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by fst_safe_4
+
+private theorem fst_safe_01_2 (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (j : Fin 4)
+    (h : (code p L g).AtD ⟨.fst 0 ⟨j.val + 8, by omega⟩ 1, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.fst 0 ⟨j.val + 8, by omega⟩ 1)]? = some ins)
+    (hf : Fires (Site.pc (.fst 0 ⟨j.val + 8, by omega⟩ 1))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by fst_safe_4
+
+private theorem fst_safe_01_3 (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (j : Fin 4)
+    (h : (code p L g).AtD ⟨.fst 0 ⟨j.val + 12, by omega⟩ 1, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.fst 0 ⟨j.val + 12, by omega⟩ 1)]? = some ins)
+    (hf : Fires (Site.pc (.fst 0 ⟨j.val + 12, by omega⟩ 1))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by fst_safe_4
+
+private theorem fst_safe_10_0 (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (j : Fin 4)
+    (h : (code p L g).AtD ⟨.fst 1 ⟨j.val, by omega⟩ 0, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.fst 1 ⟨j.val, by omega⟩ 0)]? = some ins)
+    (hf : Fires (Site.pc (.fst 1 ⟨j.val, by omega⟩ 0))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by fst_safe_4
+
+private theorem fst_safe_10_1 (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (j : Fin 4)
+    (h : (code p L g).AtD ⟨.fst 1 ⟨j.val + 4, by omega⟩ 0, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.fst 1 ⟨j.val + 4, by omega⟩ 0)]? = some ins)
+    (hf : Fires (Site.pc (.fst 1 ⟨j.val + 4, by omega⟩ 0))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by fst_safe_4
+
+private theorem fst_safe_10_2 (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (j : Fin 4)
+    (h : (code p L g).AtD ⟨.fst 1 ⟨j.val + 8, by omega⟩ 0, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.fst 1 ⟨j.val + 8, by omega⟩ 0)]? = some ins)
+    (hf : Fires (Site.pc (.fst 1 ⟨j.val + 8, by omega⟩ 0))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by fst_safe_4
+
+private theorem fst_safe_10_3 (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (j : Fin 4)
+    (h : (code p L g).AtD ⟨.fst 1 ⟨j.val + 12, by omega⟩ 0, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.fst 1 ⟨j.val + 12, by omega⟩ 0)]? = some ins)
+    (hf : Fires (Site.pc (.fst 1 ⟨j.val + 12, by omega⟩ 0))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by fst_safe_4
+
+private theorem fst_safe_11_0 (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (j : Fin 4)
+    (h : (code p L g).AtD ⟨.fst 1 ⟨j.val, by omega⟩ 1, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.fst 1 ⟨j.val, by omega⟩ 1)]? = some ins)
+    (hf : Fires (Site.pc (.fst 1 ⟨j.val, by omega⟩ 1))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by fst_safe_4
+
+private theorem fst_safe_11_1 (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (j : Fin 4)
+    (h : (code p L g).AtD ⟨.fst 1 ⟨j.val + 4, by omega⟩ 1, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.fst 1 ⟨j.val + 4, by omega⟩ 1)]? = some ins)
+    (hf : Fires (Site.pc (.fst 1 ⟨j.val + 4, by omega⟩ 1))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by fst_safe_4
+
+private theorem fst_safe_11_2 (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (j : Fin 4)
+    (h : (code p L g).AtD ⟨.fst 1 ⟨j.val + 8, by omega⟩ 1, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.fst 1 ⟨j.val + 8, by omega⟩ 1)]? = some ins)
+    (hf : Fires (Site.pc (.fst 1 ⟨j.val + 8, by omega⟩ 1))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by fst_safe_4
+
+private theorem fst_safe_11_3 (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (j : Fin 4)
+    (h : (code p L g).AtD ⟨.fst 1 ⟨j.val + 12, by omega⟩ 1, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.fst 1 ⟨j.val + 12, by omega⟩ 1)]? = some ins)
+    (hf : Fires (Site.pc (.fst 1 ⟨j.val + 12, by omega⟩ 1))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by fst_safe_4
+
+/-- **No final shared store of the correction warps is undefined behaviour.** -/
+theorem fst_safe (hp : Pre p L m) {d : D} {t : TState} {ins : Instr} {e : Event}
+    {o : Option TState} (h : (code p L g).AtD d t)
+    (hc : kernel.code[(code p L g).pc d]? = some ins)
+    (hf : Fires ((code p L g).pc d) (eventTmpl Assumptions.all L g t ins.op) e o)
+    (hs : ∃ st j hh, d.site = .fst st j hh) (f : Fault) : e.kind ≠ .ub f := by
+  obtain ⟨site, v, k⟩ := d
+  obtain ⟨st, ⟨j, hj⟩, hh, rfl⟩ := hs
+  fin_cases st <;> fin_cases hh
+  · by_cases h1 : j < 4
+    · exact fst_safe_00_0 hp ⟨j, h1⟩ h hc hf f
+    · by_cases h2 : j < 8
+      · have hjeq : (⟨j, hj⟩ : Fin 16) =
+            ⟨(⟨j - 4, by omega⟩ : Fin 4).val + 4, by omega⟩ := by ext; simp; omega
+        rw [hjeq] at h hc hf; exact fst_safe_00_1 hp ⟨j - 4, by omega⟩ h hc hf f
+      · by_cases h3 : j < 12
+        · have hjeq : (⟨j, hj⟩ : Fin 16) =
+              ⟨(⟨j - 8, by omega⟩ : Fin 4).val + 8, by omega⟩ := by ext; simp; omega
+          rw [hjeq] at h hc hf; exact fst_safe_00_2 hp ⟨j - 8, by omega⟩ h hc hf f
+        · have hjeq : (⟨j, hj⟩ : Fin 16) =
+              ⟨(⟨j - 12, by omega⟩ : Fin 4).val + 12, by omega⟩ := by ext; simp; omega
+          rw [hjeq] at h hc hf; exact fst_safe_00_3 hp ⟨j - 12, by omega⟩ h hc hf f
+  · by_cases h1 : j < 4
+    · exact fst_safe_01_0 hp ⟨j, h1⟩ h hc hf f
+    · by_cases h2 : j < 8
+      · have hjeq : (⟨j, hj⟩ : Fin 16) =
+            ⟨(⟨j - 4, by omega⟩ : Fin 4).val + 4, by omega⟩ := by ext; simp; omega
+        rw [hjeq] at h hc hf; exact fst_safe_01_1 hp ⟨j - 4, by omega⟩ h hc hf f
+      · by_cases h3 : j < 12
+        · have hjeq : (⟨j, hj⟩ : Fin 16) =
+              ⟨(⟨j - 8, by omega⟩ : Fin 4).val + 8, by omega⟩ := by ext; simp; omega
+          rw [hjeq] at h hc hf; exact fst_safe_01_2 hp ⟨j - 8, by omega⟩ h hc hf f
+        · have hjeq : (⟨j, hj⟩ : Fin 16) =
+              ⟨(⟨j - 12, by omega⟩ : Fin 4).val + 12, by omega⟩ := by ext; simp; omega
+          rw [hjeq] at h hc hf; exact fst_safe_01_3 hp ⟨j - 12, by omega⟩ h hc hf f
+  · by_cases h1 : j < 4
+    · exact fst_safe_10_0 hp ⟨j, h1⟩ h hc hf f
+    · by_cases h2 : j < 8
+      · have hjeq : (⟨j, hj⟩ : Fin 16) =
+            ⟨(⟨j - 4, by omega⟩ : Fin 4).val + 4, by omega⟩ := by ext; simp; omega
+        rw [hjeq] at h hc hf; exact fst_safe_10_1 hp ⟨j - 4, by omega⟩ h hc hf f
+      · by_cases h3 : j < 12
+        · have hjeq : (⟨j, hj⟩ : Fin 16) =
+              ⟨(⟨j - 8, by omega⟩ : Fin 4).val + 8, by omega⟩ := by ext; simp; omega
+          rw [hjeq] at h hc hf; exact fst_safe_10_2 hp ⟨j - 8, by omega⟩ h hc hf f
+        · have hjeq : (⟨j, hj⟩ : Fin 16) =
+              ⟨(⟨j - 12, by omega⟩ : Fin 4).val + 12, by omega⟩ := by ext; simp; omega
+          rw [hjeq] at h hc hf; exact fst_safe_10_3 hp ⟨j - 12, by omega⟩ h hc hf f
+  · by_cases h1 : j < 4
+    · exact fst_safe_11_0 hp ⟨j, h1⟩ h hc hf f
+    · by_cases h2 : j < 8
+      · have hjeq : (⟨j, hj⟩ : Fin 16) =
+            ⟨(⟨j - 4, by omega⟩ : Fin 4).val + 4, by omega⟩ := by ext; simp; omega
+        rw [hjeq] at h hc hf; exact fst_safe_11_1 hp ⟨j - 4, by omega⟩ h hc hf f
+      · by_cases h3 : j < 12
+        · have hjeq : (⟨j, hj⟩ : Fin 16) =
+              ⟨(⟨j - 8, by omega⟩ : Fin 4).val + 8, by omega⟩ := by ext; simp; omega
+          rw [hjeq] at h hc hf; exact fst_safe_11_2 hp ⟨j - 8, by omega⟩ h hc hf f
+        · have hjeq : (⟨j, hj⟩ : Fin 16) =
+              ⟨(⟨j - 12, by omega⟩ : Fin 4).val + 12, by omega⟩ := by ext; simp; omega
+          rw [hjeq] at h hc hf; exact fst_safe_11_3 hp ⟨j - 12, by omega⟩ h hc hf f
 
 /-- **The LSE store address is 4-aligned**: the LSE base plus two words shifted left by 2,
 modulo `2 ^ 64`. -/
@@ -106,8 +280,6 @@ theorem lseAddr_al (hp : Pre p L m) (v : V) : (lseAddr p L g v).toNat % 4 = 0 :=
   simp only [show ¬ (2 ≥ 64) by decide, ↓reduceIte, truncBits, BitVec.toNat_ofNat,
     BitVec.toNat_add, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq]
   omega
-
-set_option maxHeartbeats 4000000 in
 /-- **No LSE store of the correction warps is undefined behaviour.** -/
 theorem lse_safe (hp : Pre p L m) {d : D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (h : (code p L g).AtD d t) (hk0 : d.k = 0)

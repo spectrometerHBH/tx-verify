@@ -1,9 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.TmlFa4Fwd.Proof.Contracts
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Base
 
-@[expose] public section
+public section
 
 /-! # Persistent scheduler state and arithmetic shared across roles
 
@@ -17,7 +18,7 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- The tiles of 256 rows that a request of `dn - w` rows needs (rounded up). -/
-def tilesOf (dn w : BitVec 64) : BitVec 64 :=
+@[expose] def tilesOf (dn w : BitVec 64) : BitVec 64 :=
   let r := sub32 dn w
   let s := add32 r (shru (shrs r 31) 24)
   add32 (shrs s 8) (sel (scmpi .gt .s r (-1) && scmp .ne .b r (andi s (-256))) (i32 1) (i32 0))
@@ -44,48 +45,24 @@ abbrev addrS (base : Nat) (i : BitVec 64) : Value :=
 
 /-! ### Sites -/
 
-/-- The four scans of the scheduler: the first round and the loop rounds of each pass. -/
-inductive Scan where
-  | first | loop | second | loop2
-  deriving DecidableEq
-
 /-- The second pass. -/
-def Scan.late : Scan → Bool
+@[expose] def Scan.late : Scan → Bool
   | .second | .loop2 => true
   | _ => false
 
-inductive Site where
-  | start
-  | word (k : Scan)
-  | down (k : Scan)
-  | up (k : Scan) (j : Fin 5)
-  | total (k : Scan)
-  | vote (late : Bool)
-  | pre (late : Bool)
-  | tiles (late : Bool)
-  | q0 | q1
-  | ready (st : Fin 2)
-  | store (st : Fin 2) (b : Fin 4)
-  | commit (st : Fin 2)
-  | drain (st : Fin 2)
-  | free (st : Fin 2)
-  /-- The return, after the first pass (no tile) or the second. -/
-  | exit (late : Bool)
-  deriving DecidableEq
-
-def Scan.word : Scan → Nat
+@[expose] def Scan.word : Scan → Nat
   | .first => 2776 | .loop => 2835 | .second => 2989 | .loop2 => 3043
 
-def Scan.down : Scan → Nat
+@[expose] def Scan.down : Scan → Nat
   | .first => 2777 | .loop => 2837 | .second => 2990 | .loop2 => 3045
 
-def Scan.up : Scan → Nat
+@[expose] def Scan.up : Scan → Nat
   | .first => 2796 | .loop => 2858 | .second => 3009 | .loop2 => 3066
 
-def Scan.total : Scan → Nat
+@[expose] def Scan.total : Scan → Nat
   | .first => 2816 | .loop => 2873 | .second => 3024 | .loop2 => 3081
 
-def Site.pc : Site → Nat
+@[expose] def Site.pc : Site → Nat
   | .start => 2769
   | .word k => k.word
   | .down k => k.down
@@ -148,11 +125,11 @@ abbrev laneW (L : Launch) (g : Nat) : BitVec 64 := truncBits 32 (BitVec.ofNat 64
 abbrev paramW (n : Nat) : BitVec 64 := truncBits 32 (BitVec.ofNat 64 n)
 
 /-- The batch size as the scan of pass `late` reads it. -/
-def batchOf (p : Params) (late : Bool) : BitVec 64 :=
+@[expose] def batchOf (p : Params) (late : Bool) : BitVec 64 :=
   if late then paramW p.batch else BitVec.ofNat 64 p.batch
 
 /-- The condition of skipping a lane's tile count: past the batch, or lane 31. -/
-def skipFirst (p : Params) (L : Launch) (g : Nat) : Bool :=
+@[expose] def skipFirst (p : Params) (L : Launch) (g : Nat) : Bool :=
   !(scmpi .ne .b (laneW L g) 31 && scmp .lt .s (laneW L g) (BitVec.ofNat 64 p.batch))
 
 /-- The request a loop round's lane reads: the group's first request plus 31 plus the lane. -/
@@ -160,10 +137,11 @@ abbrev reqOf (L : Launch) (g : Nat) (grp : BitVec 64) : BitVec 64 :=
   add32 (addi grp 31) (laneW L g)
 
 /-- The condition of skipping a loop round's tile count. -/
-def skipLoop (p : Params) (L : Launch) (g : Nat) (late : Bool) (grp : BitVec 64) : Bool :=
+@[expose] def skipLoop (p : Params) (L : Launch) (g : Nat) (late : Bool) (grp : BitVec 64) : Bool :=
   scmpi .eq .b (laneW L g) 31 || scmp .ge .s (reqOf L g grp) (batchOf p late)
 
 /-- The tile count computed from the next lane's offset `x` in scan `k`. -/
+@[expose]
 def tlOf (p : Params) (L : Launch) (g : Nat) (k : Scan) (d : D) (x : BitVec 64) : BitVec 64 :=
   match k with
   | .first | .second => sel (skipFirst p L g) (i32 0) (tilesOf x d.w)
@@ -179,14 +157,14 @@ abbrev headsW (p : Params) : BitVec 64 := paramW p.heads
 
 /-- The lane predicates of a round's `up` steps (`> 15`, `> 7`, `> 3`, `> 1`, `= 0`) from
 register `r`. -/
-def lanePreds (L : Launch) (g r : Nat) : List (Nat × Value) :=
+@[expose] def lanePreds (L : Launch) (g r : Nat) : List (Nat × Value) :=
   [(r, .pred (scmpi .gt .u (laneW L g) 15)), (r + 1, .pred (scmpi .gt .u (laneW L g) 7)),
    (r + 2, .pred (scmpi .gt .u (laneW L g) 3)), (r + 3, .pred (scmpi .gt .u (laneW L g) 1)),
    (r + 4, .pred (scmpi .eq .b (laneW L g) 0))]
 
 /-- The partial sums of a round's `up` steps, in registers `r`, `r + k`, `r + 2k`, `r + 3k`, and
 the prefix sum in register `q`. -/
-def partials (L : Launch) (g : Nat) (d : D) (r k q : Nat) : List (Nat × Value) :=
+@[expose] def partials (L : Launch) (g : Nat) (d : D) (r k q : Nat) : List (Nat × Value) :=
   let s1 := ps1 (laneW L g) d.tl d.u1
   let s2 := psk (laneW L g) s1 d.u2 1
   let s3 := psk (laneW L g) s2 d.u4 3
@@ -196,7 +174,7 @@ def partials (L : Launch) (g : Nat) (d : D) (r k q : Nat) : List (Nat × Value) 
 
 /-- The registers of a loop round of pass `late` (from register `r` on: the CTA's index plus
 one, the lane's request, the tiles before the group, the group's capped end). -/
-def loopRegs (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) (r a m x : Nat) :
+@[expose] def loopRegs (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) (r a m x : Nat) :
     List (Nat × Value) :=
   [(r, .bits 32 (addi (ctaW L g) 1)), (r + 2, .bits 32 (reqOf L g d.grp)), (a, .bits 32 d.acc),
    (m, .bits 32 (min32 (addi d.grp 31) (batchOf p late))), (x, addrS p.cuQBase (reqOf L g d.grp))]
@@ -216,17 +194,18 @@ structure Coords where
 abbrev chosen (d : D) : BitVec 64 := add32 (popc d.bal) d.gx
 
 /-- The loop scan of pass `late`. -/
-def loopOf (late : Bool) : Scan := if late then .loop2 else .loop
+@[expose] def loopOf (late : Bool) : Scan := if late then .loop2 else .loop
 
 /-- The end of the scan of pass `late`, with the last group's capped first request `gx` and the
 tiles `cur` through it: past the batch, the warp returns; else it votes. -/
-def scanExit (p : Params) (late : Bool) (d : D) (gx cur : BitVec 64) : D :=
+@[expose] def scanExit (p : Params) (late : Bool) (d : D) (gx cur : BitVec 64) : D :=
   if scmp .ge .s gx (batchOf p late) then { d with site := .exit late }
   else { d with site := .vote late, gx := gx, cur := cur }
 
 /-- The loop head of pass `late` with group start `grp` and tiles `acc` before it: past the
 batch the scan ends (with the CTA index plus one as its tiles, so the back edge is not taken),
 else the lane reads its request's offset if the request exists. -/
+@[expose]
 def loopHead (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) (grp acc : BitVec 64) :
     D :=
   if scmp .ge .s (addi grp 31) (batchOf p late) then
@@ -236,6 +215,7 @@ def loopHead (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) (grp acc 
   else { d with site := .word (loopOf late), grp := grp, acc := acc }
 
 /-- After lane 31's prefix sum `x` of a round of scan `k`. -/
+@[expose]
 def afterTotal (p : Params) (L : Launch) (g : Nat) (k : Scan) (d : D) (x : BitVec 64) : D :=
   let d := { d with tot := x }
   match k with

@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Sched
 
-@[expose] public section
+public section
 
 /-! # The output warp as a site machine
 
@@ -33,7 +33,7 @@ noncomputable section
 /-! ### Register values -/
 
 /-- The registers of the launch: the startup values the warp keeps throughout. -/
-def valuesStart (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
+@[expose] def valuesStart (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
   [(1062, b32 13), (1072, .bits 32 (ctaW L g)), (1178, b32 (L.sharedBase + 68608)),
    (2390, b32 (L.sharedBase + 208)), (2535, b32 L.sharedBase), (6497, b32 (L.sharedBase + 224)),
    (7228, b32 p.batch), (7290, .ptr 64 false (.param (param 10)) 0),
@@ -41,7 +41,7 @@ def valuesStart (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
    (268, .pred (skipFirst p L g)), (7138, .bits 32 (headsW p))]
 
 /-- The registers of a scan round, in the registers of `k`. -/
-def valuesScan (p : Params) (L : Launch) (g : Nat) (d : D) : Scan → List (Nat × Value)
+@[expose] def valuesScan (p : Params) (L : Launch) (g : Nat) (d : D) : Scan → List (Nat × Value)
   | .first =>
     [(7863, addrU p.cuQBase (laneW L g)), (7217, .bits 32 d.w), (7220, .bits 32 d.tl)] ++
       partials L g d 2317 3 7221
@@ -57,7 +57,7 @@ def valuesScan (p : Params) (L : Launch) (g : Nat) (d : D) : Scan → List (Nat 
     [(319, .pred (scmpi .eq .b (laneW L g) 31)), (7231, .bits 32 d.w), (7232, .bits 32 d.tl),
      (7147, .bits 32 (paramW p.batch))] ++ lanePreds L g 325 ++ partials L g d 2431 3 7233
 
-def coords (p : Params) (L : Launch) (g : Nat) (d : D) : Coords :=
+@[expose] def coords (p : Params) (L : Launch) (g : Nat) (d : D) : Coords :=
   let heads := headsW p
   let k := paramW 800
   let r1207 := sub32 d.cur (mul32 d.tot heads)
@@ -77,7 +77,7 @@ def coords (p : Params) (L : Launch) (g : Nat) (d : D) : Coords :=
    sub32 (add32 r2375 r2376) (mul32 r2384 r2379), r2357, r2368, r2375, r2379⟩
 
 /-- The registers of the choice of a request, in the first pass. -/
-def valuesSelect (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
+@[expose] def valuesSelect (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   let r1207 := sub32 d.cur (mul32 d.tot (headsW p))
   [(293, .pred (scmp .le .s (mad32 (prefixD L g d) (headsW p) r1207) (ctaW L g))),
    (1207, .bits 32 r1207), (7223, .bits 32 d.gx), (7220, .bits 32 d.tl),
@@ -86,7 +86,7 @@ def valuesSelect (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Valu
    (7146, .bits 32 (paramW p.batch)), (7155, .bits 32 (paramW 800))]
 
 /-- The registers of the output writeback. -/
-def valuesWrite (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
+@[expose] def valuesWrite (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   let c := coords p L g d
   let row := sub32 (add32 c.row d.c0) d.c1
   [(307, .pred (scmp .gt .s (laneW L g) (paramW p.batch))), (7147, .bits 32 (paramW p.batch)),
@@ -98,14 +98,14 @@ def valuesWrite (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value
    (2400, .bits 32 (i32 1))]
 
 /-- The registers of the second pass's ballot. -/
-def valuesSelect2 (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
+@[expose] def valuesSelect2 (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   [(332, .pred (scmp .le .s (mad32 (prefixD L g d) (headsW p)
       (sub32 d.cur (mul32 d.tot (headsW p)))) (ctaW L g))),
    (7232, .bits 32 d.tl), (7233, .bits 32 (prefixD L g d)), (1214, .bits 32 (popc d.bal)),
    (2447, .bits 32 (addi (popc d.bal) (-1)))]
 
 /-- The registers at state `d`. -/
-def values (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
+@[expose] def values (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   match d.site with
   | .word k | .down k | .up k _ | .total k => valuesScan p L g d k
   | .vote false | .pre false | .tiles false => valuesSelect p L g d
@@ -115,6 +115,7 @@ def values (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
 
 /-- The value of register `r` at state `d`; `ent` gives the startup registers the warp never
 reads. -/
+@[expose]
 def valueOf (p : Params) (L : Launch) (g : Nat) (ent : Nat → Value) (d : D) (r : Nat) : Value :=
   ((values p L g d).lookup r).getD (((valuesStart p L g).lookup r).getD (ent r))
 
@@ -125,14 +126,14 @@ abbrev facts (p : Params) (L : Launch) (g : Nat) (ent : Nat → Value) (d : D) :
 /-! ### Transitions -/
 
 /-- Follow a 32-bit word. -/
-def word32 (v : Value) (f : BitVec 64 → D) : Option (Option D) :=
+@[expose] def word32 (v : Value) (f : BitVec 64 → D) : Option (Option D) :=
   match v with
   | .bits 32 x => some (some (f x))
   | _ => some none
 
 /-- After the chosen request's tile count `x`: the coordinates, then the writeback if the
 request exists. A division without a rule faults the thread. -/
-def afterTiles (p : Params) (L : Launch) (g : Nat) (d : D) (x : BitVec 64) : Option D :=
+@[expose] def afterTiles (p : Params) (L : Launch) (g : Nat) (d : D) (x : BitVec 64) : Option D :=
   let d := { d with nt := x }
   if divOk (coords p L g d).n1 (coords p L g d).d1 then
     if divOk (coords p L g d).n2 (coords p L g d).d2 then
@@ -142,14 +143,14 @@ def afterTiles (p : Params) (L : Launch) (g : Nat) (d : D) (x : BitVec 64) : Opt
   else none
 
 /-- The next store of stage `st`, or its commit. -/
-def storeNext (st : Fin 2) : Fin 4 → Site
+@[expose] def storeNext (st : Fin 2) : Fin 4 → Site
   | 0 => .store st 1
   | 1 => .store st 2
   | 2 => .store st 3
   | 3 => .commit st
 
 /-- The successor after event `e`. -/
-def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
+@[expose] def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   match d.site with
   | .start =>
     some (some (if scmp .gt .s (laneW L g) (BitVec.ofNat 64 p.batch) then
@@ -227,7 +228,7 @@ def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Optio
   | .exit _ => none
 
 /-- The output warp as a code machine. -/
-@[reducible] def code (p : Params) (L : Launch) (g : Nat) (ent : Nat → Value) :
+@[expose, reducible] def code (p : Params) (L : Launch) (g : Nat) (ent : Nat → Value) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := ⟨.start, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0⟩
@@ -239,7 +240,7 @@ def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Optio
 
 /-- The registers live at the `setmaxnreg` that the warp never reads, with their startup values:
 two barrier addresses and three launch words. -/
-def ent (p : Params) (L : Launch) (r : Nat) : Value :=
+@[expose] def ent (p : Params) (L : Launch) (r : Nat) : Value :=
   if r = 1069 then b32 (L.sharedBase + 192) else if r = 6495 then b32 (L.sharedBase + 144)
   else if r = 7500 then b64 p.lseBase else if r = 7501 then b64 p.lseStride
   else if r = 7503 then b64 p.usedKBase else .pred false

@@ -17,7 +17,7 @@ import Kernels.TmlFa4Fwd.Proof.Correction.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # What a correction lane's Tensor Memory access follows
 
@@ -43,7 +43,7 @@ private theorem o_tab : ∀ st : Fin 2,
   decide
 
 /-- The named-barrier points before a rescale access, and the O-full polls before a final one. -/
-def routeOk (st : Fin 2) : Bool :=
+@[expose] def routeOk (st : Fin 2) : Bool :=
   decide ((nbPts st).countP inRound = 1) &&
     decide ((pollPts (144 + 8 * st.val)).countP inRound = 0) &&
     ((List.finRange 8).all fun c => decide ((nbPts st).countP (before (.rld st c)) = 2) &&

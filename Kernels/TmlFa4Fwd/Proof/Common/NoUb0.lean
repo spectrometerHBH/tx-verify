@@ -2,9 +2,7 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Common.Start0
-import Kernels.TmlFa4Fwd.Flow.Code.Part000
-import Kernels.TmlFa4Fwd.Flow.Code.Part001
-import Kernels.TmlFa4Fwd.Flow.Code.Part002
+import Kernels.TmlFa4Fwd.Proof.Cert.Code0
 import Kernels.TmlFa4Fwd.Proof.Common.NoUb
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Common.SharedSites

@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Local
 import Lemmas.Flow.AllocTmpl
 import Lemmas.Kernel.Source.LocalOwned
 
-@[expose] public section
+public section
 
 /-! # A local load of the loader reads the lane's last store
 
@@ -28,7 +28,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat} {w : Nat}
 
 /-- What a store of a loader lane writes. -/
-def StoreOk (p : Params) (L : Launch) (g : Nat) (a : Acc) (bs : List Byte) : Prop :=
+@[expose] def StoreOk (p : Params) (L : Launch) (g : Nat) (a : Acc) (bs : List Byte) : Prop :=
   ∃ o, a.loc = ⟨.local, g, L.localBase + o⟩ ∧
     ((o = 96 ∨ o = 100) ∧ a.size = 4 ∧ (∃ x, PageW p x ∧ bs = (Value.bits 32 x).toBytes) ∨
       (o = 64 ∨ o = 68) ∧ a.size = 4 ∧ (∃ x, RowV x ∧ bs = (Value.bits 32 x).toBytes) ∨
@@ -36,6 +36,7 @@ def StoreOk (p : Params) (L : Launch) (g : Nat) (a : Acc) (bs : List Byte) : Pro
         ∃ y, RowA p y ∧ bs = (Value.bits 64 y).toBytes)
 
 /-- The lane's last store at offset `o` before position `k` is at `j`. -/
+@[expose]
 def LastAt (L : Launch) (X : Execution) (g k o j : Nat) (a : Acc) (bs : List Byte) : Prop :=
   j < k ∧ X.Writes (g, j) a bs ∧ a.loc = ⟨.local, g, L.localBase + o⟩ ∧
     ∀ j', j < j' → j' < k → ∀ a' bs', X.Writes (g, j') a' bs' →

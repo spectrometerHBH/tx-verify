@@ -18,7 +18,7 @@ import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Proof.Softmax.RefNext
 
-@[expose] public section
+public section
 
 /-! # The lanes of the softmax warps are followed
 
@@ -52,21 +52,21 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat} {w : Nat}
 
 /-- The startup's words and counts on a lane of warp `w`. -/
-def StartW (L : Launch) (w : Nat) (s : Startup.D) (n : Cls → Nat) : Prop :=
+@[expose] def StartW (L : Launch) (w : Nat) (s : Startup.D) (n : Cls → Nat) : Prop :=
   if w = 0 then StartAt0 L s n else StartAt L w s n
 
 /-- No softmax class counted yet. -/
-def ZeroS (n : Cls → Nat) : Prop := ∀ c, n (.soft c) = 0
+@[expose] def ZeroS (n : Cls → Nat) : Prop := ∀ c, n (.soft c) = 0
 
 /-- The fragment's counts `c` agree with the thread's ledger on the classes whose counts are
 closed forms in the places (`Softmax.Cnt.pointed`). -/
-def Linked (n : Cls → Nat) (c : Softmax.Cnt → Nat) : Prop :=
+@[expose] def Linked (n : Cls → Nat) (c : Softmax.Cnt → Nat) : Prop :=
   ∀ c', c'.pointed = true → c c' = n (.soft c')
 
 /-- **The reference invariant of a lane of softmax warp `w`.** The fragment's counts are
 existential, linked to the thread's ledger on the pointed classes; the scheduler's values are the
 output warp's reference (`SFits`). -/
-def Ref (p : Params) (L : Launch) (w g : Nat) :
+@[expose] def Ref (p : Params) (L : Launch) (w g : Nat) :
     (Startup.D ⊕ (Σ i, (frag p L g i).D)) × (Cls → Nat) → Prop
   | (.inl s, n) => StartW L w s n ∧ n .vote = 0 ∧ ZeroS n
   | (.inr ⟨.softmax, d⟩, n) => 3 ≤ n .shfl ∧
@@ -80,7 +80,7 @@ abbrev Good (p : Params) (L : Launch) (w : Nat) (X : Execution) (g k : Nat) : Pr
   Frame.FollowedAt (thread p L) (Ref p L w) X g k
 
 /-- **What the fragment expects of the softmax warps' events** (the named source premise). -/
-def SmSrc (p : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def SmSrc (p : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ g k d n c e, X.get (g, k) = some e →
     Frame.stateAt (threadD p L) X g k = some (some ((.inr ⟨.softmax,d⟩,n))) →
     Softmax.Ref p L g (d, c) → ExpectD p L g d e

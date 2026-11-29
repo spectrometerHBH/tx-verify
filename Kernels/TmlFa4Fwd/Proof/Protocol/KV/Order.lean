@@ -15,7 +15,7 @@ import Lemmas.Flow.NthEv
 import Lemmas.Protocol.NoIncRingOrder
 import Lemmas.Protocol.RegionOrder
 
-@[expose] public section
+public section
 
 /-! # The K/V ring: a row copy and an MMA's read of its slot are ordered
 
@@ -52,7 +52,7 @@ theorem nth_poll {l : Loc} {n : Nat} (h : n + 1 ≤ okPolls l ((X.tr g).take k))
 
 /-- **An MMA that reads the slot of ring use `t`**: a QK MMA of tile `u` (`t = 2 u`) or a PV MMA of
 tile `u` (`t = 2 u + 1`). -/
-def KvRead (L : Launch) (X : Execution) (g k t : Nat) : Prop :=
+@[expose] def KvRead (L : Launch) (X : Execution) (g k t : Nat) : Prop :=
   ∃ st u j, Tm.Qk L X g k st u j ∧ t = 2 * u ∨ Tm.Pv L X g k st u j ∧ t = 2 * u + 1
 
 theorem KvRead.use {t : Nat} (h : KvRead L X g k t) :

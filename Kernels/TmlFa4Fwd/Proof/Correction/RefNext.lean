@@ -11,7 +11,7 @@ public import Kernels.TmlFa4Fwd.Proof.Correction.Steps
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The correction warps' reference invariant
 
@@ -107,18 +107,34 @@ macro "ns_all" : tactic => `(tactic| (
   all_goals ns_close))
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 20000000 in
-/-- **Under `Ref`, an expected event does not stop the machine.** -/
-theorem not_stop {d : D} {e : Event} {n : Cnt → Nat} (hJ : Ref p L g (d, n))
-    (hE : ExpectD d e) (h : succ p L g d e = some none) : False := by
-  obtain ⟨⟨r, ℓ, hQ⟩, hpos⟩ := hJ
-  have hsub := hQ.sub
-  obtain ⟨s, v, k⟩ := d
-  simp only at hpos hsub
+private theorem not_stop_up {sk : Epilogue.Scan} {j : Fin 5} {v : V} {k : Fin 4} {e : Event}
+    (hpos : ∀ st, rsPos st (.up sk j) = true → 0 ≤ rsOf v st)
+    (_hsub : (Site.up sk j).isFst = false → k = kIn (.up sk j))
+    (hE : ExpectD ⟨.up sk j, v, k⟩ e) (h : succ p L g ⟨.up sk j, v, k⟩ e = some none) : False := by
+  cases sk <;> fin_cases j <;> ns_all
+
+set_option maxRecDepth 100000 in
+private theorem not_stop_scan {s : Site} {v : V} {k : Fin 4} {e : Event}
+    (hs : (∃ sk, s = .word sk ∨ s = .down sk ∨ s = .total sk) ∨
+      (∃ l, s = .vote l ∨ s = .pre l ∨ s = .tiles l ∨ s = .wend l ∨ s = .barEnd l ∨ s = .exit l))
+    (hpos : ∀ st, rsPos st s = true → 0 ≤ rsOf v st) (_hsub : s.isFst = false → k = kIn s)
+    (hE : ExpectD ⟨s, v, k⟩ e) (h : succ p L g ⟨s, v, k⟩ e = some none) : False := by
+  rcases hs with ⟨sk, rfl | rfl | rfl⟩ | ⟨l, rfl | rfl | rfl | rfl | rfl | rfl⟩
+  all_goals first | (cases sk <;> ns_all) | (cases l <;> ns_all)
+
+set_option maxRecDepth 100000 in
+private theorem not_stop_body {s : Site} {v : V} {k : Fin 4} {e : Event}
+    (hpos : ∀ st, rsPos st s = true → 0 ≤ rsOf v st) (hsub : s.isFst = false → k = kIn s)
+    (hE : ExpectD ⟨s, v, k⟩ e) (h : succ p L g ⟨s, v, k⟩ e = some none)
+    (hnot : ¬ ((∃ sk, s = .word sk ∨ s = .down sk ∨ s = .total sk) ∨
+      (∃ sk j, s = .up sk j) ∨
+      (∃ l, s = .vote l ∨ s = .pre l ∨ s = .tiles l ∨ s = .wend l ∨ s = .barEnd l ∨ s = .exit l))) :
+    False := by
   cases s with
-  | word sk | down sk | total sk => cases sk <;> ns_all
-  | up sk j => cases sk <;> fin_cases j <;> ns_all
-  | vote l | pre l | tiles l | wend l | barEnd l | exit l => cases l <;> ns_all
+  | word sk | down sk | total sk => exact (hnot (Or.inl ⟨sk, by simp⟩)).elim
+  | up sk j => exact (hnot (Or.inr (Or.inl ⟨sk, j, rfl⟩))).elim
+  | vote l | pre l | tiles l | wend l | barEnd l | exit l =>
+    exact (hnot (Or.inr (Or.inr ⟨l, by simp⟩))).elim
   | arr a | nb a | lse a => fin_cases a <;> ns_all
   | rarr a b | fdone a b => fin_cases a <;> fin_cases b <;> ns_all
   | rscale st =>
@@ -130,6 +146,31 @@ theorem not_stop {d : D} {e : Event} {n : Cnt → Nat} (hJ : Ref p L g (d, n))
       simp only [scale32_val, Option.some.injEq, reduceCtorEq] at h
     · cases h
   | _ => ns_all
+
+/-- **Under `Ref`, an expected event does not stop the machine.** -/
+theorem not_stop {d : D} {e : Event} {n : Cnt → Nat} (hJ : Ref p L g (d, n))
+    (hE : ExpectD d e) (h : succ p L g d e = some none) : False := by
+  obtain ⟨⟨r, ℓ, hQ⟩, hpos⟩ := hJ
+  have hsub := hQ.sub
+  obtain ⟨s, v, k⟩ := d
+  simp only at hpos hsub
+  cases s with
+  | word sk => exact not_stop_scan (Or.inl ⟨sk, Or.inl rfl⟩) hpos hsub hE h
+  | down sk => exact not_stop_scan (Or.inl ⟨sk, Or.inr (Or.inl rfl)⟩) hpos hsub hE h
+  | total sk => exact not_stop_scan (Or.inl ⟨sk, Or.inr (Or.inr rfl)⟩) hpos hsub hE h
+  | up sk j => exact not_stop_up hpos hsub hE h
+  | vote l => exact not_stop_scan (Or.inr ⟨l, Or.inl rfl⟩) hpos hsub hE h
+  | pre l => exact not_stop_scan (Or.inr ⟨l, Or.inr (Or.inl rfl)⟩) hpos hsub hE h
+  | tiles l => exact not_stop_scan (Or.inr ⟨l, Or.inr (Or.inr (Or.inl rfl))⟩) hpos hsub hE h
+  | wend l =>
+    exact not_stop_scan (Or.inr ⟨l, Or.inr (Or.inr (Or.inr (Or.inl rfl)))⟩) hpos hsub hE h
+  | barEnd l =>
+    exact not_stop_scan (Or.inr ⟨l, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))⟩)
+      hpos hsub hE h
+  | exit l =>
+    exact not_stop_scan (Or.inr ⟨l, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))⟩)
+      hpos hsub hE h
+  | _ => exact not_stop_body hpos hsub hE h (by simp)
 
 /-! ### `Ref` is kept -/
 

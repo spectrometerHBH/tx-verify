@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Ledger
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader warps' reference invariant
 
@@ -38,27 +38,27 @@ noncomputable section
 abbrev bl (L : Launch) (g o : Nat) : Loc := ⟨.shared, g / L.block, L.sharedBase + o⟩
 
 /-- A site of the scheduler's second pass. -/
-def Site.late : Site → Bool
+@[expose] def Site.late : Site → Bool
   | .word k | .down k | .up k _ | .total k => k.late
   | .vote l | .pre l | .tiles l => l
   | _ => false
 
 /-- A site of warp 14's TMA groups. -/
-def Site.isTma : Site → Bool
+@[expose] def Site.isTma : Site → Bool
   | .tw _ | .te _ _ | .ta _ | .tc _ _ | .dq | .de | .da => true
   | _ => false
 
 /-- The packet of half `v` of a period's block, where `k` is the packet of the K half of the
 current warm or steady block (the first block's packets are 0 and 1). -/
-def pkOf (per : Per) (v : Bool) (k : Nat) : Nat :=
+@[expose] def pkOf (per : Per) (v : Bool) (k : Nat) : Nat :=
   (match per with | .prime => 0 | _ => k) + if v then 1 else 0
 
 /-- The packets before TMA group `t` (they are all published and acquired). -/
-def tmaPk (t : Fin 7) (k : Nat) : Nat :=
+@[expose] def tmaPk (t : Fin 7) (k : Nat) : Nat :=
   if t.val < 4 then 1 else if t.val < 6 then k + 1 else k
 
 /-- The packets a state has published. -/
-def arrAt (s : Site) (k A : Nat) : Nat :=
+@[expose] def arrAt (s : Site) (k A : Nat) : Nat :=
   match s with
   | .pgLd per _ | .pgSt per _ | .rwSt per _ => pkOf per false k
   | .slot per v | .ptP per v _ | .ptR per v _ | .ptS per v _ | .lw per v _ | .xl per v _
@@ -70,7 +70,7 @@ def arrAt (s : Site) (k A : Nat) : Nat :=
   | _ => 0
 
 /-- The copies and commits of the current packet before a state. -/
-def inPkt (s : Site) : Nat × Nat :=
+@[expose] def inPkt (s : Site) : Nat × Nat :=
   match s with
   | .cp _ _ i c => (2 * i.val + c.val, 0)
   | .lw _ _ h => (16 * h.val, 0)
@@ -84,11 +84,7 @@ request's reads, the first block's K half, its V half, warp 14's first four grou
 last election of the fourth, which clears the first Bias parity), a warm round (`f`: past the
 round's second Bias group, which flips the Bias parities), a steady round or the last Bias group,
 and the second pass with the drain. -/
-inductive RingCls where
-  | first | primeK | primeV | tma0 (z : Bool) | warm (f : Bool) | later | drain
-  deriving DecidableEq
-
-def ringCls : Site → RingCls
+@[expose] def ringCls : Site → RingCls
   | .pgLd per _ | .pgSt per _ | .rwSt per _ =>
     match per with | .prime => .primeK | .warm => .warm false | .steady => .later
   | .slot per v | .ptP per v _ | .ptR per v _ | .ptS per v _ | .lw per v _ | .xl per v _
@@ -109,14 +105,14 @@ def ringCls : Site → RingCls
 
 /-- The ring slot and parity registers hold those of packet `j`: slot `j mod 3`, parity
 `(j / 3 + 1) mod 2`. -/
-def SlotIs (v : V) (j : Nat) : Prop :=
+@[expose] def SlotIs (v : V) (j : Nat) : Prop :=
   v.slot = BitVec.ofNat 64 (j % 3) ∧ v.par = BitVec.ofNat 64 ((j / 3 + 1) % 2)
 
 /-- The ring words of a site of class `c` (`w` is the warp, `k` the packet of the current block's K
 half, `A` the packets of the tile): the ring registers in a warm or steady round (where `k` is at
 least 2) and in the drain, and the Bias parities of warp 14 (`%r6117`, `%r6118`: the warm rounds
 done modulo 2, plus one past a round's second Bias group; 1 on warp 15). -/
-def RingWords (w : Nat) (c : RingCls) (v : V) (k A : Nat) : Prop :=
+@[expose] def RingWords (w : Nat) (c : RingCls) (v : V) (k A : Nat) : Prop :=
   match c with
   | .first | .primeK => True
   | .primeV => v.bq0 = BitVec.ofNat 64 (if w = 14 then 0 else 1)
@@ -160,19 +156,19 @@ first block, at 32 and 40 in the later ones), then the V half's (0, 8). The poin
 the page and row words back, the packets the row addresses. -/
 
 /-- The offsets of a block's local stores, in order (`pr`: the first block). -/
-def lstSeq (pr : Bool) : List Nat :=
+@[expose] def lstSeq (pr : Bool) : List Nat :=
   [96, 64, 100, 68, if pr then 0 else 32, if pr then 8 else 40, 0, 8]
 
 /-- The local offsets the lane stores to. -/
-def lstOffs : List Nat := [96, 100, 64, 68, 0, 8, 32, 40]
+@[expose] def lstOffs : List Nat := [96, 100, 64, 68, 0, 8, 32, 40]
 
 /-- The stores at offset `o` before later block `b` (`b ≥ 1`: the first block and `b - 1` later
 ones). -/
-def lstCum (b o : Nat) : Nat :=
+@[expose] def lstCum (b o : Nat) : Nat :=
   if o = 0 ∨ o = 8 then b + 1 else if o = 32 ∨ o = 40 then b - 1 else b
 
 /-- The local stores of the current block before a state. -/
-def lstPos : Site → Nat
+@[expose] def lstPos : Site → Nat
   | .pgLd _ it | .pgSt _ it => 2 * it.val
   | .rwSt _ it => 2 * it.val + 1
   | .slot _ v => if v then 6 else 4
@@ -183,12 +179,12 @@ def lstPos : Site → Nat
   | _ => 0
 
 /-- The stores at offset `o` after the tile's `A` packets (`A / 2` blocks). -/
-def lstEnd (A o : Nat) : Nat := if A = 0 then 0 else lstCum (A / 2) o
+@[expose] def lstEnd (A o : Nat) : Nat := if A = 0 then 0 else lstCum (A / 2) o
 
 /-- The lane's local stores at offset `o` before a state: in the first block, those of the block
 so far; in later block `k / 2`, those before it and of the block so far; at the second pass and
 the drain, all of the tile's. -/
-def lstAt (s : Site) (k A o : Nat) : Nat :=
+@[expose] def lstAt (s : Site) (k A o : Nat) : Nat :=
   match s with
   | .pgLd per _ | .pgSt per _ | .rwSt per _ | .slot per _ | .ptP per _ _ | .ptR per _ _
   | .ptS per _ _ | .lw per _ _ | .xl per _ _ | .xh per _ _ | .cp per _ _ _ | .commit per _
@@ -222,7 +218,7 @@ closed forms read `k` only at a warm or steady block's sites and the TMA groups 
 block (`Site.readsK`), and `A` only at the second pass and the drain (`Site.readsA`). -/
 
 /-- The sites whose closed forms read the packet `k` of the current block. -/
-def Site.readsK : Site → Bool
+@[expose] def Site.readsK : Site → Bool
   | .pgLd per _ | .pgSt per _ | .rwSt per _ | .slot per _ | .ptP per _ _ | .ptR per _ _
   | .ptS per _ _ | .lw per _ _ | .xl per _ _ | .xh per _ _ | .cp per _ _ _ | .commit per _
   | .arrive per _ => per != .prime
@@ -230,17 +226,17 @@ def Site.readsK : Site → Bool
   | _ => false
 
 /-- The sites whose closed forms read the packets `A` of the tile. -/
-def Site.readsA (s : Site) : Bool := ringCls s == .drain
+@[expose] def Site.readsA (s : Site) : Bool := ringCls s == .drain
 
 /-- The commits of the current block before a site that reads `k`. -/
-def kOff (s : Site) : Nat := arrAt s 0 0 + (inPkt s).2
+@[expose] def kOff (s : Site) : Nat := arrAt s 0 0 + (inPkt s).2
 
 /-- **The packet of the current block's K half**: the commits less those of the block before the
 site. -/
-def posK (dn : D × (Cnt → Nat)) : Nat := dn.2 .commit - kOff dn.1.site
+@[expose] def posK (dn : D × (Cnt → Nat)) : Nat := dn.2 .commit - kOff dn.1.site
 
 /-- **The packets of the tile** (at the second pass and the drain): the commits. -/
-def posA (dn : D × (Cnt → Nat)) : Nat := dn.2 .commit
+@[expose] def posA (dn : D × (Cnt → Nat)) : Nat := dn.2 .commit
 
 /-- **The loader warps' reference invariant** at a counted state: the ring and count fields at the
 state's loop positions. -/
@@ -249,7 +245,7 @@ structure Ref (p : Params) (L : Launch) (g w : Nat) (dn : D × (Cnt → Nat)) : 
 
 /-- The reference invariant with its loop positions as witnesses: the form the step proofs build
 (`RefE.ref`). -/
-def RefE (p : Params) (L : Launch) (g w : Nat) (dn : D × (Cnt → Nat)) : Prop :=
+@[expose] def RefE (p : Params) (L : Launch) (g w : Nat) (dn : D × (Cnt → Nat)) : Prop :=
   ∃ k A, RefRing p L g w dn.1 k A ∧ RefCounts L g w dn k A
 
 variable {p : Params} {L : Launch} {g w : Nat}

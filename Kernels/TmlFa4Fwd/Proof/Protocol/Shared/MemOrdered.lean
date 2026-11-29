@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.CopySource
 import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.GlobalOrder
 import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.Ordered
 
-@[expose] public section
+public section
 
 /-! # The conflicts of memory are ordered, but for the output writes of one byte
 
@@ -25,7 +25,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- **The output writes of one byte are ordered, or write the same value.** -/
-def OutOrdered (p : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def OutOrdered (p : Params) (L : Launch) (X : Execution) : Prop :=
   ByteOrdered L X fun l => p.oRegion.Contains l ∨ p.lseRegion.Contains l
 
 theorem not_both {r r' : Region} {l : Loc} (h : r.Apart r') (h1 : r.Contains l)

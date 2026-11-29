@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Pred
 import Std.Tactic.BVDecide.Normalize.Prop
 set_option linter.unnecessarySeqFocus false
 
-@[expose] public section
+public section
 
 /-! # The site before a commit, a QK MMA and a QK block's end
 
@@ -25,14 +25,14 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {g : Nat}
 
 /-- The sites this file gives the predecessors of. -/
-def prevSite : Mma.Site → Bool
+@[expose] def prevSite : Mma.Site → Bool
   | .qk _ j => j != 0
   | .cm _ => true
   | .ce c => c == 0 || c == 1 || c == 3 || c == 5 || c == 8
   | _ => false
 
 /-- A predecessor of such a site. -/
-def PrevOf (L : Launch) (g : Nat) (d : Mma.D) (e : Event) (s : Mma.Site) : Prop :=
+@[expose] def PrevOf (L : Launch) (g : Nat) (d : Mma.D) (e : Event) (s : Mma.Site) : Prop :=
   match s with
   | .qk b j => ∃ j' : Fin 8, j'.val + 1 = j.val ∧ d.site = .qk b j'
   | .cm c => d.site = .ce c

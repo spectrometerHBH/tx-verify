@@ -5,7 +5,6 @@ public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
 public import Kernels.TmlFa4Fwd.Proof.Common.FollowDef
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Src
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Src
-import all Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
 
 public section
 

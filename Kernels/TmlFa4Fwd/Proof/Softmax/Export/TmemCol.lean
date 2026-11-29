@@ -2,23 +2,18 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemAddr
-import Kernels.TmlFa4Fwd.Flow.Code.Part053
-import Kernels.TmlFa4Fwd.Flow.Code.Part054
-import Kernels.TmlFa4Fwd.Flow.Code.Part075
-import Kernels.TmlFa4Fwd.Flow.Code.Part079
-import Kernels.TmlFa4Fwd.Flow.Code.Part080
-import Kernels.TmlFa4Fwd.Flow.Code.Part101
-import Kernels.TmlFa4Fwd.Flow.Code.Part102
-import Kernels.TmlFa4Fwd.Flow.Code.Part104
-import Kernels.TmlFa4Fwd.Flow.Code.Part105
-import Kernels.TmlFa4Fwd.Flow.Code.Part115
-import Kernels.TmlFa4Fwd.Flow.Code.Part116
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
 import Lemmas.Flow.ElemAccess
 import Tactics.KernelRfl
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The columns of the softmax warps' Tensor Memory accesses
 
@@ -34,7 +29,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The first column of the lane's stage. -/
-def colS (L : Launch) (g : Nat) : Nat := if stg L g then 128 else 0
+@[expose] def colS (L : Launch) (g : Nat) : Nat := if stg L g then 128 else 0
 
 theorem or32_col (x y : BitVec 64) :
     (or32 x y).toNat % 65536 = x.toNat % 65536 ||| y.toNat % 65536 := by

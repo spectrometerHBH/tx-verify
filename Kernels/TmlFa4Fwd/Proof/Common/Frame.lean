@@ -16,7 +16,7 @@ import Lemmas.Kernel.UbLast
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The thread frame and the startup of a lane of any warp
 
@@ -105,10 +105,10 @@ theorem good_state {J : (g : Nat) → (thread p L g).D → Prop} (hp : Pre p L m
 /-! ### The order by the warp collectives -/
 
 /-- The warp collectives: shuffles and full-mask ballots. -/
-def isColl (e : Event) : Bool := Execution.isShfl e || isFullVote e
+@[expose] def isColl (e : Event) : Bool := Execution.isShfl e || isFullVote e
 
 /-- The warp collectives up to and including an event: the order of the induction. -/
-def μ (X : Execution) (i : EvId) : Nat := ((X.tr i.1).take (i.2 + 1)).countP isColl
+@[expose] def μ (X : Execution) (i : EvId) : Nat := ((X.tr i.1).take (i.2 + 1)).countP isColl
 
 theorem isShfl_not_vote {e : Event} (h : Execution.isShfl e = true) : isFullVote e = false :=
   Frame.isShfl_not_vote h
@@ -118,7 +118,7 @@ theorem countColl (es : List Event) :
   Frame.countColl es
 
 /-- The lanes of warp `w`. -/
-def InWarp (L : Launch) (w g : Nat) : Prop := g < L.threads ∧ Prologue.warpIndex L g = w
+@[expose] def InWarp (L : Launch) (w g : Nat) : Prop := g < L.threads ∧ Prologue.warpIndex L g = w
 
 /-- The lanes of the warp of a lane of warp `w`. -/
 theorem lane_facts {w : Nat} (hp : Pre p L m) (hg : g < L.threads)
@@ -130,6 +130,7 @@ theorem lane_facts {w : Nat} (hp : Pre p L m) (hg : g < L.threads)
 
 /-- The lanes of warp `w` are followed with `J` at the positions with at most `n` collectives
 before them. -/
+@[expose]
 def GoodUpTo (J : (g : Nat) → (thread p L g).D → Prop) (X : Execution) (w n : Nat) : Prop :=
   ∀ h j, InWarp L w h → ((X.tr h).take j).countP isColl ≤ n → Frame.FollowedAt (thread p L) J X h j
 
@@ -153,7 +154,7 @@ theorem upTo_of_prev {J : (g : Nat) → (thread p L g).D → Prop} {w k : Nat} {
 
 /-- The startup's words and counts on a lane of warp `w`: the shuffles so far returned the
 shared base and the warp index `w`, and the dispatch goes to the fence and the barrier. -/
-def StartAt (L : Launch) (w : Nat) (s : Startup.D) (n : Cls → Nat) : Prop :=
+@[expose] def StartAt (L : Launch) (w : Nat) (s : Startup.D) (n : Cls → Nat) : Prop :=
   match s.site with
   | .sh j => n .shfl = j.val ∧ n .all = j.val ∧
       (0 < j.val → s.x1 = BitVec.ofNat 64 L.sharedBase) ∧ (j.val = 2 → s.x2 = BitVec.ofNat 64 w)
@@ -170,7 +171,7 @@ theorem startAt_le {w : Nat} {s : Startup.D} {n : Cls → Nat} (h : StartAt L w 
 
 /-- The classes a startup event of the fence path counts: shuffles, all events, and the barrier
 among the MMA warp's named-barrier arrivals. -/
-def StartCls (c : Cls) : Prop := c = .shfl ∨ c = .all ∨ c = .mma .bar
+@[expose] def StartCls (c : Cls) : Prop := c = .shfl ∨ c = .all ∨ c = .mma .bar
 
 open PTX.Flow.Arith32 in
 /-- The correction warps' named barriers are not the CTA barrier 0 of the startup. -/

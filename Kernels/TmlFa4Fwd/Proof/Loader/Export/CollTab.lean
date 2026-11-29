@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Loader.Export.CollCount
 public import Kernels.TmlFa4Fwd.Proof.Loader.Export.Time
 
-@[expose] public section
+public section
 
 /-! # The loader blocks' collectives, by the sites
 
@@ -18,7 +18,7 @@ noncomputable section
 set_option maxRecDepth 100000
 
 /-- A block site's time in its slot (the first block's: after the prime region's base). -/
-def off (s : Site) : Nat :=
+@[expose] def off (s : Site) : Nat :=
   match s with
   | .pgLd per _ | .pgSt per _ | .rwSt per _ =>
     (match per with | .prime => 8 | _ => 128) + Progress.Ld.pkOff s
@@ -33,16 +33,16 @@ def off (s : Site) : Nat :=
   | _ => 0
 
 /-- The collectives of the block before a site, on warp 14 (`b = false`) or 15. -/
-def loc (b : Bool) (s : Site) : Nat :=
+@[expose] def loc (b : Bool) (s : Site) : Nat :=
   32 * inBlk s + pktSh s + if b then 0 else blkEl s
 
 /-- A TMA site. -/
-def isT : Site → Bool
+@[expose] def isT : Site → Bool
   | .tw _ | .te _ _ | .ta _ | .tc _ _ => true
   | _ => false
 
 /-- The collectives of a block. -/
-def size (b : Bool) : Option Blk → Nat
+@[expose] def size (b : Bool) : Option Blk → Nat
   | some .prime => if b then 64 else 76
   | some .warm => if b then 64 else 70
   | some .tma6 => if b then 0 else 3
@@ -50,12 +50,12 @@ def size (b : Bool) : Option Blk → Nat
   | none => 0
 
 /-- The order of a block's sites. -/
-def ordOk (b : Bool) (s s' : Site) : Bool :=
+@[expose] def ordOk (b : Bool) (s s' : Site) : Bool :=
   !s.wcoll || (b && (isT s || isT s')) || bc s != bc s' || bc s == none ||
     decide (loc b s < loc b s') || decide (off s' < off s) || s == s'
 
 /-- The sites. -/
-def blkSites (o : Blk) : List Site :=
+@[expose] def blkSites (o : Blk) : List Site :=
   let pks (per : Per) : List Site :=
     (List.finRange 2).flatMap (fun i => [.pgLd per i, .pgSt per i, .rwSt per i]) ++
     [false, true].flatMap fun v =>
@@ -90,7 +90,7 @@ theorem mem_blkSites {s : Site} {o : Blk} (h : bc s = some o) : s ∈ blkSites o
     rcases this with rfl | rfl <;> cases per <;> cases v <;> simp [blkSites]
 
 /-- The check of a block. -/
-def tabChk (b : Bool) (o : Blk) : Bool :=
+@[expose] def tabChk (b : Bool) (o : Blk) : Bool :=
   ((blkSites o).filter Site.wcoll).all fun s => (b && isT s) ||
     decide (loc b s < size b (some o)) && (blkSites o).all (ordOk b s)
 

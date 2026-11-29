@@ -3,12 +3,8 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Mma.Machine
 public import Lemmas.Flow.Step.ShapeRegs
-import Kernels.TmlFa4Fwd.Flow.Code.Part034
-import Kernels.TmlFa4Fwd.Flow.Code.Part035
-import Kernels.TmlFa4Fwd.Flow.Code.Part037
-import Kernels.TmlFa4Fwd.Flow.Code.Part038
-import Kernels.TmlFa4Fwd.Flow.Code.Part039
-import Kernels.TmlFa4Fwd.Flow.Code.Part041
+import Kernels.TmlFa4Fwd.Proof.Cert.Code4
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.Safe
 import Kernels.TmlFa4Fwd.Proof.Mma.Shape
 

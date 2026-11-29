@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Epilogue.Next
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Position
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Reads
 
-@[expose] public section
+public section
 
 /-! # Where an output-warp state stands in its pass
 
@@ -30,18 +30,18 @@ with ballot `bal`. -/
 abbrev nC (R : Nat) (bal : BitVec 64) : Nat := 3 + 7 * (R + 1) + Epilogue.selN bal
 
 /-- The pass of an output-warp site. -/
-def ePass : Epilogue.Site → Bool
+@[expose] def ePass : Epilogue.Site → Bool
   | .word k | .down k | .up k _ | .total k => k.late
   | .vote l | .pre l | .tiles l | .exit l => l
   | _ => false
 
 /-- The scan's sites, the ballot and the return: the sites before a pass's choice. -/
-def eColl : Epilogue.Site → Bool
+@[expose] def eColl : Epilogue.Site → Bool
   | .word _ | .down _ | .up _ _ | .total _ | .vote _ | .pre _ | .tiles _ | .exit _ => true
   | _ => false
 
 /-- The ballot and the return. -/
-def eEnd : Epilogue.Site → Bool
+@[expose] def eEnd : Epilogue.Site → Bool
   | .vote _ | .exit _ => true
   | _ => false
 

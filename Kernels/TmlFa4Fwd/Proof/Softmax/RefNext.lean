@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.RefStep
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Shape
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' reference invariant and its step
 

@@ -22,7 +22,7 @@ public import Kernels.TmlFa4Fwd.Proof.Top.JR
 public import Lemmas.Flow.NotRegister
 public import Lemmas.Kernel.Safety.Schedule
 public import Lemmas.Kernel.Source.WarpColl
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Common.SiteCode
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.Mma.Warp
@@ -31,7 +31,7 @@ import Kernels.TmlFa4Fwd.Proof.Top.JRView
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # ERR-SETMAXNREG: one request per thread, the warpgroup's
 
@@ -164,7 +164,7 @@ end Ld
 /-! ### Entries -/
 
 /-- A role's state at its `setmaxnreg`. -/
-def IsEntry : (i : Role) → (frag p L g i).D → Prop
+@[expose] def IsEntry : (i : Role) → (frag p L g i).D → Prop
   | .epilogue, d => d.site = .start
   | .mma, d => d = .inl .set
   | .correction, d => d.site = .setmax
@@ -366,11 +366,11 @@ theorem req_entry (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X
       | set => rfl
       | alloc =>
         change kernel.code[1909]? = some ins at hc
-        rw [Flow.code_1909, Option.some.injEq] at hc
+        rw [SiteCode.code_1909, Option.some.injEq] at hc
         rw [← hc] at hop; cases hop
       | wr =>
         change kernel.code[1909]? = some ins at hc
-        rw [Flow.code_1909, Option.some.injEq] at hc
+        rw [SiteCode.code_1909, Option.some.injEq] at hc
         rw [← hc] at hop; cases hop
       | enter => exact absurd hinv.2 (by simp [Mma.Start.exit])
     · have hev := (Mma.mfired hp hX he hσ).1
@@ -397,7 +397,7 @@ theorem goodR (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     exact ⟨h1, fun σ hσ => by simpa [JR_eq, h8] using h2 σ hσ⟩
 
 /-- The request of a lane of warp `w`: its warpgroup's. -/
-def req (w : Nat) : Bool × Nat :=
+@[expose] def req (w : Nat) : Bool × Nat :=
   if w < 8 then (true, 184) else if w < 12 then (false, 64) else (false, 80)
 
 /-- The role of a lane's role state is its warp's. -/
@@ -450,7 +450,7 @@ theorem req_at (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     simp only [IsEntry] at hE
     rw [hE] at hc
     change kernel.code[3102]? = some ins at hc
-    rw [Flow.code_3102, Option.some.injEq] at hc
+    rw [SiteCode.code_3102, Option.some.injEq] at hc
     subst hc
     simp only [Op.setMaxReg.injEq] at hop
     obtain ⟨rfl, rfl⟩ := hop
@@ -461,7 +461,7 @@ theorem req_at (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     simp only [IsEntry] at hE
     rw [hE] at hc
     change kernel.code[7746]? = some ins at hc
-    rw [Flow.code_7746, Option.some.injEq] at hc
+    rw [SiteCode.code_7746, Option.some.injEq] at hc
     subst hc
     simp only [Op.setMaxReg.injEq] at hop
     obtain ⟨rfl, rfl⟩ := hop
@@ -472,7 +472,7 @@ theorem req_at (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     simp only [IsEntry] at hE
     rw [hE] at hc
     change kernel.code[2769]? = some ins at hc
-    rw [Flow.code_2769, Option.some.injEq] at hc
+    rw [SiteCode.code_2769, Option.some.injEq] at hc
     subst hc
     simp only [Op.setMaxReg.injEq] at hop
     obtain ⟨rfl, rfl⟩ := hop
@@ -483,7 +483,7 @@ theorem req_at (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     simp only [IsEntry] at hE
     rw [hE] at hc
     change kernel.code[179]? = some ins at hc
-    rw [Flow.code_179, Option.some.injEq] at hc
+    rw [SiteCode.code_179, Option.some.injEq] at hc
     subst hc
     simp only [Op.setMaxReg.injEq] at hop
     obtain ⟨rfl, rfl⟩ := hop
@@ -493,7 +493,7 @@ theorem req_at (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     simp only [IsEntry] at hE
     subst hE
     change kernel.code[1907]? = some ins at hc
-    rw [Flow.code_1907, Option.some.injEq] at hc
+    rw [SiteCode.code_1907, Option.some.injEq] at hc
     subst hc
     simp only [Op.setMaxReg.injEq] at hop
     obtain ⟨rfl, rfl⟩ := hop

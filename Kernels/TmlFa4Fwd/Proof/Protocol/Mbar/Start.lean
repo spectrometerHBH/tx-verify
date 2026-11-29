@@ -4,16 +4,14 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Common.Start0
 public import Kernels.TmlFa4Fwd.Proof.Lib.Obj
 public import Lemmas.Flow.Step.ShapeRegs
-import Kernels.TmlFa4Fwd.Flow.Code.Part000
-import Kernels.TmlFa4Fwd.Flow.Code.Part001
-import Kernels.TmlFa4Fwd.Flow.Code.Part002
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
+import Kernels.TmlFa4Fwd.Proof.Common.SiteCode
 import Lemmas.Kernel.FrameU
 import Lemmas.Flow.MbarInitReg
 import Lemmas.Kernel.UbLast
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The startup's mbarrier objects and the CTA barrier
 
@@ -40,12 +38,12 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 /-! ### The objects -/
 
 /-- The offset of the object each initialization initializes. -/
-def initOff (n : Fin 34) : Nat :=
+@[expose] def initOff (n : Fin 34) : Nat :=
   [0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168,
     176, 184, 192, 200, 208, 216, 224, 232, 320, 328, 336, 344].getD n.val 0
 
 /-- The offsets of the startup's objects: the multiples of 8 below 240, and 320 to 344. -/
-def ObjOff (o : Nat) : Prop := (o < 240 ∨ 320 ≤ o ∧ o < 352) ∧ o % 8 = 0
+@[expose] def ObjOff (o : Nat) : Prop := (o < 240 ∨ 320 ≤ o ∧ o < 352) ∧ o % 8 = 0
 
 instance : DecidablePred ObjOff := fun _ => inferInstanceAs (Decidable (_ ∧ _))
 
@@ -105,6 +103,20 @@ theorem sb_toNat0 (hp : Pre p L m) : (BitVec.ofNat 64 L.sharedBase).toNat = L.sh
   have := hp.shared.2.1
   rw [BitVec.toNat_ofNat]; omega
 
+local macro "init_ev_case" hcode:ident hc:ident hf:ident hreg:ident hp:ident : tactic => `(tactic|
+  (rw [Option.some.inj (Eq.trans (Eq.symm $hc) $hcode)] at *
+   rcases fires_mbInit_reg $hf ($hreg _ (by lit_mem)) (by
+       first
+         | exact al_of $hp (by decide) (sb_toNat $hp (by decide)) (by decide) (by decide)
+         | exact al_of $hp (by decide) (sb_toNat0 $hp) (by decide) (by decide)) with
+     ⟨c, hk⟩ | hu
+   · refine .inl ⟨c, hk.trans ?_⟩
+     congr 1
+     first
+       | exact smLoc_of $hp (by decide) (sb_toNat $hp (by decide)) (by decide)
+       | exact smLoc_of $hp (by decide) (sb_toNat0 $hp) (by decide)
+   · exact .inr hu))
+
 /-- **The object each initialization initializes**: at a startup state of initialization `q`
 with the shared base recorded, the event initializes `obj (initOff q)`, or is undefined
 behaviour. -/
@@ -120,29 +132,65 @@ theorem init_ev (hp : Pre p L m) {s : Startup.D} {q : Fin 34} {t : TState} {ins 
   obtain ⟨site, x1, x2, x3⟩ := s
   simp only at hs hx
   subst hs hx
-  fin_cases q <;>
-  · obtain rfl := Option.some.inj (hc.symm.trans (by code_lookup))
-    rcases fires_mbInit_reg hf (hreg _ (by lit_mem)) (by
-        first
-          | exact al_of hp (by decide) (sb_toNat hp (by decide)) (by decide) (by decide)
-          | exact al_of hp (by decide) (sb_toNat0 hp) (by decide) (by decide)) with
-      ⟨c, hk⟩ | hu
-    · refine .inl ⟨c, hk.trans ?_⟩
-      congr 1
-      first
-        | exact smLoc_of hp (by decide) (sb_toNat hp (by decide)) (by decide)
-        | exact smLoc_of hp (by decide) (sb_toNat0 hp) (by decide)
-    · exact .inr hu
+  fin_cases q
+  · init_ev_case SiteCode.code_50 hc hf hreg hp
+  · init_ev_case SiteCode.code_51 hc hf hreg hp
+  · init_ev_case SiteCode.code_60 hc hf hreg hp
+  · init_ev_case SiteCode.code_61 hc hf hreg hp
+  · init_ev_case SiteCode.code_66 hc hf hreg hp
+  · init_ev_case SiteCode.code_67 hc hf hreg hp
+  · init_ev_case SiteCode.code_68 hc hf hreg hp
+  · init_ev_case SiteCode.code_77 hc hf hreg hp
+  · init_ev_case SiteCode.code_78 hc hf hreg hp
+  · init_ev_case SiteCode.code_79 hc hf hreg hp
+  · init_ev_case SiteCode.code_84 hc hf hreg hp
+  · init_ev_case SiteCode.code_85 hc hf hreg hp
+  · init_ev_case SiteCode.code_94 hc hf hreg hp
+  · init_ev_case SiteCode.code_95 hc hf hreg hp
+  · init_ev_case SiteCode.code_100 hc hf hreg hp
+  · init_ev_case SiteCode.code_101 hc hf hreg hp
+  · init_ev_case SiteCode.code_109 hc hf hreg hp
+  · init_ev_case SiteCode.code_110 hc hf hreg hp
+  · init_ev_case SiteCode.code_115 hc hf hreg hp
+  · init_ev_case SiteCode.code_116 hc hf hreg hp
+  · init_ev_case SiteCode.code_123 hc hf hreg hp
+  · init_ev_case SiteCode.code_124 hc hf hreg hp
+  · init_ev_case SiteCode.code_129 hc hf hreg hp
+  · init_ev_case SiteCode.code_130 hc hf hreg hp
+  · init_ev_case SiteCode.code_139 hc hf hreg hp
+  · init_ev_case SiteCode.code_140 hc hf hreg hp
+  · init_ev_case SiteCode.code_145 hc hf hreg hp
+  · init_ev_case SiteCode.code_146 hc hf hreg hp
+  · init_ev_case SiteCode.code_155 hc hf hreg hp
+  · init_ev_case SiteCode.code_156 hc hf hreg hp
+  · init_ev_case SiteCode.code_161 hc hf hreg hp
+  · init_ev_case SiteCode.code_162 hc hf hreg hp
+  · init_ev_case SiteCode.code_170 hc hf hreg hp
+  · init_ev_case SiteCode.code_171 hc hf hreg hp
 
 /-- The count of each of the startup's initializations, as the code's `mov.b32` before it sets
 it. -/
-def initCnt (q : Fin 34) : Nat :=
+@[expose] def initCnt (q : Fin 34) : Nat :=
   [1, 1, 1, 1, 64, 64, 64, 1, 1, 1, 1, 1, 256, 256, 4, 4, 1, 1, 1, 1, 128, 128, 128, 128, 128, 128,
     128, 128, 32, 32, 1, 1, 4, 4].getD q.val 0
 
 theorem readBits_bits {L : Launch} {g : Nat} {t : TState} {r : Nat} {x : BitVec 64}
     (h : t.regs r = some (.bits 32 x)) : readBits L g t 32 (.reg r) = .ok (truncBits 32 x) := by
   simp only [readBits, readReg, h, bind, Except.bind, pure, Except.pure]
+
+local macro "init_cnt_case" hcode:ident hc:ident hf:ident hreg:ident hp:ident : tactic => `(tactic|
+  (rw [Option.some.inj (Eq.trans (Eq.symm $hc) $hcode)] at *
+   rcases fires_mbInit_cnt $hf ($hreg _ (by lit_mem)) (by
+       first
+         | exact al_of $hp (by decide) (sb_toNat $hp (by decide)) (by decide) (by decide)
+         | exact al_of $hp (by decide) (sb_toNat0 $hp) (by decide) (by decide))
+       (readBits_bits ($hreg _ (by lit_mem))) with hk | hu
+   · refine .inl (hk.trans ?_)
+     congr 1
+     first
+       | exact smLoc_of $hp (by decide) (sb_toNat $hp (by decide)) (by decide)
+       | exact smLoc_of $hp (by decide) (sb_toNat0 $hp) (by decide)
+   · exact .inr hu))
 
 /-- **The object and count of each initialization**: at a startup state of initialization `q`
 with the shared base recorded, the event initializes `obj (initOff q)` with count `initCnt q`, or
@@ -159,19 +207,41 @@ theorem init_cnt (hp : Pre p L m) {s : Startup.D} {q : Fin 34} {t : TState} {ins
   obtain ⟨site, x1, x2, x3⟩ := s
   simp only at hs hx
   subst hs hx
-  fin_cases q <;>
-  · obtain rfl := Option.some.inj (hc.symm.trans (by code_lookup))
-    rcases fires_mbInit_cnt hf (hreg _ (by lit_mem)) (by
-        first
-          | exact al_of hp (by decide) (sb_toNat hp (by decide)) (by decide) (by decide)
-          | exact al_of hp (by decide) (sb_toNat0 hp) (by decide) (by decide))
-        (readBits_bits (hreg _ (by lit_mem))) with hk | hu
-    · refine .inl (hk.trans ?_)
-      congr 1
-      first
-        | exact smLoc_of hp (by decide) (sb_toNat hp (by decide)) (by decide)
-        | exact smLoc_of hp (by decide) (sb_toNat0 hp) (by decide)
-    · exact .inr hu
+  fin_cases q
+  · init_cnt_case SiteCode.code_50 hc hf hreg hp
+  · init_cnt_case SiteCode.code_51 hc hf hreg hp
+  · init_cnt_case SiteCode.code_60 hc hf hreg hp
+  · init_cnt_case SiteCode.code_61 hc hf hreg hp
+  · init_cnt_case SiteCode.code_66 hc hf hreg hp
+  · init_cnt_case SiteCode.code_67 hc hf hreg hp
+  · init_cnt_case SiteCode.code_68 hc hf hreg hp
+  · init_cnt_case SiteCode.code_77 hc hf hreg hp
+  · init_cnt_case SiteCode.code_78 hc hf hreg hp
+  · init_cnt_case SiteCode.code_79 hc hf hreg hp
+  · init_cnt_case SiteCode.code_84 hc hf hreg hp
+  · init_cnt_case SiteCode.code_85 hc hf hreg hp
+  · init_cnt_case SiteCode.code_94 hc hf hreg hp
+  · init_cnt_case SiteCode.code_95 hc hf hreg hp
+  · init_cnt_case SiteCode.code_100 hc hf hreg hp
+  · init_cnt_case SiteCode.code_101 hc hf hreg hp
+  · init_cnt_case SiteCode.code_109 hc hf hreg hp
+  · init_cnt_case SiteCode.code_110 hc hf hreg hp
+  · init_cnt_case SiteCode.code_115 hc hf hreg hp
+  · init_cnt_case SiteCode.code_116 hc hf hreg hp
+  · init_cnt_case SiteCode.code_123 hc hf hreg hp
+  · init_cnt_case SiteCode.code_124 hc hf hreg hp
+  · init_cnt_case SiteCode.code_129 hc hf hreg hp
+  · init_cnt_case SiteCode.code_130 hc hf hreg hp
+  · init_cnt_case SiteCode.code_139 hc hf hreg hp
+  · init_cnt_case SiteCode.code_140 hc hf hreg hp
+  · init_cnt_case SiteCode.code_145 hc hf hreg hp
+  · init_cnt_case SiteCode.code_146 hc hf hreg hp
+  · init_cnt_case SiteCode.code_155 hc hf hreg hp
+  · init_cnt_case SiteCode.code_156 hc hf hreg hp
+  · init_cnt_case SiteCode.code_161 hc hf hreg hp
+  · init_cnt_case SiteCode.code_162 hc hf hreg hp
+  · init_cnt_case SiteCode.code_170 hc hf hreg hp
+  · init_cnt_case SiteCode.code_171 hc hf hreg hp
 
 /-! ### The CTA barrier comes before every role state -/
 
@@ -293,7 +363,7 @@ theorem role_bar0 (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X
 
 open Startup in
 /-- The startup sites of a lane of warp 0 that every election elects, in order. -/
-def pathSite : List Startup.Site :=
+@[expose] def pathSite : List Startup.Site :=
   [.sh 0, .sh 1, .sh 2, .elect 0, .init 0, .init 1, .elect 1, .init 2, .init 3, .elect 2, .init 4,
     .init 5, .init 6, .elect 3, .init 7, .init 8, .init 9, .elect 4, .init 10, .init 11, .elect 5,
     .init 12, .init 13, .elect 6, .init 14, .init 15, .elect 7, .init 16, .init 17, .elect 8,
@@ -302,7 +372,7 @@ def pathSite : List Startup.Site :=
     .init 30, .init 31, .elect 15, .init 32, .init 33, .fence, .bar]
 
 /-- The site after a site, on that lane. -/
-def nextLead : Startup.Site → Startup.Site
+@[expose] def nextLead : Startup.Site → Startup.Site
   | .sh 0 => .sh 1
   | .sh 1 => .sh 2
   | .sh 2 => .elect 0
@@ -319,7 +389,7 @@ theorem path_next : ∀ k < 54, pathSite.getD (k + 1) .bar = nextLead (pathSite.
 theorem path_ne_bar : ∀ k < 54, pathSite.getD k .bar ≠ .bar := by decide
 
 /-- The position of each initialization on the path. -/
-def initPos (q : Fin 34) : Nat :=
+@[expose] def initPos (q : Fin 34) : Nat :=
   [4, 5, 7, 8, 10, 11, 12, 14, 15, 16, 18, 19, 21, 22, 24, 25, 27, 28, 30, 31, 33, 34, 36, 37,
     39, 40, 42, 43, 45, 46, 48, 49, 51, 52].getD q.val 0
 

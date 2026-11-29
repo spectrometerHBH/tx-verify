@@ -3,8 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Input
 public import Kernels.TmlFa4Fwd.Proof.LdWarp.TileNum
-import Kernels.TmlFa4Fwd.Flow.Code.Part010
-import Kernels.TmlFa4Fwd.Flow.Code.Part011
+import Kernels.TmlFa4Fwd.Proof.Cert.Code1
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.LdWarp.BiasIssue

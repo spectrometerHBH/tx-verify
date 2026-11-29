@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.O.Hist
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Proof.Top.JRStub
 
-@[expose] public section
+public section
 
 /-! # A successful final O poll observes every MMA of the CTA done
 
@@ -53,7 +53,7 @@ theorem notified_of_record (hX : Consistent L kernel Assumptions.all m X) {o : L
         exact hc.2
 
 /-- An MMA kind. -/
-def IsMmaK : Kind → Prop
+@[expose] def IsMmaK : Kind → Prop
   | .tc (.mma ..) => True
   | _ => False
 

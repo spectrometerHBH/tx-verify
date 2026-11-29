@@ -23,7 +23,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.Places
 
-@[expose] public section
+public section
 
 /-! # The correction warps' barrier schedule
 
@@ -86,7 +86,7 @@ theorem corr_ord {d : D} {n : Cnt → Nat} {r ℓ : Nat} (hQ : RefQ p L g d n r 
 open Classical in
 /-- **The CTA's tile for the correction warps**: none when the first pass picked no tile, else
 its rescale rounds (the block count less one, none below two). -/
-def tileC (p : Params) (L : Launch) (g : Nat) : Option Nat :=
+@[expose] def tileC (p : Params) (L : Launch) (g : Nat) : Option Nat :=
   if h : ∃ R bal, Picked p L g R bal then
     some (rvN (Bs p L g (refV p L g h.choose h.choose_spec.choose)) / 2)
   else none
@@ -143,7 +143,7 @@ theorem nb0_not {d : D} {e : Event} (hev : Correction.Ev p L g d e)
 
 /-- **The correction warps' named-barrier count at the second pass**: the picked tile's rounds
 plus two (after an undefined-behaviour event, nothing). -/
-def CLate (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Prop
+@[expose] def CLate (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Prop
   | (.inr ⟨.correction, d⟩, n) => n .ub = 0 → d.site.late = true →
       ∃ R bal, Picked p L g R bal ∧ 2 ≤ n (.corr (.nb 0)) ∧
         2 * (n (.corr (.nb 0)) - 2) = rvN (Bs p L g (refV p L g R bal))
@@ -267,6 +267,7 @@ theorem corr_late (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X
 
 /-- **The correction warps' barrier schedule**: the operands of the `k`-th barrier event of a
 lane of the CTA's tile `T`. -/
+@[expose]
 def corrB (L : Launch) (g : Nat) (T : Option Nat) (k : Nat) : Nat × Option Nat × BarMode :=
   if k = 0 then (0, none, .sync) else if k = 1 then (2, some 416, .sync) else
   match T with

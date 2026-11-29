@@ -7,13 +7,13 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBarrBChain
 import Kernels.TmlFa4Fwd.Proof.Softmax.BiasMaxValue
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Flow PTX.Assumption
 noncomputable section
 set_option maxRecDepth 100000
 
-def shifted (p : Params) (M x : EReal) :=
+@[expose] def shifted (p : Params) (M x : EReal) :=
   erealValue .f32 (shift x (scl p) (M.toReal * -(scl p : ℝ)))
 
 private def chunk (W : Nat → Value) (j : Nat) :=

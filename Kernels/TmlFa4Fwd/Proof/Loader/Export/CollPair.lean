@@ -15,7 +15,7 @@ import Kernels.TmlFa4Fwd.Proof.LdWarp.Src
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The collectives of two lanes of a loader warp -/
 
@@ -92,11 +92,11 @@ private theorem ldSiteShape_eq {s : Loader.Site} (h : ¬ ∃ l, s = .pre l ∨ s
   · rfl
 
 /-- The lanes of loader warp `b` of CTA `c`. -/
-def LdLane (L : Launch) (b : Bool) (c x : Nat) : Prop :=
+@[expose] def LdLane (L : Launch) (b : Bool) (c x : Nat) : Prop :=
   x < L.threads ∧ Prologue.warpIndex L x = wOf b ∧ x / L.block = c
 
 /-- **The classification of a loader warp's states** by their collectives. -/
-def ldCls (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
+@[expose] def ldCls (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hub : ¬ HasUb X) (b : Bool) (c : Nat) :
     CollCls p L X (LdLane L b c) (ldShape p L) CollTag where
   tag := tagOf p L

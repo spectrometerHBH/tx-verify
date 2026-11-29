@@ -4,26 +4,12 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Correction.Control.Machine
 import Kernels.TmlFa4Fwd.Proof.Correction.Control.Span
 import Kernels.TmlFa4Fwd.Proof.Common.LdWait
-import Kernels.TmlFa4Fwd.Flow.Code.Part125
-import Kernels.TmlFa4Fwd.Flow.Code.Part126
-import Kernels.TmlFa4Fwd.Flow.Code.Part127
-import Kernels.TmlFa4Fwd.Flow.Code.Part128
-import Kernels.TmlFa4Fwd.Flow.Code.Part129
-import Kernels.TmlFa4Fwd.Flow.Code.Part130
-import Kernels.TmlFa4Fwd.Flow.Code.Part131
-import Kernels.TmlFa4Fwd.Flow.Code.Part132
-import Kernels.TmlFa4Fwd.Flow.Code.Part133
-import Kernels.TmlFa4Fwd.Flow.Code.Part134
-import Kernels.TmlFa4Fwd.Flow.Code.Part135
-import Kernels.TmlFa4Fwd.Flow.Code.Part136
-import Kernels.TmlFa4Fwd.Flow.Code.Part137
-import Kernels.TmlFa4Fwd.Flow.Code.Part138
-import Kernels.TmlFa4Fwd.Flow.Code.Part139
-import Kernels.TmlFa4Fwd.Flow.Code.Part140
-import Kernels.TmlFa4Fwd.Flow.Code.Part141
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code16
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Lemmas.Flow.LoadFrameU
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Correction.Control
 open PTX.Proof PTX.Flow
@@ -32,7 +18,7 @@ set_option maxRecDepth 100000
 
 /-- The Tensor Memory load has no reduction or packing. Its successors keep only control
 registers already present before the load, all outside the returned register vector. -/
-noncomputable def loadOk (before after : Site) (hook : Bool) : Bool :=
+@[expose] noncomputable def loadOk (before after : Site) (hook : Bool) : Bool :=
   Assumptions.tcLdDataflowSites.contains before.pc == hook &&
     match kernel.code[before.pc]? with
     | some ⟨none, .tcLd ds _ .s32x32b none⟩ =>

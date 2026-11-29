@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Warp
 import Std.Tactic.BVDecide.Normalize.Bool
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Positions of the correction warps' collectives
 
@@ -50,6 +50,7 @@ theorem rvC_cta (hp : Pre p L m) (hg : g < L.threads) (hh : h < L.threads)
 
 /-- The rounds and the final stage are at the output warp's first stage poll, past the used-K
 read. -/
+@[expose]
 def rtSite (s : Site) : Bool := !(inRound s.pc || tailR s) || (epi s == .ready 0 && s.hasUk)
 
 set_option maxRecDepth 100000 in
@@ -119,7 +120,7 @@ theorem sched_band {d : D} {ns nv : Nat} (hF : CFits p L g d ns nv)
 
 /-- The output warp's sites of a correction site of the scheduler or the end are not the start
 or the first stage poll; their pass is the site's. -/
-def schedOk (s : Site) : Bool :=
+@[expose] def schedOk (s : Site) : Bool :=
   (inRound s.pc || tailR s) ||
     (ePass (epi s) == s.late && (!(Epilogue.Site.shfl (epi s) || Epilogue.Site.ballot (epi s) ||
       eEnd (epi s)) || (epi s != .start && eColl (epi s))))
@@ -170,7 +171,7 @@ theorem coll_band {d : D} {ns nv : Nat} (hF : CFits p L g d ns nv)
       exact .inr ⟨hl, R, bal, hPk, by omega, hFE, h6, h7⟩
 
 /-- The vote sites: the scheduler's ballots and the rescale ballots. -/
-def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Correction.Site.isVote (s : Site) : Bool :=
+@[expose] def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Correction.Site.isVote (s : Site) : Bool :=
   (epi s).ballot || s.isRvote
 
 theorem rvote_rt {s : Site} (h : s.isRvote = true) : (inRound s.pc || tailR s) = true := by

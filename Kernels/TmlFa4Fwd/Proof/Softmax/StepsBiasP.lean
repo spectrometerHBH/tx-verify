@@ -4,10 +4,20 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsP1
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBiasPCtl
 import Std.Tactic.BVDecide.Normalize.Prop
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # A bias round's P part: the control sites, lifted
 

@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Move
 public import Lemmas.Kernel.Frame
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Fact
 
-@[expose] public section
+public section
 
 /-! # The loader's successful polls of the Q stages' empty barriers
 
@@ -24,7 +24,7 @@ noncomputable section
 
 /-- The successful polls of the Q stage at offset `o` before a state of warp `w`, after `A`
 commits (`A` is read only at the second pass and the drain, as `A = 0`). -/
-def qAcq (w : Nat) (s : Site) (A o : Nat) : Nat :=
+@[expose] def qAcq (w : Nat) (s : Site) (A o : Nat) : Nat :=
   if w = 14 then
     match s with
     | .tw t => if (if o = 16 then 0 else 2) < t.val then 1 else 0
@@ -51,11 +51,11 @@ theorem qAcq_one (w : Nat) (s : Site) (A o : Nat) :
 /-- The commits are zero (`z`) only where the commits before the block are and no warm or steady
 packet is current, and they are those
 before the block at a site that reads neither position. -/
-def zOk (s : Site) (z : Bool) : Bool :=
+@[expose] def zOk (s : Site) (z : Bool) : Bool :=
   (!z || (kOff s == 0 && !s.readsK)) && (s.readsK || s.readsA || z == (kOff s == 0))
 
 /-- The edge check for both warps, both offsets and both cases of the commits. -/
-def qChk (b : Bool) (s s' : Site) : Bool :=
+@[expose] def qChk (b : Bool) (s s' : Site) : Bool :=
   [16, 24].all fun o => [false, true].all fun z => !zOk s z ||
     qAcq (if b then 15 else 14) s' (if z && tag s s' != .commit then 0 else 1) o ==
       qAcq (if b then 15 else 14) s (if z then 0 else 1) o + if tag s s' = .acq o then 1 else 0
@@ -63,7 +63,7 @@ def qChk (b : Bool) (s s' : Site) : Bool :=
 theorem q_edges : Edges qChk := by unfold Edges AllSites; decide +kernel
 
 /-- The fact at a counted state of warp `w`. -/
-def QAcq (L : Launch) (g w : Nat) (dn : D × (Cnt → Nat)) : Prop :=
+@[expose] def QAcq (L : Launch) (g w : Nat) (dn : D × (Cnt → Nat)) : Prop :=
   ∀ o ∈ [16, 24], dn.2 (.acquire (bl L g o)) = qAcq w dn.1.site (dn.2 .commit) o
 
 variable {p : Params} {L : Launch} {g w : Nat}

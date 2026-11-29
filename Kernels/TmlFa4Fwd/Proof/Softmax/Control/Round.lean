@@ -8,27 +8,28 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBiasTail
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarrBA
 import Kernels.TmlFa4Fwd.Proof.Common.Havoc
 import Lemmas.Flow.SegCtl
-import Kernels.TmlFa4Fwd.Flow.Code.Part104
-import Kernels.TmlFa4Fwd.Flow.Code.Part118
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Softmax.Base
-import Kernels.TmlFa4Fwd.Gen.StepSoftmax
-import Kernels.TmlFa4Fwd.Flow.Code.Part103
+import Kernels.TmlFa4Fwd.Proof.Ref.StepSoftmax
 import Lemmas.Flow.BranchU
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Base
 import Lemmas.Flow.SegJump
 import Lemmas.Flow.WaitU
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBiasTailLoop
-import Kernels.TmlFa4Fwd.Flow.Code.Part076
-import Kernels.TmlFa4Fwd.Flow.Code.Part078
-import Kernels.TmlFa4Fwd.Flow.Code.Part075
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsPwE2
-import Kernels.TmlFa4Fwd.Flow.Code.Part102
-import Kernels.TmlFa4Fwd.Flow.Code
 
 public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Control
-
-set_option maxHeartbeats 900000
 set_option maxRecDepth 100000
 
 section Entry
@@ -209,23 +210,124 @@ variable {p : Params} {L : Launch} {g : Nat} {m : Mem0}
 
 namespace FirstRound
 
+private theorem lookup_none_of_not_mem {β} {l : List (Nat × β)} {a : Nat}
+    (h : a ∉ l.map Prod.fst) : l.lookup a = none := by
+  induction l with
+  | nil => rfl
+  | cons hd tl ih =>
+    simp only [List.map_cons, List.mem_cons, not_or] at h
+    have hne : (a == hd.1) = false := beq_eq_false_iff_ne.mpr h.1
+    simp only [List.lookup, hne, ih h.2]
+
+private theorem valuesTile_loopV (v : V) :
+    valuesTile p L g (loopV p L g v).scheduler = valuesTile p L g v.scheduler := by
+  have h1 : (loopV p L g v).scheduler.sc = v.scheduler.sc := rfl
+  have h2 : (loopV p L g v).scheduler.ukw = v.scheduler.ukw := rfl
+  simp only [valuesTile, r169, r166, r168, r165, r1808, h1, h2]
+
+private theorem mid_w_eq_none (v : V) (r : Nat)
+    (h1 : r ∉ (valuesP1 p L g).map Prod.fst)
+    (h2 : r ∉ (valuesBias p L g (loopV p L g v).scheduler).map Prod.fst) :
+    valueOf p L g (Softmax.D.mk' (.pwend .first) v.scheduler) r =
+      valueOf p L g (pwB (loopV p L g v).scheduler) r := by
+  have ht := valuesTile_loopV (p := p) (L := L) (g := g) v
+  have hl1 := lookup_none_of_not_mem h1
+  have hl2 := lookup_none_of_not_mem h2
+  simp only [valueOf, values, List.lookup_append, hl1, hl2, ht, Option.none_or]
+
+private theorem mid_w_eq_7132 (v : V) :
+    valueOf p L g (Softmax.D.mk' (.pwend .first) v.scheduler) 7132 =
+      valueOf p L g (pwB (loopV p L g v).scheduler) 7132 := by
+  have h1 : (valuesP1 p L g).lookup 7132 = none :=
+    lookup_none_of_not_mem (by simp only [valuesP1, List.map_cons, List.map_nil]; decide)
+  have h2 : (valuesTile p L g v.scheduler).lookup 7132 =
+      some (.bits 32 (Epilogue.paramW p.scaleLog2Bits)) := by
+    unfold valuesTile; rfl
+  have h3 : (valuesBias p L g (loopV p L g v).scheduler).lookup 7132 =
+      some (.bits 32 (Epilogue.paramW p.scaleLog2Bits)) := by
+    unfold valuesBias; rfl
+  simp only [valueOf, values, List.lookup_append, h1, h2, h3,
+    Option.none_or, Option.some_or, Option.getD_some]
+
+private theorem mid_w_eq_7896 (v : V) :
+    valueOf p L g (Softmax.D.mk' (.pwend .first) v.scheduler) 7896 =
+      valueOf p L g (pwB (loopV p L g v).scheduler) 7896 := by
+  have h1 : (valuesP1 p L g).lookup 7896 =
+      some (joinValue (.bits 32 (Epilogue.paramW p.invScaleBits))
+        (.bits 32 (Epilogue.paramW p.invScaleBits))) := by
+    unfold valuesP1; rfl
+  have h3 : (valuesBias p L g (loopV p L g v).scheduler).lookup 7896 =
+      some (joinValue (.bits 32 (Epilogue.paramW p.invScaleBits))
+        (.bits 32 (Epilogue.paramW p.invScaleBits))) := by
+    unfold valuesBias; rfl
+  simp only [valueOf, values, List.lookup_append, h1, h3,
+    Option.some_or, Option.getD_some]
+
+private theorem prepareBias_1 (v : V) :
+    let u := loopV p L g v
+    SegU kernel Assumptions.all L g 5025
+      (mid p L g v (valueOf p L g (Softmax.D.mk' (.pwend .first) v.scheduler)))
+      5025 (mid p L g v (valueOf p L g (pwB u.scheduler))) := by
+  dsimp only
+  have hw : ∀ r ∈ [441, 1062, 1069, 1215, 1226, 1229, 2390, 2535, 5127, 6495, 6497,
+      7500, 7501, 7502, 7503, 7506],
+      valueOf p L g (Softmax.D.mk' (.pwend .first) v.scheduler) r =
+        valueOf p L g (pwB (loopV p L g v).scheduler) r := by
+    intro r hr
+    refine mid_w_eq_none v r ?_ ?_
+    · unfold valuesP1
+      simp only [List.map_cons, List.map_nil]
+      revert r hr; decide
+    · unfold valuesBias
+      simp only [List.map_append, List.map_cons, List.map_nil, List.map_map, Function.comp_def]
+      revert r hr; decide
+  have heq : mid p L g v (valueOf p L g (Softmax.D.mk' (.pwend .first) v.scheduler)) =
+      mid p L g v (valueOf p L g (pwB (loopV p L g v).scheduler)) := by
+    unfold mid
+    simp only [hw 441 (by decide), hw 1062 (by decide), hw 1069 (by decide),
+      hw 1215 (by decide), hw 1226 (by decide), hw 1229 (by decide),
+      hw 2390 (by decide), hw 2535 (by decide), hw 5127 (by decide),
+      hw 6495 (by decide), hw 6497 (by decide), mid_w_eq_7132 v,
+      hw 7500 (by decide), hw 7501 (by decide), hw 7502 (by decide),
+      hw 7503 (by decide), hw 7506 (by decide), mid_w_eq_7896 v]
+  rw [heq]
+  exact SegU.of_seg (n := 0) fun t h => ⟨t, rfl, h⟩
+
+private theorem prepareBias_2a (hp : Pre p L m) (v : V) :
+    let u := loopV p L g v
+    let U := valueOf p L g (pwB u.scheduler)
+    SegU kernel Assumptions.all L g 5025 (mid p L g v U) 5027
+      ((7248, U 7248) :: (1361, U 1361) :: mid p L g v U) := by
+  have hparams := params hp
+  dsimp only
+  unfold mid
+  apply ofStrict
+  seg_sym using (soft_seg)
+
+private theorem prepareBias_2b (hp : Pre p L m) (v : V) :
+    let u := loopV p L g v
+    let U := valueOf p L g (pwB u.scheduler)
+    SegU kernel Assumptions.all L g 5027
+      ((7248, U 7248) :: (1361, U 1361) :: mid p L g v U) 5031 (factsFrom ctlBE U) := by
+  have hparams := params hp
+  dsimp only
+  unfold mid
+  apply ofStrict
+  seg_sym using (soft_seg)
+
+private theorem prepareBias_3 (v : V) :
+    let u := loopV p L g v
+    let U := valueOf p L g (pwB u.scheduler)
+    SegU kernel Assumptions.all L g 5031 (factsFrom ctlBE U) 5032 (factsFrom ctlBE U) := by
+  dsimp only
+  seg_ctl rules_frame, hooks_ok
+
 private theorem prepareBias (hp : Pre p L m) (v : V) :
     let u := loopV p L g v
     SegU kernel Assumptions.all L g 5025
       (mid p L g v (valueOf p L g (Softmax.D.mk' (.pwend .first) v.scheduler)))
-      5032 (factsFrom ctlBE (valueOf p L g (pwB u.scheduler))) := by
-  have hparams := params hp
-  dsimp only
-  let u := loopV p L g v
-  let U := valueOf p L g (pwB u.scheduler)
-  refine SegU.comp (b := 5025) (G := mid p L g v U) ?_ ?_
-  · unfold mid U
-    seg_ctl rules_frame, hooks_ok
-  refine SegU.comp (b := 5031) (G := factsFrom ctlBE U) ?_ ?_
-  · unfold mid U
-    apply ofStrict
-    seg_sym using (soft_seg)
-  · seg_ctl rules_frame, hooks_ok
+      5032 (factsFrom ctlBE (valueOf p L g (pwB u.scheduler))) :=
+  (prepareBias_1 v).comp ((prepareBias_2a hp v).comp ((prepareBias_2b hp v).comp (prepareBias_3 v)))
 
 end FirstRound
 end FirstBiasEntry
@@ -333,24 +435,37 @@ private theorem rb_advance (v : V) (m q s) :
       simp only [h₂,↓reduceIte,Bool.false_eq_true] <;> rfl
   · rfl
 
+private theorem rb_tail_false (hp : Pre p L m) (v : V) (hc : repeats v = false) :
+    SegU kernel Assumptions.all L g 6561 (Softmax.facts p L g ⟨.pwend .bias,v.scheduler,0,[]⟩)
+      (nextPlain p L g (rb_bump v)).site.pc
+      (Softmax.facts p L g (nextPlain p L g (rb_bump v)).scheduler) := by
+  refine SegU.comp ?_ (nextPlainSpan hp (rb_bump v))
+  refine SegU.comp ?_ (SegU.branch (target := 5032) false Flow.code_6653
+    (fun t => braFree t.pc _ _ t rfl) (Epilogue.segFree (by decide)))
+  rw [← hc]
+  dsimp only [Softmax.facts,entryFacts]
+  seg_ctl rules_frame, hooks_ok
+
+private theorem rb_tail_true (v : V) (hc : repeats v = true) :
+    SegU kernel Assumptions.all L g 6561 (Softmax.facts p L g ⟨.pwend .bias,v.scheduler,0,[]⟩)
+      (⟨.ws .bias,{rb_bump v with bt := addi v.bt (-1)},0,[]⟩ : D).site.pc
+      (Softmax.facts p L g
+        (⟨.ws .bias,{rb_bump v with bt := addi v.bt (-1)},0,[]⟩ : D).scheduler) := by
+  obtain ⟨_,loop⟩ := biasLoopControl (p := p) (L := L) (g := g) (rb_bump v).scheduler
+  refine SegU.comp ?_ (SegU.of_seg loop)
+  refine SegU.comp ?_ (SegU.branch (target := 5032) true Flow.code_6653
+    (fun t => braFree t.pc _ _ t rfl) (Epilogue.segFree (by decide)))
+  rw [← hc]
+  dsimp only [Softmax.facts]
+  seg_ctl rules_frame, hooks_ok
+
 private theorem rb_tail (hp : Pre p L m) (v : V) :
     SegU kernel Assumptions.all L g 6561 (Softmax.facts p L g ⟨.pwend .bias,v.scheduler,0,[]⟩)
       (rb_dest p L g v).site.pc (Softmax.facts p L g (rb_dest p L g v).scheduler) := by
   unfold rb_dest
   cases hc : repeats v <;> simp only [Bool.false_eq_true,↓reduceIte]
-  · refine SegU.comp ?_ (nextPlainSpan hp (rb_bump v))
-    refine SegU.comp ?_ (SegU.branch (target := 5032) false Flow.code_6653
-      (fun t => braFree t.pc _ _ t rfl) (Epilogue.segFree (by decide)))
-    rw [← hc]
-    dsimp only [Softmax.facts,entryFacts]
-    seg_ctl rules_frame, hooks_ok
-  · obtain ⟨_,loop⟩ := biasLoopControl (p := p) (L := L) (g := g) (rb_bump v).scheduler
-    refine SegU.comp ?_ (SegU.of_seg loop)
-    refine SegU.comp ?_ (SegU.branch (target := 5032) true Flow.code_6653
-      (fun t => braFree t.pc _ _ t rfl) (Epilogue.segFree (by decide)))
-    rw [← hc]
-    dsimp only [Softmax.facts]
-    seg_ctl rules_frame, hooks_ok
+  · exact rb_tail_false hp v hc
+  · exact rb_tail_true v hc
 
 theorem stepAt_pwend_biasU (hp : Pre p L m) (v : V) :
     (code p L g).StepAtU ⟨.pwend .bias,v,0,[]⟩ := by
@@ -408,24 +523,47 @@ namespace PlainWait
 open Epilogue (addi scmpi xor32 i32)
 variable {p : Params} {L : Launch} {g : Nat} {m : Mem0}
 
+private theorem rp_tail_pre (v : V) :
+    let F := factsFrom ((ctlLive 7604).erase 651)
+      (valueOf p L g ⟨.pwend .plain,(rp_dest v).v.scheduler,0,[]⟩)
+    SegU kernel Assumptions.all L g 7599 (factsFrom (ctlLive 7599)
+        (valueOf p L g ⟨.pwend .plain,v.scheduler,0,[]⟩))
+      7604 ((651,.pred (cond v)) :: F) := by
+  dsimp only
+  seg_ctl rules_frame, hooks_ok
+
+private theorem rp_tail_false (hp : Pre p L m) (v : V) (hc : cond v = false) :
+    let F := factsFrom ((ctlLive 7604).erase 651)
+      (valueOf p L g ⟨.pwend .plain,(rp_dest v).v.scheduler,0,[]⟩)
+    SegU kernel Assumptions.all L g 7605 F (rp_dest v).site.pc
+      (Softmax.facts p L g (rp_dest v).scheduler) := by
+  have hparams := params hp
+  dsimp only
+  simp only [rp_dest,hc,Bool.false_eq_true,↓reduceIte]
+  apply rpg_ofStrict
+  seg_sym using (soft_seg)
+
+private theorem rp_tail_true (hp : Pre p L m) (v : V) (hc : cond v = true) :
+    let F := factsFrom ((ctlLive 7604).erase 651)
+      (valueOf p L g ⟨.pwend .plain,(rp_dest v).v.scheduler,0,[]⟩)
+    SegU kernel Assumptions.all L g 6661 F (rp_dest v).site.pc
+      (Softmax.facts p L g (rp_dest v).scheduler) := by
+  have hparams := params hp
+  dsimp only
+  simp only [rp_dest,hc,↓reduceIte]
+  apply rpg_ofStrict
+  seg_sym using (soft_seg)
+
 private theorem rp_tail (hp : Pre p L m) (v : V) :
     SegU kernel Assumptions.all L g 7466
       (Softmax.facts p L g ⟨.pwend .plain,v.scheduler,0,[]⟩) (rp_dest v).site.pc
       (Softmax.facts p L g (rp_dest v).scheduler) := by
-  have hparams := params hp
-  refine (toGuard v).comp ?_
-  let F := factsFrom ((ctlLive 7604).erase 651)
-      (valueOf p L g ⟨.pwend .plain,(rp_dest v).v.scheduler,0,[]⟩)
-  refine SegU.comp (b := 7604) (G := (651,.pred (cond v)) :: F) ?_ ?_
-  · unfold F
-    seg_ctl rules_frame, hooks_ok
-  · refine (SegU.branch (cond v) Flow.code_7604 (fun t => braFree t.pc _ _ t rfl)
-      (Epilogue.segFree (by decide))).comp ?_
-    cases hc : cond v <;> simp only [rp_dest,hc,Bool.false_eq_true,↓reduceIte]
-    all_goals
-      apply rpg_ofStrict
-      unfold F
-      seg_sym using (soft_seg)
+  refine (toGuard v).comp ((rp_tail_pre v).comp ?_)
+  refine (SegU.branch (cond v) Flow.code_7604 (fun t => braFree t.pc _ _ t rfl)
+    (Epilogue.segFree (by decide))).comp ?_
+  cases hc : cond v
+  · exact rp_tail_false hp v hc
+  · exact rp_tail_true hp v hc
 
 end PlainWait
 end RoundPlainTail

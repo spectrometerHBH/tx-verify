@@ -2,12 +2,22 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Softmax.NegScale
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # Input kinds for the first round's exponent stretch
 
@@ -77,7 +87,7 @@ theorem vExpo1_narr (p : Params) (L : Launch) (g : Nat) (v : V) :
     valueOfD p L g ⟨.narr .first, v, 0, []⟩ = valueOfD0 p L g ⟨.narr .first, v, 0, []⟩ := rfl
 
 /-- The kinds of the exponent stretch's start values. -/
-def expo1K : List (Nat × Kd) :=
+@[expose] def expo1K : List (Nat × Kd) :=
   (3685, .s .fl) :: (1230, .s .fl) :: (7132, .s .pw) :: elemRegs.map fun r => (r, .s .ni)
 
 theorem elem_ni (p : Params) (L : Launch) (g : Nat) (v : V) {r : Nat} (hr : r ∈ elemRegs) :

@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InitOne
 import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Obj
 import Lemmas.Kernel.Safety.Object
 
-@[expose] public section
+public section
 
 /-! # ERR-OBJECT-LIFETIME (`TmaUnsafe`)
 

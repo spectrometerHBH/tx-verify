@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Mma.Ref
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The barrier and the parity of the MMA warp's polls -/
 
@@ -21,19 +21,19 @@ variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 /-! ### The barrier and parity of each poll -/
 
 /-- The poll sites of the MMA warp. -/
-def isPoll : Mma.Site → Bool
+@[expose] def isPoll : Mma.Site → Bool
   | .wt _ | .mw _ _ => true
   | _ => false
 
 /-- The barrier offset a poll site polls with `r` rounds done. -/
-def pollO (r : Nat) : Mma.Site → Nat
+@[expose] def pollO (r : Nat) : Mma.Site → Nat
   | .wt k => [0, 32, 8, 32 + 8 * ((2 * r + 1) % 3), 96, 32 + 8 * ((2 * r + 2) % 3), 104,
       32 + 8 * ((2 * r + 1) % 3), 96, 104].getD k.val 0
   | .mw b _ => if b.val % 2 = 0 then 112 else 120
   | _ => 0
 
 /-- The poll's producer is the loader (Q stages and the K/V ring), else a softmax warp. -/
-def fromLoader (o : Nat) : Bool := o < 96
+@[expose] def fromLoader (o : Nat) : Bool := o < 96
 
 theorem trunc_iw {n : Nat} (h : n < 2) : (truncBits 32 (iw n)).toNat % 2 = n := by
   interval_cases n <;> decide
@@ -47,13 +47,13 @@ theorem ringCount_mod (n : Nat) : ringCount n (n % 3) = n / 3 := by
 
 /-- The barrier a poll site's instruction addresses and the parity bit of its parity register,
 as the shape table gives them. -/
-def pollLoc (L : Launch) (g : Nat) (d : Mma.D) : Loc :=
+@[expose] def pollLoc (L : Launch) (g : Nat) (d : Mma.D) : Loc :=
   match d.site with
   | .wt k => smLoc L g (Mma.wtOp L d.v k).1 0
   | .mw b _ => smLoc L g (Mma.mwOp L b) 0
   | _ => bl L g 0
 
-def pollPar (L : Launch) (d : Mma.D) : Nat :=
+@[expose] def pollPar (L : Launch) (d : Mma.D) : Nat :=
   match d.site with
   | .wt k => (truncBits 32 (Mma.wtOp L d.v k).2).toNat % 2
   | .mw _ _ => (truncBits 32 d.v.pp).toNat % 2

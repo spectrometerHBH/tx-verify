@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Facts.CpCount
 import Kernels.TmlFa4Fwd.Proof.Loader.RefStepTma
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The electing lane's tensor copies alternate
 
@@ -20,19 +20,19 @@ noncomputable section
 set_option maxRecDepth 100000
 
 /-- The copies still to come at a site of a TMA group. -/
-def tcRem (s : Site) (o : Nat) : Nat :=
+@[expose] def tcRem (s : Site) (o : Nat) : Nat :=
   match s with
   | .te t e => if taOff t = o then (if e.val = 2 then 1 else 2) else 0
   | .ta t => if taOff t = o then 2 else 0
   | .tc t c => if taOff t = o then 2 - c.val else 0
   | _ => 0
 
-def Site.isTe : Site → Bool
+@[expose] def Site.isTe : Site → Bool
   | .te .. => true
   | _ => false
 
 /-- The edge check at sites other than elections, for the barriers with two copies per poll. -/
-def altChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def altChk (_ : Bool) (s s' : Site) : Bool :=
   s.isTe || [0, 320, 328].all fun o =>
     tcRem s' o + (if s.tcOff = some o then 1 else 0) ==
       tcRem s o + (if tag s s' = .acq (o + 16) then 2 else 0)
@@ -40,7 +40,7 @@ def altChk (_ : Bool) (s s' : Site) : Bool :=
 theorem alt_edges : Edges altChk := by unfold Edges AllSites; decide +kernel
 
 /-- The fact at a counted state. -/
-def TcAlt (L : Launch) (g o : Nat) (dn : D × (Cnt → Nat)) (N : Nat) : Prop :=
+@[expose] def TcAlt (L : Launch) (g o : Nat) (dn : D × (Cnt → Nat)) (N : Nat) : Prop :=
   N + tcRem dn.1.site o = 2 * dn.2 (.acquire (bl L g (o + 16)))
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g w : Nat}

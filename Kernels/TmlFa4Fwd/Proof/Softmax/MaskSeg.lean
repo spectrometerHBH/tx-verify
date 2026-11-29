@@ -2,14 +2,24 @@
 module
 
 public import Kernels.TmlFa4Fwd.Assumptions
-public import Kernels.TmlFa4Fwd.Flow.Code
-public import Kernels.TmlFa4Fwd.Flow.Sites
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
+public import Kernels.TmlFa4Fwd.Proof.Ref.Sites
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Base
 public import Lemmas.Flow.Arith32
 public import Lemmas.Flow.MaskMax
 public import Lemmas.Flow.Step.SegSym
 
-@[expose] public section
+public section
 
 /-! # The first round's masked maximum: the code's terms
 
@@ -33,29 +43,30 @@ noncomputable section
 scoped macro_rules | `(tactic| sym_selp_value) => `(tactic| skip)
 
 /-- The shift of mask word `k`: `max.s32 (32 (k + 1) - m) 0`. -/
-def mshift (k : Nat) (m : BitVec 64) : BitVec 64 :=
+@[expose] def mshift (k : Nat) (m : BitVec 64) : BitVec 64 :=
   let s := sub32 (i32 (32 * (k + 1))) m
   if compare (if true = true then Cmp.gt else Cmp.lt) .s 32 (r32 s) (i32 0) = true then r32 s
   else i32 0
 
 /-- Mask word `k`: `shr.u32 -1, mshift k m`. -/
-def mword (k : Nat) (m : BitVec 64) : BitVec 64 :=
+@[expose] def mword (k : Nat) (m : BitVec 64) : BitVec 64 :=
   if (r32 (mshift k m)).toNat ≥ 32 then 0 else r32 (i32 (-1)) >>> (r32 (mshift k m)).toNat
 
 /-- Bit 0 of mask word `k` keeps its element (`setp.ne.b32 (and … 1), 0`). -/
-def mkeep0 (k : Nat) (m : BitVec 64) : Bool :=
+@[expose] def mkeep0 (k : Nat) (m : BitVec 64) : Bool :=
   compare .ne .b 32 (r32 (andi (mword k m) 1)) (i32 0)
 
 /-- Bit `i` (1 to 30) of mask word `k` drops its element (`setp.eq.b32 (and … 2^i), 0`). -/
-def mdrop (k : Nat) (m : BitVec 64) (i : Nat) : Bool :=
+@[expose] def mdrop (k : Nat) (m : BitVec 64) (i : Nat) : Bool :=
   compare .eq .b 32 (r32 (andi (mword k m) (2 ^ i))) (i32 0)
 
 /-- Bit 31 of mask word `k` drops its element (`setp.gt.s32 …, -1`). -/
+@[expose]
 def mdrop31 (k : Nat) (m : BitVec 64) : Bool := compare .gt .s 32 (r32 (mword k m)) (i32 (-1))
 
 /-- The reading of element `i` of mask word `k` with the extended real `x` (a bias product, `⊥`
 when its bias is masked): `x` when kept, `⊥` (the reading of `-∞`) otherwise. -/
-def mre (k : Nat) (m : BitVec 64) (i : Nat) (x : EReal) : EReal :=
+@[expose] def mre (k : Nat) (m : BitVec 64) (i : Nat) (x : EReal) : EReal :=
   if i = 0 then (if mkeep0 k m = true then x else ⊥)
   else if i < 31 then (if mdrop k m i = true then ⊥ else x)
   else if mdrop31 k m = true then ⊥ else x
@@ -66,12 +77,12 @@ abbrev bv32 (bf : Nat → Bool) (sc : Nat → ℝ) (n : Nat) : Value :=
   if bf n = true then .float .f32 (sc n) else .bits 32 (BitVec.ofNat 64 4286578688)
 
 /-- The reading of a bias product: its real when finite (`bf n`), `⊥` when its bias is masked. -/
-def bpe (bf : Nat → Bool) (sc : Nat → ℝ) (n : Nat) : EReal :=
+@[expose] def bpe (bf : Nat → Bool) (sc : Nat → ℝ) (n : Nat) : EReal :=
   if bf n = true then (sc n : EReal) else ⊥
 
 /-- The fold of the 128 readings as the code's `max.f32` tree computes it (four accumulators,
 pcs 4329 to 4394; a three-operand `max` is the maximum of the first two, then the third). -/
-def foldM (m : BitVec 64) (sc : Nat → EReal) : EReal :=
+@[expose] def foldM (m : BitVec 64) (sc : Nat → EReal) : EReal :=
   let a3620 := max (mre 0 m 0 (sc 0)) (mre 0 m 1 (sc 1))
   let a3621 := max (mre 0 m 2 (sc 2)) (mre 0 m 3 (sc 3))
   let a3622 := max (mre 0 m 4 (sc 4)) (mre 0 m 5 (sc 5))

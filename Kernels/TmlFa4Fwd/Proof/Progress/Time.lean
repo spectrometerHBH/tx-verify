@@ -15,7 +15,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Time
 public import Lemmas.Kernel.Progress.Rank
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The time table of tml-fa4's thread machine
 
@@ -86,13 +86,13 @@ noncomputable section
 
 /-- A startup state is at the pc of its site: the startup's code runs forward from pc 25 to the
 CTA barrier at pc 173 (an exit state `enter r` is never a state of the glued machine). -/
-def startTime (s : Startup.D) : Nat := s.site.pc
+@[expose] def startTime (s : Startup.D) : Nat := s.site.pc
 
 /-! ### The thread machine -/
 
 /-- The time of a role's state with ghost counts `n`: each role's table (the MMA warp's allocation
 prefix before its first barrier); a stub has the first scan's base. -/
-def roleTime (p : Params) (L : Launch) (g : Nat) :
+@[expose] def roleTime (p : Params) (L : Launch) (g : Nat) :
     (i : Role) → (frag p L g i).D → (Cls → Nat) → Nat
   | .epilogue, d, n => Out.time p d n
   | .mma, .inl s, _ => Mm.startT s
@@ -103,12 +103,12 @@ def roleTime (p : Params) (L : Launch) (g : Nat) :
   | .stub _, _, _ => scanBase
 
 /-- **The time of a state of the thread machine.** -/
-def time (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Nat
+@[expose] def time (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Nat
   | (.inl s, _) => startTime s
   | (.inr ⟨i, d⟩, n) => roleTime p L g i d n
 
 /-- **tml-fa4's time table**: the thread machine and the time of its states. -/
-def timed (p : Params) (L : Launch) : Sched.Timed kernel Assumptions.all L :=
+@[expose] def timed (p : Params) (L : Launch) : Sched.Timed kernel Assumptions.all L :=
   ⟨thread p L, time p L⟩
 
 /-! ### Lower bounds -/

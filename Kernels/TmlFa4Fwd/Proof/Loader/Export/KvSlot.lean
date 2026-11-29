@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Shape
 public import Lemmas.Flow.Arith32LineWord
 import Kernels.TmlFa4Fwd.Proof.Loader.Export.Parity
 
-@[expose] public section
+public section
 
 /-! # The K/V slots' exact byte ranges
 
@@ -28,17 +28,17 @@ theorem tr32 (z : BitVec 64) : (truncBits 32 z).toNat = z.toNat % 2 ^ 32 := by
   exact Nat.mod_eq_of_lt (lt_of_lt_of_le (Nat.mod_lt _ (by norm_num)) (by norm_num))
 
 /-- The column of 16 bytes lane index `t` writes in a block of 1024 bytes. -/
-def rowCol (t : Nat) : Nat := 8 * (t / 8) + (t % 8 ^^^ t / 8)
+@[expose] def rowCol (t : Nat) : Nat := 8 * (t / 8) + (t % 8 ^^^ t / 8)
 
 theorem rowCol_inj : ∀ t < 64, ∀ t' < 64, rowCol t = rowCol t' → t = t' := by decide +kernel
 theorem rowCol_lt : ∀ t < 64, rowCol t < 64 := by decide
 
 /-- The word is the lane's unswizzled column of the block at `lo`. -/
-def RowW (L : Launch) (g lo : Nat) (x : BitVec 64) : Prop :=
+@[expose] def RowW (L : Launch) (g lo : Nat) (x : BitVec 64) : Prop :=
   x.toNat = lo + 16 * (g % L.block % 64)
 
 /-- The word is the lane's swizzled column of the block at `lo`. -/
-def ColW (L : Launch) (g lo : Nat) (x : BitVec 64) : Prop :=
+@[expose] def ColW (L : Launch) (g lo : Nat) (x : BitVec 64) : Prop :=
   x.toNat = lo + 16 * rowCol (g % L.block % 64)
 
 set_option maxRecDepth 100000 in
@@ -115,7 +115,7 @@ theorem blk_slot (hp : Pre p L m) {lo : Nat} {y : BitVec 64} (hy : ColW L g lo y
   omega
 
 /-- The address of the 16 bytes of copy `c` of row `i` of a packet in slot `s`. -/
-def cpAddr (L : Launch) (g s : Nat) (i : Fin 16) (c : Fin 2) : Nat :=
+@[expose] def cpAddr (L : Launch) (g s : Nat) (i : Fin 16) (c : Fin 2) : Nat :=
   L.sharedBase + 68608 + 32768 * s + 16384 * c.val + 1024 * i.val +
     16 * rowCol (g % L.block % 64)
 

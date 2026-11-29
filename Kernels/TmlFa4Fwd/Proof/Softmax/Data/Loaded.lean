@@ -4,11 +4,11 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.Online
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Links
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 noncomputable section
 
-def diagonal (m : BitVec 64) (k i : Nat) :=
+@[expose] def diagonal (m : BitVec 64) (k i : Nat) :=
   if i = 0 then mkeep0 k m else if i < 31 then !(mdrop k m i) else !(mdrop31 k m)
 
 private theorem masked_score (m : BitVec 64) (k i : Nat) (x : EReal) :
@@ -21,6 +21,7 @@ private theorem masked_score (m : BitVec 64) (k i : Nat) (x : EReal) :
     · cases mdrop31 k m <;> rfl
 
 /-- The bias half read for that score, after masking; ordinary rounds add zero. -/
+@[expose]
 def loadedBias (p : Params) (L : Launch) (g : Nat) (v : V) (r : Rd) (i : Nat) : Option ℝ :=
   let b := if bpf v i then some (v.br ⟨i/8%16, Nat.mod_lt _ (by decide)⟩ (i%8)) else none
   match r with
@@ -28,7 +29,7 @@ def loadedBias (p : Params) (L : Launch) (g : Nat) (v : V) (r : Rd) (i : Nat) : 
   | .bias => b
   | .plain => some 0
 
-def adjusted (p : Params) (s : ℝ) : Option ℝ → EReal
+@[expose] def adjusted (p : Params) (s : ℝ) : Option ℝ → EReal
   | none => ⊥
   | some b => ((s + abiFloat p.invScaleBits * b : ℝ) : EReal)
 
@@ -48,7 +49,7 @@ theorem loaded_score (p L g v r i) :
   · simp only [score, loadedBias, adjusted, mul_zero, add_zero]
 
 /-- The named row data for a prefix ending at round `n-1`. -/
-def rowData (p : Params) (L : Launch) (g : Nat) (n : Nat) (v : Nat → V) (r : Nat → Rd) :
+@[expose] def rowData (p : Params) (L : Launch) (g : Nat) (n : Nat) (v : Nat → V) (r : Nat → Rd) :
     Values.RowData where
   P u := P p L g (v u) (r u)
   c u := scale p (maximum p L g (v u) (r u))

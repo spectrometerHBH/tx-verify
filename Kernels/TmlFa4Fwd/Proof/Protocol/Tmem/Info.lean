@@ -34,7 +34,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 
 import Lemmas.Kernel.FrameU
 
-@[expose] public section
+public section
 
 /-! # Every Tensor Memory access is of the thread's CTA, below column 512 (`Tmem.Access.AccessInfo`)
 
@@ -121,7 +121,7 @@ theorem mma_matches (hX : Consistent L kernel Assumptions.all m X) {i : EvId} {d
   (Mma.actualMmaOwnership hX hi).2
 
 /-- The bound a Tensor Memory load or store event meets. -/
-def LdStOk (e : Event) : Prop :=
+@[expose] def LdStOk (e : Event) : Prop :=
   (∀ a vals sh, e.kind = .tc (.ld a vals sh) → sh = .s32x32b ∧ a % 65536 + vals.length ≤ 512) ∧
   (∀ a vals sh, e.kind = .tc (.st a vals sh) → sh = .s32x32b ∧ a % 65536 + vals.length ≤ 512)
 

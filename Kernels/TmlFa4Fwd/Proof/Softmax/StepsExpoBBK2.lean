@@ -2,13 +2,23 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsExpoBBK
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsExpoBA
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1Checks
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The bias round's exponents: the software path's kinds, runs 4 to 8
 
@@ -24,7 +34,7 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption PTX.Kernels.TmlFa4Fwd
 
 noncomputable section
 set_option maxRecDepth 100000
-@[irreducible] def bB4_1 : List (Nat × Kd) :=
+@[expose, irreducible] def bB4_1 : List (Nat × Kd) :=
   kList ((Gen.expoBB4_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf bK4) Gen.expoBB4_items0)
 
@@ -50,11 +60,11 @@ theorem expoBB4_chain (V1 : Nat → Value)
   exact ⟨c0, k1⟩
 
 /-- The start kinds of run 5: the instance's outputs are numbers. -/
-def bK5 : List (Nat × Kd) :=
+@[expose] def bK5 : List (Nat × Kd) :=
   kList ((Gen.expoBB5_facts0 fun _ => .pred false).map Prod.fst)
     (fun r => if r == 4692 || r == 4695 then .s .fl else kOf bB4_1 r)
 
-@[irreducible] def bB5_1 : List (Nat × Kd) :=
+@[expose, irreducible] def bB5_1 : List (Nat × Kd) :=
   kList ((Gen.expoBB5_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf bK5) Gen.expoBB5_items0)
 
@@ -80,11 +90,11 @@ theorem expoBB5_chain (V1 : Nat → Value)
   exact ⟨c0, k1⟩
 
 /-- The start kinds of run 6: the instance's outputs are numbers. -/
-def bK6 : List (Nat × Kd) :=
+@[expose] def bK6 : List (Nat × Kd) :=
   kList ((Gen.expoBB6_facts0 fun _ => .pred false).map Prod.fst)
     (fun r => if r == 4698 || r == 4701 then .s .fl else kOf bB5_1 r)
 
-@[irreducible] def bB6_1 : List (Nat × Kd) :=
+@[expose, irreducible] def bB6_1 : List (Nat × Kd) :=
   kList ((Gen.expoBB6_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf bK6) Gen.expoBB6_items0)
 
@@ -110,11 +120,11 @@ theorem expoBB6_chain (V1 : Nat → Value)
   exact ⟨c0, k1⟩
 
 /-- The start kinds of run 7: the instance's outputs are numbers. -/
-def bK7 : List (Nat × Kd) :=
+@[expose] def bK7 : List (Nat × Kd) :=
   kList ((Gen.expoBB7_facts0 fun _ => .pred false).map Prod.fst)
     (fun r => if r == 4704 || r == 4707 then .s .fl else kOf bB6_1 r)
 
-@[irreducible] def bB7_1 : List (Nat × Kd) :=
+@[expose, irreducible] def bB7_1 : List (Nat × Kd) :=
   kList ((Gen.expoBB7_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf bK7) Gen.expoBB7_items0)
 
@@ -140,11 +150,11 @@ theorem expoBB7_chain (V1 : Nat → Value)
   exact ⟨c0, k1⟩
 
 /-- The start kinds of run 8: the instance's outputs are numbers. -/
-def bK8 : List (Nat × Kd) :=
+@[expose] def bK8 : List (Nat × Kd) :=
   kList ((Gen.expoBB8_facts0 fun _ => .pred false).map Prod.fst)
     (fun r => if r == 4710 || r == 7252 then .s .fl else kOf bB7_1 r)
 
-@[irreducible] def bB8_1 : List (Nat × Kd) :=
+@[expose, irreducible] def bB8_1 : List (Nat × Kd) :=
   kList ((Gen.expoBB8_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf bK8) Gen.expoBB8_items0)
 

@@ -2,10 +2,10 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Common.Roles
-import Kernels.TmlFa4Fwd.Proof.Common.Migrated
-import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
+public import Kernels.TmlFa4Fwd.Proof.Common.Migrated
+public import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 
-@[expose] public section
+public section
 
 /-! # The reference invariant of every lane, by name
 
@@ -19,7 +19,7 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- The reference invariant of every lane: the softmax warps' or the migrated roles'. -/
-@[no_expose] def JR (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
+@[expose] def JR (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
   if Prologue.warpIndex L g < 8 then SmWarp.Ref p L (Prologue.warpIndex L g) g σ
   else RefAll p L g σ
 

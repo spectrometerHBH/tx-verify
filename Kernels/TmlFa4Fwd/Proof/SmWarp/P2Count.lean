@@ -13,7 +13,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 
 import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Places
 
-@[expose] public section
+public section
 
 /-! # A softmax lane's second P arrivals
 
@@ -32,21 +32,21 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat} {e : Event}
 
 /-- A second P arrival of lane `g`, or an election it loses after the startup. -/
-def isP2 (L : Launch) (g : Nat) (e : Event) : Bool :=
+@[expose] def isP2 (L : Launch) (g : Nat) (e : Event) : Bool :=
   match e.kind with
   | .arrive m _ _ _ _ => decide (m = Softmax.bl L g 112)
   | .elect _ _ ld => decide (174 ≤ e.pc) && decide (laneOf L g ≠ ld)
   | _ => false
 
 /-- A round's sites from its P-full arrival to its second arrival or lost election. -/
-def midP2 : Softmax.Site → Nat
+@[expose] def midP2 : Softmax.Site → Nat
   | .pst _ q => if q.val = 3 then 1 else 0
   | .pwst _ c => if c.val = 1 then 1 else 0
   | .pws _ | .pel _ | .parr2 _ => 1
   | _ => 0
 
 /-- How a move from `s` changes `midP2`. -/
-def midOk (s s' : Softmax.Site) : Bool :=
+@[expose] def midOk (s s' : Softmax.Site) : Bool :=
   match s with
   | .parr _ => midP2 s' == 1
   | .pel _ => midP2 s' == if s'.isParr2 then 1 else 0
@@ -71,7 +71,7 @@ private theorem bl_inj {a b : Nat} : Softmax.bl L g a = Softmax.bl L g b ↔ a =
   simp [Softmax.bl]
 
 /-- **The relation at a thread state.** -/
-def P2Inv (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Nat → Prop
+@[expose] def P2Inv (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Nat → Prop
   | (.inl _, nn), n => n = 0 ∧ nn (.soft (.arrive 96)) = 0
   | (.inr ⟨.softmax, d⟩, nn), n =>
       nn .ub = 0 → n + midP2 d.site = nn (.soft (.arrive 96))
@@ -309,7 +309,7 @@ theorem p2_before (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X
 /-! ### The election before a second arrival -/
 
 /-- An election of the full mask that lane `g` wins. -/
-def isWonEl (L : Launch) (g : Nat) (e : Event) : Bool :=
+@[expose] def isWonEl (L : Launch) (g : Nat) (e : Event) : Bool :=
   match e.kind with
   | .elect mk _ ld => decide (mk = 2 ^ 32 - 1) && decide (laneOf L g = ld)
   | _ => false
@@ -319,7 +319,7 @@ private theorem parr2_from : [false, true].all (fun lz => allSites.all fun s =>
       true := by decide +kernel
 
 /-- At a second arrival the lane has won an election. -/
-def WonInv (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Nat → Prop
+@[expose] def WonInv (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Nat → Prop
   | (.inr ⟨.softmax, d⟩, nn), n => nn .ub = 0 → d.site.isParr2 = true → 1 ≤ n
   | _, _ => True
 

@@ -9,7 +9,7 @@ public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemCol
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A softmax Tensor Memory site on the trace: the counts of its place -/
 
@@ -23,17 +23,17 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The counts of a score load's and a P store's place: the S-full polls `A`, the P-full arrivals
 `B`, the P stores `C`. -/
-def tabOk (lz : Bool) (inR : Nat → Bool) : Bool :=
+@[expose] def tabOk (lz : Bool) (inR : Nat → Bool) : Bool :=
   decide ((ptsOf lz (.acquire 80)).countP inR = 1) &&
     decide ((ptsOf lz (.arrive 96)).countP inR = 1) && decide ((ptsOf lz .tcst).countP inR = 4)
 
-def ldOk (lz : Bool) (s : Site) : Bool :=
+@[expose] def ldOk (lz : Bool) (s : Site) : Bool :=
   decide ((ptsOf lz (.arrive 96)).countP (before s) + 1 =
       (ptsOf lz (.acquire 80)).countP (before s)) &&
     decide ((ptsOf lz .tcst).countP (before s) + 4 =
       4 * (ptsOf lz (.acquire 80)).countP (before s))
 
-def stOk (lz : Bool) (s : Site) (q : Fin 4) : Bool :=
+@[expose] def stOk (lz : Bool) (s : Site) (q : Fin 4) : Bool :=
   decide ((ptsOf lz (.arrive 96)).countP (before s) + (if q.val < 3 then 1 else 0) =
       (ptsOf lz (.acquire 80)).countP (before s)) &&
     decide ((ptsOf lz .tcst).countP (before s) + 4 =

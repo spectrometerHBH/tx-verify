@@ -3,13 +3,13 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Progress.Time
 public import Lemmas.Kernel.Progress.Poll
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Common.SiteCode
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Common.SharedSites
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Facts
 import Lemmas.Kernel.Progress.PollsOn
 
-@[expose] public section
+public section
 
 /-! # Progress at the output warp's ready polls
 
@@ -36,7 +36,7 @@ execution, the ready barrier of stage `st` of a lane of warp 13 that is at its r
 `st` at the end of its trace has a state, and while its phase is even a lane of the CTA has not
 exited and is earlier than the poll (`Sched.Lags`). (A lane of a CTA without a tile never polls
 the ready barriers, and its CTA's correction lanes exit without arriving on them.) -/
-def ReadyLag (p : Params) (L : Launch) (m : Mem0) : Prop :=
+@[expose] def ReadyLag (p : Params) (L : Launch) (m : Mem0) : Prop :=
   ∀ X, Consistent L kernel Assumptions.all m X → ∀ g (st : Fin 2), g < L.threads →
     Prologue.warpIndex L g = 13 → ∀ (d : Epilogue.D) (n : Cls → Nat),
     Frame.stateAt (thread p L) X g (X.tr g).length = some (some (Epilogue.inj p L g d n)) →
@@ -50,8 +50,8 @@ def ReadyLag (p : Params) (L : Launch) (m : Mem0) : Prop :=
 theorem ready_code (st : Fin 2) : ∃ gd pp b off par sc,
     kernel.code[(Epilogue.Site.ready st).pc]? = some ⟨gd, .mbarWait pp b off par true sc⟩ := by
   fin_cases st
-  · exact ⟨_, _, _, _, _, _, Flow.code_2958⟩
-  · exact ⟨_, _, _, _, _, _, Flow.code_2972⟩
+  · exact ⟨_, _, _, _, _, _, SiteCode.code_2958⟩
+  · exact ⟨_, _, _, _, _, _, SiteCode.code_2972⟩
 
 /-- **A lane of warp 13 at the ready poll of stage `st` polls the stage's ready barrier next**,
 with the parity of its successful polls of it (none so far). -/

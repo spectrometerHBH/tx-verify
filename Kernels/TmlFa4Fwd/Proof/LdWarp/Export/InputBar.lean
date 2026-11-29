@@ -22,7 +22,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Mem.TcSpec
 import Kernels.TmlFa4Fwd.Proof.Loader.Export.MbarSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The barrier of a tensor copy's site
 
@@ -37,7 +37,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {h k : Nat}
 
 /-- The full barrier of a decoded copy's site. -/
-def siteBar (j : Fin 14) : Nat :=
+@[expose] def siteBar (j : Fin 14) : Nat :=
   [0, 0, 320, 320, 8, 8, 328, 328, 320, 320, 328, 328, 320, 320].getD j.val 0
 
 /-- **A site's slot**: 16384 bytes, a half of the 32768 bytes of the slot of its barrier. -/

@@ -16,7 +16,7 @@ public import Lemmas.Kernel.Frame
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A softmax lane's P stores are followed by a `wait::st` of their round
 
@@ -37,7 +37,7 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The P stores and store waits of round `r`. -/
-def PstPend (r : Softmax.Rd) : Softmax.Site → Bool
+@[expose] def PstPend (r : Softmax.Rd) : Softmax.Site → Bool
   | .pst r' _ | .pwst r' _ => r' == r
   | _ => false
 

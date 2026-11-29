@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Correction.Ref
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.TmemStore
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A correction Tensor Memory site on the trace: the counts of its place, and what follows a
 store -/
@@ -25,7 +25,7 @@ set_option linter.unusedSimpArgs false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The P-full arrivals of stage `st` at a site, as rounds done `r`: `1 + r`. -/
-def arrOk (st : Fin 2) (s : Site) : Bool :=
+@[expose] def arrOk (st : Fin 2) (s : Site) : Bool :=
   decide ((arrivePts (96 + 8 * st.val)).countP (before s) = 1)
 
 theorem tab : (List.finRange 2).all (fun st =>
@@ -65,7 +65,7 @@ theorem site_arr {k : Nat} {d : Control.D} {n : Cls → Nat} {r ℓ : Nat} {st :
 /-! ### After a store -/
 
 /-- The place of a state in stage `st`'s rescale loop. -/
-def stPos (st : Fin 2) : Site → Nat
+@[expose] def stPos (st : Fin 2) : Site → Nat
   | .rld s c => if s = st then 3 * c.val + 1 else 0
   | .rldw s c => if s = st then 3 * c.val + 2 else 0
   | .rst s c => if s = st then 3 * c.val + 3 else 0

@@ -7,7 +7,7 @@ public import Lemmas.Protocol.UnitObject
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InitOne
 import Lemmas.Protocol.ObjectSource
 
-@[expose] public section
+public section
 
 /-! # The statistics-credit barriers
 

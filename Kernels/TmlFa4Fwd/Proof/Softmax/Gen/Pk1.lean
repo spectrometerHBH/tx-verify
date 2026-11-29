@@ -4,10 +4,10 @@ module
 
 public import Lemmas.Flow.OutLit
 public import Tactics.KernelRfl
-public import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
 public import Kernels.TmlFa4Fwd.Proof.Softmax.GenRules
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -16,41 +16,41 @@ noncomputable section
 
 /-! ## `pkA`: pcs 4827–4834 -/
 
-def pkA_v4827_0 (V : Nat → Value) : Value :=
+@[expose] def pkA_v4827_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8169)).1
-def pkA_v4827_1 (V : Nat → Value) : Value :=
+@[expose] def pkA_v4827_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8169)).2
-def pkA_v4828_0 (V : Nat → Value) : Value :=
+@[expose] def pkA_v4828_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8168)).1
-def pkA_v4828_1 (V : Nat → Value) : Value :=
+@[expose] def pkA_v4828_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8168)).2
-def pkA_v4829_0 (V : Nat → Value) : Value :=
+@[expose] def pkA_v4829_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8167)).1
-def pkA_v4829_1 (V : Nat → Value) : Value :=
+@[expose] def pkA_v4829_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8167)).2
-def pkA_v4830_0 (V : Nat → Value) : Value :=
+@[expose] def pkA_v4830_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8166)).1
-def pkA_v4830_1 (V : Nat → Value) : Value :=
+@[expose] def pkA_v4830_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8166)).2
-def pkA_v4831_0 (V : Nat → Value) : Value :=
+@[expose] def pkA_v4831_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8165)).1
-def pkA_v4831_1 (V : Nat → Value) : Value :=
+@[expose] def pkA_v4831_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8165)).2
-def pkA_v4832_0 (V : Nat → Value) : Value :=
+@[expose] def pkA_v4832_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8164)).1
-def pkA_v4832_1 (V : Nat → Value) : Value :=
+@[expose] def pkA_v4832_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8164)).2
-def pkA_v4833_0 (V : Nat → Value) : Value :=
+@[expose] def pkA_v4833_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8163)).1
-def pkA_v4833_1 (V : Nat → Value) : Value :=
+@[expose] def pkA_v4833_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8163)).2
-def pkA_v4834_0 (V : Nat → Value) : Value :=
+@[expose] def pkA_v4834_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8162)).1
-def pkA_v4834_1 (V : Nat → Value) : Value :=
+@[expose] def pkA_v4834_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8162)).2
 
 /-- The facts at pc 4827. -/
-def pkA_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def pkA_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (8162, V 8162),
   (8163, V 8163),
   (8164, V 8164),
@@ -62,7 +62,7 @@ def pkA_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 4835. -/
-def pkA_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def pkA_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3895, pkA_v4827_0 V),
   (3896, pkA_v4827_1 V),
   (3897, pkA_v4828_0 V),
@@ -81,7 +81,7 @@ def pkA_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3910, pkA_v4834_1 V)
 ]
 
-def pkA_items0 : List XItem := [
+@[expose] def pkA_items0 : List XItem := [
   .base (.unpack 3895 3896 8169),
   .base (.unpack 3897 3898 8168),
   .base (.unpack 3899 3900 8167),
@@ -125,7 +125,7 @@ theorem pkA_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `pkA`: each piece's outcomes are no fault. -/
-def pkA_cond (V : Nat → Value) : Prop :=
+@[expose] def pkA_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (pkA_facts0 V)) pkA_items0
 
 theorem pkA_run (L : Launch) (g : Nat) (V : Nat → Value) :
@@ -136,41 +136,41 @@ theorem pkA_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `pkB`: pcs 4836–4843 -/
 
-def pkB_v4836_0 (V : Nat → Value) : Value :=
+@[expose] def pkB_v4836_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8177)).1
-def pkB_v4836_1 (V : Nat → Value) : Value :=
+@[expose] def pkB_v4836_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8177)).2
-def pkB_v4837_0 (V : Nat → Value) : Value :=
+@[expose] def pkB_v4837_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8176)).1
-def pkB_v4837_1 (V : Nat → Value) : Value :=
+@[expose] def pkB_v4837_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8176)).2
-def pkB_v4838_0 (V : Nat → Value) : Value :=
+@[expose] def pkB_v4838_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8175)).1
-def pkB_v4838_1 (V : Nat → Value) : Value :=
+@[expose] def pkB_v4838_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8175)).2
-def pkB_v4839_0 (V : Nat → Value) : Value :=
+@[expose] def pkB_v4839_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8174)).1
-def pkB_v4839_1 (V : Nat → Value) : Value :=
+@[expose] def pkB_v4839_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8174)).2
-def pkB_v4840_0 (V : Nat → Value) : Value :=
+@[expose] def pkB_v4840_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8173)).1
-def pkB_v4840_1 (V : Nat → Value) : Value :=
+@[expose] def pkB_v4840_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8173)).2
-def pkB_v4841_0 (V : Nat → Value) : Value :=
+@[expose] def pkB_v4841_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8172)).1
-def pkB_v4841_1 (V : Nat → Value) : Value :=
+@[expose] def pkB_v4841_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8172)).2
-def pkB_v4842_0 (V : Nat → Value) : Value :=
+@[expose] def pkB_v4842_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8171)).1
-def pkB_v4842_1 (V : Nat → Value) : Value :=
+@[expose] def pkB_v4842_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8171)).2
-def pkB_v4843_0 (V : Nat → Value) : Value :=
+@[expose] def pkB_v4843_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8170)).1
-def pkB_v4843_1 (V : Nat → Value) : Value :=
+@[expose] def pkB_v4843_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8170)).2
 
 /-- The facts at pc 4836. -/
-def pkB_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def pkB_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (8170, V 8170),
   (8171, V 8171),
   (8172, V 8172),
@@ -182,7 +182,7 @@ def pkB_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 4844. -/
-def pkB_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def pkB_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3911, pkB_v4836_0 V),
   (3912, pkB_v4836_1 V),
   (3913, pkB_v4837_0 V),
@@ -201,7 +201,7 @@ def pkB_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3926, pkB_v4843_1 V)
 ]
 
-def pkB_items0 : List XItem := [
+@[expose] def pkB_items0 : List XItem := [
   .base (.unpack 3911 3912 8177),
   .base (.unpack 3913 3914 8176),
   .base (.unpack 3915 3916 8175),
@@ -245,7 +245,7 @@ theorem pkB_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `pkB`: each piece's outcomes are no fault. -/
-def pkB_cond (V : Nat → Value) : Prop :=
+@[expose] def pkB_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (pkB_facts0 V)) pkB_items0
 
 theorem pkB_run (L : Launch) (g : Nat) (V : Nat → Value) :
@@ -256,41 +256,41 @@ theorem pkB_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `pkC`: pcs 4848–4855 -/
 
-def pkC_v4848_0 (V : Nat → Value) : Value :=
+@[expose] def pkC_v4848_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8185)).1
-def pkC_v4848_1 (V : Nat → Value) : Value :=
+@[expose] def pkC_v4848_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8185)).2
-def pkC_v4849_0 (V : Nat → Value) : Value :=
+@[expose] def pkC_v4849_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8184)).1
-def pkC_v4849_1 (V : Nat → Value) : Value :=
+@[expose] def pkC_v4849_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8184)).2
-def pkC_v4850_0 (V : Nat → Value) : Value :=
+@[expose] def pkC_v4850_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8183)).1
-def pkC_v4850_1 (V : Nat → Value) : Value :=
+@[expose] def pkC_v4850_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8183)).2
-def pkC_v4851_0 (V : Nat → Value) : Value :=
+@[expose] def pkC_v4851_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8182)).1
-def pkC_v4851_1 (V : Nat → Value) : Value :=
+@[expose] def pkC_v4851_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8182)).2
-def pkC_v4852_0 (V : Nat → Value) : Value :=
+@[expose] def pkC_v4852_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8181)).1
-def pkC_v4852_1 (V : Nat → Value) : Value :=
+@[expose] def pkC_v4852_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8181)).2
-def pkC_v4853_0 (V : Nat → Value) : Value :=
+@[expose] def pkC_v4853_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8180)).1
-def pkC_v4853_1 (V : Nat → Value) : Value :=
+@[expose] def pkC_v4853_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8180)).2
-def pkC_v4854_0 (V : Nat → Value) : Value :=
+@[expose] def pkC_v4854_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8179)).1
-def pkC_v4854_1 (V : Nat → Value) : Value :=
+@[expose] def pkC_v4854_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8179)).2
-def pkC_v4855_0 (V : Nat → Value) : Value :=
+@[expose] def pkC_v4855_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8178)).1
-def pkC_v4855_1 (V : Nat → Value) : Value :=
+@[expose] def pkC_v4855_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8178)).2
 
 /-- The facts at pc 4848. -/
-def pkC_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def pkC_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (8178, V 8178),
   (8179, V 8179),
   (8180, V 8180),
@@ -302,7 +302,7 @@ def pkC_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 4856. -/
-def pkC_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def pkC_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3928, pkC_v4848_0 V),
   (3929, pkC_v4848_1 V),
   (3930, pkC_v4849_0 V),
@@ -321,7 +321,7 @@ def pkC_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (3943, pkC_v4855_1 V)
 ]
 
-def pkC_items0 : List XItem := [
+@[expose] def pkC_items0 : List XItem := [
   .base (.unpack 3928 3929 8185),
   .base (.unpack 3930 3931 8184),
   .base (.unpack 3932 3933 8183),
@@ -365,7 +365,7 @@ theorem pkC_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `pkC`: each piece's outcomes are no fault. -/
-def pkC_cond (V : Nat → Value) : Prop :=
+@[expose] def pkC_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (pkC_facts0 V)) pkC_items0
 
 theorem pkC_run (L : Launch) (g : Nat) (V : Nat → Value) :

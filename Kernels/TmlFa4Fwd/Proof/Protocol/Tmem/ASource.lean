@@ -6,7 +6,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.POrder
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.SourceDef
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.ScoreDone
 
-@[expose] public section
+public section
 
 /-! # The sources of the PV MMAs' A operands
 
@@ -126,6 +126,7 @@ theorem p_aReadSource (hlive : SourceLive L X (h, i) mma (tcDataCell32 L h a j))
 end
 
 /-- The softmax thread of stage `st` whose row holds cell `c`. -/
+@[expose]
 def cellThread (L : Launch) (st : Nat) (c : Cell) : Nat := c.cta * L.block + 128 * st + c.lane
 
 /-- The softmax thread of a cell of the first 128 lanes of a lane's CTA. -/

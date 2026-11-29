@@ -18,7 +18,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Arrive
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.AllocBefore
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The places of the correction warps' collective `tcgen05` events
 
@@ -41,12 +41,12 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The site is in a rescale stage. -/
-def Correction.resc : Correction.Site → Option (Fin 2)
+@[expose] def Correction.resc : Correction.Site → Option (Fin 2)
   | .rld st _ | .rldw st _ | .rst st _ | .rwait st => some st
   | _ => none
 
 /-- The event's kind at a site, without its values. -/
-def Correction.tcKind (L : Launch) (g : Nat) : Correction.Site → TcKind
+@[expose] def Correction.tcKind (L : Launch) (g : Nat) : Correction.Site → TcKind
   | .rld st c => .ld (accAddr L g st (16 * c.val)) [] .s32x32b
   | .rst st c => .st (accAddr L g st (16 * c.val)) [] .s32x32b
   | .fld st j => .ld (accAddr L g st (8 * j.val)) [] .s32x32b
@@ -56,7 +56,7 @@ def Correction.tcKind (L : Launch) (g : Nat) : Correction.Site → TcKind
 open Correction (tw pend resc tcKind finc brv bnb vv)
 
 /-- The collective `tcgen05` sites. -/
-def tcSites : List Correction.Site :=
+@[expose] def tcSites : List Correction.Site :=
   allSites.filter fun s => decide (0 < tw s)
 
 theorem corr_tab : tcSites.all (fun s => decide (pend s ≤ 25) &&

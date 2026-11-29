@@ -3,9 +3,9 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.StatScalar
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.Rescale
-import Kernels.TmlFa4Fwd.Flow.Code.Part088
-import Kernels.TmlFa4Fwd.Flow.Code.Part107
-import Kernels.TmlFa4Fwd.Flow.Code.Part118
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
 import Kernels.TmlFa4Fwd.Proof.Softmax.DataStoreBytes
 import Tactics.KernelRfl
 

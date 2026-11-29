@@ -16,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.LdWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.Local
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.Recv
 
-@[expose] public section
+public section
 
 /-! # The loader warps' row-address words along the trace
 
@@ -52,7 +52,7 @@ theorem not_bad_of_good {J : ∀ g, (thread p L g).D → Prop}
   exact ⟨h.1, fun d' hd' => h.2 d' hd'⟩
 
 /-- The row-address pattern of a state of the thread machine: that of a loader state. -/
-def AOkT (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Prop
+@[expose] def AOkT (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Prop
   | (.inr ⟨.loader _, d⟩, _) => AOk d.v
   | _ => True
 

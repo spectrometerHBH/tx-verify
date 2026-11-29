@@ -7,7 +7,7 @@ public import Lemmas.Flow.Polls
 public import Lemmas.Order.ElectOrdinal
 public import Lemmas.Tcgen05.TcDataCell
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory regions of tml-fa4 and the counts that number their uses
 
@@ -34,59 +34,59 @@ abbrev p2Full (L : Launch) (c st : Nat) : Loc := bar L c (112 + 8 * st)
 abbrev oFull (L : Launch) (c st : Nat) : Loc := bar L c (144 + 8 * st)
 
 /-- A Tensor Memory cell of stage `st`'s scores. -/
-def InS (st : Nat) (cell : Cell) : Prop :=
+@[expose] def InS (st : Nat) (cell : Cell) : Prop :=
   128 * st ≤ cell.column ∧ cell.column < 128 * st + 128
 
 /-- A Tensor Memory cell of stage `st`'s probabilities (the upper half of its scores). -/
-def InP (st : Nat) (cell : Cell) : Prop :=
+@[expose] def InP (st : Nat) (cell : Cell) : Prop :=
   128 * st + 64 ≤ cell.column ∧ cell.column < 128 * st + 128
 
 /-- A Tensor Memory cell of stage `st`'s output accumulator. -/
-def InO (st : Nat) (cell : Cell) : Prop :=
+@[expose] def InO (st : Nat) (cell : Cell) : Prop :=
   256 + 128 * st ≤ cell.column ∧ cell.column < 384 + 128 * st
 
 /-- A cell of the probabilities published through the second P-full object. -/
-def InPHigh (st : Nat) (cell : Cell) : Prop := 128 * st + 112 ≤ cell.column
+@[expose] def InPHigh (st : Nat) (cell : Cell) : Prop := 128 * st + 112 ≤ cell.column
 
 /-- Commits of lane `g` to stage `st`'s S-full object before its event `i`. -/
-def sCommits (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
+@[expose] def sCommits (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
   ((X.tr g).take i).countP (commitsTo (sFull L (g / L.block) st))
 
 /-- Successful polls of lane `g` of stage `st`'s P-full object before event `i`. -/
-def pPolls (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
+@[expose] def pPolls (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
   okPolls (pFull L (g / L.block) st) ((X.tr g).take i)
 
 /-- The same for the second P-full object. -/
-def p2Polls (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
+@[expose] def p2Polls (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
   okPolls (p2Full L (g / L.block) st) ((X.tr g).take i)
 
 /-- Successful polls of lane `g` of stage `st`'s S-full object before event `i`. -/
-def sPolls (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
+@[expose] def sPolls (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
   okPolls (sFull L (g / L.block) st) ((X.tr g).take i)
 
 /-- Arrivals of lane `g` on stage `st`'s P-full object before event `i`. -/
-def pArr (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
+@[expose] def pArr (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
   arrivals (pFull L (g / L.block) st) ((X.tr g).take i)
 
 /-- Successful polls of lane `g` of the K/V ring's full objects before event `i`: the ring uses the
 MMA lane has acquired. -/
-def kvPolls (L : Launch) (X : Execution) (g i : Nat) : Nat :=
+@[expose] def kvPolls (L : Launch) (X : Execution) (g i : Nat) : Nat :=
   okPolls (bar L (g / L.block) 32) ((X.tr g).take i) +
     okPolls (bar L (g / L.block) 40) ((X.tr g).take i) +
     okPolls (bar L (g / L.block) 48) ((X.tr g).take i)
 
 /-- Commits of lane `g` to the K/V ring's empty objects before event `i`: the ring uses the MMA
 lane has released. -/
-def kvRels (L : Launch) (X : Execution) (g i : Nat) : Nat :=
+@[expose] def kvRels (L : Launch) (X : Execution) (g i : Nat) : Nat :=
   ((X.tr g).take i).countP (commitsTo (bar L (g / L.block) 56)) +
     ((X.tr g).take i).countP (commitsTo (bar L (g / L.block) 64)) +
     ((X.tr g).take i).countP (commitsTo (bar L (g / L.block) 72))
 
 /-- A Tensor Memory store event. -/
-def isTcSt (e : Event) : Bool := match e.kind with | .tc (.st ..) => true | _ => false
+@[expose] def isTcSt (e : Event) : Bool := match e.kind with | .tc (.st ..) => true | _ => false
 
 /-- Tensor Memory stores of lane `g` before event `i`. -/
-def stN (X : Execution) (g i : Nat) : Nat := ((X.tr g).take i).countP isTcSt
+@[expose] def stN (X : Execution) (g i : Nat) : Nat := ((X.tr g).take i).countP isTcSt
 
 /-- A count does not grow over events of no class. -/
 theorem countP_take_eq {X : Execution} {g k w : Nat} {f : Event → Bool} (hkw : k ≤ w)
@@ -104,25 +104,27 @@ theorem countP_take_eq {X : Execution} {g k w : Nat} {f : Event → Bool} (hkw :
 
 /-- Event `e` of lane `h` comes after its event `i` and is neither a `tcgen05` event nor
 undefined behaviour. -/
-def NonTcAfter (X : Execution) (h i e : Nat) : Prop :=
+@[expose] def NonTcAfter (X : Execution) (h i e : Nat) : Prop :=
   i < e ∧ ∃ ev, X.get (h, e) = some ev ∧ (∀ tk, ev.kind ≠ .tc tk) ∧ ∀ f, ev.kind ≠ .ub f
 
 /-- The instruction descriptor of the QK MMAs (`0x8200490`). -/
+@[expose]
 def qkDsc : Descriptor := ⟨.one, .f16 .bf16 .f32, 128, 128, false, false, false, false, false⟩
 
 /-- The instruction descriptor of the PV MMAs (`0x8210490`): B is transposed. -/
+@[expose]
 def pvDsc : Descriptor := ⟨.one, .f16 .bf16 .f32, 128, 128, false, false, false, true, false⟩
 
 /-- A K-major and an MN-major shared descriptor of a 128-byte-swizzled tile. -/
-def kDesc (a : Nat) : TcShared.Descriptor := ⟨a, 16, 1024, 0, false, false, .b128⟩
-def mnDesc (a : Nat) : TcShared.Descriptor := ⟨a, 16384, 1024, 0, false, false, .b128⟩
+@[expose] def kDesc (a : Nat) : TcShared.Descriptor := ⟨a, 16, 1024, 0, false, false, .b128⟩
+@[expose] def mnDesc (a : Nat) : TcShared.Descriptor := ⟨a, 16384, 1024, 0, false, false, .b128⟩
 
 /-- The descriptor of step `j` of the Q stage `st`, of the K slot `n` and of the V slot `n`. -/
-def qkA (L : Launch) (st : Nat) (j : Fin 8) : TcShared.Descriptor :=
+@[expose] def qkA (L : Launch) (st : Nat) (j : Fin 8) : TcShared.Descriptor :=
   kDesc (L.sharedBase + 3072 + 32768 * st + 16384 * (j.val / 4) + 32 * (j.val % 4))
-def qkB (L : Launch) (n : Nat) (j : Fin 8) : TcShared.Descriptor :=
+@[expose] def qkB (L : Launch) (n : Nat) (j : Fin 8) : TcShared.Descriptor :=
   kDesc (L.sharedBase + 68608 + 32768 * n + 16384 * (j.val / 4) + 32 * (j.val % 4))
-def pvB (L : Launch) (n : Nat) (j : Fin 8) : TcShared.Descriptor :=
+@[expose] def pvB (L : Launch) (n : Nat) (j : Fin 8) : TcShared.Descriptor :=
   mnDesc (L.sharedBase + 68608 + 32768 * n + 2048 * j.val)
 
 /-- **The QK MMA `j` of score tile `u` of stage `st`** at event `k` of lane `g`: it writes stage

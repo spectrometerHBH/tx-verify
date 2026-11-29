@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Data
 public import Lemmas.Flow.Counted
 public import Lemmas.Kernel.Counted
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' ledger
 
@@ -25,39 +25,20 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- The stage's offset of its barriers from the shared base: eight in the second stage. -/
-def stS (L : Launch) (g : Nat) : Nat := if stg L g then 8 else 0
+@[expose] def stS (L : Launch) (g : Nat) : Nat := if stg L g then 8 else 0
 
 /-- The stage's barrier at offset `o` from its base. -/
+@[expose]
 def bl (L : Launch) (g o : Nat) : Loc := ⟨.shared, g / L.block, L.sharedBase + (stS L g + o)⟩
 
-/-- The event classes of the ledger. -/
-inductive Cnt where
-  /-- mbarrier arrivals at the stage's barrier at offset `o`. -/
-  | arrive (o : Nat)
-  /-- Successful polls of the stage's barrier at offset `o`. -/
-  | acquire (o : Nat)
-  /-- Arrivals at barrier 2, at the warp group's named barrier with the correction warps, and
-  at the stage's named barrier. -/
-  | bar2 | nb | sb
-  /-- Tensor Memory loads and stores. -/
-  | tcld | tcst
-  /-- Stores (one per element; the role stores to shared memory only, and its shape table states
-  the stores without their addresses). -/
-  | sst
-  /-- Shuffles and ballots. -/
-  | shfl | vote
-  /-- Elections at program counter `pc` that the lane wins. -/
-  | won (pc : Nat)
-  deriving DecidableEq
-
 /-- The classes whose counts are closed forms in the places. -/
-def Cnt.pointed : Cnt → Bool
+@[expose] def Cnt.pointed : Cnt → Bool
   | .arrive o => o != 112
   | .shfl | .vote | .won _ => false
   | _ => true
 
 /-- The classes of an event of lane `g`. -/
-def cls (L : Launch) (g : Nat) : Cnt → Event → Bool
+@[expose] def cls (L : Launch) (g : Nat) : Cnt → Event → Bool
   | .arrive o, e => match e.kind with | .arrive m _ _ _ _ => decide (m = bl L g o) | _ => false
   | .acquire o, e => match e.kind with | .wait m _ true _ _ => decide (m = bl L g o) | _ => false
   | .bar2, e => match e.kind with | .bar i _ _ => decide (i = 2) | _ => false

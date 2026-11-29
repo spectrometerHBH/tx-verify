@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Facts
 
-@[expose] public section
+public section
 
 /-! # The S-full hand-off (the statement)
 
@@ -16,7 +16,7 @@ noncomputable section
 
 /-- **SFull**: a softmax poll of its stage's S-full object with `u` earlier successful polls
 observes the notification of the MMA lane's commit to the object with `u` earlier commits. -/
-def SFullHandoff (L : Launch) (X : Execution) : Prop :=
+@[expose] def SFullHandoff (L : Launch) (X : Execution) : Prop :=
   ∀ {h j pc p : Nat} {acq : Bool} {sc : MbarScope}, h < L.threads → Prologue.warpIndex L h < 8 →
     X.get (h, j) =
       some ⟨pc, .wait (sFull L (h / L.block) (Prologue.warpIndex L h / 4)) p true acq sc⟩ →

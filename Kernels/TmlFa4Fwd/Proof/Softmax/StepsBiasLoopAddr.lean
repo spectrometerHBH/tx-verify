@@ -2,13 +2,23 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBiasTail
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Tactics.KernelRfl
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Proof.Softmax.Base
-import Kernels.TmlFa4Fwd.Gen.StepSoftmax
+import Kernels.TmlFa4Fwd.Proof.Ref.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # The bias back edge prepares its address registers -/
 
@@ -19,18 +29,18 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Mma (neg32)
 
 noncomputable section
 set_option maxRecDepth 100000
-def loopInputs : List Nat := [1062, 2535, 7249]
+@[expose] def loopInputs : List Nat := [1062, 2535, 7249]
 
-def loopWritten : List Nat :=
+@[expose] def loopWritten : List Nat :=
   [631, 632, 3964, 3970, 3971, 3972, 3973, 3976, 3977, 3982, 3986, 3990, 3994, 3998, 4002,
    4006, 4010, 4014, 4018, 4022, 4026, 4030, 4034, 4037, 7249]
 
-def loopCarried : List Nat := ctlBE.filter (!loopWritten.contains ·)
+@[expose] def loopCarried : List Nat := ctlBE.filter (!loopWritten.contains ·)
 
 abbrev loopInput (L : Launch) (g : Nat) (bt : BitVec 64) : List (Nat × Value) :=
   [(1062, b32 (g % L.block / 32)), (2535, b32 L.sharedBase), (7249, Mma.w32 bt)]
 
-def loopOutput (L : Launch) (g : Nat) (bt : BitVec 64) : Nat → Value
+@[expose] def loopOutput (L : Launch) (g : Nat) (bt : BitVec 64) : Nat → Value
   | 631 => .pred (stg L g)
   | 632 => .pred (scmpi .ne .b (Epilogue.andi (tidW L g) 31) 0)
   | 3964 => sbSi L g 80
@@ -44,18 +54,18 @@ def loopOutput (L : Launch) (g : Nat) (bt : BitVec 64) : Nat → Value
   | 7249 => Mma.w32 (addi bt (-1))
   | r => .bits 32 (bAddr L g (bOffs.getD ((r - 3982) / 4) 0))
 
-def loopMid (L : Launch) (g : Nat) (bt : BitVec 64) : Nat → Value
+@[expose] def loopMid (L : Launch) (g : Nat) (bt : BitVec 64) : Nat → Value
   | 2535 => b32 L.sharedBase
   | 3967 => .bits 32 (tidW L g)
   | 3978 => .bits 32 (Epilogue.add32 (rowSb L g) (bOff L g))
   | 7249 => Mma.w32 bt
   | r => loopOutput L g bt r
 
-def loopKeys (n : Nat) : List Nat :=
+@[expose] def loopKeys (n : Nat) : List Nat :=
   [631, 2535, 3967, 3970, 3971, 3972, 3973, 3976, 3977, 3978, 7249] ++
     (List.range n).map fun i => 3982 + 4 * i
 
-def loopLive (pc : Nat) : List Nat :=
+@[expose] def loopLive (pc : Nat) : List Nat :=
   if pc = 5046 then loopKeys 0
   else (ctlLive pc).filter fun r =>
     loopInputs.contains r || r == 1050 || r == 631 || r == 632 ||

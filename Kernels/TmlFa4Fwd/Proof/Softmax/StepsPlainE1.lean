@@ -3,12 +3,22 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsPlainE0
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsPlainSw
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1Checks
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # A plain round's exponent stretch: the kinds through runs 1 and 2
 
@@ -57,13 +67,13 @@ theorem kinds_pre {pre G : List (Nat × Value)} {preK qK : List (Nat × Kd)}
     exact hG r
 
 /-- The defining site's constant registers. -/
-def constRegs : List Nat := [5666, 8766, 5667, 8770, 5668, 8771, 5669, 8773, 5670, 8775]
+@[expose] def constRegs : List Nat := [5666, 8766, 5667, 8770, 5668, 8771, 5669, 8773, 5670, 8775]
 
 /-- The kinds the template outputs carry (kind `fl`) in front of a run's start. -/
-def swK (os : List Nat) : List (Nat × Kd) := os.map fun o => (o, .s .fl)
+@[expose] def swK (os : List Nat) : List (Nat × Kd) := os.map fun o => (o, .s .fl)
 
 /-- The kind lists' entries without a kind (the constants). -/
-def noK (os : List Nat) : List (Nat × Kd) := os.map fun o => (o, .no)
+@[expose] def noK (os : List Nat) : List (Nat × Kd) := os.map fun o => (o, .no)
 
 theorem fl_laneR (x : Value) : SK.fl.Has (Value.float .f32 (laneR x)) := has_float_fl _
 
@@ -108,7 +118,7 @@ macro "pre_kinds" : tactic => `(tactic| (
 
 
 /-- The kinds at run 1's start (template outputs, then the previous run's end kinds). -/
-def expoP1K : List (Nat × Kd) :=
+@[expose] def expoP1K : List (Nat × Kd) :=
   kList ((Gen.expoP1_facts0 fun _ => .pred false).map Prod.fst)
     (kOf (swK [5134, 5137] ++ (swK [5128, 5131] ++ noK constRegs ++ qL7)))
 
@@ -126,7 +136,7 @@ macro "fns_okexpoP1" : tactic => `(tactic| (
     true_and]
   repeat' first | exact Gen.packE_spec | exact Gen.widenE_spec | constructor))
 
-@[irreducible] def r1L1 : List (Nat × Kd) :=
+@[expose, irreducible] def r1L1 : List (Nat × Kd) :=
   kList ((Gen.expoP1_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf expoP1K) Gen.expoP1_items0)
 
@@ -152,7 +162,7 @@ theorem expoP1_chain (V1 : Nat → Value)
   exact ⟨c0, k1⟩
 
 /-- The kinds at run 2's start (template outputs, then the previous run's end kinds). -/
-def expoP2K : List (Nat × Kd) :=
+@[expose] def expoP2K : List (Nat × Kd) :=
   kList ((Gen.expoP2_facts0 fun _ => .pred false).map Prod.fst)
     (kOf (swK [5146, 5149] ++ (swK [5140, 5143] ++ r1L1)))
 
@@ -170,10 +180,10 @@ macro "fns_okexpoP2" : tactic => `(tactic| (
     true_and]
   repeat' first | exact Gen.packE_spec | exact Gen.widenE_spec | constructor))
 
-@[irreducible] def r2L1 : List (Nat × Kd) :=
+@[expose, irreducible] def r2L1 : List (Nat × Kd) :=
   kList ((Gen.expoP2_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf expoP2K) Gen.expoP2_items0)
-@[irreducible] def r2L2 : List (Nat × Kd) :=
+@[expose, irreducible] def r2L2 : List (Nat × Kd) :=
   kList ((Gen.expoP2_facts2 fun _ => .pred false).map Prod.fst)
     (kOut (kOf r2L1) Gen.expoP2_items1)
 

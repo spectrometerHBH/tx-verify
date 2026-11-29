@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Facts.TmaArr
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Fact
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's TMA arrivals and copies within its polls of the empty barrier
 
@@ -21,14 +21,14 @@ noncomputable section
 set_option maxRecDepth 100000
 
 /-- The arrival election still to come at a site. -/
-def budArr (s : Site) (o : Nat) : Nat :=
+@[expose] def budArr (s : Site) (o : Nat) : Nat :=
   match s with
   | .te t e => if taOff t = o ∧ e.val = 0 then 1 else 0
   | .de => if o = 8 then 1 else 0
   | _ => 0
 
 /-- The copy elections still to come at a site. -/
-def budCp (s : Site) (o : Nat) : Nat :=
+@[expose] def budCp (s : Site) (o : Nat) : Nat :=
   match s with
   | .te t e => if taOff t = o then (if e.val = 2 then 1 else 2) else 0
   | .ta t => if taOff t = o then 2 else 0
@@ -36,7 +36,7 @@ def budCp (s : Site) (o : Nat) : Nat :=
   | _ => 0
 
 /-- The edge check, for each of the four barriers. -/
-def budChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def budChk (_ : Bool) (s s' : Site) : Bool :=
   [0, 8, 320, 328].all fun o =>
     match tag s s' with
     | .won pc => decide (budArr s' o + (tmaArrPts o).count pc ≤ budArr s o) &&
@@ -49,7 +49,7 @@ def budChk (_ : Bool) (s s' : Site) : Bool :=
 theorem bud_edges : Edges budChk := by unfold Edges AllSites; decide +kernel
 
 /-- The fact at a counted state. -/
-def TmaBudget (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
+@[expose] def TmaBudget (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
   ∀ o ∈ [0, 8, 320, 328],
     ((tmaArrPts o).map fun pc => dn.2 (.won pc)).sum + budArr dn.1.site o ≤
       dn.2 (.acquire (bl L g (o + 16))) ∧

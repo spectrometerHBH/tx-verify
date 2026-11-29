@@ -8,7 +8,7 @@ import Lemmas.Flow.Counter32
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' counts are kept by every step
 
@@ -215,9 +215,9 @@ theorem par_flip {x : BitVec 64} {j : Nat} (h : x = i32 ((j % 2 : Nat) : Int)) :
 `nBt`, `nPt` take the scan and the used-K length, so that the round counts of a successor's
 values (a structure update of the state's values) evaluate to those of the state by projection. -/
 
-def nBt (p : Params) (L : Launch) (g : Nat) (sc : Epilogue.D) (ukw : BitVec 64) : Int :=
+@[expose] def nBt (p : Params) (L : Launch) (g : Nat) (sc : Epilogue.D) (ukw : BitVec 64) : Int :=
   nB p L g { sc := sc, ukw := ukw }
-def nPt (p : Params) (L : Launch) (g : Nat) (sc : Epilogue.D) (ukw : BitVec 64) : Int :=
+@[expose] def nPt (p : Params) (L : Launch) (g : Nat) (sc : Epilogue.D) (ukw : BitVec 64) : Int :=
   nP p L g { sc := sc, ukw := ukw }
 
 theorem nB_t (v : V) : nB p L g v = nBt p L g v.sc v.ukw := (nB_congr ⟨rfl, rfl⟩).symm

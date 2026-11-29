@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Ops
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Word
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The warp-collective `tcgen05` instructions of the MMA warp
 
@@ -26,7 +26,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The MMA warp's `k`-th resource operation. -/
-def resSched (L : Launch) (g : Nat) : Nat → Nat × TcKind
+@[expose] def resSched (L : Launch) (g : Nat) : Nat → Nat × TcKind
   | 0 => (1909, .resource .one (some ⟨.shared, g / L.block, L.sharedBase + 312⟩) (.alloc 512))
   | 1 => (2763, .resource .one none .relinquish)
   | _ => (2766, .resource .one none (.dealloc 0 512))

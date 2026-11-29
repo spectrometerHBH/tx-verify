@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Fits
 import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The place, the round, the commits and the time of the MMA warp's committing lane
 
@@ -29,7 +29,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- The time of an MMA lane at place `q` with `r` rounds done. -/
-def MmaTime (p : Params) (q r R t : Nat) : Prop :=
+@[expose] def MmaTime (p : Params) (q r R t : Nat) : Prop :=
   (q = 0 ∧ r = 0 ∧ t + 1 < Progress.primeBase p + 1024) ∨
     (q < 86 ∧ (q < 20 → r = 0) ∧ (20 ≤ q ∧ q < 60 → r < R) ∧ (60 ≤ q → r = R) ∧
       t = Progress.Mm.pipeT p q r) ∨ (q = 100 ∧ r = R)

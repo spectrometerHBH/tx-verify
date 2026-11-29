@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.LdWarp.Src
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's Bias copies in the time table
 
@@ -29,7 +29,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {z : Nat}
 
 /-- The Bias groups of stage `st` for block words `b`, `c`. -/
-def biasOf (b c : BitVec 64) (st : Bool) : Nat :=
+@[expose] def biasOf (b c : BitVec 64) (st : Bool) : Nat :=
   1 + w0 b + if st = false ∧ 10 < sv b ∧ sv c < 0 then 1 else 0
 
 theorem biasTot_of (v : V) (st : Bool) : biasTot v st = biasOf v.su.r28 v.su.r29 st := by
@@ -37,11 +37,11 @@ theorem biasTot_of (v : V) (st : Bool) : biasTot v st = biasOf v.su.r28 v.su.r29
   congr
 
 /-- The other block word of the picked tile. -/
-def r29Ref (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : BitVec 64 :=
+@[expose] def r29Ref (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : BitVec 64 :=
   (setup p L g (refVL p L g R bal)).r29
 
 /-- **The Bias groups of the picked tile.** -/
-def biasPick (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) (st : Bool) : Nat :=
+@[expose] def biasPick (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) (st : Bool) : Nat :=
   biasOf (r28Ref p L g R bal) (r29Ref p L g R bal) st
 
 theorem biasPick_le (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) (st : Bool) :

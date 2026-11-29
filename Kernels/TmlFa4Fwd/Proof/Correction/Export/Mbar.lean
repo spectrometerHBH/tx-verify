@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Correction.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The correction warps' mbarrier uses
 
@@ -27,7 +27,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {h k : Nat} {e : Event} {l : Loc}
 
 /-- A poll of a free barrier is one ahead: its first poll passes on the fresh barrier. -/
-def corrΔ (o : Nat) : Nat := if 224 ≤ o then 1 else 0
+@[expose] def corrΔ (o : Nat) : Nat := if 224 ≤ o then 1 else 0
 
 private theorem poll_tab :
     ∀ st j : Fin 2, (ptsOf (.acquire (Correction.pollOff (.fw st j)))).countP

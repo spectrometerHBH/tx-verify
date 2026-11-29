@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Select
 import Kernels.TmlFa4Fwd.Proof.Lib.RoundsBound
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's collectives, by their number
 
@@ -29,15 +29,15 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {c : Nat}
 
 /-- The broadcasts and elections before a place. -/
-def pipeCnt (q r : Nat) : Nat := shAt q r + electAll q r
+@[expose] def pipeCnt (q r : Nat) : Nat := shAt q r + electAll q r
 
 /-- The places of the pipeline's collectives. -/
-def collQ : List Nat :=
+@[expose] def collQ : List Nat :=
   [3, 4, 5, 7, 10, 11, 13, 15, 22, 23, 24, 25, 30, 31, 33, 36, 37, 38, 42, 44, 46, 48, 60, 62, 66,
     67, 68, 69, 74, 75, 76, 80, 82, 84]
 
 /-- A place and round of a tile of `R` rounds. -/
-def PlaceOk (q r R : Nat) : Prop :=
+@[expose] def PlaceOk (q r R : Nat) : Prop :=
   q < 86 ∧ (q < 20 → r = 0) ∧ (20 ≤ q ∧ q < 60 → r < R) ∧ (60 ≤ q → r = R)
 
 theorem pipeCnt_lin (q r : Nat) : pipeCnt q r = pipeCnt q 0 + 14 * r := by
@@ -77,7 +77,7 @@ theorem place_lt {q r q' r' R : Nat} (hq : q ∈ collQ) (h : PlaceOk q r R) (h' 
     exact Progress.clk_lt_of_off (o := 2 * q') (o' := 2 * q) (by omega)
 
 /-- The choice of the first pass: its collectives. -/
-def chN (R : Nat) (bal : BitVec 64) : Nat := 4 + 7 * (R + 1) + selN bal
+@[expose] def chN (R : Nat) (bal : BitVec 64) : Nat := 4 + 7 * (R + 1) + selN bal
 
 /-- What a state at a collective is at. -/
 inductive CollTag
@@ -386,7 +386,7 @@ theorem MCls.order {N N' t t' : Nat} {x : CollTag} {o : Option CollTag} (hp : Pr
       omega
 
 /-- Where a lane of the MMA warp that returns stands. -/
-def ExitN (p : Params) (L : Launch) (g N : Nat) : Prop :=
+@[expose] def ExitN (p : Params) (L : Launch) (g N : Nat) : Prop :=
   (∃ ns nv, Epilogue.Fits.ExitAt p L g false ns nv ∧ N = 1 + ns + nv) ∨
     ∃ R0 bal R ns nv, Epilogue.Picked p L g R0 bal ∧ MmaRounds p L g R ∧
       Epilogue.Fits.ExitAt p L g true ns nv ∧ N = 1 + pipeCnt 100 R + (ns + nv)

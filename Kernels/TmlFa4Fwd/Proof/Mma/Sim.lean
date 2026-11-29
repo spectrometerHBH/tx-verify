@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Mma.Shape
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's scheduler steps as the output warp's
 
@@ -28,7 +28,7 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Epilogue (laneW ctaW paramW batchOf headsW reqO
 noncomputable section
 
 /-- The output warp's site of each MMA site. -/
-def Site.epi : Site → Epilogue.Site
+@[expose] def Site.epi : Site → Epilogue.Site
   | .bar1 | .ldAlloc | .bcast => .start
   | .word k => .word k
   | .down k => .down k
@@ -44,7 +44,7 @@ def Site.epi : Site → Epilogue.Site
 
 /-- The MMA site of an output-warp site of the scan, of the request's first read and of the
 return. -/
-def Site.ofE : Epilogue.Site → Site
+@[expose] def Site.ofE : Epilogue.Site → Site
   | .word k => .word k
   | .down k => .down k
   | .up k j => .up k j
@@ -67,13 +67,13 @@ abbrev ofE (d : D) (c : Epilogue.D) : D :=
   ⟨Site.ofE c.site, { d.v with sc := { c with site := d.v.sc.site } }⟩
 
 /-- The scan's sites, whose events are the output warp's. -/
-def Site.scan : Site → Bool
+@[expose] def Site.scan : Site → Bool
   | .word _ | .down _ | .up _ _ | .total _ | .vote _ | .pre _ | .tiles _ => true
   | _ => false
 
 /-- The scheduler sites at which the two warps step alike: the scan's except the choice of a
 tile, and the request's two reads. -/
-def Site.sched : Site → Bool
+@[expose] def Site.sched : Site → Bool
   | .word _ | .down _ | .up _ _ | .total _ | .vote _ | .pre _ | .q0 | .q1 => true
   | .tiles l => l
   | _ => false
@@ -140,7 +140,7 @@ theorem succ_scan {d : D} {e : Event} (hs : d.site.sched = true) :
     | ok w => exact word32_eq _ w fun _ => rfl
 
 /-- The output-warp state after the tile count `x` of the first pass. -/
-def tilesE (p : Params) (d : D) (x : BitVec 64) : Epilogue.D :=
+@[expose] def tilesE (p : Params) (d : D) (x : BitVec 64) : Epilogue.D :=
   let c : Epilogue.D := { d.v.sc with nt := x }
   if scmp .lt .s (Epilogue.chosen c) (paramW p.batch) then { c with site := .q0 }
   else { c with site := .exit false }

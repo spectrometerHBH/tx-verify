@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.Correction.Control.Ref
 import Kernels.TmlFa4Fwd.Proof.Correction.RefCases
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The collectives of two lanes of a correction warp -/
 
@@ -62,7 +62,7 @@ private theorem corr_tag {x : Nat} {σ : (thread p L x).D} {a : STag Correction.
        · cases h)
 
 /-- The lanes of correction warp `w` of CTA `c`. -/
-def CorrLane (L : Launch) (w c x : Nat) : Prop :=
+@[expose] def CorrLane (L : Launch) (w c x : Nat) : Prop :=
   x < L.threads ∧ Prologue.warpIndex L x = w ∧ x / L.block = c
 
 private theorem corrSiteShape_eq {s : Correction.Site} (h : ¬ ∃ l, s = .pre l ∨ s = .tiles l)
@@ -131,7 +131,7 @@ private theorem corr_exit_kind {d : Correction.Control.D} {pc : Nat}
   all_goals contradiction
 
 /-- **The classification of a correction warp's states** by their collectives. -/
-def corrCls (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
+@[expose] def corrCls (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hub : ¬ HasUb X) {w : Nat} (hw8 : 8 ≤ w ∧ w ≤ 11) (c : Nat) :
     CollCls p L X (CorrLane L w c) (corrShape p L) (STag Correction.Site) where
   tag := corrTag p L

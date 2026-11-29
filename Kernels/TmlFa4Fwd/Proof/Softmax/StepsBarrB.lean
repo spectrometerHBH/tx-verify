@@ -2,13 +2,25 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBarrBChain
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Softmax.Base
+import Kernels.TmlFa4Fwd.Proof.Softmax.GenRules
 import Kernels.TmlFa4Fwd.Proof.Softmax.RunLand
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBarr1
+import Lemmas.Flow.SegFrameSet
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
-import Kernels.TmlFa4Fwd.Gen.StepSoftmax
+import Kernels.TmlFa4Fwd.Proof.Ref.StepSoftmax
 
 public section
 
@@ -22,7 +34,6 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Epilogue (andi scmpi)
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
 
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
@@ -43,35 +54,96 @@ theorem stepAt_barrB (hp : Pre p L m) (v : V) : (codeD p L g).StepAt (barrB v) :
     cases hk
   · exact seg_start_ex (chainB hp v) fun R hR => holds_sub hR (by kernel_rfl)
 
+private theorem stepAt_bsyncB_seg_false_core (hp : Pre p L m) (v : V) :
+    ∃ n, Seg kernel Assumptions.all L g n 5273
+      [(1062, valueOfD p L g ⟨.bsync true, v, 0, []⟩ 1062),
+       (2535, valueOfD p L g ⟨.bsync true, v, 0, []⟩ 2535)] 5278
+      [(4237, valueOfD p L g (D.mk' (.barr true) v) 4237),
+       (4238, valueOfD p L g (D.mk' (.barr true) v) 4238)] := by
+  have hparams := params hp
+  seg_sym using (soft_seg)
+
+private theorem stepAt_bsyncB_seg_false (hp : Pre p L m) (v : V)
+    (hc : scmpi .ne .b (andi (tidW L g) 31) 0 = false) :
+    ∃ n, Seg kernel Assumptions.all L g n (Site.pc (.bsync true) + 1)
+      (factsD p L g ⟨.bsync true, v, 0, []⟩) (Site.pc (.barr true))
+      (factsD p L g (D.mk' (.barr true) v)) := by
+  have h632m : (liveD 5271).contains 632 = true := by kernel_rfl
+  have h632' : (632, Value.pred (scmpi .ne .b (andi (tidW L g) 31) 0)) ∈
+      factsD p L g ⟨.bsync true, v, 0, []⟩ :=
+    mem_factsFrom (List.contains_iff_mem.mp h632m)
+  have h632 : (632, Value.pred false) ∈ factsD p L g ⟨.bsync true, v, 0, []⟩ := by
+    rwa [hc] at h632'
+  have hbra : Seg kernel Assumptions.all L g 1 5272 (factsD p L g ⟨.bsync true, v, 0, []⟩) 5273
+      (factsD p L g ⟨.bsync true, v, 0, []⟩) := by
+    have h := Seg.bra (L := L) (g := g) (uni := false) Flow.code_5272 h632
+      (fun t _ a ha => by
+        simp only [Assumptions.all, Assumptions.numeric, Assumptions.synchronization,
+          List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at ha
+        rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl)
+      (Epilogue.segFree (by decide))
+    simpa using h
+  obtain ⟨n, hcore⟩ := stepAt_bsyncB_seg_false_core (g := g) hp v
+  have hv : valueOfD p L g ⟨.bsync true, v, 0, []⟩ = valueOfD p L g (D.mk' (.barr true) v) := rfl
+  have hfr := Seg.frameSet Gen.rulesFrame (S := [5273, 5274, 5275, 5276, 5277])
+    (H := factsD p L g ⟨.bsync true, v, 0, []⟩)
+    (by
+      have hmap : (factsD p L g ⟨.bsync true, v, 0, []⟩).map Prod.fst = liveD 5271 := by
+        simp [factsD, factsFrom, livePc, Site.pc, Function.comp_def]
+      rw [hmap]; kernel_rfl)
+    (fun pc hpc => Epilogue.segFree (by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hpc
+      rcases hpc with rfl | rfl | rfl | rfl | rfl <;> decide))
+    (by decide) hcore
+  have hrest : Seg kernel Assumptions.all L g n 5273 (factsD p L g ⟨.bsync true, v, 0, []⟩) 5278
+      (factsD p L g (D.mk' (.barr true) v)) := by
+    intro t ht
+    have hF : Holds t.regs [(1062, valueOfD p L g ⟨.bsync true, v, 0, []⟩ 1062),
+        (2535, valueOfD p L g ⟨.bsync true, v, 0, []⟩ 2535)] :=
+      ⟨holds_mem ht.2.2.2.2 (mem_factsFrom (List.contains_iff_mem.mp (by kernel_rfl))),
+       holds_mem ht.2.2.2.2 (mem_factsFrom (List.contains_iff_mem.mp (by kernel_rfl))), trivial⟩
+    obtain ⟨u, hr, hpc, hsub, hacc, hf, hH⟩ :=
+      hfr t ⟨ht.1, ht.2.1, ht.2.2.1, ht.2.2.2.1, (holds_append _ _ _).mpr ⟨hF, ht.2.2.2.2⟩⟩
+    obtain ⟨⟨h4237, h4238, -⟩, hRest⟩ := (holds_append _ _ _).mp hH
+    refine ⟨u, hr, hpc, hsub, hacc, hf, ?_⟩
+    have hpair : Holds u.regs (factsFrom (4237 :: 4238 :: liveD 5271)
+        (valueOfD p L g (D.mk' (.barr true) v))) := by
+      simp only [factsFrom, List.map_cons, holds_cons]
+      exact ⟨h4237, h4238, by rw [← hv]; exact hRest⟩
+    have hsub2 : ((liveD 5278).all fun r => (4237 :: 4238 :: liveD 5271).contains r) = true := by
+      kernel_rfl
+    exact holds_sub hpair hsub2
+  exact ⟨1 + n, hbra.comp hrest⟩
+
+private theorem stepAt_bsyncB_seg_true (hp : Pre p L m) (v : V)
+    (hc : scmpi .ne .b (andi (tidW L g) 31) 0 = true) :
+    ∃ n, Seg kernel Assumptions.all L g n (Site.pc (.bsync true) + 1)
+      (factsD p L g ⟨.bsync true, v, 0, []⟩) 5279
+      (factsFrom (liveD 5279) (valueOfD p L g ⟨.bsync true, v, 0, []⟩)) := by
+  have hparams := params hp
+  have h632 : (632, Value.pred (scmpi .ne .b (andi (tidW L g) 31) 0)) ∈
+      factsD p L g ⟨.bsync true, v, 0, []⟩ :=
+    mem_factsFrom (List.contains_iff_mem.mp (by kernel_rfl))
+  refine Seg.pred_ex h632 hc ?_
+  seg_sym using (soft_seg)
+
 /-- **A bias round's named barrier**: lane 0 of a warp continues to the bias-slot arrival, the
 other lanes branch to the products and run the chain to the statistics store. -/
 theorem stepAt_bsyncB (hp : Pre p L m) (v : V) :
     (codeD p L g).StepAt ⟨.bsync true, v, 0, []⟩ := by
-  have hparams := params hp
   have key : ∀ e, (codeD p L g).next ⟨.bsync true, v, 0, []⟩ e =
       some (some (D.ite (scmpi .ne .b (andi (tidW L g) 31) 0) (D.mk' (.stat false) v)
         (D.mk' (.barr true) v))) := fun _ => rfl
   have hv : valueOfD p L g ⟨.bsync true, v, 0, []⟩ = valueOfD p L g (barrB v) := rfl
-  have h632 : (632, Value.pred (scmpi .ne .b (andi (tidW L g) 31) 0)) ∈
-      factsD p L g ⟨.bsync true, v, 0, []⟩ :=
-    mem_factsFrom (List.contains_iff_mem.mp (by kernel_rfl))
   refine Code.StepAt.of (fun _ => ⟨_, by code_lookup, by rfl, by trivial⟩) ?_
   cases hc : scmpi .ne .b (andi (tidW L g) 31) 0
   · refine Code.step_issue (dn := D.mk' (.barr true) v) (by code_lookup)
       (fun hf => fires_barSyncN_next hf) (fun e => by rw [key e, hc]; rfl) rfl rfl
-      ⟨fun _ => ?_, rfl, rfl, fun _ => Or.inl ⟨rfl, rfl, rfl⟩⟩
-    site_norm
-    refine Seg.pred_ex h632 hc ?_
-    seg_sym using (soft_seg)
+      ⟨fun _ => stepAt_bsyncB_seg_false hp v hc, rfl, rfl, fun _ => Or.inl ⟨rfl, rfl, rfl⟩⟩
   · refine Code.step_issue (dn := D.mk' (.stat false) v) (by code_lookup)
       (fun hf => fires_barSyncN_next hf) (fun e => by rw [key e, hc]; rfl) rfl rfl
-      ⟨fun _ => ?_, rfl, rfl, fun _ => Or.inl ⟨rfl, rfl, rfl⟩⟩
-    site_norm
-    refine Seg.comp_ex (q := 5279)
-      (H := factsFrom (liveD 5279) (valueOfD p L g ⟨.bsync true, v, 0, []⟩)) ?_ ?_
-    · refine Seg.pred_ex h632 hc ?_
-      seg_sym using (soft_seg)
-    · rw [hv]; exact chainB hp v
+      ⟨fun _ => Seg.comp_ex (stepAt_bsyncB_seg_true hp v hc) (by rw [hv]; exact chainB hp v),
+        rfl, rfl, fun _ => Or.inl ⟨rfl, rfl, rfl⟩⟩
 
 end
 end PTX.Kernels.TmlFa4Fwd.Proof.Softmax

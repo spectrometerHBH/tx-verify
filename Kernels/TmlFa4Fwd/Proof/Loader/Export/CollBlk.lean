@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.LdWarp.Src
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A block state of a loader warp: its place and its time -/
 
@@ -25,7 +25,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- The collective a thread state of a loader warp is at. -/
-def tagOf (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Option CollTag :=
+@[expose] def tagOf (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Option CollTag :=
   match σ with
   | (.inl s, _) => match s.site with | .sh j => some (.start j) | _ => none
   | (.inr ⟨.loader _, d⟩, _) => tagS d.site

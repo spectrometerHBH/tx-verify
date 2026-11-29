@@ -16,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Info
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Mbar
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The asynchronous obligations from their sources
 

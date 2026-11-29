@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.LdWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's elections before its TMA arrivals
 
@@ -23,24 +23,24 @@ noncomputable section
 set_option maxRecDepth 100000
 
 /-- The election sites before an arrival on the full barrier at `o`. -/
-def arrPcs (o : Nat) (pc : Nat) : Bool := (tmaArrPts o).contains pc
+@[expose] def arrPcs (o : Nat) (pc : Nat) : Bool := (tmaArrPts o).contains pc
 
 /-- The elections at `arrPcs o`. -/
 abbrev arrElect (o : Nat) : Event → Bool := ElectOrd.atSites (arrPcs o)
 
 /-- A site is an election before an arrival on the full barrier at `o`. -/
-def isArrE (s : Site) (o : Nat) : Bool :=
+@[expose] def isArrE (s : Site) (o : Nat) : Bool :=
   match s with
   | .te t e => taOff t == o && e.val == 0
   | .de => o == 8
   | _ => false
 
-def Site.isEl : Site → Bool
+@[expose] def Site.isEl : Site → Bool
   | .te _ _ | .de => true
   | _ => false
 
 /-- The edge check. -/
-def elChk (b : Bool) (s s' : Site) : Bool :=
+@[expose] def elChk (b : Bool) (s s' : Site) : Bool :=
   b || (s' != s || !s.isEl) && [0, 8, 320, 328].all fun o =>
     budArr s' o + (if isArrE s o then 1 else 0) ==
       budArr s o + (if tag s s' = .acq (o + 16) then 1 else 0)

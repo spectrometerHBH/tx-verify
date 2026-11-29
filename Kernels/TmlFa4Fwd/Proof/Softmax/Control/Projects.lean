@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Machine
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Control
 open PTX.Flow
 
@@ -11,7 +11,7 @@ set_option maxRecDepth 12000
 set_option linter.unusedSimpArgs false
 
 /-- A live value-machine transition retains exactly the control successor. -/
-def Projects {p : Params} {L : Launch} {g : Nat} (d : Softmax.D) : Prop :=
+@[expose] def Projects {p : Params} {L : Launch} {g : Nat} (d : Softmax.D) : Prop :=
   ∀ e a, Softmax.succ p L g d e = some (some a) →
     succ p L g (erase d) e = some (some (erase a))
 

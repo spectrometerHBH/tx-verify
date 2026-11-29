@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Move
 public import Lemmas.Kernel.Frame
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Fact
 
-@[expose] public section
+public section
 
 /-! # The loader's expect-tx arrivals on the Q and Bias stages' full barriers
 
@@ -23,7 +23,7 @@ noncomputable section
 
 /-- The groups whose election `e` precedes an expect-tx arrival on the barrier at offset `o`
 (`e = 0`), and the drain's election before its arrival on the second Q stage. -/
-def tmaArrPts (o : Nat) : List Nat :=
+@[expose] def tmaArrPts (o : Nat) : List Nat :=
   match o with
   | 0 => [tePc 0 0]
   | 8 => [tePc 2 0, 1896]
@@ -32,18 +32,18 @@ def tmaArrPts (o : Nat) : List Nat :=
   | _ => []
 
 /-- The arrival pending at a state (its election won, its event not yet fired). -/
-def pendingArr (s : Site) : Option Nat :=
+@[expose] def pendingArr (s : Site) : Option Nat :=
   match s with
   | .ta t => some (taOff t)
   | .da => some 8
   | _ => none
 
 /-- One for a pending arrival on the barrier at offset `o`. -/
-def pendAt (s : Site) (o : Nat) : Nat := if pendingArr s = some o then 1 else 0
+@[expose] def pendAt (s : Site) (o : Nat) : Nat := if pendingArr s = some o then 1 else 0
 
 /-- The edge check, for each of the four barriers: a won election makes its arrivals pending,
 the arrival fires the pending one, and no other edge changes what is pending. -/
-def tmaChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def tmaChk (_ : Bool) (s s' : Site) : Bool :=
   [0, 8, 320, 328].all fun o =>
     match tag s s' with
     | .won pc => pendAt s' o == pendAt s o + (tmaArrPts o).count pc
@@ -53,7 +53,7 @@ def tmaChk (_ : Bool) (s s' : Site) : Bool :=
 theorem tma_edges : Edges tmaChk := by unfold Edges AllSites; decide +kernel
 
 /-- The fact at a counted state. -/
-def TmaArr (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
+@[expose] def TmaArr (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
   ∀ o ∈ [0, 8, 320, 328], dn.2 (.arrive (bl L g o)) + pendAt dn.1.site o =
     ((tmaArrPts o).map fun pc => dn.2 (.won pc)).sum
 

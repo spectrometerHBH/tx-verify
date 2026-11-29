@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Poll
 import Std.Tactic.BVDecide.Normalize.Bool
 
-@[expose] public section
+public section
 
 /-! # The correction warps' side of the output warp's ready polls, narrowed
 
@@ -35,7 +35,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The correction sites at or before the arrival on the ready barrier of stage `st`. -/
-def preReady (st : Fin 2) : Correction.Site → Bool
+@[expose] def preReady (st : Fin 2) : Correction.Site → Bool
   | .fbar s | .fsum s | .fmax s | .farr s | .fw s _ | .fld s _ | .fwl s _ | .fst s _ _
   | .fence s | .fdone s _ => decide (s.val ≤ st.val)
   | .lse _ => false
@@ -94,7 +94,7 @@ theorem start_before {s : Startup.D} (hx : ∀ r, s.site ≠ .enter r) (st : Fin
 at or before its arrival on the ready barrier of stage `st`, with a first-pass count of
 collectives when it is outside the rescale rounds and the final stage (in the rounds the rescale
 ballots add to the count; there the time does not read it). -/
-def CorrPre (p : Params) (L : Launch) (st : Fin 2) (X : Execution) (y : Nat) : Prop :=
+@[expose] def CorrPre (p : Params) (L : Launch) (st : Fin 2) (X : Execution) (y : Nat) : Prop :=
   (∃ s n, Frame.stateAt (thread p L) X y (X.tr y).length = some (some (.inl s, n)) ∧
     ∀ r, s.site ≠ .enter r) ∨
   ∃ d n, Frame.stateAt (thread p L) X y (X.tr y).length =
@@ -106,7 +106,7 @@ execution, the ready barrier of stage `st` of a lane of warp 13 at its ready pol
 at the end of its trace has a state, and while its phase
 is even a correction lane of the CTA, when the execution has no undefined behaviour, has not
 exited and is at a state of `CorrPre`. -/
-def ReadyArrive (p : Params) (L : Launch) (m : Mem0) : Prop :=
+@[expose] def ReadyArrive (p : Params) (L : Launch) (m : Mem0) : Prop :=
   ∀ X, Consistent L kernel Assumptions.all m X → ∀ g (st : Fin 2), g < L.threads →
     Prologue.warpIndex L g = 13 → ∀ (d : Epilogue.D) (n : Cls → Nat),
     Frame.stateAt (thread p L) X g (X.tr g).length = some (some (Epilogue.inj p L g d n)) →

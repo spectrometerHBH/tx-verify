@@ -6,13 +6,23 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Data
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Gen.MaxB
 public import Kernels.TmlFa4Fwd.Proof.Softmax.RunLand
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsProdB
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Softmax.ProdEq
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The bias round's maximum: the run's condition and value
 
@@ -57,7 +67,7 @@ theorem statB_prod (v : V) {j : Nat} (hj : j < 64) :
 
 /-! ### The condition of the run -/
 
-def maxBK : List (Nat × Kd) :=
+@[expose] def maxBK : List (Nat × Kd) :=
   (7251, .s .ni) :: (List.range 64).map fun j => (8317 + 2 * j, .pr .ni)
 
 theorem ni_bv32 (bf : Nat → Bool) (sc : Nat → ℝ) (n : Nat) : SK.ni.Has (bv32 bf sc n) := by
@@ -89,19 +99,19 @@ macro "fns_okmaxB" : tactic => `(tactic| (
     Gen.maxB_items3, Gen.maxB_items4, and_true, true_and]
   repeat' first | exact maxE_maxSpec | constructor))
 
-@[irreducible] def mB1 : List (Nat × Kd) :=
+@[expose, irreducible] def mB1 : List (Nat × Kd) :=
   kList ((Gen.maxB_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf maxBK) Gen.maxB_items0)
-@[irreducible] def mB2 : List (Nat × Kd) :=
+@[expose, irreducible] def mB2 : List (Nat × Kd) :=
   kList ((Gen.maxB_facts2 fun _ => .pred false).map Prod.fst)
     (kOut (kOf mB1) Gen.maxB_items1)
-@[irreducible] def mB3 : List (Nat × Kd) :=
+@[expose, irreducible] def mB3 : List (Nat × Kd) :=
   kList ((Gen.maxB_facts3 fun _ => .pred false).map Prod.fst)
     (kOut (kOf mB2) Gen.maxB_items2)
-@[irreducible] def mB4 : List (Nat × Kd) :=
+@[expose, irreducible] def mB4 : List (Nat × Kd) :=
   kList ((Gen.maxB_facts4 fun _ => .pred false).map Prod.fst)
     (kOut (kOf mB3) Gen.maxB_items3)
-@[irreducible] def mB5 : List (Nat × Kd) :=
+@[expose, irreducible] def mB5 : List (Nat × Kd) :=
   kList ((Gen.maxB_facts5 fun _ => .pred false).map Prod.fst)
     (kOut (kOf mB4) Gen.maxB_items4)
 

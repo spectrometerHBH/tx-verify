@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Gen.RsumB
 import Tactics.KernelRfl
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Start kinds for the bias round’s row sum -/
 
@@ -19,14 +19,14 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- Registers carried by the exponent paths into the bias round's row sum. -/
-def rsumBaKeys : List Nat := (Gen.rsumBa_facts0 fun _ => .pred false).map Prod.fst
+@[expose] def rsumBaKeys : List Nat := (Gen.rsumBa_facts0 fun _ => .pred false).map Prod.fst
 
-def sumK (r : Nat) : Kd := if 9541 ≤ r then .pr .fl else .s .fl
+@[expose] def sumK (r : Nat) : Kd := if 9541 ≤ r then .pr .fl else .s .fl
 
 /-- The rescale starts from finite scalar and pair registers. -/
-def rsumBaK0 : List (Nat × Kd) := kList rsumBaKeys sumK
+@[expose] def rsumBaK0 : List (Nat × Kd) := kList rsumBaKeys sumK
 
-def checkSumKind (K : Nat → Kd) (r : Nat) : Bool :=
+@[expose] def checkSumKind (K : Nat → Kd) (r : Nat) : Bool :=
   match K r with
   | .s k => decide (r < 9541) && k.le .fl
   | .pr k => decide (9541 ≤ r) && k.le .fl

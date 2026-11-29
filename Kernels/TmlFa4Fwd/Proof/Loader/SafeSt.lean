@@ -2,14 +2,10 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Loader.Machine
-import Kernels.TmlFa4Fwd.Flow.Code.Part007
-import Kernels.TmlFa4Fwd.Flow.Code.Part008
-import Kernels.TmlFa4Fwd.Flow.Code.Part012
-import Kernels.TmlFa4Fwd.Flow.Code.Part014
-import Kernels.TmlFa4Fwd.Flow.Code.Part015
-import Kernels.TmlFa4Fwd.Flow.Code.Part019
-import Kernels.TmlFa4Fwd.Flow.Code.Part022
-import Kernels.TmlFa4Fwd.Flow.Code.Part025
+import Kernels.TmlFa4Fwd.Proof.Cert.Code0
+import Kernels.TmlFa4Fwd.Proof.Cert.Code1
+import Kernels.TmlFa4Fwd.Proof.Cert.Code2
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
 import Lemmas.Flow.MemAl
 import Kernels.TmlFa4Fwd.Proof.Loader.Shape
 

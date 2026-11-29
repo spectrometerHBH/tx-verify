@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Shape
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The ledger classes of the softmax warps' events
 
@@ -47,7 +47,7 @@ theorem nbW_ne_sb (hp : Pre p L m) (c : Bool) : (nbW L g).toNat ≠ if c then 12
   have := nbW_range (g := g) hp; cases c <;> simp <;> omega
 
 /-- The classes `ev_cls` speaks of: the pointed ones and the elected lane's arrival. -/
-def Cnt.sited (c : Cnt) : Bool := c.pointed || c == .arrive 112
+@[expose] def Cnt.sited (c : Cnt) : Bool := c.pointed || c == .arrive 112
 
 set_option maxRecDepth 100000 in
 /-- **The class of an event**: an event of the state's shape that is neither undefined behaviour

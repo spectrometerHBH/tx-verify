@@ -10,7 +10,7 @@ public import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.Top.Table
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The collective sites of the softmax warps, and their static parts -/
 
@@ -24,13 +24,14 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g h : Nat}
 
 /-- The static part at a softmax site with the scan's ballot `bal`. -/
-def softSiteShape (s : Softmax.Site) (bal : BitVec 64) : Sched.CollShape :=
+@[expose] def softSiteShape (s : Softmax.Site) (bal : BitVec 64) : Sched.CollShape :=
   match s with
   | .pre _ => choiceShape false bal
   | .tiles _ => choiceShape true bal
   | s => pcShape s.pc
 
 /-- **The static part of a collective state of a softmax warp.** -/
+@[expose]
 def softShape (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Sched.CollShape :=
   match σ with
   | (.inr ⟨.softmax, d⟩, _) => softSiteShape d.site d.v.sc.bal

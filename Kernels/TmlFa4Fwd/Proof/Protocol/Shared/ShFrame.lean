@@ -26,7 +26,7 @@ import Lemmas.Flow.NotTensorPrefetch
 import Lemmas.Tensor.BoxWrite
 import Lemmas.Tensor.TensorCopy
 
-@[expose] public section
+public section
 
 /-! # The shared-memory map
 

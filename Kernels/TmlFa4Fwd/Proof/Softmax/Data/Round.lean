@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Data
 import Kernels.TmlFa4Fwd.Proof.Softmax.BiasMaxValue
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1Kinds
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Flow PTX.Assumption
@@ -14,24 +14,24 @@ noncomputable section
 set_option maxRecDepth 100000
 
 /-- The effective score of a column, including both the loaded bias and the diagonal mask. -/
-def score (p : Params) (L : Launch) (g : Nat) (v : V) (r : Rd) (i : Nat) : EReal :=
+@[expose] def score (p : Params) (L : Launch) (g : Nat) (v : V) (r : Rd) (i : Nat) : EReal :=
   match r with
   | .first => mre (i / 32) (mcnt p L g v) (i % 32) (bpeB p v i)
   | .bias => bpeB p v i
   | .plain => v.score i
 
 /-- The reference maximum actually subtracted. Later rounds can retain the previous maximum. -/
-def maximum (p : Params) (L : Launch) (g : Nat) (v : V) : Rd → EReal
+@[expose] def maximum (p : Params) (L : Launch) (g : Nat) (v : V) : Rd → EReal
   | .first => foldF p L g v
   | .bias => maxB p v
   | .plain => maxR p v
 
-def scale (p : Params) (M : EReal) : ℝ := (2 : ℝ) ^ (-(scl p : ℝ) * M.toReal)
+@[expose] def scale (p : Params) (M : EReal) : ℝ := (2 : ℝ) ^ (-(scl p : ℝ) * M.toReal)
 
-def weight (p : Params) (x : EReal) : ℝ :=
+@[expose] def weight (p : Params) (x : EReal) : ℝ :=
   if x = ⊥ then 0 else (2 : ℝ) ^ ((scl p : ℝ) * x.toReal)
 
-def probability (p : Params) (M x : EReal) : ℝ :=
+@[expose] def probability (p : Params) (M x : EReal) : ℝ :=
   if x = ⊥ then 0 else (2 : ℝ) ^ (x.toReal * (scl p : ℝ) + M.toReal * -(scl p : ℝ))
 
 theorem probability_eq (p : Params) (M x : EReal) :
@@ -51,7 +51,7 @@ theorem probR_eq (p : Params) (L : Launch) (g : Nat) (v : V) (i : Nat) :
   · simp only [probR, maxR, h, Real.rpow_eq_pow]
     split <;> rfl
 
-def sumAfter (p : Params) (L : Launch) (g : Nat) (v : V) : Rd → ℝ
+@[expose] def sumAfter (p : Params) (L : Launch) (g : Nat) (v : V) : Rd → ℝ
   | .first => rs1 p L g v
   | .bias => rsB p L g v
   | .plain => rsPG p v

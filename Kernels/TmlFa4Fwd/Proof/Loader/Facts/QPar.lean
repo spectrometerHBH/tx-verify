@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.LdWarp.CountFact
 import Kernels.TmlFa4Fwd.Proof.Loader.Facts.BiasAcq
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The parity of the drain's poll of the second Q stage
 
@@ -21,7 +21,7 @@ noncomputable section
 set_option maxRecDepth 100000
 
 /-- The polls of barrier 24 before a site, on warp 14 (the drain has either count). -/
-def qCnt : Site → Option Nat
+@[expose] def qCnt : Site → Option Nat
   | .tw t => some (if 2 < t.val then 1 else 0)
   | .te t _ | .ta t | .tc t _ => some (if 2 ≤ t.val then 1 else 0)
   | .pgLd per _ | .pgSt per _ | .rwSt per _ => some (if per = .prime then 0 else 1)
@@ -34,20 +34,20 @@ def qCnt : Site → Option Nat
   | _ => none
 
 /-- The sites at which the parity register is the next poll's. -/
-def qpLive : Site → Bool
+@[expose] def qpLive : Site → Bool
   | .vote l | .pre l | .tiles l => l
   | .dw _ | .dq => true
   | _ => false
 
 /-- The sites whose step may write the register. -/
-def qpWr : Site → Bool
+@[expose] def qpWr : Site → Bool
   | .total _ | .tiles _ => true
   | _ => false
 
 theorem qpWr_wr {s : Site} (h : qpWr s = false) : wr s .qp = false := by
   cases s <;> simp_all [qpWr, wr]
 
-def qpChk (b : Bool) (s s' : Site) : Bool :=
+@[expose] def qpChk (b : Bool) (s s' : Site) : Bool :=
   b || (
     let t := if tag s s' = .acq 24 then 1 else 0
     (match qCnt s' with
@@ -60,7 +60,7 @@ theorem qp_self : AllSites fun s => qpChk false s s = true := by unfold AllSites
 theorem qp_edges : Edges qpChk := by unfold Edges AllSites; decide +kernel
 
 /-- The fact at a counted state. -/
-def QPar (L : Launch) (g w : Nat) (dn : D × (Cnt → Nat)) : Prop :=
+@[expose] def QPar (L : Launch) (g w : Nat) (dn : D × (Cnt → Nat)) : Prop :=
   w = 14 → (∀ c, qCnt dn.1.site = some c → dn.2 (.acquire (bl L g 24)) = c) ∧
     (qpLive dn.1.site = true →
       dn.1.v.qp = BitVec.ofNat 64 ((dn.2 (.acquire (bl L g 24)) + 1) % 2))
@@ -68,7 +68,7 @@ def QPar (L : Launch) (g w : Nat) (dn : D × (Cnt → Nat)) : Prop :=
 variable {p : Params} {L : Launch} {g w : Nat}
 
 /-- A successor of a scan's end: the register is `1 - late` where it is live. -/
-def QLive (late : Bool) (s : Site) (v : V) : Prop :=
+@[expose] def QLive (late : Bool) (s : Site) (v : V) : Prop :=
   qpLive s = true → v.qp = BitVec.ofNat 64 (if late then 0 else 1)
 
 theorem scanExit_live {late : Bool} {d : D} {gx cur : BitVec 64} :

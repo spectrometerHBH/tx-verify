@@ -15,7 +15,7 @@ import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Lemmas.Flow.NthEv
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader warps' counts at their packets' arrivals
 
@@ -169,7 +169,7 @@ theorem ld_async_arr (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all 
   rw [hcm, hone]
 
 /-- A `cp.async` copy. -/
-def cpCopy (e : Event) : Bool := match e.kind with | .copy _ => true | _ => false
+@[expose] def cpCopy (e : Event) : Bool := match e.kind with | .copy _ => true | _ => false
 
 /-- **A row copy of packet `c`** (the lane's copies `32 c` to `32 c + 31`) follows `c / 3 + 1` polls
 of the empty barrier of the packet's slot. -/

@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Obj
 import Lemmas.Protocol.MbarCommitObj
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The S-full barriers
 

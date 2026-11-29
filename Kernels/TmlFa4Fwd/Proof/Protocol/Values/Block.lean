@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Loader.Export.KvSlot
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Operands
 
-@[expose] public section
+public section
 
 /-! # The bytes of a K/V block
 
@@ -18,7 +18,7 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- The index of the loader lane that copies element `(row, d)` of a block. -/
-def blockLane (row d : Nat) : Nat := 8 * (row % 8) + d % 64 / 8
+@[expose] def blockLane (row d : Nat) : Nat := 8 * (row % 8) + d % 64 / 8
 
 theorem blockLane_lt (row d : Nat) : blockLane row d < 64 := by unfold blockLane; omega
 

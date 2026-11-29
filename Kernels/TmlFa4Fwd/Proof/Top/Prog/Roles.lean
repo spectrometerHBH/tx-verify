@@ -44,7 +44,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Soft.Blk
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Mbar
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.PollLag
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Top
 
 section Wait
@@ -53,7 +53,7 @@ open PTX PTX.Proof PTX.Flow
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The failed poll appended to lane `g`'s trace, in a consistent execution. -/
-def PollExt (L : Launch) (m : Mem0) (X : Execution) (g pc : Nat) (l : Loc) (q : Nat)
+@[expose] def PollExt (L : Launch) (m : Mem0) (X : Execution) (g pc : Nat) (l : Loc) (q : Nat)
     (sc : MbarScope) : Prop :=
   ∃ Y, Consistent L kernel Assumptions.all m Y ∧
     (Y.tr g).take (X.tr g).length = X.tr g ∧
@@ -104,11 +104,11 @@ open PTX PTX.Proof PTX.Flow
 variable {p : Params} {L : Launch} {m : Mem0}
 
 /-- A startup state at an instruction in `Rest`. -/
-def Prog.Start.At (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
+@[expose] def Prog.Start.At (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
   (∃ s n, σ = (.inl s, n)) ∧ RestAt p L g σ
 
 /-- The pcs of the startup's sites before its role entry. -/
-def startPcs : List Nat :=
+@[expose] def startPcs : List Nat :=
   [25, 34, 35] ++ (List.finRange 16).map Startup.electPc ++
     (List.finRange 34).map Startup.initPc ++ [172, 173]
 
@@ -156,7 +156,7 @@ open PTX PTX.Proof PTX.Flow
 variable {p : Params} {L : Launch} {m : Mem0}
 
 /-- An output state other than a ready poll, at an instruction in `Rest`. -/
-def Prog.Epilogue.At (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
+@[expose] def Prog.Epilogue.At (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
   (∃ d n, σ = (.inr ⟨.epilogue, d⟩, n) ∧ ∀ st, d.site ≠ .ready st) ∧ RestAt p L g σ ∧
     ¬ CollAt p L g σ
 
@@ -174,6 +174,7 @@ open PTX PTX.Proof PTX.Flow
 variable {p : Params} {L : Launch} {m : Mem0}
 
 /-- A loader state other than a wait, at an instruction in `Rest`. -/
+@[expose]
 def Prog.LoaderOther.At (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
   (∃ b d n, σ = (.inr ⟨.loader b, d⟩, n) ∧ ¬ Loader.isWait d.site) ∧ RestAt p L g σ ∧
     ¬ CollAt p L g σ
@@ -192,6 +193,7 @@ open PTX PTX.Proof PTX.Flow
 variable {p : Params} {L : Launch} {m : Mem0}
 
 /-- A loader state at one of its waits, at an instruction in `Rest`. -/
+@[expose]
 def Prog.LoaderWait.At (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
   (∃ b d n, σ = (.inr ⟨.loader b, d⟩, n) ∧ Loader.isWait d.site) ∧ RestAt p L g σ
 
@@ -271,7 +273,7 @@ open PTX PTX.Proof PTX.Flow
 variable {p : Params} {L : Launch} {m : Mem0}
 
 /-- An MMA state other than a pipeline poll, at an instruction in `Rest`. -/
-def Prog.Mma.At (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
+@[expose] def Prog.Mma.At (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
   (∃ d n, σ = (.inr ⟨.mma, d⟩, n) ∧
     ∀ d', d = .inr ⟨(), d'⟩ → Progress.isPoll d'.site = false) ∧ RestAt p L g σ ∧
     ¬ CollAt p L g σ
@@ -318,6 +320,7 @@ open PTX PTX.Proof PTX.Flow
 variable {p : Params} {L : Launch} {m : Mem0}
 
 /-- A correction state at an instruction in `Rest`. -/
+@[expose]
 def Prog.Correction.At (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
   (∃ d n, σ = (.inr ⟨.correction, d⟩, n)) ∧ RestAt p L g σ ∧
     ¬ CollAt p L g σ
@@ -402,7 +405,7 @@ open PTX PTX.Proof PTX.Flow
 variable {p : Params} {L : Launch} {m : Mem0}
 
 /-- A softmax state at an instruction in `Rest`. -/
-def Prog.Softmax.At (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
+@[expose] def Prog.Softmax.At (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
   (∃ d n, σ = (.inr ⟨.softmax, d⟩, n)) ∧ RestAt p L g σ ∧
     ¬ CollAt p L g σ
 

@@ -39,7 +39,7 @@ import Lemmas.Order.ElectLe
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader half of the MMA warp's poll premise: the lanes of warp 12
 

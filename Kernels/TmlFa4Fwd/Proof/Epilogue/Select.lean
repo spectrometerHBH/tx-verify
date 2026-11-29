@@ -10,7 +10,7 @@ import Lemmas.Protocol.NamedBarSources
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output warp's scan, in numbers
 
@@ -908,7 +908,7 @@ theorem picked_of_pre (hp : Pre p L m) {g R : Nat} {bal : BitVec 64} (hg : g < L
 /-! ### The first pass's collectives -/
 
 /-- The sites of the second pass and its return. -/
-def Site.late : Site → Bool
+@[expose] def Site.late : Site → Bool
   | .word k | .down k | .up k _ | .total k => k.late
   | .vote l | .pre l | .tiles l | .exit l => l
   | _ => false

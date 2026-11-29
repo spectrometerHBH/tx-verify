@@ -6,7 +6,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.RefElect
 import Kernels.TmlFa4Fwd.Proof.Mma.RefPoll
 import Kernels.TmlFa4Fwd.Proof.Mma.RefScan
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's counts are kept by every step -/
 
@@ -62,7 +62,7 @@ theorem ref_step (hp : Pre p L m) {d : D} {n : Cnt → Nat} {e : Event}
 
 /-- What an event at a counted state must return: a value of the site's kind, and at an election
 the outcome of the lane's earlier elections. -/
-def Expect (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) (e : Event) : Prop :=
+@[expose] def Expect (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) (e : Event) : Prop :=
   (ret dn.1).accepts e ∧ ExpectElect L g dn e
 
 /-- **The `ref_next` obligation for the counts**: at a state satisfying `RefCounts`, an expected

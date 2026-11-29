@@ -2,13 +2,16 @@
 module
 
 public import Kernels.TmlFa4Fwd.Assumptions
-public import Kernels.TmlFa4Fwd.Flow.Sites
+public import Kernels.TmlFa4Fwd.Proof.Ref.Sites
 public import Lemmas.Flow.Arith32Word
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Epilogue
 open PTX PTX.Proof PTX.Flow
@@ -25,7 +28,7 @@ export PTX.Flow.Arith32 (r32 i32 add32 addi sub32 mul32 mad32 min32 shrs shru sh
 abbrev ctaW (L : Launch) (g : Nat) : BitVec 64 := BitVec.ofNat 64 (g / L.block)
 
 /-- The parameters the warp loads, by their names in the code. -/
-def ps (p : Params) : List (String × Nat) :=
+@[expose] def ps (p : Params) : List (String × Nat) :=
   [("kernel_cutlass_kernel_flash_attncuteflash_fwd_sm100FlashAttentionForwardSm100_ob\
       ject_at__tensor000o111012_tensorptrbf16gmemalign16oi64div81i64div8i64div8_tensor\
       ptrbf16gmemalign16o1i64div8_0_param_17", p.heads),

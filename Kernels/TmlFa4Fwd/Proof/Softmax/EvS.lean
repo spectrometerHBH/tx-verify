@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Shape
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' shapes without undefined behaviour -/
 

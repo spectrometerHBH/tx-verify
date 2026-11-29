@@ -11,7 +11,7 @@ import Lemmas.Flow.Step.RuleStep
 import Lemmas.Kernel.FrameEnd
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The rescale rounds of the correction lanes
 
@@ -29,7 +29,7 @@ noncomputable section
 
 /-- **The scale reads of the correction lanes**: the read of stage `st` with `u` P-full arrivals
 before it reads as the factor of round `u` of the softmax lane of the row. -/
-def ScaleReads (L : Launch) (X : Execution) (D : Nat → RowData) : Prop :=
+@[expose] def ScaleReads (L : Launch) (X : Execution) (D : Nat → RowData) : Prop :=
   ∀ {g i u : Nat} {st : Fin 2} {a : Acc} {bs : List (Option Byte)}, g < L.threads →
     8 ≤ Prologue.warpIndex L g → Prologue.warpIndex L g < 12 →
     X.get (g, i) = some ⟨(Site.rscale st).pc, .rd a bs⟩ → pArr L X g st i = u →

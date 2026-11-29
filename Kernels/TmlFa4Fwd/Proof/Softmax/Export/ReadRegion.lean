@@ -4,12 +4,12 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Region
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.RoundFrame
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Values
 open Softmax
 
 /-- The portion of the round after the chosen load and through the fourth P store. -/
-def readRegion (r : Rd) (load s : Site) : Bool :=
+@[expose] def readRegion (r : Rd) (load s : Site) : Bool :=
   decide (load.pos < s.pos ∧ s.pos ≤ (Site.pst r 3).pos)
 
 private theorem score_cut (r : Rd) (c : Fin 4) (lz : Bool) :

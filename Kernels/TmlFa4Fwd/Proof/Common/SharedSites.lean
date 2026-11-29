@@ -6,7 +6,7 @@ public import Lemmas.Kernel.Progress.PollsOn
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Common.ControlHandoff
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof
 open PTX.Flow
 noncomputable section
@@ -14,7 +14,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {g : Nat}
 
 /-- Startup and the roles whose local continuations have strict site proofs. -/
-def strictSite (d : (thread p L g).D) : Bool :=
+@[expose] def strictSite (d : (thread p L g).D) : Bool :=
   match d.1 with
   | .inr ⟨.softmax, _⟩ | .inr ⟨.correction, _⟩ => false
   | _ => true

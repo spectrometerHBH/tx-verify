@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Facts
 public import Lemmas.Order.WarpBarOrdinal
 
-@[expose] public section
+public section
 
 /-! # The facts for the read sources of the Tensor Memory reads -/
 
@@ -14,7 +14,7 @@ open PTX PTX.Proof PTX.Flow TcMma
 noncomputable section
 
 /-- **TmemLive**: an access completes before every release of an allocation that covers its cell. -/
-def TmemLive (L : Launch) (X : Execution) : Prop :=
+@[expose] def TmemLive (L : Launch) (X : Execution) : Prop :=
   ∀ {e : EvId} {cell : Cell}, Tmem.Pair.Access L X e cell →
     ∀ cta r, r ∈ X.tmemHistory cta → Tmem.Pair.Covers L X r cell.cta e cell.column →
       ∀ d, Tmem.Pair.ReleaseOf L X r d → TcMma.CompletedBefore L X e d

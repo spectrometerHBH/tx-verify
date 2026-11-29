@@ -21,7 +21,7 @@ import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Lemmas.Flow.NthEv
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The place of a softmax lane's state in its tile
 
@@ -37,7 +37,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- **The tile of a softmax lane** has `B` biased and `P` plain rounds after the first. -/
-def SoftTile (p : Params) (L : Launch) (g B P : Nat) : Prop :=
+@[expose] def SoftTile (p : Params) (L : Launch) (g B P : Nat) : Prop :=
   ∃ R bal, Epilogue.Picked p L g R bal ∧
     (Softmax.nB p L g (softRef p L g R bal)).toNat = B ∧
     (Softmax.nP p L g (softRef p L g R bal)).toNat = P

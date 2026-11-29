@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InitOne
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Use
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The bias hand-offs
 
@@ -50,7 +50,7 @@ variable (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) (hFw : 
 include hp hX hFw
 
 /-- **A bias stage as a ring of kinds.** -/
-def biasRing (hB : TmaBytes X) (g : Nat) (st : Fin 2) : KRing L kernel X 1 4 3 :=
+@[expose] def biasRing (hB : TmaBytes X) (g : Nat) (st : Fin 2) : KRing L kernel X 1 4 3 :=
   have o := tmaFull hp hX hFw hB g (b_tmaOff st)
   have N := biasFreeHist hp hX hFw g st
   have hparF : ∀ {h k pc par : Nat} {acq : Bool} {sc : MbarScope},

@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.CorrWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.Top.Table
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The collective sites of the correction warps, and their static parts -/
 
@@ -24,13 +24,14 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g h : Nat}
 
 /-- The static part at a correction site with the scan's ballot `bal`. -/
-def corrSiteShape (s : Correction.Site) (bal : BitVec 64) : Sched.CollShape :=
+@[expose] def corrSiteShape (s : Correction.Site) (bal : BitVec 64) : Sched.CollShape :=
   match s with
   | .pre _ => choiceShape false bal
   | .tiles _ => choiceShape true bal
   | s => pcShape s.pc
 
 /-- **The static part of a collective state of a correction warp.** -/
+@[expose]
 def corrShape (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Sched.CollShape :=
   match σ with
   | (.inr ⟨.correction, d⟩, _) => corrSiteShape d.site d.v.sc.bal

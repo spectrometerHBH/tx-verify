@@ -5,13 +5,13 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.FirstSum
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1Kinds
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Flow PTX.Assumption
 noncomputable section
 set_option maxRecDepth 100000
 
-def PairReads (v : Value) (r : ℝ × ℝ) :=
+@[expose] def PairReads (v : Value) (r : ℝ × ℝ) :=
   pairRead v = some (.ok ((r.1 : EReal), (r.2 : EReal)))
 
 private theorem plus_reads {v w a b} (hv : PairReads v a) (hw : PairReads w b) :
@@ -40,7 +40,7 @@ private theorem total (W : Nat → Value) (w : Nat → ℝ × ℝ) (h : ∀ j < 
       (s 3 (by decide)),
     plus_reads (reads_pair _) (reads_pair _)]
 
-def seeded (z : Value) (W : Nat → Value) :=
+@[expose] def seeded (z : Value) (W : Nat → Value) :=
   horizontal (reduce plusV (fun j => if j = 0 then plusV z (W j) else W j))
 
 private def seededR (seed : ℝ) (w : Nat → ℝ) (j : Nat) :=

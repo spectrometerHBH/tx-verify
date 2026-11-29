@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Correction.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The correction warps' counts at their barrier events
 
@@ -28,14 +28,14 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {h k : Nat} {e : Event}
 
 /-- The rounds' values of the tile the first pass picked. -/
-def corrRef (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : Correction.V :=
+@[expose] def corrRef (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : Correction.V :=
   let c := Epilogue.chosenD p (g / L.block) R bal
   { sc := { c with c0 := Epilogue.qv p (Epilogue.chosen c),
                    c1 := Epilogue.qv p (Epilogue.addi (Epilogue.chosen c) 1) },
     ukw := BitVec.ofNat 64 (p.kLength (Epilogue.r32 (Epilogue.chosen c)).toNat) }
 
 /-- **The correction lane's tile has `R` rescale rounds.** -/
-def CorrRounds (p : Params) (L : Launch) (g R : Nat) : Prop :=
+@[expose] def CorrRounds (p : Params) (L : Launch) (g R : Nat) : Prop :=
   ∃ r bal, Epilogue.Picked p L g r bal ∧
     (Correction.Bs p L g (corrRef p L g r bal)).toNat - 1 = R
 

@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Progress.Clock
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Glue
 
-@[expose] public section
+public section
 
 /-! # The times of the output warp's states -/
 
@@ -19,22 +19,22 @@ noncomputable section
 namespace Out
 
 /-- The sites whose event is a warp collective. -/
-def coll (s : Epilogue.Site) : Bool := s.shfl || s.ballot
+@[expose] def coll (s : Epilogue.Site) : Bool := s.shfl || s.ballot
 
 /-- The sites of the second pass. -/
-def late : Epilogue.Site → Bool
+@[expose] def late : Epilogue.Site → Bool
   | .word k | .down k | .up k _ | .total k => k.late
   | .vote l | .pre l | .tiles l | .exit l => l
   | _ => false
 
 /-- The sites between the choice of the tile and the second pass. -/
-def tail : Epilogue.Site → Bool
+@[expose] def tail : Epilogue.Site → Bool
   | .q0 | .q1 | .ready _ | .store _ _ | .commit _ | .drain _ | .free _ => true
   | _ => false
 
 /-- The tail's offsets: the request's two reads, then per stage its ready poll, four stores, the
 commit, the read wait and the free. -/
-def tailOff : Epilogue.Site → Nat
+@[expose] def tailOff : Epilogue.Site → Nat
   | .q1 => 1
   | .ready st => 2 + 8 * st.val
   | .store st b => 3 + 8 * st.val + b.val
@@ -44,7 +44,7 @@ def tailOff : Epilogue.Site → Nat
   | _ => 0
 
 /-- **The time of an output-warp state** with ghost counts `n`. -/
-def time (p : Params) (d : Epilogue.D) (n : Cls → Nat) : Nat :=
+@[expose] def time (p : Params) (d : Epilogue.D) (n : Cls → Nat) : Nat :=
   if d.site = .start then scanBase
   else if tail d.site then tailBase p + tailOff d.site
   else passTime (if late d.site then endBase p else scanBase) (collCount n) (coll d.site)
@@ -72,7 +72,7 @@ end Out
 namespace Out
 
 /-- The ballot of the pass before a site: at the two reads after it. -/
-def ballots (s : Epilogue.Site) : Nat :=
+@[expose] def ballots (s : Epilogue.Site) : Nat :=
   match s with | .pre _ | .tiles _ => 1 | _ => 0
 
 end Out

@@ -10,7 +10,7 @@ public import Lemmas.Step.WarpShfl
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # What the MMA warp's broadcasts deliver
 
@@ -35,7 +35,7 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The pattern of a broadcast word. -/
-def BW (x : BitVec 64) : Prop := x.toNat < 2 ^ 27 ∧ x.toNat % 65536 ≤ 16320
+@[expose] def BW (x : BitVec 64) : Prop := x.toNat < 2 ^ 27 ∧ x.toNat % 65536 ≤ 16320
 
 /-- The Q descriptors' base, which the broadcast before the scan sends. -/
 abbrev qx (L : Launch) : BitVec 64 := ori (andi (shru (addi (sbW L) 35840) 4) 16320) 65536
@@ -128,16 +128,16 @@ theorem recv_word (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X
 /-! ### The descriptor words a state records -/
 
 /-- The recorded word of broadcast `k`. -/
-def sAt (v : V) : Fin 14 → BitVec 64
+@[expose] def sAt (v : V) : Fin 14 → BitVec 64
   | 0 => v.s0 | 1 => v.s1 | 2 => v.s2 | 3 => v.s3 | 4 => v.s4 | 5 => v.s5 | 6 => v.s6
   | 7 => v.s7 | 8 => v.s8 | 9 => v.s9 | 10 => v.s10 | 11 => v.s11 | 12 => v.s12 | 13 => v.s13
 
 /-- Every recorded broadcast word has the pattern. -/
-def SOk (v : V) : Prop := ∀ k, BW (sAt v k)
+@[expose] def SOk (v : V) : Prop := ∀ k, BW (sAt v k)
 
 /-- The sites between a QK block's election that moves the Q descriptors by `-2048` and the next
 one, which moves them back. -/
-def neg : Site → Bool
+@[expose] def neg : Site → Bool
   | .qk b _ => b.val % 2 = 0
   | .ce c | .cm c => c.val = 0 ∨ c.val = 3 ∨ c.val = 4
   | .wt k => k.val = 2 ∨ k.val = 6
@@ -147,11 +147,11 @@ def neg : Site → Bool
   | _ => false
 
 /-- The Q descriptors at a site past the broadcast. -/
-def qv (L : Launch) (b : Bool) : Fin 8 → BitVec 64 :=
+@[expose] def qv (L : Launch) (b : Bool) : Fin 8 → BitVec 64 :=
   if b then fun i => qstep (qinit (qx L) i) (-2048) else qinit (qx L)
 
 /-- The Q descriptors of a state: none before the broadcast, `qv` after. -/
-def QOk (L : Launch) (d : D) : Prop := d.site.early = false → d.v.qd = qv L (neg d.site)
+@[expose] def QOk (L : Launch) (d : D) : Prop := d.site.early = false → d.v.qd = qv L (neg d.site)
 
 theorem sOk_setS {v : V} (h : SOk v) {x : BitVec 64} (hx : BW x) (k : Fin 14) :
     SOk (setS v x k) := by
@@ -257,7 +257,7 @@ theorem qv_back (i : Fin 8) : qstep (qv L true i) 2048 = qinit (qx L) i := by
 
 /-- A state keeps its descriptor words: its broadcast words have the pattern and, past the
 broadcast, its Q descriptors are those of its site. -/
-def DOk (L : Launch) (d : D) : Prop := SOk d.v ∧ QOk L d
+@[expose] def DOk (L : Launch) (d : D) : Prop := SOk d.v ∧ QOk L d
 
 /-- The successor of a step that changes no descriptor word: same words, same `neg`. -/
 theorem dok_of {d d' : D} (h : DOk L d) (hs : sAt d'.v = sAt d.v) (hq : d'.v.qd = d.v.qd)
@@ -344,18 +344,91 @@ theorem dok_afterTiles {d d' : D} (h : DOk L d) (he : d.site.early = false)
     exact dok_of h rfl rfl (fun _ => he) (by rw [hn]; rfl)
 
 /-- What a broadcast site receives, as `recv_word` gives it. -/
-def RecvOk (L : Launch) (d : D) (e : Event) : Prop :=
+@[expose] def RecvOk (L : Launch) (d : D) (e : Event) : Prop :=
   (d.site = .bcast ∨ ∃ i, d.site = .sh i) → ∀ md a b c r o, e.kind = .shfl md a b c r o →
     ∃ x, r = .bits 32 x ∧ (d.site = .bcast → x = qx L) ∧ BW x
+private theorem succ_desc_sh {k : Fin 14} {v : V} {d' : D} {e : Event} (h : DOk L ⟨.sh k, v⟩)
+    (hR : RecvOk L ⟨.sh k, v⟩ e) (hs : succ p L g ⟨.sh k, v⟩ e = some (some d')) : DOk L d' := by
+  obtain ⟨pc, kind⟩ := e
+  simp only [succ] at hs
+  cases kind <;> simp only [reduceCtorEq] at hs
+  rename_i md a b c r o
+  obtain ⟨x, rfl, -, hx⟩ := hR (.inr ⟨k, rfl⟩) md a b c r o rfl
+  simp only [word32, Option.some.injEq] at hs
+  subst hs
+  refine ⟨sOk_ps (sOk_setS h.1 hx k) _, fun he => ?_⟩
+  have hq := h.2 rfl
+  show (setS v x k).qd = _
+  rw [show (setS v x k).qd = v.qd by fin_cases k <;> rfl, hq]
+  exact congrArg _ (neg_shNext k).symm
 
-set_option maxHeartbeats 16000000 in
+private theorem succ_desc_eq {b : Fin 4} {v : V} {d' : D} {e : Event} (h : DOk L ⟨.eq b, v⟩)
+    (hs : succ p L g ⟨.eq b, v⟩ e = some (some d')) : DOk L d' := by
+  obtain ⟨pc, kind⟩ := e
+  simp only [succ] at hs
+  cases kind <;> simp only [reduceCtorEq] at hs
+  rename_i mk inst ld
+  simp only [Option.some.injEq] at hs
+  subst hs
+  have hq := h.2 rfl
+  refine ⟨h.1, fun _ => ?_⟩
+  simp only at hq ⊢
+  rw [hq]
+  fin_cases b <;> split <;> funext i <;>
+    simp only [neg, qv, qkDone, qkOff, Fin.isValue, Fin.val_zero, Fin.val_one,
+      ↓reduceIte] <;> norm_num <;> first | rfl | exact qv_back i
+
+private theorem succ_desc_pipe {s : Site} {v : V} {d' : D} {e : Event}
+    (h : DOk L ⟨s, v⟩) (hs : succ p L g ⟨s, v⟩ e = some (some d'))
+    (hp : s.early = false ∧ ∀ b, s ≠ .eq b)
+    (hcases : (∃ k, s = .wt k) ∨ (∃ b j, s = .qk b j) ∨ (∃ b, s = .ep b) ∨
+      (∃ b j, s = .pv b j) ∨ (∃ b ld, s = .mw b ld) ∨ (∃ c, s = .ce c) ∨ (∃ c, s = .cm c)) :
+    DOk L d' := by
+  obtain ⟨pc, kind⟩ := e
+  rcases hcases with ⟨k, rfl⟩ | ⟨b, j, rfl⟩ | ⟨b, rfl⟩ | ⟨b, j, rfl⟩ | ⟨b, ld, rfl⟩ |
+    ⟨c, rfl⟩ | ⟨c, rfl⟩ <;>
+  · simp only [succ, word32] at hs
+    repeat' split at hs
+    all_goals first
+      | (cases hs; done)
+      | (simp only [Option.some.injEq, reduceCtorEq] at hs; subst hs
+         first
+           | exact dok_ceNext h _ rfl rfl
+           | (refine dok_of h rfl rfl (fun _ => rfl) ?_
+              first
+                | rfl
+                | exact neg_wtNext _
+                | exact neg_qkDone _
+                | exact neg_pvDone _
+                | (split <;> first
+                    | rfl
+                    | exact neg_qkDone _
+                    | exact neg_pvDone _
+                    | simp_all [neg])))
+
 /-- **A step keeps the descriptor words.** -/
 theorem succ_desc {d d' : D} {e : Event} (h : DOk L d) (hR : RecvOk L d e)
     (hs : succ p L g d e = some (some d')) : DOk L d' := by
   obtain ⟨s, v⟩ := d
-  obtain ⟨pc, kind⟩ := e
   cases s
+  case sh k => exact succ_desc_sh h hR hs
+  case eq b => exact succ_desc_eq h hs
+  case wt k => exact succ_desc_pipe h hs ⟨rfl, fun _ h => by cases h⟩ (.inl ⟨k, rfl⟩)
+  case qk b j => exact succ_desc_pipe h hs ⟨rfl, fun _ h => by cases h⟩ (.inr (.inl ⟨b, j, rfl⟩))
+  case ep b => exact succ_desc_pipe h hs ⟨rfl, fun _ h => by cases h⟩ (.inr (.inr (.inl ⟨b, rfl⟩)))
+  case pv b j =>
+    exact succ_desc_pipe h hs ⟨rfl, fun _ h => by cases h⟩ (.inr (.inr (.inr (.inl ⟨b, j, rfl⟩))))
+  case mw b ld =>
+    exact succ_desc_pipe h hs ⟨rfl, fun _ h => by cases h⟩
+      (.inr (.inr (.inr (.inr (.inl ⟨b, ld, rfl⟩)))))
+  case ce c =>
+    exact succ_desc_pipe h hs ⟨rfl, fun _ h => by cases h⟩
+      (.inr (.inr (.inr (.inr (.inr (.inl ⟨c, rfl⟩))))))
+  case cm c =>
+    exact succ_desc_pipe h hs ⟨rfl, fun _ h => by cases h⟩
+      (.inr (.inr (.inr (.inr (.inr (.inr ⟨c, rfl⟩))))))
   case bcast =>
+    obtain ⟨pc, kind⟩ := e
     simp only [succ] at hs
     cases kind <;> simp only [reduceCtorEq] at hs
     rename_i md a b c r o
@@ -365,50 +438,15 @@ theorem succ_desc {d d' : D} {e : Event} (h : DOk L d) (hR : RecvOk L d e)
     subst hs
     exact dok_passStart (d := ⟨.bcast, { v with qd := qinit (qx L) }⟩) ⟨h.1, fun h' => by cases h'⟩
       (fun h' => by cases h') (fun _ => by simp [qv]) false
-  case sh k =>
-    simp only [succ] at hs
-    cases kind <;> simp only [reduceCtorEq] at hs
-    rename_i md a b c r o
-    obtain ⟨x, rfl, -, hx⟩ := hR (.inr ⟨k, rfl⟩) md a b c r o rfl
-    simp only [word32, Option.some.injEq] at hs
-    subst hs
-    refine ⟨sOk_ps (sOk_setS h.1 hx k) _, fun he => ?_⟩
-    have hq := h.2 rfl
-    show (setS v x k).qd = _
-    rw [show (setS v x k).qd = v.qd by fin_cases k <;> rfl, hq]
-    exact congrArg _ (neg_shNext k).symm
-  case eq b =>
-    simp only [succ] at hs
-    cases kind <;> simp only [reduceCtorEq] at hs
-    rename_i mk inst ld
-    simp only [Option.some.injEq] at hs
-    subst hs
-    have hq := h.2 rfl
-    refine ⟨h.1, fun _ => ?_⟩
-    simp only at hq ⊢
-    rw [hq]
-    fin_cases b <;> split <;> funext i <;>
-      simp only [neg, qv, qkDone, qkOff, Fin.isValue, Fin.val_zero, Fin.val_one,
-        ↓reduceIte] <;> norm_num <;> first | rfl | exact qv_back i
+  all_goals obtain ⟨pc, kind⟩ := e
   all_goals try simp only [succ, word32] at hs
   all_goals (repeat' split at hs)
   all_goals first
     | (cases hs; done)
     | (simp only [Option.some.injEq, reduceCtorEq] at hs; subst hs
        first
-         | exact dok_ceNext h _ rfl rfl
          | exact dok_afterTotal h rfl rfl _ _
-         | (refine dok_of h rfl rfl (fun h' => by first | rfl | simp [Site.early] at h') ?_
-            first
-              | rfl
-              | exact neg_wtNext _
-              | exact neg_qkDone _
-              | exact neg_pvDone _
-              | (split <;> first
-                  | rfl
-                  | exact neg_qkDone _
-                  | exact neg_pvDone _
-                  | simp_all [neg])))
+         | (refine dok_of h rfl rfl (fun h' => by first | rfl | simp [Site.early] at h') rfl))
     | (simp only [Option.map_eq_some_iff, Option.some.injEq] at hs
        obtain ⟨d0, h0, rfl⟩ := hs
        exact dok_afterTiles h rfl rfl h0)

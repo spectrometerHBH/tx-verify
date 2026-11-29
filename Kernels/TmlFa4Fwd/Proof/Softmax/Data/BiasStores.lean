@@ -5,13 +5,13 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.BiasWeights
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.StoreWords
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
 
-def biasStoreReg (i : Nat) := [5048, 5064, 5080, 5099].getD (i/16) 0 + i%16
+@[expose] def biasStoreReg (i : Nat) := [5048, 5064, 5080, 5099].getD (i/16) 0 + i%16
 
 private def word (E after : List (Nat × Value)) (fallback : Nat → Value) (i : Nat) :=
   let r := biasStoreReg i

@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Softmax.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Start
 
-@[expose] public section
+public section
 
 /-! # The mbarrier uses of each role's sites
 

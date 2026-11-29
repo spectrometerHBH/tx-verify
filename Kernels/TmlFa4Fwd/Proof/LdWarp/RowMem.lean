@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.RefStepBlock
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # What a loader lane's local memory holds in a block
 
@@ -33,7 +33,7 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g w : Nat}
 /-! ### The order of a block's sites -/
 
 /-- The period of a block's site. -/
-def perOf : Site → Option Per
+@[expose] def perOf : Site → Option Per
   | .pgLd per _ | .pgSt per _ | .rwSt per _ | .slot per _ | .ptP per _ _ | .ptR per _ _
   | .ptS per _ _ | .lw per _ _ | .xl per _ _ | .xh per _ _ | .cp per _ _ _ | .commit per _
   | .arrive per _ => some per
@@ -42,7 +42,7 @@ def perOf : Site → Option Per
   | _ => none
 
 /-- The place of a site in its block. -/
-def blkPos : Site → Nat
+@[expose] def blkPos : Site → Nat
   | .pgLd _ it => 3 * it.val
   | .pgSt _ it => 1 + 3 * it.val
   | .rwSt _ it => 2 + 3 * it.val
@@ -56,26 +56,26 @@ def blkPos : Site → Nat
   | _ => 0
 
 /-- After the page store of round `it`. -/
-def aftPg (per : Per) (it : Fin 2) (s : Site) : Bool :=
+@[expose] def aftPg (per : Per) (it : Fin 2) (s : Site) : Bool :=
   perOf s == some per && decide (1 + 3 * it.val < blkPos s)
 /-- After the row store of round `it`. -/
-def aftRw (per : Per) (it : Fin 2) (s : Site) : Bool :=
+@[expose] def aftRw (per : Per) (it : Fin 2) (s : Site) : Bool :=
   perOf s == some per && decide (2 + 3 * it.val < blkPos s)
 /-- After the address store of round `it` of packet `c`, until the next packet. -/
-def aftPt (per : Per) (c : Bool) (it : Fin 2) (s : Site) : Bool :=
+@[expose] def aftPt (per : Per) (c : Bool) (it : Fin 2) (s : Site) : Bool :=
   perOf s == some per && decide ((if c then 23 else 9) + 3 * it.val < blkPos s) &&
     (c || decide (blkPos s < 20))
 /-- After the length of a later block. -/
-def aftLen (per : Per) (s : Site) : Bool :=
+@[expose] def aftLen (per : Per) (s : Site) : Bool :=
   perOf s == some per && decide (12 < blkPos s)
 
 /-- The half of a packet's rows. -/
-def rowAt : Site → Option (Per × Bool × Fin 2)
+@[expose] def rowAt : Site → Option (Per × Bool × Fin 2)
   | .xl per c i | .xh per c i | .cp per c i _ => some (per, c, ⟨i.val / 8, by omega⟩)
   | _ => none
 
 /-- The step from `s` into an after-site keeps the block or is from the store. -/
-def aftChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def aftChk (_ : Bool) (s s' : Site) : Bool :=
   ([Per.prime, .warm, .steady].all fun per =>
     (!aftLen per s' || aftLen per s || s == .ptS per false 1) &&
     [(0 : Fin 2), 1].all fun it =>
@@ -86,14 +86,14 @@ def aftChk (_ : Bool) (s s' : Site) : Bool :=
 theorem aft_edges : Edges aftChk := by unfold Edges AllSites; decide +kernel
 
 /-- A packet's row site is from its address load or a row of the same half. -/
-def rowsChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def rowsChk (_ : Bool) (s s' : Site) : Bool :=
   match rowAt s' with
   | none => true
   | some (per, c, h) => rowAt s == some (per, c, h) || s == .lw per c h
 theorem rows_edges : Edges rowsChk := by unfold Edges AllSites; decide +kernel
 
 /-- The steps into the pointer rounds. -/
-def ptChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def ptChk (_ : Bool) (s s' : Site) : Bool :=
   match s' with
   | .ptR per c it => s == .ptP per c it
   | .ptS per c it => s == .ptR per c it
@@ -104,7 +104,7 @@ theorem pt_edges : Edges ptChk := by unfold Edges AllSites; decide +kernel
 /-! ### The lane's local memory -/
 
 /-- The lane's last store at an offset before position `k` wrote `bs`. -/
-def Mem (L : Launch) (X : Execution) (g k o : Nat) (bs : List Byte) : Prop :=
+@[expose] def Mem (L : Launch) (X : Execution) (g k o : Nat) (bs : List Byte) : Prop :=
   ∃ j a, LastAt L X g k o j a bs
 
 theorem Mem.mono {k o : Nat} {bs : List Byte} (h : Mem L X g k o bs)
@@ -154,7 +154,7 @@ structure RowInv (p : Params) (b : Nat) (L : Launch) (X : Execution) (g k : Nat)
 
 /-! ### No step stays at a packet's arrival -/
 
-def NoArr (d : D) : Prop := ∀ per c, d.site ≠ .arrive per c
+@[expose] def NoArr (d : D) : Prop := ∀ per c, d.site ≠ .arrive per c
 
 theorem noArr_iteS {c : Bool} {a b : D} (ha : NoArr a) (hb : NoArr b) : NoArr (D.iteS c a b) := by
   cases c
@@ -249,7 +249,7 @@ theorem aft_prev {n14 : Bool} {s s' : Site} (h : s' ∈ nexts n14 s) (per : Per)
   simpa [ha] using h8
 
 /-- The sites of the lane's stores. -/
-def isSt : Site → Bool
+@[expose] def isSt : Site → Bool
   | .pgSt .. | .rwSt .. | .ptS .. => true
   | _ => false
 

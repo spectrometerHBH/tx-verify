@@ -5,7 +5,7 @@ public import Tactics.KernelRfl
 public import Kernels.TmlFa4Fwd.Assumptions.Transparency
 public import Lemmas.Flow.LdConsumed
 
-@[expose] public section
+public section
 
 /-! # The loads with an implicit `wait::ld`
 
@@ -17,7 +17,7 @@ namespace PTX.Kernels.TmlFa4Fwd.Assumptions
 open PTX PTX.Assumption
 
 /-- The code from position 6656 on, as the decoder's chunks: the check reads only this slice. -/
-def ldTail : List Instr :=
+@[expose] def ldTail : List Instr :=
     Decoded.code208 ++ ( Decoded.code209 ++ ( Decoded.code210 ++ ( Decoded.code211 ++ (
     Decoded.code212 ++ ( Decoded.code213 ++ ( Decoded.code214 ++ ( Decoded.code215 ++ (
     Decoded.code216 ++ ( Decoded.code217 ++ ( Decoded.code218 ++ ( Decoded.code219 ++ (

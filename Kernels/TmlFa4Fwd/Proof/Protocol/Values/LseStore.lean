@@ -6,7 +6,7 @@ import Kernels.TmlFa4Fwd.Proof.Correction.Export.LseAddr
 import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.ShFrame
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The route of the log-sum-exp stores
 
@@ -21,7 +21,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- **What the log-sum-exp stores hold**: the log-sum-exp of the row whose word they write. -/
-def LseVals (p : Params) (L : Launch) (X : Execution) (T : Nat → Option Tile)
+@[expose] def LseVals (p : Params) (L : Launch) (X : Execution) (T : Nat → Option Tile)
     (D : Nat → RowData) : Prop :=
   ∀ h i pc a bs, 8 ≤ Prologue.warpIndex L h → Prologue.warpIndex L h < 12 →
     X.get (h, i) = some ⟨pc, .wr a bs⟩ → a.loc.space = .global → ∀ t, T (h / L.block) = some t →

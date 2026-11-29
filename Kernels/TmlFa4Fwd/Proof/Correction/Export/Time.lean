@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Time
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 import Kernels.TmlFa4Fwd.Proof.Correction.Machine
 
-@[expose] public section
+public section
 
 /-! # The times of the correction warps' states -/
 
@@ -20,7 +20,7 @@ namespace Cr
 
 /-- The scheduler's sites of a correction lane as the output warp's sites (their collectives are
 the same events), any other site as a site with no collective. -/
-def toE : Correction.Site → Epilogue.Site
+@[expose] def toE : Correction.Site → Epilogue.Site
   | .word k => .word k
   | .down k => .down k
   | .up k j => .up k j
@@ -31,19 +31,19 @@ def toE : Correction.Site → Epilogue.Site
   | _ => .q0
 
 /-- The second pass's sites and the end after it. -/
-def late : Correction.Site → Bool
+@[expose] def late : Correction.Site → Bool
   | .word k | .down k | .up k _ | .total k => k.late
   | .vote l | .pre l | .tiles l | .wend l | .barEnd l | .exit l => l
   | _ => false
 
 /-- The rescale rounds' sites, with the two syncs and the credit arrival before them. -/
-def round : Correction.Site → Bool
+@[expose] def round : Correction.Site → Bool
   | .nb _ | .free | .rbar _ | .rscale _ | .rvote _ | .rld _ _ | .rldw _ _ | .rst _ _ | .rwait _
   | .rarr _ _ => true
   | _ => false
 
 /-- The final stage's sites, with their offset in their band. -/
-def tailOff : Correction.Site → Option Nat
+@[expose] def tailOff : Correction.Site → Option Nat
   | .farr0 => some 100
   | .fbar _ => some 102
   | .fsum _ => some 104
@@ -61,7 +61,7 @@ def tailOff : Correction.Site → Option Nat
 /-- A rescale-round site's offset in its band: the sync, the scale, the ballot, per chunk the
 load, its wait and the store, the store wait, the P-full and credit arrivals; the start's credit
 arrival after its first sync. -/
-def roundOff : Correction.Site → Nat
+@[expose] def roundOff : Correction.Site → Nat
   | .rscale _ => 2
   | .rvote _ => 4
   | .rld _ c => 6 + 6 * c.val
@@ -75,7 +75,7 @@ def roundOff : Correction.Site → Nat
 /-- The stage part of a round or final site, and whether the site is past the part's sync (its
 slot is then one less than the syncs so far): a sync (`nb`, `rbar`, `fbar`) and `farr0` are
 before it. -/
-def part : Correction.Site → Option (Fin 2 × Bool)
+@[expose] def part : Correction.Site → Option (Fin 2 × Bool)
   | .nb st | .rbar st | .fbar st => some (st, false)
   | .farr0 => some (0, false)
   | .free => some (0, true)
@@ -88,11 +88,11 @@ def part : Correction.Site → Option (Fin 2 × Bool)
 
 /-- The slot of a correction state of stage part `st`: its syncs on the stage's named barrier
 with the softmax warp, less one past the part's sync. -/
-def slot (p : Params) (st : Fin 2) (past : Bool) (n : Cls → Nat) : Nat :=
+@[expose] def slot (p : Params) (st : Fin 2) (past : Bool) (n : Cls → Nat) : Nat :=
   slotOf p (n (.corr (.nb st)) - if past then 1 else 0)
 
 /-- The end: the poll for the output warp's copies, barrier 2, the return. -/
-def endOff : Correction.Site → Option (Bool × Nat)
+@[expose] def endOff : Correction.Site → Option (Bool × Nat)
   | .wend l => some (l, 2)
   | .barEnd l => some (l, 4)
   | .exit l => some (l, 6)
@@ -101,7 +101,7 @@ def endOff : Correction.Site → Option (Bool × Nat)
 /-- **The time of a correction state** with ghost counts `n`: a rescale round's or the final
 stage's site in its stage's band of the slot of its generation; the entry, the first barrier; the
 scheduler's passes by the shuffles so far (and the pass's ballot), the end after them. -/
-def time (p : Params) (d : Correction.D) (n : Cls → Nat) : Nat :=
+@[expose] def time (p : Params) (d : Correction.D) (n : Cls → Nat) : Nat :=
   match part d.site with
   | some (st, past) =>
     clk p (slot p st past n) (bandC st.val + (tailOff d.site).getD (roundOff d.site))

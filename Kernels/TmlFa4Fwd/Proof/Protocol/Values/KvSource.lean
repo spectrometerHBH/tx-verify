@@ -22,7 +22,7 @@ import Lemmas.Flow.NthEv
 import Lemmas.Tcgen05.MmaOperandObservations
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The sources of the K/V operand bytes
 
@@ -40,7 +40,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- The loader lane of CTA `c` that copies element `(row, d)` of a block. -/
-def kvLane (L : Launch) (c row d : Nat) : Nat := c * L.block + 448 + blockLane row d
+@[expose] def kvLane (L : Launch) (c row d : Nat) : Nat := c * L.block + 448 + blockLane row d
 
 /-- **The copy of element `(row, d)` of packet `t`.** -/
 structure KvCp (L : Launch) (X : Execution) (c t row d jc : Nat) (sp : AsyncCopy.Spec) :

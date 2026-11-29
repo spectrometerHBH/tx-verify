@@ -10,24 +10,16 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Open
 public import Lemmas.Flow.Step.SiteShape
 public import Lemmas.Flow.TmplOkSync
 public import Lemmas.Flow.UbFree
-import Kernels.TmlFa4Fwd.Flow.Code.Part048
-import Kernels.TmlFa4Fwd.Flow.Code.Part049
-import Kernels.TmlFa4Fwd.Flow.Code.Part052
-import Kernels.TmlFa4Fwd.Flow.Code.Part053
-import Kernels.TmlFa4Fwd.Flow.Code.Part054
-import Kernels.TmlFa4Fwd.Flow.Code.Part075
-import Kernels.TmlFa4Fwd.Flow.Code.Part079
-import Kernels.TmlFa4Fwd.Flow.Code.Part080
-import Kernels.TmlFa4Fwd.Flow.Code.Part101
-import Kernels.TmlFa4Fwd.Flow.Code.Part102
-import Kernels.TmlFa4Fwd.Flow.Code.Part104
-import Kernels.TmlFa4Fwd.Flow.Code.Part105
-import Kernels.TmlFa4Fwd.Flow.Code.Part116
-import Kernels.TmlFa4Fwd.Flow.Code.Part119
-import Kernels.TmlFa4Fwd.Flow.Code.Part120
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The softmax sites whose event could fault, without undefined behaviour
 

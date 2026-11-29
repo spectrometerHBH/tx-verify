@@ -4,10 +4,10 @@ module
 
 public import Lemmas.Flow.OutLit
 public import Tactics.KernelRfl
-public import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
 public import Kernels.TmlFa4Fwd.Proof.Softmax.GenRulesB
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -16,201 +16,201 @@ noncomputable section
 
 /-! ## `expoBTA0`: pcs 6308–6379 -/
 
-def expoBTA0_v6308_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6308_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9557)).1
-def expoBTA0_v6308_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6308_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9557)).2
-def expoBTA0_v6309 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6309 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6308_0 V))
-def expoBTA0_v6310 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6310 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6308_1 V))
-def expoBTA0_v6311_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6311_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9558)).1
-def expoBTA0_v6311_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6311_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9558)).2
-def expoBTA0_v6312 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6312 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6311_0 V))
-def expoBTA0_v6313 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6313 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6311_1 V))
-def expoBTA0_v6314_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6314_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9559)).1
-def expoBTA0_v6314_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6314_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9559)).2
-def expoBTA0_v6315 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6315 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6314_0 V))
-def expoBTA0_v6316 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6316 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6314_1 V))
-def expoBTA0_v6317_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6317_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9560)).1
-def expoBTA0_v6317_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6317_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9560)).2
-def expoBTA0_v6318 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6318 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6317_0 V))
-def expoBTA0_v6319 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6319 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6317_1 V))
-def expoBTA0_v6320_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6320_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9561)).1
-def expoBTA0_v6320_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6320_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9561)).2
-def expoBTA0_v6321 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6321 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6320_0 V))
-def expoBTA0_v6322 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6322 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6320_1 V))
-def expoBTA0_v6323_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6323_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9562)).1
-def expoBTA0_v6323_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6323_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9562)).2
-def expoBTA0_v6324 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6324 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6323_0 V))
-def expoBTA0_v6325 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6325 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6323_1 V))
-def expoBTA0_v6326_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6326_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9563)).1
-def expoBTA0_v6326_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6326_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9563)).2
-def expoBTA0_v6327 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6327 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6326_0 V))
-def expoBTA0_v6328 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6328 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6326_1 V))
-def expoBTA0_v6329_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6329_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9564)).1
-def expoBTA0_v6329_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6329_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9564)).2
-def expoBTA0_v6330 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6330 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6329_0 V))
-def expoBTA0_v6331 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6331 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6329_1 V))
-def expoBTA0_v6332_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6332_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9565)).1
-def expoBTA0_v6332_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6332_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9565)).2
-def expoBTA0_v6333 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6333 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6332_0 V))
-def expoBTA0_v6334 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6334 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6332_1 V))
-def expoBTA0_v6335_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6335_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9566)).1
-def expoBTA0_v6335_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6335_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9566)).2
-def expoBTA0_v6336 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6336 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6335_0 V))
-def expoBTA0_v6337 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6337 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6335_1 V))
-def expoBTA0_v6338_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6338_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9567)).1
-def expoBTA0_v6338_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6338_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9567)).2
-def expoBTA0_v6339 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6339 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6338_0 V))
-def expoBTA0_v6340 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6340 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6338_1 V))
-def expoBTA0_v6341_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6341_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9568)).1
-def expoBTA0_v6341_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6341_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9568)).2
-def expoBTA0_v6342 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6342 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6341_0 V))
-def expoBTA0_v6343 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6343 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6341_1 V))
-def expoBTA0_v6344_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6344_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9569)).1
-def expoBTA0_v6344_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6344_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9569)).2
-def expoBTA0_v6345 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6345 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6344_0 V))
-def expoBTA0_v6346 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6346 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6344_1 V))
-def expoBTA0_v6347_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6347_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9570)).1
-def expoBTA0_v6347_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6347_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9570)).2
-def expoBTA0_v6348 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6348 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6347_0 V))
-def expoBTA0_v6349 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6349 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6347_1 V))
-def expoBTA0_v6350_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6350_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9571)).1
-def expoBTA0_v6350_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6350_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9571)).2
-def expoBTA0_v6351 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6351 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6350_0 V))
-def expoBTA0_v6352 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6352 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6350_1 V))
-def expoBTA0_v6353_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6353_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9572)).1
-def expoBTA0_v6353_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6353_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9572)).2
-def expoBTA0_v6354 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6354 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6353_0 V))
-def expoBTA0_v6355 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6355 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTA0_v6353_1 V))
-def expoBTA0_v6356 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6356 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA0_v6352 V, expoBTA0_v6351 V])
-def expoBTA0_v6357 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6357 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA0_v6355 V, expoBTA0_v6354 V])
-def expoBTA0_v6358 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6358 (V : Nat → Value) : Value :=
   joinValue (expoBTA0_v6356 V) (expoBTA0_v6357 V)
-def expoBTA0_v6359 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6359 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA0_v6346 V, expoBTA0_v6345 V])
-def expoBTA0_v6360 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6360 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA0_v6349 V, expoBTA0_v6348 V])
-def expoBTA0_v6361 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6361 (V : Nat → Value) : Value :=
   joinValue (expoBTA0_v6359 V) (expoBTA0_v6360 V)
-def expoBTA0_v6362 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6362 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA0_v6340 V, expoBTA0_v6339 V])
-def expoBTA0_v6363 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6363 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA0_v6343 V, expoBTA0_v6342 V])
-def expoBTA0_v6364 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6364 (V : Nat → Value) : Value :=
   joinValue (expoBTA0_v6362 V) (expoBTA0_v6363 V)
-def expoBTA0_v6365 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6365 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA0_v6334 V, expoBTA0_v6333 V])
-def expoBTA0_v6366 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6366 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA0_v6337 V, expoBTA0_v6336 V])
-def expoBTA0_v6367 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6367 (V : Nat → Value) : Value :=
   joinValue (expoBTA0_v6365 V) (expoBTA0_v6366 V)
-def expoBTA0_v6368 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6368 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA0_v6328 V, expoBTA0_v6327 V])
-def expoBTA0_v6369 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6369 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA0_v6331 V, expoBTA0_v6330 V])
-def expoBTA0_v6370 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6370 (V : Nat → Value) : Value :=
   joinValue (expoBTA0_v6368 V) (expoBTA0_v6369 V)
-def expoBTA0_v6371 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6371 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA0_v6322 V, expoBTA0_v6321 V])
-def expoBTA0_v6372 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6372 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA0_v6325 V, expoBTA0_v6324 V])
-def expoBTA0_v6373 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6373 (V : Nat → Value) : Value :=
   joinValue (expoBTA0_v6371 V) (expoBTA0_v6372 V)
-def expoBTA0_v6374 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6374 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA0_v6316 V, expoBTA0_v6315 V])
-def expoBTA0_v6375 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6375 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA0_v6319 V, expoBTA0_v6318 V])
-def expoBTA0_v6376 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6376 (V : Nat → Value) : Value :=
   joinValue (expoBTA0_v6374 V) (expoBTA0_v6375 V)
-def expoBTA0_v6377 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6377 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA0_v6310 V, expoBTA0_v6309 V])
-def expoBTA0_v6378 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6378 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA0_v6313 V, expoBTA0_v6312 V])
-def expoBTA0_v6379 (V : Nat → Value) : Value :=
+@[expose] def expoBTA0_v6379 (V : Nat → Value) : Value :=
   joinValue (expoBTA0_v6377 V) (expoBTA0_v6378 V)
 
 /-- The facts at pc 6308. -/
-def expoBTA0_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTA0_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4667, V 4667),
@@ -284,7 +284,7 @@ def expoBTA0_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6340. -/
-def expoBTA0_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTA0_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4667, V 4667),
@@ -369,7 +369,7 @@ def expoBTA0_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6372. -/
-def expoBTA0_facts2 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTA0_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4667, V 4667),
@@ -465,7 +465,7 @@ def expoBTA0_facts2 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6380. -/
-def expoBTA0_facts3 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTA0_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4667, V 4667),
@@ -562,7 +562,7 @@ def expoBTA0_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (9604, V 9604)
 ]
 
-def expoBTA0_items0 : List XItem := [
+@[expose] def expoBTA0_items0 : List XItem := [
   .base (.unpack 4825 4826 9557),
   .base (.ex2 true 4827 4825),
   .base (.ex2 true 4828 4826),
@@ -701,7 +701,7 @@ theorem expoBTA0_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoBTA0_items1 : List XItem := [
+@[expose] def expoBTA0_items1 : List XItem := [
   .base (.ex2 true 4868 4866),
   .base (.unpack 4869 4870 9568),
   .base (.ex2 true 4871 4869),
@@ -851,7 +851,7 @@ theorem expoBTA0_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoBTA0_items2 : List XItem := [
+@[expose] def expoBTA0_items2 : List XItem := [
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.cvtOp 4900 [4848, 4847]) 4900 [4848,
       4847] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE,
   .base (.pack 8576 4899 4900),
@@ -900,7 +900,7 @@ theorem expoBTA0_piece2 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoBTA0`: each piece's outcomes are no fault. -/
-def expoBTA0_cond (V : Nat → Value) : Prop :=
+@[expose] def expoBTA0_cond (V : Nat → Value) : Prop :=
   ((xCond (lookupD (expoBTA0_facts0 V)) expoBTA0_items0) ∧
       (xCond (lookupD (expoBTA0_facts1 V)) expoBTA0_items1)) ∧
       (xCond (lookupD (expoBTA0_facts2 V)) expoBTA0_items2)
@@ -913,420 +913,420 @@ theorem expoBTA0_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `expoBTA1`: pcs 6381–6507 -/
 
-def expoBTA1_v6381 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6381 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 7252, V 4905])
-def expoBTA1_v6382_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6382_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9555)).1
-def expoBTA1_v6382_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6382_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9555)).2
-def expoBTA1_v6383 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6383 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6382_1 V, expoBTA1_v6382_0 V])
-def expoBTA1_v6384 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6384 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6383 V) (expoBTA1_v6381 V)
-def expoBTA1_v6385_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6385_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9553)).1
-def expoBTA1_v6385_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6385_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9553)).2
-def expoBTA1_v6386 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6386 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6385_1 V, expoBTA1_v6385_0 V])
-def expoBTA1_v6387_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6387_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9554)).1
-def expoBTA1_v6387_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6387_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9554)).2
-def expoBTA1_v6388 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6388 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6387_1 V, expoBTA1_v6387_0 V])
-def expoBTA1_v6389 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6389 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6386 V) (expoBTA1_v6388 V)
-def expoBTA1_v6390_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6390_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9551)).1
-def expoBTA1_v6390_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6390_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9551)).2
-def expoBTA1_v6391 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6391 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6390_1 V, expoBTA1_v6390_0 V])
-def expoBTA1_v6392_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6392_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9552)).1
-def expoBTA1_v6392_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6392_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9552)).2
-def expoBTA1_v6393 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6393 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6392_1 V, expoBTA1_v6392_0 V])
-def expoBTA1_v6394 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6394 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6391 V) (expoBTA1_v6393 V)
-def expoBTA1_v6395_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6395_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9549)).1
-def expoBTA1_v6395_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6395_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9549)).2
-def expoBTA1_v6396 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6396 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6395_1 V, expoBTA1_v6395_0 V])
-def expoBTA1_v6397_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6397_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9550)).1
-def expoBTA1_v6397_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6397_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9550)).2
-def expoBTA1_v6398 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6398 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6397_1 V, expoBTA1_v6397_0 V])
-def expoBTA1_v6399 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6399 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6396 V) (expoBTA1_v6398 V)
-def expoBTA1_v6400_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6400_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9547)).1
-def expoBTA1_v6400_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6400_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9547)).2
-def expoBTA1_v6401 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6401 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6400_1 V, expoBTA1_v6400_0 V])
-def expoBTA1_v6402_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6402_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9548)).1
-def expoBTA1_v6402_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6402_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9548)).2
-def expoBTA1_v6403 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6403 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6402_1 V, expoBTA1_v6402_0 V])
-def expoBTA1_v6404 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6404 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6401 V) (expoBTA1_v6403 V)
-def expoBTA1_v6405_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6405_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9545)).1
-def expoBTA1_v6405_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6405_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9545)).2
-def expoBTA1_v6406 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6406 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6405_1 V, expoBTA1_v6405_0 V])
-def expoBTA1_v6407_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6407_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9546)).1
-def expoBTA1_v6407_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6407_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9546)).2
-def expoBTA1_v6408 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6408 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6407_1 V, expoBTA1_v6407_0 V])
-def expoBTA1_v6409 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6409 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6406 V) (expoBTA1_v6408 V)
-def expoBTA1_v6410_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6410_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9543)).1
-def expoBTA1_v6410_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6410_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9543)).2
-def expoBTA1_v6411 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6411 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6410_1 V, expoBTA1_v6410_0 V])
-def expoBTA1_v6412_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6412_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9544)).1
-def expoBTA1_v6412_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6412_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9544)).2
-def expoBTA1_v6413 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6413 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6412_1 V, expoBTA1_v6412_0 V])
-def expoBTA1_v6414 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6414 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6411 V) (expoBTA1_v6413 V)
-def expoBTA1_v6415_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6415_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9541)).1
-def expoBTA1_v6415_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6415_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9541)).2
-def expoBTA1_v6416 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6416 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6415_1 V, expoBTA1_v6415_0 V])
-def expoBTA1_v6417_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6417_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9542)).1
-def expoBTA1_v6417_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6417_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9542)).2
-def expoBTA1_v6418 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6418 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6417_1 V, expoBTA1_v6417_0 V])
-def expoBTA1_v6419 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6419 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6416 V) (expoBTA1_v6418 V)
-def expoBTA1_v6420_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6420_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9603)).1
-def expoBTA1_v6420_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6420_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9603)).2
-def expoBTA1_v6421 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6421 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6420_1 V, expoBTA1_v6420_0 V])
-def expoBTA1_v6422_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6422_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9604)).1
-def expoBTA1_v6422_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6422_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9604)).2
-def expoBTA1_v6423 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6423 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6422_1 V, expoBTA1_v6422_0 V])
-def expoBTA1_v6424 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6424 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6421 V) (expoBTA1_v6423 V)
-def expoBTA1_v6425_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6425_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9601)).1
-def expoBTA1_v6425_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6425_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9601)).2
-def expoBTA1_v6426 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6426 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6425_1 V, expoBTA1_v6425_0 V])
-def expoBTA1_v6427_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6427_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9602)).1
-def expoBTA1_v6427_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6427_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9602)).2
-def expoBTA1_v6428 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6428 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6427_1 V, expoBTA1_v6427_0 V])
-def expoBTA1_v6429 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6429 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6426 V) (expoBTA1_v6428 V)
-def expoBTA1_v6430_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6430_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9599)).1
-def expoBTA1_v6430_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6430_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9599)).2
-def expoBTA1_v6431 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6431 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6430_1 V, expoBTA1_v6430_0 V])
-def expoBTA1_v6432_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6432_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9600)).1
-def expoBTA1_v6432_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6432_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9600)).2
-def expoBTA1_v6433 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6433 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6432_1 V, expoBTA1_v6432_0 V])
-def expoBTA1_v6434 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6434 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6431 V) (expoBTA1_v6433 V)
-def expoBTA1_v6435_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6435_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9597)).1
-def expoBTA1_v6435_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6435_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9597)).2
-def expoBTA1_v6436 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6436 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6435_1 V, expoBTA1_v6435_0 V])
-def expoBTA1_v6437_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6437_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9598)).1
-def expoBTA1_v6437_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6437_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9598)).2
-def expoBTA1_v6438 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6438 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6437_1 V, expoBTA1_v6437_0 V])
-def expoBTA1_v6439 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6439 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6436 V) (expoBTA1_v6438 V)
-def expoBTA1_v6440_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6440_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9595)).1
-def expoBTA1_v6440_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6440_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9595)).2
-def expoBTA1_v6441 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6441 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6440_1 V, expoBTA1_v6440_0 V])
-def expoBTA1_v6442_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6442_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9596)).1
-def expoBTA1_v6442_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6442_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9596)).2
-def expoBTA1_v6443 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6443 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6442_1 V, expoBTA1_v6442_0 V])
-def expoBTA1_v6444 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6444 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6441 V) (expoBTA1_v6443 V)
-def expoBTA1_v6445_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6445_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9593)).1
-def expoBTA1_v6445_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6445_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9593)).2
-def expoBTA1_v6446 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6446 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6445_1 V, expoBTA1_v6445_0 V])
-def expoBTA1_v6447_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6447_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9594)).1
-def expoBTA1_v6447_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6447_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9594)).2
-def expoBTA1_v6448 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6448 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6447_1 V, expoBTA1_v6447_0 V])
-def expoBTA1_v6449 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6449 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6446 V) (expoBTA1_v6448 V)
-def expoBTA1_v6450_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6450_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9591)).1
-def expoBTA1_v6450_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6450_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9591)).2
-def expoBTA1_v6451 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6451 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6450_1 V, expoBTA1_v6450_0 V])
-def expoBTA1_v6452_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6452_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9592)).1
-def expoBTA1_v6452_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6452_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9592)).2
-def expoBTA1_v6453 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6453 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6452_1 V, expoBTA1_v6452_0 V])
-def expoBTA1_v6454 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6454 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6451 V) (expoBTA1_v6453 V)
-def expoBTA1_v6455_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6455_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9589)).1
-def expoBTA1_v6455_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6455_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9589)).2
-def expoBTA1_v6456 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6456 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6455_1 V, expoBTA1_v6455_0 V])
-def expoBTA1_v6457_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6457_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9590)).1
-def expoBTA1_v6457_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6457_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9590)).2
-def expoBTA1_v6458 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6458 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6457_1 V, expoBTA1_v6457_0 V])
-def expoBTA1_v6459 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6459 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6456 V) (expoBTA1_v6458 V)
-def expoBTA1_v6460_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6460_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9587)).1
-def expoBTA1_v6460_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6460_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9587)).2
-def expoBTA1_v6461 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6461 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6460_1 V, expoBTA1_v6460_0 V])
-def expoBTA1_v6462_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6462_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9588)).1
-def expoBTA1_v6462_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6462_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9588)).2
-def expoBTA1_v6463 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6463 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6462_1 V, expoBTA1_v6462_0 V])
-def expoBTA1_v6464 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6464 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6461 V) (expoBTA1_v6463 V)
-def expoBTA1_v6465_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6465_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9585)).1
-def expoBTA1_v6465_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6465_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9585)).2
-def expoBTA1_v6466 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6466 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6465_1 V, expoBTA1_v6465_0 V])
-def expoBTA1_v6467_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6467_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9586)).1
-def expoBTA1_v6467_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6467_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9586)).2
-def expoBTA1_v6468 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6468 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6467_1 V, expoBTA1_v6467_0 V])
-def expoBTA1_v6469 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6469 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6466 V) (expoBTA1_v6468 V)
-def expoBTA1_v6470_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6470_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9583)).1
-def expoBTA1_v6470_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6470_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9583)).2
-def expoBTA1_v6471 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6471 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6470_1 V, expoBTA1_v6470_0 V])
-def expoBTA1_v6472_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6472_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9584)).1
-def expoBTA1_v6472_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6472_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9584)).2
-def expoBTA1_v6473 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6473 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6472_1 V, expoBTA1_v6472_0 V])
-def expoBTA1_v6474 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6474 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6471 V) (expoBTA1_v6473 V)
-def expoBTA1_v6475_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6475_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9581)).1
-def expoBTA1_v6475_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6475_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9581)).2
-def expoBTA1_v6476 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6476 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6475_1 V, expoBTA1_v6475_0 V])
-def expoBTA1_v6477_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6477_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9582)).1
-def expoBTA1_v6477_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6477_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9582)).2
-def expoBTA1_v6478 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6478 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6477_1 V, expoBTA1_v6477_0 V])
-def expoBTA1_v6479 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6479 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6476 V) (expoBTA1_v6478 V)
-def expoBTA1_v6480_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6480_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9579)).1
-def expoBTA1_v6480_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6480_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9579)).2
-def expoBTA1_v6481 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6481 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6480_1 V, expoBTA1_v6480_0 V])
-def expoBTA1_v6482_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6482_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9580)).1
-def expoBTA1_v6482_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6482_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9580)).2
-def expoBTA1_v6483 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6483 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6482_1 V, expoBTA1_v6482_0 V])
-def expoBTA1_v6484 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6484 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6481 V) (expoBTA1_v6483 V)
-def expoBTA1_v6485_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6485_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9577)).1
-def expoBTA1_v6485_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6485_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9577)).2
-def expoBTA1_v6486 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6486 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6485_1 V, expoBTA1_v6485_0 V])
-def expoBTA1_v6487_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6487_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9578)).1
-def expoBTA1_v6487_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6487_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9578)).2
-def expoBTA1_v6488 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6488 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6487_1 V, expoBTA1_v6487_0 V])
-def expoBTA1_v6489 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6489 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6486 V) (expoBTA1_v6488 V)
-def expoBTA1_v6490_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6490_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9575)).1
-def expoBTA1_v6490_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6490_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9575)).2
-def expoBTA1_v6491 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6491 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6490_1 V, expoBTA1_v6490_0 V])
-def expoBTA1_v6492_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6492_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9576)).1
-def expoBTA1_v6492_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6492_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9576)).2
-def expoBTA1_v6493 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6493 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6492_1 V, expoBTA1_v6492_0 V])
-def expoBTA1_v6494 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6494 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6491 V) (expoBTA1_v6493 V)
-def expoBTA1_v6495_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6495_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9573)).1
-def expoBTA1_v6495_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6495_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9573)).2
-def expoBTA1_v6496 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6496 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6495_1 V, expoBTA1_v6495_0 V])
-def expoBTA1_v6497_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6497_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9574)).1
-def expoBTA1_v6497_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6497_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9574)).2
-def expoBTA1_v6498 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6498 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTA1_v6497_1 V, expoBTA1_v6497_0 V])
-def expoBTA1_v6499 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6499 (V : Nat → Value) : Value :=
   joinValue (expoBTA1_v6496 V) (expoBTA1_v6498 V)
-def expoBTA1_v6500_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6500_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTA1_v6499 V)).1
-def expoBTA1_v6500_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6500_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTA1_v6499 V)).2
-def expoBTA1_v6501_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6501_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTA1_v6494 V)).1
-def expoBTA1_v6501_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6501_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTA1_v6494 V)).2
-def expoBTA1_v6502_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6502_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTA1_v6489 V)).1
-def expoBTA1_v6502_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6502_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTA1_v6489 V)).2
-def expoBTA1_v6503_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6503_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTA1_v6484 V)).1
-def expoBTA1_v6503_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6503_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTA1_v6484 V)).2
-def expoBTA1_v6504_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6504_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTA1_v6479 V)).1
-def expoBTA1_v6504_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6504_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTA1_v6479 V)).2
-def expoBTA1_v6505_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6505_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTA1_v6474 V)).1
-def expoBTA1_v6505_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6505_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTA1_v6474 V)).2
-def expoBTA1_v6506_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6506_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTA1_v6469 V)).1
-def expoBTA1_v6506_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6506_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTA1_v6469 V)).2
-def expoBTA1_v6507_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6507_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTA1_v6464 V)).1
-def expoBTA1_v6507_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTA1_v6507_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTA1_v6464 V)).2
 
 /-- The facts at pc 6381. -/
-def expoBTA1_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTA1_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4827, V 4827),
@@ -1423,7 +1423,7 @@ def expoBTA1_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6413. -/
-def expoBTA1_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTA1_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4827, V 4827),
@@ -1529,7 +1529,7 @@ def expoBTA1_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6445. -/
-def expoBTA1_facts2 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTA1_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4827, V 4827),
@@ -1639,7 +1639,7 @@ def expoBTA1_facts2 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6477. -/
-def expoBTA1_facts3 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTA1_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4827, V 4827),
@@ -1756,7 +1756,7 @@ def expoBTA1_facts3 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6508. -/
-def expoBTA1_facts4 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTA1_facts4 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4827, V 4827),
@@ -1884,7 +1884,7 @@ def expoBTA1_facts4 (V : Nat → Value) : List (Nat × Value) := [
   (9604, V 9604)
 ]
 
-def expoBTA1_items0 : List XItem := [
+@[expose] def expoBTA1_items0 : List XItem := [
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.cvtOp 4906 [7252, 4905]) 4906 [7252,
       4905] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE,
   .base (.unpack 4907 4908 9555),
@@ -2036,7 +2036,7 @@ theorem expoBTA1_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoBTA1_items1 : List XItem := [
+@[expose] def expoBTA1_items1 : List XItem := [
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.cvtOp 4945 [4944, 4943]) 4945 [4944,
       4943] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE,
   .base (.pack 8585 4942 4945),
@@ -2188,7 +2188,7 @@ theorem expoBTA1_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoBTA1_items2 : List XItem := [
+@[expose] def expoBTA1_items2 : List XItem := [
   .base (.unpack 4982 4983 9593),
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.cvtOp 4984 [4983, 4982]) 4984 [4983,
       4982] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE,
@@ -2340,7 +2340,7 @@ theorem expoBTA1_piece2 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoBTA1_items3 : List XItem := [
+@[expose] def expoBTA1_items3 : List XItem := [
   .base (.unpack 5021 5022 9582),
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.cvtOp 5023 [5022, 5021]) 5023 [5022,
       5021] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE,
@@ -2485,7 +2485,7 @@ theorem expoBTA1_piece3 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoBTA1`: each piece's outcomes are no fault. -/
-def expoBTA1_cond (V : Nat → Value) : Prop :=
+@[expose] def expoBTA1_cond (V : Nat → Value) : Prop :=
   (((xCond (lookupD (expoBTA1_facts0 V)) expoBTA1_items0) ∧
         (xCond (lookupD (expoBTA1_facts1 V)) expoBTA1_items1)) ∧
       (xCond (lookupD (expoBTA1_facts2 V)) expoBTA1_items2)) ∧
@@ -2500,201 +2500,201 @@ theorem expoBTA1_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `expoBTB0`: pcs 6308–6379 -/
 
-def expoBTB0_v6308_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6308_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9557)).1
-def expoBTB0_v6308_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6308_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9557)).2
-def expoBTB0_v6309 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6309 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6308_0 V))
-def expoBTB0_v6310 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6310 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6308_1 V))
-def expoBTB0_v6311_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6311_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9558)).1
-def expoBTB0_v6311_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6311_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9558)).2
-def expoBTB0_v6312 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6312 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6311_0 V))
-def expoBTB0_v6313 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6313 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6311_1 V))
-def expoBTB0_v6314_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6314_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9559)).1
-def expoBTB0_v6314_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6314_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9559)).2
-def expoBTB0_v6315 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6315 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6314_0 V))
-def expoBTB0_v6316 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6316 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6314_1 V))
-def expoBTB0_v6317_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6317_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9560)).1
-def expoBTB0_v6317_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6317_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9560)).2
-def expoBTB0_v6318 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6318 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6317_0 V))
-def expoBTB0_v6319 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6319 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6317_1 V))
-def expoBTB0_v6320_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6320_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9561)).1
-def expoBTB0_v6320_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6320_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9561)).2
-def expoBTB0_v6321 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6321 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6320_0 V))
-def expoBTB0_v6322 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6322 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6320_1 V))
-def expoBTB0_v6323_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6323_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9562)).1
-def expoBTB0_v6323_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6323_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9562)).2
-def expoBTB0_v6324 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6324 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6323_0 V))
-def expoBTB0_v6325 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6325 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6323_1 V))
-def expoBTB0_v6326_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6326_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9563)).1
-def expoBTB0_v6326_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6326_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9563)).2
-def expoBTB0_v6327 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6327 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6326_0 V))
-def expoBTB0_v6328 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6328 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6326_1 V))
-def expoBTB0_v6329_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6329_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9564)).1
-def expoBTB0_v6329_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6329_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9564)).2
-def expoBTB0_v6330 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6330 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6329_0 V))
-def expoBTB0_v6331 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6331 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6329_1 V))
-def expoBTB0_v6332_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6332_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9565)).1
-def expoBTB0_v6332_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6332_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9565)).2
-def expoBTB0_v6333 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6333 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6332_0 V))
-def expoBTB0_v6334 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6334 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6332_1 V))
-def expoBTB0_v6335_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6335_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9566)).1
-def expoBTB0_v6335_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6335_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9566)).2
-def expoBTB0_v6336 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6336 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6335_0 V))
-def expoBTB0_v6337 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6337 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6335_1 V))
-def expoBTB0_v6338_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6338_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9567)).1
-def expoBTB0_v6338_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6338_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9567)).2
-def expoBTB0_v6339 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6339 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6338_0 V))
-def expoBTB0_v6340 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6340 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6338_1 V))
-def expoBTB0_v6341_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6341_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9568)).1
-def expoBTB0_v6341_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6341_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9568)).2
-def expoBTB0_v6342 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6342 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6341_0 V))
-def expoBTB0_v6343 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6343 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6341_1 V))
-def expoBTB0_v6344_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6344_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9569)).1
-def expoBTB0_v6344_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6344_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9569)).2
-def expoBTB0_v6345 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6345 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6344_0 V))
-def expoBTB0_v6346 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6346 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6344_1 V))
-def expoBTB0_v6347_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6347_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9570)).1
-def expoBTB0_v6347_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6347_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9570)).2
-def expoBTB0_v6348 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6348 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6347_0 V))
-def expoBTB0_v6349 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6349 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6347_1 V))
-def expoBTB0_v6350_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6350_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9571)).1
-def expoBTB0_v6350_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6350_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9571)).2
-def expoBTB0_v6351 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6351 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6350_0 V))
-def expoBTB0_v6352 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6352 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6350_1 V))
-def expoBTB0_v6353_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6353_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9572)).1
-def expoBTB0_v6353_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6353_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9572)).2
-def expoBTB0_v6354 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6354 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6353_0 V))
-def expoBTB0_v6355 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6355 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoBTB0_v6353_1 V))
-def expoBTB0_v6356 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6356 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB0_v6352 V, expoBTB0_v6351 V])
-def expoBTB0_v6357 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6357 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB0_v6355 V, expoBTB0_v6354 V])
-def expoBTB0_v6358 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6358 (V : Nat → Value) : Value :=
   joinValue (expoBTB0_v6356 V) (expoBTB0_v6357 V)
-def expoBTB0_v6359 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6359 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB0_v6346 V, expoBTB0_v6345 V])
-def expoBTB0_v6360 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6360 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB0_v6349 V, expoBTB0_v6348 V])
-def expoBTB0_v6361 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6361 (V : Nat → Value) : Value :=
   joinValue (expoBTB0_v6359 V) (expoBTB0_v6360 V)
-def expoBTB0_v6362 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6362 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB0_v6340 V, expoBTB0_v6339 V])
-def expoBTB0_v6363 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6363 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB0_v6343 V, expoBTB0_v6342 V])
-def expoBTB0_v6364 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6364 (V : Nat → Value) : Value :=
   joinValue (expoBTB0_v6362 V) (expoBTB0_v6363 V)
-def expoBTB0_v6365 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6365 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB0_v6334 V, expoBTB0_v6333 V])
-def expoBTB0_v6366 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6366 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB0_v6337 V, expoBTB0_v6336 V])
-def expoBTB0_v6367 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6367 (V : Nat → Value) : Value :=
   joinValue (expoBTB0_v6365 V) (expoBTB0_v6366 V)
-def expoBTB0_v6368 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6368 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB0_v6328 V, expoBTB0_v6327 V])
-def expoBTB0_v6369 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6369 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB0_v6331 V, expoBTB0_v6330 V])
-def expoBTB0_v6370 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6370 (V : Nat → Value) : Value :=
   joinValue (expoBTB0_v6368 V) (expoBTB0_v6369 V)
-def expoBTB0_v6371 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6371 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB0_v6322 V, expoBTB0_v6321 V])
-def expoBTB0_v6372 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6372 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB0_v6325 V, expoBTB0_v6324 V])
-def expoBTB0_v6373 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6373 (V : Nat → Value) : Value :=
   joinValue (expoBTB0_v6371 V) (expoBTB0_v6372 V)
-def expoBTB0_v6374 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6374 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB0_v6316 V, expoBTB0_v6315 V])
-def expoBTB0_v6375 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6375 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB0_v6319 V, expoBTB0_v6318 V])
-def expoBTB0_v6376 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6376 (V : Nat → Value) : Value :=
   joinValue (expoBTB0_v6374 V) (expoBTB0_v6375 V)
-def expoBTB0_v6377 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6377 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB0_v6310 V, expoBTB0_v6309 V])
-def expoBTB0_v6378 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6378 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB0_v6313 V, expoBTB0_v6312 V])
-def expoBTB0_v6379 (V : Nat → Value) : Value :=
+@[expose] def expoBTB0_v6379 (V : Nat → Value) : Value :=
   joinValue (expoBTB0_v6377 V) (expoBTB0_v6378 V)
 
 /-- The facts at pc 6308. -/
-def expoBTB0_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTB0_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4710, V 4710),
@@ -2768,7 +2768,7 @@ def expoBTB0_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6340. -/
-def expoBTB0_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTB0_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4710, V 4710),
@@ -2853,7 +2853,7 @@ def expoBTB0_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6372. -/
-def expoBTB0_facts2 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTB0_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4710, V 4710),
@@ -2949,7 +2949,7 @@ def expoBTB0_facts2 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6380. -/
-def expoBTB0_facts3 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTB0_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4710, V 4710),
@@ -3046,7 +3046,7 @@ def expoBTB0_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (9604, V 9604)
 ]
 
-def expoBTB0_items0 : List XItem := [
+@[expose] def expoBTB0_items0 : List XItem := [
   .base (.unpack 4825 4826 9557),
   .base (.ex2 true 4827 4825),
   .base (.ex2 true 4828 4826),
@@ -3185,7 +3185,7 @@ theorem expoBTB0_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoBTB0_items1 : List XItem := [
+@[expose] def expoBTB0_items1 : List XItem := [
   .base (.ex2 true 4868 4866),
   .base (.unpack 4869 4870 9568),
   .base (.ex2 true 4871 4869),
@@ -3335,7 +3335,7 @@ theorem expoBTB0_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoBTB0_items2 : List XItem := [
+@[expose] def expoBTB0_items2 : List XItem := [
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.cvtOp 4900 [4848, 4847]) 4900 [4848,
       4847] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE,
   .base (.pack 8576 4899 4900),
@@ -3384,7 +3384,7 @@ theorem expoBTB0_piece2 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoBTB0`: each piece's outcomes are no fault. -/
-def expoBTB0_cond (V : Nat → Value) : Prop :=
+@[expose] def expoBTB0_cond (V : Nat → Value) : Prop :=
   ((xCond (lookupD (expoBTB0_facts0 V)) expoBTB0_items0) ∧
       (xCond (lookupD (expoBTB0_facts1 V)) expoBTB0_items1)) ∧
       (xCond (lookupD (expoBTB0_facts2 V)) expoBTB0_items2)
@@ -3397,420 +3397,420 @@ theorem expoBTB0_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `expoBTB1`: pcs 6381–6507 -/
 
-def expoBTB1_v6381 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6381 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 7252, V 4905])
-def expoBTB1_v6382_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6382_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9555)).1
-def expoBTB1_v6382_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6382_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9555)).2
-def expoBTB1_v6383 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6383 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6382_1 V, expoBTB1_v6382_0 V])
-def expoBTB1_v6384 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6384 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6383 V) (expoBTB1_v6381 V)
-def expoBTB1_v6385_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6385_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9553)).1
-def expoBTB1_v6385_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6385_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9553)).2
-def expoBTB1_v6386 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6386 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6385_1 V, expoBTB1_v6385_0 V])
-def expoBTB1_v6387_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6387_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9554)).1
-def expoBTB1_v6387_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6387_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9554)).2
-def expoBTB1_v6388 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6388 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6387_1 V, expoBTB1_v6387_0 V])
-def expoBTB1_v6389 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6389 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6386 V) (expoBTB1_v6388 V)
-def expoBTB1_v6390_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6390_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9551)).1
-def expoBTB1_v6390_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6390_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9551)).2
-def expoBTB1_v6391 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6391 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6390_1 V, expoBTB1_v6390_0 V])
-def expoBTB1_v6392_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6392_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9552)).1
-def expoBTB1_v6392_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6392_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9552)).2
-def expoBTB1_v6393 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6393 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6392_1 V, expoBTB1_v6392_0 V])
-def expoBTB1_v6394 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6394 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6391 V) (expoBTB1_v6393 V)
-def expoBTB1_v6395_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6395_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9549)).1
-def expoBTB1_v6395_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6395_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9549)).2
-def expoBTB1_v6396 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6396 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6395_1 V, expoBTB1_v6395_0 V])
-def expoBTB1_v6397_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6397_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9550)).1
-def expoBTB1_v6397_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6397_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9550)).2
-def expoBTB1_v6398 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6398 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6397_1 V, expoBTB1_v6397_0 V])
-def expoBTB1_v6399 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6399 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6396 V) (expoBTB1_v6398 V)
-def expoBTB1_v6400_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6400_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9547)).1
-def expoBTB1_v6400_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6400_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9547)).2
-def expoBTB1_v6401 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6401 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6400_1 V, expoBTB1_v6400_0 V])
-def expoBTB1_v6402_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6402_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9548)).1
-def expoBTB1_v6402_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6402_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9548)).2
-def expoBTB1_v6403 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6403 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6402_1 V, expoBTB1_v6402_0 V])
-def expoBTB1_v6404 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6404 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6401 V) (expoBTB1_v6403 V)
-def expoBTB1_v6405_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6405_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9545)).1
-def expoBTB1_v6405_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6405_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9545)).2
-def expoBTB1_v6406 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6406 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6405_1 V, expoBTB1_v6405_0 V])
-def expoBTB1_v6407_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6407_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9546)).1
-def expoBTB1_v6407_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6407_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9546)).2
-def expoBTB1_v6408 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6408 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6407_1 V, expoBTB1_v6407_0 V])
-def expoBTB1_v6409 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6409 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6406 V) (expoBTB1_v6408 V)
-def expoBTB1_v6410_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6410_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9543)).1
-def expoBTB1_v6410_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6410_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9543)).2
-def expoBTB1_v6411 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6411 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6410_1 V, expoBTB1_v6410_0 V])
-def expoBTB1_v6412_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6412_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9544)).1
-def expoBTB1_v6412_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6412_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9544)).2
-def expoBTB1_v6413 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6413 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6412_1 V, expoBTB1_v6412_0 V])
-def expoBTB1_v6414 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6414 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6411 V) (expoBTB1_v6413 V)
-def expoBTB1_v6415_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6415_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9541)).1
-def expoBTB1_v6415_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6415_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9541)).2
-def expoBTB1_v6416 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6416 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6415_1 V, expoBTB1_v6415_0 V])
-def expoBTB1_v6417_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6417_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9542)).1
-def expoBTB1_v6417_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6417_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9542)).2
-def expoBTB1_v6418 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6418 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6417_1 V, expoBTB1_v6417_0 V])
-def expoBTB1_v6419 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6419 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6416 V) (expoBTB1_v6418 V)
-def expoBTB1_v6420_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6420_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9603)).1
-def expoBTB1_v6420_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6420_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9603)).2
-def expoBTB1_v6421 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6421 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6420_1 V, expoBTB1_v6420_0 V])
-def expoBTB1_v6422_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6422_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9604)).1
-def expoBTB1_v6422_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6422_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9604)).2
-def expoBTB1_v6423 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6423 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6422_1 V, expoBTB1_v6422_0 V])
-def expoBTB1_v6424 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6424 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6421 V) (expoBTB1_v6423 V)
-def expoBTB1_v6425_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6425_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9601)).1
-def expoBTB1_v6425_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6425_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9601)).2
-def expoBTB1_v6426 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6426 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6425_1 V, expoBTB1_v6425_0 V])
-def expoBTB1_v6427_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6427_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9602)).1
-def expoBTB1_v6427_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6427_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9602)).2
-def expoBTB1_v6428 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6428 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6427_1 V, expoBTB1_v6427_0 V])
-def expoBTB1_v6429 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6429 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6426 V) (expoBTB1_v6428 V)
-def expoBTB1_v6430_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6430_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9599)).1
-def expoBTB1_v6430_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6430_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9599)).2
-def expoBTB1_v6431 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6431 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6430_1 V, expoBTB1_v6430_0 V])
-def expoBTB1_v6432_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6432_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9600)).1
-def expoBTB1_v6432_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6432_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9600)).2
-def expoBTB1_v6433 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6433 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6432_1 V, expoBTB1_v6432_0 V])
-def expoBTB1_v6434 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6434 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6431 V) (expoBTB1_v6433 V)
-def expoBTB1_v6435_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6435_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9597)).1
-def expoBTB1_v6435_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6435_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9597)).2
-def expoBTB1_v6436 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6436 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6435_1 V, expoBTB1_v6435_0 V])
-def expoBTB1_v6437_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6437_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9598)).1
-def expoBTB1_v6437_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6437_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9598)).2
-def expoBTB1_v6438 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6438 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6437_1 V, expoBTB1_v6437_0 V])
-def expoBTB1_v6439 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6439 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6436 V) (expoBTB1_v6438 V)
-def expoBTB1_v6440_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6440_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9595)).1
-def expoBTB1_v6440_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6440_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9595)).2
-def expoBTB1_v6441 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6441 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6440_1 V, expoBTB1_v6440_0 V])
-def expoBTB1_v6442_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6442_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9596)).1
-def expoBTB1_v6442_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6442_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9596)).2
-def expoBTB1_v6443 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6443 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6442_1 V, expoBTB1_v6442_0 V])
-def expoBTB1_v6444 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6444 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6441 V) (expoBTB1_v6443 V)
-def expoBTB1_v6445_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6445_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9593)).1
-def expoBTB1_v6445_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6445_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9593)).2
-def expoBTB1_v6446 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6446 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6445_1 V, expoBTB1_v6445_0 V])
-def expoBTB1_v6447_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6447_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9594)).1
-def expoBTB1_v6447_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6447_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9594)).2
-def expoBTB1_v6448 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6448 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6447_1 V, expoBTB1_v6447_0 V])
-def expoBTB1_v6449 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6449 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6446 V) (expoBTB1_v6448 V)
-def expoBTB1_v6450_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6450_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9591)).1
-def expoBTB1_v6450_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6450_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9591)).2
-def expoBTB1_v6451 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6451 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6450_1 V, expoBTB1_v6450_0 V])
-def expoBTB1_v6452_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6452_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9592)).1
-def expoBTB1_v6452_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6452_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9592)).2
-def expoBTB1_v6453 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6453 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6452_1 V, expoBTB1_v6452_0 V])
-def expoBTB1_v6454 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6454 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6451 V) (expoBTB1_v6453 V)
-def expoBTB1_v6455_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6455_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9589)).1
-def expoBTB1_v6455_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6455_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9589)).2
-def expoBTB1_v6456 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6456 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6455_1 V, expoBTB1_v6455_0 V])
-def expoBTB1_v6457_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6457_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9590)).1
-def expoBTB1_v6457_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6457_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9590)).2
-def expoBTB1_v6458 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6458 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6457_1 V, expoBTB1_v6457_0 V])
-def expoBTB1_v6459 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6459 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6456 V) (expoBTB1_v6458 V)
-def expoBTB1_v6460_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6460_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9587)).1
-def expoBTB1_v6460_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6460_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9587)).2
-def expoBTB1_v6461 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6461 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6460_1 V, expoBTB1_v6460_0 V])
-def expoBTB1_v6462_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6462_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9588)).1
-def expoBTB1_v6462_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6462_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9588)).2
-def expoBTB1_v6463 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6463 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6462_1 V, expoBTB1_v6462_0 V])
-def expoBTB1_v6464 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6464 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6461 V) (expoBTB1_v6463 V)
-def expoBTB1_v6465_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6465_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9585)).1
-def expoBTB1_v6465_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6465_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9585)).2
-def expoBTB1_v6466 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6466 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6465_1 V, expoBTB1_v6465_0 V])
-def expoBTB1_v6467_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6467_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9586)).1
-def expoBTB1_v6467_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6467_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9586)).2
-def expoBTB1_v6468 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6468 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6467_1 V, expoBTB1_v6467_0 V])
-def expoBTB1_v6469 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6469 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6466 V) (expoBTB1_v6468 V)
-def expoBTB1_v6470_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6470_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9583)).1
-def expoBTB1_v6470_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6470_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9583)).2
-def expoBTB1_v6471 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6471 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6470_1 V, expoBTB1_v6470_0 V])
-def expoBTB1_v6472_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6472_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9584)).1
-def expoBTB1_v6472_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6472_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9584)).2
-def expoBTB1_v6473 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6473 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6472_1 V, expoBTB1_v6472_0 V])
-def expoBTB1_v6474 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6474 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6471 V) (expoBTB1_v6473 V)
-def expoBTB1_v6475_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6475_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9581)).1
-def expoBTB1_v6475_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6475_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9581)).2
-def expoBTB1_v6476 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6476 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6475_1 V, expoBTB1_v6475_0 V])
-def expoBTB1_v6477_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6477_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9582)).1
-def expoBTB1_v6477_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6477_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9582)).2
-def expoBTB1_v6478 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6478 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6477_1 V, expoBTB1_v6477_0 V])
-def expoBTB1_v6479 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6479 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6476 V) (expoBTB1_v6478 V)
-def expoBTB1_v6480_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6480_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9579)).1
-def expoBTB1_v6480_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6480_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9579)).2
-def expoBTB1_v6481 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6481 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6480_1 V, expoBTB1_v6480_0 V])
-def expoBTB1_v6482_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6482_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9580)).1
-def expoBTB1_v6482_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6482_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9580)).2
-def expoBTB1_v6483 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6483 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6482_1 V, expoBTB1_v6482_0 V])
-def expoBTB1_v6484 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6484 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6481 V) (expoBTB1_v6483 V)
-def expoBTB1_v6485_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6485_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9577)).1
-def expoBTB1_v6485_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6485_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9577)).2
-def expoBTB1_v6486 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6486 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6485_1 V, expoBTB1_v6485_0 V])
-def expoBTB1_v6487_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6487_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9578)).1
-def expoBTB1_v6487_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6487_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9578)).2
-def expoBTB1_v6488 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6488 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6487_1 V, expoBTB1_v6487_0 V])
-def expoBTB1_v6489 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6489 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6486 V) (expoBTB1_v6488 V)
-def expoBTB1_v6490_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6490_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9575)).1
-def expoBTB1_v6490_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6490_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9575)).2
-def expoBTB1_v6491 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6491 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6490_1 V, expoBTB1_v6490_0 V])
-def expoBTB1_v6492_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6492_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9576)).1
-def expoBTB1_v6492_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6492_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9576)).2
-def expoBTB1_v6493 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6493 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6492_1 V, expoBTB1_v6492_0 V])
-def expoBTB1_v6494 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6494 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6491 V) (expoBTB1_v6493 V)
-def expoBTB1_v6495_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6495_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9573)).1
-def expoBTB1_v6495_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6495_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9573)).2
-def expoBTB1_v6496 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6496 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6495_1 V, expoBTB1_v6495_0 V])
-def expoBTB1_v6497_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6497_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9574)).1
-def expoBTB1_v6497_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6497_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 9574)).2
-def expoBTB1_v6498 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6498 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoBTB1_v6497_1 V, expoBTB1_v6497_0 V])
-def expoBTB1_v6499 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6499 (V : Nat → Value) : Value :=
   joinValue (expoBTB1_v6496 V) (expoBTB1_v6498 V)
-def expoBTB1_v6500_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6500_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTB1_v6499 V)).1
-def expoBTB1_v6500_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6500_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTB1_v6499 V)).2
-def expoBTB1_v6501_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6501_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTB1_v6494 V)).1
-def expoBTB1_v6501_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6501_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTB1_v6494 V)).2
-def expoBTB1_v6502_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6502_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTB1_v6489 V)).1
-def expoBTB1_v6502_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6502_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTB1_v6489 V)).2
-def expoBTB1_v6503_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6503_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTB1_v6484 V)).1
-def expoBTB1_v6503_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6503_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTB1_v6484 V)).2
-def expoBTB1_v6504_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6504_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTB1_v6479 V)).1
-def expoBTB1_v6504_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6504_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTB1_v6479 V)).2
-def expoBTB1_v6505_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6505_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTB1_v6474 V)).1
-def expoBTB1_v6505_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6505_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTB1_v6474 V)).2
-def expoBTB1_v6506_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6506_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTB1_v6469 V)).1
-def expoBTB1_v6506_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6506_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTB1_v6469 V)).2
-def expoBTB1_v6507_0 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6507_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTB1_v6464 V)).1
-def expoBTB1_v6507_1 (V : Nat → Value) : Value :=
+@[expose] def expoBTB1_v6507_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoBTB1_v6464 V)).2
 
 /-- The facts at pc 6381. -/
-def expoBTB1_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTB1_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4827, V 4827),
@@ -3907,7 +3907,7 @@ def expoBTB1_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6413. -/
-def expoBTB1_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTB1_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4827, V 4827),
@@ -4013,7 +4013,7 @@ def expoBTB1_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6445. -/
-def expoBTB1_facts2 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTB1_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4827, V 4827),
@@ -4123,7 +4123,7 @@ def expoBTB1_facts2 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6477. -/
-def expoBTB1_facts3 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTB1_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4827, V 4827),
@@ -4240,7 +4240,7 @@ def expoBTB1_facts3 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6508. -/
-def expoBTB1_facts4 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBTB1_facts4 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1362, V 1362),
   (4827, V 4827),
@@ -4368,7 +4368,7 @@ def expoBTB1_facts4 (V : Nat → Value) : List (Nat × Value) := [
   (9604, V 9604)
 ]
 
-def expoBTB1_items0 : List XItem := [
+@[expose] def expoBTB1_items0 : List XItem := [
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.cvtOp 4906 [7252, 4905]) 4906 [7252,
       4905] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE,
   .base (.unpack 4907 4908 9555),
@@ -4520,7 +4520,7 @@ theorem expoBTB1_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoBTB1_items1 : List XItem := [
+@[expose] def expoBTB1_items1 : List XItem := [
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.cvtOp 4945 [4944, 4943]) 4945 [4944,
       4943] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE,
   .base (.pack 8585 4942 4945),
@@ -4672,7 +4672,7 @@ theorem expoBTB1_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoBTB1_items2 : List XItem := [
+@[expose] def expoBTB1_items2 : List XItem := [
   .base (.unpack 4982 4983 9593),
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.cvtOp 4984 [4983, 4982]) 4984 [4983,
       4982] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE,
@@ -4824,7 +4824,7 @@ theorem expoBTB1_piece2 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoBTB1_items3 : List XItem := [
+@[expose] def expoBTB1_items3 : List XItem := [
   .base (.unpack 5021 5022 9582),
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.cvtOp 5023 [5022, 5021]) 5023 [5022,
       5021] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE,
@@ -4969,7 +4969,7 @@ theorem expoBTB1_piece3 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoBTB1`: each piece's outcomes are no fault. -/
-def expoBTB1_cond (V : Nat → Value) : Prop :=
+@[expose] def expoBTB1_cond (V : Nat → Value) : Prop :=
   (((xCond (lookupD (expoBTB1_facts0 V)) expoBTB1_items0) ∧
         (xCond (lookupD (expoBTB1_facts1 V)) expoBTB1_items1)) ∧
       (xCond (lookupD (expoBTB1_facts2 V)) expoBTB1_items2)) ∧

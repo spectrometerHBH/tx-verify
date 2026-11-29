@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
 public import Lemmas.Flow.CodeU
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Control
 open PTX.Flow
@@ -29,16 +29,16 @@ structure D where
   k : Fin 4 := 0
   acc : List Value := []
 
-def V.scheduler (v : V) : Softmax.V :=
+@[expose] def V.scheduler (v : V) : Softmax.V :=
   { sc := v.sc, ukw := v.ukw, nb := v.nb, bt := v.bt, bpar := v.bpar,
     spar := v.spar, ppar := v.ppar, pl := v.pl }
 
-def D.scheduler (d : D) : Softmax.D := ⟨d.site, d.v.scheduler, d.k, d.acc⟩
+@[expose] def D.scheduler (d : D) : Softmax.D := ⟨d.site, d.v.scheduler, d.k, d.acc⟩
 
 /-- Reuse scheduler calculations and site tables on the retained control fields. -/
 instance : Coe D Softmax.D := ⟨D.scheduler⟩
 
-def erase (d : Softmax.D) : D :=
+@[expose] def erase (d : Softmax.D) : D :=
   ⟨d.site, ⟨d.v.sc, d.v.ukw, d.v.nb, d.v.bt, d.v.bpar, d.v.spar, d.v.ppar, d.v.pl⟩,
     d.k, d.acc⟩
 
@@ -46,7 +46,7 @@ theorem erase_scheduler (d : D) : erase d.scheduler = d := rfl
 
 /-- A read advances on every payload. A failed rebuild faults in the concrete continuation,
 so the choice of a placeholder accumulator word then has no bearing on subsequent events. -/
-def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
+@[expose] def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   match d.site with
   | .sld r c => match e.kind with
     | .tc (.ld ..) => match r with
@@ -62,12 +62,13 @@ def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Optio
     | _ => none
   | _ => (Softmax.succ p L g d.scheduler e).map (Option.map erase)
 
-def Inv (d : D) : Prop :=
+@[expose] def Inv (d : D) : Prop :=
   match d.site with
   | .bld _ _ => d.acc.length = d.k.val
   | _ => (d.k = 0 ∧ d.acc = [] ∧ d.site.first = true) ∨ d.site.midOk d.k d.acc
 
-@[reducible] def code (p : Params) (L : Launch) (g : Nat) : Code kernel Assumptions.all L g where
+@[expose, reducible]
+def code (p : Params) (L : Launch) (g : Nat) : Code kernel Assumptions.all L g where
   D := D
   init := ⟨.setmax, {}, 0, []⟩
   pc := (·.site.pc)

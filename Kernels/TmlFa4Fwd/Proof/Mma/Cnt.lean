@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Mma.Machine
 public import Lemmas.Flow.Counted
 public import Lemmas.Kernel.Counted
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's ledger classes
 
@@ -32,7 +32,7 @@ inductive Cnt where
   deriving DecidableEq
 
 /-- The classes of an event of lane `g`. -/
-def cls (L : Launch) (g : Nat) : Cnt → Event → Bool
+@[expose] def cls (L : Launch) (g : Nat) : Cnt → Event → Bool
   | .acquire l, e => match e.kind with | .wait m _ true _ _ => decide (m = l) | _ => false
   | .commit l, e => match e.kind with | .tc (.commit s) => decide (s.mbar = l) | _ => false
   | .mma, e => match e.kind with | .tc (.mma ..) => true | _ => false

@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Count
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.DataEvent
 import Lemmas.Flow.NthEv
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Values
 open PTX.Flow Softmax
 
@@ -14,22 +14,22 @@ noncomputable section
 open Classical
 
 /-- The softmax data state at a position on the lane's trace. -/
-def softState (p : Params) (L : Launch) (X : Execution) (g i : Nat) : Option Softmax.D :=
+@[expose] def softState (p : Params) (L : Launch) (X : Execution) (g i : Nat) : Option Softmax.D :=
   match Frame.stateAt (threadD p L) X g i with
   | some (some (.inr ⟨.softmax,d⟩,_)) => some d
   | _ => none
 
-def softRounds (p : Params) (L : Launch) (g : Nat) : Nat :=
+@[expose] def softRounds (p : Params) (L : Launch) (g : Nat) : Nat :=
   if h : ∃ N, SoftRounds p L g N then h.choose else 0
 
-def wordState (p L X g n) :=
+@[expose] def wordState (p L X g n) :=
   softState p L X g (nthEv X (Softmax.cls L g .sst) g n)
 
-def packState (p L X g u q) :=
+@[expose] def packState (p L X g u q) :=
   softState p L X g (nthEv X Tm.isTcSt g (4*u+q))
 
 /-- Read each field from its own store position. A prefix need not contain all stores. -/
-def softRow (p : Params) (L : Launch) (X : Execution) (g : Nat) : RowData where
+@[expose] def softRow (p : Params) (L : Launch) (X : Execution) (g : Nat) : RowData where
   P u i := match packState p L X g u (i/32) with
     | some ⟨.pst r _,v,_,_⟩ => Data.P p L g v r i
     | _ => 0
@@ -43,7 +43,7 @@ def softRow (p : Params) (L : Launch) (X : Execution) (g : Nat) : RowData where
   rm := ((wordState p L X g (softRounds p L g)).map (fun d => if d.v.mf then d.v.mr else 0)).getD 0
 
 /-- The final max word also carries a finite versus minus-infinity distinction. -/
-def softMaxFinite (p : Params) (L : Launch) (X : Execution) (g : Nat) : Bool :=
+@[expose] def softMaxFinite (p : Params) (L : Launch) (X : Execution) (g : Nat) : Bool :=
   ((wordState p L X g (softRounds p L g)).map (·.v.mf)).getD false
 
 end

@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Export.SafePre
 import Kernels.TmlFa4Fwd.Proof.Mma.Ref
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # An MMA site's operation on the trace: one state to its Tensor Memory facts -/
 

@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Position
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Where a loader lane stands among the warp collectives
 
@@ -40,12 +40,12 @@ set_option linter.unusedSimpArgs false
 variable {p : Params} {L : Launch} {g h : Nat}
 
 /-- The packets' row shuffles. -/
-def Site.pkt : Site → Bool
+@[expose] def Site.pkt : Site → Bool
   | .xl _ _ _ | .xh _ _ _ => true
   | _ => false
 
 /-- The loader's shuffle sites: the scan's and the packets'. -/
-def Site.lsh (s : Site) : Bool := s.pkt || s.epi.shfl
+@[expose] def Site.lsh (s : Site) : Bool := s.pkt || s.epi.shfl
 
 /-- The block word of the picked tile is the same on every lane of the CTA. -/
 theorem r28Ref_cta {R : Nat} {bal : BitVec 64} (hc : g / L.block = h / L.block) :
@@ -81,6 +81,7 @@ local macro "omg" : tactic => `(tactic| ((try unfold nC at *); omega))
 
 /-- Where a state of the scheduler or the drain stands, with output-warp site `s`, shuffles
 `ns`, ballots `nv` and commits `nc`. -/
+@[expose]
 def Band (p : Params) (L : Launch) (g : Nat) (s : Epilogue.Site) (ns nv nc : Nat) : Prop :=
   (ePass s = false ∧ nc = 0 ∧ (s.ballot = true → nv = 0) ∧
     ∀ R bal, Picked p L g R bal → ns ≤ nC R bal ∧ (eColl s = true → ns < nC R bal) ∧

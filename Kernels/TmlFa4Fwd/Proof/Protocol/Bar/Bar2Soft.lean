@@ -20,7 +20,7 @@ import Kernels.TmlFa4Fwd.Proof.Top.JRView
 import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Std.Tactic.BVDecide.Normalize.BitVec
 
-@[expose] public section
+public section
 
 /-! # A softmax lane's Tensor Memory accesses follow one barrier-2 event
 
@@ -39,7 +39,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The softmax sites of a Tensor Memory load or store. -/
-def Softmax.Site.isTc : Softmax.Site → Bool
+@[expose] def Softmax.Site.isTc : Softmax.Site → Bool
   | .sld _ _ | .sldw _ | .pst _ _ => true
   | _ => false
 

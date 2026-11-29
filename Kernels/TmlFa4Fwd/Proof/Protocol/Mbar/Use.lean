@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.LdWarp.Export.Mbar
 public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Mbar
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Mbar
 
-@[expose] public section
+public section
 
 /-! # Which lanes use an mbarrier object, and how
 

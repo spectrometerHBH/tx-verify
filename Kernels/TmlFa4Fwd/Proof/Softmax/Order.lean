@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Time
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Places
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The order of a softmax lane's states in its tile
 
@@ -21,17 +21,17 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- The region of a state in a tile of `B` biased and `P` plain rounds after the first. -/
-def Reg (B P : Nat) (s : Site) (rb rp : Nat) : Prop :=
+@[expose] def Reg (B P : Nat) (s : Site) (rb rp : Nat) : Prop :=
   (s.pos < 10064 ∧ rb = 0 ∧ rp = 0) ∨
     ((10064 ≤ s.pos ∧ s.pos ≤ 13307) ∧ rb < B ∧ rp = 0) ∨
     ((13322 ≤ s.pos ∧ s.pos ≤ 15209) ∧ rb = B ∧ rp < P) ∨
     (15228 ≤ s.pos ∧ s.noTile = false ∧ rb = B ∧ rp = P)
 
 /-- The place of a state in its tile. -/
-def ordK (s : Site) (rb rp : Nat) : Nat := 32768 * (rb + rp) + s.pos
+@[expose] def ordK (s : Site) (rb rp : Nat) : Nat := 32768 * (rb + rp) + s.pos
 
 /-- The times a point has been passed. -/
-def mult (s : Site) (rb rp q : Nat) : Nat :=
+@[expose] def mult (s : Site) (rb rp q : Nat) : Nat :=
   if 10064 ≤ q ∧ q ≤ 13307 then
     (if (10064 ≤ s.pos ∧ s.pos ≤ 13307) ∧ q < s.pos then 1 else 0) + rb
   else if 13322 ≤ q ∧ q ≤ 15209 then
@@ -113,14 +113,14 @@ theorem ordK_eq {B P : Nat} {s s' : Site} {rb rp rb' rp' : Nat} (h : Reg B P s r
 
 /-- The slot (relative to the rounds done) and offset of a round site of stage `st`, as one
 number. -/
-def val (st : Nat) (s : Site) : Option (Nat × Nat) :=
+@[expose] def val (st : Nat) (s : Site) : Option (Nat × Nat) :=
   match Progress.Sm.place st s with
   | some (bd, past, o) =>
     some ((ptsOf true (.acquire 80)).countP (before s) - (if past then 1 else 0), bd + o)
   | none => none
 
 /-- The largest sub-step of a site in the time table. -/
-def sm : Site → Nat
+@[expose] def sm : Site → Nat
   | .pst .first 0 | .pst .bias 0 => 1
   | _ => 0
 
@@ -184,7 +184,7 @@ private theorem pts80 (b : Bool) : (ptsOf b (.acquire 80)).countP inBias = 1 ∧
     (ptsOf b (.acquire 80)).countP inPlain = 1 := by cases b <;> decide +kernel
 
 /-- The place of a round site of stage `st` after `u` rounds, as a time. -/
-def valT (p : Params) (u : Nat) (a : Nat × Nat) : Nat :=
+@[expose] def valT (p : Params) (u : Nat) (a : Nat × Nat) : Nat :=
   Progress.pipeBase p + 4096 * (u + a.1) + a.2
 
 /-- The S-full polls before a round state, and its slot within the tile. -/

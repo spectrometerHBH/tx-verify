@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Shape
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Facts for the loader's reference invariant across a step
 
@@ -224,7 +224,7 @@ theorem lacc_loc (hp : Pre p L m) {o : Nat} (ho : o < 128) (sz : Nat) :
 /-- The obligation of the steps from the states at site `s`: under the reference invariant, a
 step on an event of the state's shape that is not undefined behaviour leads to a state satisfying
 it (`w` is 14 or 15). -/
-def StepRef (p : Params) (L : Launch) (g w : Nat) (s : Site) : Prop :=
+@[expose] def StepRef (p : Params) (L : Launch) (g w : Nat) (s : Site) : Prop :=
   ∀ (v : V) (kk : Fin 2) (n : Cnt → Nat) (e : Event) (d' : D) (k A : Nat),
     RefRing p L g w ⟨s, v, kk⟩ k A → RefCounts L g w (⟨s, v, kk⟩, n) k A →
     Ev p L g w ⟨s, v, kk⟩ e → (∀ f, e.kind ≠ .ub f) →

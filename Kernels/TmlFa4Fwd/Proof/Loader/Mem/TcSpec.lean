@@ -3,15 +3,12 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Loader.Mem.Tc
 public import Kernels.TmlFa4Fwd.Proof.Loader.Shape
-import Kernels.TmlFa4Fwd.Flow.Code.Part010
-import Kernels.TmlFa4Fwd.Flow.Code.Part011
-import Kernels.TmlFa4Fwd.Flow.Code.Part012
-import Kernels.TmlFa4Fwd.Flow.Code.Part018
-import Kernels.TmlFa4Fwd.Flow.Code.Part021
+import Kernels.TmlFa4Fwd.Proof.Cert.Code1
+import Kernels.TmlFa4Fwd.Proof.Cert.Code2
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpOk
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpSite
 
-@[expose] public section
+public section
 
 /-! # What warp 14's tensor copies issue
 
@@ -30,6 +27,7 @@ variable {p : Params} {L : Launch} {m : Mem0} {g w : Nat} {ent : Nat → Value}
 
 /-- **What a tensor copy issues** from thread state `t`: the copy of site `j` at a box whose origin
 is the signed values of the site's coordinate registers. -/
+@[expose]
 def TcIssue (p : Params) (L : Launch) (g : Nat) (j : Fin 14) (t : TState) (e : Event) : Prop :=
   ∃ (xc xr xh : BitVec 64) (mb : Loc), t.regs (inputSite j).colReg = some (.bits 32 xc) ∧
     t.regs (inputSite j).rowReg = some (.bits 32 xr) ∧ t.regs 7169 = some (.bits 32 xh) ∧

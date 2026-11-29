@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.AllocBefore
 import Lemmas.Kernel.Safety.Schedule
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The positions of the MMA warp's barrier events
 
@@ -32,7 +32,7 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The site is the first rendezvous. -/
-def Mma.isB1 : Mma.Site → Bool
+@[expose] def Mma.isB1 : Mma.Site → Bool
   | .bar1 => true
   | _ => false
 

@@ -4,17 +4,17 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.BiasShift
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Flow PTX.Assumption
 noncomputable section
 set_option maxRecDepth 100000
 
-def biasOut (soft : Bool) (W : Nat → Value) :=
+@[expose] def biasOut (soft : Bool) (W : Nat → Value) :=
   Gen.expoBTA1_facts4 (bif soft then nextTB (lookupD (Gen.expoBB8_facts1 (vB8 W)))
     else nextTA (lookupD (Gen.expoBA_facts5 W)))
 
-def expLane (soft : Bool) (x : Value) :=
+@[expose] def expLane (soft : Bool) (x : Value) :=
   bif soft then Value.float .f32 (laneR x) else okVal (.bits 32 0) (ex2E true x)
 
 theorem expLane_shift (p M x) (soft : Bool) :
@@ -39,7 +39,7 @@ private def pathPair (soft : Bool) (j : Nat) (x y : Value) : Value × Value :=
        (expLane false xy.1, expLane false xy.2)
 
 /-- The probabilities retained for the sum, before BF16 conversion. -/
-def biasLanes (V : Nat → Value) (j : Nat) : Value × Value :=
+@[expose] def biasLanes (V : Nat → Value) (j : Nat) : Value × Value :=
   if j < 47 then splitValue 64 (V (if j < 32 then 9573+j else 9541+(j-32)))
   else if j = 47 then (V 4905, V 7252)
   else (V (4827+4*(j-48)), V (4828+4*(j-48)))

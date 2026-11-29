@@ -28,7 +28,7 @@ import Kernels.TmlFa4Fwd.Proof.Top.JRStub
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Init
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.Entry
 
-@[expose] public section
+public section
 
 /-! # Every Tensor Memory access follows a barrier-2 event of its lane
 
@@ -51,7 +51,7 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- A Tensor Memory access kind: an MMA, a load or a store. -/
-def IsAcc : Kind → Prop
+@[expose] def IsAcc : Kind → Prop
   | .tc (.mma ..) => True
   | .tc (.ld ..) => True
   | .tc (.st ..) => True

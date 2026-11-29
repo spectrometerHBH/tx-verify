@@ -16,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.SourceFacts
 import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Results
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The scores
 
@@ -31,7 +31,7 @@ open PTX PTX.Proof PTX.Flow TcMma Tm
 noncomputable section
 
 /-- The score of query row `row` of stage `st` and key column `col` of the K block of tile `u`. -/
-def dot (I : Inputs) (st u row col : Nat) : ℝ :=
+@[expose] def dot (I : Inputs) (st u row col : Nat) : ℝ :=
   ∑ d ∈ Finset.range 128, I.q st row d * I.k u col d
 
 /-- A sum over sixteen more indices. -/

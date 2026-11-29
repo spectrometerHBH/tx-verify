@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Common.SharedSites
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Steps
 
-@[expose] public section
+public section
 
 /-! # The output warp inside the thread machine
 

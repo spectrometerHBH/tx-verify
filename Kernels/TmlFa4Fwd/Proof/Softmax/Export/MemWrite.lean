@@ -4,12 +4,12 @@ module
 public import Lemmas.Flow.Arith32Interval
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data
 import Kernels.TmlFa4Fwd.Proof.Softmax.Align
-import Kernels.TmlFa4Fwd.Flow.Code.Part088
-import Kernels.TmlFa4Fwd.Flow.Code.Part107
-import Kernels.TmlFa4Fwd.Flow.Code.Part118
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
 import Lemmas.Flow.StoreAt
 
-@[expose] public section
+public section
 
 /-! # Where the softmax warps' statistics stores write
 
@@ -56,17 +56,17 @@ theorem statA_val (hp : Pre p L m) : (statA L g).toNat =
 
 /-- **What a statistics store writes**: the sum word (`n = 0`) or the maximum word (`n = 1`) of
 the lane's row and stage. -/
-def StatAt (L : Launch) (g : Nat) (acc : Acc) : Prop :=
+@[expose] def StatAt (L : Launch) (g : Nat) (acc : Acc) : Prop :=
   acc.size = 4 ∧ ∃ n < 2, acc.loc = ⟨.shared, g / L.block,
     L.sharedBase + 368 + 1024 * n + 4 * (128 * stN L g + g % L.block % 128)⟩
 
 /-- Which word a store site writes: the maximum (1) at the second final store, else the sum (0). -/
-def statIx : Site → Nat
+@[expose] def statIx : Site → Nat
   | .fin 1 => 1
   | _ => 0
 
 /-- **What a store of word `n` writes.** -/
-def StatWord (L : Launch) (g n : Nat) (acc : Acc) : Prop :=
+@[expose] def StatWord (L : Launch) (g n : Nat) (acc : Acc) : Prop :=
   acc.size = 4 ∧ acc.loc = ⟨.shared, g / L.block,
     L.sharedBase + 368 + 1024 * n + 4 * (128 * stN L g + g % L.block % 128)⟩
 

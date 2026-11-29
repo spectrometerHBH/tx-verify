@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.LdWarp.CountFact
 public import Kernels.TmlFa4Fwd.Proof.Loader.Facts.TmaArr
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's polls of the Bias empty barriers and its Bias parities
 
@@ -20,7 +20,7 @@ noncomputable section
 set_option maxRecDepth 100000
 
 /-- The polls of barrier 336 (`st = 0`) or 344 before a site of the first block, on warp 14. -/
-def biasCnt (st : Bool) : Site → Option Nat
+@[expose] def biasCnt (st : Bool) : Site → Option Nat
   | .tw t => if t.val < 4 then some (if (if st then 3 else 1) < t.val then 1 else 0) else none
   | .te t _ | .ta t | .tc t _ =>
     if t.val < 4 then some (if (if st then 3 else 1) ≤ t.val then 1 else 0) else none
@@ -35,7 +35,7 @@ def biasCnt (st : Bool) : Site → Option Nat
 
 /-- In a warm round (and at the last Bias group), one when the lane has polled the barrier since the
 parity register's last flip. -/
-def biasDbl (st : Bool) : Site → Option Nat
+@[expose] def biasDbl (st : Bool) : Site → Option Nat
   | .tw t => if t.val = 4 then some 0 else if t.val = 5 then some (if st then 0 else 1)
       else if t.val = 6 ∧ st = false then some 0 else none
   | .te t _ | .ta t | .tc t _ =>
@@ -46,7 +46,7 @@ def biasDbl (st : Bool) : Site → Option Nat
   | _ => none
 
 /-- The sites whose step may write a Bias parity. -/
-def bqWr : Site → Bool
+@[expose] def bqWr : Site → Bool
   | .arrive _ _ | .te _ _ | .tc _ _ => true
   | _ => false
 
@@ -54,7 +54,7 @@ theorem bqWr_wr {s : Site} (h : bqWr s = false) : wr s .bq0 = false ∧ wr s .bq
   cases s <;> simp_all [bqWr, wr]
 
 /-- The edge check (warp 14). -/
-def biasChk (b : Bool) (s s' : Site) : Bool :=
+@[expose] def biasChk (b : Bool) (s s' : Site) : Bool :=
   b || [false, true].all fun st =>
     let t := if tag s s' = .acq (if st then 344 else 336) then 1 else 0
     (match biasCnt st s' with
@@ -70,10 +70,10 @@ theorem bias_self : AllSites fun s => biasChk false s s = true := by unfold AllS
 theorem bias_edges : Edges biasChk := by unfold Edges AllSites; decide +kernel
 
 /-- The Bias parity register of stage `st`. -/
-def bq (st : Bool) (v : V) : BitVec 64 := if st then v.bq1 else v.bq0
+@[expose] def bq (st : Bool) (v : V) : BitVec 64 := if st then v.bq1 else v.bq0
 
 /-- The fact at a counted state. -/
-def BiasAcq (L : Launch) (g w : Nat) (dn : D × (Cnt → Nat)) : Prop :=
+@[expose] def BiasAcq (L : Launch) (g w : Nat) (dn : D × (Cnt → Nat)) : Prop :=
   w = 14 → ∀ st : Bool,
     (∀ c, biasCnt st dn.1.site = some c →
       dn.2 (.acquire (bl L g (if st then 344 else 336))) = c) ∧
@@ -107,7 +107,7 @@ theorem pgEnter_ind {P : Site → V → Prop} {d : D} {per : Per} {it : Fin 2}
   iteS_ind ha hb
 
 /-- A successor with no Bias obligation, or with the parities of `v`. -/
-def Keep (v : V) (s : Site) (v' : V) : Prop :=
+@[expose] def Keep (v : V) (s : Site) (v' : V) : Prop :=
   ∀ st δ, biasDbl st s = some δ → δ = 0 ∧ bq st v' = bq st v
 
 theorem passStart_keep {v : V} {d : D} :
@@ -146,7 +146,7 @@ theorem afterArrive_keep {d : D} {per : Per} {vv : Bool} :
       intro st δ h <;> simp [biasDbl] at h
 
 /-- A successor of an election or a copy: group 5's end flips the parities, the rest keep them. -/
-def Flip (t : Fin 7) (v : V) (s : Site) (v' : V) : Prop :=
+@[expose] def Flip (t : Fin 7) (v : V) (s : Site) (v' : V) : Prop :=
   ∀ st δ, biasDbl st s = some δ → (t.val = 4 ∧ δ = (if st then 0 else 1) ∧ bq st v' = bq st v) ∨
     t.val = 5 ∧ ((δ = 1 ∧ bq st v' = bq st v) ∨ δ = 0 ∧ bq st v' = r32 (bq st v) ^^^ i32 1)
 

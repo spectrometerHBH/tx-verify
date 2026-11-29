@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's mbarrier uses
 
@@ -27,10 +27,10 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {h k : Nat} {e : Event} {l : Loc}
 
 /-- The barriers the MMA warp polls. -/
-def MmaPollOff (o : Nat) : Prop :=
+@[expose] def MmaPollOff (o : Nat) : Prop :=
   o = 0 ∨ o = 8 ∨ o = 32 ∨ o = 40 ∨ o = 48 ∨ o = 96 ∨ o = 104 ∨ o = 112 ∨ o = 120
 /-- The barriers the MMA warp's commits complete. -/
-def MmaCommitOff (o : Nat) : Prop :=
+@[expose] def MmaCommitOff (o : Nat) : Prop :=
   o = 16 ∨ o = 24 ∨ o = 56 ∨ o = 64 ∨ o = 72 ∨ o = 80 ∨ o = 88 ∨ o = 144 ∨ o = 152
 
 private theorem pollO_off (r : Nat) (s : Mma.Site) (hs : Progress.isPoll s = true) :

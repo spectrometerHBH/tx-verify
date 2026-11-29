@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Sched
 public import Kernels.TmlFa4Fwd.Proof.Lib.SchedWords
 
-@[expose] public section
+public section
 
 /-! # The MMA warp as a site machine
 
@@ -52,20 +52,20 @@ abbrev dhi : BitVec 64 := i32 1073758272
 abbrev desc (lo : BitVec 64) : Value := joinValue (.bits 32 lo) (.bits 32 dhi)
 
 /-- The descriptor offsets of the eight K-steps of a QK block. -/
-def qoff (k : Fin 8) : Int := [0, 2, 4, 6, 1024, 1026, 1028, 1030].getD k.val 0
+@[expose] def qoff (k : Fin 8) : Int := [0, 2, 4, 6, 1024, 1026, 1028, 1030].getD k.val 0
 
 /-- The lower word of a QK block's descriptor `k` from its start word. -/
-def qlo (st : BitVec 64) (k : Fin 8) : BitVec 64 := if k = 0 then st else addi st (qoff k)
+@[expose] def qlo (st : BitVec 64) (k : Fin 8) : BitVec 64 := if k = 0 then st else addi st (qoff k)
 
 /-- The Q descriptors after the broadcast of their base `x`. -/
-def qinit (x : BitVec 64) (k : Fin 8) : BitVec 64 := qlo x k ||| dhi <<< 32
+@[expose] def qinit (x : BitVec 64) (k : Fin 8) : BitVec 64 := qlo x k ||| dhi <<< 32
 
 /-- A Q descriptor moved by `off`, as the inline assembly unpacks, adds and repacks it. -/
-def qstep (w : BitVec 64) (off : Int) : BitVec 64 :=
+@[expose] def qstep (w : BitVec 64) (off : Int) : BitVec 64 :=
   addi (truncBits 32 w) off ||| truncBits 32 (BitVec.ofNat 64 (w.toNat / 2 ^ 32)) <<< 32
 
 /-- The lower word of a PV block's B descriptor at its MMA `j` (`j = 5` also at the wait). -/
-def pvlo (st : BitVec 64) : Nat → BitVec 64
+@[expose] def pvlo (st : BitVec 64) : Nat → BitVec 64
   | 0 => st
   | 6 => addi (addi st 640) 128
   | 7 => addi (addi (addi st 640) 128) 128
@@ -73,36 +73,7 @@ def pvlo (st : BitVec 64) : Nat → BitVec 64
 
 /-! ### Sites -/
 
-inductive Site where
-  | bar1 | ldAlloc | bcast
-  | word (k : Scan)
-  | down (k : Scan)
-  | up (k : Scan) (j : Fin 5)
-  | total (k : Scan)
-  | vote (late : Bool)
-  | pre (late : Bool)
-  | tiles (late : Bool)
-  | q0 | q1 | uk
-  /-- The polls outside the PV blocks. -/
-  | wt (k : Fin 10)
-  /-- The broadcasts of the pipeline. -/
-  | sh (k : Fin 14)
-  /-- The election before QK block `b`, and its MMAs. -/
-  | eq (b : Fin 4)
-  | qk (b : Fin 4) (j : Fin 8)
-  /-- The election before PV block `b`, its MMAs, and its poll before MMA 6 on the elected
-  (`ld`) or another lane. -/
-  | ep (b : Fin 4)
-  | pv (b : Fin 4) (j : Fin 8)
-  | mw (b : Fin 4) (ld : Bool)
-  /-- The election before commit `c`, and the commit. -/
-  | ce (c : Fin 12)
-  | cm (c : Fin 12)
-  /-- The end, after the first pass (no tile, `late = false`) or the second. -/
-  | relinq (late : Bool) | bar2 (late : Bool) | dealloc (late : Bool) | exit (late : Bool)
-  deriving DecidableEq
-
-def Site.pc : Site → Nat
+@[expose] def Site.pc : Site → Nat
   | .bar1 => 1910
   | .ldAlloc => 1911
   | .bcast => 1916
@@ -179,12 +150,12 @@ structure D where
 /-! ### Register values -/
 
 /-- The number of K/V blocks of the tile (`%r129`). -/
-def blocks (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
+@[expose] def blocks (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
   min32 (ceil128 v.ukw)
     (ceil128 (add32 (add32 v.ukw (coords p L g v.sc).row) (sub32 v.sc.c0 v.sc.c1)))
 
 /-- The registers of the launch the warp keeps throughout. -/
-def valuesStart (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
+@[expose] def valuesStart (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
   [(1062, b32 12), (1072, .bits 32 (ctaW L g)), (1178, b32 (L.sharedBase + 68608)),
    (2535, b32 L.sharedBase), (6495, b32 (L.sharedBase + 144)), (7502, b64 p.cuQBase),
    (7506, b64 p.cuQBase), (7503, b64 p.usedKBase)]
@@ -192,7 +163,7 @@ def valuesStart (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
 /-- The registers of the scheduler and the pipeline that keep one value wherever they are live:
 the allocation address, the lane, the skip predicate of the first pass, the heads, the Q
 descriptors and their instruction descriptor. -/
-def valuesRole (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesRole (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   [(1179, v.ta), (1180, .bits 32 (laneW L g)), (337, .pred (skipFirst p L g)),
    (7139, .bits 32 (headsW p)), (9632, w32 (i32 136316048)),
    (9624, .bits 64 (v.qd 0)), (9625, .bits 64 (v.qd 1)), (9626, .bits 64 (v.qd 2)),
@@ -200,6 +171,7 @@ def valuesRole (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value)
    (9630, .bits 64 (v.qd 6)), (9631, .bits 64 (v.qd 7))]
 
 /-- The registers of a scan round. -/
+@[expose]
 def valuesScan (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : Scan → List (Nat × Value)
   | .first =>
     [(7877, addrU p.cuQBase (laneW L g)), (7193, .bits 32 c.w), (7196, .bits 32 c.tl),
@@ -217,6 +189,7 @@ def valuesScan (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : Scan → L
      (7149, .bits 32 (paramW p.batch))] ++ lanePreds L g 428 ++ partials L g c 2663 3 7213
 
 /-- The registers of the choice of a request, in the first pass. -/
+@[expose]
 def valuesSelect (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : List (Nat × Value) :=
   let r126 := sub32 c.cur (mul32 c.tot (headsW p))
   [(362, .pred (scmp .le .s (mad32 (prefixD L g c) (headsW p) r126) (ctaW L g))),
@@ -226,6 +199,7 @@ def valuesSelect (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : List (Na
    (7148, .bits 32 (paramW p.batch)), (7156, .bits 32 (paramW 800))]
 
 /-- The registers of the second pass's ballot. -/
+@[expose]
 def valuesSelect2 (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : List (Nat × Value) :=
   [(435, .pred (scmp .le .s (mad32 (prefixD L g c) (headsW p)
       (sub32 c.cur (mul32 c.tot (headsW p)))) (ctaW L g))),
@@ -234,7 +208,7 @@ def valuesSelect2 (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : List (N
 
 
 /-- The registers of the request's reads. -/
-def valuesReq (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesReq (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   let c := v.sc
   [(1188, sbi L 80), (2562, sbi L 8), (7202, .bits 32 (coords p L g c).row),
    (7880, wideS (chosen c)), (7881, addrS p.cuQBase (chosen c)), (2538, .bits 32 c.c0),
@@ -253,7 +227,7 @@ abbrev slotDesc (L : Launch) (s : BitVec 64) (tag : Int) : BitVec 64 :=
   ori (andi (shru (addi (add32 (sbW L) (shl s 15)) 68608) 4) 16320) tag
 
 /-- The registers of the pipeline that keep one value wherever they are live. -/
-def valuesPipe (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesPipe (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   [(1188, sbi L 80), (1189, .bits 32 (blocks p L g v)), (2562, sbi L 8), (2536, w32 (i32 0)),
    (2537, sbi L 32),
    (2560, w32 (ori (andi (shru (BitVec.ofNat 64 (L.sharedBase + 68608)) 4) 16320) 65536)),
@@ -276,12 +250,12 @@ def valuesPipe (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value)
 
 /-- The first scoped register of each QK block (its elected predicate), the block's B descriptor
 start word and its accumulator column. -/
-def qkBase (b : Fin 4) : Nat := [9636, 9653, 9682, 9709].getD b.val 0
-def qkStart (v : V) (b : Fin 4) : BitVec 64 := if b.val < 2 then v.s0 else v.s6
-def qkAcc (v : V) (b : Fin 4) : BitVec 64 := if b.val % 2 = 0 then v.s1 else v.s2
+@[expose] def qkBase (b : Fin 4) : Nat := [9636, 9653, 9682, 9709].getD b.val 0
+@[expose] def qkStart (v : V) (b : Fin 4) : BitVec 64 := if b.val < 2 then v.s0 else v.s6
+@[expose] def qkAcc (v : V) (b : Fin 4) : BitVec 64 := if b.val % 2 = 0 then v.s1 else v.s2
 
 /-- The scoped registers of QK block `b`. -/
-def valuesQk (v : V) (b : Fin 4) : List (Nat × Value) :=
+@[expose] def valuesQk (v : V) (b : Fin 4) : List (Nat × Value) :=
   let r := qkBase b
   let st := qkStart v b
   [(r, .pred true), (r + 2, w32 (qkAcc v b)), (r + 8, desc (qlo st 0)), (r + 9, desc (qlo st 1)),
@@ -290,21 +264,21 @@ def valuesQk (v : V) (b : Fin 4) : List (Nat × Value) :=
 
 /-- The first scoped register of each PV block and its three broadcast words: the A operand's
 column, the B descriptor start word and the accumulator column. -/
-def pvBase (b : Fin 4) : Nat := [9671, 9699, 9727, 9738].getD b.val 0
-def pvA (v : V) (b : Fin 4) : BitVec 64 := [v.s3, v.s7, v.s9, v.s12].getD b.val 0
-def pvB (v : V) (b : Fin 4) : BitVec 64 := if b.val < 2 then v.s4 else v.s10
-def pvAcc (v : V) (b : Fin 4) : BitVec 64 := [v.s5, v.s8, v.s11, v.s13].getD b.val 0
+@[expose] def pvBase (b : Fin 4) : Nat := [9671, 9699, 9727, 9738].getD b.val 0
+@[expose] def pvA (v : V) (b : Fin 4) : BitVec 64 := [v.s3, v.s7, v.s9, v.s12].getD b.val 0
+@[expose] def pvB (v : V) (b : Fin 4) : BitVec 64 := if b.val < 2 then v.s4 else v.s10
+@[expose] def pvAcc (v : V) (b : Fin 4) : BitVec 64 := [v.s5, v.s8, v.s11, v.s13].getD b.val 0
 
 /-- The scoped registers of PV block `b` at its MMA `j` (the poll has those of `j = 5`), on a
 lane whose election returned `ld`. -/
-def valuesPv (v : V) (b : Fin 4) (j : Nat) (ld : Bool) : List (Nat × Value) :=
+@[expose] def valuesPv (v : V) (b : Fin 4) (j : Nat) (ld : Bool) : List (Nat × Value) :=
   let r := pvBase b
   [(r, .pred ld), (r + 1, .pred (scmpi .ne .b v.accum 0)), (r + 2, w32 (i32 136381584)),
    (r + 3, w32 (pvAcc v b)), (r + 4, w32 (pvA v b)), (r + 5, w32 (pvB v b)),
    (r + 6, w32 (pvlo (pvB v b) j)), (r + 7, w32 dhi), (r + 8, desc (pvlo (pvB v b) j))]
 
 /-- The registers at state `d`. -/
-def values (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
+@[expose] def values (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   match d.site with
   | .bar1 | .ldAlloc => [(7203, b32 p.batch), (2451, w32 (i32 512))]
   | .bcast =>
@@ -321,6 +295,7 @@ def values (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
 
 /-- The value of register `r` at state `d`; `ent` gives the startup registers the warp never
 reads. -/
+@[expose]
 def valueOf (p : Params) (L : Launch) (g : Nat) (ent : Nat → Value) (d : D) (r : Nat) : Value :=
   ((values p L g d).lookup r).getD (((valuesRole p L g d.v).lookup r).getD
     (((valuesStart p L g).lookup r).getD (ent r)))
@@ -332,7 +307,7 @@ abbrev facts (p : Params) (L : Launch) (g : Nat) (ent : Nat → Value) (d : D) :
 /-! ### Transitions -/
 
 /-- Follow a 32-bit word. -/
-def word32 (v : Value) (f : BitVec 64 → D) : Option (Option D) :=
+@[expose] def word32 (v : Value) (f : BitVec 64 → D) : Option (Option D) :=
   match v with
   | .bits 32 x => some (some (f x))
   | _ => some none
@@ -342,11 +317,12 @@ abbrev scAt (d : D) (s : Site) (f : Epilogue.D → Epilogue.D) : D := ⟨s, { d.
 
 /-- The end of the scan of pass `late`, with the last group's capped first request `gx` and the
 tiles `cur` through it: past the batch, no tile; else the ballot. -/
-def scanExit (p : Params) (late : Bool) (d : D) (gx cur : BitVec 64) : D :=
+@[expose] def scanExit (p : Params) (late : Bool) (d : D) (gx cur : BitVec 64) : D :=
   if scmp .ge .s gx (batchOf p late) then { d with site := .relinq late }
   else scAt d (.vote late) fun c => { c with gx := gx, cur := cur }
 
 /-- The loop head of pass `late` with group start `grp` and tiles `acc` before it. -/
+@[expose]
 def loopHead (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) (grp acc : BitVec 64) :
     D :=
   if scmp .ge .s (addi grp 31) (batchOf p late) then
@@ -356,6 +332,7 @@ def loopHead (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) (grp acc 
   else scAt d (.word (loopOf late)) fun c => { c with grp := grp, acc := acc }
 
 /-- After lane 31's prefix sum `x` of a round of scan `k`. -/
+@[expose]
 def afterTotal (p : Params) (L : Launch) (g : Nat) (k : Scan) (d : D) (x : BitVec 64) : D :=
   let d := scAt d d.site fun c => { c with tot := x }
   match k with
@@ -372,7 +349,7 @@ def afterTotal (p : Params) (L : Launch) (g : Nat) (k : Scan) (d : D) (x : BitVe
 
 /-- After the chosen request's tile count `x`: the coordinates, then the request's reads if
 the request exists. A division without a rule faults the thread. -/
-def afterTiles (p : Params) (L : Launch) (g : Nat) (d : D) (x : BitVec 64) : Option D :=
+@[expose] def afterTiles (p : Params) (L : Launch) (g : Nat) (d : D) (x : BitVec 64) : Option D :=
   let d := scAt d d.site fun c => { c with nt := x }
   if divOk (coords p L g d.v.sc).n1 (coords p L g d.v.sc).d1 then
     if divOk (coords p L g d.v.sc).n2 (coords p L g d.v.sc).d2 then
@@ -382,7 +359,7 @@ def afterTiles (p : Params) (L : Launch) (g : Nat) (d : D) (x : BitVec 64) : Opt
   else none
 
 /-- The start of a scheduler pass: lanes past the batch skip their read. -/
-def passStart (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) : D :=
+@[expose] def passStart (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) : D :=
   let k : Scan := if late then .second else .first
   if scmp .gt .s (laneW L g) (if late then paramW p.batch else BitVec.ofNat 64 p.batch) then
     scAt d (.down k) fun c => { c with w := i32 0 }
@@ -390,7 +367,7 @@ def passStart (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) : D :=
 
 /-- The loop registers on entry: the loop when the tile has two blocks or more, else the
 tail. -/
-def enterLoop (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
+@[expose] def enterLoop (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
   if scmpi .lt .s (blocks p L g d.v) 2 then
     ⟨.ce 7, { d.v with pp := i32 0, accum := i32 0, slot := i32 1, kvp := i32 0 }⟩
   else
@@ -399,7 +376,7 @@ def enterLoop (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
       kvp := i32 0 }⟩
 
 /-- The end of a loop round: the next slot and parities, then another round or the tail. -/
-def loopEnd (d : D) : D :=
+@[expose] def loopEnd (d : D) : D :=
   let s := addi (slot1 d.v) 1
   let v := { d.v with
     slot := sel (scmpi .eq .b s 3) (i32 0) s,
@@ -408,7 +385,7 @@ def loopEnd (d : D) : D :=
   if scmpi .ne .b (addi d.v.trip 1) (-1) then ⟨.wt 3, v⟩ else ⟨.ce 7, v⟩
 
 /-- Record broadcast `k`'s word. -/
-def setS (v : V) (x : BitVec 64) : Fin 14 → V
+@[expose] def setS (v : V) (x : BitVec 64) : Fin 14 → V
   | 0 => { v with s0 := x } | 1 => { v with s1 := x } | 2 => { v with s2 := x }
   | 3 => { v with s3 := x } | 4 => { v with s4 := x } | 5 => { v with s5 := x }
   | 6 => { v with s6 := x } | 7 => { v with s7 := x } | 8 => { v with s8 := x }
@@ -416,29 +393,29 @@ def setS (v : V) (x : BitVec 64) : Fin 14 → V
   | 12 => { v with s12 := x } | 13 => { v with s13 := x }
 
 /-- The site after broadcast `k`. -/
-def shNext : Fin 14 → Site
+@[expose] def shNext : Fin 14 → Site
   | 0 => .sh 1 | 1 => .eq 0 | 2 => .eq 1 | 3 => .sh 4 | 4 => .sh 5 | 5 => .ep 0 | 6 => .eq 2
   | 7 => .sh 8 | 8 => .ep 1 | 9 => .sh 10 | 10 => .sh 11 | 11 => .ep 2 | 12 => .sh 13 | 13 => .ep 3
 
 /-- The site after a successful poll `k` (`wt 4` of the loop is followed by its broadcasts). -/
-def wtNext : Fin 10 → Site
+@[expose] def wtNext : Fin 10 → Site
   | 0 => .wt 1 | 1 => .sh 0 | 2 => .sh 2 | 3 => .wt 4 | 4 => .sh 3 | 5 => .sh 6 | 6 => .sh 7
   | 7 => .wt 8 | 8 => .sh 9 | 9 => .sh 12
 
 /-- The site after QK block `b` (its first commit's election). -/
-def qkDone : Fin 4 → Site
+@[expose] def qkDone : Fin 4 → Site
   | 0 => .ce 0 | 1 => .ce 1 | 2 => .ce 3 | 3 => .ce 5
 
 /-- The site after PV block `b`. -/
-def pvDone : Fin 4 → Site
+@[expose] def pvDone : Fin 4 → Site
   | 0 => .wt 5 | 1 => .ce 4 | 2 => .wt 9 | 3 => .ce 9
 
 /-- The Q descriptors' move in QK block `b`. -/
-def qkOff (b : Fin 4) : Int := if b.val % 2 = 0 then -2048 else 2048
+@[expose] def qkOff (b : Fin 4) : Int := if b.val % 2 = 0 then -2048 else 2048
 
 /-- The site after commit `c`, or after its election on a lane that does not commit, as a
 function of the state (the loop entry and end, and the start of the second pass). -/
-def ceNext (p : Params) (L : Launch) (g : Nat) (d : D) : Fin 12 → D
+@[expose] def ceNext (p : Params) (L : Launch) (g : Nat) (d : D) : Fin 12 → D
   | 0 => { d with site := .wt 2 }
   | 1 => { d with site := .ce 2 }
   | 2 => enterLoop p L g d
@@ -453,7 +430,7 @@ def ceNext (p : Params) (L : Launch) (g : Nat) (d : D) : Fin 12 → D
   | 11 => passStart p L g true d
 
 /-- The successor after event `e`. -/
-def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
+@[expose] def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   match d.site with
   | .bar1 => some (some { d with site := .ldAlloc })
   | .ldAlloc =>
@@ -573,7 +550,7 @@ def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Optio
   | .exit _ => none
 
 /-- The MMA warp as a code machine. -/
-@[reducible] def code (p : Params) (L : Launch) (g : Nat) (ent : Nat → Value) :
+@[expose, reducible] def code (p : Params) (L : Launch) (g : Nat) (ent : Nat → Value) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := ⟨.bar1, {}⟩

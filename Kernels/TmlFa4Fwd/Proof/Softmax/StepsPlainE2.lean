@@ -5,13 +5,23 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.RunLand
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsPlainE0
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsPlainE1b
 public import Lemmas.Flow.RunFrame
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsPlainE1
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsPlainSw
 import Tactics.KernelRfl
-import Kernels.TmlFa4Fwd.Gen.StepSoftmax
+import Kernels.TmlFa4Fwd.Proof.Ref.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # A plain round's exponent stretch: the composition, first part
 
@@ -28,6 +38,7 @@ set_option maxRecDepth 200000
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The control registers live through a plain round's exponent stretch. -/
+@[expose]
 def ctlP : List Nat := [441, 1062, 1069, 1215, 2390, 2535, 5127, 5181, 5183, 5184, 5185, 5187,
   6495, 6497, 7133, 7253, 7254, 7258, 7500, 7501, 7502, 7503, 7506, 8692]
 

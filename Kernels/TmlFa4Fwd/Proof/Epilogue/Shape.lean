@@ -8,10 +8,13 @@ public import Lemmas.Flow.Ledger
 public import Lemmas.Flow.ShflOps
 public import Lemmas.Flow.Step.SiteShape
 public import Lemmas.Flow.UbStop
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output warp's events by state
 
@@ -31,28 +34,29 @@ set_option maxRecDepth 100000
 
 /-- Stage `st`'s ready barrier (`sb + 208`, `sb + 216`) and free barrier (`sb + 224`,
 `sb + 232`) of the thread's CTA. -/
-def readyLoc (L : Launch) (g : Nat) (st : Fin 2) : Loc :=
+@[expose] def readyLoc (L : Launch) (g : Nat) (st : Fin 2) : Loc :=
   ⟨.shared, g / L.block, L.sharedBase + (208 + 8 * st.val)⟩
-def freeLoc (L : Launch) (g : Nat) (st : Fin 2) : Loc :=
+@[expose] def freeLoc (L : Launch) (g : Nat) (st : Fin 2) : Loc :=
   ⟨.shared, g / L.block, L.sharedBase + (224 + 8 * st.val)⟩
 
 /-- A tensor store, or undefined behaviour (which a store's template may fire, and which no
 execution without undefined behaviour has). -/
-def isStore (e : Event) : Bool :=
+@[expose] def isStore (e : Event) : Bool :=
   match e.kind with | .tensorStore .. => true | .ub _ => true | _ => false
 
 /-- A bulk-group commit; an arrival; a bulk-group read wait. -/
-def isCommit (e : Event) : Bool := match e.kind with | .bulkCommit => true | _ => false
-def isArrive (e : Event) : Bool := match e.kind with | .arrive .. => true | _ => false
+@[expose] def isCommit (e : Event) : Bool := match e.kind with | .bulkCommit => true | _ => false
+@[expose] def isArrive (e : Event) : Bool := match e.kind with | .arrive .. => true | _ => false
+@[expose]
 def isWait (e : Event) : Bool := match e.kind with | .bulkWait .read _ => true | _ => false
 
 /-- The bits of a value (`0` for a value of another kind). -/
-def vbits : Value → BitVec 64
+@[expose] def vbits : Value → BitVec 64
   | .bits _ x => x
   | _ => 0
 
 /-- The partial sums of a state's scan: `0` the tile count, `5` the inclusive prefix. -/
-def partialAt (L : Launch) (g : Nat) (d : D) (j : Nat) : BitVec 64 :=
+@[expose] def partialAt (L : Launch) (g : Nat) (d : D) (j : Nat) : BitVec 64 :=
   let lane := laneW L g
   let s1 := ps1 lane d.tl d.u1
   let s2 := psk lane s1 d.u2 1
@@ -67,13 +71,13 @@ def partialAt (L : Launch) (g : Nat) (d : D) (j : Nat) : BitVec 64 :=
   | _ => psk lane s4 d.u16 15
 
 /-- A ballot's predicate at a state: the lane's prefix of work is at most the CTA's tile. -/
-def votePred (p : Params) (L : Launch) (g : Nat) (d : D) : Bool :=
+@[expose] def votePred (p : Params) (L : Launch) (g : Nat) (d : D) : Bool :=
   scmp .le .s (mad32 (prefixD L g d) (headsW p) (sub32 d.cur (mul32 d.tot (headsW p))))
     (ctaW L g)
 
 /-- The address a read site reads: the lane's request, the loop round's, or the chosen request's
 two offsets. -/
-def rdAddr (p : Params) (L : Launch) (g : Nat) (d : D) : BitVec 64 :=
+@[expose] def rdAddr (p : Params) (L : Launch) (g : Nat) (d : D) : BitVec 64 :=
   match d.site with
   | .word .first | .word .second =>
     truncBits 64 (vbits (addrU p.cuQBase (laneW L g))) + BitVec.ofInt 64 0
@@ -83,10 +87,10 @@ def rdAddr (p : Params) (L : Launch) (g : Nat) (d : D) : BitVec 64 :=
   | _ => 0
 
 /-- The footprint of a read of the 32-bit word at global address `n`. -/
-def wordAcc (n : Nat) : Acc := { loc := globalLoc n, size := 4 }
+@[expose] def wordAcc (n : Nat) : Acc := { loc := globalLoc n, size := 4 }
 
 /-- A full-mask ballot or mode vote, as `MaskK voteClass` counts them. -/
-def _root_.PTX.Kernels.TmlFa4Fwd.Proof.isFullVote (e : Event) : Bool :=
+@[expose] def _root_.PTX.Kernels.TmlFa4Fwd.Proof.isFullVote (e : Event) : Bool :=
   (voteClass e.kind).any (·.mask == 2 ^ 32 - 1)
 
 theorem any_mask (m : Nat) (q : VoteMode) (a : Bool) :
@@ -100,15 +104,15 @@ theorem isFullVote_vote (pc : Nat) (a : Bool) (b : BitVec 32) :
   exact any_mask _ _ _
 
 /-- The sites of a shuffle; of a ballot. -/
-def Site.shfl : Site → Bool
+@[expose] def Site.shfl : Site → Bool
   | .down _ | .up _ _ | .total _ | .pre _ | .tiles _ => true
   | _ => false
-def Site.ballot : Site → Bool
+@[expose] def Site.ballot : Site → Bool
   | .vote _ => true
   | _ => false
 
 /-- The event-shape table of the output warp. -/
-def Ev (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
+@[expose] def Ev (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .start => ∃ inc n inst, e.kind = .setMaxReg inc n inst
   | .word _ | .q0 | .q1 =>
@@ -236,7 +240,7 @@ theorem shape (hp : Pre p L m) : (code p L g ent).Shape (Ev p L g) := by
   exact @Code.Shape.of_at _ _ _ _ (code p L g ent) (Ev p L g) h
 
 /-- The kind of value each site returns: a 32-bit word at a load or shuffle. -/
-def ret (d : D) : RetKind :=
+@[expose] def ret (d : D) : RetKind :=
   match d.site with
   | .word _ | .q0 | .q1 | .down _ | .up _ _ | .total _ | .pre _ | .tiles _ => .word 32
   | _ => .none

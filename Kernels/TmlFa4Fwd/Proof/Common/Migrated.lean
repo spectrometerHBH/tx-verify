@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Lib.InputRead
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Src
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Src
 
-@[expose] public section
+public section
 
 /-! # The migrated roles' lanes are followed
 
@@ -28,7 +28,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The reference invariant of the migrated roles' warps. -/
-def RefAll (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
+@[expose] def RefAll (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
   if Prologue.warpIndex L g = 12 then Mma.Ref p L g σ
   else if Prologue.warpIndex L g = 13 then Epilogue.Ref p L g σ
   else if Prologue.warpIndex L g = 14 ∨ Prologue.warpIndex L g = 15 then

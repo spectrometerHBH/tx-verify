@@ -13,9 +13,9 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Export.SafePre
 import Kernels.TmlFa4Fwd.Proof.Mma.Warp
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.Mem
 import Lemmas.Flow.LoadShared
-import Kernels.TmlFa4Fwd.Flow.Code.Part029
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's memory events
 
@@ -26,7 +26,7 @@ namespace PTX.Kernels.TmlFa4Fwd.Proof
 open PTX PTX.Proof PTX.Flow
 
 /-- The allocation word of a lane's CTA. -/
-def AllocAcc (L : Launch) (g : Nat) (a : Acc) : Prop :=
+@[expose] def AllocAcc (L : Launch) (g : Nat) (a : Acc) : Prop :=
   a.size = 4 ∧ a.loc = ⟨.shared, g / L.block, L.sharedBase + 312⟩
 
 end PTX.Kernels.TmlFa4Fwd.Proof

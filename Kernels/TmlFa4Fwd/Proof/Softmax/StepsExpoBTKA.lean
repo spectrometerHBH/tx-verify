@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsExpoBTA
 import Tactics.KernelRfl
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The bias round's exponents: the tail's conditions and kinds after the hardware path
 

@@ -10,7 +10,7 @@ public import Lemmas.Flow.Regs
 public import Lemmas.Kernel.Memory
 public import Lemmas.Kernel.ReadValue
 
-@[expose] public section
+public section
 
 /-!
 # The read-only input assumption: the sites and the launch bytes
@@ -31,12 +31,12 @@ namespace PTX.Kernels.TmlFa4Fwd.Epilogue
 open PTX PTX.Proof
 
 /-- Each actual scalar read of this cumulative query offset returns its launch bytes. -/
-def CuQWordReadsFromLaunch (p : Params) (X : Execution) (index : Nat) : Prop :=
+@[expose] def CuQWordReadsFromLaunch (p : Params) (X : Execution) (index : Nat) : Prop :=
   ∀ i bs, X.Reads i {loc := globalLoc (p.cuQBase + 4 * index), size := 4} bs →
     bs = (b32 (p.qOffset index)).toBytes.map some
 
 /-- Byte agreement at ordinary reads of in-range cumulative query offsets. -/
-def CuQReadsFromLaunch (p : Params) (X : Execution) : Prop :=
+@[expose] def CuQReadsFromLaunch (p : Params) (X : Execution) : Prop :=
   ∀ index ≤ p.batch, CuQWordReadsFromLaunch p X index
 
 end PTX.Kernels.TmlFa4Fwd.Epilogue
@@ -47,7 +47,7 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- Instructions that may read global memory: a load that names global memory or no space. -/
-def nonSharedReadOp (op : Op) : Bool :=
+@[expose] def nonSharedReadOp (op : Op) : Bool :=
   match op with
   | .mem ma => readOp op && (ma.space == some .global || ma.space == none)
   | _ => false

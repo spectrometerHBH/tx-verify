@@ -28,7 +28,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 
 import Lemmas.Kernel.FrameTrackedU
 
-@[expose] public section
+public section
 
 /-! # The progress assembly: every open obligation steps
 
@@ -58,7 +58,7 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- **The Q polls of warp 12** (offsets 0 and 8): `Progress.MmaLagFrom true` at the polls that
 are not the K/V ring's. -/
-def MmaLagQ (p : Params) (L : Launch) (m : Mem0) : Prop :=
+@[expose] def MmaLagQ (p : Params) (L : Launch) (m : Mem0) : Prop :=
   ∀ X, Consistent L kernel Assumptions.all m X → ¬ HasUb X → ∀ g (d : Mma.D) (n : Cls → Nat) r,
     g < L.threads → Prologue.warpIndex L g = 12 →
     Frame.stateAt (thread p L) X g (X.tr g).length = some (some (Mma.minj p L g d n)) →

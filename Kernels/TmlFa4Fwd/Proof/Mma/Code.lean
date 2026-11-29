@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Mma.Machine
 public import Lemmas.Flow.Glue
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's code: the startup machine glued before the role machine
 
@@ -22,13 +22,13 @@ inductive Start where
   | set | alloc | wr | enter
   deriving DecidableEq
 
-def Start.pc : Start → Nat
+@[expose] def Start.pc : Start → Nat
   | .set => 1907
   | .alloc | .wr => 1909
   | .enter => 1910
 
 /-- The startup machine. -/
-@[reducible] def S (p : Params) (L : Launch) (g : Nat) (ent : Nat → Value) :
+@[expose, reducible] def S (p : Params) (L : Launch) (g : Nat) (ent : Nat → Value) :
     Flow.Code kernel Assumptions.all L g where
   D := Start
   init := .set
@@ -43,7 +43,7 @@ def Start.pc : Start → Nat
     | .enter => none
 
 /-- The startup machine's exit: its hand-off state. -/
-def Start.exit : Start → Option Unit
+@[expose] def Start.exit : Start → Option Unit
   | .enter => some ()
   | _ => none
 
@@ -54,7 +54,7 @@ abbrev G (p : Params) (L : Launch) (g : Nat) (ent : Nat → Value) :
 
 /-- The registers live at the `setmaxnreg` that the warp never reads, with their startup values:
 three barrier addresses and two launch words. -/
-def ent (p : Params) (L : Launch) (r : Nat) : Value :=
+@[expose] def ent (p : Params) (L : Launch) (r : Nat) : Value :=
   if r = 1069 then b32 (L.sharedBase + 192) else if r = 2390 then b32 (L.sharedBase + 208)
   else if r = 6497 then b32 (L.sharedBase + 224) else if r = 7500 then b64 p.lseBase
   else if r = 7501 then b64 p.lseStride else .pred false

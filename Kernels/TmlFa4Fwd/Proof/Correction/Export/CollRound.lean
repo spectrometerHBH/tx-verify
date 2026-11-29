@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Lib.RoundsBound
 import Kernels.TmlFa4Fwd.Proof.Protocol.P.Rounds
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A state of the rescale rounds among its warp's collectives -/
 
@@ -25,13 +25,13 @@ set_option maxRecDepth 100000
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
-def cN (st : Fin 2) (s : Correction.Site) : Nat := (ptsOf (.nb st)).countP (before s)
+@[expose] def cN (st : Fin 2) (s : Correction.Site) : Nat := (ptsOf (.nb st)).countP (before s)
 
 /-- The ballots of the round before a site. -/
-def bN (s : Correction.Site) : Nat := if inRound s.pc then CorrWarp.sv s else 0
+@[expose] def bN (s : Correction.Site) : Nat := if inRound s.pc then CorrWarp.sv s else 0
 
 /-- The round site check: the ballots of the round before a site, its slot and its time. -/
-def rsChk (s : Correction.Site) : Bool :=
+@[expose] def rsChk (s : Correction.Site) : Bool :=
   match Progress.Cr.part s with
   | none => !s.isRvote && (s.late || preR s) && !tailR s && !inRound s.pc &&
       (Progress.Cr.late s == s.late)

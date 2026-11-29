@@ -13,7 +13,7 @@ import Lemmas.Flow.NthEv
 import Lemmas.Protocol.PairTmaRing.Order
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The K/V ring: the row copies of one location are ordered
 
@@ -31,7 +31,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- A byte of slot `s` of the K/V ring of lane `g`'s CTA. -/
-def InSlot (L : Launch) (g s : Nat) (l : Loc) : Prop :=
+@[expose] def InSlot (L : Launch) (g s : Nat) (l : Loc) : Prop :=
   ∃ off < 32768, l = ⟨.shared, g / L.block, L.sharedBase + 68608 + 32768 * s + off⟩
 
 theorem mma_covers {d : Nat} {sp : TcMma.OperandSpec} {acc : Bool} {mask : List Nat}

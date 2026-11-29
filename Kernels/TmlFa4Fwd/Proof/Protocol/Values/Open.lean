@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Values.LseStore
 import Kernels.TmlFa4Fwd.Proof.Protocol.Values.OutSource
 import Kernels.TmlFa4Fwd.Proof.Protocol.Values.KvRows
 
-@[expose] public section
+public section
 
 /-! # What the value layer still takes from the roles
 

@@ -5,12 +5,22 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Gen.ProdB
 public import Kernels.TmlFa4Fwd.Proof.Softmax.RunLand
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Scales
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsProd1
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The bias round's products
 
@@ -74,7 +84,7 @@ abbrev vProdB (p : Params) (L : Launch) (g : Nat) (v : V) : Nat → Value :=
 /-! ### The condition of the run -/
 
 /-- The kinds of the run's start values. -/
-def prodBK : List (Nat × Kd) :=
+@[expose] def prodBK : List (Nat × Kd) :=
   (List.range' 914 128).map (fun r => (r, .h16)) ++ (7896, .pr .pw) ::
     (List.range' 7367 64).map fun r => (r, .pr .fl)
 
@@ -107,28 +117,28 @@ macro "fns_okprodB" : tactic => `(tactic| (
   repeat' first | exact Gen.widenE_spec | exact Gen.packE_spec | constructor))
 
 /-- The kinds after each piece of the products. -/
-@[irreducible] def pB1 : List (Nat × Kd) :=
+@[expose, irreducible] def pB1 : List (Nat × Kd) :=
   kList ((Gen.prodB_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf prodBK) Gen.prodB_items0)
-@[irreducible] def pB2 : List (Nat × Kd) :=
+@[expose, irreducible] def pB2 : List (Nat × Kd) :=
   kList ((Gen.prodB_facts2 fun _ => .pred false).map Prod.fst)
     (kOut (kOf pB1) Gen.prodB_items1)
-@[irreducible] def pB3 : List (Nat × Kd) :=
+@[expose, irreducible] def pB3 : List (Nat × Kd) :=
   kList ((Gen.prodB_facts3 fun _ => .pred false).map Prod.fst)
     (kOut (kOf pB2) Gen.prodB_items2)
-@[irreducible] def pB4 : List (Nat × Kd) :=
+@[expose, irreducible] def pB4 : List (Nat × Kd) :=
   kList ((Gen.prodB_facts4 fun _ => .pred false).map Prod.fst)
     (kOut (kOf pB3) Gen.prodB_items3)
-@[irreducible] def pB5 : List (Nat × Kd) :=
+@[expose, irreducible] def pB5 : List (Nat × Kd) :=
   kList ((Gen.prodB_facts5 fun _ => .pred false).map Prod.fst)
     (kOut (kOf pB4) Gen.prodB_items4)
-@[irreducible] def pB6 : List (Nat × Kd) :=
+@[expose, irreducible] def pB6 : List (Nat × Kd) :=
   kList ((Gen.prodB_facts6 fun _ => .pred false).map Prod.fst)
     (kOut (kOf pB5) Gen.prodB_items5)
-@[irreducible] def pB7 : List (Nat × Kd) :=
+@[expose, irreducible] def pB7 : List (Nat × Kd) :=
   kList ((Gen.prodB_facts7 fun _ => .pred false).map Prod.fst)
     (kOut (kOf pB6) Gen.prodB_items6)
-@[irreducible] def pB8 : List (Nat × Kd) :=
+@[expose, irreducible] def pB8 : List (Nat × Kd) :=
   kList ((Gen.prodB_facts8 fun _ => .pred false).map Prod.fst)
     (kOut (kOf pB7) Gen.prodB_items7)
 

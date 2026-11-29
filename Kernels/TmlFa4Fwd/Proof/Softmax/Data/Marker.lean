@@ -5,7 +5,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.RefCases
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.MaxSum
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Region
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 
 /-- The score-ready poll, the four P stores and the factor store of a round. -/
@@ -15,23 +15,23 @@ inductive Marker where
   | factor (plain : Bool)
   deriving DecidableEq
 
-def Marker.round : Marker → Rd
+@[expose] def Marker.round : Marker → Rd
   | .start r | .pack r _ => r
   | .factor b => if b then .plain else .bias
 
-def Marker.site : Marker → Site
+@[expose] def Marker.site : Marker → Site
   | .start r => .ws r
   | .pack r q => .pst r q
   | .factor b => .stat b
 
-def Marker.region (m : Marker) (s : Site) : Bool :=
+@[expose] def Marker.region (m : Marker) (s : Site) : Bool :=
   decide (m.site.pos < s.pos ∧ s.pos ≤ (Site.pwend m.round).pos)
 
-def Marker.view : Marker → V → V
+@[expose] def Marker.view : Marker → V → V
   | .start _, v => { mf := v.mf, mr := v.mr, rs := v.rs }
   | _, v => v
 
-def Site.tail : Site → Bool
+@[expose] def Site.tail : Site → Bool
   | .stat .. | .narr .. | .pst .. | .pwst .. | .parr .. | .pws .. | .pel .. | .parr2 .. => true
   | _ => false
 

@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Facts.TcAlt
 public import Kernels.TmlFa4Fwd.Proof.LdWarp.StepAt
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The electing lane's arrivals
 
@@ -20,14 +20,14 @@ noncomputable section
 set_option maxRecDepth 100000
 
 /-- The arrival still to come at a site of a TMA group. -/
-def arrRem (s : Site) (o : Nat) : Nat :=
+@[expose] def arrRem (s : Site) (o : Nat) : Nat :=
   match s with
   | .te t e => if taOff t = o ∧ e.val = 0 then 1 else 0
   | .ta t => if taOff t = o then 1 else 0
   | _ => 0
 
 /-- The edge check at sites other than elections. -/
-def arrAltChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def arrAltChk (_ : Bool) (s s' : Site) : Bool :=
   s.isTe || [0, 320, 328].all fun o =>
     arrRem s' o + (if tag s s' = .arr o then 1 else 0) ==
       arrRem s o + (if tag s s' = .acq (o + 16) then 1 else 0)

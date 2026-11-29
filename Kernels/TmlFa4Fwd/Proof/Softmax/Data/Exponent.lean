@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.GenRules
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1Kinds
 import Kernels.TmlFa4Fwd.Proof.Softmax.NegScale
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Proof PTX.Flow PTX.Assumption
@@ -49,7 +49,7 @@ theorem reads_first (p L g v i) :
   unfold score elemVal mre bpeB bpe bv32
   split_ifs <;> first | exact reads_bot | exact reads_float _
 
-def shift (x : EReal) (s z : ℝ) : EReal := if x = ⊥ then ⊥ else (x.toReal * s + z : ℝ)
+@[expose] def shift (x : EReal) (s z : ℝ) : EReal := if x = ⊥ then ⊥ else (x.toReal * s + z : ℝ)
 
 private theorem shift_eval {s : ℝ} (hs : 0 < s) {x : EReal} (hx : x < ⊤) (z : ℝ) :
     (mulEReal x (s : EReal)).bind (addEReal · (z : EReal)) = some (shift x s z) := by
@@ -70,7 +70,7 @@ theorem shifted_pair {ab s z : Value} {x y : EReal} {u w : ℝ}
     (shift_eval hu hy w)]
   rfl
 
-def offset (a b : Value) := okVal (.bits 32 0) (mulE false a b)
+@[expose] def offset (a b : Value) := okVal (.bits 32 0) (mulE false a b)
 
 theorem offset_val {a b : Value} {x y : ℝ} (ha : Reads a x) (hb : Reads b y) :
     offset a b = .float .f32 (x*y) := by

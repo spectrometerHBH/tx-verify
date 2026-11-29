@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.Common.Roles
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
 public import Kernels.TmlFa4Fwd.Proof.Mma.Export.TmemTrace
 public import Lemmas.Tmem.Tmem1Protocol
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Common.SiteCode
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.SafePre
 import Kernels.TmlFa4Fwd.Proof.Mma.Warp
@@ -26,7 +26,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Proof.Common.SharedSites
 import Lemmas.Kernel.Source.ProtectedReadU
 
-@[expose] public section
+public section
 
 /-! # The allocation word is 0
 
@@ -128,7 +128,7 @@ theorem Mma.ld_acc (hp : Pre p L m) {v : Mma.V} {t : TState} {ins : Instr} {e : 
   replace h : At t (Mma.Site.ldAlloc).pc (Mma.facts p L g (Mma.ent p L) ⟨.ldAlloc, v⟩) := h
   replace hc : kernel.code[(Mma.Site.ldAlloc).pc]? = some ins := hc
   have hsh := hp.shared
-  obtain rfl := Option.some.inj (hc.symm.trans (by code_lookup))
+  obtain rfl := Option.some.inj (hc.symm.trans SiteCode.code_1911)
   change Fires _ (loadTmpl Assumptions.all L g t .shared false 32 [1179] 2535 312) e o at hf
   have hr : t.regs 2535 = some (b32 L.sharedBase) :=
     (Mma.reg_of (d := ⟨.ldAlloc, v⟩) h (by lit_mem)).trans rfl
@@ -286,7 +286,7 @@ theorem Mma.dealloc_col (hp : Pre p L m) {l : Bool} {v : Mma.V} {t : TState} {in
   have hb : L.block % 32 = 0 := by rw [hp.block]
   replace h : At t (Mma.Site.dealloc l).pc (Mma.facts p L g (Mma.ent p L) ⟨.dealloc l, v⟩) := h
   replace hc : kernel.code[(Mma.Site.dealloc l).pc]? = some ins := hc
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_2766)
+  obtain rfl := Option.some.inj (hc.symm.trans SiteCode.code_2766)
   have h2 : t.regs 2682 = some (b32 512) :=
     Mma.reg_bits h (by show 2682 ∈ Flow.live 2766; lit_mem) rfl
   have h1 : t.regs 1179 = some (b32 0) :=
@@ -312,7 +312,7 @@ theorem Mma.dealloc_safe (hp : Pre p L m) {l : Bool} {v : Mma.V} {t : TState} {i
   have hb : L.block % 32 = 0 := by rw [hp.block]
   replace h : At t (Mma.Site.dealloc l).pc (Mma.facts p L g (Mma.ent p L) ⟨.dealloc l, v⟩) := h
   replace hc : kernel.code[(Mma.Site.dealloc l).pc]? = some ins := hc
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_2766)
+  obtain rfl := Option.some.inj (hc.symm.trans SiteCode.code_2766)
   have h2 : t.regs 2682 = some (b32 512) :=
     Mma.reg_bits h (by show 2682 ∈ Flow.live 2766; lit_mem) rfl
   have h1 : t.regs 1179 = some (b32 0) :=

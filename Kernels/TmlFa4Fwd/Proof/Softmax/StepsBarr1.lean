@@ -3,7 +3,17 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsProd1
 public import Lemmas.Flow.RegionSlice
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Softmax.Base
 import Kernels.TmlFa4Fwd.Proof.Softmax.MaskFold
 import Kernels.TmlFa4Fwd.Proof.Softmax.MaskW0
@@ -14,9 +24,9 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.RunLand
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
-import Kernels.TmlFa4Fwd.Gen.StepSoftmax
+import Kernels.TmlFa4Fwd.Proof.Ref.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # The first round from its bias products to its named-barrier arrival
 
@@ -80,7 +90,7 @@ theorem ldp1 (hp : Pre p L m) (v : V) : ∃ n, Seg kernel Assumptions.all L g n 
   seg_sym using (soft_seg)
 
 /-- The control values from the mask count on: the arrival state's, with the mask count. -/
-def vMc (p : Params) (L : Launch) (g : Nat) (v : V) : Nat → Value :=
+@[expose] def vMc (p : Params) (L : Launch) (g : Nat) (v : V) : Nat → Value :=
   Function.update (valueOfD p L g ⟨.narr .first, v, 0, []⟩) 3235 (.bits 32 (mcnt p L g v))
 
 /-- The mask count (pcs 3850 to 3871). -/
@@ -91,12 +101,12 @@ theorem mcnt1 (hp : Pre p L m) (v : V) : ∃ n, Seg kernel Assumptions.all L g n
   seg_sym using (soft_seg)
 
 /-- The 64 product pairs in the form the mask selects read. -/
-def maskPairs (bf : Nat → Bool) (sc : Nat → ℝ) : List (Nat × Value) :=
+@[expose] def maskPairs (bf : Nat → Bool) (sc : Nat → ℝ) : List (Nat × Value) :=
   (List.range 64).map fun j =>
     (7897 + 2 * j, .pair (bvl (bf (2 * j)) (sc (2 * j))) (bvl (bf (2 * j + 1)) (sc (2 * j + 1))))
 
 /-- The 128 masked elements. -/
-def elemsF (m : BitVec 64) (bf : Nat → Bool) (sc : Nat → ℝ) : List (Nat × Value) :=
+@[expose] def elemsF (m : BitVec 64) (bf : Nat → Bool) (sc : Nat → ℝ) : List (Nat × Value) :=
   (List.range 128).map fun n => (elemRegs.getD n 0, elemVal m bf sc n)
 
 /-- **The selects of the four mask words** (pcs 3872 to 4328). -/
@@ -135,7 +145,7 @@ theorem sel_max (L : Launch) (g : Nat) {x : EReal} (hx : x < ⊤) :
 /-! ### The chain -/
 
 /-- The data registers at pc 3591: the bias halves and the score pairs. -/
-def dataK1 : List Nat := List.range' 786 128 ++ List.range' 7303 64
+@[expose] def dataK1 : List Nat := List.range' 786 128 ++ List.range' 7303 64
 
 
 theorem valueOf_narr_barr (v : V) {r : Nat} (hc : ctl r = true)

@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Shape
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Where the softmax machine stops
 
@@ -27,7 +27,7 @@ variable {p : Params} {L : Launch} {g : Nat}
 /-- The kind of value each site returns: a 32-bit word at a read or shuffle of the scheduler and
 at the request's reads, `f32` reals at the score loads, two `bf16` payloads or masked halves at
 the bias loads. -/
-def ret (d : D) : RetKind :=
+@[expose] def ret (d : D) : RetKind :=
   match d.site with
   | .word _ | .q0 | .q1 | .uk | .down _ | .up _ _ | .total _ | .pre _ | .tiles _ => .word 32
   | .sld _ _ => .real .f32

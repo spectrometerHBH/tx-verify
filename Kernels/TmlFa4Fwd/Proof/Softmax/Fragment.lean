@@ -14,7 +14,7 @@ import Std.Tactic.BVDecide.Normalize.Bool
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Proof.Softmax.RefNext
 
-@[expose] public section
+public section
 
 /-! # The softmax warps as a fragment
 
@@ -43,7 +43,7 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The sites whose shape admits undefined behaviour. -/
-def Site.ubAlt : Site → Bool
+@[expose] def Site.ubAlt : Site → Bool
   | .barEnd _ | .word _ | .q0 | .q1 | .uk | .bld _ _ | .sld _ _ | .sldw _ | .pst _ _
   | .pwst _ _ | .stat _ | .fin _ | .pws _ | .pel _ => true
   | _ => false
@@ -113,7 +113,7 @@ theorem shapeS (hp : Pre p L m) (hD : DataStoreSafe p L g) : (codeD p L g).Shape
     And.intro (shapeAt hp d (atD_mono hat) hi hc hf) (noUbAt hp hD d hat hi hc hf)
 
 /-- **The softmax warps' fragment.** -/
-@[reducible] def frag (p : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def frag (p : Params) (L : Launch) (g : Nat) :
     Fragment kernel Assumptions.all L g where
   code := MC p L g
   Ev := fun dn e => EvS p L g dn.1 e

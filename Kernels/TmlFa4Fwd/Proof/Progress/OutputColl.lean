@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Facts
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Position
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The warp collectives of warp 13 as a collective schedule
 
@@ -40,21 +40,21 @@ noncomputable section
 
 /-- The first pass of CTA `c` picked a tile after scan round `R` with ballot `bal`
 (`Epilogue.Picked` with the CTA in place of the lane). -/
-def PickedC (p : Params) (c R : Nat) (bal : BitVec 64) : Prop :=
+@[expose] def PickedC (p : Params) (c R : Nat) (bal : BitVec 64) : Prop :=
   Epilogue.End p c false R ∧ Epilogue.BalOf p c false R bal ∧
     scmp .ge .s (Epilogue.gxv p c false R) (Epilogue.batchOf p false) = false ∧
     scmp .lt .s (Epilogue.chosen (Epilogue.chosenD p c R bal)) (Epilogue.paramW p.batch) = true
 
 /-- The `n`-th collective of CTA `c`'s output warp belongs to its second pass. -/
-def Late (p : Params) (c n : Nat) : Prop :=
+@[expose] def Late (p : Params) (c n : Nat) : Prop :=
   ∃ R bal, PickedC p c R bal ∧ 4 + 7 * (R + 1) + Epilogue.selN bal ≤ n
 
 /-- The pcs of the startup's shuffles. -/
-def shPc (n : Nat) : Nat := [25, 34, 35].getD n 0
+@[expose] def shPc (n : Nat) : Nat := [25, 34, 35].getD n 0
 
 open Classical in
 /-- **The time of the `n`-th warp collective of CTA `c`'s output warp.** -/
-def outSched (p : Params) (c n : Nat) : Nat :=
+@[expose] def outSched (p : Params) (c n : Nat) : Nat :=
   if Late p c n then endBase p + 2 * n else if n < 3 then shPc n else scanBase + 2 * n
 
 theorem scanBase_lt_endBase (p : Params) : 258 ≤ endBase p := by
@@ -111,13 +111,13 @@ theorem not_late_of_end {p : Params} {L : Launch} {g R n : Nat}
 
 /-- The sites of a thread state whose event is a warp collective: a startup shuffle, an output
 warp's shuffle or ballot. -/
-def isP (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Bool
+@[expose] def isP (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Bool
   | (.inl s, _) => match s.site with | .sh _ => true | _ => false
   | (.inr ⟨.epilogue, d⟩, _) => Out.coll d.site
   | _ => false
 
 /-- The collectives the ghost ledger has counted. -/
-def cnt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Nat := collCount σ.2
+@[expose] def cnt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Nat := collCount σ.2
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 

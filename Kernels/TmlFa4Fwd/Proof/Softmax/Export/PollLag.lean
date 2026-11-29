@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The round and the time of a softmax lane at a poll
 
@@ -31,7 +31,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- A poll of a round, with the round's S-full polls and the poll's own before it. -/
-def midPoll : Softmax.Site → Option (Nat × Nat)
+@[expose] def midPoll : Softmax.Site → Option (Nat × Nat)
   | .ws _ => some (0, 0)
   | .wb _ => some (1, 0)
   | .pwend _ => some (1, 1)

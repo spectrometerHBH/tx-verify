@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.QSource
 import Lemmas.Tcgen05.TcMmaF16Pair
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The operand bytes of the MMAs
 
@@ -24,16 +24,18 @@ open Classical
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- The element `(row, d)` of Q stage `st` that the stage's copy wrote, `x` without a copy. -/
+@[expose]
 def qEl (p : Params) (L : Launch) (X : Execution) (c : Nat) (st q : Fin 2) (row d : Nat) (x : ℝ) :
     ℝ :=
   if h : ∃ org i, QCp p L X c st q org i then
     (inputVal p false (boxCoord h.choose d row)).getD 0 else x
 
 /-- An element of a K/V packet, `x` without one. -/
-def kvEl (L : Launch) (X : Execution) (c t row d : Nat) (x : ℝ) : ℝ :=
+@[expose] def kvEl (L : Launch) (X : Execution) (c t row d : Nat) (x : ℝ) : ℝ :=
   if h : ∃ x, KvEl L X c t row d x then h.choose else x
 
 /-- **The blocks that a CTA's copies loaded**, those of `J` where no copy did. -/
+@[expose]
 def blocks (p : Params) (L : Launch) (X : Execution) (J : Nat → Inputs) (c : Nat) : Inputs where
   q st row d := qEl p L X c (if st = 0 then 0 else 1) (if d < 64 then 0 else 1) row (d % 64)
     ((J c).q st row d)

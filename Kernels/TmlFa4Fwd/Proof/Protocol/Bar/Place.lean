@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Count
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Init
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The source position of a lane's barrier events
 
@@ -24,7 +24,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The position of a correction lane's `k`-th barrier event. -/
-def corrPc (T : Option Nat) (k : Nat) : Nat :=
+@[expose] def corrPc (T : Option Nat) (k : Nat) : Nat :=
   if k = 0 then 173 else if k = 1 then 7747 else
   match T with
   | none => 9204
@@ -32,7 +32,7 @@ def corrPc (T : Option Nat) (k : Nat) : Nat :=
       else if k ≤ 5 + 2 * R then 8465 + 296 * (k % 2) else 9204
 
 /-- The position of a softmax lane's `k`-th barrier event. -/
-def softPc (T : Option (Nat × Nat)) (k : Nat) : Nat :=
+@[expose] def softPc (T : Option (Nat × Nat)) (k : Nat) : Nat :=
   if k = 0 then 173 else if k = 1 then 3103 else
   match T with
   | none => 7741
@@ -41,10 +41,10 @@ def softPc (T : Option (Nat × Nat)) (k : Nat) : Nat :=
       else if k = 4 + 2 * B + P then 7616 else 7741
 
 /-- The position of an MMA lane's `k`-th barrier event. -/
-def mmaPc (k : Nat) : Nat := if k = 0 then 173 else if k = 1 then 1910 else 2764
+@[expose] def mmaPc (k : Nat) : Nat := if k = 0 then 173 else if k = 1 then 1910 else 2764
 
 /-- The position of a lane's `k`-th barrier event. -/
-def barPc (p : Params) (L : Launch) (g k : Nat) : Nat :=
+@[expose] def barPc (p : Params) (L : Launch) (g k : Nat) : Nat :=
   if Prologue.warpIndex L g < 8 then softPc (tileS p L g) k
   else if Prologue.warpIndex L g < 12 then corrPc (tileC p L g) k
   else mmaPc k

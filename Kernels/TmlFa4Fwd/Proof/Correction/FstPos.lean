@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Correction.Machine
 import Kernels.TmlFa4Fwd.Proof.Correction.RefCases
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The final stores of a stage, in order
 
@@ -20,7 +20,7 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- The store elements of stage `st` before a state of its store block. -/
-def fstPos (st : Fin 2) (d : D) : Option Nat :=
+@[expose] def fstPos (st : Fin 2) (d : D) : Option Nat :=
   match d.site with
   | .fld s j | .fwl s j => if s = st then some (8 * j.val) else none
   | .fst s j h => if s = st then some (8 * j.val + 4 * h.val + d.k.val) else none
@@ -28,12 +28,12 @@ def fstPos (st : Fin 2) (d : D) : Option Nat :=
   | _ => none
 
 /-- A store site of stage `st`. -/
-def isFstS (st : Fin 2) : Site → Bool
+@[expose] def isFstS (st : Fin 2) : Site → Bool
   | .fst s _ _ => s == st
   | _ => false
 
 /-- The region's sites. -/
-def inFst : Site → Bool
+@[expose] def inFst : Site → Bool
   | .fld .. | .fwl .. | .fst .. | .fence _ | .fdone .. => true
   | _ => false
 

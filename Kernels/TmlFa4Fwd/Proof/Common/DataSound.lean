@@ -2,7 +2,12 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Common.Roles
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code0
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Correction.Handoff
 import Kernels.TmlFa4Fwd.Proof.Correction.Steps
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Steps

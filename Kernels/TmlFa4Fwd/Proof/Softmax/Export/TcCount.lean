@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Ref
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Open
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' collective `tcgen05` events in their ledger
 
@@ -37,7 +37,7 @@ namespace Softmax
 
 /-- The waits made at a site and sub-step (`z`: sub-step 0) beyond those its barrier counts
 give. -/
-def tcCorr (s : Site) (z : Bool) : Int :=
+@[expose] def tcCorr (s : Site) (z : Bool) : Int :=
   match s with
   | .barr _ | .stat false | .narr .first | .narr .bias => 3
   | .stat true | .narr .plain => 4
@@ -48,7 +48,7 @@ def tcCorr (s : Site) (z : Bool) : Int :=
   | s => if s.late then -6 else 0
 
 /-- What the event of a site adds to `tcCorr`. -/
-def tcW (s : Site) (z : Bool) : Int :=
+@[expose] def tcW (s : Site) (z : Bool) : Int :=
   match s with
   | .narr _ | .finarr => -6
   | .bsync _ => 3
@@ -211,7 +211,7 @@ theorem soft_tc_move (hp : Pre p L m) {d d' : Softmax.Control.D} {n : Softmax.Cn
     rw [e1, e2.1, e2.2, ht2]
 
 /-- **The collective `tcgen05` events before a state of a softmax lane.** -/
-def SoftTc (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Nat → Prop
+@[expose] def SoftTc (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Nat → Prop
   | (.inl _, _), N => N = 0
   | (.inr ⟨.softmax, d⟩, n), N => n .ub = 0 →
       (N : Int) = n (.soft .tcld) + n (.soft .tcst) + 6 * n (.soft .nb) - 3 * n (.soft .sb) +

@@ -17,7 +17,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Position
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Proof.Correction.RefNext
 
-@[expose] public section
+public section
 
 /-! # The lanes of the correction warps are followed
 
@@ -56,15 +56,15 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat} {w : Nat
 /-! ### The reference invariant -/
 
 /-- The sites whose values the softmax warps or the Tensor Core produce. -/
-def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Correction.Site.data : Site → Bool
+@[expose] def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Correction.Site.data : Site → Bool
   | .rscale _ | .fsum _ | .fmax _ | .rld _ _ | .fld _ _ => true
   | _ => false
 
 /-- The correction counts before the role's first state. -/
-def ZeroK (n : Cls → Nat) : Prop := ∀ c, n (.corr c) = 0
+@[expose] def ZeroK (n : Cls → Nat) : Prop := ∀ c, n (.corr c) = 0
 
 /-- **The reference invariant of a lane of correction warp `w`.** -/
-def Ref (p : Params) (L : Launch) (w g : Nat) :
+@[expose] def Ref (p : Params) (L : Launch) (w g : Nat) :
     (Startup.D ⊕ (Σ i, (frag p L g i).D)) × (Cls → Nat) → Prop
   | (.inl s, n) => StartAt L w s n ∧ n .vote = 0 ∧ ZeroK n
   | (.inr ⟨.correction, d⟩, n) =>
@@ -80,7 +80,7 @@ abbrev Good (p : Params) (L : Launch) (w : Nat) (X : Execution) (g k : Nat) : Pr
 state that holds the Correction lane's invariant returns what that invariant expects (a real
 `f32` payload, a nonnegative one at a row-sum read). Its sources are the softmax warps' statistics
 writes and the kernel's `TcLdDataflow` assumption. -/
-def DataSrc (p : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def DataSrc (p : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ g k d n e, X.get (g, k) = some e →
     Frame.stateAt (threadD p L) X g k = some (some (.inr ⟨.correction,d⟩,n)) →
     Correction.Ref p L g (d, rc n) → d.site.data = true → ExpectD d e

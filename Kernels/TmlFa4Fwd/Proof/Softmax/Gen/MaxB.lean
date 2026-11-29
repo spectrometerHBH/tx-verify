@@ -4,10 +4,11 @@ module
 
 public import Lemmas.Flow.OutLit
 public import Tactics.KernelRfl
-public import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
 public import Kernels.TmlFa4Fwd.Proof.Softmax.GenRulesB
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -16,397 +17,397 @@ noncomputable section
 
 /-! ## `maxB`: pcs 5536–5665 -/
 
-def maxB_v5536_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5536_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8317)).1
-def maxB_v5536_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5536_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8317)).2
-def maxB_v5537 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5537 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [V 7251, maxB_v5536_0 V, maxB_v5536_1 V])
-def maxB_v5538_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5538_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8319)).1
-def maxB_v5538_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5538_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8319)).2
-def maxB_v5539 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5539 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5538_0 V, maxB_v5538_1 V])
-def maxB_v5540_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5540_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8321)).1
-def maxB_v5540_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5540_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8321)).2
-def maxB_v5541 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5541 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5540_0 V, maxB_v5540_1 V])
-def maxB_v5542_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5542_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8323)).1
-def maxB_v5542_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5542_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8323)).2
-def maxB_v5543 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5543 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5542_0 V, maxB_v5542_1 V])
-def maxB_v5544_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5544_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8325)).1
-def maxB_v5544_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5544_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8325)).2
-def maxB_v5545 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5545 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5537 V, maxB_v5544_0 V, maxB_v5544_1 V])
-def maxB_v5546_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5546_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8327)).1
-def maxB_v5546_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5546_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8327)).2
-def maxB_v5547 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5547 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5539 V, maxB_v5546_0 V, maxB_v5546_1 V])
-def maxB_v5548_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5548_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8329)).1
-def maxB_v5548_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5548_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8329)).2
-def maxB_v5549 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5549 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5541 V, maxB_v5548_0 V, maxB_v5548_1 V])
-def maxB_v5550_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5550_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8331)).1
-def maxB_v5550_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5550_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8331)).2
-def maxB_v5551 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5551 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5543 V, maxB_v5550_0 V, maxB_v5550_1 V])
-def maxB_v5552_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5552_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8333)).1
-def maxB_v5552_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5552_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8333)).2
-def maxB_v5553 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5553 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5545 V, maxB_v5552_0 V, maxB_v5552_1 V])
-def maxB_v5554_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5554_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8335)).1
-def maxB_v5554_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5554_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8335)).2
-def maxB_v5555 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5555 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5547 V, maxB_v5554_0 V, maxB_v5554_1 V])
-def maxB_v5556_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5556_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8337)).1
-def maxB_v5556_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5556_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8337)).2
-def maxB_v5557 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5557 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5549 V, maxB_v5556_0 V, maxB_v5556_1 V])
-def maxB_v5558_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5558_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8339)).1
-def maxB_v5558_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5558_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8339)).2
-def maxB_v5559 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5559 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5551 V, maxB_v5558_0 V, maxB_v5558_1 V])
-def maxB_v5560_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5560_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8341)).1
-def maxB_v5560_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5560_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8341)).2
-def maxB_v5561 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5561 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5553 V, maxB_v5560_0 V, maxB_v5560_1 V])
-def maxB_v5562_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5562_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8343)).1
-def maxB_v5562_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5562_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8343)).2
-def maxB_v5563 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5563 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5555 V, maxB_v5562_0 V, maxB_v5562_1 V])
-def maxB_v5564_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5564_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8345)).1
-def maxB_v5564_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5564_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8345)).2
-def maxB_v5565 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5565 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5557 V, maxB_v5564_0 V, maxB_v5564_1 V])
-def maxB_v5566_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5566_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8347)).1
-def maxB_v5566_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5566_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8347)).2
-def maxB_v5567 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5567 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5559 V, maxB_v5566_0 V, maxB_v5566_1 V])
-def maxB_v5568_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5568_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8349)).1
-def maxB_v5568_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5568_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8349)).2
-def maxB_v5569 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5569 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5561 V, maxB_v5568_0 V, maxB_v5568_1 V])
-def maxB_v5570_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5570_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8351)).1
-def maxB_v5570_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5570_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8351)).2
-def maxB_v5571 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5571 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5563 V, maxB_v5570_0 V, maxB_v5570_1 V])
-def maxB_v5572_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5572_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8353)).1
-def maxB_v5572_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5572_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8353)).2
-def maxB_v5573 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5573 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5565 V, maxB_v5572_0 V, maxB_v5572_1 V])
-def maxB_v5574_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5574_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8355)).1
-def maxB_v5574_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5574_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8355)).2
-def maxB_v5575 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5575 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5567 V, maxB_v5574_0 V, maxB_v5574_1 V])
-def maxB_v5576_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5576_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8357)).1
-def maxB_v5576_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5576_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8357)).2
-def maxB_v5577 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5577 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5569 V, maxB_v5576_0 V, maxB_v5576_1 V])
-def maxB_v5578_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5578_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8359)).1
-def maxB_v5578_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5578_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8359)).2
-def maxB_v5579 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5579 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5571 V, maxB_v5578_0 V, maxB_v5578_1 V])
-def maxB_v5580_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5580_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8361)).1
-def maxB_v5580_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5580_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8361)).2
-def maxB_v5581 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5581 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5573 V, maxB_v5580_0 V, maxB_v5580_1 V])
-def maxB_v5582_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5582_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8363)).1
-def maxB_v5582_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5582_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8363)).2
-def maxB_v5583 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5583 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5575 V, maxB_v5582_0 V, maxB_v5582_1 V])
-def maxB_v5584_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5584_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8365)).1
-def maxB_v5584_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5584_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8365)).2
-def maxB_v5585 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5585 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5577 V, maxB_v5584_0 V, maxB_v5584_1 V])
-def maxB_v5586_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5586_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8367)).1
-def maxB_v5586_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5586_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8367)).2
-def maxB_v5587 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5587 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5579 V, maxB_v5586_0 V, maxB_v5586_1 V])
-def maxB_v5588_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5588_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8369)).1
-def maxB_v5588_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5588_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8369)).2
-def maxB_v5589 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5589 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5581 V, maxB_v5588_0 V, maxB_v5588_1 V])
-def maxB_v5590_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5590_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8371)).1
-def maxB_v5590_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5590_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8371)).2
-def maxB_v5591 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5591 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5583 V, maxB_v5590_0 V, maxB_v5590_1 V])
-def maxB_v5592_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5592_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8373)).1
-def maxB_v5592_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5592_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8373)).2
-def maxB_v5593 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5593 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5585 V, maxB_v5592_0 V, maxB_v5592_1 V])
-def maxB_v5594_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5594_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8375)).1
-def maxB_v5594_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5594_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8375)).2
-def maxB_v5595 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5595 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5587 V, maxB_v5594_0 V, maxB_v5594_1 V])
-def maxB_v5596_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5596_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8377)).1
-def maxB_v5596_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5596_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8377)).2
-def maxB_v5597 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5597 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5589 V, maxB_v5596_0 V, maxB_v5596_1 V])
-def maxB_v5598_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5598_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8379)).1
-def maxB_v5598_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5598_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8379)).2
-def maxB_v5599 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5599 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5591 V, maxB_v5598_0 V, maxB_v5598_1 V])
-def maxB_v5600_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5600_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8381)).1
-def maxB_v5600_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5600_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8381)).2
-def maxB_v5601 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5601 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5593 V, maxB_v5600_0 V, maxB_v5600_1 V])
-def maxB_v5602_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5602_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8383)).1
-def maxB_v5602_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5602_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8383)).2
-def maxB_v5603 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5603 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5595 V, maxB_v5602_0 V, maxB_v5602_1 V])
-def maxB_v5604_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5604_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8385)).1
-def maxB_v5604_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5604_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8385)).2
-def maxB_v5605 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5605 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5597 V, maxB_v5604_0 V, maxB_v5604_1 V])
-def maxB_v5606_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5606_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8387)).1
-def maxB_v5606_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5606_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8387)).2
-def maxB_v5607 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5607 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5599 V, maxB_v5606_0 V, maxB_v5606_1 V])
-def maxB_v5608_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5608_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8389)).1
-def maxB_v5608_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5608_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8389)).2
-def maxB_v5609 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5609 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5601 V, maxB_v5608_0 V, maxB_v5608_1 V])
-def maxB_v5610_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5610_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8391)).1
-def maxB_v5610_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5610_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8391)).2
-def maxB_v5611 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5611 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5603 V, maxB_v5610_0 V, maxB_v5610_1 V])
-def maxB_v5612_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5612_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8393)).1
-def maxB_v5612_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5612_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8393)).2
-def maxB_v5613 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5613 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5605 V, maxB_v5612_0 V, maxB_v5612_1 V])
-def maxB_v5614_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5614_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8395)).1
-def maxB_v5614_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5614_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8395)).2
-def maxB_v5615 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5615 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5607 V, maxB_v5614_0 V, maxB_v5614_1 V])
-def maxB_v5616_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5616_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8397)).1
-def maxB_v5616_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5616_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8397)).2
-def maxB_v5617 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5617 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5609 V, maxB_v5616_0 V, maxB_v5616_1 V])
-def maxB_v5618_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5618_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8399)).1
-def maxB_v5618_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5618_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8399)).2
-def maxB_v5619 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5619 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5611 V, maxB_v5618_0 V, maxB_v5618_1 V])
-def maxB_v5620_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5620_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8401)).1
-def maxB_v5620_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5620_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8401)).2
-def maxB_v5621 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5621 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5613 V, maxB_v5620_0 V, maxB_v5620_1 V])
-def maxB_v5622_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5622_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8403)).1
-def maxB_v5622_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5622_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8403)).2
-def maxB_v5623 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5623 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5615 V, maxB_v5622_0 V, maxB_v5622_1 V])
-def maxB_v5624_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5624_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8405)).1
-def maxB_v5624_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5624_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8405)).2
-def maxB_v5625 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5625 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5617 V, maxB_v5624_0 V, maxB_v5624_1 V])
-def maxB_v5626_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5626_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8407)).1
-def maxB_v5626_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5626_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8407)).2
-def maxB_v5627 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5627 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5619 V, maxB_v5626_0 V, maxB_v5626_1 V])
-def maxB_v5628_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5628_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8409)).1
-def maxB_v5628_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5628_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8409)).2
-def maxB_v5629 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5629 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5621 V, maxB_v5628_0 V, maxB_v5628_1 V])
-def maxB_v5630_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5630_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8411)).1
-def maxB_v5630_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5630_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8411)).2
-def maxB_v5631 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5631 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5623 V, maxB_v5630_0 V, maxB_v5630_1 V])
-def maxB_v5632_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5632_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8413)).1
-def maxB_v5632_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5632_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8413)).2
-def maxB_v5633 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5633 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5625 V, maxB_v5632_0 V, maxB_v5632_1 V])
-def maxB_v5634_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5634_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8415)).1
-def maxB_v5634_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5634_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8415)).2
-def maxB_v5635 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5635 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5627 V, maxB_v5634_0 V, maxB_v5634_1 V])
-def maxB_v5636_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5636_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8417)).1
-def maxB_v5636_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5636_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8417)).2
-def maxB_v5637 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5637 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5629 V, maxB_v5636_0 V, maxB_v5636_1 V])
-def maxB_v5638_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5638_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8419)).1
-def maxB_v5638_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5638_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8419)).2
-def maxB_v5639 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5639 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5631 V, maxB_v5638_0 V, maxB_v5638_1 V])
-def maxB_v5640_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5640_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8421)).1
-def maxB_v5640_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5640_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8421)).2
-def maxB_v5641 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5641 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5633 V, maxB_v5640_0 V, maxB_v5640_1 V])
-def maxB_v5642_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5642_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8423)).1
-def maxB_v5642_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5642_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8423)).2
-def maxB_v5643 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5643 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5635 V, maxB_v5642_0 V, maxB_v5642_1 V])
-def maxB_v5644_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5644_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8425)).1
-def maxB_v5644_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5644_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8425)).2
-def maxB_v5645 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5645 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5637 V, maxB_v5644_0 V, maxB_v5644_1 V])
-def maxB_v5646_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5646_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8427)).1
-def maxB_v5646_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5646_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8427)).2
-def maxB_v5647 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5647 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5639 V, maxB_v5646_0 V, maxB_v5646_1 V])
-def maxB_v5648_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5648_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8429)).1
-def maxB_v5648_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5648_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8429)).2
-def maxB_v5649 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5649 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5641 V, maxB_v5648_0 V, maxB_v5648_1 V])
-def maxB_v5650_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5650_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8431)).1
-def maxB_v5650_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5650_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8431)).2
-def maxB_v5651 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5651 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5643 V, maxB_v5650_0 V, maxB_v5650_1 V])
-def maxB_v5652_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5652_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8433)).1
-def maxB_v5652_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5652_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8433)).2
-def maxB_v5653 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5653 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5645 V, maxB_v5652_0 V, maxB_v5652_1 V])
-def maxB_v5654_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5654_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8435)).1
-def maxB_v5654_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5654_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8435)).2
-def maxB_v5655 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5655 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5647 V, maxB_v5654_0 V, maxB_v5654_1 V])
-def maxB_v5656_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5656_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8437)).1
-def maxB_v5656_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5656_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8437)).2
-def maxB_v5657 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5657 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5649 V, maxB_v5656_0 V, maxB_v5656_1 V])
-def maxB_v5658_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5658_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8439)).1
-def maxB_v5658_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5658_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8439)).2
-def maxB_v5659 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5659 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5651 V, maxB_v5658_0 V, maxB_v5658_1 V])
-def maxB_v5660_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5660_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8441)).1
-def maxB_v5660_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5660_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8441)).2
-def maxB_v5661 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5661 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5653 V, maxB_v5660_0 V, maxB_v5660_1 V])
-def maxB_v5662_0 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5662_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8443)).1
-def maxB_v5662_1 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5662_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8443)).2
-def maxB_v5663 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5663 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5655 V, maxB_v5662_0 V, maxB_v5662_1 V])
-def maxB_v5664 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5664 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5657 V, maxB_v5659 V])
-def maxB_v5665 (V : Nat → Value) : Value :=
+@[expose] def maxB_v5665 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (maxE [maxB_v5664 V, maxB_v5661 V, maxB_v5663 V])
 
 /-- The facts at pc 5536. -/
-def maxB_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def maxB_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (7251, V 7251),
   (8317, V 8317),
   (8319, V 8319),
@@ -475,7 +476,7 @@ def maxB_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5568. -/
-def maxB_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def maxB_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (4405, maxB_v5561 V),
   (4408, maxB_v5563 V),
   (4411, maxB_v5565 V),
@@ -531,7 +532,7 @@ def maxB_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5600. -/
-def maxB_facts2 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def maxB_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (4453, maxB_v5593 V),
   (4456, maxB_v5595 V),
   (4459, maxB_v5597 V),
@@ -571,7 +572,7 @@ def maxB_facts2 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5632. -/
-def maxB_facts3 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def maxB_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (4501, maxB_v5625 V),
   (4504, maxB_v5627 V),
   (4507, maxB_v5629 V),
@@ -595,7 +596,7 @@ def maxB_facts3 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5664. -/
-def maxB_facts4 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def maxB_facts4 (V : Nat → Value) : List (Nat × Value) := [
   (4549, maxB_v5657 V),
   (4552, maxB_v5659 V),
   (4555, maxB_v5661 V),
@@ -603,11 +604,11 @@ def maxB_facts4 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5666. -/
-def maxB_facts5 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def maxB_facts5 (V : Nat → Value) : List (Nat × Value) := [
   (4560, maxB_v5665 V)
 ]
 
-def maxB_items0 : List XItem := [
+@[expose] def maxB_items0 : List XItem := [
   .base (.unpack 4367 4368 8317),
   .fn (maxOp 4369 [7251, 4367, 4368]) 4369 [7251, 4367, 4368] maxE,
   .base (.unpack 4370 4371 8319),
@@ -746,7 +747,7 @@ theorem maxB_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def maxB_items1 : List XItem := [
+@[expose] def maxB_items1 : List XItem := [
   .base (.unpack 4415 4416 8349),
   .fn (maxOp 4417 [4405, 4415, 4416]) 4417 [4405, 4415, 4416] maxE,
   .base (.unpack 4418 4419 8351),
@@ -885,7 +886,7 @@ theorem maxB_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def maxB_items2 : List XItem := [
+@[expose] def maxB_items2 : List XItem := [
   .base (.unpack 4463 4464 8381),
   .fn (maxOp 4465 [4453, 4463, 4464]) 4465 [4453, 4463, 4464] maxE,
   .base (.unpack 4466 4467 8383),
@@ -1024,7 +1025,7 @@ theorem maxB_piece2 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def maxB_items3 : List XItem := [
+@[expose] def maxB_items3 : List XItem := [
   .base (.unpack 4511 4512 8413),
   .fn (maxOp 4513 [4501, 4511, 4512]) 4513 [4501, 4511, 4512] maxE,
   .base (.unpack 4514 4515 8415),
@@ -1163,7 +1164,7 @@ theorem maxB_piece3 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def maxB_items4 : List XItem := [
+@[expose] def maxB_items4 : List XItem := [
   .fn (maxOp 4559 [4549, 4552]) 4559 [4549, 4552] maxE,
   .fn (maxOp 4560 [4559, 4555, 4558]) 4560 [4559, 4555, 4558] maxE
 ]
@@ -1183,7 +1184,7 @@ theorem maxB_piece4 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `maxB`: each piece's outcomes are no fault. -/
-def maxB_cond (V : Nat → Value) : Prop :=
+@[expose] def maxB_cond (V : Nat → Value) : Prop :=
   ((((xCond (lookupD (maxB_facts0 V)) maxB_items0) ∧ (xCond (lookupD (maxB_facts1 V)) maxB_items1))
         ∧ (xCond (lookupD (maxB_facts2 V)) maxB_items2)) ∧
       (xCond (lookupD (maxB_facts3 V)) maxB_items3)) ∧ (xCond (lookupD (maxB_facts4 V)) maxB_items4)

@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Common.Start0
 public import Kernels.TmlFa4Fwd.Proof.Lib.CollKind
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The startup's elections before a site -/
 
@@ -17,10 +17,10 @@ noncomputable section
 variable {L : Launch} {g : Nat}
 
 /-- The startup's elections of warp `w`. -/
-def startEl (w : Nat) : Nat := if w = 0 then 16 else 0
+@[expose] def startEl (w : Nat) : Nat := if w = 0 then 16 else 0
 
 /-- The startup's elections of warp `w` before a site. -/
-def startCnt (w : Nat) : Startup.Site → Nat
+@[expose] def startCnt (w : Nat) : Startup.Site → Nat
   | .sh _ => 0
   | .elect j => if w = 0 then j.val else 0
   | .init q => if w = 0 then [1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10,

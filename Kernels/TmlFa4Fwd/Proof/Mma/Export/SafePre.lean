@@ -3,7 +3,12 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Mma.Code
 public import Lemmas.Flow.TcTmpl
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
+import Kernels.TmlFa4Fwd.Proof.Cert.Code4
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Mma.Startup
 import Lemmas.Flow.LoadShared
 import Lemmas.Flow.Step.SiteShape

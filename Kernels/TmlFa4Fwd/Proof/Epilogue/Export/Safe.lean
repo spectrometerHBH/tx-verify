@@ -5,11 +5,14 @@ public import Kernels.TmlFa4Fwd.Proof.Epilogue.Ideal
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Reads
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Shape
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output warp's reads are no undefined behaviour under its reference values
 
@@ -34,7 +37,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat} {ent : Nat → Value} {ns nv : Nat}
 
 /-- The reads' shapes with Core's misalignment condition (`True` at the other sites). -/
-def EvA (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
+@[expose] def EvA (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .word _ | .q0 | .q1 => (∃ bs, e.kind = .rd (wordAcc (rdAddr p L g d).toNat) bs) ∨
       ((rdAddr p L g d).toNat % 4 ≠ 0 ∧ e.kind = .ub .misaligned)

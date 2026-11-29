@@ -6,15 +6,15 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.StepsPlainRs
 import Lemmas.Flow.Recip
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBarrBChain
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Proof PTX.Flow PTX.Assumption
 noncomputable section
 
-def carry (p : Params) (v : V) (keep : Bool) (candidate : ℝ) : ℝ :=
+@[expose] def carry (p : Params) (v : V) (keep : Bool) (candidate : ℝ) : ℝ :=
   bif v.mf then (bif keep then 1 else (2 : ℝ) ^ ((scl p : ℝ)*(v.mr + -candidate))) else 0
 
-def factor (p : Params) (v : V) : Rd → ℝ
+@[expose] def factor (p : Params) (v : V) : Rd → ℝ
   | .first => 1
   | .bias => carry p v (keepB p v) (foldBR p v)
   | .plain => carry p v (keepP p v) (foldPT v.mr v.score)

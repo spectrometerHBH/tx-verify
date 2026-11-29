@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Correction.RefSucc
 import Lemmas.Flow.Counter32
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The correction warps' events are bounded (G1)
 
@@ -34,14 +34,14 @@ abbrev F : Nat := 2 ^ 40
 abbrev P : Nat := 2 ^ 40 + 256
 
 /-- The rank of a scan's first site. -/
-def sbase : Epilogue.Scan → Nat
+@[expose] def sbase : Epilogue.Scan → Nat
   | .first => 4 | .loop => 12 | .second => P | .loop2 => P + 8
 
 /-- The rank of a rescale round's first site, above the round counter `t`. -/
 abbrev rbase (t : BitVec 64) : Nat := 64 + (r32 t).toNat * 64
 
 /-- **The rank of a site**, with round counter `t`. -/
-def pos (s : Site) (t : BitVec 64) : Nat :=
+@[expose] def pos (s : Site) (t : BitVec 64) : Nat :=
   match s with
   | .setmax => 0
   | .bar1 => 1
@@ -91,7 +91,7 @@ theorem pos_lt (s : Site) (t : BitVec 64) : pos s t < P + 22 := by
   | _ => simp only [pos, P, F, rbase]; omega
 
 /-- **The rank of a state**: its site's, then its sub-step. -/
-def rk (d : D) : Nat := 4 * pos d.site d.v.trip + d.k.val
+@[expose] def rk (d : D) : Nat := 4 * pos d.site d.v.trip + d.k.val
 
 theorem rk_lt (d : D) : rk d < 4 * (P + 22) := by
   have := pos_lt d.site d.v.trip
@@ -368,7 +368,7 @@ theorem succ_rank {d d' : D} {e : Event} (h : succ p L g d e = some (some d'))
 abbrev W : Nat := 4 * (P + 22)
 
 /-- **The measure of a state** past `ns` shuffles. -/
-def measure (d : D) (ns : Nat) : Nat := ns * W + rk d
+@[expose] def measure (d : D) (ns : Nat) : Nat := ns * W + rk d
 
 /-- **The measure never decreases along a transition, and increases at every counted event**;
 `ns'` is the count of shuffles after the event (the thread machine's ledger, `Code.bump`). -/

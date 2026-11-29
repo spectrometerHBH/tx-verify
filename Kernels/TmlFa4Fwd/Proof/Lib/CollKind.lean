@@ -8,7 +8,7 @@ public import Lemmas.Kernel.Progress.Warp
 import Lemmas.Kernel.FullVote
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The kinds of events that count as warp collectives -/
 
@@ -59,11 +59,11 @@ theorem CollKind.counts {pc : Nat} {k : Kind} {b : Bool} (h : CollKind k b) :
     rfl
 
 /-- An election or a warp barrier. -/
-def roundColl (e : Event) : Bool :=
+@[expose] def roundColl (e : Event) : Bool :=
   isElectEv e || match e.kind with | .warpBar _ _ => true | _ => false
 
 /-- An event of one of those kinds, or a warp barrier. -/
-def CollKindW (k : Kind) (b : Bool) : Prop :=
+@[expose] def CollKindW (k : Kind) (b : Bool) : Prop :=
   CollKind k b ∨ (∃ m i, k = .warpBar m i) ∧ b = true
 
 theorem CollKindW.counts {pc : Nat} {k : Kind} {b : Bool} (h : CollKindW k b) :

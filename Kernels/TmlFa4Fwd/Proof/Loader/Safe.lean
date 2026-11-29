@@ -3,13 +3,9 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Loader.Machine
 public import Lemmas.Flow.UbStop
-import Kernels.TmlFa4Fwd.Flow.Code.Part010
-import Kernels.TmlFa4Fwd.Flow.Code.Part011
-import Kernels.TmlFa4Fwd.Flow.Code.Part012
-import Kernels.TmlFa4Fwd.Flow.Code.Part017
-import Kernels.TmlFa4Fwd.Flow.Code.Part018
-import Kernels.TmlFa4Fwd.Flow.Code.Part021
-import Kernels.TmlFa4Fwd.Flow.Code.Part029
+import Kernels.TmlFa4Fwd.Proof.Cert.Code1
+import Kernels.TmlFa4Fwd.Proof.Cert.Code2
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
 import Lemmas.Flow.TmplOkSync
 
 public section

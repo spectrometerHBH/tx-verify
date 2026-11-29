@@ -17,7 +17,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.StepsPlainRs
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The stored values have four bytes
 

@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Fits
 import Kernels.TmlFa4Fwd.Proof.Mma.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Every state of the MMA warp stands in its schedule of collectives -/
 
@@ -23,7 +23,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- The collective a thread state of the MMA warp is at. -/
-def tagOf (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Option CollTag :=
+@[expose] def tagOf (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Option CollTag :=
   match σ with
   | (.inl s, _) => match s.site with | .sh j => some (.start j) | _ => none
   | (.inr ⟨.mma, .inr ⟨_, d⟩⟩, _) => if d.site.wcoll then some (.site d.site) else none

@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Export.Desc
 import Kernels.TmlFa4Fwd.Proof.Mma.Ref
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The shared descriptors of the MMA warp's operands, as records -/
 
@@ -139,7 +139,7 @@ theorem qx_val' (hp : Pre p L m) : (qx L).toNat = 65536 + (L.sharedBase + 35840)
   exact (ori16_val hlt).trans (by rw [h])
 
 /-- The offset of step `j` in 16-byte units: 2 per step in a box, 1024 to the second box. -/
-def qn (j : Fin 8) : Nat := 1024 * (j.val / 4) + 2 * (j.val % 4)
+@[expose] def qn (j : Fin 8) : Nat := 1024 * (j.val / 4) + 2 * (j.val % 4)
 
 theorem qoff_qn : ∀ j : Fin 8, qoff j = (qn j : Int) := by decide
 theorem qn_le : ∀ j : Fin 8, qn j ≤ 1030 := by decide

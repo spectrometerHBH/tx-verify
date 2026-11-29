@@ -2,7 +2,7 @@
 module
 
 public import Kernels.TmlFa4Fwd.Assumptions
-public import Kernels.TmlFa4Fwd.Flow.Sites.Part000
+public import Kernels.TmlFa4Fwd.Proof.Ref.Live0
 public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.Flow.NotWait
 import Lemmas.Flow.NotBulk

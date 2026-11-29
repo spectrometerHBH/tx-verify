@@ -2,10 +2,20 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1Kinds
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # Checks of the first round's generated exponent pieces
 
@@ -36,11 +46,11 @@ theorem band_split {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true :=
   simpa using h
 
 /-- Assign one value kind to the listed registers. -/
-def expo1KindsAt (kind : Kd) (regs : List Nat) : List (Nat × Kd) :=
+@[expose] def expo1KindsAt (kind : Kd) (regs : List Nat) : List (Nat × Kd) :=
   regs.map fun r => (r, kind)
 
 /-- Register kinds at the first exponent run's cuts, checked by `expo1_kok`. -/
-@[irreducible] def eL1 : List (Nat × Kd) :=
+@[expose, irreducible] def eL1 : List (Nat × Kd) :=
   expo1KindsAt (.s .fl) [1230] ++
   expo1KindsAt (.s .ni) (elemRegs.drop 20) ++
   expo1KindsAt (.s .ni) (List.range' 3687 18) ++
@@ -48,7 +58,7 @@ def expo1KindsAt (kind : Kd) (regs : List Nat) : List (Nat × Kd) :=
   expo1KindsAt (.pr .fl) [8024] ++
   expo1KindsAt (.pr .ni) [8045]
 
-@[irreducible] def eL2 : List (Nat × Kd) :=
+@[expose, irreducible] def eL2 : List (Nat × Kd) :=
   expo1KindsAt (.s .fl) [1230] ++
   expo1KindsAt (.s .ni) (elemRegs.drop 42) ++
   expo1KindsAt (.s .ni) (List.range' 3687 40) ++
@@ -56,14 +66,14 @@ def expo1KindsAt (kind : Kd) (regs : List Nat) : List (Nat × Kd) :=
   expo1KindsAt (.pr .fl) [8024] ++
   expo1KindsAt (.pr .ni) [8066]
 
-@[irreducible] def eL3 : List (Nat × Kd) :=
+@[expose, irreducible] def eL3 : List (Nat × Kd) :=
   expo1KindsAt (.s .fl) [1230] ++
   expo1KindsAt (.s .ni) (elemRegs.drop 62) ++
   expo1KindsAt (.s .ni) (List.range' 3687 62) ++
   expo1KindsAt (.pr .pw) [8026] ++
   expo1KindsAt (.pr .fl) [8024]
 
-@[irreducible] def eL4 : List (Nat × Kd) :=
+@[expose, irreducible] def eL4 : List (Nat × Kd) :=
   expo1KindsAt (.s .fl) [1230] ++
   expo1KindsAt (.s .ni) (elemRegs.drop 84) ++
   expo1KindsAt (.s .ni) (List.range' 3687 82) ++
@@ -71,7 +81,7 @@ def expo1KindsAt (kind : Kd) (regs : List Nat) : List (Nat × Kd) :=
   expo1KindsAt (.pr .fl) [8024] ++
   expo1KindsAt (.pr .ni) [8109]
 
-@[irreducible] def eL5 : List (Nat × Kd) :=
+@[expose, irreducible] def eL5 : List (Nat × Kd) :=
   expo1KindsAt (.s .fl) [1230] ++
   expo1KindsAt (.s .ni) (elemRegs.drop 106) ++
   expo1KindsAt (.s .ni) (List.range' 3687 104) ++
@@ -79,56 +89,56 @@ def expo1KindsAt (kind : Kd) (regs : List Nat) : List (Nat × Kd) :=
   expo1KindsAt (.pr .fl) [8024] ++
   expo1KindsAt (.pr .ni) [8130]
 
-@[irreducible] def eL6 : List (Nat × Kd) :=
+@[expose, irreducible] def eL6 : List (Nat × Kd) :=
   expo1KindsAt (.s .fl) [1230] ++
   expo1KindsAt (.s .ni) [3618, 3619] ++
   expo1KindsAt (.s .ni) (List.range' 3687 126) ++
   expo1KindsAt (.pr .pw) [8026] ++
   expo1KindsAt (.pr .fl) [8024]
 
-@[irreducible] def eL7 : List (Nat × Kd) :=
+@[expose, irreducible] def eL7 : List (Nat × Kd) :=
   expo1KindsAt (.s .nn) (List.range' 1231 29) ++
   expo1KindsAt (.s .fl) [1230] ++
   expo1KindsAt (.s .ni) (List.range' 3716 99)
 
-@[irreducible] def eL8 : List (Nat × Kd) :=
+@[expose, irreducible] def eL8 : List (Nat × Kd) :=
   expo1KindsAt (.s .nn) (List.range' 1231 37) ++
   expo1KindsAt (.s .fl) [1230] ++
   expo1KindsAt (.s .ni) (List.range' 3724 91) ++
   expo1KindsAt (.pr .w4) (List.range' 8154 8)
 
-@[irreducible] def eL9 : List (Nat × Kd) :=
+@[expose, irreducible] def eL9 : List (Nat × Kd) :=
   expo1KindsAt (.s .nn) (List.range' 1231 64) ++
   expo1KindsAt (.s .fl) [1230] ++
   expo1KindsAt (.s .ni) (List.range' 3751 64) ++
   expo1KindsAt (.s .w4) [3833, 3834] ++
   expo1KindsAt (.pr .w4) (List.range' 8154 9)
 
-@[irreducible] def eL10 : List (Nat × Kd) :=
+@[expose, irreducible] def eL10 : List (Nat × Kd) :=
   expo1KindsAt (.s .nn) (List.range' 1231 77) ++
   expo1KindsAt (.s .fl) [1230] ++
   expo1KindsAt (.s .ni) (List.range' 3764 51) ++
   expo1KindsAt (.pr .w4) (List.range' 8154 16)
 
-@[irreducible] def eL11 : List (Nat × Kd) :=
+@[expose, irreducible] def eL11 : List (Nat × Kd) :=
   expo1KindsAt (.s .nn) (List.range' 1231 96) ++
   expo1KindsAt (.s .fl) [1230] ++
   expo1KindsAt (.s .ni) (List.range' 3783 32) ++
   expo1KindsAt (.s .w4) [3855] ++
   expo1KindsAt (.pr .w4) (List.range' 8154 20)
 
-@[irreducible] def eL12 : List (Nat × Kd) :=
+@[expose, irreducible] def eL12 : List (Nat × Kd) :=
   expo1KindsAt (.s .nn) (List.range' 1231 117) ++
   expo1KindsAt (.s .fl) [1230] ++
   expo1KindsAt (.s .ni) (List.range' 3804 11) ++
   expo1KindsAt (.pr .w4) (List.range' 8154 24)
 
-@[irreducible] def eL13 : List (Nat × Kd) :=
+@[expose, irreducible] def eL13 : List (Nat × Kd) :=
   expo1KindsAt (.s .nn) (List.range' 1231 128) ++
   expo1KindsAt (.s .fl) [1230] ++
   expo1KindsAt (.pr .w4) (List.range' 8154 31)
 
-@[irreducible] def eL14 : List (Nat × Kd) :=
+@[expose, irreducible] def eL14 : List (Nat × Kd) :=
   expo1KindsAt (.s .nn) (List.range' 1231 128) ++
   expo1KindsAt (.s .fl) [1230] ++
   expo1KindsAt (.s .w4) (List.range' 3879 16) ++

@@ -4,23 +4,18 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemCol
-import Kernels.TmlFa4Fwd.Flow.Code.Part053
-import Kernels.TmlFa4Fwd.Flow.Code.Part054
-import Kernels.TmlFa4Fwd.Flow.Code.Part075
-import Kernels.TmlFa4Fwd.Flow.Code.Part079
-import Kernels.TmlFa4Fwd.Flow.Code.Part080
-import Kernels.TmlFa4Fwd.Flow.Code.Part101
-import Kernels.TmlFa4Fwd.Flow.Code.Part102
-import Kernels.TmlFa4Fwd.Flow.Code.Part104
-import Kernels.TmlFa4Fwd.Flow.Code.Part105
-import Kernels.TmlFa4Fwd.Flow.Code.Part115
-import Kernels.TmlFa4Fwd.Flow.Code.Part116
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
 import Lemmas.Flow.ElemAccess
 import Tactics.KernelRfl
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The addresses of the softmax warps' Tensor Memory accesses -/
 
@@ -32,7 +27,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The address of the columns `n` of the lane's stage. -/
-noncomputable def colAddr (L : Launch) (g n : Nat) : Nat :=
+@[expose] noncomputable def colAddr (L : Launch) (g n : Nat) : Nat :=
   if n = 0 then (tmS L g).toNat else (Mma.ori (tmS L g) (n : Nat)).toNat
 
 set_option hygiene false in

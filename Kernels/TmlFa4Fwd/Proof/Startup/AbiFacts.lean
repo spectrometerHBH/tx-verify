@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.Flow.Regs
 
-@[expose] public section
+public section
 
 /-! # The registers at the first shuffle
 
@@ -17,7 +17,7 @@ open PTX PTX.Proof
 noncomputable section
 
 /-- Parameter words and address registers live at the first shuffle. -/
-def abiFacts (p : Params) (l : Launch) : List (Nat × Value) :=
+@[expose] def abiFacts (p : Params) (l : Launch) : List (Nat × Value) :=
   [(1, b64 l.localBase),
    (7492, b64 p.kLayout.base), (7493, b64 p.kLayout.rowStride),
    (7494, b64 p.kLayout.headStride), (7495, b64 p.kLayout.pageStride),

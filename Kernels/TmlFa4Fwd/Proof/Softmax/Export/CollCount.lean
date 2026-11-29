@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Places
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The warp collectives of the softmax warps
 
@@ -31,7 +31,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The softmax warps' sites whose event is a warp collective. -/
-def Softmax.Site.wcoll : Softmax.Site → Bool
+@[expose] def Softmax.Site.wcoll : Softmax.Site → Bool
   | .down _ | .up _ _ | .total _ | .vote _ | .pre _ | .tiles _ | .pws _ | .pel _ => true
   | _ => false
 
@@ -93,7 +93,7 @@ theorem soft_ev_kind {d : Softmax.D} {e : Event} (hev : Softmax.EvS p L g d e) :
   case exit => rw [hev]; exact .inl .exit
 
 /-- The round's collective sites. -/
-def Softmax.Site.rcoll : Softmax.Site → Bool
+@[expose] def Softmax.Site.rcoll : Softmax.Site → Bool
   | .pws _ | .pel _ => true
   | _ => false
 
@@ -112,7 +112,7 @@ theorem soft_roundColl {d : Softmax.D} {e : Event} (hev : Softmax.EvS p L g d e)
     | exact absurd rfl (hub _)
 
 /-- The round's collectives a site has to come after its P-full arrival. -/
-def Softmax.Site.rem : Softmax.Site → Nat
+@[expose] def Softmax.Site.rem : Softmax.Site → Nat
   | .pst _ q => if q.val = 3 then 2 else 0
   | .pwst _ c => if c.val = 1 then 2 else 0
   | .pws _ => 2
@@ -144,7 +144,7 @@ private theorem remOk_eq {s s' : Softmax.Site} (h : remOk s s' = true)
        first | rfl | simp [Softmax.Site.rcoll])
 
 /-- **The relation at a thread state** of warp `w`. -/
-def CollInv (p : Params) (L : Launch) (w g : Nat) : (thread p L g).D → Nat → Prop
+@[expose] def CollInv (p : Params) (L : Launch) (w g : Nat) : (thread p L g).D → Nat → Prop
   | (.inl s, _), n => n = startCnt w s.site
   | (.inr ⟨.softmax, d⟩, nn), n => n + d.site.rem = startEl w + 2 * nn (.soft (.arrive 96))
   | _, _ => True
@@ -312,7 +312,7 @@ private theorem start_coll_kind {s : Startup.D} {n : Cls → Nat} {e : Event}
     split at hS <;> simp [StartAt0, StartAt] at hS
 
 /-- Whether a thread state of a softmax warp is at a collective site. -/
-def softAt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Bool :=
+@[expose] def softAt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Bool :=
   match σ with
   | (.inl s, _) => match s.site with | .sh _ | .elect _ => true | _ => false
   | (.inr ⟨.softmax, d⟩, _) => d.site.wcoll

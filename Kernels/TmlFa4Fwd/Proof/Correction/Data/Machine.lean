@@ -6,7 +6,7 @@ public import Lemmas.Flow.FloatOutcome
 public import Lemmas.Flow.Step.RuleStep
 public import Lemmas.Flow.Recip
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Correction
 open PTX PTX.Proof PTX.Flow
@@ -20,13 +20,13 @@ noncomputable section
 /-! ### Transitions -/
 
 /-- Follow a 32-bit word. -/
-def word32 (v : Value) (f : BitVec 64 → D) : Option (Option D) :=
+@[expose] def word32 (v : Value) (f : BitVec 64 → D) : Option (Option D) :=
   match v with
   | .bits 32 x => some (some (f x))
   | _ => some none
 
 /-- Follow a real `f32` payload. -/
-def real32 (v : Value) (f : ℝ → D) : Option (Option D) :=
+@[expose] def real32 (v : Value) (f : ℝ → D) : Option (Option D) :=
   match v with
   | .float .f32 x => some (some (f x))
   | _ => some none
@@ -52,7 +52,7 @@ theorem pairRead_one : pairRead (.bits 64 (BitVec.ofNat 64 4575657222473777152))
   rfl
 
 /-- The successor of the factor's load: a number, or the pattern of one. -/
-def scale32 (v : Value) (f : Sc → D) : Option (Option D) :=
+@[expose] def scale32 (v : Value) (f : Sc → D) : Option (Option D) :=
   match v with
   | .float .f32 x => some (some (f (.num x)))
   | .bits 32 x => if x = BitVec.ofNat 64 1065353216 then some (some (f .one)) else some none
@@ -80,7 +80,7 @@ theorem scale32_ne_none (v : Value) (f : Sc → D) : scale32 v f ≠ none := by
 
 open Classical in
 /-- The successor of the row-maximum load: the pattern of an extended real below `+∞`. -/
-def max32 (v : Value) (f : Mx → D) : Option (Option D) :=
+@[expose] def max32 (v : Value) (f : Mx → D) : Option (Option D) :=
   if h : ∃ x : Mx, v = Assumption.erealValue .f32 x.1 then some (some (f h.choose)) else some none
 
 theorem max32_ereal (f : Mx → D) (x : Mx) :
@@ -114,11 +114,12 @@ abbrev scAt (d : D) (s : Site) (f : Epilogue.D → Epilogue.D) : D :=
 
 /-- The end of the scan of pass `late`, with the last group's capped first request `gx` and the
 tiles `cur` through it: past the batch, no tile (the final poll); else the ballot. -/
-def scanExit (p : Params) (late : Bool) (d : D) (gx cur : BitVec 64) : D :=
+@[expose] def scanExit (p : Params) (late : Bool) (d : D) (gx cur : BitVec 64) : D :=
   D.ite (scmp .ge .s gx (batchOf p late)) (D.mk' (.wend late) d.v)
     (scAt d (.vote late) fun c => { c with gx := gx, cur := cur })
 
 /-- The loop head of pass `late` with group start `grp` and tiles `acc` before it. -/
+@[expose]
 def loopHead (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) (grp acc : BitVec 64) :
     D :=
   D.ite (scmp .ge .s (addi grp 31) (batchOf p late))
@@ -128,6 +129,7 @@ def loopHead (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) (grp acc 
       (scAt d (.word (loopOf late)) fun c => { c with grp := grp, acc := acc }))
 
 /-- After lane 31's prefix sum `x` of a round of scan `k`. -/
+@[expose]
 def afterTotal (p : Params) (L : Launch) (g : Nat) (k : Scan) (d : D) (x : BitVec 64) : D :=
   let d := scAt d d.site fun c => { c with tot := x }
   match k with
@@ -144,7 +146,7 @@ def afterTotal (p : Params) (L : Launch) (g : Nat) (k : Scan) (d : D) (x : BitVe
 
 /-- After the chosen request's tile count `x`: the coordinates, then the request's reads if
 the request exists. A division without a rule faults the thread. -/
-def afterTiles (p : Params) (L : Launch) (g : Nat) (d : D) (x : BitVec 64) : Option D :=
+@[expose] def afterTiles (p : Params) (L : Launch) (g : Nat) (d : D) (x : BitVec 64) : Option D :=
   let d := scAt d d.site fun c => { c with nt := x }
   let co := coords p L g d.v.sc
   if divOk co.n1 co.d1 then
@@ -155,30 +157,30 @@ def afterTiles (p : Params) (L : Launch) (g : Nat) (d : D) (x : BitVec 64) : Opt
   else none
 
 /-- The start of a scheduler pass: lanes past the batch skip their read. -/
-def passStart (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) : D :=
+@[expose] def passStart (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) : D :=
   let k : Scan := if late then .second else .first
   D.ite (scmp .gt .s (laneW L g) (if late then paramW p.batch else BitVec.ofNat 64 p.batch))
     (scAt d (.down k) fun c => { c with w := i32 0 }) (D.mk' (.word k) d.v)
 
 /-- The rescale rounds on entry: none when the tile has fewer than two blocks. -/
-def enterRounds (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
+@[expose] def enterRounds (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
   D.ite (scmpi .lt .s (blocks p L g d.v) 2) (D.mk' .farr0 d.v)
     (D.mk' (.rbar 0) { d.v with trip := neg32 (blocks p L g d.v) })
 
 /-- The end of a rescale round: another round or the final stage. -/
-def roundEnd (d : D) : D :=
+@[expose] def roundEnd (d : D) : D :=
   let v := { d.v with trip := addi d.v.trip 1 }
   D.ite (scmpi .ne .b (addi d.v.trip 1) (-1)) (D.mk' (.rbar 0) v) (D.mk' .farr0 v)
 
 /-- The site after the ballot of rescale stage `st`: the stage's first chunk, or its arrivals
 when no row of the warp needs rescaling. -/
-def afterVote (st : Fin 2) (d : D) (b : BitVec 64) : D :=
+@[expose] def afterVote (st : Fin 2) (d : D) (b : BitVec 64) : D :=
   let v := setB d.v b st
   D.ite (scmpi .eq .b b 0) (D.mk' (.rarr st 0) v) (D.mk' (.rld st 0) v)
 
 /-- After the last arrival of the final stage: the LSE stores of the rows the request has
 (`%p739`, `%p741`), then the second pass. -/
-def afterFinal (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
+@[expose] def afterFinal (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
   let lim := sub32 (sub32 d.v.sc.c1 d.v.sc.c0) (shl (rowOff p L g d.v.sc) 8)
   D.ite (scmp .ge .s (rowW L g) lim)
     (D.ite (scmp .ge .s (rowW L g) (addi lim (-128))) (passStart p L g true d)
@@ -186,14 +188,14 @@ def afterFinal (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
     (D.mk' (.lse 0) d.v)
 
 /-- After LSE store `h`. -/
-def afterLse (p : Params) (L : Launch) (g : Nat) (d : D) : Fin 2 → D
+@[expose] def afterLse (p : Params) (L : Launch) (g : Nat) (d : D) : Fin 2 → D
   | 0 =>
     let lim := sub32 (sub32 d.v.sc.c1 d.v.sc.c0) (shl (rowOff p L g d.v.sc) 8)
     D.ite (scmp .ge .s (rowW L g) (addi lim (-128))) (passStart p L g true d) (D.mk' (.lse 1) d.v)
   | 1 => passStart p L g true d
 
 /-- The successor after event `e` (at sub-step 0 unless stated). -/
-def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
+@[expose] def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   let go (s : Site) : Option (Option D) := some (some (D.mk' s d.v))
   match d.site with
   | .setmax => go .bar1
@@ -345,13 +347,13 @@ def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Optio
 
 /-- The midway sub-steps a state may have: the elements of a vector store and the implicit wait
 of a rescale load. -/
-def Site.midOk : Site → Fin 4 → Prop
+@[expose] def Site.midOk : Site → Fin 4 → Prop
   | .fst _ _ _, _ => True
   | .rldw _ _, k => k = 1
   | _, _ => False
 
 /-- The correction warps as a code machine. -/
-@[reducible] def Data.code (p : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def Data.code (p : Params) (L : Launch) (g : Nat) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := D.mk' .setmax {}

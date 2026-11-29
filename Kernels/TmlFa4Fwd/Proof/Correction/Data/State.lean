@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Base
 public import Kernels.TmlFa4Fwd.Proof.Lib.SchedWords
 
-@[expose] public section
+public section
 
 /-! # The correction warps as a site machine
 
@@ -50,80 +50,33 @@ abbrev fv (x : ℝ) : Value := .float .f32 x
 abbrev fp (x y : ℝ) : Value := .pair (fv x) (fv y)
 
 /-- The real number of an `f32` payload. -/
-def fl32 (v : Value) : Option ℝ :=
+@[expose] def fl32 (v : Value) : Option ℝ :=
   match v with
   | .float .f32 x => some x
   | _ => none
 
 /-- The real numbers of `n` loaded elements, when each is an `f32` payload. -/
-def flN (n : Nat) (vals : List Value) : Option (Nat → ℝ) :=
+@[expose] def flN (n : Nat) (vals : List Value) : Option (Nat → ℝ) :=
   if (List.range n).all fun i => (fl32 (vals.getD i (.pred false))).isSome then
     some fun i => (fl32 (vals.getD i (.pred false))).getD 0
   else none
 
 /-! ### Sites -/
 
-inductive Site where
-  | setmax | bar1
-  /-- The two statistics-slot arrivals of the start. -/
-  | arr (k : Fin 2)
-  | word (k : Scan)
-  | down (k : Scan)
-  | up (k : Scan) (j : Fin 5)
-  | total (k : Scan)
-  | vote (late : Bool)
-  | pre (late : Bool)
-  | tiles (late : Bool)
-  | q0 | q1 | uk
-  /-- The two named barriers with the softmax warp before the rescale rounds, and the arrival
-  between them. -/
-  | nb (k : Fin 2)
-  | free
-  /-- A rescale round's stage `st`: the named barrier, the scale, the ballot. -/
-  | rbar (st : Fin 2)
-  | rscale (st : Fin 2)
-  | rvote (st : Fin 2)
-  /-- Chunk `c` of a stage: its load (sub-step 0), its implicit wait (sub-step 1), its store. -/
-  | rld (st : Fin 2) (c : Fin 8)
-  | rldw (st : Fin 2) (c : Fin 8)
-  | rst (st : Fin 2) (c : Fin 8)
-  /-- The stage's store wait and its two arrivals. -/
-  | rwait (st : Fin 2)
-  | rarr (st : Fin 2) (k : Fin 2)
-  /-- The final stage: the first arrival, then per stage the named barrier, the row sum and
-  maximum, the arrival, the two polls. -/
-  | farr0
-  | fbar (st : Fin 2)
-  | fsum (st : Fin 2)
-  | fmax (st : Fin 2)
-  | farr (st : Fin 2)
-  | fw (st : Fin 2) (k : Fin 2)
-  /-- Chunk `j` of the final stage: its load, its wait, its two four-word stores. -/
-  | fld (st : Fin 2) (j : Fin 16)
-  | fwl (st : Fin 2) (j : Fin 16)
-  | fst (st : Fin 2) (j : Fin 16) (h : Fin 2)
-  | fence (st : Fin 2)
-  | fdone (st : Fin 2) (k : Fin 2)
-  /-- The two LSE stores. -/
-  | lse (h : Fin 2)
-  /-- The end, after the first pass (no tile, `late = false`) or the second. -/
-  | wend (late : Bool) | barEnd (late : Bool) | exit (late : Bool)
-  deriving DecidableEq
-
 /-- The program counter of rescale load `c` of stage `st`, and of its store. -/
-def rldPc (st : Fin 2) (c : Fin 8) : Nat :=
+@[expose] def rldPc (st : Fin 2) (c : Fin 8) : Nat :=
   8012 + 219 * st.val + if c.val = 0 then 0 else 27 + 26 * (c.val - 1)
-def rstPc (st : Fin 2) (c : Fin 8) : Nat := rldPc st c + if c.val = 0 then 26 else 25
+@[expose] def rstPc (st : Fin 2) (c : Fin 8) : Nat := rldPc st c + if c.val = 0 then 26 else 25
 
 /-- The program counter of final load `j` of stage `st`. -/
-def fldPc (st : Fin 2) (j : Fin 16) : Nat :=
+@[expose] def fldPc (st : Fin 2) (j : Fin 16) : Nat :=
   296 * st.val + [8480, 8499, 8518, 8537, 8555, 8572, 8589, 8606, 8623, 8640, 8657, 8674, 8691,
     8708, 8725, 8742].getD j.val 0
 
 /-- The distance from final store 0 of a chunk to its store 1. -/
-def fstGap (j : Fin 16) : Nat := if j.val < 4 then 4 else 3
+@[expose] def fstGap (j : Fin 16) : Nat := if j.val < 4 then 4 else 3
 
-def Site.pc : Site → Nat
+@[expose] def Site.pc : Site → Nat
   | .setmax => 7746
   | .bar1 => 7747
   | .arr k => 7752 + 2 * k.val
@@ -241,19 +194,22 @@ abbrev D.mk' (s : Site) (v : V) : D := ⟨s, v, 0⟩
 abbrev D.ite (c : Bool) (a b : D) : D := if c = true then a else b
 
 /-- The scale of rescale stage `st`, and its ballot. -/
-def sOf (v : V) : Fin 2 → Sc | 0 => v.s0 | 1 => v.s1
-def bOf (v : V) : Fin 2 → BitVec 64 | 0 => v.b0 | 1 => v.b1
+@[expose] def sOf (v : V) : Fin 2 → Sc | 0 => v.s0 | 1 => v.s1
+@[expose] def bOf (v : V) : Fin 2 → BitVec 64 | 0 => v.b0 | 1 => v.b1
 
 /-- The row sum of final stage `st`. -/
-def rsOf (v : V) : Fin 2 → ℝ | 0 => v.rs0 | 1 => v.rs1
+@[expose] def rsOf (v : V) : Fin 2 → ℝ | 0 => v.rs0 | 1 => v.rs1
 
 /-- The row maximum of final stage `st`. -/
-def rmOf (v : V) : Fin 2 → Mx | 0 => v.rm0 | 1 => v.rm1
+@[expose] def rmOf (v : V) : Fin 2 → Mx | 0 => v.rm0 | 1 => v.rm1
 
 /-- Record stage `st`'s scale, ballot, row sum, row maximum. -/
-def setS (v : V) (x : Sc) : Fin 2 → V | 0 => { v with s0 := x } | 1 => { v with s1 := x }
+@[expose] def setS (v : V) (x : Sc) : Fin 2 → V | 0 => { v with s0 := x } | 1 => { v with s1 := x }
+@[expose]
 def setB (v : V) (x : BitVec 64) : Fin 2 → V | 0 => { v with b0 := x } | 1 => { v with b1 := x }
+@[expose]
 def setRs (v : V) (x : ℝ) : Fin 2 → V | 0 => { v with rs0 := x } | 1 => { v with rs1 := x }
+@[expose]
 def setRm (v : V) (x : Mx) : Fin 2 → V | 0 => { v with rm0 := x } | 1 => { v with rm1 := x }
 
 /-! ### Register values -/

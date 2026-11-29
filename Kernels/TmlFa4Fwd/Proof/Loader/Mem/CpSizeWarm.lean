@@ -2,11 +2,8 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpSize
-import Kernels.TmlFa4Fwd.Flow.Code.Part015
-import Kernels.TmlFa4Fwd.Flow.Code.Part016
-import Kernels.TmlFa4Fwd.Flow.Code.Part017
-import Kernels.TmlFa4Fwd.Flow.Code.Part019
-import Kernels.TmlFa4Fwd.Flow.Code.Part020
+import Kernels.TmlFa4Fwd.Proof.Cert.Code1
+import Kernels.TmlFa4Fwd.Proof.Cert.Code2
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpOk
 
 public section

@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Use
 import Lemmas.Protocol.ObjectSource
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The bias barriers
 
@@ -40,6 +40,7 @@ theorem biasFree_init (st : Fin 2) : initOff ⟨32 + st.val, by omega⟩ = 336 +
   fin_cases st <;> exact ⟨rfl, rfl⟩
 
 /-- Lane 0 of softmax warp `a + 4 st` of CTA `c`. -/
+@[expose]
 def biasLane (L : Launch) (c st : Nat) (a : Fin 4) : Nat := c * L.block + 32 * (4 * st + a.val)
 
 theorem biasLane_inj (L : Launch) (c st : Nat) : Function.Injective (biasLane L c st) := by

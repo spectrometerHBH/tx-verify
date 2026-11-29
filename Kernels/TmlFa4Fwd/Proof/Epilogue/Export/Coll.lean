@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Epilogue.Select
 public import Kernels.TmlFa4Fwd.Proof.Progress.OutputColl
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output warp's collectives, by their number
 
@@ -23,7 +23,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {g h ns nv ns' nv' : Nat}
 
 /-- Where a collective site stands in pass `l`: `q` collectives after the pass's start. -/
-def Pos (p : Params) (c : Nat) (l : Bool) (q : Nat) (s : Site) : Prop :=
+@[expose] def Pos (p : Params) (c : Nat) (l : Bool) (q : Nat) (s : Site) : Prop :=
   (∃ r o, Reached p c l r ∧ o ≤ 6 ∧ q = 7 * r + o ∧ s = scanSite (scanOf l r) o) ∨
     (∃ R, End p c l R ∧ q = 7 * (R + 1) ∧ s = .vote l ∧
       scmp .ge .s (gxv p c l R) (batchOf p l) = false) ∨

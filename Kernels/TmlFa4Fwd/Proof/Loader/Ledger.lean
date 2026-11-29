@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Machine
 public import Lemmas.Flow.Counted
 import Lemmas.Kernel.Counted
 
-@[expose] public section
+public section
 
 /-! # The loader warps' ledger
 
@@ -43,7 +43,7 @@ inductive Cnt where
   | lst (o : Nat)
 
 /-- The classes of an event of lane `g`. -/
-def cls (L : Launch) (g : Nat) : Cnt → Event → Bool
+@[expose] def cls (L : Launch) (g : Nat) : Cnt → Event → Bool
   | .acquire l, e => match e.kind with | .wait m _ true _ _ => decide (m = l) | _ => false
   | .arrive l, e => match e.kind with | .arrive m _ _ _ _ => decide (m = l) | _ => false
   | .asyncArrive l, e => match e.kind with | .asyncArrive m _ => decide (m = l) | _ => false

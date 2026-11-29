@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Sched
 
-@[expose] public section
+public section
 
 /-! # Words of the code that the roles running the scheduler share
 
@@ -26,7 +26,7 @@ abbrev xori (x : BitVec 64) (n : Int) : BitVec 64 := r32 x ^^^ i32 n
 abbrev neg32 (x : BitVec 64) : BitVec 64 := truncBits 32 (0 - r32 x)
 
 /-- The blocks of 128 rows that `x` rows need (rounded up), as the code computes them. -/
-def ceil128 (x : BitVec 64) : BitVec 64 :=
+@[expose] def ceil128 (x : BitVec 64) : BitVec 64 :=
   let s := add32 x (shru (shrs x 31) 25)
   add32 (shrs s 7) (sel (scmpi .gt .s x (-1) && scmp .ne .b x (andi s (-128))) (i32 1) (i32 0))
 
@@ -49,7 +49,7 @@ structure Coords where
   n2 : BitVec 64
   d2 : BitVec 64
 
-def coords (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : Coords :=
+@[expose] def coords (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : Coords :=
   let heads := headsW p
   let k := paramW 800
   let r126 := sub32 c.cur (mul32 c.tot heads)
@@ -70,18 +70,18 @@ def coords (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : Coords :=
   ⟨addi (shl (add32 (sub32 c.nt r1468) r1471) 8) 256, r1445, r1456, r1463, r1467⟩
 
 /-- The launch's used-K length of request `i`. -/
-def ukv (p : Params) (i : BitVec 64) : BitVec 64 :=
+@[expose] def ukv (p : Params) (i : BitVec 64) : BitVec 64 :=
   BitVec.ofNat 64 (p.kLength (Epilogue.r32 i).toNat)
 
 /-- The output warp's sites that an MMA scheduler step reaches. -/
-def backE : Epilogue.Site → Bool
+@[expose] def backE : Epilogue.Site → Bool
   | .word _ | .down _ | .up _ _ | .total _ | .vote _ | .pre _ | .tiles _ | .q0 | .q1 | .exit _ =>
     true
   | .ready st => st = 0
   | _ => false
 
 /-- The second pass's output-warp sites. -/
-def lateE : Epilogue.Site → Bool
+@[expose] def lateE : Epilogue.Site → Bool
   | .word k | .down k | .up k _ | .total k => k.late
   | .vote l | .pre l | .tiles l | .exit l => l
   | _ => false

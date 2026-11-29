@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Shape
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output warp's events are no Tensor Memory loads or stores -/
 
@@ -20,7 +20,7 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {g : Nat}
 
 /-- A Tensor Memory load or store kind. -/
-def IsLdSt : Kind → Prop
+@[expose] def IsLdSt : Kind → Prop
   | .tc (.ld ..) => True
   | .tc (.st ..) => True
   | _ => False

@@ -2,14 +2,24 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Common.LdWait
-public import Kernels.TmlFa4Fwd.Gen.StepSoftmax
+public import Kernels.TmlFa4Fwd.Proof.Ref.StepSoftmax
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Base
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Lemmas.Flow.Step.TcSteps
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The score loads: the shared reading lemma
 
@@ -36,7 +46,7 @@ variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The facts after a score load into the registers `base` to `base + 31`: each destination
 holds its loaded real, the other registers their values at the load. -/
-def valueAfterLd (p : Params) (L : Launch) (g : Nat) (base : Nat) (xs : Nat → ℝ) (d : D)
+@[expose] def valueAfterLd (p : Params) (L : Launch) (g : Nat) (base : Nat) (xs : Nat → ℝ) (d : D)
     (r : Nat) : Value :=
   (((List.range 32).map fun i => (base + i, Value.float .f32 (xs i))).lookup r).getD
     (valueOfD p L g d r)

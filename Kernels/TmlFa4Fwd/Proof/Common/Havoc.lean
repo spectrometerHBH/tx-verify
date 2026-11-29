@@ -5,13 +5,13 @@ public import Kernels.TmlFa4Fwd.Assumptions
 public import Lemmas.Flow.HavocSegment
 import Kernels.TmlFa4Fwd.Proof.Softmax.GenRules
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.KernelHavoc
 open PTX.Assumption PTX.Flow PTX.Proof
 
 /-- Only software-exponent instances override a stretch of the frozen kernel. -/
-noncomputable def hooks (pc : Nat) : Option Havoc.Hook :=
+@[expose] noncomputable def hooks (pc : Nat) : Option Havoc.Hook :=
   if Assumptions.swExp2Sites.contains pc then
     (cuteExp2.matchAt kernel pc).map Havoc.ofMatch
   else none

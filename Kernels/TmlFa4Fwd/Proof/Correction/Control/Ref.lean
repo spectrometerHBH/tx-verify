@@ -7,17 +7,17 @@ import Kernels.TmlFa4Fwd.Proof.Correction.RefStep
 import Kernels.TmlFa4Fwd.Proof.Correction.RefNext
 import Lemmas.Flow.MemTmpl
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Correction.Control
 open PTX.Flow
 
 /-- The protocol reference invariant uses the ledger, round count and scheduler inputs. -/
-def Ref (p : Params) (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
+@[expose] def Ref (p : Params) (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
   RefCounts p L g (dn.1.scheduler, dn.2)
 
 /-- Reads and shuffles of scheduler control words have reference sources. -/
-def Expect (d : D) (e : Event) : Prop :=
+@[expose] def Expect (d : D) (e : Event) : Prop :=
   match d.site with
   | .word _ | .q0 | .q1 | .uk | .down _ | .up _ _ | .total _ | .pre _ | .tiles _ =>
     ExpectD d.scheduler e
@@ -30,7 +30,7 @@ theorem Ref.of_data {p L g d n} (h : Correction.Ref p L g (d, n)) : Ref p L g (e
 
 /-- The rescale ballot carries the condition and result, even when the value machine's scale
 word is unavailable. The other shapes already depend only on scheduler control words. -/
-def Ev (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
+@[expose] def Ev (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .rvote _ => ∃ pred b, e.kind = .vote (2 ^ 32 - 1) pred b
   | _ => Correction.Ev p L g d.scheduler e
@@ -53,7 +53,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {g : Nat} {d d' : D} {e : Event} {n : Cnt → Nat}
 
 /-- Sites at which changing a payload preserves the protocol step. -/
-def payloadSite (s : Site) : Prop :=
+@[expose] def payloadSite (s : Site) : Prop :=
   (∃ st, s = .rscale st ∨ s = .fsum st ∨ s = .fmax st ∨ s = .rvote st) ∨
     (∃ st c, s = .rld st c) ∨ ∃ st j, s = .fld st j
 
@@ -63,7 +63,7 @@ local macro "event_effect " h:term : tactic =>
 
 /-- A data-machine step representing a defined control step. Its input may differ only at
 a data instruction, preserving event counts and the scheduler collectives. -/
-def Represents (p : Params) (L : Launch) (g : Nat) (d d' : D) (e : Event) : Prop :=
+@[expose] def Represents (p : Params) (L : Launch) (g : Nat) (d d' : D) (e : Event) : Prop :=
   ∃ (a : Correction.D) (ev : Event), Correction.Ev p L g d.scheduler ev ∧
     (∀ f, ev.kind ≠ .ub f) ∧ Correction.succ p L g d.scheduler ev = some (some a) ∧
     a.site = d'.site ∧ (erase a).v = d'.v ∧ a.k = d'.k ∧

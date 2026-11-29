@@ -14,7 +14,7 @@ import Lemmas.Flow.Counter32
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The correction warps' reference values
 
@@ -47,35 +47,35 @@ set_option linter.unusedSimpArgs false
 /-! ### Definitions -/
 
 /-- The second pass's sites and the end after it. -/
-def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Correction.Site.late : Site → Bool
+@[expose] def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Correction.Site.late : Site → Bool
   | .word k | .down k | .up k _ | .total k => k.late
   | .vote l | .pre l | .tiles l | .wend l | .barEnd l | .exit l => l
   | _ => false
 
 /-- From the used-K read to the second pass. -/
-def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Correction.Site.hasUk (s : Site) : Bool :=
+@[expose] def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Correction.Site.hasUk (s : Site) : Bool :=
   decide (7960 ≤ s.pc) && decide (s.pc < 9089)
 
 /-- The rescale ballots. -/
-def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Correction.Site.isRvote : Site → Bool
+@[expose] def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Correction.Site.isRvote : Site → Bool
   | .rvote _ => true
   | _ => false
 
 /-- The rescale ballots of the current round before a state at site `s`. -/
-def sv (s : Site) : Nat := (if 8009 < s.pc then 1 else 0) + (if 8228 < s.pc then 1 else 0)
+@[expose] def sv (s : Site) : Nat := (if 8009 < s.pc then 1 else 0) + (if 8228 < s.pc then 1 else 0)
 
 /-- The rescale ballots of a tile with `B` blocks: two per round, `B - 1` rounds. -/
-def rvN (B : Int) : Nat := if B < 2 then 0 else 2 * (B.toNat - 1)
+@[expose] def rvN (B : Int) : Nat := if B < 2 then 0 else 2 * (B.toNat - 1)
 
 /-- The rounds' values of the tile the first pass picked after its scan ended at round `R` with
 ballot `bal`. -/
-def refV (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : V :=
+@[expose] def refV (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : V :=
   let c := Epilogue.chosenD p (g / L.block) R bal
   { sc := { c with c0 := Epilogue.qv p (chosen c), c1 := Epilogue.qv p (addi (chosen c) 1) },
     ukw := ukv p (chosen c) }
 
 /-- The rescale ballots before a state, `rv`. -/
-def RvAt (p : Params) (L : Launch) (g : Nat) (d : D) (rv : Nat) : Prop :=
+@[expose] def RvAt (p : Params) (L : Launch) (g : Nat) (d : D) (rv : Nat) : Prop :=
   if inRound d.site.pc then ∃ r : Nat, (r : Int) + 1 < Bs p L g d.v ∧
       d.v.trip = i32 (r - Bs p L g d.v) ∧ rv = 2 * r + sv d.site
   else if tailR d.site then rv = rvN (Bs p L g d.v)
@@ -84,13 +84,13 @@ def RvAt (p : Params) (L : Launch) (g : Nat) (d : D) (rv : Nat) : Prop :=
 
 /-- **The reference values at a state of a correction lane**, with the thread's shuffles `ns` and
 full-mask ballots `nv` before it. -/
-def CFits (p : Params) (L : Launch) (g : Nat) (d : D) (ns nv : Nat) : Prop :=
+@[expose] def CFits (p : Params) (L : Launch) (g : Nat) (d : D) (ns nv : Nat) : Prop :=
   ∃ rv, rv ≤ nv ∧ RvAt p L g d rv ∧ Epilogue.Fits p L g (toE d) ns (nv - rv) ∧
     (d.site.hasUk = true → d.v.ukw = ukv p (chosen d.v.sc))
 
 /-- What the reference says a scheduler event returns: the output warp's reference at a
 scheduler site, the launch's used-K length at its read. -/
-def CExpect (p : Params) (L : Launch) (g : Nat) (d : D) (ns : Nat) (e : Event) : Prop :=
+@[expose] def CExpect (p : Params) (L : Launch) (g : Nat) (d : D) (ns : Nat) (e : Event) : Prop :=
   match d.site, e.kind with
   | .uk, .rd _ bs => rebuild 3 bs = .ok (.bits 32 (ukv p (chosen d.v.sc)))
   | s, _ => s.sched = true → Epilogue.Expect p L g (toE d) ns e
@@ -216,7 +216,7 @@ theorem cfits_keep {d d' : D} (hv : d'.v = d.v) (hep : epi d'.site = epi d.site)
 
 /-- The sites whose steps keep the values: before the scan, between the used-K read and the
 rounds, and the end. -/
-def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Correction.Site.quiet : Site → Bool
+@[expose] def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Correction.Site.quiet : Site → Bool
   | .setmax | .bar1 | .arr 0 | .nb 0 | .free | .wend _ | .barEnd _ => true
   | _ => false
 
@@ -296,13 +296,13 @@ theorem cfits_uk {d d' : D} {e : Event} (hs : d.site = .uk) (hF : CFits p L g d 
 
 /-- The sites whose successor the explicit lemmas treat: the end of the final stage and the LSE
 stores. -/
-def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Correction.Site.fin (s : Site) : Bool :=
+@[expose] def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Correction.Site.fin (s : Site) : Bool :=
   s == .fdone 1 1 || s == .lse 0 || s == .lse 1
 
 /-- A move inside the rounds or the final stage: it stays there, at the output warp's first
 stage poll, past the used-K read; inside a round it passes the rescale ballot it fires; it
 enters the final stage only from it. -/
-def RtP (s : Site) : Prop :=
+@[expose] def RtP (s : Site) : Prop :=
   (inRound s.pc || tailR s) = true → s.special = false → s.fin = false →
     epi s = .ready 0 ∧ s.hasUk = true ∧ ¬ (inRound s.pc = true ∧ tailR s = true) ∧
     ∀ s' ∈ nexts s, (inRound s'.pc || tailR s') = true ∧ epi s' = .ready 0 ∧ s'.hasUk = true ∧

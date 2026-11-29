@@ -2,13 +2,17 @@
 module
 
 public import Init.Data.Nat.ToString
-public import Kernels.TmlFa4Fwd.Flow.Code.Part000
+import Kernels.TmlFa4Fwd.Proof.Cert.Code0
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 public import Kernels.TmlFa4Fwd.Proof.Startup.AbiFacts
 public import Kernels.TmlFa4Fwd.Proof.Startup.Transparency
 public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.Flow.ParamObject
 public import Lemmas.Flow.Regs
-import Kernels.TmlFa4Fwd.Flow.Code
 import Std.Tactic.BVDecide.Normalize.Prop
 
 public section

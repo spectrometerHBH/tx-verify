@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Use
 import Kernels.TmlFa4Fwd.Proof.Protocol.O.Observed
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The reuse paths of the S-full and P barriers
 
@@ -53,6 +53,7 @@ structure ReachAt (L : Launch) (X : Execution) (g c : Nat) (st : Fin 2) (n : Ref
     (obj L g (80 + 8 * st.val)) 0 h n
 
 /-- The goals at the earlier nodes. -/
+@[expose]
 def ReachIH (L : Launch) (X : Execution) (g c : Nat) (st : Fin 2) (n : Ref × Bool) : Prop :=
   ∀ n' ∈ Reach.nodes L X, Relation.TransGen (DepStep L kernel X) n' n → ReachAt L X g c st n'
 

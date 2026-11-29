@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Assumptions
 public import Lemmas.Flow.OutKinds
 public import Lemmas.Flow.SegLane
 
-@[expose] public section
+public section
 
 /-! # The software `exp2` template on lanes of the kinds
 
@@ -20,7 +20,7 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption PTX.Kernels.TmlFa4Fwd
 noncomputable section
 
 /-- A lane's reading (`0` where the lane reader fails, which the kinds exclude). -/
-def laneY (v : Value) : ℝ :=
+@[expose] def laneY (v : Value) : ℝ :=
   match Assumptions.swExp2Lane v with
   | .ok y => y
   | .error _ => 0

@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.Lib.PollSpin
 import Lemmas.Protocol.PollIndex
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The credit hand-off
 
@@ -55,12 +55,12 @@ theorem corrLane_facts (hp : Pre p L m) (c : Nat) (a : Fin 128) :
   constructor <;> omega
 
 /-- The softmax lanes of stage `st` of lane `g`'s CTA. -/
-def SoftIn (L : Launch) (g st h : Nat) : Prop :=
+@[expose] def SoftIn (L : Launch) (g st h : Nat) : Prop :=
   h < L.threads ∧ h / L.block = g / L.block ∧ Prologue.warpIndex L h < 8 ∧
     Prologue.warpIndex L h / 4 = st
 
 /-- Softmax lane `h` is of the warp of stage `st` that handles correction lane `a`'s rows. -/
-def SoftPair (L : Launch) (g st : Nat) (a : Fin 128) (h : Nat) : Prop :=
+@[expose] def SoftPair (L : Launch) (g st : Nat) (a : Fin 128) (h : Nat) : Prop :=
   h / L.block = g / L.block ∧ Prologue.warpIndex L h = a.val / 32 + 4 * st
 
 section

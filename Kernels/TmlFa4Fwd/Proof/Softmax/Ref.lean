@@ -8,7 +8,7 @@ public import Lemmas.Flow.Step.ShapeRegs
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' counts in closed form
 
@@ -64,7 +64,7 @@ structure RefQ (p : Params) (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) (rb
   wait : ∀ c, d.site = .sldw c → d.k = 1
 
 /-- **The count conjuncts of the softmax warps' reference invariant** at a counted state. -/
-def RefCounts (p : Params) (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
+@[expose] def RefCounts (p : Params) (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
   ∃ rb rp, RefQ p L g dn.1 dn.2 rb rp
 
 theorem setmax_first : (allPts true).all (fun q => !before .setmax q) = true := by decide +kernel
@@ -98,7 +98,7 @@ and 8762) writes the bytes of a positive `f32` real. The correction warps' refer
 asks this of their row-sum reads (their `Expect` at `fsum`). It is the softmax fragment's named
 obligation: its proof needs the data plane in the machine's facts (the row sum of a row with a
 finite maximum is at least 1, the term of its maximum element), which the numeric steps add. -/
-def RowSumPos (p : Params) (L : Launch) (g : Nat) : Prop :=
+@[expose] def RowSumPos (p : Params) (L : Launch) (g : Nat) : Prop :=
   ∀ (v : V) (t : TState) (ins : Instr) (e : Event) (u : TState),
     (codeD p L g).AtD (D.mk' (.fin 0) v) t → kernel.code[(Site.fin 0).pc]? = some ins →
     Fires (Site.fin 0).pc (eventTmpl Assumptions.all L g t ins.op) e (some u) →

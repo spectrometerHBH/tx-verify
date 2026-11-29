@@ -19,7 +19,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Ready.Obj
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Kernels.TmlFa4Fwd.Proof.Top.Register
 
-@[expose] public section
+public section
 
 /-! # A correction lane's Tensor Memory accesses follow one barrier-2 event
 
@@ -38,7 +38,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The correction sites of a Tensor Memory load or store. -/
-def Correction.Site.isTc : Correction.Site → Bool
+@[expose] def Correction.Site.isTc : Correction.Site → Bool
   | .rld _ _ | .rldw _ _ | .rst _ _ | .fld _ _ => true
   | _ => false
 

@@ -26,7 +26,7 @@ import Lemmas.Kernel.Safety.StateInvU
 import Lemmas.Kernel.Safety.Schedule
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's barrier-2 events in the time table
 
@@ -45,13 +45,13 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- The barrier-2 events before a site. -/
-def bt : Site → Nat
+@[expose] def bt : Site → Nat
   | .bar1 => 0
   | .dealloc _ | .exit _ => 2
   | _ => 1
 
 /-- The barrier-2 events at a site. -/
-def bt1 : Site → Nat
+@[expose] def bt1 : Site → Nat
   | .bar1 | .bar2 _ => 1
   | _ => 0
 
@@ -112,7 +112,7 @@ theorem mma_bar_site {d : D} {pc id : Nat} {cnt : Option Nat} {md : BarMode}
   all_goals cases ‹Kind.bar _ _ _ = _›
 
 /-- The barrier-2 events before a thread state of the MMA warp. -/
-def BtInv (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Nat → Prop
+@[expose] def BtInv (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Nat → Prop
   | (.inr ⟨.mma, .inr ⟨_, d⟩⟩, _), n => n = bt d.site
   | (.inr ⟨.mma, .inl _⟩, _), n => n = 0
   | (.inl _, _), n => n = 0

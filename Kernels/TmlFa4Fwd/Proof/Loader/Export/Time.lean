@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Time
 public import Kernels.TmlFa4Fwd.Proof.Loader.Machine
 
-@[expose] public section
+public section
 
 /-! # The times of the loader warps' states -/
 
@@ -18,7 +18,7 @@ noncomputable section
 namespace Ld
 
 /-- The scheduler's sites as the output warp's sites. -/
-def toE : Loader.Site → Epilogue.Site
+@[expose] def toE : Loader.Site → Epilogue.Site
   | .word k => .word k
   | .down k => .down k
   | .up k j => .up k j
@@ -29,7 +29,7 @@ def toE : Loader.Site → Epilogue.Site
   | _ => .q0
 
 /-- The second pass's sites. -/
-def late : Loader.Site → Bool
+@[expose] def late : Loader.Site → Bool
   | .word k | .down k | .up k _ | .total k => k.late
   | .vote l | .pre l | .tiles l => l
   | _ => false
@@ -37,7 +37,7 @@ def late : Loader.Site → Bool
 /-- A packet site's offset in its packet, in program order: the page-table loop, the slot wait,
 the pointer loop, per half of the rows its address load and per row the two shuffles and the
 two copies, the commit, the arrival. -/
-def pkOff : Loader.Site → Nat
+@[expose] def pkOff : Loader.Site → Nat
   | .pgLd _ it => 3 * it.val
   | .pgSt _ it => 1 + 3 * it.val
   | .rwSt _ it => 2 + 3 * it.val
@@ -55,7 +55,7 @@ def pkOff : Loader.Site → Nat
 
 /-- A TMA group site's offset in its group: the wait, the elections, the elected lane's arrival
 and copies. -/
-def gOff : Loader.Site → Nat
+@[expose] def gOff : Loader.Site → Nat
   | .te _ e => 2 + 3 * e.val
   | .ta _ => 3
   | .tc _ c => 6 + 3 * c.val
@@ -63,18 +63,18 @@ def gOff : Loader.Site → Nat
 
 /-- The packet a state is in: its commits so far, less one at the arrival (which follows the
 packet's commit). -/
-def idx (s : Loader.Site) (n : Cls → Nat) : Nat :=
+@[expose] def idx (s : Loader.Site) (n : Cls → Nat) : Nat :=
   n (.load .commit) - match s with | .arrive _ _ => 1 | _ => 0
 
 /-- The slot of packet `k ≥ 2`. -/
-def slot (p : Params) (k : Nat) : Nat := slotOf p ((k - 2) / 2)
+@[expose] def slot (p : Params) (k : Nat) : Nat := slotOf p ((k - 2) / 2)
 
 /-- **The time of a loader state** with ghost counts `n`: the first block (packets 0 and 1 and
 TMA groups 0 to 3) in the prime region; packet `k ≥ 2` in the loader band of slot `(k - 2) / 2`,
 a K packet at `+128`, a V packet at `+512`, the TMA groups 4 and 5 of a warm round between them
 at `+384`, group 6 before the K packet at `+0`; the drain at the end; the scheduler's passes by
 the shuffles of the scans so far (a packet makes 32 others) and the pass's ballot. -/
-def time (p : Params) (d : Loader.D) (n : Cls → Nat) : Nat :=
+@[expose] def time (p : Params) (d : Loader.D) (n : Cls → Nat) : Nat :=
   match d.site with
   | .q0 => primeBase p
   | .q1 => primeBase p + 1
@@ -103,7 +103,7 @@ def time (p : Params) (d : Loader.D) (n : Cls → Nat) : Nat :=
       (n .shfl - 32 * n (.load .commit) + Out.ballots (toE s)) (Out.coll (toE s))
 
 /-- The loader's first block: its packets 0 and 1 and the TMA groups 0 to 3. -/
-def prime : Loader.Site → Bool
+@[expose] def prime : Loader.Site → Bool
   | .pgLd .prime _ | .pgSt .prime _ | .rwSt .prime _ | .slot .prime _ | .ptP .prime _ _
   | .ptR .prime _ _ | .ptS .prime _ _ | .lw .prime _ _ | .xl .prime _ _ | .xh .prime _ _
   | .cp .prime _ _ _ | .commit .prime _ | .arrive .prime _ => true
@@ -111,7 +111,7 @@ def prime : Loader.Site → Bool
   | _ => false
 
 /-- The loader's pipeline sites: the warm and steady packets and the TMA groups 4 to 6. -/
-def pipe : Loader.Site → Bool
+@[expose] def pipe : Loader.Site → Bool
   | .pgLd per _ | .pgSt per _ | .rwSt per _ | .slot per _ | .ptP per _ _ | .ptR per _ _
   | .ptS per _ _ | .lw per _ _ | .xl per _ _ | .xh per _ _ | .cp per _ _ _ | .commit per _
   | .arrive per _ => per != .prime
@@ -120,7 +120,7 @@ def pipe : Loader.Site → Bool
 
 /-- The time before which every loader state short of packet `i` is: the pipeline's base for
 the first block, else the slot after packet `i`'s. -/
-def bound (p : Params) (i : Nat) : Nat :=
+@[expose] def bound (p : Params) (i : Nat) : Nat :=
   if i < 2 then pipeBase p else clk p (slotOf p ((i - 2) / 2) + 1) 0
 
 theorem pipeBase_le_bound (p : Params) (i : Nat) : pipeBase p ≤ bound p i := by

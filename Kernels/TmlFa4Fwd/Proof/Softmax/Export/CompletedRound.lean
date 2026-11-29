@@ -11,14 +11,14 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.RoundOrdinal
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.PlainCredit
 import Kernels.TmlFa4Fwd.Proof.Protocol.Values.PlainBias
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Values
 open PTX.Flow Softmax
 
 noncomputable section
 
 /-- Read the kind and all arithmetic operands of a round at its first P store. -/
-def roundSnapshot (p : Params) (L : Launch) (X : Execution) (g u : Nat) : Rd × V :=
+@[expose] def roundSnapshot (p : Params) (L : Launch) (X : Execution) (g u : Nat) : Rd × V :=
   match packState p L X g u 0 with
   | some ⟨.pst r _,v,_,_⟩ => (r,v)
   | _ => (.first,{})

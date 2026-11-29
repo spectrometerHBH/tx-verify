@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Facts.BiasAcq
 public import Kernels.TmlFa4Fwd.Proof.LdWarp.StepAt
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's Bias groups, counted
 
@@ -21,16 +21,16 @@ noncomputable section
 set_option maxRecDepth 100000
 
 /-- The last Bias group is taken. -/
-def Last (v : V) : Prop := 10 < sv v.su.r28 ∧ sv v.su.r29 < 0
+@[expose] def Last (v : V) : Prop := 10 < sv v.su.r28 ∧ sv v.su.r29 < 0
 
 instance (v : V) : Decidable (Last v) := by unfold Last; infer_instance
 
 /-- **The Bias groups of stage `st`** of a tile with setup words `v`. -/
-def biasTot (v : V) (st : Bool) : Nat :=
+@[expose] def biasTot (v : V) (st : Bool) : Nat :=
   1 + w0 v.su.r28 + if st = false ∧ Last v then 1 else 0
 
 /-- The sites after the warm rounds and the last Bias group. -/
-def Site.aft : Site → Bool
+@[expose] def Site.aft : Site → Bool
   | .pgLd per _ | .pgSt per _ | .rwSt per _ | .slot per _ | .ptP per _ _ | .ptR per _ _
   | .ptS per _ _ | .lw per _ _ | .xl per _ _ | .xh per _ _ | .cp per _ _ _ | .commit per _
   | .arrive per _ => per == .steady
@@ -40,18 +40,18 @@ def Site.aft : Site → Bool
   | _ => false
 
 /-- The sites of the last Bias group. -/
-def Site.lastGrp : Site → Bool
+@[expose] def Site.lastGrp : Site → Bool
   | .tw t | .te t _ | .ta t | .tc t _ => t.val == 6
   | _ => false
 
 /-- The sites whose successor is chosen by the round's end. -/
-def Site.ends : Site → Bool
+@[expose] def Site.ends : Site → Bool
   | .arrive per v => per != .steady && v
   | _ => false
 
 /-- The polls of stage `st` before a site not after the warm rounds: `(false, c)` if they are `c`,
 `(true, e)` if twice them are the commits plus `e`. -/
-def biasForm (st : Bool) : Site → Option (Bool × Int)
+@[expose] def biasForm (st : Bool) : Site → Option (Bool × Int)
   | .pgLd per _ | .pgSt per _ | .rwSt per _ =>
     match per with | .prime => some (false, 0) | .warm => some (true, 0) | .steady => none
   | .slot per v | .ptP per v _ | .ptR per v _ | .ptS per v _ | .lw per v _ | .xl per v _
@@ -79,7 +79,7 @@ def biasForm (st : Bool) : Site → Option (Bool × Int)
   | _ => none
 
 /-- The edge check (warp 14). -/
-def numChk (b : Bool) (s s' : Site) : Bool :=
+@[expose] def numChk (b : Bool) (s s' : Site) : Bool :=
   b || [false, true].all fun st =>
     let t : Int := if tag s s' = .acq (if st then 344 else 336) then 1 else 0
     let m : Int := if tag s s' = .commit then 1 else 0
@@ -96,12 +96,12 @@ def numChk (b : Bool) (s s' : Site) : Bool :=
       | _, _ => false
 
 /-- The sites whose step keeps the setup words. -/
-def Site.blkS : Site → Bool
+@[expose] def Site.blkS : Site → Bool
   | .uk => false
   | _ => true
 
 /-- A site after the warm rounds is of a steady block, the second pass or the drain. -/
-def aftChk (s : Site) : Bool :=
+@[expose] def aftChk (s : Site) : Bool :=
   (s.aft == (biasForm false s).isNone) && (s.aft == (biasForm true s).isNone) &&
     (!s.lastGrp || bc s == some .tma6 && inBlk s == 0) && !(s.aft && s.lastGrp) &&
     (!s.ends || s == .arrive .prime true ||
@@ -116,7 +116,7 @@ theorem num_edges : Edges numChk := by unfold Edges AllSites; decide +kernel
 abbrev nE (L : Launch) (g : Nat) (st : Bool) : Cnt := .acquire (bl L g (if st then 344 else 336))
 
 /-- The fact at a state with counts. -/
-def BiasNum (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
+@[expose] def BiasNum (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
   ∀ st : Bool,
     (∀ c, biasForm st dn.1.site = some (false, c) → (dn.2 (nE L g st) : Int) = c) ∧
     (∀ e, biasForm st dn.1.site = some (true, e) →

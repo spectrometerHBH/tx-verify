@@ -2,7 +2,7 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Machine
-import Kernels.TmlFa4Fwd.Flow.Code.Part141
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Correction.SafeSt
 import Lemmas.Isa.Tmpl
 import Std.Tactic.BVDecide.Normalize.Prop

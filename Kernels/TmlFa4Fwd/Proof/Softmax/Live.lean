@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Flow.Sites
+public import Kernels.TmlFa4Fwd.Proof.Ref.Sites
 
-@[expose] public section
+public section
 
 /-! # The control registers live at the softmax warps' states
 
@@ -19,7 +19,7 @@ open PTX
 /-- The data registers: the registers the softmax code computes from the scores and the bias
 (ranges of ids), found by a closure over the role's floating instructions, conversions and
 moves from the score and bias loads' destinations. -/
-def dataRanges : List (Nat × Nat) :=
+@[expose] def dataRanges : List (Nat × Nat) :=
   [(622, 622), (635, 636), (645, 646), (786, 1041), (1230, 1358), (1362, 1490), (1492, 1604),
    (2881, 2912), (2914, 2977), (2979, 3074), (3088, 3215), (3238, 3240), (3242, 3242),
    (3244, 3246), (3248, 3248), (3250, 3252), (3254, 3254), (3256, 3258), (3260, 3260),
@@ -57,10 +57,11 @@ def dataRanges : List (Nat × Nat) :=
    (9877, 9879), (9881, 9883), (9885, 9885)]
 
 /-- A control register: not a data register. -/
-def ctl (r : Nat) : Bool := !dataRanges.any fun (a, b) => Nat.ble a r && Nat.ble r b
+@[expose] def ctl (r : Nat) : Bool := !dataRanges.any fun (a, b) => Nat.ble a r && Nat.ble r b
 
 /-- The control registers live at program counter `pc`: the generated liveness without the data
 registers. -/
+@[expose]
 noncomputable def ctlLive (pc : Nat) : List Nat := (PTX.Kernels.TmlFa4Fwd.Flow.live pc).filter ctl
 
 end PTX.Kernels.TmlFa4Fwd.Proof.Softmax

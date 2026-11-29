@@ -2,12 +2,7 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Loader.Mem.Addr
-import Kernels.TmlFa4Fwd.Flow.Code.Part008
-import Kernels.TmlFa4Fwd.Flow.Code.Part009
-import Kernels.TmlFa4Fwd.Flow.Code.Part010
-import Kernels.TmlFa4Fwd.Flow.Code.Part012
-import Kernels.TmlFa4Fwd.Flow.Code.Part013
-import Kernels.TmlFa4Fwd.Flow.Code.Part014
+import Kernels.TmlFa4Fwd.Proof.Cert.Code1
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpOk
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpSite
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.Local

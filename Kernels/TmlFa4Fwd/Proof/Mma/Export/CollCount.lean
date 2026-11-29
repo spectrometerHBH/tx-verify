@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Open
 import Kernels.TmlFa4Fwd.Proof.Mma.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The warp collectives of the MMA warp: its shuffles, ballots and elections -/
 
@@ -26,7 +26,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The MMA warp's sites whose event is a warp collective. -/
-def Mma.Site.wcoll : Mma.Site → Bool
+@[expose] def Mma.Site.wcoll : Mma.Site → Bool
   | .bcast | .down _ | .up _ _ | .total _ | .vote _ | .pre _ | .tiles _ | .sh _ | .eq _ | .ep _
   | .ce _ => true
   | _ => false
@@ -72,7 +72,7 @@ theorem mma_ev_kind {d : Mma.D} {e : Event} (hev : Mma.Ev p L g d e)
   case exit => rw [hev]; exact .exit
 
 /-- The collectives a thread state of the MMA warp has made. -/
-def mmaCnt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Nat :=
+@[expose] def mmaCnt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Nat :=
   σ.2 .shfl + σ.2 .vote + (σ.2 (.mma .won) + σ.2 (.mma .lost))
 
 private theorem start_coll (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
@@ -92,7 +92,7 @@ private theorem start_coll (hp : Pre p L m) (hX : Consistent L kernel Assumption
   case bar => simp only [Startup.Ev] at hev; subst hev; exact ⟨rfl, rfl⟩
 
 /-- Whether a thread state of the MMA warp is at a collective site. -/
-def mmaAt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Bool :=
+@[expose] def mmaAt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Bool :=
   match σ with
   | (.inl s, _) => match s.site with | .sh _ => true | _ => false
   | (.inr ⟨.mma, .inr ⟨_, d⟩⟩, _) => d.site.wcoll

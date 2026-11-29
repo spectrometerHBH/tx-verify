@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Facts
 
-@[expose] public section
+public section
 
 /-! # The O-full hand-off and the routes of the correction accesses (the statements)
 
@@ -16,13 +16,13 @@ open PTX PTX.Proof PTX.Flow TcMma
 noncomputable section
 
 /-- Commits of lane `g` to stage `st`'s O-full object before its event `i`. -/
-def oCommits (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
+@[expose] def oCommits (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
   ((X.tr g).take i).countP (commitsTo (oFull L (g / L.block) st))
 
 /-- **The O-full hand-off**: a correction poll of a stage's O-full object with `u` earlier
 successful polls observes the notification of the MMA lane's commit to the object with `u` earlier
 commits. -/
-def OFullHandoff (L : Launch) (X : Execution) : Prop :=
+@[expose] def OFullHandoff (L : Launch) (X : Execution) : Prop :=
   ∀ {h j pc p st : Nat} {acq : Bool} {sc : MbarScope}, h < L.threads →
     8 ≤ Prologue.warpIndex L h → Prologue.warpIndex L h < 12 → st < 2 →
     X.get (h, j) = some ⟨pc, .wait (oFull L (h / L.block) st) p true acq sc⟩ →
@@ -38,7 +38,7 @@ def OFullHandoff (L : Launch) (X : Execution) : Prop :=
 a softmax lane's S-full poll of ordinal `q` in the stage and CTA (rescale), or an earlier
 successful poll of the stage's O-full object whose commit follows every PV MMA of the stage of a
 tile before `q` (final). -/
-def ORoute (L : Launch) (X : Execution) : Prop :=
+@[expose] def ORoute (L : Launch) (X : Execution) : Prop :=
   ∀ {h i a st : Nat} {vals : List Value}, h < L.threads → 8 ≤ Prologue.warpIndex L h →
     Prologue.warpIndex L h < 12 → (X.TLd (h, i) a vals .s32x32b ∨ X.TSt (h, i) a vals .s32x32b) →
     (∀ j < vals.length, InO st (tcDataCell32 L h a j)) →

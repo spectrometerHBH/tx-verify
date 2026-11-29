@@ -8,10 +8,12 @@ public import Kernels.TmlFa4Fwd.Proof.Correction.Loads
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Shape
 public import Lemmas.Flow.Next
 public import Lemmas.Flow.Step.ShapeTc
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code16
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The correction warps' events by state
 
@@ -35,7 +37,7 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Epilogue (r32 i32 addi andi shru scmp mad32 sub
 noncomputable section
 set_option maxRecDepth 100000
 /-- The shared offset of the barrier an arrival site signals. -/
-def arrOff : Site → Nat
+@[expose] def arrOff : Site → Nat
   | .arr 0 => 96
   | .arr 1 => 104
   | .free => 192
@@ -53,30 +55,30 @@ def arrOff : Site → Nat
   | _ => 0
 
 /-- The shared offset of the barrier a poll site polls, and its parity. -/
-def pollOff : Site → Nat
+@[expose] def pollOff : Site → Nat
   | .fw 0 0 => 144
   | .fw 0 1 => 224
   | .fw 1 0 => 152
   | .fw 1 1 => 232
   | .wend _ => 232
   | _ => 0
-def pollPar : Site → Nat
+@[expose] def pollPar : Site → Nat
   | .fw _ k => k.val
   | .wend l => if l then 0 else 1
   | _ => 0
 
 /-- The lane's two named barriers with its softmax warp, and which one a site meets. -/
-def nbW (L : Launch) (g : Nat) : Fin 2 → BitVec 64
+@[expose] def nbW (L : Launch) (g : Nat) : Fin 2 → BitVec 64
   | 0 => nb0W L g
   | 1 => nb1W L g
-def barK : Site → Fin 2
+@[expose] def barK : Site → Fin 2
   | .nb k => k
   | .rbar st => st
   | .fbar st => st
   | _ => 0
 
 /-- The output warp's site of a scheduler site. -/
-def Site.toE : Site → Epilogue.Site
+@[expose] def Site.toE : Site → Epilogue.Site
   | .word k => .word k
   | .down k => .down k
   | .up k j => .up k j
@@ -87,7 +89,7 @@ def Site.toE : Site → Epilogue.Site
   | _ => .start
 
 /-- A first-pass ballot's predicate: the lane's prefix of work is at most the role's CTA index. -/
-def votePredR (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : Bool :=
+@[expose] def votePredR (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : Bool :=
   scmp .le .s (mad32 (prefixD L g c) (headsW p) (sub32 c.cur (mul32 c.tot (headsW p))))
     (ctaR p L g)
 
@@ -95,7 +97,7 @@ def votePredR (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : Bool :=
 abbrev rdOrUb (e : Event) : Prop := (∃ a bs, e.kind = .rd a bs) ∨ ∃ f, e.kind = .ub f
 
 /-- The event-shape table of the correction warps. -/
-def Ev (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
+@[expose] def Ev (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .setmax => ∃ inc n inst, e.kind = .setMaxReg inc n inst
   | .bar1 => e.kind = .bar 2 (some 416) .sync

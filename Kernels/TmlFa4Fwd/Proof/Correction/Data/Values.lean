@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Data.State
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Correction
 open PTX PTX.Proof PTX.Flow
@@ -15,7 +15,7 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Mma (ori ceil128 sbW sbi w32 neg32 wideS)
 noncomputable section
 
 /-- The parameters the role loads, by their names in the code. -/
-def ps (p : Params) : List (String × Nat) :=
+@[expose] def ps (p : Params) : List (String × Nat) :=
   ("kernel_cutlass_kernel_flash_attncuteflash_fwd_sm100FlashAttentionForwardSm100_ob\
       ject_at__tensor000o111012_tensorptrbf16gmemalign16oi64div81i64div8i64div8_tensor\
       ptrbf16gmemalign16o1i64div8_0_param_12", p.scaleLog2Bits) :: Epilogue.ps p
@@ -39,7 +39,7 @@ abbrev stg1 (L : Launch) (g : Nat) : BitVec 64 := addi (stg0 L g) 3072
 
 /-- The chosen request's coordinates as the correction warps compute them: the output warp's
 `Epilogue.coords` on the CTA index the role reads itself (`%r558`). -/
-def coords (p : Params) (L : Launch) (g : Nat) (d : Epilogue.D) : Epilogue.Coords :=
+@[expose] def coords (p : Params) (L : Launch) (g : Nat) (d : Epilogue.D) : Epilogue.Coords :=
   let heads := headsW p
   let k := paramW 800
   let r1207 := sub32 d.cur (mul32 d.tot heads)
@@ -60,6 +60,7 @@ def coords (p : Params) (L : Launch) (g : Nat) (d : Epilogue.D) : Epilogue.Coord
 
 /-- The registers of a loop round of pass `late` (the output warp's `loopRegs` on the role's
 CTA index). -/
+@[expose]
 def loopRegsR (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : Epilogue.D) (r a m x : Nat) :
     List (Nat × Value) :=
   [(r, .bits 32 (addi (ctaR p L g) 1)), (r + 2, .bits 32 (reqOf L g d.grp)), (a, .bits 32 d.acc),
@@ -67,7 +68,7 @@ def loopRegsR (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : Epilogue.D)
 
 /-- The chosen request's row offset `%r6216` (the output warp's coordinates without the shift
 and offset) and its head (`%r4888`). -/
-def rowOff (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : BitVec 64 :=
+@[expose] def rowOff (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : BitVec 64 :=
   let co := coords p L g c
   add32 c.nt (not32 (fdiv co.n2 co.d2))
 
@@ -76,12 +77,12 @@ abbrev headW (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : BitVec 64 :=
   truncBits 64 (cvtIntBits false .s 64 .s 32 (truncBits 32 (coords p L g c).head))
 
 /-- The number of K/V blocks of the tile (`%r576`). -/
-def blocks (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
+@[expose] def blocks (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
   min32 (ceil128 v.ukw)
     (ceil128 (addi (sub32 (add32 (shl (rowOff p L g v.sc) 8) v.ukw) (sub32 v.sc.c1 v.sc.c0)) 256))
 
 /-- The registers of the launch the role keeps throughout. -/
-def valuesStart (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
+@[expose] def valuesStart (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
   [(1062, b32 (g % L.block / 32)), (1069, b32 (L.sharedBase + 192)),
    (2390, b32 (L.sharedBase + 208)), (2535, b32 L.sharedBase),
    (6495, b32 (L.sharedBase + 144)), (6497, b32 (L.sharedBase + 224)), (7500, b64 p.lseBase),
@@ -89,13 +90,14 @@ def valuesStart (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
    (7506, b64 p.cuQBase)]
 
 /-- The registers of the row and of the scheduler that keep one value wherever they are live. -/
-def valuesRole (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
+@[expose] def valuesRole (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
   [(1612, .bits 32 (tidW L g)), (1613, .bits 32 (rowW L g)), (1614, sbi L 96),
    (1615, sbi L 104), (1616, .bits 32 (laneW L g)), (685, .pred (skipFirst p L g)),
    (1618, .bits 32 (ctaR p L g)), (7142, .bits 32 (headsW p)), (7143, .bits 32 (headsW p)),
    (7153, .bits 32 (paramW p.batch)), (7131, sbi L 232)]
 
 /-- The registers of a scan round. -/
+@[expose]
 def valuesScan (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : Scan → List (Nat × Value)
   | .first =>
     [(8988, addrU p.cuQBase (laneW L g)), (7267, .bits 32 c.w), (7270, .bits 32 c.tl),
@@ -113,6 +115,7 @@ def valuesScan (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : Scan → L
       lanePreds L g 762 ++ partials L g c 7112 3 7283
 
 /-- The registers of the choice of a request, in the first pass. -/
+@[expose]
 def valuesSelect (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : List (Nat × Value) :=
   let r126 := sub32 c.cur (mul32 c.tot (headsW p))
   [(710, .pred (scmp .le .s (mad32 (prefixD L g c) (headsW p) r126) (ctaR p L g))),
@@ -122,6 +125,7 @@ def valuesSelect (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : List (Na
    (7275, .bits 32 c.pv), (7152, .bits 32 (paramW p.batch)), (7158, .bits 32 (paramW 800))]
 
 /-- The registers of the second pass's ballot. -/
+@[expose]
 def valuesSelect2 (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : List (Nat × Value) :=
   [(769, .pred (scmp .le .s (mad32 (prefixD L g c) (headsW p)
       (sub32 c.cur (mul32 c.tot (headsW p)))) (ctaR p L g))),
@@ -130,7 +134,7 @@ def valuesSelect2 (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : List (N
 
 /-- The registers of the tile, from its choice to the end of the final stage: the named
 barriers, the row's addresses, the request and the counts. -/
-def valuesTile (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesTile (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   let c := v.sc
   [(1625, .bits 32 (nb0W L g)), (1626, .bits 32 (nb1W L g)), (1627, .bits 32 (statW L g)),
    (1628, sbi L 200), (1629, .bits 32 (tm0 L g)), (1630, .bits 32 (stg0 L g)),
@@ -143,7 +147,7 @@ def valuesTile (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value)
    (5978, w32 (i32 1)), (7287, w32 (i32 1))]
 
 /-- The rescale rounds' registers: the chunk addresses (`%r577` … `%r590`), the counter. -/
-def valuesRound (v : V) (L : Launch) (g : Nat) : List (Nat × Value) :=
+@[expose] def valuesRound (v : V) (L : Launch) (g : Nat) : List (Nat × Value) :=
   [(1637, .bits 32 (addi (tm0 L g) 16)), (1638, .bits 32 (addi (tm0 L g) 32)),
    (1639, .bits 32 (addi (tm0 L g) 48)), (1640, .bits 32 (addi (tm0 L g) 64)),
    (1641, .bits 32 (addi (tm0 L g) 80)), (1642, .bits 32 (addi (tm0 L g) 96)),
@@ -155,36 +159,36 @@ def valuesRound (v : V) (L : Launch) (g : Nat) : List (Nat × Value) :=
 
 /-- The first data register of rescale chunk `c` of stage `st` (its 16 loaded elements, then
 its 16 products). -/
-def rBase (st : Fin 2) (c : Fin 8) : Nat := 5980 + 258 * st.val + 32 * c.val
+@[expose] def rBase (st : Fin 2) (c : Fin 8) : Nat := 5980 + 258 * st.val + 32 * c.val
 
 /-- The stage's scale register (`%r591`, `%r592`) and the pair of it (`%rd1715`, `%rd1846`). -/
-def rScaleReg (st : Fin 2) : Nat := 1651 + st.val
-def rPairReg (st : Fin 2) : Nat := 9003 + 131 * st.val
+@[expose] def rScaleReg (st : Fin 2) : Nat := 1651 + st.val
+@[expose] def rPairReg (st : Fin 2) : Nat := 9003 + 131 * st.val
 
 /-- The loaded elements of a rescale chunk. -/
-def rLoaded (st : Fin 2) (c : Fin 8) (xs : Nat → ℝ) : List (Nat × Value) :=
+@[expose] def rLoaded (st : Fin 2) (c : Fin 8) (xs : Nat → ℝ) : List (Nat × Value) :=
   (List.range 16).map fun i => (rBase st c + i, fv (xs i))
 
 /-- The products of a rescale chunk, in the registers its store reads: register
 `rBase + 16 + 2 i` holds element `14 - 2 i` times the scale and the next register element
 `15 - 2 i`. -/
-def rProducts (st : Fin 2) (c : Fin 8) (xs : Nat → ℝ) (s : Sc) : List (Nat × Value) :=
+@[expose] def rProducts (st : Fin 2) (c : Fin 8) (xs : Nat → ℝ) (s : Sc) : List (Nat × Value) :=
   (List.range 8).flatMap fun i =>
     [(rBase st c + 16 + 2 * i, fv (s.mul (xs (14 - 2 * i)))),
      (rBase st c + 17 + 2 * i, fv (s.mul (xs (15 - 2 * i))))]
 
 /-- The registers of a rescale stage at its sites. -/
-def valuesRescale (st : Fin 2) (v : V) : List (Nat × Value) :=
+@[expose] def valuesRescale (st : Fin 2) (v : V) : List (Nat × Value) :=
   [(rScaleReg st, (sOf v st).val), (rPairReg st, (sOf v st).pair),
    (731 + 2 * st.val,
     .pred (Assumption.erealCompare .lt ((sOf v st).real : EReal) (1 : ℝ)))]
 
 /-- The final stage's registers: the reciprocal row sum and its pair, the output staging
 addresses (`%r5440` … `%r5451`, then per chunk), the parities. -/
-def fRecip (x : ℝ) : ℝ := if x ≠ 0 then x⁻¹ else 1
+@[expose] def fRecip (x : ℝ) : ℝ := if x ≠ 0 then x⁻¹ else 1
 
 /-- A word of final stage `st`. -/
-def fStage : Fin 2 → BitVec 64 → BitVec 64 → BitVec 64 | 0, a, _ => a | 1, _, b => b
+@[expose] def fStage : Fin 2 → BitVec 64 → BitVec 64 → BitVec 64 | 0, a, _ => a | 1, _, b => b
 
 /-- The final stage's address offsets, bases and barrier operands. -/
 abbrev finalControlRegs (L : Launch) (g : Nat) : List (Nat × Value) :=
@@ -203,7 +207,7 @@ abbrev ninf32 : Value := .bits 32 (BitVec.ofNat 64 4286578688)
 abbrev mxVal (x : Mx) : Value := Assumption.erealValue .f32 x.1
 
 /-- The final stage's shared registers. -/
-def valuesFinal (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesFinal (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   [(7134, .bits 32 (paramW p.scaleLog2Bits))] ++ finalControlRegs L g ++
   [(6512, fv v.rs0), (6513, mxVal v.rm0), (1653, fv v.rs1),
    (1654, mxVal v.rm1),
@@ -213,18 +217,18 @@ def valuesFinal (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value
    (740, .pred (Assumption.erealCompare .ne (v.rs1 : EReal) (0 : ℝ)))]
 
 /-- The first loaded register of final chunk `j` of stage `st`. -/
-def fBaseN (st : Fin 2) (j : Nat) : Nat :=
+@[expose] def fBaseN (st : Fin 2) (j : Nat) : Nat :=
   280 * st.val + [6516, 6535, 6554, 6573, 6591, 6608, 6625, 6642, 6659, 6676, 6693, 6710, 6727,
     6744, 6761, 6778].getD j 0
 abbrev fBase (st : Fin 2) (j : Fin 16) : Nat := fBaseN st j.val
 
 /-- The first pack register of final chunk `j` (four packs, then four products). -/
-def fPack (st : Fin 2) (j : Fin 16) : Nat := 9260 + 132 * st.val + 8 * j.val
+@[expose] def fPack (st : Fin 2) (j : Fin 16) : Nat := 9260 + 132 * st.val + 8 * j.val
 
 /-- The data registers of final chunk `j`: the eight elements, their four packs (high
 elements first), the four products by the reciprocal `r` (low elements first), and the eight
 unpacked products in the registers the two stores read. -/
-def fChunk (st : Fin 2) (j : Fin 16) (ys : Nat → ℝ) (r : ℝ) : List (Nat × Value) :=
+@[expose] def fChunk (st : Fin 2) (j : Fin 16) (ys : Nat → ℝ) (r : ℝ) : List (Nat × Value) :=
   let b := fBase st j
   let q := fPack st j
   let u := if j.val < 4 then b + 13 else b + 12
@@ -240,7 +244,7 @@ def fChunk (st : Fin 2) (j : Fin 16) (ys : Nat → ℝ) (r : ℝ) : List (Nat ×
 /-- The output staging address registers of a final stage: the four store-0 bases
 `a`, `a + d2`, `a + d4`, `a + d4 + d2` and the store-1 bases (each plus `d1`), and the load
 address registers `tm0 + 128 st + 8 j` (`j ≥ 1`). -/
-def fAddrs (L : Launch) (g : Nat) (st : Fin 2) : List (Nat × Value) :=
+@[expose] def fAddrs (L : Launch) (g : Nat) (st : Fin 2) : List (Nat × Value) :=
   let a := fStage st (xor32 (andi (shru (stg1 L g) 3) 112) (stg1 L g))
     (xor32 (andi (shru (addi (stg0 L g) 68608) 3) 112) (addi (stg0 L g) 68608))
   let tm (j : Nat) : BitVec 64 :=
@@ -260,7 +264,7 @@ def fAddrs (L : Launch) (g : Nat) (st : Fin 2) : List (Nat × Value) :=
 
 /-- The real number of the softmax scale (`param_12`, an `f32` pattern of a finite number by
 `Pre.scales`). -/
-def scaleR (p : Params) : ℝ := ((f32Value p.scaleLog2Bits).getD 0 : ℚ)
+@[expose] def scaleR (p : Params) : ℝ := ((f32Value p.scaleLog2Bits).getD 0 : ℚ)
 
 /-- The real number of the `f32` constant `0f3F317218` (the code's `ln 2`), as the constant's
 rule reads it. -/
@@ -273,7 +277,7 @@ abbrev lseOf (p : Params) (rs : ℝ) (rm : Mx) : EReal :=
 
 /-- The LSE store address of the row (`%rd203`): the LSE base plus four times the row's index
 `head · stride + q0 + (q-offset | row)`. -/
-def lseAddr (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
+@[expose] def lseAddr (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
       (truncBits 64
         (truncBits 64
             (truncBits 64
@@ -313,13 +317,13 @@ abbrev lseSel (p : Params) (rs : ℝ) (rm : Mx) : Value :=
 
 /-- The LSE's registers: the store address, the two values (`%rd203`, `%r595`, `%r596`) and the
 row limit `%r6017`. -/
-def valuesLse (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesLse (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   [(7491, .bits 64 (lseAddr p L g v)), (1655, lseSel p v.rs0 v.rm0),
    (7077, .bits 32 (sub32 (sub32 v.sc.c1 v.sc.c0) (shl (rowOff p L g v.sc) 8))),
    (1656, lseSel p v.rs1 v.rm1)]
 
 /-- The registers at state `d`. -/
-def values (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
+@[expose] def values (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   let v := d.v
   match d.site with
   | .setmax | .bar1 | .arr _ => [(7277, b32 p.batch), (5868, w32 (i32 1))]
@@ -342,13 +346,13 @@ def values (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   | .wend true | .barEnd true | .exit true => [(7287, w32 (i32 0))]
 
 /-- The value of register `r` at state `d`. -/
-def valueOf (p : Params) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
+@[expose] def valueOf (p : Params) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
   ((values p L g d).lookup r).getD (((valuesRole p L g).lookup r).getD
     (((valuesStart p L g).lookup r).getD (.pred false)))
 
 /-- The registers live at a state: at the implicit wait of a rescale load, those after the
 load. -/
-def livePc (d : D) : Nat :=
+@[expose] def livePc (d : D) : Nat :=
   match d.site with
   | .rldw _ _ => d.site.pc + 1
   | _ => d.site.pc

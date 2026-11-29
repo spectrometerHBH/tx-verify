@@ -2,10 +2,17 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Loader.Machine
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code0
+import Kernels.TmlFa4Fwd.Proof.Cert.Code1
+import Kernels.TmlFa4Fwd.Proof.Cert.Code2
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Base
 import Kernels.TmlFa4Fwd.Proof.Loader.Base
-import Kernels.TmlFa4Fwd.Gen.StepEarly
+import Kernels.TmlFa4Fwd.Proof.Ref.StepEarly
 
 public section
 

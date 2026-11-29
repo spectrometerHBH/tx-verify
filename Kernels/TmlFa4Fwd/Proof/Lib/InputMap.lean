@@ -6,7 +6,7 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-! # The packed Q and bias descriptors' lookups -/
 
@@ -16,6 +16,7 @@ open TensorDescriptor
 noncomputable section
 
 /-- The rank-three input coordinates are column, absolute packed row and head. -/
+@[expose]
 def inputCoordinate (col row head : Nat) : Fin 3 → Int := ![(col : Int), (row : Int), (head : Int)]
 
 private def packedInput (base cols rows heads : Nat) : TensorAddress.Geometry 3 :=

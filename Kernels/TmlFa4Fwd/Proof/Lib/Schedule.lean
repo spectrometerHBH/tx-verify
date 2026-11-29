@@ -7,7 +7,7 @@ public import Lemmas.Arith.WarpPrefix
 public import Mathlib.Tactic.Ring
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-@[expose] public section
+public section
 
 /-! # The scheduler's work items
 
@@ -17,10 +17,10 @@ heads. -/
 namespace PTX.Kernels.TmlFa4Fwd
 
 /-- The number of dual-stage query tiles assigned to one request. -/
-def requestTiles (p : Params) (b : Nat) : Nat := (p.qLength b + 255) / 256
+@[expose] def requestTiles (p : Params) (b : Nat) : Nat := (p.qLength b + 255) / 256
 
 /-- Number of query tiles for requests preceding `b`, without head replication. -/
-def tilePrefix (p : Params) (b : Nat) : Nat := ∑ i ∈ Finset.range b, requestTiles p i
+@[expose] def tilePrefix (p : Params) (b : Nat) : Nat := ∑ i ∈ Finset.range b, requestTiles p i
 
 theorem requestTiles_mul_le (p : Params) (b : Nat) :
     requestTiles p b * 256 ≤ p.qLength b + 255 :=
@@ -101,14 +101,14 @@ theorem tileBatch_existsUnique (p : Params) {item : Nat}
 
 /-- The LPT scheduler groups query heads by an L2 capacity of 800 key blocks.
 A work tile contains two 128-row stages, so the scheduler estimates two key blocks per tile. -/
-def sectionWidth (tiles heads : Nat) : Nat :=
+@[expose] def sectionWidth (tiles heads : Nat) : Nat :=
   min heads
     (if 32 * tiles ≤ 800 then 16 else if 16 * tiles ≤ 800 then 8
       else if 8 * tiles ≤ 800 then 4 else if 4 * tiles ≤ 800 then 2 else 1)
 
 /-- Coordinates inside one request. Sections visit the last query tile first.
 The final section uses the remaining head count as its stride. -/
-def sectionCoords (tiles heads width item : Nat) : Nat × Nat :=
+@[expose] def sectionCoords (tiles heads width item : Nat) : Nat × Nat :=
   let sectionId := item / (width * tiles)
   let start := sectionId * width
   let count := min width (heads - start)
@@ -116,7 +116,7 @@ def sectionCoords (tiles heads width item : Nat) : Nat × Nat :=
   (tiles - 1 - pos / count, start + pos % count)
 
 /-- Flat index within the request for one query tile and head. -/
-def sectionItem (tiles heads width tile head : Nat) : Nat :=
+@[expose] def sectionItem (tiles heads width tile head : Nat) : Nat :=
   let start := head / width * width
   let count := min width (heads - start)
   start * tiles + (tiles - 1 - tile) * count + head % width
@@ -229,7 +229,7 @@ theorem sectionWidth_pos {tiles heads : Nat} (h : 0 < heads) :
   split <;> decide
 
 /-- The CTA assigned to a query tile and head. -/
-def workItem (p : Params) (batch tile head : Nat) : Nat :=
+@[expose] def workItem (p : Params) (batch tile head : Nat) : Nat :=
   let tiles := requestTiles p batch
   tilePrefix p batch * p.heads +
     sectionItem tiles p.heads (sectionWidth tiles p.heads) tile head
@@ -258,7 +258,7 @@ theorem Pre.row_workItem {p : Params} {l : Launch} {m : Mem0} (hp : Pre p l m)
   · simpa [workItem] using hcoord
 
 /-- Lane 31 carries the last request's ending offset, leaving 31 request counts per group. -/
-def groupLaneTiles (p : Params) (first lane : Nat) : Nat :=
+@[expose] def groupLaneTiles (p : Params) (first lane : Nat) : Nat :=
   if lane < 31 ∧ first + lane < p.batch then requestTiles p (first + lane) else 0
 
 /-- Prefix sums in a warp recover the batch prefix, clipping the final partial group. -/

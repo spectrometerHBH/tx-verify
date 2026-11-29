@@ -4,7 +4,7 @@ module
 import Lemmas.Flow.GlueStep
 public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Recv
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's descriptor words along its trace
 
@@ -26,7 +26,7 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The descriptor words of a state of the thread machine: those of a role state of the MMA
 warp. -/
-def MDesc (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Prop
+@[expose] def MDesc (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Prop
   | (.inr ⟨.mma, .inr ⟨_, d⟩⟩, _) => Mma.DOk L d
   | _ => True
 

@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Correction.Export.Place
 public import Kernels.TmlFa4Fwd.Proof.Correction.Order
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The order of a correction lane's `tcgen05` events
 
@@ -24,7 +24,7 @@ set_option maxRecDepth 100000
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g h j k : Nat} {e : Event}
 
-def corrTcChk (s : Correction.Site) : Bool :=
+@[expose] def corrTcChk (s : Correction.Site) : Bool :=
   decide (tw s = 0) || ((val s).isSome && s.hasUk && !s.noTile && decide (s.pc < 9089) &&
     decide (CorrWarp.epi s = .ready 0))
 
@@ -32,7 +32,7 @@ theorem corr_tcChk_all : allSites.all corrTcChk = true := by decide +kernel
 
 /-- The times before a `tcgen05` site, the sites at one position, the pending events inside a
 stage and after it. -/
-def corrPairChk (s s' : Correction.Site) : Bool :=
+@[expose] def corrPairChk (s s' : Correction.Site) : Bool :=
   (match val s, val s' with
     | some a, some b => Correction.pairOk s s' a b
     | _, _ => true) &&

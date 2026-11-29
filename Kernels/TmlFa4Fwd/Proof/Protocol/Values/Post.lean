@@ -15,7 +15,7 @@ import Lemmas.Step.ReadSource
 import Lemmas.Tcgen05.MemFloat
 import Lemmas.TensorStore.StoreWrite
 
-@[expose] public section
+public section
 
 /-! # The result of a complete execution from the values of its output writes
 
@@ -30,24 +30,24 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- The values carried by all completed, covering O writes. -/
-def OutputValues (p : Params) (X : Execution) : Prop :=
+@[expose] def OutputValues (p : Params) (X : Execution) : Prop :=
   ∀ b < p.batch, ∀ h < p.heads, ∀ row < p.qLength b, ∀ d < 128, ∀ k < 4,
     ∀ w a bytes, X.MemWrites w a bytes → a.Covers ((p.oLoc (p.qOffset b + row) h d).at k) →
       wbyte a bytes ((p.oLoc (p.qOffset b + row) h d).at k) =
         some ((Value.float .f32 (attention p b h row d)).byteAt k)
 
 /-- An LSE write is of a row's word, and of the row's value. -/
-def LseWriteValue (p : Params) (a : Acc) (bytes : List Byte) : Prop :=
+@[expose] def LseWriteValue (p : Params) (a : Acc) (bytes : List Byte) : Prop :=
   ∃ batch < p.batch, ∃ head < p.heads, ∃ row < p.qLength batch,
     a.loc = p.lseLoc (p.qOffset batch + row) head ∧ a.size = 4 ∧
       bytes = (Value.float .f32 (lse p batch head row)).toBytes
 
 /-- The values carried by the global stores. -/
-def LseWriteValues (p : Params) (X : Execution) : Prop :=
+@[expose] def LseWriteValues (p : Params) (X : Execution) : Prop :=
   ∀ i a bytes, X.Writes i a bytes → a.loc.space = .global → LseWriteValue p a bytes
 
 /-- A completed byte has a writer, and every covering writer agrees with its value. -/
-def ByteWritten (X : Execution) (loc : Loc) (value : Byte) : Prop :=
+@[expose] def ByteWritten (X : Execution) (loc : Loc) (value : Byte) : Prop :=
   (∃ w a bytes, X.MemWrites w a bytes ∧ a.Covers loc) ∧
     ∀ w a bytes, X.MemWrites w a bytes → a.Covers loc → wbyte a bytes loc = some value
 

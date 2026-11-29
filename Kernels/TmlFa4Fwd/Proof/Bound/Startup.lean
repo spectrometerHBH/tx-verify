@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Startup.Machine
 
-@[expose] public section
+public section
 
 /-! # The startup's events are bounded (G1)
 
@@ -104,7 +104,7 @@ theorem succ_pc_lt {L : Launch} {g : Nat} {d d' : D} {e : Event}
 
 /-- The startup's measure: the site's position after the first shuffle's (0 at the first state,
 at most 9180). -/
-def measure (d : D) : Nat := d.site.pc - 25
+@[expose] def measure (d : D) : Nat := d.site.pc - 25
 
 theorem measure_init : measure ⟨.sh 0, 0, 0, 0⟩ = 0 := rfl
 

@@ -14,7 +14,7 @@ import Lemmas.Protocol.CpAsync
 import Lemmas.Tcgen05.TcMmaF16Pair
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The K/V elements the row copies write
 
@@ -32,7 +32,7 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- **Element `(row, d)` of packet `t`** of a CTA is the number `x`: the two bytes its copy wrote
 rebuild to it. -/
-def KvEl (L : Launch) (X : Execution) (c t row d : Nat) (x : ℝ) : Prop :=
+@[expose] def KvEl (L : Launch) (X : Execution) (c t row d : Nat) (x : ℝ) : Prop :=
   ∃ jc sp bs, KvCp L X c t row d jc sp ∧
     (X.async.copies (kvLane L c row d, jc)).writeBytes = some bs ∧
     (rebuild 1 [bs[2 * (d % 64) % 16]?, bs[2 * (d % 64) % 16 + 1]?] >>= valFloat .bf16) = .ok x

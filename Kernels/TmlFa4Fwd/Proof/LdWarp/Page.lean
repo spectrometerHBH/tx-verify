@@ -21,9 +21,9 @@ public import Lemmas.Flow.Arith32
 public import Lemmas.Flow.Arith32Word
 public import Lemmas.Flow.Code
 public import Lemmas.Kernel.Frame
-import Kernels.TmlFa4Fwd.Flow.Code.Part007
-import Kernels.TmlFa4Fwd.Flow.Code.Part014
-import Kernels.TmlFa4Fwd.Flow.Code.Part022
+import Kernels.TmlFa4Fwd.Proof.Cert.Code0
+import Kernels.TmlFa4Fwd.Proof.Cert.Code1
+import Kernels.TmlFa4Fwd.Proof.Cert.Code2
 import Kernels.TmlFa4Fwd.Proof.Lib.InputRead
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Reads
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Warp

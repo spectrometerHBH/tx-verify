@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.CorrWarp.Warp
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 
-@[expose] public section
+public section
 
 /-! # The following premises of one execution: the fields
 

@@ -24,7 +24,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.ControlBound
 import Lemmas.Flow.GlueStep
 import Lemmas.Kernel.BoundU
 
-@[expose] public section
+public section
 
 /-! # Every execution is bounded (G1)
 
@@ -47,10 +47,11 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The MMA warp's startup states, in their order. -/
-def startRank : Mma.Start → Nat
+@[expose] def startRank : Mma.Start → Nat
   | .set => 0 | .alloc => 1 | .wr => 2 | .enter => 3
 
 /-- **The measure of a role state**, with the thread's ledger. -/
+@[expose]
 def roleμ (p : Params) (L : Launch) (g : Nat) : (i : Role) → (frag p L g i).D → (Cls → Nat) → Nat
   | .epilogue, d, n => Epilogue.measure d (n .shfl)
   | .mma, .inl s, _ => startRank s
@@ -61,20 +62,20 @@ def roleμ (p : Params) (L : Launch) (g : Nat) : (i : Role) → (frag p L g i).D
   | .stub _, _, _ => 0
 
 /-- The bound of the roles' measures. -/
-def RB (p : Params) : Nat :=
+@[expose] def RB (p : Params) : Nat :=
   4 + ((14 * p.batch + 27) * 64 + 63) + (14 * p.batch + 29) * Mma.W +
     (14 * p.batch + 28) * Correction.W + (Loader.base p 3 + 64) + (14 * p.batch + 28) * Softmax.W
 
 /-- The largest measure. -/
-def top (p : Params) : Nat := 9182 + RB p
+@[expose] def top (p : Params) : Nat := 9182 + RB p
 
 /-- The measure of a state that has not seen undefined behaviour. -/
-def μ0 (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Nat
+@[expose] def μ0 (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Nat
   | (.inl s, _) => Startup.measure s
   | (.inr ⟨i, d⟩, n) => 9181 + roleμ p L g i d n
 
 /-- **The measure of a thread machine state.** -/
-def μ (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Nat :=
+@[expose] def μ (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Nat :=
   if σ.2 .ub = 0 then μ0 p L g σ else top p
 
 /-- **A state that holds its role's reference invariant and has seen no undefined behaviour has

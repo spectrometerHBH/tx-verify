@@ -4,7 +4,6 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Common.Migrated
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 public import Kernels.TmlFa4Fwd.Proof.Top.JR
-import all Kernels.TmlFa4Fwd.Proof.Top.JR
 
 public section
 

@@ -15,7 +15,7 @@ import Lemmas.Kernel.Safety.Schedule
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # ERR-BARRIER-MISMATCH
 
@@ -39,7 +39,7 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- **The barrier schedule of lane `g`**: the operands of its `k`-th barrier event. -/
-def schedB (p : Params) (L : Launch) (g k : Nat) : Nat × Option Nat × BarMode :=
+@[expose] def schedB (p : Params) (L : Launch) (g k : Nat) : Nat × Option Nat × BarMode :=
   if Prologue.warpIndex L g < 8 then softB L g (tileS p L g) k
   else if Prologue.warpIndex L g = 12 ∨ Prologue.warpIndex L g = 13 ∨
       Prologue.warpIndex L g = 14 ∨ Prologue.warpIndex L g = 15 then

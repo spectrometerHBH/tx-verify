@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Ops
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Word
 import Lemmas.Tmem.AllocResultDependency
 
-@[expose] public section
+public section
 
 /-! # The allocation word is ordered
 
@@ -26,7 +26,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- A byte of a CTA's allocation word. -/
-def InAlloc (L : Launch) (l : Loc) : Prop :=
+@[expose] def InAlloc (L : Launch) (l : Loc) : Prop :=
   l.space = .shared ∧ L.sharedBase + 312 ≤ l.addr ∧ l.addr < L.sharedBase + 316
 
 section

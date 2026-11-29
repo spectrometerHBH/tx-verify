@@ -8,23 +8,23 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Projects
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Numerics
 import Lemmas.Flow.GlueStep
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof
 open PTX.Flow
 noncomputable section
 
 variable {p : Params} {L : Launch} {g : Nat}
 
-def eraseRole : (i : Role) → (fragD p L g i).D → (frag p L g i).D
+@[expose] def eraseRole : (i : Role) → (fragD p L g i).D → (frag p L g i).D
   | .correction, d => Correction.Control.erase d
   | .softmax, d => Softmax.Control.erase d
   | .mma, d | .epilogue, d | .loader _, d | .stub _, d => d
 
-def eraseDispatch : (gluedD p L g).D → (glued p L g).D
+@[expose] def eraseDispatch : (gluedD p L g).D → (glued p L g).D
   | .inl s => .inl s
   | .inr ⟨i,d⟩ => .inr ⟨i,eraseRole i d⟩
 
-def eraseThread (s : (threadD p L g).D) : (thread p L g).D := (eraseDispatch s.1,s.2)
+@[expose] def eraseThread (s : (threadD p L g).D) : (thread p L g).D := (eraseDispatch s.1,s.2)
 
 private theorem erase_step {m} (hp : Pre p L m) {s s' : (threadD p L g).D} {e : Event}
     (h : (threadD p L g).next s e = some (some s')) :

@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Lib.InputRead
 import Kernels.TmlFa4Fwd.Proof.SmWarp.DataEvent
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Src
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' source premise from its rest
 
@@ -29,7 +29,7 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat} {w : Nat
 
 /-- **The rest of the softmax warps' source premise**: the bias loads' and the score loads'
 returned values. -/
-def SmSrcRest (p : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def SmSrcRest (p : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ g k d n c e, X.get (g, k) = some e →
     Frame.stateAt (threadD p L) X g k = some (some (.inr ⟨.softmax,d⟩,n)) →
     Softmax.Ref p L g (d, c) → ExpectRest p L g d e

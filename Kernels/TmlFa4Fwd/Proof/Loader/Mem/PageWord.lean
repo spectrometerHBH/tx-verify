@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Loader.Machine
 public import Kernels.TmlFa4Fwd.Proof.Loader.Shape
 
-@[expose] public section
+public section
 
 /-! # The loader's page word
 
@@ -21,7 +21,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {g w : Nat}
 
 /-- A successor with the page word kept or zero. -/
-def KeepP (d d' : D) : Prop := d'.v.pw = d.v.pw ∨ d'.v.pw = i32 0
+@[expose] def KeepP (d d' : D) : Prop := d'.v.pw = d.v.pw ∨ d'.v.pw = i32 0
 
 theorem keepP_ite {c : Bool} {d a b : D} (ha : KeepP d a) (hb : KeepP d b) :
     KeepP d (D.ite c a b) := by

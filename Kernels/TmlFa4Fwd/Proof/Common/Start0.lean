@@ -10,7 +10,7 @@ import Lemmas.Flow.NthEv
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The startup of a lane of warp 0
 
@@ -40,12 +40,12 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The startup sites after the third shuffle and before the dispatch's entries. -/
-def Startup.Site.mid : Startup.Site → Bool
+@[expose] def Startup.Site.mid : Startup.Site → Bool
   | .sh _ | .enter _ => false
   | _ => true
 
 /-- The startup's words and counts on a lane of warp 0. -/
-def StartAt0 (L : Launch) (s : Startup.D) (n : Cls → Nat) : Prop :=
+@[expose] def StartAt0 (L : Launch) (s : Startup.D) (n : Cls → Nat) : Prop :=
   match s.site with
   | .sh j => n .shfl = j.val ∧ n .all = j.val ∧
       (0 < j.val → s.x1 = BitVec.ofNat 64 L.sharedBase) ∧ (j.val = 2 → s.x2 = BitVec.ofNat 64 0)
@@ -83,7 +83,7 @@ theorem startAt0_pc {s : Startup.D} {n : Cls → Nat} (h : StartAt0 L s n) : s.s
 /-- The classes a startup event of warp 0 counts: shuffles, all events, the barrier among the MMA
 warp's named-barrier arrivals, full-mask elections won and lost, and undefined behaviour (which
 the output warp's store class also counts). -/
-def Start0Cls (c : Cls) : Prop :=
+@[expose] def Start0Cls (c : Cls) : Prop :=
   c = .shfl ∨ c = .all ∨ c = .ub ∨ c = .store ∨ c = .mma .bar ∨ c = .mma .won ∨ c = .mma .lost ∨
     ∃ pc, c = .load (.won pc)
 
@@ -338,7 +338,7 @@ theorem start0_step_of {J : (g : Nat) → (thread p L g).D → Prop} {Z : (Cls �
 
 /-- **The startup's invariant on a lane of warp 0**: `StartAt0` and no ballot at a startup state,
 the startup's three shuffles at a role state. -/
-def Start0Ref (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Prop
+@[expose] def Start0Ref (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Prop
   | (.inl s, n) => StartAt0 L s n ∧ n .vote = 0
   | (.inr _, n) => 3 ≤ n .shfl
 

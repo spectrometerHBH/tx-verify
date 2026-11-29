@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.LdWarp.Frame
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's rounds: how many packets a tile has
 
@@ -31,16 +31,16 @@ noncomputable section
 abbrev sv (x : BitVec 64) : Int := toSigned 32 x
 
 /-- The warm rounds of a tile with block word `b`. -/
-def wRn (b : BitVec 64) : Nat := (min (max (sv (addi b (-1))) 0) 9).toNat
+@[expose] def wRn (b : BitVec 64) : Nat := (min (max (sv (addi b (-1))) 0) 9).toNat
 
 /-- The warm rounds done before the steady rounds: none with fewer than two blocks. -/
-def w0 (b : BitVec 64) : Nat := if sv b < 2 then 0 else wRn b
+@[expose] def w0 (b : BitVec 64) : Nat := if sv b < 2 then 0 else wRn b
 
 /-- **The packets of a tile with block word `b`.** -/
-def pkts (b : BitVec 64) : Nat := 2 + 2 * w0 b + 2 * (sv (addi b (-1)) - wRn b).toNat
+@[expose] def pkts (b : BitVec 64) : Nat := 2 + 2 * w0 b + 2 * (sv (addi b (-1)) - wRn b).toNat
 
 /-- The rounds conjuncts of a block `o` at a state with `ib` commits of its block so far. -/
-def RoundsB (o : Option Blk) (ib : Nat) (v : V) (nc : Nat) : Prop :=
+@[expose] def RoundsB (o : Option Blk) (ib : Nat) (v : V) (nc : Nat) : Prop :=
   match o with
   | some .prime => nc = ib
   | some .warm => ∃ r, v.rnd = W r ∧ 2 ≤ sv v.su.r28 ∧ r < wRn v.su.r28 ∧ nc = 2 + 2 * r + ib
@@ -50,7 +50,7 @@ def RoundsB (o : Option Blk) (ib : Nat) (v : V) (nc : Nat) : Prop :=
   | none => True
 
 /-- The rounds conjuncts at a state of the tile's blocks, with `nc` commits so far. -/
-def Rounds (s : Site) (v : V) (nc : Nat) : Prop :=
+@[expose] def Rounds (s : Site) (v : V) (nc : Nat) : Prop :=
   v.su.r31 = addi v.su.r28 (-1) ∧ RoundsB (bc s) (inBlk s) v nc
 
 /-! ### Signed 32-bit words -/
@@ -186,7 +186,7 @@ variable {p : Params} {L : Launch} {g w : Nat}
 
 /-- Where a state is after the end of a block: in a block with its rounds conjuncts and no
 shuffle of a packet, or at the start of the second pass with all the tile's packets. -/
-def AfterBlk (d d' : D) (nc : Nat) : Prop :=
+@[expose] def AfterBlk (d d' : D) (nc : Nat) : Prop :=
   (d'.v.sc = d.v.sc ∧ d'.v.su = d.v.su ∧ d'.site.blk = true ∧ Rounds d'.site d'.v nc ∧
       pktSh d'.site = 0 ∧ d'.v.ukw = d.v.ukw ∧ d'.v.r56 = addi d'.v.su.r28 (-2) ∧
       RowOk p L g d') ∨

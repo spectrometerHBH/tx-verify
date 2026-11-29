@@ -6,14 +6,24 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsExpoBTKA
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsExpoBTKB
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsExpoBK8
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Gen.PkB
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Tactics.KernelRfl
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Proof.Softmax.Base
-import Kernels.TmlFa4Fwd.Gen.StepSoftmax
+import Kernels.TmlFa4Fwd.Proof.Ref.StepSoftmax
 import Lemmas.Flow.Step.TcSteps
 
-@[expose] public section
+public section
 
 /-! # A bias round's P part: the stores' unpacks
 
@@ -60,7 +70,7 @@ theorem pr_w4 {k : Kd} {v : Value} (h : k.Has v) (hk : isPr k = true) : (Kd.pr .
   | _ => simp [isPr] at hk
 
 /-- The packed words of a bias round's P part. -/
-def wordRegsB : List Nat := List.range' 8571 24
+@[expose] def wordRegsB : List Nat := List.range' 8571 24
 
 theorem expoBTA1_eq_B : @Gen.expoBTA1_facts4 = @Gen.expoBTB1_facts4 := rfl
 

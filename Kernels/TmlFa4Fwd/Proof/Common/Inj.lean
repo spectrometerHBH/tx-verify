@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Common.Roles
 
-@[expose] public section
+public section
 
 /-! # A role's state and counts as the thread machine's
 

@@ -12,7 +12,7 @@ import Lemmas.Flow.Recip
 import Lemmas.Flow.Step.RuleStep
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The statistics hand-off
 
@@ -30,7 +30,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- A factor's word: its number, or the pattern `0f3F800000` when it is one. -/
-def ScaleWord (w : Value) (x : ℝ) : Prop :=
+@[expose] def ScaleWord (w : Value) (x : ℝ) : Prop :=
   w = .float .f32 x ∨ w = .bits 32 (BitVec.ofNat 64 1065353216) ∧ x = 1
 
 theorem ScaleWord.bytes {w : Value} {x : ℝ} (h : ScaleWord w x) : w.bytes = 4 := by
@@ -69,7 +69,7 @@ structure SoftStats (p : Params) (L : Launch) (X : Execution) (T : Nat → Optio
 
 /-- **The scale reads of the correction lanes**: the read of stage `st` with `u` P-full arrivals
 before it returns a word of the factor of round `u` of the row's softmax lane. -/
-def ScaleWords (L : Launch) (X : Execution) (D : Nat → RowData) : Prop :=
+@[expose] def ScaleWords (L : Launch) (X : Execution) (D : Nat → RowData) : Prop :=
   ∀ {g i u : Nat} {st : Fin 2} {a : Acc} {bs : List (Option Byte)}, g < L.threads →
     8 ≤ Prologue.warpIndex L g → Prologue.warpIndex L g < 12 →
     X.get (g, i) = some ⟨(Site.rscale st).pc, .rd a bs⟩ → pArr L X g st i = u →

@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.P.Rounds
 import Lemmas.Tensor.TensorSwizzle
 import Mathlib.Tactic.IntervalCases
 
-@[expose] public section
+public section
 
 /-! # The values of the correction lanes' final and log-sum-exp stores
 
@@ -43,6 +43,7 @@ structure StatVals (p : Params) (L : Launch) (X : Execution) (T : Nat → Option
       rebuild 3 bs = .ok (.float .f32 (D (softLane L (h / L.block) st.val (rowIx L h))).rm)
 
 /-- The row sums of the valid rows are not zero. -/
+@[expose]
 def RowSums (p : Params) (T : Nat → Option Tile) (L : Launch) (D : Nat → RowData) : Prop :=
   ∀ {c : Nat} {t : Tile} {st ρ : Nat}, T c = some t → st < 2 → ρ < 128 → t.Valid p st ρ →
     (D (softLane L c st ρ)).rs ≠ 0

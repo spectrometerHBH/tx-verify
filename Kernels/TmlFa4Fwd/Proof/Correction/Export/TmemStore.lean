@@ -15,7 +15,7 @@ public import Lemmas.Kernel.Frame
 import Kernels.TmlFa4Fwd.Proof.CorrWarp.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A correction lane's stores are followed by a `wait::st` of their stage
 
@@ -37,7 +37,7 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The sites of stage `st`'s rescale loop from a store to its wait. -/
-def StPend (st : Fin 2) : Correction.Site → Bool
+@[expose] def StPend (st : Fin 2) : Correction.Site → Bool
   | .rst s _ | .rld s _ | .rldw s _ | .rwait s => s == st
   | _ => false
 

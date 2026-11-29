@@ -13,7 +13,7 @@ import Lemmas.Protocol.UnitItems
 import Lemmas.Protocol.UnitRing
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The free barriers
 
@@ -33,7 +33,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The output warp's lanes of CTA `c`: lanes 416 to 447. -/
-def outLane (L : Launch) (c : Nat) (a : Fin 32) : Nat := c * L.block + 416 + a.val
+@[expose] def outLane (L : Launch) (c : Nat) (a : Fin 32) : Nat := c * L.block + 416 + a.val
 
 theorem outLane_inj (L : Launch) (c : Nat) : Function.Injective (outLane L c) := by
   intro a b h
@@ -58,7 +58,7 @@ theorem outLane_cta (hp : Pre p L m) (c : Nat) (a : Fin 32) : outLane L c a / L.
   omega
 
 /-- The correction lanes of lane `g`'s CTA. -/
-def CorrIn (L : Launch) (g h : Nat) : Prop :=
+@[expose] def CorrIn (L : Launch) (g h : Nat) : Prop :=
   h < L.threads ∧ h / L.block = g / L.block ∧ 8 ≤ Prologue.warpIndex L h ∧
     Prologue.warpIndex L h ≤ 11
 

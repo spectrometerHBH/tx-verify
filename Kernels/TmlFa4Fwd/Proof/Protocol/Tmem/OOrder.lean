@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.Protocol.O.HandoffDef
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.SOrder
 
-@[expose] public section
+public section
 
 /-! # The orders of the output accumulator -/
 
@@ -20,7 +20,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {A : List Assum
 
 /-- **OReady**: every PV MMA of stage `st` of a tile before `q` is done before a correction load or
 store of credit `q` of the stage. -/
-def OReady (L : Launch) (X : Execution) : Prop :=
+@[expose] def OReady (L : Launch) (X : Execution) : Prop :=
   ∀ {h i a st : Nat} {vals : List Value} {x : EvId}, h < L.threads → 8 ≤ Prologue.warpIndex L h →
     Prologue.warpIndex L h < 12 → (X.TLd (h, i) a vals .s32x32b ∨ X.TSt (h, i) a vals .s32x32b) →
     (∀ j < vals.length, InO st (tcDataCell32 L h a j)) →

@@ -15,7 +15,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Bound
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Select
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Every state of a correction warp stands in its schedule of collectives -/
 
@@ -35,11 +35,11 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- The collective a correction site is at. -/
-def corrTagS (s : Correction.Site) : Option (STag Correction.Site) :=
+@[expose] def corrTagS (s : Correction.Site) : Option (STag Correction.Site) :=
   if s.wcoll then (if s.isRvote then some (.mid s) else some (.scan (CorrWarp.epi s))) else none
 
 /-- The collective a thread state of a correction warp is at. -/
-def corrTag (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) :
+@[expose] def corrTag (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) :
     Option (STag Correction.Site) :=
   match σ with
   | (.inl s, _) => match s.site with | .sh j => some (.start j) | _ => none

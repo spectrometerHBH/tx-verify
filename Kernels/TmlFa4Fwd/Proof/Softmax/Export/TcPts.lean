@@ -9,7 +9,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Order
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A softmax lane's warp-collective `tcgen05` events by the places
 
@@ -26,17 +26,18 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat} {e : Event}
 
 /-- The warp-collective `tcgen05` events at a site. -/
-def Softmax.tw : Softmax.Site → Nat
+@[expose] def Softmax.tw : Softmax.Site → Nat
   | .sld _ _ | .sldw _ | .pwst _ _ => 1
   | .pst .plain _ => 1
   | .pst _ q => if q.val = 0 then 2 else 1
   | _ => 0
 
 /-- The points of the warp-collective `tcgen05` events. -/
+@[expose]
 def Softmax.tcPts : List Nat := allSites.flatMap fun s => List.replicate (Softmax.tw s) s.pos
 
 /-- The events of a delayed store's site already made. -/
-def Softmax.ex (d : Softmax.D) : Nat := Progress.Sm.subOff d
+@[expose] def Softmax.ex (d : Softmax.D) : Nat := Progress.Sm.subOff d
 
 theorem delayed_site {s : Softmax.Site} (h : s.delayed = true) :
     s = .pst .first 0 ∨ s = .pst .bias 0 := by

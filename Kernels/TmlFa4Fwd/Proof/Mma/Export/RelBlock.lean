@@ -15,7 +15,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Poll
 import Lemmas.Flow.NthEv
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMAs before a K/V release
 

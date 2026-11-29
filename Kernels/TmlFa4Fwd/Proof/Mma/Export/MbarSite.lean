@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.MbarSite
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's sites that name an mbarrier -/
 

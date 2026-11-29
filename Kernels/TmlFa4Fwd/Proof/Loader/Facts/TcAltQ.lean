@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Facts.QAcq
 import Kernels.TmlFa4Fwd.Proof.LdWarp.CountFact
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The electing lane's copies on the second Q stage
 
@@ -21,7 +21,7 @@ noncomputable section
 set_option maxRecDepth 100000
 
 /-- Two once the lane is past group 2's poll (`z`: the lane has committed no packet). -/
-def past2 (z : Bool) : Site → Nat
+@[expose] def past2 (z : Bool) : Site → Nat
   | .pgLd per _ | .pgSt per _ | .rwSt per _ => if per = .prime then 0 else 2
   | .slot per v | .ptP per v _ | .ptR per v _ | .ptS per v _ | .lw per v _ | .xl per v _
   | .xh per v _ | .cp per v _ _ | .commit per v | .arrive per v =>
@@ -30,7 +30,7 @@ def past2 (z : Bool) : Site → Nat
   | .te t _ | .ta t | .tc t _ => if t.val < 2 then 0 else 2
   | _ => if z then 0 else 2
 
-def alt8Chk (b : Bool) (s s' : Site) : Bool :=
+@[expose] def alt8Chk (b : Bool) (s s' : Site) : Bool :=
   b || s.isTe || [false, true].all fun z => !zOk s z ||
     tcRem s' 8 + (if s.tcOff = some 8 then 1 else 0) + past2 z s ==
       tcRem s 8 + past2 (z && tag s s' != .commit) s'
@@ -38,7 +38,7 @@ def alt8Chk (b : Bool) (s s' : Site) : Bool :=
 theorem alt8_edges : Edges alt8Chk := by unfold Edges AllSites; decide +kernel
 
 /-- The fact at a counted state. -/
-def TcAlt8 (w : Nat) (dn : D × (Cnt → Nat)) (N : Nat) : Prop :=
+@[expose] def TcAlt8 (w : Nat) (dn : D × (Cnt → Nat)) (N : Nat) : Prop :=
   w = 14 → N + tcRem dn.1.site 8 = past2 (decide (dn.2 .commit = 0)) dn.1.site
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g w : Nat}

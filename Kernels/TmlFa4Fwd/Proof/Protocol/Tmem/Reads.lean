@@ -5,7 +5,7 @@ import Lemmas.Tcgen05.TcProgramOrder
 import Lemmas.Tcgen05.TmemWriters
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Writes
 
-@[expose] public section
+public section
 
 /-! # No MMA read of a Tensor Memory cell is unordered with a writer of the cell -/
 
@@ -18,7 +18,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {A : List Assum
 
 /-- **ScoreDonePv**: a QK MMA writing a cell a later PV MMA of its thread reads as A is done
 before that PV MMA. -/
-def ScoreDonePv (L : Launch) (X : Execution) : Prop :=
+@[expose] def ScoreDonePv (L : Launch) (X : Execution) : Prop :=
   ∀ {w x : EvId} {cell : Cell}, X.MmaCell w cell → X.MmaACell x cell → w.1 = x.1 → w.2 < x.2 →
     DoneBefore L X w x
 

@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Common.DataSound
 import Kernels.TmlFa4Fwd.Proof.Common.DataTrace
 import Kernels.TmlFa4Fwd.Proof.Correction.RefCases
 
-@[expose] public section
+public section
 
 /-! # The reads a correction lane's data state records
 
@@ -24,11 +24,11 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The sites after the read of stage `st`'s row maximum, up to the LSE stores. -/
-def rmPos (st : Fin 2) (s : Site) : Bool :=
+@[expose] def rmPos (st : Fin 2) (s : Site) : Bool :=
   decide (8468 + 296 * st.val ≤ s.pc) && decide (s.pc ≤ 9082)
 
 /-- The sites of chunk `j` of final stage `st` after its load. -/
-def inChunk (st : Fin 2) (j : Fin 16) : Site → Bool
+@[expose] def inChunk (st : Fin 2) (j : Fin 16) : Site → Bool
   | .fwl s i | .fst s i _ => s == st && i == j
   | _ => false
 

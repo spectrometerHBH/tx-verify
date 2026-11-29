@@ -6,11 +6,9 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Shape
 
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Code
-import Kernels.TmlFa4Fwd.Flow.Code.Part075
-import Kernels.TmlFa4Fwd.Flow.Code.Part101
-import Kernels.TmlFa4Fwd.Flow.Code.Part102
-import Kernels.TmlFa4Fwd.Flow.Code.Part115
-import Kernels.TmlFa4Fwd.Flow.Code.Part116
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.TmemAddr
 import Std.Tactic.BVDecide.Normalize.Prop

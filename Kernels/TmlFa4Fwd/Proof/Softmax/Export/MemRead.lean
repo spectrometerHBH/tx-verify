@@ -4,15 +4,13 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 import Kernels.TmlFa4Fwd.Proof.Softmax.Data
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.MemWrite
-import Kernels.TmlFa4Fwd.Flow.Code.Part054
-import Kernels.TmlFa4Fwd.Flow.Code.Part055
-import Kernels.TmlFa4Fwd.Flow.Code.Part081
-import Kernels.TmlFa4Fwd.Flow.Code.Part082
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
 import Lemmas.Flow.Arith32LineWord
 import Lemmas.Flow.LoadAt
 import Kernels.TmlFa4Fwd.Proof.Softmax.Align
 
-@[expose] public section
+public section
 
 /-! # Where the softmax warps' bias loads read
 
@@ -30,7 +28,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- **What a bias load reads**: 4 bytes of its stage's bias buffer. -/
-def BiasAt (L : Launch) (g : Nat) (acc : Acc) : Prop :=
+@[expose] def BiasAt (L : Launch) (g : Nat) (acc : Acc) : Prop :=
   acc.size = 4 ∧ acc.loc.space = .shared ∧ acc.loc.cta = g / L.block ∧
     L.sharedBase + 166912 + 32768 * stN L g ≤ acc.loc.addr ∧
     acc.loc.addr + 4 ≤ L.sharedBase + 166912 + 32768 * stN L g + 32768

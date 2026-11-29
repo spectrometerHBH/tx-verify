@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Mma.Machine
 
-@[expose] public section
+public section
 
 /-! # The allocation word the MMA warp keeps
 
@@ -23,7 +23,7 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {g : Nat}
 
 /-- A site of the MMA warp's role after the read of the allocation word. -/
-def Mma.past : Mma.Site → Bool
+@[expose] def Mma.past : Mma.Site → Bool
   | .bar1 | .ldAlloc => false
   | _ => true
 

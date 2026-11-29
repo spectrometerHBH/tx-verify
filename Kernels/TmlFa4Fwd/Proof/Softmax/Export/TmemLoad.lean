@@ -16,7 +16,7 @@ public import Lemmas.Kernel.Frame
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A softmax lane's score loads are followed by a `wait::ld`
 
@@ -38,7 +38,7 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The sites between a first or biased round's loads and their wait. -/
-def ldSites : Softmax.Rd → List Softmax.Site
+@[expose] def ldSites : Softmax.Rd → List Softmax.Site
   | .first => (List.finRange 4).map (.sld .first ·) ++ [.wb false] ++
       (List.finRange 16).map (.bld false ·) ++ [.fence false, .bsync false, .barr false,
       .narr .first]
@@ -48,12 +48,12 @@ def ldSites : Softmax.Rd → List Softmax.Site
   | .plain => []
 
 /-- The states between a load of round `r` and its wait (the wait's state included). -/
-def LdPend (r : Softmax.Rd) (d : Softmax.Control.D) : Prop :=
+@[expose] def LdPend (r : Softmax.Rd) (d : Softmax.Control.D) : Prop :=
   d.site ∈ ldSites r ∨ (d.site = .pst r 0 ∧ d.k = 0 ∧ r ≠ .plain) ∨
     (∃ c, d.site = .sldw c ∧ d.k = 1 ∧ r = .plain)
 
 /-- The wait states: a delayed P store at sub-step 0, an implicit wait at sub-step 1. -/
-def LdWaitSt (d : Softmax.Control.D) : Prop :=
+@[expose] def LdWaitSt (d : Softmax.Control.D) : Prop :=
   (∃ r, d.site = .pst r 0 ∧ d.k = 0) ∨ (∃ c, d.site = .sldw c ∧ d.k = 1)
 
 /-- The successor of a region state that is not the wait is in the region. -/

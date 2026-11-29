@@ -19,7 +19,7 @@ import Lemmas.Protocol.MultiObs
 import Lemmas.Protocol.ReachJoint
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The K/V ring's slots as rings of kinds
 
@@ -47,7 +47,7 @@ abbrev kvE (L : Launch) (g : Nat) (s : Fin 3) : Loc := obj L g (56 + 8 * s.val)
 open Classical in
 /-- The lane of warp 12 that commits to the barrier at offset `o` of lane `g`'s CTA (when none
 does, the one that issues the CTA's MMAs, and the warp's first lane when none does). -/
-def commitLane (L : Launch) (X : Execution) (g o : Nat) : Nat :=
+@[expose] def commitLane (L : Launch) (X : Execution) (g o : Nat) : Nat :=
   if h : ∃ c i pc sp r, X.get (c, i) = some ⟨pc, .tc (.commit sp)⟩ ∧
       TcCommit.target sp r = some (obj L g o) then Classical.choose h
   else if h : ∃ c i d s acc mask, X.MmaIssue (c, i) d s acc mask ∧ MmaIn L g c then
@@ -56,6 +56,7 @@ def commitLane (L : Launch) (X : Execution) (g o : Nat) : Nat :=
 
 /-- A row copy of loader lane `a` after `t + 1` polls of the empty barrier, before its arrive-on
 `t`. -/
+@[expose]
 def KvCopy (L : Launch) (X : Execution) (g : Nat) (s : Fin 3) (a : Fin 64) (t j : Nat) : Prop :=
   j < (NoInc.op X (kvF L g s) (ldProd L g) a t).2 ∧
     (∃ pc sp, X.get (ldProd L g a, j) = some ⟨pc, .copy sp⟩ ∧ sp.completion = .asyncGroup) ∧
@@ -63,6 +64,7 @@ def KvCopy (L : Launch) (X : Execution) (g : Nat) (s : Fin 3) (a : Fin 64) (t j 
 
 open Classical in
 /-- That copy's event. -/
+@[expose]
 def kvOp (L : Launch) (X : Execution) (g : Nat) (s : Fin 3) (a : Fin 64) (t : Nat) : EvId :=
   (ldProd L g a, if h : ∃ j, KvCopy L X g s a t j then Classical.choose h else 0)
 
@@ -184,7 +186,7 @@ theorem kvOp_spec {s : Fin 3} {a : Fin 64} {t pc : Nat}
   rw [dite_eq_left_of_eq_true (eq_true hex)]
 
 /-- **Slot `s` of the K/V ring as a ring of kinds.** -/
-def kvRing (g : Nat) (hg : g < L.threads) (s : Fin 3) : KRing L kernel X 64 1 64 :=
+@[expose] def kvRing (g : Nat) (hg : g < L.threads) (s : Fin 3) : KRing L kernel X 64 1 64 :=
   have hs := s.isLt
   have hoF : KvOff (32 + 8 * s.val) := by unfold KvOff; omega
   have o : NoIncObject X (kvF L g s) 64 := kvObj hp hX hFw hoF g

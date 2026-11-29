@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Common.Roles
 
-@[expose] public section
+public section
 
 /-! # The phases of the time table
 
@@ -18,32 +18,32 @@ noncomputable section
 /-! ### The phases -/
 
 /-- The largest K length of a request of the batch. -/
-def kMax (p : Params) : Nat := (Finset.range p.batch).sup p.kLength
+@[expose] def kMax (p : Params) : Nat := (Finset.range p.batch).sup p.kLength
 
 /-- A bound on the K/V blocks of every tile. -/
-def bmax (p : Params) : Nat := kMax p / 128 + 1
+@[expose] def bmax (p : Params) : Nat := kMax p / 128 + 1
 
 /-- A bound on the warp collectives a first scan makes (seven shuffles per round, at most
 `batch + 2` rounds, the startup's three shuffles and the choice's ballot and shuffles). -/
-def cmax (p : Params) : Nat := 7 * (p.batch + 3) + 6
+@[expose] def cmax (p : Params) : Nat := 7 * (p.batch + 3) + 6
 
 /-- The width of a pipeline slot. -/
-def span : Nat := 4096
+@[expose] def span : Nat := 4096
 
 /-- The first scan's base, above every startup time. -/
-def scanBase : Nat := 256
+@[expose] def scanBase : Nat := 256
 
 /-- The prime region's base, above every first-scan time. -/
-def primeBase (p : Params) : Nat := scanBase + 2 * cmax p + 4
+@[expose] def primeBase (p : Params) : Nat := scanBase + 2 * cmax p + 4
 
 /-- The pipeline's base, after the prime region. -/
-def pipeBase (p : Params) : Nat := primeBase p + 1024
+@[expose] def pipeBase (p : Params) : Nat := primeBase p + 1024
 
 /-- Offset `o` of pipeline slot `s`. -/
-def clk (p : Params) (s o : Nat) : Nat := pipeBase p + span * s + o
+@[expose] def clk (p : Params) (s o : Nat) : Nat := pipeBase p + span * s + o
 
 /-- A slot read off a ghost count, clamped to the last slot before the tail. -/
-def slotOf (p : Params) (s : Nat) : Nat := min s (bmax p)
+@[expose] def slotOf (p : Params) (s : Nat) : Nat := min s (bmax p)
 
 /-! ### The bands of a slot -/
 
@@ -58,27 +58,28 @@ abbrev bandP (st : Nat) : Nat := 2048 + 256 * st
 abbrev bandL : Nat := 3072
 
 /-- The tail, after every slot of every tile. -/
-def tailBase (p : Params) : Nat := clk p (bmax p + 1) 0
+@[expose] def tailBase (p : Params) : Nat := clk p (bmax p + 1) 0
 
 /-- The second scan and the end sites. -/
-def endBase (p : Params) : Nat := tailBase p + span
+@[expose] def endBase (p : Params) : Nat := tailBase p + span
 
 /-- The end: the sites after the second scan, the loader's
 drain, the Tensor Memory hand-back and barrier 2. The scans make at most `2 cmax p + 2`
 collectives together. -/
-def doneBase (p : Params) : Nat := endBase p + 4 * cmax p + 8
+@[expose] def doneBase (p : Params) : Nat := endBase p + 4 * cmax p + 8
 
 /-- The time of the end's site `o` after the second pass (`late`), or after the first pass without
 a tile, before the pipeline. -/
-def endT (p : Params) (late : Bool) (o : Nat) : Nat :=
+@[expose] def endT (p : Params) (late : Bool) (o : Nat) : Nat :=
   if late then doneBase p + o else primeBase p + 1000 + o
 
 /-- A scan state with `c` warp collectives before it: at `base + 2 c` when its event is the
 `c`-th collective, one earlier otherwise. -/
+@[expose]
 def passTime (base c : Nat) (coll : Bool) : Nat := if coll then base + 2 * c else base + 2 * c - 1
 
 /-- The warp collectives the ghost ledger counts: shuffles and full-mask ballots. -/
-def collCount (n : Cls → Nat) : Nat := n .shfl + n .vote
+@[expose] def collCount (n : Cls → Nat) : Nat := n .shfl + n .vote
 
 theorem scanBase_le_endBase (p : Params) : scanBase ≤ endBase p := by
   simp only [endBase, tailBase, clk, pipeBase, scanBase, span]

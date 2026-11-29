@@ -4,7 +4,7 @@ module
 public import Core.Data.Events
 public import Kernels.TmlFa4Fwd.Spec
 
-@[expose] public section
+public section
 
 /-! # Memory events and the launch's words
 
@@ -16,13 +16,13 @@ namespace PTX.Kernels.TmlFa4Fwd.Proof
 open PTX
 
 /-- The event accesses memory. -/
-def MemKind : Kind → Prop
+@[expose] def MemKind : Kind → Prop
   | .rd .. | .wr .. | .nc .. | .rmw .. | .copy .. | .tensorIssue .. | .tensorStore .. => True
   | .tc (.mma ..) => True
   | _ => False
 
 /-- **The footprint is one word of the launch's scheduler inputs or of its page table.** -/
-def InWord (p : Params) (a : Acc) : Prop :=
+@[expose] def InWord (p : Params) (a : Acc) : Prop :=
   a.size = 4 ∧
     ((∃ i ≤ p.batch, a.loc = globalLoc (p.cuQBase + 4 * i)) ∨
       (∃ i < p.batch, a.loc = globalLoc (p.usedKBase + 4 * i)) ∨

@@ -17,7 +17,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Staging.QFinal
 import Lemmas.Flow.NthEv
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The K/V copies before the final O stores
 
@@ -34,7 +34,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g h k i : Nat}
 
 /-- **The loader's packets are among the ring uses released at a final O commit** of the CTA. -/
-def PacketsUsed (L : Launch) (X : Execution) : Prop :=
+@[expose] def PacketsUsed (L : Launch) (X : Execution) : Prop :=
   ∀ {y c pcc y' jc pc : Nat} {s : TcCommit.Spec} {sp : AsyncCopy.Spec} {st : Fin 2},
     Prologue.warpIndex L y = 12 → X.get (y, c) = some ⟨pcc, .tc (.commit s)⟩ →
     s.mbar = Tm.bar L (y / L.block) (144 + 8 * st.val) → y' / L.block = y / L.block →

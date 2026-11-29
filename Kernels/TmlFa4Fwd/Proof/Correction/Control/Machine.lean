@@ -5,14 +5,14 @@ public import Kernels.TmlFa4Fwd.Proof.Correction.Data.Machine
 public import Kernels.TmlFa4Fwd.Proof.Correction.Data.State
 public import Lemmas.Flow.CodeU
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Correction.Control
 open PTX.Proof PTX.Flow
 open Epilogue (i32 sub32 shl)
 
 /-- Bitsets of the retained register ids, in blocks of 256. -/
-def controlReg (r : Nat) : Bool :=
+@[expose] def controlReg (r : Nat) : Bool :=
   let bits : Nat := match r / 256 with
     | 2 => 0x7c11f0000000004f820020000000000000000000000000000000000000000000
     | 3 => 0x2
@@ -33,14 +33,14 @@ def controlReg (r : Nat) : Bool :=
   bits.testBit (r % 256)
 
 /-- Both scheduler passes, request selection and the role exit retain their strict facts. -/
-def schedulerSite : Site → Bool
+@[expose] def schedulerSite : Site → Bool
   | .setmax | .bar1 | .arr _ | .word _ | .down _ | .up _ _ | .total _ | .vote _
   | .pre _ | .tiles _ | .q0 | .q1 | .uk | .nb _ | .free | .wend _ | .barEnd _ | .exit _ => true
   | _ => false
 
 noncomputable section
 
-def liveAt (site : Site) : List Nat :=
+@[expose] def liveAt (site : Site) : List Nat :=
   let pc := match site with
     | .rldw .. => site.pc + 1
     | _ => site.pc
@@ -60,20 +60,20 @@ structure D where
   k : Fin 4 := 0
 
 /-- Supply the common scheduler arithmetic with its control inputs. -/
-def V.scheduler (v : V) : Correction.V :=
+@[expose] def V.scheduler (v : V) : Correction.V :=
   { sc := v.sc, ukw := v.ukw, trip := v.trip, b0 := v.b0, b1 := v.b1 }
 
-def D.scheduler (d : D) : Correction.D := ⟨d.site, d.v.scheduler, d.k⟩
+@[expose] def D.scheduler (d : D) : Correction.D := ⟨d.site, d.v.scheduler, d.k⟩
 
 /-- Reuse scheduler calculations and site tables on the retained control fields. -/
 instance : Coe D Correction.D := ⟨D.scheduler⟩
 
-def erase (d : Correction.D) : D :=
+@[expose] def erase (d : Correction.D) : D :=
   ⟨d.site, ⟨d.v.sc, d.v.ukw, d.v.trip, d.v.b0, d.v.b1⟩, d.k⟩
 
 abbrev live (d : D) := liveAt d.site
 
-def values (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
+@[expose] def values (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   let v := d.v.scheduler
   match d.site with
   | .rbar _ | .rscale _ | .rvote _ | .rwait _ | .rarr _ _ | .rld _ _ | .rldw _ _ | .rst _ _ =>
@@ -87,14 +87,14 @@ def values (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
       finalControlRegs L g ++ valuesTile p L g v
   | _ => Correction.values p L g d.scheduler
 
-def valueOf (p : Params) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
+@[expose] def valueOf (p : Params) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
   ((values p L g d).lookup r).getD (((valuesRole p L g).lookup r).getD
     (((valuesStart p L g).lookup r).getD (.pred false)))
 
 abbrev facts (p : Params) (L : Launch) (g : Nat) (d : D) :=
   factsFrom (live d) (valueOf p L g d)
 
-def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
+@[expose] def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   match d.site with
   | .rscale st => match e.kind with
     | .rd .. => some (some ⟨.rvote st, d.v, 0⟩)
@@ -115,7 +115,8 @@ def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Optio
   | .lse 0 => some (some (erase (afterLse p L g d.scheduler 0)))
   | _ => (Correction.succ p L g d.scheduler e).map (Option.map erase)
 
-@[reducible] def code (p : Params) (L : Launch) (g : Nat) : Code kernel Assumptions.all L g where
+@[expose, reducible]
+def code (p : Params) (L : Launch) (g : Nat) : Code kernel Assumptions.all L g where
   D := D
   init := ⟨.setmax, {}, 0⟩
   pc := (·.site.pc)

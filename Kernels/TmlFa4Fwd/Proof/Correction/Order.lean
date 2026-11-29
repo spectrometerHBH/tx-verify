@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Time
 public import Kernels.TmlFa4Fwd.Proof.Correction.Places
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The order of a correction lane's states in its tile
 
@@ -20,15 +20,15 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- The region of a state in a tile of `R` rescale rounds. -/
-def Reg (R : Nat) (s : Site) (r : Nat) : Prop :=
+@[expose] def Reg (R : Nat) (s : Site) (r : Nat) : Prop :=
   (s.pc < 8006 ∧ r = 0) ∨ ((8006 ≤ s.pc ∧ s.pc ≤ 8446) ∧ r < R) ∨
     (8447 ≤ s.pc ∧ s.noTile = false ∧ r = R)
 
 /-- The place of a state in its tile. -/
-def ordK (s : Site) (r : Nat) : Nat := 16384 * r + s.pc
+@[expose] def ordK (s : Site) (r : Nat) : Nat := 16384 * r + s.pc
 
 /-- The times a point has been passed. -/
-def mult (s : Site) (r q : Nat) : Nat :=
+@[expose] def mult (s : Site) (r q : Nat) : Nat :=
   if 8006 ≤ q ∧ q ≤ 8446 then
     (if (8006 ≤ s.pc ∧ s.pc ≤ 8446) ∧ q < s.pc then 1 else 0) + r
   else if q < s.pc then 1 else 0
@@ -77,7 +77,7 @@ theorem passed_lt {R : Nat} {s s' : Site} {r r' : Nat} (h : Reg R s r) (h' : Reg
       omega
 
 /-- The named-barrier sites with the softmax warps. -/
-def Site.isNb : Site → Bool
+@[expose] def Site.isNb : Site → Bool
   | .nb _ | .rbar _ | .fbar _ => true
   | _ => false
 
@@ -99,7 +99,7 @@ theorem ordK_eq {s s' : Site} {r r' : Nat} (hs : s'.isNb = true) (hK : ordK s r 
 
 /-- The slot (relative to the rounds done) and offset of a site of the rounds or of the final
 stage. -/
-def val (s : Site) : Option (Nat × Nat) :=
+@[expose] def val (s : Site) : Option (Nat × Nat) :=
   match Progress.Cr.part s with
   | some (st, past) =>
     some ((ptsOf (.nb st)).countP (before s) - (if past then 1 else 0),
@@ -107,7 +107,7 @@ def val (s : Site) : Option (Nat × Nat) :=
   | none => none
 
 /-- The offsets of two sites, in one round and in a round and a later one. -/
-def pairOk (s s' : Site) (a b : Nat × Nat) : Bool :=
+@[expose] def pairOk (s s' : Site) (a b : Nat × Nat) : Bool :=
   (!decide (s.pc < s'.pc) ||
     !(decide (s.pc < 8006) || (decide (8006 ≤ s.pc) && decide (s.pc ≤ 8446) &&
       decide (8006 ≤ s'.pc) && decide (s'.pc ≤ 8446)) ||
@@ -144,7 +144,7 @@ private theorem slot_chk : allSites.all slotChk = true := by decide +kernel
 private theorem ptsNb : ∀ st, (ptsOf (.nb st)).countP inRound = 1 := by decide +kernel
 
 /-- The place of a site after `r` rounds, as a time. -/
-def valT (p : Params) (r : Nat) (a : Nat × Nat) : Nat :=
+@[expose] def valT (p : Params) (r : Nat) (a : Nat × Nat) : Nat :=
   Progress.pipeBase p + 4096 * (r + a.1) + a.2
 
 /-- The named-barrier events before a state, and its slot within the tile. -/

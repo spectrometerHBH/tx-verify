@@ -4,14 +4,14 @@ module
 public import Kernels.TmlFa4Fwd.Proof.CorrWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.Common.DataSound
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.CorrWarp
 open PTX.Proof PTX.Flow Correction
 noncomputable section
 
 /-- The payload condition at the five families of correction data reads. -/
-def ReadPayload : Site → Kind → Prop
+@[expose] def ReadPayload : Site → Kind → Prop
   | .rscale _, .rd _ bs => ∃ s : Sc, rebuild 3 bs = .ok s.val
   | .fmax _, .rd _ bs => ∃ x : EReal, x ≠ ⊤ ∧
     rebuild 3 bs = .ok (Assumption.erealValue .f32 x)
@@ -22,7 +22,7 @@ def ReadPayload : Site → Kind → Prop
 
 /-- A trace condition on read results. The program counters uniquely identify these kernel
 instructions even before the lane is known to follow its role. -/
-def ReadPayloads (X : Execution) : Prop :=
+@[expose] def ReadPayloads (X : Execution) : Prop :=
   ∀ g k (s : Site) e, X.get (g,k) = some e → e.pc = s.pc → ReadPayload s e.kind
 
 theorem dataSrc_of_reads {p L m X} (hp : Pre p L m)

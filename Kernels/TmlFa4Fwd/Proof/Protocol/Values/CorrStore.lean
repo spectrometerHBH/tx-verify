@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Def
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.Stores
 import Lemmas.Tcgen05.TcFence
 
-@[expose] public section
+public section
 
 /-! # The correction lanes' stores are numbers
 
@@ -23,7 +23,7 @@ noncomputable section
 
 /-- **The statistics reads** of the correction lanes return what their data machines follow, once
 the loads before did. -/
-def StatReads (L : Launch) (X : Execution) : Prop :=
+@[expose] def StatReads (L : Launch) (X : Execution) : Prop :=
   ∀ {h i : Nat} (s : Site) {e : Event}, h < L.threads → 8 ≤ Prologue.warpIndex L h →
     Prologue.warpIndex L h < 12 → X.get (h, i) = some e → e.pc = s.pc → s.stat = true →
     LoadsBefore L X (h, i) → CorrWarp.ReadPayload s e.kind

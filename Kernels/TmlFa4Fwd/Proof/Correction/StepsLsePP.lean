@@ -2,12 +2,14 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Machine
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code16
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Correction.Base
 import Kernels.TmlFa4Fwd.Proof.Correction.LseBase
 import Lemmas.Flow.Step.SiteIte
 import Std.Tactic.BVDecide.Normalize.Prop
-import Kernels.TmlFa4Fwd.Gen.StepCorrection
+import Kernels.TmlFa4Fwd.Proof.Ref.StepCorrection
 
 public section
 
@@ -22,14 +24,17 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 40000000
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
-theorem stepAt_fdPP (hp : Pre p L m) {s : Site} (hs : s = .fdone 1 1) (v : V)
-    (h0 : 0 < v.rs0) (h1 : 0 < v.rs1) : (code p L g).StepAt ⟨s, v, 0⟩ := by
+private theorem stepAt_fdPP_f (hp : Pre p L m) (v : V)
+    (h0 : 0 < v.rs0) (h1 : 0 < v.rs1)
+    (hb : Epilogue.scmp .ge .s (rowW L g)
+      (Epilogue.sub32 (Epilogue.sub32 v.sc.c1 v.sc.c0) (Epilogue.shl (rowOff p L g v.sc) 8)) =
+      false) :
+    (code p L g).StepAt ⟨.fdone 1 1, v, 0⟩ := by
   have hparams := params hp
   have hsc := scale_read hp
   have hr0 := readEReal_erealValue_f32 v.rm0.1
@@ -42,7 +47,48 @@ theorem stepAt_fdPP (hp : Pre p L m) {s : Site} (hs : s = .fdone 1 1) (v : V)
   have hm := mul_ln2
   have h0' : v.rs0 ≠ 0 := ne_of_gt h0
   have h1' : v.rs1 ≠ 0 := ne_of_gt h1
-  corr_sites s using [h0, h1, h0.le, h1.le, and_self, ite_true]
+  site_step
+    trans [succ, word32, real32, max32, scAt, D.mk', D.ite, afterTotal, loopHead, scanExit,
+      passStart, afterTiles, enterRounds, roundEnd, afterVote, afterFinal, afterLse,
+      PTX.Kernels.TmlFa4Fwd.Proof.Epilogue.loopOf,
+      PTX.Kernels.TmlFa4Fwd.Proof.Epilogue.Scan.late,
+      PTX.Kernels.TmlFa4Fwd.Proof.Epilogue.tlOf, h0, h1, h0.le, h1.le, and_self, ite_true,
+      hb, Bool.false_eq_true, ite_false]
+    seg_by (corr_seg) inv_by (corr_inv) guard_by (trivial)
+
+private theorem stepAt_fdPP_t (hp : Pre p L m) (v : V)
+    (h0 : 0 < v.rs0) (h1 : 0 < v.rs1)
+    (hb : Epilogue.scmp .ge .s (rowW L g)
+      (Epilogue.sub32 (Epilogue.sub32 v.sc.c1 v.sc.c0) (Epilogue.shl (rowOff p L g v.sc) 8)) =
+      true) :
+    (code p L g).StepAt ⟨.fdone 1 1, v, 0⟩ := by
+  have hparams := params hp
+  have hsc := scale_read hp
+  have hr0 := readEReal_erealValue_f32 v.rm0.1
+  have hr1 := readEReal_erealValue_f32 v.rm1.1
+  have hs0 := scale_mul hp v.rm0.1
+  have hs1 := scale_mul hp v.rm1.1
+  have ht0 := add_log_bot hp v.rm0
+  have ht1 := add_log_bot hp v.rm1
+  have ha := add_log
+  have hm := mul_ln2
+  have h0' : v.rs0 ≠ 0 := ne_of_gt h0
+  have h1' : v.rs1 ≠ 0 := ne_of_gt h1
+  site_step
+    trans [succ, word32, real32, max32, scAt, D.mk', D.ite, afterTotal, loopHead, scanExit,
+      passStart, afterTiles, enterRounds, roundEnd, afterVote, afterFinal, afterLse,
+      PTX.Kernels.TmlFa4Fwd.Proof.Epilogue.loopOf,
+      PTX.Kernels.TmlFa4Fwd.Proof.Epilogue.Scan.late,
+      PTX.Kernels.TmlFa4Fwd.Proof.Epilogue.tlOf, h0, h1, h0.le, h1.le, and_self, ite_true, hb]
+    seg_by (corr_seg) inv_by (corr_inv) guard_by (trivial)
+
+theorem stepAt_fdPP (hp : Pre p L m) {s : Site} (hs : s = .fdone 1 1) (v : V)
+    (h0 : 0 < v.rs0) (h1 : 0 < v.rs1) : (code p L g).StepAt ⟨s, v, 0⟩ := by
+  subst hs
+  cases hb : Epilogue.scmp .ge .s (rowW L g)
+      (Epilogue.sub32 (Epilogue.sub32 v.sc.c1 v.sc.c0) (Epilogue.shl (rowOff p L g v.sc) 8))
+  · exact stepAt_fdPP_f hp v h0 h1 hb
+  · exact stepAt_fdPP_t hp v h0 h1 hb
 
 end
 end PTX.Kernels.TmlFa4Fwd.Proof.Correction

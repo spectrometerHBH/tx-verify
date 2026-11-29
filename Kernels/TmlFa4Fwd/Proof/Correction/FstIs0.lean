@@ -2,18 +2,10 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.MemWrite
-import Kernels.TmlFa4Fwd.Flow.Code.Part132
-import Kernels.TmlFa4Fwd.Flow.Code.Part133
-import Kernels.TmlFa4Fwd.Flow.Code.Part134
-import Kernels.TmlFa4Fwd.Flow.Code.Part135
-import Kernels.TmlFa4Fwd.Flow.Code.Part136
-import Kernels.TmlFa4Fwd.Flow.Code.Part137
-import Kernels.TmlFa4Fwd.Flow.Code.Part138
-import Kernels.TmlFa4Fwd.Flow.Code.Part139
-import Kernels.TmlFa4Fwd.Flow.Code.Part140
-import Kernels.TmlFa4Fwd.Flow.Code.Part141
+import Kernels.TmlFa4Fwd.Proof.Cert.Code16
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 
-@[expose] public section
+public section
 
 /-! # The address of every final store of a correction lane, stage 0
 
@@ -30,6 +22,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- A final store's exact word. -/
+@[expose]
 def FstIs (L : Launch) (g : Nat) (st : Fin 2) (k : Fin 8) (q s : Nat) (acc : Acc) : Prop :=
   acc.size = 4 ∧ acc.loc = ⟨.shared, g / L.block, (colW L g st k).toNat + 16384 * q + 4 * s⟩
 

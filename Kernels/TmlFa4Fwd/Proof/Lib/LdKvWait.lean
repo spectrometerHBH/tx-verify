@@ -20,7 +20,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.KV.TileAgree
 import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A loader lane at a wait for an empty K/V slot
 
@@ -37,7 +37,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- A loader state at a wait for an empty K/V slot. -/
-def kvSite : Loader.Site → Bool
+@[expose] def kvSite : Loader.Site → Bool
   | .slot _ _ | .dw _ => true
   | _ => false
 

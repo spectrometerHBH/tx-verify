@@ -2,6 +2,7 @@
 module
 
 import Lemmas.Kernel.FrameU
+import Kernels.TmlFa4Fwd.Proof.Common.SiteCode
 
 public import Kernels.TmlFa4Fwd.Proof.Common.Inj
 public import Core.Assembly.Execution
@@ -23,10 +24,6 @@ public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
 public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.Flow.Code
 public import Lemmas.Kernel.Frame
-import Kernels.TmlFa4Fwd.Flow.Code.Part030
-import Kernels.TmlFa4Fwd.Flow.Code.Part031
-import Kernels.TmlFa4Fwd.Flow.Code.Part041
-import Kernels.TmlFa4Fwd.Flow.Code.Part042
 import Kernels.TmlFa4Fwd.Proof.Common.NoUb
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Epilogue.NoUb
@@ -73,6 +70,66 @@ set_option linter.unreachableTactic false
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
+private theorem word_safe_first {v : V} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
+    (h : At t (Site.word .first).pc (facts p L g (ent p L) ⟨.word .first, v⟩))
+    (hc : kernel.code[(Site.word .first).pc]? = some ins)
+    (hf : Fires (Site.word .first).pc (eventTmpl Assumptions.all L g t ins.op) e o)
+    (hal : (Epilogue.rdAddr p L g (toE ⟨.word .first, v⟩)).toNat % 4 = 0)
+    (f : Fault) (hk : e.kind = .ub f) : False := by
+  have hu := fires_ub hf hk
+  dsimp only [Site.pc] at hc hu h
+  obtain rfl := Option.some.inj (hc.symm.trans SiteCode.code_1940)
+  have hreg : t.regs 7877 = some (Epilogue.addrU p.cuQBase (Epilogue.laneW L g)) :=
+    reg_of (d := ⟨.word .first, v⟩) (r := 7877) h (by lit_mem)
+  exact ldGlobal_ok' rfl rfl rfl rfl rfl rfl (by decide) hreg (by
+    change _ % 4 = 0
+    simpa only [Epilogue.rdAddr, toE, Site.epi, Epilogue.vbits, Epilogue.addrU] using hal) f hu
+
+private theorem word_safe_loop {v : V} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
+    (h : At t (Site.word .loop).pc (facts p L g (ent p L) ⟨.word .loop, v⟩))
+    (hc : kernel.code[(Site.word .loop).pc]? = some ins)
+    (hf : Fires (Site.word .loop).pc (eventTmpl Assumptions.all L g t ins.op) e o)
+    (hal : (Epilogue.rdAddr p L g (toE ⟨.word .loop, v⟩)).toNat % 4 = 0)
+    (f : Fault) (hk : e.kind = .ub f) : False := by
+  have hu := fires_ub hf hk
+  dsimp only [Site.pc] at hc hu h
+  obtain rfl := Option.some.inj (hc.symm.trans SiteCode.code_1999)
+  have hreg : t.regs 7879 = some (Epilogue.addrS p.cuQBase (Epilogue.reqOf L g v.sc.grp)) :=
+    reg_of (d := ⟨.word .loop, v⟩) (r := 7879) h (by lit_mem)
+  exact ldGlobal_ok' rfl rfl rfl rfl rfl rfl (by decide) hreg (by
+    change _ % 4 = 0
+    simpa only [Epilogue.rdAddr, toE, Site.epi, Epilogue.vbits, Epilogue.addrS] using hal) f hu
+
+private theorem word_safe_second {v : V} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
+    (h : At t (Site.word .second).pc (facts p L g (ent p L) ⟨.word .second, v⟩))
+    (hc : kernel.code[(Site.word .second).pc]? = some ins)
+    (hf : Fires (Site.word .second).pc (eventTmpl Assumptions.all L g t ins.op) e o)
+    (hal : (Epilogue.rdAddr p L g (toE ⟨.word .second, v⟩)).toNat % 4 = 0)
+    (f : Fault) (hk : e.kind = .ub f) : False := by
+  have hu := fires_ub hf hk
+  dsimp only [Site.pc] at hc hu h
+  obtain rfl := Option.some.inj (hc.symm.trans SiteCode.code_2653)
+  have hreg : t.regs 7884 = some (Epilogue.addrU p.cuQBase (Epilogue.laneW L g)) :=
+    reg_of (d := ⟨.word .second, v⟩) (r := 7884) h (by lit_mem)
+  exact ldGlobal_ok' rfl rfl rfl rfl rfl rfl (by decide) hreg (by
+    change _ % 4 = 0
+    simpa only [Epilogue.rdAddr, toE, Site.epi, Epilogue.vbits, Epilogue.addrU] using hal) f hu
+
+private theorem word_safe_loop2 {v : V} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
+    (h : At t (Site.word .loop2).pc (facts p L g (ent p L) ⟨.word .loop2, v⟩))
+    (hc : kernel.code[(Site.word .loop2).pc]? = some ins)
+    (hf : Fires (Site.word .loop2).pc (eventTmpl Assumptions.all L g t ins.op) e o)
+    (hal : (Epilogue.rdAddr p L g (toE ⟨.word .loop2, v⟩)).toNat % 4 = 0)
+    (f : Fault) (hk : e.kind = .ub f) : False := by
+  have hu := fires_ub hf hk
+  dsimp only [Site.pc] at hc hu h
+  obtain rfl := Option.some.inj (hc.symm.trans SiteCode.code_2707)
+  have hreg : t.regs 7886 = some (Epilogue.addrS p.cuQBase (Epilogue.reqOf L g v.sc.grp)) :=
+    reg_of (d := ⟨.word .loop2, v⟩) (r := 7886) h (by lit_mem)
+  exact ldGlobal_ok' rfl rfl rfl rfl rfl rfl (by decide) hreg (by
+    change _ % 4 = 0
+    simpa only [Epilogue.rdAddr, toE, Site.epi, Epilogue.vbits, Epilogue.addrS] using hal) f hu
+
 /-- **The scheduler's reads are no undefined behaviour**: their cuQ words are 4-aligned. -/
 theorem word_safe (hp : Pre p L m) {d : D} {ns nv : Nat} (hF : MFits p L g d ns nv) {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} (h : (code p L g (ent p L)).AtD d t)
@@ -88,12 +145,11 @@ theorem word_safe (hp : Pre p L m) {d : D} {ns nv : Nat} (hF : MFits p L g d ns 
   obtain ⟨site, v⟩ := d
   simp only at hs
   subst hs
-  intro hk
-  have hu := fires_ub hf hk
-  cases k <;>
-  · obtain rfl := Option.some.inj (hc.symm.trans (by code_lookup))
-    refine ldGlobal_ok' rfl rfl rfl rfl rfl rfl (by decide) (reg_of h (by lit_mem)) ?_ f hu
-    exact hal
+  cases k
+  · exact word_safe_first h hc hf hal f
+  · exact word_safe_loop h hc hf hal f
+  · exact word_safe_second h hc hf hal f
+  · exact word_safe_loop2 h hc hf hal f
 
 /-- **No event a role state of the MMA warp fires under its reference values is undefined
 behaviour.** -/

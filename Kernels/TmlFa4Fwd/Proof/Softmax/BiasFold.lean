@@ -3,7 +3,7 @@ module
 
 public import Mathlib.Data.EReal.Basic
 
-@[expose] public section
+public section
 
 /-! # The bias round's maximum: the code's fold
 
@@ -17,7 +17,7 @@ namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax
 noncomputable section
 
 /-- The code's tree of the bias round's maximum. -/
-def foldB (x0 : EReal) (e : Nat → EReal) : EReal :=
+@[expose] def foldB (x0 : EReal) (e : Nat → EReal) : EReal :=
   let m5537 := max (max (x0) (e 0)) (e 1)
   let m5539 := max (e 2) (e 3)
   let m5541 := max (e 4) (e 5)

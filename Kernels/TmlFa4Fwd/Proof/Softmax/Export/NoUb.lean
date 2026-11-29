@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.SmWarp.ReadSources
 import Kernels.TmlFa4Fwd.Proof.SmWarp.NoUb
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Numerics
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.SmWarp
 
@@ -23,7 +23,7 @@ theorem noUb_of_reads {p L m X g k e} (hp : Pre p L m)
 open PTX.Proof PTX.Flow Softmax
 
 /-- **Every score load of a followed softmax lane returns single-precision numbers.** -/
-def ScorePayloads (p : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def ScorePayloads (p : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ g k d n r j a vals sh pc, X.get (g, k) = some ⟨pc, .tc (.ld a vals sh)⟩ →
     Frame.stateAt (threadD p L) X g k = some (some (.inr ⟨.softmax,d⟩,n)) →
     d.site = .sld r j → ∀ v ∈ vals, ∃ x, v = .float .f32 x

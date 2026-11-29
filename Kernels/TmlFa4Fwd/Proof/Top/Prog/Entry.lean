@@ -8,19 +8,14 @@ import Kernels.TmlFa4Fwd.Proof.Top.Base
 public import Kernels.TmlFa4Fwd.Proof.Top.Register
 public import Lemmas.Flow.NotClc
 public import Lemmas.Kernel.Progress.Reg
-import Kernels.TmlFa4Fwd.Flow.Code
-import Kernels.TmlFa4Fwd.Flow.Code.Part002
-import Kernels.TmlFa4Fwd.Flow.Code.Part029
-import Kernels.TmlFa4Fwd.Flow.Code.Part043
-import Kernels.TmlFa4Fwd.Flow.Code.Part048
-import Kernels.TmlFa4Fwd.Flow.Code.Part121
+import Kernels.TmlFa4Fwd.Proof.Common.SiteCode
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Common.View
 import Lemmas.Flow.GlueStep
 import Lemmas.Flow.NotRegister
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A role's entry and its register request
 
@@ -39,7 +34,7 @@ theorem kernel_noCluster : kernel.code.all (fun ins => !Flow.clusterOp ins.op) =
 /-! ### The register requests of a warp match -/
 
 /-- The pc of the request of warp `w`'s role. -/
-def entryPc (w : Nat) : Nat :=
+@[expose] def entryPc (w : Nat) : Nat :=
   if w < 8 then 3102 else if w < 12 then 7746 else if w = 12 then 1907
   else if w = 13 then 2769 else 179
 
@@ -144,7 +139,7 @@ theorem entry_fires (hp : Pre p L m) {X : Execution} (hX : Consistent L kernel A
     change kernel.code[d.site.pc]? = some ins at hc
     rw [hE] at hc
     change kernel.code[3102]? = some ins at hc
-    rw [Flow.code_3102, Option.some.injEq] at hc
+    rw [SiteCode.code_3102, Option.some.injEq] at hc
     subst hc
     obtain ⟨inst, rfl⟩ := Flow.fires_of_setMaxReg_op (by decide) hf
     exact ⟨_, _, _, rfl⟩
@@ -153,7 +148,7 @@ theorem entry_fires (hp : Pre p L m) {X : Execution} (hX : Consistent L kernel A
     change kernel.code[d.site.pc]? = some ins at hc
     rw [hE] at hc
     change kernel.code[7746]? = some ins at hc
-    rw [Flow.code_7746, Option.some.injEq] at hc
+    rw [SiteCode.code_7746, Option.some.injEq] at hc
     subst hc
     obtain ⟨inst, rfl⟩ := Flow.fires_of_setMaxReg_op (by decide) hf
     exact ⟨_, _, _, rfl⟩
@@ -162,7 +157,7 @@ theorem entry_fires (hp : Pre p L m) {X : Execution} (hX : Consistent L kernel A
     change kernel.code[d.site.pc]? = some ins at hc
     rw [hE] at hc
     change kernel.code[2769]? = some ins at hc
-    rw [Flow.code_2769, Option.some.injEq] at hc
+    rw [SiteCode.code_2769, Option.some.injEq] at hc
     subst hc
     obtain ⟨inst, rfl⟩ := Flow.fires_of_setMaxReg_op (by decide) hf
     exact ⟨_, _, _, rfl⟩
@@ -171,7 +166,7 @@ theorem entry_fires (hp : Pre p L m) {X : Execution} (hX : Consistent L kernel A
     change kernel.code[d.site.pc]? = some ins at hc
     rw [hE] at hc
     change kernel.code[179]? = some ins at hc
-    rw [Flow.code_179, Option.some.injEq] at hc
+    rw [SiteCode.code_179, Option.some.injEq] at hc
     subst hc
     obtain ⟨inst, rfl⟩ := Flow.fires_of_setMaxReg_op (by decide) hf
     exact ⟨_, _, _, rfl⟩
@@ -179,7 +174,7 @@ theorem entry_fires (hp : Pre p L m) {X : Execution} (hX : Consistent L kernel A
     simp only [IsEntry] at hE
     subst hE
     change kernel.code[1907]? = some ins at hc
-    rw [Flow.code_1907, Option.some.injEq] at hc
+    rw [SiteCode.code_1907, Option.some.injEq] at hc
     subst hc
     obtain ⟨inst, rfl⟩ := Flow.fires_of_setMaxReg_op (by decide) hf
     exact ⟨_, _, _, rfl⟩

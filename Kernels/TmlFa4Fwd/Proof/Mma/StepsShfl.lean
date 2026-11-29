@@ -2,11 +2,16 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Mma.Machine
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
+import Kernels.TmlFa4Fwd.Proof.Cert.Code4
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Base
 import Kernels.TmlFa4Fwd.Proof.Mma.Base
 import Std.Tactic.BVDecide.Normalize.Prop
-import Kernels.TmlFa4Fwd.Gen.StepMma
+import Kernels.TmlFa4Fwd.Proof.Ref.StepMma
 
 public section
 

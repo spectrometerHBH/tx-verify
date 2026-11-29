@@ -4,27 +4,27 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.BiasWeights
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Flow PTX.Assumption
 noncomputable section
 set_option maxRecDepth 100000
 
-def plainHooks (facts : List (Nat × Value)) (x y : Nat) (extra : List (Nat × Value)) :=
+@[expose] def plainHooks (facts : List (Nat × Value)) (x y : Nat) (extra : List (Nat × Value)) :=
   let a := swOut (lookupD facts) x (x+1) y (y+3) ++ extra ++ facts
   swOut (lookupD a) (x+2) (x+3) (y+6) (y+9) ++ a
 
 /-- The plain exponent run with its start register file abstracted. -/
-def plainOut (W : Nat → Value) :=
+@[expose] def plainOut (W : Nat → Value) :=
   let s1 := plainHooks (Gen.expoP0_facts7 W) 5564 5128 cuteConsts
   let s3 := plainHooks (Gen.expoP1_facts1 (lookupD s1)) 5580 5140 []
   let s5 := plainHooks (Gen.expoP2_facts2 (lookupD s3)) 5596 5152 []
   let s7 := plainHooks (Gen.expoP3_facts1 (lookupD s5)) 5612 5164 []
   Gen.expoP4_facts3 (lookupD s7)
 
-def plainSoft (i : Nat) := decide (44 ≤ i ∧ i < 96 ∧ 12 ≤ i%16)
+@[expose] def plainSoft (i : Nat) := decide (44 ≤ i ∧ i < 96 ∧ 12 ≤ i%16)
 
-def plainReg (i : Nat) :=
+@[expose] def plainReg (i : Nat) :=
   if plainSoft i then 5128 + 3*(4*(i/16-2) + i%16-12)
   else 1493+i-4*min 4 (i/16-2)
 

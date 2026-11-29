@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Correction.Base
 public import Lemmas.Flow.Counted
 import Lemmas.Kernel.Counted
 
-@[expose] public section
+public section
 
 /-! # The correction warps' ledger
 
@@ -25,25 +25,11 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 
-/-- The event classes of the ledger. -/
-inductive Cnt where
-  /-- mbarrier arrivals at the barrier at shared offset `o`. -/
-  | arrive (o : Nat)
-  /-- Successful polls of the barrier at shared offset `o`. -/
-  | acquire (o : Nat)
-  /-- Arrivals at CTA barrier 2 (`bar.sync`, `bar.arrive`). -/
-  | bar2
-  /-- Arrivals at the lane's named barrier `k` with its softmax warp (`%r565`, `%r566`). -/
-  | nb (k : Fin 2)
-  /-- Stores, one per element. -/
-  | st
-  deriving DecidableEq
-
 /-- The lane's named barrier `k` (`%r565 = (warp & 3) + 3`, `%r566 = (warp & 3) + 7`). -/
 abbrev nbOf (L : Launch) (g : Nat) (k : Fin 2) : BitVec 64 := if k = 0 then nb0W L g else nb1W L g
 
 /-- The classes of an event of lane `g`. -/
-def cls (L : Launch) (g : Nat) : Cnt → Event → Bool
+@[expose] def cls (L : Launch) (g : Nat) : Cnt → Event → Bool
   | .arrive o, e => match e.kind with | .arrive m _ _ _ _ => decide (m = bl L g o) | _ => false
   | .acquire o, e => match e.kind with | .wait m _ true _ _ => decide (m = bl L g o) | _ => false
   | .bar2, e => match e.kind with | .bar i _ _ => decide (i = 2) | _ => false

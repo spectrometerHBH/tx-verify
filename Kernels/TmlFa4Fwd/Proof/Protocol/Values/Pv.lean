@@ -21,7 +21,7 @@ import Lemmas.Tcgen05.TcMmaACell
 import Lemmas.Tcgen05.TcMmaF16Sum
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output accumulator
 
@@ -39,7 +39,7 @@ noncomputable section
 
 /-- **The probabilities a softmax lane stores**: the word of column `c` of its row holds columns
 `2 c` and `2 c + 1` of the tile. -/
-def PStored (L : Launch) (X : Execution) (h : Nat) (P : Nat → Nat → ℝ) : Prop :=
+@[expose] def PStored (L : Launch) (X : Execution) (h : Nat) (P : Nat → Nat → ℝ) : Prop :=
   ∀ {i a j u : Nat} {vals : List Value}, X.TSt (h, i) a vals .s32x32b → (hj : j < vals.length) →
     sPolls L X h (Prologue.warpIndex L h / 4) i = u + 1 →
     Bf16Pair vals[j]
@@ -47,19 +47,21 @@ def PStored (L : Launch) (X : Execution) (h : Nat) (P : Nat → Nat → ℝ) : P
       (P u (2 * ((tcDataCell32 L h a j).column - (128 * (Prologue.warpIndex L h / 4) + 64)) + 1))
 
 /-- A correction lane stored `y` in a cell of the accumulator with credit `u`. -/
+@[expose]
 def CorrStored (L : Launch) (X : Execution) (st : Nat) (cell : Cell) (u : Nat) (y : ℝ) : Prop :=
   ∃ g k a j, ∃ vals : List Value, X.TSt (g, k) a vals .s32x32b ∧ j < vals.length ∧
     tcDataCell32 L g a j = cell ∧ pArr L X g st k = u ∧ vals[j]? = some (.float .f32 y)
 
 /-- The softmax lane of row `row` of stage `st` of a CTA. -/
-def softLane (L : Launch) (c st row : Nat) : Nat := c * L.block + 128 * st + row
+@[expose] def softLane (L : Launch) (c st row : Nat) : Nat := c * L.block + 128 * st + row
 
 /-- The first `n` terms of the sum of tile `u` at column `d`. -/
-def pvSum (P : Nat → Nat → ℝ) (I : Inputs) (u d n : Nat) : ℝ :=
+@[expose] def pvSum (P : Nat → Nat → ℝ) (I : Inputs) (u d n : Nat) : ℝ :=
   ∑ k ∈ Finset.range n, P u k * I.v u k d
 
 open Classical in
 /-- **The accumulator before tile `u`** in the cell of row `row` and column `d`. -/
+@[expose]
 def before (L : Launch) (X : Execution) (P : Nat → Nat → ℝ) (I : Inputs) (st : Nat) (cell : Cell)
     (d : Nat) : Nat → ℝ
   | 0 => 0
@@ -68,6 +70,7 @@ def before (L : Launch) (X : Execution) (P : Nat → Nat → ℝ) (I : Inputs) (
     else before L X P I st cell d u + pvSum P I u d 128
 
 /-- **The accumulator after tile `u`**. -/
+@[expose]
 def acc (L : Launch) (X : Execution) (P : Nat → Nat → ℝ) (I : Inputs) (st : Nat) (cell : Cell)
     (d u : Nat) : ℝ :=
   before L X P I st cell d u + pvSum P I u d 128

@@ -16,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StatCount
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StatLast
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The statistics reads return what the softmax lanes stored
 
@@ -33,7 +33,7 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Correction (Site)
 noncomputable section
 
 /-- The word `n` (the sum or the maximum) of softmax lane `h`'s row. -/
-def statLoc (L : Launch) (h n : Nat) : Loc :=
+@[expose] def statLoc (L : Launch) (h n : Nat) : Loc :=
   ⟨.shared, h / L.block,
     L.sharedBase + 368 + 1024 * n + 4 * (128 * Softmax.stN L h + h % L.block % 128)⟩
 

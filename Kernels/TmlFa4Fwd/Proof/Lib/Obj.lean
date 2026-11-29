@@ -4,7 +4,7 @@ module
 public import Core.Assembly.Execution
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The shared objects of a CTA
 

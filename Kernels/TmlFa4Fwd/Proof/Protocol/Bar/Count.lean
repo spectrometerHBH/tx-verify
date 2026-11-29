@@ -16,7 +16,7 @@ import Std.Tactic.BVDecide.Normalize.Prop
 
 public import Lemmas.Kernel.Safety.StateInvU
 
-@[expose] public section
+public section
 
 /-! # A lane's barrier events in its role's barrier classes
 
@@ -49,7 +49,7 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 abbrev ind (b : Bool) : Nat := if b then 1 else 0
 
 /-- **The barrier counts of a thread state.** -/
-def BarT (L : Launch) (g : Nat) : (thread p L g).D → Prop
+@[expose] def BarT (L : Launch) (g : Nat) : (thread p L g).D → Prop
   | (.inl _, n) => n (.mma .bar) = 0
   | (.inr ⟨.correction, _⟩, n) =>
       n (.mma .bar) = 1 + n (.corr .bar2) + n (.corr (.nb 0)) + n (.corr (.nb 1))

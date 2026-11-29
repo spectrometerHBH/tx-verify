@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Correction.Ledger
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The correction warps' counts in closed form
 
@@ -55,7 +55,7 @@ structure RefQ (p : Params) (L : Launch) (g : Nat) (d : D) (n : Cnt → Nat) (r 
   tail : tailR d.site = true → (r : Int) + 1 = Bs p L g d.v ∨ (r = 0 ∧ Bs p L g d.v < 2)
 
 /-- **The count conjuncts of the correction warps' reference invariant** at a counted state. -/
-def RefCounts (p : Params) (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
+@[expose] def RefCounts (p : Params) (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
   ∃ r ℓ, RefQ p L g dn.1 dn.2 r ℓ
 
 end

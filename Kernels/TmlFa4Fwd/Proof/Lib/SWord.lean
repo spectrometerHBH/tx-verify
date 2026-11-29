@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
 import Kernels.TmlFa4Fwd.Proof.Protocol.KV.TileAgree
 import Std.Tactic.BVDecide.Normalize.BitVec
 
-@[expose] public section
+public section
 
 /-! # Signed values of 32-bit words
 
@@ -22,7 +22,7 @@ noncomputable section
 /-! ### Signed 32-bit words -/
 
 /-- A word's signed value. -/
-def S (x : BitVec 64) : Int := toSigned 32 (r32 x)
+@[expose] def S (x : BitVec 64) : Int := toSigned 32 (r32 x)
 
 theorem S_def (x : BitVec 64) :
     S x = if x.toNat % 2 ^ 32 < 2 ^ 31 then ((x.toNat % 2 ^ 32 : Nat) : Int)

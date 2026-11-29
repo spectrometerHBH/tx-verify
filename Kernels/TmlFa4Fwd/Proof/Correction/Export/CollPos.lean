@@ -17,7 +17,7 @@ import Kernels.TmlFa4Fwd.Proof.Lib.RoundsBound
 import Kernels.TmlFa4Fwd.Proof.Protocol.P.Rounds
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The warp collectives of the correction warps
 
@@ -36,7 +36,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g h : Nat}
 
 /-- The correction warps' sites whose event is a warp collective. -/
-def Correction.Site.wcoll : Correction.Site → Bool
+@[expose] def Correction.Site.wcoll : Correction.Site → Bool
   | .down _ | .up _ _ | .total _ | .vote _ | .pre _ | .tiles _ | .rvote _ => true
   | _ => false
 
@@ -66,7 +66,7 @@ theorem corr_ev_kind {d : Correction.Control.D} {e : Event}
          | exact .fenceProxy _ _)
 
 /-- Whether a thread state of a correction warp is at a collective site. -/
-def corrAt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Bool :=
+@[expose] def corrAt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Bool :=
   match σ with
   | (.inl s, _) => match s.site with | .sh _ => true | _ => false
   | (.inr ⟨.correction, d⟩, _) => d.site.wcoll
@@ -142,7 +142,7 @@ structure CorrTile where
   V : Nat
 
 /-- **The correction lane's tile.** -/
-def IsCorrTile (p : Params) (L : Launch) (w c g : Nat) (a : CorrTile) : Prop :=
+@[expose] def IsCorrTile (p : Params) (L : Launch) (w c g : Nat) (a : CorrTile) : Prop :=
   g < L.threads ∧ Prologue.warpIndex L g = w ∧ g / L.block = c ∧ a.V / 2 + 1 ≤ bmax p ∧
     ∃ R bal, Picked p L g R bal ∧ a.ch = 4 + 7 * (R + 1) + selN bal ∧
       a.V = rvN (Correction.Bs p L g (refV p L g R bal))
@@ -157,7 +157,7 @@ theorem IsCorrTile.same (hp : Pre p L m) {w c : Nat} {a b : CorrTile}
   exact CorrTile.ext (h1'.trans h1.symm) (h2'.trans h2.symm)
 
 /-- **Where a state of the rounds stands.** -/
-def CorrM (p : Params) (a : CorrTile) (N t : Nat) (o : Option Correction.Site) : Prop :=
+@[expose] def CorrM (p : Params) (a : CorrTile) (N t : Nat) (o : Option Correction.Site) : Prop :=
   (o = none ∧ N = a.ch ∧ t < primeBase p + 8) ∨
   (o = none ∧ ∃ j, j ≤ a.V ∧ N = a.ch + j ∧ t < endBase p ∧
     (j < a.V → t < clk p (1 + j / 2) (bandC (j % 2) + 4))) ∨
@@ -165,7 +165,7 @@ def CorrM (p : Params) (a : CorrTile) (N t : Nat) (o : Option Correction.Site) :
     N = a.ch + (2 * r + st.val) ∧ t = clk p (1 + r) (bandC st.val + 4) ∧ o = some (.rvote st)
 
 /-- **The correction warps' rounds** (warp `w` of CTA `c`). -/
-def corrMid (hp : Pre p L m) (w c : Nat) : Mid p L Correction.Site CorrTile where
+@[expose] def corrMid (hp : Pre p L m) (w c : Nat) : Mid p L Correction.Site CorrTile where
   tile := IsCorrTile p L w c
   ch a := a.ch
   tot a := a.V

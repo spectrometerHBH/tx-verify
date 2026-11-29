@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Pred
 import Std.Tactic.BVDecide.Normalize.Prop
 set_option linter.unnecessarySeqFocus false
 
-@[expose] public section
+public section
 
 /-! # The site before a K/V release, a PV MMA and a PV block's poll
 
@@ -25,18 +25,18 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {g : Nat}
 
 /-- The sites this file gives the predecessors of. -/
-def relSite : Mma.Site → Bool
+@[expose] def relSite : Mma.Site → Bool
   | .pv _ j => j != 0
   | .mw _ _ => true
   | .ce c => c == 2 || c == 4 || c == 6 || c == 9
   | _ => false
 
 /-- The event is an election the lane lost. -/
-def LostEl (L : Launch) (g : Nat) (e : Event) : Prop :=
+@[expose] def LostEl (L : Launch) (g : Nat) (e : Event) : Prop :=
   ∃ mk inst ld, e.kind = .elect mk inst ld ∧ laneOf L g ≠ ld
 
 /-- A predecessor of such a site. -/
-def RelOf (L : Launch) (g : Nat) (d : Mma.D) (e : Event) (s : Mma.Site) : Prop :=
+@[expose] def RelOf (L : Launch) (g : Nat) (d : Mma.D) (e : Event) (s : Mma.Site) : Prop :=
   match s with
   | .pv b j => (j = 6 ∧ d.site = .mw b true) ∨
       (j ≠ 6 ∧ ∃ j' : Fin 8, j'.val + 1 = j.val ∧ d.site = .pv b j')

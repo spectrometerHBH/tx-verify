@@ -4,10 +4,11 @@ module
 
 public import Lemmas.Flow.OutLit
 public import Tactics.KernelRfl
-public import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
 public import Kernels.TmlFa4Fwd.Proof.Softmax.GenRules
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -16,549 +17,549 @@ noncomputable section
 
 /-! ## `expoP0`: pcs 6892–7089 -/
 
-def expoP0_v6892 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6892 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (mulE false (V 5514) (V 1230))
-def expoP0_v6893 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6893 (V : Nat → Value) : Value :=
   joinValue (expoP0_v6892 V) (expoP0_v6892 V)
-def expoP0_v6894 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6894 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 8690) (V 8692) (expoP0_v6893 V))
-def expoP0_v6895_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6895_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6894 V)).1
-def expoP0_v6895_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6895_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6894 V)).2
-def expoP0_v6896 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6896 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 8689) (V 8692) (expoP0_v6893 V))
-def expoP0_v6897_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6897_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6896 V)).1
-def expoP0_v6897_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6897_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6896 V)).2
-def expoP0_v6898 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6898 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 8688) (V 8692) (expoP0_v6893 V))
-def expoP0_v6899_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6899_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6898 V)).1
-def expoP0_v6899_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6899_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6898 V)).2
-def expoP0_v6900 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6900 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 8687) (V 8692) (expoP0_v6893 V))
-def expoP0_v6901_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6901_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6900 V)).1
-def expoP0_v6901_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6901_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6900 V)).2
-def expoP0_v6902 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6902 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7431) (V 8692) (expoP0_v6893 V))
-def expoP0_v6903_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6903_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6902 V)).1
-def expoP0_v6903_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6903_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6902 V)).2
-def expoP0_v6904 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6904 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7432) (V 8692) (expoP0_v6893 V))
-def expoP0_v6905_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6905_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6904 V)).1
-def expoP0_v6905_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6905_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6904 V)).2
-def expoP0_v6906 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6906 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7433) (V 8692) (expoP0_v6893 V))
-def expoP0_v6907_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6907_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6906 V)).1
-def expoP0_v6907_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6907_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6906 V)).2
-def expoP0_v6908 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6908 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7434) (V 8692) (expoP0_v6893 V))
-def expoP0_v6909_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6909_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6908 V)).1
-def expoP0_v6909_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6909_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6908 V)).2
-def expoP0_v6910 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6910 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7435) (V 8692) (expoP0_v6893 V))
-def expoP0_v6911_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6911_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6910 V)).1
-def expoP0_v6911_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6911_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6910 V)).2
-def expoP0_v6912 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6912 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7436) (V 8692) (expoP0_v6893 V))
-def expoP0_v6913_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6913_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6912 V)).1
-def expoP0_v6913_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6913_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6912 V)).2
-def expoP0_v6914 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6914 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7437) (V 8692) (expoP0_v6893 V))
-def expoP0_v6915_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6915_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6914 V)).1
-def expoP0_v6915_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6915_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6914 V)).2
-def expoP0_v6916 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6916 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7438) (V 8692) (expoP0_v6893 V))
-def expoP0_v6917_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6917_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6916 V)).1
-def expoP0_v6917_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6917_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6916 V)).2
-def expoP0_v6918 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6918 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7439) (V 8692) (expoP0_v6893 V))
-def expoP0_v6919_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6919_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6918 V)).1
-def expoP0_v6919_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6919_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6918 V)).2
-def expoP0_v6920 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6920 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7440) (V 8692) (expoP0_v6893 V))
-def expoP0_v6921_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6921_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6920 V)).1
-def expoP0_v6921_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6921_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6920 V)).2
-def expoP0_v6922 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6922 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7441) (V 8692) (expoP0_v6893 V))
-def expoP0_v6923_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6923_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6922 V)).1
-def expoP0_v6923_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6923_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6922 V)).2
-def expoP0_v6924 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6924 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7442) (V 8692) (expoP0_v6893 V))
-def expoP0_v6925_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6925_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6924 V)).1
-def expoP0_v6925_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6925_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6924 V)).2
-def expoP0_v6926 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6926 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7443) (V 8692) (expoP0_v6893 V))
-def expoP0_v6927_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6927_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6926 V)).1
-def expoP0_v6927_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6927_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6926 V)).2
-def expoP0_v6928 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6928 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7444) (V 8692) (expoP0_v6893 V))
-def expoP0_v6929_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6929_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6928 V)).1
-def expoP0_v6929_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6929_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6928 V)).2
-def expoP0_v6930 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6930 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7445) (V 8692) (expoP0_v6893 V))
-def expoP0_v6931_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6931_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6930 V)).1
-def expoP0_v6931_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6931_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6930 V)).2
-def expoP0_v6932 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6932 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7446) (V 8692) (expoP0_v6893 V))
-def expoP0_v6933_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6933_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6932 V)).1
-def expoP0_v6933_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6933_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6932 V)).2
-def expoP0_v6934 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6934 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7447) (V 8692) (expoP0_v6893 V))
-def expoP0_v6935_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6935_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6934 V)).1
-def expoP0_v6935_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6935_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6934 V)).2
-def expoP0_v6936 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6936 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7448) (V 8692) (expoP0_v6893 V))
-def expoP0_v6937_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6937_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6936 V)).1
-def expoP0_v6937_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6937_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6936 V)).2
-def expoP0_v6938 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6938 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7449) (V 8692) (expoP0_v6893 V))
-def expoP0_v6939_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6939_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6938 V)).1
-def expoP0_v6939_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6939_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6938 V)).2
-def expoP0_v6940 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6940 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7450) (V 8692) (expoP0_v6893 V))
-def expoP0_v6941_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6941_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6940 V)).1
-def expoP0_v6941_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6941_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6940 V)).2
-def expoP0_v6942 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6942 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7451) (V 8692) (expoP0_v6893 V))
-def expoP0_v6943_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6943_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6942 V)).1
-def expoP0_v6943_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6943_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6942 V)).2
-def expoP0_v6944 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6944 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7452) (V 8692) (expoP0_v6893 V))
-def expoP0_v6945_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6945_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6944 V)).1
-def expoP0_v6945_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6945_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6944 V)).2
-def expoP0_v6946 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6946 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7453) (V 8692) (expoP0_v6893 V))
-def expoP0_v6947_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6947_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6946 V)).1
-def expoP0_v6947_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6947_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6946 V)).2
-def expoP0_v6948 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6948 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7454) (V 8692) (expoP0_v6893 V))
-def expoP0_v6949_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6949_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6948 V)).1
-def expoP0_v6949_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6949_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6948 V)).2
-def expoP0_v6950 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6950 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7455) (V 8692) (expoP0_v6893 V))
-def expoP0_v6951_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6951_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6950 V)).1
-def expoP0_v6951_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6951_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6950 V)).2
-def expoP0_v6952 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6952 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7456) (V 8692) (expoP0_v6893 V))
-def expoP0_v6953_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6953_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6952 V)).1
-def expoP0_v6953_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6953_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6952 V)).2
-def expoP0_v6954 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6954 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7457) (V 8692) (expoP0_v6893 V))
-def expoP0_v6955_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6955_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6954 V)).1
-def expoP0_v6955_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6955_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6954 V)).2
-def expoP0_v6956 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6956 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7458) (V 8692) (expoP0_v6893 V))
-def expoP0_v6957_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6957_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6956 V)).1
-def expoP0_v6957_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6957_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6956 V)).2
-def expoP0_v6958 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6958 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7459) (V 8692) (expoP0_v6893 V))
-def expoP0_v6959_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6959_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6958 V)).1
-def expoP0_v6959_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6959_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6958 V)).2
-def expoP0_v6960 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6960 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7460) (V 8692) (expoP0_v6893 V))
-def expoP0_v6961_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6961_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6960 V)).1
-def expoP0_v6961_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6961_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6960 V)).2
-def expoP0_v6962 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6962 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7461) (V 8692) (expoP0_v6893 V))
-def expoP0_v6963_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6963_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6962 V)).1
-def expoP0_v6963_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6963_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6962 V)).2
-def expoP0_v6964 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6964 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7462) (V 8692) (expoP0_v6893 V))
-def expoP0_v6965_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6965_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6964 V)).1
-def expoP0_v6965_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6965_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6964 V)).2
-def expoP0_v6966 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6966 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7463) (V 8692) (expoP0_v6893 V))
-def expoP0_v6967_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6967_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6966 V)).1
-def expoP0_v6967_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6967_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6966 V)).2
-def expoP0_v6968 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6968 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7464) (V 8692) (expoP0_v6893 V))
-def expoP0_v6969_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6969_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6968 V)).1
-def expoP0_v6969_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6969_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6968 V)).2
-def expoP0_v6970 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6970 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7465) (V 8692) (expoP0_v6893 V))
-def expoP0_v6971_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6971_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6970 V)).1
-def expoP0_v6971_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6971_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6970 V)).2
-def expoP0_v6972 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6972 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7466) (V 8692) (expoP0_v6893 V))
-def expoP0_v6973_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6973_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6972 V)).1
-def expoP0_v6973_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6973_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6972 V)).2
-def expoP0_v6974 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6974 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7467) (V 8692) (expoP0_v6893 V))
-def expoP0_v6975_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6975_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6974 V)).1
-def expoP0_v6975_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6975_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6974 V)).2
-def expoP0_v6976 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6976 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7468) (V 8692) (expoP0_v6893 V))
-def expoP0_v6977_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6977_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6976 V)).1
-def expoP0_v6977_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6977_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6976 V)).2
-def expoP0_v6978 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6978 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7469) (V 8692) (expoP0_v6893 V))
-def expoP0_v6979_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6979_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6978 V)).1
-def expoP0_v6979_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6979_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6978 V)).2
-def expoP0_v6980 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6980 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7470) (V 8692) (expoP0_v6893 V))
-def expoP0_v6981_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6981_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6980 V)).1
-def expoP0_v6981_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6981_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6980 V)).2
-def expoP0_v6982 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6982 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7471) (V 8692) (expoP0_v6893 V))
-def expoP0_v6983_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6983_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6982 V)).1
-def expoP0_v6983_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6983_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6982 V)).2
-def expoP0_v6984 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6984 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7472) (V 8692) (expoP0_v6893 V))
-def expoP0_v6985_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6985_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6984 V)).1
-def expoP0_v6985_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6985_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6984 V)).2
-def expoP0_v6986 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6986 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7473) (V 8692) (expoP0_v6893 V))
-def expoP0_v6987_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6987_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6986 V)).1
-def expoP0_v6987_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6987_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6986 V)).2
-def expoP0_v6988 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6988 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7474) (V 8692) (expoP0_v6893 V))
-def expoP0_v6989_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6989_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6988 V)).1
-def expoP0_v6989_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6989_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6988 V)).2
-def expoP0_v6990 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6990 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7475) (V 8692) (expoP0_v6893 V))
-def expoP0_v6991_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6991_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6990 V)).1
-def expoP0_v6991_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6991_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6990 V)).2
-def expoP0_v6992 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6992 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7476) (V 8692) (expoP0_v6893 V))
-def expoP0_v6993_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6993_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6992 V)).1
-def expoP0_v6993_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6993_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6992 V)).2
-def expoP0_v6994 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6994 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7477) (V 8692) (expoP0_v6893 V))
-def expoP0_v6995_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6995_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6994 V)).1
-def expoP0_v6995_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6995_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6994 V)).2
-def expoP0_v6996 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6996 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7478) (V 8692) (expoP0_v6893 V))
-def expoP0_v6997_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6997_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6996 V)).1
-def expoP0_v6997_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6997_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6996 V)).2
-def expoP0_v6998 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6998 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7479) (V 8692) (expoP0_v6893 V))
-def expoP0_v6999_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6999_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6998 V)).1
-def expoP0_v6999_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v6999_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v6998 V)).2
-def expoP0_v7000 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7000 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7480) (V 8692) (expoP0_v6893 V))
-def expoP0_v7001_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7001_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7000 V)).1
-def expoP0_v7001_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7001_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7000 V)).2
-def expoP0_v7002 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7002 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7481) (V 8692) (expoP0_v6893 V))
-def expoP0_v7003_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7003_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7002 V)).1
-def expoP0_v7003_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7003_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7002 V)).2
-def expoP0_v7004 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7004 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7482) (V 8692) (expoP0_v6893 V))
-def expoP0_v7005_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7005_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7004 V)).1
-def expoP0_v7005_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7005_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7004 V)).2
-def expoP0_v7006 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7006 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7483) (V 8692) (expoP0_v6893 V))
-def expoP0_v7007_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7007_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7006 V)).1
-def expoP0_v7007_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7007_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7006 V)).2
-def expoP0_v7008 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7008 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7484) (V 8692) (expoP0_v6893 V))
-def expoP0_v7009_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7009_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7008 V)).1
-def expoP0_v7009_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7009_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7008 V)).2
-def expoP0_v7010 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7010 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7485) (V 8692) (expoP0_v6893 V))
-def expoP0_v7011_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7011_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7010 V)).1
-def expoP0_v7011_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7011_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7010 V)).2
-def expoP0_v7012 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7012 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7486) (V 8692) (expoP0_v6893 V))
-def expoP0_v7013_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7013_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7012 V)).1
-def expoP0_v7013_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7013_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7012 V)).2
-def expoP0_v7014 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7014 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7487) (V 8692) (expoP0_v6893 V))
-def expoP0_v7015_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7015_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7014 V)).1
-def expoP0_v7015_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7015_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7014 V)).2
-def expoP0_v7016 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7016 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7488) (V 8692) (expoP0_v6893 V))
-def expoP0_v7017_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7017_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7016 V)).1
-def expoP0_v7017_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7017_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7016 V)).2
-def expoP0_v7018 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7018 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7489) (V 8692) (expoP0_v6893 V))
-def expoP0_v7019_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7019_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7018 V)).1
-def expoP0_v7019_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7019_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7018 V)).2
-def expoP0_v7020 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7020 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (fma2E (V 7490) (V 8692) (expoP0_v6893 V))
-def expoP0_v7021_0 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7021_0 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7020 V)).1
-def expoP0_v7021_1 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7021_1 (V : Nat → Value) : Value :=
   (splitValue 64 (expoP0_v7020 V)).2
-def expoP0_v7022 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7022 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6895_0 V))
-def expoP0_v7023 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7023 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6895_1 V))
-def expoP0_v7024 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7024 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6897_0 V))
-def expoP0_v7025 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7025 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6897_1 V))
-def expoP0_v7026 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7026 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6899_0 V))
-def expoP0_v7027 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7027 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6899_1 V))
-def expoP0_v7028 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7028 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6901_0 V))
-def expoP0_v7029 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7029 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6901_1 V))
-def expoP0_v7030 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7030 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6903_0 V))
-def expoP0_v7031 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7031 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6903_1 V))
-def expoP0_v7032 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7032 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6905_0 V))
-def expoP0_v7033 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7033 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6905_1 V))
-def expoP0_v7034 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7034 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6907_0 V))
-def expoP0_v7035 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7035 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6907_1 V))
-def expoP0_v7036 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7036 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6909_0 V))
-def expoP0_v7037 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7037 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6909_1 V))
-def expoP0_v7038 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7038 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6911_0 V))
-def expoP0_v7039 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7039 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6911_1 V))
-def expoP0_v7040 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7040 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6913_0 V))
-def expoP0_v7041 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7041 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6913_1 V))
-def expoP0_v7042 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7042 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6915_0 V))
-def expoP0_v7043 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7043 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6915_1 V))
-def expoP0_v7044 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7044 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6917_0 V))
-def expoP0_v7045 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7045 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6917_1 V))
-def expoP0_v7046 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7046 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6919_0 V))
-def expoP0_v7047 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7047 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6919_1 V))
-def expoP0_v7048 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7048 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6921_0 V))
-def expoP0_v7049 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7049 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6921_1 V))
-def expoP0_v7050 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7050 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6923_0 V))
-def expoP0_v7051 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7051 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6923_1 V))
-def expoP0_v7052 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7052 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6925_0 V))
-def expoP0_v7053 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7053 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6925_1 V))
-def expoP0_v7054 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7054 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP0_v7025 V, expoP0_v7024 V])
-def expoP0_v7055 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7055 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP0_v7023 V, expoP0_v7022 V])
-def expoP0_v7056 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7056 (V : Nat → Value) : Value :=
   joinValue (expoP0_v7055 V) (expoP0_v7054 V)
-def expoP0_v7057 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7057 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP0_v7029 V, expoP0_v7028 V])
-def expoP0_v7058 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7058 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP0_v7027 V, expoP0_v7026 V])
-def expoP0_v7059 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7059 (V : Nat → Value) : Value :=
   joinValue (expoP0_v7058 V) (expoP0_v7057 V)
-def expoP0_v7060 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7060 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP0_v7033 V, expoP0_v7032 V])
-def expoP0_v7061 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7061 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP0_v7031 V, expoP0_v7030 V])
-def expoP0_v7062 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7062 (V : Nat → Value) : Value :=
   joinValue (expoP0_v7061 V) (expoP0_v7060 V)
-def expoP0_v7063 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7063 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP0_v7037 V, expoP0_v7036 V])
-def expoP0_v7064 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7064 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP0_v7035 V, expoP0_v7034 V])
-def expoP0_v7065 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7065 (V : Nat → Value) : Value :=
   joinValue (expoP0_v7064 V) (expoP0_v7063 V)
-def expoP0_v7066 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7066 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP0_v7041 V, expoP0_v7040 V])
-def expoP0_v7067 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7067 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP0_v7039 V, expoP0_v7038 V])
-def expoP0_v7068 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7068 (V : Nat → Value) : Value :=
   joinValue (expoP0_v7067 V) (expoP0_v7066 V)
-def expoP0_v7069 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7069 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP0_v7045 V, expoP0_v7044 V])
-def expoP0_v7070 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7070 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP0_v7043 V, expoP0_v7042 V])
-def expoP0_v7071 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7071 (V : Nat → Value) : Value :=
   joinValue (expoP0_v7070 V) (expoP0_v7069 V)
-def expoP0_v7072 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7072 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP0_v7049 V, expoP0_v7048 V])
-def expoP0_v7073 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7073 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP0_v7047 V, expoP0_v7046 V])
-def expoP0_v7074 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7074 (V : Nat → Value) : Value :=
   joinValue (expoP0_v7073 V) (expoP0_v7072 V)
-def expoP0_v7075 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7075 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP0_v7053 V, expoP0_v7052 V])
-def expoP0_v7076 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7076 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP0_v7051 V, expoP0_v7050 V])
-def expoP0_v7077 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7077 (V : Nat → Value) : Value :=
   joinValue (expoP0_v7076 V) (expoP0_v7075 V)
-def expoP0_v7078 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7078 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6927_0 V))
-def expoP0_v7079 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7079 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6927_1 V))
-def expoP0_v7080 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7080 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6929_0 V))
-def expoP0_v7081 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7081 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6929_1 V))
-def expoP0_v7082 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7082 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6931_0 V))
-def expoP0_v7083 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7083 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6931_1 V))
-def expoP0_v7084 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7084 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6933_0 V))
-def expoP0_v7085 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7085 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6933_1 V))
-def expoP0_v7086 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7086 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6935_0 V))
-def expoP0_v7087 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7087 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6935_1 V))
-def expoP0_v7088 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7088 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6937_0 V))
-def expoP0_v7089 (V : Nat → Value) : Value :=
+@[expose] def expoP0_v7089 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (expoP0_v6937_1 V))
 
 /-- The facts at pc 6892. -/
-def expoP0_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP0_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (5514, V 5514),
@@ -632,7 +633,7 @@ def expoP0_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6924. -/
-def expoP0_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP0_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (5520, expoP0_v6895_0 V),
@@ -721,7 +722,7 @@ def expoP0_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6956. -/
-def expoP0_facts2 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP0_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (5520, expoP0_v6895_0 V),
@@ -826,7 +827,7 @@ def expoP0_facts2 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6988. -/
-def expoP0_facts3 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP0_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (5520, expoP0_v6895_0 V),
@@ -947,7 +948,7 @@ def expoP0_facts3 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 7020. -/
-def expoP0_facts4 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP0_facts4 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (5520, expoP0_v6895_0 V),
@@ -1084,7 +1085,7 @@ def expoP0_facts4 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 7052. -/
-def expoP0_facts5 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP0_facts5 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (1493, expoP0_v7022 V),
@@ -1220,7 +1221,7 @@ def expoP0_facts5 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 7084. -/
-def expoP0_facts6 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP0_facts6 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (1493, expoP0_v7022 V),
@@ -1364,7 +1365,7 @@ def expoP0_facts6 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 7090. -/
-def expoP0_facts7 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP0_facts7 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (1493, expoP0_v7022 V),
@@ -1507,7 +1508,7 @@ def expoP0_facts7 (V : Nat → Value) : List (Nat × Value) := [
   (8764, expoP0_v7077 V)
 ]
 
-def expoP0_items0 : List XItem := [
+@[expose] def expoP0_items0 : List XItem := [
   .base (.mul false 5519 5514 1230),
   .base (.pack 8691 5519 5519),
   .base (.fma2 8693 8690 8692 8691),
@@ -1646,7 +1647,7 @@ theorem expoP0_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoP0_items1 : List XItem := [
+@[expose] def expoP0_items1 : List XItem := [
   .base (.fma2 8708 7442 8692 8691),
   .base (.unpack 5550 5551 8708),
   .base (.fma2 8709 7443 8692 8691),
@@ -1785,7 +1786,7 @@ theorem expoP0_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoP0_items2 : List XItem := [
+@[expose] def expoP0_items2 : List XItem := [
   .base (.fma2 8724 7458 8692 8691),
   .base (.unpack 5582 5583 8724),
   .base (.fma2 8725 7459 8692 8691),
@@ -1924,7 +1925,7 @@ theorem expoP0_piece2 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoP0_items3 : List XItem := [
+@[expose] def expoP0_items3 : List XItem := [
   .base (.fma2 8740 7474 8692 8691),
   .base (.unpack 5614 5615 8740),
   .base (.fma2 8741 7475 8692 8691),
@@ -2063,7 +2064,7 @@ theorem expoP0_piece3 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoP0_items4 : List XItem := [
+@[expose] def expoP0_items4 : List XItem := [
   .base (.fma2 8756 7490 8692 8691),
   .base (.unpack 5646 5647 8756),
   .base (.ex2 true 1493 5520),
@@ -2202,7 +2203,7 @@ theorem expoP0_piece4 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoP0_items5 : List XItem := [
+@[expose] def expoP0_items5 : List XItem := [
   .base (.ex2 true 1523 5550),
   .base (.ex2 true 1524 5551),
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.cvtOp 5648 [1496, 1495]) 5648 [1496,
@@ -2357,7 +2358,7 @@ theorem expoP0_piece5 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoP0_items6 : List XItem := [
+@[expose] def expoP0_items6 : List XItem := [
   .base (.ex2 true 1531 5558),
   .base (.ex2 true 1532 5559),
   .base (.ex2 true 1533 5560),
@@ -2393,7 +2394,7 @@ theorem expoP0_piece6 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoP0`: each piece's outcomes are no fault. -/
-def expoP0_cond (V : Nat → Value) : Prop :=
+@[expose] def expoP0_cond (V : Nat → Value) : Prop :=
   ((((((xCond (lookupD (expoP0_facts0 V)) expoP0_items0) ∧
               (xCond (lookupD (expoP0_facts1 V)) expoP0_items1)) ∧
             (xCond (lookupD (expoP0_facts2 V)) expoP0_items2)) ∧
@@ -2412,33 +2413,33 @@ theorem expoP0_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `expoP1`: pcs 7142–7153 -/
 
-def expoP1_v7142 (V : Nat → Value) : Value :=
+@[expose] def expoP1_v7142 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5568))
-def expoP1_v7143 (V : Nat → Value) : Value :=
+@[expose] def expoP1_v7143 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5569))
-def expoP1_v7144 (V : Nat → Value) : Value :=
+@[expose] def expoP1_v7144 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5570))
-def expoP1_v7145 (V : Nat → Value) : Value :=
+@[expose] def expoP1_v7145 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5571))
-def expoP1_v7146 (V : Nat → Value) : Value :=
+@[expose] def expoP1_v7146 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5572))
-def expoP1_v7147 (V : Nat → Value) : Value :=
+@[expose] def expoP1_v7147 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5573))
-def expoP1_v7148 (V : Nat → Value) : Value :=
+@[expose] def expoP1_v7148 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5574))
-def expoP1_v7149 (V : Nat → Value) : Value :=
+@[expose] def expoP1_v7149 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5575))
-def expoP1_v7150 (V : Nat → Value) : Value :=
+@[expose] def expoP1_v7150 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5576))
-def expoP1_v7151 (V : Nat → Value) : Value :=
+@[expose] def expoP1_v7151 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5577))
-def expoP1_v7152 (V : Nat → Value) : Value :=
+@[expose] def expoP1_v7152 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5578))
-def expoP1_v7153 (V : Nat → Value) : Value :=
+@[expose] def expoP1_v7153 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5579))
 
 /-- The facts at pc 7142. -/
-def expoP1_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP1_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (1493, V 1493),
@@ -2582,7 +2583,7 @@ def expoP1_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 7154. -/
-def expoP1_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP1_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (1493, V 1493),
@@ -2725,7 +2726,7 @@ def expoP1_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (8764, V 8764)
 ]
 
-def expoP1_items0 : List XItem := [
+@[expose] def expoP1_items0 : List XItem := [
   .base (.ex2 true 1537 5568),
   .base (.ex2 true 1538 5569),
   .base (.ex2 true 1539 5570),
@@ -2785,7 +2786,7 @@ theorem expoP1_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoP1`: each piece's outcomes are no fault. -/
-def expoP1_cond (V : Nat → Value) : Prop :=
+@[expose] def expoP1_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (expoP1_facts0 V)) expoP1_items0
 
 theorem expoP1_run (L : Launch) (g : Nat) (V : Nat → Value) :
@@ -2796,81 +2797,81 @@ theorem expoP1_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `expoP2`: pcs 7196–7231 -/
 
-def expoP2_v7196 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7196 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 5137, V 5134])
-def expoP2_v7197 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7197 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 5131, V 5128])
-def expoP2_v7198 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7198 (V : Nat → Value) : Value :=
   joinValue (expoP2_v7197 V) (expoP2_v7196 V)
-def expoP2_v7199 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7199 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 5149, V 5146])
-def expoP2_v7200 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7200 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 5143, V 5140])
-def expoP2_v7201 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7201 (V : Nat → Value) : Value :=
   joinValue (expoP2_v7200 V) (expoP2_v7199 V)
-def expoP2_v7202 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7202 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1528, V 1527])
-def expoP2_v7203 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7203 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1526, V 1525])
-def expoP2_v7204 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7204 (V : Nat → Value) : Value :=
   joinValue (expoP2_v7203 V) (expoP2_v7202 V)
-def expoP2_v7205 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7205 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1532, V 1531])
-def expoP2_v7206 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7206 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1530, V 1529])
-def expoP2_v7207 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7207 (V : Nat → Value) : Value :=
   joinValue (expoP2_v7206 V) (expoP2_v7205 V)
-def expoP2_v7208 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7208 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1536, V 1535])
-def expoP2_v7209 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7209 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1534, V 1533])
-def expoP2_v7210 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7210 (V : Nat → Value) : Value :=
   joinValue (expoP2_v7209 V) (expoP2_v7208 V)
-def expoP2_v7211 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7211 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1540, V 1539])
-def expoP2_v7212 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7212 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1538, V 1537])
-def expoP2_v7213 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7213 (V : Nat → Value) : Value :=
   joinValue (expoP2_v7212 V) (expoP2_v7211 V)
-def expoP2_v7214 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7214 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1544, V 1543])
-def expoP2_v7215 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7215 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1542, V 1541])
-def expoP2_v7216 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7216 (V : Nat → Value) : Value :=
   joinValue (expoP2_v7215 V) (expoP2_v7214 V)
-def expoP2_v7217 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7217 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1548, V 1547])
-def expoP2_v7218 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7218 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1546, V 1545])
-def expoP2_v7219 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7219 (V : Nat → Value) : Value :=
   joinValue (expoP2_v7218 V) (expoP2_v7217 V)
-def expoP2_v7220 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7220 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5584))
-def expoP2_v7221 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7221 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5585))
-def expoP2_v7222 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7222 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5586))
-def expoP2_v7223 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7223 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5587))
-def expoP2_v7224 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7224 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5588))
-def expoP2_v7225 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7225 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5589))
-def expoP2_v7226 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7226 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5590))
-def expoP2_v7227 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7227 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5591))
-def expoP2_v7228 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7228 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5592))
-def expoP2_v7229 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7229 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5593))
-def expoP2_v7230 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7230 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5594))
-def expoP2_v7231 (V : Nat → Value) : Value :=
+@[expose] def expoP2_v7231 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5595))
 
 /-- The facts at pc 7196. -/
-def expoP2_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP2_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (1493, V 1493),
@@ -3014,7 +3015,7 @@ def expoP2_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 7228. -/
-def expoP2_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP2_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (1493, V 1493),
@@ -3166,7 +3167,7 @@ def expoP2_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 7232. -/
-def expoP2_facts2 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP2_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (1493, V 1493),
@@ -3317,7 +3318,7 @@ def expoP2_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (8805, expoP2_v7219 V)
 ]
 
-def expoP2_items0 : List XItem := [
+@[expose] def expoP2_items0 : List XItem := [
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.cvtOp 5677 [5137, 5134]) 5677 [5137,
       5134] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE,
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.cvtOp 5678 [5131, 5128]) 5678 [5131,
@@ -3472,7 +3473,7 @@ theorem expoP2_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoP2_items1 : List XItem := [
+@[expose] def expoP2_items1 : List XItem := [
   .base (.ex2 true 1557 5592),
   .base (.ex2 true 1558 5593),
   .base (.ex2 true 1559 5594),
@@ -3500,7 +3501,7 @@ theorem expoP2_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoP2`: each piece's outcomes are no fault. -/
-def expoP2_cond (V : Nat → Value) : Prop :=
+@[expose] def expoP2_cond (V : Nat → Value) : Prop :=
   (xCond (lookupD (expoP2_facts0 V)) expoP2_items0) ∧
       (xCond (lookupD (expoP2_facts1 V)) expoP2_items1)
 
@@ -3512,33 +3513,33 @@ theorem expoP2_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `expoP3`: pcs 7274–7285 -/
 
-def expoP3_v7274 (V : Nat → Value) : Value :=
+@[expose] def expoP3_v7274 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5600))
-def expoP3_v7275 (V : Nat → Value) : Value :=
+@[expose] def expoP3_v7275 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5601))
-def expoP3_v7276 (V : Nat → Value) : Value :=
+@[expose] def expoP3_v7276 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5602))
-def expoP3_v7277 (V : Nat → Value) : Value :=
+@[expose] def expoP3_v7277 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5603))
-def expoP3_v7278 (V : Nat → Value) : Value :=
+@[expose] def expoP3_v7278 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5604))
-def expoP3_v7279 (V : Nat → Value) : Value :=
+@[expose] def expoP3_v7279 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5605))
-def expoP3_v7280 (V : Nat → Value) : Value :=
+@[expose] def expoP3_v7280 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5606))
-def expoP3_v7281 (V : Nat → Value) : Value :=
+@[expose] def expoP3_v7281 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5607))
-def expoP3_v7282 (V : Nat → Value) : Value :=
+@[expose] def expoP3_v7282 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5608))
-def expoP3_v7283 (V : Nat → Value) : Value :=
+@[expose] def expoP3_v7283 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5609))
-def expoP3_v7284 (V : Nat → Value) : Value :=
+@[expose] def expoP3_v7284 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5610))
-def expoP3_v7285 (V : Nat → Value) : Value :=
+@[expose] def expoP3_v7285 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5611))
 
 /-- The facts at pc 7274. -/
-def expoP3_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP3_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (1493, V 1493),
@@ -3690,7 +3691,7 @@ def expoP3_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 7286. -/
-def expoP3_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP3_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (1493, V 1493),
@@ -3841,7 +3842,7 @@ def expoP3_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (8805, V 8805)
 ]
 
-def expoP3_items0 : List XItem := [
+@[expose] def expoP3_items0 : List XItem := [
   .base (.ex2 true 1561 5600),
   .base (.ex2 true 1562 5601),
   .base (.ex2 true 1563 5602),
@@ -3901,7 +3902,7 @@ theorem expoP3_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoP3`: each piece's outcomes are no fault. -/
-def expoP3_cond (V : Nat → Value) : Prop :=
+@[expose] def expoP3_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (expoP3_facts0 V)) expoP3_items0
 
 theorem expoP3_run (L : Launch) (g : Nat) (V : Nat → Value) :
@@ -3912,217 +3913,217 @@ theorem expoP3_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `expoP4`: pcs 7328–7415 -/
 
-def expoP4_v7328 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7328 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 5161, V 5158])
-def expoP4_v7329 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7329 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 5155, V 5152])
-def expoP4_v7330 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7330 (V : Nat → Value) : Value :=
   joinValue (expoP4_v7329 V) (expoP4_v7328 V)
-def expoP4_v7331 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7331 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 5173, V 5170])
-def expoP4_v7332 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7332 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 5167, V 5164])
-def expoP4_v7333 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7333 (V : Nat → Value) : Value :=
   joinValue (expoP4_v7332 V) (expoP4_v7331 V)
-def expoP4_v7334 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7334 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1552, V 1551])
-def expoP4_v7335 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7335 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1550, V 1549])
-def expoP4_v7336 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7336 (V : Nat → Value) : Value :=
   joinValue (expoP4_v7335 V) (expoP4_v7334 V)
-def expoP4_v7337 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7337 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1556, V 1555])
-def expoP4_v7338 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7338 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1554, V 1553])
-def expoP4_v7339 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7339 (V : Nat → Value) : Value :=
   joinValue (expoP4_v7338 V) (expoP4_v7337 V)
-def expoP4_v7340 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7340 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1560, V 1559])
-def expoP4_v7341 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7341 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1558, V 1557])
-def expoP4_v7342 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7342 (V : Nat → Value) : Value :=
   joinValue (expoP4_v7341 V) (expoP4_v7340 V)
-def expoP4_v7343 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7343 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1564, V 1563])
-def expoP4_v7344 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7344 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1562, V 1561])
-def expoP4_v7345 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7345 (V : Nat → Value) : Value :=
   joinValue (expoP4_v7344 V) (expoP4_v7343 V)
-def expoP4_v7346 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7346 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1568, V 1567])
-def expoP4_v7347 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7347 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1566, V 1565])
-def expoP4_v7348 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7348 (V : Nat → Value) : Value :=
   joinValue (expoP4_v7347 V) (expoP4_v7346 V)
-def expoP4_v7349 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7349 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1572, V 1571])
-def expoP4_v7350 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7350 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [V 1570, V 1569])
-def expoP4_v7351 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7351 (V : Nat → Value) : Value :=
   joinValue (expoP4_v7350 V) (expoP4_v7349 V)
-def expoP4_v7352 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7352 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5616))
-def expoP4_v7353 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7353 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5617))
-def expoP4_v7354 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7354 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5618))
-def expoP4_v7355 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7355 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5619))
-def expoP4_v7356 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7356 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5620))
-def expoP4_v7357 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7357 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5621))
-def expoP4_v7358 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7358 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5622))
-def expoP4_v7359 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7359 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5623))
-def expoP4_v7360 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7360 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5624))
-def expoP4_v7361 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7361 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5625))
-def expoP4_v7362 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7362 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5626))
-def expoP4_v7363 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7363 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5627))
-def expoP4_v7364 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7364 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5628))
-def expoP4_v7365 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7365 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5629))
-def expoP4_v7366 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7366 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5630))
-def expoP4_v7367 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7367 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5631))
-def expoP4_v7368 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7368 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5632))
-def expoP4_v7369 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7369 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5633))
-def expoP4_v7370 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7370 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5634))
-def expoP4_v7371 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7371 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5635))
-def expoP4_v7372 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7372 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5636))
-def expoP4_v7373 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7373 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5637))
-def expoP4_v7374 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7374 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5638))
-def expoP4_v7375 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7375 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5639))
-def expoP4_v7376 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7376 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5640))
-def expoP4_v7377 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7377 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5641))
-def expoP4_v7378 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7378 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5642))
-def expoP4_v7379 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7379 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5643))
-def expoP4_v7380 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7380 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5644))
-def expoP4_v7381 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7381 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5645))
-def expoP4_v7382 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7382 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5646))
-def expoP4_v7383 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7383 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 5647))
-def expoP4_v7384 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7384 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP4_v7355 V, expoP4_v7354 V])
-def expoP4_v7385 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7385 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP4_v7353 V, expoP4_v7352 V])
-def expoP4_v7386 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7386 (V : Nat → Value) : Value :=
   joinValue (expoP4_v7385 V) (expoP4_v7384 V)
-def expoP4_v7387 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7387 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP4_v7359 V, expoP4_v7358 V])
-def expoP4_v7388 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7388 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP4_v7357 V, expoP4_v7356 V])
-def expoP4_v7389 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7389 (V : Nat → Value) : Value :=
   joinValue (expoP4_v7388 V) (expoP4_v7387 V)
-def expoP4_v7390 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7390 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP4_v7363 V, expoP4_v7362 V])
-def expoP4_v7391 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7391 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP4_v7361 V, expoP4_v7360 V])
-def expoP4_v7392 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7392 (V : Nat → Value) : Value :=
   joinValue (expoP4_v7391 V) (expoP4_v7390 V)
-def expoP4_v7393 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7393 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP4_v7367 V, expoP4_v7366 V])
-def expoP4_v7394 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7394 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP4_v7365 V, expoP4_v7364 V])
-def expoP4_v7395 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7395 (V : Nat → Value) : Value :=
   joinValue (expoP4_v7394 V) (expoP4_v7393 V)
-def expoP4_v7396 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7396 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP4_v7371 V, expoP4_v7370 V])
-def expoP4_v7397 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7397 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP4_v7369 V, expoP4_v7368 V])
-def expoP4_v7398 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7398 (V : Nat → Value) : Value :=
   joinValue (expoP4_v7397 V) (expoP4_v7396 V)
-def expoP4_v7399 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7399 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP4_v7375 V, expoP4_v7374 V])
-def expoP4_v7400 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7400 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP4_v7373 V, expoP4_v7372 V])
-def expoP4_v7401 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7401 (V : Nat → Value) : Value :=
   joinValue (expoP4_v7400 V) (expoP4_v7399 V)
-def expoP4_v7402 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7402 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP4_v7379 V, expoP4_v7378 V])
-def expoP4_v7403 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7403 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP4_v7377 V, expoP4_v7376 V])
-def expoP4_v7404 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7404 (V : Nat → Value) : Value :=
   joinValue (expoP4_v7403 V) (expoP4_v7402 V)
-def expoP4_v7405 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7405 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP4_v7383 V, expoP4_v7382 V])
-def expoP4_v7406 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7406 (V : Nat → Value) : Value :=
   okVal (.bits 32 0)
       (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE [expoP4_v7381 V, expoP4_v7380 V])
-def expoP4_v7407 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7407 (V : Nat → Value) : Value :=
   joinValue (expoP4_v7406 V) (expoP4_v7405 V)
-def expoP4_v7408_0 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7408_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8764)).1
-def expoP4_v7408_1 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7408_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8764)).2
-def expoP4_v7409_0 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7409_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8763)).1
-def expoP4_v7409_1 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7409_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8763)).2
-def expoP4_v7410_0 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7410_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8762)).1
-def expoP4_v7410_1 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7410_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8762)).2
-def expoP4_v7411_0 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7411_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8761)).1
-def expoP4_v7411_1 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7411_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8761)).2
-def expoP4_v7412_0 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7412_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8760)).1
-def expoP4_v7412_1 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7412_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8760)).2
-def expoP4_v7413_0 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7413_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8759)).1
-def expoP4_v7413_1 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7413_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8759)).2
-def expoP4_v7414_0 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7414_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8758)).1
-def expoP4_v7414_1 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7414_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8758)).2
-def expoP4_v7415_0 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7415_0 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8757)).1
-def expoP4_v7415_1 (V : Nat → Value) : Value :=
+@[expose] def expoP4_v7415_1 (V : Nat → Value) : Value :=
   (splitValue 64 (V 8757)).2
 
 /-- The facts at pc 7328. -/
-def expoP4_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP4_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (1493, V 1493),
@@ -4274,7 +4275,7 @@ def expoP4_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 7360. -/
-def expoP4_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP4_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (1493, V 1493),
@@ -4434,7 +4435,7 @@ def expoP4_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 7392. -/
-def expoP4_facts2 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP4_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (1493, V 1493),
@@ -4598,7 +4599,7 @@ def expoP4_facts2 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 7416. -/
-def expoP4_facts3 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoP4_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (1230, V 1230),
   (1492, V 1492),
   (1493, V 1493),
@@ -4773,7 +4774,7 @@ def expoP4_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (8849, expoP4_v7407 V)
 ]
 
-def expoP4_items0 : List XItem := [
+@[expose] def expoP4_items0 : List XItem := [
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.cvtOp 5701 [5161, 5158]) 5701 [5161,
       5158] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE,
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.cvtOp 5702 [5155, 5152]) 5702 [5155,
@@ -4928,7 +4929,7 @@ theorem expoP4_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoP4_items1 : List XItem := [
+@[expose] def expoP4_items1 : List XItem := [
   .base (.ex2 true 1581 5624),
   .base (.ex2 true 1582 5625),
   .base (.ex2 true 1583 5626),
@@ -5073,7 +5074,7 @@ theorem expoP4_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoP4_items2 : List XItem := [
+@[expose] def expoP4_items2 : List XItem := [
   .base (.pack 8844 5722 5721),
   .fn (PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.cvtOp 5723 [1588, 1587]) 5723 [1588,
       1587] PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen.packE,
@@ -5191,7 +5192,7 @@ theorem expoP4_piece2 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoP4`: each piece's outcomes are no fault. -/
-def expoP4_cond (V : Nat → Value) : Prop :=
+@[expose] def expoP4_cond (V : Nat → Value) : Prop :=
   ((xCond (lookupD (expoP4_facts0 V)) expoP4_items0) ∧
       (xCond (lookupD (expoP4_facts1 V)) expoP4_items1)) ∧
       (xCond (lookupD (expoP4_facts2 V)) expoP4_items2)

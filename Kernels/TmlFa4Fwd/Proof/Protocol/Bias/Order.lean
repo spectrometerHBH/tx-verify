@@ -25,7 +25,7 @@ import Lemmas.Tensor.BoxWrite
 import Lemmas.Tensor.TensorCompleteConsistentRead
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The order of bias copies and bias reads
 
@@ -45,7 +45,7 @@ set_option maxRecDepth 20000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- Every write to the bias window `[sb + 166912, sb + 232448)` is a tensor copy's. -/
-def BiasWrites (L : Launch) (X : Execution) : Prop :=
+@[expose] def BiasWrites (L : Launch) (X : Execution) : Prop :=
   ∀ w a bs l, X.MemWrites w a bs → a.Covers l → l.space = .shared →
     L.sharedBase + 166912 ≤ l.addr → l.addr < L.sharedBase + 232448 →
     ∃ i x y k, w = .async i (.write (.load x y k))

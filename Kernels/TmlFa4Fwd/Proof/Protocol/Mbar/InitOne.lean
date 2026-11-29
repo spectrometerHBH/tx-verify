@@ -29,7 +29,7 @@ import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Proof.Top.JRView
 
-@[expose] public section
+public section
 
 /-! # Each object is initialized once, with its count
 

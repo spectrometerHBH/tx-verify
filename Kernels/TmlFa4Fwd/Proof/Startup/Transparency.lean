@@ -3,17 +3,17 @@ module
 
 public import Kernels.TmlFa4Fwd.Assumptions
 public import Kernels.TmlFa4Fwd.Assumptions.Transparency
-public import Kernels.TmlFa4Fwd.Flow.Code.Part000
-public import Kernels.TmlFa4Fwd.Flow.Code.Part001
-public import Kernels.TmlFa4Fwd.Flow.Code.Part002
-public import Kernels.TmlFa4Fwd.Flow.Code.Part029
-public import Kernels.TmlFa4Fwd.Flow.Code.Part043
+import Kernels.TmlFa4Fwd.Proof.Cert.Code0
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 public import Lemmas.Flow.Run
 public import Mathlib.Tactic.FinCases
-import Kernels.TmlFa4Fwd.Flow.Code
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Prologue
 open PTX
@@ -21,7 +21,7 @@ open PTX
 noncomputable section
 
 /-- Shared startup, the warp-13 dispatch branch, and its initial scheduler read and shuffle. -/
-def StartupPc (pc : Nat) : Prop :=
+@[expose] def StartupPc (pc : Nat) : Prop :=
   pc < 179 ∨ (1901 ≤ pc ∧ pc ≤ 1903) ∨ (2768 ≤ pc ∧ pc ≤ 2779)
 
 instance (pc : Nat) : Decidable (StartupPc pc) := by
@@ -270,10 +270,10 @@ class StartupAgreement (A : List Assumption) : Prop where
   out_eq {l : Launch} {g : Nat} {t : TState} (hpc : StartupPc t.pc) :
     out kernel A l g t = out kernel [] l g t
 
-instance : StartupAgreement [] where
+@[expose] instance : StartupAgreement [] where
   out_eq _ := rfl
 
-instance : StartupAgreement Assumptions.all where
+@[expose] instance : StartupAgreement Assumptions.all where
   out_eq := by
     intro l g t hpc
     obtain ⟨_, hc, hop⟩ := coreAtStartup hpc

@@ -5,13 +5,13 @@ public import Kernels.TmlFa4Fwd.Proof.LdWarp.TileNum
 import Kernels.TmlFa4Fwd.Proof.Lib.OutputFrame
 import Lemmas.Flow.Arith32WordW
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Loader
 open PTX.Flow.Arith32
 set_option maxRecDepth 20000
 
 /-- The end of the packed bias window of the first 128-row stage, in key blocks. -/
-def stageZeroBlocks (p : Params) (b t : Nat) : Nat :=
+@[expose] def stageZeroBlocks (p : Params) (b t : Nat) : Nat :=
   min ((p.kLength b+127)/128) ((256*t+p.kLength b-p.qLength b+255)/128)
 
 /-- The loader's signed bias displacement is zero or minus one. It is minus one

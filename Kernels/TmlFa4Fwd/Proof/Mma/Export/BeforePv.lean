@@ -18,7 +18,7 @@ import Lemmas.Flow.NthEv
 import Lemmas.Protocol.UnitHandoff
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The PV block before an MMA or a commit
 
@@ -43,11 +43,11 @@ variable (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X) (hFw : 
 include hp hX hFw hw
 
 /-- The kind of an event between a P-full poll and the block's first MMA. -/
-def Between (e : Event) : Prop :=
+@[expose] def Between (e : Event) : Prop :=
   (∃ pc a b c d f g, e = ⟨pc, .shfl a b c d f g⟩) ∨ ∃ pc a b c, e = ⟨pc, .elect a b c⟩
 
 /-- The site from which the PV block `b` is entered. -/
-def walkNext : Site → Site
+@[expose] def walkNext : Site → Site
   | .sh k => shNext k
   | .ep b => .pv b 0
   | s => s

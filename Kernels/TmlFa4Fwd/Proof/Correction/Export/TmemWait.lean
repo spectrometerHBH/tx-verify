@@ -2,13 +2,8 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Machine
-import Kernels.TmlFa4Fwd.Flow.Code.Part125
-import Kernels.TmlFa4Fwd.Flow.Code.Part126
-import Kernels.TmlFa4Fwd.Flow.Code.Part127
-import Kernels.TmlFa4Fwd.Flow.Code.Part128
-import Kernels.TmlFa4Fwd.Flow.Code.Part129
-import Kernels.TmlFa4Fwd.Flow.Code.Part130
-import Kernels.TmlFa4Fwd.Flow.Code.Part131
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code16
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Control.Shape
 

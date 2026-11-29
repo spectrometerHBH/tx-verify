@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Epilogue.Shape
 public import Kernels.TmlFa4Fwd.Proof.Loader.Shape
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader warps' scheduler steps as the output warp's
 
@@ -31,18 +31,18 @@ noncomputable section
 set_option linter.unusedTactic false
 
 /-- The scan's sites, whose events are the output warp's. -/
-def Site.scan : Site → Bool
+@[expose] def Site.scan : Site → Bool
   | .word _ | .down _ | .up _ _ | .total _ | .vote _ | .pre _ | .tiles _ => true
   | _ => false
 
 /-- The scheduler sites at which the two warps step alike: the scan's except the choices of a
 tile, and the request's two reads. -/
-def Site.sched : Site → Bool
+@[expose] def Site.sched : Site → Bool
   | .word _ | .down _ | .up _ _ | .total _ | .vote _ | .pre _ | .q0 | .q1 => true
   | _ => false
 
 /-- The output warp's site of each loader site. -/
-def Site.epi : Site → Epilogue.Site
+@[expose] def Site.epi : Site → Epilogue.Site
   | .setmax => .start
   | .word k => .word k
   | .down k => .down k
@@ -56,7 +56,7 @@ def Site.epi : Site → Epilogue.Site
   | _ => .ready 0
 
 /-- The loader site of an output-warp site that a scheduler step reaches. -/
-def Site.ofE : Epilogue.Site → Site
+@[expose] def Site.ofE : Epilogue.Site → Site
   | .word k => .word k
   | .down k => .down k
   | .up k j => .up k j
@@ -74,7 +74,7 @@ abbrev toE (d : D) : Epilogue.D := { d.v.sc with site := d.site.epi }
 
 /-- The loader's values after a scheduler step to output-warp site `s`: the drain's ring and Q
 parities at the end of the first pass, the Q parity 0 from the second pass's ballot on. -/
-def vOf (v : V) : Epilogue.Site → V
+@[expose] def vOf (v : V) : Epilogue.Site → V
   | .exit false => drain0 v
   | .exit true | .vote true => { v with qp := i32 0 }
   | _ => v

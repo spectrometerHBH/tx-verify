@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Shape
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpOk
 import Lemmas.Protocol.CpAsync
 
-@[expose] public section
+public section
 
 /-! # The source size of a row copy
 
@@ -23,12 +23,12 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {g w : Nat} {ent : Nat → Value}
 
 /-- The length word of a packet. -/
-def lenOf (L : Launch) (g : Nat) (v : V) : Per → BitVec 64
+@[expose] def lenOf (L : Launch) (g : Nat) (v : V) : Per → BitVec 64
   | .prime => lenPrime L g v
   | _ => v.len
 
 /-- The source size of copy row `i` of a packet. -/
-def cpSize (L : Launch) (g : Nat) (v : V) (per : Per) (i : Fin 16) : Nat :=
+@[expose] def cpSize (L : Launch) (g : Nat) (v : V) (per : Per) (i : Fin 16) : Nat :=
   if scmpi .gt .s (lenOf L g v per) (8 * (i.val : Int)) = true then 16 else 0
 
 theorem cp_size {A : List Assumption} {t : TState} {db sb r pc : Nat} {doff soff : Int} {c : Bool}

@@ -4,11 +4,14 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Startup.Machine
 public import Lemmas.Flow.Step.ShapeClasses
 public import Lemmas.Flow.Step.SiteShape
-import Kernels.TmlFa4Fwd.Flow.Code
-import Kernels.TmlFa4Fwd.Flow.Code.Part001
-import Kernels.TmlFa4Fwd.Flow.Code.Part002
+import Kernels.TmlFa4Fwd.Proof.Cert.Code0
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 
-@[expose] public section
+public section
 
 /-! # The startup's events by state
 
@@ -28,7 +31,7 @@ noncomputable section
 set_option maxRecDepth 100000
 
 /-- The event-shape table of the startup. -/
-def Ev (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
+@[expose] def Ev (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .sh 0 => ∃ r ok, e.kind = .shfl .idx (b32 L.sharedBase) 0 31 r ok
   | .sh 1 => ∃ r ok, e.kind = .shfl .idx (w32 (warpW L g)) 0 31 r ok

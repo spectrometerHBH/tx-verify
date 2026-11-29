@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Correction.Ledger
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The places and the closed forms of the counts
 
@@ -21,26 +21,26 @@ noncomputable section
 /-! ### Places -/
 
 /-- The program counters inside a rescale round. -/
-def inRound (pc : Nat) : Bool := 8006 ≤ pc && pc ≤ 8446
+@[expose] def inRound (pc : Nat) : Bool := 8006 ≤ pc && pc ≤ 8446
 
 /-- Whether a site is an end state of a lane that found no tile. -/
-def Site.noTile : Site → Bool
+@[expose] def Site.noTile : Site → Bool
   | .wend false | .barEnd false | .exit false => true
   | _ => false
 
 /-- Whether point `q` is passed in the current pass before a state at site `s`: a point of a
 round when it lies before `s` in the current round; another point when it lies before `s`, and on
 a lane without a tile not between the request's reads and the end. -/
-def before (s : Site) (q : Nat) : Bool :=
+@[expose] def before (s : Site) (q : Nat) : Bool :=
   if inRound q then inRound s.pc && decide (q < s.pc)
   else decide (q < s.pc) && !(s.noTile && decide (7955 ≤ q) && decide (q < 9201))
 
 /-- The points of `pts` a state at site `s` with `r` rounds done has passed. -/
-def passed (pts : List Nat) (s : Site) (r : Nat) : Nat :=
+@[expose] def passed (pts : List Nat) (s : Site) (r : Nat) : Nat :=
   pts.countP (before s) + r * pts.countP inRound
 
 /-- The signal points of the barrier at shared offset `o` (mbarrier arrivals). -/
-def arrivePts : Nat → List Nat
+@[expose] def arrivePts : Nat → List Nat
   | 96 => [7752, 8223, 8759]
   | 104 => [7754, 8442, 9055]
   | 192 => [7987, 8443, 8468]
@@ -50,7 +50,7 @@ def arrivePts : Nat → List Nat
   | _ => []
 
 /-- The poll points of the barrier at shared offset `o`. -/
-def pollPts : Nat → List Nat
+@[expose] def pollPts : Nat → List Nat
   | 144 => [8473]
   | 224 => [8476]
   | 152 => [8769]
@@ -58,13 +58,13 @@ def pollPts : Nat → List Nat
   | _ => []
 
 /-- The points of barrier 2 and of the lane's two named barriers. -/
-def bar2Pts : List Nat := [7747, 9204]
-def nbPts : Fin 2 → List Nat
+@[expose] def bar2Pts : List Nat := [7747, 9204]
+@[expose] def nbPts : Fin 2 → List Nat
   | 0 => [7985, 8006, 8465]
   | 1 => [7988, 8225, 8761]
 
 /-- The points of a class (the stores are counted by `finalStores`). -/
-def ptsOf : Cnt → List Nat
+@[expose] def ptsOf : Cnt → List Nat
   | .arrive o => arrivePts o
   | .acquire o => pollPts o
   | .bar2 => bar2Pts
@@ -72,15 +72,15 @@ def ptsOf : Cnt → List Nat
   | .st => []
 
 /-- The classes with points. -/
-def allCnt : List Cnt :=
+@[expose] def allCnt : List Cnt :=
   [.arrive 96, .arrive 104, .arrive 192, .arrive 200, .arrive 208, .arrive 216, .acquire 144,
     .acquire 224, .acquire 152, .acquire 232, .bar2, .nb 0, .nb 1]
 
 /-- All points. -/
-def allPts : List Nat := allCnt.flatMap ptsOf
+@[expose] def allPts : List Nat := allCnt.flatMap ptsOf
 
 /-- The class of the event a site fires (of a successful poll at a poll site). -/
-def sig : Site → Option Cnt
+@[expose] def sig : Site → Option Cnt
   | .arr 0 => some (.arrive 96)
   | .arr 1 => some (.arrive 104)
   | .free => some (.arrive 192)
@@ -106,16 +106,16 @@ def sig : Site → Option Cnt
   | _ => none
 
 /-- The poll sites. -/
-def Site.isPoll : Site → Bool
+@[expose] def Site.isPoll : Site → Bool
   | .fw _ _ | .wend _ => true
   | _ => false
 
 /-! ### Sites and their successors -/
 
-def allScan : List Scan := [.first, .loop, .second, .loop2]
+@[expose] def allScan : List Scan := [.first, .loop, .second, .loop2]
 
 /-- All sites. -/
-def allSites : List Site :=
+@[expose] def allSites : List Site :=
   List.flatten [
     [.setmax, .bar1, .arr 0, .arr 1], allScan.map .word, allScan.map .down,
     allScan.flatMap fun k => (List.finRange 5).map (.up k), allScan.map .total,
@@ -144,7 +144,7 @@ theorem mem_allSites (s : Site) : s ∈ allSites := by
 
 /-- The successors of a site other than itself (a failed poll and the elements of a vector store
 stay at their site). -/
-def nexts : Site → List Site
+@[expose] def nexts : Site → List Site
   | .setmax => [.bar1]
   | .bar1 => [.arr 0]
   | .arr 0 => [.arr 1]
@@ -194,29 +194,29 @@ def nexts : Site → List Site
   | .exit _ => []
 
 /-- The two sites whose successor changes the rounds: the entry and the end of a round. -/
-def Site.special : Site → Bool
+@[expose] def Site.special : Site → Bool
   | .nb 1 | .rarr 1 1 => true
   | _ => false
 
 /-! ### Regions, stores, sub-steps -/
 
 /-- Before the rounds, or on a lane without a tile: no round done. -/
-def preR (s : Site) : Bool := decide (s.pc < 8006) || s.noTile
+@[expose] def preR (s : Site) : Bool := decide (s.pc < 8006) || s.noTile
 
 /-- From the final stage to the LSE stores: all rounds done. -/
-def tailR (s : Site) : Bool := decide (8447 ≤ s.pc) && decide (s.pc < 9089)
+@[expose] def tailR (s : Site) : Bool := decide (8447 ≤ s.pc) && decide (s.pc < 9089)
 
 /-- The vector-store sites, and the LSE sites. -/
-def Site.isFst : Site → Bool
+@[expose] def Site.isFst : Site → Bool
   | .fst _ _ _ => true
   | _ => false
-def Site.isLse : Site → Bool
+@[expose] def Site.isLse : Site → Bool
   | .lse _ => true
   | _ => false
 
 /-- The final stage's stores before a state at site `s` and sub-step `k`: eight per chunk done
 (stage 0's sixteen chunks before stage 1's), and the elements of the current chunk's stores. -/
-def finalStores (s : Site) (k : Fin 4) : Nat :=
+@[expose] def finalStores (s : Site) (k : Fin 4) : Nat :=
   match s with
   | .fld st j | .fwl st j => 8 * (16 * st.val + j.val)
   | .fst st j h => 8 * (16 * st.val + j.val) + 4 * h.val + k.val
@@ -228,7 +228,7 @@ def finalStores (s : Site) (k : Fin 4) : Nat :=
   | _ => 0
 
 /-- The LSE stores a state at site `s` may have done. -/
-def lseB : Site → Nat
+@[expose] def lseB : Site → Nat
   | .lse 1 => 1
   | .word .second | .down .second | .up .second _ | .total .second | .word .loop2
   | .down .loop2 | .up .loop2 _ | .total .loop2 | .vote true | .pre true | .tiles true
@@ -236,49 +236,49 @@ def lseB : Site → Nat
   | _ => 0
 
 /-- The row-sum reads. -/
-def Site.isFsum : Site → Bool
+@[expose] def Site.isFsum : Site → Bool
   | .fsum _ => true
   | _ => false
 
 /-- The sites after the read of stage `st`'s row sum, up to the LSE stores: the row sum is
 nonnegative there (the LSE's logarithm is followed on a positive or a zero sum). -/
-def rsPos (st : Fin 2) (s : Site) : Bool :=
+@[expose] def rsPos (st : Fin 2) (s : Site) : Bool :=
   decide (8467 + 296 * st.val ≤ s.pc) && decide (s.pc ≤ 9082)
 
 /-- The sub-step of a state at a site other than a vector store's. -/
-def kIn : Site → Fin 4
+@[expose] def kIn : Site → Fin 4
   | .rldw _ _ => 1
   | _ => 0
 
 /-! ### Moves -/
 
 /-- A move from `s` to `s'` with the same rounds done passes exactly the point `s.pc`. -/
-def pmove (s s' : Site) : Bool :=
+@[expose] def pmove (s s' : Site) : Bool :=
   allPts.all fun q => before s' q == (before s q || q == s.pc)
 
 /-- A move at the end of a round: the round's points are all passed and start again. -/
-def rmove (s s' : Site) : Bool :=
+@[expose] def rmove (s s' : Site) : Bool :=
   allPts.all fun q =>
     if inRound q then (before s q || q == s.pc) && !before s' q
     else before s' q == (before s q || q == s.pc)
 
 /-- A move enters no region of the rounds' conjuncts. -/
-def regOk (s s' : Site) : Bool :=
+@[expose] def regOk (s s' : Site) : Bool :=
   (!inRound s'.pc || inRound s.pc) && (!tailR s' || tailR s) && (!preR s' || preR s)
 
 /-- The stores of a move to `s'` leaving `s` at its last sub-step. -/
-def stOk (s s' : Site) : Bool :=
+@[expose] def stOk (s s' : Site) : Bool :=
   finalStores s' 0 ==
     finalStores s (if s.isFst then 3 else 0) + if s.isFst then 1 else 0
 
-def lseOk (s s' : Site) : Bool := lseB s + (if s.isLse then 1 else 0) ≤ lseB s'
+@[expose] def lseOk (s s' : Site) : Bool := lseB s + (if s.isLse then 1 else 0) ≤ lseB s'
 
 /-- A move that reads no row sum lands where the row sums it needs were needed before. -/
-def rsOk (s s' : Site) : Bool :=
+@[expose] def rsOk (s s' : Site) : Bool :=
   s.isFsum || ((!rsPos 0 s' || rsPos 0 s) && (!rsPos 1 s' || rsPos 1 s))
 
 /-- What every move from site `s` to a listed successor satisfies. -/
-def moveOk (s s' : Site) : Bool :=
+@[expose] def moveOk (s s' : Site) : Bool :=
   (if s = .rarr 1 1 then rmove s s' else pmove s s') && (s.special || regOk s s') &&
     stOk s s' && lseOk s s' && (!s'.isFst || kIn s' == 0) && rsOk s s'
 

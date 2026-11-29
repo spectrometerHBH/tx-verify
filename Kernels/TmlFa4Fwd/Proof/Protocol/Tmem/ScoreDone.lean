@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.Protocol.P.HandoffDef
 public import Kernels.TmlFa4Fwd.Proof.Protocol.S.HandoffDef
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Reads
 
-@[expose] public section
+public section
 
 /-! # A QK MMA is done before a later PV MMA reading its cells
 
@@ -23,7 +23,7 @@ noncomputable section
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {A : List Assumption}
 
 /-- The thread of row 0 of stage `st`'s softmax in CTA `c`. -/
-def softRow0 (L : Launch) (c st : Nat) : Nat := c * L.block + 128 * st
+@[expose] def softRow0 (L : Launch) (c st : Nat) : Nat := c * L.block + 128 * st
 
 /-- The thread of row 0 of a stage's softmax in an issuing thread's CTA is a softmax thread of the
 stage, of that CTA. -/

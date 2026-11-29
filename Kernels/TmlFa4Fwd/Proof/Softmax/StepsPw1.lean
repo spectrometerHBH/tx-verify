@@ -5,15 +5,25 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Data
 public import Kernels.TmlFa4Fwd.Proof.Softmax.RunLand
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsP1
 public import Lemmas.Flow.SegJump
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsP1Control
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
-import Kernels.TmlFa4Fwd.Gen.StepSoftmax
+import Kernels.TmlFa4Fwd.Proof.Ref.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # The end of the first round: the row sum
 
@@ -39,7 +49,7 @@ variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 /-! ### The row sum -/
 
 /-- The kinds of the row sum's start values: the 128 weights are reals `≥ 0`. -/
-def rsum1K : List (Nat × Kd) := (List.range' 1231 128).map fun r => (r, .s .nn)
+@[expose] def rsum1K : List (Nat × Kd) := (List.range' 1231 128).map fun r => (r, .s .nn)
 
 theorem rsum1_facts0_eq (V : Nat → Value) :
     Gen.rsum1_facts0 V = factsFrom ((Gen.rsum1_facts0 V).map Prod.fst) V := by
@@ -52,19 +62,19 @@ macro "fns_okrsum1" : tactic => `(tactic| (
   repeat' constructor))
 
 /-- The kinds after each piece of the row sum. -/
-@[irreducible] def rL1 : List (Nat × Kd) :=
+@[expose, irreducible] def rL1 : List (Nat × Kd) :=
   kList ((Gen.rsum1_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf rsum1K) Gen.rsum1_items0)
-@[irreducible] def rL2 : List (Nat × Kd) :=
+@[expose, irreducible] def rL2 : List (Nat × Kd) :=
   kList ((Gen.rsum1_facts2 fun _ => .pred false).map Prod.fst)
     (kOut (kOf rL1) Gen.rsum1_items1)
-@[irreducible] def rL3 : List (Nat × Kd) :=
+@[expose, irreducible] def rL3 : List (Nat × Kd) :=
   kList ((Gen.rsum1_facts3 fun _ => .pred false).map Prod.fst)
     (kOut (kOf rL2) Gen.rsum1_items2)
-@[irreducible] def rL4 : List (Nat × Kd) :=
+@[expose, irreducible] def rL4 : List (Nat × Kd) :=
   kList ((Gen.rsum1_facts4 fun _ => .pred false).map Prod.fst)
     (kOut (kOf rL3) Gen.rsum1_items3)
-@[irreducible] def rL5 : List (Nat × Kd) :=
+@[expose, irreducible] def rL5 : List (Nat × Kd) :=
   kList ((Gen.rsum1_facts5 fun _ => .pred false).map Prod.fst)
     (kOut (kOf rL4) Gen.rsum1_items4)
 

@@ -2,11 +2,21 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1Checks
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The first round's exponent stretch
 
@@ -20,9 +30,9 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The packed words, the probabilities and the first store's halves at the first P store. -/
-def wordRegs1 : List Nat := List.range' 8162 24
-def probRegs1 : List Nat := List.range' 1231 128
-def halfRegs1 : List Nat := List.range' 3879 16
+@[expose] def wordRegs1 : List Nat := List.range' 8162 24
+@[expose] def probRegs1 : List Nat := List.range' 1231 128
+@[expose] def halfRegs1 : List Nat := List.range' 3879 16
 
 theorem kind_of_eval {K : Nat → Kd} {V : Nat → Value} (hk : ∀ r, (K r).Has (V r)) {k : Kd}
     {l : List Nat} (he : l.all (fun r => decide (K r = k)) = true) : ∀ r ∈ l, k.Has (V r) := by
@@ -199,7 +209,7 @@ theorem expo1_ok (hp : Pre p L m) (v : V) : Gen.expo1_cond (vExpo1 p L g v) ∧
 /-! ### The step -/
 
 /-- Distinct keys, by evaluation. -/
-def nodupB : List Nat → Bool
+@[expose] def nodupB : List Nat → Bool
   | [] => true
   | a :: l => !l.contains a && nodupB l
 

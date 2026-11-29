@@ -8,7 +8,7 @@ import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
 
-@[expose] public section
+public section
 
 /-! # The output warp's reads return the launch words
 
@@ -103,6 +103,7 @@ theorem addrS_toNat (hp : Pre p L m) {i off : Nat} (hi : i + off / 4 ≤ p.batch
   omega
 
 /-- The request a lane reads in round `r`. -/
+@[expose]
 def reqN (p : Params) (r ℓ : Nat) : Nat := if r = 0 then ℓ else min (31 * (r - 1)) p.batch + 31 + ℓ
 
 theorem req_W (hp : Pre p L m) (late : Bool) (r : Nat) {ℓ : Nat} (hℓ : ℓ < 32) :

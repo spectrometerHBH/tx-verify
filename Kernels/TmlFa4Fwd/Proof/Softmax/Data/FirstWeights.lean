@@ -6,7 +6,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1Kinds
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsPw1
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Flow PTX.Assumption
 
@@ -41,7 +41,7 @@ private theorem first_input (p L g v) {i : Nat} (hi : i < 128) :
       sample m n v after i = v i := atColumn hi (f := sample m n v after) (g := v) (by kernel_rfl)
   exact lookup_input _ _ _ _
 
-def P (p L g v r i) := probability p (maximum p L g v r) (score p L g v r i)
+@[expose] def P (p L g v r i) := probability p (maximum p L g v r) (score p L g v r i)
 
 private theorem first_pair_eval (p : Params) (M x y : EReal) (W : Nat → Value) (j : Nat)
     (hm : Reads (W 3685) M.toReal) (hn : Reads (W 1230) (-(scl p : ℝ)))

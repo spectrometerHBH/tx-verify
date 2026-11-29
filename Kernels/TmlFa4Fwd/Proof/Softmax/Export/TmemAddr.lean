@@ -5,17 +5,15 @@ public import Kernels.TmlFa4Fwd.Proof.SmWarp.Code
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 public import Kernels.TmlFa4Fwd.Proof.Softmax.PlainMaxK
 public import Lemmas.Flow.TcLdTmpl
-import Kernels.TmlFa4Fwd.Flow.Code.Part053
-import Kernels.TmlFa4Fwd.Flow.Code.Part054
-import Kernels.TmlFa4Fwd.Flow.Code.Part079
-import Kernels.TmlFa4Fwd.Flow.Code.Part080
-import Kernels.TmlFa4Fwd.Flow.Code.Part104
-import Kernels.TmlFa4Fwd.Flow.Code.Part105
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
 import Lemmas.Flow.TcAddr
 import Lemmas.Flow.ElemAccess
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' Tensor Memory addresses
 

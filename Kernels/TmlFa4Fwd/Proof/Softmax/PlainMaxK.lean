@@ -10,7 +10,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # A plain round's maximum: the run's condition, value and frame
 
@@ -82,7 +82,7 @@ theorem mxVal_eqP (v : V) : mxVal v = erealValue .f32 (mxE v) := by
 
 /-! ### The condition of the run -/
 
-def maxPK : List (Nat × Kd) :=
+@[expose] def maxPK : List (Nat × Kd) :=
   (7255, .s .ni) :: (List.range 64).map fun j => (pairReg .plain j, .pr .ni)
 
 theorem ni_float (r : ℝ) : SK.ni.Has (.float .f32 r) :=
@@ -111,19 +111,19 @@ macro "fns_okmaxP" : tactic => `(tactic| (
     Gen.maxP_items3, Gen.maxP_items4, and_true, true_and]
   repeat' first | exact maxE_maxSpec | constructor))
 
-@[irreducible] def mP1 : List (Nat × Kd) :=
+@[expose, irreducible] def mP1 : List (Nat × Kd) :=
   kList ((Gen.maxP_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf maxPK) Gen.maxP_items0)
-@[irreducible] def mP2 : List (Nat × Kd) :=
+@[expose, irreducible] def mP2 : List (Nat × Kd) :=
   kList ((Gen.maxP_facts2 fun _ => .pred false).map Prod.fst)
     (kOut (kOf mP1) Gen.maxP_items1)
-@[irreducible] def mP3 : List (Nat × Kd) :=
+@[expose, irreducible] def mP3 : List (Nat × Kd) :=
   kList ((Gen.maxP_facts3 fun _ => .pred false).map Prod.fst)
     (kOut (kOf mP2) Gen.maxP_items2)
-@[irreducible] def mP4 : List (Nat × Kd) :=
+@[expose, irreducible] def mP4 : List (Nat × Kd) :=
   kList ((Gen.maxP_facts4 fun _ => .pred false).map Prod.fst)
     (kOut (kOf mP3) Gen.maxP_items3)
-@[irreducible] def mP5 : List (Nat × Kd) :=
+@[expose, irreducible] def mP5 : List (Nat × Kd) :=
   kList ((Gen.maxP_facts5 fun _ => .pred false).map Prod.fst)
     (kOut (kOf mP4) Gen.maxP_items4)
 

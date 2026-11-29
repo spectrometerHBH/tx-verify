@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 import Kernels.TmlFa4Fwd.Proof.Top.Base
 public import Kernels.TmlFa4Fwd.Proof.Top.Released
 import Kernels.TmlFa4Fwd.Assumptions.WellFormed
-import Kernels.TmlFa4Fwd.Flow.Code.Part029
+import Kernels.TmlFa4Fwd.Proof.Common.SiteCode
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.AllocNext
 import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.MemOrdered
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Ops
@@ -44,7 +44,7 @@ theorem Prog.allocLast (hp : Pre p L m) {X : Execution}
   have hpc := Mma.alloc_next hp hX hw hl he (σ := σ)
     (by rw [Nat.sub_add_cancel hlen]; exact hσ)
   rw [hpc] at hins
-  obtain rfl := Option.some.inj (hins.symm.trans Flow.code_1909)
+  obtain rfl := Option.some.inj (hins.symm.trans SiteCode.code_1909)
   cases hst
 
 /-- A read with a source at each byte keeps the assumptions' constraints: no write covers an input

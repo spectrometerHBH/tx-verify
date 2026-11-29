@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Bound
 import Lemmas.Flow.Counter32
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's events are bounded (G1)
 
@@ -34,27 +34,28 @@ abbrev T : Nat := 2 ^ 40
 abbrev P : Nat := 2 ^ 40 + 64
 
 /-- The rank of a scan's first site. -/
-def sbase : Epilogue.Scan → Nat
+@[expose] def sbase : Epilogue.Scan → Nat
   | .first => 3 | .loop => 11 | .second => P | .loop2 => P + 8
 
 /-- The rank of a loop round's first site, above the loop counter `t`. -/
 abbrev lb (t : BitVec 64) : Nat := 64 + (r32 t).toNat * 128
 
 /-- The ranks of the polls, the broadcasts, the elections and the blocks. -/
-def wtR (k : Fin 10) (t : BitVec 64) : Nat :=
+@[expose] def wtR (k : Fin 10) (t : BitVec 64) : Nat :=
   [29, 30, 44, lb t, lb t + 1, lb t + 15, lb t + 28, T + 4, T + 5, T + 19].getD k.val 0
-def shR (k : Fin 14) (t : BitVec 64) : Nat :=
+@[expose] def shR (k : Fin 14) (t : BitVec 64) : Nat :=
   [31, 32, 45, lb t + 2, lb t + 3, lb t + 4, lb t + 16, lb t + 29, lb t + 30, T + 6, T + 7, T + 8,
     T + 20, T + 21].getD k.val 0
-def eqR (b : Fin 4) (t : BitVec 64) : Nat := [33, 46, lb t + 17, lb t + 43].getD b.val 0
-def qkR (b : Fin 4) (t : BitVec 64) : Nat := [34, 47, lb t + 18, lb t + 44].getD b.val 0
+@[expose] def eqR (b : Fin 4) (t : BitVec 64) : Nat := [33, 46, lb t + 17, lb t + 43].getD b.val 0
+@[expose] def qkR (b : Fin 4) (t : BitVec 64) : Nat := [34, 47, lb t + 18, lb t + 44].getD b.val 0
+@[expose]
 def epR (b : Fin 4) (t : BitVec 64) : Nat := [lb t + 5, lb t + 31, T + 9, T + 22].getD b.val 0
-def ceR (c : Fin 12) (t : BitVec 64) : Nat :=
+@[expose] def ceR (c : Fin 12) (t : BitVec 64) : Nat :=
   [42, 55, 57, lb t + 26, lb t + 41, lb t + 52, lb t + 54, T, T + 2, T + 32, T + 34,
     T + 36].getD c.val 0
 
 /-- **The rank of a site**, with loop counter `t`. -/
-def pos (s : Site) (t : BitVec 64) : Nat :=
+@[expose] def pos (s : Site) (t : BitVec 64) : Nat :=
   match s with
   | .bar1 => 0
   | .ldAlloc => 1
@@ -107,10 +108,10 @@ theorem pos_lt (s : Site) (t : BitVec 64) : pos s t < P + 23 := by
   | _ => simp only [pos, P]; omega
 
 /-- **The rank of a state.** -/
-def rk (d : D) : Nat := pos d.site d.v.trip
+@[expose] def rk (d : D) : Nat := pos d.site d.v.trip
 
 /-- The pipeline broadcasts. -/
-def Site.isSh : Site → Bool
+@[expose] def Site.isSh : Site → Bool
   | .sh _ => true
   | _ => false
 
@@ -336,7 +337,7 @@ abbrev W : Nat := P + 23
 
 /-- **The measure of a state** past `ns` shuffles: the scheduler's shuffles (less the state's
 broadcasts) above the rank. -/
-def measure (d : D) (ns : Nat) : Nat := (ns - d.v.ps) * W + rk d
+@[expose] def measure (d : D) (ns : Nat) : Nat := (ns - d.v.ps) * W + rk d
 
 /-- A broadcast site fires a shuffle. -/
 theorem sh_shfl {d d' : D} {e : Event} (h : succ p L g d e = some (some d'))

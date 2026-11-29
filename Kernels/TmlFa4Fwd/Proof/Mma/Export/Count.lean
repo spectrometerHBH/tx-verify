@@ -16,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Lemmas.Flow.NthEv
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's commits and its polls
 
@@ -35,14 +35,14 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {h k : Nat} {e : Event} {l : Loc}
 
 /-- The rounds' values of the tile the first pass picked. -/
-def mmaRef (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : Mma.V :=
+@[expose] def mmaRef (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : Mma.V :=
   let c := Epilogue.chosenD p (g / L.block) R bal
   { sc := { c with c0 := Epilogue.qv p (Epilogue.chosen c),
                    c1 := Epilogue.qv p (Epilogue.addi (Epilogue.chosen c) 1) },
     ukw := Mma.ukv p (Epilogue.chosen c) }
 
 /-- **The MMA lane's tile has `R` loop rounds.** -/
-def MmaRounds (p : Params) (L : Launch) (g R : Nat) : Prop :=
+@[expose] def MmaRounds (p : Params) (L : Launch) (g R : Nat) : Prop :=
   ∃ r bal, Epilogue.Picked p L g r bal ∧ (Mma.Bs p L g (mmaRef p L g r bal)).toNat - 1 = R
 
 theorem MmaRounds.unique {R R' : Nat} (h1 : MmaRounds p L h R) (h2 : MmaRounds p L h R') :

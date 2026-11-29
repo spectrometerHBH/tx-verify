@@ -7,7 +7,9 @@ import Kernels.TmlFa4Fwd.Proof.Correction.Control.Span
 import Kernels.TmlFa4Fwd.Proof.Correction.Control.Tensor
 import Kernels.TmlFa4Fwd.Proof.Correction.Shape
 import Kernels.TmlFa4Fwd.Proof.Correction.Shapes
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code16
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Lemmas.Flow.BallotU
 import Lemmas.Flow.LoadFrameU
 import Lemmas.Flow.Step.ShapeTc

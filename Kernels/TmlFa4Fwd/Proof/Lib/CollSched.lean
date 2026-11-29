@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.Position
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Select
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The collectives of a warp that runs the scheduler twice around its rounds
 
@@ -265,7 +265,7 @@ theorem SCls.order {R : Mid p L β τ} {E0 N N' t t' : Nat} {x : STag β} {o : O
       omega
 
 /-- Where a lane that returns stands. -/
-def SExitN (R : Mid p L β τ) (g E0 N : Nat) : Prop :=
+@[expose] def SExitN (R : Mid p L β τ) (g E0 N : Nat) : Prop :=
   (∃ ns nv, Epilogue.Fits.ExitAt p L g false ns nv ∧ N = E0 + (ns + nv)) ∨
     ∃ a ns nv, R.tile g a ∧ Epilogue.Fits.ExitAt p L g true ns nv ∧
       N = E0 + R.tot a + (ns + nv)

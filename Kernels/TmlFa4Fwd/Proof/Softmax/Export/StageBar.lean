@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' stage barrier, counted
 
@@ -29,10 +29,10 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {h k : Nat}
 
 /-- The stage's named barrier. -/
-def stageId (st : Nat) : Nat := 11 + st
+@[expose] def stageId (st : Nat) : Nat := 11 + st
 
 /-- **The lane's tile has `B` biased rounds after the first.** -/
-def StageRounds (p : Params) (L : Launch) (g B : Nat) : Prop :=
+@[expose] def StageRounds (p : Params) (L : Launch) (g B : Nat) : Prop :=
   ∃ R bal, Epilogue.Picked p L g R bal ∧ (Softmax.nB p L g (softRef p L g R bal)).toNat = B
 
 /-- The counts at the sites read here: bias polls, stage barrier, bias releases. -/

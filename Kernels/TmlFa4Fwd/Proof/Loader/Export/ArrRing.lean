@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.LdWarp.Fact
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's copy arrivals on the ring slots' full barriers
 
@@ -28,7 +28,7 @@ noncomputable section
 
 /-- The edge check: a commit makes an arrival pending, the arrival publishes the packet, and no
 other edge changes the pending arrival. -/
-def arrChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def arrChk (_ : Bool) (s s' : Site) : Bool :=
   match tag s s' with
   | .commit => (inPkt s').2 == (inPkt s).2 + 1
   | .pub => (inPkt s).2 == 1 && (inPkt s').2 == 0
@@ -37,7 +37,7 @@ def arrChk (_ : Bool) (s s' : Site) : Bool :=
 theorem arr_edges : Edges arrChk := by unfold Edges AllSites; decide +kernel
 
 /-- The fact at a counted state. -/
-def ArrRing (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
+@[expose] def ArrRing (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
   ∀ j : Fin 3, dn.2 (.asyncArrive (bl L g (32 + 8 * j.val))) =
     ringCnt (dn.2 .commit - (inPkt dn.1.site).2) j.val
 

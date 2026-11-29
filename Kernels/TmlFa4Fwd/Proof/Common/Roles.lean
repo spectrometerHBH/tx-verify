@@ -17,7 +17,7 @@ public import Lemmas.Flow.Glue
 public import Lemmas.Flow.Polls
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The roles of tml-fa4 and the thread machine glued from them
 
@@ -57,7 +57,7 @@ noncomputable section
 /-! ### The glue -/
 
 /-- A fragment that stops at its first event, at `pc`: a role not yet migrated. -/
-@[reducible] def stop (L : Launch) (g pc : Nat) : Flow.Code kernel Assumptions.all L g where
+@[expose, reducible] def stop (L : Launch) (g pc : Nat) : Flow.Code kernel Assumptions.all L g where
   D := Unit
   init := ()
   pc := fun _ => pc
@@ -65,20 +65,8 @@ noncomputable section
   inv := fun _ => True
   next := fun _ _ => some none
 
-/-- The roles of the glue: the migrated ones, and the stub of every entry. -/
-inductive Role where
-  | epilogue
-  | mma
-  | correction
-  /-- The loader warps: warp 15 for `true`, warp 14 for `false` (`Loader.wOf`). -/
-  | loader (b : Bool)
-  | stub (r : Startup.Entry)
-  /-- The softmax warps (0 to 7), on the data machine (`SmWarp.codeT`). -/
-  | softmax
-  deriving DecidableEq
-
 /-- The fragment of each role. -/
-@[reducible] def fragD (p : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def fragD (p : Params) (L : Launch) (g : Nat) :
     Role → Flow.Code kernel Assumptions.all L g
   | .mma => Mma.M p L g
   | .epilogue => Epilogue.M p L g
@@ -88,7 +76,7 @@ inductive Role where
   | .softmax => SmWarp.codeT p L g
 
 /-- Protocol fragments retain scheduler and loop control across arbitrary data reads. -/
-@[reducible] def frag (p : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def frag (p : Params) (L : Launch) (g : Nat) :
     Role → Flow.Code kernel Assumptions.all L g
   | .correction => Correction.Control.code p L g
   | .softmax => SmWarp.control p L g
@@ -100,7 +88,7 @@ inductive Role where
 /-- The startup's words the roles rely on: the shared base and, per role, the warp index (the
 correction warps' first state holds the thread's own warp index, which feeds their named
 barriers). -/
-def Gate (L : Launch) (g : Nat) : Startup.Entry → Startup.D → Bool
+@[expose] def Gate (L : Launch) (g : Nat) : Startup.Entry → Startup.D → Bool
   | .mma, d => d.x1 == BitVec.ofNat 64 L.sharedBase && d.x3 == BitVec.ofNat 64 12
   | .epilogue, d => d.x1 == BitVec.ofNat 64 L.sharedBase && d.x3 == BitVec.ofNat 64 13
   | .correction, d =>
@@ -114,7 +102,7 @@ def Gate (L : Launch) (g : Nat) : Startup.Entry → Startup.D → Bool
 
 /-- The role an entry enters when its gate holds; the loader's fragment is chosen by the warp
 word the dispatch compared. -/
-def roleOf (d : Startup.D) : Startup.Entry → Role
+@[expose] def roleOf (d : Startup.D) : Startup.Entry → Role
   | .mma => .mma
   | .epilogue => .epilogue
   | .correction => .correction
@@ -123,13 +111,13 @@ def roleOf (d : Startup.D) : Startup.Entry → Role
   | r => .stub r
 
 /-- The startup's exits: the state `enter r` enters role `r` when its gate holds. -/
-def exit (L : Launch) (g : Nat) (d : Startup.D) : Option Role :=
+@[expose] def exit (L : Launch) (g : Nat) (d : Startup.D) : Option Role :=
   match d.site with
   | .enter r => some (if Gate L g r d then roleOf d r else .stub r)
   | _ => none
 
 /-- The startup, then the role of the thread's warp. -/
-@[reducible] def glued (p : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def glued (p : Params) (L : Launch) (g : Nat) :
     Flow.Code kernel Assumptions.all L g :=
   Code.glue (Startup.code p L g) (frag p L g) (exit L g)
 
@@ -164,7 +152,7 @@ inductive Cls where
   deriving DecidableEq
 
 /-- The events of each class. -/
-def cls (L : Launch) (g : Nat) : Cls → Event → Bool
+@[expose] def cls (L : Launch) (g : Nat) : Cls → Event → Bool
   | .shfl => Execution.isShfl
   | .vote => isFullVote
   | .all => fun _ => true
@@ -183,15 +171,15 @@ def cls (L : Launch) (g : Nat) : Cls → Event → Bool
 /-- **The thread machine**: the glued machine with its ghost ledger. Its state before a thread's
 `k`-th event carries the counts of each class among the thread's first `k` events
 (`Frame.count_eq`). -/
-@[reducible] def thread (p : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def thread (p : Params) (L : Launch) (g : Nat) :
     Flow.Code kernel Assumptions.all L g :=
   (glued p L g).counted (cls L g)
 
 /-- The value layer tracks full data up to the first unsuccessful read. -/
-@[reducible] def gluedD (p : Params) (L : Launch) (g : Nat) :=
+@[expose, reducible] def gluedD (p : Params) (L : Launch) (g : Nat) :=
   Code.glue (Startup.code p L g) (fragD p L g) (exit L g)
 
-@[reducible] def threadD (p : Params) (L : Launch) (g : Nat) :=
+@[expose, reducible] def threadD (p : Params) (L : Launch) (g : Nat) :=
   (gluedD p L g).counted (cls L g)
 
 end

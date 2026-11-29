@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Facts.SuPick
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Src
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's elections, by the site and the packets
 
@@ -21,14 +21,14 @@ noncomputable section
 set_option maxRecDepth 100000
 
 /-- The elections of a group before a site of it. -/
-def grpEl : Site → Nat
+@[expose] def grpEl : Site → Nat
   | .te _ e => e.val
   | .ta _ => 1
   | .tc _ c => 2 + c.val
   | _ => 0
 
 /-- The elections of a block before a site of it. -/
-def blkEl : Site → Nat
+@[expose] def blkEl : Site → Nat
   | .tw t => if t.val < 4 then 3 * t.val else if t.val < 6 then 3 * (t.val - 4) else 0
   | .te t e => (if t.val < 4 then 3 * t.val else if t.val < 6 then 3 * (t.val - 4) else 0) + e.val
   | .ta t => (if t.val < 4 then 3 * t.val else if t.val < 6 then 3 * (t.val - 4) else 0) + 1
@@ -40,7 +40,7 @@ def blkEl : Site → Nat
   | _ => 0
 
 /-- The forms' value at a site of a warm block or the last Bias group. -/
-def warmChk (s : Site) : Bool :=
+@[expose] def warmChk (s : Site) : Bool :=
   match biasForm false s, biasForm true s with
   | some (true, a), some (true, b) =>
     3 * (2 * inBlk s + a + b) == 2 * (blkEl s + elRem s : Nat) &&
@@ -49,7 +49,7 @@ def warmChk (s : Site) : Bool :=
 
 /-- The forms' value at a site of the first block, of a warm block or the last Bias group, and the
 Q polls after the first block. -/
-def elChk' (s : Site) : Bool :=
+@[expose] def elChk' (s : Site) : Bool :=
   match bc s with
   | some .prime => match biasForm false s, biasForm true s with
     | some (false, a), some (false, b) =>
@@ -63,12 +63,12 @@ def elChk' (s : Site) : Bool :=
 theorem elChk_ok : AllSites fun s => elChk' s = true := by unfold AllSites; decide +kernel
 
 /-- The elections of the drain before a site of it. -/
-def drainEl : Site → Nat
+@[expose] def drainEl : Site → Nat
   | .da | .exit => 1
   | _ => 0
 
 /-- The elections of a tile, on warp 14. -/
-def totEl (v : V) : Nat := 12 + 6 * w0 v.su.r28 + 3 * (if Last v then 1 else 0)
+@[expose] def totEl (v : V) : Nat := 12 + 6 * w0 v.su.r28 + 3 * (if Last v then 1 else 0)
 
 theorem biasTot_sum (v : V) : 3 * (biasTot v false + biasTot v true) = 6 + 6 * w0 v.su.r28 +
     3 * (if Last v then 1 else 0) := by
@@ -76,7 +76,7 @@ theorem biasTot_sum (v : V) : 3 * (biasTot v false + biasTot v true) = 6 + 6 * w
   by_cases h : Last v <;> simp [h] <;> omega
 
 /-- The elections of the drain, and none to come at the second pass. -/
-def lateChk (s : Site) : Bool :=
+@[expose] def lateChk (s : Site) : Bool :=
   match lc s with
   | .drain => 3 * (qAcq 14 s 1 16 + qAcq 14 s 1 24) == 6 + drainEl s + elRem s &&
       3 * (qAcq 14 s 0 16 + qAcq 14 s 0 24) == drainEl s + elRem s && s.aft
@@ -102,7 +102,7 @@ private theorem BiasNum.late {dn : D × (Cnt → Nat)} (h : BiasNum L g dn) (st 
   exact h4 ha
 
 /-- The steps to the drain. -/
-def drChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def drChk (_ : Bool) (s s' : Site) : Bool :=
   lc s' != .drain || (lc s == .drain || lc s == .p1 || lc s == .p2) &&
     tag s s' != .acq 336 && tag s s' != .acq 344
 

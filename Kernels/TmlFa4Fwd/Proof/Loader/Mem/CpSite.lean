@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Mem.Addr
 public import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpOk
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.Local
 
-@[expose] public section
+public section
 
 /-! # One theorem per loader row copy
 

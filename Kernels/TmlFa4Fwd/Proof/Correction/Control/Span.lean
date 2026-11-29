@@ -4,14 +4,14 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Correction.Control.Machine
 public import Kernels.TmlFa4Fwd.Proof.Correction.Havoc
 import Kernels.TmlFa4Fwd.Assumptions.Transparency
-import Kernels.TmlFa4Fwd.Gen.StepCorrection
+import Kernels.TmlFa4Fwd.Proof.Ref.StepCorrection
 import Lemmas.Flow.LandsU
 import Lemmas.Flow.SegCtl
 import Lemmas.Flow.Step.Combinators
 import Lemmas.Flow.Step.TcSteps
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Correction.Control
 open PTX.Flow PTX.Proof
@@ -19,7 +19,7 @@ open PTX.Flow PTX.Proof
 set_option maxRecDepth 100000
 
 /-- The suffix containing every rescale and output pack. -/
-def tailCode : List Instr :=
+@[expose] def tailCode : List Instr :=
     Decoded.code250 ++ (Decoded.code251 ++ (Decoded.code252 ++ (Decoded.code253 ++ (
     Decoded.code254 ++ (Decoded.code255 ++ (Decoded.code256 ++ (Decoded.code257 ++ (
     Decoded.code258 ++ (Decoded.code259 ++ (Decoded.code260 ++ (Decoded.code261 ++ (
@@ -33,7 +33,7 @@ def tailCode : List Instr :=
 
 theorem tailCode_eq : kernel.code.drop 8000 = tailCode := by kernel_rfl
 
-noncomputable def spanOk (s dst : Site) : Bool :=
+@[expose] noncomputable def spanOk (s dst : Site) : Bool :=
   let a := s.pc + 1
   let b := dst.pc
   8000 ≤ a && a ≤ b && b ≤ 9206 &&
@@ -71,7 +71,7 @@ theorem fwl_span (st : Fin 2) (j : Fin 16) :
   revert st j
   decide +kernel
 
-def afterStoreSite (st : Fin 2) (j : Fin 16) (h : Fin 2) : Site :=
+@[expose] def afterStoreSite (st : Fin 2) (j : Fin 16) (h : Fin 2) : Site :=
   if h.val = 0 then .fst st j 1 else if j.val = 15 then .fence st else .fld st (j + 1)
 
 abbrev StoreSpan (p : Params) (L : Launch) (g : Nat) (v : V) (st : Fin 2) (j : Fin 16)

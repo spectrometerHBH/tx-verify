@@ -13,7 +13,7 @@ import Lemmas.Flow.NthEv
 import Lemmas.Step.WarpShfl
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A row's two shuffles receive one row address
 
@@ -32,7 +32,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat} {w : Nat}
 
 /-- The source lane of a row's shuffles. -/
-def srcOf (L : Launch) (g : Nat) (i : Fin 16) : Nat :=
+@[expose] def srcOf (L : Launch) (g : Nat) (i : Fin 16) : Nat :=
   g - laneOf L g + (shflSource .idx (laneOf L g) (i.val % 8) 6175).1
 
 theorem rv_xh (p : Params) (L : Launch) (g w : Nat) (per : Per) (b : Bool) (i : Fin 16) (v : V)
@@ -85,7 +85,7 @@ theorem pkt_recv {k pc : Nat} {a recv : Value} {bb c : Nat} {ok : Bool} {mode : 
 end
 
 /-- What a packet's row shuffles have received before position `k`. -/
-def RecvOk (p : Params) (L : Launch) (X : Execution) (g k : Nat) (d : D) : Prop :=
+@[expose] def RecvOk (p : Params) (L : Launch) (X : Execution) (g k : Nat) (d : D) : Prop :=
   match d.site with
   | .xh _ _ i => ∃ j b1 d1 n1, srcOf L g i < L.threads ∧
       Frame.stateAt (thread p L) X (srcOf L g i) j = some (some (linj p L (srcOf L g i) b1 d1 n1)) ∧
@@ -99,7 +99,7 @@ def RecvOk (p : Params) (L : Launch) (X : Execution) (g k : Nat) (d : D) : Prop 
         ((X.tr g).take k).countP Execution.isShfl ∧ d.v.x0 = d1.v.l0 ∧ d.v.x1 = d1.v.l1
   | _ => True
 
-def xhChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def xhChk (_ : Bool) (s s' : Site) : Bool :=
   match s' with
   | .xh _ _ i => (match s with | .xl _ _ i' => decide (i = i') | _ => false)
   | .cp _ _ i _ => (match s with | .xh _ _ i' | .cp _ _ i' _ => decide (i = i') | _ => false)

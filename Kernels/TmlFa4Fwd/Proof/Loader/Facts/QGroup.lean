@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.RefBase
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The first TMA groups of warp 14: their events
 
@@ -26,7 +26,7 @@ noncomputable section
 
 /-- The position of a site along the first block: the sites of the first four TMA groups in order,
 0 before them and 1000 after them (`z`: the lane has committed no packet). -/
-def ppos (z : Bool) : Site → Nat
+@[expose] def ppos (z : Bool) : Site → Nat
   | .pgLd per _ | .pgSt per _ | .rwSt per _ => if per = .prime then 0 else 1000
   | .slot per v | .ptP per v _ | .ptR per v _ | .ptS per v _ | .lw per v _ | .xl per v _
   | .xh per v _ | .cp per v _ _ | .commit per v | .arrive per v =>
@@ -38,15 +38,15 @@ def ppos (z : Bool) : Site → Nat
   | _ => if z then 0 else 1000
 
 /-- The site after election `i` of group `t` on the lane it elected. -/
-def wonSite (t : Fin 7) (i : Fin 3) : Site :=
+@[expose] def wonSite (t : Fin 7) (i : Fin 3) : Site :=
   if i.val = 0 then .ta t else if i.val = 1 then .tc t 0 else .tc t 1
 
 /-- The position of `wonSite t i`. -/
-def wonPos (t : Fin 7) (i : Fin 3) : Nat := 10 * t.val + 3 + 2 * i.val
+@[expose] def wonPos (t : Fin 7) (i : Fin 3) : Nat := 10 * t.val + 3 + 2 * i.val
 
 /-- The edge check on warp 14: an edge past `wonSite t i` leaves that site or the election before
 it without winning it. -/
-def grpChk (b : Bool) (s s' : Site) : Bool :=
+@[expose] def grpChk (b : Bool) (s s' : Site) : Bool :=
   b || (List.finRange 7).all fun t => (List.finRange 3).all fun i => [false, true].all fun z =>
     !(decide (t.val < 4) && zOk s z &&
         decide (wonPos t i < ppos (z && tag s s' != .commit) s')) ||
@@ -56,11 +56,11 @@ def grpChk (b : Bool) (s s' : Site) : Bool :=
 theorem grp_edges : Edges grpChk := by unfold Edges AllSites; decide +kernel
 
 /-- The copies completing on the stage of group `t` before a position. -/
-def cpos (t : Fin 7) (x : Nat) : Nat :=
+@[expose] def cpos (t : Fin 7) (x : Nat) : Nat :=
   if x ≤ 10 * t.val + 5 then 0 else if x ≤ 10 * t.val + 7 then 1 else 2
 
 /-- The edge check for the copies of the Q groups. -/
-def qCpChk (b : Bool) (s s' : Site) : Bool :=
+@[expose] def qCpChk (b : Bool) (s s' : Site) : Bool :=
   b || [(0 : Fin 7), 2].all fun t => [false, true].all fun z =>
     !zOk s z ||
       decide (cpos t (ppos z s) +
@@ -78,6 +78,7 @@ theorem z_next {dn : D × (Cnt → Nat)} {e : Event} {d' : D} (hm : Move L g 14 
   cases tag dn.1.site d'.site <;> simp [Tag.cnt]
 
 /-- A lane of warp 14 past `wonSite t i` left it by its event, or lost an election. -/
+@[expose]
 def GroupHist (p : Params) (L : Launch) (X : Execution) (g k : Nat) (dn : D × (Cnt → Nat)) :
     Prop :=
   ∀ (t : Fin 7) (i : Fin 3), t.val < 4 →
@@ -135,7 +136,7 @@ theorem group_hist (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m 
     · exact .inr ⟨j, by omega, r⟩
 
 /-- The edge check: a step to an elected lane's copy wins an election. -/
-def wonChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def wonChk (_ : Bool) (s s' : Site) : Bool :=
   match s' with
   | .tc _ _ => match tag s s' with | .won _ => true | _ => false
   | _ => true

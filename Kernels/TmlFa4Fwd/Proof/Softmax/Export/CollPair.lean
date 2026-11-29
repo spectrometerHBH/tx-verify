@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.Softmax.MbarSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The collectives of two lanes of a softmax warp -/
 
@@ -65,7 +65,7 @@ private theorem soft_tag {x : Nat} {σ : (thread p L x).D} {a : STag Softmax.Sit
        · cases h)
 
 /-- The lanes of softmax warp `w` of CTA `c`. -/
-def SoftLane (L : Launch) (w c x : Nat) : Prop :=
+@[expose] def SoftLane (L : Launch) (w c x : Nat) : Prop :=
   x < L.threads ∧ Prologue.warpIndex L x = w ∧ x / L.block = c
 
 private theorem softSiteShape_eq {s : Softmax.Site} (h : ¬ ∃ l, s = .pre l ∨ s = .tiles l)
@@ -129,7 +129,7 @@ private theorem blk_live {d : Softmax.Control.D} {e : Event}
   all_goals exact ⟨_, rfl⟩
 
 /-- **The classification of a softmax warp's states** by their collectives. -/
-def softCls (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
+@[expose] def softCls (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hub : ¬ HasUb X) {w : Nat} (hw8 : w < 8) (c : Nat) :
     CollCls p L X (SoftLane L w c) (softShape p L) (STag Softmax.Site) where
   tag := softTag p L

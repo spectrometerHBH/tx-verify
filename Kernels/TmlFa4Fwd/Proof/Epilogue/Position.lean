@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Epilogue.Ideal
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Shape
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Positions in the warp's common sequence of shuffles and ballots
 
@@ -23,11 +23,11 @@ noncomputable section
 
 
 /-- The scan of pass `late` that round `r` runs. -/
-def scanOf (late : Bool) (r : Nat) : Scan :=
+@[expose] def scanOf (late : Bool) (r : Nat) : Scan :=
   if r = 0 then (if late then .second else .first) else (if late then .loop2 else .loop)
 
 /-- The shuffle site of a scan at offset `o` of its round. -/
-def scanSite (k : Scan) (o : Nat) : Site :=
+@[expose] def scanSite (k : Scan) (o : Nat) : Site :=
   if o = 0 then .down k else if h : o ≤ 5 then .up k ⟨o - 1, by omega⟩ else .total k
 
 variable {p : Params} {L : Launch} {g h : Nat} {ns nv ns' nv' : Nat}

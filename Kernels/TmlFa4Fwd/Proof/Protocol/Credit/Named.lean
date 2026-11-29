@@ -11,7 +11,7 @@ import Lemmas.Flow.NthEv
 import Lemmas.Protocol.NamedBarMember
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The named barriers of the softmax and correction warps
 
@@ -33,10 +33,10 @@ abbrev barOrd (X : Execution) (g i id : Nat) : Nat :=
   ((X.tr g).take i).countP (Execution.isBarId id)
 
 /-- The named barrier of softmax warp `k + 4 st` with correction warp `8 + k`. -/
-def statId (st k : Nat) : Nat := 3 + k + 4 * st
+@[expose] def statId (st k : Nat) : Nat := 3 + k + 4 * st
 
 /-- Its two warps. -/
-def statPair (st k : Nat) : Finset Nat := {k + 4 * st, 8 + k}
+@[expose] def statPair (st k : Nat) : Finset Nat := {k + 4 * st, 8 + k}
 
 theorem statId_inj {st k st' k' : Nat} (hk : k < 4) (hk' : k' < 4)
     (h : statId st k = statId st' k') : st = st' ∧ k = k' := by

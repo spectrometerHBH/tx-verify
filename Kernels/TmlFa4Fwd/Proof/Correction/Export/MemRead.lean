@@ -2,12 +2,14 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.MemWrite
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code16
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Lemmas.Flow.LoadAt
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Control.Machine
 
-@[expose] public section
+public section
 
 /-! # Where the correction warps' statistics loads read
 
@@ -40,6 +42,7 @@ theorem statW_val (hp : Pre p L m) : (statW L g).toNat = L.sharedBase + 4 * rowN
   omega
 
 /-- The word a statistics site reads: the sum (`0`) or the maximum (`1`), and its stage. -/
+@[expose]
 def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Correction.Site.statRd : Site → Option (Fin 2 × Fin 2)
   | .rscale st => some (0, st)
   | .fsum st => some (0, st)

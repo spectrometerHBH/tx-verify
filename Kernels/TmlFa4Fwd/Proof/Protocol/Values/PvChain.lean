@@ -18,7 +18,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Results
 import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Score
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The value chain of the output accumulator
 
@@ -37,11 +37,11 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {I : Nat → Input
   {P : Nat → Nat → Nat → ℝ}
 
 /-- **The probabilities of a CTA's softmax lanes.** -/
-def CtaP (L : Launch) (X : Execution) (P : Nat → Nat → Nat → ℝ) (c : Nat) : Prop :=
+@[expose] def CtaP (L : Launch) (X : Execution) (P : Nat → Nat → Nat → ℝ) (c : Nat) : Prop :=
   ∀ h, h < L.threads → Prologue.warpIndex L h < 8 → h / L.block = c → PStored L X h (P h)
 
 /-- **The words a CTA's correction lanes store are numbers.** -/
-def CorrF32 (L : Launch) (X : Execution) : Prop :=
+@[expose] def CorrF32 (L : Launch) (X : Execution) : Prop :=
   ∀ {h i a : Nat} {vals : List Value}, h < L.threads → 8 ≤ Prologue.warpIndex L h →
     Prologue.warpIndex L h < 12 → X.TSt (h, i) a vals .s32x32b → F32s vals
 

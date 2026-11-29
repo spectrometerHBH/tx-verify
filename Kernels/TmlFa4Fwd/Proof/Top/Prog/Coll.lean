@@ -9,14 +9,13 @@ public import Lemmas.Kernel.Progress.WarpCollPair
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Export.Coll
 public import Kernels.TmlFa4Fwd.Proof.Common.Start0
 import Kernels.TmlFa4Fwd.Proof.Top.Base
-import Kernels.TmlFa4Fwd.Flow.Code
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Top.Prog.Entry
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Proof.Common.NoUb
 import Kernels.TmlFa4Fwd.Proof.Common.NoUb0
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Top
 
 section CollCommon
@@ -27,12 +26,12 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g h : Nat}
 
 /-- Whether an instruction is a warp collective. -/
-def warpO : Option Instr → Bool
+@[expose] def warpO : Option Instr → Bool
   | some ins => decide (Descent.opKind ins.op = .warp)
   | none => false
 
 /-- Whether the instruction at a position is a warp collective. -/
-def warpPc (pc : Nat) : Bool := warpO kernel.code[pc]?
+@[expose] def warpPc (pc : Nat) : Bool := warpO kernel.code[pc]?
 
 /-- A state at a position of the code is at a warp collective when its instruction is one. -/
 theorem collAt_iff {σ : (thread p L g).D} (hc : (kernel.code[(thread p L g).pc σ]?).isSome) :
@@ -44,11 +43,11 @@ theorem collAt_iff {σ : (thread p L g).D} (hc : (kernel.code[(thread p L g).pc 
   · exact fun h => ⟨by rw [h]; rfl, h⟩
 
 /-- The static part of the instruction at a position, when its operands are immediates. -/
-def pcShape (pc : Nat) : Sched.CollShape :=
+@[expose] def pcShape (pc : Nat) : Sched.CollShape :=
   ((kernel.code[pc]?).bind fun ins => opShape ins.op).getD (.shfl .up 0 0)
 
 /-- Whether an instruction has an immediate static part naming the whole warp. -/
-def staticO : Option Instr → Bool
+@[expose] def staticO : Option Instr → Bool
   | some ins => match opShape ins.op with
     | some (.shfl ..) => true
     | some (.elect m) | some (.warpBar m) | some (.vote m) => m == 4294967295
@@ -56,7 +55,7 @@ def staticO : Option Instr → Bool
   | none => false
 
 /-- Whether the instruction at a position has an immediate static part naming the whole warp. -/
-def staticPc (pc : Nat) : Bool := staticO kernel.code[pc]?
+@[expose] def staticPc (pc : Nat) : Bool := staticO kernel.code[pc]?
 
 /-- The static part at a position with immediate operands. -/
 theorem shapeAt_static {S : ∀ g, (thread p L g).D → Sched.CollShape} {σ : (thread p L g).D}
@@ -146,12 +145,12 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g h : Nat}
 
 /-- The instruction at a position. -/
-def insAt (n : Nat) : Option Instr := codeFrom (n / 256 * 256) n
+@[expose] def insAt (n : Nat) : Option Instr := codeFrom (n / 256 * 256) n
 
 theorem insAt_eq {n : Nat} : insAt n = kernel.code[n]? := codeFrom_eq (by omega)
 
 /-- A site at `pc` is a collective's exactly when `wc`, with a static part unless `dyn`. -/
-def siteCk (dyn wc : Bool) (pc : Nat) : Bool :=
+@[expose] def siteCk (dyn wc : Bool) (pc : Nat) : Bool :=
   warpO (insAt pc) == wc && (insAt pc).isSome && (!wc || dyn || staticO (insAt pc)) && (!dyn ||
     match insAt pc with
     | some ins => !ins.op.isLocal && ins.op.isShfl
@@ -175,7 +174,7 @@ theorem siteCk_ok {dyn wc : Bool} {pc : Nat} (h : siteCk dyn wc pc = true) : war
       simpa using h4
 
 /-- The startup's collective sites. -/
-def startAt : Startup.Site → Bool
+@[expose] def startAt : Startup.Site → Bool
   | .sh _ | .elect _ => true
   | _ => false
 
@@ -205,7 +204,7 @@ theorem collAt_of_site {σ : (thread p L g).D} {dyn wc : Bool}
   rw [collAt_iff h2, h1]
 
 /-- The static part of a choice's shuffle with the ballot `bal`. -/
-def choiceShape (tiles : Bool) (bal : BitVec 64) : Sched.CollShape :=
+@[expose] def choiceShape (tiles : Bool) (bal : BitVec 64) : Sched.CollShape :=
   if tiles then .shfl .idx (truncBits 32 (Epilogue.popc bal)).toNat 31
   else .shfl .idx (truncBits 32 (Epilogue.addi (Epilogue.popc bal) (-1))).toNat 31
 

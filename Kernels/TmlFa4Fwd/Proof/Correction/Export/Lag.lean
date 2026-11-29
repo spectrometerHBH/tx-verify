@@ -16,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Lemmas.Flow.NthEv
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A correction lane short of a round is early
 
@@ -42,11 +42,11 @@ theorem CorrRounds.unique {R R' : Nat} (h : CorrRounds p L g R) (h' : CorrRounds
   rfl
 
 /-- The barriers the lane arrives on once per round: P-full and credit, each of both stages. -/
-def corrO (q : Fin 4) : Nat := [96, 104, 192, 200].getD q.val 0
+@[expose] def corrO (q : Fin 4) : Nat := [96, 104, 192, 200].getD q.val 0
 
 /-- A lane with `A` arrivals on barrier `q` is before offset `tileB q` of slot `A + corrE q`. -/
-def corrE (q : Fin 4) : Nat := if q = 3 then 1 else 0
-def tileB (q : Fin 4) : Nat := if q = 3 then Progress.bandS 1 else Progress.bandP 0
+@[expose] def corrE (q : Fin 4) : Nat := if q = 3 then 1 else 0
+@[expose] def tileB (q : Fin 4) : Nat := if q = 3 then Progress.bandS 1 else Progress.bandP 0
 
 private theorem nb_tab : ∀ q : Fin 2, (ptsOf (.nb q)).countP inRound = 1 := by decide
 

@@ -2,9 +2,8 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Machine
-import Kernels.TmlFa4Fwd.Flow.Code.Part128
-import Kernels.TmlFa4Fwd.Flow.Code.Part131
-import Kernels.TmlFa4Fwd.Flow.Code.Part143
+import Kernels.TmlFa4Fwd.Proof.Cert.Code16
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Lemmas.Flow.UbFree
 
 public section

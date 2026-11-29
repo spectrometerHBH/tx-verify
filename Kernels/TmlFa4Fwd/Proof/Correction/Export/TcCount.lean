@@ -20,7 +20,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Count
 import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A correction lane's warp-collective `tcgen05` events and rescale ballots
 
@@ -41,11 +41,11 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat} {e : Event}
 
 /-- A rescale ballot. -/
-def isRb (e : Event) : Bool :=
+@[expose] def isRb (e : Event) : Bool :=
   (decide (e.pc = 8009) || decide (e.pc = 8228)) && isBallot e
 
 /-- A nonzero rescale ballot. -/
-def isRv (e : Event) : Bool :=
+@[expose] def isRv (e : Event) : Bool :=
   (decide (e.pc = 8009) || decide (e.pc = 8228)) && match e.kind with
     | .vote _ _ b => !Arith32.scmpi .eq .b (BitVec.ofNat 64 b.toNat) 0
     | _ => false
@@ -55,12 +55,12 @@ theorem isRb_of_isRv (e : Event) (h : isRv e = true) : isRb e = true := by
   cases kd <;> simp_all [isRv, isRb, isBallot]
 
 /-- The warp-collective `tcgen05` events at a site. -/
-def Correction.tw : Correction.Site → Nat
+@[expose] def Correction.tw : Correction.Site → Nat
   | .rld _ _ | .rldw _ _ | .rst _ _ | .rwait _ | .fld _ _ | .fwl _ _ => 1
   | _ => 0
 
 /-- The events a rescale stage with a nonzero ballot has still to make. -/
-def Correction.pend : Correction.Site → Nat
+@[expose] def Correction.pend : Correction.Site → Nat
   | .rld _ c => 25 - 3 * c.val
   | .rldw _ c => 24 - 3 * c.val
   | .rst _ c => 23 - 3 * c.val
@@ -68,24 +68,25 @@ def Correction.pend : Correction.Site → Nat
   | _ => 0
 
 /-- The points of the final stage's events. -/
-def Correction.finPts : List Nat :=
+@[expose] def Correction.finPts : List Nat :=
   (List.finRange 2).flatMap fun st => (List.finRange 16).flatMap fun j =>
     [(Correction.Site.fld st j).pc, (Correction.Site.fwl st j).pc]
 
 /-- The points of the rescale ballots. -/
-def Correction.rvPts : List Nat := [8009, 8228]
+@[expose] def Correction.rvPts : List Nat := [8009, 8228]
 
 open Correction (tw pend finPts rvPts)
 
 /-- A site's value of the relation. -/
-def Correction.finc (s : Correction.Site) : Int := (finPts.countP (before s) : Int)
+@[expose] def Correction.finc (s : Correction.Site) : Int := (finPts.countP (before s) : Int)
 /-- A site's value of the relation. -/
-def Correction.brv (s : Correction.Site) : Int := (rvPts.countP (before s) : Int)
+@[expose] def Correction.brv (s : Correction.Site) : Int := (rvPts.countP (before s) : Int)
 /-- A site's value of the relation. -/
+@[expose]
 def Correction.bnb (s : Correction.Site) : Int := ((ptsOf (.nb 0)).countP (before s) : Int)
 
 /-- The scheduler's ballot before a site of the first pass, the rounds and the final stage. -/
-def Correction.vv (s : Correction.Site) : Int :=
+@[expose] def Correction.vv (s : Correction.Site) : Int :=
   if s.pc < 7880 then 0 else 1
 
 open Correction (finc brv bnb vv)

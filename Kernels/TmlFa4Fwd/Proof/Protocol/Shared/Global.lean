@@ -16,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.StoreWarp
 import Kernels.TmlFa4Fwd.Proof.Lib.StoreForm
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.LseAddr
 
-@[expose] public section
+public section
 
 /-! # The accesses outside shared memory
 
@@ -34,12 +34,12 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- **A row copy reads an element of a K/V row** (the loader's row addresses). -/
-def CpSrc (p : Params) (X : Execution) : Prop :=
+@[expose] def CpSrc (p : Params) (X : Execution) : Prop :=
   ∀ i s l, X.Copy i s → s.src.Covers l → ∃ page < p.pages, ∃ h < p.kvHeads, ∃ r < 16,
     ∃ d < 128, ∃ y < 2, l = (p.kLayout.loc page h r d).at y ∨ l = (p.vLayout.loc page h r d).at y
 
 /-- A byte of an input element of the Q or bias tensor. -/
-def InElem (p : Params) (l : Loc) : Prop :=
+@[expose] def InElem (p : Params) (l : Loc) : Prop :=
   (∃ q < p.totalQ, ∃ h < p.heads, ∃ d < 128, ∃ y < 2, l = (p.qLoc q h d).at y) ∨
     ∃ q < p.totalQ + 128, ∃ h < p.heads, ∃ c < 1280, ∃ y < 2, l = (p.biasLoc q h c).at y
 

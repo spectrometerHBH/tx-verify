@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.Rescale
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsPlainRs
 
-@[expose] public section
+public section
 
 /-! # The factor stores' words: the factor's number, or the pattern of one -/
 
@@ -12,7 +12,7 @@ namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Proof PTX.Flow
 
 /-- A factor's word: its number, or the pattern `0f3F800000` when it is one. -/
-def FactorWord (w : Value) (x : ℝ) : Prop :=
+@[expose] def FactorWord (w : Value) (x : ℝ) : Prop :=
   w = .float .f32 x ∨ w = .bits 32 (BitVec.ofNat 64 1065353216) ∧ x = 1
 
 theorem FactorWord.reads {w : Value} {x : ℝ} (h : FactorWord w x) : Reads w x := by

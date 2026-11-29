@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Lib.RoundsBound
 import Kernels.TmlFa4Fwd.Proof.Protocol.P.Rounds
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' rounds, by their collectives
 
@@ -36,7 +36,7 @@ structure SoftRun where
   T : Nat
 
 /-- **The softmax lane's tile.** -/
-def IsSoftTile (p : Params) (L : Launch) (w c g : Nat) (a : SoftRun) : Prop :=
+@[expose] def IsSoftTile (p : Params) (L : Launch) (w c g : Nat) (a : SoftRun) : Prop :=
   Prologue.warpIndex L g = w ∧ g / L.block = c ∧ a.T ≤ bmax p ∧
     ∃ R bal, Picked p L g R bal ∧ a.ch = 4 + 7 * (R + 1) + selN bal ∧
       a.nb = (Softmax.nB p L g (softRef p L g R bal)).toNat ∧
@@ -67,10 +67,11 @@ theorem IsSoftTile.same {w c : Nat} {a b : SoftRun} (hc : h / L.block = g / L.bl
   exact SoftRun.ext (h1'.trans h1.symm) e2 (by rw [h3', h3, e2])
 
 /-- The kind of the `a`-th round of a tile with `nb` biased rounds after the first. -/
-def rdOf (nb a : Nat) : Softmax.Rd :=
+@[expose] def rdOf (nb a : Nat) : Softmax.Rd :=
   if a = 1 then .first else if a ≤ 1 + nb then .bias else .plain
 
 /-- **Where a state of the rounds stands** (stage `st`). -/
+@[expose]
 def SoftM (p : Params) (st : Nat) (a : SoftRun) (N t : Nat) (o : Option Softmax.Site) : Prop :=
   (o = none ∧ N = a.ch ∧ t < primeBase p + 8) ∨
   (o = none ∧ ∃ u, u ≤ a.T ∧ N = a.ch + 2 * u ∧ t < clk p (slotOf p u) (bandP st + 18)) ∨
@@ -80,7 +81,7 @@ def SoftM (p : Params) (st : Nat) (a : SoftRun) (N t : Nat) (o : Option Softmax.
     o = some (if e then .pel (rdOf a.nb (u + 1)) else .pws (rdOf a.nb (u + 1)))
 
 /-- **The softmax warps' rounds** (warp `w` of CTA `c`, stage `st`). -/
-def softMid (p : Params) (L : Launch) (w c st : Nat) (hst : st < 2) :
+@[expose] def softMid (p : Params) (L : Launch) (w c st : Nat) (hst : st < 2) :
     Mid p L Softmax.Site SoftRun where
   tile := IsSoftTile p L w c
   ch a := a.ch

@@ -8,15 +8,12 @@ public import Kernels.TmlFa4Fwd.Proof.Startup.Machine
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpSite
 public import Lemmas.Flow.Step.ShapeAsync
 public import Lemmas.Flow.Step.ShapeRegs
-import Kernels.TmlFa4Fwd.Flow.Code.Part010
-import Kernels.TmlFa4Fwd.Flow.Code.Part011
-import Kernels.TmlFa4Fwd.Flow.Code.Part012
-import Kernels.TmlFa4Fwd.Flow.Code.Part018
-import Kernels.TmlFa4Fwd.Flow.Code.Part021
+import Kernels.TmlFa4Fwd.Proof.Cert.Code1
+import Kernels.TmlFa4Fwd.Proof.Cert.Code2
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpOk
 import Lemmas.Flow.LoadShared
 
-@[expose] public section
+public section
 
 /-! # Warp 14's tensor copies are no undefined behaviour
 
@@ -59,7 +56,7 @@ theorem eff_al8 {x : BitVec 64} {off : Int} (hx : Al 3 x) (h8 : off % 8 = 0) :
   omega
 
 /-- The box origin of a tensor copy from its coordinate words: their signed 32-bit values. -/
-def boxOrigin (xc xr xh : BitVec 64) : Fin 3 → Int := fun axis =>
+@[expose] def boxOrigin (xc xr xh : BitVec 64) : Fin 3 → Int := fun axis =>
   (BitVec.ofNat 32
     ([truncBits 32 xc, truncBits 32 xr, truncBits 32 xh].getD axis.val 0).toNat).toInt
 

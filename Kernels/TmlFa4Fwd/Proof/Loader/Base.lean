@@ -6,9 +6,16 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Machine
 public import Lemmas.Flow.Step.SiteCases
 public import Lemmas.Flow.Step.SiteIte
 public import Lemmas.Flow.TryRt
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code0
+import Kernels.TmlFa4Fwd.Proof.Cert.Code1
+import Kernels.TmlFa4Fwd.Proof.Cert.Code2
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 
-@[expose] public section
+public section
 
 /-! # Shared facts and tactics of the loader warps' step files
 

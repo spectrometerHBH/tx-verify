@@ -6,7 +6,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Facts.TmaArr
 import Kernels.TmlFa4Fwd.Proof.Loader.RefStepTma
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's `cp.async` copies and the copies into a TMA barrier, in the trace
 
@@ -23,17 +23,17 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g w : Nat}
 
 /-- A `cp.async` copy. -/
-def isCp (e : Event) : Bool := match e.kind with | .copy _ => true | _ => false
+@[expose] def isCp (e : Event) : Bool := match e.kind with | .copy _ => true | _ => false
 
 /-- A tensor copy completing on the barrier at offset `o`. -/
-def isTc (L : Launch) (g o : Nat) (e : Event) : Bool :=
+@[expose] def isTc (L : Launch) (g o : Nat) (e : Event) : Bool :=
   match e.kind with | .tensorIssue _ s => decide (s.mbar = bl L g o) | _ => false
 
-def Site.isCp : Site → Bool
+@[expose] def Site.isCp : Site → Bool
   | .cp .. => true
   | _ => false
 
-def Site.tcOff : Site → Option Nat
+@[expose] def Site.tcOff : Site → Option Nat
   | .tc t _ => some (taOff t)
   | _ => none
 
@@ -64,7 +64,7 @@ theorem copy_site {d : D} {e : Event} (hev : Ev p L g w d e) (hub : ∀ f, e.kin
 /-! ### Row copies -/
 
 /-- The edge check: 32 copies per commit. -/
-def cpCntChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def cpCntChk (_ : Bool) (s s' : Site) : Bool :=
   match tag s s' with
   | .copy => if s.isCp then
       (inPkt s').1 == (inPkt s).1 + 1 && (inPkt s').2 == (inPkt s).2
@@ -77,7 +77,7 @@ def cpCntChk (_ : Bool) (s s' : Site) : Bool :=
 theorem cpCnt_edges : Edges cpCntChk := by unfold Edges AllSites; decide +kernel
 
 /-- The fact at a counted state. -/
-def CpCount (dn : D × (Cnt → Nat)) (N : Nat) : Prop :=
+@[expose] def CpCount (dn : D × (Cnt → Nat)) (N : Nat) : Prop :=
   N + 32 * (inPkt dn.1.site).2 = 32 * dn.2 .commit + (inPkt dn.1.site).1
 
 theorem cp_step {dn : D × (Cnt → Nat)} {e : Event} {d' : D} {N : Nat}
@@ -133,14 +133,14 @@ theorem cp_count (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
 /-! ### Tensor copies -/
 
 /-- The elections before a tensor copy on the barrier at offset `o`. -/
-def tcPts (o : Nat) : List Nat :=
+@[expose] def tcPts (o : Nat) : List Nat :=
   (List.finRange 7).flatMap fun t => if taOff t = o then [tePc t 1, tePc t 2] else []
 
 /-- One at a copy site of the barrier at offset `o`. -/
-def pendTc (s : Site) (o : Nat) : Nat := if s.tcOff = some o then 1 else 0
+@[expose] def pendTc (s : Site) (o : Nat) : Nat := if s.tcOff = some o then 1 else 0
 
 /-- The edge check, for each of the four barriers. -/
-def tcChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def tcChk (_ : Bool) (s s' : Site) : Bool :=
   [0, 8, 320, 328].all fun o =>
     match tag s s' with
     | .won pc => pendTc s' o == pendTc s o + (tcPts o).count pc && s.tcOff == none
@@ -150,7 +150,7 @@ def tcChk (_ : Bool) (s s' : Site) : Bool :=
 theorem tc_edges : Edges tcChk := by unfold Edges AllSites; decide +kernel
 
 /-- The fact at a counted state, for the barrier at offset `o`. -/
-def TcCount (o : Nat) (dn : D × (Cnt → Nat)) (N : Nat) : Prop :=
+@[expose] def TcCount (o : Nat) (dn : D × (Cnt → Nat)) (N : Nat) : Prop :=
   N + pendTc dn.1.site o = ((tcPts o).map fun pc => dn.2 (.won pc)).sum
 
 theorem tc_loc' (hp : Pre p L m) (t : Fin 7) (c : Fin 2) {v : V} {kk : Fin 2} :

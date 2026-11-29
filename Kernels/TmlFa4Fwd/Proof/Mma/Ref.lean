@@ -9,7 +9,7 @@ public import Lemmas.Flow.Counter32
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's reference invariant for its barrier counts and loop registers
 
@@ -63,12 +63,12 @@ structure RefQ (p : Params) (L : Launch) (g : Nat) (q : Nat) (v : V) (n : Cnt �
   ps : v.ps = shAt q r
 
 /-- **The count conjuncts of the MMA warp's reference invariant** at a counted state. -/
-def RefCounts (p : Params) (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
+@[expose] def RefCounts (p : Params) (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
   ∃ r w, RefQ p L g dn.1.site.ord dn.1.v dn.2 r w ∧ (dn.1.site.ord ∈ cmQ → w = true)
 
 /-- What an election must return for the counts to continue: the lane wins it if it won one
 before, and loses it if it lost one before. -/
-def ExpectElect (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) (e : Event) : Prop :=
+@[expose] def ExpectElect (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) (e : Event) : Prop :=
   ∀ m inst ld, e.kind = .elect m inst ld →
     (0 < dn.2 .won → ld = laneOf L g) ∧ (0 < dn.2 .lost → ld ≠ laneOf L g)
 
@@ -202,13 +202,14 @@ theorem cm_loc (hp : Pre p L m) {v : V} {r : Nat} (c : Fin 12)
 /-! ### Moving between places -/
 
 /-- The places of the sites the counts read. -/
+@[expose]
 def cnt : List Nat := [1, 2, 9, 20, 21, 27, 29, 35, 40, 64, 65, 71, 73, 78, 8, 14, 16, 34, 43, 47,
   49, 61, 63, 81, 83, 85, 5, 11, 31, 44, 7, 13, 15, 33, 42, 46, 48, 60, 62, 80, 82, 84, 25, 38,
   69, 76, 3, 4, 10, 22, 23, 24, 30, 36, 37, 66, 67, 68, 74, 75]
 
 /-- A move from place `q` to place `q'` in one region that passes no counted site except `x0`
 (`x0 = 1000` for none). -/
-def qmove (x0 q q' : Nat) : Bool :=
+@[expose] def qmove (x0 q q' : Nat) : Bool :=
   (decide (q < 20) == decide (q' < 20)) &&
     (decide (20 ≤ q ∧ q < 60) == decide (20 ≤ q' ∧ q' < 60)) &&
     (decide (60 ≤ q ∧ q < 100) == decide (60 ≤ q' ∧ q' < 100)) && decide (q ≤ x0) &&
@@ -246,11 +247,11 @@ theorem ringCount_add_ite {n k : Nat} {c : Prop} [Decidable c] (hk : k < 3) :
   split <;> simp_all [ringCount_succ hk]
 
 /-- The ring sites among the counted places. -/
-def ringA (x0 : Nat) : Bool := x0 == 2 || x0 == 20 || x0 == 29 || x0 == 64
-def ringR (x0 : Nat) : Bool := x0 == 16 || x0 == 43 || x0 == 49 || x0 == 81
+@[expose] def ringA (x0 : Nat) : Bool := x0 == 2 || x0 == 20 || x0 == 29 || x0 == 64
+@[expose] def ringR (x0 : Nat) : Bool := x0 == 16 || x0 == 43 || x0 == 49 || x0 == 81
 
 /-- What a move passing `x0` adds to the counts of the barrier at offset `o`. -/
-def acqD (x0 q r o : Nat) : Nat :=
+@[expose] def acqD (x0 q r o : Nat) : Nat :=
   (if o = 0 then (if x0 = 1 then 1 else 0) else 0) +
     (if o = 8 then (if x0 = 9 then 1 else 0) else 0) +
     (if o = 96 then (if x0 = 21 then 1 else 0) + (if x0 = 65 then 1 else 0) else 0) +
@@ -260,7 +261,7 @@ def acqD (x0 q r o : Nat) : Nat :=
     (if 32 ≤ o ∧ o < 56 ∧ o % 8 = 0 then
       (if ringA x0 = true ∧ ringAcq q r % 3 = (o - 32) / 8 then 1 else 0) else 0)
 
-def comD (x0 q r o : Nat) : Nat :=
+@[expose] def comD (x0 q r o : Nat) : Nat :=
   (if o = 80 then (if x0 = 8 then 1 else 0) + (if x0 = 34 then 1 else 0) else 0) +
     (if o = 88 then (if x0 = 14 then 1 else 0) + (if x0 = 47 then 1 else 0) else 0) +
     (if o = 16 then (if x0 = 61 then 1 else 0) else 0) +
@@ -271,14 +272,14 @@ def comD (x0 q r o : Nat) : Nat :=
       (if ringR x0 = true ∧ ringRel q r % 3 = (o - 56) / 8 then 1 else 0) else 0)
 
 /-- What a move passing `x0` adds to the pipeline's broadcasts. -/
-def shD (x0 : Nat) : Nat :=
+@[expose] def shD (x0 : Nat) : Nat :=
   (if x0 = 3 then 1 else 0) + (if x0 = 4 then 1 else 0) + (if x0 = 10 then 1 else 0) +
     (if x0 = 22 then 1 else 0) + (if x0 = 23 then 1 else 0) + (if x0 = 24 then 1 else 0) +
     (if x0 = 30 then 1 else 0) + (if x0 = 36 then 1 else 0) + (if x0 = 37 then 1 else 0) +
     (if x0 = 66 then 1 else 0) + (if x0 = 67 then 1 else 0) + (if x0 = 68 then 1 else 0) +
     (if x0 = 74 then 1 else 0) + (if x0 = 75 then 1 else 0)
 
-def elD (x0 : Nat) : Nat :=
+@[expose] def elD (x0 : Nat) : Nat :=
   (if x0 = 5 then 1 else 0) +
     (if x0 = 11 then 1 else 0) +
     (if x0 = 31 then 1 else 0) +
@@ -389,7 +390,7 @@ theorem refQ_move {x0 q q' : Nat} {v v' : V} {n n' : Cnt → Nat} {r : Nat} {w :
 /-! ### Quiet events -/
 
 /-- An event the counts do not see: no successful poll, commit or election. -/
-def quietK : Kind → Bool
+@[expose] def quietK : Kind → Bool
   | .wait _ _ true _ _ | .tc (.commit _) | .elect .. => false
   | _ => true
 
@@ -620,7 +621,7 @@ theorem neg32_eq (x : BitVec 64) : neg32 x = i32 (0 - toSigned 32 (r32 x)) :=
   PTX.Flow.Arith32.neg_eq x
 
 /-- The loop registers after a round. -/
-def endV (v : V) : V :=
+@[expose] def endV (v : V) : V :=
   { v with
     slot := sel (scmpi .eq .b (addi (slot1 v) 1) 3) (i32 0) (addi (slot1 v) 1),
     kvp := xor32 (kvp1 v) (sel (scmpi .eq .b (addi (slot1 v) 1) 3) (i32 1) (i32 0)),
@@ -822,7 +823,7 @@ macro "rq_quiet" : tactic => `(tactic| (
 
 /-- The step obligation of the counts at site `s`: a step of the machine from a state at `s` on
 an expected event of the state's shape that is not undefined behaviour keeps `RefCounts`. -/
-def StepRef (p : Params) (L : Launch) (g : Nat) (s : Site) : Prop :=
+@[expose] def StepRef (p : Params) (L : Launch) (g : Nat) (s : Site) : Prop :=
   ∀ (v : V) (n : Cnt → Nat) (r : Nat) (w : Bool) (pc : Nat) (k : Kind) (d' : D),
     RefQ p L g s.ord v n r w ∧ (s.ord ∈ cmQ → w = true) →
     ExpectElect L g (⟨s, v⟩, n) ⟨pc, k⟩ → Ev p L g ⟨s, v⟩ ⟨pc, k⟩ → (∀ f, k ≠ .ub f) →

@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' mbarrier uses
 
@@ -27,7 +27,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {h k : Nat} {e : Event} {l : Loc}
 
 /-- A poll of the credit barrier is one ahead: its first poll passes on the fresh barrier. -/
-def softΔ (a : Nat) : Nat := if a = 192 then 1 else 0
+@[expose] def softΔ (a : Nat) : Nat := if a = 192 then 1 else 0
 
 /-- The poll points before each poll site, and in a biased and a plain round. -/
 private theorem poll_tab (b : Bool) :

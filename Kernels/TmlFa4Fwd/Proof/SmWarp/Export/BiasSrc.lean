@@ -7,10 +7,8 @@ public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 import Kernels.TmlFa4Fwd.Proof.Common.Inj
 public import Kernels.TmlFa4Fwd.Proof.Common.Roles
 public import Kernels.TmlFa4Fwd.Proof.Softmax.RefDef
-import Kernels.TmlFa4Fwd.Flow.Code.Part054
-import Kernels.TmlFa4Fwd.Flow.Code.Part055
-import Kernels.TmlFa4Fwd.Flow.Code.Part081
-import Kernels.TmlFa4Fwd.Flow.Code.Part082
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.Softmax.Fragment
@@ -20,7 +18,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.RefNext
 
 import Kernels.TmlFa4Fwd.Proof.Common.DataSound
 
-@[expose] public section
+public section
 
 /-! # Bias words from a tensor-copy hand-off
 
@@ -38,6 +36,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- A tensor-copy byte with the value and ordering required at one position of a bias read. -/
+@[expose]
 def BiasByteHandoff (L : Launch) (X : Execution) (r : EvId) (loc : Loc) (byte : Byte) : Prop :=
   ∃ i x y k dst data,
     let w := AsyncCopy.Ref.async i (.write (.load x y k))
@@ -47,7 +46,7 @@ def BiasByteHandoff (L : Launch) (X : Execution) (r : EvId) (loc : Loc) (byte : 
         w' = w ∨ modelCausality L X loc w' w ∨ modelCausality L X loc (.thread r) w'
 
 /-- The bias hand-off supplies the two physical BF16 elements of each 32-bit read. -/
-def BiasReadHandoff (p : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def BiasReadHandoff (p : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ g k d n c e b j a bs, X.get (g, k) = some e →
     Frame.stateAt (threadD p L) X g k = some (some (.inr ⟨.softmax,d⟩,n)) →
     Softmax.Ref p L g (d, c) → d.site = .bld b j → e.kind = .rd a bs →
@@ -56,7 +55,7 @@ def BiasReadHandoff (p : Params) (L : Launch) (X : Execution) : Prop :=
         ((biasValue (if t.val < 2 then lo else hi)).byteAt (t.val % 2))
 
 /-- The four bytes of two bias elements in increasing address order. -/
-def biasPairBytes (lo hi : Option ℝ) : List (Option Byte) :=
+@[expose] def biasPairBytes (lo hi : Option ℝ) : List (Option Byte) :=
   [some ((biasValue lo).byteAt 0), some ((biasValue lo).byteAt 1),
    some ((biasValue hi).byteAt 0), some ((biasValue hi).byteAt 1)]
 

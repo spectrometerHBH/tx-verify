@@ -5,12 +5,12 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Mem.TcSpec
 public import Kernels.TmlFa4Fwd.Proof.Loader.Facts.BiasNum
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.CpOk
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Loader
 open PTX.Flow PTX.Flow.Arith32
 set_option maxRecDepth 20000
 
-def columnWord (tt : Fin 7) (q : Fin 2) (gap rnd warm : BitVec 64) : BitVec 64 :=
+@[expose] def columnWord (tt : Fin 7) (q : Fin 2) (gap rnd warm : BitVec 64) : BitVec 64 :=
   let x := if q=0 then i32 1152 else i32 1216
   let y := if q=0 then i32 1024 else i32 1088
   match tt with
@@ -29,7 +29,7 @@ theorem bias_col_reg {p L g w ent v k t} (tt : Fin 7) (q : Fin 2)
   fin_cases tt <;> fin_cases q <;> exact lreg hat (by lit_mem) rfl
 
 /-- Signed origin column of a bias box. Only a later stage-zero group can be shifted. -/
-def biasOriginCol (short : Bool) (st q : Fin 2) (u : Nat) : Int :=
+@[expose] def biasOriginCol (short : Bool) (st q : Fin 2) (u : Nat) : Int :=
   1152+64*(q.val : Int)-128*(u : Int)+(if short ∧ st=0 ∧ u≠0 then 128 else 0)
 
 private def signedCol (x : BitVec 64) := (BitVec.ofNat 32 (truncBits 32 x).toNat).toInt

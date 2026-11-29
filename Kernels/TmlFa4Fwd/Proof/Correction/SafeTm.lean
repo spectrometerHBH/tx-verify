@@ -2,23 +2,9 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Machine
-import Kernels.TmlFa4Fwd.Flow.Code.Part125
-import Kernels.TmlFa4Fwd.Flow.Code.Part126
-import Kernels.TmlFa4Fwd.Flow.Code.Part127
-import Kernels.TmlFa4Fwd.Flow.Code.Part128
-import Kernels.TmlFa4Fwd.Flow.Code.Part129
-import Kernels.TmlFa4Fwd.Flow.Code.Part130
-import Kernels.TmlFa4Fwd.Flow.Code.Part131
-import Kernels.TmlFa4Fwd.Flow.Code.Part132
-import Kernels.TmlFa4Fwd.Flow.Code.Part133
-import Kernels.TmlFa4Fwd.Flow.Code.Part134
-import Kernels.TmlFa4Fwd.Flow.Code.Part135
-import Kernels.TmlFa4Fwd.Flow.Code.Part136
-import Kernels.TmlFa4Fwd.Flow.Code.Part137
-import Kernels.TmlFa4Fwd.Flow.Code.Part138
-import Kernels.TmlFa4Fwd.Flow.Code.Part139
-import Kernels.TmlFa4Fwd.Flow.Code.Part140
-import Kernels.TmlFa4Fwd.Flow.Code.Part141
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code16
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Lemmas.Flow.TmplOkMore
 import Lemmas.Flow.UbFree
 import Lemmas.Flow.WordBound
@@ -122,8 +108,6 @@ theorem tm_ok (hp : Pre p L m) {a c : Nat} (ha : a = g % L.block % 128 / 32 * 2 
     Bool.true_and, Bool.or_eq_true, Bool.and_eq_true]
   refine ⟨by decide, .inr ⟨decide_eq_true ?_, decide_eq_true ?_⟩⟩ <;>
     simp only [hb, Nat.reducePow] <;> omega
-
-set_option maxHeartbeats 8000000 in
 /-- **No Tensor Memory load of the correction warps is undefined behaviour.** -/
 theorem ld_safe (hp : Pre p L m) {d : D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (h : (code p L g).AtD d t)
@@ -173,33 +157,83 @@ theorem tcSt_word_ok {t : TState} {ta : Nat} {ss : List Opnd} {sh : TcShape} {x 
   have hr' : t.regs ta = some (b32 x.toNat) := by
     rw [hr]; simp only [b32, BitVec.ofNat_toNat, BitVec.setWidth_eq]
   exact tcSt_ok hb hn hr' ha hs hv h4 f
-
-set_option maxHeartbeats 16000000 in
-/-- **No Tensor Memory store of the correction warps is undefined behaviour**: its address as
-the loads', and its sixteen operands are the chunk's products, four-byte floats. -/
-theorem st_safe (hp : Pre p L m) {d : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} (h : (code p L g).AtD d t)
-    (hc : kernel.code[(code p L g).pc d]? = some ins)
-    (hf : Fires ((code p L g).pc d) (eventTmpl Assumptions.all L g t ins.op) e o)
-    (hs : ∃ st c, d.site = .rst st c) (f : Fault) : e.kind ≠ .ub f := by
+private theorem st_safe_0l (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (c : Fin 4)
+    (h : (code p L g).AtD ⟨.rst 0 ⟨c.val, by omega⟩, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.rst 0 ⟨c.val, by omega⟩)]? = some ins)
+    (hf : Fires (Site.pc (.rst 0 ⟨c.val, by omega⟩))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by
   have hblk : L.block % 32 = 0 := by rw [hp.block]
-  have hreg : ∀ r ∈ Flow.live (livePc d), t.regs r = some (valueOf p L g d r) :=
+  have hreg : ∀ r ∈ Flow.live (livePc ⟨.rst 0 ⟨c.val, by omega⟩, v, k⟩),
+      t.regs r = some (valueOf p L g ⟨.rst 0 ⟨c.val, by omega⟩, v, k⟩ r) :=
     fun r hr => holds_mem h.2.2.2.2 (mem_factsFrom hr)
   have hq : g % L.block % 128 / 32 < 4 := by omega
-  replace hc : kernel.code[d.site.pc]? = some ins := hc
-  obtain ⟨site, v, k⟩ := d
   intro hk
   have hu := fires_ub hf hk
-  obtain ⟨st, c, rfl⟩ := hs
-  fin_cases st <;> fin_cases c <;>
+  fin_cases c <;>
   · obtain rfl := Option.some.inj (hc.symm.trans (by code_lookup))
     refine tcSt_word_ok hblk (by decide) (hreg _ (by lit_mem)) ?_ ?_ ?_ f hu
     · first
         | (rw [tm0_toNat hp]; omega)
         | (rw [addi_tm0 hp (by decide) (by decide)]; omega)
-        | (rw [tm1_toNat hp]; omega)
     · first
         | exact tm_ok hp (tm0_toNat hp) (by decide)
+        | exact tm_ok hp (addi_tm0 hp (by decide) (by decide)) (by decide)
+    · intro i hi
+      simp only [List.length_cons, List.length_nil] at hi
+      interval_cases i <;>
+        exact ⟨_, _, rfl, hreg _ (by lit_mem), by
+          simp [valueOf, values, rLoaded, rProducts, valuesRescale, valuesRound, valuesTile,
+            lookupLit, fv, Value.bytes, FloatFmt.bytes]⟩
+
+private theorem st_safe_0h (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (c : Fin 4)
+    (h : (code p L g).AtD ⟨.rst 0 ⟨c.val + 4, by omega⟩, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.rst 0 ⟨c.val + 4, by omega⟩)]? = some ins)
+    (hf : Fires (Site.pc (.rst 0 ⟨c.val + 4, by omega⟩))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by
+  have hblk : L.block % 32 = 0 := by rw [hp.block]
+  have hreg : ∀ r ∈ Flow.live (livePc ⟨.rst 0 ⟨c.val + 4, by omega⟩, v, k⟩),
+      t.regs r = some (valueOf p L g ⟨.rst 0 ⟨c.val + 4, by omega⟩, v, k⟩ r) :=
+    fun r hr => holds_mem h.2.2.2.2 (mem_factsFrom hr)
+  have hq : g % L.block % 128 / 32 < 4 := by omega
+  intro hk
+  have hu := fires_ub hf hk
+  fin_cases c <;>
+  · obtain rfl := Option.some.inj (hc.symm.trans (by code_lookup))
+    refine tcSt_word_ok hblk (by decide) (hreg _ (by lit_mem)) ?_ ?_ ?_ f hu
+    · rw [addi_tm0 hp (by decide) (by decide)]; omega
+    · exact tm_ok hp (addi_tm0 hp (by decide) (by decide)) (by decide)
+    · intro i hi
+      simp only [List.length_cons, List.length_nil] at hi
+      interval_cases i <;>
+        exact ⟨_, _, rfl, hreg _ (by lit_mem), by
+          simp [valueOf, values, rLoaded, rProducts, valuesRescale, valuesRound, valuesTile,
+            lookupLit, fv, Value.bytes, FloatFmt.bytes]⟩
+
+private theorem st_safe_1l (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (c : Fin 4)
+    (h : (code p L g).AtD ⟨.rst 1 ⟨c.val, by omega⟩, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.rst 1 ⟨c.val, by omega⟩)]? = some ins)
+    (hf : Fires (Site.pc (.rst 1 ⟨c.val, by omega⟩))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by
+  have hblk : L.block % 32 = 0 := by rw [hp.block]
+  have hreg : ∀ r ∈ Flow.live (livePc ⟨.rst 1 ⟨c.val, by omega⟩, v, k⟩),
+      t.regs r = some (valueOf p L g ⟨.rst 1 ⟨c.val, by omega⟩, v, k⟩ r) :=
+    fun r hr => holds_mem h.2.2.2.2 (mem_factsFrom hr)
+  have hq : g % L.block % 128 / 32 < 4 := by omega
+  intro hk
+  have hu := fires_ub hf hk
+  fin_cases c <;>
+  · obtain rfl := Option.some.inj (hc.symm.trans (by code_lookup))
+    refine tcSt_word_ok hblk (by decide) (hreg _ (by lit_mem)) ?_ ?_ ?_ f hu
+    · first
+        | (rw [addi_tm0 hp (by decide) (by decide)]; omega)
+        | (rw [tm1_toNat hp]; omega)
+    · first
         | exact tm_ok hp (tm1_toNat hp) (by decide)
         | exact tm_ok hp (addi_tm0 hp (by decide) (by decide)) (by decide)
     · intro i hi
@@ -208,6 +242,55 @@ theorem st_safe (hp : Pre p L m) {d : D} {t : TState} {ins : Instr} {e : Event}
         exact ⟨_, _, rfl, hreg _ (by lit_mem), by
           simp [valueOf, values, rLoaded, rProducts, valuesRescale, valuesRound, valuesTile,
             lookupLit, fv, Value.bytes, FloatFmt.bytes]⟩
+
+private theorem st_safe_1h (hp : Pre p L m) {v : V} {k : Fin 4} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (c : Fin 4)
+    (h : (code p L g).AtD ⟨.rst 1 ⟨c.val + 4, by omega⟩, v, k⟩ t)
+    (hc : kernel.code[Site.pc (.rst 1 ⟨c.val + 4, by omega⟩)]? = some ins)
+    (hf : Fires (Site.pc (.rst 1 ⟨c.val + 4, by omega⟩))
+      (eventTmpl Assumptions.all L g t ins.op) e o)
+    (f : Fault) : e.kind ≠ .ub f := by
+  have hblk : L.block % 32 = 0 := by rw [hp.block]
+  have hreg : ∀ r ∈ Flow.live (livePc ⟨.rst 1 ⟨c.val + 4, by omega⟩, v, k⟩),
+      t.regs r = some (valueOf p L g ⟨.rst 1 ⟨c.val + 4, by omega⟩, v, k⟩ r) :=
+    fun r hr => holds_mem h.2.2.2.2 (mem_factsFrom hr)
+  have hq : g % L.block % 128 / 32 < 4 := by omega
+  intro hk
+  have hu := fires_ub hf hk
+  fin_cases c <;>
+  · obtain rfl := Option.some.inj (hc.symm.trans (by code_lookup))
+    refine tcSt_word_ok hblk (by decide) (hreg _ (by lit_mem)) ?_ ?_ ?_ f hu
+    · rw [addi_tm0 hp (by decide) (by decide)]; omega
+    · exact tm_ok hp (addi_tm0 hp (by decide) (by decide)) (by decide)
+    · intro i hi
+      simp only [List.length_cons, List.length_nil] at hi
+      interval_cases i <;>
+        exact ⟨_, _, rfl, hreg _ (by lit_mem), by
+          simp [valueOf, values, rLoaded, rProducts, valuesRescale, valuesRound, valuesTile,
+            lookupLit, fv, Value.bytes, FloatFmt.bytes]⟩
+
+/-- **No Tensor Memory store of the correction warps is undefined behaviour**: its address as
+the loads', and its sixteen operands are the chunk's products, four-byte floats. -/
+theorem st_safe (hp : Pre p L m) {d : D} {t : TState} {ins : Instr} {e : Event}
+    {o : Option TState} (h : (code p L g).AtD d t)
+    (hc : kernel.code[(code p L g).pc d]? = some ins)
+    (hf : Fires ((code p L g).pc d) (eventTmpl Assumptions.all L g t ins.op) e o)
+    (hs : ∃ st c, d.site = .rst st c) (f : Fault) : e.kind ≠ .ub f := by
+  obtain ⟨site, v, k⟩ := d
+  obtain ⟨st, ⟨c, hcv⟩, rfl⟩ := hs
+  fin_cases st
+  · by_cases hc4 : c < 4
+    · exact st_safe_0l hp ⟨c, hc4⟩ h hc hf f
+    · have hceq : (⟨c, hcv⟩ : Fin 8) =
+          ⟨(⟨c - 4, by omega⟩ : Fin 4).val + 4, by omega⟩ := by ext; simp; omega
+      rw [hceq] at h hc hf
+      exact st_safe_0h hp ⟨c - 4, by omega⟩ h hc hf f
+  · by_cases hc4 : c < 4
+    · exact st_safe_1l hp ⟨c, hc4⟩ h hc hf f
+    · have hceq : (⟨c, hcv⟩ : Fin 8) =
+          ⟨(⟨c - 4, by omega⟩ : Fin 4).val + 4, by omega⟩ := by ext; simp; omega
+      rw [hceq] at h hc hf
+      exact st_safe_1h hp ⟨c - 4, by omega⟩ h hc hf f
 
 end
 end PTX.Kernels.TmlFa4Fwd.Proof.Correction

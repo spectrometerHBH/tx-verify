@@ -13,12 +13,12 @@ public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.RoundOrdinal
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Values
 open PTX.Flow Softmax
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
-def boundary : Site → Bool
+@[expose] def boundary : Site → Bool
   | .ws _ | .fin 0 => true
   | _ => false
 

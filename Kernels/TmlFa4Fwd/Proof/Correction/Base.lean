@@ -6,10 +6,12 @@ public import Lemmas.Flow.LaunchParams
 public import Lemmas.Flow.Step.SiteCases
 public import Lemmas.Flow.Step.SiteIte
 public import Lemmas.Flow.Step.TcSteps
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code16
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Shared facts and tactics of the correction warps' step files
 

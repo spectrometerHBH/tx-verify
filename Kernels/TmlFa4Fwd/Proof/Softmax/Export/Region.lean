@@ -8,13 +8,13 @@ public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.DataPred
 import Kernels.TmlFa4Fwd.Proof.Softmax.RefCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Values
 open PTX.Flow Softmax
 
 /-- For a region of the data machine, check its entering edges once against the successor
 table. A boundary event is a move from the named source, including a loop back into the region. -/
-def entersOnly (region source : Site → Bool) (lz : Bool) : Bool :=
+@[expose] def entersOnly (region source : Site → Bool) (lz : Bool) : Bool :=
   !region .setmax && allSites.all fun s => (nexts lz s).all fun dest =>
     !(region dest) || region s || source s
 

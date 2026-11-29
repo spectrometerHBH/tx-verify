@@ -12,7 +12,7 @@ public import Lemmas.Kernel.Frame
 import Kernels.TmlFa4Fwd.Proof.Mma.Places
 import Kernels.TmlFa4Fwd.Proof.Mma.Warp
 
-@[expose] public section
+public section
 
 /-! # After its last commit of a stage, the MMA lane issues nothing more
 
@@ -34,7 +34,7 @@ set_option linter.unnecessarySeqFocus false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The sites after the last commit of stage `st`. -/
-def postSite (st : Fin 2) : Mma.Site → Bool
+@[expose] def postSite (st : Fin 2) : Mma.Site → Bool
   | .ce c | .cm c => st.val == 0 && c.val == 11
   | .word k | .down k | .up k _ | .total k => k.late
   | .vote l | .pre l | .tiles l | .relinq l | .bar2 l | .dealloc l | .exit l => l

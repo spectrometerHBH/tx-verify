@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.LdWarp.Src
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The warp collectives of the loader warps: their shuffles, ballots and elections -/
 
@@ -20,7 +20,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The loader warps' sites whose event is a warp collective. -/
-def Loader.Site.wcoll : Loader.Site → Bool
+@[expose] def Loader.Site.wcoll : Loader.Site → Bool
   | .down _ | .up _ _ | .total _ | .vote _ | .pre _ | .tiles _ | .xl _ _ _ | .xh _ _ _ | .te _ _
   | .de => true
   | _ => false
@@ -63,7 +63,7 @@ theorem ld_ev_kind {w : Nat} {d : Loader.D} {e : Event} (hev : Loader.Ev p L g w
   case exit => rw [hev]; exact .exit
 
 /-- Whether a thread state of a loader warp is at a collective site. -/
-def ldAt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Bool :=
+@[expose] def ldAt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Bool :=
   match σ with
   | (.inl s, _) => match s.site with | .sh _ => true | _ => false
   | (.inr ⟨.loader _, d⟩, _) => d.site.wcoll

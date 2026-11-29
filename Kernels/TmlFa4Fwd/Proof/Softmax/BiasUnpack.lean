@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Data
 public import Lemmas.Flow.MaskedPack
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The unpack of a bias word
 
@@ -35,7 +35,7 @@ theorem noUnpack_all : NoUnpack Assumptions.all := by
   rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
 /-- `freshKeys` on keys only. -/
-def freshK : List Nat → List Nat → Bool
+@[expose] def freshK : List Nat → List Nat → Bool
   | [], _ => true
   | d :: rest, ks => ks.elem d = false && freshK rest (d :: ks)
 

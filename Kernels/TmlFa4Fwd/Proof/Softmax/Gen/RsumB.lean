@@ -4,10 +4,10 @@ module
 
 public import Lemmas.Flow.OutLit
 public import Tactics.KernelRfl
-public import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
 public import Kernels.TmlFa4Fwd.Proof.Softmax.GenRules
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -16,11 +16,11 @@ noncomputable section
 
 /-! ## `rsumBa`: pcs 6561–6561 -/
 
-def rsumBa_v6561 (V : Nat → Value) : Value :=
+@[expose] def rsumBa_v6561 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (mulE false (V 7257) (V 1362))
 
 /-- The facts at pc 6561. -/
-def rsumBa_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def rsumBa_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (1362, V 1362),
   (4827, V 4827),
   (4828, V 4828),
@@ -107,7 +107,7 @@ def rsumBa_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6562. -/
-def rsumBa_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def rsumBa_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (4827, V 4827),
   (4828, V 4828),
   (4831, V 4831),
@@ -192,7 +192,7 @@ def rsumBa_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (9604, V 9604)
 ]
 
-def rsumBa_items0 : List XItem := [
+@[expose] def rsumBa_items0 : List XItem := [
   .base (.mul false 5122 7257 1362)
 ]
 
@@ -208,7 +208,7 @@ theorem rsumBa_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `rsumBa`: each piece's outcomes are no fault. -/
-def rsumBa_cond (V : Nat → Value) : Prop :=
+@[expose] def rsumBa_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (rsumBa_facts0 V)) rsumBa_items0
 
 theorem rsumBa_run (L : Launch) (g : Nat) (V : Nat → Value) :
@@ -219,179 +219,179 @@ theorem rsumBa_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `rsumBb`: pcs 6563–6646 -/
 
-def rsumBb_v6563 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6563 (V : Nat → Value) : Value :=
   joinValue (V 5122) (V 5123)
-def rsumBb_v6564 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6564 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6563 V) (V 9573))
-def rsumBb_v6565 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6565 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6564 V) (V 9577))
-def rsumBb_v6566 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6566 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (V 9574) (V 9578))
-def rsumBb_v6567 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6567 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (V 9575) (V 9579))
-def rsumBb_v6568 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6568 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (V 9576) (V 9580))
-def rsumBb_v6569 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6569 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6565 V) (V 9581))
-def rsumBb_v6570 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6570 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6566 V) (V 9582))
-def rsumBb_v6571 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6571 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6567 V) (V 9583))
-def rsumBb_v6572 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6572 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6568 V) (V 9584))
-def rsumBb_v6573 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6573 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6569 V) (V 9585))
-def rsumBb_v6574 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6574 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6570 V) (V 9586))
-def rsumBb_v6575 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6575 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6571 V) (V 9587))
-def rsumBb_v6576 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6576 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6572 V) (V 9588))
-def rsumBb_v6577 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6577 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6573 V) (V 9589))
-def rsumBb_v6578 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6578 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6574 V) (V 9590))
-def rsumBb_v6579 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6579 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6575 V) (V 9591))
-def rsumBb_v6580 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6580 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6576 V) (V 9592))
-def rsumBb_v6581 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6581 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6577 V) (V 9593))
-def rsumBb_v6582 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6582 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6578 V) (V 9594))
-def rsumBb_v6583 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6583 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6579 V) (V 9595))
-def rsumBb_v6584 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6584 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6580 V) (V 9596))
-def rsumBb_v6585 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6585 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6581 V) (V 9597))
-def rsumBb_v6586 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6586 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6582 V) (V 9598))
-def rsumBb_v6587 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6587 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6583 V) (V 9599))
-def rsumBb_v6588 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6588 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6584 V) (V 9600))
-def rsumBb_v6589 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6589 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6585 V) (V 9601))
-def rsumBb_v6590 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6590 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6586 V) (V 9602))
-def rsumBb_v6591 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6591 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6587 V) (V 9603))
-def rsumBb_v6592 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6592 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6588 V) (V 9604))
-def rsumBb_v6593 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6593 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6589 V) (V 9541))
-def rsumBb_v6594 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6594 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6590 V) (V 9542))
-def rsumBb_v6595 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6595 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6591 V) (V 9543))
-def rsumBb_v6596 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6596 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6592 V) (V 9544))
-def rsumBb_v6597 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6597 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6593 V) (V 9545))
-def rsumBb_v6598 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6598 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6594 V) (V 9546))
-def rsumBb_v6599 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6599 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6595 V) (V 9547))
-def rsumBb_v6600 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6600 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6596 V) (V 9548))
-def rsumBb_v6601 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6601 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6597 V) (V 9549))
-def rsumBb_v6602 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6602 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6598 V) (V 9550))
-def rsumBb_v6603 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6603 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6599 V) (V 9551))
-def rsumBb_v6604 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6604 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6600 V) (V 9552))
-def rsumBb_v6605 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6605 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6601 V) (V 9553))
-def rsumBb_v6606 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6606 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6602 V) (V 9554))
-def rsumBb_v6607 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6607 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6603 V) (V 9555))
-def rsumBb_v6608 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6608 (V : Nat → Value) : Value :=
   joinValue (V 4905) (V 7252)
-def rsumBb_v6609 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6609 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6604 V) (rsumBb_v6608 V))
-def rsumBb_v6610 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6610 (V : Nat → Value) : Value :=
   joinValue (V 4827) (V 4828)
-def rsumBb_v6611 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6611 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6605 V) (rsumBb_v6610 V))
-def rsumBb_v6612 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6612 (V : Nat → Value) : Value :=
   joinValue (V 4831) (V 4832)
-def rsumBb_v6613 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6613 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6606 V) (rsumBb_v6612 V))
-def rsumBb_v6614 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6614 (V : Nat → Value) : Value :=
   joinValue (V 4835) (V 4836)
-def rsumBb_v6615 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6615 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6607 V) (rsumBb_v6614 V))
-def rsumBb_v6616 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6616 (V : Nat → Value) : Value :=
   joinValue (V 4839) (V 4840)
-def rsumBb_v6617 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6617 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6609 V) (rsumBb_v6616 V))
-def rsumBb_v6618 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6618 (V : Nat → Value) : Value :=
   joinValue (V 4843) (V 4844)
-def rsumBb_v6619 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6619 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6611 V) (rsumBb_v6618 V))
-def rsumBb_v6620 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6620 (V : Nat → Value) : Value :=
   joinValue (V 4847) (V 4848)
-def rsumBb_v6621 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6621 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6613 V) (rsumBb_v6620 V))
-def rsumBb_v6622 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6622 (V : Nat → Value) : Value :=
   joinValue (V 4851) (V 4852)
-def rsumBb_v6623 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6623 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6615 V) (rsumBb_v6622 V))
-def rsumBb_v6624 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6624 (V : Nat → Value) : Value :=
   joinValue (V 4855) (V 4856)
-def rsumBb_v6625 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6625 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6617 V) (rsumBb_v6624 V))
-def rsumBb_v6626 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6626 (V : Nat → Value) : Value :=
   joinValue (V 4859) (V 4860)
-def rsumBb_v6627 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6627 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6619 V) (rsumBb_v6626 V))
-def rsumBb_v6628 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6628 (V : Nat → Value) : Value :=
   joinValue (V 4863) (V 4864)
-def rsumBb_v6629 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6629 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6621 V) (rsumBb_v6628 V))
-def rsumBb_v6630 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6630 (V : Nat → Value) : Value :=
   joinValue (V 4867) (V 4868)
-def rsumBb_v6631 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6631 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6623 V) (rsumBb_v6630 V))
-def rsumBb_v6632 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6632 (V : Nat → Value) : Value :=
   joinValue (V 4871) (V 4872)
-def rsumBb_v6633 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6633 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6625 V) (rsumBb_v6632 V))
-def rsumBb_v6634 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6634 (V : Nat → Value) : Value :=
   joinValue (V 4875) (V 4876)
-def rsumBb_v6635 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6635 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6627 V) (rsumBb_v6634 V))
-def rsumBb_v6636 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6636 (V : Nat → Value) : Value :=
   joinValue (V 4879) (V 4880)
-def rsumBb_v6637 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6637 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6629 V) (rsumBb_v6636 V))
-def rsumBb_v6638 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6638 (V : Nat → Value) : Value :=
   joinValue (V 4883) (V 4884)
-def rsumBb_v6639 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6639 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6631 V) (rsumBb_v6638 V))
-def rsumBb_v6640 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6640 (V : Nat → Value) : Value :=
   joinValue (V 4887) (V 4888)
-def rsumBb_v6641 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6641 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6633 V) (rsumBb_v6640 V))
-def rsumBb_v6642 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6642 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6635 V) (rsumBb_v6637 V))
-def rsumBb_v6643 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6643 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6639 V) (rsumBb_v6641 V))
-def rsumBb_v6644 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6644 (V : Nat → Value) : Value :=
   okVal (.bits 64 0) (add2E (rsumBb_v6642 V) (rsumBb_v6643 V))
-def rsumBb_v6645_0 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6645_0 (V : Nat → Value) : Value :=
   (splitValue 64 (rsumBb_v6644 V)).1
-def rsumBb_v6645_1 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6645_1 (V : Nat → Value) : Value :=
   (splitValue 64 (rsumBb_v6644 V)).2
-def rsumBb_v6646 (V : Nat → Value) : Value :=
+@[expose] def rsumBb_v6646 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (floatE (addI false) [rsumBb_v6645_0 V, rsumBb_v6645_1 V])
 
 /-- The facts at pc 6563. -/
-def rsumBb_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def rsumBb_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (4827, V 4827),
   (4828, V 4828),
   (4831, V 4831),
@@ -478,7 +478,7 @@ def rsumBb_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6590. -/
-def rsumBb_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def rsumBb_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (4827, V 4827),
   (4828, V 4828),
   (4831, V 4831),
@@ -538,7 +538,7 @@ def rsumBb_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6617. -/
-def rsumBb_facts2 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def rsumBb_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (4843, V 4843),
   (4844, V 4844),
   (4847, V 4847),
@@ -571,17 +571,17 @@ def rsumBb_facts2 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6644. -/
-def rsumBb_facts3 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def rsumBb_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (8684, rsumBb_v6642 V),
   (8685, rsumBb_v6643 V)
 ]
 
 /-- The facts at pc 6647. -/
-def rsumBb_facts4 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def rsumBb_facts4 (V : Nat → Value) : List (Nat × Value) := [
   (7257, rsumBb_v6646 V)
 ]
 
-def rsumBb_items0 : List XItem := [
+@[expose] def rsumBb_items0 : List XItem := [
   .base (.pack 8605 5122 5123),
   .base (.add2 8606 8605 9573),
   .base (.add2 8607 8606 9577),
@@ -700,7 +700,7 @@ theorem rsumBb_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def rsumBb_items1 : List XItem := [
+@[expose] def rsumBb_items1 : List XItem := [
   .base (.add2 8632 8628 9602),
   .base (.add2 8633 8629 9603),
   .base (.add2 8634 8630 9604),
@@ -819,7 +819,7 @@ theorem rsumBb_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def rsumBb_items2 : List XItem := [
+@[expose] def rsumBb_items2 : List XItem := [
   .base (.add2 8659 8651 8658),
   .base (.pack 8660 4843 4844),
   .base (.add2 8661 8653 8660),
@@ -938,7 +938,7 @@ theorem rsumBb_piece2 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def rsumBb_items3 : List XItem := [
+@[expose] def rsumBb_items3 : List XItem := [
   .base (.add2 8686 8684 8685),
   .base (.unpack 5124 5125 8686),
   .base (.add false 7257 5124 5125)
@@ -962,7 +962,7 @@ theorem rsumBb_piece3 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `rsumBb`: each piece's outcomes are no fault. -/
-def rsumBb_cond (V : Nat → Value) : Prop :=
+@[expose] def rsumBb_cond (V : Nat → Value) : Prop :=
   (((xCond (lookupD (rsumBb_facts0 V)) rsumBb_items0) ∧
         (xCond (lookupD (rsumBb_facts1 V)) rsumBb_items1)) ∧
       (xCond (lookupD (rsumBb_facts2 V)) rsumBb_items2)) ∧

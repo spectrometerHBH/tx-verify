@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Places
 import Kernels.TmlFa4Fwd.Proof.Softmax.RefCases
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The steps of a softmax lane, and its `tcgen05` sites -/
 
@@ -20,13 +20,13 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The `tcgen05` sites. -/
-def Softmax.Site.tcS : Softmax.Site → Bool
+@[expose] def Softmax.Site.tcS : Softmax.Site → Bool
   | .sld _ _ | .sldw _ | .pst _ _ | .pwst _ _ => true
   | _ => false
 
 /-- **What a step of a softmax lane does**: it stays, with no `tcgen05` event and no class; it makes
 a delayed store's wait; or it moves. -/
-def SoftMove (L : Launch) (g : Nat) (d d' : Softmax.Control.D) (e : Event) : Prop :=
+@[expose] def SoftMove (L : Launch) (g : Nat) (d d' : Softmax.Control.D) (e : Event) : Prop :=
   (d'.site = d.site ∧ ((∃ m par a sc, e.kind = .wait m par false a sc) ∨
       ∃ a bs, e.kind = .rd a bs) ∧ (d.site.delayed = true → d'.k = d.k)) ∨
     (d'.site = d.site ∧ d.site.delayed = true ∧ d.k = 0 ∧ d'.k = 1) ∨

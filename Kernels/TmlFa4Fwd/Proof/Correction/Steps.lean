@@ -2,7 +2,9 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Machine
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code16
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Correction.Base
 import Kernels.TmlFa4Fwd.Proof.Correction.StepsEnd
 import Kernels.TmlFa4Fwd.Proof.Correction.StepsFinal
@@ -22,7 +24,7 @@ import Kernels.TmlFa4Fwd.Proof.Correction.StepsSelect
 import Kernels.TmlFa4Fwd.Proof.Correction.StepsStart
 import Kernels.TmlFa4Fwd.Proof.Correction.StepsTiles
 import Std.Tactic.BVDecide.Normalize.Prop
-import Kernels.TmlFa4Fwd.Gen.StepCorrection
+import Kernels.TmlFa4Fwd.Proof.Ref.StepCorrection
 
 public section
 

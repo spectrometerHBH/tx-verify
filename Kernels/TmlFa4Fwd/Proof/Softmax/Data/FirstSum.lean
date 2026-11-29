@@ -5,24 +5,24 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.FirstStores
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.Fold
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
 
-def stripe {α : Type} (add : α → α → α) (w : Nat → α) (a : Nat) : Nat → α
+@[expose] def stripe {α : Type} (add : α → α → α) (w : Nat → α) (a : Nat) : Nat → α
   | 0 => w a
   | n+1 => add (stripe add w a n) (w (a+4*(n+1)))
 
-def reduce {α : Type} (add : α → α → α) (w : Nat → α) : α :=
+@[expose] def reduce {α : Type} (add : α → α → α) (w : Nat → α) : α :=
   let lane a := stripe add w a 15
   add (add (lane 0) (lane 1)) (add (lane 2) (lane 3))
 
-def plusV (a b : Value) := okVal (.bits 64 0) (add2E a b)
-def plusR (a b : ℝ × ℝ) := (a.1+b.1, a.2+b.2)
-def pairV (a : ℝ × ℝ) := Value.pair (.float .f32 a.1) (.float .f32 a.2)
-def horizontal (v : Value) := okVal (.bits 32 0)
+@[expose] def plusV (a b : Value) := okVal (.bits 64 0) (add2E a b)
+@[expose] def plusR (a b : ℝ × ℝ) := (a.1+b.1, a.2+b.2)
+@[expose] def pairV (a : ℝ × ℝ) := Value.pair (.float .f32 a.1) (.float .f32 a.2)
+@[expose] def horizontal (v : Value) := okVal (.bits 32 0)
   (floatE (addI false) [(splitValue 64 v).1, (splitValue 64 v).2])
 
 private theorem generated_sum (W : Nat → Value) :

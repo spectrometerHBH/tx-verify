@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Epilogue.Shape
 import Std.Tactic.BVDecide.Normalize.Bool
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The output warp's transitions keep the reference values
 
@@ -21,7 +21,7 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- What the reference says an event at state `d` of lane `g` returns. -/
-def Expect (p : Params) (L : Launch) (g : Nat) (d : D) (ns : Nat) (e : Event) : Prop :=
+@[expose] def Expect (p : Params) (L : Launch) (g : Nat) (d : D) (ns : Nat) (e : Event) : Prop :=
   let ℓ := laneOf L g
   let c := g / L.block
   match d.site, e.kind with
@@ -313,7 +313,7 @@ theorem coords_congr {d d' : D} (hc : d.cur = d'.cur) (ht : d.tot = d'.tot) (hp 
 
 /-- The state after the first pass's tile count `x`: the request's first read if the chosen
 request is one, else the return. -/
-def tilesD (p : Params) (d : D) (x : BitVec 64) : D :=
+@[expose] def tilesD (p : Params) (d : D) (x : BitVec 64) : D :=
   let c : D := { d with nt := x }
   if scmp .lt .s (chosen c) (paramW p.batch) then { c with site := .q0 }
   else { c with site := .exit false }

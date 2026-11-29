@@ -27,7 +27,7 @@ import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Lemmas.Kernel.Safety.Schedule
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The named barriers in the time table
 
@@ -44,7 +44,7 @@ set_option maxRecDepth 20000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g y j : Nat}
 
 /-- The participant warps of a named barrier. -/
-def barGroup (id w : Nat) : Prop :=
+@[expose] def barGroup (id w : Nat) : Prop :=
   if id = 0 then w < 16 else if id = 2 then w < 13
   else if 11 ≤ id then w / 4 = id - 11 ∧ w < 8
   else w + 3 = id ∨ w = 8 + (id - 3) % 4

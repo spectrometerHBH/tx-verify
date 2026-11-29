@@ -15,7 +15,7 @@ public import Lemmas.Order.GuardSnoc
 public import Lemmas.Order.Order
 public import Lemmas.Protocol.Region
 
-@[expose] public section
+public section
 
 /-! # Copies, tensor copies and global writes, from the code
 
@@ -43,10 +43,10 @@ theorem noClcIssue {A : List Assumption} {l : Launch} {m : Mem0} {X : Execution}
     kernel_noClc he ⟨_, _, rfl⟩
 
 /-- The two scalar global stores are the stage-wise LSE outputs. -/
-def lseStoreSites : List Nat := [9073, 9082]
+@[expose] def lseStoreSites : List Nat := [9073, 9082]
 
 /-- The four boxes of each of the two output stages are the only tensor stores. -/
-def outputStoreSites : List Nat := [2963, 2965, 2967, 2969, 2976, 2977, 2978, 2979]
+@[expose] def outputStoreSites : List Nat := [2963, 2965, 2967, 2969, 2976, 2977, 2978, 2979]
 
 private def localStoreOp : Op → Bool
   | .mem ma =>

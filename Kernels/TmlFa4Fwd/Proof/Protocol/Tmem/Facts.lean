@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
 public import Core.Tc.TmemStore
 public import Lemmas.Tmem.AccessClass
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory facts the protocols read
 

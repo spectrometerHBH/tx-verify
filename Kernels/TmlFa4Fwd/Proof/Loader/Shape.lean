@@ -5,10 +5,17 @@ public import Kernels.TmlFa4Fwd.Proof.Epilogue.Shape
 public import Kernels.TmlFa4Fwd.Proof.Loader.Machine
 public import Lemmas.Flow.Step.ShapeAsync
 public import Lemmas.Flow.Step.ShapeRegs
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code0
+import Kernels.TmlFa4Fwd.Proof.Cert.Code1
+import Kernels.TmlFa4Fwd.Proof.Cert.Code2
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Std.Tactic.BVDecide.Normalize.BitVec
 
-@[expose] public section
+public section
 
 /-! # The loader warps' events by state
 
@@ -41,7 +48,7 @@ noncomputable section
 set_option maxRecDepth 100000
 
 /-- The output warp's site of a scheduler site. -/
-def Site.toE : Site → Epilogue.Site
+@[expose] def Site.toE : Site → Epilogue.Site
   | .word k => .word k
   | .down k => .down k
   | .up k j => .up k j
@@ -52,29 +59,29 @@ def Site.toE : Site → Epilogue.Site
   | _ => .start
 
 /-- A request read's address register and offset: the request's offsets and its used length. -/
-def reqRegs : Site → Nat × Int
+@[expose] def reqRegs : Site → Nat × Int
   | .q1 => (7515, 4)
   | .uk => (7516, 0)
   | _ => (7515, 0)
 
 /-- The word the table gives register `r` at state `d`. -/
-def rv (p : Params) (L : Launch) (g w : Nat) (d : D) (r : Nat) : BitVec 64 :=
+@[expose] def rv (p : Params) (L : Launch) (g w : Nat) (d : D) (r : Nat) : BitVec 64 :=
   vbits (valueOf p L g w (fun _ => .pred false) d r)
 
 /-- Element `j` of `n` bytes of a local access at the address word `x` plus `off`. -/
-def lacc (g : Nat) (x : BitVec 64) (off : Int) (n j : Nat) : Acc :=
+@[expose] def lacc (g : Nat) (x : BitVec 64) (off : Int) (n j : Nat) : Acc :=
   { loc := (⟨.local, g, wrapAddr 64 x off⟩ : Loc).at (n * j), size := n, elem := j }
 
 /-! ### The operand registers of the sites -/
 
-def pgLdA : Per → Nat | .prime => 7531 | .warm => 7650 | .steady => 7765
-def pgStA : Per → Nat | .prime => 7533 | .warm => 7652 | .steady => 7767
-def pgStV : Per → Nat | .prime => 7173 | .warm => 7176 | .steady => 7183
-def rwStA : Per → Nat | .prime => 7534 | .warm => 7653 | .steady => 7768
-def rwStV : Per → Nat | .prime => 1847 | .warm => 1975 | .steady => 2137
+@[expose] def pgLdA : Per → Nat | .prime => 7531 | .warm => 7650 | .steady => 7765
+@[expose] def pgStA : Per → Nat | .prime => 7533 | .warm => 7652 | .steady => 7767
+@[expose] def pgStV : Per → Nat | .prime => 7173 | .warm => 7176 | .steady => 7183
+@[expose] def rwStA : Per → Nat | .prime => 7534 | .warm => 7653 | .steady => 7768
+@[expose] def rwStV : Per → Nat | .prime => 1847 | .warm => 1975 | .steady => 2137
 
 /-- A poll's address and parity registers. -/
-def waitRegs : Site → Nat × Nat
+@[expose] def waitRegs : Site → Nat × Nat
   | .slot per v => [(1848, 1849), (1925, 1926), (1976, 7180), (2063, 2064), (2138, 7180),
       (2140, 2141)].getD (pk per v) (0, 0)
   | .tw t => [(1889, 1890), (1897, 1898), (1907, 1908), (1917, 1918), (2039, 7177),
@@ -84,39 +91,39 @@ def waitRegs : Site → Nat × Nat
   | _ => (0, 0)
 
 /-- A packet's copy arrival: the address register and offset of the slot's full barrier. -/
-def arrRegs (k : Nat) : Nat × Int :=
+@[expose] def arrRegs (k : Nat) : Nat × Int :=
   [(2535, 32), (2535, 40), (1122, 32), (1141, 32), (1151, 32), (1171, 32)].getD k (0, 0)
 
 /-- An expect-tx arrival: the barrier's address register and offset, the byte count register. -/
-def taRegs : Site → Nat × Int × Nat
+@[expose] def taRegs : Site → Nat × Int × Nat
   | .ta t => [(2535, 0, 1892), (1114, 0, 1900), (2535, 8, 1910), (2535, 328, 1920),
       (1140, 0, 2041), (2535, 328, 2054), (1142, 0, 2123)].getD t.val (0, 0, 0)
   | .da => (2535, 8, 2307)
   | _ => (0, 0, 0)
 
 /-- A TMA group's barrier: its address register and offset. -/
-def tcBar (t : Fin 7) : Nat × Int :=
+@[expose] def tcBar (t : Fin 7) : Nat × Int :=
   [(2535, 0), (1114, 0), (2535, 8), (2535, 328), (1140, 0), (2535, 328), (1142, 0)].getD t.val
     (0, 0)
 
 /-- A row copy's destination: the register of the swizzled row base (even and odd rows have one
 each) and the offset of the row pair and the copy (the first block's V packet is 32768 bytes past
 its K packet). -/
-def cpDst (k : Nat) (i : Fin 16) (c : Fin 2) : Nat × Int :=
+@[expose] def cpDst (k : Nat) (i : Fin 16) (c : Fin 2) : Nat × Int :=
   (([[1083, 1084], [1083, 1084], [2003, 2006], [2082, 2085], [2161, 2164], [2203, 2206]].getD k
     []).getD (i.val % 2) 0,
    ((2048 * (i.val / 2) + 16384 * c.val + if k = 1 then 32768 else 0 : Nat) : Int))
 
 /-- The second copy of a row reads 128 bytes past the first. -/
-def cpOff (c : Fin 2) : Int := if c.val = 0 then 0 else 128
+@[expose] def cpOff (c : Fin 2) : Int := if c.val = 0 then 0 else 128
 
 /-- A packet's address-load base (`%rd4` or `%rd5`) and the offset of half `h`. -/
-def lwBase (k : Nat) : Nat := if k = 2 ∨ k = 4 then 7293 else 7292
-def lwOff (h : Fin 2) : Int := if h.val = 0 then 0 else 8
+@[expose] def lwBase (k : Nat) : Nat := if k = 2 ∨ k = 4 then 7293 else 7292
+@[expose] def lwOff (h : Fin 2) : Int := if h.val = 0 then 0 else 8
 
 /-- The register a row's shuffle sends: the low (`hi = false`) or high word of the half's
 address. -/
-def xSrc (k : Nat) (i : Fin 16) (hi : Bool) : Nat :=
+@[expose] def xSrc (k : Nat) (i : Fin 16) (hi : Bool) : Nat :=
   (pkRegs k).ld.getD (2 * (i.val / 8) + if hi then 1 else 0) 0
 
 theorem cpOff_0 : cpOff 0 = 0 := rfl
@@ -127,7 +134,7 @@ theorem lwOff_1 : lwOff 1 = 8 := rfl
 /-! ### The table -/
 
 /-- **The event-shape table of the loader.** -/
-def Ev (p : Params) (L : Launch) (g w : Nat) (d : D) (e : Event) : Prop :=
+@[expose] def Ev (p : Params) (L : Launch) (g w : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .setmax => ∃ inc n inst, e.kind = .setMaxReg inc n inst
   | .word _ | .down _ | .up _ _ | .total _ | .vote _ | .pre _ | .tiles _ =>

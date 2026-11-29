@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Open
 import Kernels.TmlFa4Fwd.Proof.Softmax.Ref
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Shape
 
-@[expose] public section
+public section
 
 /-! # The successors of the softmax machine's states: definitions
 
@@ -30,22 +30,22 @@ set_option linter.unreachableTactic false
 set_option linter.unusedSimpArgs false
 
 /-- The parities and the round counters are unchanged. -/
-def frameP (v v' : V) : Prop :=
+@[expose] def frameP (v v' : V) : Prop :=
   v'.spar = v.spar ∧ v'.ppar = v.ppar ∧ v'.bpar = v.bpar ∧ v'.nb = v.nb ∧ v'.pl = v.pl
 
 /-- The scan and the used-K length (all the tile's words read) are unchanged. -/
-def frameT (v v' : V) : Prop := v'.sc = v.sc ∧ v'.ukw = v.ukw
+@[expose] def frameT (v v' : V) : Prop := v'.sc = v.sc ∧ v'.ukw = v.ukw
 
 /-- The sub-step a successor starts at: a plain load's implicit wait at 1, others at 0. -/
-def kIn : Site → Fin 4
+@[expose] def kIn : Site → Fin 4
   | .sldw _ => 1
   | _ => 0
 
-def Site.isPel : Site → Bool
+@[expose] def Site.isPel : Site → Bool
   | .pel _ => true
   | _ => false
 
-def Site.isSldw : Site → Bool
+@[expose] def Site.isSldw : Site → Bool
   | .sldw _ => true
   | _ => false
 
@@ -53,12 +53,12 @@ variable {p : Params} {L : Launch} {g : Nat}
 
 /-- An event that a staying step fires: a failed poll, a read (an element of a bias load), or
 the implicit wait of a delayed P store (sub-step 0). -/
-def NoCls (d : D) (e : Event) : Prop :=
+@[expose] def NoCls (d : D) (e : Event) : Prop :=
   (∃ m par a sc, e.kind = .wait m par false a sc) ∨ (∃ a bs, e.kind = .rd a bs) ∨
     (d.site.delayed = true ∧ d.k = 0)
 
 /-- The step facts of a move to a listed successor. -/
-def MoveFacts (L : Launch) (g : Nat) (d d' : D) (e : Event) : Prop :=
+@[expose] def MoveFacts (L : Launch) (g : Nat) (d d' : D) (e : Event) : Prop :=
   d'.site ∈ nexts (lz L g) d.site ∧ d'.k = kIn d'.site ∧
     (d.site.isPoll = true → ∀ m par a sc, e.kind ≠ .wait m par false a sc) ∧
     (d.site.delayed = true → d.k ≠ 0) ∧
@@ -78,7 +78,7 @@ abbrev StepConcl (L : Launch) (g : Nat) (d d' : D) (e : Event) : Prop :=
   (d'.site = d.site ∧ d'.v = d.v ∧ d.site.isSldw = false ∧ NoCls d e) ∨ MoveFacts L g d d' e
 
 /-- The steps from the states at site `s`. -/
-def SuccOk (p : Params) (L : Launch) (g : Nat) (s : Site) : Prop :=
+@[expose] def SuccOk (p : Params) (L : Launch) (g : Nat) (s : Site) : Prop :=
   ∀ (v : V) (k : Fin 4) (acc : List Value) (e : Event) (d' : D),
     succ p L g ⟨s, v, k, acc⟩ e = some (some d') → StepConcl L g ⟨s, v, k, acc⟩ d' e
 

@@ -2,27 +2,13 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Export.TmemAddr
-import Kernels.TmlFa4Fwd.Flow.Code.Part125
-import Kernels.TmlFa4Fwd.Flow.Code.Part126
-import Kernels.TmlFa4Fwd.Flow.Code.Part127
-import Kernels.TmlFa4Fwd.Flow.Code.Part128
-import Kernels.TmlFa4Fwd.Flow.Code.Part129
-import Kernels.TmlFa4Fwd.Flow.Code.Part130
-import Kernels.TmlFa4Fwd.Flow.Code.Part131
-import Kernels.TmlFa4Fwd.Flow.Code.Part132
-import Kernels.TmlFa4Fwd.Flow.Code.Part133
-import Kernels.TmlFa4Fwd.Flow.Code.Part134
-import Kernels.TmlFa4Fwd.Flow.Code.Part135
-import Kernels.TmlFa4Fwd.Flow.Code.Part136
-import Kernels.TmlFa4Fwd.Flow.Code.Part137
-import Kernels.TmlFa4Fwd.Flow.Code.Part138
-import Kernels.TmlFa4Fwd.Flow.Code.Part139
-import Kernels.TmlFa4Fwd.Flow.Code.Part140
-import Kernels.TmlFa4Fwd.Flow.Code.Part141
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code16
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Control.Shape
 
-@[expose] public section
+public section
 
 /-! # The addresses of the correction warps' Tensor Memory accesses -/
 
@@ -35,7 +21,7 @@ set_option linter.unusedSimpArgs false
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The address `n` columns after stage `st`'s first accumulator column. -/
-noncomputable def accAddr (L : Launch) (g : Nat) (st : Fin 2) (n : Nat) : Nat :=
+@[expose] noncomputable def accAddr (L : Launch) (g : Nat) (st : Fin 2) (n : Nat) : Nat :=
   if n = 0 then (if st = 0 then (tm0 L g).toNat else (tm1 L g).toNat)
   else (addi (tm0 L g) (128 * st.val + n : Nat)).toNat
 

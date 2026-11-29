@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Warp
 import Kernels.TmlFa4Fwd.Proof.Protocol.KV.Lag
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The collectives of two lanes of the MMA warp -/
 
@@ -122,11 +122,11 @@ private theorem mma_choice (hp : Pre p L m) (hX : Consistent L kernel Assumption
   · right; show d.site.epi = _; rw [h]; rfl
 
 /-- The lanes of the MMA warp of CTA `c`. -/
-def MmaLane (L : Launch) (c x : Nat) : Prop :=
+@[expose] def MmaLane (L : Launch) (c x : Nat) : Prop :=
   x < L.threads ∧ Prologue.warpIndex L x = 12 ∧ x / L.block = c
 
 /-- **The classification of the MMA warp's states** by their collectives. -/
-def mmaCls (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
+@[expose] def mmaCls (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hub : ¬ HasUb X) (c : Nat) :
     CollCls p L X (MmaLane L c) (mmaShape p L) CollTag where
   tag := tagOf p L

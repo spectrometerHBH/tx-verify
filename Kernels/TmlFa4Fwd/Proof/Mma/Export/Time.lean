@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Mma.Places
 public import Kernels.TmlFa4Fwd.Proof.Mma.Sim
 public import Kernels.TmlFa4Fwd.Proof.Mma.Shape
 
-@[expose] public section
+public section
 
 /-! # The times of the MMA warp's states -/
 
@@ -21,7 +21,7 @@ namespace Mm
 
 /-- The MMA warp's sites whose event is a warp collective outside the pipeline: the broadcast
 before the scan and the scan's shuffles and ballot. -/
-def coll (s : Mma.Site) : Bool :=
+@[expose] def coll (s : Mma.Site) : Bool :=
   match s with
   | .bcast => true
   | s => s.scan && (Out.coll s.toE)
@@ -29,16 +29,16 @@ def coll (s : Mma.Site) : Bool :=
 /-- The round of a pipeline state at place `q`: its broadcasts so far are three before the loop,
 six per round done, and in the current round or the tail the ones before `q` (all six of the
 round from place 38 on, `Mma.shAt`). -/
-def round (q : Nat) (v : Mma.V) : Nat :=
+@[expose] def round (q : Nat) (v : Mma.V) : Nat :=
   if 38 ≤ q ∧ q < 60 then (v.ps - 9) / 6 else (v.ps - 3) / 6
 
 /-- Pipeline place `q` with `r` rounds done: slot 0 for the first K/V block, slot `r + 1` for
 round `r` of the loop and for the tail after `r` rounds; offset `2 q`, so that the odd offsets are
 free for the other roles. -/
-def pipeT (p : Params) (q r : Nat) : Nat := clk p (if q < 20 then 0 else r + 1) (2 * q)
+@[expose] def pipeT (p : Params) (q r : Nat) : Nat := clk p (if q < 20 then 0 else r + 1) (2 * q)
 
 /-- The end: the permit's hand-back, barrier 2, the deallocation, the return. -/
-def endOff : Mma.Site → Option (Bool × Nat)
+@[expose] def endOff : Mma.Site → Option (Bool × Nat)
   | .relinq l => some (l, 0)
   | .bar2 l => some (l, 4)
   | .dealloc l => some (l, 6)
@@ -47,17 +47,17 @@ def endOff : Mma.Site → Option (Bool × Nat)
 
 /-- The scheduler's collectives before a state: the shuffles that are no broadcast of the
 pipeline, and the pass's ballot. -/
-def scans (d : Mma.D) (n : Cls → Nat) : Nat := n .shfl - d.v.ps + Out.ballots d.site.toE
+@[expose] def scans (d : Mma.D) (n : Cls → Nat) : Nat := n .shfl - d.v.ps + Out.ballots d.site.toE
 
 /-- The time of a state of the allocation prefix. -/
-def startT : Mma.Start → Nat
+@[expose] def startT : Mma.Start → Nat
   | .set => scanBase
   | .alloc => scanBase + 1
   | _ => scanBase + 2
 
 /-- **The time of an MMA-warp state** with ghost counts `n`: the pipeline by place and round,
 the scheduler's passes by the collectives so far, the end after them. -/
-def time (p : Params) (d : Mma.D) (n : Cls → Nat) : Nat :=
+@[expose] def time (p : Params) (d : Mma.D) (n : Cls → Nat) : Nat :=
   if d.site.pipe then pipeT p d.site.ord (round d.site.ord d.v)
   else match endOff d.site with
     | some (l, o) => endT p l o

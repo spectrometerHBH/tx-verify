@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Lib.LdKvWait
 import Kernels.TmlFa4Fwd.Proof.Lib.RoundsBound
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader warps' places in a tile, by their collectives
 
@@ -34,11 +34,11 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {g h : Nat}
 
 /-- The collectives of the first pass, before the blocks. -/
-def chN (R : Nat) (bal : BitVec 64) : Nat := 4 + 7 * (R + 1) + selN bal
+@[expose] def chN (R : Nat) (bal : BitVec 64) : Nat := 4 + 7 * (R + 1) + selN bal
 
 /-- **What the picked tile fixes**: the first pass's collectives, the warm rounds, the last Bias
 group, the packets. -/
-def Tile (p : Params) (L : Launch) (g ch W : Nat) (l : Bool) (P : Nat) : Prop :=
+@[expose] def Tile (p : Params) (L : Launch) (g ch W : Nat) (l : Bool) (P : Nat) : Prop :=
   ∃ R bal, Picked p L g R bal ∧ ch = chN R bal ∧ W = w0 (r28Ref p L g R bal) ∧
     l = decide (10 < sv (r28Ref p L g R bal) ∧ sv (r29Ref p L g R bal) < 0) ∧
     P = pkts (r28Ref p L g R bal)
@@ -88,7 +88,7 @@ theorem Tile.warm_le {ch W P : Nat} {l : Bool} (hT : Tile p L g ch W l P) : 2 + 
 
 /-- A block's slot (one past it; `0` is the first block's), with `W` warm rounds, the last Bias
 group `l` and `P` packets. -/
-def Plc (W : Nat) (l : Bool) (P x : Nat) : Blk → Prop
+@[expose] def Plc (W : Nat) (l : Bool) (P x : Nat) : Blk → Prop
   | .prime => x = 0
   | .warm => 1 ≤ x ∧ x ≤ W
   | .tma6 => x = W + 1 ∧ l = true
@@ -99,12 +99,12 @@ theorem Plc.le {o : Blk} {W P x B : Nat} {l : Bool} (hx : Plc W l P x o) (hW : 2
   cases o <;> simp only [Plc] at hx <;> omega
 
 /-- The collectives of the blocks before a slot. -/
-def collBase (b : Bool) (W : Nat) (l : Bool) (x : Nat) : Nat :=
+@[expose] def collBase (b : Bool) (W : Nat) (l : Bool) (x : Nat) : Nat :=
   if x = 0 then 0 else if x ≤ W + 1 then (if b then 64 + 64 * (x - 1) else 76 + 70 * (x - 1))
   else if b then 64 + 64 * (x - 1) else 76 + 70 * W + 64 * (x - 1 - W) + if l then 3 else 0
 
 /-- The collectives of the blocks before a place. -/
-def plcN (b : Bool) (W : Nat) (l : Bool) (x : Nat) (s : Site) : Nat :=
+@[expose] def plcN (b : Bool) (W : Nat) (l : Bool) (x : Nat) (s : Site) : Nat :=
   collBase b W l x + loc b s +
     if b = false ∧ l = true ∧ x = W + 1 ∧ bc s = some .steady then 3 else 0
 
@@ -133,11 +133,11 @@ theorem plcN_steady {b : Bool} {W y : Nat} {l : Bool} {s : Site} (h : bc s = som
     cases b <;> cases l <;> simp [this]
 
 /-- The collectives of the blocks. -/
-def blkTot (b : Bool) (W : Nat) (l : Bool) (P : Nat) : Nat :=
+@[expose] def blkTot (b : Bool) (W : Nat) (l : Bool) (P : Nat) : Nat :=
   32 * P + if b then 0 else 12 + 6 * W + if l then 3 else 0
 
 /-- The time of a place. -/
-def blkT (p : Params) (x : Nat) (s : Site) : Nat :=
+@[expose] def blkT (p : Params) (x : Nat) (s : Site) : Nat :=
   if x = 0 then primeBase p + off s else clk p (x - 1) (bandL + off s)
 
 theorem blkT_ge (p : Params) {o : Blk} {W P x : Nat} {l : Bool} {s : Site} (hb : bc s = some o)

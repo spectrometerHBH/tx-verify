@@ -9,7 +9,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Shape
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' scheduler reference values
 
@@ -36,24 +36,24 @@ set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 
 /-- The region from the used-K read to the final stores, by site. -/
-def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Site.rgn : Site → Bool
+@[expose] def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Site.rgn : Site → Bool
   | .wq | .ws _ | .sld _ _ | .sldw _ | .wb _ | .bld _ _ | .fence _ | .bsync _ | .barr _ | .stat _
   | .narr _ | .pst _ _ | .pwst _ _ | .parr _ | .pws _ | .pel _ | .parr2 _ | .pwend _
   | .fin _ => true
   | _ => false
 
 /-- From the used-K read to the final named-barrier arrival. -/
-def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Site.hasUk (s : Site) : Bool :=
+@[expose] def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Site.hasUk (s : Site) : Bool :=
   s.rgn || s == .finarr
 
 /-- **The reference values at a state of a softmax lane**, with the thread's shuffles `ns` and
 full-mask ballots `nv` before it. -/
-def SFits (p : Params) (L : Launch) (g : Nat) (d : D) (ns nv : Nat) : Prop :=
+@[expose] def SFits (p : Params) (L : Launch) (g : Nat) (d : D) (ns nv : Nat) : Prop :=
   Epilogue.Fits p L g (toE d) ns nv ∧ (d.site.hasUk = true → d.v.ukw = ukv p (chosen d.v.sc))
 
 /-- What the reference says a scheduler event returns: the output warp's reference at a
 scheduler site, the launch's used-K length at its read. -/
-def SExpect (p : Params) (L : Launch) (g : Nat) (d : D) (ns : Nat) (e : Event) : Prop :=
+@[expose] def SExpect (p : Params) (L : Launch) (g : Nat) (d : D) (ns : Nat) (e : Event) : Prop :=
   match d.site, e.kind with
   | .uk, .rd _ bs => rebuild 3 bs = .ok (.bits 32 (ukv p (chosen d.v.sc)))
   | s, _ => s.sched = true → Epilogue.Expect p L g (toE d) ns e
@@ -155,6 +155,7 @@ theorem sfits_keep {d d' : D} (hsc : d'.v.sc = d.v.sc) (hu : d'.v.ukw = d.v.ukw)
   exact ⟨hE ▸ hFE, fun h => by rw [hu, hsc]; exact hU (huk h)⟩
 
 /-- What a step inside the region from the used-K read to the final stores keeps. -/
+@[expose]
 def KeepS (d d' : D) : Prop := d'.v.sc = d.v.sc ∧ d'.v.ukw = d.v.ukw ∧ d'.site.hasUk = true
 
 theorem keepS_ite {c : Bool} {d a b : D} (ha : KeepS d a) (hb : KeepS d b) :

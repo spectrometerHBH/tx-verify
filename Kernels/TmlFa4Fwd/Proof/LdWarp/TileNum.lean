@@ -10,7 +10,7 @@ import Lemmas.Flow.Arith32WordW
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The tile words of a loader lane in numbers
 
@@ -29,7 +29,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The K/V blocks of tile `t` of request `b`. -/
-def tileBlocks (p : Params) (b t : Nat) : Nat :=
+@[expose] def tileBlocks (p : Params) (b t : Nat) : Nat :=
   min ((p.kLength b + 127) / 128) ((256 * t + p.kLength b - p.qLength b + 256 + 127) / 128)
 
 /-- **The tile words in numbers.** -/

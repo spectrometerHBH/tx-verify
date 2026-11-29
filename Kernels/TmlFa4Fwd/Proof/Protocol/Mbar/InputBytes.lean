@@ -7,7 +7,7 @@ import Lemmas.Tensor.TensorCompleteConsistentRead
 import Lemmas.Tensor.TensorReadSources
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The bytes a Q or Bias copy writes
 
@@ -26,7 +26,7 @@ set_option maxRecDepth 20000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- No write covers a byte of an input array. -/
-def InputsUnwritten (p : Params) (X : Execution) : Prop :=
+@[expose] def InputsUnwritten (p : Params) (X : Execution) : Prop :=
   ∀ r ∈ p.inputRegions, ∀ l, r.Contains l → ∀ w a bs, X.MemWrites w a bs → ¬ a.Covers l
 
 /-- The input arrays are not written when the input assumption's undefined behaviour is excluded. -/
@@ -35,11 +35,11 @@ theorem inputsUnwritten (hp : Pre p L m) (h : ¬ Assumptions.inputReadOnly.ub L 
   fun r hr l hl w a _ hw hc => h ⟨w, a, l, hw.intent, hc, p, hp, r, hr, hl⟩
 
 /-- A packed rank-three array: column, row, head. -/
-def packed (base cols rows heads : Nat) : TensorAddress.Geometry 3 :=
+@[expose] def packed (base cols rows heads : Nat) : TensorAddress.Geometry 3 :=
   ⟨base, 2, ![cols, rows, heads], ![2, 2 * cols * heads, 2 * cols]⟩
 
 /-- A coordinate inside a packed array. -/
-def Inside (cols rows heads : Nat) (c : Fin 3 → Int) : Prop :=
+@[expose] def Inside (cols rows heads : Nat) (c : Fin 3 → Int) : Prop :=
   (0 ≤ c 0 ∧ c 0 < cols) ∧ (0 ≤ c 1 ∧ c 1 < rows) ∧ 0 ≤ c 2 ∧ c 2 < heads
 
 open Classical in
@@ -73,7 +73,7 @@ theorem packed_lookup (base cols rows heads : Nat) (c : Fin 3 → Int) {k : Nat}
 
 open Classical in
 /-- **The value of an input element** at a tensor coordinate. -/
-def inputVal (p : Params) (bias : Bool) (c : Fin 3 → Int) : Option ℝ :=
+@[expose] def inputVal (p : Params) (bias : Bool) (c : Fin 3 → Int) : Option ℝ :=
   if bias then
     if Inside 1280 (p.totalQ + 128) p.heads c then p.bias (c 1).toNat (c 2).toNat (c 0).toNat
     else some 0
@@ -81,6 +81,7 @@ def inputVal (p : Params) (bias : Bool) (c : Fin 3 → Int) : Option ℝ :=
   else some 0
 
 /-- The tensor coordinate of element `(x, y)` of a box at `org`. -/
+@[expose]
 def boxCoord (org : Fin 3 → Int) (x y : Nat) : Fin 3 → Int := ![org 0 + x, org 1 + y, org 2]
 
 private theorem coord_box {b : TensorTile.Box 3} (hbox : b = ⟨![64, 128, 1], ![1, 1, 1]⟩)

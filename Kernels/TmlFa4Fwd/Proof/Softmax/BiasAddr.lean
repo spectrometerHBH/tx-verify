@@ -3,12 +3,22 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
 public import Lemmas.Flow.UbFree
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Softmax.Align
 import Kernels.TmlFa4Fwd.Proof.Softmax.Safe
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Where the softmax warps read the bias
 
@@ -106,14 +116,14 @@ theorem bAddr0_row (hp : Pre p L m) (hw : g % L.block / 32 < 8) :
   omega
 
 /-- The address register and offset of a bias load, and the word the register holds. -/
-def bldBase (b : Bool) (c : Fin 16) : Nat :=
+@[expose] def bldBase (b : Bool) (c : Fin 16) : Nat :=
   (if b then
     [4170, 4034, 4030, 4026, 4022, 4018, 4014, 4010, 4170, 4006, 4002, 3998, 3994, 3990, 3986, 3982]
   else
     [2784, 2846, 2842, 2838, 2834, 2830, 2826, 2822, 2784, 2818, 2814, 2810, 2806, 2802, 2798,
       2794]).getD c.val 0
-def bldOff (c : Fin 16) : Int := if c.val = 8 then 16384 else 0
-def bldX (L : Launch) (g : Nat) (c : Fin 16) : BitVec 64 :=
+@[expose] def bldOff (c : Fin 16) : Int := if c.val = 8 then 16384 else 0
+@[expose] def bldX (L : Launch) (g : Nat) (c : Fin 16) : BitVec 64 :=
   if c.val = 0 ∨ c.val = 8 then bAddr0 L g
   else bAddr L g (bOffs.getD (if c.val < 8 then 14 - c.val else 15 - c.val) 0)
 
@@ -121,49 +131,132 @@ theorem bld_tmpl (b : Bool) (c : Fin 16) : ∃ ins ds, kernel.code[(Site.bld b c
     ds.length = 4 ∧ ∀ L g t, eventTmpl Assumptions.all L g t ins.op =
       loadTmpl Assumptions.all L g t .shared false 32 ds (bldBase b c) (bldOff c) := by
   cases b <;> fin_cases c <;> exact ⟨_, _, by code_lookup, rfl, fun _ _ _ => rfl⟩
-
-set_option maxHeartbeats 4000000 in
-/-- The address register of a bias load. -/
-theorem bld_reg (b : Bool) (c : Fin 16) (k : Fin 4) (v : V) (acc : List Value) {t : TState}
-    (hat : (code p L g).AtD ⟨.bld b c, v, k, acc⟩ t) :
-    t.regs (bldBase b c) = some (.bits 32 (bldX L g c)) := by
+private theorem bld_reg_f0 (c : Fin 4) (k : Fin 4) (v : V) (acc : List Value) {t : TState}
+    (hat : (code p L g).AtD ⟨.bld false ⟨c.val, by omega⟩, v, k, acc⟩ t) :
+    t.regs (bldBase false ⟨c.val, by omega⟩) = some (.bits 32 (bldX L g ⟨c.val, by omega⟩)) := by
   have hF := hat.2.2.2.2
-  cases b <;> fin_cases c
+  fin_cases c
   · exact (PTX.Flow.regs_of_factsFrom (r := 2784) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 2846) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 2842) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 2838) hF (by lit_mem)).trans (by soft_val')
+
+private theorem bld_reg_f1 (c : Fin 4) (k : Fin 4) (v : V) (acc : List Value) {t : TState}
+    (hat : (code p L g).AtD ⟨.bld false ⟨4 + c.val, by omega⟩, v, k, acc⟩ t) :
+    t.regs (bldBase false ⟨4 + c.val, by omega⟩) =
+      some (.bits 32 (bldX L g ⟨4 + c.val, by omega⟩)) := by
+  have hF := hat.2.2.2.2
+  fin_cases c
   · exact (PTX.Flow.regs_of_factsFrom (r := 2834) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 2830) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 2826) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 2822) hF (by lit_mem)).trans (by soft_val')
+
+private theorem bld_reg_f2 (c : Fin 4) (k : Fin 4) (v : V) (acc : List Value) {t : TState}
+    (hat : (code p L g).AtD ⟨.bld false ⟨8 + c.val, by omega⟩, v, k, acc⟩ t) :
+    t.regs (bldBase false ⟨8 + c.val, by omega⟩) =
+      some (.bits 32 (bldX L g ⟨8 + c.val, by omega⟩)) := by
+  have hF := hat.2.2.2.2
+  fin_cases c
   · exact (PTX.Flow.regs_of_factsFrom (r := 2784) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 2818) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 2814) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 2810) hF (by lit_mem)).trans (by soft_val')
+
+private theorem bld_reg_f3 (c : Fin 4) (k : Fin 4) (v : V) (acc : List Value) {t : TState}
+    (hat : (code p L g).AtD ⟨.bld false ⟨12 + c.val, by omega⟩, v, k, acc⟩ t) :
+    t.regs (bldBase false ⟨12 + c.val, by omega⟩) =
+      some (.bits 32 (bldX L g ⟨12 + c.val, by omega⟩)) := by
+  have hF := hat.2.2.2.2
+  fin_cases c
   · exact (PTX.Flow.regs_of_factsFrom (r := 2806) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 2802) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 2798) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 2794) hF (by lit_mem)).trans (by soft_val')
+
+private theorem bld_reg_t0 (c : Fin 4) (k : Fin 4) (v : V) (acc : List Value) {t : TState}
+    (hat : (code p L g).AtD ⟨.bld true ⟨c.val, by omega⟩, v, k, acc⟩ t) :
+    t.regs (bldBase true ⟨c.val, by omega⟩) = some (.bits 32 (bldX L g ⟨c.val, by omega⟩)) := by
+  have hF := hat.2.2.2.2
+  fin_cases c
   · exact (PTX.Flow.regs_of_factsFrom (r := 4170) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 4034) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 4030) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 4026) hF (by lit_mem)).trans (by soft_val')
+
+private theorem bld_reg_t1 (c : Fin 4) (k : Fin 4) (v : V) (acc : List Value) {t : TState}
+    (hat : (code p L g).AtD ⟨.bld true ⟨4 + c.val, by omega⟩, v, k, acc⟩ t) :
+    t.regs (bldBase true ⟨4 + c.val, by omega⟩) =
+      some (.bits 32 (bldX L g ⟨4 + c.val, by omega⟩)) := by
+  have hF := hat.2.2.2.2
+  fin_cases c
   · exact (PTX.Flow.regs_of_factsFrom (r := 4022) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 4018) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 4014) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 4010) hF (by lit_mem)).trans (by soft_val')
+
+private theorem bld_reg_t2 (c : Fin 4) (k : Fin 4) (v : V) (acc : List Value) {t : TState}
+    (hat : (code p L g).AtD ⟨.bld true ⟨8 + c.val, by omega⟩, v, k, acc⟩ t) :
+    t.regs (bldBase true ⟨8 + c.val, by omega⟩) =
+      some (.bits 32 (bldX L g ⟨8 + c.val, by omega⟩)) := by
+  have hF := hat.2.2.2.2
+  fin_cases c
   · exact (PTX.Flow.regs_of_factsFrom (r := 4170) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 4006) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 4002) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 3998) hF (by lit_mem)).trans (by soft_val')
+
+private theorem bld_reg_t3 (c : Fin 4) (k : Fin 4) (v : V) (acc : List Value) {t : TState}
+    (hat : (code p L g).AtD ⟨.bld true ⟨12 + c.val, by omega⟩, v, k, acc⟩ t) :
+    t.regs (bldBase true ⟨12 + c.val, by omega⟩) =
+      some (.bits 32 (bldX L g ⟨12 + c.val, by omega⟩)) := by
+  have hF := hat.2.2.2.2
+  fin_cases c
   · exact (PTX.Flow.regs_of_factsFrom (r := 3994) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 3990) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 3986) hF (by lit_mem)).trans (by soft_val')
   · exact (PTX.Flow.regs_of_factsFrom (r := 3982) hF (by lit_mem)).trans (by soft_val')
 
+/-- The address register of a bias load. -/
+theorem bld_reg (b : Bool) (c : Fin 16) (k : Fin 4) (v : V) (acc : List Value) {t : TState}
+    (hat : (code p L g).AtD ⟨.bld b c, v, k, acc⟩ t) :
+    t.regs (bldBase b c) = some (.bits 32 (bldX L g c)) := by
+  cases b <;> fin_cases c
+  · exact bld_reg_f0 0 k v acc hat
+  · exact bld_reg_f0 1 k v acc hat
+  · exact bld_reg_f0 2 k v acc hat
+  · exact bld_reg_f0 3 k v acc hat
+  · exact bld_reg_f1 0 k v acc hat
+  · exact bld_reg_f1 1 k v acc hat
+  · exact bld_reg_f1 2 k v acc hat
+  · exact bld_reg_f1 3 k v acc hat
+  · exact bld_reg_f2 0 k v acc hat
+  · exact bld_reg_f2 1 k v acc hat
+  · exact bld_reg_f2 2 k v acc hat
+  · exact bld_reg_f2 3 k v acc hat
+  · exact bld_reg_f3 0 k v acc hat
+  · exact bld_reg_f3 1 k v acc hat
+  · exact bld_reg_f3 2 k v acc hat
+  · exact bld_reg_f3 3 k v acc hat
+  · exact bld_reg_t0 0 k v acc hat
+  · exact bld_reg_t0 1 k v acc hat
+  · exact bld_reg_t0 2 k v acc hat
+  · exact bld_reg_t0 3 k v acc hat
+  · exact bld_reg_t1 0 k v acc hat
+  · exact bld_reg_t1 1 k v acc hat
+  · exact bld_reg_t1 2 k v acc hat
+  · exact bld_reg_t1 3 k v acc hat
+  · exact bld_reg_t2 0 k v acc hat
+  · exact bld_reg_t2 1 k v acc hat
+  · exact bld_reg_t2 2 k v acc hat
+  · exact bld_reg_t2 3 k v acc hat
+  · exact bld_reg_t3 0 k v acc hat
+  · exact bld_reg_t3 1 k v acc hat
+  · exact bld_reg_t3 2 k v acc hat
+  · exact bld_reg_t3 3 k v acc hat
+
 /-- The address word and offset of a bias load. -/
-def BldAddr (L : Launch) (g : Nat) (x : BitVec 64) (off : Int) : Prop :=
+@[expose] def BldAddr (L : Launch) (g : Nat) (x : BitVec 64) (off : Int) : Prop :=
   (x = bAddr0 L g ∧ (off = 0 ∨ off = 16384)) ∨ ∃ n : Nat, (n : Int) ∈ bOffs ∧
     x = bAddr L g n ∧ off = 0
 

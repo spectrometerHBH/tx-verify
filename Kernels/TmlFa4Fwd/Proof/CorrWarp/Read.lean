@@ -4,14 +4,12 @@ module
 public import Kernels.TmlFa4Fwd.Proof.CorrWarp.EvR
 public import Kernels.TmlFa4Fwd.Proof.CorrWarp.Sim
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Shape
-import Kernels.TmlFa4Fwd.Flow.Code.Part121
-import Kernels.TmlFa4Fwd.Flow.Code.Part122
-import Kernels.TmlFa4Fwd.Flow.Code.Part124
-import Kernels.TmlFa4Fwd.Flow.Code.Part142
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Correction.Shape
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The addresses of the correction warps' launch-word reads
 

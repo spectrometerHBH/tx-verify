@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.RefStepTma
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's sites that name an mbarrier -/
 
@@ -30,7 +30,7 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The parity word of a loader poll. -/
-def ldPar (p : Params) (L : Launch) (g w : Nat) (d : Loader.D) : Nat :=
+@[expose] def ldPar (p : Params) (L : Launch) (g w : Nat) (d : Loader.D) : Nat :=
   (truncBits 32 (Loader.rv p L g w d (Loader.waitRegs d.site).2)).toNat % 2
 
 /-- **The loader's uses of an object**, site by site (`k`, `A`: the loop positions). -/

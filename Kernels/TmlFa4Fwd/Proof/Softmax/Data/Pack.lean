@@ -4,13 +4,13 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.Exponent
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Def
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Flow PTX.Assumption
 noncomputable section
 
-def pack (lo hi : Value) := okVal (.bits 32 0) (Gen.packE [hi, lo])
-def packed (x y : ℝ) := Value.pair (.float .bf16 x) (.float .bf16 y)
+@[expose] def pack (lo hi : Value) := okVal (.bits 32 0) (Gen.packE [hi, lo])
+@[expose] def packed (x y : ℝ) := Value.pair (.float .bf16 x) (.float .bf16 y)
 
 theorem pack_float (x y : ℝ) :
     pack (.float .f32 x) (.float .f32 y) = packed x y := by
@@ -25,7 +25,7 @@ theorem packed_bytes (x y : ℝ) : Values.Bf16Pair (packed x y) x y := by
     show (Value.float .bf16 x).bytes = 2 from rfl, Nat.add_sub_cancel_left, and_self]
 
 /-- Each group of four probabilities passes through two conversions, a join and a split. -/
-def packFour (W : Nat → Value) (j : Nat) : Value × Value :=
+@[expose] def packFour (W : Nat → Value) (j : Nat) : Value × Value :=
   splitValue 64 (joinValue (pack (W (4*j)) (W (4*j+1)))
     (pack (W (4*j+2)) (W (4*j+3))))
 

@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Export.CollPos
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Position
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader warps' collectives, by their number
 
@@ -30,13 +30,13 @@ inductive CollTag
   | site (s : Site)
 
 /-- The collective a site is at. -/
-def tagS (s : Site) : Option CollTag := if s.wcoll then some (.site s) else none
+@[expose] def tagS (s : Site) : Option CollTag := if s.wcoll then some (.site s) else none
 
 /-- The elections of the drain before a site, on warp 14 (`b = false`) or 15. -/
-def drN (b : Bool) (s : Site) : Nat := if b then 0 else drainEl s
+@[expose] def drN (b : Bool) (s : Site) : Nat := if b then 0 else drainEl s
 
 /-- The time of a drain's site. -/
-def drT : Site → Nat
+@[expose] def drT : Site → Nat
   | .dw j => 2 * j.val
   | .dq => 6
   | .de => 8
@@ -319,7 +319,7 @@ theorem LCls.order {N N' t t' : Nat} {b : Bool} {x : CollTag} {o : Option CollTa
       · exact .inr ⟨by omega, ho.symm, rfl⟩
 
 /-- Where a lane of a loader warp that returns stands. -/
-def ExitN (p : Params) (L : Launch) (g : Nat) (b : Bool) (N : Nat) : Prop :=
+@[expose] def ExitN (p : Params) (L : Launch) (g : Nat) (b : Bool) (N : Nat) : Prop :=
   (∃ ns nv, Epilogue.Fits.ExitAt p L g false ns nv ∧ N = ns + nv + drN b .exit) ∨
     ∃ ch W l P ns nv, Tile p L g ch W l P ∧ Epilogue.Fits.ExitAt p L g true ns nv ∧
       N = blkTot b W l P + (ns + nv) + drN b .exit

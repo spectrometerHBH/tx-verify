@@ -3,13 +3,11 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Shape
 public import Kernels.TmlFa4Fwd.Proof.SmWarp.Sim
-import Kernels.TmlFa4Fwd.Flow.Code.Part048
-import Kernels.TmlFa4Fwd.Flow.Code.Part049
-import Kernels.TmlFa4Fwd.Flow.Code.Part052
-import Kernels.TmlFa4Fwd.Flow.Code.Part119
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
 import Kernels.TmlFa4Fwd.Proof.Softmax.Shape
 
-@[expose] public section
+public section
 
 /-! # The addresses of the softmax warps' launch-word reads
 
@@ -27,11 +25,11 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Epilogue (chosen)
 noncomputable section
 set_option maxRecDepth 100000
 /-- The used-K read's address: the chosen request's word of the used-K array. -/
-def ukAddr (p : Params) (d : D) : BitVec 64 :=
+@[expose] def ukAddr (p : Params) (d : D) : BitVec 64 :=
   truncBits 64 (Epilogue.vbits (Epilogue.addrS p.usedKBase (chosen d.v.sc))) + BitVec.ofInt 64 0
 
 /-- The reads' shapes with their addresses. -/
-def EvR (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
+@[expose] def EvR (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .word _ | .q0 | .q1 => Epilogue.Ev p L g (toE d) e
   | .uk => (∃ bs, e.kind = .rd (Epilogue.wordAcc (ukAddr p d).toNat) bs) ∨ ∃ f, e.kind = .ub f

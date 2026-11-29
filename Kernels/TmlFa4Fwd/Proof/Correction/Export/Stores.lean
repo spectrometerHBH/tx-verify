@@ -9,7 +9,7 @@ public import Kernels.TmlFa4Fwd.Proof.CorrWarp.NoUb
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.Tmem
 import Kernels.TmlFa4Fwd.Proof.Correction.StoreValsR
 
-@[expose] public section
+public section
 
 /-! # A correction lane's data machine from the reads before a position
 
@@ -26,18 +26,18 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The sites of the statistics reads. -/
-def Site.stat : Site → Bool
+@[expose] def Site.stat : Site → Bool
   | .rscale _ | .fsum _ | .fmax _ => true
   | _ => false
 
 /-- **The statistics reads of a lane before a position** returned the payloads the data machine
 follows. -/
-def StatTo (X : Execution) (g K : Nat) : Prop :=
+@[expose] def StatTo (X : Execution) (g K : Nat) : Prop :=
   ∀ i < K, ∀ (s : Site) e, X.get (g, i) = some e → e.pc = s.pc → s.stat = true →
     CorrWarp.ReadPayload s e.kind
 
 /-- **The Tensor Memory loads of a lane before a position** returned numbers. -/
-def LoadTo (X : Execution) (g K : Nat) : Prop :=
+@[expose] def LoadTo (X : Execution) (g K : Nat) : Prop :=
   ∀ i < K, ∀ a vals, X.TLd (g, i) a vals .s32x32b → ∀ v ∈ vals, ∃ x : ℝ, v = .float .f32 x
 
 theorem flN_some {n : Nat} {vals : List Value} (hl : vals.length = n)

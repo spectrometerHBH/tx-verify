@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Bytes
 import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Operands
 import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Results
 
-@[expose] public section
+public section
 
 /-! # The facts of the operand values, and the data reads
 

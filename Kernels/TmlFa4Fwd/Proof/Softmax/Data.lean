@@ -11,7 +11,7 @@ import Std.Tactic.BVDecide.Normalize.Bool
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The softmax machine with its data plane
 
@@ -49,7 +49,7 @@ maximum before the round, so that the segment tactics see one form): the maximum
 its exponents subtract, the rescaling factor, the row sum, and the fold and the maximum before
 the round (no longer live at the round's states; listed so that the walk cut after the fold
 states them from this table). -/
-def valuesPlainP (p : Params) (v : V) : List (Nat × Value) :=
+@[expose] def valuesPlainP (p : Params) (v : V) : List (Nat × Value) :=
   match v.mf with
   | true =>
     [(7256, if keepP p v = true then .float .f32 v.mr else .float .f32 (foldPT v.mr v.score)),
@@ -74,7 +74,7 @@ low half of word `i / 2` when `i` is even) is register `base + 8 c + 7 - i` (`ba
 as the code's unpacks write them, with the value `hv16` written out and literal registers and
 indices (the segment tactics split on a conditional they see, and a case split rewrites the facts
 with `simp`, which would reduce arithmetic in them). -/
-def halvesList (b : Bool) (v : V) : List (Nat × Value) :=
+@[expose] def halvesList (b : Bool) (v : V) : List (Nat × Value) :=
   match b with
   | false =>
     [(793, if v.bk 0 0 = true then .float .bf16 (v.br 0 0)
@@ -592,13 +592,13 @@ def halvesList (b : Bool) (v : V) : List (Nat × Value) :=
       else .bits 16 (BitVec.ofNat 64 0xFF80))]
 
 /-- The halves of the round's first `n` bias loads. -/
-def valuesHalves (b : Bool) (v : V) (n : Nat) : List (Nat × Value) :=
+@[expose] def valuesHalves (b : Bool) (v : V) (n : Nat) : List (Nat × Value) :=
   (halvesList b v).take (8 * n)
 
 /-- A plain round's 128 weights at its P part's states, in the order of the code's row sum
 (column `i` is the `i`-th of these registers; the software `exp2` results are registers
 5128 + 3 k). -/
-def valuesProbP (p : Params) (v : V) : List (Nat × Value) :=
+@[expose] def valuesProbP (p : Params) (v : V) : List (Nat × Value) :=
   [(1493, .float .f32 (probR p v 0)),
    (1494, .float .f32 (probR p v 1)),
    (1495, .float .f32 (probR p v 2)),
@@ -732,7 +732,7 @@ def valuesProbP (p : Params) (v : V) : List (Nat × Value) :=
 
 /-- The data table outside the P parts whose values are the generated runs' terms (matched on the
 state, so that a table entry names the state's values, not a projection of it). -/
-def valuesData0 (p : Params) (L : Launch) (g : Nat) : D → List (Nat × Value)
+@[expose] def valuesData0 (p : Params) (L : Launch) (g : Nat) : D → List (Nat × Value)
   | ⟨s, v, _, _⟩ =>
   match s with
   | .narr .first => valuesNarr1 p L g v
@@ -754,12 +754,12 @@ def valuesData0 (p : Params) (L : Launch) (g : Nat) : D → List (Nat × Value)
 
 
 /-- The value of register `r` at state `d` outside the generated P parts. -/
-def valueOfD0 (p : Params) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
+@[expose] def valueOfD0 (p : Params) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
   ((valuesData0 p L g d).lookup r).getD (valueOf p L g d r)
 
 /-- The unpacks before the second to fourth P stores of the first round (pcs 4827 to 4834, 4836
 to 4843, 4848 to 4855): low half, high half, the packed word. -/
-def unpackSpec1 : List (Nat × Nat × Nat) :=
+@[expose] def unpackSpec1 : List (Nat × Nat × Nat) :=
   [(3895, 3896, 8169), (3897, 3898, 8168), (3899, 3900, 8167), (3901, 3902, 8166),
    (3903, 3904, 8165), (3905, 3906, 8164), (3907, 3908, 8163), (3909, 3910, 8162),
    (3911, 3912, 8177), (3913, 3914, 8176), (3915, 3916, 8175), (3917, 3918, 8174),
@@ -768,16 +768,16 @@ def unpackSpec1 : List (Nat × Nat × Nat) :=
    (3936, 3937, 8181), (3938, 3939, 8180), (3940, 3941, 8179), (3942, 3943, 8178)]
 
 /-- The halves those unpacks write, as the splits of the packed words' terms. -/
-def halvesP1 (E : List (Nat × Value)) : List (Nat × Value) :=
+@[expose] def halvesP1 (E : List (Nat × Value)) : List (Nat × Value) :=
   unpackSpec1.flatMap fun (lo, hi, w) =>
     [(lo, (splitValue 64 (lookupD E w)).1), (hi, (splitValue 64 (lookupD E w)).2)]
 
 /-- The first round's P part's data: the exponent stretch's terms and the store halves. -/
-def p1Data (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def p1Data (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   expoE p L g v ++ halvesP1 (expoE p L g v)
 
 /-- **The data table**: the named data registers at state `d` (matched on the state). -/
-def valuesData (p : Params) (L : Launch) (g : Nat) : D → List (Nat × Value)
+@[expose] def valuesData (p : Params) (L : Launch) (g : Nat) : D → List (Nat × Value)
   | ⟨s, v, k, acc⟩ =>
   match s with
   | .pst .first _ | .pwst .first _ | .parr .first | .pws .first | .pel .first | .parr2 .first
@@ -790,17 +790,17 @@ def valuesData (p : Params) (L : Launch) (g : Nat) : D → List (Nat × Value)
 
 /-- The registers a bias round names from its statistics store to its last P store
 (`liveF`). -/
-def biasPKeys : List Nat :=
+@[expose] def biasPKeys : List Nat :=
   (Gen.expoBTA1_facts4 fun _ => .pred false).map Prod.fst ++
     unpackSpecB.flatMap fun (lo, hi, _) => [lo, hi]
 
-def biasNamed (r : Nat) : Bool :=
+@[expose] def biasNamed (r : Nat) : Bool :=
   (Nat.ble 8317 r && Nat.ble r 8443) || r == 1362 || r == 4565 || r == 7256 ||
     biasPKeys.contains r
 
 /-- The data registers the table names: the score pairs of the three round kinds and the
 destinations of the score loads (live only from a load to its packs). -/
-def dnamed0 (r : Nat) : Bool :=
+@[expose] def dnamed0 (r : Nat) : Bool :=
   (Nat.ble 7303 r && Nat.ble r 7490) || (Nat.ble 8687 r && Nat.ble r 8690) ||
     (Nat.ble 5188 r && Nat.ble r 5315) || (Nat.ble 2881 r && Nat.ble r 2912) ||
     (Nat.ble 2914 r && Nat.ble r 2977) || (Nat.ble 2979 r && Nat.ble r 3010) ||
@@ -814,16 +814,16 @@ def dnamed0 (r : Nat) : Bool :=
 
 /-- The registers a plain round's P part names (`pPData`): the exponent stretch's terms and the
 store halves. -/
-def plainNamed (r : Nat) : Bool :=
+@[expose] def plainNamed (r : Nat) : Bool :=
   ((Gen.expoP4_facts3 fun _ => .pred false).map Prod.fst).contains r ||
     (Nat.ble 5749 r && Nat.ble r 5797 && r != 5781)
 
 /-- The data registers the table names, with a bias round's from its statistics store on. -/
-def dnamed (r : Nat) : Bool := dnamed0 r || biasNamed r || plainNamed r
+@[expose] def dnamed (r : Nat) : Bool := dnamed0 r || biasNamed r || plainNamed r
 
 /-- The program counters of the role's states: its event instructions and the instruction after
 a plain round's score load (the implicit wait's facts, `livePc`). -/
-def statePcs : List Nat :=
+@[expose] def statePcs : List Nat :=
   [3102, 3103, 3110, 3111, 3130, 3134, 3138, 3142, 3146, 3150, 3169, 3171, 3192, 3195, 3198,
    3201, 3204, 3207, 3220, 3227, 3231, 3369, 3370, 3373, 3420, 3425, 3428, 3446, 3463, 3481,
    3498, 3501, 3506, 3511, 3516, 3521, 3526, 3531, 3536, 3541, 3546, 3551, 3556, 3561, 3566,
@@ -836,18 +836,18 @@ def statePcs : List Nat :=
    7700, 7703, 7706, 7709, 7712, 7715, 7726, 7731, 7732, 7738, 7741, 7746, 9205]
 
 /-- The program counters where a numeric walk is cut (the end of a plain round's fold). -/
-def cutPcs : List Nat := [6877]
+@[expose] def cutPcs : List Nat := [6877]
 
 /-- The registers a walk's checkpoint states: at a cut, the live control registers and the live
 named data registers (the facts of a table at the cut); elsewhere every live register. -/
-noncomputable def liveCut (pc : Nat) : List Nat :=
+@[expose] noncomputable def liveCut (pc : Nat) : List Nat :=
   if cutPcs.contains pc then
     (PTX.Kernels.TmlFa4Fwd.Flow.live pc).filter fun r => ctl r || dnamed r
   else PTX.Kernels.TmlFa4Fwd.Flow.live pc
 
 /-- The registers a state's table states at `pc`: the live control registers and the live named
 data registers. -/
-noncomputable def liveF (pc : Nat) : List Nat :=
+@[expose] noncomputable def liveF (pc : Nat) : List Nat :=
   (PTX.Kernels.TmlFa4Fwd.Flow.live pc).filter fun r =>
     ctl r || (dnamed r && (r != 7256 || Nat.ble 6661 pc || (Nat.ble 4397 pc && Nat.ble pc 4874))) ||
       (biasNamed r && Nat.ble 5682 pc && Nat.ble pc 6558)
@@ -855,18 +855,18 @@ noncomputable def liveF (pc : Nat) : List Nat :=
 /-- The registers whose facts a state of `codeD` states: at a state's program counter those of
 its table (`liveF`); elsewhere (inside a walk between states, whose live function is this one)
 every live register, so that a walk keeps the data registers it computes. -/
-noncomputable def liveD (pc : Nat) : List Nat :=
+@[expose] noncomputable def liveD (pc : Nat) : List Nat :=
   if statePcs.contains pc then liveF pc else PTX.Kernels.TmlFa4Fwd.Flow.live pc
 
 /-- The value of register `r` at state `d`: the data table's, else the control table's. -/
-def valueOfD (p : Params) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
+@[expose] def valueOfD (p : Params) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
   ((valuesData p L g d).lookup r).getD (valueOf p L g d r)
 
 abbrev factsD (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   Flow.factsFrom (liveD (livePc d)) (valueOfD p L g d)
 
 /-- **The softmax machine with its data plane.** -/
-@[reducible] def codeD (p : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def codeD (p : Params) (L : Launch) (g : Nat) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := D.mk' .setmax {}

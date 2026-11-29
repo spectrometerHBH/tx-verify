@@ -18,7 +18,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Export.ArrRing
 import Kernels.TmlFa4Fwd.Proof.Loader.Facts.CpCount
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.Mem
 
-@[expose] public section
+public section
 
 /-! # The loader warps' memory events
 
@@ -37,9 +37,10 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- The packet of a lane's next row copy. -/
-def pkt (X : Execution) (g k : Nat) : Nat := ((X.tr g).take k).countP cpCopy / 32
+@[expose] def pkt (X : Execution) (g k : Nat) : Nat := ((X.tr g).take k).countP cpCopy / 32
 
 /-- A `cp.async` group commit. -/
+@[expose]
 def isAsyncCommit (e : Event) : Bool := match e.kind with | .asyncCommit => true | _ => false
 
 /-- **A row copy**: its place in the packet, its bytes, and the polls and arrivals of the packet's
@@ -58,7 +59,7 @@ structure LdCp (L : Launch) (X : Execution) (g k : Nat) (sp : AsyncCopy.Spec) : 
     (MbarRing.arriveOnTo (obj L g (32 + 8 * (pkt X g k % 3)))) = pkt X g k / 3
 
 /-- **A footprint of the lane's local memory**, inside its 128 bytes. -/
-def LocalAt (L : Launch) (g : Nat) (a : Acc) : Prop :=
+@[expose] def LocalAt (L : Launch) (g : Nat) (a : Acc) : Prop :=
   ∃ o, a.loc = ⟨.local, g, L.localBase + o⟩ ∧ o + a.size ≤ 128
 
 private theorem ringCnt_div (c : Nat) : Loader.ringCnt c (c % 3) = c / 3 := by

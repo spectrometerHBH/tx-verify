@@ -16,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Places
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.SafePre
 import Kernels.TmlFa4Fwd.Proof.Mma.Warp
 
-@[expose] public section
+public section
 
 /-! # What a lane of the MMA warp has done before each of its states
 
@@ -39,22 +39,22 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The allocation event of lane `g` at position `k`, with no warp-collective `tcgen05` event
 before it. -/
-def AllocAt (L : Launch) (X : Execution) (g k : Nat) : Prop :=
+@[expose] def AllocAt (L : Launch) (X : Execution) (g k : Nat) : Prop :=
   X.get (g, k) = some ⟨1909, .tc (.resource .one (some ⟨.shared, g / L.block, L.sharedBase + 312⟩)
     (.alloc 512))⟩ ∧ ((X.tr g).take k).countP isTcColl = 0
 
 /-- Lane 0's address store after its allocation at position `k`. -/
-def StoreAt (L : Launch) (X : Execution) (g k : Nat) : Prop :=
+@[expose] def StoreAt (L : Launch) (X : Execution) (g k : Nat) : Prop :=
   laneOf L g = 0 → ∃ bs, X.get (g, k + 1) = some ⟨1909, .wr
     { loc := ⟨.shared, g / L.block, L.sharedBase + 312⟩, size := 4 } bs⟩
 
 /-- Lane `g` read the word `w` at position `j`, from a state at the `ldAlloc` site. -/
-def ReadAt (p : Params) (L : Launch) (X : Execution) (g j : Nat) (w : Value) : Prop :=
+@[expose] def ReadAt (p : Params) (L : Launch) (X : Execution) (g j : Nat) (w : Value) : Prop :=
   (∃ v n, Frame.stateAt (thread p L) X g j = some (some (Mma.minj p L g ⟨.ldAlloc, v⟩ n))) ∧
     ∃ pc a bs, X.get (g, j) = some ⟨pc, .rd a bs⟩ ∧ rebuild 3 bs = .ok w
 
 /-- **What a lane of warp 12 has done before its state at position `k`.** -/
-def MTrace (p : Params) (L : Launch) (X : Execution) (g k : Nat) : (thread p L g).D → Prop
+@[expose] def MTrace (p : Params) (L : Launch) (X : Execution) (g k : Nat) : (thread p L g).D → Prop
   | (.inl _, _) => ((X.tr g).take k).countP isTcColl = 0
   | (.inr ⟨.mma, .inl s⟩, _) => match s with
     | .set | .alloc => ((X.tr g).take k).countP isTcColl = 0

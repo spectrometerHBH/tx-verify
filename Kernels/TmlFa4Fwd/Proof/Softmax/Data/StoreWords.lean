@@ -3,11 +3,11 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.Pack
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 noncomputable section
 
-def column (pairs : Nat → Value × Value) (i : Nat) :=
+@[expose] def column (pairs : Nat → Value × Value) (i : Nat) :=
   if i % 2 = 0 then (pairs (i/2)).1 else (pairs (i/2)).2
 
 theorem column_eq {pairs : Nat → Value × Value} {w : Nat → ℝ}

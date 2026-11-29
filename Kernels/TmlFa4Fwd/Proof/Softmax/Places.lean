@@ -7,7 +7,7 @@ public import Lemmas.Flow.Step.ShapeRegs
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The places and the closed forms of the counts
 
@@ -23,30 +23,30 @@ noncomputable section
 /-! ### Places -/
 
 /-- A state's position: twice its program counter, plus one at a plain load's implicit wait. -/
-def Site.pos (s : Site) : Nat := 2 * s.pc + match s with | .sldw _ => 1 | _ => 0
+@[expose] def Site.pos (s : Site) : Nat := 2 * s.pc + match s with | .sldw _ => 1 | _ => 0
 
 /-- The positions of a biased round and of a plain round. -/
-def inBias (q : Nat) : Bool := 10064 ≤ q && q ≤ 13307
-def inPlain (q : Nat) : Bool := 13322 ≤ q && q ≤ 15209
+@[expose] def inBias (q : Nat) : Bool := 10064 ≤ q && q ≤ 13307
+@[expose] def inPlain (q : Nat) : Bool := 13322 ≤ q && q ≤ 15209
 
 /-- Whether a site is an end state of a lane that found no tile. -/
-def Site.noTile : Site → Bool
+@[expose] def Site.noTile : Site → Bool
   | .wend false | .barEnd false | .exit false => true
   | _ => false
 
 /-- Whether point `q` is passed in the current pass before a state at site `s`. -/
-def before (s : Site) (q : Nat) : Bool :=
+@[expose] def before (s : Site) (q : Nat) : Bool :=
   if inBias q then inBias s.pos && decide (q < s.pos)
   else if inPlain q then inPlain s.pos && decide (q < s.pos)
   else decide (q < s.pos) && !(s.noTile && decide (6738 ≤ q) && decide (q < 15476))
 
 /-- The points of `pts` a state at site `s` with `rb` biased and `rp` plain rounds done has
 passed. -/
-def passed (pts : List Nat) (s : Site) (rb rp : Nat) : Nat :=
+@[expose] def passed (pts : List Nat) (s : Site) (rb rp : Nat) : Nat :=
   pts.countP (before s) + rb * pts.countP inBias + rp * pts.countP inPlain
 
 /-- The class of the event a site fires (of a successful poll at a poll site). -/
-def sig : Site → Option Cnt
+@[expose] def sig : Site → Option Cnt
   | .wq | .pwend _ | .wend _ => some (.acquire 192)
   | .ws _ => some (.acquire 80)
   | .wb _ => some (.acquire 320)
@@ -62,21 +62,21 @@ def sig : Site → Option Cnt
   | _ => none
 
 /-- The poll sites. -/
-def Site.isPoll : Site → Bool
+@[expose] def Site.isPoll : Site → Bool
   | .wq | .ws _ | .wb _ | .pwend _ | .wend _ => true
   | _ => false
 
-def Site.isBarr : Site → Bool
+@[expose] def Site.isBarr : Site → Bool
   | .barr _ => true
   | _ => false
 
 /-! ### Sites and their successors -/
 
-def allScan : List Scan := [.first, .loop, .second, .loop2]
-def allRd : List Rd := [.first, .bias, .plain]
+@[expose] def allScan : List Scan := [.first, .loop, .second, .loop2]
+@[expose] def allRd : List Rd := [.first, .bias, .plain]
 
 /-- All sites. -/
-def allSites : List Site :=
+@[expose] def allSites : List Site :=
   List.flatten [
     [.setmax, .bar1, .q0, .q1, .uk, .wq, .finarr], allScan.map .word, allScan.map .down,
     allScan.flatMap fun k => (List.finRange 5).map (.up k), allScan.map .total,
@@ -102,14 +102,14 @@ theorem mem_allSites (s : Site) : s ∈ allSites := by
   | _ => decide +kernel
 
 /-- The signal points of a class for a lane (`lz`: lane 0 of its warp). -/
-def ptsOf (lz : Bool) (c : Cnt) : List Nat :=
+@[expose] def ptsOf (lz : Bool) (c : Cnt) : List Nat :=
   if c.pointed then
     ((allSites.filter fun s => sig s == some c && (lz || !s.isBarr)).map (·.pos)).dedup
   else []
 
 /-- The successors of a site other than itself (a failed poll, the elements of a bias load and
 the implicit wait of a delayed P store stay at their site). -/
-def nexts (lz : Bool) : Site → List Site
+@[expose] def nexts (lz : Bool) : Site → List Site
   | .setmax => [.bar1]
   | .bar1 => [.down .first, .word .first]
   | .word k => [.down k]
@@ -153,41 +153,41 @@ def nexts (lz : Bool) : Site → List Site
 /-! ### Regions -/
 
 /-- Before the rounds, or on a lane without a tile: no round done. -/
-def preR (s : Site) : Bool := decide (s.pos < 10064) || s.noTile
+@[expose] def preR (s : Site) : Bool := decide (s.pos < 10064) || s.noTile
 
 /-- After the rounds (the final stores, the second pass and the end of a lane with a tile). -/
-def afterR (s : Site) : Bool := decide (15228 ≤ s.pos) && !s.noTile
+@[expose] def afterR (s : Site) : Bool := decide (15228 ≤ s.pos) && !s.noTile
 
 /-- The final stores and the arrival after them (before the second pass). -/
-def finR (s : Site) : Bool := decide (15228 ≤ s.pos) && decide (s.pos ≤ 15232)
+@[expose] def finR (s : Site) : Bool := decide (15228 ≤ s.pos) && decide (s.pos ≤ 15232)
 
 /-- The ends of the rounds: their successors change the rounds done or enter a region. -/
-def Site.special : Site → Bool
+@[expose] def Site.special : Site → Bool
   | .pwend _ => true
   | _ => false
 
 /-- The points of all classes for a lane. -/
-def allPts (lz : Bool) : List Nat :=
+@[expose] def allPts (lz : Bool) : List Nat :=
   (allSites.filter fun s => (sig s).any Cnt.pointed && (lz || !s.isBarr)).map (·.pos)
 
 /-- A move from `s` to `s'` with the same rounds done passes exactly the point `s.pos`. -/
-def pmove (lz : Bool) (s s' : Site) : Bool :=
+@[expose] def pmove (lz : Bool) (s s' : Site) : Bool :=
   (allPts lz).all fun q => before s' q == (before s q || q == s.pos)
 
 /-- A move at the end of a round of the region `inR`: the round's points are all passed and start
 again. -/
-def rmove (lz : Bool) (inR : Nat → Bool) (s s' : Site) : Bool :=
+@[expose] def rmove (lz : Bool) (inR : Nat → Bool) (s s' : Site) : Bool :=
   (allPts lz).all fun q =>
     if inR q then (before s q || q == s.pos) && !before s' q
     else before s' q == (before s q || q == s.pos)
 
 /-- A move enters no region it was not in. -/
-def regOk (s s' : Site) : Bool :=
+@[expose] def regOk (s s' : Site) : Bool :=
   (!inBias s'.pos || inBias s.pos) && (!inPlain s'.pos || inPlain s.pos) &&
     (!preR s' || preR s) && (!afterR s' || afterR s) && (!finR s' || finR s)
 
 /-- What every move from site `s` to a listed successor satisfies. -/
-def moveOk (lz : Bool) (s s' : Site) : Bool :=
+@[expose] def moveOk (lz : Bool) (s s' : Site) : Bool :=
   (match s with
     | .pwend .bias => rmove lz inBias s s'
     | .pwend .plain => rmove lz inPlain s s'
@@ -200,7 +200,7 @@ theorem moves_ok : [false, true].all (fun lz =>
 /-! ### Points -/
 
 /-- The classes with points. -/
-def allCnt : List Cnt :=
+@[expose] def allCnt : List Cnt :=
   [.arrive 96, .arrive 336, .acquire 80, .acquire 192, .acquire 320, .bar2, .nb, .sb, .tcld, .tcst,
     .sst]
 
@@ -360,28 +360,29 @@ theorem passed_rmoveP {lz : Bool} {s s' : Site} (rb rp : Nat) (hm : rmove lz inP
 /-! ### The reference conjuncts -/
 
 /-- Whether the lane is lane 0 of its warp (the lane that frees the bias slot). -/
-def lz (L : Launch) (g : Nat) : Bool := !scmpi .ne .b (andi (tidW L g) 31) 0
+@[expose] def lz (L : Launch) (g : Nat) : Bool := !scmpi .ne .b (andi (tidW L g) 31) 0
 
 /-- The three parities of a biased round, and the two of a plain round, at round count `j`. -/
-def parB (j : Nat) (v : V) : Prop :=
+@[expose] def parB (j : Nat) (v : V) : Prop :=
   v.spar = i32 ((j % 2 : Nat) : Int) ∧ v.ppar = i32 ((j % 2 : Nat) : Int) ∧
     v.bpar = i32 ((j % 2 : Nat) : Int)
-def parP (j : Nat) (v : V) : Prop :=
+@[expose] def parP (j : Nat) (v : V) : Prop :=
   v.spar = i32 ((j % 2 : Nat) : Int) ∧ v.ppar = i32 ((j % 2 : Nat) : Int)
 
-def Site.isParr2 : Site → Bool
+@[expose] def Site.isParr2 : Site → Bool
   | .parr2 _ => true
   | _ => false
 
 /-- The number of biased rounds after the first (the two's complement value of `%r169 - %r299`,
 which the code compares with 1 after the first round) and the number of plain rounds (that of
 `%r431`). Both read only the scan and the used-K length. -/
-def nB (p : Params) (L : Launch) (g : Nat) (v : V) : Int :=
+@[expose] def nB (p : Params) (L : Launch) (g : Nat) (v : V) : Int :=
   toSigned 32 (r32 (sub32 (r169 p L g v) (r299 p L g v)))
+@[expose]
 def nP (p : Params) (L : Launch) (g : Nat) (v : V) : Int := toSigned 32 (r32 (r431 p L g v))
 
 /-- All rounds of a kind are done: `n` of them, or none when there are fewer than one. -/
-def Done (r : Nat) (n : Int) : Prop := (r : Int) = n ∨ (r = 0 ∧ n < 1)
+@[expose] def Done (r : Nat) (n : Int) : Prop := (r : Int) = n ∨ (r = 0 ∧ n < 1)
 
 end
 end PTX.Kernels.TmlFa4Fwd.Proof.Softmax

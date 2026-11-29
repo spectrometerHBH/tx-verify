@@ -2,14 +2,11 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Open
-import Kernels.TmlFa4Fwd.Flow.Code.Part075
-import Kernels.TmlFa4Fwd.Flow.Code.Part088
-import Kernels.TmlFa4Fwd.Flow.Code.Part101
-import Kernels.TmlFa4Fwd.Flow.Code.Part102
-import Kernels.TmlFa4Fwd.Flow.Code.Part107
-import Kernels.TmlFa4Fwd.Flow.Code.Part115
-import Kernels.TmlFa4Fwd.Flow.Code.Part116
-import Kernels.TmlFa4Fwd.Flow.Code.Part118
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
 import Kernels.TmlFa4Fwd.Proof.Softmax.Base
 import Kernels.TmlFa4Fwd.Proof.Softmax.DataStoreBytes
 import Kernels.TmlFa4Fwd.Proof.Softmax.DataStoreSite
@@ -17,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Safe
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The softmax data stores are no undefined behaviour
 

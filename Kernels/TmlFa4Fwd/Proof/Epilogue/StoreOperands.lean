@@ -2,13 +2,13 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Lib.OutputSlots
-public import Kernels.TmlFa4Fwd.Flow.Code.Part046
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
 public import Lemmas.Flow.Run
 public import Lemmas.Flow.MemTmpl
 public import Lemmas.Isa.Rule
 public import Mathlib.Tactic.FinCases
 
-@[expose] public section
+public section
 
 /-! # The output tensor stores' operands
 
@@ -23,21 +23,21 @@ noncomputable section
 section
 variable {p : Params} {l : Launch} {m : Mem0}
 
-def originOf (vs : List (BitVec 64)) (axis : Fin 4) : Int :=
+@[expose] def originOf (vs : List (BitVec 64)) (axis : Fin 4) : Int :=
   (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt
 
-def storeSpec (p : Params) (sl : Loc) (vs : List (BitVec 64)) : TensorStore.Spec :=
+@[expose] def storeSpec (p : Params) (sl : Loc) (vs : List (BitVec 64)) : TensorStore.Spec :=
   ⟨⟨3, p.oMap, originOf vs, sl, none⟩, none⟩
 
-def columnReg : Fin 4 → Nat
+@[expose] def columnReg : Fin 4 → Nat
   | 0 => 7229
   | 1 => 2396
   | 2 => 2397
   | 3 => 2398
 
-def rowReg (stage : Fin 2) : Nat := if stage = 0 then 2395 else 2399
+@[expose] def rowReg (stage : Fin 2) : Nat := if stage = 0 then 2395 else 2399
 
-def stageSource (stage : Fin 2) (subbox : Fin 4) : Nat × Int :=
+@[expose] def stageSource (stage : Fin 2) (subbox : Fin 4) : Nat × Int :=
   if stage = 1 ∧ subbox = 0 then (1178, 0)
   else (2535, (3072 + 65536 * stage.val + 16384 * subbox.val : Nat))
 
@@ -50,7 +50,7 @@ theorem sharedAddress {l : Launch} {g : Nat} {t : TState} {r a off : Nat}
     PTX.Proof.truncBits_ofNat ha (by decide), BitVec.toNat_ofNat]
   rw [Nat.mod_eq_of_lt (show a + off < 2 ^ 64 by omega)]
 
-def storeWords (p : Params) (batch head tile : Nat) (stage : Fin 2) (subbox : Fin 4) :
+@[expose] def storeWords (p : Params) (batch head tile : Nat) (stage : Fin 2) (subbox : Fin 4) :
     List (BitVec 64) :=
   [BitVec.ofNat 64 (32 * subbox.val),
    BitVec.ofNat 64 (2 ^ 30 - p.qLength batch + stageRow tile stage),
@@ -91,10 +91,10 @@ theorem storeOrigin (hp : Pre p l m) {batch head tile : Nat} (hb : batch < p.bat
   · exact signedWord hHead
   · exact signedWord hEnd
 
-def storeCoords (stage : Fin 2) (subbox : Fin 4) : List Opnd :=
+@[expose] def storeCoords (stage : Fin 2) (subbox : Fin 4) : List Opnd :=
   [.reg (columnReg subbox), .reg (rowReg stage), .reg 7227, .reg 2393]
 
-def storeOp (stage : Fin 2) (subbox : Fin 4) : Op :=
+@[expose] def storeOp (stage : Fin 2) (subbox : Fin 4) : Op :=
   .cpTensorStore (.reg 7868) (storeCoords stage subbox) (stageSource stage subbox).1
     (stageSource stage subbox).2 (some (.reg 7869)) .tile none
 

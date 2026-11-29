@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.LdWarp.Fact
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Warp
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's successful polls of the ring slots' empty barriers
 
@@ -28,7 +28,7 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- The slots a state has acquired beyond its commits. -/
-def acqOff : Site → Nat
+@[expose] def acqOff : Site → Nat
   | .ptP _ _ _ | .ptR _ _ _ | .ptS _ _ _ | .lw _ _ _ | .xl _ _ _ | .xh _ _ _ | .cp _ _ _ _
   | .commit _ _ => 1
   | .dw j => j.val
@@ -37,7 +37,7 @@ def acqOff : Site → Nat
 
 /-- The edge check: a commit moves one slot from `acqOff` to the commits, a ring poll acquires the
 slot after `c + acqOff s`, and no other edge changes `acqOff` or polls a ring barrier. -/
-def acqChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def acqChk (_ : Bool) (s s' : Site) : Bool :=
   match tag s s' with
   | .commit => acqOff s' + 1 == acqOff s
   | .acqRing δ => δ == acqOff s && acqOff s' == acqOff s + 1
@@ -47,7 +47,7 @@ def acqChk (_ : Bool) (s s' : Site) : Bool :=
 theorem acq_edges : Edges acqChk := by unfold Edges AllSites; decide +kernel
 
 /-- The fact at a counted state. -/
-def AcqRing (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
+@[expose] def AcqRing (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
   ∀ j : Fin 3,
     dn.2 (.acquire (bl L g (56 + 8 * j.val))) = ringCnt (dn.2 .commit + acqOff dn.1.site) j.val
 

@@ -9,7 +9,12 @@ public import Kernels.TmlFa4Fwd.Proof.Startup.Shape
 public import Kernels.TmlFa4Fwd.Proof.Mma.Tmem.Site
 public import Lemmas.Kernel.Frame
 public import Lemmas.Tmem.PairProtocol
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
+import Kernels.TmlFa4Fwd.Proof.Cert.Code4
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Common.SharedSites
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.SafePre
@@ -17,7 +22,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Warp
 import Lemmas.Kernel.UbLast
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's Tensor Memory operations, counted along its trace
 
@@ -39,7 +44,7 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The resource operations before a state of the thread machine. -/
-def tcnt (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Nat
+@[expose] def tcnt (p : Params) (L : Launch) (g : Nat) : (thread p L g).D → Nat
   | (.inr ⟨.mma, .inl s⟩, _) => match s with
     | .set | .alloc => 0
     | .wr | .enter => 1

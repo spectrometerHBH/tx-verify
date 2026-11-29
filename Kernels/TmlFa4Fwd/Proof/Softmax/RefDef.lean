@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Ref
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Shape
 
-@[expose] public section
+public section
 
 /-! # The reference invariant and the expected values -/
 
@@ -21,7 +21,7 @@ a word whose coordinates the code divides by nonzero divisors (`divOk`, as the o
 `coords_W` gives from the scheduler's values); at a bias load, bytes that rebuild into two `bf16`
 payloads or masked halves (`biasOk`: the protected-read source of the loader's copies of the
 bias); at a score load, `f32` payloads (the source of the kernel's `TcLdDataflow` assumption). -/
-def ExpectD (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
+@[expose] def ExpectD (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .word _ | .q0 | .q1 | .uk => ∀ a bs, e.kind = .rd a bs → ∃ x, rebuild 3 bs = .ok (.bits 32 x)
   | .tiles false => ∀ md a b c v ok, e.kind = .shfl md a b c v ok → ∃ x, v = .bits 32 x ∧
@@ -36,6 +36,7 @@ def ExpectD (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   | _ => True
 
 /-- **The expected values** at a counted state. -/
+@[expose]
 def Expect (p : Params) (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) (e : Event) : Prop :=
   ExpectD p L g dn.1 e
 

@@ -9,7 +9,7 @@ public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.OOrder
 
-@[expose] public section
+public section
 
 /-! # No two Tensor Memory writes of one cell are unordered
 

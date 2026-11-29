@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.RefBase
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's reference invariant across warp 14's TMA groups and the drain
 

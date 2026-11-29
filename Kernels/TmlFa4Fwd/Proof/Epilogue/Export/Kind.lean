@@ -3,16 +3,19 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Machine
 public import Kernels.TmlFa4Fwd.Proof.Top.Prog.Issue
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 
-@[expose] public section
+public section
 
 /-! # The kind of the instruction at each site of the output warp -/
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Top
 open PTX PTX.Proof PTX.Flow
 
-def outSites : List Epilogue.Site :=
+@[expose] def outSites : List Epilogue.Site :=
   .start :: ([Epilogue.Scan.first, .loop, .second, .loop2].flatMap fun k =>
     [.word k, .down k, .total k] ++ (List.finRange 5).map (.up k)) ++
   ([false, true].flatMap fun l => [.vote l, .pre l, .tiles l, .exit l]) ++ [.q0, .q1] ++

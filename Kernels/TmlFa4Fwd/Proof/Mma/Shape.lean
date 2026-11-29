@@ -4,10 +4,15 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Shape
 public import Kernels.TmlFa4Fwd.Proof.Mma.Machine
 public import Lemmas.Flow.Step.ShapeRegs
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
+import Kernels.TmlFa4Fwd.Proof.Cert.Code4
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's events by state
 
@@ -29,7 +34,7 @@ noncomputable section
 set_option maxRecDepth 100000
 
 /-- The output warp's site of a scheduler site. -/
-def Site.toE : Site → Epilogue.Site
+@[expose] def Site.toE : Site → Epilogue.Site
   | .word k => .word k
   | .down k => .down k
   | .up k j => .up k j
@@ -40,7 +45,7 @@ def Site.toE : Site → Epilogue.Site
   | _ => .start
 
 /-- The address word and parity word of poll `k`. -/
-def wtOp (L : Launch) (v : V) : Fin 10 → BitVec 64 × BitVec 64
+@[expose] def wtOp (L : Launch) (v : V) : Fin 10 → BitVec 64 × BitVec 64
   | 0 => (sbW L, i32 0)
   | 1 => (addi (sbW L) 32, i32 0)
   | 2 => (addi (sbW L) 8, i32 0)
@@ -53,11 +58,11 @@ def wtOp (L : Launch) (v : V) : Fin 10 → BitVec 64 × BitVec 64
   | 9 => (addi (sbW L) 104, v.pp)
 
 /-- The address word of the poll in PV block `b` (the second half of P). -/
-def mwOp (L : Launch) (b : Fin 4) : BitVec 64 :=
+@[expose] def mwOp (L : Launch) (b : Fin 4) : BitVec 64 :=
   if b.val % 2 = 0 then addi (sbW L) 112 else addi (sbW L) 120
 
 /-- The address word and offset of commit `c`. -/
-def cmOp (L : Launch) (v : V) : Fin 12 → BitVec 64 × Int
+@[expose] def cmOp (L : Launch) (v : V) : Fin 12 → BitVec 64 × Int
   | 0 => (addi (sbW L) 80, 0)
   | 1 => (sbW L, 88)
   | 2 => (sbW L, 56)
@@ -72,7 +77,7 @@ def cmOp (L : Launch) (v : V) : Fin 12 → BitVec 64 × Int
   | 11 => (sbW L, 152)
 
 /-- The word broadcast `k` sends from lane 0. -/
-def shSrc (L : Launch) (v : V) : Fin 14 → BitVec 64
+@[expose] def shSrc (L : Launch) (v : V) : Fin 14 → BitVec 64
   | 0 => ori (andi (shru (BitVec.ofNat 64 (L.sharedBase + 68608)) 4) 16320) 65536
   | 1 => i32 0
   | 2 => i32 128
@@ -89,13 +94,13 @@ def shSrc (L : Launch) (v : V) : Fin 14 → BitVec 64
   | 13 => i32 384
 
 /-- The address a request read reads. -/
-def reqAddr (p : Params) (v : V) : Site → BitVec 64
+@[expose] def reqAddr (p : Params) (v : V) : Site → BitVec 64
   | .q0 => truncBits 64 (vbits (addrS p.cuQBase (chosen v.sc))) + BitVec.ofInt 64 0
   | .q1 => truncBits 64 (vbits (addrS p.cuQBase (chosen v.sc))) + BitVec.ofInt 64 4
   | _ => truncBits 64 (vbits (addrS p.usedKBase (chosen v.sc))) + BitVec.ofInt 64 0
 
 /-- The event-shape table of the MMA warp. -/
-def Ev (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
+@[expose] def Ev (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .bar1 | .bar2 _ => e.kind = .bar 2 (some 416) .sync
   | .ldAlloc => (∃ a bs, e.kind = .rd a bs) ∨ ∃ f, e.kind = .ub f
@@ -287,7 +292,7 @@ theorem shape (hp : Pre p L m) : (code p L g ent).Shape (Ev p L g) := by
 /-- The kind of value each site returns into its registers: a 32-bit word at the loads and
 shuffles the warp computes with. The read of the allocation's address is followed whatever it
 returns (`ta`, read only by the deallocation). -/
-def ret (d : D) : RetKind :=
+@[expose] def ret (d : D) : RetKind :=
   match d.site with
   | .word _ | .q0 | .q1 | .uk | .bcast | .down _ | .up _ _ | .total _ | .pre _ | .tiles _
   | .sh _ => .word 32

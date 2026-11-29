@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Fact
 import Kernels.TmlFa4Fwd.Proof.Mma.Fits
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The words the MMA warp's broadcasts deliver, as values
 
@@ -28,7 +28,7 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The broadcast's place gives the number of broadcasts before it. -/
-def shPs (k : Fin 14) (r : Nat) : Nat :=
+@[expose] def shPs (k : Fin 14) (r : Nat) : Nat :=
   if k.val < 3 then k.val else if k.val < 9 then 6 * r + k.val else 6 * r + k.val - 6
 
 theorem shAt_sh (k : Fin 14) (r : Nat) (h : k.val < 3 → r = 0) :
@@ -164,12 +164,12 @@ theorem recv_exact (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m 
 /-! ### The recorded words -/
 
 /-- The places at which the code still reads the word of broadcast `k`. -/
-def kn (s : Site) (k : Fin 14) : Bool :=
+@[expose] def kn (s : Site) (k : Fin 14) : Bool :=
   decide ([4, 5, 11, 23, 24, 25, 31, 37, 38, 67, 68, 69, 75, 76].getD k.val 0 ≤ s.ord) &&
     decide (s.ord ≤ [16, 99, 99, 29, 41, 29, 46, 42, 42, 72, 79, 72, 79, 79].getD k.val 0)
 
 /-- A state holds the words of the broadcasts its code still reads. -/
-def WOk (L : Launch) (d : D) : Prop := ∀ k, kn d.site k = true → sAt d.v k = shSrc L d.v k
+@[expose] def WOk (L : Launch) (d : D) : Prop := ∀ k, kn d.site k = true → sAt d.v k = shSrc L d.v k
 
 theorem wok_of {d d' : D} (h : WOk L d) (hk : ∀ k, kn d'.site k = true → kn d.site k = true)
     (hs : sAt d'.v = sAt d.v) (hv : d'.v.slot = d.v.slot) : WOk L d' := fun k hk' => by
@@ -197,7 +197,7 @@ theorem kn_mw : ∀ b ld i, kn (if ld then .pv b 6 else pvDone b) i = true →
     kn (.mw b ld) i = true := by decide
 theorem kn_cm : ∀ c i, kn (.cm c) i = true → kn (.ce c) i = true := by decide
 /-- The site after commit `c`, except at the loop's ends and the second pass. -/
-def ceNx : Fin 12 → Site
+@[expose] def ceNx : Fin 12 → Site
   | 0 => .wt 2 | 1 => .ce 2 | 3 => .wt 6 | 4 => .eq 3 | 5 => .ce 6 | 7 => .ce 8 | 8 => .wt 7
   | 9 => .ce 10 | 10 => .ce 11 | _ => .bar1
 

@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Epilogue.Machine
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Steps
 import Lemmas.Flow.Ledger
 
-@[expose] public section
+public section
 
 /-! # The output warp's tensor stores
 
@@ -20,16 +20,16 @@ noncomputable section
 set_option maxRecDepth 100000
 
 /-- The row word of a store of stage `st` at state `d`. -/
-def rowV (p : Params) (L : Launch) (g : Nat) (d : D) (st : Fin 2) : BitVec 64 :=
+@[expose] def rowV (p : Params) (L : Launch) (g : Nat) (d : D) (st : Fin 2) : BitVec 64 :=
   let row := sub32 (add32 (coords p L g d).row d.c0) d.c1
   if st = 0 then row else addi row 128
 
 /-- The column word of subbox `b`. -/
-def colV (b : Fin 4) : BitVec 64 := [i32 0, i32 32, i32 64, i32 96].getD b.val 0
+@[expose] def colV (b : Fin 4) : BitVec 64 := [i32 0, i32 32, i32 64, i32 96].getD b.val 0
 
 /-- The operand words of store `(st, b)` at state `d`: the column, the row, the head and the
 request's end offset. -/
-def storeVals (p : Params) (L : Launch) (g : Nat) (d : D) (st : Fin 2) (b : Fin 4) :
+@[expose] def storeVals (p : Params) (L : Launch) (g : Nat) (d : D) (st : Fin 2) (b : Fin 4) :
     List (BitVec 64) :=
   [truncBits 32 (colV b), truncBits 32 (rowV p L g d st), truncBits 32 (coords p L g d).head,
     truncBits 32 d.c1]

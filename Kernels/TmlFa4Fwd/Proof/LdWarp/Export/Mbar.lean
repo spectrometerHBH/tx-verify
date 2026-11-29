@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader warps' mbarrier uses
 
@@ -29,10 +29,10 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {h k : Nat} {e : Event} {l : Loc}
 
 /-- The empty barriers the loader polls. -/
-def LdPollOff (o : Nat) : Prop :=
+@[expose] def LdPollOff (o : Nat) : Prop :=
   o = 16 ∨ o = 24 ∨ o = 56 ∨ o = 64 ∨ o = 72 ∨ o = 336 ∨ o = 344
 /-- The full barriers of the loader's tensor copies. -/
-def LdTmaOff (o : Nat) : Prop := o = 0 ∨ o = 8 ∨ o = 320 ∨ o = 328
+@[expose] def LdTmaOff (o : Nat) : Prop := o = 0 ∨ o = 8 ∨ o = 320 ∨ o = 328
 
 /-- The loader state an event is fired from, with its use. -/
 private theorem ld_state (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)

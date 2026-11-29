@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.Lib.Start
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The row addresses of a loader lane's packets
 
@@ -35,16 +35,16 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat} {w : Nat}
 
 /-- A site of a packet after its address load. -/
-def isRow : Site → Bool
+@[expose] def isRow : Site → Bool
   | .xl .. | .xh .. | .cp .. => true
   | _ => false
 
 /-- The offset a packet's address load reads. -/
-def lwO (per : Per) (b : Bool) (h : Fin 2) : Nat :=
+@[expose] def lwO (per : Per) (b : Bool) (h : Fin 2) : Nat :=
   (if per ≠ .prime ∧ b = false then 32 else 0) + 8 * h.val
 
 /-- The two words are the halves of a row's address. -/
-def Halves (p : Params) (x0 x1 : BitVec 64) : Prop :=
+@[expose] def Halves (p : Params) (x0 x1 : BitVec 64) : Prop :=
   ∃ y, RowA p y ∧ x0.toNat = y.toNat % 2 ^ 32 ∧ x1.toNat = y.toNat / 2 ^ 32
 
 /-- **The address words of a loader lane's state before position `k`.** -/
@@ -57,14 +57,14 @@ structure AddrOk (p : Params) (L : Launch) (X : Execution) (g k : Nat) (d : D) :
     LastAt L X g k (lwO per b h) j a (Value.bits 64 y).toBytes ∧ d.v.l0.toNat = y.toNat % 2 ^ 32
   row : isRow d.site = true → Halves p d.v.l0 d.v.l1
 
-def rowChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def rowChk (_ : Bool) (s s' : Site) : Bool :=
   !isRow s' || isRow s || match s with | .lw .. => true | _ => false
 theorem row_edges : Edges rowChk := by unfold Edges AllSites; decide +kernel
 
-def blkChk (_ : Bool) (s s' : Site) : Bool := !s'.blk || s.blk || decide (s = .uk)
+@[expose] def blkChk (_ : Bool) (s s' : Site) : Bool := !s'.blk || s.blk || decide (s = .uk)
 theorem blk_edges : Edges blkChk := by unfold Edges AllSites; decide +kernel
 
-def lwChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def lwChk (_ : Bool) (s s' : Site) : Bool :=
   match s' with | .lw .. => (match s with | .ptS .. | .cp .. => true | _ => false) | _ => true
 theorem lw_edges : Edges lwChk := by unfold Edges AllSites; decide +kernel
 

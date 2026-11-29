@@ -26,7 +26,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.RefEv
 import Lemmas.Kernel.Safety.Schedule
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A softmax lane short of a barrier event is early
 
@@ -45,7 +45,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- The named barrier of a barrier class of a softmax lane. -/
-def softBarId (L : Launch) (g : Nat) : Softmax.Cnt → Nat
+@[expose] def softBarId (L : Launch) (g : Nat) : Softmax.Cnt → Nat
   | .nb => Prologue.warpIndex L g + 3
   | .sb => stageId (Prologue.warpIndex L g / 4)
   | _ => 2

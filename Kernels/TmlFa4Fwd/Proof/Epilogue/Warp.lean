@@ -14,7 +14,7 @@ import Lemmas.Flow.WarpScan
 import Lemmas.Step.WarpShfl
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The lanes of the output warp are followed
 
@@ -41,7 +41,7 @@ abbrev Q (L : Launch) (g : Nat) : Prop := InWarp L 13 g
 
 /-- **The reference invariant of a lane of warp 13**: at a startup state its words and counts,
 at a role state the reference values and the ledger's closed forms; no stub. -/
-def Ref (p : Params) (L : Launch) (g : Nat) :
+@[expose] def Ref (p : Params) (L : Launch) (g : Nat) :
     (Startup.D ⊕ (Σ i, (frag p L g i).D)) × (Cls → Nat) → Prop
   | (.inl s, n) => StartAt L 13 s n ∧ n .vote = 0 ∧ Led n (M p L g).init
   | (.inr ⟨.epilogue, d⟩, n) => Fits p L g d (n .shfl) (n .vote) ∧ 5 ≤ n .all ∧ Led n d
@@ -53,7 +53,7 @@ abbrev Good (p : Params) (L : Launch) (X : Execution) (g k : Nat) : Prop :=
   Frame.FollowedAt (thread p L) (Ref p L) X g k
 
 /-- The value a shuffle site sends. -/
-def opnd (L : Launch) (g : Nat) (d : D) : BitVec 64 :=
+@[expose] def opnd (L : Launch) (g : Nat) (d : D) : BitVec 64 :=
   match d.site with
   | .down _ => d.w
   | .up _ j => partialAt L g d j.val

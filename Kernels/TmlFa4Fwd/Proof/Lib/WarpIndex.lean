@@ -3,11 +3,11 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Startup.Transparency
 public import Kernels.TmlFa4Fwd.Spec
-public import Kernels.TmlFa4Fwd.Flow.Code.Part000
+import Kernels.TmlFa4Fwd.Proof.Cert.Code0
 public import Lemmas.Flow.Regs
 public import Lemmas.Isa.Rule
 
-@[expose] public section
+public section
 
 /-! # The warp of a thread -/
 
@@ -15,7 +15,7 @@ namespace PTX.Kernels.TmlFa4Fwd.Prologue
 open PTX PTX.Proof
 
 /-- Linear warp number in the CTA. -/
-def warpIndex (l : Launch) (g : Nat) : Nat := g % l.block / 32
+@[expose] def warpIndex (l : Launch) (g : Nat) : Nat := g % l.block / 32
 
 theorem warpIndex_lt {p : Params} {l : Launch} {m : Mem0} (hpre : Pre p l m) (g : Nat) :
     warpIndex l g < 16 := by

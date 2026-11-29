@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Issue
 import Lemmas.Tcgen05.TcMmaF16Pair
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The shared operand elements of the MMAs
 
@@ -37,7 +37,7 @@ structure Inputs where
   v : Nat → Nat → Nat → ℝ
 
 /-- The address of byte `z` of element `(row, d)` of a block at `base`. -/
-def blockAddr (base row d z : Nat) : Nat :=
+@[expose] def blockAddr (base row d z : Nat) : Nat :=
   base + 16384 * (d / 64) + TensorSwizzle.offset .b128 (base + 16384 * (d / 64))
     (128 * row + 2 * (d % 64) + z)
 
@@ -49,7 +49,7 @@ abbrev qBase (L : Launch) (st : Nat) : Nat := L.sharedBase + 3072 + 32768 * st
 abbrev kvBase (L : Launch) (s : Nat) : Nat := L.sharedBase + 68608 + 32768 * s
 
 /-- The two bytes from `n` on are those of the BF16 number `x`. -/
-def Elem16 (bs : List (Option Byte)) (n : Nat) (x : ℝ) : Prop :=
+@[expose] def Elem16 (bs : List (Option Byte)) (n : Nat) (x : ℝ) : Prop :=
   ∃ b0 b1, bs[n]? = some b0 ∧ bs[n + 1]? = some b1 ∧
     (rebuild 1 [b0, b1] >>= valFloat .bf16) = .ok x
 

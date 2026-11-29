@@ -15,7 +15,7 @@ import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A loader lane at a wait of a TMA group or the drain's Q wait
 
@@ -106,7 +106,7 @@ structure TmaWait (p : Params) (L : Launch) (X : Execution) (g t o K : Nat) : Pr
       (o = 8 ∧ K = 1 ∧ Progress.doneBase p ≤ t))
 
 /-- A loader state at a wait of a TMA group or the drain's Q wait. -/
-def tmaWaitSite : Loader.Site → Bool
+@[expose] def tmaWaitSite : Loader.Site → Bool
   | .tw _ | .dq => true
   | _ => false
 

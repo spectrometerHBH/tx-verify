@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Lib.Schedule
 
-@[expose] public section
+public section
 
 /-! # The scheduler's coordinates of a work item -/
 
@@ -12,7 +12,7 @@ open PTX
 
 noncomputable section
 
-def sectionHead (tiles width work : Nat) : Nat := work / (width * tiles) * width
+@[expose] def sectionHead (tiles width work : Nat) : Nat := work / (width * tiles) * width
 
 theorem sectionHead_lt {tiles heads width work : Nat} (hWork : work < tiles * heads) :
     sectionHead tiles width work < heads := by
@@ -24,11 +24,11 @@ theorem sectionHead_lt {tiles heads width work : Nat} (hWork : work < tiles * he
   rw [Nat.mul_comm heads] at H
   omega
 
-def sectionStride (tiles heads width work : Nat) : Nat :=
+@[expose] def sectionStride (tiles heads width work : Nat) : Nat :=
   min width (heads - sectionHead tiles width work)
 
 /-- The request-relative section mapping implemented by the scalar scheduler. -/
-def assignedCoordinates (p : Params) (batch item : Nat) : Nat × Nat :=
+@[expose] def assignedCoordinates (p : Params) (batch item : Nat) : Nat × Nat :=
   sectionCoords (requestTiles p batch) p.heads (sectionWidth (requestTiles p batch) p.heads)
     (item - tilePrefix p batch * p.heads)
 

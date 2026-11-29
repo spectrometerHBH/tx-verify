@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Mma.Machine
 import Kernels.TmlFa4Fwd.Proof.Common.Roles
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's resource operations by site
 
@@ -24,12 +24,12 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {g : Nat}
 
 /-- A site of the MMA warp that issues a resource operation. -/
-def Mma.isRD : Mma.Site → Bool
+@[expose] def Mma.isRD : Mma.Site → Bool
   | .relinq _ | .dealloc _ => true
   | _ => false
 
 /-- The resource operations before a site of the MMA warp's role. -/
-def Mma.tsite : Mma.Site → Nat
+@[expose] def Mma.tsite : Mma.Site → Nat
   | .bar2 _ | .dealloc _ => 2
   | .exit _ => 3
   | _ => 1

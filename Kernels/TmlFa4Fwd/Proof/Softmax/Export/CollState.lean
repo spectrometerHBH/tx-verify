@@ -21,7 +21,7 @@ public import Kernels.TmlFa4Fwd.Proof.SmWarp.Warp
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Lag
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Every state of a softmax warp stands in its schedule of collectives -/
 
@@ -40,11 +40,11 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- The collective a softmax site is at. -/
-def softTagS (s : Softmax.Site) : Option (STag Softmax.Site) :=
+@[expose] def softTagS (s : Softmax.Site) : Option (STag Softmax.Site) :=
   if s.wcoll then (if s.rcoll then some (.mid s) else some (.scan (SmWarp.epi s))) else none
 
 /-- The collective a thread state of a softmax warp is at. -/
-def softTag (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) :
+@[expose] def softTag (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) :
     Option (STag Softmax.Site) :=
   match σ with
   | (.inl s, _) => match s.site with
@@ -62,7 +62,7 @@ theorem softTag_isSome (σ : (thread p L g).D) : (softTag p L g σ).isSome = sof
        cases d.site.wcoll <;> cases d.site.rcoll <;> rfl)
 
 /-- The stage of softmax warp `w`. -/
-def stW (w : Nat) : Nat := if w < 4 then 0 else 1
+@[expose] def stW (w : Nat) : Nat := if w < 4 then 0 else 1
 
 theorem stW_lt (w : Nat) : stW w < 2 := by unfold stW; split <;> omega
 

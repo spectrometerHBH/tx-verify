@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.EvS
 import Kernels.TmlFa4Fwd.Proof.Softmax.Shapes
 import Kernels.TmlFa4Fwd.Proof.Softmax.ShapeBld
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Control
 open PTX.Proof PTX.Flow

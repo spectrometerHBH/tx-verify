@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Block.Target
 import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InitOne
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Who blocks a poll, channel by channel
 

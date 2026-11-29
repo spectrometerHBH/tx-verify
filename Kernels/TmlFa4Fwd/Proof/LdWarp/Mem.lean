@@ -12,7 +12,7 @@ import Lemmas.Kernel.Source.LocalSrc
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The words of the loader's local loads
 
@@ -39,6 +39,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat} {w : Nat}
 
 /-- A byte of a 32-bit or 64-bit integer, with its index below the integer's size. -/
+@[expose]
 def SByte (b : Byte) : Prop := ∃ wd x i, b = (.bits wd x, i) ∧ (wd = 32 ∨ wd = 64) ∧ i < wd / 8
 
 /-- **Four bytes of 32-bit or 64-bit integers rebuild to a 32-bit word.** -/
@@ -96,7 +97,7 @@ theorem store_bytes {wd : Nat} {x : BitVec 64} {v' : Value} (hwd : wd = 32 ∨ w
   exact ⟨wd, x, i, rfl, hwd, hb ▸ hi⟩
 
 /-- The local offsets of a loader lane's stores and their sizes. -/
-def StoreAt (L : Launch) (g : Nat) (a : Acc) : Prop :=
+@[expose] def StoreAt (L : Launch) (g : Nat) (a : Acc) : Prop :=
   ∃ o, a.loc = ⟨.local, g, L.localBase + o⟩ ∧
     ((o = 96 ∨ o = 100 ∨ o = 64 ∨ o = 68) ∧ a.size = 4 ∨
       (o = 0 ∨ o = 8 ∨ o = 32 ∨ o = 40) ∧ a.size = 8)
@@ -166,7 +167,7 @@ theorem wr_ev (hp : Pre p L m) {d : D} {e : Event} (hev : Ev p L g w d e) :
     all_goals exact ⟨fun _ _ h => (by cases h), fun _ _ _ h => (by cases h)⟩
 
 /-- The sites of the lane's local loads. -/
-def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Loader.Site.loc : Site → Bool
+@[expose] def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Loader.Site.loc : Site → Bool
   | .ptP _ _ _ | .ptR _ _ _ | .lw _ _ _ => true
   | _ => false
 

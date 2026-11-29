@@ -4,7 +4,12 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Mma.Export.CollState
 public import Kernels.TmlFa4Fwd.Proof.Top.Prog.Coll
 import Kernels.TmlFa4Fwd.Proof.Top.Prog.Issue
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
+import Kernels.TmlFa4Fwd.Proof.Cert.Code4
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Common.Migrated
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Ideal
@@ -12,7 +17,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Warp
 import Kernels.TmlFa4Fwd.Proof.Top.Table
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The collective sites of the MMA warp, and their static parts -/
 
@@ -25,6 +30,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g h : Nat}
 
 /-- **The static part of a collective state of the MMA warp.** -/
+@[expose]
 def mmaShape (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Sched.CollShape :=
   match σ with
   | (.inr ⟨.mma, .inr ⟨_, d⟩⟩, _) => match d.site with

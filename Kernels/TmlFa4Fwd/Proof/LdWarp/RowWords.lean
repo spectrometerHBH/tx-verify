@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.RefStepBlock
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The words of a loader lane's rows
 
@@ -32,35 +32,37 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g w : Nat}
 
 /-- The page word of page round `it`: zero for a row past the used length. -/
-def pgW (p : Params) (b : Nat) (L : Launch) (g : Nat) (v : V) (per : Per) (it : Fin 2) :
+@[expose] def pgW (p : Params) (b : Nat) (L : Launch) (g : Nat) (v : V) (per : Per) (it : Fin 2) :
     BitVec 64 :=
   if rowCond p L g v per it then i32 0 else W (p.page b ((row0 p L g v per it).toNat / 16))
 
 /-- The row in its page. -/
+@[expose]
 def rwW (p : Params) (L : Launch) (g : Nat) (v : V) (per : Per) (it : Fin 2) : BitVec 64 :=
   sub32 (row0 p L g v per it) (mul32 (pgIdx (row0 p L g v per it)) (i32 16))
 
 /-- The layout of a packet's cache. -/
-def layOf (p : Params) (c : Bool) : CacheLayout := if c then p.vLayout else p.kLayout
+@[expose] def layOf (p : Params) (c : Bool) : CacheLayout := if c then p.vLayout else p.kLayout
 
 /-- The address a pointer round stores, from the page and the row words it read back. -/
-def adOf (p : Params) (v : V) (c : Bool) (lp lr : BitVec 64) : BitVec 64 :=
+@[expose] def adOf (p : Params) (v : V) (c : Bool) (lp lr : BitVec 64) : BitVec 64 :=
   add64 (if c then v.su.rd13 else v.su.rd12)
     (shl64 (mad64 (BitVec.ofNat 64 (layOf p c).rowStride) (sx32 lr)
       (mul64 (BitVec.ofNat 64 (layOf p c).pageStride) (sx32 lp))) 1)
 
 /-- The address of the row of round `it` in the cache of half `c`. -/
+@[expose]
 def adW (p : Params) (b : Nat) (L : Launch) (g : Nat) (v : V) (per : Per) (c : Bool) (it : Fin 2) :
     BitVec 64 :=
   adOf p v c (pgW p b L g v per it) (rwW p L g v per it)
 
 /-- The length word of a later block. -/
-def lenW (L : Launch) (g : Nat) (v : V) (per : Per) : BitVec 64 :=
+@[expose] def lenW (L : Launch) (g : Nat) (v : V) (per : Per) : BitVec 64 :=
   sel (scmpi .lt .s (startWarm v) 0) (i32 0)
     (if per = .warm then lenWarm L g v else lenSteady L g v)
 
 /-- The fields the words depend on are unchanged. -/
-def KeepW (v v' : V) : Prop :=
+@[expose] def KeepW (v v' : V) : Prop :=
   v'.su = v.su ∧ v'.rnd = v.rnd ∧ v'.r56 = v.r56 ∧ v'.ukw = v.ukw
 
 section
@@ -180,7 +182,7 @@ theorem wr_exact (hp : Pre p L m) {d : D} {e : Event} (hev : Ev p L g w d e) {a 
     all_goals contradiction
 
 /-- A state that skips a page load has a zero page word and a row past the used length. -/
-def Skips (p : Params) (L : Launch) (g : Nat) (d : D) : Prop :=
+@[expose] def Skips (p : Params) (L : Launch) (g : Nat) (d : D) : Prop :=
   ∀ per it, d.site = .pgSt per it → rowCond p L g d.v per it = true ∧ d.v.pw = i32 0
 
 theorem skips_pg (d : D) (per : Per) (it : Fin 2) : Skips p L g (pgEnter p L g d per it) := by
@@ -226,7 +228,7 @@ theorem skips_group (d : D) (t : Fin 7) : Skips p L g (groupEnd p L g d t) := by
     intro per it h
     cases h
 
-def skChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def skChk (_ : Bool) (s s' : Site) : Bool :=
   match s' with
   | .pgSt .. => (match s with
     | .pgLd .. | .uk | .rwSt .. | .arrive _ true | .te 6 _ | .tc 6 _ => true | _ => false)

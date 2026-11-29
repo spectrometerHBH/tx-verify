@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
 import Lemmas.Flow.UbFree
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Address facts of the softmax warps' memory and Tensor Memory accesses
 

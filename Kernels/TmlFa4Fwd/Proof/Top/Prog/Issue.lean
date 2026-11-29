@@ -15,7 +15,7 @@ import Lemmas.Kernel.Progress.IssueU
 import Lemmas.Tmem.Tmem1Protocol
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Top
 
 section Defs
@@ -24,7 +24,7 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- The loader's polls: the empty-slot waits, the TMA groups' waits and the drain's waits. -/
-def Loader.isWait : Loader.Site → Prop
+@[expose] def Loader.isWait : Loader.Site → Prop
   | .slot _ _ | .tw _ | .dw _ | .dq => True
   | _ => False
 
@@ -38,6 +38,7 @@ abbrev StepsAt (p : Params) (L : Launch) (m : Mem0) (X : Execution) (o : Descent
 
 /-- A released pending lane of a maximal execution whose state at the end of its trace
 satisfies `P` steps. -/
+@[expose]
 def RelSteps (p : Params) (L : Launch) (m : Mem0) (P : (g : Nat) → (thread p L g).D → Prop) :
     Prop :=
   ∀ X, Maximal L kernel Assumptions.all m X → ∀ g σ, Frame.Pending L X g →
@@ -46,12 +47,12 @@ def RelSteps (p : Params) (L : Launch) (m : Mem0) (P : (g : Nat) → (thread p L
 
 /-- **A state at a warp collective**: its instruction is outside the released template and is a
 warp collective. -/
-def CollAt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
+@[expose] def CollAt (p : Params) (L : Launch) (g : Nat) (σ : (thread p L g).D) : Prop :=
   RestAt p L g σ ∧ ∀ ins, kernel.code[(thread p L g).pc σ]? = some ins →
     Descent.opKind ins.op = .warp
 
 /-- The warp key of a lane: its CTA and warp. -/
-def warpKey (L : Launch) (g : Nat) : Nat × Nat := (g / L.block, g % L.block / 32)
+@[expose] def warpKey (L : Launch) (g : Nat) : Nat × Nat := (g / L.block, g % L.block / 32)
 
 end
 end Defs
@@ -75,13 +76,13 @@ theorem role_ne {X : Execution} {g : Nat} {i : Role} {d : (frag p L g i).D} {n :
 
 /-- The instruction at a position, read from the slice of the code at an anchor before it: a check
 of many positions walks to each anchor once. -/
-def codeFrom (b n : Nat) : Option Instr := (kernel.code.drop b)[n - b]?
+@[expose] def codeFrom (b n : Nat) : Option Instr := (kernel.code.drop b)[n - b]?
 
 theorem codeFrom_eq {b n : Nat} (h : b ≤ n) : codeFrom b n = kernel.code[n]? := by
   rw [codeFrom, List.getElem?_drop, Nat.add_sub_cancel' h]
 
 /-- An instruction `site_rel` steps (`e`: at the role's entry). -/
-def insOk (e : Bool) : Option Instr → Bool
+@[expose] def insOk (e : Bool) : Option Instr → Bool
   | some ins => !(Descent.opKind ins.op).Rest || decide (Descent.opKind ins.op = .warp) ||
       Sched.cpAsyncOp ins.op || Sched.allocOp ins.op || Sched.tcStoreOp ins.op ||
       (Sched.regOp ins.op && e)
@@ -89,7 +90,7 @@ def insOk (e : Bool) : Option Instr → Bool
 
 /-- What the instruction at a role's site is, with a check of it at the site's position (`w`: a
 wait, the class's other file proves it; `e`: the role's entry). -/
-def siteOk (pc : Nat) (w e : Bool) : Bool :=
+@[expose] def siteOk (pc : Nat) (w e : Bool) : Bool :=
   w || insOk e kernel.code[pc]?
 
 /-- **A released lane at its role's entry steps**: it makes its register request. -/

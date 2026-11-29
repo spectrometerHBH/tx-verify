@@ -4,14 +4,24 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Gen.ExpoBB
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsExpoB0
 public import Kernels.TmlFa4Fwd.Proof.Softmax.SwExpB
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsExpoBA
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1Checks
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 public import Kernels.TmlFa4Fwd.Proof.Softmax.BiasExpoVals
 
-@[expose] public section
+public section
 
 /-! # The bias round's exponents: the software path's kinds
 
@@ -28,16 +38,16 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption PTX.Kernels.TmlFa4Fwd
 noncomputable section
 set_option maxRecDepth 100000
 /-- The start kinds of run 0: the scaled-product run's end kinds. -/
-def bK0 : List (Nat × Kd) :=
+@[expose] def bK0 : List (Nat × Kd) :=
   kList ((Gen.expoBB0_facts0 fun _ => .pred false).map Prod.fst) (kOf eB5)
 
-@[irreducible] def bB0_1 : List (Nat × Kd) :=
+@[expose, irreducible] def bB0_1 : List (Nat × Kd) :=
   kList ((Gen.expoBB0_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf bK0) Gen.expoBB0_items0)
-@[irreducible] def bB0_2 : List (Nat × Kd) :=
+@[expose, irreducible] def bB0_2 : List (Nat × Kd) :=
   kList ((Gen.expoBB0_facts2 fun _ => .pred false).map Prod.fst)
     (kOut (kOf bB0_1) Gen.expoBB0_items1)
-@[irreducible] def bB0_3 : List (Nat × Kd) :=
+@[expose, irreducible] def bB0_3 : List (Nat × Kd) :=
   kList ((Gen.expoBB0_facts3 fun _ => .pred false).map Prod.fst)
     (kOut (kOf bB0_2) Gen.expoBB0_items2)
 
@@ -87,11 +97,11 @@ theorem expoBB0_chain (V1 : Nat → Value)
   exact ⟨⟨⟨c0, c1⟩, c2⟩, k3⟩
 
 /-- The start kinds of run 1: the instance's outputs are numbers. -/
-def bK1 : List (Nat × Kd) :=
+@[expose] def bK1 : List (Nat × Kd) :=
   kList ((Gen.expoBB1_facts0 fun _ => .pred false).map Prod.fst)
     (fun r => if r == 4668 || r == 4671 then .s .fl else kOf bB0_3 r)
 
-@[irreducible] def bB1_1 : List (Nat × Kd) :=
+@[expose, irreducible] def bB1_1 : List (Nat × Kd) :=
   kList ((Gen.expoBB1_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf bK1) Gen.expoBB1_items0)
 
@@ -117,11 +127,11 @@ theorem expoBB1_chain (V1 : Nat → Value)
   exact ⟨c0, k1⟩
 
 /-- The start kinds of run 2: the instance's outputs are numbers. -/
-def bK2 : List (Nat × Kd) :=
+@[expose] def bK2 : List (Nat × Kd) :=
   kList ((Gen.expoBB2_facts0 fun _ => .pred false).map Prod.fst)
     (fun r => if r == 4674 || r == 4677 then .s .fl else kOf bB1_1 r)
 
-@[irreducible] def bB2_1 : List (Nat × Kd) :=
+@[expose, irreducible] def bB2_1 : List (Nat × Kd) :=
   kList ((Gen.expoBB2_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf bK2) Gen.expoBB2_items0)
 
@@ -147,11 +157,11 @@ theorem expoBB2_chain (V1 : Nat → Value)
   exact ⟨c0, k1⟩
 
 /-- The start kinds of run 3: the instance's outputs are numbers. -/
-def bK3 : List (Nat × Kd) :=
+@[expose] def bK3 : List (Nat × Kd) :=
   kList ((Gen.expoBB3_facts0 fun _ => .pred false).map Prod.fst)
     (fun r => if r == 4680 || r == 4683 then .s .fl else kOf bB2_1 r)
 
-@[irreducible] def bB3_1 : List (Nat × Kd) :=
+@[expose, irreducible] def bB3_1 : List (Nat × Kd) :=
   kList ((Gen.expoBB3_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf bK3) Gen.expoBB3_items0)
 
@@ -177,7 +187,7 @@ theorem expoBB3_chain (V1 : Nat → Value)
   exact ⟨c0, k1⟩
 
 /-- The start kinds of run 4: the instance's outputs are numbers. -/
-def bK4 : List (Nat × Kd) :=
+@[expose] def bK4 : List (Nat × Kd) :=
   kList ((Gen.expoBB4_facts0 fun _ => .pred false).map Prod.fst)
     (fun r => if r == 4686 || r == 4689 then .s .fl else kOf bB3_1 r)
 

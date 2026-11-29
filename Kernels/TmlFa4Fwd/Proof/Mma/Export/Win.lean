@@ -19,7 +19,7 @@ import Lemmas.Kernel.ElectSource
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's issues and commits are one lane's
 
@@ -41,7 +41,7 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The sites only an election winner reaches. -/
-def winSite : Mma.Site → Bool
+@[expose] def winSite : Mma.Site → Bool
   | .qk _ _ | .pv _ _ | .cm _ => true
   | .mw _ l => l
   | _ => false

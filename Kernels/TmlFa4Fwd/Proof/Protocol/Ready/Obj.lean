@@ -31,7 +31,7 @@ import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Proof.Top.JRView
 
-@[expose] public section
+public section
 
 /-! # The ready barriers' history
 
@@ -141,7 +141,7 @@ theorem no_inval (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
 /-! ### The ready barrier as a unit object -/
 
 /-- The correction lanes of CTA `c`: lanes 256 to 383. -/
-def corrLane (L : Launch) (c : Nat) (a : Fin 128) : Nat := c * L.block + 256 + a.val
+@[expose] def corrLane (L : Launch) (c : Nat) (a : Fin 128) : Nat := c * L.block + 256 + a.val
 
 theorem corrLane_inj (L : Launch) (c : Nat) : Function.Injective (corrLane L c) := by
   intro a b h

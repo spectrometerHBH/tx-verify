@@ -6,15 +6,25 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Gen.PkP
 public import Kernels.TmlFa4Fwd.Proof.Softmax.RunLand
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsP1
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsPlainE3
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsP1Control
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsPlainE1b
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
-import Kernels.TmlFa4Fwd.Gen.StepSoftmax
+import Kernels.TmlFa4Fwd.Proof.Ref.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # Unpacking the plain round's probability stores
 
@@ -37,7 +47,7 @@ abbrev halvesPP (E : List (Nat × Value)) : List (Nat × Value) :=
 theorem pPData_eq (p : Params) (v : V) : pPData p v = expoPE p v ++ halvesPP (expoPE p v) := rfl
 
 /-- The packed words of the plain P part. -/
-def wordRegsP : List Nat := List.range' 8798 8 ++ List.range' 8834 16
+@[expose] def wordRegsP : List Nat := List.range' 8798 8 ++ List.range' 8834 16
 
 theorem expoPE_nodup (p : Params) (v : V) : ((expoPE p v).map Prod.fst).Nodup :=
   nodup_of_nodupB (by unfold expoPE; kernel_rfl)

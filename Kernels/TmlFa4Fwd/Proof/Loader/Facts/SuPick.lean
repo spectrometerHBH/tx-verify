@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.LdWarp.StepAt
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's setup words of the picked tile
 
@@ -21,17 +21,17 @@ noncomputable section
 set_option linter.unusedSimpArgs false
 
 /-- The block words of the picked tile. -/
-def SuS (p : Params) (L : Launch) (g : Nat) (v : V) : Prop :=
+@[expose] def SuS (p : Params) (L : Launch) (g : Nat) (v : V) : Prop :=
   ∃ R bal, Picked p L g R bal ∧ v.su.r28 = (setup p L g (refVL p L g R bal)).r28 ∧
     v.su.r29 = (setup p L g (refVL p L g R bal)).r29
 
 /-- The fact at a state. -/
-def SuPick (p : Params) (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
+@[expose] def SuPick (p : Params) (L : Launch) (g : Nat) (dn : D × (Cnt → Nat)) : Prop :=
   (lc dn.1.site = .blk ∨ lc dn.1.site = .p2 → SuS p L g dn.1.v) ∧
     (lc dn.1.site = .drain → dn.2 .commit = 0 ∨ SuS p L g dn.1.v)
 
 /-- The edge check. -/
-def suChk (_ : Bool) (s s' : Site) : Bool :=
+@[expose] def suChk (_ : Bool) (s s' : Site) : Bool :=
   match lc s' with
   | .blk => lc s == .blk || s == .uk
   | .p2 => lc s == .blk || lc s == .p2

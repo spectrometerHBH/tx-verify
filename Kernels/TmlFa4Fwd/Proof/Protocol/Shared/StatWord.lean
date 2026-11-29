@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Credit.Handoff
 import Kernels.TmlFa4Fwd.Proof.Softmax.Export.StatCount
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The statistics words are ordered
 
@@ -29,7 +29,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- A byte of a CTA's statistics words. -/
-def InStat (L : Launch) (l : Loc) : Prop :=
+@[expose] def InStat (L : Launch) (l : Loc) : Prop :=
   l.space = .shared ∧ L.sharedBase + 368 ≤ l.addr ∧ l.addr < L.sharedBase + 2416
 
 section

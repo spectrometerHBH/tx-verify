@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Correction.Ref
 public import Kernels.TmlFa4Fwd.Proof.Correction.Shape
 
-@[expose] public section
+public section
 
 /-! # The reference invariant and the expected values -/
 
@@ -16,7 +16,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- What an event at a state must return for the reference invariant to continue. -/
-def ExpectD (d : D) (e : Event) : Prop :=
+@[expose] def ExpectD (d : D) (e : Event) : Prop :=
   match d.site with
   | .word _ | .q0 | .q1 | .uk => ∀ a bs, e.kind = .rd a bs → ∃ x, rebuild 3 bs = .ok (.bits 32 x)
   | .down _ | .up _ _ | .total _ | .pre _ | .tiles _ =>
@@ -30,7 +30,7 @@ def ExpectD (d : D) (e : Event) : Prop :=
   | _ => True
 
 /-- **The expected values** at a counted state. -/
-def Expect (dn : D × (Cnt → Nat)) (e : Event) : Prop := ExpectD dn.1 e
+@[expose] def Expect (dn : D × (Cnt → Nat)) (e : Event) : Prop := ExpectD dn.1 e
 
 /-- **The correction warps' reference invariant** at a counted state: the counts in closed form,
 and the row sums nonnegative from their read to the LSE stores. -/

@@ -6,16 +6,10 @@ public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.Desc
 import Kernels.TmlFa4Fwd.Proof.Mma.Open
 import Lemmas.Flow.RegBits
-import Kernels.TmlFa4Fwd.Flow.Code.Part034
-import Kernels.TmlFa4Fwd.Flow.Code.Part035
-import Kernels.TmlFa4Fwd.Flow.Code.Part036
-import Kernels.TmlFa4Fwd.Flow.Code.Part037
-import Kernels.TmlFa4Fwd.Flow.Code.Part038
-import Kernels.TmlFa4Fwd.Flow.Code.Part039
-import Kernels.TmlFa4Fwd.Flow.Code.Part040
-import Kernels.TmlFa4Fwd.Flow.Code.Part041
+import Kernels.TmlFa4Fwd.Proof.Cert.Code4
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The operands of the MMA warp's `tcgen05.mma` issues
 
@@ -36,14 +30,14 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The event of QK MMA `j` of block `b` at words `v`. -/
-def IssueQk (L : Launch) (g : Nat) (v : V) (b : Fin 4) (j : Fin 8) (k : Kind) : Prop :=
+@[expose] def IssueQk (L : Launch) (g : Nat) (v : V) (b : Fin 4) (j : Fin 8) (k : Kind) : Prop :=
   ∃ da db, TcShared.decode (qv L (neg (.qk b j)) j).toNat = some da ∧
     TcShared.decode (qlo (qkStart v b) j ||| dhi <<< 32).toNat = some db ∧
     k = .tc (.mma (truncBits 32 (qkAcc v b)).toNat
       ⟨qkDsc, da, db, g / L.block, g / L.block, none, {}⟩ (j.val != 0) [0, 0, 0, 0])
 
 /-- The event of PV MMA `j` of block `b` at words `v`. -/
-def IssuePv (L : Launch) (g : Nat) (v : V) (b : Fin 4) (j : Fin 8) (k : Kind) : Prop :=
+@[expose] def IssuePv (L : Launch) (g : Nat) (v : V) (b : Fin 4) (j : Fin 8) (k : Kind) : Prop :=
   ∃ db, TcShared.decode (pvlo (pvB v b) j.val ||| dhi <<< 32).toNat = some db ∧
     k = .tc (.mma (truncBits 32 (pvAcc v b)).toNat
       ⟨pvDsc, db, db, g / L.block, g / L.block,

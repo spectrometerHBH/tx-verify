@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Bar2Exit
 import Kernels.TmlFa4Fwd.Proof.Top.Register
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A softmax lane short of a counted event is early
 

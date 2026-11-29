@@ -4,10 +4,10 @@ module
 public import Core.Data.Types
 public import Kernels.TmlFa4Fwd.Spec
 public import Core.Data.Value
-import Kernels.TmlFa4Fwd.Proof.Common.Roles
-import Kernels.TmlFa4Fwd.Proof.Common.FollowDef
+public import Kernels.TmlFa4Fwd.Proof.Common.Roles
+public import Kernels.TmlFa4Fwd.Proof.Common.FollowDef
 
-@[expose] public section
+public section
 
 /-! # The following premises of one execution
 
@@ -19,6 +19,6 @@ namespace PTX.Kernels.TmlFa4Fwd.Proof
 open PTX PTX.Proof PTX.Flow
 
 /-- **The premises under which the softmax and correction warps of `X` are followed.** -/
-@[no_expose] def Follow (p : Params) (L : Launch) (X : Execution) : Prop := FollowS p L X
+@[expose] def Follow (p : Params) (L : Launch) (X : Execution) : Prop := FollowS p L X
 
 end PTX.Kernels.TmlFa4Fwd.Proof

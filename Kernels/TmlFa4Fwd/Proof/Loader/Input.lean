@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.Flow.TensorLoadFacts
 
-@[expose] public section
+public section
 
 /-! # The loader's tensor copies, as data
 
@@ -29,7 +29,7 @@ structure InputSite where
   policyReg : Nat
   bias : Bool
 
-def inputSite : Fin 14 → InputSite
+@[expose] def inputSite : Fin 14 → InputSite
   | 0 => ⟨693, 3072, 7580, 1894, 1087, 2535, 0, 7581, false⟩
   | 1 => ⟨700, 19456, 7582, 1896, 1087, 2535, 0, 7583, false⟩
   | 2 => ⟨719, 166912, 7585, 1903, 1087, 1114, 0, 7586, true⟩
@@ -46,12 +46,12 @@ def inputSite : Fin 14 → InputSite
   | 13 => ⟨1383, 183296, 7756, 2127, 1087, 1142, 0, 7757, true⟩
 
 /-- The ABI parameter object chooses Q or Bias independently of the box coordinates. -/
-def inputParam (site : InputSite) : Nat := if site.bias then 11 else 9
+@[expose] def inputParam (site : InputSite) : Nat := if site.bias then 11 else 9
 
-def inputMapAddress (p : Params) (site : InputSite) : Nat :=
+@[expose] def inputMapAddress (p : Params) (site : InputSite) : Nat :=
   if site.bias then p.biasMapAddress else p.qMapAddress
 
-def inputMap (p : Params) (site : InputSite) : TensorDescriptor.Descriptor 2 :=
+@[expose] def inputMap (p : Params) (site : InputSite) : TensorDescriptor.Descriptor 2 :=
   if site.bias then p.biasMap else p.qMap
 
 variable {p : Params} {l : Launch}
@@ -83,7 +83,7 @@ theorem inputMapReady {m : Mem0} (hp : Pre p l m) {g : Nat} {t : TState} {s : In
     bind, Except.bind, pure, Except.pure]
 
 /-- Copy `c` of TMA group `t`. -/
-def siteOf (t : Fin 7) (c : Fin 2) : Fin 14 := ⟨2 * t.val + c.val, by omega⟩
+@[expose] def siteOf (t : Fin 7) (c : Fin 2) : Fin 14 := ⟨2 * t.val + c.val, by omega⟩
 
 end
 end PTX.Kernels.TmlFa4Fwd.Proof.Loader

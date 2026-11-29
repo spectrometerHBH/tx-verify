@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Machine
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' scheduler steps as the output warp's
 
@@ -30,7 +30,7 @@ set_option linter.unusedSimpArgs false
 set_option linter.unusedTactic false
 
 /-- The output warp's site of each softmax site. -/
-def epi : Site → Epilogue.Site
+@[expose] def epi : Site → Epilogue.Site
   | .setmax | .bar1 => .start
   | .word k => .word k
   | .down k => .down k
@@ -45,7 +45,7 @@ def epi : Site → Epilogue.Site
   | _ => .ready 0
 
 /-- The softmax site of an output-warp site that a scheduler step reaches. -/
-def ofS : Epilogue.Site → Site
+@[expose] def ofS : Epilogue.Site → Site
   | .word k => .word k
   | .down k => .down k
   | .up k j => .up k j
@@ -69,7 +69,7 @@ abbrev ofE (d : D) (c : Epilogue.D) : D :=
   D.mk' (ofS c.site) { d.v with sc := sc, ppar := pp }
 
 /-- The scheduler sites at which the two warps step alike. -/
-def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Site.sched : Site → Bool
+@[expose] def _root_.PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Site.sched : Site → Bool
   | .bar1 | .word _ | .down _ | .up _ _ | .total _ | .vote _ | .pre _ | .tiles _ | .q0 | .q1 =>
     true
   | _ => false

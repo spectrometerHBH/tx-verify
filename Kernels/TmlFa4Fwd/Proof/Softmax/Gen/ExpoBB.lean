@@ -4,10 +4,11 @@ module
 
 public import Lemmas.Flow.OutLit
 public import Tactics.KernelRfl
-public import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
 public import Kernels.TmlFa4Fwd.Proof.Softmax.GenRulesB
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -16,173 +17,173 @@ noncomputable section
 
 /-! ## `expoBB0`: pcs 5977–6058 -/
 
-def expoBB0_v5977 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5977 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1363))
-def expoBB0_v5978 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5978 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1364))
-def expoBB0_v5979 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5979 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1365))
-def expoBB0_v5980 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5980 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1366))
-def expoBB0_v5981 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5981 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1367))
-def expoBB0_v5982 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5982 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1368))
-def expoBB0_v5983 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5983 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1369))
-def expoBB0_v5984 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5984 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1370))
-def expoBB0_v5985 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5985 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1371))
-def expoBB0_v5986 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5986 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1372))
-def expoBB0_v5987 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5987 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1373))
-def expoBB0_v5988 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5988 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1374))
-def expoBB0_v5989 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5989 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1375))
-def expoBB0_v5990 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5990 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1376))
-def expoBB0_v5991 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5991 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1377))
-def expoBB0_v5992 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5992 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1378))
-def expoBB0_v5993 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5993 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1379))
-def expoBB0_v5994 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5994 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1380))
-def expoBB0_v5995 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5995 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1381))
-def expoBB0_v5996 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5996 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1382))
-def expoBB0_v5997 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5997 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1383))
-def expoBB0_v5998 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5998 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1384))
-def expoBB0_v5999 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v5999 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1385))
-def expoBB0_v6000 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6000 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1386))
-def expoBB0_v6001 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6001 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1387))
-def expoBB0_v6002 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6002 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1388))
-def expoBB0_v6003 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6003 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1389))
-def expoBB0_v6004 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6004 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1390))
-def expoBB0_v6005 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6005 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1391))
-def expoBB0_v6006 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6006 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1392))
-def expoBB0_v6007 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6007 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1393))
-def expoBB0_v6008 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6008 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1394))
-def expoBB0_v6009 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6009 (V : Nat → Value) : Value :=
   joinValue (V 1489) (V 1490)
-def expoBB0_v6010 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6010 (V : Nat → Value) : Value :=
   joinValue (V 1487) (V 1488)
-def expoBB0_v6011 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6011 (V : Nat → Value) : Value :=
   joinValue (V 1485) (V 1486)
-def expoBB0_v6012 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6012 (V : Nat → Value) : Value :=
   joinValue (V 1483) (V 1484)
-def expoBB0_v6013 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6013 (V : Nat → Value) : Value :=
   joinValue (V 1481) (V 1482)
-def expoBB0_v6014 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6014 (V : Nat → Value) : Value :=
   joinValue (V 1479) (V 1480)
-def expoBB0_v6015 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6015 (V : Nat → Value) : Value :=
   joinValue (V 1477) (V 1478)
-def expoBB0_v6016 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6016 (V : Nat → Value) : Value :=
   joinValue (V 1475) (V 1476)
-def expoBB0_v6017 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6017 (V : Nat → Value) : Value :=
   joinValue (V 1473) (V 1474)
-def expoBB0_v6018 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6018 (V : Nat → Value) : Value :=
   joinValue (V 1471) (V 1472)
-def expoBB0_v6019 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6019 (V : Nat → Value) : Value :=
   joinValue (V 1469) (V 1470)
-def expoBB0_v6020 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6020 (V : Nat → Value) : Value :=
   joinValue (V 1467) (V 1468)
-def expoBB0_v6021 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6021 (V : Nat → Value) : Value :=
   joinValue (V 1465) (V 1466)
-def expoBB0_v6022 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6022 (V : Nat → Value) : Value :=
   joinValue (V 1463) (V 1464)
-def expoBB0_v6023 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6023 (V : Nat → Value) : Value :=
   joinValue (V 1461) (V 1462)
-def expoBB0_v6024 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6024 (V : Nat → Value) : Value :=
   joinValue (V 1459) (V 1460)
-def expoBB0_v6025 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6025 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v6007 V) (expoBB0_v6008 V)
-def expoBB0_v6026 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6026 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v6005 V) (expoBB0_v6006 V)
-def expoBB0_v6027 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6027 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v6003 V) (expoBB0_v6004 V)
-def expoBB0_v6028 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6028 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v6001 V) (expoBB0_v6002 V)
-def expoBB0_v6029 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6029 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v5999 V) (expoBB0_v6000 V)
-def expoBB0_v6030 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6030 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v5997 V) (expoBB0_v5998 V)
-def expoBB0_v6031 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6031 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v5995 V) (expoBB0_v5996 V)
-def expoBB0_v6032 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6032 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v5993 V) (expoBB0_v5994 V)
-def expoBB0_v6033 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6033 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v5991 V) (expoBB0_v5992 V)
-def expoBB0_v6034 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6034 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v5989 V) (expoBB0_v5990 V)
-def expoBB0_v6035 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6035 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v5987 V) (expoBB0_v5988 V)
-def expoBB0_v6036 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6036 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v5985 V) (expoBB0_v5986 V)
-def expoBB0_v6037 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6037 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v5983 V) (expoBB0_v5984 V)
-def expoBB0_v6038 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6038 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v5981 V) (expoBB0_v5982 V)
-def expoBB0_v6039 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6039 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v5979 V) (expoBB0_v5980 V)
-def expoBB0_v6040 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6040 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v5977 V) (expoBB0_v5978 V)
-def expoBB0_v6041 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6041 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1395))
-def expoBB0_v6042 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6042 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1396))
-def expoBB0_v6043 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6043 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v6041 V) (expoBB0_v6042 V)
-def expoBB0_v6044 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6044 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1397))
-def expoBB0_v6045 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6045 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1398))
-def expoBB0_v6046 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6046 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v6044 V) (expoBB0_v6045 V)
-def expoBB0_v6047 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6047 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1399))
-def expoBB0_v6048 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6048 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1400))
-def expoBB0_v6049 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6049 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v6047 V) (expoBB0_v6048 V)
-def expoBB0_v6050 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6050 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1401))
-def expoBB0_v6051 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6051 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1402))
-def expoBB0_v6052 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6052 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v6050 V) (expoBB0_v6051 V)
-def expoBB0_v6053 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6053 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1403))
-def expoBB0_v6054 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6054 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1404))
-def expoBB0_v6055 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6055 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v6053 V) (expoBB0_v6054 V)
-def expoBB0_v6056 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6056 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1405))
-def expoBB0_v6057 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6057 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1406))
-def expoBB0_v6058 (V : Nat → Value) : Value :=
+@[expose] def expoBB0_v6058 (V : Nat → Value) : Value :=
   joinValue (expoBB0_v6056 V) (expoBB0_v6057 V)
 
 /-- The facts at pc 5977. -/
-def expoBB0_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB0_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -343,7 +344,7 @@ def expoBB0_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6009. -/
-def expoBB0_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB0_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -504,7 +505,7 @@ def expoBB0_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6041. -/
-def expoBB0_facts2 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB0_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -633,7 +634,7 @@ def expoBB0_facts2 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6059. -/
-def expoBB0_facts3 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB0_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -755,7 +756,7 @@ def expoBB0_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (9594, expoBB0_v6058 V)
 ]
 
-def expoBB0_items0 : List XItem := [
+@[expose] def expoBB0_items0 : List XItem := [
   .base (.ex2 true 4715 1363),
   .base (.ex2 true 4716 1364),
   .base (.ex2 true 4717 1365),
@@ -894,7 +895,7 @@ theorem expoBB0_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoBB0_items1 : List XItem := [
+@[expose] def expoBB0_items1 : List XItem := [
   .base (.pack 9572 1489 1490),
   .base (.pack 9571 1487 1488),
   .base (.pack 9570 1485 1486),
@@ -1033,7 +1034,7 @@ theorem expoBB0_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoBB0_items2 : List XItem := [
+@[expose] def expoBB0_items2 : List XItem := [
   .base (.ex2 true 4747 1395),
   .base (.ex2 true 4748 1396),
   .base (.pack 9589 4747 4748),
@@ -1117,7 +1118,7 @@ theorem expoBB0_piece2 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoBB0`: each piece's outcomes are no fault. -/
-def expoBB0_cond (V : Nat → Value) : Prop :=
+@[expose] def expoBB0_cond (V : Nat → Value) : Prop :=
   ((xCond (lookupD (expoBB0_facts0 V)) expoBB0_items0) ∧
       (xCond (lookupD (expoBB0_facts1 V)) expoBB0_items1)) ∧
       (xCond (lookupD (expoBB0_facts2 V)) expoBB0_items2)
@@ -1130,11 +1131,11 @@ theorem expoBB0_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `expoBB1`: pcs 6090–6090 -/
 
-def expoBB1_v6090 (V : Nat → Value) : Value :=
+@[expose] def expoBB1_v6090 (V : Nat → Value) : Value :=
   joinValue (V 4668) (V 4671)
 
 /-- The facts at pc 6090. -/
-def expoBB1_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB1_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -1262,7 +1263,7 @@ def expoBB1_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6091. -/
-def expoBB1_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB1_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -1388,7 +1389,7 @@ def expoBB1_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (9595, expoBB1_v6090 V)
 ]
 
-def expoBB1_items0 : List XItem := [
+@[expose] def expoBB1_items0 : List XItem := [
   .base (.pack 9595 4668 4671)
 ]
 
@@ -1404,7 +1405,7 @@ theorem expoBB1_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoBB1`: each piece's outcomes are no fault. -/
-def expoBB1_cond (V : Nat → Value) : Prop :=
+@[expose] def expoBB1_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (expoBB1_facts0 V)) expoBB1_items0
 
 theorem expoBB1_run (L : Launch) (g : Nat) (V : Nat → Value) :
@@ -1415,47 +1416,47 @@ theorem expoBB1_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `expoBB2`: pcs 6112–6130 -/
 
-def expoBB2_v6112 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6112 (V : Nat → Value) : Value :=
   joinValue (V 4674) (V 4677)
-def expoBB2_v6113 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6113 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1411))
-def expoBB2_v6114 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6114 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1412))
-def expoBB2_v6115 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6115 (V : Nat → Value) : Value :=
   joinValue (expoBB2_v6113 V) (expoBB2_v6114 V)
-def expoBB2_v6116 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6116 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1413))
-def expoBB2_v6117 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6117 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1414))
-def expoBB2_v6118 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6118 (V : Nat → Value) : Value :=
   joinValue (expoBB2_v6116 V) (expoBB2_v6117 V)
-def expoBB2_v6119 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6119 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1415))
-def expoBB2_v6120 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6120 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1416))
-def expoBB2_v6121 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6121 (V : Nat → Value) : Value :=
   joinValue (expoBB2_v6119 V) (expoBB2_v6120 V)
-def expoBB2_v6122 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6122 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1417))
-def expoBB2_v6123 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6123 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1418))
-def expoBB2_v6124 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6124 (V : Nat → Value) : Value :=
   joinValue (expoBB2_v6122 V) (expoBB2_v6123 V)
-def expoBB2_v6125 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6125 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1419))
-def expoBB2_v6126 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6126 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1420))
-def expoBB2_v6127 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6127 (V : Nat → Value) : Value :=
   joinValue (expoBB2_v6125 V) (expoBB2_v6126 V)
-def expoBB2_v6128 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6128 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1421))
-def expoBB2_v6129 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6129 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1422))
-def expoBB2_v6130 (V : Nat → Value) : Value :=
+@[expose] def expoBB2_v6130 (V : Nat → Value) : Value :=
   joinValue (expoBB2_v6128 V) (expoBB2_v6129 V)
 
 /-- The facts at pc 6112. -/
-def expoBB2_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB2_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -1582,7 +1583,7 @@ def expoBB2_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6131. -/
-def expoBB2_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB2_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -1701,7 +1702,7 @@ def expoBB2_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (9602, expoBB2_v6130 V)
 ]
 
-def expoBB2_items0 : List XItem := [
+@[expose] def expoBB2_items0 : List XItem := [
   .base (.pack 9596 4674 4677),
   .base (.ex2 true 4768 1411),
   .base (.ex2 true 4769 1412),
@@ -1789,7 +1790,7 @@ theorem expoBB2_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoBB2`: each piece's outcomes are no fault. -/
-def expoBB2_cond (V : Nat → Value) : Prop :=
+@[expose] def expoBB2_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (expoBB2_facts0 V)) expoBB2_items0
 
 theorem expoBB2_run (L : Launch) (g : Nat) (V : Nat → Value) :
@@ -1800,11 +1801,11 @@ theorem expoBB2_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `expoBB3`: pcs 6152–6152 -/
 
-def expoBB3_v6152 (V : Nat → Value) : Value :=
+@[expose] def expoBB3_v6152 (V : Nat → Value) : Value :=
   joinValue (V 4680) (V 4683)
 
 /-- The facts at pc 6152. -/
-def expoBB3_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB3_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -1924,7 +1925,7 @@ def expoBB3_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6153. -/
-def expoBB3_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB3_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -2042,7 +2043,7 @@ def expoBB3_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (9603, expoBB3_v6152 V)
 ]
 
-def expoBB3_items0 : List XItem := [
+@[expose] def expoBB3_items0 : List XItem := [
   .base (.pack 9603 4680 4683)
 ]
 
@@ -2058,7 +2059,7 @@ theorem expoBB3_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoBB3`: each piece's outcomes are no fault. -/
-def expoBB3_cond (V : Nat → Value) : Prop :=
+@[expose] def expoBB3_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (expoBB3_facts0 V)) expoBB3_items0
 
 theorem expoBB3_run (L : Launch) (g : Nat) (V : Nat → Value) :
@@ -2069,47 +2070,47 @@ theorem expoBB3_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `expoBB4`: pcs 6174–6192 -/
 
-def expoBB4_v6174 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6174 (V : Nat → Value) : Value :=
   joinValue (V 4686) (V 4689)
-def expoBB4_v6175 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6175 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1427))
-def expoBB4_v6176 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6176 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1428))
-def expoBB4_v6177 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6177 (V : Nat → Value) : Value :=
   joinValue (expoBB4_v6175 V) (expoBB4_v6176 V)
-def expoBB4_v6178 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6178 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1429))
-def expoBB4_v6179 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6179 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1430))
-def expoBB4_v6180 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6180 (V : Nat → Value) : Value :=
   joinValue (expoBB4_v6178 V) (expoBB4_v6179 V)
-def expoBB4_v6181 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6181 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1431))
-def expoBB4_v6182 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6182 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1432))
-def expoBB4_v6183 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6183 (V : Nat → Value) : Value :=
   joinValue (expoBB4_v6181 V) (expoBB4_v6182 V)
-def expoBB4_v6184 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6184 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1433))
-def expoBB4_v6185 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6185 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1434))
-def expoBB4_v6186 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6186 (V : Nat → Value) : Value :=
   joinValue (expoBB4_v6184 V) (expoBB4_v6185 V)
-def expoBB4_v6187 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6187 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1435))
-def expoBB4_v6188 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6188 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1436))
-def expoBB4_v6189 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6189 (V : Nat → Value) : Value :=
   joinValue (expoBB4_v6187 V) (expoBB4_v6188 V)
-def expoBB4_v6190 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6190 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1437))
-def expoBB4_v6191 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6191 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1438))
-def expoBB4_v6192 (V : Nat → Value) : Value :=
+@[expose] def expoBB4_v6192 (V : Nat → Value) : Value :=
   joinValue (expoBB4_v6190 V) (expoBB4_v6191 V)
 
 /-- The facts at pc 6174. -/
-def expoBB4_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB4_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -2228,7 +2229,7 @@ def expoBB4_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6193. -/
-def expoBB4_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB4_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -2339,7 +2340,7 @@ def expoBB4_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (9604, expoBB4_v6174 V)
 ]
 
-def expoBB4_items0 : List XItem := [
+@[expose] def expoBB4_items0 : List XItem := [
   .base (.pack 9604 4686 4689),
   .base (.ex2 true 4784 1427),
   .base (.ex2 true 4785 1428),
@@ -2427,7 +2428,7 @@ theorem expoBB4_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoBB4`: each piece's outcomes are no fault. -/
-def expoBB4_cond (V : Nat → Value) : Prop :=
+@[expose] def expoBB4_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (expoBB4_facts0 V)) expoBB4_items0
 
 theorem expoBB4_run (L : Launch) (g : Nat) (V : Nat → Value) :
@@ -2438,11 +2439,11 @@ theorem expoBB4_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `expoBB5`: pcs 6214–6214 -/
 
-def expoBB5_v6214 (V : Nat → Value) : Value :=
+@[expose] def expoBB5_v6214 (V : Nat → Value) : Value :=
   joinValue (V 4692) (V 4695)
 
 /-- The facts at pc 6214. -/
-def expoBB5_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB5_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -2554,7 +2555,7 @@ def expoBB5_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6215. -/
-def expoBB5_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB5_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -2664,7 +2665,7 @@ def expoBB5_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (9604, V 9604)
 ]
 
-def expoBB5_items0 : List XItem := [
+@[expose] def expoBB5_items0 : List XItem := [
   .base (.pack 9547 4692 4695)
 ]
 
@@ -2680,7 +2681,7 @@ theorem expoBB5_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoBB5`: each piece's outcomes are no fault. -/
-def expoBB5_cond (V : Nat → Value) : Prop :=
+@[expose] def expoBB5_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (expoBB5_facts0 V)) expoBB5_items0
 
 theorem expoBB5_run (L : Launch) (g : Nat) (V : Nat → Value) :
@@ -2691,47 +2692,47 @@ theorem expoBB5_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `expoBB6`: pcs 6236–6254 -/
 
-def expoBB6_v6236 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6236 (V : Nat → Value) : Value :=
   joinValue (V 4698) (V 4701)
-def expoBB6_v6237 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6237 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1443))
-def expoBB6_v6238 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6238 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1444))
-def expoBB6_v6239 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6239 (V : Nat → Value) : Value :=
   joinValue (expoBB6_v6237 V) (expoBB6_v6238 V)
-def expoBB6_v6240 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6240 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1445))
-def expoBB6_v6241 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6241 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1446))
-def expoBB6_v6242 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6242 (V : Nat → Value) : Value :=
   joinValue (expoBB6_v6240 V) (expoBB6_v6241 V)
-def expoBB6_v6243 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6243 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1447))
-def expoBB6_v6244 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6244 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1448))
-def expoBB6_v6245 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6245 (V : Nat → Value) : Value :=
   joinValue (expoBB6_v6243 V) (expoBB6_v6244 V)
-def expoBB6_v6246 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6246 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1449))
-def expoBB6_v6247 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6247 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1450))
-def expoBB6_v6248 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6248 (V : Nat → Value) : Value :=
   joinValue (expoBB6_v6246 V) (expoBB6_v6247 V)
-def expoBB6_v6249 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6249 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1451))
-def expoBB6_v6250 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6250 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1452))
-def expoBB6_v6251 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6251 (V : Nat → Value) : Value :=
   joinValue (expoBB6_v6249 V) (expoBB6_v6250 V)
-def expoBB6_v6252 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6252 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1453))
-def expoBB6_v6253 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6253 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1454))
-def expoBB6_v6254 (V : Nat → Value) : Value :=
+@[expose] def expoBB6_v6254 (V : Nat → Value) : Value :=
   joinValue (expoBB6_v6252 V) (expoBB6_v6253 V)
 
 /-- The facts at pc 6236. -/
-def expoBB6_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB6_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -2842,7 +2843,7 @@ def expoBB6_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6255. -/
-def expoBB6_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB6_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -2945,7 +2946,7 @@ def expoBB6_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (9604, V 9604)
 ]
 
-def expoBB6_items0 : List XItem := [
+@[expose] def expoBB6_items0 : List XItem := [
   .base (.pack 9548 4698 4701),
   .base (.ex2 true 4800 1443),
   .base (.ex2 true 4801 1444),
@@ -3033,7 +3034,7 @@ theorem expoBB6_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoBB6`: each piece's outcomes are no fault. -/
-def expoBB6_cond (V : Nat → Value) : Prop :=
+@[expose] def expoBB6_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (expoBB6_facts0 V)) expoBB6_items0
 
 theorem expoBB6_run (L : Launch) (g : Nat) (V : Nat → Value) :
@@ -3044,11 +3045,11 @@ theorem expoBB6_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `expoBB7`: pcs 6276–6276 -/
 
-def expoBB7_v6276 (V : Nat → Value) : Value :=
+@[expose] def expoBB7_v6276 (V : Nat → Value) : Value :=
   joinValue (V 4704) (V 4707)
 
 /-- The facts at pc 6276. -/
-def expoBB7_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB7_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -3152,7 +3153,7 @@ def expoBB7_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6277. -/
-def expoBB7_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB7_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -3254,7 +3255,7 @@ def expoBB7_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (9604, V 9604)
 ]
 
-def expoBB7_items0 : List XItem := [
+@[expose] def expoBB7_items0 : List XItem := [
   .base (.pack 9555 4704 4707)
 ]
 
@@ -3270,7 +3271,7 @@ theorem expoBB7_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoBB7`: each piece's outcomes are no fault. -/
-def expoBB7_cond (V : Nat → Value) : Prop :=
+@[expose] def expoBB7_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (expoBB7_facts0 V)) expoBB7_items0
 
 theorem expoBB7_run (L : Launch) (g : Nat) (V : Nat → Value) :
@@ -3281,11 +3282,11 @@ theorem expoBB7_run (L : Launch) (g : Nat) (V : Nat → Value) :
 
 /-! ## `expoBB8`: pcs 6298–6298 -/
 
-def expoBB8_v6298 (V : Nat → Value) : Value :=
+@[expose] def expoBB8_v6298 (V : Nat → Value) : Value :=
   joinValue (V 4710) (V 1458)
 
 /-- The facts at pc 6298. -/
-def expoBB8_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB8_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -3384,7 +3385,7 @@ def expoBB8_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 6299. -/
-def expoBB8_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBB8_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -3482,7 +3483,7 @@ def expoBB8_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (9604, V 9604)
 ]
 
-def expoBB8_items0 : List XItem := [
+@[expose] def expoBB8_items0 : List XItem := [
   .base (.pack 9556 4710 1458)
 ]
 
@@ -3498,7 +3499,7 @@ theorem expoBB8_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoBB8`: each piece's outcomes are no fault. -/
-def expoBB8_cond (V : Nat → Value) : Prop :=
+@[expose] def expoBB8_cond (V : Nat → Value) : Prop :=
   xCond (lookupD (expoBB8_facts0 V)) expoBB8_items0
 
 theorem expoBB8_run (L : Launch) (g : Nat) (V : Nat → Value) :

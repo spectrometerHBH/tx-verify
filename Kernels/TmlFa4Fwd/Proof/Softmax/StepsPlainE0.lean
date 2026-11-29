@@ -5,12 +5,22 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Data
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Gen.ExpoP
 public import Kernels.TmlFa4Fwd.Proof.Softmax.NegScale
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1Checks
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # A plain round's exponent stretch: the start values and the first run
 
@@ -26,7 +36,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The registers the first run reads. -/
-def expoP0Keys : List Nat := (Gen.expoP0_facts0 fun _ => .pred false).map Prod.fst
+@[expose] def expoP0Keys : List Nat := (Gen.expoP0_facts0 fun _ => .pred false).map Prod.fst
 
 /-- **The start values are the arrival state's** on the first run's keys. -/
 theorem expoP_start (v : V) : factsFrom expoP0Keys (vExpoP p v) =
@@ -39,7 +49,7 @@ theorem expoP0_facts0_eq (V : Nat → Value) :
   kernel_rfl
 
 /-- The kinds of the first run's start values. -/
-def expoP0K : List (Nat × Kd) :=
+@[expose] def expoP0K : List (Nat × Kd) :=
   [(1230, .s .fl), (5514, .s .fl), (8692, .pr .pw)] ++
     ((List.range' 8687 4 ++ List.range' 7431 60).map fun r => (r, .pr .fl))
 
@@ -85,25 +95,25 @@ macro "fns_okexpoP0" : tactic => `(tactic| (
   repeat' first | exact Gen.packE_spec | exact Gen.widenE_spec | constructor))
 
 /-- The kinds after each piece of the first run. -/
-@[irreducible] def qL1 : List (Nat × Kd) :=
+@[expose, irreducible] def qL1 : List (Nat × Kd) :=
   kList ((Gen.expoP0_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf expoP0K) Gen.expoP0_items0)
-@[irreducible] def qL2 : List (Nat × Kd) :=
+@[expose, irreducible] def qL2 : List (Nat × Kd) :=
   kList ((Gen.expoP0_facts2 fun _ => .pred false).map Prod.fst)
     (kOut (kOf qL1) Gen.expoP0_items1)
-@[irreducible] def qL3 : List (Nat × Kd) :=
+@[expose, irreducible] def qL3 : List (Nat × Kd) :=
   kList ((Gen.expoP0_facts3 fun _ => .pred false).map Prod.fst)
     (kOut (kOf qL2) Gen.expoP0_items2)
-@[irreducible] def qL4 : List (Nat × Kd) :=
+@[expose, irreducible] def qL4 : List (Nat × Kd) :=
   kList ((Gen.expoP0_facts4 fun _ => .pred false).map Prod.fst)
     (kOut (kOf qL3) Gen.expoP0_items3)
-@[irreducible] def qL5 : List (Nat × Kd) :=
+@[expose, irreducible] def qL5 : List (Nat × Kd) :=
   kList ((Gen.expoP0_facts5 fun _ => .pred false).map Prod.fst)
     (kOut (kOf qL4) Gen.expoP0_items4)
-@[irreducible] def qL6 : List (Nat × Kd) :=
+@[expose, irreducible] def qL6 : List (Nat × Kd) :=
   kList ((Gen.expoP0_facts6 fun _ => .pred false).map Prod.fst)
     (kOut (kOf qL5) Gen.expoP0_items5)
-@[irreducible] def qL7 : List (Nat × Kd) :=
+@[expose, irreducible] def qL7 : List (Nat × Kd) :=
   kList ((Gen.expoP0_facts7 fun _ => .pred false).map Prod.fst)
     (kOut (kOf qL6) Gen.expoP0_items6)
 

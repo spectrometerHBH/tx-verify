@@ -25,7 +25,7 @@ import Lemmas.Flow.AllocTmpl
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The lanes of the loader warps are followed
 
@@ -62,10 +62,10 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat} {w : Nat
 /-! ### The reference invariant -/
 
 /-- The loader counts before the role's first state. -/
-def ZeroL (n : Cls → Nat) : Prop := ∀ c, n (.load c) = 0
+@[expose] def ZeroL (n : Cls → Nat) : Prop := ∀ c, n (.load c) = 0
 
 /-- **The reference invariant of a lane of loader warp `w`.** -/
-def Ref (p : Params) (L : Launch) (w g : Nat) :
+@[expose] def Ref (p : Params) (L : Launch) (w g : Nat) :
     (Startup.D ⊕ (Σ i, (frag p L g i).D)) × (Cls → Nat) → Prop
   | (.inl s, n) => StartAt L w s n ∧ n .vote = 0 ∧ ZeroL n
   | (.inr ⟨.loader b, d⟩, n) => wOf b = w ∧ (n .ub = 0 →

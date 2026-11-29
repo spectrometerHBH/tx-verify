@@ -4,13 +4,13 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.Readback
 public import Kernels.TmlFa4Fwd.Proof.Softmax.RefCases
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Flow
 set_option maxRecDepth 100000
 
 /-- Sites between the score poll and the closing poll. -/
-def body : Site → Bool
+@[expose] def body : Site → Bool
   | .sld .. | .sldw .. | .wb .. | .bld .. | .fence .. | .bsync .. | .barr .. | .stat ..
   | .narr .. | .pst .. | .pwst .. | .parr .. | .pws .. | .pel .. | .parr2 .. => true
   | _ => false

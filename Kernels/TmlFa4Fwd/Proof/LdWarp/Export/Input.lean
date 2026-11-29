@@ -16,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Loader.Mem.TcSpec
 import Kernels.TmlFa4Fwd.Proof.Loader.Export.MbarSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader warps' tensor copies
 
@@ -32,6 +32,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {h k : Nat}
 
 /-- The issued copy of site `j` in CTA `c`, at box origin `org`, completing on `mb`. -/
+@[expose]
 def inputSpec (p : Params) (L : Launch) (c : Nat) (j : Fin 14) (org : Fin 3 → Int) (mb : Loc) :
     TensorCopy.Spec :=
   ⟨⟨2, Loader.inputMap p (Loader.inputSite j), org,

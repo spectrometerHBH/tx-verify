@@ -33,7 +33,6 @@ import Lemmas.Kernel.Progress.TcColl
 import Lemmas.Tmem.AllocResult
 import Lemmas.Tmem.Tmem1Ready
 import Kernels.TmlFa4Fwd.Assumptions.WellFormed
-import Kernels.TmlFa4Fwd.Flow.Code
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.TcTime
 import Kernels.TmlFa4Fwd.Proof.Lib.NoTc
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.TcTime
@@ -52,7 +51,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.CollPair
 import Lemmas.Kernel.Progress.WarpCollRelU
 import Lemmas.Kernel.Progress.WarpCollPairU
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Top
 
 section RegTime
@@ -359,7 +358,7 @@ structure Prog.Blocked.Times (p : Params) (L : Launch) (X : Execution) : Prop wh
 
 /-- **The named barriers' participant groups**, with the lag of a participant lane before a
 `bar.sync`. -/
-def Prog.Blocked.BarGroups (p : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def Prog.Blocked.BarGroups (p : Params) (L : Launch) (X : Execution) : Prop :=
   ∃ G : Nat → Nat → Prop,
     (∀ {g i pc id : Nat} {cnt : Option Nat} {md : BarMode}, g < L.threads →
       X.get (g, i) = some ⟨pc, .bar id cnt md⟩ →

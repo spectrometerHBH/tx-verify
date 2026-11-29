@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Lib.SchedWords
 
-@[expose] public section
+public section
 
 /-! # The loader warps as a site machine
 
@@ -63,61 +63,17 @@ abbrev npar (s q : BitVec 64) : BitVec 64 :=
 
 /-! ### Sites -/
 
-/-- The period of a block: the first block, the warm rounds with Bias loads, the rest. -/
-inductive Per where
-  | prime | warm | steady
-  deriving DecidableEq
-
 /-- The packet of a period's K (`v = false`) or V half. -/
-def pk : Per → Bool → Nat
+@[expose] def pk : Per → Bool → Nat
   | .prime, false => 0 | .prime, true => 1
   | .warm, false => 2 | .warm, true => 3
   | .steady, false => 4 | .steady, true => 5
 
-inductive Site where
-  | setmax
-  | word (k : Scan)
-  | down (k : Scan)
-  | up (k : Scan) (j : Fin 5)
-  | total (k : Scan)
-  | vote (late : Bool)
-  | pre (late : Bool)
-  | tiles (late : Bool)
-  | q0 | q1 | uk
-  /-- Round `it` of a period's page-table loop: the page index, the page store, the row store. -/
-  | pgLd (per : Per) (it : Fin 2)
-  | pgSt (per : Per) (it : Fin 2)
-  | rwSt (per : Per) (it : Fin 2)
-  /-- The wait for an empty slot before half `v` of a period's block. -/
-  | slot (per : Per) (v : Bool)
-  /-- Round `it` of the pointer loop: the page and row loads, the address store. -/
-  | ptP (per : Per) (v : Bool) (it : Fin 2)
-  | ptR (per : Per) (v : Bool) (it : Fin 2)
-  | ptS (per : Per) (v : Bool) (it : Fin 2)
-  /-- The packet: the address load of half `h` of the rows, per row `i` the two shuffles and
-  the two copies, the commit and the arrival. -/
-  | lw (per : Per) (v : Bool) (h : Fin 2)
-  | xl (per : Per) (v : Bool) (i : Fin 16)
-  | xh (per : Per) (v : Bool) (i : Fin 16)
-  | cp (per : Per) (v : Bool) (i : Fin 16) (c : Fin 2)
-  | commit (per : Per) (v : Bool)
-  | arrive (per : Per) (v : Bool)
-  /-- TMA group `t` of warp 14: the wait, the three elections, the arrival, the two copies. -/
-  | tw (t : Fin 7)
-  | te (t : Fin 7) (e : Fin 3)
-  | ta (t : Fin 7)
-  | tc (t : Fin 7) (c : Fin 2)
-  /-- The drain: the three slot waits, warp 14's Q wait, election and arrival, the return. -/
-  | dw (k : Fin 3)
-  | dq | de | da
-  | exit
-  deriving DecidableEq
-
 /-- The program counters of the packets' address loads, first shuffles and first copies. -/
-def lwPc (k : Nat) (h : Fin 2) : Nat :=
+@[expose] def lwPc (k : Nat) (h : Fin 2) : Nat :=
   ([[543, 609], [804, 854], [1003, 1072], [1238, 1292], [1469, 1537], [1632, 1685]].getD k [])
     |>.getD h.val 0
-def xlPc (k : Nat) (i : Fin 16) : Nat :=
+@[expose] def xlPc (k : Nat) (i : Fin 16) : Nat :=
   ([[544, 553, 561, 569, 577, 585, 593, 601, 610, 618, 626, 634, 642, 650, 658, 666],
     [805, 812, 818, 824, 830, 836, 842, 848, 855, 861, 867, 873, 879, 885, 891, 897],
     [1004, 1015, 1024, 1032, 1040, 1048, 1056, 1064, 1073, 1081, 1089, 1097, 1105, 1113, 1121,
@@ -128,7 +84,7 @@ def xlPc (k : Nat) (i : Fin 16) : Nat :=
       1594],
     [1633, 1642, 1649, 1655, 1661, 1667, 1673, 1679, 1686, 1692, 1698, 1704, 1710, 1716, 1722,
       1728]].getD k []).getD i.val 0
-def cpPc (k : Nat) (i : Fin 16) : Nat :=
+@[expose] def cpPc (k : Nat) (i : Fin 16) : Nat :=
   ([[550, 558, 566, 574, 582, 590, 598, 606, 615, 623, 631, 639, 647, 655, 663, 671],
     [810, 816, 822, 828, 834, 840, 846, 852, 859, 865, 871, 877, 883, 889, 895, 901],
     [1012, 1021, 1029, 1037, 1045, 1053, 1061, 1069, 1078, 1086, 1094, 1102, 1110, 1118, 1126,
@@ -141,16 +97,16 @@ def cpPc (k : Nat) (i : Fin 16) : Nat :=
       1732]].getD k []).getD i.val 0
 
 /-- The program counters of a TMA group: the wait, the elections, the arrival, the copies. -/
-def twPc (t : Fin 7) : Nat := [679, 704, 730, 756, 1146, 1175, 1361].getD t.val 0
-def tePc (t : Fin 7) (e : Fin 3) : Nat :=
+@[expose] def twPc (t : Fin 7) : Nat := [679, 704, 730, 756, 1146, 1175, 1361].getD t.val 0
+@[expose] def tePc (t : Fin 7) (e : Fin 3) : Nat :=
   ([[682, 687, 694], [707, 712, 720], [733, 738, 746], [759, 765, 772], [1149, 1154, 1164],
     [1178, 1183, 1192], [1364, 1370, 1377]].getD t.val []).getD e.val 0
-def taPc (t : Fin 7) : Nat := [686, 711, 737, 763, 1153, 1182, 1368].getD t.val 0
-def tcPc (t : Fin 7) (c : Fin 2) : Nat :=
+@[expose] def taPc (t : Fin 7) : Nat := [686, 711, 737, 763, 1153, 1182, 1368].getD t.val 0
+@[expose] def tcPc (t : Fin 7) (c : Fin 2) : Nat :=
   ([[693, 700], [719, 727], [745, 753], [771, 779], [1163, 1173], [1191, 1200],
     [1376, 1383]].getD t.val []).getD c.val 0
 
-def Site.pc : Site → Nat
+@[expose] def Site.pc : Site → Nat
   | .setmax => 179
   | .word k => match k with | .first => 186 | .loop => 245 | .second => 1750 | .loop2 => 1805
   | .down k => match k with | .first => 187 | .loop => 247 | .second => 1751 | .loop2 => 1807
@@ -288,7 +244,7 @@ abbrev D.iteS (c : Bool) (a b : D) : D :=
 
 /-! ### Register values -/
 
-def coords (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : Coords :=
+@[expose] def coords (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : Coords :=
   let heads := headsW p
   let k := paramW 800
   let r19 := sub32 c.cur (mul32 c.tot heads)
@@ -307,7 +263,7 @@ def coords (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : Coords :=
   ⟨add32 c.nt (not32 r723), sub32 (add32 r714 r715) (mul32 r723 r718), r696, r707, r714, r718⟩
 
 /-- The registers of the launch the warp keeps throughout (`w` is the warp index). -/
-def valuesStart (p : Params) (L : Launch) (g w : Nat) : List (Nat × Value) :=
+@[expose] def valuesStart (p : Params) (L : Launch) (g w : Nat) : List (Nat × Value) :=
   [(1061, b32 (g % L.block)), (1062, b32 w), (1072, .bits 32 (ctaW L g)), (1663, b32 16),
    (2535, b32 L.sharedBase),
    (7170, b32 p.batch), (7289, .ptr 64 false (.param (param 11)) 0),
@@ -323,11 +279,12 @@ def valuesStart (p : Params) (L : Launch) (g w : Nat) : List (Nat × Value) :=
 
 /-- The registers of the scheduler that keep one value wherever they are live: the lane, the
 skip predicate of the first pass, the heads of each pass. -/
-def valuesRole (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
+@[expose] def valuesRole (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
   [(1073, .bits 32 (laneW L g)), (64, .pred (skipFirst p L g)), (7136, .bits 32 (headsW p)),
    (7137, .bits 32 (headsW p))]
 
 /-- The registers of a scan round. -/
+@[expose]
 def valuesScan (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : Scan → List (Nat × Value)
   | .first =>
     [(7511, addrU p.cuQBase (laneW L g)), (7159, .bits 32 c.w), (7162, .bits 32 c.tl)] ++
@@ -345,6 +302,7 @@ def valuesScan (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : Scan → L
      (7145, .bits 32 (paramW p.batch))] ++ lanePreds L g 249 ++ partials L g c 2269 3 7188
 
 /-- The registers of the choice of a request, in the first pass. -/
+@[expose]
 def valuesSelect (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : List (Nat × Value) :=
   let r19 := sub32 c.cur (mul32 c.tot (headsW p))
   [(89, .pred (scmp .le .s (mad32 (prefixD L g c) (headsW p) r19) (ctaW L g))),
@@ -354,6 +312,7 @@ def valuesSelect (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : List (Na
    (7144, .bits 32 (paramW p.batch)), (7154, .bits 32 (paramW 800))]
 
 /-- The registers of the second pass's ballot. -/
+@[expose]
 def valuesSelect2 (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : List (Nat × Value) :=
   [(256, .pred (scmp .le .s (mad32 (prefixD L g c) (headsW p)
       (sub32 c.cur (mul32 c.tot (headsW p)))) (ctaW L g))),
@@ -372,7 +331,7 @@ abbrev wideS (i : BitVec 64) : Value :=
   .bits 64 (truncBits (2 * 32) (BitVec.ofInt 64 (toSigned 32 (r32 i) * toSigned 32 (i32 4))))
 
 /-- The registers of the request's reads. -/
-def valuesReq (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesReq (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   let c := v.sc
   let co := v.co
   [(7168, .bits 32 co.row), (7169, .bits 32 co.head), (7170, .bits 32 (chosen c)),
@@ -389,7 +348,7 @@ def valuesReq (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) 
 abbrev emptyAt (L : Launch) (s : BitVec 64) : BitVec 64 := addi (add32 (sbW L) (shl s 3)) 56
 
 /-- The registers of the drain's polls `k`. -/
-def valuesDrain (L : Launch) (w : Nat) (v : V) : Fin 3 → List (Nat × Value)
+@[expose] def valuesDrain (L : Launch) (w : Nat) (v : V) : Fin 3 → List (Nat × Value)
   | 0 => [(258, .pred (not14 w)), (2288, .bits 32 (emptyAt L v.slot)), (7179, .bits 32 v.slot),
       (7180, .bits 32 v.par), (7192, .bits 32 v.qp)]
   | 1 => [(258, .pred (not14 w)), (2289, .bits 32 (emptyAt L (nslot v.slot))),
@@ -433,7 +392,7 @@ abbrev cdivS (x : BitVec 64) : BitVec 64 := shrs (add32 x (shru (shrs x 31) 25))
 abbrev cdivP (x : BitVec 64) : Bool :=
   scmpi .gt .s x (-1) && scmp .ne .b x (andi (add32 x (shru (shrs x 31) 25)) (-128))
 
-def setup (p : Params) (L : Launch) (g : Nat) (v : V) : Setup :=
+@[expose] def setup (p : Params) (L : Launch) (g : Nat) (v : V) : Setup :=
   let c := v.sc
   let co := v.co
   let tid := BitVec.ofNat 64 (g % L.block)
@@ -471,7 +430,7 @@ def setup (p : Params) (L : Launch) (g : Nat) (v : V) : Setup :=
 
 /-- The setup's registers, kept from the request's reads to the second pass (the temporaries at
 the setup's `selp`s included). -/
-def valuesSetup (_p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesSetup (_p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   let c := v.sc
   let su := v.su
   [(1801, .bits 32 su.r741), (1087, .bits 32 (add32 c.c0 su.r741)), (1086, .bits 32 v.ukw),
@@ -497,6 +456,7 @@ abbrev blocks (_p : Params) (_L : Launch) (_g : Nat) (v : V) : BitVec 64 := v.su
 
 /-- The first row of a lane's page round `it` in a period: the block's first row plus the lane's
 row in the block (`%r36`, `%r60`, `%r89`). -/
+@[expose]
 def row0 (_p : Params) (L : Launch) (g : Nat) (v : V) (per : Per) (it : Fin 2) : BitVec 64 :=
   let tid := BitVec.ofNat 64 (g % L.block)
   let su := v.su
@@ -512,12 +472,12 @@ def row0 (_p : Params) (L : Launch) (g : Nat) (v : V) (per : Per) (it : Fin 2) :
 /-- The page-table index of a row (`row / 16`, by the code's multiply-high division). -/
 abbrev hiWord (x : BitVec 64) : BitVec 64 :=
   truncBits 32 (BitVec.ofNat 64 (x.toNat / 4294967296))
-def pgIdx (r36 : BitVec 64) : BitVec 64 :=
+@[expose] def pgIdx (r36 : BitVec 64) : BitVec 64 :=
   let hi := hiWord (mul64 (BitVec.ofNat 64 1) (zext r36))
   shrur (add32 (shrur (sub32 r36 hi) (i32 1)) hi) (i32 3)
 
 /-- The registers of the prime page loop's round `it`. -/
-def valuesPgPrime (p : Params) (L : Launch) (g : Nat) (v : V) (it : Fin 2) :
+@[expose] def valuesPgPrime (p : Params) (L : Launch) (g : Nat) (v : V) (it : Fin 2) :
     List (Nat × Value) :=
   let r36 := row0 p L g v .prime it
   let r37 := pgIdx r36
@@ -544,7 +504,7 @@ structure PkRegs where
   pr : List Nat
   off : Nat
 
-def pkRegs : Nat → PkRegs
+@[expose] def pkRegs : Nat → PkRegs
   | 0 => ⟨[1853, 1854, 1871, 1872],
    [1855, 1857, 1859, 1861, 1863, 1865, 1867, 1869, 1873, 1875, 1877, 1879, 1881, 1883, 1885, 1887],
    [1856, 1858, 1860, 1862, 1864, 1866, 1868, 1870, 1874, 1876, 1878, 1880, 1882, 1884, 1886, 1888],
@@ -596,7 +556,7 @@ abbrev wideU2 (x : BitVec 64) : BitVec 64 := mulWide .u x 2
 /-- The registers of a packet's rows, for every row (the rows not current are dead): the
 address words of the current half, the current row's received words, join and address, every
 row's copy size from the packet's length `len`, and the row offset `off`. -/
-def valuesRows (R : PkRegs) (v : V) (len off : BitVec 64) : List (Nat × Value) :=
+@[expose] def valuesRows (R : PkRegs) (v : V) (len off : BitVec 64) : List (Nat × Value) :=
   let pair := v.x0 ||| v.x1 <<< 32
   [(R.ld.getD 0 0, .bits 32 v.l0), (R.ld.getD 1 0, .bits 32 v.l1), (R.ld.getD 2 0, .bits 32 v.l0),
    (R.ld.getD 3 0, .bits 32 v.l1), (R.off, .bits 64 off)] ++
@@ -612,7 +572,7 @@ abbrev lenPrime (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
     (i32 0)
 
 /-- The ring slot and parity, live from the first block to the drain. -/
-def valuesRing (v : V) : List (Nat × Value) :=
+@[expose] def valuesRing (v : V) : List (Nat × Value) :=
   [(7179, .bits 32 v.slot), (7180, .bits 32 v.par)]
 
 /-! ### The later blocks, the pointer loops and the TMA groups -/
@@ -652,7 +612,7 @@ structure PtRegs where
   ad : Nat
   u : Nat
 
-def ptRegs : Nat → PtRegs
+@[expose] def ptRegs : Nat → PtRegs
   | 0 => ⟨9535, 5, 7535, 7536, 7537, 7538, 7539, 7543, 7545⟩
   | 1 => ⟨9536, 6, 7599, 7600, 7601, 7602, 7603, 7607, 7609⟩
   | 2 => ⟨9537, 9, 7654, 7655, 7656, 7657, 7658, 7662, 7664⟩
@@ -664,6 +624,7 @@ def ptRegs : Nat → PtRegs
 /-- The registers of round `it` of packet `k`'s pointer loop: a K packet (`k` even) addresses
 the K cache from `%rd12`, a V packet the V cache from `%rd13`; the warm and steady K packets save
 the addresses at the second local array. -/
+@[expose]
 def valuesPt (p : Params) (L : Launch) (v : V) (k : Nat) (it : Fin 2) : List (Nat × Value) :=
   let R := ptRegs k
   let itv := m64 it.val
@@ -686,7 +647,7 @@ abbrev rowsAt (L : Launch) (g : Nat) (c : BitVec 64) : BitVec 64 :=
 /-- The registers the warm rounds keep (`w` is the warp): the round, the Bias parities, the
 ring, the round's first block (`%r56`), the Bias's sign (`%r57`), whether warp 14 loads the last
 Bias block (`%p5`), the warp test and the lane's column offset (`%r59`). -/
-def valuesWarm (L : Launch) (g w : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesWarm (L : Launch) (g w : Nat) (v : V) : List (Nat × Value) :=
   let su := v.su
   [(7174, .bits 32 v.rnd), (7177, .bits 32 v.bq0), (7178, .bits 32 v.bq1),
    (7179, .bits 32 v.slot), (7180, .bits 32 v.par), (1116, .bits 32 v.r56),
@@ -694,7 +655,7 @@ def valuesWarm (L : Launch) (g w : Nat) (v : V) : List (Nat × Value) :=
    (123, .pred (not14 w)), (1119, .bits 32 (andi (shl (tidW L g) 3) 56))]
 
 /-- The registers of round `it` of a warm block's page-table loop. -/
-def valuesPgWarm (p : Params) (L : Launch) (g : Nat) (v : V) (it : Fin 2) :
+@[expose] def valuesPgWarm (p : Params) (L : Launch) (g : Nat) (v : V) (it : Fin 2) :
     List (Nat × Value) :=
   let r60 := row0 p L g v .warm it
   let r61 := pgIdx r60
@@ -714,7 +675,7 @@ abbrev lenWarm (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
 
 /-- The registers of a warm block's K packet: the slot's barriers' base (`%r62`), the two row
 bases, the length, and the two destination registers of the rows. -/
-def valuesWarmK (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesWarmK (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   let r924 := rowsAt L g (andi (shl (tidW L g) 3) 56)
   let r928 := swz (addi r924 69632)
   let r932 := swz (addi r924 68608)
@@ -726,7 +687,7 @@ def valuesWarmK (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
 
 /-- The registers of a warm block's V packet: the next slot and parity (`%r79`, `%r1004`), its
 barriers' base, the K packet's sizes, the row bases and destinations. -/
-def valuesWarmV (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesWarmV (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   let s := nslot v.slot
   let r1006 := shl (tidW L g) 4
   let r1008 := add32 (sbW L) (andi r1006 1008)
@@ -743,7 +704,7 @@ def valuesWarmV (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
 /-- The registers the steady rounds keep: the round, the ring, the round's first block and its
 row offset (`%r84`, `%r85`), the lane's row and column offsets (`%r86`, `%r87`, `%r1070`), the
 page-table row, the column offset in bytes, and the row bases (`%r92`, `%r93`). -/
-def valuesSteady (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesSteady (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   let su := v.su
   let r84 := sub32 v.r56 v.rnd
   let r86 := andi (shru (tidW L g) 3) 7
@@ -757,7 +718,7 @@ def valuesSteady (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Valu
    (1153, .bits 32 (swz (addi r1086 68608)))]
 
 /-- The registers of round `it` of a steady block's page-table loop. -/
-def valuesPgSteady (p : Params) (L : Launch) (g : Nat) (v : V) (it : Fin 2) :
+@[expose] def valuesPgSteady (p : Params) (L : Launch) (g : Nat) (v : V) (it : Fin 2) :
     List (Nat × Value) :=
   let r84 := sub32 v.r56 v.rnd
   let r1070 := or32 (andi (shru (tidW L g) 3) 7) (andi (shl (tidW L g) 3) 56)
@@ -776,7 +737,7 @@ abbrev lenSteady (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
   sub32 v.ukw (add32 (andi (shru (tidW L g) 3) 7) (shl (startWarm v) 7))
 
 /-- The registers of a steady block's K packet. -/
-def valuesSteadyK (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesSteadyK (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   let r87 := andi (shl (tidW L g) 3) 56
   let r1086 := rowsAt L g r87
   let r1100 := shl v.slot 15
@@ -786,7 +747,7 @@ def valuesSteadyK (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
    (2164, .bits 32 (add32 (swz (addi r1086 69632)) r1100))]
 
 /-- The registers of a steady block's V packet. -/
-def valuesSteadyV (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesSteadyV (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   let r87 := andi (shl (tidW L g) 3) 56
   let r1086 := rowsAt L g r87
   let s := nslot v.slot
@@ -802,7 +763,7 @@ abbrev tmap (i : Nat) : Value := .ptr 64 true (.param (param i)) 0
 
 /-- The registers of TMA group `t`: its barrier addresses, the expected bytes, the copies'
 coordinates, tensor maps and cache hints. -/
-def valuesTma (L : Launch) (v : V) : Fin 7 → List (Nat × Value)
+@[expose] def valuesTma (L : Launch) (v : V) : Fin 7 → List (Nat × Value)
   | 0 => [(1889, .bits 32 (addi (sbW L) 16)), (1890, .bits 32 (i32 1)),
       (1892, .bits 32 (i32 32768)), (7580, tmap 9), (7581, .bits 64 (m64 0)),
       (1894, .bits 32 (i32 0)), (7582, tmap 9), (7583, .bits 64 (m64 0)),
@@ -847,14 +808,14 @@ def valuesTma (L : Launch) (v : V) : Fin 7 → List (Nat × Value)
 
 /-- The registers of the first block's packets (`half`: the V packet, which also keeps warp 14's
 first Bias parity `%r6117` and whether the Bias ends inside the tile, `%p162`). -/
-def valuesPrime (L : Launch) (g w : Nat) (v : V) (half : Bool) : List (Nat × Value) :=
+@[expose] def valuesPrime (L : Launch) (g w : Nat) (v : V) (half : Bool) : List (Nat × Value) :=
   let off := wideU2 (andi (shl (BitVec.ofNat 64 (g % L.block)) 3) 56)
   valuesRows (pkRegs (if half then 1 else 0)) v (lenPrime L g v) off ++
     [(1852, .bits 32 (lenPrime L g v)), (123, .pred (not14 w))] ++
     (if half then [(7177, .bits 32 v.bq0), (164, .pred (scmpi .lt .s v.su.r29 0))] else [])
 
 /-- The registers at state `d`. -/
-def values (p : Params) (L : Launch) (g w : Nat) (d : D) : List (Nat × Value) :=
+@[expose] def values (p : Params) (L : Launch) (g w : Nat) (d : D) : List (Nat × Value) :=
   let v := d.v
   match d.site with
   | .setmax => []
@@ -923,6 +884,7 @@ def values (p : Params) (L : Launch) (g w : Nat) (d : D) : List (Nat × Value) :
 
 /-- The value of register `r` at state `d`; `ent` gives the startup registers the warp never
 reads. -/
+@[expose]
 def valueOf (p : Params) (L : Launch) (g w : Nat) (ent : Nat → Value) (d : D) (r : Nat) : Value :=
   ((values p L g w d).lookup r).getD (((valuesRole p L g).lookup r).getD
     (((valuesStart p L g w).lookup r).getD (ent r)))
@@ -934,7 +896,7 @@ abbrev facts (p : Params) (L : Launch) (g w : Nat) (ent : Nat → Value) (d : D)
 /-! ### Transitions -/
 
 /-- Follow a 32-bit word. -/
-def word32 (v : Value) (f : BitVec 64 → D) : Option (Option D) :=
+@[expose] def word32 (v : Value) (f : BitVec 64 → D) : Option (Option D) :=
   match v with
   | .bits 32 x => some (some (f x))
   | _ => some none
@@ -948,13 +910,14 @@ abbrev drain0 (v : V) : V := { v with slot := i32 0, par := i32 1, qp := i32 1 }
 
 /-- The end of the scan of pass `late`, with the last group's capped first request `gx` and the
 tiles `cur` through it: past the batch, no tile (the drain); else the ballot. -/
-def scanExit (p : Params) (late : Bool) (d : D) (gx cur : BitVec 64) : D :=
+@[expose] def scanExit (p : Params) (late : Bool) (d : D) (gx cur : BitVec 64) : D :=
   let v := if late then { d.v with qp := i32 0 } else d.v
   D.ite (scmp .ge .s gx (batchOf p late))
     (D.mk' (.dw 0) (if late then v else drain0 v))
     (D.mk' (.vote late) { v with sc := { v.sc with gx := gx, cur := cur } })
 
 /-- The loop head of pass `late` with group start `grp` and tiles `acc` before it. -/
+@[expose]
 def loopHead (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) (grp acc : BitVec 64) :
     D :=
   D.ite (scmp .ge .s (addi grp 31) (batchOf p late))
@@ -964,6 +927,7 @@ def loopHead (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) (grp acc 
       (scAt d (.word (loopOf late)) fun c => { c with grp := grp, acc := acc }))
 
 /-- After lane 31's prefix sum `x` of a round of scan `k`. -/
+@[expose]
 def afterTotal (p : Params) (L : Launch) (g : Nat) (k : Scan) (d : D) (x : BitVec 64) : D :=
   let d := scAt d d.site fun c => { c with tot := x }
   match k with
@@ -980,7 +944,7 @@ def afterTotal (p : Params) (L : Launch) (g : Nat) (k : Scan) (d : D) (x : BitVe
 
 /-- After the chosen request's tile count `x`: the coordinates, then the request's reads if the
 request exists, else the drain. A division without a rule faults the thread. -/
-def afterTiles (p : Params) (L : Launch) (g : Nat) (d : D) (x : BitVec 64) : Option D :=
+@[expose] def afterTiles (p : Params) (L : Launch) (g : Nat) (d : D) (x : BitVec 64) : Option D :=
   let d := scAt d d.site fun c => { c with nt := x }
   let co := coords p L g d.v.sc
   let v := drain0 { d.v with co := co }
@@ -991,7 +955,7 @@ def afterTiles (p : Params) (L : Launch) (g : Nat) (d : D) (x : BitVec 64) : Opt
   else none
 
 /-- The start of a scheduler pass: lanes past the batch skip their read. -/
-def passStart (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) : D :=
+@[expose] def passStart (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) : D :=
   let k : Scan := if late then .second else .first
   D.ite (scmp .gt .s (laneW L g) (if late then paramW p.batch else BitVec.ofNat 64 p.batch))
     (scAt d (.down k) fun c => { c with w := i32 0 }) (D.mk' (.word k) d.v)
@@ -1005,8 +969,8 @@ first row (`%p166`, `%p209`). Their terms add the 32-bit pattern of `-2` to a re
 and evaluating them (which `site_norm` does at a conditional successor) recurses through that
 literal; as constants they stay closed until a proof unfolds them (`geW_eq`, `ltZ_eq`; the
 role's `sym_decide` rule decides the code's branch with them). -/
-@[irreducible] def geW (x y : BitVec 64) : Bool := scmp .ge .s x y
-@[irreducible] def ltZ (x : BitVec 64) : Bool := scmpi .lt .s x 0
+@[expose, irreducible] def geW (x y : BitVec 64) : Bool := scmp .ge .s x y
+@[expose, irreducible] def ltZ (x : BitVec 64) : Bool := scmpi .lt .s x 0
 
 theorem geW_eq (x y : BitVec 64) : geW x y = scmp .ge .s x y := by
   delta geW; exact Eq.refl _
@@ -1014,32 +978,32 @@ theorem ltZ_eq (x : BitVec 64) : ltZ x = scmpi .lt .s x 0 := by
   delta ltZ; exact Eq.refl _
 
 /-- The condition of round `it`'s page load. -/
-def rowCond (p : Params) (L : Launch) (g : Nat) (v : V) (per : Per) (it : Fin 2) : Bool :=
+@[expose] def rowCond (p : Params) (L : Launch) (g : Nat) (v : V) (per : Per) (it : Fin 2) : Bool :=
   if per = .prime then scmp .ge .s (row0 p L g v per it) v.ukw
   else geW (row0 p L g v per it) v.ukw
 
 /-- Round `it` of a period's page loop: the page index is read when the row is inside the used
 length, else it is zero. -/
-def pgEnter (p : Params) (L : Launch) (g : Nat) (d : D) (per : Per) (it : Fin 2) : D :=
+@[expose] def pgEnter (p : Params) (L : Launch) (g : Nat) (d : D) (per : Per) (it : Fin 2) : D :=
   D.iteS (rowCond p L g d.v per it)
     (D.mk' (.pgSt per it) { d.v with pw := i32 0 }) (D.mk' (.pgLd per it) d.v)
 
 /-- The steady loop, or the second pass when no block is left. -/
-def afterTail (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
+@[expose] def afterTail (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
   let v := { d.v with rnd := warmRounds d.v }
   D.iteS (scmp .ge .s (warmRounds d.v) d.v.su.r31)
     (passStart p L g true (D.mk' d.site v)) (pgEnter p L g (D.mk' d.site v) .steady 0)
 
 /-- After the warm rounds: warp 14 loads the last Bias block when the tile has more than ten
 blocks and the Bias ends inside it (`%p5`), then the steady loop. -/
-def afterWarm (p : Params) (L : Launch) (g w : Nat) (d : D) : D :=
+@[expose] def afterWarm (p : Params) (L : Launch) (g w : Nat) (d : D) : D :=
   let r28 := blocks p L g d.v
   let r29 := d.v.su.r29
   D.iteS (not14 w || !(scmpi .gt .s r28 10 && scmpi .lt .s r29 0)) (afterTail p L g d)
     (D.mk' (.tw 6) d.v)
 
 /-- The end of the first block: the warm rounds when the tile has two blocks or more. -/
-def afterPrime (p : Params) (L : Launch) (g w : Nat) (d : D) : D :=
+@[expose] def afterPrime (p : Params) (L : Launch) (g w : Nat) (d : D) : D :=
   let v := { d.v with slot := i32 2, par := i32 1, r56 := addi (blocks p L g d.v) (-2) }
   D.iteS (scmpi .lt .s (blocks p L g d.v) 2) (afterWarm p L g w (D.mk' d.site v))
     (pgEnter p L g (D.mk' d.site { v with rnd := i32 0, bq1 := d.v.bq0 }) .warm 0)
@@ -1052,19 +1016,19 @@ abbrev roundV (v : V) : V :=
     rnd := addi v.rnd 1 }
 
 /-- The end of a warm round's V half: another warm round or the end of the warm loop. -/
-def warmEnd (p : Params) (L : Launch) (g w : Nat) (d : D) : D :=
+@[expose] def warmEnd (p : Params) (L : Launch) (g w : Nat) (d : D) : D :=
   D.iteS (scmp .ne .b (addi d.v.rnd 1) (warmRounds d.v))
     (pgEnter p L g (D.mk' d.site (roundV d.v)) .warm 0)
     (afterWarm p L g w (D.mk' d.site (roundV d.v)))
 
 /-- The end of a steady round's V half: another round or the scheduler's second pass. -/
-def steadyEnd (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
+@[expose] def steadyEnd (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
   D.iteS (scmp .lt .s (addi d.v.rnd 1) d.v.su.r31)
     (pgEnter p L g (D.mk' d.site (roundV d.v)) .steady 0)
     (passStart p L g true (D.mk' d.site (roundV d.v)))
 
 /-- The site after a packet's arrival. -/
-def afterArrive (p : Params) (L : Launch) (g w : Nat) (d : D) : Per → Bool → D
+@[expose] def afterArrive (p : Params) (L : Launch) (g w : Nat) (d : D) : Per → Bool → D
   | .prime, false =>
     D.ite (not14 w) (D.mk' (.slot .prime true) { d.v with bq0 := i32 1 })
       (D.mk' (.tw 0) { d.v with bq0 := i32 1 })
@@ -1075,7 +1039,7 @@ def afterArrive (p : Params) (L : Launch) (g w : Nat) (d : D) : Per → Bool →
   | .steady, true => steadyEnd p L g d
 
 /-- The site after TMA group `t`. -/
-def groupEnd (p : Params) (L : Launch) (g : Nat) (d : D) : Fin 7 → D
+@[expose] def groupEnd (p : Params) (L : Launch) (g : Nat) (d : D) : Fin 7 → D
   | 0 => D.mk' (.tw 1) d.v
   | 1 => D.mk' (.tw 2) d.v
   | 2 => D.mk' (.tw 3) d.v
@@ -1087,26 +1051,26 @@ where xori (x : BitVec 64) (n : Int) : BitVec 64 := r32 x ^^^ i32 n
 
 /-- The site after election `e` of TMA group `t` on a lane it did not elect (or after the
 elected lane's arrival or copy before it). -/
-def teNext (p : Params) (L : Launch) (g : Nat) (d : D) (t : Fin 7) : Fin 3 → D
+@[expose] def teNext (p : Params) (L : Launch) (g : Nat) (d : D) (t : Fin 7) : Fin 3 → D
   | 0 => D.mk' (.te t 1) d.v
   | 1 => D.mk' (.te t 2) d.v
   | 2 => groupEnd p L g (if t.val = 3 then { d with v := { d.v with bq0 := i32 0 } } else d) t
 
 /-- The site after election `e` of TMA group `t` on the lane it elected. -/
-def teElected (d : D) (t : Fin 7) : Fin 3 → D
+@[expose] def teElected (d : D) (t : Fin 7) : Fin 3 → D
   | 0 => D.mk' (.ta t) d.v
   | 1 => D.mk' (.tc t 0) d.v
   | 2 => D.mk' (.tc t 1) (if t.val = 3 then { d.v with bq0 := i32 0 } else d.v)
 
 /-- The site after the drain's successful poll `k`. -/
-def dwNext (w : Nat) (d : D) : Fin 3 → D
+@[expose] def dwNext (w : Nat) (d : D) : Fin 3 → D
   | 0 => D.mk' (.dw 1) d.v
   | 1 => D.mk' (.dw 2) d.v
   | 2 => D.ite (not14 w) (D.mk' .exit d.v) (D.mk' .dq d.v)
 
 /-- The start of a packet after its pointer loop: a warm or steady block's K packet records the
 rows it loads, zero when the block starts before the lane's first row (the code's `selp`). -/
-def pkStart (L : Launch) (g : Nat) (d : D) (per : Per) (b : Bool) : D :=
+@[expose] def pkStart (L : Launch) (g : Nat) (d : D) (per : Per) (b : Bool) : D :=
   if per = .prime then D.mk' (.lw per b 0) d.v
   else if b = true then D.mk' (.lw per b 0) d.v
   else D.mk' (.lw per b 0) { d.v with
@@ -1114,7 +1078,7 @@ def pkStart (L : Launch) (g : Nat) (d : D) (per : Per) (b : Bool) : D :=
       (if per = .warm then lenWarm L g d.v else lenSteady L g d.v) }
 
 /-- The successor after event `e`. -/
-def succ (p : Params) (L : Launch) (g w : Nat) (d : D) (e : Event) : Option (Option D) :=
+@[expose] def succ (p : Params) (L : Launch) (g w : Nat) (d : D) (e : Event) : Option (Option D) :=
   let go (s : Site) : Option (Option D) := some (some (D.mk' s d.v))
   match d.site with
   | .setmax => some (some (passStart p L g false d))
@@ -1260,17 +1224,17 @@ def succ (p : Params) (L : Launch) (g w : Nat) (d : D) (e : Event) : Option (Opt
   | .exit => none
 
 /-- The midway sub-steps a state may have: the second element of an address load. -/
-def Site.midOk : Site → Fin 2 → Prop
+@[expose] def Site.midOk : Site → Fin 2 → Prop
   | .lw _ _ _, _ => True
   | _, _ => False
 
 /-- The accumulator of a sub-step: the first word of an address load at sub-step 1. -/
-def accOf : Fin 2 → BitVec 64 → List Value
+@[expose] def accOf : Fin 2 → BitVec 64 → List Value
   | ⟨0, _⟩, _ => []
   | ⟨_ + 1, _⟩, l0 => [.bits 32 l0]
 
 /-- The loader warps as a code machine (`w` is the lane's warp, 14 or 15). -/
-@[reducible] def code (p : Params) (L : Launch) (g w : Nat) (ent : Nat → Value) :
+@[expose, reducible] def code (p : Params) (L : Launch) (g w : Nat) (ent : Nat → Value) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := D.mk' .setmax {}

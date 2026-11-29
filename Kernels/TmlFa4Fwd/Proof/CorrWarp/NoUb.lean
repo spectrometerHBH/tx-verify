@@ -9,19 +9,9 @@ import Kernels.TmlFa4Fwd.Proof.Common.DataSound
 public import Kernels.TmlFa4Fwd.Proof.CorrWarp.Warp
 public import Lemmas.Flow.Arith32WordAlign
 import Kernels.TmlFa4Fwd.Assumptions.Transparency
-import Kernels.TmlFa4Fwd.Flow.Code.Part121
-import Kernels.TmlFa4Fwd.Flow.Code.Part122
-import Kernels.TmlFa4Fwd.Flow.Code.Part124
-import Kernels.TmlFa4Fwd.Flow.Code.Part125
-import Kernels.TmlFa4Fwd.Flow.Code.Part126
-import Kernels.TmlFa4Fwd.Flow.Code.Part127
-import Kernels.TmlFa4Fwd.Flow.Code.Part128
-import Kernels.TmlFa4Fwd.Flow.Code.Part129
-import Kernels.TmlFa4Fwd.Flow.Code.Part130
-import Kernels.TmlFa4Fwd.Flow.Code.Part131
-import Kernels.TmlFa4Fwd.Flow.Code.Part132
-import Kernels.TmlFa4Fwd.Flow.Code.Part136
-import Kernels.TmlFa4Fwd.Flow.Code.Part142
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code16
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Lib.InputRead
 import Kernels.TmlFa4Fwd.Proof.Common.LdWait
 import Kernels.TmlFa4Fwd.Proof.Common.NoUb
@@ -41,7 +31,7 @@ import Lemmas.Flow.UbFree
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # No event of a correction warp is undefined behaviour
 
@@ -301,7 +291,7 @@ private theorem data_expect {k d n e} (hp : Pre p L m)
   exact ⟨hE,expectD_of hF hE hData,hu⟩
 
 /-- The data reads of a correction lane before position `K` return what its data machine follows. -/
-def DataTo (p : Params) (L : Launch) (X : Execution) (g K : Nat) : Prop :=
+@[expose] def DataTo (p : Params) (L : Launch) (X : Execution) (g K : Nat) : Prop :=
   ∀ i < K, ∀ d n e, X.get (g, i) = some e →
     Frame.stateAt (threadD p L) X g i = some (some (.inr ⟨.correction,d⟩,n)) →
     Correction.Ref p L g (d, rc n) → d.site.data = true → ExpectD d e

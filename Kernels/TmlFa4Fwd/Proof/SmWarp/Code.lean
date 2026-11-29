@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Open
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' machine in the thread machine
 
@@ -25,22 +25,22 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- **The numeric steps of every softmax lane.** -/
-def NumAll (p : Params) (L : Launch) : Prop :=
+@[expose] def NumAll (p : Params) (L : Launch) : Prop :=
   ∀ g < L.threads, g % L.block / 32 < 8 → NumSteps p L g
 
 /-- A stop instead of a numeric successor. -/
-def redirect : Option (Option D) → Option (Option D)
+@[expose] def redirect : Option (Option D) → Option (Option D)
   | some (some d') => if d'.numeric = true then some none else some (some d')
   | x => x
 
 open Classical in
 /-- The successor of the role's machine: the data machine's, and without `NumAll` a stop instead
 of a numeric state. -/
-def nextT (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
+@[expose] def nextT (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   if NumAll p L then (codeD p L g).next d e else redirect ((codeD p L g).next d e)
 
 /-- **The softmax warps' machine in the thread machine.** -/
-@[reducible] def codeT (p : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def codeT (p : Params) (L : Launch) (g : Nat) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := (codeD p L g).init

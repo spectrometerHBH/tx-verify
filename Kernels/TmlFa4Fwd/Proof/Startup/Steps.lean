@@ -2,14 +2,17 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Startup.Machine
-import Kernels.TmlFa4Fwd.Flow.Code
-import Kernels.TmlFa4Fwd.Flow.Code.Part001
-import Kernels.TmlFa4Fwd.Flow.Code.Part002
+import Kernels.TmlFa4Fwd.Proof.Cert.Code0
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Lemmas.Flow.Step.SiteCases
 import Std.Tactic.BVDecide.Normalize.Prop
-import Kernels.TmlFa4Fwd.Gen.StepEarly
+import Kernels.TmlFa4Fwd.Proof.Ref.StepEarly
 
-@[expose] public section
+public section
 
 /-! # The startup's obligations
 
@@ -21,7 +24,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 40000000
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 
@@ -46,11 +48,14 @@ theorem seg_prefetch (hp : Pre p L m) {pc r i a : Nat}
     (hc : kernel.code[pc]? = some ⟨none, .prefetchTensorMap true 64 (.reg r)⟩)
     (hr : (r, .ptr 64 true (.param (param i)) 0) ∈ F) (hpc : pc ∉ Assumptions.swExp2Sites) :
     Seg kernel Assumptions.all L g 1 pc F (pc + 1) F := by
-  have hm : L.paramObjects (param i) = some (mapParam i, a) ∧ a % 64 = 0 ∧ a + 128 ≤ 2 ^ 64 := by
+  have hm : L.paramObjects (param i) = some (mapParam i, a) ∧
+      a % 64 = 0 ∧ a + 128 ≤ 2 ^ 64 := by
     simp only [List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hi
     rcases hi with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · obtain ⟨h1, h2, h3, -⟩ := hp.maps 9 p.qMapAddress ⟨2, p.qMap⟩ (by simp); exact ⟨h1, h2, h3⟩
-    · obtain ⟨h1, h2, h3, -⟩ := hp.maps 10 p.oMapAddress ⟨3, p.oMap⟩ (by simp); exact ⟨h1, h2, h3⟩
+    · obtain ⟨h1, h2, h3, -⟩ := hp.maps 9 p.qMapAddress ⟨2, p.qMap⟩ (by simp)
+      exact ⟨h1, h2, h3⟩
+    · obtain ⟨h1, h2, h3, -⟩ := hp.maps 10 p.oMapAddress ⟨3, p.oMap⟩ (by simp)
+      exact ⟨h1, h2, h3⟩
     · obtain ⟨h1, h2, h3, -⟩ := hp.maps 11 p.biasMapAddress ⟨2, p.biasMap⟩ (by simp)
       exact ⟨h1, h2, h3⟩
   exact Seg.prefetchTensorMap hc hr (.inr rfl) hm.1
@@ -120,8 +125,8 @@ theorem stepAt_sh (hp : Pre p L m) (_hg : g < L.threads) (d : D)
     trans [succ, word32, afterBlock, enterOf]
     seg_by (first | pf_seg | st_seg) inv_by (exact fun _ => trivial) guard_by (trivial)
 
-theorem stepAt_elect (hp : Pre p L m) (_hg : g < L.threads) (d : D)
-    (hs : ∃ j, d.site = .elect j) :
+private theorem stepAt_elect_0 (hp : Pre p L m) (_hg : g < L.threads) (d : D)
+    (hs : ∃ j : Fin 16, j.val < 4 ∧ d.site = .elect j) :
     (code p L g).StepAt d := by
   have hparams := Epilogue.params hp
   obtain ⟨s, x1, x2, x3⟩ := d
@@ -129,14 +134,92 @@ theorem stepAt_elect (hp : Pre p L m) (_hg : g < L.threads) (d : D)
     trans [succ, word32, afterBlock, enterOf]
     seg_by (first | pf_seg | st_seg) inv_by (exact fun _ => trivial) guard_by (trivial)
 
-theorem stepAt_init (hp : Pre p L m) (_hg : g < L.threads) (d : D)
-    (hs : ∃ n, d.site = .init n) :
+private theorem stepAt_elect_1 (hp : Pre p L m) (_hg : g < L.threads) (d : D)
+    (hs : ∃ j : Fin 16, 4 ≤ j.val ∧ j.val < 8 ∧ d.site = .elect j) :
     (code p L g).StepAt d := by
   have hparams := Epilogue.params hp
   obtain ⟨s, x1, x2, x3⟩ := d
   site_cases s skip_by (simp at hs)
     trans [succ, word32, afterBlock, enterOf]
     seg_by (first | pf_seg | st_seg) inv_by (exact fun _ => trivial) guard_by (trivial)
+
+private theorem stepAt_elect_2 (hp : Pre p L m) (_hg : g < L.threads) (d : D)
+    (hs : ∃ j : Fin 16, 8 ≤ j.val ∧ j.val < 12 ∧ d.site = .elect j) :
+    (code p L g).StepAt d := by
+  have hparams := Epilogue.params hp
+  obtain ⟨s, x1, x2, x3⟩ := d
+  site_cases s skip_by (simp at hs)
+    trans [succ, word32, afterBlock, enterOf]
+    seg_by (first | pf_seg | st_seg) inv_by (exact fun _ => trivial) guard_by (trivial)
+
+private theorem stepAt_elect_3 (hp : Pre p L m) (_hg : g < L.threads) (d : D)
+    (hs : ∃ j : Fin 16, 12 ≤ j.val ∧ d.site = .elect j) :
+    (code p L g).StepAt d := by
+  have hparams := Epilogue.params hp
+  obtain ⟨s, x1, x2, x3⟩ := d
+  site_cases s skip_by (simp at hs)
+    trans [succ, word32, afterBlock, enterOf]
+    seg_by (first | pf_seg | st_seg) inv_by (exact fun _ => trivial) guard_by (trivial)
+
+theorem stepAt_elect (hp : Pre p L m) (hg : g < L.threads) (d : D)
+    (hs : ∃ j, d.site = .elect j) :
+    (code p L g).StepAt d := by
+  rcases hs with ⟨j, h⟩
+  by_cases h1 : j.val < 4
+  · exact stepAt_elect_0 hp hg d ⟨j, h1, h⟩
+  · by_cases h2 : j.val < 8
+    · exact stepAt_elect_1 hp hg d ⟨j, Nat.le_of_not_lt h1, h2, h⟩
+    · by_cases h3 : j.val < 12
+      · exact stepAt_elect_2 hp hg d ⟨j, Nat.le_of_not_lt h2, h3, h⟩
+      · exact stepAt_elect_3 hp hg d ⟨j, Nat.le_of_not_lt h3, h⟩
+
+private theorem stepAt_init_0 (hp : Pre p L m) (_hg : g < L.threads) (d : D)
+    (hs : ∃ n : Fin 34, n.val < 9 ∧ d.site = .init n) :
+    (code p L g).StepAt d := by
+  have hparams := Epilogue.params hp
+  obtain ⟨s, x1, x2, x3⟩ := d
+  site_cases s skip_by (simp at hs)
+    trans [succ, word32, afterBlock, enterOf]
+    seg_by (first | pf_seg | st_seg) inv_by (exact fun _ => trivial) guard_by (trivial)
+
+private theorem stepAt_init_1 (hp : Pre p L m) (_hg : g < L.threads) (d : D)
+    (hs : ∃ n : Fin 34, 9 ≤ n.val ∧ n.val < 18 ∧ d.site = .init n) :
+    (code p L g).StepAt d := by
+  have hparams := Epilogue.params hp
+  obtain ⟨s, x1, x2, x3⟩ := d
+  site_cases s skip_by (simp at hs)
+    trans [succ, word32, afterBlock, enterOf]
+    seg_by (first | pf_seg | st_seg) inv_by (exact fun _ => trivial) guard_by (trivial)
+
+private theorem stepAt_init_2 (hp : Pre p L m) (_hg : g < L.threads) (d : D)
+    (hs : ∃ n : Fin 34, 18 ≤ n.val ∧ n.val < 26 ∧ d.site = .init n) :
+    (code p L g).StepAt d := by
+  have hparams := Epilogue.params hp
+  obtain ⟨s, x1, x2, x3⟩ := d
+  site_cases s skip_by (simp at hs)
+    trans [succ, word32, afterBlock, enterOf]
+    seg_by (first | pf_seg | st_seg) inv_by (exact fun _ => trivial) guard_by (trivial)
+
+private theorem stepAt_init_3 (hp : Pre p L m) (_hg : g < L.threads) (d : D)
+    (hs : ∃ n : Fin 34, 26 ≤ n.val ∧ d.site = .init n) :
+    (code p L g).StepAt d := by
+  have hparams := Epilogue.params hp
+  obtain ⟨s, x1, x2, x3⟩ := d
+  site_cases s skip_by (simp at hs)
+    trans [succ, word32, afterBlock, enterOf]
+    seg_by (first | pf_seg | st_seg) inv_by (exact fun _ => trivial) guard_by (trivial)
+
+theorem stepAt_init (hp : Pre p L m) (hg : g < L.threads) (d : D)
+    (hs : ∃ n, d.site = .init n) :
+    (code p L g).StepAt d := by
+  rcases hs with ⟨n, h⟩
+  by_cases h1 : n.val < 9
+  · exact stepAt_init_0 hp hg d ⟨n, h1, h⟩
+  · by_cases h2 : n.val < 18
+    · exact stepAt_init_1 hp hg d ⟨n, Nat.le_of_not_lt h1, h2, h⟩
+    · by_cases h3 : n.val < 26
+      · exact stepAt_init_2 hp hg d ⟨n, Nat.le_of_not_lt h2, h3, h⟩
+      · exact stepAt_init_3 hp hg d ⟨n, Nat.le_of_not_lt h3, h⟩
 
 theorem stepAt_fence (hp : Pre p L m) (_hg : g < L.threads) (d : D)
     (hs : d.site = .fence ∨ d.site = .bar) :

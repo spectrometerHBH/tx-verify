@@ -7,7 +7,7 @@ import Kernels.TmlFa4Fwd.Proof.LdWarp.AddrStep
 import Kernels.TmlFa4Fwd.Proof.Loader.RefStepBlock
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The tile words of a loader lane's blocks
 
@@ -26,7 +26,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- **The tile words of the picked tile.** -/
-def TileW (p : Params) (L : Launch) (g : Nat) (v : V) : Prop :=
+@[expose] def TileW (p : Params) (L : Launch) (g : Nat) (v : V) : Prop :=
   ∃ R bal, Epilogue.Picked p L g R bal ∧ v.co = (refVL p L g R bal).co ∧
     v.su = setup p L g (refVL p L g R bal) ∧ v.ukw = (refVL p L g R bal).ukw
 

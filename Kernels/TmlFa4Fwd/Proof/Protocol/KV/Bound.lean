@@ -29,7 +29,7 @@ import Lemmas.Kernel.Safety.StateInv
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The K/V ring's loader side
 
@@ -52,6 +52,7 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The 64 loader lanes of lane `g`'s CTA (warps 14 and 15). -/
+@[expose]
 def ldProd (L : Launch) (g : Nat) (a : Fin 64) : Nat := g / L.block * L.block + 448 + a.val
 
 theorem ldProd_inj (L : Launch) (g : Nat) : Function.Injective (ldProd L g) := by

@@ -4,7 +4,12 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Mma.Code
 public import Kernels.TmlFa4Fwd.Proof.Progress.MmaPoll
 public import Kernels.TmlFa4Fwd.Proof.Top.Prog.Issue
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
+import Kernels.TmlFa4Fwd.Proof.Cert.Code4
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 
 public section
 

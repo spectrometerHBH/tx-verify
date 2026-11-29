@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.ShapeAll
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's reference invariant is kept along a packet's rows
 
@@ -28,7 +28,7 @@ set_option linter.unusedSimpArgs false
 variable {p : Params} {L : Launch} {m : Mem0} {g w : Nat} {ent : Nat → Value}
 
 /-- The sites inside a packet. -/
-def Site.inRows : Site → Bool
+@[expose] def Site.inRows : Site → Bool
   | .lw .. | .xl .. | .xh .. | .cp .. | .commit .. => true
   | _ => false
 

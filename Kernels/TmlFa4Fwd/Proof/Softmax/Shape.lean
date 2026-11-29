@@ -7,11 +7,21 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Base
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Ledger
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Open
 public import Lemmas.Flow.Step.ShapeTc
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' events by state
 
@@ -36,13 +46,13 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Epilogue (r32 i32 addi andi shru scmp mad32 sub
 noncomputable section
 set_option maxRecDepth 100000
 /-- The offset of the barrier a poll site polls, and its parity word. -/
-def pollOff : Site → Nat
+@[expose] def pollOff : Site → Nat
   | .wq | .pwend _ | .wend _ => 192
   | .ws _ => 80
   | .wb _ => 320
   | _ => 0
 
-def pollW (d : D) : BitVec 64 :=
+@[expose] def pollW (d : D) : BitVec 64 :=
   match d.site with
   | .wq => i32 1
   | .ws .first | .wb false | .pwend .first => i32 0
@@ -51,14 +61,14 @@ def pollW (d : D) : BitVec 64 :=
   | _ => d.v.ppar
 
 /-- The offset of the barrier an arrival site signals. -/
-def arrOff : Site → Nat
+@[expose] def arrOff : Site → Nat
   | .barr _ => 336
   | .parr _ => 96
   | .parr2 _ => 112
   | _ => 0
 
 /-- The output warp's site of a scheduler site. -/
-def Site.toE : Site → Epilogue.Site
+@[expose] def Site.toE : Site → Epilogue.Site
   | .word k => .word k
   | .down k => .down k
   | .up k j => .up k j
@@ -69,7 +79,7 @@ def Site.toE : Site → Epilogue.Site
   | _ => .start
 
 /-- A ballot's predicate: the lane's prefix of work is at most the pass's CTA index. -/
-def votePredS (p : Params) (L : Launch) (g : Nat) (l : Bool) (c : Epilogue.D) : Bool :=
+@[expose] def votePredS (p : Params) (L : Launch) (g : Nat) (l : Bool) (c : Epilogue.D) : Bool :=
   scmp .le .s (mad32 (prefixD L g c) (headsW p) (sub32 c.cur (mul32 c.tot (headsW p))))
     (ctaOf p L g l)
 
@@ -81,7 +91,7 @@ abbrev tcLdOrUb (e : Event) : Prop :=
   (∃ a vals sh, e.kind = .tc (.ld a vals sh)) ∨ ∃ f, e.kind = .ub f
 
 /-- The event-shape table of the softmax warps. -/
-def Ev (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
+@[expose] def Ev (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .setmax => ∃ inc n inst, e.kind = .setMaxReg inc n inst
   | .bar1 => e.kind = .bar 2 (some 416) .sync

@@ -4,7 +4,7 @@ module
 import Lemmas.Flow.GlueStep
 public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Recv
 
-@[expose] public section
+public section
 
 /-! # A fact of the MMA warp's states along its trace
 
@@ -27,7 +27,7 @@ theorem good_at (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
   good hp hX (cuQReadsFromLaunch hp hX) hg h12 k
 
 /-- A state of the thread machine has the fact `I` if it is a state of the role. -/
-def FactAt (p : Params) (L : Launch) (g : Nat) (I : D → Prop) : (thread p L g).D → Prop
+@[expose] def FactAt (p : Params) (L : Launch) (g : Nat) (I : D → Prop) : (thread p L g).D → Prop
   | (.inr ⟨.mma, .inr ⟨_, d⟩⟩, _) => I d
   | _ => True
 

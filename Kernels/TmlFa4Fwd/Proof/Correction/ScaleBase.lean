@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Correction.Data.Machine
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The rescale factor's reads
 

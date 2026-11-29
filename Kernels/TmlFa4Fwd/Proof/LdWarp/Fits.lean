@@ -8,7 +8,7 @@ public import Kernels.TmlFa4Fwd.Proof.Lib.SchedWords
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader warps' reference values
 
@@ -34,13 +34,8 @@ set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 set_option linter.unusedSimpArgs false
 
-/-- The classes of loader sites. -/
-inductive LC where
-  | early | p1 | req | blk | p2 | drain
-  deriving DecidableEq
-
 /-- The class of a site. -/
-def lc : Site → LC
+@[expose] def lc : Site → LC
   | .setmax => .early
   | .word k | .down k | .up k _ | .total k => if k.late then .p2 else .p1
   | .vote l | .pre l | .tiles l => if l then .p2 else .p1
@@ -53,31 +48,31 @@ theorem lc_blk {s : Site} : lc s = .blk ↔ s.blk = true := by
 
 /-- The loader's values of the tile the first pass picked after its scan ended at round `R` with
 ballot `bal`: the scan state, the request's offsets and used-K length, the coordinates. -/
-def refVL (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : V :=
+@[expose] def refVL (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : V :=
   let c := Epilogue.chosenD p (g / L.block) R bal
   let sc : Epilogue.D := { c with c0 := qv p (chosen c), c1 := qv p (addi (chosen c) 1) }
   { sc := sc, ukw := ukv p (chosen c), co := coords p L g sc }
 
 /-- The block word of the picked tile. -/
-def r28Ref (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : BitVec 64 :=
+@[expose] def r28Ref (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : BitVec 64 :=
   (setup p L g (refVL p L g R bal)).r28
 
 /-- The tile's block word is the picked tile's. -/
-def SuRef (p : Params) (L : Launch) (g : Nat) (v : V) : Prop :=
+@[expose] def SuRef (p : Params) (L : Launch) (g : Nat) (v : V) : Prop :=
   ∃ R bal, Picked p L g R bal ∧ v.su.r28 = r28Ref p L g R bal
 
 /-- **The page-table facts at a block state**: the setup words are the setup of a state with the
 same scan state and used-K word, the used-K word is the chosen request's, the later blocks' first
 block (`%r56`) is the tile's blocks less two, and a page-table load's row is inside the used length
 (`RowOk`). -/
-def PgOk (p : Params) (L : Launch) (g : Nat) (d : D) : Prop :=
+@[expose] def PgOk (p : Params) (L : Launch) (g : Nat) (d : D) : Prop :=
   (∃ v₀ : V, d.v.su = setup p L g v₀ ∧ v₀.ukw = d.v.ukw ∧ v₀.sc = d.v.sc) ∧
     d.v.ukw = ukv p (chosen d.v.sc) ∧
     (bc d.site ≠ some .prime → d.v.r56 = addi d.v.su.r28 (-2)) ∧ RowOk p L g d
 
 /-- **The reference values at a state of a loader lane**, with the thread's shuffles `ns`,
 full-mask ballots `nv` and commits `nc` before it. -/
-def LFits (p : Params) (L : Launch) (g : Nat) (d : D) (ns nv nc : Nat) : Prop :=
+@[expose] def LFits (p : Params) (L : Launch) (g : Nat) (d : D) (ns nv nc : Nat) : Prop :=
   match lc d.site with
   | .early => ns = 3 ∧ nv = 0 ∧ nc = 0
   | .p1 => nc = 0 ∧ Epilogue.Fits p L g (toE d) ns nv
@@ -93,6 +88,7 @@ def LFits (p : Params) (L : Launch) (g : Nat) (d : D) (ns nv nc : Nat) : Prop :=
 
 /-- What the reference says an event at a loader state returns: the output warp's reference at a
 scheduler site (at the shifted count in the second pass), the launch's used-K length at its read. -/
+@[expose]
 def LExpect (p : Params) (L : Launch) (g : Nat) (d : D) (ns nc : Nat) (e : Event) : Prop :=
   match d.site, e.kind with
   | .uk, .rd _ bs => rebuild 3 bs = .ok (.bits 32 (ukv p (chosen d.v.sc)))
@@ -101,7 +97,7 @@ def LExpect (p : Params) (L : Launch) (g : Nat) (d : D) (ns nc : Nat) (e : Event
 variable {p : Params} {L : Launch} {g w : Nat}
 
 /-- The pass of a loader site of the scheduler (`false` elsewhere). -/
-def Site.lateL : Site → Bool
+@[expose] def Site.lateL : Site → Bool
   | .word k | .down k | .up k _ | .total k => k.late
   | .vote l | .pre l | .tiles l => l
   | _ => false
@@ -462,6 +458,7 @@ theorem lfits_end {d d' : D} {e : Event} {ns nv nc : Nat} (hb : d.site.blk = tru
     exact after_tail r1 (q56 (by simp [bc])) (by rw [r2.2.2, w0_of r2.2.1])
 
 /-- The output-warp state after the tile count `x` of the first pass. -/
+@[expose]
 def tilesE (p : Params) (d : D) (x : BitVec 64) : Epilogue.D := Epilogue.tilesD p (toE d) x
 
 /-- **The choice of a tile**: the successor holds the output warp's scan state after the tile

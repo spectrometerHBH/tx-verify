@@ -14,7 +14,7 @@ import Lemmas.Kernel.ElectSource
 import Lemmas.Protocol.ObjectSource
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The P barriers are unit objects
 
@@ -33,12 +33,12 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The lanes of the MMA warp of lane `g`'s CTA. -/
-def MmaIn (L : Launch) (g h : Nat) : Prop :=
+@[expose] def MmaIn (L : Launch) (g h : Nat) : Prop :=
   h < L.threads ∧ h / L.block = g / L.block ∧ Prologue.warpIndex L h = 12
 
 /-- Producer `a` of stage `st`'s P-full barrier of CTA `c`: softmax lane `a` of the stage, or
 correction lane `a - 128`. -/
-def pLane (L : Launch) (c st : Nat) (a : Fin 256) : Nat :=
+@[expose] def pLane (L : Launch) (c st : Nat) (a : Fin 256) : Nat :=
   if a.val < 128 then c * L.block + 128 * st + a.val else c * L.block + 128 + a.val
 
 theorem pLane_inj (c : Nat) {st : Nat} (hst : st < 2) : Function.Injective (pLane L c st) := by
@@ -184,17 +184,17 @@ theorem pObj (g : Nat) (st : Fin 2) :
 /-! ### The second P barrier -/
 
 /-- Thread `h` arrives on stage `st`'s second P barrier of lane `g`'s CTA. -/
-def P2Arrives (L : Launch) (X : Execution) (g st h : Nat) : Prop :=
+@[expose] def P2Arrives (L : Launch) (X : Execution) (g st h : Nat) : Prop :=
   ∃ k pc tx cnt rel sc, X.get (h, k) = some ⟨pc, .arrive (obj L g (112 + 8 * st)) tx cnt rel sc⟩
 
 /-- Thread `h` is of warp `a` of stage `st`'s softmax warps of lane `g`'s CTA. -/
-def InP2Warp (L : Launch) (g st : Nat) (a : Fin 4) (h : Nat) : Prop :=
+@[expose] def InP2Warp (L : Launch) (g st : Nat) (a : Fin 4) (h : Nat) : Prop :=
   h / L.block = g / L.block ∧ Prologue.warpIndex L h = 4 * st + a.val
 
 open Classical in
 /-- Producer `a` of stage `st`'s second P barrier: the thread of warp `a` that arrives on it, or the
 warp's first thread when none does. -/
-def p2Prod (L : Launch) (X : Execution) (g st : Nat) (a : Fin 4) : Nat :=
+@[expose] def p2Prod (L : Launch) (X : Execution) (g st : Nat) (a : Fin 4) : Nat :=
   if h : ∃ y, InP2Warp L g st a y ∧ P2Arrives L X g st y then Classical.choose h
   else g / L.block * L.block + 32 * (4 * st + a.val)
 

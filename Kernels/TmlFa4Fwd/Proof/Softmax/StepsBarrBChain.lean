@@ -3,15 +3,25 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsKeepB2
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsProdB
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Softmax.Base
 import Kernels.TmlFa4Fwd.Proof.Softmax.RunLand
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsBarr1
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
-import Kernels.TmlFa4Fwd.Gen.StepSoftmax
+import Kernels.TmlFa4Fwd.Proof.Ref.StepSoftmax
 
-@[expose] public section
+public section
 
 /-! # The bias round from its bias-slot arrival
 
@@ -29,10 +39,10 @@ variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 abbrev barrB (v : V) : D := ⟨.barr true, v, 0, []⟩
 
 /-- The registers of the round's running values that the pieces carry. -/
-def runK : List Nat := [7251, 7257, 1230]
+@[expose] def runK : List Nat := [7251, 7257, 1230]
 
 /-- The products' registers. -/
-def prodK : List Nat := (List.range 64).map fun j => 8317 + 2 * j
+@[expose] def prodK : List Nat := (List.range 64).map fun j => 8317 + 2 * j
 
 theorem valueOf_barrB_statB (v : V) : valueOf p L g (barrB v) = valueOf p L g (statB v) := rfl
 

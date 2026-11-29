@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Export.RoundCredit
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Lemmas.Kernel.FrameU
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Values
 open PTX.Flow Softmax
 

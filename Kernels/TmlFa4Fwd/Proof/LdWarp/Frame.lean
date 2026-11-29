@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Epilogue.Next
 public import Kernels.TmlFa4Fwd.Proof.Loader.Shape
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's blocks: where a state stands, and what a step keeps
 
@@ -31,7 +31,7 @@ inductive Blk where
   deriving DecidableEq
 
 /-- The block of a site of the tile's loads (`none` elsewhere). -/
-def bc : Site → Option Blk
+@[expose] def bc : Site → Option Blk
   | .pgLd per _ | .pgSt per _ | .rwSt per _ | .slot per _ | .ptP per _ _ | .ptR per _ _
   | .ptS per _ _ | .lw per _ _ | .xl per _ _ | .xh per _ _ | .cp per _ _ _ | .commit per _
   | .arrive per _ =>
@@ -44,7 +44,7 @@ def bc : Site → Option Blk
 abbrev Site.blk (s : Site) : Bool := (bc s).isSome
 
 /-- The commits of the current block before a site. -/
-def inBlk : Site → Nat
+@[expose] def inBlk : Site → Nat
   | .slot _ v | .ptP _ v _ | .ptR _ v _ | .ptS _ v _ | .lw _ v _ | .xl _ v _ | .xh _ v _
   | .cp _ v _ _ | .commit _ v => if v then 1 else 0
   | .arrive _ v => if v then 2 else 1
@@ -52,7 +52,7 @@ def inBlk : Site → Nat
   | _ => 0
 
 /-- The shuffles of the current packet before a site. -/
-def pktSh : Site → Nat
+@[expose] def pktSh : Site → Nat
   | .lw _ _ h => 16 * h.val
   | .xl _ _ i => 2 * i.val
   | .xh _ _ i => 2 * i.val + 1
@@ -61,10 +61,10 @@ def pktSh : Site → Nat
   | _ => 0
 
 /-- A commit adds one to the block's commits. -/
-def cm (e : Event) : Nat := match e.kind with | .asyncCommit => 1 | _ => 0
+@[expose] def cm (e : Event) : Nat := match e.kind with | .asyncCommit => 1 | _ => 0
 
 /-- The ends of a block's V half and of the last Bias group: their successors leave the block. -/
-def Site.blkEnd : Site → Bool
+@[expose] def Site.blkEnd : Site → Bool
   | .arrive _ v => v
   | .te t i => t.val = 6 ∧ i.val = 2
   | .tc t c => t.val = 6 ∧ c.val = 1
@@ -78,7 +78,7 @@ theorem inBlk_arrive (per : Per) (v : Bool) :
 
 /-- A state at a page-table load holds the round's condition: its row is inside the used
 length. -/
-def RowOk (p : Params) (L : Launch) (g : Nat) (d : D) : Prop :=
+@[expose] def RowOk (p : Params) (L : Launch) (g : Nat) (d : D) : Prop :=
   ∀ per it, d.site = .pgLd per it → rowCond p L g d.v per it = false
 
 /-- The page loop's entry leads to a load only when the row is inside the used length. -/
@@ -92,7 +92,7 @@ theorem pgEnter_row (d : D) (per : Per) (it : Fin 2) : RowOk p L g (pgEnter p L 
   · simp at h
 
 /-- What a step inside a block keeps. -/
-def BlkKeeps (p : Params) (L : Launch) (g : Nat) (d d' : D) (e : Event) : Prop :=
+@[expose] def BlkKeeps (p : Params) (L : Launch) (g : Nat) (d d' : D) (e : Event) : Prop :=
   d'.v.sc = d.v.sc ∧ d'.v.su = d.v.su ∧ d'.v.rnd = d.v.rnd ∧ bc d'.site = bc d.site ∧
     pktSh d'.site + 32 * cm e = pktSh d.site + Epilogue.sh e ∧ inBlk d'.site = inBlk d.site + cm e ∧
     Epilogue.vt e = 0 ∧ d'.v.ukw = d.v.ukw ∧ d'.v.r56 = d.v.r56 ∧ RowOk p L g d'

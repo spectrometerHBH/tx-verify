@@ -16,7 +16,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.PlainFold
 public import Lemmas.Flow.MaskedPack
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps as a site machine
 
@@ -109,7 +109,7 @@ abbrev bAddr (L : Launch) (g : Nat) (n : Int) : BitVec 64 :=
 
 /-- The offsets of the fifteen bias addresses after the first (the first is
 `swz (rowSb + 166912) + bOff`, read twice with offset 16384). -/
-def bOffs : List Int :=
+@[expose] def bOffs : List Int :=
   [183408, 183392, 183376, 183360, 183344, 183328, 183312, 167024, 167008, 166992, 166976,
     166960, 166944, 166928]
 
@@ -128,59 +128,11 @@ abbrev statA (L : Launch) (g : Nat) : BitVec 64 :=
 
 /-! ### Sites -/
 
-/-- The three kinds of rounds. -/
-inductive Rd where
-  | first | bias | plain
-  deriving DecidableEq
-
-inductive Site where
-  | setmax | bar1
-  | word (k : Scan)
-  | down (k : Scan)
-  | up (k : Scan) (j : Fin 5)
-  | total (k : Scan)
-  | vote (late : Bool)
-  | pre (late : Bool)
-  | tiles (late : Bool)
-  | q0 | q1 | uk
-  /-- The first round's extra poll. -/
-  | wq
-  /-- The poll for the scores of a round. -/
-  | ws (r : Rd)
-  /-- The score loads of a round, and the implicit waits of a plain round's loads. -/
-  | sld (r : Rd) (c : Fin 4)
-  | sldw (c : Fin 4)
-  /-- The bias poll, the bias loads, the fence, the named barrier and the arrival of a round
-  with bias (`b = false` the first round, `b = true` a later one). -/
-  | wb (b : Bool)
-  | bld (b : Bool) (c : Fin 16)
-  | fence (b : Bool)
-  | bsync (b : Bool)
-  | barr (b : Bool)
-  /-- The statistics store of a later round (`pl = false` with bias, `true` plain). -/
-  | stat (pl : Bool)
-  /-- The arrival at the correction warps' named barrier. -/
-  | narr (r : Rd)
-  /-- The P stores, the store waits, the arrival between them, the warp barrier, the
-  election, the elected lane's arrival and the closing poll. -/
-  | pst (r : Rd) (q : Fin 4)
-  | pwst (r : Rd) (k : Fin 2)
-  | parr (r : Rd)
-  | pws (r : Rd)
-  | pel (r : Rd)
-  | parr2 (r : Rd)
-  | pwend (r : Rd)
-  /-- The row sum and maximum stores and the final named-barrier arrival. -/
-  | fin (k : Fin 2)
-  | finarr
-  /-- The end, after the first pass (no tile, `late = false`) or the second. -/
-  | wend (late : Bool) | barEnd (late : Bool) | exit (late : Bool)
-  deriving DecidableEq
-
 /-- A program counter of round kind `r`. -/
+@[expose]
 def Rd.pc (r : Rd) (a b c : Nat) : Nat := match r with | .first => a | .bias => b | .plain => c
 
-def Site.pc : Site → Nat
+@[expose] def Site.pc : Site → Nat
   | .setmax => 3102
   | .bar1 => 3103
   | .word k => match k with | .first => 3110 | .loop => 3169 | .second => 7621 | .loop2 => 7677
@@ -252,15 +204,15 @@ structure V where
   rs : ℝ := 0
 
 /-- Score element `n` (0 to 127) of the current round: element `n mod 32` of load `n / 32`. -/
-def V.score (v : V) (n : Nat) : ℝ := v.sv ⟨n / 32 % 4, Nat.mod_lt _ (by decide)⟩ (n % 32)
+@[expose] def V.score (v : V) (n : Nat) : ℝ := v.sv ⟨n / 32 % 4, Nat.mod_lt _ (by decide)⟩ (n % 32)
 
 /-- The exponent scale: the number of the parameter word 12 (`Pre.scales` makes it a positive
 finite `f32`). -/
-def scl (p : Params) : ℚ := (f32Value p.scaleLog2Bits).getD 0
+@[expose] def scl (p : Params) : ℚ := (f32Value p.scaleLog2Bits).getD 0
 
 /-- Whether a plain round keeps the row maximum before it (`setp.ge.f32` at pc 6882: the scaled
 difference to the round's maximum is at least `-8`), when that maximum is finite. -/
-def keepP (p : Params) (v : V) : Bool :=
+@[expose] def keepP (p : Params) (v : V) : Bool :=
   Assumption.erealCompare .ge
     (((scl p : ℝ) * (v.mr + -foldPT v.mr v.score) : ℝ) : EReal) ((-(8 : ℝ) : ℝ) : EReal)
 
@@ -273,7 +225,7 @@ abbrev maxR (p : Params) (v : V) : ℝ :=
 
 /-- Weight `i` of a plain round (column `i`, hardware or software `exp2`, both read as the
 exact power): `2 ^ (x_i s - M s)` with `M` the maximum the exponents subtract. -/
-def probR (p : Params) (v : V) (i : Nat) : ℝ :=
+@[expose] def probR (p : Params) (v : V) (i : Nat) : ℝ :=
   match v.mf with
   | true =>
     if keepP p v = true then Real.rpow 2 (v.score i * (scl p : ℝ) + v.mr * -(scl p : ℝ))
@@ -308,7 +260,7 @@ abbrev D.ite (c : Bool) (a b : D) : D := if c = true then a else b
 
 /-- The parameters the role loads after its start, by their names in the code: the exponent
 scale (12) and the bias scale (14) besides the output warp's. -/
-def ps (p : Params) : List (String × Nat) :=
+@[expose] def ps (p : Params) : List (String × Nat) :=
   ("kernel_cutlass_kernel_flash_attncuteflash_fwd_sm100FlashAttentionForwardSm100_ob\
       ject_at__tensor000o111012_tensorptrbf16gmemalign16oi64div81i64div8i64div8_tensor\
       ptrbf16gmemalign16o1i64div8_0_param_12", p.scaleLog2Bits) ::
@@ -323,7 +275,7 @@ abbrev ctaR (p : Params) (L : Launch) (g : Nat) : BitVec 64 :=
     (g / (explicitParams L (ps p)).block)).get .x))
 
 /-- The registers of the launch the role keeps throughout. -/
-def valuesStart (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
+@[expose] def valuesStart (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
   [(1062, b32 (g % L.block / 32)), (1069, b32 (L.sharedBase + 192)), (1072, .bits 32 (ctaW L g)),
    (2390, b32 (L.sharedBase + 208)), (2535, b32 L.sharedBase),
    (6495, b32 (L.sharedBase + 144)), (6497, b32 (L.sharedBase + 224)), (7500, b64 p.lseBase),
@@ -333,7 +285,7 @@ def valuesStart (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
 /-- The registers that keep one value wherever they are live: the lane, the first pass's skip
 predicate, the heads, the stage predicate, the stage's barrier base and its derived words, the
 named barrier of the warp group, the score column base and the bias addresses. -/
-def valuesRole (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
+@[expose] def valuesRole (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
   [(1215, .bits 32 (laneW L g)), (441, .pred (skipFirst p L g)), (7140, .bits 32 (headsW p)),
    (7141, .bits 32 (headsW p)),
    (481, .pred (stg L g)), (482, .pred (scmpi .ne .b (andi (tidW L g) 31) 0)),
@@ -344,6 +296,7 @@ def valuesRole (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
   (List.range 14).map fun i => (2794 + 4 * i, .bits 32 (bAddr L g (bOffs.getD i 0)))
 
 /-- The registers of a scan round of the first pass (whose CTA index is `%r12`). -/
+@[expose]
 def valuesScan (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : Scan → List (Nat × Value)
   | .first =>
     [(7888, addrU p.cuQBase (laneW L g)), (7237, .bits 32 c.w), (7240, .bits 32 c.tl),
@@ -365,6 +318,7 @@ def valuesScan (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : Scan → L
       lanePreds L g 671 ++ partials L g c 5845 3 7263
 
 /-- The registers of the choice of a request, in the first pass. -/
+@[expose]
 def valuesSelect (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : List (Nat × Value) :=
   let r161 := sub32 c.cur (mul32 c.tot (headsW p))
   [(466, .pred (scmp .le .s (mad32 (prefixD L g c) (headsW p) r161) (ctaW L g))),
@@ -374,6 +328,7 @@ def valuesSelect (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : List (Na
    (7245, .bits 32 c.pv), (7150, .bits 32 (paramW p.batch)), (7157, .bits 32 (paramW 800))]
 
 /-- The registers of the second pass's ballot. -/
+@[expose]
 def valuesSelect2 (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : List (Nat × Value) :=
   [(678, .pred (scmp .le .s (mad32 (prefixD L g c) (headsW p)
       (sub32 c.cur (mul32 c.tot (headsW p)))) (ctaR p L g))),
@@ -382,7 +337,7 @@ def valuesSelect2 (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : List (N
 
 /-- The chosen request's row offset `%r6186`: the MMA warp's coordinates without its shift
 and offset. -/
-def rowOff (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : BitVec 64 :=
+@[expose] def rowOff (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : BitVec 64 :=
   let co := Mma.coords p L g c
   let q := sdiv co.n2 co.d2
   add32 (sub32 c.nt q)
@@ -390,7 +345,7 @@ def rowOff (p : Params) (L : Launch) (g : Nat) (c : Epilogue.D) : BitVec 64 :=
       (i32 (-1)) (i32 0))
 
 /-- The registers of the request's reads. -/
-def valuesReq (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesReq (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   let c := v.sc
   [(7246, .bits 32 (rowOff p L g c)), (7891, wideS (chosen c)),
    (7892, addrS p.cuQBase (chosen c)), (2848, .bits 32 c.c0),
@@ -398,43 +353,44 @@ def valuesReq (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) 
 
 /-- The tile's registers (`%r163` … `%r169`): the K/V blocks (`r166`), the blocks before the
 diagonal (`r168`), the last block (`r169`). -/
-def r165 (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
+@[expose] def r165 (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
   addi (add32 (add32 (shl (rowOff p L g v.sc) 8) v.ukw) (sub32 v.sc.c0 v.sc.c1)) 256
-def r166 (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
+@[expose] def r166 (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
   min32 (ceil128 v.ukw) (ceil128 (r165 p L g v))
-def r1808 (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
+@[expose] def r1808 (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
   shl (or32 (shl (rowOff p L g v.sc) 1) (sel (stg L g) (i32 1) (i32 0))) 7
-def r168 (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
+@[expose] def r168 (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
   addi (sub32 (r166 p L g v) (min32 (ceil128 v.ukw)
     (ceil128 (addi (add32 (add32 (r1808 p L g v) v.ukw) (sub32 v.sc.c0 v.sc.c1)) 128)))) 10
+@[expose]
 def r169 (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 := addi (r166 p L g v) (-1)
-def r299 (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
+@[expose] def r299 (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
   maxi (sub32 (r166 p L g v) (min32 (r168 p L g v) (r166 p L g v))) 0
-def r301 (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
+@[expose] def r301 (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
   let x := addi (r165 p L g v) (-256)
   let s := add32 x (shru (shrs x 31) 25)
   maxi (add32 (shrs s 7) (sel (scmpi .lt .s x 0 && scmp .ne .b x (andi s (-128)))
     (i32 (-1)) (i32 0))) 0
 /-- The number of plain rounds (`%r431`). -/
-def r431 (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
+@[expose] def r431 (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
   min32 (r169 p L g v) (r299 p L g v)
 
 /-- The pattern of `-∞` as the code writes it (`0fFF800000`). -/
 abbrev ninf32 : Value := .bits 32 (BitVec.ofNat 64 4286578688)
 
 /-- The register of the score pair `j` (elements `2j` and `2j + 1`) of a round of kind `r`. -/
-def pairReg : Rd → Nat → Nat
+@[expose] def pairReg : Rd → Nat → Nat
   | .first, j => 7303 + j
   | .bias, j => 7367 + j
   | .plain, j => if j < 4 then 8690 - j else 7427 + j
 
 /-- The score pairs `0` to `n - 1` of a round of kind `r`. -/
-def valuesPairs (r : Rd) (v : V) (n : Nat) : List (Nat × Value) :=
+@[expose] def valuesPairs (r : Rd) (v : V) (n : Nat) : List (Nat × Value) :=
   (List.range n).map fun j =>
     (pairReg r j, .pair (.float .f32 (v.score (2 * j))) (.float .f32 (v.score (2 * j + 1))))
 
 /-- The 32 registers that a plain round's score load `c` writes, before the code packs them. -/
-def valuesLoaded (v : V) (c : Fin 4) : List (Nat × Value) :=
+@[expose] def valuesLoaded (v : V) (c : Fin 4) : List (Nat × Value) :=
   (List.range 32).map fun i => (5188 + 32 * c.val + i, .float .f32 (v.sv c i))
 
 /-- The row maximum before the round, as the code holds it: the number `mr` when finite, else the
@@ -478,7 +434,7 @@ abbrev negS (p : Params) : Value := .float .f32 ((-scl p : ℚ) : ℝ)
 
 /-- The registers of the first round's 128 masked bias products at its named-barrier arrival
 (product `n` is the `n`-th). -/
-def elemRegs : List Nat :=
+@[expose] def elemRegs : List Nat :=
   [3240, 3242, 3246, 3248, 3252, 3254, 3258, 3260, 3264, 3266, 3270, 3272, 3276, 3278, 3282, 3284,
    3288, 3290, 3294, 3296, 3300, 3302, 3306, 3308, 3312, 3314, 3318, 3320, 3324, 3326, 3330, 3331,
    3336, 3338, 3342, 3344, 3348, 3350, 3354, 3356, 3360, 3362, 3366, 3368, 3372, 3374, 3378, 3380,
@@ -489,7 +445,7 @@ def elemRegs : List Nat :=
    3576, 3578, 3582, 3584, 3588, 3590, 3594, 3596, 3600, 3602, 3606, 3608, 3612, 3614, 3618, 3619]
 
 /-- The bias scale (parameter word 14). -/
-def s14 (p : Params) : ℚ := (f32Value p.invScaleBits).getD 0
+@[expose] def s14 (p : Params) : ℚ := (f32Value p.invScaleBits).getD 0
 
 /-- Whether bias product `n` is finite (its bias half is a payload). -/
 abbrev bpf (v : V) (n : Nat) : Bool := v.bk ⟨n / 8 % 16, Nat.mod_lt _ (by decide)⟩ (n % 8)
@@ -499,62 +455,62 @@ abbrev bps (p : Params) (v : V) (n : Nat) : ℝ :=
 
 /-- The first round's mask count `%r2175` (pcs 3863 to 3871): the row's diagonal offset from the
 tile, the used-K length and the request's row offsets. -/
-def mcnt (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
+@[expose] def mcnt (p : Params) (L : Launch) (g : Nat) (v : V) : BitVec 64 :=
   let r2169 := sub32 v.ukw (shl (maxi (r169 p L g v) 0) 7)
   min32 (addi (add32 (add32 (or32 (andi (tidW L g) 127) (r1808 p L g v))
     (sub32 v.sc.c0 v.sc.c1)) r2169) 1) r2169
 
 /-- Masked product `n` (`n = 32 k + i`) as the code's select writes it (the mask word's bit `i`
 keeps the product or selects `-∞`). -/
-def elemVal (m : BitVec 64) (bf : Nat → Bool) (sc : Nat → ℝ) (n : Nat) : Value :=
+@[expose] def elemVal (m : BitVec 64) (bf : Nat → Bool) (sc : Nat → ℝ) (n : Nat) : Value :=
   if n % 32 = 0 then (if mkeep0 (n / 32) m = true then bv32 bf sc n else ninf32)
   else if n % 32 < 31 then (if mdrop (n / 32) m (n % 32) = true then ninf32 else bv32 bf sc n)
   else if mdrop31 (n / 32) m = true then ninf32 else bv32 bf sc n
 
 /-- The first round's row maximum (the fold of the masked products). -/
-def foldF (p : Params) (L : Launch) (g : Nat) (v : V) : EReal :=
+@[expose] def foldF (p : Params) (L : Launch) (g : Nat) (v : V) : EReal :=
   foldM (mcnt p L g v) (bpe (bpf v) (bps p v))
 
 /-- The maximum the exponents subtract (`%r2625`, pc 4396): the row maximum, or `0` when it is
 `-∞`. -/
-def selMax (x : EReal) : Value :=
+@[expose] def selMax (x : EReal) : Value :=
   if x = ⊥ then .bits 32 (BitVec.ofNat 64 0) else Assumption.erealValue .f32 x
 
 /-- The first round's data at its named-barrier arrival: the masked products, the maximum the
 exponents subtract and the row maximum. -/
-def valuesNarr1 (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesNarr1 (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   (3685, selMax (foldF p L g v)) :: (7256, Assumption.erealValue .f32 (foldF p L g v)) ::
     (List.range 128).map
       (fun n => (elemRegs.getD n 0, elemVal (mcnt p L g v) (bpf v) (bps p v) n))
 
 /-- The values the first round's exponent stretch reads at pc 4399 (after the negated scale at
 pc 4398): the arrival state's data, `%r170` and the exponent scale word. -/
-def vExpo1 (p : Params) (L : Launch) (g : Nat) (v : V) : Nat → Value := fun r =>
+@[expose] def vExpo1 (p : Params) (L : Launch) (g : Nat) (v : V) : Nat → Value := fun r =>
   ((valuesNarr1 p L g v ++ [(1230, negS p), (7132, .bits 32 (paramW p.scaleLog2Bits))]).lookup
     r).getD (.pred false)
 
 /-- The first round's exponent stretch's values at its first P store (pc 4826): the generated
 run's terms (`Gen/Expo1.lean`, pcs 4399 to 4825) over the values at pc 4399. -/
-def expoE (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def expoE (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   Gen.expo1_facts14 (vExpo1 p L g v)
 
 /-- Whether an extended real is not `-∞` (the row maximum's flag). -/
-def finE (x : EReal) : Bool := decide (x ≠ ⊥)
+@[expose] def finE (x : EReal) : Bool := decide (x ≠ ⊥)
 
 /-- The real of an `f32` number value (`0` for any other value). -/
-def valR : Value → ℝ
+@[expose] def valR : Value → ℝ
   | .float .f32 r => r
   | _ => 0
 
 /-- The first round's row sum (`%r6197` at pc 5006): the generated row sum (`Gen/Rsum1.lean`) of
 the exponent stretch's weights. -/
-def rs1 (p : Params) (L : Launch) (g : Nat) (v : V) : ℝ :=
+@[expose] def rs1 (p : Params) (L : Launch) (g : Nat) (v : V) : ℝ :=
   valR (Gen.rsum1_v5005 (lookupD (expoE p L g v)))
 
 /-- The values a plain round's exponent stretch reads at pc 6892 (its first generated run,
 `Gen/ExpoP.lean`): `%r170`, the maximum the exponents subtract (`%r4454`) and the round's
 maximum, the factor, the row sum, the scale word's pair and the 64 score pairs. -/
-def vExpoP (p : Params) (v : V) (r : Nat) : Value :=
+@[expose] def vExpoP (p : Params) (v : V) (r : Nat) : Value :=
   if r = 1230 then negS p
   else if r = 5514 ∨ r = 7256 then maxP p v
   else if r = 1492 then facP p v
@@ -568,13 +524,13 @@ def vExpoP (p : Params) (v : V) (r : Nat) : Value :=
   else .pred false
 
 /-- The number a software `exp2` lane writes for its input (`swExp2Lane`; `0` if it declines). -/
-def laneR (x : Value) : ℝ :=
+@[expose] def laneR (x : Value) : ℝ :=
   match Assumptions.swExp2Lane x with
   | .ok y => y
   | .error _ => 0
 
 /-- The constants the defining software `exp2` site (pc 7090) sets, as the template states them. -/
-def cuteConsts : List (Nat × Value) :=
+@[expose] def cuteConsts : List (Nat × Value) :=
   [(5666, Assumption.cuteBits 0x4B400000), (8766, Assumption.cutePair 0x4B400000),
    (5667, Assumption.cuteBits 0x3E6906A4), (8770, Assumption.cutePair 0x3E6906A4),
    (5668, Assumption.cuteBits 0x3D9DF09D), (8771, Assumption.cutePair 0x3D9DF09D),
@@ -582,37 +538,37 @@ def cuteConsts : List (Nat × Value) :=
    (5670, Assumption.cuteBits 0x3F800000), (8775, Assumption.cutePair 0x3F800000)]
 
 /-- The values a software `exp2` site writes: its two outputs from its two inputs' values. -/
-def swOut (V : Nat → Value) (i₀ i₁ o₀ o₁ : Nat) : List (Nat × Value) :=
+@[expose] def swOut (V : Nat → Value) (i₀ i₁ o₀ o₁ : Nat) : List (Nat × Value) :=
   [(o₀, .float .f32 (laneR (V i₀))), (o₁, .float .f32 (laneR (V i₁)))]
 
 /-- The values of a plain round's exponent stretch along its runs and template sites: the
 generated runs' end facts and the sites' outputs, each over the lookup in the lists before. -/
-def expoPS0 (p : Params) (v : V) : List (Nat × Value) := Gen.expoP0_facts7 (vExpoP p v)
-def expoPS1 (p : Params) (v : V) : List (Nat × Value) :=
+@[expose] def expoPS0 (p : Params) (v : V) : List (Nat × Value) := Gen.expoP0_facts7 (vExpoP p v)
+@[expose] def expoPS1 (p : Params) (v : V) : List (Nat × Value) :=
   let a := swOut (lookupD (expoPS0 p v)) 5564 5565 5128 5131 ++ cuteConsts ++ expoPS0 p v
   swOut (lookupD a) 5566 5567 5134 5137 ++ a
-def expoPS2 (p : Params) (v : V) : List (Nat × Value) :=
+@[expose] def expoPS2 (p : Params) (v : V) : List (Nat × Value) :=
   Gen.expoP1_facts1 (lookupD (expoPS1 p v))
-def expoPS3 (p : Params) (v : V) : List (Nat × Value) :=
+@[expose] def expoPS3 (p : Params) (v : V) : List (Nat × Value) :=
   let a := swOut (lookupD (expoPS2 p v)) 5580 5581 5140 5143 ++ expoPS2 p v
   swOut (lookupD a) 5582 5583 5146 5149 ++ a
-def expoPS4 (p : Params) (v : V) : List (Nat × Value) :=
+@[expose] def expoPS4 (p : Params) (v : V) : List (Nat × Value) :=
   Gen.expoP2_facts2 (lookupD (expoPS3 p v))
-def expoPS5 (p : Params) (v : V) : List (Nat × Value) :=
+@[expose] def expoPS5 (p : Params) (v : V) : List (Nat × Value) :=
   let a := swOut (lookupD (expoPS4 p v)) 5596 5597 5152 5155 ++ expoPS4 p v
   swOut (lookupD a) 5598 5599 5158 5161 ++ a
-def expoPS6 (p : Params) (v : V) : List (Nat × Value) :=
+@[expose] def expoPS6 (p : Params) (v : V) : List (Nat × Value) :=
   Gen.expoP3_facts1 (lookupD (expoPS5 p v))
-def expoPS7 (p : Params) (v : V) : List (Nat × Value) :=
+@[expose] def expoPS7 (p : Params) (v : V) : List (Nat × Value) :=
   let a := swOut (lookupD (expoPS6 p v)) 5612 5613 5164 5167 ++ expoPS6 p v
   swOut (lookupD a) 5614 5615 5170 5173 ++ a
 /-- **The plain round's exponent stretch's values at its first P store** (pc 7416). -/
-def expoPE (p : Params) (v : V) : List (Nat × Value) :=
+@[expose] def expoPE (p : Params) (v : V) : List (Nat × Value) :=
   Gen.expoP4_facts3 (lookupD (expoPS7 p v))
 
 /-- The unpacks before a plain round's second to fourth P stores (pcs 7417 to 7424, 7426 to
 7433, 7438 to 7445): low half, high half, the packed word. -/
-def unpackSpecP : List (Nat × Nat × Nat) :=
+@[expose] def unpackSpecP : List (Nat × Nat × Nat) :=
   [(5749, 5750, 8799), (5751, 5752, 8798), (5753, 5754, 8805), (5755, 5756, 8804),
    (5757, 5758, 8803), (5759, 5760, 8802), (5761, 5762, 8801), (5763, 5764, 8800),
    (5765, 5766, 8835), (5767, 5768, 8834), (5769, 5770, 8841), (5771, 5772, 8840),
@@ -622,7 +578,7 @@ def unpackSpecP : List (Nat × Nat × Nat) :=
 
 /-- **A plain round's P part's data**: the exponent stretch's terms (`expoPE`) and the halves the
 store unpacks write, as splits of the packed words' terms. -/
-def pPData (p : Params) (v : V) : List (Nat × Value) :=
+@[expose] def pPData (p : Params) (v : V) : List (Nat × Value) :=
   expoPE p v ++ unpackSpecP.flatMap fun (lo, hi, w) =>
     [(lo, (splitValue 64 (lookupD (expoPE p v) w)).1),
      (hi, (splitValue 64 (lookupD (expoPE p v) w)).2)]
@@ -630,12 +586,12 @@ def pPData (p : Params) (v : V) : List (Nat × Value) :=
 /-- **A plain round's row sum** (`%r6197` at pc 7599): the generated row sum (`Gen/RsumP.lean`)
 of the row sum before the round rescaled by the factor and the 128 weights, over the P part's
 data with the zero the move at pc 7467 writes. -/
-def rsPG (p : Params) (v : V) : ℝ :=
+@[expose] def rsPG (p : Params) (v : V) : ℝ :=
   valR (Gen.rsumPb_v7598 (lookupD ((5806, .bits 32 (BitVec.ofNat 64 0)) ::
     Gen.rsumPa_facts1 (lookupD (pPData p v)))))
 
 /-- The registers of the tile from the request's last read to the end of the rounds. -/
-def valuesTile (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesTile (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   [(1223, .bits 32 (sub32 v.sc.c0 v.sc.c1)), (1224, .bits 32 v.ukw),
    (1225, .bits 32 (r165 p L g v)), (1226, .bits 32 (r166 p L g v)),
    (1228, .bits 32 (r168 p L g v)), (1229, .bits 32 (r169 p L g v)),
@@ -647,7 +603,7 @@ def valuesTile (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value)
 
 /-- The registers of the first round's P part (store addresses, barrier words, the bias
 scale's pair). -/
-def valuesP1 (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
+@[expose] def valuesP1 (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
   [(7896, joinValue (.bits 32 (paramW p.invScaleBits)) (.bits 32 (paramW p.invScaleBits))),
    (3217, .bits 32 (sbS L g)), (3223, .bits 32 (ori (tmS L g) 64)),
    (3224, .bits 32 (ori (tmS L g) 112)), (3225, .bits 32 (ori (tmS L g) 96)),
@@ -655,7 +611,7 @@ def valuesP1 (p : Params) (L : Launch) (g : Nat) : List (Nat × Value) :=
    (3947, w32 (i32 1)), (3948, sbSi L g 192), (3949, w32 (i32 0))]
 
 /-- The registers of a bias round (the loop at pcs 5032 to 6653). -/
-def valuesBias (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesBias (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   [(631, .pred (stg L g)), (632, .pred (scmpi .ne .b (andi (tidW L g) 31) 0)),
    (1359, .bits 32 (r299 p L g v)), (1361, .bits 32 (r301 p L g v)),
    (3964, sbSi L g 80), (3965, sbSi L g 320), (3970, .bits 32 (tmS L g)),
@@ -675,7 +631,7 @@ def valuesBias (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value)
   (List.range 14).map fun i => (3982 + 4 * i, .bits 32 (bAddr L g (bOffs.getD i 0)))
 
 /-- The registers of a plain round (the loop at pcs 6661 to 7604). -/
-def valuesPlain (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesPlain (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   [(5126, sbSi L g 80), (5176, .bits 32 (sel (stg L g) (i32 128) (i32 0))),
    (5177, .bits 32 (tidW L g)), (5180, .bits 32 (tmS L g)),
    (5181, .bits 32 (ori (tmS L g) 96)), (5182, .bits 32 (ori (tmS L g) 32)),
@@ -688,12 +644,12 @@ def valuesPlain (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value
    (7253, w32 v.spar), (7254, w32 v.pl), (7258, w32 v.ppar)]
 
 /-- The registers of the final stores. -/
-def valuesFin (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def valuesFin (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   [(652, .pred (scmp .gt .s (laneW L g) (paramW p.batch))), (5814, .bits 32 (statA L g)),
    (7151, .bits 32 (paramW p.batch)), (7258, w32 v.ppar)]
 
 /-- The registers at state `d`. -/
-def values (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
+@[expose] def values (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   let v := d.v
   match d.site with
   | .setmax | .bar1 => [(7247, b32 p.batch)]
@@ -713,13 +669,13 @@ def values (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
   | _ => valuesBias p L g v ++ valuesTile p L g v
 
 /-- The value of register `r` at state `d`. -/
-def valueOf (p : Params) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
+@[expose] def valueOf (p : Params) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
   ((values p L g d).lookup r).getD (((valuesRole p L g).lookup r).getD
     (((valuesStart p L g).lookup r).getD (.pred false)))
 
 /-- The row maximum before the round (`%r6191` in a bias round, `%r6195` in a plain round), the
 row sum (`%r6197`) and the negated scale. -/
-def valuesRun (p : Params) (v : V) : List (Nat × Value) :=
+@[expose] def valuesRun (p : Params) (v : V) : List (Nat × Value) :=
   [(7251, mxVal v), (7255, mxVal v), (7257, .float .f32 v.rs), (1230, negS p)]
 
 /-! ### A bias round after its maximum -/
@@ -738,13 +694,13 @@ abbrev foldBR (p : Params) (v : V) : ℝ := (foldBE p v).toReal
 
 /-- Whether a bias round keeps the row maximum before it (`setp.ge.f32` at pc 5671), when that
 maximum is finite; stated in the walk's form, as `keepP`. -/
-def keepB (p : Params) (v : V) : Bool :=
+@[expose] def keepB (p : Params) (v : V) : Bool :=
   Assumption.erealCompare .ge
     (((scl p : ℝ) * (v.mr + -foldBR p v) : ℝ) : EReal) ((-(8 : ℝ) : ℝ) : EReal)
 
 /-- A bias round's products (pcs 5279 to 5534): the scaled bias plus the score, `-∞` for a
 masked half. -/
-def valuesProdB (p : Params) (v : V) : List (Nat × Value) :=
+@[expose] def valuesProdB (p : Params) (v : V) : List (Nat × Value) :=
   (List.range 64).map fun j =>
     (8317 + 2 * j, .pair (bv32 (bpf v) (bps p v) (2 * j)) (bv32 (bpf v) (bps p v) (2 * j + 1)))
 
@@ -752,7 +708,7 @@ def valuesProdB (p : Params) (v : V) : List (Nat × Value) :=
 the exponents subtract (`%r3505`) and the row sum's rescaling factor (`%r302`), each per kind of
 the maximum before the round (`bif v.mf`, so that the list's spine is literal and a walk that
 carries the entries reads them for any `v`). -/
-def valuesBiasM (p : Params) (v : V) : List (Nat × Value) :=
+@[expose] def valuesBiasM (p : Params) (v : V) : List (Nat × Value) :=
   [(7256, bif v.mf then (if keepB p v = true then .float .f32 v.mr else .float .f32 (foldBR p v))
      else Assumption.erealValue .f32 (foldBE p v)),
    (4565, bif v.mf then (if keepB p v = true then .float .f32 v.mr else .float .f32 (foldBR p v))
@@ -766,25 +722,25 @@ def valuesBiasM (p : Params) (v : V) : List (Nat × Value) :=
 
 /-- The start values of a bias round's exponent stretch's software and hardware paths (the
 scaled-product run's end values from the named-barrier arrival's). -/
-def vExpoB (p : Params) (L : Launch) (g : Nat) (v : V) : Nat → Value :=
+@[expose] def vExpoB (p : Params) (L : Launch) (g : Nat) (v : V) : Nat → Value :=
   let d := D.mk' (.narr .bias) v
   let data := valuesRun p v ++ valuesBiasM p v ++ valuesProdB p v
   lookupD (Gen.expoB0_facts5 fun r => (data.lookup r).getD (valueOf p L g d r))
 
 /-- The values at the tail's second run's start: per path (`%p632`: the round index below
 `%r301` runs the software path). -/
-def vTailB (p : Params) (L : Launch) (g : Nat) (v : V) : Nat → Value :=
+@[expose] def vTailB (p : Params) (L : Launch) (g : Nat) (v : V) : Nat → Value :=
   bif Epilogue.scmp .lt .u v.bt (r301 p L g v) then
     nextTB (lookupD (Gen.expoBB8_facts1 (vB8 (vExpoB p L g v))))
   else nextTA (lookupD (Gen.expoBA_facts5 (vExpoB p L g v)))
 
 /-- The exponent stretch's end facts (the tail's second run). -/
-def tailB (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def tailB (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   Gen.expoBTA1_facts4 (vTailB p L g v)
 
 /-- The unpacks before a bias round's second to fourth P stores (pcs 6509 to 6540): low half, high
 half, the packed word. -/
-def unpackSpecB : List (Nat × Nat × Nat) :=
+@[expose] def unpackSpecB : List (Nat × Nat × Nat) :=
   [(5064, 5065, 8594), (5066, 5067, 8593), (5068, 5069, 8592), (5070, 5071, 8591),
    (5072, 5073, 8590), (5074, 5075, 8589), (5076, 5077, 8588), (5078, 5079, 8587),
    (5080, 5081, 8586), (5082, 5083, 8585), (5084, 5085, 8584), (5086, 5087, 8583),
@@ -793,13 +749,13 @@ def unpackSpecB : List (Nat × Nat × Nat) :=
    (5107, 5108, 8574), (5109, 5110, 8573), (5111, 5112, 8572), (5113, 5114, 8571)]
 
 /-- The halves those unpacks write, as the splits of the packed words' terms. -/
-def halvesB (E : List (Nat × Value)) : List (Nat × Value) :=
+@[expose] def halvesB (E : List (Nat × Value)) : List (Nat × Value) :=
   unpackSpecB.flatMap fun (lo, hi, w) =>
     [(lo, (splitValue 64 (lookupD E w)).1), (hi, (splitValue 64 (lookupD E w)).2)]
 
 /-- A bias round's P part's data: the running values, the maximum's, the exponent stretch's end
 and the store halves. -/
-def pBData (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
+@[expose] def pBData (p : Params) (L : Launch) (g : Nat) (v : V) : List (Nat × Value) :=
   tailB p L g v ++ halvesB (tailB p L g v) ++ valuesRun p v ++ valuesBiasM p v
 
 /-- The start values after the row-sum rescale and the zero move at pc 6562. -/
@@ -807,16 +763,16 @@ abbrev rsumBbStart (p : Params) (L : Launch) (g : Nat) (v : V) : Nat → Value :
   lookupD ((5123, .bits 32 0) :: Gen.rsumBa_facts1 (lookupD (pBData p L g v)))
 
 /-- The bias round's new row sum (pc 6647). -/
-def rsB (p : Params) (L : Launch) (g : Nat) (v : V) : ℝ :=
+@[expose] def rsB (p : Params) (L : Launch) (g : Nat) (v : V) : ℝ :=
   valR (Gen.rsumBb_v6646 (rsumBbStart p L g v))
 
 /-- The bias round's maximum after the keep test. -/
-def maxB (p : Params) (v : V) : EReal :=
+@[expose] def maxB (p : Params) (v : V) : EReal :=
   if v.mf && keepB p v then (v.mr : EReal) else foldBE p v
 
 /-- The registers whose facts a state states: the control registers live at its instruction
 (at the implicit wait of a plain round's score load, sub-step 1, those after the load). -/
-def livePc (d : D) : Nat :=
+@[expose] def livePc (d : D) : Nat :=
   match d.site with
   | .sldw _ => if d.k = 1 then d.site.pc + 1 else d.site.pc
   | _ => d.site.pc
@@ -827,13 +783,13 @@ abbrev facts (p : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :
 /-! ### Transitions -/
 
 /-- The real number of an `f32` payload. -/
-def fl32 (v : Value) : Option ℝ :=
+@[expose] def fl32 (v : Value) : Option ℝ :=
   match v with
   | .float .f32 x => some x
   | _ => none
 
 /-- The reals of a Tensor Memory load's elements, when every element is an `f32` payload. -/
-def flAll (vals : List Value) : Option (Nat → ℝ) :=
+@[expose] def flAll (vals : List Value) : Option (Nat → ℝ) :=
   if vals.all fun v => (fl32 v).isSome then
     some fun i => (fl32 (vals.getD i (.pred false))).getD 0
   else none
@@ -886,18 +842,18 @@ abbrev biasOk (x : Value) : Bool := packedWithVal .bf16 (maskedElem .bf16 0xFF80
 
 /-- Half `i` of the words `ws` of a bias load, as recorded: the payload, or `none` for the mask
 (low half first, `maskedPair`). -/
-def halfOf (ws : List Value) (i : Nat) : Option ℝ :=
+@[expose] def halfOf (ws : List Value) (i : Nat) : Option ℝ :=
   let pr := maskedPair .bf16 (ws.getD (i / 2) (.pred false))
   if i % 2 = 0 then pr.1 else pr.2
 
 /-- Record the halves of bias load `c` from its four words. -/
-def recordBias (v : V) (c : Fin 16) (ws : List Value) : V :=
+@[expose] def recordBias (v : V) (c : Fin 16) (ws : List Value) : V :=
   { v with
     bk := Function.update v.bk c fun i => (halfOf ws i).isSome
     br := Function.update v.br c fun i => (halfOf ws i).getD 0 }
 
 /-- Follow a 32-bit word. -/
-def word32 (v : Value) (f : BitVec 64 → D) : Option (Option D) :=
+@[expose] def word32 (v : Value) (f : BitVec 64 → D) : Option (Option D) :=
   match v with
   | .bits 32 x => some (some (f x))
   | _ => some none
@@ -908,7 +864,7 @@ abbrev scAt (d : D) (s : Site) (f : Epilogue.D → Epilogue.D) : D :=
 
 /-- The end of the scan of pass `late`, with the last group's capped first request `gx` and the
 tiles `cur` through it: past the batch, no tile (the final poll); else the ballot. -/
-def scanExit (p : Params) (late : Bool) (d : D) (gx cur : BitVec 64) : D :=
+@[expose] def scanExit (p : Params) (late : Bool) (d : D) (gx cur : BitVec 64) : D :=
   D.ite (scmp .ge .s gx (batchOf p late))
     (D.mk' (.wend late) (if late then d.v else { d.v with ppar := i32 1 }))
     (scAt d (.vote late) fun c => { c with gx := gx, cur := cur })
@@ -918,6 +874,7 @@ abbrev ctaOf (p : Params) (L : Launch) (g : Nat) (late : Bool) : BitVec 64 :=
   if late then ctaR p L g else ctaW L g
 
 /-- The loop head of pass `late` with group start `grp` and tiles `acc` before it. -/
+@[expose]
 def loopHead (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) (grp acc : BitVec 64) :
     D :=
   D.ite (scmp .ge .s (addi grp 31) (batchOf p late))
@@ -927,6 +884,7 @@ def loopHead (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) (grp acc 
       (scAt d (.word (loopOf late)) fun c => { c with grp := grp, acc := acc }))
 
 /-- After lane 31's prefix sum `x` of a round of scan `k`. -/
+@[expose]
 def afterTotal (p : Params) (L : Launch) (g : Nat) (k : Scan) (d : D) (x : BitVec 64) : D :=
   let d := scAt d d.site fun c => { c with tot := x }
   match k with
@@ -943,7 +901,7 @@ def afterTotal (p : Params) (L : Launch) (g : Nat) (k : Scan) (d : D) (x : BitVe
 
 /-- After the chosen request's tile count `x`: the coordinates, then the request's reads if
 the request exists. A division without a rule faults the thread. -/
-def afterTiles (p : Params) (L : Launch) (g : Nat) (d : D) (x : BitVec 64) : Option D :=
+@[expose] def afterTiles (p : Params) (L : Launch) (g : Nat) (d : D) (x : BitVec 64) : Option D :=
   let d := scAt d d.site fun c => { c with nt := x }
   let co := Mma.coords p L g d.v.sc
   if divOk co.n1 co.d1 then
@@ -954,18 +912,18 @@ def afterTiles (p : Params) (L : Launch) (g : Nat) (d : D) (x : BitVec 64) : Opt
   else none
 
 /-- The start of a scheduler pass: lanes past the batch skip their read. -/
-def passStart (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) : D :=
+@[expose] def passStart (p : Params) (L : Launch) (g : Nat) (late : Bool) (d : D) : D :=
   let k : Scan := if late then .second else .first
   D.ite (scmp .gt .s (laneW L g) (if late then paramW p.batch else BitVec.ofNat 64 p.batch))
     (scAt d (.down k) fun c => { c with w := i32 0 }) (D.mk' (.word k) d.v)
 
 /-- After the first round: the bias rounds when the tile has blocks before the diagonal
 beyond the first, else the plain rounds' entry. -/
-def plainEntry (p : Params) (L : Launch) (g : Nat) (v : V) : D :=
+@[expose] def plainEntry (p : Params) (L : Launch) (g : Nat) (v : V) : D :=
   D.ite (scmpi .lt .s (r431 p L g v) 1) (D.mk' (.fin 0) v)
     (D.mk' (.ws .plain) { v with pl := neg32 (r431 p L g v) })
 
-def afterFirst (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
+@[expose] def afterFirst (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
   let v := { d.v with
     ppar := i32 1, spar := i32 1, mf := finE (foldF p L g d.v),
     mr := EReal.toReal (foldF p L g d.v), rs := rs1 p L g d.v }
@@ -975,7 +933,7 @@ def afterFirst (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
       bpar := i32 1 })
 
 /-- The end of a bias round: another bias round or the plain rounds' entry. -/
-def afterBias (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
+@[expose] def afterBias (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
   let v := { d.v with
     ppar := xor32 d.v.ppar (i32 1), bpar := xor32 d.v.bpar (i32 1),
     spar := xor32 d.v.spar (i32 1), nb := addi d.v.nb 1,
@@ -984,26 +942,26 @@ def afterBias (p : Params) (L : Launch) (g : Nat) (d : D) : D :=
     (plainEntry p L g v)
 
 /-- The end of a plain round: another plain round or the final stores. -/
-def afterPlain (d : D) : D :=
+@[expose] def afterPlain (d : D) : D :=
   let v := { d.v with
     spar := xor32 d.v.spar (i32 1), ppar := xor32 d.v.ppar (i32 1), pl := addi d.v.pl 1 }
   D.ite (scmpi .ne .b (addi d.v.pl 1) 0) (D.mk' (.ws .plain) v) (D.mk' (.fin 0) v)
 
 /-- The site after the last score load of a round. -/
-def afterLoads : Rd → Site
+@[expose] def afterLoads : Rd → Site
   | .first => .wb false
   | .bias => .wb true
   | .plain => .stat true
 
 /-- The site after the P part's closing poll. -/
-def afterRound (p : Params) (L : Launch) (g : Nat) (d : D) : Rd → D
+@[expose] def afterRound (p : Params) (L : Launch) (g : Nat) (d : D) : Rd → D
   | .first => afterFirst p L g d
   | .bias => afterBias p L g d
   | .plain => afterPlain { d with v := { d.v with
       mf := true, mr := maxR p d.v, rs := rsPG p d.v } }
 
 /-- The site after P store `q` of a round. -/
-def pstNext (r : Rd) : Fin 4 → Site
+@[expose] def pstNext (r : Rd) : Fin 4 → Site
   | 0 => .pst r 1
   | 1 => .pst r 2
   | 2 => .pwst r 0
@@ -1013,7 +971,7 @@ def pstNext (r : Rd) : Fin 4 → Site
 abbrev rdOf (b : Bool) : Rd := if b then .bias else .first
 
 /-- The successor after event `e` (at sub-step 0 unless stated). -/
-def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
+@[expose] def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   let go (s : Site) : Option (Option D) := some (some (D.mk' s d.v))
   let poll (s : Site) : Option (Option D) :=
     match e.kind with
@@ -1147,7 +1105,7 @@ def succ (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Optio
 the elements of a bias load (one accepted word per element read), the implicit wait of a plain
 round's score load and the store after the implicit wait of a round's first P store (sub-step 1,
 no value). -/
-def Site.midOk : Site → Fin 4 → List Value → Prop
+@[expose] def Site.midOk : Site → Fin 4 → List Value → Prop
   | .bld _ _, k, acc => acc.length = k.val ∧ acc.all biasOk = true
   | .sldw _, k, acc => k = 1 ∧ acc = []
   | .pst .first 0, k, acc => k = 1 ∧ acc = []
@@ -1156,12 +1114,12 @@ def Site.midOk : Site → Fin 4 → List Value → Prop
 
 /-- Whether a site is entered at sub-step 0: every site but a plain round's implicit wait, which
 the machine enters at sub-step 1 after the load. -/
-def Site.first : Site → Bool
+@[expose] def Site.first : Site → Bool
   | .sldw _ => false
   | _ => true
 
 /-- The softmax warps as a code machine. -/
-@[reducible] def code (p : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] def code (p : Params) (L : Launch) (g : Nat) :
     Flow.Code kernel Assumptions.all L g where
   D := D
   init := D.mk' .setmax {}

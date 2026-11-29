@@ -11,7 +11,7 @@ import Kernels.TmlFa4Fwd.Proof.Lib.GlobalWrites
 import Lemmas.Flow.NotAsyncWait
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The sources of the input copies
 
@@ -25,7 +25,7 @@ open PTX PTX.Proof PTX.Flow AsyncCopy
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- **The `cp.async` copies read initialized bytes of the input arrays.** -/
-def CpInputs (p : Params) (m : Mem0) (X : Execution) : Prop :=
+@[expose] def CpInputs (p : Params) (m : Mem0) (X : Execution) : Prop :=
   ∀ i s, X.Copy i s → ∀ k < s.src.size, m (s.src.loc.at k) ≠ none ∧
     ∃ r ∈ p.inputRegions, r.Contains (s.src.loc.at k)
 

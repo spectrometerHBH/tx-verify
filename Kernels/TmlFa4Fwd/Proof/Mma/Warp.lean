@@ -13,7 +13,12 @@ public import Lemmas.Kernel.ElectSource
 public import Lemmas.Kernel.Source.WarpColl
 public import Lemmas.Step.WarpAppend
 public import Lemmas.Step.WarpShfl
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
+import Kernels.TmlFa4Fwd.Proof.Cert.Code4
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Common.Coll
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
 import Kernels.TmlFa4Fwd.Proof.Common.SharedSites
@@ -27,7 +32,7 @@ import Kernels.TmlFa4Fwd.Proof.Mma.Steps
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The lanes of the MMA warp are followed
 
@@ -75,12 +80,12 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 abbrev Q (L : Launch) (g : Nat) : Prop := InWarp L 12 g
 
 /-- The MMA warp's counts before its first role state. -/
-def ZeroC (n : Cls → Nat) : Prop :=
+@[expose] def ZeroC (n : Cls → Nat) : Prop :=
   (∀ l, n (.mma (.acquire l)) = 0 ∧ n (.mma (.commit l)) = 0) ∧ n (.mma .won) = 0 ∧
     n (.mma .lost) = 0
 
 /-- **The reference invariant of a lane of warp 12.** -/
-def Ref (p : Params) (L : Launch) (g : Nat) :
+@[expose] def Ref (p : Params) (L : Launch) (g : Nat) :
     (Startup.D ⊕ (Σ i, (frag p L g i).D)) × (Cls → Nat) → Prop
   | (.inl s, n) => StartAt L 12 s n ∧ n .vote = 0 ∧ ZeroC n
   | (.inr ⟨.mma, .inl _⟩, n) => n .shfl = 3 ∧ n .vote = 0 ∧ ZeroC n
@@ -105,7 +110,7 @@ theorem ref_init : Ref p L g (thread p L g).init := by
 /-! ### Events at the MMA warp's states -/
 
 /-- An event of no class the MMA warp's reference counts. -/
-def Quiet (L : Launch) (g : Nat) (e : Event) : Prop :=
+@[expose] def Quiet (L : Launch) (g : Nat) (e : Event) : Prop :=
   Execution.isShfl e = false ∧ isFullVote e = false ∧ e.kind ≠ .exit ∧
     ∀ c, Proof.cls L g (Cls.mma c) e = false
 
@@ -359,7 +364,7 @@ theorem accepts_of {d : D} {ns nv : Nat} {e : Event} (hF : MFits p L g d ns nv)
   cases s with
   | word _ | down _ | up _ _ | total _ | vote _ | pre _ =>
     exact sched (by simp [Site.sched]) (.inl rfl)
-  | tiles l => exact sched (by cases l <;> rfl) (.inl rfl)
+  | tiles l => exact sched (by cases l <;> simp [Site.sched]) (.inl rfl)
   | q0 => exact sched rfl (.inr (.inl rfl))
   | q1 => exact sched rfl (.inr (.inr rfl))
   | uk =>
@@ -442,7 +447,7 @@ local macro "omg" : tactic => `(tactic| ((try unfold nC at *); omega))
 
 /-- The MMA warp's shuffle sites: the broadcast before the scan, the pipeline's broadcasts and the
 scan's shuffles. -/
-def Site.msh : Site → Bool
+@[expose] def Site.msh : Site → Bool
   | .bcast | .sh _ => true
   | s => s.epi.shfl
 

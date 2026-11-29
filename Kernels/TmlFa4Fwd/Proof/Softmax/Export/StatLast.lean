@@ -13,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.Lag
 import Kernels.TmlFa4Fwd.Proof.Softmax.MbarSite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The statistics stores before a softmax lane's arrivals on its named barrier
 
@@ -33,7 +33,7 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {h i : Nat}
 
 /-- A store of lane `h`'s statistics word `n` (the sum `0`, the maximum `1`) before its event `i`,
 with no event on its barrier with the correction warps between. -/
-def StatBefore (L : Launch) (X : Execution) (h i n : Nat) : Prop :=
+@[expose] def StatBefore (L : Launch) (X : Execution) (h i n : Nat) : Prop :=
   ∃ i' < i, ∃ pc a bs, X.get (h, i') = some ⟨pc, .wr a bs⟩ ∧ a.size = 4 ∧
     a.loc = ⟨.shared, h / L.block, L.sharedBase + 368 + 1024 * n +
       4 * (128 * Softmax.stN L h + h % L.block % 128)⟩ ∧

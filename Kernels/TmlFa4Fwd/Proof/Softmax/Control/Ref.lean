@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.RefNext
 import Kernels.TmlFa4Fwd.Proof.Softmax.RefStep
 import Lemmas.Flow.MemTmpl
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Control
 open PTX.Flow
@@ -27,7 +27,7 @@ theorem ref_erase {p L g d n} (h : Softmax.Ref p L g (d, n)) : Ref p L g (erase 
 
 /-- Scheduler operands have reference sources. Score and bias payloads have no control
 obligation. -/
-def Expect (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
+@[expose] def Expect (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .sld .. | .bld .. => True
   | _ => ExpectD p L g d.scheduler e
@@ -35,7 +35,7 @@ def Expect (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
 variable {p : Params} {L : Launch} {g : Nat} {m : Mem0} {d d' : D} {e : Event} {n : Cnt → Nat}
 
 /-- Sites at which changing a payload preserves the protocol step. -/
-def payloadSite (s : Site) : Prop :=
+@[expose] def payloadSite (s : Site) : Prop :=
   (∃ r c, s = .sld r c) ∨ ∃ b c, s = .bld b c
 
 set_option hygiene false in
@@ -44,7 +44,7 @@ local macro "event_effect " h:term : tactic =>
 
 /-- A data-machine step representing a defined control step. Its input may differ only at
 a data instruction, preserving event counts and the scheduler collectives. -/
-def Represents (p : Params) (L : Launch) (g : Nat) (d d' : D) (e : Event) : Prop :=
+@[expose] def Represents (p : Params) (L : Launch) (g : Nat) (d d' : D) (e : Event) : Prop :=
   ∃ (a : Softmax.D) (ev : Event), Softmax.Ev p L g d.scheduler ev ∧
     (∀ f, ev.kind ≠ .ub f) ∧ Softmax.succ p L g d.scheduler ev = some (some a) ∧
     a.site = d'.site ∧ (erase a).v = d'.v ∧ a.k = d'.k ∧

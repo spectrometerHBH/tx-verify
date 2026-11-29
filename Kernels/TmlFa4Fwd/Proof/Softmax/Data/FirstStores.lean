@@ -5,14 +5,14 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.FirstWeights
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.Pack
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 open PTX.Flow
 noncomputable section
 set_option maxRecDepth 100000
 
 /-- Source register of a word in the four first-round stores, in PTX operand order. -/
-def firstStoreReg (i : Nat) : Nat :=
+@[expose] def firstStoreReg (i : Nat) : Nat :=
   [3879, 3895, 3911, 3928].getD (i/16) 0 + 2*(7 - i%16/2) + i%2
 
 private def word (W fallback : Nat → Value) (i : Nat) : Value :=

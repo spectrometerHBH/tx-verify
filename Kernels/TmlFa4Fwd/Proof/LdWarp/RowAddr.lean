@@ -9,7 +9,7 @@ import Kernels.TmlFa4Fwd.Proof.LdWarp.Mem
 import Kernels.TmlFa4Fwd.Proof.Loader.Mem.Local
 import Lemmas.Flow.WordBound
 
-@[expose] public section
+public section
 
 /-! # The loader's page, row and address words in numbers
 
@@ -29,18 +29,18 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- A page word. -/
-def PageW (p : Params) (x : BitVec 64) : Prop := x.toNat < p.pages ∧ x.toNat < 2 ^ 31
+@[expose] def PageW (p : Params) (x : BitVec 64) : Prop := x.toNat < p.pages ∧ x.toNat < 2 ^ 31
 
 /-- A row word. -/
-def RowV (x : BitVec 64) : Prop := x.toNat < 16
+@[expose] def RowV (x : BitVec 64) : Prop := x.toNat < 16
 
 /-- **The address of a K/V row.** -/
-def RowA (p : Params) (y : BitVec 64) : Prop :=
+@[expose] def RowA (p : Params) (y : BitVec 64) : Prop :=
   ∃ lay, (lay = p.kLayout ∨ lay = p.vLayout) ∧ ∃ page < p.pages, ∃ h < p.kvHeads, ∃ r < 16,
     y.toNat = lay.base + 2 * (page * lay.pageStride + h * lay.headStride + r * lay.rowStride)
 
 /-- The head bases of the setup words are a head's. -/
-def HeadOk (p : Params) (v : V) : Prop :=
+@[expose] def HeadOk (p : Params) (v : V) : Prop :=
   ∃ h < p.kvHeads,
     v.su.rd12.toNat = p.kLayout.base + 2 * (h * p.kLayout.headStride) ∧
     v.su.rd13.toNat = p.vLayout.base + 2 * (h * p.vLayout.headStride)

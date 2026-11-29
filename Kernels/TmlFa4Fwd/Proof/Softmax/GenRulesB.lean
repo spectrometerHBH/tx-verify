@@ -6,7 +6,7 @@ import Kernels.TmlFa4Fwd.Assumptions.Transparency
 import Std.Tactic.BVDecide.Normalize.Bool
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The bias round's widening reading with a cheap site check
 
@@ -26,7 +26,7 @@ noncomputable section
 variable {l : Launch} {g : Nat}
 
 /-- The bias round's widening pcs: the first two of every four from pc 5279 to 5534. -/
-def widenB (pc : Nat) : Bool :=
+@[expose] def widenB (pc : Nat) : Bool :=
   decide (5279 ≤ pc) && decide (pc < 5535) && decide ((pc - 5279) % 4 < 2)
 
 theorem widenB_all :

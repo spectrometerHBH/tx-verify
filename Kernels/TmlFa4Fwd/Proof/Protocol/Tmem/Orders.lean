@@ -11,7 +11,7 @@ public import Kernels.TmlFa4Fwd.Proof.Protocol.P.HandoffDef
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.ScoreDone
 
-@[expose] public section
+public section
 
 /-! # No unordered Tensor Memory writes or MMA reads, from the hand-offs -/
 

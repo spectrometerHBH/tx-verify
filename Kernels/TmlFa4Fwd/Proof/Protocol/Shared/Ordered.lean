@@ -16,7 +16,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Staging.QFinal
 import Kernels.TmlFa4Fwd.Proof.Protocol.Staging.Read
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Shared memory is ordered
 
@@ -33,7 +33,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- A byte of the staging, Q and K/V slots. -/
-def InMid (L : Launch) (l : Loc) : Prop :=
+@[expose] def InMid (L : Launch) (l : Loc) : Prop :=
   l.space = .shared ∧ L.sharedBase + 3072 ≤ l.addr ∧ l.addr < L.sharedBase + 166912
 
 /-- The accesses of a byte of `InMid`. -/

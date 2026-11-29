@@ -28,7 +28,7 @@ import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Proof.Top.JRView
 
-@[expose] public section
+public section
 
 /-! # The K/V ring's full barriers
 
@@ -53,7 +53,7 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 abbrev KvOff (o : Nat) : Prop := o = 32 ∨ o = 40 ∨ o = 48
 
 /-- The loader lanes of lane `g`'s CTA. -/
-def LdLane (L : Launch) (g h : Nat) : Prop :=
+@[expose] def LdLane (L : Launch) (g h : Nat) : Prop :=
   h / L.block = g / L.block ∧ (Prologue.warpIndex L h = 14 ∨ Prologue.warpIndex L h = 15)
 
 /-- **Who names a K/V full barrier**: a poll, or a loader lane's no-increment arrive-on. -/

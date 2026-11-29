@@ -2,7 +2,10 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Epilogue.Machine
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Epilogue.StepsScanFirst
 import Kernels.TmlFa4Fwd.Proof.Epilogue.StepsScanLoop
 import Kernels.TmlFa4Fwd.Proof.Epilogue.StepsScanLoop2
@@ -10,7 +13,7 @@ import Kernels.TmlFa4Fwd.Proof.Epilogue.StepsScanSecond
 import Kernels.TmlFa4Fwd.Proof.Epilogue.StepsSelect
 import Kernels.TmlFa4Fwd.Proof.Epilogue.StepsTiles
 import Kernels.TmlFa4Fwd.Proof.Epilogue.StepsWrite
-import Kernels.TmlFa4Fwd.Gen.StepEpilogue
+import Kernels.TmlFa4Fwd.Proof.Ref.StepEpilogue
 
 public section
 

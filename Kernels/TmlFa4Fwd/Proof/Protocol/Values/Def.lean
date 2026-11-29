@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Spec
 public import Assumption.IdealReal
 public import Lemmas.Tcgen05.TcFence
 
-@[expose] public section
+public section
 
 /-! # What the values of the MMAs' results need
 
@@ -27,21 +27,21 @@ open PTX PTX.Proof PTX.Flow TcMma Tm
 noncomputable section
 
 /-- Each value is a single-precision number. -/
-def F32s (vals : List Value) : Prop := ∀ v ∈ vals, ∃ x : ℝ, v = .float .f32 x
+@[expose] def F32s (vals : List Value) : Prop := ∀ v ∈ vals, ∃ x : ℝ, v = .float .f32 x
 
 /-- The bytes of a word are those of two BF16 numbers. -/
-def Bf16Pair (v : Value) (x y : ℝ) : Prop :=
+@[expose] def Bf16Pair (v : Value) (x y : ℝ) : Prop :=
   v.bytes = 4 ∧ ∀ z < 2, v.byteAt z = (Value.float .bf16 x).byteAt z ∧
     v.byteAt (2 + z) = (Value.float .bf16 y).byteAt z
 
 /-- **The Tensor Memory loads of a lane's CTA that precede an event** in the `tcgen05` orders
 returned single-precision numbers. -/
-def LoadsBefore (L : Launch) (X : Execution) (e : EvId) : Prop :=
+@[expose] def LoadsBefore (L : Launch) (X : Execution) (e : EvId) : Prop :=
   ∀ (f : EvId) (a : Nat) (vals : List Value), X.TLd f a vals .s32x32b →
     f.1 / L.block = e.1 / L.block → Relation.TransGen (TcStep L X) f e → F32s vals
 
 /-- **The shared operand elements are BF16 numbers.** -/
-def SmemElements (X : Execution) : Prop :=
+@[expose] def SmemElements (X : Execution) : Prop :=
   ∀ {i : EvId} {d : Nat} {s : OperandSpec} {acc : Bool} {mask : List Nat}
     {ops : AsyncCopy.MmaOperands} {row k : Nat}, X.MmaIssue i d s acc mask →
     X.async.mmaDone i = true → X.async.mmaOperands i = some ops → row < 128 → k < 16 →
@@ -50,12 +50,12 @@ def SmemElements (X : Execution) : Prop :=
         ∃ x, Assumption.idealMmaElement (.f16 .bf16 .f32) .a ops.a row k = .ok x)
 
 /-- **A softmax lane stores pairs of BF16 numbers**, once the loads before did. -/
-def SoftStores (L : Launch) (X : Execution) : Prop :=
+@[expose] def SoftStores (L : Launch) (X : Execution) : Prop :=
   ∀ {h i a : Nat} {vals : List Value}, h < L.threads → Prologue.warpIndex L h < 8 →
     X.TSt (h, i) a vals .s32x32b → LoadsBefore L X (h, i) → ∀ v ∈ vals, ∃ x y, Bf16Pair v x y
 
 /-- **A correction lane stores single-precision numbers**, once the loads before did. -/
-def CorrStores (L : Launch) (X : Execution) : Prop :=
+@[expose] def CorrStores (L : Launch) (X : Execution) : Prop :=
   ∀ {h i a : Nat} {vals : List Value}, h < L.threads → 8 ≤ Prologue.warpIndex L h →
     Prologue.warpIndex L h < 12 → X.TSt (h, i) a vals .s32x32b → LoadsBefore L X (h, i) → F32s vals
 

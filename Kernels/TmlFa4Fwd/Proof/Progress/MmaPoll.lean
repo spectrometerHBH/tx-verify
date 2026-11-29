@@ -6,22 +6,14 @@ public import Kernels.TmlFa4Fwd.Proof.Mma.Fits
 public import Kernels.TmlFa4Fwd.Proof.Progress.Time
 public import Lemmas.Flow.Step.ShapeRegs
 public import Lemmas.Kernel.Progress.Poll
-import Kernels.TmlFa4Fwd.Flow.Code.Part033
-import Kernels.TmlFa4Fwd.Flow.Code.Part034
-import Kernels.TmlFa4Fwd.Flow.Code.Part035
-import Kernels.TmlFa4Fwd.Flow.Code.Part036
-import Kernels.TmlFa4Fwd.Flow.Code.Part037
-import Kernels.TmlFa4Fwd.Flow.Code.Part038
-import Kernels.TmlFa4Fwd.Flow.Code.Part039
-import Kernels.TmlFa4Fwd.Flow.Code.Part040
-import Kernels.TmlFa4Fwd.Flow.Code.Part041
 import Kernels.TmlFa4Fwd.Proof.Common.Sound
+import Kernels.TmlFa4Fwd.Proof.Common.SiteCode
 import Kernels.TmlFa4Fwd.Proof.Common.SharedSites
 import Kernels.TmlFa4Fwd.Proof.Mma.Warp
 import Lemmas.Kernel.Progress.PollsOn
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # Progress at the MMA warp's polls
 
@@ -58,6 +50,12 @@ set_option linter.unusedSimpArgs false
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
+local macro "poll_case" hcode:ident hc:ident h:ident hf:ident : tactic => `(tactic|
+  (rw [Option.some.inj (Eq.trans (Eq.symm $hc) $hcode)] at *
+   refine fires_wait_reg_al (wx := 32) (wq := 32) ?_ (Mma.reg_bits $h ?_ ?_)
+     (Mma.reg_bits $h ?_ ?_) $hf <;>
+   first | (rw [($h).1]; decide) | lit_mem | rfl))
+
 open Mma in
 /-- **The event a poll site fires**: a wait on its barrier with its parity bit, or a fault on a
 misaligned barrier. -/
@@ -71,14 +69,28 @@ theorem poll_fires {d : Mma.D} (hs : isPoll d.site = true) {t : TState}
   cases site <;> simp only [isPoll, reduceCtorEq, Bool.false_eq_true] at hs
   case wt k =>
     simp only [pollLoc, pollPar]
-    fin_cases k <;> site_code <;>
-      refine fires_wait_reg_al (wx := 32) (wq := 32) ?_ (reg_bits h ?_ ?_) (reg_bits h ?_ ?_) hf <;>
-      first | (rw [h.1]; decide) | lit_mem | rfl
+    fin_cases k
+    · poll_case SiteCode.code_2141 hc h hf
+    · poll_case SiteCode.code_2145 hc h hf
+    · poll_case SiteCode.code_2210 hc h hf
+    · poll_case SiteCode.code_2294 hc h hf
+    · poll_case SiteCode.code_2297 hc h hf
+    · poll_case SiteCode.code_2352 hc h hf
+    · poll_case SiteCode.code_2419 hc h hf
+    · poll_case SiteCode.code_2545 hc h hf
+    · poll_case SiteCode.code_2548 hc h hf
+    · poll_case SiteCode.code_2595 hc h hf
   case mw b ld =>
     simp only [pollLoc, pollPar]
-    fin_cases b <;> cases ld <;> site_code <;>
-      refine fires_wait_reg_al (wx := 32) (wq := 32) ?_ (reg_bits h ?_ ?_) (reg_bits h ?_ ?_) hf <;>
-      first | (rw [h.1]; decide) | lit_mem | rfl
+    fin_cases b <;> cases ld
+    · poll_case SiteCode.code_2335 hc h hf
+    · poll_case SiteCode.code_2335 hc h hf
+    · poll_case SiteCode.code_2450 hc h hf
+    · poll_case SiteCode.code_2450 hc h hf
+    · poll_case SiteCode.code_2586 hc h hf
+    · poll_case SiteCode.code_2586 hc h hf
+    · poll_case SiteCode.code_2626 hc h hf
+    · poll_case SiteCode.code_2626 hc h hf
 
 /-! ### The poll premise -/
 
@@ -128,8 +140,28 @@ theorem mma_pollsOn (hp : Pre p L m) (hg : g < L.threads) {d : Mma.D} {n : Cls �
     obtain ⟨site, v⟩ := d
     show ∃ gd pp b off par sc, kernel.code[site.pc]? = _
     cases site <;> simp only [isPoll, reduceCtorEq, Bool.false_eq_true] at hs
-    case wt k => fin_cases k <;> exact ⟨_, _, _, _, _, _, by code_lookup⟩
-    case mw b ld => fin_cases b <;> cases ld <;> exact ⟨_, _, _, _, _, _, by code_lookup⟩
+    case wt k =>
+      fin_cases k
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2141⟩
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2145⟩
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2210⟩
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2294⟩
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2297⟩
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2352⟩
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2419⟩
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2545⟩
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2548⟩
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2595⟩
+    case mw b ld =>
+      fin_cases b <;> cases ld
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2335⟩
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2335⟩
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2450⟩
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2450⟩
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2586⟩
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2586⟩
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2626⟩
+      · exact ⟨_, _, _, _, _, _, SiteCode.code_2626⟩
   have hal : (pollLoc L g d).addr % 8 = 0 := by
     rw [hl]
     have := hp.shared.1
@@ -158,7 +190,7 @@ undefined behaviour, a lane of warp 12 at a poll site at the end of its trace, p
 at offset `o` of its CTA, finds a state of the barrier, and when the barrier's phase has the
 parity of its successful polls it has a blocker (`Sched.Blk`). The loader proves the case
 `fromLoader o`, the softmax warps the other. -/
-def MmaFullLag (p : Params) (L : Launch) (m : Mem0) : Prop :=
+@[expose] def MmaFullLag (p : Params) (L : Launch) (m : Mem0) : Prop :=
   ∀ X, Consistent L kernel Assumptions.all m X → ¬ HasUb X → ∀ g (d : Mma.D) (n : Cls → Nat) r,
     g < L.threads → Prologue.warpIndex L g = 12 →
     Frame.stateAt (thread p L) X g (X.tr g).length = some (some (minj p L g d n)) →
@@ -171,7 +203,7 @@ def MmaFullLag (p : Params) (L : Launch) (m : Mem0) : Prop :=
 
 /-- **One producer side of the MMA warp's polls**: `MmaFullLag` at the polls whose producer is the
 loader (`b = true`: the Q stages and the K/V ring) or a softmax warp (`b = false`). -/
-def MmaLagFrom (b : Bool) (p : Params) (L : Launch) (m : Mem0) : Prop :=
+@[expose] def MmaLagFrom (b : Bool) (p : Params) (L : Launch) (m : Mem0) : Prop :=
   ∀ X, Consistent L kernel Assumptions.all m X → ¬ HasUb X → ∀ g (d : Mma.D) (n : Cls → Nat) r,
     g < L.threads → Prologue.warpIndex L g = 12 →
     Frame.stateAt (thread p L) X g (X.tr g).length = some (some (minj p L g d n)) →

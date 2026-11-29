@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsPlainRs2
 import Tactics.KernelRfl
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The bias round's sum tree -/
 
@@ -18,7 +18,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- Run b's start kinds. -/
-def rsumBbK0 : List (Nat × Kd) :=
+@[expose] def rsumBbK0 : List (Nat × Kd) :=
   kList ((Gen.rsumBb_facts0 fun _ => .pred false).map Prod.fst)
     (Function.update (kOn ((Gen.rsumBa_facts1 fun _ => .pred false).map Prod.fst)
       (kOut (kOf rsumBaK0) Gen.rsumBa_items0)) 5123 (.s .nn))
@@ -36,16 +36,16 @@ macro "fns_okrsumBb" : tactic => `(tactic| (
     Gen.rsumBb_items3, and_true, true_and]
   repeat' constructor))
 
-@[irreducible] def rsumBbK1 : List (Nat × Kd) :=
+@[expose, irreducible] def rsumBbK1 : List (Nat × Kd) :=
   kList ((Gen.rsumBb_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf rsumBbK0) Gen.rsumBb_items0)
-@[irreducible] def rsumBbK2 : List (Nat × Kd) :=
+@[expose, irreducible] def rsumBbK2 : List (Nat × Kd) :=
   kList ((Gen.rsumBb_facts2 fun _ => .pred false).map Prod.fst)
     (kOut (kOf rsumBbK1) Gen.rsumBb_items1)
-@[irreducible] def rsumBbK3 : List (Nat × Kd) :=
+@[expose, irreducible] def rsumBbK3 : List (Nat × Kd) :=
   kList ((Gen.rsumBb_facts3 fun _ => .pred false).map Prod.fst)
     (kOut (kOf rsumBbK2) Gen.rsumBb_items2)
-@[irreducible] def rsumBbK4 : List (Nat × Kd) :=
+@[expose, irreducible] def rsumBbK4 : List (Nat × Kd) :=
   kList ((Gen.rsumBb_facts4 fun _ => .pred false).map Prod.fst)
     (kOut (kOf rsumBbK3) Gen.rsumBb_items3)
 theorem rsumBb_kok (V : Nat → Value) :

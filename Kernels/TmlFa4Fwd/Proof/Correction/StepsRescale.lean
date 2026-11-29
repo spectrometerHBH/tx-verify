@@ -2,7 +2,9 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Correction.Machine
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code16
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Assumptions.Transparency
 import Kernels.TmlFa4Fwd.Proof.Correction.Base
 import Kernels.TmlFa4Fwd.Proof.Correction.StepsRescaleW0NumLo
@@ -17,7 +19,7 @@ import Kernels.TmlFa4Fwd.Proof.Correction.Loads
 import Lemmas.Flow.Step.TcSteps
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
-import Kernels.TmlFa4Fwd.Gen.StepCorrection
+import Kernels.TmlFa4Fwd.Proof.Ref.StepCorrection
 
 public section
 

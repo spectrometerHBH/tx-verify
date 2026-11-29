@@ -24,7 +24,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Export.MemWrite
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The write frame of the thread machine below `sb + 316`
 
@@ -91,7 +91,7 @@ theorem tload_low (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X
   omega
 
 /-- The writes of a thread or a linear copy: a store, an atomic with a result, a copy. -/
-def WrKind (e : Event) : Prop :=
+@[expose] def WrKind (e : Event) : Prop :=
   (∃ a bs, e.kind = .wr a bs) ∨ (∃ a o n, e.kind = .rmw a o (some n)) ∨ ∃ s, e.kind = .copy s
 
 theorem writeOf_kind {e : Event} {dst : Acc} (hw : WriteOf e dst) :

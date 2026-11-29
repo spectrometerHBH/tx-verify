@@ -4,14 +4,14 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Machine
 public import Kernels.TmlFa4Fwd.Proof.Softmax.RefCases
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Control
 
 variable {p : Params} {L : Launch} {g : Nat} {d d' : D} {e : Event}
 
 /-- The control projection of the place table, including the elected lane's edge. -/
-def PlaceStep (L : Launch) (g : Nat) (d d' : Softmax.D) (e : Event) : Prop :=
+@[expose] def PlaceStep (L : Launch) (g : Nat) (d d' : Softmax.D) (e : Event) : Prop :=
   (d'.site = d.site ∧ NoCls d e) ∨
     (d'.site ∈ nexts (lz L g) d.site ∧
       (d.site.isPel = true → ∀ m inst ld, e.kind = .elect m inst ld →

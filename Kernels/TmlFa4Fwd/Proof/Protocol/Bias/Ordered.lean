@@ -18,7 +18,7 @@ import Lemmas.Tensor.TensorCompleteConsistentRead
 import Lemmas.Tensor.TensorTransfer
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The bias stages are ordered
 
@@ -39,7 +39,7 @@ set_option maxRecDepth 20000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- A byte of the bias stages. -/
-def InBias (L : Launch) (l : Loc) : Prop :=
+@[expose] def InBias (L : Launch) (l : Loc) : Prop :=
   l.space = .shared ∧ L.sharedBase + 166912 ≤ l.addr ∧ l.addr < L.sharedBase + 232448
 
 section

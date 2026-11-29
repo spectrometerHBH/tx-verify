@@ -3,7 +3,8 @@ module
 
 public import Kernels.TmlFa4Fwd.Assumptions
 public import Kernels.TmlFa4Fwd.Proof.Softmax.MaskSeg
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Base
 import Std.Tactic.BVDecide.Normalize.Prop
 
@@ -22,9 +23,1847 @@ open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
 
 noncomputable section
 set_option maxRecDepth 100000
-set_option maxHeartbeats 0
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
+
+
+private theorem mask_word2_0 (L : Launch) (g : Nat) (m : BitVec 64) (sc : Nat → ℝ) (bf : Nat → Bool)
+    (prev : Nat → Value) (rem : Nat → Value) :
+    ∃ n, Seg kernel Assumptions.all L g n 4101
+    ((3235, .bits 32 m) ::
+     (3080, .bits 32 (i32 (-1))) ::
+     (3240, prev 0) ::
+     (3242, prev 1) ::
+     (3246, prev 2) ::
+     (3248, prev 3) ::
+     (3252, prev 4) ::
+     (3254, prev 5) ::
+     (3258, prev 6) ::
+     (3260, prev 7) ::
+     (3264, prev 8) ::
+     (3266, prev 9) ::
+     (3270, prev 10) ::
+     (3272, prev 11) ::
+     (3276, prev 12) ::
+     (3278, prev 13) ::
+     (3282, prev 14) ::
+     (3284, prev 15) ::
+     (3288, prev 16) ::
+     (3290, prev 17) ::
+     (3294, prev 18) ::
+     (3296, prev 19) ::
+     (3300, prev 20) ::
+     (3302, prev 21) ::
+     (3306, prev 22) ::
+     (3308, prev 23) ::
+     (3312, prev 24) ::
+     (3314, prev 25) ::
+     (3318, prev 26) ::
+     (3320, prev 27) ::
+     (3324, prev 28) ::
+     (3326, prev 29) ::
+     (3330, prev 30) ::
+     (3331, prev 31) ::
+     (3336, prev 32) ::
+     (3338, prev 33) ::
+     (3342, prev 34) ::
+     (3344, prev 35) ::
+     (3348, prev 36) ::
+     (3350, prev 37) ::
+     (3354, prev 38) ::
+     (3356, prev 39) ::
+     (3360, prev 40) ::
+     (3362, prev 41) ::
+     (3366, prev 42) ::
+     (3368, prev 43) ::
+     (3372, prev 44) ::
+     (3374, prev 45) ::
+     (3378, prev 46) ::
+     (3380, prev 47) ::
+     (3384, prev 48) ::
+     (3386, prev 49) ::
+     (3390, prev 50) ::
+     (3392, prev 51) ::
+     (3396, prev 52) ::
+     (3398, prev 53) ::
+     (3402, prev 54) ::
+     (3404, prev 55) ::
+     (3408, prev 56) ::
+     (3410, prev 57) ::
+     (3414, prev 58) ::
+     (3416, prev 59) ::
+     (3420, prev 60) ::
+     (3422, prev 61) ::
+     (3426, prev 62) ::
+     (3427, prev 63) ::
+     (7961, .pair
+       (if bf 64 = true then .float .f32 (sc 64) else .bits 32 (BitVec.ofNat 64 4286578688))
+       (if bf 65 = true then .float .f32 (sc 65) else .bits 32 (BitVec.ofNat 64 4286578688))) ::
+     (7963, .pair
+       (if bf 66 = true then .float .f32 (sc 66) else .bits 32 (BitVec.ofNat 64 4286578688))
+       (if bf 67 = true then .float .f32 (sc 67) else .bits 32 (BitVec.ofNat 64 4286578688))) ::
+     (7965, rem 34) ::
+     (7967, rem 35) ::
+     (7969, rem 36) ::
+     (7971, rem 37) ::
+     (7973, rem 38) ::
+     (7975, rem 39) ::
+     (7977, rem 40) ::
+     (7979, rem 41) ::
+     (7981, rem 42) ::
+     (7983, rem 43) ::
+     (7985, rem 44) ::
+     (7987, rem 45) ::
+     (7989, rem 46) ::
+     (7991, rem 47) ::
+     (7993, rem 48) ::
+     (7995, rem 49) ::
+     (7997, rem 50) ::
+     (7999, rem 51) ::
+     (8001, rem 52) ::
+     (8003, rem 53) ::
+     (8005, rem 54) ::
+     (8007, rem 55) ::
+     (8009, rem 56) ::
+     (8011, rem 57) ::
+     (8013, rem 58) ::
+     (8015, rem 59) ::
+     (8017, rem 60) ::
+     (8019, rem 61) ::
+     (8021, rem 62) ::
+     (8023, rem 63) ::
+     [])
+    4118
+    ((3235, .bits 32 m) ::
+     (3080, .bits 32 (i32 (-1))) ::
+     (3084, .bits 32 (mword 2 m)) ::
+     (3240, prev 0) ::
+     (3242, prev 1) ::
+     (3246, prev 2) ::
+     (3248, prev 3) ::
+     (3252, prev 4) ::
+     (3254, prev 5) ::
+     (3258, prev 6) ::
+     (3260, prev 7) ::
+     (3264, prev 8) ::
+     (3266, prev 9) ::
+     (3270, prev 10) ::
+     (3272, prev 11) ::
+     (3276, prev 12) ::
+     (3278, prev 13) ::
+     (3282, prev 14) ::
+     (3284, prev 15) ::
+     (3288, prev 16) ::
+     (3290, prev 17) ::
+     (3294, prev 18) ::
+     (3296, prev 19) ::
+     (3300, prev 20) ::
+     (3302, prev 21) ::
+     (3306, prev 22) ::
+     (3308, prev 23) ::
+     (3312, prev 24) ::
+     (3314, prev 25) ::
+     (3318, prev 26) ::
+     (3320, prev 27) ::
+     (3324, prev 28) ::
+     (3326, prev 29) ::
+     (3330, prev 30) ::
+     (3331, prev 31) ::
+     (3336, prev 32) ::
+     (3338, prev 33) ::
+     (3342, prev 34) ::
+     (3344, prev 35) ::
+     (3348, prev 36) ::
+     (3350, prev 37) ::
+     (3354, prev 38) ::
+     (3356, prev 39) ::
+     (3360, prev 40) ::
+     (3362, prev 41) ::
+     (3366, prev 42) ::
+     (3368, prev 43) ::
+     (3372, prev 44) ::
+     (3374, prev 45) ::
+     (3378, prev 46) ::
+     (3380, prev 47) ::
+     (3384, prev 48) ::
+     (3386, prev 49) ::
+     (3390, prev 50) ::
+     (3392, prev 51) ::
+     (3396, prev 52) ::
+     (3398, prev 53) ::
+     (3402, prev 54) ::
+     (3404, prev 55) ::
+     (3408, prev 56) ::
+     (3410, prev 57) ::
+     (3414, prev 58) ::
+     (3416, prev 59) ::
+     (3420, prev 60) ::
+     (3422, prev 61) ::
+     (3426, prev 62) ::
+     (3427, prev 63) ::
+     (3432, if mkeep0 2 m = true then bv32 bf sc 64
+         else .bits 32 (BitVec.ofNat 64 4286578688)) ::
+     (3434, if mdrop 2 m 1 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 65) ::
+     (3438, if mdrop 2 m 2 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 66) ::
+     (3440, if mdrop 2 m 3 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 67) ::
+     (7965, rem 34) ::
+     (7967, rem 35) ::
+     (7969, rem 36) ::
+     (7971, rem 37) ::
+     (7973, rem 38) ::
+     (7975, rem 39) ::
+     (7977, rem 40) ::
+     (7979, rem 41) ::
+     (7981, rem 42) ::
+     (7983, rem 43) ::
+     (7985, rem 44) ::
+     (7987, rem 45) ::
+     (7989, rem 46) ::
+     (7991, rem 47) ::
+     (7993, rem 48) ::
+     (7995, rem 49) ::
+     (7997, rem 50) ::
+     (7999, rem 51) ::
+     (8001, rem 52) ::
+     (8003, rem 53) ::
+     (8005, rem 54) ::
+     (8007, rem 55) ::
+     (8009, rem 56) ::
+     (8011, rem 57) ::
+     (8013, rem 58) ::
+     (8015, rem 59) ::
+     (8017, rem 60) ::
+     (8019, rem 61) ::
+     (8021, rem 62) ::
+     (8023, rem 63) ::
+     []) := by
+  seg_sym using (intro t h; seg_fp h using first | rfl | sym_close)
+
+private theorem mask_word2_1 (L : Launch) (g : Nat) (m : BitVec 64) (sc : Nat → ℝ) (bf : Nat → Bool)
+    (prev : Nat → Value) (rem : Nat → Value) :
+    ∃ n, Seg kernel Assumptions.all L g n 4118
+    ((3235, .bits 32 m) ::
+     (3080, .bits 32 (i32 (-1))) ::
+     (3084, .bits 32 (mword 2 m)) ::
+     (3240, prev 0) ::
+     (3242, prev 1) ::
+     (3246, prev 2) ::
+     (3248, prev 3) ::
+     (3252, prev 4) ::
+     (3254, prev 5) ::
+     (3258, prev 6) ::
+     (3260, prev 7) ::
+     (3264, prev 8) ::
+     (3266, prev 9) ::
+     (3270, prev 10) ::
+     (3272, prev 11) ::
+     (3276, prev 12) ::
+     (3278, prev 13) ::
+     (3282, prev 14) ::
+     (3284, prev 15) ::
+     (3288, prev 16) ::
+     (3290, prev 17) ::
+     (3294, prev 18) ::
+     (3296, prev 19) ::
+     (3300, prev 20) ::
+     (3302, prev 21) ::
+     (3306, prev 22) ::
+     (3308, prev 23) ::
+     (3312, prev 24) ::
+     (3314, prev 25) ::
+     (3318, prev 26) ::
+     (3320, prev 27) ::
+     (3324, prev 28) ::
+     (3326, prev 29) ::
+     (3330, prev 30) ::
+     (3331, prev 31) ::
+     (3336, prev 32) ::
+     (3338, prev 33) ::
+     (3342, prev 34) ::
+     (3344, prev 35) ::
+     (3348, prev 36) ::
+     (3350, prev 37) ::
+     (3354, prev 38) ::
+     (3356, prev 39) ::
+     (3360, prev 40) ::
+     (3362, prev 41) ::
+     (3366, prev 42) ::
+     (3368, prev 43) ::
+     (3372, prev 44) ::
+     (3374, prev 45) ::
+     (3378, prev 46) ::
+     (3380, prev 47) ::
+     (3384, prev 48) ::
+     (3386, prev 49) ::
+     (3390, prev 50) ::
+     (3392, prev 51) ::
+     (3396, prev 52) ::
+     (3398, prev 53) ::
+     (3402, prev 54) ::
+     (3404, prev 55) ::
+     (3408, prev 56) ::
+     (3410, prev 57) ::
+     (3414, prev 58) ::
+     (3416, prev 59) ::
+     (3420, prev 60) ::
+     (3422, prev 61) ::
+     (3426, prev 62) ::
+     (3427, prev 63) ::
+     (3432, prev 64) ::
+     (3434, prev 65) ::
+     (3438, prev 66) ::
+     (3440, prev 67) ::
+     (7965, .pair
+       (if bf 68 = true then .float .f32 (sc 68) else .bits 32 (BitVec.ofNat 64 4286578688))
+       (if bf 69 = true then .float .f32 (sc 69) else .bits 32 (BitVec.ofNat 64 4286578688))) ::
+     (7967, .pair
+       (if bf 70 = true then .float .f32 (sc 70) else .bits 32 (BitVec.ofNat 64 4286578688))
+       (if bf 71 = true then .float .f32 (sc 71) else .bits 32 (BitVec.ofNat 64 4286578688))) ::
+     (7969, rem 36) ::
+     (7971, rem 37) ::
+     (7973, rem 38) ::
+     (7975, rem 39) ::
+     (7977, rem 40) ::
+     (7979, rem 41) ::
+     (7981, rem 42) ::
+     (7983, rem 43) ::
+     (7985, rem 44) ::
+     (7987, rem 45) ::
+     (7989, rem 46) ::
+     (7991, rem 47) ::
+     (7993, rem 48) ::
+     (7995, rem 49) ::
+     (7997, rem 50) ::
+     (7999, rem 51) ::
+     (8001, rem 52) ::
+     (8003, rem 53) ::
+     (8005, rem 54) ::
+     (8007, rem 55) ::
+     (8009, rem 56) ::
+     (8011, rem 57) ::
+     (8013, rem 58) ::
+     (8015, rem 59) ::
+     (8017, rem 60) ::
+     (8019, rem 61) ::
+     (8021, rem 62) ::
+     (8023, rem 63) ::
+     [])
+    4132
+    ((3235, .bits 32 m) ::
+     (3080, .bits 32 (i32 (-1))) ::
+     (3084, .bits 32 (mword 2 m)) ::
+     (3240, prev 0) ::
+     (3242, prev 1) ::
+     (3246, prev 2) ::
+     (3248, prev 3) ::
+     (3252, prev 4) ::
+     (3254, prev 5) ::
+     (3258, prev 6) ::
+     (3260, prev 7) ::
+     (3264, prev 8) ::
+     (3266, prev 9) ::
+     (3270, prev 10) ::
+     (3272, prev 11) ::
+     (3276, prev 12) ::
+     (3278, prev 13) ::
+     (3282, prev 14) ::
+     (3284, prev 15) ::
+     (3288, prev 16) ::
+     (3290, prev 17) ::
+     (3294, prev 18) ::
+     (3296, prev 19) ::
+     (3300, prev 20) ::
+     (3302, prev 21) ::
+     (3306, prev 22) ::
+     (3308, prev 23) ::
+     (3312, prev 24) ::
+     (3314, prev 25) ::
+     (3318, prev 26) ::
+     (3320, prev 27) ::
+     (3324, prev 28) ::
+     (3326, prev 29) ::
+     (3330, prev 30) ::
+     (3331, prev 31) ::
+     (3336, prev 32) ::
+     (3338, prev 33) ::
+     (3342, prev 34) ::
+     (3344, prev 35) ::
+     (3348, prev 36) ::
+     (3350, prev 37) ::
+     (3354, prev 38) ::
+     (3356, prev 39) ::
+     (3360, prev 40) ::
+     (3362, prev 41) ::
+     (3366, prev 42) ::
+     (3368, prev 43) ::
+     (3372, prev 44) ::
+     (3374, prev 45) ::
+     (3378, prev 46) ::
+     (3380, prev 47) ::
+     (3384, prev 48) ::
+     (3386, prev 49) ::
+     (3390, prev 50) ::
+     (3392, prev 51) ::
+     (3396, prev 52) ::
+     (3398, prev 53) ::
+     (3402, prev 54) ::
+     (3404, prev 55) ::
+     (3408, prev 56) ::
+     (3410, prev 57) ::
+     (3414, prev 58) ::
+     (3416, prev 59) ::
+     (3420, prev 60) ::
+     (3422, prev 61) ::
+     (3426, prev 62) ::
+     (3427, prev 63) ::
+     (3432, prev 64) ::
+     (3434, prev 65) ::
+     (3438, prev 66) ::
+     (3440, prev 67) ::
+     (3444, if mdrop 2 m 4 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 68) ::
+     (3446, if mdrop 2 m 5 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 69) ::
+     (3450, if mdrop 2 m 6 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 70) ::
+     (3452, if mdrop 2 m 7 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 71) ::
+     (7969, rem 36) ::
+     (7971, rem 37) ::
+     (7973, rem 38) ::
+     (7975, rem 39) ::
+     (7977, rem 40) ::
+     (7979, rem 41) ::
+     (7981, rem 42) ::
+     (7983, rem 43) ::
+     (7985, rem 44) ::
+     (7987, rem 45) ::
+     (7989, rem 46) ::
+     (7991, rem 47) ::
+     (7993, rem 48) ::
+     (7995, rem 49) ::
+     (7997, rem 50) ::
+     (7999, rem 51) ::
+     (8001, rem 52) ::
+     (8003, rem 53) ::
+     (8005, rem 54) ::
+     (8007, rem 55) ::
+     (8009, rem 56) ::
+     (8011, rem 57) ::
+     (8013, rem 58) ::
+     (8015, rem 59) ::
+     (8017, rem 60) ::
+     (8019, rem 61) ::
+     (8021, rem 62) ::
+     (8023, rem 63) ::
+     []) := by
+  seg_sym using (intro t h; seg_fp h using first | rfl | sym_close)
+
+private theorem mask_word2_2 (L : Launch) (g : Nat) (m : BitVec 64) (sc : Nat → ℝ) (bf : Nat → Bool)
+    (prev : Nat → Value) (rem : Nat → Value) :
+    ∃ n, Seg kernel Assumptions.all L g n 4132
+    ((3235, .bits 32 m) ::
+     (3080, .bits 32 (i32 (-1))) ::
+     (3084, .bits 32 (mword 2 m)) ::
+     (3240, prev 0) ::
+     (3242, prev 1) ::
+     (3246, prev 2) ::
+     (3248, prev 3) ::
+     (3252, prev 4) ::
+     (3254, prev 5) ::
+     (3258, prev 6) ::
+     (3260, prev 7) ::
+     (3264, prev 8) ::
+     (3266, prev 9) ::
+     (3270, prev 10) ::
+     (3272, prev 11) ::
+     (3276, prev 12) ::
+     (3278, prev 13) ::
+     (3282, prev 14) ::
+     (3284, prev 15) ::
+     (3288, prev 16) ::
+     (3290, prev 17) ::
+     (3294, prev 18) ::
+     (3296, prev 19) ::
+     (3300, prev 20) ::
+     (3302, prev 21) ::
+     (3306, prev 22) ::
+     (3308, prev 23) ::
+     (3312, prev 24) ::
+     (3314, prev 25) ::
+     (3318, prev 26) ::
+     (3320, prev 27) ::
+     (3324, prev 28) ::
+     (3326, prev 29) ::
+     (3330, prev 30) ::
+     (3331, prev 31) ::
+     (3336, prev 32) ::
+     (3338, prev 33) ::
+     (3342, prev 34) ::
+     (3344, prev 35) ::
+     (3348, prev 36) ::
+     (3350, prev 37) ::
+     (3354, prev 38) ::
+     (3356, prev 39) ::
+     (3360, prev 40) ::
+     (3362, prev 41) ::
+     (3366, prev 42) ::
+     (3368, prev 43) ::
+     (3372, prev 44) ::
+     (3374, prev 45) ::
+     (3378, prev 46) ::
+     (3380, prev 47) ::
+     (3384, prev 48) ::
+     (3386, prev 49) ::
+     (3390, prev 50) ::
+     (3392, prev 51) ::
+     (3396, prev 52) ::
+     (3398, prev 53) ::
+     (3402, prev 54) ::
+     (3404, prev 55) ::
+     (3408, prev 56) ::
+     (3410, prev 57) ::
+     (3414, prev 58) ::
+     (3416, prev 59) ::
+     (3420, prev 60) ::
+     (3422, prev 61) ::
+     (3426, prev 62) ::
+     (3427, prev 63) ::
+     (3432, prev 64) ::
+     (3434, prev 65) ::
+     (3438, prev 66) ::
+     (3440, prev 67) ::
+     (3444, prev 68) ::
+     (3446, prev 69) ::
+     (3450, prev 70) ::
+     (3452, prev 71) ::
+     (7969, .pair
+       (if bf 72 = true then .float .f32 (sc 72) else .bits 32 (BitVec.ofNat 64 4286578688))
+       (if bf 73 = true then .float .f32 (sc 73) else .bits 32 (BitVec.ofNat 64 4286578688))) ::
+     (7971, .pair
+       (if bf 74 = true then .float .f32 (sc 74) else .bits 32 (BitVec.ofNat 64 4286578688))
+       (if bf 75 = true then .float .f32 (sc 75) else .bits 32 (BitVec.ofNat 64 4286578688))) ::
+     (7973, rem 38) ::
+     (7975, rem 39) ::
+     (7977, rem 40) ::
+     (7979, rem 41) ::
+     (7981, rem 42) ::
+     (7983, rem 43) ::
+     (7985, rem 44) ::
+     (7987, rem 45) ::
+     (7989, rem 46) ::
+     (7991, rem 47) ::
+     (7993, rem 48) ::
+     (7995, rem 49) ::
+     (7997, rem 50) ::
+     (7999, rem 51) ::
+     (8001, rem 52) ::
+     (8003, rem 53) ::
+     (8005, rem 54) ::
+     (8007, rem 55) ::
+     (8009, rem 56) ::
+     (8011, rem 57) ::
+     (8013, rem 58) ::
+     (8015, rem 59) ::
+     (8017, rem 60) ::
+     (8019, rem 61) ::
+     (8021, rem 62) ::
+     (8023, rem 63) ::
+     [])
+    4146
+    ((3235, .bits 32 m) ::
+     (3080, .bits 32 (i32 (-1))) ::
+     (3084, .bits 32 (mword 2 m)) ::
+     (3240, prev 0) ::
+     (3242, prev 1) ::
+     (3246, prev 2) ::
+     (3248, prev 3) ::
+     (3252, prev 4) ::
+     (3254, prev 5) ::
+     (3258, prev 6) ::
+     (3260, prev 7) ::
+     (3264, prev 8) ::
+     (3266, prev 9) ::
+     (3270, prev 10) ::
+     (3272, prev 11) ::
+     (3276, prev 12) ::
+     (3278, prev 13) ::
+     (3282, prev 14) ::
+     (3284, prev 15) ::
+     (3288, prev 16) ::
+     (3290, prev 17) ::
+     (3294, prev 18) ::
+     (3296, prev 19) ::
+     (3300, prev 20) ::
+     (3302, prev 21) ::
+     (3306, prev 22) ::
+     (3308, prev 23) ::
+     (3312, prev 24) ::
+     (3314, prev 25) ::
+     (3318, prev 26) ::
+     (3320, prev 27) ::
+     (3324, prev 28) ::
+     (3326, prev 29) ::
+     (3330, prev 30) ::
+     (3331, prev 31) ::
+     (3336, prev 32) ::
+     (3338, prev 33) ::
+     (3342, prev 34) ::
+     (3344, prev 35) ::
+     (3348, prev 36) ::
+     (3350, prev 37) ::
+     (3354, prev 38) ::
+     (3356, prev 39) ::
+     (3360, prev 40) ::
+     (3362, prev 41) ::
+     (3366, prev 42) ::
+     (3368, prev 43) ::
+     (3372, prev 44) ::
+     (3374, prev 45) ::
+     (3378, prev 46) ::
+     (3380, prev 47) ::
+     (3384, prev 48) ::
+     (3386, prev 49) ::
+     (3390, prev 50) ::
+     (3392, prev 51) ::
+     (3396, prev 52) ::
+     (3398, prev 53) ::
+     (3402, prev 54) ::
+     (3404, prev 55) ::
+     (3408, prev 56) ::
+     (3410, prev 57) ::
+     (3414, prev 58) ::
+     (3416, prev 59) ::
+     (3420, prev 60) ::
+     (3422, prev 61) ::
+     (3426, prev 62) ::
+     (3427, prev 63) ::
+     (3432, prev 64) ::
+     (3434, prev 65) ::
+     (3438, prev 66) ::
+     (3440, prev 67) ::
+     (3444, prev 68) ::
+     (3446, prev 69) ::
+     (3450, prev 70) ::
+     (3452, prev 71) ::
+     (3456, if mdrop 2 m 8 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 72) ::
+     (3458, if mdrop 2 m 9 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 73) ::
+     (3462, if mdrop 2 m 10 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 74) ::
+     (3464, if mdrop 2 m 11 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 75) ::
+     (7973, rem 38) ::
+     (7975, rem 39) ::
+     (7977, rem 40) ::
+     (7979, rem 41) ::
+     (7981, rem 42) ::
+     (7983, rem 43) ::
+     (7985, rem 44) ::
+     (7987, rem 45) ::
+     (7989, rem 46) ::
+     (7991, rem 47) ::
+     (7993, rem 48) ::
+     (7995, rem 49) ::
+     (7997, rem 50) ::
+     (7999, rem 51) ::
+     (8001, rem 52) ::
+     (8003, rem 53) ::
+     (8005, rem 54) ::
+     (8007, rem 55) ::
+     (8009, rem 56) ::
+     (8011, rem 57) ::
+     (8013, rem 58) ::
+     (8015, rem 59) ::
+     (8017, rem 60) ::
+     (8019, rem 61) ::
+     (8021, rem 62) ::
+     (8023, rem 63) ::
+     []) := by
+  seg_sym using (intro t h; seg_fp h using first | rfl | sym_close)
+
+private theorem mask_word2_3 (L : Launch) (g : Nat) (m : BitVec 64) (sc : Nat → ℝ) (bf : Nat → Bool)
+    (prev : Nat → Value) (rem : Nat → Value) :
+    ∃ n, Seg kernel Assumptions.all L g n 4146
+    ((3235, .bits 32 m) ::
+     (3080, .bits 32 (i32 (-1))) ::
+     (3084, .bits 32 (mword 2 m)) ::
+     (3240, prev 0) ::
+     (3242, prev 1) ::
+     (3246, prev 2) ::
+     (3248, prev 3) ::
+     (3252, prev 4) ::
+     (3254, prev 5) ::
+     (3258, prev 6) ::
+     (3260, prev 7) ::
+     (3264, prev 8) ::
+     (3266, prev 9) ::
+     (3270, prev 10) ::
+     (3272, prev 11) ::
+     (3276, prev 12) ::
+     (3278, prev 13) ::
+     (3282, prev 14) ::
+     (3284, prev 15) ::
+     (3288, prev 16) ::
+     (3290, prev 17) ::
+     (3294, prev 18) ::
+     (3296, prev 19) ::
+     (3300, prev 20) ::
+     (3302, prev 21) ::
+     (3306, prev 22) ::
+     (3308, prev 23) ::
+     (3312, prev 24) ::
+     (3314, prev 25) ::
+     (3318, prev 26) ::
+     (3320, prev 27) ::
+     (3324, prev 28) ::
+     (3326, prev 29) ::
+     (3330, prev 30) ::
+     (3331, prev 31) ::
+     (3336, prev 32) ::
+     (3338, prev 33) ::
+     (3342, prev 34) ::
+     (3344, prev 35) ::
+     (3348, prev 36) ::
+     (3350, prev 37) ::
+     (3354, prev 38) ::
+     (3356, prev 39) ::
+     (3360, prev 40) ::
+     (3362, prev 41) ::
+     (3366, prev 42) ::
+     (3368, prev 43) ::
+     (3372, prev 44) ::
+     (3374, prev 45) ::
+     (3378, prev 46) ::
+     (3380, prev 47) ::
+     (3384, prev 48) ::
+     (3386, prev 49) ::
+     (3390, prev 50) ::
+     (3392, prev 51) ::
+     (3396, prev 52) ::
+     (3398, prev 53) ::
+     (3402, prev 54) ::
+     (3404, prev 55) ::
+     (3408, prev 56) ::
+     (3410, prev 57) ::
+     (3414, prev 58) ::
+     (3416, prev 59) ::
+     (3420, prev 60) ::
+     (3422, prev 61) ::
+     (3426, prev 62) ::
+     (3427, prev 63) ::
+     (3432, prev 64) ::
+     (3434, prev 65) ::
+     (3438, prev 66) ::
+     (3440, prev 67) ::
+     (3444, prev 68) ::
+     (3446, prev 69) ::
+     (3450, prev 70) ::
+     (3452, prev 71) ::
+     (3456, prev 72) ::
+     (3458, prev 73) ::
+     (3462, prev 74) ::
+     (3464, prev 75) ::
+     (7973, .pair
+       (if bf 76 = true then .float .f32 (sc 76) else .bits 32 (BitVec.ofNat 64 4286578688))
+       (if bf 77 = true then .float .f32 (sc 77) else .bits 32 (BitVec.ofNat 64 4286578688))) ::
+     (7975, .pair
+       (if bf 78 = true then .float .f32 (sc 78) else .bits 32 (BitVec.ofNat 64 4286578688))
+       (if bf 79 = true then .float .f32 (sc 79) else .bits 32 (BitVec.ofNat 64 4286578688))) ::
+     (7977, rem 40) ::
+     (7979, rem 41) ::
+     (7981, rem 42) ::
+     (7983, rem 43) ::
+     (7985, rem 44) ::
+     (7987, rem 45) ::
+     (7989, rem 46) ::
+     (7991, rem 47) ::
+     (7993, rem 48) ::
+     (7995, rem 49) ::
+     (7997, rem 50) ::
+     (7999, rem 51) ::
+     (8001, rem 52) ::
+     (8003, rem 53) ::
+     (8005, rem 54) ::
+     (8007, rem 55) ::
+     (8009, rem 56) ::
+     (8011, rem 57) ::
+     (8013, rem 58) ::
+     (8015, rem 59) ::
+     (8017, rem 60) ::
+     (8019, rem 61) ::
+     (8021, rem 62) ::
+     (8023, rem 63) ::
+     [])
+    4160
+    ((3235, .bits 32 m) ::
+     (3080, .bits 32 (i32 (-1))) ::
+     (3084, .bits 32 (mword 2 m)) ::
+     (3240, prev 0) ::
+     (3242, prev 1) ::
+     (3246, prev 2) ::
+     (3248, prev 3) ::
+     (3252, prev 4) ::
+     (3254, prev 5) ::
+     (3258, prev 6) ::
+     (3260, prev 7) ::
+     (3264, prev 8) ::
+     (3266, prev 9) ::
+     (3270, prev 10) ::
+     (3272, prev 11) ::
+     (3276, prev 12) ::
+     (3278, prev 13) ::
+     (3282, prev 14) ::
+     (3284, prev 15) ::
+     (3288, prev 16) ::
+     (3290, prev 17) ::
+     (3294, prev 18) ::
+     (3296, prev 19) ::
+     (3300, prev 20) ::
+     (3302, prev 21) ::
+     (3306, prev 22) ::
+     (3308, prev 23) ::
+     (3312, prev 24) ::
+     (3314, prev 25) ::
+     (3318, prev 26) ::
+     (3320, prev 27) ::
+     (3324, prev 28) ::
+     (3326, prev 29) ::
+     (3330, prev 30) ::
+     (3331, prev 31) ::
+     (3336, prev 32) ::
+     (3338, prev 33) ::
+     (3342, prev 34) ::
+     (3344, prev 35) ::
+     (3348, prev 36) ::
+     (3350, prev 37) ::
+     (3354, prev 38) ::
+     (3356, prev 39) ::
+     (3360, prev 40) ::
+     (3362, prev 41) ::
+     (3366, prev 42) ::
+     (3368, prev 43) ::
+     (3372, prev 44) ::
+     (3374, prev 45) ::
+     (3378, prev 46) ::
+     (3380, prev 47) ::
+     (3384, prev 48) ::
+     (3386, prev 49) ::
+     (3390, prev 50) ::
+     (3392, prev 51) ::
+     (3396, prev 52) ::
+     (3398, prev 53) ::
+     (3402, prev 54) ::
+     (3404, prev 55) ::
+     (3408, prev 56) ::
+     (3410, prev 57) ::
+     (3414, prev 58) ::
+     (3416, prev 59) ::
+     (3420, prev 60) ::
+     (3422, prev 61) ::
+     (3426, prev 62) ::
+     (3427, prev 63) ::
+     (3432, prev 64) ::
+     (3434, prev 65) ::
+     (3438, prev 66) ::
+     (3440, prev 67) ::
+     (3444, prev 68) ::
+     (3446, prev 69) ::
+     (3450, prev 70) ::
+     (3452, prev 71) ::
+     (3456, prev 72) ::
+     (3458, prev 73) ::
+     (3462, prev 74) ::
+     (3464, prev 75) ::
+     (3468, if mdrop 2 m 12 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 76) ::
+     (3470, if mdrop 2 m 13 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 77) ::
+     (3474, if mdrop 2 m 14 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 78) ::
+     (3476, if mdrop 2 m 15 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 79) ::
+     (7977, rem 40) ::
+     (7979, rem 41) ::
+     (7981, rem 42) ::
+     (7983, rem 43) ::
+     (7985, rem 44) ::
+     (7987, rem 45) ::
+     (7989, rem 46) ::
+     (7991, rem 47) ::
+     (7993, rem 48) ::
+     (7995, rem 49) ::
+     (7997, rem 50) ::
+     (7999, rem 51) ::
+     (8001, rem 52) ::
+     (8003, rem 53) ::
+     (8005, rem 54) ::
+     (8007, rem 55) ::
+     (8009, rem 56) ::
+     (8011, rem 57) ::
+     (8013, rem 58) ::
+     (8015, rem 59) ::
+     (8017, rem 60) ::
+     (8019, rem 61) ::
+     (8021, rem 62) ::
+     (8023, rem 63) ::
+     []) := by
+  seg_sym using (intro t h; seg_fp h using first | rfl | sym_close)
+
+private theorem mask_word2_4 (L : Launch) (g : Nat) (m : BitVec 64) (sc : Nat → ℝ) (bf : Nat → Bool)
+    (prev : Nat → Value) (rem : Nat → Value) :
+    ∃ n, Seg kernel Assumptions.all L g n 4160
+    ((3235, .bits 32 m) ::
+     (3080, .bits 32 (i32 (-1))) ::
+     (3084, .bits 32 (mword 2 m)) ::
+     (3240, prev 0) ::
+     (3242, prev 1) ::
+     (3246, prev 2) ::
+     (3248, prev 3) ::
+     (3252, prev 4) ::
+     (3254, prev 5) ::
+     (3258, prev 6) ::
+     (3260, prev 7) ::
+     (3264, prev 8) ::
+     (3266, prev 9) ::
+     (3270, prev 10) ::
+     (3272, prev 11) ::
+     (3276, prev 12) ::
+     (3278, prev 13) ::
+     (3282, prev 14) ::
+     (3284, prev 15) ::
+     (3288, prev 16) ::
+     (3290, prev 17) ::
+     (3294, prev 18) ::
+     (3296, prev 19) ::
+     (3300, prev 20) ::
+     (3302, prev 21) ::
+     (3306, prev 22) ::
+     (3308, prev 23) ::
+     (3312, prev 24) ::
+     (3314, prev 25) ::
+     (3318, prev 26) ::
+     (3320, prev 27) ::
+     (3324, prev 28) ::
+     (3326, prev 29) ::
+     (3330, prev 30) ::
+     (3331, prev 31) ::
+     (3336, prev 32) ::
+     (3338, prev 33) ::
+     (3342, prev 34) ::
+     (3344, prev 35) ::
+     (3348, prev 36) ::
+     (3350, prev 37) ::
+     (3354, prev 38) ::
+     (3356, prev 39) ::
+     (3360, prev 40) ::
+     (3362, prev 41) ::
+     (3366, prev 42) ::
+     (3368, prev 43) ::
+     (3372, prev 44) ::
+     (3374, prev 45) ::
+     (3378, prev 46) ::
+     (3380, prev 47) ::
+     (3384, prev 48) ::
+     (3386, prev 49) ::
+     (3390, prev 50) ::
+     (3392, prev 51) ::
+     (3396, prev 52) ::
+     (3398, prev 53) ::
+     (3402, prev 54) ::
+     (3404, prev 55) ::
+     (3408, prev 56) ::
+     (3410, prev 57) ::
+     (3414, prev 58) ::
+     (3416, prev 59) ::
+     (3420, prev 60) ::
+     (3422, prev 61) ::
+     (3426, prev 62) ::
+     (3427, prev 63) ::
+     (3432, prev 64) ::
+     (3434, prev 65) ::
+     (3438, prev 66) ::
+     (3440, prev 67) ::
+     (3444, prev 68) ::
+     (3446, prev 69) ::
+     (3450, prev 70) ::
+     (3452, prev 71) ::
+     (3456, prev 72) ::
+     (3458, prev 73) ::
+     (3462, prev 74) ::
+     (3464, prev 75) ::
+     (3468, prev 76) ::
+     (3470, prev 77) ::
+     (3474, prev 78) ::
+     (3476, prev 79) ::
+     (7977, .pair
+       (if bf 80 = true then .float .f32 (sc 80) else .bits 32 (BitVec.ofNat 64 4286578688))
+       (if bf 81 = true then .float .f32 (sc 81) else .bits 32 (BitVec.ofNat 64 4286578688))) ::
+     (7979, .pair
+       (if bf 82 = true then .float .f32 (sc 82) else .bits 32 (BitVec.ofNat 64 4286578688))
+       (if bf 83 = true then .float .f32 (sc 83) else .bits 32 (BitVec.ofNat 64 4286578688))) ::
+     (7981, rem 42) ::
+     (7983, rem 43) ::
+     (7985, rem 44) ::
+     (7987, rem 45) ::
+     (7989, rem 46) ::
+     (7991, rem 47) ::
+     (7993, rem 48) ::
+     (7995, rem 49) ::
+     (7997, rem 50) ::
+     (7999, rem 51) ::
+     (8001, rem 52) ::
+     (8003, rem 53) ::
+     (8005, rem 54) ::
+     (8007, rem 55) ::
+     (8009, rem 56) ::
+     (8011, rem 57) ::
+     (8013, rem 58) ::
+     (8015, rem 59) ::
+     (8017, rem 60) ::
+     (8019, rem 61) ::
+     (8021, rem 62) ::
+     (8023, rem 63) ::
+     [])
+    4174
+    ((3235, .bits 32 m) ::
+     (3080, .bits 32 (i32 (-1))) ::
+     (3084, .bits 32 (mword 2 m)) ::
+     (3240, prev 0) ::
+     (3242, prev 1) ::
+     (3246, prev 2) ::
+     (3248, prev 3) ::
+     (3252, prev 4) ::
+     (3254, prev 5) ::
+     (3258, prev 6) ::
+     (3260, prev 7) ::
+     (3264, prev 8) ::
+     (3266, prev 9) ::
+     (3270, prev 10) ::
+     (3272, prev 11) ::
+     (3276, prev 12) ::
+     (3278, prev 13) ::
+     (3282, prev 14) ::
+     (3284, prev 15) ::
+     (3288, prev 16) ::
+     (3290, prev 17) ::
+     (3294, prev 18) ::
+     (3296, prev 19) ::
+     (3300, prev 20) ::
+     (3302, prev 21) ::
+     (3306, prev 22) ::
+     (3308, prev 23) ::
+     (3312, prev 24) ::
+     (3314, prev 25) ::
+     (3318, prev 26) ::
+     (3320, prev 27) ::
+     (3324, prev 28) ::
+     (3326, prev 29) ::
+     (3330, prev 30) ::
+     (3331, prev 31) ::
+     (3336, prev 32) ::
+     (3338, prev 33) ::
+     (3342, prev 34) ::
+     (3344, prev 35) ::
+     (3348, prev 36) ::
+     (3350, prev 37) ::
+     (3354, prev 38) ::
+     (3356, prev 39) ::
+     (3360, prev 40) ::
+     (3362, prev 41) ::
+     (3366, prev 42) ::
+     (3368, prev 43) ::
+     (3372, prev 44) ::
+     (3374, prev 45) ::
+     (3378, prev 46) ::
+     (3380, prev 47) ::
+     (3384, prev 48) ::
+     (3386, prev 49) ::
+     (3390, prev 50) ::
+     (3392, prev 51) ::
+     (3396, prev 52) ::
+     (3398, prev 53) ::
+     (3402, prev 54) ::
+     (3404, prev 55) ::
+     (3408, prev 56) ::
+     (3410, prev 57) ::
+     (3414, prev 58) ::
+     (3416, prev 59) ::
+     (3420, prev 60) ::
+     (3422, prev 61) ::
+     (3426, prev 62) ::
+     (3427, prev 63) ::
+     (3432, prev 64) ::
+     (3434, prev 65) ::
+     (3438, prev 66) ::
+     (3440, prev 67) ::
+     (3444, prev 68) ::
+     (3446, prev 69) ::
+     (3450, prev 70) ::
+     (3452, prev 71) ::
+     (3456, prev 72) ::
+     (3458, prev 73) ::
+     (3462, prev 74) ::
+     (3464, prev 75) ::
+     (3468, prev 76) ::
+     (3470, prev 77) ::
+     (3474, prev 78) ::
+     (3476, prev 79) ::
+     (3480, if mdrop 2 m 16 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 80) ::
+     (3482, if mdrop 2 m 17 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 81) ::
+     (3486, if mdrop 2 m 18 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 82) ::
+     (3488, if mdrop 2 m 19 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 83) ::
+     (7981, rem 42) ::
+     (7983, rem 43) ::
+     (7985, rem 44) ::
+     (7987, rem 45) ::
+     (7989, rem 46) ::
+     (7991, rem 47) ::
+     (7993, rem 48) ::
+     (7995, rem 49) ::
+     (7997, rem 50) ::
+     (7999, rem 51) ::
+     (8001, rem 52) ::
+     (8003, rem 53) ::
+     (8005, rem 54) ::
+     (8007, rem 55) ::
+     (8009, rem 56) ::
+     (8011, rem 57) ::
+     (8013, rem 58) ::
+     (8015, rem 59) ::
+     (8017, rem 60) ::
+     (8019, rem 61) ::
+     (8021, rem 62) ::
+     (8023, rem 63) ::
+     []) := by
+  seg_sym using (intro t h; seg_fp h using first | rfl | sym_close)
+
+private theorem mask_word2_5 (L : Launch) (g : Nat) (m : BitVec 64) (sc : Nat → ℝ) (bf : Nat → Bool)
+    (prev : Nat → Value) (rem : Nat → Value) :
+    ∃ n, Seg kernel Assumptions.all L g n 4174
+    ((3235, .bits 32 m) ::
+     (3080, .bits 32 (i32 (-1))) ::
+     (3084, .bits 32 (mword 2 m)) ::
+     (3240, prev 0) ::
+     (3242, prev 1) ::
+     (3246, prev 2) ::
+     (3248, prev 3) ::
+     (3252, prev 4) ::
+     (3254, prev 5) ::
+     (3258, prev 6) ::
+     (3260, prev 7) ::
+     (3264, prev 8) ::
+     (3266, prev 9) ::
+     (3270, prev 10) ::
+     (3272, prev 11) ::
+     (3276, prev 12) ::
+     (3278, prev 13) ::
+     (3282, prev 14) ::
+     (3284, prev 15) ::
+     (3288, prev 16) ::
+     (3290, prev 17) ::
+     (3294, prev 18) ::
+     (3296, prev 19) ::
+     (3300, prev 20) ::
+     (3302, prev 21) ::
+     (3306, prev 22) ::
+     (3308, prev 23) ::
+     (3312, prev 24) ::
+     (3314, prev 25) ::
+     (3318, prev 26) ::
+     (3320, prev 27) ::
+     (3324, prev 28) ::
+     (3326, prev 29) ::
+     (3330, prev 30) ::
+     (3331, prev 31) ::
+     (3336, prev 32) ::
+     (3338, prev 33) ::
+     (3342, prev 34) ::
+     (3344, prev 35) ::
+     (3348, prev 36) ::
+     (3350, prev 37) ::
+     (3354, prev 38) ::
+     (3356, prev 39) ::
+     (3360, prev 40) ::
+     (3362, prev 41) ::
+     (3366, prev 42) ::
+     (3368, prev 43) ::
+     (3372, prev 44) ::
+     (3374, prev 45) ::
+     (3378, prev 46) ::
+     (3380, prev 47) ::
+     (3384, prev 48) ::
+     (3386, prev 49) ::
+     (3390, prev 50) ::
+     (3392, prev 51) ::
+     (3396, prev 52) ::
+     (3398, prev 53) ::
+     (3402, prev 54) ::
+     (3404, prev 55) ::
+     (3408, prev 56) ::
+     (3410, prev 57) ::
+     (3414, prev 58) ::
+     (3416, prev 59) ::
+     (3420, prev 60) ::
+     (3422, prev 61) ::
+     (3426, prev 62) ::
+     (3427, prev 63) ::
+     (3432, prev 64) ::
+     (3434, prev 65) ::
+     (3438, prev 66) ::
+     (3440, prev 67) ::
+     (3444, prev 68) ::
+     (3446, prev 69) ::
+     (3450, prev 70) ::
+     (3452, prev 71) ::
+     (3456, prev 72) ::
+     (3458, prev 73) ::
+     (3462, prev 74) ::
+     (3464, prev 75) ::
+     (3468, prev 76) ::
+     (3470, prev 77) ::
+     (3474, prev 78) ::
+     (3476, prev 79) ::
+     (3480, prev 80) ::
+     (3482, prev 81) ::
+     (3486, prev 82) ::
+     (3488, prev 83) ::
+     (7981, .pair
+       (if bf 84 = true then .float .f32 (sc 84) else .bits 32 (BitVec.ofNat 64 4286578688))
+       (if bf 85 = true then .float .f32 (sc 85) else .bits 32 (BitVec.ofNat 64 4286578688))) ::
+     (7983, .pair
+       (if bf 86 = true then .float .f32 (sc 86) else .bits 32 (BitVec.ofNat 64 4286578688))
+       (if bf 87 = true then .float .f32 (sc 87) else .bits 32 (BitVec.ofNat 64 4286578688))) ::
+     (7985, rem 44) ::
+     (7987, rem 45) ::
+     (7989, rem 46) ::
+     (7991, rem 47) ::
+     (7993, rem 48) ::
+     (7995, rem 49) ::
+     (7997, rem 50) ::
+     (7999, rem 51) ::
+     (8001, rem 52) ::
+     (8003, rem 53) ::
+     (8005, rem 54) ::
+     (8007, rem 55) ::
+     (8009, rem 56) ::
+     (8011, rem 57) ::
+     (8013, rem 58) ::
+     (8015, rem 59) ::
+     (8017, rem 60) ::
+     (8019, rem 61) ::
+     (8021, rem 62) ::
+     (8023, rem 63) ::
+     [])
+    4188
+    ((3235, .bits 32 m) ::
+     (3080, .bits 32 (i32 (-1))) ::
+     (3084, .bits 32 (mword 2 m)) ::
+     (3240, prev 0) ::
+     (3242, prev 1) ::
+     (3246, prev 2) ::
+     (3248, prev 3) ::
+     (3252, prev 4) ::
+     (3254, prev 5) ::
+     (3258, prev 6) ::
+     (3260, prev 7) ::
+     (3264, prev 8) ::
+     (3266, prev 9) ::
+     (3270, prev 10) ::
+     (3272, prev 11) ::
+     (3276, prev 12) ::
+     (3278, prev 13) ::
+     (3282, prev 14) ::
+     (3284, prev 15) ::
+     (3288, prev 16) ::
+     (3290, prev 17) ::
+     (3294, prev 18) ::
+     (3296, prev 19) ::
+     (3300, prev 20) ::
+     (3302, prev 21) ::
+     (3306, prev 22) ::
+     (3308, prev 23) ::
+     (3312, prev 24) ::
+     (3314, prev 25) ::
+     (3318, prev 26) ::
+     (3320, prev 27) ::
+     (3324, prev 28) ::
+     (3326, prev 29) ::
+     (3330, prev 30) ::
+     (3331, prev 31) ::
+     (3336, prev 32) ::
+     (3338, prev 33) ::
+     (3342, prev 34) ::
+     (3344, prev 35) ::
+     (3348, prev 36) ::
+     (3350, prev 37) ::
+     (3354, prev 38) ::
+     (3356, prev 39) ::
+     (3360, prev 40) ::
+     (3362, prev 41) ::
+     (3366, prev 42) ::
+     (3368, prev 43) ::
+     (3372, prev 44) ::
+     (3374, prev 45) ::
+     (3378, prev 46) ::
+     (3380, prev 47) ::
+     (3384, prev 48) ::
+     (3386, prev 49) ::
+     (3390, prev 50) ::
+     (3392, prev 51) ::
+     (3396, prev 52) ::
+     (3398, prev 53) ::
+     (3402, prev 54) ::
+     (3404, prev 55) ::
+     (3408, prev 56) ::
+     (3410, prev 57) ::
+     (3414, prev 58) ::
+     (3416, prev 59) ::
+     (3420, prev 60) ::
+     (3422, prev 61) ::
+     (3426, prev 62) ::
+     (3427, prev 63) ::
+     (3432, prev 64) ::
+     (3434, prev 65) ::
+     (3438, prev 66) ::
+     (3440, prev 67) ::
+     (3444, prev 68) ::
+     (3446, prev 69) ::
+     (3450, prev 70) ::
+     (3452, prev 71) ::
+     (3456, prev 72) ::
+     (3458, prev 73) ::
+     (3462, prev 74) ::
+     (3464, prev 75) ::
+     (3468, prev 76) ::
+     (3470, prev 77) ::
+     (3474, prev 78) ::
+     (3476, prev 79) ::
+     (3480, prev 80) ::
+     (3482, prev 81) ::
+     (3486, prev 82) ::
+     (3488, prev 83) ::
+     (3492, if mdrop 2 m 20 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 84) ::
+     (3494, if mdrop 2 m 21 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 85) ::
+     (3498, if mdrop 2 m 22 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 86) ::
+     (3500, if mdrop 2 m 23 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 87) ::
+     (7985, rem 44) ::
+     (7987, rem 45) ::
+     (7989, rem 46) ::
+     (7991, rem 47) ::
+     (7993, rem 48) ::
+     (7995, rem 49) ::
+     (7997, rem 50) ::
+     (7999, rem 51) ::
+     (8001, rem 52) ::
+     (8003, rem 53) ::
+     (8005, rem 54) ::
+     (8007, rem 55) ::
+     (8009, rem 56) ::
+     (8011, rem 57) ::
+     (8013, rem 58) ::
+     (8015, rem 59) ::
+     (8017, rem 60) ::
+     (8019, rem 61) ::
+     (8021, rem 62) ::
+     (8023, rem 63) ::
+     []) := by
+  seg_sym using (intro t h; seg_fp h using first | rfl | sym_close)
+
+private theorem mask_word2_6 (L : Launch) (g : Nat) (m : BitVec 64) (sc : Nat → ℝ) (bf : Nat → Bool)
+    (prev : Nat → Value) (rem : Nat → Value) :
+    ∃ n, Seg kernel Assumptions.all L g n 4188
+    ((3235, .bits 32 m) ::
+     (3080, .bits 32 (i32 (-1))) ::
+     (3084, .bits 32 (mword 2 m)) ::
+     (3240, prev 0) ::
+     (3242, prev 1) ::
+     (3246, prev 2) ::
+     (3248, prev 3) ::
+     (3252, prev 4) ::
+     (3254, prev 5) ::
+     (3258, prev 6) ::
+     (3260, prev 7) ::
+     (3264, prev 8) ::
+     (3266, prev 9) ::
+     (3270, prev 10) ::
+     (3272, prev 11) ::
+     (3276, prev 12) ::
+     (3278, prev 13) ::
+     (3282, prev 14) ::
+     (3284, prev 15) ::
+     (3288, prev 16) ::
+     (3290, prev 17) ::
+     (3294, prev 18) ::
+     (3296, prev 19) ::
+     (3300, prev 20) ::
+     (3302, prev 21) ::
+     (3306, prev 22) ::
+     (3308, prev 23) ::
+     (3312, prev 24) ::
+     (3314, prev 25) ::
+     (3318, prev 26) ::
+     (3320, prev 27) ::
+     (3324, prev 28) ::
+     (3326, prev 29) ::
+     (3330, prev 30) ::
+     (3331, prev 31) ::
+     (3336, prev 32) ::
+     (3338, prev 33) ::
+     (3342, prev 34) ::
+     (3344, prev 35) ::
+     (3348, prev 36) ::
+     (3350, prev 37) ::
+     (3354, prev 38) ::
+     (3356, prev 39) ::
+     (3360, prev 40) ::
+     (3362, prev 41) ::
+     (3366, prev 42) ::
+     (3368, prev 43) ::
+     (3372, prev 44) ::
+     (3374, prev 45) ::
+     (3378, prev 46) ::
+     (3380, prev 47) ::
+     (3384, prev 48) ::
+     (3386, prev 49) ::
+     (3390, prev 50) ::
+     (3392, prev 51) ::
+     (3396, prev 52) ::
+     (3398, prev 53) ::
+     (3402, prev 54) ::
+     (3404, prev 55) ::
+     (3408, prev 56) ::
+     (3410, prev 57) ::
+     (3414, prev 58) ::
+     (3416, prev 59) ::
+     (3420, prev 60) ::
+     (3422, prev 61) ::
+     (3426, prev 62) ::
+     (3427, prev 63) ::
+     (3432, prev 64) ::
+     (3434, prev 65) ::
+     (3438, prev 66) ::
+     (3440, prev 67) ::
+     (3444, prev 68) ::
+     (3446, prev 69) ::
+     (3450, prev 70) ::
+     (3452, prev 71) ::
+     (3456, prev 72) ::
+     (3458, prev 73) ::
+     (3462, prev 74) ::
+     (3464, prev 75) ::
+     (3468, prev 76) ::
+     (3470, prev 77) ::
+     (3474, prev 78) ::
+     (3476, prev 79) ::
+     (3480, prev 80) ::
+     (3482, prev 81) ::
+     (3486, prev 82) ::
+     (3488, prev 83) ::
+     (3492, prev 84) ::
+     (3494, prev 85) ::
+     (3498, prev 86) ::
+     (3500, prev 87) ::
+     (7985, .pair
+       (if bf 88 = true then .float .f32 (sc 88) else .bits 32 (BitVec.ofNat 64 4286578688))
+       (if bf 89 = true then .float .f32 (sc 89) else .bits 32 (BitVec.ofNat 64 4286578688))) ::
+     (7987, .pair
+       (if bf 90 = true then .float .f32 (sc 90) else .bits 32 (BitVec.ofNat 64 4286578688))
+       (if bf 91 = true then .float .f32 (sc 91) else .bits 32 (BitVec.ofNat 64 4286578688))) ::
+     (7989, rem 46) ::
+     (7991, rem 47) ::
+     (7993, rem 48) ::
+     (7995, rem 49) ::
+     (7997, rem 50) ::
+     (7999, rem 51) ::
+     (8001, rem 52) ::
+     (8003, rem 53) ::
+     (8005, rem 54) ::
+     (8007, rem 55) ::
+     (8009, rem 56) ::
+     (8011, rem 57) ::
+     (8013, rem 58) ::
+     (8015, rem 59) ::
+     (8017, rem 60) ::
+     (8019, rem 61) ::
+     (8021, rem 62) ::
+     (8023, rem 63) ::
+     [])
+    4202
+    ((3235, .bits 32 m) ::
+     (3080, .bits 32 (i32 (-1))) ::
+     (3084, .bits 32 (mword 2 m)) ::
+     (3240, prev 0) ::
+     (3242, prev 1) ::
+     (3246, prev 2) ::
+     (3248, prev 3) ::
+     (3252, prev 4) ::
+     (3254, prev 5) ::
+     (3258, prev 6) ::
+     (3260, prev 7) ::
+     (3264, prev 8) ::
+     (3266, prev 9) ::
+     (3270, prev 10) ::
+     (3272, prev 11) ::
+     (3276, prev 12) ::
+     (3278, prev 13) ::
+     (3282, prev 14) ::
+     (3284, prev 15) ::
+     (3288, prev 16) ::
+     (3290, prev 17) ::
+     (3294, prev 18) ::
+     (3296, prev 19) ::
+     (3300, prev 20) ::
+     (3302, prev 21) ::
+     (3306, prev 22) ::
+     (3308, prev 23) ::
+     (3312, prev 24) ::
+     (3314, prev 25) ::
+     (3318, prev 26) ::
+     (3320, prev 27) ::
+     (3324, prev 28) ::
+     (3326, prev 29) ::
+     (3330, prev 30) ::
+     (3331, prev 31) ::
+     (3336, prev 32) ::
+     (3338, prev 33) ::
+     (3342, prev 34) ::
+     (3344, prev 35) ::
+     (3348, prev 36) ::
+     (3350, prev 37) ::
+     (3354, prev 38) ::
+     (3356, prev 39) ::
+     (3360, prev 40) ::
+     (3362, prev 41) ::
+     (3366, prev 42) ::
+     (3368, prev 43) ::
+     (3372, prev 44) ::
+     (3374, prev 45) ::
+     (3378, prev 46) ::
+     (3380, prev 47) ::
+     (3384, prev 48) ::
+     (3386, prev 49) ::
+     (3390, prev 50) ::
+     (3392, prev 51) ::
+     (3396, prev 52) ::
+     (3398, prev 53) ::
+     (3402, prev 54) ::
+     (3404, prev 55) ::
+     (3408, prev 56) ::
+     (3410, prev 57) ::
+     (3414, prev 58) ::
+     (3416, prev 59) ::
+     (3420, prev 60) ::
+     (3422, prev 61) ::
+     (3426, prev 62) ::
+     (3427, prev 63) ::
+     (3432, prev 64) ::
+     (3434, prev 65) ::
+     (3438, prev 66) ::
+     (3440, prev 67) ::
+     (3444, prev 68) ::
+     (3446, prev 69) ::
+     (3450, prev 70) ::
+     (3452, prev 71) ::
+     (3456, prev 72) ::
+     (3458, prev 73) ::
+     (3462, prev 74) ::
+     (3464, prev 75) ::
+     (3468, prev 76) ::
+     (3470, prev 77) ::
+     (3474, prev 78) ::
+     (3476, prev 79) ::
+     (3480, prev 80) ::
+     (3482, prev 81) ::
+     (3486, prev 82) ::
+     (3488, prev 83) ::
+     (3492, prev 84) ::
+     (3494, prev 85) ::
+     (3498, prev 86) ::
+     (3500, prev 87) ::
+     (3504, if mdrop 2 m 24 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 88) ::
+     (3506, if mdrop 2 m 25 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 89) ::
+     (3510, if mdrop 2 m 26 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 90) ::
+     (3512, if mdrop 2 m 27 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 91) ::
+     (7989, rem 46) ::
+     (7991, rem 47) ::
+     (7993, rem 48) ::
+     (7995, rem 49) ::
+     (7997, rem 50) ::
+     (7999, rem 51) ::
+     (8001, rem 52) ::
+     (8003, rem 53) ::
+     (8005, rem 54) ::
+     (8007, rem 55) ::
+     (8009, rem 56) ::
+     (8011, rem 57) ::
+     (8013, rem 58) ::
+     (8015, rem 59) ::
+     (8017, rem 60) ::
+     (8019, rem 61) ::
+     (8021, rem 62) ::
+     (8023, rem 63) ::
+     []) := by
+  seg_sym using (intro t h; seg_fp h using first | rfl | sym_close)
+
+private theorem mask_word2_7 (L : Launch) (g : Nat) (m : BitVec 64) (sc : Nat → ℝ) (bf : Nat → Bool)
+    (prev : Nat → Value) (rem : Nat → Value) :
+    ∃ n, Seg kernel Assumptions.all L g n 4202
+    ((3235, .bits 32 m) ::
+     (3080, .bits 32 (i32 (-1))) ::
+     (3084, .bits 32 (mword 2 m)) ::
+     (3240, prev 0) ::
+     (3242, prev 1) ::
+     (3246, prev 2) ::
+     (3248, prev 3) ::
+     (3252, prev 4) ::
+     (3254, prev 5) ::
+     (3258, prev 6) ::
+     (3260, prev 7) ::
+     (3264, prev 8) ::
+     (3266, prev 9) ::
+     (3270, prev 10) ::
+     (3272, prev 11) ::
+     (3276, prev 12) ::
+     (3278, prev 13) ::
+     (3282, prev 14) ::
+     (3284, prev 15) ::
+     (3288, prev 16) ::
+     (3290, prev 17) ::
+     (3294, prev 18) ::
+     (3296, prev 19) ::
+     (3300, prev 20) ::
+     (3302, prev 21) ::
+     (3306, prev 22) ::
+     (3308, prev 23) ::
+     (3312, prev 24) ::
+     (3314, prev 25) ::
+     (3318, prev 26) ::
+     (3320, prev 27) ::
+     (3324, prev 28) ::
+     (3326, prev 29) ::
+     (3330, prev 30) ::
+     (3331, prev 31) ::
+     (3336, prev 32) ::
+     (3338, prev 33) ::
+     (3342, prev 34) ::
+     (3344, prev 35) ::
+     (3348, prev 36) ::
+     (3350, prev 37) ::
+     (3354, prev 38) ::
+     (3356, prev 39) ::
+     (3360, prev 40) ::
+     (3362, prev 41) ::
+     (3366, prev 42) ::
+     (3368, prev 43) ::
+     (3372, prev 44) ::
+     (3374, prev 45) ::
+     (3378, prev 46) ::
+     (3380, prev 47) ::
+     (3384, prev 48) ::
+     (3386, prev 49) ::
+     (3390, prev 50) ::
+     (3392, prev 51) ::
+     (3396, prev 52) ::
+     (3398, prev 53) ::
+     (3402, prev 54) ::
+     (3404, prev 55) ::
+     (3408, prev 56) ::
+     (3410, prev 57) ::
+     (3414, prev 58) ::
+     (3416, prev 59) ::
+     (3420, prev 60) ::
+     (3422, prev 61) ::
+     (3426, prev 62) ::
+     (3427, prev 63) ::
+     (3432, prev 64) ::
+     (3434, prev 65) ::
+     (3438, prev 66) ::
+     (3440, prev 67) ::
+     (3444, prev 68) ::
+     (3446, prev 69) ::
+     (3450, prev 70) ::
+     (3452, prev 71) ::
+     (3456, prev 72) ::
+     (3458, prev 73) ::
+     (3462, prev 74) ::
+     (3464, prev 75) ::
+     (3468, prev 76) ::
+     (3470, prev 77) ::
+     (3474, prev 78) ::
+     (3476, prev 79) ::
+     (3480, prev 80) ::
+     (3482, prev 81) ::
+     (3486, prev 82) ::
+     (3488, prev 83) ::
+     (3492, prev 84) ::
+     (3494, prev 85) ::
+     (3498, prev 86) ::
+     (3500, prev 87) ::
+     (3504, prev 88) ::
+     (3506, prev 89) ::
+     (3510, prev 90) ::
+     (3512, prev 91) ::
+     (7989, .pair
+       (if bf 92 = true then .float .f32 (sc 92) else .bits 32 (BitVec.ofNat 64 4286578688))
+       (if bf 93 = true then .float .f32 (sc 93) else .bits 32 (BitVec.ofNat 64 4286578688))) ::
+     (7991, .pair
+       (if bf 94 = true then .float .f32 (sc 94) else .bits 32 (BitVec.ofNat 64 4286578688))
+       (if bf 95 = true then .float .f32 (sc 95) else .bits 32 (BitVec.ofNat 64 4286578688))) ::
+     (7993, rem 48) ::
+     (7995, rem 49) ::
+     (7997, rem 50) ::
+     (7999, rem 51) ::
+     (8001, rem 52) ::
+     (8003, rem 53) ::
+     (8005, rem 54) ::
+     (8007, rem 55) ::
+     (8009, rem 56) ::
+     (8011, rem 57) ::
+     (8013, rem 58) ::
+     (8015, rem 59) ::
+     (8017, rem 60) ::
+     (8019, rem 61) ::
+     (8021, rem 62) ::
+     (8023, rem 63) ::
+     [])
+    4215
+    ((3235, .bits 32 m) ::
+     (3080, .bits 32 (i32 (-1))) ::
+     (3240, prev 0) ::
+     (3242, prev 1) ::
+     (3246, prev 2) ::
+     (3248, prev 3) ::
+     (3252, prev 4) ::
+     (3254, prev 5) ::
+     (3258, prev 6) ::
+     (3260, prev 7) ::
+     (3264, prev 8) ::
+     (3266, prev 9) ::
+     (3270, prev 10) ::
+     (3272, prev 11) ::
+     (3276, prev 12) ::
+     (3278, prev 13) ::
+     (3282, prev 14) ::
+     (3284, prev 15) ::
+     (3288, prev 16) ::
+     (3290, prev 17) ::
+     (3294, prev 18) ::
+     (3296, prev 19) ::
+     (3300, prev 20) ::
+     (3302, prev 21) ::
+     (3306, prev 22) ::
+     (3308, prev 23) ::
+     (3312, prev 24) ::
+     (3314, prev 25) ::
+     (3318, prev 26) ::
+     (3320, prev 27) ::
+     (3324, prev 28) ::
+     (3326, prev 29) ::
+     (3330, prev 30) ::
+     (3331, prev 31) ::
+     (3336, prev 32) ::
+     (3338, prev 33) ::
+     (3342, prev 34) ::
+     (3344, prev 35) ::
+     (3348, prev 36) ::
+     (3350, prev 37) ::
+     (3354, prev 38) ::
+     (3356, prev 39) ::
+     (3360, prev 40) ::
+     (3362, prev 41) ::
+     (3366, prev 42) ::
+     (3368, prev 43) ::
+     (3372, prev 44) ::
+     (3374, prev 45) ::
+     (3378, prev 46) ::
+     (3380, prev 47) ::
+     (3384, prev 48) ::
+     (3386, prev 49) ::
+     (3390, prev 50) ::
+     (3392, prev 51) ::
+     (3396, prev 52) ::
+     (3398, prev 53) ::
+     (3402, prev 54) ::
+     (3404, prev 55) ::
+     (3408, prev 56) ::
+     (3410, prev 57) ::
+     (3414, prev 58) ::
+     (3416, prev 59) ::
+     (3420, prev 60) ::
+     (3422, prev 61) ::
+     (3426, prev 62) ::
+     (3427, prev 63) ::
+     (3432, prev 64) ::
+     (3434, prev 65) ::
+     (3438, prev 66) ::
+     (3440, prev 67) ::
+     (3444, prev 68) ::
+     (3446, prev 69) ::
+     (3450, prev 70) ::
+     (3452, prev 71) ::
+     (3456, prev 72) ::
+     (3458, prev 73) ::
+     (3462, prev 74) ::
+     (3464, prev 75) ::
+     (3468, prev 76) ::
+     (3470, prev 77) ::
+     (3474, prev 78) ::
+     (3476, prev 79) ::
+     (3480, prev 80) ::
+     (3482, prev 81) ::
+     (3486, prev 82) ::
+     (3488, prev 83) ::
+     (3492, prev 84) ::
+     (3494, prev 85) ::
+     (3498, prev 86) ::
+     (3500, prev 87) ::
+     (3504, prev 88) ::
+     (3506, prev 89) ::
+     (3510, prev 90) ::
+     (3512, prev 91) ::
+     (3516, if mdrop 2 m 28 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 92) ::
+     (3518, if mdrop 2 m 29 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 93) ::
+     (3522, if mdrop 2 m 30 = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 94) ::
+     (3523, if mdrop31 2 m = true then .bits 32 (BitVec.ofNat 64 4286578688)
+         else bv32 bf sc 95) ::
+     (7993, rem 48) ::
+     (7995, rem 49) ::
+     (7997, rem 50) ::
+     (7999, rem 51) ::
+     (8001, rem 52) ::
+     (8003, rem 53) ::
+     (8005, rem 54) ::
+     (8007, rem 55) ::
+     (8009, rem 56) ::
+     (8011, rem 57) ::
+     (8013, rem 58) ::
+     (8015, rem 59) ::
+     (8017, rem 60) ::
+     (8019, rem 61) ::
+     (8021, rem 62) ::
+     (8023, rem 63) ::
+     []) := by
+  seg_sym using (intro t h; seg_fp h using first | rfl | sym_close)
 
 /-- **The selects of mask word 2.** -/
 theorem mask_word2 (L : Launch) (g : Nat) (m : BitVec 64) (sc : Nat → ℝ) (bf : Nat → Bool) :
@@ -500,7 +2339,29 @@ theorem mask_word2 (L : Launch) (g : Nat) (m : BitVec 64) (sc : Nat → ℝ) (bf
        (if bf 126 = true then .float .f32 (sc 126) else .bits 32 (BitVec.ofNat 64 4286578688))
        (if bf 127 = true then .float .f32 (sc 127) else .bits 32 (BitVec.ofNat 64 4286578688))) ::
      []) := by
-  seg_sym using (intro t h; seg_fp h using first | rfl | sym_close)
+  let prev : Nat → Value := fun idx =>
+    let kw := idx / 32
+    let ki := idx % 32
+    if ki = 0 then
+      if mkeep0 kw m = true then bv32 bf sc idx else .bits 32 (BitVec.ofNat 64 4286578688)
+    else if ki = 31 then
+      if mdrop31 kw m = true then .bits 32 (BitVec.ofNat 64 4286578688) else bv32 bf sc idx
+    else
+      if mdrop kw m ki = true then .bits 32 (BitVec.ofNat 64 4286578688) else bv32 bf sc idx
+  let rem : Nat → Value := fun j =>
+    .pair
+      (if bf (2 * j) = true then .float .f32 (sc (2 * j))
+       else .bits 32 (BitVec.ofNat 64 4286578688))
+      (if bf (2 * j + 1) = true then .float .f32 (sc (2 * j + 1))
+       else .bits 32 (BitVec.ofNat 64 4286578688))
+  exact Seg.comp_ex (mask_word2_0 L g m sc bf prev rem) <|
+    Seg.comp_ex (mask_word2_1 L g m sc bf prev rem) <|
+    Seg.comp_ex (mask_word2_2 L g m sc bf prev rem) <|
+    Seg.comp_ex (mask_word2_3 L g m sc bf prev rem) <|
+    Seg.comp_ex (mask_word2_4 L g m sc bf prev rem) <|
+    Seg.comp_ex (mask_word2_5 L g m sc bf prev rem) <|
+    Seg.comp_ex (mask_word2_6 L g m sc bf prev rem) <|
+    mask_word2_7 L g m sc bf prev rem
 
 end
 end PTX.Kernels.TmlFa4Fwd.Proof.Softmax

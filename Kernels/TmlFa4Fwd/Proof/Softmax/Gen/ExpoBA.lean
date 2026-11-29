@@ -4,10 +4,10 @@ module
 
 public import Lemmas.Flow.OutLit
 public import Tactics.KernelRfl
-public import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
 public import Kernels.TmlFa4Fwd.Proof.Softmax.GenRulesB
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Gen
 open PTX PTX.Flow PTX.Proof PTX.Assumption
@@ -16,329 +16,329 @@ noncomputable section
 
 /-! ## `expoBA`: pcs 5816–5975 -/
 
-def expoBA_v5816 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5816 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1363))
-def expoBA_v5817 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5817 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1364))
-def expoBA_v5818 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5818 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1365))
-def expoBA_v5819 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5819 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1366))
-def expoBA_v5820 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5820 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1367))
-def expoBA_v5821 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5821 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1368))
-def expoBA_v5822 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5822 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1369))
-def expoBA_v5823 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5823 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1370))
-def expoBA_v5824 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5824 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1371))
-def expoBA_v5825 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5825 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1372))
-def expoBA_v5826 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5826 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1373))
-def expoBA_v5827 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5827 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1374))
-def expoBA_v5828 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5828 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1375))
-def expoBA_v5829 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5829 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1376))
-def expoBA_v5830 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5830 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1377))
-def expoBA_v5831 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5831 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1378))
-def expoBA_v5832 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5832 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1379))
-def expoBA_v5833 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5833 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1380))
-def expoBA_v5834 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5834 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1381))
-def expoBA_v5835 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5835 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1382))
-def expoBA_v5836 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5836 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1383))
-def expoBA_v5837 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5837 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1384))
-def expoBA_v5838 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5838 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1385))
-def expoBA_v5839 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5839 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1386))
-def expoBA_v5840 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5840 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1387))
-def expoBA_v5841 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5841 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1388))
-def expoBA_v5842 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5842 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1389))
-def expoBA_v5843 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5843 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1390))
-def expoBA_v5844 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5844 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1391))
-def expoBA_v5845 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5845 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1392))
-def expoBA_v5846 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5846 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1393))
-def expoBA_v5847 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5847 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1394))
-def expoBA_v5848 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5848 (V : Nat → Value) : Value :=
   joinValue (V 1489) (V 1490)
-def expoBA_v5849 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5849 (V : Nat → Value) : Value :=
   joinValue (V 1487) (V 1488)
-def expoBA_v5850 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5850 (V : Nat → Value) : Value :=
   joinValue (V 1485) (V 1486)
-def expoBA_v5851 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5851 (V : Nat → Value) : Value :=
   joinValue (V 1483) (V 1484)
-def expoBA_v5852 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5852 (V : Nat → Value) : Value :=
   joinValue (V 1481) (V 1482)
-def expoBA_v5853 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5853 (V : Nat → Value) : Value :=
   joinValue (V 1479) (V 1480)
-def expoBA_v5854 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5854 (V : Nat → Value) : Value :=
   joinValue (V 1477) (V 1478)
-def expoBA_v5855 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5855 (V : Nat → Value) : Value :=
   joinValue (V 1475) (V 1476)
-def expoBA_v5856 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5856 (V : Nat → Value) : Value :=
   joinValue (V 1473) (V 1474)
-def expoBA_v5857 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5857 (V : Nat → Value) : Value :=
   joinValue (V 1471) (V 1472)
-def expoBA_v5858 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5858 (V : Nat → Value) : Value :=
   joinValue (V 1469) (V 1470)
-def expoBA_v5859 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5859 (V : Nat → Value) : Value :=
   joinValue (V 1467) (V 1468)
-def expoBA_v5860 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5860 (V : Nat → Value) : Value :=
   joinValue (V 1465) (V 1466)
-def expoBA_v5861 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5861 (V : Nat → Value) : Value :=
   joinValue (V 1463) (V 1464)
-def expoBA_v5862 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5862 (V : Nat → Value) : Value :=
   joinValue (V 1461) (V 1462)
-def expoBA_v5863 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5863 (V : Nat → Value) : Value :=
   joinValue (V 1459) (V 1460)
-def expoBA_v5864 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5864 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5846 V) (expoBA_v5847 V)
-def expoBA_v5865 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5865 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5844 V) (expoBA_v5845 V)
-def expoBA_v5866 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5866 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5842 V) (expoBA_v5843 V)
-def expoBA_v5867 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5867 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5840 V) (expoBA_v5841 V)
-def expoBA_v5868 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5868 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5838 V) (expoBA_v5839 V)
-def expoBA_v5869 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5869 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5836 V) (expoBA_v5837 V)
-def expoBA_v5870 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5870 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5834 V) (expoBA_v5835 V)
-def expoBA_v5871 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5871 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5832 V) (expoBA_v5833 V)
-def expoBA_v5872 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5872 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5830 V) (expoBA_v5831 V)
-def expoBA_v5873 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5873 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5828 V) (expoBA_v5829 V)
-def expoBA_v5874 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5874 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5826 V) (expoBA_v5827 V)
-def expoBA_v5875 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5875 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5824 V) (expoBA_v5825 V)
-def expoBA_v5876 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5876 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5822 V) (expoBA_v5823 V)
-def expoBA_v5877 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5877 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5820 V) (expoBA_v5821 V)
-def expoBA_v5878 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5878 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5818 V) (expoBA_v5819 V)
-def expoBA_v5879 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5879 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5816 V) (expoBA_v5817 V)
-def expoBA_v5880 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5880 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1395))
-def expoBA_v5881 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5881 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1396))
-def expoBA_v5882 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5882 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5880 V) (expoBA_v5881 V)
-def expoBA_v5883 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5883 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1397))
-def expoBA_v5884 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5884 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1398))
-def expoBA_v5885 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5885 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5883 V) (expoBA_v5884 V)
-def expoBA_v5886 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5886 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1399))
-def expoBA_v5887 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5887 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1400))
-def expoBA_v5888 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5888 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5886 V) (expoBA_v5887 V)
-def expoBA_v5889 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5889 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1401))
-def expoBA_v5890 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5890 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1402))
-def expoBA_v5891 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5891 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5889 V) (expoBA_v5890 V)
-def expoBA_v5892 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5892 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1403))
-def expoBA_v5893 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5893 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1404))
-def expoBA_v5894 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5894 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5892 V) (expoBA_v5893 V)
-def expoBA_v5895 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5895 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1405))
-def expoBA_v5896 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5896 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1406))
-def expoBA_v5897 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5897 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5895 V) (expoBA_v5896 V)
-def expoBA_v5898 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5898 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1407))
-def expoBA_v5899 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5899 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1408))
-def expoBA_v5900 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5900 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5898 V) (expoBA_v5899 V)
-def expoBA_v5901 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5901 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1409))
-def expoBA_v5902 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5902 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1410))
-def expoBA_v5903 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5903 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5901 V) (expoBA_v5902 V)
-def expoBA_v5904 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5904 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1411))
-def expoBA_v5905 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5905 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1412))
-def expoBA_v5906 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5906 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5904 V) (expoBA_v5905 V)
-def expoBA_v5907 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5907 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1413))
-def expoBA_v5908 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5908 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1414))
-def expoBA_v5909 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5909 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5907 V) (expoBA_v5908 V)
-def expoBA_v5910 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5910 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1415))
-def expoBA_v5911 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5911 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1416))
-def expoBA_v5912 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5912 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5910 V) (expoBA_v5911 V)
-def expoBA_v5913 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5913 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1417))
-def expoBA_v5914 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5914 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1418))
-def expoBA_v5915 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5915 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5913 V) (expoBA_v5914 V)
-def expoBA_v5916 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5916 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1419))
-def expoBA_v5917 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5917 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1420))
-def expoBA_v5918 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5918 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5916 V) (expoBA_v5917 V)
-def expoBA_v5919 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5919 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1421))
-def expoBA_v5920 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5920 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1422))
-def expoBA_v5921 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5921 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5919 V) (expoBA_v5920 V)
-def expoBA_v5922 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5922 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1423))
-def expoBA_v5923 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5923 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1424))
-def expoBA_v5924 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5924 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5922 V) (expoBA_v5923 V)
-def expoBA_v5925 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5925 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1425))
-def expoBA_v5926 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5926 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1426))
-def expoBA_v5927 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5927 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5925 V) (expoBA_v5926 V)
-def expoBA_v5928 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5928 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1427))
-def expoBA_v5929 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5929 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1428))
-def expoBA_v5930 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5930 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5928 V) (expoBA_v5929 V)
-def expoBA_v5931 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5931 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1429))
-def expoBA_v5932 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5932 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1430))
-def expoBA_v5933 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5933 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5931 V) (expoBA_v5932 V)
-def expoBA_v5934 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5934 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1431))
-def expoBA_v5935 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5935 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1432))
-def expoBA_v5936 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5936 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5934 V) (expoBA_v5935 V)
-def expoBA_v5937 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5937 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1433))
-def expoBA_v5938 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5938 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1434))
-def expoBA_v5939 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5939 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5937 V) (expoBA_v5938 V)
-def expoBA_v5940 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5940 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1435))
-def expoBA_v5941 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5941 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1436))
-def expoBA_v5942 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5942 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5940 V) (expoBA_v5941 V)
-def expoBA_v5943 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5943 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1437))
-def expoBA_v5944 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5944 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1438))
-def expoBA_v5945 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5945 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5943 V) (expoBA_v5944 V)
-def expoBA_v5946 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5946 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1439))
-def expoBA_v5947 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5947 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1440))
-def expoBA_v5948 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5948 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5946 V) (expoBA_v5947 V)
-def expoBA_v5949 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5949 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1441))
-def expoBA_v5950 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5950 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1442))
-def expoBA_v5951 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5951 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5949 V) (expoBA_v5950 V)
-def expoBA_v5952 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5952 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1443))
-def expoBA_v5953 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5953 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1444))
-def expoBA_v5954 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5954 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5952 V) (expoBA_v5953 V)
-def expoBA_v5955 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5955 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1445))
-def expoBA_v5956 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5956 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1446))
-def expoBA_v5957 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5957 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5955 V) (expoBA_v5956 V)
-def expoBA_v5958 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5958 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1447))
-def expoBA_v5959 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5959 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1448))
-def expoBA_v5960 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5960 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5958 V) (expoBA_v5959 V)
-def expoBA_v5961 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5961 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1449))
-def expoBA_v5962 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5962 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1450))
-def expoBA_v5963 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5963 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5961 V) (expoBA_v5962 V)
-def expoBA_v5964 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5964 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1451))
-def expoBA_v5965 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5965 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1452))
-def expoBA_v5966 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5966 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5964 V) (expoBA_v5965 V)
-def expoBA_v5967 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5967 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1453))
-def expoBA_v5968 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5968 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1454))
-def expoBA_v5969 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5969 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5967 V) (expoBA_v5968 V)
-def expoBA_v5970 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5970 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1455))
-def expoBA_v5971 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5971 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1456))
-def expoBA_v5972 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5972 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5970 V) (expoBA_v5971 V)
-def expoBA_v5973 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5973 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1457))
-def expoBA_v5974 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5974 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (ex2E true (V 1458))
-def expoBA_v5975 (V : Nat → Value) : Value :=
+@[expose] def expoBA_v5975 (V : Nat → Value) : Value :=
   joinValue (expoBA_v5973 V) (V 1458)
 
 /-- The facts at pc 5816. -/
-def expoBA_facts0 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBA_facts0 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -499,7 +499,7 @@ def expoBA_facts0 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5848. -/
-def expoBA_facts1 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBA_facts1 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -660,7 +660,7 @@ def expoBA_facts1 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5880. -/
-def expoBA_facts2 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBA_facts2 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -789,7 +789,7 @@ def expoBA_facts2 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5912. -/
-def expoBA_facts3 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBA_facts3 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -908,7 +908,7 @@ def expoBA_facts3 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5944. -/
-def expoBA_facts4 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBA_facts4 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -1016,7 +1016,7 @@ def expoBA_facts4 (V : Nat → Value) : List (Nat × Value) := [
 ]
 
 /-- The facts at pc 5976. -/
-def expoBA_facts5 (V : Nat → Value) : List (Nat × Value) := [
+@[expose] def expoBA_facts5 (V : Nat → Value) : List (Nat × Value) := [
   (441, V 441),
   (637, V 637),
   (1062, V 1062),
@@ -1114,7 +1114,7 @@ def expoBA_facts5 (V : Nat → Value) : List (Nat × Value) := [
   (9604, expoBA_v5927 V)
 ]
 
-def expoBA_items0 : List XItem := [
+@[expose] def expoBA_items0 : List XItem := [
   .base (.ex2 true 4573 1363),
   .base (.ex2 true 4574 1364),
   .base (.ex2 true 4575 1365),
@@ -1253,7 +1253,7 @@ theorem expoBA_piece0 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoBA_items1 : List XItem := [
+@[expose] def expoBA_items1 : List XItem := [
   .base (.pack 9572 1489 1490),
   .base (.pack 9571 1487 1488),
   .base (.pack 9570 1485 1486),
@@ -1392,7 +1392,7 @@ theorem expoBA_piece1 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoBA_items2 : List XItem := [
+@[expose] def expoBA_items2 : List XItem := [
   .base (.ex2 true 4605 1395),
   .base (.ex2 true 4606 1396),
   .base (.pack 9589 4605 4606),
@@ -1531,7 +1531,7 @@ theorem expoBA_piece2 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoBA_items3 : List XItem := [
+@[expose] def expoBA_items3 : List XItem := [
   .base (.pack 9599 4625 4626),
   .base (.ex2 true 4627 1417),
   .base (.ex2 true 4628 1418),
@@ -1670,7 +1670,7 @@ theorem expoBA_piece3 (L : Launch) (g : Nat) (V : Nat → Value) :
      trivial⟩
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
-def expoBA_items4 : List XItem := [
+@[expose] def expoBA_items4 : List XItem := [
   .base (.ex2 true 4648 1438),
   .base (.pack 9546 4647 4648),
   .base (.ex2 true 4649 1439),
@@ -1810,7 +1810,7 @@ theorem expoBA_piece4 (L : Launch) (g : Nat) (V : Nat → Value) :
     rfl (by kernel_rfl) rfl (by kernel_rfl) (by kernel_rfl)
 
 /-- The condition of `expoBA`: each piece's outcomes are no fault. -/
-def expoBA_cond (V : Nat → Value) : Prop :=
+@[expose] def expoBA_cond (V : Nat → Value) : Prop :=
   ((((xCond (lookupD (expoBA_facts0 V)) expoBA_items0) ∧
           (xCond (lookupD (expoBA_facts1 V)) expoBA_items1)) ∧
         (xCond (lookupD (expoBA_facts2 V)) expoBA_items2)) ∧

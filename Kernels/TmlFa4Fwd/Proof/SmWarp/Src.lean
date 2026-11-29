@@ -19,7 +19,7 @@ import Lemmas.Flow.AllocTmpl
 import Lemmas.Step.WarpShfl
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The sources of the softmax warps' scheduler values, and the never-dropped theorem
 

@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Lib.RoundsBound
 import Kernels.TmlFa4Fwd.Proof.Protocol.Soft.Blk
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # A state of the softmax rounds among its warp's collectives -/
 
@@ -26,11 +26,11 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g k : Nat}
 
 /-- The P-full arrivals and the S-full polls of the current pass before a site. -/
-def cA (b : Bool) (s : Softmax.Site) : Nat := (ptsOf b (.arrive 96)).countP (before s)
-def cB (b : Bool) (s : Softmax.Site) : Nat := (ptsOf b (.acquire 80)).countP (before s)
+@[expose] def cA (b : Bool) (s : Softmax.Site) : Nat := (ptsOf b (.arrive 96)).countP (before s)
+@[expose] def cB (b : Bool) (s : Softmax.Site) : Nat := (ptsOf b (.acquire 80)).countP (before s)
 
 /-- The round site check. -/
-def rsChk (b : Bool) (s : Softmax.Site) : Bool :=
+@[expose] def rsChk (b : Bool) (s : Softmax.Site) : Bool :=
   [0, 1].all fun st => match Progress.Sm.place st s with
     | none => !s.rcoll && s.rem == 0
     | some (bd, past, o) =>

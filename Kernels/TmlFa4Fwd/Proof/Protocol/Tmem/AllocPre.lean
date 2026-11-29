@@ -18,7 +18,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Ops
 import Std.Tactic.BVDecide.Normalize.Prop
 set_option linter.unusedTactic false
 
-@[expose] public section
+public section
 
 /-! # Lane 0 of warp 12 allocates before its first barrier-2 event
 
@@ -39,7 +39,7 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- A startup state or a state of the MMA warp's allocation prefix. -/
-def IsPre : (thread p L g).D → Prop
+@[expose] def IsPre : (thread p L g).D → Prop
   | (.inl _, _) => True
   | (.inr ⟨.mma, .inl _⟩, _) => True
   | _ => False

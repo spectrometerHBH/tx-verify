@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Lib.TmemRegion
 public import Core.Tc.TcMmaResultLayout
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory cells of the QK and PV MMAs
 

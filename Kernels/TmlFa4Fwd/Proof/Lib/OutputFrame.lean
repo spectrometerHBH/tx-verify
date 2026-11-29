@@ -7,7 +7,7 @@ public import Kernels.TmlFa4Fwd.Proof.Lib.ScheduleCoords
 public import Lemmas.TensorStore.StoreWrite
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The global write frame
 
@@ -21,7 +21,7 @@ open PTX PTX.Proof PTX.Flow TensorDescriptor PTX.Kernels.TmlFa4Fwd.Epilogue
 noncomputable section
 
 /-- The footprints of pending global output writes obey the same frame. -/
-def OutputIntentFootprint (p : Params) (X : Execution) : Prop :=
+@[expose] def OutputIntentFootprint (p : Params) (X : Execution) : Prop :=
   ∀ w a loc, X.Intent w a true → a.Covers loc → loc.space = .global →
     p.oRegion.Contains loc ∨
       ∃ q < p.totalQ, ∃ h < p.heads, ∃ k < 4, loc = (p.lseLoc q h).at k
@@ -45,13 +45,13 @@ theorem OutputIntentFootprint.noInputWrite {p : Params} {l : Launch} {m : Mem0} 
   · exact region_not_both (hP.separate.2 r hr).2 (hL ▸ lseByte_in hq hh hk) hl
 
 /-- Physical output boxes described by the selected work item. -/
-def OutputBoxSpec (p : Params) (l : Launch) (X : Execution) : Prop :=
+@[expose] def OutputBoxSpec (p : Params) (l : Launch) (X : Execution) : Prop :=
   ∀ i addr s, X.TensorStoreIssue i addr s →
     ∃ batch < p.batch, ∃ head < p.heads, ∃ (tile : Nat) (stage : Fin 2) (box : Fin 4),
       s = Epilogue.writebackStoreSpec p l i.1 batch head tile stage box
 
 /-- Scalar global output writes address a whole LSE word. -/
-def LseWriteSpec (p : Params) (X : Execution) : Prop :=
+@[expose] def LseWriteSpec (p : Params) (X : Execution) : Prop :=
   ∀ i a bytes, X.Writes i a bytes → a.loc.space = .global →
     ∃ row < p.totalQ, ∃ head < p.heads, a.loc = p.lseLoc row head ∧ a.size = 4
 

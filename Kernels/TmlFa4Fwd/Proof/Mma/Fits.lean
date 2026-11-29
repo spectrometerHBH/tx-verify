@@ -9,7 +9,7 @@ public import Kernels.TmlFa4Fwd.Proof.Mma.Sim
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's reference values
 
@@ -36,18 +36,18 @@ set_option linter.unreachableTactic false
 
 /-- The pipeline's values of the tile the first pass picked after its scan ended at round `R`
 with ballot `bal`. -/
-def refV (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : V :=
+@[expose] def refV (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : V :=
   let c := Epilogue.chosenD p (g / L.block) R bal
   { sc := { c with c0 := Epilogue.qv p (chosen c), c1 := Epilogue.qv p (addi (chosen c) 1) },
     ukw := ukv p (chosen c) }
 
 /-- The pipeline's broadcasts of the picked tile: three, six per loop round, five in the tail. -/
-def pipeN (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : Nat :=
+@[expose] def pipeN (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : Nat :=
   shAt 100 (Bs p L g (refV p L g R bal) - 1).toNat
 
 /-- **The reference values at a state of an MMA lane**, with the thread's shuffles `ns` and
 full-mask ballots `nv` before it. -/
-def MFits (p : Params) (L : Launch) (g : Nat) (d : D) (ns nv : Nat) : Prop :=
+@[expose] def MFits (p : Params) (L : Launch) (g : Nat) (d : D) (ns nv : Nat) : Prop :=
   if d.site.early then ns = 3 ∧ nv = 0 ∧ d.v.ps = 0 else
     d.v.ps + 1 ≤ ns ∧ Epilogue.Fits p L g (toE d) (ns - 1 - d.v.ps) nv ∧
       (d.site.pipe = true → d.v.ukw = ukv p (chosen d.v.sc)) ∧
@@ -56,7 +56,7 @@ def MFits (p : Params) (L : Launch) (g : Nat) (d : D) (ns nv : Nat) : Prop :=
 
 /-- What the reference says an event at an MMA state returns: the output warp's reference at a
 scheduler site, the launch's used-K length at its read, and a word at a broadcast. -/
-def MExpect (p : Params) (L : Launch) (g : Nat) (d : D) (ns : Nat) (e : Event) : Prop :=
+@[expose] def MExpect (p : Params) (L : Launch) (g : Nat) (d : D) (ns : Nat) (e : Event) : Prop :=
   match d.site, e.kind with
   | .uk, .rd _ bs => rebuild 3 bs = .ok (.bits 32 (ukv p (chosen d.v.sc)))
   | .bcast, .shfl _ _ _ _ v _ | .sh _, .shfl _ _ _ _ v _ => ∃ x, v = .bits 32 x
@@ -248,7 +248,7 @@ theorem mfits_keep {d d' : D} {k : Nat} (hd : d.site.early = false) (hd' : d'.si
 
 /-- A pipeline site: the scan state is the request's, at the first stage poll's output-warp
 site. -/
-def Site.pmid (s : Site) : Prop :=
+@[expose] def Site.pmid (s : Site) : Prop :=
   s.epi = .ready 0 ∧ s.early = false ∧ s.pipe = true ∧ s.late = false
 
 theorem pmid_of {s : Site} (h : s.pipe = true) : s.pmid := by

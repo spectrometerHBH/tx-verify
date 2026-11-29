@@ -7,16 +7,10 @@ public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Recv
 public import Lemmas.Execution.ControlProjection
 public import Lemmas.Execution.InstructionProjection
 public import Lemmas.Flow.RegBits
-import Kernels.TmlFa4Fwd.Flow.Code.Part034
-import Kernels.TmlFa4Fwd.Flow.Code.Part035
-import Kernels.TmlFa4Fwd.Flow.Code.Part036
-import Kernels.TmlFa4Fwd.Flow.Code.Part037
-import Kernels.TmlFa4Fwd.Flow.Code.Part038
-import Kernels.TmlFa4Fwd.Flow.Code.Part039
-import Kernels.TmlFa4Fwd.Flow.Code.Part040
-import Kernels.TmlFa4Fwd.Flow.Code.Part041
+import Kernels.TmlFa4Fwd.Proof.Cert.Code4
+import Kernels.TmlFa4Fwd.Proof.Cert.Code5
 
-@[expose] public section
+public section
 
 /-! # The MMA warp's `tcgen05.mma` issues are no undefined behaviour
 

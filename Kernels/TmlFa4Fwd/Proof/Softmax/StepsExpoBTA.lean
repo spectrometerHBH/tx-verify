@@ -3,12 +3,22 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsExpoBA
 public import Kernels.TmlFa4Fwd.Proof.Softmax.StepsExpoBT
-import Kernels.TmlFa4Fwd.Flow.Code
+import Kernels.TmlFa4Fwd.Proof.Cert.Code6
+import Kernels.TmlFa4Fwd.Proof.Cert.Code7
+import Kernels.TmlFa4Fwd.Proof.Cert.Code8
+import Kernels.TmlFa4Fwd.Proof.Cert.Code9
+import Kernels.TmlFa4Fwd.Proof.Cert.Code10
+import Kernels.TmlFa4Fwd.Proof.Cert.Code11
+import Kernels.TmlFa4Fwd.Proof.Cert.Code12
+import Kernels.TmlFa4Fwd.Proof.Cert.Code13
+import Kernels.TmlFa4Fwd.Proof.Cert.Code14
+import Kernels.TmlFa4Fwd.Proof.Cert.Code15
+import Kernels.TmlFa4Fwd.Proof.Cert.Code17
 import Kernels.TmlFa4Fwd.Proof.Softmax.StepsNarr1Checks
 import Std.Tactic.BVDecide.Normalize.Prop
 import Tactics.KernelRfl
 
-@[expose] public section
+public section
 
 /-! # The bias round's exponents: the tail's kinds after the hardware path -/
 
@@ -18,16 +28,16 @@ open PTX PTX.Proof PTX.Flow PTX.Assumption PTX.Kernels.TmlFa4Fwd
 noncomputable section
 set_option maxRecDepth 100000
 /-- The tail's first start kinds after path A. -/
-def tAK0 : List (Nat × Kd) :=
+@[expose] def tAK0 : List (Nat × Kd) :=
   kList ((Gen.expoBTA0_facts0 fun _ => .pred false).map Prod.fst) (kOf aB5)
 
-@[irreducible] def tAa1 : List (Nat × Kd) :=
+@[expose, irreducible] def tAa1 : List (Nat × Kd) :=
   kList ((Gen.expoBTA0_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf tAK0) Gen.expoBTA0_items0)
-@[irreducible] def tAa2 : List (Nat × Kd) :=
+@[expose, irreducible] def tAa2 : List (Nat × Kd) :=
   kList ((Gen.expoBTA0_facts2 fun _ => .pred false).map Prod.fst)
     (kOut (kOf tAa1) Gen.expoBTA0_items1)
-@[irreducible] def tAa3 : List (Nat × Kd) :=
+@[expose, irreducible] def tAa3 : List (Nat × Kd) :=
   kList ((Gen.expoBTA0_facts3 fun _ => .pred false).map Prod.fst)
     (kOut (kOf tAa2) Gen.expoBTA0_items2)
 
@@ -78,19 +88,19 @@ theorem expoBTA0_chain (V1 : Nat → Value)
 
 /-- The tail's second start kinds after path A: the unpacked low half has the kind of the path's
 register `4667`. -/
-def tAK1 : List (Nat × Kd) :=
+@[expose] def tAK1 : List (Nat × Kd) :=
   kList tAKeys1 (fun r => if r == 4905 then kOf tAa3 4667 else kOf tAa3 r)
 
-@[irreducible] def tAb1 : List (Nat × Kd) :=
+@[expose, irreducible] def tAb1 : List (Nat × Kd) :=
   kList ((Gen.expoBTA1_facts1 fun _ => .pred false).map Prod.fst)
     (kOut (kOf tAK1) Gen.expoBTA1_items0)
-@[irreducible] def tAb2 : List (Nat × Kd) :=
+@[expose, irreducible] def tAb2 : List (Nat × Kd) :=
   kList ((Gen.expoBTA1_facts2 fun _ => .pred false).map Prod.fst)
     (kOut (kOf tAb1) Gen.expoBTA1_items1)
-@[irreducible] def tAb3 : List (Nat × Kd) :=
+@[expose, irreducible] def tAb3 : List (Nat × Kd) :=
   kList ((Gen.expoBTA1_facts3 fun _ => .pred false).map Prod.fst)
     (kOut (kOf tAb2) Gen.expoBTA1_items2)
-@[irreducible] def tAb4 : List (Nat × Kd) :=
+@[expose, irreducible] def tAb4 : List (Nat × Kd) :=
   kList ((Gen.expoBTA1_facts4 fun _ => .pred false).map Prod.fst)
     (kOut (kOf tAb3) Gen.expoBTA1_items3)
 

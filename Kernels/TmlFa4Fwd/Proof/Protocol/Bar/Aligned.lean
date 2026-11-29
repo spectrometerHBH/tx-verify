@@ -2,7 +2,7 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Place
-import Kernels.TmlFa4Fwd.Flow.Code.Part002
+import Kernels.TmlFa4Fwd.Proof.Common.SiteCode
 import Kernels.TmlFa4Fwd.Proof.Correction.Export.BarPc
 import Kernels.TmlFa4Fwd.Proof.Epilogue.Open
 import Kernels.TmlFa4Fwd.Proof.LdWarp.Open
@@ -107,7 +107,7 @@ theorem bar_not_exited : ¬ AlignedClass.bar.Exited L kernel X := by
   have hal : kernel.isAlignedCtaBar ⟨173, .bar 0 none .sync⟩ = true := by
     show kernel.alignedAt 173 = true
     unfold Kernel.alignedAt
-    rw [Flow.code_173]
+    rw [SiteCode.code_173]
     rfl
   have hone := Frame.countP_take_lt_countP (P := kernel.isAlignedCtaBar) (es := X.tr h) (i := b)
     hgb hal

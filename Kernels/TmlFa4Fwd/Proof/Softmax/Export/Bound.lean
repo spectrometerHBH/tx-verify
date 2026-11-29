@@ -8,7 +8,7 @@ public import Lemmas.Flow.Counter32
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' events are bounded (G1)
 
@@ -42,18 +42,18 @@ abbrev G : Nat := 2 ^ 41
 abbrev P : Nat := 2 ^ 41 + 64
 
 /-- The rank of a scan's first site. -/
-def sbase : Epilogue.Scan → Nat
+@[expose] def sbase : Epilogue.Scan → Nat
   | .first => 2 | .loop => 10 | .second => P | .loop2 => P + 8
 
 /-- The rank of a round's first site. -/
-def rbase (r : Rd) (v : V) : Nat :=
+@[expose] def rbase (r : Rd) (v : V) : Nat :=
   match r with
   | .first => 64
   | .bias => 128 + (r32 v.nb).toNat * 64
   | .plain => F + (r32 v.pl).toNat * 64
 
 /-- **The rank of a site**, with the state's values `v`. -/
-def pos (s : Site) (v : V) : Nat :=
+@[expose] def pos (s : Site) (v : V) : Nat :=
   match s with
   | .setmax => 0
   | .bar1 => 1
@@ -112,7 +112,7 @@ theorem pos_lt (s : Site) (v : V) : pos s v < P + 22 := by
     | omega
 
 /-- **The rank of a state**: its site's, then its sub-step. -/
-def rk (d : D) : Nat := 4 * pos d.site d.v + d.k.val
+@[expose] def rk (d : D) : Nat := 4 * pos d.site d.v + d.k.val
 
 theorem rk_lt (d : D) : rk d < 4 * (P + 22) := by
   have := pos_lt d.site d.v
@@ -328,7 +328,7 @@ theorem succ_rank {d d' : D} {e : Event} (h : succ p L g d e = some (some d'))
 abbrev W : Nat := 4 * (P + 22)
 
 /-- **The measure of a state** past `ns` shuffles. -/
-def measure (d : D) (ns : Nat) : Nat := ns * W + rk d
+@[expose] def measure (d : D) (ns : Nat) : Nat := ns * W + rk d
 
 /-- **The measure never decreases along a transition, and increases at every counted event**;
 `ns'` is the count of shuffles after the event (the thread machine's ledger, `Code.bump`). -/

@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Proof.Softmax.Machine
 public import Kernels.TmlFa4Fwd.Proof.Lib.Export
 import Kernels.TmlFa4Fwd.Proof.Common.Frame
 
-@[expose] public section
+public section
 
 /-! # The times of the softmax warps' states -/
 
@@ -20,10 +20,10 @@ noncomputable section
 namespace Sm
 
 /-- The stage of a softmax lane: warps 0 to 3 run stage 0, warps 4 to 7 stage 1. -/
-def stage (L : Launch) (g : Nat) : Nat := if Prologue.warpIndex L g < 4 then 0 else 1
+@[expose] def stage (L : Launch) (g : Nat) : Nat := if Prologue.warpIndex L g < 4 then 0 else 1
 
 /-- The scheduler's sites as the output warp's sites. -/
-def toE : Softmax.Site → Epilogue.Site
+@[expose] def toE : Softmax.Site → Epilogue.Site
   | .word k => .word k
   | .down k => .down k
   | .up k j => .up k j
@@ -34,13 +34,13 @@ def toE : Softmax.Site → Epilogue.Site
   | _ => .q0
 
 /-- The second pass's sites and the end after it. -/
-def late : Softmax.Site → Bool
+@[expose] def late : Softmax.Site → Bool
   | .word k | .down k | .up k _ | .total k => k.late
   | .vote l | .pre l | .tiles l | .wend l | .barEnd l | .exit l => l
   | _ => false
 
 /-- The request's reads and the first credit poll, in the prime region. -/
-def pre : Softmax.Site → Option Nat
+@[expose] def pre : Softmax.Site → Option Nat
   | .q0 => some 0
   | .q1 => some 1
   | .uk => some 2
@@ -53,7 +53,7 @@ loads, the Bias poll, loads, fence, barrier and arrival, the statistics store, t
 barrier's arrival; the P part: the stores, their waits, the P-full arrival, the warp barrier, the
 election, the second-P arrival, stage 0's closing credit poll and final stores. Stage 1's closing
 poll opens its next slot's score part, and its final stores follow it there. -/
-def place (st : Nat) : Softmax.Site → Option (Nat × Bool × Nat)
+@[expose] def place (st : Nat) : Softmax.Site → Option (Nat × Bool × Nat)
   | .ws _ => some (bandS st, false, 2)
   | .sld _ c => some (bandS st, true, 4 + 3 * c.val)
   | .sldw c => some (bandS st, true, 5 + 3 * c.val)
@@ -77,11 +77,11 @@ def place (st : Nat) : Softmax.Site → Option (Nat × Bool × Nat)
   | _ => none
 
 /-- The sub-step of a P store: the store after its delayed wait. -/
-def subOff (d : Softmax.D) : Nat :=
+@[expose] def subOff (d : Softmax.D) : Nat :=
   match d.site with | .pst .first 0 | .pst .bias 0 => min d.k.val 1 | _ => 0
 
 /-- The end: the poll for the last credit, barrier 2, the return. -/
-def endOff : Softmax.Site → Option (Bool × Nat)
+@[expose] def endOff : Softmax.Site → Option (Bool × Nat)
   | .wend l => some (l, 2)
   | .barEnd l => some (l, 4)
   | .exit l => some (l, 6)
@@ -91,7 +91,7 @@ def endOff : Softmax.Site → Option (Bool × Nat)
 the slot of its round (the S-full polls so far, `Softmax.Cnt.acquire 80`); the request's reads in
 the prime region; the entry, the first barrier; the scheduler's passes by the shuffles so far (and
 the pass's ballot), the end after them. -/
-def time (p : Params) (L : Launch) (g : Nat) (d : Softmax.D) (n : Cls → Nat) : Nat :=
+@[expose] def time (p : Params) (L : Launch) (g : Nat) (d : Softmax.D) (n : Cls → Nat) : Nat :=
   match place (stage L g) d.site with
   | some (b, past, o) =>
     clk p (slotOf p (n (.soft (.acquire 80)) - if past then 1 else 0)) (b + o + subOff d)

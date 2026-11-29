@@ -12,7 +12,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.P.Obj
 import Kernels.TmlFa4Fwd.Proof.Protocol.Q.Ring
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The full barriers of the loader's TMA copies
 
@@ -31,13 +31,13 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- Every tensor copy moves 16384 bytes (the descriptors of the kernel's fourteen copies). -/
-def TmaBytes (X : Execution) : Prop :=
+@[expose] def TmaBytes (X : Execution) : Prop :=
   ∀ i pc a s, X.get i = some ⟨pc, .tensorIssue a s⟩ → TensorTransfer.bytes s.descriptor = 16384
 
 open Classical in
 /-- The lane that won an election of warp 14 of lane `g`'s CTA (the warp's first lane when none
 did). -/
-def tmaLane (L : Launch) (X : Execution) (g : Nat) : Nat :=
+@[expose] def tmaLane (L : Launch) (X : Execution) (g : Nat) : Nat :=
   if h : ∃ y j pc inst, y / L.block = g / L.block ∧ Prologue.warpIndex L y = 14 ∧
       X.get (y, j) = some ⟨pc, .elect (2 ^ 32 - 1) inst (laneOf L y)⟩
   then Classical.choose h else g / L.block * L.block + 448

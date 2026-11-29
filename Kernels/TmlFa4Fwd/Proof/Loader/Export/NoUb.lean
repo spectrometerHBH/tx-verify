@@ -21,10 +21,8 @@ public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.Flow.Code
 public import Lemmas.Kernel.Frame
 public import Lemmas.Tcgen05.TcFence
-import Kernels.TmlFa4Fwd.Flow.Code.Part002
-import Kernels.TmlFa4Fwd.Flow.Code.Part003
-import Kernels.TmlFa4Fwd.Flow.Code.Part027
-import Kernels.TmlFa4Fwd.Flow.Code.Part028
+import Kernels.TmlFa4Fwd.Proof.Cert.Code0
+import Kernels.TmlFa4Fwd.Proof.Cert.Code3
 import Kernels.TmlFa4Fwd.Proof.Lib.InputRead
 import Kernels.TmlFa4Fwd.Proof.Common.NoUb
 import Kernels.TmlFa4Fwd.Proof.Common.Sound

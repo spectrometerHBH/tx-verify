@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.LaterSums
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Data.Masked
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Data
 noncomputable section
 
@@ -70,11 +70,12 @@ theorem fold_states {p L m} (hp : Pre p L m) (g n : Nat) (hn : 0 < n)
   · exact fun u _ => factor_le p (v u) (r u)
 
 /-- The initial round is masked. Each subsequent round chooses the bias or plain path. -/
-def roundAt (bias : Nat → Bool) : Nat → Rd
+@[expose] def roundAt (bias : Nat → Bool) : Nat → Rd
   | 0 => .first
   | u+1 => bif bias u then .bias else .plain
 
 /-- Start a round with its actual input registers, carrying the preceding machine's statistics. -/
+@[expose]
 def roundState (p : Params) (L : Launch) (g : Nat) (bias : Nat → Bool) (input : Nat → V) : Nat → V
   | 0 => input 0
   | u+1 =>

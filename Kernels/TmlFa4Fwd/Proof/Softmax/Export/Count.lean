@@ -15,7 +15,7 @@ import Kernels.TmlFa4Fwd.Proof.Startup.Export.MbarSite
 import Lemmas.Flow.NthEv
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The softmax warps' counts at their barrier events
 
@@ -38,14 +38,14 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {h k : Nat} {e : E
 abbrev sobj (L : Launch) (h a : Nat) : Loc := obj L h (8 * (Prologue.warpIndex L h / 4) + a)
 
 /-- The rounds' values of the tile the first pass picked. -/
-def softRef (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : Softmax.V :=
+@[expose] def softRef (p : Params) (L : Launch) (g R : Nat) (bal : BitVec 64) : Softmax.V :=
   let c := Epilogue.chosenD p (g / L.block) R bal
   { sc := { c with c0 := Epilogue.qv p (Epilogue.chosen c),
                    c1 := Epilogue.qv p (Epilogue.addi (Epilogue.chosen c) 1) },
     ukw := BitVec.ofNat 64 (p.kLength (Epilogue.r32 (Epilogue.chosen c)).toNat) }
 
 /-- **The softmax lane's tile has `T` rounds.** -/
-def SoftRounds (p : Params) (L : Launch) (g T : Nat) : Prop :=
+@[expose] def SoftRounds (p : Params) (L : Launch) (g T : Nat) : Prop :=
   ∃ R bal, Epilogue.Picked p L g R bal ∧
     1 + (Softmax.nB p L g (softRef p L g R bal)).toNat +
       (Softmax.nP p L g (softRef p L g R bal)).toNat = T

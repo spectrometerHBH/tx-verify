@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Protocol.Values.StatReadsAll
 import Lemmas.Kernel.FrameEnd
 import Lemmas.Kernel.UbLast
 
-@[expose] public section
+public section
 
 /-! # The links and the stored values of a complete execution, for the traced row data
 
@@ -31,7 +31,7 @@ noncomputable section
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- **The row maximum of a valid row is finite.** -/
-def RowFinite (p : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def RowFinite (p : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {h : Nat} {t : Tile}, h < L.threads → Prologue.warpIndex L h < 8 →
     tileOf p L (h / L.block) = some t → t.Valid p (Prologue.warpIndex L h / 4) (rowIx L h) →
     softMaxFinite p L X h = true

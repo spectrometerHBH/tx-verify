@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Mma.Export.Prev
 import Std.Tactic.BVDecide.Normalize.Prop
 set_option linter.unnecessarySeqFocus false
 
-@[expose] public section
+public section
 
 /-! # The site before a PV MMA and the first QK MMA of a block
 
@@ -25,14 +25,14 @@ set_option linter.unreachableTactic false
 variable {p : Params} {L : Launch} {g : Nat}
 
 /-- The sites this file gives the predecessors of. -/
-def pvSite : Mma.Site → Bool
+@[expose] def pvSite : Mma.Site → Bool
   | .pv _ _ => true
   | .mw _ l => l
   | .qk _ j => j == 0
   | _ => false
 
 /-- A predecessor of such a site. -/
-def PvPrevOf (d : Mma.D) (e : Event) (s : Mma.Site) : Prop :=
+@[expose] def PvPrevOf (d : Mma.D) (e : Event) (s : Mma.Site) : Prop :=
   match s with
   | .pv b j => (j = 0 ∧ d.site = .ep b ∧ ∃ mk inst ld, e.kind = .elect mk inst ld) ∨
       (j = 6 ∧ d.site = .mw b true ∧ ∃ l q ok acq sc, e.kind = .wait l q ok acq sc) ∨

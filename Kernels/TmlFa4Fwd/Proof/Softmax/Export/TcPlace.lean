@@ -14,7 +14,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.MbarSite
 import Kernels.TmlFa4Fwd.Proof.SmWarp.Open
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The order of the softmax warps' collective `tcgen05` events
 
@@ -46,13 +46,13 @@ inductive TcS where
   deriving DecidableEq
 
 /-- The sites. -/
-def TcS.all : List TcS :=
+@[expose] def TcS.all : List TcS :=
   List.flatten [allRd.flatMap fun r => (List.finRange 4).map (.ld r), (List.finRange 4).map .ldw,
     [.stw .first, .stw .bias], allRd.flatMap fun r => (List.finRange 4).map (.st r),
     allRd.flatMap fun r => (List.finRange 2).map (.wt r)]
 
 /-- The site of the code. -/
-def TcS.site : TcS → Site
+@[expose] def TcS.site : TcS → Site
   | .ld r c => .sld r c
   | .ldw c => .sldw c
   | .stw r => .pst r 0
@@ -60,17 +60,17 @@ def TcS.site : TcS → Site
   | .wt r k => .pwst r k
 
 /-- Whether the event is at sub-step 0 of its site. -/
-def TcS.z : TcS → Bool
+@[expose] def TcS.z : TcS → Bool
   | .ldw _ => false
   | .st r q => decide (r = .plain ∨ q ≠ 0)
   | _ => true
 
-def TcS.rd : TcS → Rd
+@[expose] def TcS.rd : TcS → Rd
   | .ldw _ => .plain
   | .ld r _ | .stw r | .st r _ | .wt r _ => r
 
 /-- The events of the round before the site's. -/
-def TcS.off : TcS → Nat
+@[expose] def TcS.off : TcS → Nat
   | .ld .plain c => 2 * c.val
   | .ld _ c => c.val
   | .ldw c => 2 * c.val + 1
@@ -79,21 +79,21 @@ def TcS.off : TcS → Nat
   | .wt r k => (if r = .plain then 11 else 8) + 2 * k.val
 
 /-- The ordinal of a site's event after `rb` biased and `rp` plain rounds. -/
-def softN (s : TcS) (rb rp : Nat) : Nat :=
+@[expose] def softN (s : TcS) (rb rp : Nat) : Nat :=
   match s.rd with
   | .first => s.off
   | .bias => 11 + 11 * rb + s.off
   | .plain => 11 + 11 * rb + 14 * rp + s.off
 
 /-- The event's kind without its values. -/
-def TcS.kind (L : Launch) (g : Nat) : TcS → TcKind
+@[expose] def TcS.kind (L : Launch) (g : Nat) : TcS → TcKind
   | .ld _ c => .ld (colAddr L g (32 * c.val)) [] .s32x32b
   | .ldw _ | .stw _ => .waitLd
   | .st _ q => .st (colAddr L g (64 + 16 * q.val)) [] .s32x32b
   | .wt _ _ => .waitSt
 
 /-- The classes' counts before a site. -/
-def tcBase (lz : Bool) (s : Site) : Int :=
+@[expose] def tcBase (lz : Bool) (s : Site) : Int :=
   (ptsOf lz .tcld).countP (before s) + (ptsOf lz .tcst).countP (before s) +
     6 * (ptsOf lz .nb).countP (before s) - 3 * (ptsOf lz .sb).countP (before s)
 

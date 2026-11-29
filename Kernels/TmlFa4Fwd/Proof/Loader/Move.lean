@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Loader.Ref
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The loader's step spec
 
@@ -39,7 +39,7 @@ inductive Fld where
   deriving DecidableEq
 
 /-- Field `f` is the same in `v` and `v'`. -/
-def Fld.same : Fld → V → V → Prop
+@[expose] def Fld.same : Fld → V → V → Prop
   | .sc, v, v' => v'.sc = v.sc
   | .ukw, v, v' => v'.ukw = v.ukw
   | .pw, v, v' => v'.pw = v.pw
@@ -61,7 +61,7 @@ def Fld.same : Fld → V → V → Prop
   | .su, v, v' => v'.su = v.su
 
 /-- The fields a step from a site may write (per site family). -/
-def wr : Site → Fld → Bool
+@[expose] def wr : Site → Fld → Bool
   | .setmax, f | .word _, f | .down _, f | .up _ _, f | .vote _, f | .pre _, f | .q0, f
   | .q1, f => f == .sc
   | .total _, f | .tiles _, f => [Fld.sc, .co, .slot, .par, .qp].contains f
@@ -80,23 +80,23 @@ def wr : Site → Fld → Bool
 /-! ### Edges -/
 
 /-- A scheduler pass's start. -/
-def passNexts (late : Bool) : List Site :=
+@[expose] def passNexts (late : Bool) : List Site :=
   if late then [.down .second, .word .second] else [.down .first, .word .first]
 
 /-- After the warm rounds (`afterTail`): the second pass or the steady loop. -/
-def tailNexts : List Site := passNexts true ++ [.pgSt .steady 0, .pgLd .steady 0]
+@[expose] def tailNexts : List Site := passNexts true ++ [.pgSt .steady 0, .pgLd .steady 0]
 
 /-- After the warm rounds on warp `w` (`afterWarm`): warp 14's last Bias group, or the tail. -/
-def warmNexts (n14 : Bool) : List Site := (if n14 then [] else [.tw 6]) ++ tailNexts
+@[expose] def warmNexts (n14 : Bool) : List Site := (if n14 then [] else [.tw 6]) ++ tailNexts
 
 /-- After TMA group `t` (`groupEnd`). -/
-def groupNexts (t : Fin 7) : List Site :=
+@[expose] def groupNexts (t : Fin 7) : List Site :=
   match t.val with
   | 0 => [.tw 1] | 1 => [.tw 2] | 2 => [.tw 3] | 3 => [.slot .prime true] | 4 => [.tw 5]
   | 5 => [.slot .warm true] | _ => tailNexts
 
 /-- **The successors of a site** other than the site itself (`n14`: the warp is not warp 14). -/
-def nexts (n14 : Bool) : Site → List Site
+@[expose] def nexts (n14 : Bool) : Site → List Site
   | .setmax => passNexts false
   | .word k => [.down k]
   | .down k => [.up k 0]
@@ -145,14 +145,14 @@ def nexts (n14 : Bool) : Site → List Site
   | .exit => []
 
 /-- The scans and the periods. -/
-def scans : List Scan := [.first, .loop, .second, .loop2]
-def pers : List Per := [.prime, .warm, .steady]
+@[expose] def scans : List Scan := [.first, .loop, .second, .loop2]
+@[expose] def pers : List Per := [.prime, .warm, .steady]
 
 theorem mem_scans (k : Scan) : k ∈ scans := by cases k <;> simp [scans]
 theorem mem_pers (per : Per) : per ∈ pers := by cases per <;> simp [pers]
 
 /-- `P` holds at every site, family by family (a decidable statement for a decidable `P`). -/
-def AllSites (P : Site → Prop) : Prop :=
+@[expose] def AllSites (P : Site → Prop) : Prop :=
   P .setmax ∧ P .q0 ∧ P .q1 ∧ P .uk ∧ P .dq ∧ P .de ∧ P .da ∧ P .exit ∧ (∀ j : Fin 3, P (.dw j)) ∧
   (∀ k ∈ scans, P (.word k) ∧ P (.down k) ∧ P (.total k) ∧ ∀ j : Fin 5, P (.up k j)) ∧
   (∀ l : Bool, P (.vote l) ∧ P (.pre l) ∧ P (.tiles l)) ∧
@@ -236,7 +236,7 @@ theorem AllSites.ok {P : Site → Prop} (h : AllSites P) (s : Site) : P s := by
     exact h3 c
 
 /-- A check of every edge, for both warps. -/
-def Edges (chk : Bool → Site → Site → Bool) : Prop :=
+@[expose] def Edges (chk : Bool → Site → Site → Bool) : Prop :=
   AllSites fun s => ∀ b : Bool, (nexts b s).all (chk b s) = true
 
 theorem Edges.ok {chk : Bool → Site → Site → Bool} (h : Edges chk) {b : Bool} {s s' : Site}
@@ -246,36 +246,16 @@ theorem Edges.ok {chk : Bool → Site → Site → Bool} (h : Edges chk) {b : Bo
 /-! ### Tags -/
 
 /-- The local array a pointer round stores to: the second one for a later block's K half. -/
-def ptOff (per : Per) (b : Bool) : Nat := if per ≠ .prime ∧ b = false then 32 else 0
+@[expose] def ptOff (per : Per) (b : Bool) : Nat := if per ≠ .prime ∧ b = false then 32 else 0
 
 /-- The barrier of a TMA group's wait. -/
-def twOff (t : Fin 7) : Nat := [16, 336, 24, 344, 336, 344, 336].getD t.val 0
+@[expose] def twOff (t : Fin 7) : Nat := [16, 336, 24, 344, 336, 344, 336].getD t.val 0
 
 /-- The barrier of a group's expect-tx arrival. -/
-def taOff (t : Fin 7) : Nat := [0, 320, 8, 328, 320, 328, 320].getD t.val 0
-
-/-- What an edge counts. -/
-inductive Tag where
-  | none
-  /-- A local store at an offset. -/
-  | lst (o : Nat)
-  /-- A successful poll of the empty barrier of the ring slot of the packet after `c + δ`
-  commits. -/
-  | acqRing (δ : Nat)
-  /-- A successful poll of the barrier at an offset. -/
-  | acq (o : Nat)
-  | copy
-  | commit
-  /-- The copy arrival on the full barrier of the last committed packet's slot. -/
-  | pub
-  /-- A won election at a program counter. -/
-  | won (pc : Nat)
-  /-- An expect-tx arrival on the barrier at an offset. -/
-  | arr (o : Nat)
-  deriving DecidableEq
+@[expose] def taOff (t : Fin 7) : Nat := [0, 320, 8, 328, 320, 328, 320].getD t.val 0
 
 /-- **The tag of an edge**: none for a self-loop. -/
-def tag (s s' : Site) : Tag :=
+@[expose] def tag (s s' : Site) : Tag :=
   if s' = s then .none else
   match s with
   | .pgSt _ it => .lst (96 + 4 * it.val)
@@ -295,7 +275,7 @@ def tag (s s' : Site) : Tag :=
   | _ => .none
 
 /-- The ledger class a tag counts, after `c` commits. -/
-def Tag.cnt (L : Launch) (g c : Nat) : Tag → Option Cnt
+@[expose] def Tag.cnt (L : Launch) (g c : Nat) : Tag → Option Cnt
   | .none => Option.none
   | .lst o => some (.lst o)
   | .acqRing δ => some (.acquire (bl L g (56 + 8 * ((c + δ) % 3))))
@@ -309,7 +289,7 @@ def Tag.cnt (L : Launch) (g c : Nat) : Tag → Option Cnt
 /-! ### Ring counts -/
 
 /-- The occurrences of ring slot `s` among the first `n` packets. -/
-def ringCnt (n s : Nat) : Nat := ((List.range n).filter (· % 3 = s)).length
+@[expose] def ringCnt (n s : Nat) : Nat := ((List.range n).filter (· % 3 = s)).length
 
 theorem ringCnt_succ (n s : Nat) :
     ringCnt (n + 1) s = ringCnt n s + if n % 3 = s then 1 else 0 := by

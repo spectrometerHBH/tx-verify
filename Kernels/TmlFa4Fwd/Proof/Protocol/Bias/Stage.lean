@@ -11,7 +11,7 @@ import Lemmas.Protocol.NamedBarArrive
 import Lemmas.Protocol.NamedBarMember
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The stage barriers and every softmax lane's bias polls
 
@@ -32,7 +32,7 @@ set_option maxRecDepth 20000
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
 
 /-- The stage's softmax warps. -/
-def stageWarps (st : Nat) : Finset Nat := {4 * st, 4 * st + 1, 4 * st + 2, 4 * st + 3}
+@[expose] def stageWarps (st : Nat) : Finset Nat := {4 * st, 4 * st + 1, 4 * st + 2, 4 * st + 3}
 
 theorem mem_stageWarps {st w : Nat} : w ∈ stageWarps st ↔ w / 4 = st := by
   simp only [stageWarps, Finset.mem_insert, Finset.mem_singleton]

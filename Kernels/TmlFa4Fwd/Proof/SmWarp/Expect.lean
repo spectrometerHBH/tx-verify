@@ -8,7 +8,7 @@ import Kernels.TmlFa4Fwd.Proof.Softmax.Fragment
 import Std.Tactic.BVDecide.Normalize.Prop
 import Kernels.TmlFa4Fwd.Proof.Softmax.RefNext
 
-@[expose] public section
+public section
 
 /-! # The fragment's expected values at the scheduler's events
 
@@ -34,7 +34,7 @@ variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat} {w : Nat
 
 /-- What the fragment expects of an event at the sites whose values come from other roles'
 writes: the bias loads and the score loads. -/
-def ExpectRest (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
+@[expose] def ExpectRest (p : Params) (L : Launch) (g : Nat) (d : D) (e : Event) : Prop :=
   match d.site with
   | .bld _ _ | .sld _ _ => ExpectD p L g d e
   | _ => True

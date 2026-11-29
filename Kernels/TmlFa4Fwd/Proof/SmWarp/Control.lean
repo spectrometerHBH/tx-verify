@@ -3,12 +3,12 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Softmax.Control.Machine
 
-@[expose] public section
+public section
 namespace PTX.Kernels.TmlFa4Fwd.Proof.SmWarp
 open PTX.Flow Softmax.Control
 
 /-- The control fragment carries the warp bound established at dispatch. -/
-@[reducible] noncomputable def control (p : Params) (L : Launch) (g : Nat) :
+@[expose, reducible] noncomputable def control (p : Params) (L : Launch) (g : Nat) :
     Code kernel Assumptions.all L g :=
   { Softmax.Control.code p L g with inv := fun d => Inv d ∧ g % L.block / 32 < 8 }
 

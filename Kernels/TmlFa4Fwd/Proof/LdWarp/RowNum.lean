@@ -11,7 +11,7 @@ import Lemmas.Flow.WordBound
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 
-@[expose] public section
+public section
 
 /-! # The rows of a loader lane in numbers
 
@@ -30,9 +30,9 @@ set_option maxRecDepth 100000
 variable {p : Params} {L : Launch} {m : Mem0} {g : Nat}
 
 /-- The row group of a lane. -/
-def grpOf (L : Launch) (g : Nat) : Nat := g % L.block / 8 % 8
+@[expose] def grpOf (L : Launch) (g : Nat) : Nat := g % L.block / 8 % 8
 /-- The row of a lane in a block, in page round 0. -/
-def rowIn (L : Launch) (g : Nat) : Nat := grpOf L g + 8 * (g % L.block % 8)
+@[expose] def rowIn (L : Launch) (g : Nat) : Nat := grpOf L g + 8 * (g % L.block % 8)
 
 private theorem lane_words : ∀ t < 512,
     add32 (andi (shru (BitVec.ofNat 64 t) 3) 7) (andi (shl (BitVec.ofNat 64 t) 3) 56) =
@@ -59,7 +59,7 @@ theorem or32_low {x y : Nat} (hx : x < 128) (hy : y % 128 = 0) (hlt : y < 2 ^ 32
   rw [h, r32_W (by omega), r32_W hlt, toNat_W (by omega), toNat_W (by omega), toNat_W (by omega)]
 
 /-- The block of a period. -/
-def blkOfPer : Per → Blk
+@[expose] def blkOfPer : Per → Blk
   | .prime => .prime
   | .warm => .warm
   | .steady => .steady
@@ -257,10 +257,11 @@ theorem len_num (hp : Pre p L m) {d : D} {ns nv nc b : Nat} {per : Per} (hb : d.
     exact hsub _ (by omega)
 
 /-- The key of a lane's row of page round `it` in a block with `nc` commits. -/
-def keyAt (p : Params) (L : Launch) (b g nc : Nat) (it : Fin 2) : Nat :=
+@[expose] def keyAt (p : Params) (L : Launch) (b g nc : Nat) (it : Fin 2) : Nat :=
   128 * (nBlk p L g b - 1 - nc / 2) + rowIn L g + 64 * it.val
 
 /-- The page of a key: the first one past the used length. -/
+@[expose]
 def pageAt (p : Params) (b key : Nat) : Nat := if key < p.kLength b then p.page b (key / 16) else 0
 
 /-- **The address of a lane's row.** -/

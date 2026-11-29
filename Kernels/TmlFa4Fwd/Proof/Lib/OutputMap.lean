@@ -6,7 +6,7 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-! # The O map's addresses
 
@@ -19,7 +19,7 @@ open TensorDescriptor
 noncomputable section
 
 /-- Coordinates used by the rank-four output map after selecting one query sequence. -/
-def oCoordinate (p : Params) (batch head row d : Nat) : Fin 4 → Int :=
+@[expose] def oCoordinate (p : Params) (batch head row d : Nat) : Fin 4 → Int :=
   ![(d : Int), (((2 ^ 30 - p.qLength batch : Nat) + row : Nat) : Int),
     (head : Int), (p.qOffset (batch + 1) : Int)]
 
