@@ -1,14 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
-public import Kernels.Fp16Gemm8192.Proof.Thread.ClcSites
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutDefs
-public import Kernels.Fp16Gemm8192.Proof.Thread.RankDefs
-public import Kernels.Fp16Gemm8192.Proof.Thread.TmemDefs
-import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 
-@[expose] public section
+public section
 
 /-! # The times of a consumer's data events in the rank table
 
@@ -26,7 +21,7 @@ noncomputable section
 
 /-- The data events of a block's tile that have been made by an offset in the block: none before the
 loads (at 4202), one per two, all thirty-two after the last wait. -/
-def tcPhase (o : Nat) : Nat := min 32 ((o - 4202) / 2)
+@[expose] def tcPhase (o : Nat) : Nat := min 32 ((o - 4202) / 2)
 
 theorem tcPhase_le (o : Nat) : tcPhase o ≤ 32 := by
   unfold tcPhase

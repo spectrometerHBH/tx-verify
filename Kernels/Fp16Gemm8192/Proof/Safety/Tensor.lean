@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Safety.SyncCluster
 
 public section
@@ -19,6 +19,9 @@ out-of-bounds elements with zero of a half-precision format, so the fill's byte 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
 open PTX AsyncCopy
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 

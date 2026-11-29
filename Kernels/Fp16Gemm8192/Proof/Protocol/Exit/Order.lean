@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
 public import Lemmas.Protocol.ClusterTrace
 public import Lemmas.Kernel.ExitChain
@@ -20,6 +20,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow PTX.ClusterPhase PTX.ClusterTrace
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 

@@ -7,8 +7,9 @@ import Kernels.Fp16Gemm8192.Proof.Progress.Async
 import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Sources
 import Kernels.Fp16Gemm8192.Proof.Region.Accessors
 import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Loads
-import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.Ref.Facts
 import Kernels.Fp16Gemm8192.Proof.GuardFacts
+public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
 

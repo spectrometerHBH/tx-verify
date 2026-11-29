@@ -10,10 +10,11 @@ import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Ordered
 import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Safe
 import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.Order
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.PartitionTiles
-import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.Ref.Facts
 public import Lemmas.Protocol.RegionOrder
 import Kernels.Fp16Gemm8192.Proof.Region.Accessors
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
+public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
 

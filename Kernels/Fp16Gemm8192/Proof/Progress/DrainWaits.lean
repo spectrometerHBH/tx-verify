@@ -1,12 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
 import Kernels.Fp16Gemm8192.Proof.Progress.LoaderEmpty
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 
-@[expose] public section
+public section
 
 /-! # Progress at a loader's tail drain
 
@@ -33,6 +33,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 open PTX PTX.Flow MBarrier AsyncCopy Classical
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 /-- The protocol exports the loader's tail drain step uses, for every consistent execution. -/
 structure DrainWaitFacts (L : Launch) (mem0 : Mem0) : Prop where

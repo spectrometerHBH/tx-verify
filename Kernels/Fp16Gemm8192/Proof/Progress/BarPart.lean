@@ -6,7 +6,7 @@ public import Lemmas.Step.CtaBarNamed
 public import Lemmas.Step.ExitLast
 public import Kernels.Fp16Gemm8192.Proof.NoBarArrive
 
-@[expose] public section
+public section
 
 /-! # The participants of a group's named barrier
 
@@ -22,10 +22,13 @@ open PTX PTX.Flow
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The warps of consumer warp group `q`. -/
-def group (q : Nat) : Finset Nat := {4 * q, 4 * q + 1, 4 * q + 2, 4 * q + 3}
+@[expose] def group (q : Nat) : Finset Nat := {4 * q, 4 * q + 1, 4 * q + 2, 4 * q + 3}
 
 theorem group_card (q : Nat) : (group q).card = 4 := by
   simp only [group]

@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
 import Kernels.Fp16Gemm8192.Proof.Progress.Async
 
-@[expose] public section
+public section
 
 /-! # An issued tensor store completes
 
@@ -21,6 +21,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 open PTX PTX.Flow
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 /-- The facts the open store obligation's step uses, for every consistent execution. -/
 structure StoreFacts (L : Launch) (mem0 : Mem0) : Prop where

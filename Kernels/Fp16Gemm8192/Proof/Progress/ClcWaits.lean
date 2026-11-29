@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
 
-@[expose] public section
+public section
 
 /-! # Progress at the CLC waits
 
@@ -27,6 +27,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 open PTX PTX.Flow MBarrier AsyncCopy Classical
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 /-- The protocol exports and the thread facts the CLC waits use, for every consistent execution. -/
 structure ClcWaitFacts (L : Launch) (mem0 : Mem0) : Prop where

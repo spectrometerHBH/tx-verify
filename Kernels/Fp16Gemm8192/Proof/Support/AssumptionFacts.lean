@@ -5,7 +5,7 @@ public import Kernels.Fp16Gemm8192.Assumptions
 public import Lemmas.Assumption.Facts
 public import Lemmas.Flow.RoundTrip
 
-@[expose] public section
+public section
 
 /-! # What the kernel's assumptions decide
 
@@ -22,7 +22,7 @@ this one and works in the `Proof` namespace. -/
 scoped notation "Prod" => [Assumptions.idealArith, Assumptions.clusterMbar, Assumptions.pollAgree]
 
 /-- An mbarrier wait or arrival, the operations whose sites `clusterMbar` names. -/
-def mbarSync : Op → Bool
+@[expose] def mbarSync : Op → Bool
   | .mbarWait .. | .mbarArrive .. => true
   | _ => false
 

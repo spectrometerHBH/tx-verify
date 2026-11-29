@@ -1,20 +1,21 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.MmaCounts
-public import Kernels.Fp16Gemm8192.Proof.Interface
-import Kernels.Fp16Gemm8192.Proof.Thread.MmaLeader
-import Kernels.Fp16Gemm8192.Proof.Thread.MmaAcc
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerAcc
-public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerSites
-import Kernels.Fp16Gemm8192.Proof.Thread.LoaderEvents
-import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
-import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerClc
+public import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
+public import Kernels.Fp16Gemm8192.Proof.Contracts
+import Kernels.Fp16Gemm8192.Proof.Ref.MmaLeader
+import Kernels.Fp16Gemm8192.Proof.Ref.MmaAcc
+public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerAcc
+public import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerSites
+import Kernels.Fp16Gemm8192.Proof.Ref.LoaderEvents
+import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerClc
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Observes
 public import Lemmas.Flow.PollFacts
 public import Kernels.Fp16Gemm8192.Proof.NoBarArrive
+public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
-@[expose] public section
+public section
 
 /-! # The kernel's polls: one object per position, and selected where two lanes poll
 
@@ -58,6 +59,7 @@ abbrev clcLoc (L : Launch) (x : Nat) : Loc := ⟨.shared, x / L.block, L.sharedB
 
 /-- Where a thread of role `r` polls, by position: the object depends on the thread only through
 its CTA and warp. -/
+@[expose]
 def PollAt (L : Launch) (x pc : Nat) (m : Loc) : Prologue.Role → Prop
   | .loader _ =>
     (∃ b : Fin 8, pc = (Loader.Site.wait b).pc ∧
@@ -112,11 +114,13 @@ theorem poll_at {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     | true =>
       cases site with
       | wait b =>
-        obtain ⟨ok', acq', sc', he'⟩ := Loader.wait_event hpre b rfl hat hc hfire
+        obtain ⟨ok', acq', sc', he'⟩ := Loader.wait_event hpre b rfl
+          ⟨hat.1, hat.2.1, hat.2.2.1, hat.2.2.2.1, hat.2.2.2.2⟩ hc hfire
         simp only [Event.mk.injEq, Kind.wait.injEq] at he'
         exact .inl ⟨b, hpc, he'.2.1⟩
       | drain i =>
-        obtain ⟨ok', acq', sc', he'⟩ := Loader.drain_event hpre i rfl hat hc hfire
+        obtain ⟨ok', acq', sc', he'⟩ := Loader.drain_event hpre i rfl
+          ⟨hat.1, hat.2.1, hat.2.2.1, hat.2.2.2.1, hat.2.2.2.2⟩ hc hfire
         simp only [Event.mk.injEq, Kind.wait.injEq] at he'
         exact .inr (.inl ⟨i, hpc, he'.2.1⟩)
       | clcWait =>
@@ -127,26 +131,26 @@ theorem poll_at {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
       | _ => simp [Loader.Site.polls] at hp
   · -- an MMA thread
     refine ⟨?_, fun c h => by cases h⟩
-    simp only [code] at hpc hat hc hfire hinv
+    simp only [code, SitePcs.threadPc] at hpc hat hc hfire hinv
     rcases Mma.wait_site hpre hinv.1 hat hc hfire rfl with ⟨s, hs, hm, -⟩ | ⟨hs, hm, -⟩ |
         ⟨hs, ha⟩
-    · exact .inl ⟨s, by rw [hpc, hs], hm⟩
-    · exact .inr (.inl ⟨by rw [hpc, hs], hm⟩)
-    · exact .inr (.inr ⟨by rw [hpc, hs], clc_loc_of ha hloc⟩)
+    · exact .inl ⟨s, by rw [hpc, hs]; rfl, hm⟩
+    · exact .inr (.inl ⟨by rw [hpc, hs]; rfl, hm⟩)
+    · exact .inr (.inr ⟨by rw [hpc, hs]; rfl, clc_loc_of ha hloc⟩)
   · -- the scheduler
     refine ⟨?_, fun c h => by cases h⟩
-    simp only [code] at hpc hat hc hfire hinv
+    simp only [code, SitePcs.threadPc] at hpc hat hc hfire hinv
     rcases Scheduler.wait_site hpre hinv.1 hat hc hfire rfl with ⟨hs, hm, -⟩ | ⟨hs, hm, -⟩
-    · exact .inl ⟨by rw [hpc, hs], hm⟩
-    · exact .inr ⟨by rw [hpc, hs], hm⟩
+    · exact .inl ⟨by rw [hpc, hs]; rfl, hm⟩
+    · exact .inr ⟨by rw [hpc, hs]; rfl, hm⟩
   · -- a consumer thread
-    simp only [code] at hpc hat hc hfire hinv
+    simp only [code, SitePcs.threadPc] at hpc hat hc hfire hinv
     rcases Consumer.wait_site hpre hinv.1 hat.2.2.2.2 hc hfire rfl with ⟨hs, hm, -⟩ |
         ⟨hs, ha, -⟩
-    · exact ⟨.inl ⟨by rw [hpc, hs], hm⟩, fun c' h => by
-      cases h; exact .inl ⟨hs, by rw [hpc, hs], hm⟩⟩
-    · exact ⟨.inr ⟨by rw [hpc, hs], clc_loc_of ha hloc⟩,
-        fun c' h => by cases h; exact .inr ⟨hs, by rw [hpc, hs], clc_loc_of ha hloc⟩⟩
+    · exact ⟨.inl ⟨by rw [hpc, hs]; rfl, hm⟩, fun c' h => by
+      cases h; exact .inl ⟨hs, by rw [hpc, hs]; rfl, hm⟩⟩
+    · exact ⟨.inr ⟨by rw [hpc, hs]; rfl, clc_loc_of ha hloc⟩,
+        fun c' h => by cases h; exact .inr ⟨hs, by rw [hpc, hs]; rfl, clc_loc_of ha hloc⟩⟩
 
 /-! The poll positions of each role are distinct. -/
 

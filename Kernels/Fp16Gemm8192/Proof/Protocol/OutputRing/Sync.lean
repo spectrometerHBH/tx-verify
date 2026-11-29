@@ -18,7 +18,11 @@ open PTX PTX.Proof PTX.Flow CtaBarrier
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 namespace OutputRing
+
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 

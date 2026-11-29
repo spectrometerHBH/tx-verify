@@ -1,14 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Select
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Values
 public import Lemmas.Order.OrderBaseCausality
 public import Lemmas.Kernel.SharedLifetime
 public import Lemmas.Kernel.ExitChain
 
-@[expose] public section
+public section
 
 /-! # The exit protocol
 
@@ -26,12 +26,15 @@ open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 namespace ClcRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The selector of a CTA's first consumer thread. -/
-def firstSel (c : Nat) : Fin 10 := if c % 2 = 0 then 6 else 8
+@[expose] def firstSel (c : Nat) : Fin 10 := if c % 2 = 0 then 6 else 8
 
 /-- The response a read decodes to is the one `ReaderValues` gives for it. -/
 theorem read_response {r rr : ClcResponse} {bs : List (Option Byte)}

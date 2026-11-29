@@ -9,7 +9,7 @@ public import Lemmas.Protocol.MbarRingItems
 public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Slot
 public import Lemmas.Protocol.Poller
 
-@[expose] public section
+public section
 
 /-! # The records of the accumulator ring
 
@@ -29,15 +29,19 @@ open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 namespace TmemRing
+
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- An arrival without bytes. -/
-def isArrival (q : Record Ref) : Bool := decide (q.action = .arrive 1 0 ∧ q.fault = none)
+@[expose] def isArrival (q : Record Ref) : Bool := decide (q.action = .arrive 1 0 ∧ q.fault = none)
 
 /-- A commit notification, faulting or not. -/
-def isNotify (q : Record Ref) : Bool := decide (q.action = .arrive 1 0)
+@[expose] def isNotify (q : Record Ref) : Bool := decide (q.action = .arrive 1 0)
 
 theorem isArrival_iff (q : Record Ref) :
     isArrival q = true ↔ q.action = .arrive 1 0 ∧ q.fault = none := by
@@ -45,7 +49,7 @@ theorem isArrival_iff (q : Record Ref) :
 
 /-- The producer of buffer `j`: the thread of MMA warp `8 + j` of the leader CTA that polls the
 empty barrier successfully. -/
-def producer (L : Launch) (X : Execution) (c : Nat) (j : Fin 2) : Nat :=
+@[expose] def producer (L : Launch) (X : Execution) (c : Nat) (j : Fin 2) : Nat :=
   pollerOf X (producerThread L c j) ((slot L c j).empty 0) (2 * c * L.block + 32 * (8 + j.val))
 
 theorem producer_thread (hpre : Pre P L mem0) (c : Nat) (j : Fin 2) :

@@ -3,11 +3,12 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
 import Kernels.Fp16Gemm8192.Proof.Safety.Tma
-import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.Ref.Facts
 import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Faults
 import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Joint
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Joint
 public import Lemmas.Order.GuardOrder
+public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
 

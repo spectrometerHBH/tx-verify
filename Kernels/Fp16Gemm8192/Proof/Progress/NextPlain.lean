@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
 import Kernels.Fp16Gemm8192.Proof.Progress.NextFire
 import Kernels.Fp16Gemm8192.Proof.Progress.TmemLanes
@@ -28,6 +28,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 open PTX
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
@@ -154,21 +157,7 @@ theorem plain_next_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
         some ⟨pc, .tc (.resource grp dst (.alloc n))⟩ → False := by
       intro pc grp dst n hget
       obtain ⟨p, rfl, hs⟩ := hprev pc grp dst n hget
-      have hpc : t1.pc = Flow.tmemAlloc_0 := by
-        have := hat.1
-        dsimp only at this
-        rw [this, hs]
-        rfl
-      have hsub : t1.sub ≠ 0 := by
-        have := hat.2.1
-        dsimp only at this
-        simp [this, Prologue.sub, hs]
-      rw [PTX.Proof.out_event hat.2.2.2.1
-        (by rw [hpc]; exact Flow.code_tmemAlloc_0) rfl rfl] at hout
-      rcases Flow.eventTmpl_alloc_store (A := Prod) (L := L) (g := g)
-          (group := .two) (base := 90) (off := 0) (nc := .reg 91) hsub with ⟨f, hf⟩ |
-            ⟨dst', u', hf⟩ <;>
-        rw [hf] at hout <;> cases hout
+      exact CodeParams.allocWrite_no_wr hs hat hout
     have hres : Tmem.Pair.ResultOk L (X.snoc g ⟨t1.pc, .wr a bs⟩ (fun _ => none)) :=
       hX.tmemPairResult.snoc_last fun pc grp dst n hget => (hnot pc grp dst n hget).elim
     exact .inl (Step.plain_counted_extension hX hg (.inl hne) hrel hrun hl (o := some u)

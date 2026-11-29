@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Ring
 public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Barrier
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Values
@@ -11,10 +11,10 @@ public import Lemmas.Clc.ClcReadSources
 public import Lemmas.Kernel.ExitChain
 public import Lemmas.Order.DependencyWitness
 public import Kernels.Fp16Gemm8192.Proof.NoBarArrive
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Joint
 
-@[expose] public section
+public section
 
 /-! # The CLC responses observed by the selected readers and by the consumers
 
@@ -32,6 +32,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 namespace ClcRing
 
@@ -58,7 +61,7 @@ theorem agreeBelow_mono {m n : Nat} (hmn : m ≤ n) (hag : OutputRing.ResponsesA
     hw2 heq (by omega)
 
 /-- The selected consumer of CTA parity `k` and warp group `q`: lane 0 of warp `4q`. -/
-def firstB (k q : Fin 2) : Fin 10 :=
+@[expose] def firstB (k q : Fin 2) : Fin 10 :=
     ⟨6 + 2 * k.val + q.val, by have := k.isLt; have := q.isLt; omega⟩
 
 theorem firstB_facts (k q : Fin 2) :

@@ -9,7 +9,7 @@ public import Kernels.Fp16Gemm8192.Proof.Support.TmaMma
 public import Lemmas.TensorStore.TensorStoreSize
 public import Lemmas.Tensor.TensorAddress
 
-@[expose] public section
+public section
 
 /-! Global byte addresses selected by the unchanged production tensor maps.
 
@@ -21,7 +21,7 @@ open PTX TensorDescriptor
 noncomputable section
 
 /-- The instruction operand order is inner coordinate, then outer coordinate. -/
-def tensorOrigin (inner outer : Nat) : Fin 2 → Int :=
+@[expose] def tensorOrigin (inner outer : Nat) : Fin 2 → Int :=
   fun axis => if axis.val = 0 then (inner : Int) else (outer : Int)
 
 private theorem tensor_coord {boxInner boxOuter ox oy x y : Nat}
@@ -97,7 +97,7 @@ private theorem store_writeLoc_element {d : Descriptor 1} {origin : Fin 2 → In
     exact tensor_lookup_element hr hc hb
 
 /-- One of eight 32-column output slices. -/
-def outputOrigin (task rank consumer slice : Nat) : Fin 2 → Int :=
+@[expose] def outputOrigin (task rank consumer slice : Nat) : Fin 2 → Int :=
   tensorOrigin (outputCol (tileN task) slice 0) (outputRow (tileM task) rank consumer 0)
 
 /-- Every selected output byte has the intended in-bounds D matrix destination. -/

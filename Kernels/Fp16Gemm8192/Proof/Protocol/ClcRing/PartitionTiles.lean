@@ -1,14 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Select
 public import Lemmas.Protocol.ClcOwner
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Values
 import Kernels.Fp16Gemm8192.Proof.Support.Addresses
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 
-@[expose] public section
+public section
 
 /-! # Distinct tensor stores write distinct output bytes
 
@@ -28,12 +28,15 @@ open PTX PTX.Proof PTX.Flow AsyncCopy TensorDescriptor
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 namespace ClcRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The tile of cluster task `t`, as the consumers compute it from the task's first CTA. -/
-def tileOf (t : Nat) : Nat × Nat := (t / 256 % 2 * 8 + t % 8, t / 8 % 32)
+@[expose] def tileOf (t : Nat) : Nat × Nat := (t / 256 % 2 * 8 + t % 8, t / 8 % 32)
 
 theorem tileOf_inj {t t' : Nat} (ht : t < 512) (ht' : t' < 512) (h : tileOf t = tileOf t') :
     t = t' := by

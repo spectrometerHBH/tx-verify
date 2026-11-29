@@ -1,13 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Records
 import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Joint
 public import Lemmas.Protocol.PairTmaRing.Items
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 
-@[expose] public section
+public section
 
 /-! # The items of an input ring slot
 
@@ -27,10 +27,13 @@ open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 namespace InputRing
 
 /-- Slot `s` of cluster `c` as a pair TMA ring slot. -/
-def pslot (L : Launch) (X : Execution) (c : Nat) (s : Fin 4) : PairTmaRing.Slot 2 where
+@[expose] def pslot (L : Launch) (X : Execution) (c : Nat) (s : Fin 4) : PairTmaRing.Slot 2 where
   full := (slot L c s).full 0
   empty := (slot L c s).empty
   prod := producerOf L X c s

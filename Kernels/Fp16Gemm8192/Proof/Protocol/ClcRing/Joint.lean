@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Ring
 
-@[expose] public section
+public section
 
 /-! # The CLC response ring's phases and fault freedom
 
@@ -28,7 +28,11 @@ open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 namespace ClcRing
+
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
@@ -42,7 +46,7 @@ theorem isDone_iff {r : Record Ref} : isDone r = true ↔ r.fault = none ∧ ∃
   cases ha : r.action <;> cases hf : r.fault <;> simp
 
 /-- The loader of CTA `f`, a consumer of response barrier `f`. -/
-def ownerB (f : Fin 2) : Fin 10 := ⟨f.val, by have := f.isLt; omega⟩
+@[expose] def ownerB (f : Fin 2) : Fin 10 := ⟨f.val, by have := f.isLt; omega⟩
 
 theorem owner_ownerB (L : Launch) (c : Nat) (f : Fin 2) : (slot L c).owner (ownerB f) = f := by
   fin_cases f <;> rfl

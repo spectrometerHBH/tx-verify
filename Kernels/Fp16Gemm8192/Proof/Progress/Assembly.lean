@@ -27,7 +27,7 @@ import Kernels.Fp16Gemm8192.Proof.Progress.BarWaits
 import Kernels.Fp16Gemm8192.Proof.Progress.ClusterWaits
 import Kernels.Fp16Gemm8192.Proof.Progress.NextPlain
 
-@[expose] public section
+public section
 
 /-! # The progress assembly: every open obligation steps
 
@@ -68,6 +68,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 open PTX PTX.Flow MBarrier Classical
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 /-- The per-execution facts and blocker exports the proved classes use. -/
 structure ClassFacts (L : Launch) (mem0 : Mem0) : Prop where
@@ -235,7 +238,7 @@ theorem ack_class_steps (hC : ClassFacts L mem0) (hpre : Pre P L mem0)
   have hne := trace_ne_nil_of_role hσ
   obtain ⟨t, hrun⟩ := Frame.run_some hX hub hp
   obtain ⟨-, -, -, -, hinv, -⟩ := Frame.end_at ht.sound hg hrun hσ
-  have hlead : Loader.leader L g = true := hinv.2 (.inl hs)
+  have hlead : Loader.leader L g = true := CodeParams.inv_sched_lead hinv (.inl hs)
   have hw : g % L.block / 32 = 10 := by
     have := ht.role_warp hg (le_refl _) hσ
     simpa [roleWarp] using this

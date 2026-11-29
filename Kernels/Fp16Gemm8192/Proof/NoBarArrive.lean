@@ -4,7 +4,7 @@ module
 public import Kernels.Fp16Gemm8192.Spec
 public import Lemmas.Execution.NoBarArrive
 
-@[expose] public section
+public section
 
 namespace PTX.Kernels.Fp16Gemm8192
 

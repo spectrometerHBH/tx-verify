@@ -1,8 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
-public import Kernels.Fp16Gemm8192.Proof.Thread.SchedulerCount
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Progress.WarpWaitsLane
 import Kernels.Fp16Gemm8192.Proof.Progress.AllocPublish
 import Kernels.Fp16Gemm8192.Proof.Support.Scheduling
@@ -32,6 +31,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 open PTX PTX.Flow Classical
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 

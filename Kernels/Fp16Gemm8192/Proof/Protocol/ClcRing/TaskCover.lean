@@ -1,13 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Select
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.PartitionTiles
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 import Kernels.Fp16Gemm8192.Proof.Support.Addresses
 
-@[expose] public section
+public section
 
 /-! # Every cluster task's tile is stored
 
@@ -25,6 +25,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow AsyncCopy TensorDescriptor
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 namespace ClcRing
 

@@ -1,12 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
 public import Lemmas.Order.OrderBaseCausality
 public import Lemmas.Cluster.ClusterBarrierExecution
 public import Lemmas.Kernel.SharedLifetime
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 
 public section
 
@@ -26,6 +26,9 @@ pair's mask, so they resolve as issued and target that barrier in both CTAs of t
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
 open PTX TcCommit
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 

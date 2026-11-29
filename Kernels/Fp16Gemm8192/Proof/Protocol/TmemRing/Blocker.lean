@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Bounds
 public import Lemmas.Protocol.MbarRingBlocker
 import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Joint
@@ -24,6 +24,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow MBarrier AsyncCopy
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 namespace TmemRing
 

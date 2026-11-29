@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Safe
 import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Cover
 public import Lemmas.Step.StoreDone
@@ -12,7 +12,7 @@ import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Layout
 import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Barrier
 import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Order
 
-@[expose] public section
+public section
 
 /-! # The sources of an output tensor store
 
@@ -30,6 +30,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 namespace OutputRing
 
@@ -73,7 +76,7 @@ theorem take_two {es : List Event} {n : Nat} {e1 e2 : Event} (h1 : es[n]? = some
   simp
 
 /-- The specification of a slice's TMA store: the output map's tile from a shared base. -/
-def outSpec (b0 : Nat) (cls : TensorDescriptor.AllocationClass) (origin : Fin 2 → Int)
+@[expose] def outSpec (b0 : Nat) (cls : TensorDescriptor.AllocationClass) (origin : Fin 2 → Int)
     (cta base : Nat) : TensorStore.Spec :=
   ⟨⟨1, Fp16Gemm8192.mapD b0 cls, origin, ⟨.shared, cta, base⟩, none⟩, none⟩
 

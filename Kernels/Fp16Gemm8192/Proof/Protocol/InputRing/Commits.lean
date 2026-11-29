@@ -2,7 +2,7 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Slot
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Lemmas.Protocol.RecordCount
 
 public section
@@ -19,6 +19,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Flow MBarrier AsyncCopy
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 namespace InputRing
 

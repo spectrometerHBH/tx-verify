@@ -1,12 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
 import Kernels.Fp16Gemm8192.Proof.Progress.MmaFull
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 
-@[expose] public section
+public section
 
 /-! # Progress at the accumulator waits
 
@@ -30,6 +30,9 @@ open PTX PTX.Flow MBarrier AsyncCopy
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 /-- The accumulator-empty barrier of buffer `w % 2` in the leader CTA's warps: the one an MMA
 thread of warp `w` polls, in thread `g`'s CTA. -/
 abbrev mmaAccLoc (L : Launch) (g w : Nat) : Loc :=
@@ -43,7 +46,7 @@ abbrev consAccLoc (L : Launch) (g : Nat) : Loc :=
 maximal execution where a consumer thread `g` stopped at a failed poll of its accumulator's full
 barrier, whose phase has the poll's parity, some open obligation ranks below the thread's time,
 `blockAt T + 4200` with `T` its successful accumulator polls. -/
-def ConsAccBlocked (L : Launch) (mem0 : Mem0) : Prop :=
+@[expose] def ConsAccBlocked (L : Launch) (mem0 : Mem0) : Prop :=
   ∀ (Y : Execution) (g : Nat) (c : Consumer.D) (pc : Nat) (sc : MbarScope)
     (before : MBarrier.State),
     Maximal L kernel Prod mem0 Y → g < L.threads →

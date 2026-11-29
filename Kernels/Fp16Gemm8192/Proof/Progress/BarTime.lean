@@ -1,13 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.Prologue
-public import Kernels.Fp16Gemm8192.Proof.Thread.ClcSites
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutDefs
-public import Kernels.Fp16Gemm8192.Proof.Thread.RankDefs
-import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 
-@[expose] public section
+public section
 
 /-! # The times of a group's barrier arrivals in the rank table
 
@@ -24,21 +20,24 @@ open PTX
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 /-- The time of the `(m + 1)`-th arrival on a group's CLC barrier: its site in block `m`. -/
-def clcBarTime (m : Nat) : Nat := blockAt m + 50
+@[expose] def clcBarTime (m : Nat) : Nat := blockAt m + 50
 
 /-- The time of the `(m + 1)`-th arrival on a group's output barrier: the first or second barrier
 of slice `(m % 16) / 2` of the epilogue of tile `m / 16`. -/
-def outBarTime (m : Nat) : Nat := blockAt (m / 16) + 4282 + 32 * (m % 16) + 2 * (m % 2)
+@[expose] def outBarTime (m : Nat) : Nat := blockAt (m / 16) + 4282 + 32 * (m % 16) + 2 * (m % 2)
 
 /-- The arrival counts of a consumer's state after `T` successful accumulator-full polls: the
 relation `ThreadFacts.cons_bars` gives for the CLC barrier (`clc`) or the output barrier. -/
-def BarFact (clc : Bool) (c : Consumer.D) (T n : Nat) : Prop :=
+@[expose] def BarFact (clc : Bool) (c : Consumer.D) (T n : Nat) : Prop :=
   if clc then n + c.clcHold + Consumer.holds c = T + Consumer.tileOpen c
   else n + 16 * (Consumer.holds c + c.inEpi) = 16 * T + c.outPhase
 
 /-- The time of the `(m + 1)`-th arrival on a barrier of the kind. -/
-def barTime (clc : Bool) (m : Nat) : Nat := if clc then clcBarTime m else outBarTime m
+@[expose] def barTime (clc : Bool) (m : Nat) : Nat := if clc then clcBarTime m else outBarTime m
 
 theorem outPhase_le (c : Consumer.D) : c.outPhase ≤ 16 * c.inEpi := by
   unfold Consumer.D.outPhase Consumer.D.inEpi

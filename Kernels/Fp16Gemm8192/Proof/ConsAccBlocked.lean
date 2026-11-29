@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Progress.AccWaits
 import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.ConsExport
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
@@ -25,6 +25,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 private theorem cons_acc_blocked_of_export {L : Launch} {mem0 : Mem0}
     (hub : ∀ Y : Execution, Consistent L kernel Prod mem0 Y → ∀ g k pc f,

@@ -6,7 +6,7 @@ public import Lemmas.Assumption.Facts
 public import Lemmas.Tcgen05.TcMmaValue
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-@[expose] public section
+public section
 
 /-! Exact real arithmetic of the production kernel's K=16 MMA steps.
 
@@ -19,7 +19,7 @@ open PTX
 noncomputable section
 
 /-- A consecutive segment of the mathematical output dot product. -/
-def segmentDot (P : Params) (row col first count : Nat) : ℝ :=
+@[expose] def segmentDot (P : Params) (row col first count : Nat) : ℝ :=
   ∑ k ∈ Finset.range count, P.a row (first + k) * P.b col (first + k)
 
 @[simp] theorem prefixDot_zero (P : Params) (row col : Nat) :

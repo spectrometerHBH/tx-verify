@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Lemmas.V5.Cert.StaticSafe
 import Lemmas.V5.Cert.StaticTc
 
@@ -19,6 +19,9 @@ read-modify-write (`no_rmw`), a bulk prefetch (`no_bulkPrefetch`), a `tcgen05.sh
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
 open PTX
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {L : Launch} {mem0 : Mem0} {X : Execution}
 

@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
 public import Lemmas.Step.Drain
 public import Lemmas.Step.MmaDrain
@@ -30,6 +30,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 open PTX
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {L : Launch} {mem0 : Mem0} {X : Execution}
 

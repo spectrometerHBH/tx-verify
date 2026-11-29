@@ -7,7 +7,7 @@ public import Lemmas.Protocol.MbarUnitTx
 public import Lemmas.Protocol.MbarRingItems
 public import Lemmas.Protocol.PollIndex
 
-@[expose] public section
+public section
 
 /-! # The CLC response ring as a ring of items
 
@@ -33,7 +33,11 @@ open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 namespace ClcRing
+
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
@@ -152,7 +156,7 @@ theorem resp_unitTx (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
 
 /-- Consumer `b`'s thread in cluster `c`: the thread of its selector that polls its response
 barrier successfully (lane 0 of the selector's warp when none does). -/
-def thr (L : Launch) (X : Execution) (c : Nat) (b : Fin 10) : Nat :=
+@[expose] def thr (L : Launch) (X : Execution) (c : Nat) (b : Fin 10) : Nat :=
   pollerOf X (consumerSel L c b) ((slot L c).full ((slot L c).owner b))
     ((2 * c + ctaOf b) * L.block + 32 * warpOf b)
 
@@ -209,10 +213,11 @@ abbrev reqP (L : Launch) (c : Nat) : Event → Bool := clcIssuesTo (Bar.loc L (2
 abbrev ackP (L : Launch) (c : Nat) : Event → Bool := arrivesOn ((slot L c).empty 0)
 
 /-- The position of the leader's request numbered `s`. -/
+@[expose]
 def reqIdx (L : Launch) (X : Execution) (c s : Nat) : Nat := nthEv X (reqP L c) (producer L X c) s
 
 /-- The position of consumer `b`'s acknowledgement numbered `t`. -/
-def ackIdx (L : Launch) (X : Execution) (c : Nat) (b : Fin 10) (t : Nat) : Nat :=
+@[expose] def ackIdx (L : Launch) (X : Execution) (c : Nat) (b : Fin 10) (t : Nat) : Nat :=
   nthEv X (ackP L c) (thr L X c b) t
 
 /-- Consumer `b`'s acknowledgement numbered `t`. -/
@@ -233,13 +238,13 @@ abbrev epoll (L : Launch) (X : Execution) (c n : Nat) : EvId :=
 
 open Classical in
 /-- The counted completions of response barrier `f`: its fault-free records of requests. -/
-def SF (L : Launch) (X : Execution) (c : Nat) (f : Fin 2) : Finset (Fin 1 × Nat) :=
+@[expose] def SF (L : Launch) (X : Execution) (c : Nat) (f : Fin 2) : Finset (Fin 1 × Nat) :=
   (Finset.univ ×ˢ Finset.range ((X.tr (producer L X c)).length + 1)).filter fun x =>
     ∃ r ∈ X.objects ((slot L c).full f), r.id = item L X c f x.2 ∧ r.fault = none
 
 open Classical in
 /-- The counted acknowledgements: the acknowledgement barrier's fault-free records of them. -/
-def SE (L : Launch) (X : Execution) (c : Nat) : Finset (Fin 10 × Nat) :=
+@[expose] def SE (L : Launch) (X : Execution) (c : Nat) : Finset (Fin 10 × Nat) :=
   (Finset.univ ×ˢ Finset.range ((∑ b : Fin 10, (X.tr (thr L X c b)).length) + 1)).filter fun y =>
     ∃ r ∈ X.objects ((slot L c).empty 0), r.id = .thread (ackEv L X c y.1 y.2) ∧ r.fault = none
 
@@ -534,6 +539,7 @@ theorem epoll_rec (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   exact this
 
 /-- **Cluster `c`'s response ring.** -/
+@[expose]
 def ring (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X)
     (c : Nat) : MbarRing.Items.Ring L kernel Prod X 1 10 2 (fun _ => 1) where
   owner := (slot L c).owner

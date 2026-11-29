@@ -1,11 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutDefs
-import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Lemmas.Flow.Store
 
-@[expose] public section
+public section
 
 /-! # The staging stores cover the TMA store's source
 
@@ -39,10 +38,10 @@ theorem output_readLoc {globalBase cta base x y byte : Nat}
   exacts [⟨_, _, .inl ⟨rfl, rfl⟩⟩, ⟨_, _, .inr ⟨rfl, rfl⟩⟩]
 
 /-- The raw layout's four-vector permutation at a row. -/
-def vectorIndex (row vector : Nat) : Nat := Nat.xor vector (row / 2 % 4)
+@[expose] def vectorIndex (row vector : Nat) : Nat := Nat.xor vector (row / 2 % 4)
 
 /-- Physical vector index including the base's phase. -/
-def physicalChunk (base row vector : Nat) : Nat :=
+@[expose] def physicalChunk (base row vector : Nat) : Nat :=
   ((BitVec.ofNat 3 (4 * (row % 2) + vector)) ^^^
     (BitVec.ofNat 3 ((base / 128 + row / 2) % 4))).toNat
 

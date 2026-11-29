@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Blocker
 import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.ClusterAll
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 
 public section
 
@@ -23,6 +23,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 /-- A successful poll's ordinal: the `r`-th successful poll of `m` (counting from zero) is an event
 of the trace, and the successful polls before it are `r`. -/

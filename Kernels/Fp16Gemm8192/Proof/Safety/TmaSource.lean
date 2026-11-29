@@ -1,13 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Safety.Tensor
 public import Lemmas.Protocol.ObjectSource
 import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 
-@[expose] public section
+public section
 
 /-! # The sources of the records of an mbarrier object
 
@@ -21,11 +21,14 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
 open PTX AsyncCopy MBarrier
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The object `m`, used by the thread `g` at its `j`-th event from a role state, is a ring barrier
 of a CTA of the thread's cluster, that is in an even CTA when it is a leader-only barrier. -/
-def Classified (L : Launch) (X : Execution) (g j : Nat) (m : Loc) : Prop :=
+@[expose] def Classified (L : Launch) (X : Execution) (g j : Nat) (m : Loc) : Prop :=
   ∃ (ρ : Prologue.Role) (b : Bar) (cta : Nat), g < L.threads ∧ (∃ ev, X.get (g, j) = some ev) ∧
     Frame.stateAt (code L) X g j = some (some (.inr ρ)) ∧ b.Valid ∧ cta < L.grid ∧
     L.clusterOfCta cta = L.clusterOfCta (g / L.block) ∧ m = b.loc L cta ∧

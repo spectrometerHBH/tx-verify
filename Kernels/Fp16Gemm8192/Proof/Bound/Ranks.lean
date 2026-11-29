@@ -2,11 +2,9 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Rings
-public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderEvents
-import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 
-@[expose] public section
+public section
 
 /-! # The work left in a task
 
@@ -28,14 +26,14 @@ open PTX PTX.Flow
 abbrev resetBudget : Nat := 1000
 
 /-- The order of the prologue's sites along every run. -/
-def prologueOrd : Prologue.Site → Nat
+@[expose] def prologueOrd : Prologue.Site → Nat
   | .shfl => 0 | .elect => 1 | .init i => 2 + i.val | .alloc => 20 | .allocWrite => 21
   | .warpBar => 22 | .fence => 23 | .fenceInit => 24 | .arrive => 25 | .wait => 26
   | .setMaxReg => 27 | .roleElect => 28
 
 /-- The loader's counted events left before its next response poll or its exit: the rest of the
 current block and trip and the trips after it, or after its response the next task. -/
-def loaderRank (d : Loader.D) : Nat :=
+@[expose] def loaderRank (d : Loader.D) : Nat :=
   match d.site with
   | .wait b => 5 * (8 - b.val) + 40 * ((120 - d.q) / 8) + 1
   | .load b j => 4 - j.val + 5 * (7 - b.val) + 40 * ((120 - d.q) / 8) + 1
@@ -44,7 +42,7 @@ def loaderRank (d : Loader.D) : Nat :=
   | .ack => 642 | .drain i => 7 - i.val | .exitArrive => 3 | .exitWait => 2 | .exit => 1
 
 /-- The MMA thread's counted events left before its next response poll or its exit. -/
-def mmaRank (d : Mma.D) : Nat :=
+@[expose] def mmaRank (d : Mma.D) : Nat :=
   match d.site with
   | .elect => 780 | .clcWait => 4 | .clcLoad => 779 | .clcStatus => 778 | .clcFirst => 777
   | .clcFence => 776 | .ack => 775 | .accWait => 774
@@ -54,14 +52,14 @@ def mmaRank (d : Mma.D) : Nat :=
   | .accCommit => 5 | .exitArrive => 3 | .exitWait => 2 | .exit => 1
 
 /-- The scheduler's counted events left before its next response poll or its exit. -/
-def schedRank (d : Scheduler.D) : Nat :=
+@[expose] def schedRank (d : Scheduler.D) : Nat :=
   match d.site with
   | .elect => 8 | .ackWait => 7 | .tryCancel => 6 | .arriveTx => 5 | .clcWait => 4
   | .clcLoad => 12 | .clcStatus => 11 | .clcFirst => 10 | .clcFence => 9 | .ack => 8
   | .exitArrive => 3 | .exitWait => 2 | .exit => 1
 
 /-- A consumer's counted events left before its next response poll or its exit. -/
-def consRank (d : Consumer.D) : Nat :=
+@[expose] def consRank (d : Consumer.D) : Nat :=
   match d.site with
   | .setMaxReg => 9 | .clcWait => 8 | .clcLoad => 224 | .clcStatus => 223 | .clcFirst => 222
   | .clcFence => 221 | .clcBar => 220 | .ack => 219 | .accWait => 218
@@ -75,7 +73,7 @@ def consRank (d : Consumer.D) : Nat :=
   | .dealloc => 2 | .exit => 1
 
 /-- The rank of a thread's abstract state. -/
-def rank : Option ThreadD → Nat
+@[expose] def rank : Option ThreadD → Nat
   | none => 0
   | some (.inl p) => 2000 - prologueOrd p.site
   | some (.inr (.loader l)) => loaderRank l

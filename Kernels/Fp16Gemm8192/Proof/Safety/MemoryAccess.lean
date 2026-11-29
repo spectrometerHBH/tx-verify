@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Safety.MemoryGlobal
 import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
 public import Lemmas.Protocol.Region
@@ -22,6 +22,9 @@ its staging buffer (`ThreadFacts.cons_out`) and writes through the `D` map
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety.Memory
 
 open PTX AsyncCopy TensorDescriptor
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 

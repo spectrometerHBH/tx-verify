@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
 public import Lemmas.Flow.RoundTrip
 public import Lemmas.Flow.AllocTmpl
@@ -23,6 +23,9 @@ single-precision floats (`ThreadFacts.cons_data_next`, `LoadWords`). -/
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
 open PTX
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 

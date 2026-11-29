@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Safety.SyncCluster
 public import Lemmas.CtaBarrier.CtaBarrierIdentity
 public import Kernels.Fp16Gemm8192.Proof.NoBarArrive
@@ -23,6 +23,9 @@ ordinal are at the same site, hence at the same source line, barrier and count
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
 open PTX
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {L : Launch} {mem0 : Mem0} {X : Execution}
 

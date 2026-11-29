@@ -1,14 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
 import Kernels.Fp16Gemm8192.Proof.Progress.PassThread
 public import Lemmas.Step.SetMaxNReg
 public import Lemmas.Step.RegIssue
 import Kernels.Fp16Gemm8192.Proof.Progress.ClusterStage
 
-@[expose] public section
+public section
 
 /-! # Progress at the register request
 
@@ -22,6 +22,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 open PTX Classical
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
@@ -152,7 +155,7 @@ theorem warp_mate (hpre : Pre P L mem0) {g : Nat} (hg : g < L.threads) {lane : N
 
 /-- A thread whose last event is a register request that is not ready: some lane of its warp has
 no matching request (DEP-SETMAXNREG-RENDEZVOUS). -/
-def RegWait (L : Launch) (X : Execution) (g : Nat) : Prop :=
+@[expose] def RegWait (L : Launch) (X : Execution) (g : Nat) : Prop :=
   ∃ pc inc n inst, X.get (g, (X.tr g).length - 1) = some ⟨pc, .setMaxReg inc n inst⟩ ∧
     ¬ Ready L X (g, (X.tr g).length - 1)
 

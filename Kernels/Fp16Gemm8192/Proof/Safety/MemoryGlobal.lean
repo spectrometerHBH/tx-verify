@@ -3,11 +3,11 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Support.TmaMma
 public import Kernels.Fp16Gemm8192.Spec
-public import Kernels.Fp16Gemm8192.Proof.Thread.Consumer
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
 public import Mathlib.Algebra.BigOperators.Fin
 
-@[expose] public section
+public section
 
 /-! # The kernel's global memory accesses
 
@@ -24,10 +24,13 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety.Memory
 
 open PTX AsyncCopy TensorDescriptor
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- A byte of the global matrix at `base`. -/
-def InMatrix (base : Nat) (l : Loc) : Prop :=
+@[expose] def InMatrix (base : Nat) (l : Loc) : Prop :=
   l.space = .global ∧ l.cta = 0 ∧ base ≤ l.addr ∧ l.addr < base + matrixBytes
 
 /-- An element address of an `8192 x 8192` FP16 map lies in its matrix. -/

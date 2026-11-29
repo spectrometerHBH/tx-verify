@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Safety.TmaSource
 import Kernels.Fp16Gemm8192.Proof.Safety.TmaInit
 public import Lemmas.Order.GuardSnoc
@@ -24,6 +24,9 @@ initialization is published to the use (`no_mbarUninit`). -/
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
 open PTX AsyncCopy MBarrier
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 

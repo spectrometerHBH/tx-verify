@@ -16,14 +16,15 @@ import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Blocker
 import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Commits
 import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.AccWitness
 import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Values
-import Kernels.Fp16Gemm8192.Proof.Thread.MmaExact
-import Kernels.Fp16Gemm8192.Proof.Thread.PrologueIndex
+import Kernels.Fp16Gemm8192.Proof.Ref.MmaExact
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueIndex
 import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Sources
 import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.Order
 import Kernels.Fp16Gemm8192.Proof.GuardFacts
-import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.Ref.Facts
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
 import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.ClusterAll
+import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
 

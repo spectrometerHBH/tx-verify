@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Bound.Ranks
 import Kernels.Fp16Gemm8192.Proof.Bound.Loader
 import Kernels.Fp16Gemm8192.Proof.Bound.Mma
@@ -23,6 +23,9 @@ resets). -/
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Bound
 
 open PTX PTX.Flow
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 set_option linter.unusedSimpArgs false in
 /-- A prologue event lowers the rank: the next prologue site comes later, and a role starts below
@@ -65,7 +68,7 @@ theorem rank_step {L : Launch} {g : Nat} {d d' : ThreadD} {e : Event} {r : Bool}
       | some l' =>
         simp only [Option.map_some, Option.some.injEq, Function.comp_apply] at hn
         subst hn
-        exact loader_step hinv.1 hl hr
+        exact loader_step (CodeParams.inv_loader hinv) hl hr
   · change (Mma.next L g m e).map (Option.map (.inr ∘ .mma)) = some (some d') at hn
     cases hm : Mma.next L g m e with
     | none => rw [hm] at hn; cases hn
@@ -76,7 +79,7 @@ theorem rank_step {L : Launch} {g : Nat} {d d' : ThreadD} {e : Event} {r : Bool}
       | some m' =>
         simp only [Option.map_some, Option.some.injEq, Function.comp_apply] at hn
         subst hn
-        exact mma_step hinv.1 hm hr
+        exact mma_step (CodeParams.inv_mma hinv) hm hr
   · change (Scheduler.next L g s e).map (Option.map (.inr ∘ .sched)) = some (some d') at hn
     cases hs : Scheduler.next L g s e with
     | none => rw [hs] at hn; cases hn

@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Safety.ResourceTmem
 import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
 import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 import Lemmas.Tcgen05.TcMmaResultLayout
 
 public section
@@ -33,6 +33,9 @@ of its accumulator's allocation (`mma_released`). -/
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
 open PTX Tmem.Pair TcMma
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 

@@ -5,12 +5,13 @@ public import Kernels.Fp16Gemm8192.Spec
 public import Kernels.Fp16Gemm8192.Assumptions
 public import Lemmas.Kernel.Goals
 import Lemmas.Kernel.Correct
-import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.Ref.Facts
 import Kernels.Fp16Gemm8192.Proof.Region.Accessors
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.TaskBound
 import Kernels.Fp16Gemm8192.Proof.Bound.Work
 import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
+import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
 

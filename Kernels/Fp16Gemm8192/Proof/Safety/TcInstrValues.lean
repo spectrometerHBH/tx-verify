@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
 import Kernels.Fp16Gemm8192.Proof.Safety.MemoryAccess
 import Kernels.Fp16Gemm8192.Proof.Support.Numerics
@@ -11,7 +11,7 @@ public import Lemmas.Tensor.TensorReadSources
 public import Lemmas.Tcgen05.MmaOperandObservations
 public import Lemmas.Tensor.TensorAddress
 
-@[expose] public section
+public section
 
 /-! # The MMAs' operand elements are FP16 values, from the interface
 
@@ -28,10 +28,13 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
 open PTX PTX.Flow TcMma TensorDescriptor
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The slot of element `(x, y)`, byte `z` of an operand map's box. -/
-def boxSlot (b : Nat) (cls : AllocationClass) {x y z : Nat} (hx : x < 64) (hy : y < 128)
+@[expose] def boxSlot (b : Nat) (cls : AllocationClass) {x y z : Nat} (hx : x < 64) (hy : y < 128)
     (hz : z < 2) : TensorTransfer.Slot (Fp16Gemm8192.mapA b cls) :=
   ⟨⟨x, by simpa [Fp16Gemm8192.mapA, encodeTiled, TensorTile.count, TensorTile.step] using hx⟩,
     ⟨y, by simpa [Fp16Gemm8192.mapA, encodeTiled, TensorTile.rows, TensorTile.rowsOf,

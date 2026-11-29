@@ -1,15 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.AckBlocker
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.AckExit
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.AckCount
 import Kernels.Fp16Gemm8192.Proof.Protocol.Elected
 import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 
-@[expose] public section
+public section
 
 /-! # The leader scheduler's acknowledgement wait is blocked by an acknowledging thread
 
@@ -27,11 +27,14 @@ open PTX PTX.Proof PTX.Flow MBarrier AsyncCopy
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- A thread's election events return its own lane: the warp's collective leader is the thread's
 lane, or the thread has no election event. -/
-def ElectedOrIdle (L : Launch) (X : Execution) (b : Nat) : Prop :=
+@[expose] def ElectedOrIdle (L : Launch) (X : Execution) (b : Nat) : Prop :=
   ∀ j pc mask inst leader, X.get (b, j) = some ⟨pc, .elect mask inst leader⟩ → leader = laneOf L b
 
 theorem countP_take_mono {α : Type} (p : α → Bool) (es : List α) {j k : Nat} (h : j ≤ k) :

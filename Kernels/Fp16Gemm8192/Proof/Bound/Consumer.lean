@@ -14,6 +14,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Bound
 
 open PTX PTX.Flow
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 /-- A consumer event lowers the consumer's rank, except a successful poll at its response wait. -/
 theorem cons_step {L : Launch} {g : Nat} {d d' : Consumer.D} {e : Event} {r : Bool}
     (hn : Consumer.next L g d e = some (some d'))

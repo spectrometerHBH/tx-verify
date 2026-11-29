@@ -22,6 +22,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
 open PTX AsyncCopy MBarrier
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- An initialization event's place: CTA thread 0 of the object's CTA, at the index of the object's

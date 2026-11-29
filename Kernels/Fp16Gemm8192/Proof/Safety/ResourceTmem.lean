@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
 public import Lemmas.Tmem.PairProtocol
 
@@ -19,6 +19,9 @@ deallocation frees column 0 (`dealloc_zero`). These are the library's pair facts
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
 open PTX Tmem.Pair
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 

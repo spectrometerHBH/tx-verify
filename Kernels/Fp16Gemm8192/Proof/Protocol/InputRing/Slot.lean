@@ -5,7 +5,7 @@ public import Kernels.Fp16Gemm8192.Proof.Rings
 import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
 public import Lemmas.Protocol.RingSlot
 
-@[expose] public section
+public section
 
 /-! # The input ring's slots as ring slots
 
@@ -19,12 +19,13 @@ open PTX MBarrier AsyncCopy
 
 noncomputable section
 
-def producerThread (L : Launch) (cluster : Nat) (a : Fin 2) (g : Nat) : Bool :=
+@[expose] def producerThread (L : Launch) (cluster : Nat) (a : Fin 2) (g : Nat) : Bool :=
   decide (g / L.block = 2 * cluster + a.val ∧ g % L.block / 32 = 11)
 
-def consumerThread (L : Launch) (cluster : Nat) (b : Fin 2) (g : Nat) : Bool :=
+@[expose] def consumerThread (L : Launch) (cluster : Nat) (b : Fin 2) (g : Nat) : Bool :=
   decide (g / L.block = 2 * cluster ∧ g % L.block / 32 = 8 + b.val)
 
+@[expose]
 def notification (L : Launch) (cluster : Nat) (a : Fin 2) (b : Fin 2) (r : Record Ref) : Bool :=
   match r.id with
   | .async i (.tcNotify rank) =>
@@ -32,7 +33,7 @@ def notification (L : Launch) (cluster : Nat) (a : Fin 2) (b : Fin 2) (r : Recor
   | _ => false
 
 /-- Slot `s` of cluster `cluster`. -/
-def slot (L : Launch) (cluster : Nat) (s : Fin 4) : MbarRing.RingSlot 2 2 1 where
+@[expose] def slot (L : Launch) (cluster : Nat) (s : Fin 4) : MbarRing.RingSlot 2 2 1 where
   full _ := Bar.loc L (2 * cluster) ⟨.input, s.val, true⟩
   empty a := Bar.loc L (2 * cluster + a.val) ⟨.input, s.val, false⟩
   owner _ := 0

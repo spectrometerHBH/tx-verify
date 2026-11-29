@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Safety.Resource
 import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
 public import Lemmas.Tcgen05.TcMmaResultLayout
@@ -23,6 +23,9 @@ cell are issued by one thread, in program order, on the same accumulator: a pipe
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
 open PTX PTX.Flow TcMma
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 

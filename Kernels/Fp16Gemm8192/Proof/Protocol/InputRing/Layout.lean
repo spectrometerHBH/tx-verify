@@ -4,7 +4,7 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Stage
 public import Lemmas.Tensor.TensorSwizzle
 
-@[expose] public section
+public section
 
 /-! # Which input-stage bytes the loads write and the MMAs read
 
@@ -18,7 +18,7 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.InputRing
 open PTX TensorDescriptor
 
 /-- The tile an operand of MMA warp `8 + w % 2` reads: its own A tile or the B tile. -/
-def opTile (w : Nat) : TcMma.Operand → Nat
+@[expose] def opTile (w : Nat) : TcMma.Operand → Nat
   | .a => w % 2
   | .b => 2
 

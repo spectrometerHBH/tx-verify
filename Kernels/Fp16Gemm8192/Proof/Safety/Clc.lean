@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 
-@[expose] public section
+public section
 
 /-! # The cluster launch control branches of `Unsafe`, from the interface
 
@@ -29,6 +29,9 @@ with the interface's `IssueBeforeObservers` and `RequestsBeforeFailure`; composi
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
 open PTX AsyncCopy
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
@@ -93,7 +96,7 @@ theorem issuer_mem (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
 /-- The CLC query facts that the interface does not state yet. A query event sits in a role's
 state: `ThreadFacts.clc_query` is given for role states only, and the prologue has no query site
 (a code fact of the thread layer). -/
-def QueryInRole (L : Launch) (X : Execution) : Prop :=
+@[expose] def QueryInRole (L : Launch) (X : Execution) : Prop :=
   ∀ (g k pc : Nat) (q : ClcQuery) (rr : ClcResponse), g < L.threads →
     X.get (g, k) = some ⟨pc, .clcQuery q rr⟩ → ∃ r, Frame.stateAt (code L) X g k =
       some (some (.inr r))

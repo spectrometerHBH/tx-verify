@@ -4,7 +4,7 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Rings
 public import Lemmas.Protocol.RingSlot
 
-@[expose] public section
+public section
 
 /-! # The cluster launch control response as a ring slot
 
@@ -22,13 +22,13 @@ open PTX MBarrier AsyncCopy
 noncomputable section
 
 /-- Consumer `b`'s CTA within the cluster. -/
-def ctaOf (b : Fin 10) : Nat := [0, 1, 0, 1, 0, 0, 0, 0, 1, 1].getD b.val 0
+@[expose] def ctaOf (b : Fin 10) : Nat := [0, 1, 0, 1, 0, 0, 0, 0, 1, 1].getD b.val 0
 
 /-- Consumer `b`'s warp. -/
-def warpOf (b : Fin 10) : Nat := [11, 11, 10, 10, 8, 9, 0, 4, 0, 4].getD b.val 0
+@[expose] def warpOf (b : Fin 10) : Nat := [11, 11, 10, 10, 8, 9, 0, 4, 0, 4].getD b.val 0
 
 /-- Whether consumer `b` is lane 0 of its warp rather than the warp's elected lane. -/
-def laneZero (b : Fin 10) : Bool :=
+@[expose] def laneZero (b : Fin 10) : Bool :=
   [false, false, false, false, false, false, true, true, true, true].getD b.val false
 
 theorem ctaOf_lt : ∀ b, ctaOf b < 2 := by decide
@@ -37,18 +37,18 @@ theorem ctaOf_lt : ∀ b, ctaOf b < 2 := by decide
 theorem ctaOf_warpOf_inj : ∀ b q, ctaOf b = ctaOf q → warpOf b = warpOf q → b = q := by decide
 
 /-- The threads of consumer `b`'s selector. -/
-def consumerSel (L : Launch) (cluster : Nat) (b : Fin 10) (g : Nat) : Bool :=
+@[expose] def consumerSel (L : Launch) (cluster : Nat) (b : Fin 10) (g : Nat) : Bool :=
   decide (g / L.block = 2 * cluster + ctaOf b ∧ g % L.block / 32 = warpOf b ∧
     (laneZero b = true → g % 32 = 0))
 
 /-- An arrival of a thread of a selector. -/
-def selectedArrival (sel : Nat → Bool) (r : Record Ref) : Bool :=
+@[expose] def selectedArrival (sel : Nat → Bool) (r : Record Ref) : Bool :=
   match r.id, r.action with
   | .thread i, .arrive _ _ => sel i.1
   | _, _ => false
 
 /-- The slot of cluster `cluster`. -/
-def slot (L : Launch) (cluster : Nat) : MbarRing.RingSlot 1 10 2 where
+@[expose] def slot (L : Launch) (cluster : Nat) : MbarRing.RingSlot 1 10 2 where
   full k := Bar.loc L (2 * cluster + k.val) ⟨.clc, 0, true⟩
   empty _ := Bar.loc L (2 * cluster) ⟨.clc, 0, false⟩
   owner b := ⟨ctaOf b, ctaOf_lt b⟩

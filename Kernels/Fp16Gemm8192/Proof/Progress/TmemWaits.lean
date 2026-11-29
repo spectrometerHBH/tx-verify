@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
 import Kernels.Fp16Gemm8192.Proof.Progress.TmemBlock
 public import Lemmas.Step.Issue
@@ -9,7 +9,7 @@ public import Lemmas.Tmem.TmemResourceReady
 import Kernels.Fp16Gemm8192.Proof.Progress.TmemLanes
 import Kernels.Fp16Gemm8192.Proof.Progress.PassThread
 
-@[expose] public section
+public section
 
 /-! # Progress at the paired Tensor Memory operations
 
@@ -41,11 +41,14 @@ open PTX PTX.Tmem.Pair Classical
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- A thread whose last event is a paired Tensor Memory operation that cannot return yet: its
 CTA's allocator has not performed it, or it waits for its operation and no completion covers it. -/
-def TmemWait (L : Launch) (X : Execution) (g : Nat) : Prop :=
+@[expose] def TmemWait (L : Launch) (X : Execution) (g : Nat) : Prop :=
   ∃ pc group dst action, X.get (g, (X.tr g).length - 1) =
       some ⟨pc, .tc (.resource group dst action)⟩ ∧ ¬ Ready L X (g, (X.tr g).length - 1)
 

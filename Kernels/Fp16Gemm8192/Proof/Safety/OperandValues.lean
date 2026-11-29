@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Safety.TcInstrValues
 import Kernels.Fp16Gemm8192.Proof.Safety.MemoryAccess
 
@@ -17,6 +17,9 @@ no write reaches, so the load copies its launch bytes (`copy_value`). -/
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
 open PTX PTX.Flow TcMma TensorDescriptor
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 

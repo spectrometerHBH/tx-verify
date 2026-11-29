@@ -1,13 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Safety.TcInstrValues
 import Kernels.Fp16Gemm8192.Proof.Safety.TcInstrShape
 import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
 import Lemmas.Tcgen05.TcMmaResultLayout
 
-@[expose] public section
+public section
 
 /-! # The MMAs' numerical results, from the interface
 
@@ -27,11 +27,14 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
 open PTX PTX.Flow TcMma
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The accumulators' lifetimes: every release of an allocation covering a cell of an MMA's
 accumulator follows the MMA's completion. -/
-def MmaReleased (L : Launch) (X : Execution) : Prop :=
+@[expose] def MmaReleased (L : Launch) (X : Execution) : Prop :=
   ∀ i d sp acc mask row col cell, X.MmaIssue i d sp acc mask →
     resultCell sp d row col = some cell → ∀ key r, r ∈ X.tmemHistory key →
       Tmem.Pair.Covers L X r cell.cta i cell.column → ∀ release, Tmem.Pair.ReleaseOf L X r release →

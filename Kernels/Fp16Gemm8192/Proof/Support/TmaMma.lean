@@ -6,7 +6,7 @@ public import Kernels.Fp16Gemm8192.Data.TensorMaps
 public import Lemmas.Tensor.TensorMemory
 public import Lemmas.Tcgen05.TcSharedAddress
 
-@[expose] public section
+public section
 
 /-! TMA → MMA hand-off of the production FP16 GEMM's operand tiles.
 
@@ -20,11 +20,11 @@ namespace PTX.Kernels.Fp16Gemm8192
 open TensorDescriptor
 
 /-- The MMA shared descriptor for K step `t` of a stage at `stage`. -/
-def stepDescriptor (stage leading t : Nat) : TcShared.Descriptor :=
+@[expose] def stepDescriptor (stage leading t : Nat) : TcShared.Descriptor :=
   ⟨stage + 2 * (16 * t), leading, 1024, 0, false, false, .b128⟩
 
 /-- A TMA load of operand map `d` into a stage at shared address `stage` of CTA `cta`. -/
-def stageCopy (d : Descriptor 1) (origin : Fin 2 → Int) (cta stage : Nat) (mbar : Loc)
+@[expose] def stageCopy (d : Descriptor 1) (origin : Fin 2 → Int) (cta stage : Nat) (mbar : Loc)
     (clusterAddress : Bool) (group : CtaGroup) : TensorCopy.Spec :=
   ⟨⟨1, d, origin, ⟨.shared, cta, stage⟩, none⟩, mbar, clusterAddress, group⟩
 

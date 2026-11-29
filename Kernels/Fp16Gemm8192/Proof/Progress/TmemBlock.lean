@@ -1,13 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
 import Kernels.Fp16Gemm8192.Proof.Progress.TmemLanes
 import Kernels.Fp16Gemm8192.Proof.Progress.ClusterStage
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 
-@[expose] public section
+public section
 
 /-! # Who an uncovered Tensor Memory operation waits for
 
@@ -26,10 +26,13 @@ open PTX PTX.Tmem.Pair Classical
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The `n`-th operations of the pair of `key` are made and covered. -/
-def PairDone (L : Launch) (X : Execution) (key n : Nat) : Prop :=
+@[expose] def PairDone (L : Launch) (X : Execution) (key n : Nat) : Prop :=
   ∀ s, s < 2 → ∀ ℓ : Fin 32, ∃ j, TmemOp X (pairLane L 0 key s ℓ) n j ∧
     Covered L X (pairLane L 0 key s ℓ, j)
 

@@ -24,9 +24,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 # The kernels whose proofs follow the layered site-machine style and are checked for it.
 # Pure-PCC v5 kernels (`AddOne`, `CopyDynamic`, `CopyLdg`, `TmaCopy`, `RowSum`, `BlockSum`,
-# `TcGemm`, `RmsNorm`) are checked by `Tools/v5_lint.py`.
+# `TcGemm`, `RmsNorm`, `Fp16Gemm8192`) are checked by `Tools/v5_lint.py`.
 FRAMEWORK_KERNELS = [
-    "Fp16Gemm8192",
     "FlashAttn4Fwd",
 ]
 GEMM = ROOT / "Kernels" / "Fp16Gemm8192"
@@ -154,7 +153,7 @@ PENDING_PREMISES: set[str] = set()
 
 
 def test_v2_pending_premises_registered():
-    text = (PROOF / "Interface.lean").read_text()
+    text = (PROOF / "Contracts.lean").read_text()
     if "structure PendingPremises" not in text:
         assert not PENDING_PREMISES
         return

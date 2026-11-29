@@ -1,8 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.Prologue
-public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Progress.PassThread
 public import Lemmas.Tmem.PairProtocol
 
@@ -18,6 +17,9 @@ operations are covered together (`Tmem.Pair.covered_all`), made as one collectiv
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
 open PTX
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 /-- An execution without undefined behaviour has none in any thread. -/
 theorem noUb_of {X : Execution} (hub : ¬ HasUb X) (h : Nat) :

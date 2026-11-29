@@ -2,11 +2,11 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Barrier
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Observes
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Values
 
-@[expose] public section
+public section
 
 /-! # The CLC responses of every reader
 
@@ -23,26 +23,29 @@ open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 namespace ClcRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The loader's selected consumer of CTA parity `k`: index `k`, warp 11 of its CTA. -/
-def loadB (k : Fin 2) : Fin 10 := ⟨k.val, by have := k.isLt; omega⟩
+@[expose] def loadB (k : Fin 2) : Fin 10 := ⟨k.val, by have := k.isLt; omega⟩
 
 theorem loadB_facts (k : Fin 2) :
     ctaOf (loadB k) = k.val ∧ warpOf (loadB k) = 11 ∧ laneZero (loadB k) = false := by
   fin_cases k <;> decide
 
 /-- The scheduler's selected consumer of CTA parity `k`: index `2 + k`, warp 10 of its CTA. -/
-def schedB (k : Fin 2) : Fin 10 := ⟨2 + k.val, by have := k.isLt; omega⟩
+@[expose] def schedB (k : Fin 2) : Fin 10 := ⟨2 + k.val, by have := k.isLt; omega⟩
 
 theorem schedB_facts (k : Fin 2) :
     ctaOf (schedB k) = k.val ∧ warpOf (schedB k) = 10 ∧ laneZero (schedB k) = false := by
   fin_cases k <;> decide
 
 /-- The MMA selected consumer of warp `8 + w` of CTA 0: index `4 + w`. -/
-def mmaB (w : Fin 2) : Fin 10 := ⟨4 + w.val, by have := w.isLt; omega⟩
+@[expose] def mmaB (w : Fin 2) : Fin 10 := ⟨4 + w.val, by have := w.isLt; omega⟩
 
 theorem mmaB_facts (w : Fin 2) :
     ctaOf (mmaB w) = 0 ∧ warpOf (mmaB w) = 8 + w.val ∧ laneZero (mmaB w) = false := by

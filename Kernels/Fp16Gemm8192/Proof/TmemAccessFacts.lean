@@ -7,7 +7,8 @@ import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.ExitDone
 import Kernels.Fp16Gemm8192.Proof.Protocol.TmemAlloc.BaseValue
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
 import Kernels.Fp16Gemm8192.Proof.Region.Accessors
-import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.Ref.Facts
+public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
 

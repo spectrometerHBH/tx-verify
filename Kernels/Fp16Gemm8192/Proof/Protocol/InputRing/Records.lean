@@ -2,11 +2,11 @@
 module
 
 import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Actors
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Lemmas.Protocol.Poller
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 
-@[expose] public section
+public section
 
 /-! # The actors of the input ring's records
 
@@ -21,6 +21,9 @@ open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 namespace InputRing
 
 section
@@ -28,11 +31,11 @@ section
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The producer thread of selector `a` that polls slot `s`'s empty barrier successfully. -/
-def producerOf (L : Launch) (X : Execution) (c : Nat) (s : Fin 4) (a : Fin 2) : Nat :=
+@[expose] def producerOf (L : Launch) (X : Execution) (c : Nat) (s : Fin 4) (a : Fin 2) : Nat :=
   pollerOf X (producerThread L c a) ((slot L c s).empty a) ((2 * c + a.val) * L.block + 352)
 
 /-- The consumer thread of selector `b` that polls slot `s`'s full barrier successfully. -/
-def consumerOf (L : Launch) (X : Execution) (c : Nat) (s : Fin 4) (b : Fin 2) : Nat :=
+@[expose] def consumerOf (L : Launch) (X : Execution) (c : Nat) (s : Fin 4) (b : Fin 2) : Nat :=
   pollerOf X (consumerThread L c b) ((slot L c s).full 0) ((2 * c) * L.block + 32 * (8 + b.val))
 
 theorem producerOf_thread (hpre : Pre P L mem0) (c : Nat) (s : Fin 4) (a : Fin 2) :

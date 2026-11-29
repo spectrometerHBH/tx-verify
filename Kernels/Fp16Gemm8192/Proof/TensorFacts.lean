@@ -3,7 +3,8 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
 import Kernels.Fp16Gemm8192.Proof.Safety.Tensor
-import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.Ref.Facts
+public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
 

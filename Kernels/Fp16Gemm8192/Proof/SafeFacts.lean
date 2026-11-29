@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Spec
 public import Kernels.Fp16Gemm8192.Assumptions
 public import Lemmas.Kernel.Correct
@@ -23,7 +23,7 @@ import Kernels.Fp16Gemm8192.Proof.Safety.Resource
 import Kernels.Fp16Gemm8192.Proof.Safety.ResourceTmem
 import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
 import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
-import Kernels.Fp16Gemm8192.Proof.Thread.WaitSpins
+import Kernels.Fp16Gemm8192.Proof.Ref.WaitSpins
 import Kernels.Fp16Gemm8192.Proof.Protocol.TmemAlloc.BaseValue
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Requests
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Exit
@@ -32,11 +32,12 @@ import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Faults
 import Kernels.Fp16Gemm8192.Proof.ClusterLaneFacts
 import Lemmas.CtaBarrier.CtaBarrierFault
 import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Joint
-import Kernels.Fp16Gemm8192.Proof.Thread.Facts
-import Kernels.Fp16Gemm8192.Proof.Thread.Tracked
+import Kernels.Fp16Gemm8192.Proof.Ref.Facts
+import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
 import Kernels.Fp16Gemm8192.Proof.Region.Accessors
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
 import Kernels.Fp16Gemm8192.Proof.Region.Window
+import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
 

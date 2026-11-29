@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
 import Kernels.Fp16Gemm8192.Proof.Safety.MemoryPeer
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 import Lemmas.V5.Cert.StaticTc
 
 public section
@@ -22,6 +22,9 @@ Tensor Memory A source is needed (`completed_a_sources`). The kernel issues no `
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
 open PTX PTX.Flow TcMma
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 

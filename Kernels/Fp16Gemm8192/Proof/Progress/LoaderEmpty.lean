@@ -1,15 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
 public import Lemmas.Protocol.MbarPending
 public import Lemmas.MBarrier.MBarrierInitOrder
 public import Lemmas.Protocol.CountNth
 public import Lemmas.Order.ElectOrdinal
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 
-@[expose] public section
+public section
 
 /-! # Progress at a loader's empty wait
 
@@ -35,6 +35,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 open PTX PTX.Flow MBarrier AsyncCopy Classical
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 theorem ringAt_lt {D K : Nat} (h : D + 4 ≤ K) : ringAt D + 21 < ringAt K := by
   unfold ringAt blockAt blockSpan

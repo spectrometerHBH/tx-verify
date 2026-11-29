@@ -5,7 +5,7 @@ public import Kernels.Fp16Gemm8192.Proof.Rings
 public import Lemmas.Protocol.RingSlot
 public import Lemmas.Order.CausalThreadCount
 
-@[expose] public section
+public section
 
 /-! # The accumulator ring's buffers as ring slots
 
@@ -20,15 +20,15 @@ open PTX MBarrier AsyncCopy
 
 noncomputable section
 
-def producerThread (L : Launch) (cluster : Nat) (j : Fin 2) (g : Nat) : Bool :=
+@[expose] def producerThread (L : Launch) (cluster : Nat) (j : Fin 2) (g : Nat) : Bool :=
   decide (g / L.block = 2 * cluster ∧ g % L.block / 32 = 8 + j.val)
 
 /-- Consumer `b` of buffer `j`. -/
-def consumerOf (L : Launch) (cluster : Nat) (j : Fin 2) (b : Fin 256) : Nat :=
+@[expose] def consumerOf (L : Launch) (cluster : Nat) (j : Fin 2) (b : Fin 256) : Nat :=
   (2 * cluster + b.val / 128) * L.block + 128 * j.val + b.val % 128
 
 /-- Buffer `j` of cluster `cluster`. -/
-def slot (L : Launch) (cluster : Nat) (j : Fin 2) : MbarRing.RingSlot 1 256 2 where
+@[expose] def slot (L : Launch) (cluster : Nat) (j : Fin 2) : MbarRing.RingSlot 1 256 2 where
   full k := Bar.loc L (2 * cluster + k.val) ⟨.acc, j.val, true⟩
   empty _ := Bar.loc L (2 * cluster) ⟨.acc, j.val, false⟩
   owner b := ⟨b.val / 128, by omega⟩

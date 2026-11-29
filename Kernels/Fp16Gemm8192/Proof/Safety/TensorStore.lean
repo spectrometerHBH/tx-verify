@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Safety.SyncCluster
 import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
 public import Lemmas.Async.BulkGroup
@@ -25,6 +25,9 @@ blocking, so its return enables the exit (`store_reads_finished`). -/
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
 open PTX AsyncCopy
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {L : Launch} {mem0 : Mem0} {X : Execution}
 

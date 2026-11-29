@@ -1,12 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
 import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Records
 public import Lemmas.Flow.NthEv
 
-@[expose] public section
+public section
 
 /-! # The sources of the input ring's records
 
@@ -20,12 +20,17 @@ open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 namespace InputRing
 
 /-- A fault-free arrival expecting the tile's bytes. -/
+@[expose]
 def isArrival (q : Record Ref) : Bool := decide (q.action = .arrive 1 98304 ∧ q.fault = none)
 
 /-- A fault-free completion of one copy. -/
+@[expose]
 def isCompletion (q : Record Ref) : Bool := decide (q.action = .completeTx 16384 ∧ q.fault = none)
 
 theorem isArrival_iff (q : Record Ref) :

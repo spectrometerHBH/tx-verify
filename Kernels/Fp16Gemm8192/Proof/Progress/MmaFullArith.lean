@@ -1,15 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Thread.Prologue
-public import Kernels.Fp16Gemm8192.Proof.Thread.ConsumerOutDefs
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderArrivals
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderIssues
-public import Kernels.Fp16Gemm8192.Proof.Thread.LoaderDiscipline
-public import Kernels.Fp16Gemm8192.Proof.Thread.RankDefs
-import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 
-@[expose] public section
+public section
 
 /-! # The arithmetic of an MMA thread's full-wait blocker
 
@@ -26,6 +20,9 @@ open PTX PTX.Flow
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 /-- The ring steps are monotone. -/
 theorem ringAt_mono {j k : Nat} (h : j ≤ k) : ringAt j ≤ ringAt k := by
   unfold ringAt blockAt blockSpan
@@ -39,7 +36,7 @@ theorem blockAt_pred_le {R D : Nat} (h1 : 1 ≤ R) (h : 128 * R ≤ D) :
 
 /-- A loader's site against its successful empty polls `K`: the same facts as
 `ThreadFacts.loader_site_count`. -/
-def SiteK (l : Loader.D) (K : Nat) : Prop :=
+@[expose] def SiteK (l : Loader.D) (K : Nat) : Prop :=
   match l.site with
   | .wait b => K % 128 = l.q + b.val ∧ l.q % 8 = 0
   | .load b _ | .arrive b => 0 < K ∧ (K - 1) % 128 = l.q + b.val

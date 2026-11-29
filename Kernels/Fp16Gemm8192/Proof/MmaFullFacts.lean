@@ -6,7 +6,8 @@ import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.FullBlocker
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
 import Kernels.Fp16Gemm8192.Proof.Region.Accessors
 import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.ClusterAll
-import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.Ref.Facts
+public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
 

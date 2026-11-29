@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Rings
 
-@[expose] public section
+public section
 
 /-! # The input ring's objects
 
@@ -17,18 +17,18 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.InputRing
 open PTX
 
 /-- Slot `s`'s full barrier, in the leader CTA `2 * cluster`. -/
-def fullLoc (L : Launch) (cluster : Nat) (s : Fin 4) : Loc :=
+@[expose] def fullLoc (L : Launch) (cluster : Nat) (s : Fin 4) : Loc :=
   ⟨.shared, 2 * cluster, L.sharedBase + 8 + 8 * s.val⟩
 
 /-- Slot `s`'s empty barrier in CTA `cta`. -/
-def emptyLoc (L : Launch) (cta : Nat) (s : Fin 4) : Loc :=
+@[expose] def emptyLoc (L : Launch) (cta : Nat) (s : Fin 4) : Loc :=
   ⟨.shared, cta, L.sharedBase + 40 + 8 * s.val⟩
 
 /-- The slot of block `b` of a trip. -/
-def slotOf (b : Fin 8) : Fin 4 := ⟨b.val % 4, Nat.mod_lt _ (by decide)⟩
+@[expose] def slotOf (b : Fin 8) : Fin 4 := ⟨b.val % 4, Nat.mod_lt _ (by decide)⟩
 
 /-- The parity the loader polls block `b`'s empty barrier with. -/
-def producerParity (b : Fin 8) : Nat := if b.val < 4 then 1 else 0
+@[expose] def producerParity (b : Fin 8) : Nat := if b.val < 4 then 1 else 0
 
 
 theorem fullLoc_bar (L : Launch) (c : Nat) (s : Fin 4) :

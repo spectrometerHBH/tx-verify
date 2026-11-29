@@ -1,14 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
 import Kernels.Fp16Gemm8192.Proof.Progress.LoaderEmpty
 import Kernels.Fp16Gemm8192.Proof.Progress.MmaFullBlocker
 public import Lemmas.Protocol.MbarPending
 public import Lemmas.MBarrier.MBarrierInitOrder
 
-@[expose] public section
+public section
 
 /-! # Progress at an MMA thread's full wait
 
@@ -23,6 +23,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 open PTX PTX.Flow MBarrier AsyncCopy
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 /-- The per-execution exports the MMA full blocker uses, for every consistent execution: the thread
 facts, the input-full blocker, the agreement of the CLC readers, and the cluster's exit. -/

@@ -5,7 +5,7 @@ public import Kernels.Fp16Gemm8192.Proof.Result.ValuesTile
 import Kernels.Fp16Gemm8192.Proof.Support.Numerics
 public import Lemmas.Tcgen05.MmaOperandObservations
 
-@[expose] public section
+public section
 
 /-! # The values of the MMAs
 
@@ -25,7 +25,11 @@ open PTX PTX.Flow TcMma
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 namespace Result
+
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
@@ -35,7 +39,7 @@ theorem writeCell_step (L : Launch) (cta w sl j sl' j' d : Nat) (mask : List Nat
       writeCell (InputRing.mmaSpec L cta w sl' j') d mask row col := rfl
 
 /-- The row of the output an MMA's accumulator row `row` is, in tile row `m`. -/
-def accRow (m w row : Nat) : Nat := outputRow m (row / 128) (w % 2) (row % 128)
+@[expose] def accRow (m w row : Nat) : Nat := outputRow m (row / 128) (w % 2) (row % 128)
 
 /-- **An MMA's operand elements.** Element `(row, kk)` of an MMA of K step `jj` at block `M % 128`
 of task `M / 128` with tile `(tm, tn)` is `A`'s element of row `accRow tm w row`, or `B`'s element

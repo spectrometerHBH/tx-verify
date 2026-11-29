@@ -6,7 +6,7 @@ public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Slot
 public import Lemmas.Protocol.Poller
 public import Lemmas.Protocol.ClcNotify
 
-@[expose] public section
+public section
 
 /-! # The threads of the CLC response ring
 
@@ -23,14 +23,19 @@ open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 namespace ClcRing
+
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- A fault-free arrival expecting the response's bytes. -/
-def isArrival (q : Record Ref) : Bool := decide (q.action = .arrive 1 16 ∧ q.fault = none)
+@[expose] def isArrival (q : Record Ref) : Bool := decide (q.action = .arrive 1 16 ∧ q.fault = none)
 
 /-- A fault-free completion of one response. -/
+@[expose]
 def isCompletion (q : Record Ref) : Bool := decide (q.action = .completeTx 16 ∧ q.fault = none)
 
 theorem isArrival_iff (q : Record Ref) :
@@ -156,7 +161,7 @@ theorem poll_state (ht : ThreadFacts L X) {g j pc p cta : Nat} {acq : Bool} {sc 
   exact ⟨r, hσ, hrw⟩
 
 /-- The leader scheduler: the thread of selector 2 that polls the acknowledgement barrier. -/
-def producer (L : Launch) (X : Execution) (c : Nat) : Nat :=
+@[expose] def producer (L : Launch) (X : Execution) (c : Nat) : Nat :=
   pollerOf X (consumerSel L c 2) ((slot L c).empty 0) (2 * c * L.block + 32 * 10)
 
 theorem producer_sel (hpre : Pre P L mem0) (c : Nat) : consumerSel L c 2 (producer L X c) = true :=
@@ -177,7 +182,7 @@ theorem producer_eq (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     trivial (wait_role hX ht (Frame.lt_of_get hX he') he' rfl)).symm
 
 /-- The cancellation requests of cluster `c`'s leader before its event `k`. -/
-def issuesBefore (L : Launch) (X : Execution) (c h k : Nat) : Nat :=
+@[expose] def issuesBefore (L : Launch) (X : Execution) (c h k : Nat) : Nat :=
   ((X.tr h).take k).countP (clcIssuesTo (Bar.loc L (2 * c) ⟨.clc, 0, true⟩))
 
 /-- A cancellation request targeting a CTA of cluster `c` is the cluster's leader scheduler's,

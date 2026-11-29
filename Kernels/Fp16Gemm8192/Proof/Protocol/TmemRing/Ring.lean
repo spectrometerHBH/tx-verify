@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Records
 
-@[expose] public section
+public section
 
 /-! # The accumulator ring as a ring of items
 
@@ -23,37 +23,45 @@ open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 namespace TmemRing
+
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The position of the producer's commit to the buffer's full barrier with `s` earlier ones. -/
-def commitAt (L : Launch) (X : Execution) (c : Nat) (j : Fin 2) (s : Nat) : Nat :=
+@[expose] def commitAt (L : Launch) (X : Execution) (c : Nat) (j : Fin 2) (s : Nat) : Nat :=
   nthEv X (commitsTo ((slot L c j).full 0)) (producer L X c j) s
 
 /-- The position of consumer `b`'s arrival on the empty barrier with `t` earlier ones. -/
+@[expose]
 def arriveAt (L : Launch) (X : Execution) (c : Nat) (j : Fin 2) (b : Fin 256) (t : Nat) : Nat :=
   nthEv X (arrivesOn ((slot L c j).empty 0)) (consumerOf L c j b) t
 
 /-- The producer's successful empty poll with `n` earlier ones. -/
-def prodPoll (L : Launch) (X : Execution) (c : Nat) (j : Fin 2) (n : Nat) : EvId :=
+@[expose] def prodPoll (L : Launch) (X : Execution) (c : Nat) (j : Fin 2) (n : Nat) : EvId :=
   (producer L X c j, MbarRing.Poll.nth X ((slot L c j).empty 0) (producer L X c j) n)
 
 /-- Consumer `b`'s successful full poll with `t` earlier ones. -/
+@[expose]
 def consPoll (L : Launch) (X : Execution) (c : Nat) (j : Fin 2) (b : Fin 256) (t : Nat) : EvId :=
   (consumerOf L c j b,
     MbarRing.Poll.nth X ((slot L c j).full ((slot L c j).owner b)) (consumerOf L c j b) t)
 
 /-- The notification of rank `k` of the producer's commit of use `s`. -/
-def notifyRef (L : Launch) (X : Execution) (c : Nat) (j k : Fin 2) (s : Nat) : Ref :=
+@[expose] def notifyRef (L : Launch) (X : Execution) (c : Nat) (j k : Fin 2) (s : Nat) : Ref :=
   .async (producer L X c j, commitAt L X c j s) (.tcNotify ⟨k.val, by omega⟩)
 
 /-- Consumer `b`'s arrival of use `t`. -/
+@[expose]
 def arriveRef (L : Launch) (X : Execution) (c : Nat) (j : Fin 2) (b : Fin 256) (t : Nat) : Ref :=
   .thread (consumerOf L c j b, arriveAt L X c j b t)
 
 open Classical in
 /-- The counted notifications of full barrier `k`: those with a fault-free record. -/
+@[expose]
 def fullItems (L : Launch) (X : Execution) (c : Nat) (j k : Fin 2) : Finset (Fin 1 × Nat) :=
   (Finset.univ ×ˢ Finset.range ((X.tr (producer L X c j)).length + 1)).filter
     (fun x => ∃ r ∈ X.objects ((slot L c j).full k), r.id = notifyRef L X c j k x.2 ∧
@@ -82,6 +90,7 @@ theorem card_allCons : allCons.card = 256 := by
 
 open Classical in
 /-- The counted arrivals of the empty barrier: those with a fault-free record. -/
+@[expose]
 def emptyItems (L : Launch) (X : Execution) (c : Nat) (j : Fin 2) : Finset (Fin 256 × Nat) :=
   (allCons ×ˢ Finset.range (consBound L X c j + 1)).filter
     (fun y => ∃ r ∈ X.objects ((slot L c j).empty 0), r.id = arriveRef L X c j y.1 y.2 ∧
@@ -303,6 +312,7 @@ theorem prodPoll_record (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem
 /-! ### The ring -/
 
 /-- **Buffer `j` of cluster `c` as a ring of items.** -/
+@[expose]
 def ring (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X)
     (c : Nat) (j : Fin 2) : MbarRing.Items.Ring L kernel Prod X 1 256 2 (fun _ => 1) where
   owner := (slot L c j).owner

@@ -2,16 +2,14 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.Machine
-public import Kernels.Fp16Gemm8192.Proof.Thread.RankDefs
-import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Lemmas.Kernel.Obligation
 public import Lemmas.Kernel.Next
 public import Lemmas.Step.Released
 public import Lemmas.Flow.Final
 public import Lemmas.Kernel.Descent
 
-@[expose] public section
+public section
 
 /-! # The progress descent: ranks and the step for each obligation
 
@@ -35,6 +33,9 @@ open PTX Classical
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 /-- The kernel's assumptions hold of every execution. -/
 theorem prod_wf {L : Launch} {mem0 : Mem0} (Y : Execution) : ∀ a ∈ Prod, a.wf L mem0 Y := by
   intro a ha
@@ -46,18 +47,18 @@ theorem prod_wfFree {L : Launch} {mem0 : Mem0} : Assumption.WfFree L mem0 Prod :
   fun a ha Y => prod_wf Y a ha
 
 /-- The time of thread `h`'s next event if it is outside the exit stage, else 0. -/
-def baseTime (L : Launch) (X : Execution) (h : Nat) : Nat :=
+@[expose] def baseTime (L : Launch) (X : Execution) (h : Nat) : Nat :=
   match Frame.stateAt (code L) X h (X.tr h).length with
   | some (some d) => if d.exitOff.isSome then 0 else d.vtime L h (X.tr h)
   | _ => 0
 
 /-- A time above every thread's next event outside the exit stage. -/
-def exitBase (L : Launch) (X : Execution) : Nat :=
+@[expose] def exitBase (L : Launch) (X : Execution) : Nat :=
   1 + ∑ h ∈ Finset.range L.threads, baseTime L X h
 
 /-- The time of thread `g`'s next event: the rank table outside the exit stage, above
 `exitBase` inside it. -/
-def threadTime (L : Launch) (X : Execution) (g : Nat) : Nat :=
+@[expose] def threadTime (L : Launch) (X : Execution) (g : Nat) : Nat :=
   match Frame.stateAt (code L) X g (X.tr g).length with
   | some (some d) =>
     match d.exitOff with
@@ -66,7 +67,7 @@ def threadTime (L : Launch) (X : Execution) (g : Nat) : Nat :=
   | _ => 0
 
 /-- The rank of an obligation. -/
-def rank (L : Launch) (X : Execution) : Descent.Obligation → Nat
+@[expose] def rank (L : Launch) (X : Execution) : Descent.Obligation → Nat
   | .thread g => threadTime L X g + (if Step.Released L X g then 0 else 1)
   | .commit => 2
   | .tmem => exitBase L X + 20

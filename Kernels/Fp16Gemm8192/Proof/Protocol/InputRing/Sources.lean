@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Joint
 import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Ordered
 public import Lemmas.Step.MmaDrain
@@ -26,6 +26,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 namespace InputRing
 
@@ -230,7 +233,7 @@ theorem pair_copy (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   have hsw : InputRing.slotOf bw = s := by
     have h := hmw'.symm.trans hmw
     rw [hcw', fullLoc_bar] at h
-    exact (fullLoc_eq_iff (L := L)).mp (by rw [fullLoc_bar, fullLoc_bar]; exact h)
+    exact (Loader.fullLoc_eq_iff (L := L)).mp (by rw [fullLoc_bar, fullLoc_bar]; exact h)
   have hcntw' : ((X.tr gw).take kw).countP (issuesTo ((slot L c s).full 0)) + 3 =
       3 * okPolls ((slot L c s).empty ⟨gw / L.block % 2, Nat.mod_lt _ (by decide)⟩)
         ((X.tr gw).take kw) + jw.val := by

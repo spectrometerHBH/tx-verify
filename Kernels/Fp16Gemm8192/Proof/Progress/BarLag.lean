@@ -5,10 +5,9 @@ public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
 public import Kernels.Fp16Gemm8192.Proof.Progress.BarTime
 import Kernels.Fp16Gemm8192.Proof.Progress.ClusterStage
 public import Lemmas.Step.CtaBarNamed
-public import Kernels.Fp16Gemm8192.Proof.Thread.ClusterDefs
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 
-@[expose] public section
+public section
 
 /-! # The blocker of a named barrier wait: a participant that has not arrived
 
@@ -31,13 +30,16 @@ open PTX PTX.Flow
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The id of a group's CLC barrier (`clc`) or output barrier. -/
-def barId (clc : Bool) (q : Nat) : Nat := if clc then q + 1 else q + 10
+@[expose] def barId (clc : Bool) (q : Nat) : Nat := if clc then q + 1 else q + 10
 
 /-- A trace's arrivals on its group's barrier. -/
-def barCount (clc : Bool) (q : Nat) (es : List Event) : Nat :=
+@[expose] def barCount (clc : Bool) (q : Nat) (es : List Event) : Nat :=
   es.countP (Execution.isBarId (barId clc q))
 
 theorem holds_le_tileOpen (c : Consumer.D) : Consumer.holds c ≤ Consumer.tileOpen c := by

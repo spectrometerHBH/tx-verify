@@ -22,7 +22,12 @@ open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
+
 namespace TmemRing
+
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
@@ -248,7 +253,8 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX AsyncCopy MBarrier
 
 /-- The accumulator ring's facts hold in every execution whose threads have the thread facts. -/
-theorem tmemFacts {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} (hpre : Pre P L mem0)
+theorem tmemFacts [CodeParams] {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+    (hpre : Pre P L mem0)
     (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X) : TmemFacts L X :=
   ⟨fun {i} _ hm => TmemRing.fault_free hpre hX ht i.1 i.2 hm⟩
 

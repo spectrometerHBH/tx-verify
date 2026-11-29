@@ -5,7 +5,7 @@ import Kernels.Fp16Gemm8192.Proof.Safety.MemoryAccess
 public import Kernels.Fp16Gemm8192.Proof.Safety.TmaSource
 import Kernels.Fp16Gemm8192.Proof.Safety.TcCommit
 import Kernels.Fp16Gemm8192.Proof.Safety.TensorStore
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
 import Kernels.Fp16Gemm8192.Proof.Safety.Tensor
 
@@ -36,6 +36,9 @@ initialization, a tensor store's reads and their completion, a tensor load's wri
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety.Memory
 
 open PTX AsyncCopy
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 

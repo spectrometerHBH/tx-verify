@@ -1,12 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Select
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.BlockLedger
 public import Lemmas.Order.CausalThreadCount
 import Kernels.Fp16Gemm8192.Proof.Protocol.Elected
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Values
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.BlockPhase
 
@@ -35,6 +35,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.ClcRing
 open PTX PTX.Proof PTX.Flow MBarrier AsyncCopy
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 

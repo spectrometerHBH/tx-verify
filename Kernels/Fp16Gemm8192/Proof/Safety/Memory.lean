@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Safety.MemoryGlobal
 import Kernels.Fp16Gemm8192.Proof.Safety.MemoryAccess
 import Kernels.Fp16Gemm8192.Proof.Safety.Tma
@@ -27,6 +27,9 @@ allocated by `Pre.sharedAllocated`; a global byte is in one of the three matrice
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety.Memory
 
 open PTX AsyncCopy
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 

@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 
-@[expose] public section
+public section
 
 /-! # One tile per task of a cluster
 
@@ -20,12 +20,15 @@ open PTX PTX.Flow
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 namespace Result
 
 variable {L : Launch} {X : Execution}
 
 /-- Thread `g'` of cluster `c` shows tile `(m, n)` as its task `E`. -/
-def TaskTile (L : Launch) (X : Execution) (c E m n : Nat) : Prop :=
+@[expose] def TaskTile (L : Launch) (X : Execution) (c E m n : Nat) : Prop :=
   ∃ g' k', g' < L.threads ∧ g' / L.block / 2 = c ∧ k' ≤ (X.tr g').length ∧
     Consumer.TileAt L g' ((X.tr g').take k') E m n
 

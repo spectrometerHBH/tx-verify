@@ -3,7 +3,7 @@ module
 
 public import Mathlib.Data.Nat.Basic
 
-@[expose] public section
+public section
 
 /-! Address geometry of the production 8192-square FP16 GEMM.
 
@@ -14,13 +14,13 @@ epilogue slices partition its 256 columns. -/
 namespace PTX.Kernels.Fp16Gemm8192
 
 /-- Row tile selected by the L2-grouped cluster task permutation. -/
-def tileM (task : Nat) : Nat := 8 * (task / 256) + task % 8
+@[expose] def tileM (task : Nat) : Nat := 8 * (task / 256) + task % 8
 
 /-- Column tile selected by the L2-grouped cluster task permutation. -/
-def tileN (task : Nat) : Nat := (task % 256) / 8
+@[expose] def tileN (task : Nat) : Nat := (task % 256) / 8
 
 /-- Inverse task permutation, for `m < 16` and `n < 32`. -/
-def taskOfTile (m n : Nat) : Nat := 256 * (m / 8) + 8 * n + m % 8
+@[expose] def taskOfTile (m n : Nat) : Nat := 256 * (m / 8) + 8 * n + m % 8
 
 theorem tileM_lt {task : Nat} (ht : task < 512) : tileM task < 16 := by
   unfold tileM
@@ -47,11 +47,11 @@ theorem tileN_taskOfTile (m : Nat) {n : Nat} (hn : n < 32) :
 
 /-- Row written by one consumer lane in one CTA of a cluster tile.
 The two CTA pieces of one consumer's rows are not adjacent global row intervals. -/
-def outputRow (m rank consumer row : Nat) : Nat :=
+@[expose] def outputRow (m rank consumer row : Nat) : Nat :=
   512 * m + 256 * rank + 128 * consumer + row
 
 /-- Column written by one epilogue slice of a cluster tile. -/
-def outputCol (n slice col : Nat) : Nat := 256 * n + 32 * slice + col
+@[expose] def outputCol (n slice col : Nat) : Nat := 256 * n + 32 * slice + col
 
 theorem outputRow_lt {m rank consumer row : Nat} (hm : m < 16) (hr : rank < 2)
     (hg : consumer < 2) (hu : row < 128) : outputRow m rank consumer row < 8192 := by

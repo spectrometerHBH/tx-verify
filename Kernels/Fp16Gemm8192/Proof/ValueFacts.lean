@@ -14,7 +14,7 @@ import Kernels.Fp16Gemm8192.Proof.Safety.TcInstrPrev
 import Kernels.Fp16Gemm8192.Proof.Safety.OperandValues
 import Kernels.Fp16Gemm8192.Proof.Result.Values
 import Kernels.Fp16Gemm8192.Proof.GuardFacts
-import Kernels.Fp16Gemm8192.Proof.Thread.Facts
+import Kernels.Fp16Gemm8192.Proof.Ref.Facts
 import Kernels.Fp16Gemm8192.Proof.Region.Accessors
 import Kernels.Fp16Gemm8192.Proof.TcLoadFacts
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
@@ -26,6 +26,7 @@ import Lemmas.Tcgen05.MmaOperandObservations
 import Kernels.Fp16Gemm8192.Proof.Support.Numerics
 import Lemmas.Tcgen05.MmaReadSources
 import Kernels.Fp16Gemm8192.Proof.Safety.TcInstrValues
+import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
 

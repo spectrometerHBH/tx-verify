@@ -1,13 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Values
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.AckCount
 public import Lemmas.Protocol.MbarRingBlocker
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Joint
 
-@[expose] public section
+public section
 
 /-! # Who blocks the leader scheduler at its acknowledgement wait
 
@@ -25,11 +25,15 @@ open PTX PTX.Proof PTX.Flow MBarrier AsyncCopy
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 namespace ClcRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- Whether a record is an arrival. -/
+@[expose]
 def arrRec (r : Record Ref) : Bool := match r.action with | .arrive _ _ => true | _ => false
 
 /-- The acknowledgements of the ten selectors partition the arrivals on the acknowledgement

@@ -3,10 +3,10 @@ module
 
 import Kernels.Fp16Gemm8192.Proof.Progress.MmaFullArith
 public import Kernels.Fp16Gemm8192.Proof.Progress.Descent
-public import Kernels.Fp16Gemm8192.Proof.Interface
-import Kernels.Fp16Gemm8192.Proof.Thread.Cluster
+public import Kernels.Fp16Gemm8192.Proof.Contracts
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 
-@[expose] public section
+public section
 
 /-! # The MMA full blocker, per execution
 
@@ -28,6 +28,9 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 open PTX PTX.Flow
 
 noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
 
 /-- The ring's time is above 58. -/
 theorem ringAt_pos_58 (K : Nat) : 58 < ringAt K := by

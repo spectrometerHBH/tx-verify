@@ -1,13 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Interface
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
 public import Kernels.Fp16Gemm8192.Proof.NoBarArrive
 public import Lemmas.Protocol.NamedBarSources
 public import Lemmas.CtaBarrier.CtaBarrierTraceHistory
 
-@[expose] public section
+public section
 
 /-! # The output barriers
 
@@ -30,13 +30,16 @@ open PTX PTX.Proof PTX.Flow CtaBarrier
 
 noncomputable section
 
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
 namespace OutputRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The responses read after successful response polls of two threads of a cluster agree at
 each poll count below `n` (`AllResponsesAgree` restricted to those counts). -/
-def ResponsesAgreeBelow (L : Launch) (X : Execution) (n : Nat) : Prop :=
+@[expose] def ResponsesAgreeBelow (L : Launch) (X : Execution) (n : Nat) : Prop :=
   ∀ (c g1 g2 j1 j2 pc1 pc2 p1 p2 pcr1 pcr2 : Nat) (acq1 acq2 : Bool) (sc1 sc2 : MbarScope)
     (src1 src2 : Acc) (bs1 bs2 : List (Option Byte)),
     g1 / L.block / 2 = c → g2 / L.block / 2 = c →
@@ -61,7 +64,7 @@ theorem ResponsesAgreeBelow.of_all (h : AllResponsesAgree L X) (n : Nat) :
     hr1 hf1 hr2 hf2
 
 /-- The warps of consumer warp group `q`. -/
-def group (q : Nat) : Finset Nat := {4 * q, 4 * q + 1, 4 * q + 2, 4 * q + 3}
+@[expose] def group (q : Nat) : Finset Nat := {4 * q, 4 * q + 1, 4 * q + 2, 4 * q + 3}
 
 theorem group_card (q : Nat) : (group q).card = 4 := by
   simp only [group]

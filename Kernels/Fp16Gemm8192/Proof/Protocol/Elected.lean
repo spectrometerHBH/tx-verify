@@ -2,8 +2,7 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
-public import Kernels.Fp16Gemm8192.Proof.Thread.Prologue
-public import Kernels.Fp16Gemm8192.Proof.Thread.WarpSites
+public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
 public import Lemmas.Order.ElectOrdinal
 
