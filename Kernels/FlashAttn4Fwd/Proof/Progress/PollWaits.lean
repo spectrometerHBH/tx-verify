@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Progress.Waits
 public import Kernels.FlashAttn4Fwd.Proof.Progress.PollTime
 
-@[expose] public section
+public section
 
 /-! # Progress at the mbarrier polls
 
@@ -28,7 +28,7 @@ noncomputable section
 
 /-- **Every released pending thread at an mbarrier poll of a maximal execution polls an object
 with a blocker when the object is not ready.** -/
-def PollsBlocked (L : Launch) (mem0 : Mem0) : Prop :=
+@[expose] def PollsBlocked (L : Launch) (mem0 : Mem0) : Prop :=
   ∀ X g d, Maximal L kernel asms mem0 X → Frame.Pending L X g → Step.Released L X g →
     St L X g (X.tr g).length = some (some d) → nextKind d = .wait → Sched.PollBlocked (timed L) X g
 

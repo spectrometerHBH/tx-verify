@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Stats
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the output staging ring
 
@@ -30,10 +30,11 @@ open PTX PTX.Flow
 noncomputable section
 
 /-- Stage `st`'s staged barrier in CTA `c`. -/
+@[expose]
 def stagedBar (L : Launch) (c st : Nat) : Loc := ⟨.shared, c, L.sharedBase + (256 + 8 * st)⟩
 
 /-- Stage `st`'s free barrier in CTA `c`. -/
-def freeBar (L : Launch) (c st : Nat) : Loc := ⟨.shared, c, L.sharedBase + (272 + 8 * st)⟩
+@[expose] def freeBar (L : Launch) (c st : Nat) : Loc := ⟨.shared, c, L.sharedBase + (272 + 8 * st)⟩
 
 theorem stagedBar_eq (L : Launch) (c : Nat) (st : Fin 2) :
     stagedBar L c st = FBar.loc L c (.oStaged st) := rfl
@@ -42,20 +43,20 @@ theorem freeBar_eq (L : Launch) (c : Nat) (st : Fin 2) :
     freeBar L c st = FBar.loc L c (.oFree st) := rfl
 
 /-- A byte of stage `st`'s staging buffer in CTA `c`. -/
-def InStage (L : Launch) (c st : Nat) (l : Loc) : Prop :=
+@[expose] def InStage (L : Launch) (c st : Nat) (l : Loc) : Prop :=
   l.space = .shared ∧ l.cta = c ∧ L.sharedBase + (3072 + 32768 * st) ≤ l.addr ∧
     l.addr < L.sharedBase + (35840 + 32768 * st)
 
 /-- A byte of the staging buffers of either stage, in some CTA. -/
-def InStaging (L : Launch) (l : Loc) : Prop :=
+@[expose] def InStaging (L : Launch) (l : Loc) : Prop :=
   l.space = .shared ∧ L.sharedBase + 3072 ≤ l.addr ∧ l.addr < L.sharedBase + 68608
 
 /-- The first byte of row `ρ`'s line in half `hh` of stage `st`. -/
-def lineBase (L : Launch) (st hh ρ : Nat) : Nat :=
+@[expose] def lineBase (L : Launch) (st hh ρ : Nat) : Nat :=
   L.sharedBase + (3072 + 32768 * st + 16384 * hh + 128 * ρ)
 
 /-- Access `a` lies in row `ρ`'s line of half `hh` of stage `st` in CTA `c`. -/
-def InLine (L : Launch) (c st hh ρ : Nat) (a : Acc) : Prop :=
+@[expose] def InLine (L : Launch) (c st hh ρ : Nat) (a : Acc) : Prop :=
   a.loc.space = .shared ∧ a.loc.cta = c ∧ lineBase L st hh ρ ≤ a.loc.addr ∧
     a.loc.addr + a.size ≤ lineBase L st hh ρ + 128
 
@@ -63,7 +64,7 @@ def InLine (L : Launch) (c st hh ρ : Nat) (a : Acc) : Prop :=
 one more successful poll of the stage's free barrier than its staged arrivals of the stage; every
 later staged arrival of the stage by the thread comes after a proxy fence that follows the write
 with no staged arrival of the stage between. -/
-def CorrStage (L : Launch) (X : Execution) (g i : Nat) (a : Acc) (st : Nat) : Prop :=
+@[expose] def CorrStage (L : Launch) (X : Execution) (g i : Nat) (a : Acc) (st : Nat) : Prop :=
   (∃ hh < 2, InLine L (ctaOf L g) st hh (rowOf L g) a) ∧
     okPolls (freeBar L (ctaOf L g) st) ((X.tr g).take i) =
       arrivals (stagedBar L (ctaOf L g) st) ((X.tr g).take i) + 1 ∧
@@ -79,6 +80,7 @@ in the stage's staging buffer of the lane's CTA; after one more successful poll 
 staged barrier than its free arrivals of the stage, which number the earlier executions of the
 instruction; and every later free arrival of the stage and the exit of the lane come after a
 `.read` bulk-group wait covering it, with no free arrival of the stage between. -/
+@[expose]
 def StoreSrc (L : Launch) (X : Execution) (g i pc : Nat) (s : TensorStore.Spec) (st : Nat) :
     Prop :=
   s.reduce = none ∧

@@ -7,7 +7,7 @@ public import Lemmas.Protocol.ObservedSync
 public import Lemmas.Protocol.ObjectSource
 public import Lemmas.Execution.ShapeExecution
 
-@[expose] public section
+public section
 
 /-! # The P-ready objects are unit objects
 
@@ -42,18 +42,18 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {K : Kernel}
 /-- Producer `a` (of the 512) of stage `st`'s P-ready object of the pair led by `c`: softmax
 thread `a % 128` of the stage (`a < 256`) or correction thread `a % 128` (`a ≥ 256`), of CTA
 `c + a % 256 / 128`. -/
-def pThread (L : Launch) (c st : Nat) (a : Fin 512) : Nat :=
+@[expose] def pThread (L : Launch) (c st : Nat) (a : Fin 512) : Nat :=
   if a.val < 256 then (c + a.val / 128) * L.block + 128 * st + a.val % 128
   else (c + (a.val - 256) / 128) * L.block + 256 + (a.val - 256) % 128
 
 /-- **The initialization premise** of the P-ready objects: each history starts with its only
 initialization, without fault, with count 512. -/
-def PReadyInit (L : Launch) (X : Execution) : Prop :=
+@[expose] def PReadyInit (L : Launch) (X : Execution) : Prop :=
   ∀ c st, leadCta c = c → st < 2 → PairTmaRing.InitFirst X (pReadyBar L c st) 512
 
 /-- **The reuse premise** of the P-ready objects: each MMA lane's polls of the object for the uses
 before `t` enable each producer's arrival of use `t`. -/
-def PReadyReach (L : Launch) (K : Kernel) (A : List Assumption) (X : Execution) : Prop :=
+@[expose] def PReadyReach (L : Launch) (K : Kernel) (A : List Assumption) (X : Execution) : Prop :=
   ∀ c st, leadCta c = c → st < 2 → ∀ h, mmaIn L c h →
     MbarRing.Unit.Reach L K A X (pReadyBar L c st) 512 (pThread L c st) 0 h
 

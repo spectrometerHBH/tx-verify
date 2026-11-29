@@ -7,7 +7,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Rings
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlot
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotFacts
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Kernels.FlashAttn4Fwd.Spec
 import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotOrder
 import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotBox

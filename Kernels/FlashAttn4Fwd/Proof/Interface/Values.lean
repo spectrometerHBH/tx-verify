@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Stats
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the values the softmax and correction compute
 
@@ -46,24 +46,24 @@ open PTX PTX.Flow TcMma
 noncomputable section
 
 /-- The softmax thread `h` of stage `st` and of the row of thread `g`, in `g`'s CTA. -/
-def SoftPartner (L : Launch) (g st h : Nat) : Prop :=
+@[expose] def SoftPartner (L : Launch) (g st h : Nat) : Prop :=
   h < L.threads ∧ warpOf L h < 8 ∧ warpOf L h / 4 = st ∧ ctaOf L h = ctaOf L g ∧
     rowOf L h = rowOf L g
 
 /-- The key of register `p` of a probability store to address `a` by softmax thread `h`: its
 word holds keys `2 c` and `2 c + 1` of column `c` of the stage's probabilities. -/
-def pKey (L : Launch) (h a p : Nat) : Nat :=
+@[expose] def pKey (L : Launch) (h a p : Nat) : Nat :=
   2 * ((tcDataCell32 L h a p).column - (128 * (warpOf L h / 4) + 64))
 
 /-- Softmax thread `h`'s loads of tile `u` returned the scores `S u k` of their columns `k`. -/
-def SoftLoads (L : Launch) (X : Execution) (h : Nat) (S : Nat → Nat → ℝ) : Prop :=
+@[expose] def SoftLoads (L : Launch) (X : Execution) (h : Nat) (S : Nat → Nat → ℝ) : Prop :=
   ∀ {i a p u : Nat} {vals : List Value}, X.TLd (h, i) a vals .s32x32b →
     sPolls L X h (warpOf L h / 4) i = u + 1 → p < vals.length →
       vals[p]? = some (.float .f32 (S u ((tcDataCell32 L h a p).column - 128 * (warpOf L h / 4))))
 
 /-- Softmax thread `h`'s stores of tile `u` write the probabilities `pv u k` as half-precision
 values, two keys per word. -/
-def SoftPStores (L : Launch) (X : Execution) (h : Nat) (pv : Nat → Nat → ℝ) : Prop :=
+@[expose] def SoftPStores (L : Launch) (X : Execution) (h : Nat) (pv : Nat → Nat → ℝ) : Prop :=
   ∀ {i a p u : Nat} {vals : List Value}, X.TSt (h, i) a vals .s32x32b →
     sPolls L X h (warpOf L h / 4) i = u + 1 → p < vals.length →
       vals[p]? = some (.pair (.float .f16 (pv u (pKey L h a p)))
@@ -99,13 +99,14 @@ structure SoftValues (P : Params) (L : Launch) (X : Execution) (h : Nat) (S : Na
 
 /-- Correction thread `g`'s load `r` of its statistics word of stage `st` after its `bar.sync`
 number `G` on the stage's statistics barrier, returning `bs`. -/
+@[expose]
 def StatRead (L : Launch) (X : Execution) (g st G r : Nat) (bs : List (Option Byte)) : Prop :=
   ∃ pc a, X.get (g, r) = some ⟨pc, .rd a bs⟩ ∧ CorrLoad L X g r a false st ∧
     barOrd X g r (warpOf L g - 5 + 4 * st) = G + 1
 
 /-- Correction thread `g` stored `y` in credit `u` at column `d` of its row of stage `st`'s
 accumulator. -/
-def CorrStored (L : Launch) (X : Execution) (g st u d : Nat) (y : ℝ) : Prop :=
+@[expose] def CorrStored (L : Launch) (X : Execution) (g st u d : Nat) (y : ℝ) : Prop :=
   ∃ i a p, ∃ vals : List Value, X.TSt (g, i) a vals .s32x32b ∧ pArr L X g st i = u ∧
     p < vals.length ∧
     (tcDataCell32 L g a p).column = 256 + 128 * st + d ∧ vals[p]? = some (.float .f32 y)

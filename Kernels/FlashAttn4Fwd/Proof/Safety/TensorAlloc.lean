@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Async
 public import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # `TensorAllocationUnsafe`: every tensor transfer stays inside its map
 
@@ -30,7 +30,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The coordinates the code computes for a work item below the item count are in range (from
 the schedule protocol: `Schedule.coords_eq`, `Schedule.coords_lt`). -/
-def CoordsInRange (P : Params) (L : Launch) : Prop :=
+@[expose] def CoordsInRange (P : Params) (L : Launch) : Prop :=
   ∀ {w : Nat}, w < totOf L →
     (coordsOf L w).1 < P.b ∧ (coordsOf L w).2.1 < P.h ∧ (coordsOf L w).2.2 < P.blocks
 

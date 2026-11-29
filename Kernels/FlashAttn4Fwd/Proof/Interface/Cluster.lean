@@ -2,10 +2,10 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Bars
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Lemmas.Kernel.Progress.Cluster
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the cluster start
 
@@ -29,7 +29,7 @@ scoped notation "clFirst" => Sched.clFirst
 /-- The kinds of the prologue's events, which come before the start cluster barrier: shuffles,
 elections, barrier initializations, their fences and the cluster-barrier operations. (The roles
 also shuffle and elect, after the wait.) -/
-def PreKind : Kind → Prop
+@[expose] def PreKind : Kind → Prop
   | .shfl .. | .elect .. | .mbInit .. | .fenceMbarInit | .cluster _ => True
   | _ => False
 

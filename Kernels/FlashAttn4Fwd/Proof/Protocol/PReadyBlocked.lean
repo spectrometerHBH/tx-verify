@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReady
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReadyObj
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReachPath
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Kernels.FlashAttn4Fwd.Spec
 import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReach
 public import Lemmas.Protocol.UnitReachBlocker

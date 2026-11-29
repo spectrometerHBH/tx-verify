@@ -239,7 +239,6 @@ def test_production_tensor_maps(production_validation):
 
 
 FLOW = {
-    "FlashAttn4Fwd": "flash_fwd_sm100",
     "FlashMlaSparseDecodeH64": "v41_h64_no_split_plain",
     "InklingRelDecode": "rel_verify_sm100a",
     "TmlFa4Fwd": "full_p16_s1",
@@ -341,7 +340,6 @@ def test_tmlfa4_local_loop_and_async_sites():
 
 
 CODE_TABLE = [
-    "FlashAttn4Fwd",
     "FlashMlaSparseDecodeH64",
     "InklingRelDecode",
     "TmlFa4Fwd",
@@ -352,7 +350,6 @@ CODE_TABLE = [
 CODE_OVER_DECODED = {"TmlFa4Fwd", "FlashKdaFwd"}
 PRUNED_CODE_TABLE = {
     "TmlFa4Fwd",
-    "FlashAttn4Fwd",
     "FlashMlaSparseDecodeH64",
     "InklingRelDecode",
     "FlashKdaFwd",

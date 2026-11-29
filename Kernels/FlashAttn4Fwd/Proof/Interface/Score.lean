@@ -2,13 +2,13 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Bars
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Rings
 public import Lemmas.Flow.Polls
 public import Lemmas.Flow.NotCommit
 public import Lemmas.Order.WarpBarOrdinal
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the score handoff and the P-ready objects
 
@@ -50,15 +50,18 @@ open PTX PTX.Flow TcMma
 noncomputable section
 
 /-- The leader CTA of `c`'s pair. -/
-def leadCta (c : Nat) : Nat := c / 2 * 2
+@[expose] def leadCta (c : Nat) : Nat := c / 2 * 2
 
 /-- Stage `st`'s S-full object in CTA `c`. -/
+@[expose]
 def sFullBar (L : Launch) (c st : Nat) : Loc := ⟨.shared, c, L.sharedBase + (128 + 8 * st)⟩
 
 /-- Stage `st`'s P-ready object in CTA `c` (used in leader CTAs). -/
+@[expose]
 def pReadyBar (L : Launch) (c st : Nat) : Loc := ⟨.shared, c, L.sharedBase + (144 + 8 * st)⟩
 
 /-- Stage `st`'s second P-ready object in CTA `c` (used in leader CTAs). -/
+@[expose]
 def pReady2Bar (L : Launch) (c st : Nat) : Loc := ⟨.shared, c, L.sharedBase + (160 + 8 * st)⟩
 
 theorem sFullBar_eq (L : Launch) (c : Nat) (st : Fin 2) :
@@ -71,48 +74,48 @@ theorem pReady2Bar_eq (L : Launch) (c : Nat) (st : Fin 2) :
     pReady2Bar L c st = FBar.loc L c (.pReady2 st) := rfl
 
 /-- A Tensor Memory cell of stage `st`'s scores. -/
-def InS (st : Nat) (cell : Cell) : Prop :=
+@[expose] def InS (st : Nat) (cell : Cell) : Prop :=
   128 * st ≤ cell.column ∧ cell.column < 128 * st + 128
 
 /-- A Tensor Memory cell of stage `st`'s probabilities (the upper half of its scores). -/
-def InP (st : Nat) (cell : Cell) : Prop :=
+@[expose] def InP (st : Nat) (cell : Cell) : Prop :=
   128 * st + 64 ≤ cell.column ∧ cell.column < 128 * st + 128
 
 /-- A Tensor Memory cell of stage `st`'s output accumulator. -/
-def InO (st : Nat) (cell : Cell) : Prop :=
+@[expose] def InO (st : Nat) (cell : Cell) : Prop :=
   256 + 128 * st ≤ cell.column ∧ cell.column < 384 + 128 * st
 
 /-- A cell of the probabilities published through the second P-ready object (columns `112 …`). -/
-def InPHigh (st : Nat) (cell : Cell) : Prop := 128 * st + 112 ≤ cell.column
+@[expose] def InPHigh (st : Nat) (cell : Cell) : Prop := 128 * st + 112 ≤ cell.column
 
 /-- Commits of thread `g` to stage `st`'s S-full object of its CTA before its event `i`. -/
-def sCommits (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
+@[expose] def sCommits (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
   ((X.tr g).take i).countP (commitsTo (sFullBar L (ctaOf L g) st))
 
 /-- Successful polls of thread `g` of stage `st`'s P-ready object of its CTA before event `i`. -/
-def pPolls (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
+@[expose] def pPolls (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
   okPolls (pReadyBar L (ctaOf L g) st) ((X.tr g).take i)
 
 /-- The same for the second P-ready object. -/
-def p2Polls (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
+@[expose] def p2Polls (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
   okPolls (pReady2Bar L (ctaOf L g) st) ((X.tr g).take i)
 
 /-- Successful polls of thread `g` of stage `st`'s S-full object of its CTA before event `i`. -/
-def sPolls (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
+@[expose] def sPolls (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
   okPolls (sFullBar L (ctaOf L g) st) ((X.tr g).take i)
 
 /-- Arrivals of thread `g` on stage `st`'s P-ready object of its pair's leader before event
 `i`. -/
-def pArr (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
+@[expose] def pArr (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
   arrivals (pReadyBar L (leadCta (ctaOf L g)) st) ((X.tr g).take i)
 
 /-- Event `e` of thread `h` comes after its event `i` and is neither a `tcgen05` event nor
 undefined behaviour. -/
-def NonTcAfter (X : Execution) (h i e : Nat) : Prop :=
+@[expose] def NonTcAfter (X : Execution) (h i e : Nat) : Prop :=
   i < e ∧ ∃ ev, X.get (h, e) = some ev ∧ (∀ tk, ev.kind ≠ .tc tk) ∧ ∀ f, ev.kind ≠ .ub f
 
 /-- An MMA issue. -/
-def IsMma (X : Execution) (i : EvId) : Prop := ∃ d s acc mask, X.MmaIssue i d s acc mask
+@[expose] def IsMma (X : Execution) (i : EvId) : Prop := ∃ d s acc mask, X.MmaIssue i d s acc mask
 
 /-- The thread layer's facts for the score handoff and the P-ready objects. -/
 structure ScoreFacts (L : Launch) (X : Execution) : Prop where

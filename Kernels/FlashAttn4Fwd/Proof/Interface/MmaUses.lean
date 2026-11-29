@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface.MmaSmem
 public import Kernels.FlashAttn4Fwd.Proof.Interface.MmaSteps
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the ring uses the MMAs read
 
@@ -36,7 +36,7 @@ open PTX PTX.Flow TcMma
 noncomputable section
 
 /-- Commits of thread `g` to ring barrier `b` of its CTA before its event `k`. -/
-def ringCommits (L : Launch) (X : Execution) (g : Nat) (b : FBar) (k : Nat) : Nat :=
+@[expose] def ringCommits (L : Launch) (X : Execution) (g : Nat) (b : FBar) (k : Nat) : Nat :=
   ((X.tr g).take k).countP (commitsTo (b.loc L (ctaOf L g)))
 
 /-- The thread layer's facts for the ring uses and K steps the MMAs read. -/

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface
 public import Lemmas.Arith.RankItems
 
-@[expose] public section
+public section
 
 /-! # Per-role decreasing rank functions for the thread step bound -/
 
@@ -20,10 +20,10 @@ abbrev trips (L : Launch) : Nat := (skOf L + 127) / 128
 abbrev perItem (L : Launch) : Nat := 256 * (trips L + 1)
 
 /-- A bound on the rank of every role's first state. -/
-def cap (L : Launch) : Nat := perItem L * (totOf L + 1) + 64
+@[expose] def cap (L : Launch) : Nat := perItem L * (totOf L + 1) + 64
 
 /-- The uniform bound on the threads' initial ranks. -/
-def N (P : Params) : Nat := 256 + 256 * (P.sk / 128 + 1) * (P.items + 1) + 64
+@[expose] def N (P : Params) : Nat := 256 + 256 * (P.sk / 128 + 1) * (P.items + 1) + 64
 
 theorem perItem_ge (L : Launch) : 256 ≤ perItem L := by
   unfold perItem
@@ -85,7 +85,7 @@ open PTX PTX.Proof
 noncomputable section
 
 /-- The position of a prologue site along every run. -/
-def ord : Site → Nat
+@[expose] def ord : Site → Nat
   | .shfl0 => 0 | .shfl1 => 1 | .shfl2 => 2 | .elect12 => 3 | .init320 => 4 | .fence0 => 5
   | .elect e => 6 + e.val + (groupStart e).val + (if 2 ≤ e.val then 1 else 0)
   | .init j => 7 + (groupOf j).val + j.val + (if 2 ≤ (groupOf j).val then 1 else 0)
@@ -137,27 +137,27 @@ noncomputable section
 
 /-- The events of the uses of an item after use `u`, within its part (before the trip loop, or
 within a trip). -/
-def useOff : UseK → Nat
+@[expose] def useOff : UseK → Nat
   | .k0 => 21 | .q0 => 14 | .q1 => 7 | .v0 => 0 | .k => 7 | .v => 0
 
 /-- The uses of a trip. -/
-def useInTrip : UseK → Bool
+@[expose] def useInTrip : UseK → Bool
   | .k | .v => true
   | _ => false
 
 /-- The counted events left in its use from a loader site. -/
-def usePos : Loader.Site → Nat
+@[expose] def usePos : Loader.Site → Nat
   | .wait _ => 7 | .elA _ => 6 | .arrive _ => 5
   | .elC _ 0 => 4 | .copy _ 0 => 3 | .elC _ 1 => 2 | .copy _ 1 => 1
   | _ => 0
 
 /-- The rank of a site of a use in item `i`, trip `t`. -/
-def useRank (L : Launch) (g : Nat) (d : Loader.D) (u : UseK) : Nat :=
+@[expose] def useRank (L : Launch) (g : Nat) (d : Loader.D) (u : UseK) : Nat :=
   perItem L * (Work.T L g - d.i) + 64 + 3 + useOff u + usePos d.site +
     (if useInTrip u then 14 * (Work.n L - d.t) else 14 * (Work.n L + 1))
 
 /-- The loader's rank: the entry, the item's broadcast, its uses, and the drain. -/
-def loaderRank (L : Launch) (g : Nat) (d : Loader.D) : Nat :=
+@[expose] def loaderRank (L : Launch) (g : Nat) (d : Loader.D) : Nat :=
   match d.site with
   | .setMaxReg => perItem L * Work.T L g + perItem L + 63
   | .head => perItem L * (Work.T L g - d.i) + 64 + 14 * (Work.n L + 1) + 32
@@ -201,20 +201,20 @@ abbrev mmaPre (L : Launch) : Nat := 96 * (Mma.trips L + 1) + 55
 abbrev mmaLoop (L : Launch) (t : Nat) : Nat := 96 * (Mma.trips L - t) + 55
 
 /-- The position of a poll in the item, with its band. -/
-def qWaitPos (L : Launch) : Fin 2 → Nat
+@[expose] def qWaitPos (L : Launch) : Fin 2 → Nat
   | 0 => mmaPre L + 48 | 1 => mmaPre L + 24
 
-def kvWaitPos (L : Launch) (t : Nat) : Fin 4 → Nat
+@[expose] def kvWaitPos (L : Launch) (t : Nat) : Fin 4 → Nat
   | 0 => mmaPre L + 47 | 1 => mmaLoop L t + 90 | 2 => mmaLoop L t + 67 | 3 => 50
 
-def pWaitPos (L : Launch) (t : Nat) : Fin 4 → Nat
+@[expose] def pWaitPos (L : Launch) (t : Nat) : Fin 4 → Nat
   | 0 => mmaLoop L t + 89 | 1 => mmaLoop L t + 45 | 2 => 49 | 3 => 25
 
-def p2WaitPos (L : Launch) (t : Nat) : Fin 4 → Nat
+@[expose] def p2WaitPos (L : Launch) (t : Nat) : Fin 4 → Nat
   | 0 => mmaLoop L t + 73 | 1 => mmaLoop L t + 30 | 2 => 33 | 3 => 10
 
 /-- The position of a broadcast in the item, with its band. -/
-def shflPos (L : Launch) (t : Nat) : Fin 14 → Nat
+@[expose] def shflPos (L : Launch) (t : Nat) : Fin 14 → Nat
   | 0 => mmaPre L + 46 | 1 => mmaPre L + 45 | 2 => mmaPre L + 23
   | 3 => mmaLoop L t + 88 | 4 => mmaLoop L t + 87 | 5 => mmaLoop L t + 86
   | 6 => mmaLoop L t + 66 | 7 => mmaLoop L t + 44 | 8 => mmaLoop L t + 43
@@ -222,19 +222,19 @@ def shflPos (L : Launch) (t : Nat) : Fin 14 → Nat
 
 /-- The position of asm block `b`'s election, with its band; its MMA `j` is `2 j + 1`
 below it (so the second P-ready poll fits between MMAs `5` and `6`). -/
-def elMPos (L : Launch) (t : Nat) : Fin 8 → Nat
+@[expose] def elMPos (L : Launch) (t : Nat) : Fin 8 → Nat
   | 0 => mmaPre L + 44 | 1 => mmaPre L + 22 | 2 => mmaLoop L t + 85 | 3 => mmaLoop L t + 65
   | 4 => mmaLoop L t + 42 | 5 => mmaLoop L t + 22 | 6 => 45 | 7 => 22
 
 /-- The position of commit election `c`, with its band; its commit is one below. -/
-def elCPos (L : Launch) (t : Nat) : Fin 12 → Nat
+@[expose] def elCPos (L : Launch) (t : Nat) : Fin 12 → Nat
   | 0 => mmaPre L + 26 | 1 => mmaPre L + 4 | 2 => mmaPre L + 2
   | 3 => mmaLoop L t + 47 | 4 => mmaLoop L t + 24 | 5 => mmaLoop L t + 4
   | 6 => mmaLoop L t + 2 | 7 => 54 | 8 => 52 | 9 => 27 | 10 => 4 | 11 => 2
 
 /-- The MMA warp's rank: the entry, the item (below `55` after the loop, a trip of `96` in
 the loop, above every trip before it) and the tail. -/
-def mmaRank (L : Launch) (_g : Nat) (d : Mma.D) : Nat :=
+@[expose] def mmaRank (L : Launch) (_g : Nat) (d : Mma.D) : Nat :=
   let Q := perItem L
   let T := totOf L
   let item := Q * (T - d.i) + 64
@@ -311,7 +311,7 @@ open PTX PTX.Proof Store
 noncomputable section
 
 /-- The counted events left in the item from a store site. -/
-def storePos : Store.Site → Nat
+@[expose] def storePos : Store.Site → Nat
   | .wait st => 12 - 4 * st.val
   | .tma st h => 11 - 4 * st.val - h.val
   | .commit st => 9 - 4 * st.val
@@ -320,7 +320,7 @@ def storePos : Store.Site → Nat
   | .setMaxReg | .exit => 0
 
 /-- The store warp's rank. -/
-def storeRank (L : Launch) (g : Nat) (d : Store.D) : Nat :=
+@[expose] def storeRank (L : Launch) (g : Nat) (d : Store.D) : Nat :=
   match d.site with
   | .setMaxReg => perItem L * Work.T L g + perItem L + 63
   | .exit => 0
@@ -357,7 +357,7 @@ open PTX PTX.Proof Softmax
 noncomputable section
 
 /-- The counted events left in a tile from a softmax site. -/
-def tilePos : Softmax.Site → Nat
+@[expose] def tilePos : Softmax.Site → Nat
   | .statsW 0 => 24 | .statsW _ => 2
   | .sW _ => 23
   | .ld _ 0 => 22 | .ldW _ 0 => 21 | .ld _ 1 => 20 | .ldW _ 1 => 19
@@ -370,7 +370,7 @@ def tilePos : Softmax.Site → Nat
 
 /-- The softmax warps' rank: the entry, the first tile, a loop trip, the end of an item and the
 tail. -/
-def softmaxRank (L : Launch) (g : Nat) (d : Softmax.D) : Nat :=
+@[expose] def softmaxRank (L : Launch) (g : Nat) (d : Softmax.D) : Nat :=
   let Q := perItem L
   let B := Softmax.items L g
   let n := Softmax.trips L
@@ -417,7 +417,7 @@ open PTX PTX.Proof Correction
 noncomputable section
 
 /-- The counted events left in the item from a correction site in trip `t` of `n`. -/
-def corrPos (n t : Nat) : Correction.Site → Nat
+@[expose] def corrPos (n t : Nat) : Correction.Site → Nat
   | .sync st .first => 64 * (n + 1) + 181 - 2 * st.val
   | .credit a =>
     if a.val = 0 then 64 * (n + 1) + 180
@@ -445,7 +445,7 @@ def corrPos (n t : Nat) : Correction.Site → Nat
   | .setMaxReg | .bar0 | .free _ | .tailWait | .barEnd | .exit => 0
 
 /-- The correction warps' rank: the entry, the item's events and the tail. -/
-def corrRank (L : Launch) (g : Nat) (d : Correction.D) : Nat :=
+@[expose] def corrRank (L : Launch) (g : Nat) (d : Correction.D) : Nat :=
   let Q := perItem L
   let B := Correction.items L g
   match d.site with

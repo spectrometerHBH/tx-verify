@@ -6,7 +6,7 @@ public import Lemmas.Kernel.FrameStop
 public import Lemmas.Flow.AllocTmpl
 public import Lemmas.Step.ExitLast
 
-@[expose] public section
+public section
 
 /-! # The undefined-behaviour branch of `Unsafe`
 
@@ -38,23 +38,23 @@ noncomputable section
 variable {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- Every Tensor Memory load returns single-precision floats. -/
-def LoadFloats (L : Launch) (X : Execution) : Prop :=
+@[expose] def LoadFloats (L : Launch) (X : Execution) : Prop :=
   ∀ {g k pc a : Nat} {vals : List Value}, g < L.threads →
     X.get (g, k) = some ⟨pc, .tc (.ld a vals .s32x32b)⟩ → F32s vals
 
 /-- Every `ld.shared` of a correction thread returns the bytes of a canonical single-precision
 word. -/
-def StatsFloats (L : Launch) (X : Execution) : Prop :=
+@[expose] def StatsFloats (L : Launch) (X : Execution) : Prop :=
   ∀ {g k pc : Nat} {a : Acc} {bs : List (Option Byte)}, g < L.threads → 8 ≤ warpOf L g →
     warpOf L g < 12 → X.get (g, k) = some ⟨pc, .rd a bs⟩ → ∃ x, F32Read bs x
 
 /-- Every shuffle returns the thread's own source value. -/
-def ShflUniform (L : Launch) (X : Execution) : Prop :=
+@[expose] def ShflUniform (L : Launch) (X : Execution) : Prop :=
   ∀ {g k pc b c : Nat} {md : ShflMode} {a recv : Value} {ok : Bool}, g < L.threads →
     X.get (g, k) = some ⟨pc, .shfl md a b c recv ok⟩ → recv = a
 
 /-- Every read of a CTA's base word by its warp 12 returns the bytes of the 32-bit 0. -/
-def BaseZero (L : Launch) (X : Execution) : Prop :=
+@[expose] def BaseZero (L : Launch) (X : Execution) : Prop :=
   ∀ {g k pc : Nat} {a : Acc} {bs : List (Option Byte)}, g < L.threads →
     X.get (g, k) = some ⟨pc, .rd a bs⟩ → a.loc = baseLoc L (ctaOf L g) → a.size = 4 →
     warpOf L g = 12 → bs = (b32 0).toBytes.map some

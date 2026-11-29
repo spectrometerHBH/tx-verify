@@ -3,11 +3,11 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStatic
+public import Kernels.FlashAttn4Fwd.Proof.Ref.FactsStatic
 public import Lemmas.Order.Order
 public import Lemmas.Tcgen05.TcMmaSource
 
-@[expose] public section
+public section
 
 /-! # What the progress layer needs of a thread's next event
 
@@ -84,19 +84,19 @@ inductive NextKind where
   deriving DecidableEq
 
 /-- The kind of a prologue site's event. -/
-def prologueKind : Prologue.Site → NextKind
+@[expose] def prologueKind : Prologue.Site → NextKind
   | .shfl0 | .shfl1 | .shfl2 | .shfl3 | .elect12 | .elect _ => .warp
   | .init320 | .init _ => .init
   | .fence0 | .fence1 => .quiet
   | .clArrive | .clWait => .cluster
 
 /-- The kind of an idle warp site's event. -/
-def idleKind : Idle.Site → NextKind
+@[expose] def idleKind : Idle.Site → NextKind
   | .setMaxReg => .reg
   | .exit => .exit
 
 /-- The kind of a loader site's event. -/
-def loaderKind : Loader.Site → NextKind
+@[expose] def loaderKind : Loader.Site → NextKind
   | .setMaxReg => .reg
   | .head | .elA _ | .elC _ _ | .elTail => .warp
   | .wait _ | .drain _ | .drainQ => .wait
@@ -105,7 +105,7 @@ def loaderKind : Loader.Site → NextKind
   | .exit => .exit
 
 /-- The kind of an MMA warp site's event. -/
-def mmaKind : Mma.Site → NextKind
+@[expose] def mmaKind : Mma.Site → NextKind
   | .setMaxReg => .reg
   | .alloc | .relinquish | .dealloc => .tmem
   | .allocWrite => .allocStore
@@ -119,7 +119,7 @@ def mmaKind : Mma.Site → NextKind
   | .exit => .exit
 
 /-- The kind of a store warp site's event. -/
-def storeKind : Store.Site → NextKind
+@[expose] def storeKind : Store.Site → NextKind
   | .setMaxReg => .reg
   | .wait _ => .wait
   | .tma _ _ => .tensorStore
@@ -129,7 +129,7 @@ def storeKind : Store.Site → NextKind
   | .exit => .exit
 
 /-- The kind of a softmax site's event. -/
-def softmaxKind : Softmax.Site → NextKind
+@[expose] def softmaxKind : Softmax.Site → NextKind
   | .setMaxReg => .reg
   | .bar0 | .gen _ | .barEnd => .bar
   | .statsW _ | .sW _ => .wait
@@ -141,7 +141,7 @@ def softmaxKind : Softmax.Site → NextKind
   | .exit => .exit
 
 /-- The kind of a correction site's event. -/
-def corrKind : Correction.Site → NextKind
+@[expose] def corrKind : Correction.Site → NextKind
   | .setMaxReg => .reg
   | .bar0 | .sync _ _ | .barEnd => .bar
   | .free _ | .credit _ | .oFree _ _ | .staged _ => .arrive
@@ -155,7 +155,7 @@ def corrKind : Correction.Site → NextKind
   | .exit => .exit
 
 /-- The kind of the next event of a thread in state `d`. -/
-def nextKind : ThreadD → NextKind
+@[expose] def nextKind : ThreadD → NextKind
   | .inl p => prologueKind p.site
   | .inr (.idle s) => idleKind s.site
   | .inr (.loader d) => loaderKind d.site
@@ -165,7 +165,7 @@ def nextKind : ThreadD → NextKind
   | .inr (.corr d) => corrKind d.site
 
 /-- The templates of an event of each kind, apart from undefined behaviour. -/
-def KindTmpl : NextKind → Tmpl → Prop
+@[expose] def KindTmpl : NextKind → Tmpl → Prop
   | .wait, m => ∃ l p k a s, m = .wait l p k a s
   | .warp, m => (∃ md a b c k, m = .shfl md a b c k) ∨ (∃ mask k, m = .elect mask k) ∨
     (∃ mask t, m = .warpBar mask t) ∨ ∃ mask a k, m = .vote mask a k

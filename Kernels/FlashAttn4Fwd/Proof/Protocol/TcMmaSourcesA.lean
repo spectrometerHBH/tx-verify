@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReadyPublished
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.P2Warp
 public import Lemmas.Tcgen05.TcMmaACell
 
-@[expose] public section
+public section
 
 /-! # The stores a PV MMA reads its A operand from
 
@@ -43,7 +43,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {K : Kernel}
 
 /-- **MmaLive**: every release of an allocation covering a cell an MMA accesses follows the MMA's
 completion. -/
-def MmaLive (L : Launch) (X : Execution) : Prop :=
+@[expose] def MmaLive (L : Launch) (X : Execution) : Prop :=
   ∀ {i : EvId} {cell : Cell}, IsMma X i → X.MmaAccess i cell → ∀ cta r, r ∈ X.tmemHistory cta →
     Tmem.Pair.Covers L X r cell.cta i cell.column → ∀ release, Tmem.Pair.ReleaseOf L X r release →
       DoneBefore L X i release
@@ -79,6 +79,7 @@ theorem qk_desc (htt : TcMmaThreadFacts L X) {i : EvId} {d : Nat} {s : OperandSp
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- The softmax thread of stage `st` whose row holds cell `c`. -/
+@[expose]
 def cellThread (L : Launch) (st : Nat) (c : Cell) : Nat := c.cta * L.block + 128 * st + c.lane
 
 /-- The softmax thread of a cell of the first 128 lanes of a launched CTA: of the stage, of the

@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Rings
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the MMAs' shared-memory descriptors
 
@@ -32,23 +32,25 @@ open PTX PTX.Flow TcMma
 noncomputable section
 
 /-- The MMA warp's K-major shared descriptor (Q, K) starting at `start`. -/
+@[expose]
 def kMajorDesc (start : Nat) : TcShared.Descriptor := ⟨start, 16, 1024, 0, false, false, .b128⟩
 
 /-- The MMA warp's MN-major shared descriptor (V) starting at `start`. -/
+@[expose]
 def mnMajorDesc (start : Nat) : TcShared.Descriptor := ⟨start, 0, 1024, 0, false, false, .b128⟩
 
 /-- The start of K step `j` of Q stage `st`: box `j / 4`, head-dimension columns `16 (j % 4)`
 on. -/
-def qStepStart (L : Launch) (st : Fin 2) (j : Nat) : Nat :=
+@[expose] def qStepStart (L : Launch) (st : Fin 2) (j : Nat) : Nat :=
   L.sharedBase + (FBar.qFull st).regionOff + 16384 * (j / 4) + 32 * (j % 4)
 
 /-- The start of K step `j` of the K block in KV slot `sl`: box `j / 4`, head-dimension columns
 `16 (j % 4)` on. -/
-def kStepStart (L : Launch) (sl : Fin 6) (j : Nat) : Nat :=
+@[expose] def kStepStart (L : Launch) (sl : Fin 6) (j : Nat) : Nat :=
   L.sharedBase + (FBar.kvFull sl).regionOff + 8192 * (j / 4) + 32 * (j % 4)
 
 /-- The start of K step `j` of the V block in KV slot `sl`: key rows `16 j` on. -/
-def vStepStart (L : Launch) (sl : Fin 6) (j : Nat) : Nat :=
+@[expose] def vStepStart (L : Launch) (sl : Fin 6) (j : Nat) : Nat :=
   L.sharedBase + (FBar.kvFull sl).regionOff + 2048 * j
 
 /-- The thread layer's facts of the MMAs' shared-memory descriptors. -/

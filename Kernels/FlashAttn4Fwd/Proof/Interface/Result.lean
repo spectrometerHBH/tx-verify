@@ -4,10 +4,10 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Output
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Schedule
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Rings
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Store
+public import Kernels.FlashAttn4Fwd.Proof.Ref.Store
 public import Lemmas.Real.Softmax
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the output
 
@@ -36,32 +36,34 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- The batch of item `j` of thread `g`'s cluster. -/
-def tileBatch (L : Launch) (g j : Nat) : Nat := (coordsOf L (workOf L g j)).1
+@[expose] def tileBatch (L : Launch) (g j : Nat) : Nat := (coordsOf L (workOf L g j)).1
 
 /-- The head of item `j` of thread `g`'s cluster. -/
-def tileHead (L : Launch) (g j : Nat) : Nat := (coordsOf L (workOf L g j)).2.1
+@[expose] def tileHead (L : Launch) (g j : Nat) : Nat := (coordsOf L (workOf L g j)).2.1
 
 /-- The query block (512 rows) of item `j` of thread `g`'s cluster. -/
-def tileBlock (L : Launch) (g j : Nat) : Nat := (coordsOf L (workOf L g j)).2.2
+@[expose] def tileBlock (L : Launch) (g j : Nat) : Nat := (coordsOf L (workOf L g j)).2.2
 
 /-- The first output row of stage `st` of item `j` in the CTA of thread `g`. -/
+@[expose]
 def tileRow (L : Launch) (g j st : Nat) : Nat := 512 * tileBlock L g j + 256 * st + 128 * rankOf L g
 
 /-- The first shared byte of half `hh` of stage `st`'s staging buffer. -/
+@[expose]
 def stageBase (L : Launch) (st hh : Nat) : Nat := L.sharedBase + (3072 + 32768 * st + 16384 * hh)
 
 /-- The O map's box: 64 head-dimension elements by 128 rows. -/
-def oBox : TensorTile.Box 4 := ⟨![64, 128, 1, 1], fun _ => 1⟩
+@[expose] def oBox : TensorTile.Box 4 := ⟨![64, 128, 1, 1], fun _ => 1⟩
 
 /-- The origin of the tensor store of half `hh` of stage `st` of item `j` in the CTA of `g`, in
 the O map's coordinates (head dimension, row, head, batch). -/
-def oOrigin (L : Launch) (g j st hh : Nat) : Fin 4 → Int :=
+@[expose] def oOrigin (L : Launch) (g j st hh : Nat) : Fin 4 → Int :=
   ![((64 * hh : Nat) : Int), ((tileRow L g j st : Nat) : Int), ((tileHead L g j : Nat) : Int),
     ((tileBatch L g j : Nat) : Int)]
 
 /-- The tensor store of half `hh` of stage `st` of item `j` by store lane `g`: a box of the O map
 at `oOrigin`, read from the half's staging buffer in the lane's CTA. -/
-def oSpec (P : Params) (L : Launch) (g j st hh : Nat) : TensorStore.Spec where
+@[expose] def oSpec (P : Params) (L : Launch) (g j st hh : Nat) : TensorStore.Spec where
   outer := 3
   descriptor := FlashAttn4Fwd.mapO P.oBase P.sq P.h P.b P.oFill P.oClass
   origin := oOrigin L g j st hh
@@ -70,7 +72,7 @@ def oSpec (P : Params) (L : Launch) (g j st hh : Nat) : TensorStore.Spec where
 
 /-- The shared byte that slot `(x, y, k)` of half `hh` of stage `st` reads in CTA `c`: the O map's
 128B-swizzled tile layout. -/
-def stageLoc (L : Launch) (c st hh x y k : Nat) : Loc :=
+@[expose] def stageLoc (L : Launch) (c st hh x y k : Nat) : Loc :=
   ⟨.shared, c, TensorTile.sharedByte oBox 2 .b128 (stageBase L st hh) x y k⟩
 
 /-- The store warp's export for the output: the shape of its tensor stores and their issue. -/
@@ -100,7 +102,7 @@ structure WriteFacts (L : Launch) (X : Execution) : Prop where
   started : ∀ g < L.threads, ¬ ClcCanceled L X g
 
 /-- The key of column `j` of the block of visit `τ`: the blocks are visited last first. -/
-def visitKey (P : Params) (τ j : Nat) : Nat := 128 * (kvBlocks P - 1 - τ) + j
+@[expose] def visitKey (P : Params) (τ j : Nat) : Nat := 128 * (kvBlocks P - 1 - τ) + j
 
 /-- **An online softmax of output row `row` of head `head` of batch `batch`.** After visit `τ` of
 the key blocks (`visitKey`) the row has reference exponent `c τ`, row sum `l τ` and accumulator
@@ -141,7 +143,7 @@ structure OutputValues (P : Params) (L : Launch) (X : Execution) : Prop where
 /-- **The output values**, for the conclusions: the byte that slot `(x, y, k)` of a store lane's
 tensor store of half `hh` of stage `st` of item `j` writes is byte `k` of the half-precision
 attention output of its element. -/
-def StoreValues (P : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def StoreValues (P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g k pc a j st hh x y z : Nat} {o : TensorStore.Observation} {b : Byte},
     X.get (g, k) = some ⟨pc, .tensorStore a (oSpec P L g j st hh)⟩ →
     arrivals (freeBar L (ctaOf L g) st) ((X.tr g).take k) = j → st < 2 → hh < 2 → x < 64 →
@@ -151,7 +153,7 @@ def StoreValues (P : Params) (L : Launch) (X : Execution) : Prop :=
 
 /-- The static schedule's coordinates, for the result layer: the item count, the cluster count
 and the exact split of every work item into (batch, head, query block). -/
-def ItemCoords (P : Params) (L : Launch) : Prop :=
+@[expose] def ItemCoords (P : Params) (L : Launch) : Prop :=
   totOf L = P.items ∧ clusterCount L = P.clusters ∧
     ∀ w < P.items, coordsOf L w = (w / P.blocks / P.h, w / P.blocks % P.h, w % P.blocks)
 

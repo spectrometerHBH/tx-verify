@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.OutputStaging
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsCreditGate
 public import Lemmas.Protocol.UnitRingGate
 
-@[expose] public section
+public section
 
 /-! # The output barriers form a ring of two unit objects
 
@@ -38,11 +38,11 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {K : Kernel}
   {A : List Assumption}
 
 /-- Store lane `b` of CTA `c` (warp 13). -/
-def storeThread (L : Launch) (c : Nat) (b : Fin 32) : Nat := c * L.block + (416 + b.val)
+@[expose] def storeThread (L : Launch) (c : Nat) (b : Fin 32) : Nat := c * L.block + (416 + b.val)
 
 /-- **The initialization premise** of the output barriers: each history starts with its only
 initialization, without fault, with the barrier's count. -/
-def OutputInit (L : Launch) (X : Execution) : Prop :=
+@[expose] def OutputInit (L : Launch) (X : Execution) : Prop :=
   ∀ c st, st < 2 → PairTmaRing.InitFirst X (stagedBar L c st) 128 ∧
     PairTmaRing.InitFirst X (freeBar L c st) 32
 
@@ -161,7 +161,7 @@ phase, and some correction thread of the CTA has exactly that phase's number of 
 arrivals; a correction thread whose stage's free barrier ends in such a phase has polled
 successfully once more than it, and some store lane has exactly that phase's number of counted
 free arrivals. -/
-def StoreBlocked (L : Launch) (X : Execution) : Prop :=
+@[expose] def StoreBlocked (L : Launch) (X : Execution) : Prop :=
   ∀ c st, st < 2 →
     (∀ h, storeIn L c h → ∀ {before : MBarrier.State},
       MBarrier.stateBefore (X.objects (stagedBar L c st)) (X.objects (stagedBar L c st)).length =

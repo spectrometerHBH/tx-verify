@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Spec
 public import Lemmas.Protocol.BarTable
 
-@[expose] public section
+public section
 
 /-! # The kernel's mbarriers
 
@@ -58,7 +58,7 @@ inductive FBar where
 namespace FBar
 
 /-- The barrier's shared offset. -/
-def off : FBar → Nat
+@[expose] def off : FBar → Nat
   | .qFull st => 8 * st.val
   | .qEmpty st => 16 + 8 * st.val
   | .kvFull s => 32 + 8 * s.val
@@ -76,7 +76,7 @@ def off : FBar → Nat
   | .dealloc => 320
 
 /-- The arrival count the barrier is initialized with. -/
-def count : FBar → Nat
+@[expose] def count : FBar → Nat
   | .pReady _ => 512
   | .pReady2 _ => 8
   | .spare 1 _ => 256
@@ -89,12 +89,12 @@ def count : FBar → Nat
 
 /-- The parity offset of the barrier's polls: 1 for the barriers whose waiters pass the first
 phase without an arrival (Q and KV empty, the statistics credit, the free output stage). -/
-def pollOffset : FBar → Nat
+@[expose] def pollOffset : FBar → Nat
   | .qEmpty _ | .kvEmpty _ | .stats _ | .oFree _ => 1
   | _ => 0
 
 /-- The barrier warp 0's elected lane initializes `j`-th (`j < 36`): the one at offset `8 j`. -/
-def ofInit (j : Fin 36) : FBar :=
+@[expose] def ofInit (j : Fin 36) : FBar :=
   if _ : j.val < 2 then .qFull ⟨j.val, by omega⟩
   else if _ : j.val < 4 then .qEmpty ⟨j.val - 2, by omega⟩
   else if _ : j.val < 10 then .kvFull ⟨j.val - 4, by omega⟩
@@ -123,7 +123,7 @@ theorem off_inj : ∀ {b b' : FBar}, b.off = b'.off → b = b' := by
   decide
 
 /-- The kernel's mbarrier table. -/
-def table : BarTable FBar where
+@[expose] def table : BarTable FBar where
   Valid _ := True
   off := off
   count := count
@@ -134,7 +134,7 @@ def table : BarTable FBar where
     decide
 
 /-- The barrier in CTA `cta`. -/
-def loc (L : Launch) (cta : Nat) (b : FBar) : Loc := ⟨.shared, cta, L.sharedBase + b.off⟩
+@[expose] def loc (L : Launch) (cta : Nat) (b : FBar) : Loc := ⟨.shared, cta, L.sharedBase + b.off⟩
 
 theorem loc_inj {L : Launch} {b b' : FBar} {c c' : Nat} (he : b.loc L c = b'.loc L c') :
     b = b' ∧ c = c' :=

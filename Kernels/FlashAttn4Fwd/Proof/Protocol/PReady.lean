@@ -8,7 +8,7 @@ public import Lemmas.Order.OrderWaits
 public import Lemmas.Flow.NthEv
 public import Lemmas.Order.OrderNotAccess
 
-@[expose] public section
+public section
 
 /-! # The P-ready objects
 
@@ -86,23 +86,24 @@ namespace Score
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The MMA warp of leader CTA `c`. -/
+@[expose]
 def mmaIn (L : Launch) (c g : Nat) : Prop := g < L.threads ∧ ctaOf L g = c ∧ warpOf L g = 12
 
 /-- A producer of stage `st`'s P-ready object of the pair led by `c`: a softmax thread of the stage
 or a correction thread, of either CTA of the pair. -/
-def pProd (L : Launch) (c st g : Nat) : Prop :=
+@[expose] def pProd (L : Launch) (c st g : Nat) : Prop :=
   g < L.threads ∧ leadCta (ctaOf L g) = c ∧
     ((warpOf L g < 8 ∧ warpOf L g / 4 = st) ∨ (8 ≤ warpOf L g ∧ warpOf L g < 12))
 
 /-- **PPhase**, the P-ready handoff of every stage of every pair. -/
-def PReadyHandoff (L : Launch) (X : Execution) : Prop :=
+@[expose] def PReadyHandoff (L : Launch) (X : Execution) : Prop :=
   ∀ c st, leadCta c = c → st < 2 →
     MbarRing.UnitHandoff L X (pReadyBar L c st) (pProd L c st) (mmaIn L c) 0
 
 /-- **The second P-ready gate**: a softmax lane's store of tile `u` to columns `112 …` is followed
 by a `wait::st` of the tile that happens before every MMA of its pair after the poll of phase `u`
 of the second object. -/
-def P2Gate (L : Launch) (X : Execution) : Prop :=
+@[expose] def P2Gate (L : Launch) (X : Execution) : Prop :=
   ∀ {h i a : Nat} {vals : List Value} {f : EvId}, h < L.threads → warpOf L h < 8 →
     X.TSt (h, i) a vals .s32x32b →
     (∀ j < vals.length, InPHigh (warpOf L h / 4) (tcDataCell32 L h a j)) → IsMma X f →

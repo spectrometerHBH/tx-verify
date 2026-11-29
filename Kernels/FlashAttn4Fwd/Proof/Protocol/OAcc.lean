@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReady
 public import Kernels.FlashAttn4Fwd.Proof.Interface.OAcc
 public import Lemmas.Tcgen05.AccumulateStored
 
-@[expose] public section
+public section
 
 /-! # The output accumulator
 
@@ -52,7 +52,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {A : List Assum
 
 /-- **OReady**: every PV MMA of stage `st` of a tile before `q` is done before a correction load of
 credit `q` of the stage. -/
-def OReady (L : Launch) (X : Execution) : Prop :=
+@[expose] def OReady (L : Launch) (X : Execution) : Prop :=
   ∀ {h i a st : Nat} {vals : List Value} {x : EvId}, h < L.threads → 8 ≤ warpOf L h →
     warpOf L h < 12 → X.TLd (h, i) a vals .s32x32b →
     (∀ j < vals.length, InO st (tcDataCell32 L h a j)) →

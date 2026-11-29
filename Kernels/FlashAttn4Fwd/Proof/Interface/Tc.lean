@@ -8,7 +8,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Stats
 public import Lemmas.Flow.RegBits
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the commits, the MMA issues and the stops
 
@@ -42,10 +42,10 @@ open PTX PTX.Proof PTX.Flow TcMma
 noncomputable section
 
 /-- Every value of a load is a single-precision float. -/
-def F32s (vals : List Value) : Prop := ∀ v ∈ vals, ∃ x, v = .float .f32 x
+@[expose] def F32s (vals : List Value) : Prop := ∀ v ∈ vals, ∃ x, v = .float .f32 x
 
 /-- Event `j` of thread `g` is a read whose value its machine does not follow. -/
-def BadRead (L : Launch) (X : Execution) (g j : Nat) : Prop :=
+@[expose] def BadRead (L : Launch) (X : Execution) (g j : Nat) : Prop :=
   (∃ pc a vals, X.get (g, j) = some ⟨pc, .tc (.ld a vals .s32x32b)⟩ ∧ ¬ F32s vals) ∨
   (∃ pc a bs, X.get (g, j) = some ⟨pc, .rd a bs⟩ ∧ 8 ≤ warpOf L g ∧ warpOf L g < 12 ∧
     ¬ ∃ x, F32Read bs x) ∨

@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressNext
 public import Lemmas.Kernel.NextReads
 public import Lemmas.Step.ReadSource
 
-@[expose] public section
+public section
 
 /-! # The next event of a released pending thread: plain events, reads and the exit
 

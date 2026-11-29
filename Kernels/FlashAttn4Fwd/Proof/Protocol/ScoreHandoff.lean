@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReady
 public import Kernels.FlashAttn4Fwd.Proof.Interface.OAcc
 
-@[expose] public section
+public section
 
 /-! # The score handoff
 
@@ -44,7 +44,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {A : List Assum
 
 /-- **SFull**: a softmax poll of its stage's S-full object with `u` earlier successful polls
 observes the notification of the MMA thread's commit to the object with `u` earlier commits. -/
-def SFullHandoff (L : Launch) (X : Execution) : Prop :=
+@[expose] def SFullHandoff (L : Launch) (X : Execution) : Prop :=
   ∀ {h j pc p : Nat} {acq : Bool} {sc : MbarScope}, h < L.threads → warpOf L h < 8 →
     X.get (h, j) = some ⟨pc, .wait (sFullBar L (ctaOf L h) (warpOf L h / 4)) p true acq sc⟩ →
     ∃ x s rank ws, X.Commit x s ∧ leadCta (ctaOf L x.1) = leadCta (ctaOf L h) ∧

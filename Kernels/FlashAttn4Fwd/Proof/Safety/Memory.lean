@@ -7,7 +7,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
 public import Lemmas.Execution.ShapeExecution
 public import Lemmas.Protocol.RegionOrderExcept
 
-@[expose] public section
+public section
 
 /-! # Memory allocation, races, mixed-size conflicts, and tensor-store safety -/
 
@@ -24,40 +24,40 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 /-! ### Regions -/
 
 /-- A byte of a CTA's Tensor Memory base word. -/
-def InBase (L : Launch) (l : Loc) : Prop :=
+@[expose] def InBase (L : Launch) (l : Loc) : Prop :=
   l.space = .shared ∧ L.sharedBase + 328 ≤ l.addr ∧ l.addr < L.sharedBase + 332
 
 /-- A byte of a CTA's two Q stages. -/
-def InQRing (L : Launch) (l : Loc) : Prop :=
+@[expose] def InQRing (L : Launch) (l : Loc) : Prop :=
   l.space = .shared ∧ L.sharedBase + 68608 ≤ l.addr ∧ l.addr < L.sharedBase + 134144
 
 /-- A byte of a CTA's six KV slots. -/
-def InKvRing (L : Launch) (l : Loc) : Prop :=
+@[expose] def InKvRing (L : Launch) (l : Loc) : Prop :=
   l.space = .shared ∧ L.sharedBase + 134144 ≤ l.addr ∧ l.addr < L.sharedBase + sharedBytes
 
 /-- A byte of one of a CTA's accessed shared regions. -/
-def InRegions (L : Launch) (l : Loc) : Prop :=
+@[expose] def InRegions (L : Launch) (l : Loc) : Prop :=
   InBase L l ∨ InStatsArea L l ∨ InStaging L l ∨ InQRing L l ∨ InKvRing L l
 
 /-- A byte of the contiguous `(b, rows, h, 128)` f16 tensor at `base`. -/
-def InTensor (P : Params) (base rows : Nat) (l : Loc) : Prop :=
+@[expose] def InTensor (P : Params) (base rows : Nat) (l : Loc) : Prop :=
   l.space = .global ∧ l.cta = 0 ∧ base ≤ l.addr ∧ l.addr < base + tensorBytes P rows
 
 /-- **Shared placement**: every shared byte an access touches is in a region of a launched
 CTA. -/
-def SharedPlaced (L : Launch) (X : Execution) : Prop :=
+@[expose] def SharedPlaced (L : Launch) (X : Execution) : Prop :=
   ∀ e a l, X.MemTouches e a → a.Covers l → l.space = .shared → l.cta < L.grid ∧ InRegions L l
 
 /-- **Global placement**: every byte outside shared memory that an access touches is a global byte
 in one of the four tensors. -/
-def GlobalPlaced (P : Params) (X : Execution) : Prop :=
+@[expose] def GlobalPlaced (P : Params) (X : Execution) : Prop :=
   ∀ e a l, X.MemTouches e a → a.Covers l → l.space ≠ .shared →
     InTensor P P.qBase P.sq l ∨ InTensor P P.kBase P.sk l ∨ InTensor P P.vBase P.sk l ∨
       InTensor P P.oBase P.sq l
 
 /-- **Global writes**: every byte outside shared memory that a write covers is a global byte in
 O. -/
-def GlobalWrites (P : Params) (X : Execution) : Prop :=
+@[expose] def GlobalWrites (P : Params) (X : Execution) : Prop :=
   ∀ e a l, X.Intent e a true → a.Covers l → l.space ≠ .shared → InTensor P P.oBase P.sq l
 
 /-! ### Allocation -/
@@ -215,7 +215,7 @@ section
 variable {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- Every tensor store's box starts at an aligned coordinate. -/
-def StoreBoxes (X : Execution) : Prop :=
+@[expose] def StoreBoxes (X : Execution) : Prop :=
   ∀ i addr s, X.TensorStoreIssue i addr s → TensorDescriptor.BoxAligned s.descriptor s.origin
 
 /-- The kernel's tensor stores are not reductions. -/

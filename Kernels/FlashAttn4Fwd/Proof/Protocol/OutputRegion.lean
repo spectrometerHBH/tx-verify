@@ -7,7 +7,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
 public import Lemmas.Protocol.Region
 public import Lemmas.Execution.ShapeExecution
 
-@[expose] public section
+public section
 
 /-! # The other proxies at the statistics words and the staging buffers
 
@@ -32,7 +32,7 @@ noncomputable section
 
 /-- **The MMA region premise**: an MMA operand read of a shared byte reads a Q or KV ring
 region. -/
-def MmaReadsRings (L : Launch) (X : Execution) : Prop :=
+@[expose] def MmaReadsRings (L : Launch) (X : Execution) : Prop :=
   ∀ i isB idx l, AsyncCovers X i (.mmaRead isB idx) l → l.space = .shared →
     ∃ c b, FBar.isFull b ∧ InRegion L c b l
 

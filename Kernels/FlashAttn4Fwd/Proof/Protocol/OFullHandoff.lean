@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.OAccReady
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.ScoreSFullUnits
 
-@[expose] public section
+public section
 
 /-! # The O-full handoff
 
@@ -35,7 +35,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {K : Kernel}
 /-- **The reuse premise** of the O-full objects: each correction thread's polls of stage `st`'s
 O-full object for the uses before `t` enable the recorded notification of a commit with `t`
 earlier commits to the object. -/
-def OFullReach (L : Launch) (K : Kernel) (X : Execution) : Prop :=
+@[expose] def OFullReach (L : Launch) (K : Kernel) (X : Execution) : Prop :=
   ∀ h st, h < L.threads → 8 ≤ warpOf L h → warpOf L h < 12 → st < 2 →
     ∀ (y : EvId) (rank : Fin 16), (∃ r ∈ X.objects (oFullBar L (ctaOf L h) st),
       r.id = .async y (.tcNotify rank) ∧ r.fault = none) →

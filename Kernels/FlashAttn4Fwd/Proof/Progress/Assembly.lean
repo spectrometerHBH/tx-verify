@@ -8,7 +8,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Progress.PollWaits
 public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 public import Kernels.FlashAttn4Fwd.Proof.Progress.WarpColl
 
-@[expose] public section
+public section
 
 /-! # The progress assembly (draft): every open obligation steps
 

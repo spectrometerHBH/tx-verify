@@ -2,43 +2,42 @@
 module
 
 import Kernels.FlashAttn4Fwd.Proof.FactsAllOpen
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrBars
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrCover
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrOut
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrStep
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrWarp
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLoader
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLoaderPoll
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLoaderWarp
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaExit
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaPollAgree
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaReg
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaWarp
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftBarAgree
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftCross
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftPoll
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftPollRest
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrPollRest
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrStops
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftRegs
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftTcAgree
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStoreCross
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaCommit
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLoaderPollColl
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrTcAgree
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftStops
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStoreCross
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaStop
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsResid3Stops
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsResid3Loader
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedStep
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCorrBars
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCorrCover
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCorrOut
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCorrStep
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCorrWarp
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsLoader
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsLoaderPoll
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsLoaderWarp
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaExit
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaPollAgree
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaReg
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaWarp
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftBarAgree
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftCross
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftPoll
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftPollRest
+public import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCorrPollRest
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCorrStops
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftRegs
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftTcAgree
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsStoreCross
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaCommit
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsLoaderPollColl
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCorrTcAgree
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftStops
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaStop
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsResid3Stops
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsResid3Loader
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSchedStep
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsAccessRoles
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsBar2
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCollSched
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMachine
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsWarp
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsWarpRoles
+public import Kernels.FlashAttn4Fwd.Proof.Ref.FactsAccessRoles
+public import Kernels.FlashAttn4Fwd.Proof.Ref.FactsBar2
+public import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCollSched
+public import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMachine
+public import Kernels.FlashAttn4Fwd.Proof.Ref.FactsWarp
+public import Kernels.FlashAttn4Fwd.Proof.Ref.FactsWarpRoles
 
 public section
 

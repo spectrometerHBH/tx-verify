@@ -8,7 +8,7 @@ public import Lemmas.Protocol.ObjectSource
 public import Lemmas.Protocol.PairTmaRing.Hyp
 public import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # Every table barrier's records lie in its initialization's lifetime
 
@@ -33,19 +33,19 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- Every table barrier is initialized first, once, without fault, with its count (the
 initialization protocol's `InitFirst.init_first`). -/
-def TableInit (L : Launch) (X : Execution) : Prop :=
+@[expose] def TableInit (L : Launch) (X : Execution) : Prop :=
   ∀ (b : FBar) (cta : Nat), PairTmaRing.InitFirst X (b.loc L cta) b.count
 
 /-- A table barrier of the pair of an event after the start is initialized (the initialization
 protocol's `InitFirst.init_exists`). -/
-def InitsExist (L : Launch) (X : Execution) : Prop :=
+@[expose] def InitsExist (L : Launch) (X : Execution) : Prop :=
   ∀ (b : FBar) {cta g j : Nat} {ev : Event}, X.get (g, j) = some ev → ¬ PreKind ev.kind →
     (∀ f, ev.kind ≠ .ub f) → ctaOf L g / 2 = cta / 2 →
       ∃ e pc n, X.get e = some ⟨pc, .mbInit (b.loc L cta) n⟩
 
 /-- Every barrier initialization is published to every event of its cluster after the start (the
 cluster start's `ClusterStart.init_published`). -/
-def InitsPublished (L : Launch) (X : Execution) : Prop :=
+@[expose] def InitsPublished (L : Launch) (X : Execution) : Prop :=
   ∀ {g0 a pc c : Nat} {m : Loc}, X.get (g0, a) = some ⟨pc, .mbInit m c⟩ →
     ∀ {g j : Nat} {ev : Event}, X.get (g, j) = some ev → ¬ PreKind ev.kind →
       (∀ f, ev.kind ≠ .ub f) → clusterOf L g0 = clusterOf L g → InitPublished L X (g0, a) (g, j) m

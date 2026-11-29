@@ -4,9 +4,9 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface.OAcc
 public import Kernels.FlashAttn4Fwd.Proof.Interface.P2
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Mma
+public import Kernels.FlashAttn4Fwd.Proof.Ref.Mma
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the MMAs' operands and accumulators
 

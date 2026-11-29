@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Safety.TcMmaWrites
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory read branch of `Unsafe`
 
@@ -32,7 +32,7 @@ variable {L : Launch} {X : Execution}
 
 /-- **ScoreDonePv**: a QK MMA writing a cell a later PV MMA of its thread reads as A is done
 before that PV MMA. -/
-def ScoreDonePv (L : Launch) (X : Execution) : Prop :=
+@[expose] def ScoreDonePv (L : Launch) (X : Execution) : Prop :=
   ∀ {w x : EvId} {cell : Cell}, X.MmaCell w cell → X.MmaACell x cell → w.1 = x.1 → w.2 < x.2 →
     DoneBefore L X w x
 

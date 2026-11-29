@@ -6,11 +6,11 @@ public import Lemmas.Step.CtaBarArrive
 import Kernels.FlashAttn4Fwd.Proof.Polls.Waits
 import Kernels.FlashAttn4Fwd.Proof.ProgressNextGlue
 public import Kernels.FlashAttn4Fwd.Proof.Progress.Assembly
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Kernels.FlashAttn4Fwd.Spec
 public import Lemmas.Kernel.Goals
 public import Lemmas.Protocol.RegionOrder
-import Kernels.FlashAttn4Fwd.Proof.Thread.Tracked
+import Kernels.FlashAttn4Fwd.Proof.Ref.Tracked
 public import Kernels.FlashAttn4Fwd.Proof.Safety.Memory
 
 public section

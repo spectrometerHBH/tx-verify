@@ -1,14 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashAttn4Fwd.Proof.Ref.Sites
+
 public import Kernels.FlashAttn4Fwd.Proof.Interface
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Cluster
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Stats
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Roles
+public import Kernels.FlashAttn4Fwd.Proof.Ref.Roles
 public import Lemmas.Kernel.Progress.Rank
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the progress at the collective waits
 
@@ -34,7 +36,7 @@ open PTX
 noncomputable section
 
 /-- The time of a machine state of thread `g`. -/
-def stateTime (L : Launch) (g : Nat) : ThreadD → Nat
+@[expose] def stateTime (L : Launch) (g : Nat) : ThreadD → Nat
   | .inl p => Progress.Time.prologue p.site
   | .inr (.idle s) => Progress.Time.idle s.site
   | .inr (.loader d) => Progress.Time.loader (Work.n L) (Work.T L g) d
@@ -110,20 +112,20 @@ structure ClusterWaitFacts (L : Launch) (X : Execution) : Prop where
     X.get (g, k) = some ⟨pc, .cluster op⟩ → ∃ d, St L X g (k + 1) = some (some d)
   /-- Every cluster-barrier arrival is at PTX `clusterArrive_0`. -/
   arrive_pc : ∀ {g k pc : Nat} {rel al : Bool}, g < L.threads →
-    X.get (g, k) = some ⟨pc, .cluster (.arrive rel al)⟩ → pc = Flow.clusterArrive_0
+    X.get (g, k) = some ⟨pc, .cluster (.arrive rel al)⟩ → pc = Ref.Sites.clusterArrive_0
   /-- Every cluster-barrier wait is at PTX `clusterWait_0`. -/
   wait_pc : ∀ {g k pc : Nat} {al : Bool}, g < L.threads →
-    X.get (g, k) = some ⟨pc, .cluster (.wait al)⟩ → pc = Flow.clusterWait_0
+    X.get (g, k) = some ⟨pc, .cluster (.wait al)⟩ → pc = Ref.Sites.clusterWait_0
 
 /-- The times around the cluster start barrier (`Sched.ClusterTimes`). -/
 theorem ClusterWaitFacts.toTimes {L : Launch} {X : Execution} (hw : ClusterWaitFacts L X) :
     Sched.ClusterTimes (timed L) X Progress.Time.clArriveT Progress.Time.clWaitT Progress.Time.regT
-      Flow.clusterArrive_0 Flow.clusterWait_0 :=
+      Ref.Sites.clusterArrive_0 Ref.Sites.clusterWait_0 :=
   ⟨hw.state_time, hw.end_time, hw.live, hw.arrive_pc, hw.wait_pc, by decide⟩
 
 /-- The participant warps of named barrier `id`: warps 0-12 for barrier 2, and for statistics
 barrier `statsId st k` the softmax warp `k + 4 st` and the correction warp `8 + k`. -/
-def BarGroup (id w : Nat) : Prop :=
+@[expose] def BarGroup (id w : Nat) : Prop :=
   (id = 2 ∧ w < 13) ∨
     ∃ st k, st < 2 ∧ k < 4 ∧ id = statsId st k ∧ (w = k + 4 * st ∨ w = 8 + k)
 

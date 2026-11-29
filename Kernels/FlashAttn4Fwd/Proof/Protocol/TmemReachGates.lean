@@ -9,7 +9,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.OAccReady
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReady
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReachContent
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReachPath
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Kernels.FlashAttn4Fwd.Spec
 public import Lemmas.Flow.Polls
 import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReach

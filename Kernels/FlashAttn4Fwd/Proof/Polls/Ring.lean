@@ -17,8 +17,8 @@ import Kernels.FlashAttn4Fwd.Proof.Protocol.P2Blocked
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReadyBlocked
 import Kernels.FlashAttn4Fwd.Proof.Protocol.PollState
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReachPath
-import Kernels.FlashAttn4Fwd.Proof.Thread.ElectFull
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Roles
+import Kernels.FlashAttn4Fwd.Proof.Contracts
+public import Kernels.FlashAttn4Fwd.Proof.Ref.Roles
 public import Lemmas.Protocol.ElectCount
 
 public section

@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Result.Geometry
 public import Lemmas.TensorStore.StoreWrite
 public import Lemmas.Execution.ShapeExecution
 
-@[expose] public section
+public section
 
 /-! # The writes of the output
 
@@ -99,7 +99,7 @@ theorem slot_write (hpre : Pre P L mem0) (hco : ItemCoords P L)
     (Option.some.inj hloc).symm⟩
 
 /-- Every global write is a one-byte tensor-store slot write inside O. -/
-def WritesWithinOutput (P : Params) (X : Execution) : Prop :=
+@[expose] def WritesWithinOutput (P : Params) (X : Execution) : Prop :=
   ∀ w a bs, X.MemWrites w a bs → a.loc.space = .global →
     a.size = 1 ∧ a.loc.cta = 0 ∧ P.oBase ≤ a.loc.addr ∧
       a.loc.addr < P.oBase + tensorBytes P P.sq ∧ ∃ i x y k, w = .async i (.write (.store x y k))

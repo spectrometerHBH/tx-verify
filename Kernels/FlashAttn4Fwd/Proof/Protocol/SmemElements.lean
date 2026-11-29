@@ -11,7 +11,7 @@ public import Lemmas.Tcgen05.MmaReadSources
 public import Lemmas.Tensor.LoadWritten
 import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlotBox
 
-@[expose] public section
+public section
 
 /-! # The shared operand elements of the MMAs: which input element each one is
 
@@ -44,7 +44,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- **No write reaches a global byte outside O**: the inputs Q, K, V are only read (the result
 layer's `frame` of `writes_within_output`). -/
-def InputsUnwritten (P : Params) (X : Execution) : Prop :=
+@[expose] def InputsUnwritten (P : Params) (X : Execution) : Prop :=
   ∀ l : Loc, l.space = .global →
     ¬ (l.cta = 0 ∧ P.oBase ≤ l.addr ∧ l.addr < P.oBase + tensorBytes P P.sq) →
       ∀ w a bs, X.MemWrites w a bs → ¬ a.Covers l

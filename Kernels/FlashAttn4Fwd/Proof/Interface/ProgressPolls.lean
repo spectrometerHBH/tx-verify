@@ -13,11 +13,11 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Stats
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
 public import Kernels.FlashAttn4Fwd.Proof.Interface.TmemRoute
-public import Kernels.FlashAttn4Fwd.Proof.Thread.MmaCounts
+public import Kernels.FlashAttn4Fwd.Proof.Ref.MmaCounts
 public import Lemmas.Kernel.Progress.Poll
 public import Lemmas.Order.ElectOrdinal
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the progress at the mbarrier polls
 
@@ -55,13 +55,13 @@ abbrev Lags (L : Launch) (X : Execution) (y g : Nat) (d : ThreadD) : Prop :=
   Sched.Lags (timed L) X y (stateTime L g d)
 
 /-- Every election thread `y` made returned its own lane. -/
-def SelfElected (L : Launch) (X : Execution) (y : Nat) : Prop :=
+@[expose] def SelfElected (L : Launch) (X : Execution) (y : Nat) : Prop :=
   ∀ j pc mask inst leader, X.Elect (y, j) pc mask inst leader → leader = laneOf L y
 
 /-- The full barrier whose partner empty barrier the loader's poll at state `d` polls: the Q
 stage of a Q use or of the drain's last poll, the KV slot of a K or V use or of the drain's poll
 `k`. -/
-def loaderPollBar (d : Loader.D) : FBar :=
+@[expose] def loaderPollBar (d : Loader.D) : FBar :=
   match d.site with
   | .wait .q0 => .qFull 0
   | .wait .q1 | .drainQ => .qFull 1
@@ -260,7 +260,7 @@ structure OFullPollFacts (L : Launch) (X : Execution) : Prop where
 
 /-- The staging-free poll sites of a correction thread with the stage they poll: `fWait st`, and
 the tail's `tailWait` for stage 1. -/
-def FreeSite (s : Correction.Site) (st : Fin 2) : Prop :=
+@[expose] def FreeSite (s : Correction.Site) (st : Fin 2) : Prop :=
   s = .fWait st ∨ (s = .tailWait ∧ st = 1)
 
 /-- The thread layer's facts for the staging-free polls. -/

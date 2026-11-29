@@ -7,7 +7,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Init
 public import Lemmas.Protocol.UnitNotify
 public import Lemmas.Flow.ElectActor
 
-@[expose] public section
+public section
 
 /-! # The attribution of the S-full objects
 
@@ -42,7 +42,7 @@ variable {L : Launch} {mem0 : Mem0} {X : Execution} {K : Kernel} {A : List Assum
 /-- **The commit premise** of a family `bar c st` of objects completed by commits (the S-full
 and O-full objects): a commit notifying stage `st`'s object of a CTA names the stage's object of
 its own CTA, and the commits notifying stage `st`'s objects of one pair are one thread's. -/
-def FullCommit (L : Launch) (X : Execution) (bar : Nat → Nat → Loc) : Prop :=
+@[expose] def FullCommit (L : Launch) (X : Execution) (bar : Nat → Nat → Loc) : Prop :=
   ∀ {y y' : EvId} {s s' : TcCommit.Spec} {r r' : Fin 16} {c c' st : Nat}, st < 2 →
     X.Commit y s → X.Commit y' s' → TcCommit.target s r = some (bar c st) →
     TcCommit.target s' r' = some (bar c' st) → leadCta c = leadCta c' →
@@ -78,7 +78,7 @@ theorem sFullCommit (hX : Consistent L K A mem0 X) (hs : SFullFacts L X) :
 /-- **The reuse premise** of the S-full objects: each softmax thread's polls of its stage's
 S-full object for the uses before `t` enable the recorded notification of a commit with `t`
 earlier commits to the object. -/
-def SFullReach (L : Launch) (K : Kernel) (X : Execution) : Prop :=
+@[expose] def SFullReach (L : Launch) (K : Kernel) (X : Execution) : Prop :=
   ∀ h, h < L.threads → warpOf L h < 8 → ∀ (y : EvId) (rank : Fin 16),
     (∃ r ∈ X.objects (sFullBar L (ctaOf L h) (warpOf L h / 4)),
       r.id = .async y (.tcNotify rank) ∧ r.fault = none) →

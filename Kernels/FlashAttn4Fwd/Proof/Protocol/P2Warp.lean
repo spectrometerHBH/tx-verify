@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface.P2
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReady
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Kernels.FlashAttn4Fwd.Spec
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.P2Obj
 public import Lemmas.Kernel.Goals

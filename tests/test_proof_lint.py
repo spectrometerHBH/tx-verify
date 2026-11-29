@@ -24,10 +24,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 # The kernels whose proofs follow the layered site-machine style and are checked for it.
 # Pure-PCC v5 kernels (`AddOne`, `CopyDynamic`, `CopyLdg`, `TmaCopy`, `RowSum`, `BlockSum`,
-# `TcGemm`, `RmsNorm`, `Fp16Gemm8192`) are checked by `Tools/v5_lint.py`.
-FRAMEWORK_KERNELS = [
-    "FlashAttn4Fwd",
-]
+# `TcGemm`, `RmsNorm`, `Fp16Gemm8192`, `FlashAttn4Fwd`) are checked by `Tools/v5_lint.py`.
+FRAMEWORK_KERNELS: list[str] = []
 GEMM = ROOT / "Kernels" / "Fp16Gemm8192"
 PROOF = GEMM / "Proof"
 PROOFS = [ROOT / "Kernels" / k / "Proof" for k in FRAMEWORK_KERNELS]

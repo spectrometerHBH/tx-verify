@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Rings
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the asynchronous branches of safety
 
@@ -66,7 +66,7 @@ namespace Safety
 handshake barriers are fault-free (the protocols of the score handoff, P-ready, O-full,
 statistics credit, output staging and free barriers; the spare barriers have none). Proved by
 `Faults.otherFaultFree`. -/
-def OtherFaultFree (L : Launch) (X : Execution) : Prop :=
+@[expose] def OtherFaultFree (L : Launch) (X : Execution) : Prop :=
   ∀ (b : FBar), b.ring = false → b ≠ .dealloc → ∀ (cta : Nat) {r : MBarrier.Record AsyncCopy.Ref},
     r ∈ X.objects (b.loc L cta) → (∀ n, r.action ≠ .init n) → r.fault = none
 

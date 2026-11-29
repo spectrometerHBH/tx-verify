@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Bound.Roles
 
-@[expose] public section
+public section
 
 /-! # The rank of a thread's machine
 
@@ -19,13 +19,13 @@ open PTX PTX.Proof PTX.Flow
 noncomputable section
 
 /-- The idle warp's rank: its register reduction, then nothing. -/
-def idleRank (s : Idle.D) : Nat :=
+@[expose] def idleRank (s : Idle.D) : Nat :=
   match s.site with
   | .setMaxReg => 1
   | .exit => 0
 
 /-- The rank of a role's state. -/
-def roleRank (L : Launch) (g : Nat) : Role → Nat
+@[expose] def roleRank (L : Launch) (g : Nat) : Role → Nat
   | .idle s => idleRank s
   | .loader d => loaderRank L g d
   | .mma d => mmaRank L g d
@@ -34,7 +34,7 @@ def roleRank (L : Launch) (g : Nat) : Role → Nat
   | .corr d => corrRank L g d
 
 /-- The rank of a thread's state. -/
-def rank (L : Launch) (g : Nat) : ThreadD → Nat
+@[expose] def rank (L : Launch) (g : Nat) : ThreadD → Nat
   | .inl p => cap L + 256 - Prologue.ord p.site
   | .inr r => roleRank L g r
 

@@ -7,7 +7,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
 public import Lemmas.Protocol.PairTmaRing.CommitBound
 public import Lemmas.Order.ElectOrdinal
 
-@[expose] public section
+public section
 
 /-! # Who blocks the MMA warp at a Q-full or KV-full poll
 
@@ -121,7 +121,7 @@ a phase of the parity of a number `n` at least the elected MMA lane's commits to
 empty barrier, the leader CTA's elected loader lane has made at most `n` arrivals on `b`, or the
 elected loader lane of a CTA of the pair has issued fewer than `n + 1` uses' copies on `b`, or a
 tensor copy has not completed. -/
-def MmaRingBlocked (L : Launch) (X : Execution) : Prop :=
+@[expose] def MmaRingBlocked (L : Launch) (X : Execution) : Prop :=
   ∀ c (b : FBar), b.isFull → ∀ {before : State} {n : Nat},
     stateBefore (X.objects (b.loc L (2 * c))) (X.objects (b.loc L (2 * c))).length =
       some before →

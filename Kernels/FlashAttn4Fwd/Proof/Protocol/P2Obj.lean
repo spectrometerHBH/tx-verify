@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReadyObj
 public import Kernels.FlashAttn4Fwd.Proof.Interface.P2
 
-@[expose] public section
+public section
 
 /-! # The second P-ready objects are unit objects
 
@@ -34,33 +34,33 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {K : Kernel}
   {A : List Assumption}
 
 /-- Thread `g` is of warp `a` (of 8) of stage `st`'s softmax in the pair led by `c`. -/
-def InP2Warp (L : Launch) (c st : Nat) (a : Fin 8) (g : Nat) : Prop :=
+@[expose] def InP2Warp (L : Launch) (c st : Nat) (a : Fin 8) (g : Nat) : Prop :=
   g < L.threads ∧ ctaOf L g = c + a.val / 4 ∧ warpOf L g = 4 * st + a.val % 4
 
 /-- Thread `g` arrives on stage `st`'s second P-ready object of CTA `c`. -/
-def P2Arrives (L : Launch) (X : Execution) (c st g : Nat) : Prop :=
+@[expose] def P2Arrives (L : Launch) (X : Execution) (c st g : Nat) : Prop :=
   ∃ k pc tx cnt rel sc, X.get (g, k) = some ⟨pc, .arrive (pReady2Bar L c st) tx cnt rel sc⟩
 
 open Classical in
 /-- Producer `a` of stage `st`'s second P-ready object of the pair led by `c`: the thread of warp
 `a` that arrives on it, or the warp's first thread when none does. -/
-def p2Prod (L : Launch) (X : Execution) (c st : Nat) (a : Fin 8) : Nat :=
+@[expose] def p2Prod (L : Launch) (X : Execution) (c st : Nat) (a : Fin 8) : Nat :=
   if h : ∃ g, InP2Warp L c st a g ∧ P2Arrives L X c st g then Classical.choose h
   else (c + a.val / 4) * L.block + 32 * (4 * st + a.val % 4)
 
 /-- **The initialization premise** of the second P-ready objects: each history starts with its
 only initialization, without fault, with count 8. -/
-def P2Init (L : Launch) (X : Execution) : Prop :=
+@[expose] def P2Init (L : Launch) (X : Execution) : Prop :=
   ∀ c st, leadCta c = c → st < 2 → PairTmaRing.InitFirst X (pReady2Bar L c st) 8
 
 /-- **The reuse premise** of the second P-ready objects: each MMA lane's polls of the object for
 the uses before `t` enable each producer's arrival of use `t`. -/
-def P2Reach (L : Launch) (K : Kernel) (A : List Assumption) (X : Execution) : Prop :=
+@[expose] def P2Reach (L : Launch) (K : Kernel) (A : List Assumption) (X : Execution) : Prop :=
   ∀ c st, leadCta c = c → st < 2 → ∀ h, mmaIn L c h →
     MbarRing.Unit.Reach L K A X (pReady2Bar L c st) 8 (p2Prod L X c st) 0 h
 
 /-- **The handoff** of every stage's second P-ready object of every pair. -/
-def P2Handoff (L : Launch) (X : Execution) : Prop :=
+@[expose] def P2Handoff (L : Launch) (X : Execution) : Prop :=
   ∀ c st, leadCta c = c → st < 2 →
     MbarRing.UnitHandoff L X (pReady2Bar L c st) (fun g => ∃ a, g = p2Prod L X c st a)
       (mmaIn L c) 0

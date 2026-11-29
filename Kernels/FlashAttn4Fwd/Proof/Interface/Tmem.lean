@@ -2,11 +2,11 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Bars
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Lemmas.Tmem.PairProtocol
 public import Lemmas.Flow.Regs
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the Tensor Memory allocation
 
@@ -30,10 +30,10 @@ open PTX PTX.Proof Tmem.Pair
 noncomputable section
 
 /-- The base word of CTA `cta`, where warp 12's allocation stores the Tensor Memory address. -/
-def baseLoc (L : Launch) (cta : Nat) : Loc := ⟨.shared, cta, L.sharedBase + 328⟩
+@[expose] def baseLoc (L : Launch) (cta : Nat) : Loc := ⟨.shared, cta, L.sharedBase + 328⟩
 
 /-- The other CTA of `cta`'s pair. -/
-def pairCta (cta : Nat) : Nat := cta / 2 * 2 + (1 - cta % 2)
+@[expose] def pairCta (cta : Nat) : Nat := cta / 2 * 2 + (1 - cta % 2)
 
 /-- The Tensor Memory allocation and its handshake, from the threads' own events. -/
 structure TmemFacts (L : Launch) (X : Execution) : Prop where
@@ -92,7 +92,7 @@ abbrev lane0 (L : Launch) (cta : Nat) : Nat := cta * L.block + 12 * 32
 
 /-- **The base word's value**: a read of a CTA's base word by its warp 12 returns the bytes of
 the store that lane 0 of the CTA's warp 12 made right after an allocation. -/
-def BaseRead (L : Launch) (X : Execution) : Prop :=
+@[expose] def BaseRead (L : Launch) (X : Execution) : Prop :=
   ∀ {g k pc : Nat} {a : Acc} {bs : List (Option Byte)}, g < L.threads →
     X.get (g, k) = some ⟨pc, .rd a bs⟩ → a.loc = baseLoc L (ctaOf L g) → a.size = 4 →
     warpOf L g = 12 →

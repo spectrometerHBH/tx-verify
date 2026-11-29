@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.Schedule
 public import Lemmas.Tensor.TensorCopy
 public import Lemmas.Tensor.TensorAddress
 
-@[expose] public section
+public section
 
 /-! # Which input element a ring copy loads
 
@@ -30,38 +30,39 @@ variable {P : Params} {L : Launch} {mem0 : Mem0}
 
 /-- The base address of the input a full barrier's copies load: Q for a Q stage, K for an even
 KV slot, V for an odd one. -/
-def inputBase (P : Params) : FBar → Nat
+@[expose] def inputBase (P : Params) : FBar → Nat
   | .kvFull s => if s.val % 2 = 0 then P.kBase else P.vBase
   | _ => P.qBase
 
 /-- The rows of the input a full barrier's copies load: `seqlen_q` for Q, `seqlen_k` for K and
 V. -/
-def inputRows (P : Params) : FBar → Nat
+@[expose] def inputRows (P : Params) : FBar → Nat
   | .kvFull _ => P.sk
   | _ => P.sq
 
 /-- The value of element `(batch, head, row, d)` of the input a full barrier's copies load. -/
-def inputValue (P : Params) (b : FBar) (batch head row d : Nat) : ℝ :=
+@[expose] def inputValue (P : Params) (b : FBar) (batch head row d : Nat) : ℝ :=
   match b with
   | .kvFull s => if s.val % 2 = 0 then P.k batch head row d else P.v batch head row d
   | _ => P.q batch head row d
 
 /-- The work item's coordinates of the use of the copy by thread `g` on full barrier `b` with
 `cnt` earlier ones there: (batch, head, query block). -/
+@[expose]
 def copyCoords (P : Params) (L : Launch) (g : Nat) (b : FBar) (cnt : Nat) : Nat × Nat × Nat :=
   coordsOf L (workOf L g (useItem P b (cnt / b.copies)))
 
 /-- The batch of that copy's box. -/
-def copyBatch (P : Params) (L : Launch) (g : Nat) (b : FBar) (cnt : Nat) : Nat :=
+@[expose] def copyBatch (P : Params) (L : Launch) (g : Nat) (b : FBar) (cnt : Nat) : Nat :=
   (copyCoords P L g b cnt).1
 
 /-- The head of that copy's box. -/
-def copyHead (P : Params) (L : Launch) (g : Nat) (b : FBar) (cnt : Nat) : Nat :=
+@[expose] def copyHead (P : Params) (L : Launch) (g : Nat) (b : FBar) (cnt : Nat) : Nat :=
   (copyCoords P L g b cnt).2.1
 
 /-- The first row of that copy's box: Q rows `512 m + 256 st + 128 r`, K rows
 `128 blk + 64 r`, V rows `128 blk` (`r` the CTA's rank in its pair). -/
-def copyRow (P : Params) (L : Launch) (g : Nat) (b : FBar) (cnt : Nat) : Nat :=
+@[expose] def copyRow (P : Params) (L : Launch) (g : Nat) (b : FBar) (cnt : Nat) : Nat :=
   match b with
   | .qFull st => 512 * (copyCoords P L g b cnt).2.2 + 256 * st.val + 128 * (ctaOf L g % 2)
   | .kvFull s =>
@@ -71,7 +72,7 @@ def copyRow (P : Params) (L : Launch) (g : Nat) (b : FBar) (cnt : Nat) : Nat :=
 
 /-- The first head-dimension column of that copy's box: `64 j` for copy `j` of a Q or K use,
 `64 r` for a V use. -/
-def copyCol (L : Launch) (g : Nat) (b : FBar) (cnt : Nat) : Nat :=
+@[expose] def copyCol (L : Launch) (g : Nat) (b : FBar) (cnt : Nat) : Nat :=
   match b with
   | .kvFull s => if s.val % 2 = 0 then 64 * (cnt % b.copies) else 64 * (ctaOf L g % 2)
   | _ => 64 * (cnt % b.copies)

@@ -8,7 +8,7 @@ public import Lemmas.Protocol.ObjectSource
 public import Lemmas.Flow.ElectActor
 public import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # A slot of the Q or KV ring as a pair TMA ring slot
 
@@ -84,7 +84,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 open Classical in
 /-- The lead thread of warp `w` of CTA `cta`: the thread of the warp an election returned the
 lane of, when there is one (else its lane 0). -/
-def leadOf (L : Launch) (X : Execution) (cta w : Nat) : Nat :=
+@[expose] def leadOf (L : Launch) (X : Execution) (cta w : Nat) : Nat :=
   if h : ∃ g, g < L.threads ∧ ctaOf L g = cta ∧ warpOf L g = w ∧ ∃ k, LeadAt L X g k then
     h.choose
   else cta * L.block + 32 * w
@@ -122,7 +122,7 @@ theorem leadOf_place (hpre : Pre P L mem0) {cta w : Nat} (hw : w < 16) :
 /-! ### The slot -/
 
 /-- **Slot `b` of pair `c`** (`b` a full barrier of the Q or KV ring) as a pair TMA ring slot. -/
-def slot (L : Launch) (X : Execution) (c : Nat) (b : FBar) : PairTmaRing.Slot 1 where
+@[expose] def slot (L : Launch) (X : Execution) (c : Nat) (b : FBar) : PairTmaRing.Slot 1 where
   full := b.loc L (2 * c)
   empty a := b.partner.loc L (2 * c + a.val)
   prod a := leadOf L X (2 * c + a.val) 14
@@ -132,7 +132,7 @@ def slot (L : Launch) (X : Execution) (c : Nat) (b : FBar) : PairTmaRing.Slot 1 
 
 /-- **The initialization premise**: the history of each ring barrier starts with its only
 initialization, without fault, with the barrier's count. -/
-def RingInit (L : Launch) (X : Execution) : Prop :=
+@[expose] def RingInit (L : Launch) (X : Execution) : Prop :=
   ∀ cta (b : FBar), b.ring → PairTmaRing.InitFirst X (b.loc L cta) 1
 
 theorem ctaOf_lead (hpre : Pre P L mem0) {c : Nat} (a : Fin 2) :
@@ -206,7 +206,7 @@ theorem empty_commit (hX : Consistent L kernel asms mem0 X)
 /-- **The ring of pair `c` whose slot `s` has full barrier `fullOf s`**, as a declared pair TMA
 ring: the Q ring (`qDecl`, two stages) or the KV ring (`kvDecl`, six slots). Its slot `s` is
 `slot L X c (fullOf s)`. -/
-def decl (L : Launch) (X : Execution) (c : Nat) {n : Nat} (fullOf : Fin n → FBar) :
+@[expose] def decl (L : Launch) (X : Execution) (c : Nat) {n : Nat} (fullOf : Fin n → FBar) :
     PairTmaRing.Decl 1 where
   depth := n
   full s := (fullOf s).loc L (2 * c)

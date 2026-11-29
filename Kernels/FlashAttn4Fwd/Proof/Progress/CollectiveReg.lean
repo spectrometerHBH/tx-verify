@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Progress.Waits
 public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits
 public import Lemmas.Step.SetMaxNReg
 
-@[expose] public section
+public section
 
 /-! # Progress at a register request
 
@@ -27,13 +27,13 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- Two register requests of lanes of one warp match: each is its thread's first, at its warp's
 site, with its warpgroup's direction and count (`Safety.RegFacts.request`). -/
-def RegMatch (L : Launch) (X : Execution) : Prop :=
+@[expose] def RegMatch (L : Launch) (X : Execution) : Prop :=
   ∀ {e f : EvId} {pc pc' n n' inst inst' : Nat} {inc inc' : Bool}, e.1 < L.threads →
     f.1 < L.threads → SameWarp L e.1 f.1 → SetMaxNReg.Request X e pc inc n inst →
     SetMaxNReg.Request X f pc' inc' n' inst' → SetMaxNReg.SameRequest L X e f
 
 /-- A thread exits after its register request (`Safety.RegFacts.exit`). -/
-def RegExit (L : Launch) (X : Execution) : Prop :=
+@[expose] def RegExit (L : Launch) (X : Execution) : Prop :=
   ∀ {h k pc : Nat}, h < L.threads → X.get (h, k) = some ⟨pc, .exit⟩ →
     1 ≤ SetMaxNReg.ordinal X (h, k)
 

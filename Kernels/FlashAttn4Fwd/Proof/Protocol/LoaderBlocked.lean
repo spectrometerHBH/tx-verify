@@ -10,7 +10,7 @@ public import Lemmas.Protocol.MbarPending
 public import Lemmas.Kernel.Obligation
 public import Lemmas.Order.ElectOrdinal
 
-@[expose] public section
+public section
 
 /-! # Who blocks a loader lane at a ring empty barrier
 
@@ -144,7 +144,7 @@ partnered with full barrier `b` ends in a phase of the parity of `K + 1`, `K` it
 of that barrier: the pair's MMA lane made fewer than `K` commits to its CTA's empty barrier of
 the slot, or a commit has an undelivered target, or the lead loader thread of `g`'s CTA issued
 the copies of `K + 1` uses on the slot. -/
-def LoaderBlocked (L : Launch) (X : Execution) : Prop :=
+@[expose] def LoaderBlocked (L : Launch) (X : Execution) : Prop :=
   ∀ {b : FBar} {g : Nat} {before : State}, b.isFull → g < L.threads →
     stateBefore (X.objects (b.partner.loc L (ctaOf L g)))
       (X.objects (b.partner.loc L (ctaOf L g))).length = some before →

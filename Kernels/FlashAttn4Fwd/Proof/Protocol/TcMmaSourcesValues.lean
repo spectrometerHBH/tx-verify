@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Safety.TcMmaInstr
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.FloatsSources
 public import Lemmas.Tcgen05.TcFence
 
-@[expose] public section
+public section
 
 /-! # The values of the MMAs' results
 
@@ -51,7 +51,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- **SmemElements**: every element a completed MMA read from shared memory is an FP16 value:
 each row of B, and each row of A when A is in shared memory. -/
-def SmemElements (X : Execution) : Prop :=
+@[expose] def SmemElements (X : Execution) : Prop :=
   ∀ {i : EvId} {d : Nat} {s : OperandSpec} {acc : Bool} {mask : List Nat}
     {ops : AsyncCopy.MmaOperands} {row k : Nat}, X.MmaIssue i d s acc mask →
     X.async.mmaDone i = true → X.async.mmaOperands i = some ops → k < 16 →

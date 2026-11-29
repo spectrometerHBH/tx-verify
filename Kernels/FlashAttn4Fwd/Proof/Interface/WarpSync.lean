@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface
 public import Lemmas.Flow.PollRounds
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the lanes of a warp
 
@@ -60,7 +60,7 @@ open PTX PTX.Proof
 noncomputable section
 
 /-- The warp of a thread in the grid: its CTA and its warp in the CTA. -/
-def warpKey (L : Launch) (g : Nat) : Nat × Nat := (ctaOf L g, warpOf L g)
+@[expose] def warpKey (L : Launch) (g : Nat) : Nat × Nat := (ctaOf L g, warpOf L g)
 
 /-- Two threads of a warp have one key. -/
 theorem warpKey_eq {L : Launch} {g h : Nat} (hw : SameWarp L g h) : warpKey L g = warpKey L h := by
@@ -72,11 +72,11 @@ theorem warpKey_eq {L : Launch} {g h : Nat} (hw : SameWarp L g h) : warpKey L g 
 between them. Between two rounds of such a poll a lane that the elections do not return executes
 only `elect.sync`, `shfl.sync`, polls and local instructions; the branches after the polls executed
 once per thread (the loader's tail and the MMA warp's handshake) are not listed. -/
-def rdvSites : List Nat :=
+@[expose] def rdvSites : List Nat :=
   [262, 292, 322, 352, 383, 423, 596, 602, 671, 752, 755, 809, 877, 1004, 1007, 1058]
 
 /-- The position is one of `rdvSites`. -/
-def rdvPos (pc : Nat) : Bool := rdvSites.contains pc
+@[expose] def rdvPos (pc : Nat) : Bool := rdvSites.contains pc
 
 /-- The thread layer's facts about the lanes of a warp. -/
 structure WarpSyncFacts (L : Launch) (X : Execution) : Prop where

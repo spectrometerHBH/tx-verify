@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemAlloc
 public import Lemmas.Protocol.MbarOneShot
 
-@[expose] public section
+public section
 
 /-! # The deallocation handshake
 
@@ -36,7 +36,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 abbrev hsLoc (L : Launch) (cta : Nat) : Loc := FBar.loc L cta .dealloc
 
 /-- Whether an event is an arrival on `m`. -/
-def arrivesOn (m : Loc) (e : Event) : Bool :=
+@[expose] def arrivesOn (m : Loc) (e : Event) : Bool :=
   match e.kind with
   | .arrive m' .. => decide (m' = m)
   | _ => false
@@ -49,11 +49,11 @@ theorem arrivesOn_true {m : Loc} {e : Event} (h : arrivesOn m e = true) :
   exact ⟨pc, _, _, _, _, rfl⟩
 
 /-- The index of thread `g`'s first arrival on `m` (its trace's length if none). -/
-def arriveIdx (X : Execution) (g : Nat) (m : Loc) : Nat := (X.tr g).findIdx (arrivesOn m)
+@[expose] def arriveIdx (X : Execution) (g : Nat) (m : Loc) : Nat := (X.tr g).findIdx (arrivesOn m)
 
 /-- The arrivals the handshake barrier of CTA `cta` counts: lane `l` of warp 12 of the other CTA
 of the pair, at its arrival, with no transaction bytes. -/
-def hsArrivals (L : Launch) (X : Execution) (cta : Nat) : List (Ref × Nat) :=
+@[expose] def hsArrivals (L : Launch) (X : Execution) (cta : Nat) : List (Ref × Nat) :=
   (List.range 32).map fun l =>
     (.thread (lane0 L (pairCta cta) + l, arriveIdx X (lane0 L (pairCta cta) + l) (hsLoc L cta)),
       0)

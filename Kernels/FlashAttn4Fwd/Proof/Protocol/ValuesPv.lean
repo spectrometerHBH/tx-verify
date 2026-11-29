@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesOperands
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsBaseCausality
 
-@[expose] public section
+public section
 
 /-! # The accumulator chain
 
@@ -39,13 +39,13 @@ namespace ValuesPv
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The product of key `k` of tile `u` at column `d`, for correction thread `g`. -/
-def pvTerm (P : Params) (L : Launch) (g : Nat) (pv : Nat → Nat → ℝ) (u k d : Nat) : ℝ :=
+@[expose] def pvTerm (P : Params) (L : Launch) (g : Nat) (pv : Nat → Nat → ℝ) (u k d : Nat) : ℝ :=
   pv u k * P.v (tileBatch L g (u / kvBlocks P)) (tileHead L g (u / kvBlocks P))
     (visitKey P (u % kvBlocks P) k) d
 
 open Classical in
 /-- The accumulator of tile `u` at column `d` of correction thread `g`'s row of stage `st`. -/
-def accR (P : Params) (L : Launch) (X : Execution) (g st : Nat) (pv : Nat → Nat → ℝ) :
+@[expose] def accR (P : Params) (L : Launch) (X : Execution) (g st : Nat) (pv : Nat → Nat → ℝ) :
     Nat → Nat → ℝ
   | 0, d => pvSum P L g pv 0 d
   | u + 1, d =>
@@ -54,7 +54,7 @@ def accR (P : Params) (L : Launch) (X : Execution) (g st : Nat) (pv : Nat → Na
       else accR P L X g st pv u d) + pvSum P L g pv (u + 1) d
 
 /-- The base the PV MMAs of tile `u` accumulate onto. -/
-def accBase (P : Params) (L : Launch) (X : Execution) (g st : Nat) (pv : Nat → Nat → ℝ)
+@[expose] def accBase (P : Params) (L : Launch) (X : Execution) (g st : Nat) (pv : Nat → Nat → ℝ)
     (u d : Nat) : ℝ :=
   accR P L X g st pv u d - pvSum P L g pv u d
 

@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Progress.NextIssue
 public import Kernels.FlashAttn4Fwd.Proof.Progress.NextTc
 public import Kernels.FlashAttn4Fwd.Proof.Progress.NextColl
 
-@[expose] public section
+public section
 
 /-! # A released pending thread performs its next event
 
@@ -28,7 +28,7 @@ noncomputable section
 
 /-- The kinds of next events whose classes are not in `next_steps`: an mbarrier poll and a warp
 collective. -/
-def _root_.PTX.Kernels.FlashAttn4Fwd.Proof.NextKind.Rest : NextKind → Prop
+@[expose] def _root_.PTX.Kernels.FlashAttn4Fwd.Proof.NextKind.Rest : NextKind → Prop
   | .wait | .warp => True
   | _ => False
 

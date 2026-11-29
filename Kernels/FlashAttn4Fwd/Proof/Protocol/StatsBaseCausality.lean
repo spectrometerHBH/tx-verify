@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Stats
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsCredit
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Kernels.FlashAttn4Fwd.Spec
 import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsGen
 public import Lemmas.Protocol.RegionOrder

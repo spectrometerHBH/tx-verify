@@ -2,11 +2,11 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Bars
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Lemmas.Protocol.NamedBarWarp
 public import Lemmas.Flow.Polls
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the statistics handoff
 
@@ -34,20 +34,21 @@ open PTX PTX.Flow
 noncomputable section
 
 /-- The named barrier of stage `st` between softmax warp `k + 4 st` and correction warp `8 + k`. -/
-def statsId (st k : Nat) : Nat := k + 3 + 4 * st
+@[expose] def statsId (st k : Nat) : Nat := k + 3 + 4 * st
 
 /-- Stage `st`'s statistics credit mbarrier in CTA `c`. -/
+@[expose]
 def statsBar (L : Launch) (c st : Nat) : Loc := ⟨.shared, c, L.sharedBase + (240 + 8 * st)⟩
 
 theorem statsBar_eq (L : Launch) (c : Nat) (st : Fin 2) :
     statsBar L c st = FBar.loc L c (.stats st) := rfl
 
 /-- The key-value tiles of an item. -/
-def kvTiles (L : Launch) : Nat := (skOf L + 127) / 128
+@[expose] def kvTiles (L : Launch) : Nat := (skOf L + 127) / 128
 
 /-- Value `v` is a canonical 4-byte single-precision word reading as `x`: the payload `x`, or a
 32-bit pattern (no bit above bit 31, such as `0f3F800000`) that encodes `x`. -/
-def F32Val (v : Value) (x : ℝ) : Prop :=
+@[expose] def F32Val (v : Value) (x : ℝ) : Prop :=
   (v = .float .f32 x ∨ ∃ b : BitVec 64, v = .bits 32 b ∧ b.toNat < 2 ^ 32) ∧
     valFloat .f32 v = .ok x
 
@@ -56,34 +57,34 @@ theorem F32Val.bytes_eq {v : Value} {x : ℝ} (h : F32Val v x) : v.bytes = 4 := 
 
 /-- The bytes `ws` of a store are those of a canonical single-precision word `v` reading as `x`
 that rebuilds from them. -/
-def F32Word (ws : List Byte) (x : ℝ) : Prop :=
+@[expose] def F32Word (ws : List Byte) (x : ℝ) : Prop :=
   ∃ v, ws = v.toBytes ∧ rebuild 3 (ws.map some) = .ok v ∧ F32Val v x
 
 /-- Read bytes `bs` rebuild to a canonical single-precision word reading as `x`. -/
-def F32Read (bs : List (Option Byte)) (x : ℝ) : Prop :=
+@[expose] def F32Read (bs : List (Option Byte)) (x : ℝ) : Prop :=
   ∃ v, rebuild 3 bs = .ok v ∧ F32Val v x
 
 /-- A thread's row: its thread index modulo 128. -/
-def rowOf (L : Launch) (g : Nat) : Nat := g % L.block % 128
+@[expose] def rowOf (L : Launch) (g : Nat) : Nat := g % L.block % 128
 
 theorem rowOf_lt (L : Launch) (g : Nat) : rowOf L g < 128 := Nat.mod_lt _ (by decide)
 
 /-- The statistics word of row `ρ` of stage `st` in CTA `c`. -/
-def statsWord (L : Launch) (c st ρ : Nat) : Loc :=
+@[expose] def statsWord (L : Launch) (c st ρ : Nat) : Loc :=
   ⟨.shared, c, L.sharedBase + (332 + 512 * st + 4 * ρ)⟩
 
 /-- A byte of the statistics words of either stage, in some CTA. -/
-def InStatsArea (L : Launch) (l : Loc) : Prop :=
+@[expose] def InStatsArea (L : Launch) (l : Loc) : Prop :=
   l.space = .shared ∧ L.sharedBase + 332 ≤ l.addr ∧ l.addr < L.sharedBase + 1356
 
 /-- The events on named barrier `id` of thread `g` before its event `i`. -/
-def barOrd (X : Execution) (g i id : Nat) : Nat :=
+@[expose] def barOrd (X : Execution) (g i id : Nat) : Nat :=
   ((X.tr g).take i).countP (Execution.isBarId id)
 
 /-- A softmax thread's access of a statistics word: a 4-byte store of its row's word of its stage,
 with one more successful credit poll of the stage before it than its events on its named barrier
 `w + 3`; the thread's next event, if it has one, is its `bar.arrive` on that barrier. -/
-def SoftStore (L : Launch) (X : Execution) (g i : Nat) (a : Acc) (w : Bool) : Prop :=
+@[expose] def SoftStore (L : Launch) (X : Execution) (g i : Nat) (a : Acc) (w : Bool) : Prop :=
   w = true ∧ a.loc = statsWord L (ctaOf L g) (warpOf L g / 4) (rowOf L g) ∧ a.size = 4 ∧
     okPolls (statsBar L (ctaOf L g) (warpOf L g / 4)) ((X.tr g).take i) =
       barOrd X g i (warpOf L g + 3) + 1 ∧
@@ -94,6 +95,7 @@ def SoftStore (L : Launch) (X : Execution) (g i : Nat) (a : Acc) (w : Bool) : Pr
 word, after one more `bar.sync` on its barrier of the stage (`w - 5 + 4 st`) than its credit
 arrivals of the stage; the last of those `bar.sync`s has ordinal `(n + 1) j + t + 1` with
 `t < n` (a loop trip's or the last pass's, never the first one of an item). -/
+@[expose]
 def CorrLoad (L : Launch) (X : Execution) (g i : Nat) (a : Acc) (w : Bool) (st : Nat) : Prop :=
   w = false ∧ a.loc = statsWord L (ctaOf L g) st (rowOf L g) ∧ a.size = 4 ∧
     arrivals (statsBar L (ctaOf L g) st) ((X.tr g).take i) + 1 =

@@ -7,7 +7,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
 public import Kernels.FlashAttn4Fwd.Proof.Interface.TmemLife
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.OAccReady
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemAllocHandshake
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Kernels.FlashAttn4Fwd.Spec
 public import Lemmas.Flow.Polls
 import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemLifeBar

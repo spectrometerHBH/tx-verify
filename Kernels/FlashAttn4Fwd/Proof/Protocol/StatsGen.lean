@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsCredit
 
-@[expose] public section
+public section
 
 /-! # The generations of the statistics barriers
 
@@ -33,7 +33,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {K : Kernel}
   {A : List Assumption}
 
 /-- The two warps of statistics barrier `statsId st k`. -/
-def pair (st k : Nat) : Finset Nat := {k + 4 * st, 8 + k}
+@[expose] def pair (st k : Nat) : Finset Nat := {k + 4 * st, 8 + k}
 
 theorem pair_card {st k : Nat} (hst : st < 2) : (pair st k).card = 2 :=
   Finset.card_pair (by omega)
@@ -176,7 +176,7 @@ theorem done_of_arrive (hpre : Pre P L mem0) (hX : Consistent L K A mem0 X)
 
 /-- **Barrier 2's premise (the last arrival)**: each `bar.arrive` on barrier 2 is the last event
 of its thread on barrier 2 (barrier 2 belongs to the Tensor Memory allocation protocol). -/
-def Bar2ArriveLast (X : Execution) : Prop :=
+@[expose] def Bar2ArriveLast (X : Execution) : Prop :=
   ∀ g i j pc cnt ev, X.get (g, i) = some ⟨pc, .bar 2 cnt .arrive⟩ → i < j →
     X.get (g, j) = some ev → Execution.isBarId 2 ev = false
 

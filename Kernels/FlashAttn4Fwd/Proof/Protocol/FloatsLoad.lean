@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Floats
 public import Lemmas.Assumption.Facts
 
-@[expose] public section
+public section
 
 /-! # Every Tensor Memory load returns single-precision floats
 
@@ -31,7 +31,7 @@ variable {L : Launch} {X : Execution} {K : Kernel} {mem0 : Mem0}
 
 /-- Each register of a Tensor Memory load has a read source that is an MMA, with the value the
 MMA wrote there. -/
-def LoadSources (L : Launch) (X : Execution) : Prop :=
+@[expose] def LoadSources (L : Launch) (X : Execution) : Prop :=
   ∀ {h i a j : Nat} {vals : List Value}, h < L.threads → X.TLd (h, i) a vals .s32x32b →
     j < vals.length →
     ∃ src value, ReadSource L X .ld src (h, i) (tcDataCell32 L h a j) ∧

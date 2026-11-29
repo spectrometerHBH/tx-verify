@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Stats
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the values of the reads
 

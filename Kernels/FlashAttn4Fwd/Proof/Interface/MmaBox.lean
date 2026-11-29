@@ -2,11 +2,11 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface.MmaSmem
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Mma
+public import Kernels.FlashAttn4Fwd.Proof.Ref.Mma
 public import Lemmas.Tcgen05.TcSharedAddress
 public import Lemmas.Tensor.BoxWrite
 
-@[expose] public section
+public section
 
 /-! # The ring boxes and the shared bytes of an MMA operand element
 
@@ -30,6 +30,7 @@ namespace Rings
 variable {L : Launch}
 
 /-- The shared address of box `j` of full barrier `b`'s region. -/
+@[expose]
 def boxBase (L : Launch) (b : FBar) (j : Nat) : Nat := L.sharedBase + b.regionOff + j * b.copyBytes
 
 theorem copyBytes_cases {b : FBar} (hb : b.isFull) :
@@ -84,9 +85,11 @@ namespace SmemElements
 variable {P : Params} {L : Launch} {mem0 : Mem0}
 
 /-- The decoded QK instruction descriptor. -/
+@[expose]
 def qkDesc : Descriptor := ⟨.two, .f16 .f16 .f32, 256, 128, false, false, false, false, false⟩
 
 /-- The decoded PV instruction descriptor (B transposed: MN-major). -/
+@[expose]
 def pvDesc : Descriptor := ⟨.two, .f16 .f16 .f32, 256, 128, false, false, false, true, false⟩
 
 theorem qkDesc_eq {d : Descriptor} (h : decode .two false .f16 Mma.qkIdesc = some d) :

@@ -2,7 +2,6 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface
-import Kernels.FlashAttn4Fwd.Proof.Thread.Roles
 public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits
 public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressNext
 

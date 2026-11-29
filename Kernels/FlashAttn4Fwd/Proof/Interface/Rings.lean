@@ -2,7 +2,7 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Bars
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Cluster
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Schedule
 public import Kernels.FlashAttn4Fwd.Data.TensorMaps
@@ -10,7 +10,7 @@ public import Lemmas.Flow.Polls
 public import Lemmas.Flow.NotTensor
 public import Lemmas.Flow.NotCommit
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the Q and KV rings
 
@@ -60,22 +60,22 @@ noncomputable section
 namespace FBar
 
 /-- The barriers of the Q and KV rings. -/
-def ring : FBar → Bool
+@[expose] def ring : FBar → Bool
   | .qFull _ | .qEmpty _ | .kvFull _ | .kvEmpty _ => true
   | _ => false
 
 /-- The full barriers of the rings. -/
-def isFull : FBar → Bool
+@[expose] def isFull : FBar → Bool
   | .qFull _ | .kvFull _ => true
   | _ => false
 
 /-- The empty barriers of the rings. -/
-def isEmpty : FBar → Bool
+@[expose] def isEmpty : FBar → Bool
   | .qEmpty _ | .kvEmpty _ => true
   | _ => false
 
 /-- A ring barrier's partner: the empty barrier of a full one, and the reverse. -/
-def partner : FBar → FBar
+@[expose] def partner : FBar → FBar
   | .qFull st => .qEmpty st
   | .qEmpty st => .qFull st
   | .kvFull s => .kvEmpty s
@@ -84,28 +84,28 @@ def partner : FBar → FBar
 
 /-- The copies of each CTA per use of a full barrier: two Q boxes, two K boxes (even KV slots),
 one V box (odd KV slots). -/
-def copies : FBar → Nat
+@[expose] def copies : FBar → Nat
   | .qFull _ => 2
   | .kvFull s => if s.val % 2 = 0 then 2 else 1
   | _ => 0
 
 /-- The bytes of each copy on a full barrier. -/
-def copyBytes : FBar → Nat
+@[expose] def copyBytes : FBar → Nat
   | .qFull _ => 16384
   | .kvFull s => if s.val % 2 = 0 then 8192 else 16384
   | _ => 0
 
 /-- The bytes a use of a full barrier expects: both CTAs' copies. -/
-def useBytes (b : FBar) : Nat := 2 * b.copies * b.copyBytes
+@[expose] def useBytes (b : FBar) : Nat := 2 * b.copies * b.copyBytes
 
 /-- The offset of the shared-memory region a full barrier guards, in each CTA. -/
-def regionOff : FBar → Nat
+@[expose] def regionOff : FBar → Nat
   | .qFull st => 68608 + 32768 * st.val
   | .kvFull s => 134144 + 16384 * s.val
   | _ => 0
 
 /-- The size of the region a full barrier guards, in each CTA. -/
-def regionSize : FBar → Nat
+@[expose] def regionSize : FBar → Nat
   | .qFull _ => 32768
   | .kvFull _ => 16384
   | _ => 0
@@ -120,16 +120,16 @@ theorem useBytes_kv (s : Fin 6) : (FBar.kvFull s).useBytes = 32768 := by
 end FBar
 
 /-- Byte `l` lies in the region of full barrier `b` in CTA `cta`. -/
-def InRegion (L : Launch) (cta : Nat) (b : FBar) (l : Loc) : Prop :=
+@[expose] def InRegion (L : Launch) (cta : Nat) (b : FBar) (l : Loc) : Prop :=
   l.space = .shared ∧ l.cta = cta ∧ L.sharedBase + b.regionOff ≤ l.addr ∧
     l.addr < L.sharedBase + b.regionOff + b.regionSize
 
 /-- The even CTA of thread `g`'s pair, whose full barriers the copies complete on. -/
-def pairBase (L : Launch) (g : Nat) : Nat := 2 * (ctaOf L g / 2)
+@[expose] def pairBase (L : Launch) (g : Nat) : Nat := 2 * (ctaOf L g / 2)
 
 /-- An election of thread `g` before its event `k`, with the full member mask, returned its
 lane. -/
-def LeadAt (L : Launch) (X : Execution) (g k : Nat) : Prop :=
+@[expose] def LeadAt (L : Launch) (X : Execution) (g k : Nat) : Prop :=
   ∃ j < k, ∃ pc inst, X.Elect (g, j) pc 4294967295 inst (laneOf L g)
 
 /-- The thread layer's facts for the Q and KV rings. -/
@@ -235,11 +235,11 @@ structure RingFacts (L : Launch) (X : Execution) : Prop where
 /-! ### The copies' tensor maps and coordinates -/
 
 /-- The KV blocks of an item: `ceil(seqlen_k / 128)`. -/
-def kvBlocks (P : Params) : Nat := (P.sk + 127) / 128
+@[expose] def kvBlocks (P : Params) : Nat := (P.sk + 127) / 128
 
 /-- The tensor map of the copies on full barrier `b`: Q for a Q stage, K for an even KV slot,
 V for an odd one. -/
-def copyMap (P : Params) : FBar → TensorDescriptor.Descriptor 3
+@[expose] def copyMap (P : Params) : FBar → TensorDescriptor.Descriptor 3
   | .kvFull s =>
     if s.val % 2 = 0 then FlashAttn4Fwd.mapK P.kBase P.sk P.h P.b P.kFill P.kClass
     else FlashAttn4Fwd.mapV P.vBase P.sk P.h P.b P.vFill P.vClass
@@ -248,14 +248,14 @@ def copyMap (P : Params) : FBar → TensorDescriptor.Descriptor 3
 /-- The item (of the cluster's schedule) of use `u` of full barrier `b`: the use itself for a Q
 stage (one use per item); for KV slot `s` the ring's use `6 u + s` over the item's `2 n`
 uses. -/
-def useItem (P : Params) (b : FBar) (u : Nat) : Nat :=
+@[expose] def useItem (P : Params) (b : FBar) (u : Nat) : Nat :=
   match b with
   | .kvFull s => (6 * u + s.val) / (2 * kvBlocks P)
   | _ => u
 
 /-- The KV block of use `u` of KV slot `s`: the item's uses are its blocks `n - 1, …, 0`, K
 before V. -/
-def useBlock (P : Params) (b : FBar) (u : Nat) : Nat :=
+@[expose] def useBlock (P : Params) (b : FBar) (u : Nat) : Nat :=
   match b with
   | .kvFull s => kvBlocks P - 1 - (6 * u + s.val) % (2 * kvBlocks P) / 2
   | _ => 0
@@ -264,7 +264,7 @@ def useBlock (P : Params) (b : FBar) (u : Nat) : Nat :=
 thread `g` (rank `r` of its pair; batch, head and query block of the use's item): Q rows
 `512 m + 256 st + 128 r`, head-dimension columns `64 j`; K rows `128 blk + 64 r`, columns
 `64 j`; V rows `128 blk`, columns `64 r` (fa4-structure §2, §6-§7; D-TMAP-BOX). -/
-def copyOrigin (P : Params) (L : Launch) (g : Nat) (b : FBar) (u j : Nat) : Fin 4 → Int :=
+@[expose] def copyOrigin (P : Params) (L : Launch) (g : Nat) (b : FBar) (u j : Nat) : Fin 4 → Int :=
   let w := coordsOf L (workOf L g (useItem P b u))
   let r := ctaOf L g % 2
   let blk := useBlock P b u
@@ -281,6 +281,7 @@ def copyOrigin (P : Params) (L : Launch) (g : Nat) (b : FBar) (u j : Nat) : Fin 
 `j = cnt % copies` of use `cnt / copies`, of its map at the use's coordinates, into box `j` of
 the barrier's region of the thread's CTA (`copyBytes` apart), completing on the barrier of its
 pair's even CTA, a `cta_group::2` copy through a `.shared::cluster` address. -/
+@[expose]
 def copySpec (P : Params) (L : Launch) (g : Nat) (b : FBar) (cnt : Nat) : TensorCopy.Spec :=
   ⟨⟨3, copyMap P b, copyOrigin P L g b (cnt / b.copies) (cnt % b.copies),
     ⟨.shared, ctaOf L g, L.sharedBase + b.regionOff + cnt % b.copies * b.copyBytes⟩, none⟩,

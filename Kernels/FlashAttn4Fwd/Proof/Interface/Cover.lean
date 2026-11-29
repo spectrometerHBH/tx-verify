@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface.TmemRoute
 public import Kernels.FlashAttn4Fwd.Proof.Interface.MmaSteps
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the coverage of the Tensor Memory loads
 

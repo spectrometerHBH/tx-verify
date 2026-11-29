@@ -8,7 +8,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.OFullHandoff
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.OutputHandoff
 public import Lemmas.Protocol.GatedFaults
 
-@[expose] public section
+public section
 
 /-! # The other barriers' records are fault-free
 
@@ -53,31 +53,31 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {K : Kernel}
 /-- **The gate premise of the P-ready objects**: a producer's arrival of use `s ≥ 1` on stage
 `st`'s P-ready object of the pair led by `c` is enabled by a successful poll of the object with
 `s - 1` earlier ones. -/
-def PReadyGated (L : Launch) (K : Kernel) (A : List Assumption) (X : Execution) : Prop :=
+@[expose] def PReadyGated (L : Launch) (K : Kernel) (A : List Assumption) (X : Execution) : Prop :=
   ∀ c st, leadCta c = c → st < 2 →
     MbarRing.Unit.Gated L K A X (pReadyBar L c st) 512 (Score.pThread L c st) 0
 
 /-- **The gate premise of the second P-ready objects**, as `PReadyGated`. -/
-def P2Gated (L : Launch) (K : Kernel) (A : List Assumption) (X : Execution) : Prop :=
+@[expose] def P2Gated (L : Launch) (K : Kernel) (A : List Assumption) (X : Execution) : Prop :=
   ∀ c st, leadCta c = c → st < 2 →
     MbarRing.Unit.Gated L K A X (pReady2Bar L c st) 8 (Score.p2Prod L X c st) 0
 
 /-- **The gate premise of the S-full objects**: the recorded notification on stage `st`'s S-full
 object of CTA `c` of a commit of thread `g` naming its own CTA's object, with `t ≥ 1` earlier
 ones, is enabled by a successful poll of the object with `t - 1` earlier ones. -/
-def SFullGated (L : Launch) (K : Kernel) (A : List Assumption) (X : Execution) : Prop :=
+@[expose] def SFullGated (L : Launch) (K : Kernel) (A : List Assumption) (X : Execution) : Prop :=
   ∀ c st g, st < 2 →
     MbarRing.Notify.Gated L K A X (sFullBar L c st) g (sFullBar L (ctaOf L g) st) 0
 
 /-- **The gate premise of the O-full objects**, as `SFullGated`. -/
-def OFullGated (L : Launch) (K : Kernel) (A : List Assumption) (X : Execution) : Prop :=
+@[expose] def OFullGated (L : Launch) (K : Kernel) (A : List Assumption) (X : Execution) : Prop :=
   ∀ c st g, st < 2 →
     MbarRing.Notify.Gated L K A X (oFullBar L c st) g (oFullBar L (ctaOf L g) st) 0
 
 /-- **No operation but its initialization names a spare barrier** (arrival, poll, commit target,
 bulk copy, invalidation): a fact of the threads' barrier sites, none of which but the prologue's
 initializations names the offsets `+176`, `+184`, `+208`, `+216`, `+224`, `+232`. -/
-def SpareUnused (L : Launch) (X : Execution) : Prop :=
+@[expose] def SpareUnused (L : Launch) (X : Execution) : Prop :=
   ∀ {e : EvId} {m : Loc}, X.UsesMbar e m → (¬ ∃ count, X.MbInit e m count) →
     ∀ k st c, m ≠ (FBar.spare k st).loc L c
 

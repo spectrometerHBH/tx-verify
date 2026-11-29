@@ -8,7 +8,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.OutputRegion
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Older
 public import Lemmas.Protocol.RegionOrder
 
-@[expose] public section
+public section
 
 /-! # The ring regions' conflicts are ordered
 
@@ -35,7 +35,7 @@ namespace Rings
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- A byte of the region of a full barrier of the rings, in some CTA. -/
-def InRings (L : Launch) (l : Loc) : Prop := ∃ c b, FBar.isFull b ∧ InRegion L c b l
+@[expose] def InRings (L : Launch) (l : Loc) : Prop := ∃ c b, FBar.isFull b ∧ InRegion L c b l
 
 /-- **An access of a ring byte** is a copy's write or an MMA read. -/
 theorem ring_access (hX : Consistent L kernel asms mem0 X) (hout : OutputFacts L X)

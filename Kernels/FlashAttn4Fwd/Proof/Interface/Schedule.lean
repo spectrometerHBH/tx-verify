@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Lemmas.Arith.FastDivmod
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the static schedule
 
@@ -24,15 +24,15 @@ open PTX PTX.Proof
 noncomputable section
 
 /-- The number of clusters (`%nclusterid.x`). -/
-def clusterCount (L : Launch) : Nat := L.grid / L.clusterSize.val
+@[expose] def clusterCount (L : Launch) : Nat := L.grid / L.clusterSize.val
 
 /-- Item `i` of thread `g`'s cluster: `c + i·G`. -/
-def workOf (L : Launch) (g i : Nat) : Nat := clusterOf L g + i * clusterCount L
+@[expose] def workOf (L : Launch) (g i : Nat) : Nat := clusterOf L g + i * clusterCount L
 
 /-- The coordinates (batch, head, query block) of work item `w` as the code computes them: the
 quotient `q` of `w` by the query blocks, then the quotient of `q` by the heads, with the
 remainders `x - q·d` (`FastDivmod.quot`, `FastDivmod.rem`, on the parameter objects' words). -/
-def coordsOf (L : Launch) (w : Nat) : Nat × Nat × Nat :=
+@[expose] def coordsOf (L : Launch) (w : Nat) : Nat × Nat × Nat :=
   let q := FastDivmod.quot (divWord L "11" 1) (divShift L "11" 0) (divShift L "11" 1) w
   let b := FastDivmod.quot (divWord L "12" 1) (divShift L "12" 0) (divShift L "12" 1) q
   (b, FastDivmod.rem (divWord L "12" 0) b q, FastDivmod.rem (divWord L "11" 0) q w)

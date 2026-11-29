@@ -6,36 +6,36 @@ import Kernels.FlashAttn4Fwd.Proof.ProgressWaitsGlue
 import Kernels.FlashAttn4Fwd.Proof.ValuesGlue
 public import Lemmas.Flow.NotAsyncWait
 public import Lemmas.Flow.NotBulk
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsAllocNext
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsClusterWait
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrTrip
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsFire
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLags
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsCredit
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsLoader
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsMma
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsOutput
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsReady
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLagsRing
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsCorr
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsLoader
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsMma
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsSoft
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsPollsStore
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsProgressAsync
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsResid2Async
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsResid2Loader
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedNoExit
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedWarpPos
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftValues
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaRingCommits
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedBarW
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedMma
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsWarpColl
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedWarpAll
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedCorrTc
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCollShape
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCollLast
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsAllocNext
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsClusterWait
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCorrTrip
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsFire
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsLags
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsLagsCredit
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsLagsLoader
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsLagsMma
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsLagsOutput
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsLagsReady
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsLagsRing
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsPollsCorr
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsPollsLoader
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsPollsMma
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsPollsSoft
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsPollsStore
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsProgressAsync
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsResid2Async
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsResid2Loader
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSchedNoExit
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSchedWarpPos
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftValues
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaRingCommits
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSchedBarW
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSchedMma
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsWarpColl
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSchedWarpAll
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSchedCorrTc
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCollShape
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCollLast
 public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressAsync
 public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressNext
 public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressPolls
@@ -44,9 +44,9 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Values
 public import Kernels.FlashAttn4Fwd.Proof.Progress.Assembly
 public import Kernels.FlashAttn4Fwd.Proof.Progress.Collective
 public import Kernels.FlashAttn4Fwd.Proof.ResultFacts
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Kernels.FlashAttn4Fwd.Spec
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSchedStep
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSchedStep
 import Kernels.FlashAttn4Fwd.Proof.FactsAllCross
 
 public section

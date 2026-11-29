@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesOperands
 
-@[expose] public section
+public section
 
 /-! # The scores a softmax load returns
 
@@ -32,7 +32,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The sum over the first `m` head-dimension indices of `Q · K` of output `(row, col)` of score
 tile `u` of stage `st`, for the MMA thread `g`. -/
-def qkPrefix (P : Params) (L : Launch) (g st u row col m : Nat) : ℝ :=
+@[expose] def qkPrefix (P : Params) (L : Launch) (g st u row col m : Nat) : ℝ :=
   ∑ t ∈ Finset.range m,
     P.q (tileBatch L g (u / kvBlocks P)) (tileHead L g (u / kvBlocks P))
       (tileRow L g (u / kvBlocks P) st + row) t *

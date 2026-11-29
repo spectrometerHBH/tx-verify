@@ -8,7 +8,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.TmemRoute
 public import Lemmas.Protocol.MultiObs
 public import Lemmas.Order.ElectOrdinal
 
-@[expose] public section
+public section
 
 /-! # The edges of the routes through the Tensor Memory objects
 
@@ -156,7 +156,7 @@ theorem lane_to_commit (H : RouteCtx P L mem0 K A X) {Y k pc inst l f h st : Nat
     elect_depStep hX (sameWarp_symm hwY) hel' hel hkf hf⟩
 
 /-- The softmax lane of the partner warp of a correction thread's statistics barrier. -/
-def partnerLane (L : Launch) (p st : Nat) : Nat :=
+@[expose] def partnerLane (L : Launch) (p st : Nat) : Nat :=
   ctaOf L p * L.block + 32 * (warpOf L p - 8 + 4 * st)
 
 /-- **The statistics partner**: a correction thread's passed `bar.sync` on its statistics
@@ -228,14 +228,14 @@ theorem rendezvous_path {e f : EvId} {pc id : Nat} {cnt : Option Nat}
 /-! ### The nodes of the induction -/
 
 /-- The thread events of the launch (with a bound on the trace lengths). -/
-def evs (L : Launch) (X : Execution) : Finset EvId :=
+@[expose] def evs (L : Launch) (X : Execution) : Finset EvId :=
   Finset.range L.threads ×ˢ
     Finset.range (∑ g ∈ Finset.range L.threads, (X.tr g).length + 1)
 
 open Classical in
 /-- The nodes of the induction: the issues of the thread events and their commit
 notifications. -/
-def nodes (L : Launch) (X : Execution) : Finset (Ref × Bool) :=
+@[expose] def nodes (L : Launch) (X : Execution) : Finset (Ref × Bool) :=
   (evs L X).image (fun e => ((.thread e : Ref), false)) ∪
     (evs L X ×ˢ (Finset.univ : Finset (Fin 16))).image
       (fun q => ((.async q.1 (.tcNotify q.2) : Ref), false))

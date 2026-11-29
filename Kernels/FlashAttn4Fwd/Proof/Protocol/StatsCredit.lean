@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Stats
 public import Lemmas.Protocol.UnitHandoff
 public import Lemmas.Execution.ShapeExecution
 
-@[expose] public section
+public section
 
 /-! # The statistics credit barriers
 
@@ -30,22 +30,22 @@ noncomputable section
 namespace Stats
 
 /-- A correction thread of CTA `c`. -/
-def corrIn (L : Launch) (c g : Nat) : Prop :=
+@[expose] def corrIn (L : Launch) (c g : Nat) : Prop :=
   g < L.threads ∧ ctaOf L g = c ∧ 8 ≤ warpOf L g ∧ warpOf L g < 12
 
 /-- A softmax thread of stage `st` of CTA `c`. -/
-def softIn (L : Launch) (c st g : Nat) : Prop :=
+@[expose] def softIn (L : Launch) (c st g : Nat) : Prop :=
   g < L.threads ∧ ctaOf L g = c ∧ warpOf L g < 8 ∧ warpOf L g / 4 = st
 
 /-- **The statistics credit handoff** of every stage of every CTA. -/
-def StatsCredit (L : Launch) (X : Execution) : Prop :=
+@[expose] def StatsCredit (L : Launch) (X : Execution) : Prop :=
   ∀ c st, st < 2 →
     MbarRing.UnitHandoff L X (statsBar L c st) (corrIn L c) (softIn L c st) 1
 
 variable {P : Params} {L : Launch} {mem0 : Mem0}
 
 /-- Lane 0 of correction warp `8 + k` of CTA `c`. -/
-def corrLead (L : Launch) (c k : Nat) : Nat := c * L.block + 32 * (8 + k)
+@[expose] def corrLead (L : Launch) (c k : Nat) : Nat := c * L.block + 32 * (8 + k)
 
 theorem corrLead_in (hpre : Pre P L mem0) {c k : Nat} (hc : c < L.grid) (hk : k < 4) :
     corrIn L c (corrLead L c k) ∧ warpOf L (corrLead L c k) = 8 + k := by

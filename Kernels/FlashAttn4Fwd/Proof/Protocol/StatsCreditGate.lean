@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsGen
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
 public import Lemmas.Protocol.UnitBlocker
 
-@[expose] public section
+public section
 
 /-! # The statistics credit barriers are gated unit objects
 
@@ -43,20 +43,20 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {K : Kernel}
   {A : List Assumption}
 
 /-- Correction thread `a` (of the 128) of CTA `c`. -/
-def corrThread (L : Launch) (c : Nat) (a : Fin 128) : Nat := c * L.block + (256 + a.val)
+@[expose] def corrThread (L : Launch) (c : Nat) (a : Fin 128) : Nat := c * L.block + (256 + a.val)
 
 /-- Softmax thread `h` of stage `st` handles the rows of correction thread `a` of CTA `c`. -/
-def softPair (L : Launch) (c st : Nat) (a : Fin 128) (h : Nat) : Prop :=
+@[expose] def softPair (L : Launch) (c st : Nat) (a : Fin 128) (h : Nat) : Prop :=
   ctaOf L h = c ∧ warpOf L h = a.val / 32 + 4 * st
 
 /-- **The initialization premise** of the credit barriers: each history starts with its only
 initialization, without fault, with count 128. -/
-def StatsInit (L : Launch) (X : Execution) : Prop :=
+@[expose] def StatsInit (L : Launch) (X : Execution) : Prop :=
   ∀ c st, st < 2 → PairTmaRing.InitFirst X (statsBar L c st) 128
 
 /-- **The partner arrival premise**: a passed `bar.sync` of a statistics barrier has, for every
 lane of the barrier's softmax warp, its event on the barrier of the same ordinal. -/
-def SoftArrives (L : Launch) (X : Execution) : Prop :=
+@[expose] def SoftArrives (L : Launch) (X : Execution) : Prop :=
   ∀ {y j pc st k h : Nat}, st < 2 → k < 4 → X.IsBarrier (y, j) (statsId st k) (some 64) pc →
     j + 1 < (X.tr y).length → h < L.threads → ctaOf L h = ctaOf L y → warpOf L h = k + 4 * st →
       ∃ i pc' cnt md, X.get (h, i) = some ⟨pc', .bar (statsId st k) cnt md⟩ ∧
@@ -252,7 +252,7 @@ theorem statsCredit (hpre : Pre P L mem0) (hX : Consistent L K A mem0 X) (ht : S
 whose credit barrier ends in a phase of the parity its next poll does not find has polled
 successfully once more than that phase, and some correction thread of the CTA has exactly that
 phase's number of counted credit arrivals. -/
-def CreditBlocked (L : Launch) (X : Execution) : Prop :=
+@[expose] def CreditBlocked (L : Launch) (X : Execution) : Prop :=
   ∀ c st h, st < 2 → softIn L c st h → ∀ {before : MBarrier.State},
     MBarrier.stateBefore (X.objects (statsBar L c st)) (X.objects (statsBar L c st)).length =
       some before →

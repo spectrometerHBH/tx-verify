@@ -1,12 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Mma
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
+public import Kernels.FlashAttn4Fwd.Proof.Ref.Mma
 public import Kernels.FlashAttn4Fwd.Spec
 import Kernels.FlashAttn4Fwd.Proof.Bound.Machine
-import Kernels.FlashAttn4Fwd.Proof.Thread.Tracked
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStatic
+import Kernels.FlashAttn4Fwd.Proof.Ref.Tracked
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsStatic
 public import Lemmas.Kernel.Bound
 
 public section

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
 public import Kernels.FlashAttn4Fwd.Proof.Interface.TmemRoute
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.OAccReady
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReachPath
 public import Kernels.FlashAttn4Fwd.Spec
 public import Lemmas.Kernel.Goals

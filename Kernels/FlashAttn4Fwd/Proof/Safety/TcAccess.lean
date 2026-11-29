@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
 public import Kernels.FlashAttn4Fwd.Proof.Interface.OAcc
 public import Lemmas.Tmem.PairProtocol
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory access branch of `Unsafe`
 
@@ -55,7 +55,7 @@ theorem tmemWarpOps (hpre : Pre P L mem0) (htm : TmemFacts L X) : TmemWarpOps L 
 
 /-- **AllocBefore**: lane 0 of warp 12 of the CTA of an accessed cell of the accessing thread's
 CTA allocates before the access, and goes on past the allocation. -/
-def AllocBefore (L : Launch) (X : Execution) : Prop :=
+@[expose] def AllocBefore (L : Launch) (X : Execution) : Prop :=
   ∀ {e : EvId} {cell : Cell}, Access L X e cell → cell.cta = ctaOf L e.1 →
     ∃ j pc grp dst n, X.get (allocLane L cell.cta, j) =
         some ⟨pc, .tc (.resource grp dst (.alloc n))⟩ ∧
@@ -64,7 +64,7 @@ def AllocBefore (L : Launch) (X : Execution) : Prop :=
 
 /-- **PeerCovers**: an accessed cell of the other CTA of the accessing thread's pair is covered by
 an allocation of its CTA through the paired allocation (EXT-PAIR-ALLOC-ORDER). -/
-def PeerCovers (L : Launch) (X : Execution) : Prop :=
+@[expose] def PeerCovers (L : Launch) (X : Execution) : Prop :=
   ∀ {e : EvId} {cell : Cell}, Access L X e cell → cell.cta ≠ ctaOf L e.1 →
     ∃ cta r, r ∈ X.tmemHistory cta ∧ Covers L X r cell.cta e cell.column
 
@@ -75,7 +75,7 @@ theorem covers_owner {r : Requests} {owner : Nat} {e : EvId} {col : Nat}
   ho
 
 /-- **MmaDoneDealloc**: every MMA is done before every deallocation of its pair. -/
-def MmaDoneDealloc (L : Launch) (X : Execution) : Prop :=
+@[expose] def MmaDoneDealloc (L : Launch) (X : Execution) : Prop :=
   ∀ {i d : EvId} {pc a n : Nat} {grp : CtaGroup} {dst : Option Loc}, IsMma X i →
     X.get d = some ⟨pc, .tc (.resource grp dst (.dealloc a n))⟩ →
     ctaOf L d.1 / 2 = ctaOf L i.1 / 2 → DoneBefore L X i d
@@ -83,7 +83,7 @@ def MmaDoneDealloc (L : Launch) (X : Execution) : Prop :=
 /-- **WaitDealloc**: a deallocation of the pair of a softmax or correction thread comes after a
 later event of the thread than each of its `tcgen05` events, not itself a `tcgen05` event,
 before which everything the thread did happens before the deallocation. -/
-def WaitDealloc (L : Launch) (X : Execution) : Prop :=
+@[expose] def WaitDealloc (L : Launch) (X : Execution) : Prop :=
   ∀ {h k pc pc' a n : Nat} {wk : TcKind} {d : EvId} {grp : CtaGroup} {dst : Option Loc},
     h < L.threads → warpOf L h < 12 → X.get (h, k) = some ⟨pc, .tc wk⟩ →
     X.get d = some ⟨pc', .tc (.resource grp dst (.dealloc a n))⟩ →
@@ -104,7 +104,7 @@ theorem mma_cell_info (ht : ScoreFacts L X) {i : EvId} {cell : Cell} (hc : X.Mma
     exact ⟨hg, by omega, by omega⟩
 
 /-- The completions an access needs: an MMA's, a load's or a store's. -/
-def AccessKind (X : Execution) (e : EvId) : Prop :=
+@[expose] def AccessKind (X : Execution) (e : EvId) : Prop :=
   IsMma X e ∨ (∃ a vals, X.TLd e a vals .s32x32b) ∨ ∃ a vals, X.TSt e a vals .s32x32b
 
 /-- **An access is an MMA, a load or a store, of a cell in the first 512 columns of a CTA of its

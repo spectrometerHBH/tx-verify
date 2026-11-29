@@ -10,7 +10,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Result.Final
 public import Kernels.FlashAttn4Fwd.Proof.Result.Values
 public import Lemmas.Kernel.Goals
 
-@[expose] public section
+public section
 
 /-! # `ResultGoal`
 
@@ -49,7 +49,7 @@ structure ResultInputs (P : Params) (L : Launch) (X : Execution) : Prop where
   writes : WriteFacts L X
 
 /-- The thread layer's exports `ResultGoal` takes, for every consistent execution. -/
-def ResultRemaining (P : Params) (L : Launch) (mem0 : Mem0) : Prop :=
+@[expose] def ResultRemaining (P : Params) (L : Launch) (mem0 : Mem0) : Prop :=
   ∀ X, Consistent L kernel asms mem0 X → ResultInputs P L X
 
 /-- **The schedule's item coordinates.** -/

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
 public import Lemmas.Order.WarpBarOrdinal
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the second P-ready objects
 
@@ -27,7 +27,7 @@ open PTX PTX.Flow TcMma
 noncomputable section
 
 /-- The member mask of every lane (`-1` as a 32-bit operand). -/
-def fullMask : Nat := 4294967295
+@[expose] def fullMask : Nat := 4294967295
 
 /-- The full mask names every lane. -/
 theorem electMember_full {lane : Nat} (h : lane < 32) : electMember fullMask lane := by

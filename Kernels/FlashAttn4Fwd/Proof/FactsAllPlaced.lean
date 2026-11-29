@@ -4,10 +4,10 @@ module
 import Kernels.FlashAttn4Fwd.Proof.FactsAllCross
 import Kernels.FlashAttn4Fwd.Proof.SafeFacts
 import Kernels.FlashAttn4Fwd.Proof.ProgressSources
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftCross
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrCross
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaExit
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsAccessRoles
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftCross
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCorrCross
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaExit
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsAccessRoles
 public import Lemmas.Flow.NotNc
 public import Lemmas.Tcgen05.MmaBytePair
 public import Kernels.FlashAttn4Fwd.Proof.Bars
@@ -20,7 +20,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.OutputRegion
 public import Kernels.FlashAttn4Fwd.Proof.Safety.Memory
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Kernels.FlashAttn4Fwd.Spec
 import Kernels.FlashAttn4Fwd.Proof.Result.Geometry
 import Kernels.FlashAttn4Fwd.Proof.Result.Writes

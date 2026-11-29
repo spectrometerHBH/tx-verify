@@ -3,16 +3,16 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Progress.Assembly
 import Kernels.FlashAttn4Fwd.Proof.SafeGlue3
-import Kernels.FlashAttn4Fwd.Proof.Thread.Tracked
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsOrigin
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaDesc
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsTmemAlloc
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStatic
+import Kernels.FlashAttn4Fwd.Proof.Ref.Tracked
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsOrigin
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaDesc
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsTmemAlloc
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsStatic
 public import Lemmas.Flow.TcStBytes
 public import Lemmas.Tmem.Alloc512
 public import Lemmas.Assumption.Facts
 public import Kernels.FlashAttn4Fwd.Proof.Progress.NextFire
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Kernels.FlashAttn4Fwd.Spec
 public import Lemmas.Kernel.Goals
 public import Lemmas.Protocol.RegionOrder

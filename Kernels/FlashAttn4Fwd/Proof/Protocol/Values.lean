@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Values
 
-@[expose] public section
+public section
 
 /-! # The value links between the roles
 
@@ -38,18 +38,18 @@ noncomputable section
 
 /-- The score of column `k` of tile `u` of softmax thread `h`: query row `tileRow + ρ` of its
 stage and key `visitKey (u % n) k` of its item `u / n`. -/
-def tileScore (P : Params) (L : Launch) (h u k : Nat) : ℝ :=
+@[expose] def tileScore (P : Params) (L : Launch) (h u k : Nat) : ℝ :=
   score P (tileBatch L h (u / kvBlocks P)) (tileHead L h (u / kvBlocks P))
     (tileRow L h (u / kvBlocks P) (warpOf L h / 4) + rowOf L h)
     (visitKey P (u % kvBlocks P) k)
 
 /-- **The scores**: every softmax load returns the scores of its tile. -/
-def ScoreLoads (P : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def ScoreLoads (P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {h : Nat}, h < L.threads → warpOf L h < 8 → SoftLoads L X h (tileScore P L h)
 
 /-- **The statistics word**: a correction load after its `bar.sync` number `G` returns the bytes
 of the row's softmax store of generation `G`. -/
-def StatsReads (L : Launch) (X : Execution) : Prop :=
+@[expose] def StatsReads (L : Launch) (X : Execution) : Prop :=
   ∀ {g st G r : Nat} {bs : List (Option Byte)}, g < L.threads → 8 ≤ warpOf L g →
     warpOf L g < 12 → st < 2 → StatRead L X g st G r bs →
       ∃ h i pc a, ∃ ws : List Byte, SoftPartner L g st h ∧ X.get (h, i) = some ⟨pc, .wr a ws⟩ ∧
@@ -57,7 +57,7 @@ def StatsReads (L : Launch) (X : Execution) : Prop :=
 
 /-- The value `Σ_k pv u k · V(key, d)` the PV MMAs of tile `u` of correction thread `g`'s item
 add at column `d`. -/
-def pvSum (P : Params) (L : Launch) (g : Nat) (pv : Nat → Nat → ℝ) (u d : Nat) : ℝ :=
+@[expose] def pvSum (P : Params) (L : Launch) (g : Nat) (pv : Nat → Nat → ℝ) (u d : Nat) : ℝ :=
   ∑ k ∈ Finset.range 128, pv u k *
     P.v (tileBatch L g (u / kvBlocks P)) (tileHead L g (u / kvBlocks P))
       (visitKey P (u % kvBlocks P) k) d
@@ -65,7 +65,7 @@ def pvSum (P : Params) (L : Launch) (g : Nat) (pv : Nat → Nat → ℝ) (u d : 
 /-- **The accumulator**: the values `R u d` the PV MMAs of each tile leave at column `d` of
 correction thread `g`'s row of stage `st`, for the probabilities its row's softmax thread
 stores. -/
-def PvChain (P : Params) (L : Launch) (X : Execution) : Prop :=
+@[expose] def PvChain (P : Params) (L : Launch) (X : Execution) : Prop :=
   ∀ {g st h : Nat} {pv : Nat → Nat → ℝ}, g < L.threads → 8 ≤ warpOf L g → warpOf L g < 12 →
     st < 2 → SoftPartner L g st h → SoftPStores L X h pv →
       ∃ R : Nat → Nat → ℝ,

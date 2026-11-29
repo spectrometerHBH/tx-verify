@@ -10,7 +10,7 @@ public import Lemmas.Protocol.Region
 public import Lemmas.TensorStore.TensorStore
 public import Lemmas.Step.BulkWaitReady
 
-@[expose] public section
+public section
 
 /-! # `SharedLifetimeUnsafe`: every use of a CTA's shared memory
 
@@ -47,7 +47,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- Every CTA of the cluster of an event after the start started before its issue (the cluster
 start's `ClusterStart.peer_started`). -/
-def PeersStarted (L : Launch) (X : Execution) : Prop :=
+@[expose] def PeersStarted (L : Launch) (X : Execution) : Prop :=
   ∀ {g j : Nat} {ev : Event}, X.get (g, j) = some ev → ¬ PreKind ev.kind →
     (∀ f, ev.kind ≠ .ub f) → ∀ {owner : Nat}, owner < L.grid →
       L.clusterOfCta owner = clusterOf L g → ∀ (e : Ref), e.issuer = (g, j) →
@@ -57,13 +57,13 @@ def PeersStarted (L : Launch) (X : Execution) : Prop :=
 (the TMEM-release handshake chain: the remote arrivals of the softmax, correction and MMA warps and
 the leader's commit issue precede `bar.sync 2` and the handshake into the other CTA's MMA warp's
 exit). -/
-def PeerThreadFinished (L : Launch) (X : Execution) : Prop :=
+@[expose] def PeerThreadFinished (L : Launch) (X : Execution) : Prop :=
   ∀ (i : EvId) (c : Nat), SharedUse L X (.thread i) c → c ≠ ctaOf L i.1 → CtaExited L X c →
     SharedFinished L kernel asms X (.thread i) c
 
 /-- A tensor load's writes complete before an exit of the destination CTA, and its completion
 before an exit of the mbarrier's CTA (observed by the leader MMA warp's full-barrier waits). -/
-def CopyFinished (L : Launch) (X : Execution) : Prop :=
+@[expose] def CopyFinished (L : Launch) (X : Execution) : Prop :=
   ∀ i a (s : TensorCopy.Spec), X.TensorIssue i a s →
     (∀ x y k, (TensorTransfer.slotAt s.descriptor x y k).isSome → CtaExited L X s.sharedBase.cta →
       SharedFinished L kernel asms X (.async i (.write (.load x y k))) s.sharedBase.cta) ∧
@@ -72,7 +72,7 @@ def CopyFinished (L : Launch) (X : Execution) : Prop :=
 
 /-- An MMA's completion precedes an exit of each CTA holding its operands (its commit observed by
 the softmax's and correction's waits in both CTAs). -/
-def MmaFinished (L : Launch) (X : Execution) : Prop :=
+@[expose] def MmaFinished (L : Launch) (X : Execution) : Prop :=
   ∀ i d (s : TcMma.OperandSpec) acc mask (c : Nat), X.MmaIssue i d s acc mask →
     (c = s.lowCta ∨ c = s.highCta) → CtaExited L X c →
       SharedFinished L kernel asms X (.async i .mmaDone) c
@@ -80,7 +80,7 @@ def MmaFinished (L : Launch) (X : Execution) : Prop :=
 /-- A commit's arrive-on completes before an exit of the target barrier's CTA (observed by the
 consumers' waits; the last Q0-empty arrive-on by the commit-order assumption,
 `SharedFinished.of_commitNext`). -/
-def CommitFinished (L : Launch) (X : Execution) : Prop :=
+@[expose] def CommitFinished (L : Launch) (X : Execution) : Prop :=
   ∀ i (s : TcCommit.Spec) rank (m : Loc), X.Commit i s → TcCommit.target s rank = some m →
     CtaExited L X m.cta → SharedFinished L kernel asms X (.async i (.tcNotify rank)) m.cta
 
@@ -144,7 +144,7 @@ theorem thread_finished (hX : Consistent L kernel asms mem0 X) (hpeer : PeerThre
   · exact hpeer i c hu hown hx
 
 /-- The record an object action describes. -/
-def actionRecord (e : Ref) (act : Action) : Record Ref :=
+@[expose] def actionRecord (e : Ref) (act : Action) : Record Ref :=
   { id := e, action := act, reply := { state := none }, fault := none }
 
 /-! ### The table -/

@@ -12,7 +12,7 @@ public import Lemmas.Protocol.PairTmaRing.Hyp
 public import Lemmas.Flow.ElectActor
 public import Lemmas.Flow.Elect
 
-@[expose] public section
+public section
 
 /-! # A table barrier's initialization is its first record
 

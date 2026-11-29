@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.OAcc
 public import Kernels.FlashAttn4Fwd.Proof.Interface.P2
 public import Lemmas.Order.ElectOrdinal
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the routes through the Tensor Memory objects
 
@@ -53,22 +53,22 @@ theorem kvTiles_pos {P : Params} {L : Launch} {mem0 : Mem0} (hpre : Pre P L mem0
 
 /-- The S-full polls before a softmax thread's statistics arrival of ordinal `G`, with `n` tiles
 per item. -/
-def genTiles (n G : Nat) : Nat := n * (G / (n + 1)) + min (G % (n + 1) + 1) n
+@[expose] def genTiles (n G : Nat) : Nat := n * (G / (n + 1)) + min (G % (n + 1) + 1) n
 
 /-- Commits of thread `g` to stage `st`'s O-full object of its CTA before its event `i`. -/
-def oFullCommits (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
+@[expose] def oFullCommits (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
   ((X.tr g).take i).countP (commitsTo (oFullBar L (ctaOf L g) st))
 
 /-- A correction thread's event `i` of stage `st` follows its `bar.sync` on its statistics
 barrier of the stage of an ordinal `G` with `v ≤ genTiles n G`. -/
-def CorrSync (L : Launch) (X : Execution) (h st i v : Nat) : Prop :=
+@[expose] def CorrSync (L : Launch) (X : Execution) (h st i v : Nat) : Prop :=
   ∃ y pc, y < i ∧
     X.get (h, y) = some ⟨pc, .bar (statsId st (warpOf L h - 8)) (some 64) .sync⟩ ∧
     v ≤ genTiles (kvTiles L) (barOrd X h y (statsId st (warpOf L h - 8)))
 
 /-- A correction thread's event `i` of stage `st` follows its successful O-full poll of the stage
 with `I` earlier ones and `v ≤ n (I + 1)`. -/
-def CorrFinal (L : Launch) (X : Execution) (h st i v : Nat) : Prop :=
+@[expose] def CorrFinal (L : Launch) (X : Execution) (h st i v : Nat) : Prop :=
   ∃ j pc p acq sc, j < i ∧
     X.get (h, j) = some ⟨pc, .wait (oFullBar L (ctaOf L h) st) p true acq sc⟩ ∧
     v ≤ kvTiles L * (okPolls (oFullBar L (ctaOf L h) st) ((X.tr h).take j) + 1)

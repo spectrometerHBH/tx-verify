@@ -10,7 +10,7 @@ public import Lemmas.Step.StoreDoneInOrder
 public import Lemmas.Step.MmaDrainTmemA
 public import Lemmas.Order.GuardSnoc
 
-@[expose] public section
+public section
 
 /-! # The asynchronous obligations of a maximal execution
 
@@ -45,7 +45,7 @@ noncomputable section
 
 /-- Every tensor store is valid, reads no old destination bytes, and each byte it reads has a
 visible source write whose byte is defined. -/
-def StoreSources (L : Launch) (X : Execution) : Prop :=
+@[expose] def StoreSources (L : Launch) (X : Execution) : Prop :=
   ∀ i a s, X.TensorStoreIssue i a s → TensorStore.Valid (i.1 / L.block) s ∧ s.reduce = none ∧
     Step.StoreDone.VisibleReadSources L X i s
 

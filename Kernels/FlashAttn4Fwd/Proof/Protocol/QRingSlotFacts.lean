@@ -7,7 +7,7 @@ public import Lemmas.Protocol.PairTmaRing.Ordered
 public import Lemmas.Protocol.PairTmaRing.Blocker
 public import Lemmas.Protocol.PairTmaRing.Drain
 
-@[expose] public section
+public section
 
 /-! # The facts of a Q or KV ring slot
 
@@ -115,11 +115,11 @@ theorem ring_fault_free (hpre : Pre P L mem0) (hX : Consistent L kernel asms mem
 
 /-- The use of copy `i` on slot `b` of pair `c`: its thread's earlier copies on the slot over the
 copies per use. -/
-def copyUse (L : Launch) (X : Execution) (c : Nat) (b : FBar) (i : EvId) : Nat :=
+@[expose] def copyUse (L : Launch) (X : Execution) (c : Nat) (b : FBar) (i : EvId) : Nat :=
   ((X.tr i.1).take i.2).countP (issuesTo (b.loc L (2 * c))) / b.copies
 
 /-- The use of MMA `i` reading slot `b` of pair `c`: its thread's earlier commits to the slot. -/
-def readUse (L : Launch) (X : Execution) (c : Nat) (b : FBar) (i : EvId) : Nat :=
+@[expose] def readUse (L : Launch) (X : Execution) (c : Nat) (b : FBar) (i : EvId) : Nat :=
   ((X.tr i.1).take i.2).countP (commitsTo (b.partner.loc L (2 * c)))
 
 /-- A `cta_group::2` MMA or copy is a Tensor Core asynchronous operation. -/

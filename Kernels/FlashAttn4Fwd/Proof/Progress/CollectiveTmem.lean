@@ -10,7 +10,7 @@ public import Lemmas.Tmem.AllocResult
 public import Lemmas.Tmem.PairProtocol
 public import Lemmas.Kernel.Progress.Bar
 
-@[expose] public section
+public section
 
 /-! # Progress at the paired Tensor Memory operations
 
@@ -71,7 +71,7 @@ theorem tmem_ready_steps (hmax : Maximal L kernel asms mem0 X)
     exact .inl ⟨Y, hY, hle, hsize⟩
 
 /-- The `n`-th operations of the pair of `key` are made and covered. -/
-def PairDone (L : Launch) (X : Execution) (key n : Nat) : Prop :=
+@[expose] def PairDone (L : Launch) (X : Execution) (key n : Nat) : Prop :=
   ∀ s, s < 2 → ∀ ℓ : Fin 32, ∃ j, TmemOp X (pairLane L 12 key s ℓ) n j ∧
     Covered L X (pairLane L 12 key s ℓ, j)
 

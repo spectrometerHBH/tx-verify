@@ -8,7 +8,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits
 public import Kernels.FlashAttn4Fwd.Proof.Progress.CollectiveBarGroup
 public import Lemmas.Step.BulkWaitReady
 
-@[expose] public section
+public section
 
 /-! # Progress at the collective waits
 

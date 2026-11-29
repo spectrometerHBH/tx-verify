@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface.TmemLife
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Rings
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the memory regions and the statistics counts
 

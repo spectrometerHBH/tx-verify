@@ -3,16 +3,16 @@ module
 
 import Kernels.FlashAttn4Fwd.Proof.FactsAllCross
 import Kernels.FlashAttn4Fwd.Proof.SafeFacts
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsBar2
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaBase
-import Kernels.FlashAttn4Fwd.Proof.Thread.MmaCountsSite
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsBar2
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaBase
+import Kernels.FlashAttn4Fwd.Proof.Ref.MmaCountsSite
 public import Lemmas.Protocol.NamedBarArrive
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Stats
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsGen
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
-public import Kernels.FlashAttn4Fwd.Proof.Thread.CorrectionCounts
-public import Kernels.FlashAttn4Fwd.Proof.Thread.PrologueRun
-public import Kernels.FlashAttn4Fwd.Proof.Thread.SoftmaxCounts
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
+public import Kernels.FlashAttn4Fwd.Proof.Ref.CorrectionCounts
+public import Kernels.FlashAttn4Fwd.Proof.Ref.PrologueRun
+public import Kernels.FlashAttn4Fwd.Proof.Ref.SoftmaxCounts
 public import Lemmas.Flow.Final
 
 public section

@@ -17,7 +17,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Rings
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
 public import Kernels.FlashAttn4Fwd.Proof.Progress.Async
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Kernels.FlashAttn4Fwd.Spec
 public import Lemmas.Step.MmaDrainTmemA
 public import Lemmas.Step.TensorDrain

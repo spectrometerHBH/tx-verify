@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.FlashAttn4Fwd.Proof.Ref.Sites
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
 public import Lemmas.Execution.ShapeExecution
 
-@[expose] public section
+public section
 
 /-! # The source, assumption, register and CLC branches of `Unsafe`
 
@@ -45,15 +46,15 @@ theorem no_assumption_ub : ¬ ∃ a ∈ asms, a.ub L mem0 X := by
 /-! ### Register requests -/
 
 /-- The register request of warp `w`'s warpgroup: direction (`true`: increase) and count. -/
-def regOf (w : Nat) : Bool × Nat :=
+@[expose] def regOf (w : Nat) : Bool × Nat :=
   if w < 8 then (true, 176) else if w < 12 then (false, 88) else (false, 72)
 
 /-- The site of warp `w`'s register request: one per warp role. Warpgroup 3's four warps (MMA,
 store, loader, idle) each make theirs at their own instruction. -/
-def regPc (w : Nat) : Nat :=
-  if w < 8 then Flow.setMaxReg_4 else if w < 12 then Flow.setMaxReg_5
-  else if w = 12 then Flow.setMaxReg_2 else if w = 13 then Flow.setMaxReg_3
-  else if w = 14 then Flow.setMaxReg_1 else Flow.setMaxReg_0
+@[expose] def regPc (w : Nat) : Nat :=
+  if w < 8 then Ref.Sites.setMaxReg_4 else if w < 12 then Ref.Sites.setMaxReg_5
+  else if w = 12 then Ref.Sites.setMaxReg_2 else if w = 13 then Ref.Sites.setMaxReg_3
+  else if w = 14 then Ref.Sites.setMaxReg_1 else Ref.Sites.setMaxReg_0
 
 /-- The thread layer's facts for the register requests. -/
 structure RegFacts (L : Launch) (X : Execution) : Prop where

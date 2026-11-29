@@ -7,7 +7,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Stats
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Values
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Kernels.FlashAttn4Fwd.Spec
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.Values
 import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsBaseCausality

@@ -5,49 +5,49 @@ import Kernels.FlashAttn4Fwd.Proof.FactsAllCross
 import Kernels.FlashAttn4Fwd.Proof.FactsAllPlaced
 import Kernels.FlashAttn4Fwd.Proof.FactsAllBar2
 import Kernels.FlashAttn4Fwd.Proof.SafeGlue3
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsBar2
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsProgressAsync
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCluster
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrRescale
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrSync
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrTc
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLoaderCopy
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsLoaderRing
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaCommitCount
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaCover
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaDesc
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaElect
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaRead
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaRingCover
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaSteps
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaSync
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaUses
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsOnlyCopies
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsShfl
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftLow
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftP2
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftPack
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftScore
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftSt
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftStore
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftSync
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStatic
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStore
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStoreIssued
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStoreOut
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStoreSpec
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStoreTma
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsTmemAlloc
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsTmemLife
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMachine
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsAccess
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsResid2Access
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsResid2Polls
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsResid2Reg
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrOAcc
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrOAccSt
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsBar2
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsProgressAsync
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCluster
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCorrRescale
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCorrSync
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCorrTc
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsLoaderCopy
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsLoaderRing
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaCommitCount
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaCover
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaDesc
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaElect
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaRead
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaRingCover
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaSteps
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaSync
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaUses
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsOnlyCopies
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsShfl
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftLow
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftP2
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftPack
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftScore
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftSt
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftStore
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftSync
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsStatic
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsStore
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsStoreIssued
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsStoreOut
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsStoreSpec
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsStoreTma
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsTmemAlloc
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsTmemLife
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMachine
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsAccess
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsResid2Access
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsResid2Polls
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsResid2Reg
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCorrOAcc
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCorrOAccSt
 import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsGen
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsSoftStoreF32
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftStoreF32
 public import Kernels.FlashAttn4Fwd.Proof.Interface
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Async
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Cluster
@@ -69,10 +69,10 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.TmemRoute
 public import Kernels.FlashAttn4Fwd.Proof.Interface.WarpSync
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.OutputRegion
 public import Kernels.FlashAttn4Fwd.Proof.SafeFacts
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrPollRest
+public import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCorrPollRest
 public import Kernels.FlashAttn4Fwd.Spec
 import Kernels.FlashAttn4Fwd.Proof.Protocol.SmemElementsMma
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsCorrCover
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsCorrCover
 public import Lemmas.Kernel.Goals
 
 public section

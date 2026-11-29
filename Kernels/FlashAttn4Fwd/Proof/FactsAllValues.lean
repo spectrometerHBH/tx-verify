@@ -10,8 +10,8 @@ import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesInputs
 import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesScore
 import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesStats
 import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesPv
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaUses
-import Kernels.FlashAttn4Fwd.Proof.Thread.FactsMmaCover
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaUses
+import Kernels.FlashAttn4Fwd.Proof.Ref.FactsMmaCover
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.QRingSlot
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.SmemElements
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsCreditGate
@@ -21,7 +21,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.Values
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesOperands
 public import Kernels.FlashAttn4Fwd.Proof.SafeGlue2
 public import Kernels.FlashAttn4Fwd.Spec
-import Kernels.FlashAttn4Fwd.Proof.Thread.Tracked
+import Kernels.FlashAttn4Fwd.Proof.Ref.Tracked
 import Kernels.FlashAttn4Fwd.Proof.FactsAll
 import Kernels.FlashAttn4Fwd.Proof.Result.Writes
 public import Lemmas.Kernel.Goals

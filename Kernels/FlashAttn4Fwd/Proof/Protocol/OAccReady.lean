@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.OAcc
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.ScoreHandoff
 
-@[expose] public section
+public section
 
 /-! # The accumulator is ready for the correction's loads
 
@@ -38,13 +38,13 @@ open Score
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- Commits of thread `g` to stage `st`'s O-full object of its CTA before its event `i`. -/
-def oCommits (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
+@[expose] def oCommits (L : Launch) (X : Execution) (g st i : Nat) : Nat :=
   ((X.tr g).take i).countP (commitsTo (oFullBar L (ctaOf L g) st))
 
 /-- **The O-full handoff**: a correction poll of its stage's O-full object with `u` earlier
 successful polls observes the notification of the MMA thread's commit to the object with `u`
 earlier commits. -/
-def OFullHandoff (L : Launch) (X : Execution) : Prop :=
+@[expose] def OFullHandoff (L : Launch) (X : Execution) : Prop :=
   ∀ {h j pc p st : Nat} {acq : Bool} {sc : MbarScope}, h < L.threads → 8 ≤ warpOf L h →
     warpOf L h < 12 → st < 2 →
     X.get (h, j) = some ⟨pc, .wait (oFullBar L (ctaOf L h) st) p true acq sc⟩ →
@@ -60,7 +60,7 @@ def OFullHandoff (L : Launch) (X : Execution) : Prop :=
 event of the stage and CTA with more than `q` S-full polls (rescale), or an earlier successful
 poll of the stage's O-full object whose commit follows every PV MMA of the stage of a tile
 before `q` (final). -/
-def ORoute (L : Launch) (X : Execution) : Prop :=
+@[expose] def ORoute (L : Launch) (X : Execution) : Prop :=
   ∀ {h i a st : Nat} {vals : List Value}, h < L.threads → 8 ≤ warpOf L h → warpOf L h < 12 →
     X.TLd (h, i) a vals .s32x32b → (∀ j < vals.length, InO st (tcDataCell32 L h a j)) →
     (∃ g e, g < L.threads ∧ ctaOf L g = ctaOf L h ∧ warpOf L g < 8 ∧ warpOf L g / 4 = st ∧

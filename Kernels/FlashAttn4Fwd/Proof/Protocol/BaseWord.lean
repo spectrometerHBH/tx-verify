@@ -9,7 +9,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Older
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Async
 public import Lemmas.Protocol.RegionRead
 
-@[expose] public section
+public section
 
 /-! # The Tensor Memory base word
 
@@ -38,7 +38,7 @@ namespace BaseWord
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- A byte of a CTA's base word. -/
-def InBaseWord (L : Launch) (l : Loc) : Prop :=
+@[expose] def InBaseWord (L : Launch) (l : Loc) : Prop :=
   l.space = .shared ∧ L.sharedBase + 328 ≤ l.addr ∧ l.addr < L.sharedBase + 332
 
 /-- Only threads access the base word. -/

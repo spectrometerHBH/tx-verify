@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Init
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Result
 public import Kernels.FlashAttn4Fwd.Proof.Interface.TcMmaThread
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the asynchronous obligations of progress
 

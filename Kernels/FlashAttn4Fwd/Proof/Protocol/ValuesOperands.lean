@@ -8,7 +8,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.Values
 public import Lemmas.Tcgen05.TcMmaIdealSum
 public import Lemmas.Tcgen05.TcMmaPairLayout
 
-@[expose] public section
+public section
 
 /-! # The operand values of the MMAs
 
@@ -87,7 +87,7 @@ structure SmemInputs (P : Params) (L : Launch) (X : Execution) : Prop where
 
 /-- **SoftCoverLast**: step 7 of the QK block of the score tile a softmax load reads writes each
 cell it loads. -/
-def SoftCoverLast (L : Launch) (X : Execution) : Prop :=
+@[expose] def SoftCoverLast (L : Launch) (X : Execution) : Prop :=
   ∀ {h i a j : Nat} {vals : List Value}, h < L.threads → warpOf L h < 8 →
     X.TLd (h, i) a vals .s32x32b → j < vals.length →
     ∃ x, IsMma X x ∧ X.MmaCell x (tcDataCell32 L h a j) ∧
@@ -96,7 +96,7 @@ def SoftCoverLast (L : Launch) (X : Execution) : Prop :=
 
 /-- **CorrCoverLast**: step 7 of the PV block of the tile before a correction load's credit
 writes each cell it loads. -/
-def CorrCoverLast (L : Launch) (X : Execution) : Prop :=
+@[expose] def CorrCoverLast (L : Launch) (X : Execution) : Prop :=
   ∀ {h i a j st : Nat} {vals : List Value}, h < L.threads → 8 ≤ warpOf L h →
     warpOf L h < 12 → X.TLd (h, i) a vals .s32x32b → j < vals.length →
     InO st (tcDataCell32 L h a j) →

@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.OutputStaging
 public import Lemmas.TensorStore.SourceBytes
 
-@[expose] public section
+public section
 
 /-! # The 32 store lanes write the same bytes
 
@@ -32,13 +32,13 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {K : Kernel}
   {A : List Assumption}
 
 /-- The offset of a staging byte from the first staging byte. -/
-def stagingOff (L : Launch) (l : Loc) : Nat := l.addr - (L.sharedBase + 3072)
+@[expose] def stagingOff (L : Launch) (l : Loc) : Nat := l.addr - (L.sharedBase + 3072)
 
 /-- The row of a staging byte. -/
-def rowAt (L : Launch) (l : Loc) : Nat := stagingOff L l % 16384 / 128
+@[expose] def rowAt (L : Launch) (l : Loc) : Nat := stagingOff L l % 16384 / 128
 
 /-- The correction thread of row `rowAt l` in the CTA of `l`. -/
-def rowThread (L : Launch) (l : Loc) : Nat := l.cta * L.block + (256 + rowAt L l)
+@[expose] def rowThread (L : Launch) (l : Loc) : Nat := l.cta * L.block + (256 + rowAt L l)
 
 theorem rowThread_facts (hpre : Pre P L mem0) {c st : Nat} {l : Loc} (hc : c < L.grid)
     (hl : InStage L c st l) :

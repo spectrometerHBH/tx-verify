@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.StatsCredit
 public import Lemmas.TensorStore.TensorStore
 public import Lemmas.Step.BulkWaitReady
 
-@[expose] public section
+public section
 
 /-! # The output staging ring is ordered
 
@@ -46,21 +46,23 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {K : Kernel}
   {A : List Assumption}
 
 /-- A store lane of CTA `c`. -/
+@[expose]
 def storeIn (L : Launch) (c g : Nat) : Prop := g < L.threads ∧ ctaOf L g = c ∧ warpOf L g = 13
 
 /-- **The output handoffs** of every stage of every CTA: staged (correction to store, offset 0) and
 free (store to correction, offset 1). -/
-def OutputHandoff (L : Launch) (X : Execution) : Prop :=
+@[expose] def OutputHandoff (L : Launch) (X : Execution) : Prop :=
   ∀ c st, st < 2 →
     MbarRing.UnitHandoff L X (stagedBar L c st) (Stats.corrIn L c) (storeIn L c) 0 ∧
       MbarRing.UnitHandoff L X (freeBar L c st) (storeIn L c) (Stats.corrIn L c) 1
 
 /-- The correction writes of item `j` of stage `st` in CTA `c`. -/
-def gen (L : Launch) (X : Execution) (c st j : Nat) (e : EvId) : Prop :=
+@[expose] def gen (L : Launch) (X : Execution) (c st j : Nat) (e : EvId) : Prop :=
   Stats.corrIn L c e.1 ∧ (∃ a, X.Access e a true ∧ CorrStage L X e.1 e.2 a st) ∧
     arrivals (stagedBar L c st) ((X.tr e.1).take e.2) = j
 
 /-- The tensor stores of item `j` of stage `st` in CTA `c` (any slot). -/
+@[expose]
 def rd (L : Launch) (X : Execution) (c st j : Nat) (i : EvId) (_ : Nat × Nat × Nat) : Prop :=
   storeIn L c i.1 ∧ (∃ pc addr s, X.get i = some ⟨pc, .tensorStore addr s⟩ ∧
     StoreSrc L X i.1 i.2 pc s st) ∧ arrivals (freeBar L c st) ((X.tr i.1).take i.2) = j

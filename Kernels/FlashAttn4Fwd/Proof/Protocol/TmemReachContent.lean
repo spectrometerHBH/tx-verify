@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.TmemReachPath
 
-@[expose] public section
+public section
 
 /-! # The content of the polls inside the joint induction
 
@@ -34,7 +34,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {K : Kernel}
   {A : List Assumption}
 
 /-- The reuse paths of the P-ready objects that end at node `n`. -/
-def RPn (L : Launch) (K : Kernel) (X : Execution) (n : Ref × Bool) :
+@[expose] def RPn (L : Launch) (K : Kernel) (X : Execution) (n : Ref × Bool) :
     Prop :=
   ∀ c st, leadCta c = c → st < 2 → ∀ x ∈ MbarRing.Unit.S X (pReadyBar L c st) (pThread L c st),
     n = (.thread (MbarRing.Unit.it X (pReadyBar L c st) (pThread L c st) x.1 x.2), false) →
@@ -42,7 +42,7 @@ def RPn (L : Launch) (K : Kernel) (X : Execution) (n : Ref × Bool) :
       (.thread (h, MbarRing.Poll.nth X (pReadyBar L c st) h (j + 0)), true) n
 
 /-- The reuse paths of the second P-ready objects that end at node `n`. -/
-def RP2n (L : Launch) (K : Kernel) (X : Execution) (n : Ref × Bool) :
+@[expose] def RP2n (L : Launch) (K : Kernel) (X : Execution) (n : Ref × Bool) :
     Prop :=
   ∀ c st, leadCta c = c → st < 2 →
     ∀ x ∈ MbarRing.Unit.S X (pReady2Bar L c st) (p2Prod L X c st),
@@ -51,7 +51,7 @@ def RP2n (L : Launch) (K : Kernel) (X : Execution) (n : Ref × Bool) :
       (.thread (h, MbarRing.Poll.nth X (pReady2Bar L c st) h (j + 0)), true) n
 
 /-- The reuse paths of the S-full objects that end at node `n`. -/
-def RSn (L : Launch) (K : Kernel) (X : Execution) (n : Ref × Bool) :
+@[expose] def RSn (L : Launch) (K : Kernel) (X : Execution) (n : Ref × Bool) :
     Prop :=
   ∀ h, h < L.threads → warpOf L h < 8 → ∀ (y : EvId) (rank : Fin 16),
     (∃ r ∈ X.objects (sFullBar L (ctaOf L h) (warpOf L h / 4)),
@@ -61,7 +61,7 @@ def RSn (L : Launch) (K : Kernel) (X : Execution) (n : Ref × Bool) :
       (.thread (h, MbarRing.Poll.nth X (sFullBar L (ctaOf L h) (warpOf L h / 4)) h j), true) n
 
 /-- The reuse paths of the O-full objects that end at node `n`. -/
-def ROn (L : Launch) (K : Kernel) (X : Execution) (n : Ref × Bool) :
+@[expose] def ROn (L : Launch) (K : Kernel) (X : Execution) (n : Ref × Bool) :
     Prop :=
   ∀ h st, h < L.threads → 8 ≤ warpOf L h → warpOf L h < 12 → st < 2 →
     ∀ (y : EvId) (rank : Fin 16), (∃ r ∈ X.objects (oFullBar L (ctaOf L h) st),
@@ -71,12 +71,12 @@ def ROn (L : Launch) (K : Kernel) (X : Execution) (n : Ref × Bool) :
       (.thread (h, MbarRing.Poll.nth X (oFullBar L (ctaOf L h) st) h j), true) n
 
 /-- The reuse paths of the four objects that end at node `n`. -/
-def Reach4 (L : Launch) (K : Kernel) (X : Execution) (n : Ref × Bool) :
+@[expose] def Reach4 (L : Launch) (K : Kernel) (X : Execution) (n : Ref × Bool) :
     Prop :=
   RPn L K X n ∧ RP2n L K X n ∧ RSn L K X n ∧ ROn L K X n
 
 /-- The induction hypothesis at node `n`. -/
-def IH (L : Launch) (K : Kernel) (X : Execution) (n : Ref × Bool) :
+@[expose] def IH (L : Launch) (K : Kernel) (X : Execution) (n : Ref × Bool) :
     Prop :=
   ∀ p ∈ nodes L X, Relation.TransGen (DepStep L K X) p n → Reach4 L K X p
 

@@ -7,7 +7,7 @@ public import Lemmas.Protocol.MbarCommitObj
 public import Lemmas.Protocol.UnitObjBlocker
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReadyObj
 
-@[expose] public section
+public section
 
 /-! # Who blocks the S-full and O-full objects
 
@@ -35,11 +35,11 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {K : Kernel}
   {A : List Assumption}
 
 /-- **The initialization premise** of the S-full objects (count 1). -/
-def SFullInit (L : Launch) (X : Execution) : Prop :=
+@[expose] def SFullInit (L : Launch) (X : Execution) : Prop :=
   ∀ c st, st < 2 → PairTmaRing.InitFirst X (sFullBar L c st) 1
 
 /-- **The initialization premise** of the O-full objects (count 1). -/
-def OFullInit (L : Launch) (X : Execution) : Prop :=
+@[expose] def OFullInit (L : Launch) (X : Execution) : Prop :=
   ∀ c st, st < 2 → PairTmaRing.InitFirst X (oFullBar L c st) 1
 
 end Score

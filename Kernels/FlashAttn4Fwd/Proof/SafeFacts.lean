@@ -22,13 +22,13 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.Cover
 public import Lemmas.Kernel.Goals
 public import Lemmas.Flow.NotMatrix
 public import Kernels.FlashAttn4Fwd.Proof.Progress.Async
-public import Kernels.FlashAttn4Fwd.Proof.Thread.FactsStatic
+public import Kernels.FlashAttn4Fwd.Proof.Ref.FactsStatic
 import Kernels.FlashAttn4Fwd.Proof.Safety.Warp
 import Kernels.FlashAttn4Fwd.Proof.Safety.TcMmaReads
 import Kernels.FlashAttn4Fwd.Proof.Safety.Tma
 import Kernels.FlashAttn4Fwd.Proof.Protocol.FloatsStats
 
-@[expose] public section
+public section
 
 /-! # `SafeGoal`
 
@@ -124,7 +124,7 @@ structure SafeInputs (P : Params) (L : Launch) (X : Execution) : Prop where
   protocol : ProtocolPremises L X
 
 /-- The safety facts not yet proved, for every consistent execution. -/
-def SafeRemaining (P : Params) (L : Launch) (mem0 : Mem0) : Prop :=
+@[expose] def SafeRemaining (P : Params) (L : Launch) (mem0 : Mem0) : Prop :=
   ∀ X, Consistent L kernel asms mem0 X → SafeInputs P L X
 
 /-! ### Branches decided on the code and the register facts -/

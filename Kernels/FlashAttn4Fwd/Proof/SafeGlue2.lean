@@ -31,9 +31,9 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.LifetimeCommit
 public import Kernels.FlashAttn4Fwd.Proof.SafeGlue
 public import Kernels.FlashAttn4Fwd.Proof.FloatsGlue
 public import Kernels.FlashAttn4Fwd.Proof.TcFacts
-public import Kernels.FlashAttn4Fwd.Proof.Thread.ElectFull
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 
-@[expose] public section
+public section
 
 /-! # The score, Tensor Memory, value and lifetime branches' protocol inputs
 

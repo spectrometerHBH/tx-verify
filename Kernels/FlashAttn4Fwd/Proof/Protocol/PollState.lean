@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Bars
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Cluster
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Init
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Common
+public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Kernels.FlashAttn4Fwd.Spec
 import Kernels.FlashAttn4Fwd.Proof.Protocol.InitFirst
 public import Lemmas.Protocol.MbarPending

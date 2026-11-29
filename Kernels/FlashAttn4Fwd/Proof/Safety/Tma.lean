@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Safety.TmaInit
 public import Kernels.FlashAttn4Fwd.Proof.Safety.Memory
 
-@[expose] public section
+public section
 
 /-! # `TmaUnsafe`: the mbarrier objects
 
@@ -36,13 +36,13 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The records of the Q and KV ring barriers are fault-free (the rings' `Rings.ring_fault_free`
 with `Rings.ringInit`). -/
-def RingFaultFree (L : Launch) (X : Execution) : Prop :=
+@[expose] def RingFaultFree (L : Launch) (X : Execution) : Prop :=
   ∀ {b : FBar}, b.ring → ∀ (cta : Nat) {r : Record Ref}, r ∈ X.objects (b.loc L cta) →
     r.fault = none
 
 /-- The records of the handshake barriers are fault-free (`TmemAlloc.fault_free` with
 `InitFirst.deallocInit`). -/
-def HsFaultFree (L : Launch) (X : Execution) : Prop :=
+@[expose] def HsFaultFree (L : Launch) (X : Execution) : Prop :=
   ∀ (cta : Nat) {r : Record Ref}, r ∈ X.objects (FBar.loc L cta .dealloc) → r.fault = none
 
 /-- Every barrier offset leaves room for its eight bytes below the base word. -/

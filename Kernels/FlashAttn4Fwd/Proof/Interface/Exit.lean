@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Tmem
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Rings
 public import Kernels.FlashAttn4Fwd.Proof.Interface.OAcc
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the exits
 
@@ -53,7 +53,7 @@ noncomputable section
 
 /-- An event of thread `g` that uses the other CTA of its pair, other than the handshake
 arrival: an arrival on a barrier of another CTA that is not a handshake barrier, or a commit. -/
-def PeerEvent (L : Launch) (g : Nat) (ev : Event) : Prop :=
+@[expose] def PeerEvent (L : Launch) (g : Nat) (ev : Event) : Prop :=
   (∃ m tx cnt rel sc, ev.kind = .arrive m tx cnt rel sc ∧ m.cta ≠ ctaOf L g ∧
     m ≠ FBar.loc L m.cta .dealloc) ∨
   ∃ sp, ev.kind = .tc (.commit sp)

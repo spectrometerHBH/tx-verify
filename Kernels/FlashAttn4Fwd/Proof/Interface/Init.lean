@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Rings
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the barrier initializations
 
@@ -28,7 +28,7 @@ open PTX PTX.Flow
 noncomputable section
 
 /-- The warp whose elected lane initializes the barrier. -/
-def FBar.initWarp (b : FBar) : Nat := if b = .dealloc then 12 else 0
+@[expose] def FBar.initWarp (b : FBar) : Nat := if b = .dealloc then 12 else 0
 
 /-- The thread layer's facts for the barrier initializations. -/
 structure InitFacts (L : Launch) (X : Execution) : Prop where

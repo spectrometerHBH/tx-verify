@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Stats
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Schedule
 public import Kernels.FlashAttn4Fwd.Proof.Interface.TmemRoute
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the lifetime of the Tensor Memory allocation
 
@@ -34,7 +34,7 @@ open PTX PTX.Proof PTX.Flow TcMma
 noncomputable section
 
 /-- Thread `g`'s event `b` is a `bar.sync 2, 416` with `o` earlier events on barrier 2. -/
-def Bar2Sync (X : Execution) (g b o : Nat) : Prop :=
+@[expose] def Bar2Sync (X : Execution) (g b o : Nat) : Prop :=
   ∃ pc, X.get (g, b) = some ⟨pc, .bar 2 (some 416) .sync⟩ ∧ barOrd X g b 2 = o
 
 /-- The thread layer's facts for the lifetime of the Tensor Memory allocation. -/

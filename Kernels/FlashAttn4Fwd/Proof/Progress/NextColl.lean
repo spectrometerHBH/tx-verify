@@ -2,7 +2,6 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressNext
-public import Kernels.FlashAttn4Fwd.Proof.Thread.Machine
 public import Lemmas.Kernel.Frame
 public import Kernels.FlashAttn4Fwd.Proof.Progress.NextFire
 public import Lemmas.Step.BarArrival

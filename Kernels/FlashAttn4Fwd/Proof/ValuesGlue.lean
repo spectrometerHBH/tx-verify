@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.ResultFacts
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.ValuesRun
 public import Kernels.FlashAttn4Fwd.Proof.Safety.HasUb
 
-@[expose] public section
+public section
 
 /-! # `ResultGoal` from the value facts
 

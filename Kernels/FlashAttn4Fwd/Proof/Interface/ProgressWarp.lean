@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.WarpSync
 public import Kernels.FlashAttn4Fwd.Proof.Interface.ProgressWaits
 public import Lemmas.Kernel.Progress.Warp
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the progress at the warp collectives
 

@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Proof.Thread.PrologueRun
+public import Kernels.FlashAttn4Fwd.Proof.Ref.PrologueRun
 public import Lemmas.Kernel.Frame
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports (draft: machine, routing, prologue)
 

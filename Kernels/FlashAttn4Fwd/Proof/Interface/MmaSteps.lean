@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the K steps of the MMAs
 
@@ -32,24 +32,24 @@ open PTX PTX.Flow TcMma
 noncomputable section
 
 /-- Event `k` of thread `g` is an MMA writing stage `st`'s scores. -/
-def QkAt (X : Execution) (g st k : Nat) : Prop :=
+@[expose] def QkAt (X : Execution) (g st k : Nat) : Prop :=
   IsMma X (g, k) ∧ ∃ cell, X.MmaCell (g, k) cell ∧ InS st cell
 
 /-- Event `k` of thread `g` is an MMA writing stage `st`'s accumulator. -/
-def PvAt (X : Execution) (g st k : Nat) : Prop :=
+@[expose] def PvAt (X : Execution) (g st k : Nat) : Prop :=
   IsMma X (g, k) ∧ ∃ cell, X.MmaCell (g, k) cell ∧ InO st cell
 
 open Classical in
 /-- The K step of event `k` of thread `g` among stage `st`'s QK MMAs: the earlier ones after as
 many commits to the stage's S-full object. -/
-def qkStep (L : Launch) (X : Execution) (g st k : Nat) : Nat :=
+@[expose] def qkStep (L : Launch) (X : Execution) (g st k : Nat) : Nat :=
   ((Finset.range k).filter fun k' =>
     QkAt X g st k' ∧ sCommits L X g st k' = sCommits L X g st k).card
 
 open Classical in
 /-- The K step of event `k` of thread `g` among stage `st`'s PV MMAs: the earlier ones after as
 many polls of the stage's P-ready object. -/
-def pvStep (L : Launch) (X : Execution) (g st k : Nat) : Nat :=
+@[expose] def pvStep (L : Launch) (X : Execution) (g st k : Nat) : Nat :=
   ((Finset.range k).filter fun k' =>
     PvAt X g st k' ∧ pPolls L X g st k' = pPolls L X g st k).card
 

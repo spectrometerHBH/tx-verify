@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.FloatsLoad
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.ScoreHandoff
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.OAcc
 
-@[expose] public section
+public section
 
 /-! # The sources of the Tensor Memory loads
 
@@ -33,7 +33,7 @@ namespace Floats
 variable {P : Params} {L : Launch} {X : Execution} {K : Kernel} {mem0 : Mem0}
 
 /-- **SoftCover**: the QK MMAs of the score tile a softmax load reads write each cell it loads. -/
-def SoftCover (L : Launch) (X : Execution) : Prop :=
+@[expose] def SoftCover (L : Launch) (X : Execution) : Prop :=
   ∀ {h i a j : Nat} {vals : List Value}, h < L.threads → warpOf L h < 8 →
     X.TLd (h, i) a vals .s32x32b → j < vals.length →
     ∃ x, IsMma X x ∧ X.MmaCell x (tcDataCell32 L h a j) ∧
@@ -41,7 +41,7 @@ def SoftCover (L : Launch) (X : Execution) : Prop :=
 
 /-- **CorrCover**: the PV MMAs of the tile before a correction load's credit write each cell it
 loads. -/
-def CorrCover (L : Launch) (X : Execution) : Prop :=
+@[expose] def CorrCover (L : Launch) (X : Execution) : Prop :=
   ∀ {h i a j st : Nat} {vals : List Value}, h < L.threads → 8 ≤ warpOf L h →
     warpOf L h < 12 → X.TLd (h, i) a vals .s32x32b → j < vals.length →
     InO st (tcDataCell32 L h a j) →
@@ -50,7 +50,7 @@ def CorrCover (L : Launch) (X : Execution) : Prop :=
 
 /-- **TmemLive**: an access completes before every release of an allocation that covers its cell
 (through the paired allocation for a cell of the other CTA of the pair, EXT-PAIR-ALLOC-ORDER). -/
-def TmemLive (L : Launch) (X : Execution) : Prop :=
+@[expose] def TmemLive (L : Launch) (X : Execution) : Prop :=
   ∀ {e : EvId} {cell : Cell}, Tmem.Pair.Access L X e cell →
     ∀ cta r, r ∈ X.tmemHistory cta → Tmem.Pair.Covers L X r cell.cta e cell.column →
       ∀ d, Tmem.Pair.ReleaseOf L X r d → TcMma.CompletedBefore L X e d

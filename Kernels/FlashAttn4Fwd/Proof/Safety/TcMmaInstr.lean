@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
 public import Kernels.FlashAttn4Fwd.Proof.Interface.TcMmaThread
 
-@[expose] public section
+public section
 
 /-! # Tensor Memory load sources and MMA instruction safety -/
 
@@ -20,13 +20,13 @@ section
 variable {L : Launch} {X : Execution}
 
 /-- Each register of a softmax load has a source of its cell, with a written value. -/
-def SoftLoadSources (L : Launch) (X : Execution) : Prop :=
+@[expose] def SoftLoadSources (L : Launch) (X : Execution) : Prop :=
   ∀ h i a vals j, h < L.threads → warpOf L h < 8 → X.TLd (h, i) a vals .s32x32b → j < vals.length →
     ∃ src value, ReadSource L X .ld src (h, i) (tcDataCell32 L h a j) ∧
       Wrote L asms X src (tcDataCell32 L h a j) value
 
 /-- Each register of a correction load has a source of its cell, with a written value. -/
-def CorrLoadSources (L : Launch) (X : Execution) : Prop :=
+@[expose] def CorrLoadSources (L : Launch) (X : Execution) : Prop :=
   ∀ h i a vals j, h < L.threads → 8 ≤ warpOf L h → warpOf L h < 12 → X.TLd (h, i) a vals .s32x32b →
     j < vals.length → ∃ src value, ReadSource L X .ld src (h, i) (tcDataCell32 L h a j) ∧
       Wrote L asms X src (tcDataCell32 L h a j) value
@@ -50,26 +50,26 @@ section
 variable {L : Launch} {X : Execution}
 
 /-- **MmaValues**: every completed MMA's unmasked results have values. -/
-def MmaValues (L : Launch) (X : Execution) : Prop :=
+@[expose] def MmaValues (L : Launch) (X : Execution) : Prop :=
   ∀ {i : EvId} {d : Nat} {s : OperandSpec} {acc : Bool} {mask : List Nat},
     X.MmaIssue i d s acc mask → CompletedValues L asms X i
 
 /-- **AccSources**: every accumulator read of a completed MMA has a read source with a value. -/
-def AccSources (L : Launch) (X : Execution) : Prop :=
+@[expose] def AccSources (L : Launch) (X : Execution) : Prop :=
   ∀ {i : EvId} {d : Nat} {s : OperandSpec} {acc : Bool} {mask : List Nat},
     X.MmaIssue i d s acc mask → X.async.mmaDone i = true → ∀ cell, X.MmaReadCell i cell →
       ∃ source value, ReadSource L X .acc source i cell ∧ Wrote L asms X source cell value
 
 /-- **ASources**: every A byte a completed MMA read from Tensor Memory has a read source with a
 value. -/
-def ASources (L : Launch) (X : Execution) : Prop :=
+@[expose] def ASources (L : Launch) (X : Execution) : Prop :=
   ∀ {i : EvId} {d : Nat} {s : OperandSpec} {acc : Bool} {mask : List Nat},
     X.MmaIssue i d s acc mask → X.async.mmaDone i = true → ∀ cell, X.MmaACell i cell →
       ∃ source value, ReadSource L X .a source i cell ∧ Wrote L asms X source cell value
 
 /-- **PvAStores**: each A cell of a completed PV MMA of tile `u` is written by a softmax store of
 tile `u` of the cell's stage, with a value, live until the read. -/
-def PvAStores (L : Launch) (X : Execution) : Prop :=
+@[expose] def PvAStores (L : Launch) (X : Execution) : Prop :=
   ∀ {i : EvId} {d : Nat} {s : OperandSpec} {acc : Bool} {mask : List Nat} {index pos : Nat}
     {cell : Cell}, X.MmaIssue i d s acc mask → X.async.mmaDone i = true →
     aCell s index = some (cell, pos) →

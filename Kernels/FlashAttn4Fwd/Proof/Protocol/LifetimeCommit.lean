@@ -12,7 +12,7 @@ public import Lemmas.Kernel.CommitNextExit
 public import Lemmas.Order.GuardOrder
 public import Lemmas.Async.AsyncOrigins
 
-@[expose] public section
+public section
 
 /-! # A commit's arrive-ons finish before the target CTA exits
 
@@ -53,7 +53,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 /-- **The premise of the commit-order assumption's use**: the arrive-on at a rank of a commit at a
 site the assumptions select with `commitInOrder` is performed once the arrive-on at that rank of
 its thread's next commit is. -/
-def SelectedPerformed (A : List Assumption) (X : Execution) : Prop :=
+@[expose] def SelectedPerformed (A : List Assumption) (X : Execution) : Prop :=
   ∀ (g j j' pc : Nat) (sp : TcCommit.Spec) (r : Fin 16),
     X.get (g, j) = some ⟨pc, .tc (.commit sp)⟩ → A.any (·.commitInOrder pc) = true →
     j < j' → (∃ s, X.Commit (g, j') s) → (∀ k, j < k → k < j' → ¬ ∃ s, X.Commit (g, k) s) →

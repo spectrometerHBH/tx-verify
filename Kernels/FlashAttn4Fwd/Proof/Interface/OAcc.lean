@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Score
 
-@[expose] public section
+public section
 
 /-! # What the thread layer exports for the output accumulator
 
@@ -64,6 +64,7 @@ structure OAccFacts (L : Launch) (X : Execution) : Prop where
 
 /-- Stage `st`'s O-full object in CTA `c` (the MMA thread's commit after the PV MMAs of an item,
 multicast to both CTAs of the pair; polled by the correction threads before the final pass). -/
+@[expose]
 def oFullBar (L : Launch) (c st : Nat) : Loc := ⟨.shared, c, L.sharedBase + (192 + 8 * st)⟩
 
 theorem oFullBar_eq (L : Launch) (c : Nat) (st : Fin 2) :

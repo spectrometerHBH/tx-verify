@@ -4,7 +4,7 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.ScoreHandoff
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.PReadyObj
 
-@[expose] public section
+public section
 
 /-! # The S-full handoff from the object's attribution
 
@@ -39,7 +39,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {K : Kernel}
 /-- **The attribution premise of the S-full objects**: each softmax thread's polls of its stage's
 S-full object, read as units of one kind whose unit `t` is the notification on that object of the
 commit with `t` earlier commits to the stage's object of its CTA, by a thread of the pair. -/
-def SFullUnits (L : Launch) (K : Kernel) (A : List Assumption) (X : Execution) : Prop :=
+@[expose] def SFullUnits (L : Launch) (K : Kernel) (A : List Assumption) (X : Execution) : Prop :=
   ∀ h, h < L.threads → warpOf L h < 8 → ∃ U : MbarRing.Multi.Units L K A X (Fin 1),
     (∀ j, U.w j = (h, MbarRing.Poll.nth X (sFullBar L (ctaOf L h) (warpOf L h / 4)) h j)) ∧
     (∀ k t, U.use k t = t) ∧

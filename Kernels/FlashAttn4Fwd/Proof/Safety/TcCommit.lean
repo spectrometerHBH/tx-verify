@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Tc
 
-@[expose] public section
+public section
 
 /-! # The commit branch of `Unsafe`
 
@@ -33,7 +33,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- **PairInit**: every barrier but the handshake barrier of each CTA of the pair of an event
 after the start has an initialization published to the event. -/
-def PairInit (L : Launch) (X : Execution) : Prop :=
+@[expose] def PairInit (L : Launch) (X : Execution) : Prop :=
   ∀ {g j cta : Nat} {ev : Event} {b : FBar}, X.get (g, j) = some ev → ¬ PreKind ev.kind →
     (∀ f, ev.kind ≠ .ub f) → b ≠ .dealloc → ctaOf L g / 2 = cta / 2 →
       ∃ e n, X.MbInit e (b.loc L cta) n ∧ InitPublished L X e (g, j) (b.loc L cta)

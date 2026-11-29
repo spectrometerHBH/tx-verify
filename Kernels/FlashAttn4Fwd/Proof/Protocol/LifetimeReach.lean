@@ -8,7 +8,7 @@ public import Lemmas.Protocol.NamedBarReleased
 public import Lemmas.Protocol.StagingHandoff
 public import Lemmas.Kernel.ExitChain
 
-@[expose] public section
+public section
 
 /-! # What reaches the exit of an exited CTA
 
@@ -41,7 +41,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 /-! ### Barrier 2 -/
 
 /-- Barrier 2's warps: the softmax, correction and MMA warps. -/
-def bar2Warps : Finset Nat := Finset.range 13
+@[expose] def bar2Warps : Finset Nat := Finset.range 13
 
 /-- **Barrier 2's group**: warps 0–12, counting 416. -/
 theorem bar2_shape (hpre : Pre P L mem0) : NamedBar.Shape L (some 416) bar2Warps 2 where
