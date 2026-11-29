@@ -52,13 +52,12 @@ def metadata : Kernel :=
 
 
 @pytest.fixture
-def mods(monkeypatch):
+def ops(monkeypatch):
     monkeypatch.syspath_prepend(str(TOOLS))
-    return importlib.import_module("decoded_ops"), importlib.import_module("code_table")
+    return importlib.import_module("decoded_ops")
 
 
-def test_parse_terms(mods):
-    ops, _ = mods
+def test_parse_terms(ops):
     term = ops.parse(
         "PTX.Op.int { op := PTX.IntOp.add, dsts := [some 7], srcs := [PTX.Opnd.imm (-4)] }"
     )
@@ -70,8 +69,7 @@ def test_parse_terms(mods):
     assert ops.parse('("a\\"b", some (3, true))') == ('a"b', ops.parse("some (3, true)"))
 
 
-def test_instructions(mods, tmp_path):
-    ops, _ = mods
+def test_instructions(ops, tmp_path):
     path = tmp_path / "Decoded.lean"
     path.write_text(DECODED)
     records = ops.instructions(path)
@@ -79,11 +77,3 @@ def test_instructions(mods, tmp_path):
     assert ops.option_value(records[1]["guard"])[0] == 7
     assert ops.operand_regs(records[3]["op"]) == [5, 6]
     assert ops.dest_ids(records[2]["op"].args[0]) == [None, 8]
-
-
-def test_cvt_runs(mods, tmp_path):
-    _, table = mods
-    path = tmp_path / "Decoded.lean"
-    path.write_text(DECODED)
-    instrs = table.items(path.read_text())
-    assert table.cvt_runs(instrs) == [(3, [("4", "5", "6")])]

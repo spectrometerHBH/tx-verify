@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from code_table import items
+from ptx_cert.ptx_ir import decoded_items as items
 
 TOKEN = re.compile(
     r"""\s*(?:

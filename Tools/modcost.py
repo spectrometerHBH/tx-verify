@@ -25,8 +25,6 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-
-import trees
 from build_budget import critical_path, module_times
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -301,93 +299,6 @@ def misplaced_generated(files):
     return out
 
 
-def top_module(tree):
-    return trees.module_name(tree.root / tree.top.get("correct", "Top/Correct.lean"), tree.repo)
-
-
-def unreachable(tree, files, graph=None):
-    """The tree's handwritten modules that the top module does not import (transitively)."""
-    graph = graph or Graph.from_tree(tree.repo)
-    seen = graph.upstream([top_module(tree)])
-    return [p for p in files if trees.module_name(p, tree.repo) not in seen]
-
-
-def common_internal_imports(tree, files):
-    """`(file, imported module)` for every import of a role-internal module from `Common/`."""
-    out = []
-    for path in files:
-        role = tree.role_of(path)
-        if not role or role[0] != "common":
-            continue
-        for line in path.read_text(encoding="utf-8").splitlines():
-            m = IMPORT.match(line)
-            if m and tree.is_role_internal(trees.module_path(m.group(4), tree.repo)):
-                out.append((path, m.group(4)))
-    return out
-
-
-def counters(tree):
-    """`{counter: number}` of one tree (`trees.Tree`), without its generated files."""
-    files = tree.files()
-    out = {"positional projections": 0, "maxHeartbeats raises": 0, "files over 500 lines": 0}
-    out.update(line_counters(tree, files))
-    out["generated files outside Gen"] = len(misplaced_generated(files))
-    out["modules unreachable from the top"] = len(unreachable(tree, files))
-    out["common imports of role internals"] = len(common_internal_imports(tree, files))
-    for path in files:
-        lines = path.read_text(encoding="utf-8").splitlines()
-        out["positional projections"] += sum(len(PROJECTION.findall(line)) for line in lines)
-        out["maxHeartbeats raises"] += sum(map(raises_heartbeats, lines))
-        out["files over 500 lines"] += len(lines) > MAX_LINES
-    copied = copied_lines(files)
-    out["copied proof lines zone A"] = sum(len(v) for p, v in copied.items() if zone_a(tree, p))
-    out["copied proof lines zone B"] = sum(len(v) for p, v in copied.items() if not zone_a(tree, p))
-    for name, dirs, pattern, each in tree.cfg.get("patterns", []):
-        rx, n = re.compile(pattern), 0
-        for path in files:
-            rel = path.relative_to(tree.root).as_posix()
-            if not any(not d or rel.startswith(d.rstrip("/") + "/") for d in dirs):
-                continue
-            for line in path.read_text(encoding="utf-8").splitlines():
-                n += len(rx.findall(line)) if each else bool(rx.search(line))
-        out[name] = n
-    return out
-
-
-def counter_items(tree, name):
-    """The `file:line` places of a counter (for `--list`)."""
-    out = []
-    if name.startswith("copied proof lines"):
-        want = name.endswith("zone A")
-        for p, numbers in sorted(copied_lines(tree.files()).items()):
-            if zone_a(tree, p) == want:
-                out += [f"{p.relative_to(tree.root)}:{i}" for i in sorted(numbers)]
-        return out
-    rel = lambda p: p.relative_to(tree.root).as_posix()  # noqa: E731
-    if name == "generated files outside Gen":
-        return [rel(p) for p in misplaced_generated(tree.files())]
-    if name == "modules unreachable from the top":
-        return [rel(p) for p in unreachable(tree, tree.files())]
-    if name == "common imports of role internals":
-        return [f"{rel(p)}: {m}" for p, m in common_internal_imports(tree, tree.files())]
-    if name.startswith("handwritten lines"):
-        lines = line_counters(tree, tree.files())
-        return [f"{n:7d}  {k}" for k, n in sorted(lines.items()) if k.startswith(name)]
-    test = {"positional projections": PROJECTION.search, "maxHeartbeats raises": raises_heartbeats}
-    match = test.get(name)
-    for pname, _, pattern, _ in tree.cfg.get("patterns", []):
-        if pname == name:
-            match = re.compile(pattern).search
-    for path in tree.files():
-        lines = path.read_text(encoding="utf-8").splitlines()
-        if name == "files over 500 lines":
-            if len(lines) > MAX_LINES:
-                out.append(f"{path.relative_to(tree.root)}: {len(lines)} lines")
-            continue
-        out += [f"{path.relative_to(tree.root)}:{i}" for i, t in enumerate(lines, 1) if match(t)]
-    return out
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -398,28 +309,7 @@ def main(argv=None):
     parser.add_argument("--logs", nargs="+", default=[str(ROOT / ".lake/build-logs/*.log")])
     parser.add_argument("--upstream", action="store_true", help="also the modules below the files")
     parser.add_argument("--list", action="store_true", help="name the rebuilt modules")
-    parser.add_argument("--counters", action="store_true", help="the counters of the trees")
-    trees.add_tree_argument(parser)
-    parser.add_argument("--lower", action="store_true", help="with --counters: lower the ceilings")
-    parser.add_argument("--list-counter", metavar="COUNTER", help="with --counters: the places")
     args = parser.parse_args(argv)
-    if args.counters:
-        over = 0
-        for tree in trees.load(args.tree):
-            if args.list_counter:
-                print("\n".join(counter_items(tree, args.list_counter)))
-                continue
-            now = counters(tree)
-            print(tree.kernel)
-            for name, n in now.items():
-                top = tree.ceiling(name)
-                mark = "  ABOVE ITS CEILING" if isinstance(top, int) and n > top else ""
-                over += bool(mark)
-                print(f"{n:6d}  (ceiling {top:6})  {name}{mark}")
-            if args.lower:
-                for name, (a, b) in tree.lower_ceilings(now).items():
-                    print(f"  lowered {name}: {a} -> {b}")
-        return 1 if over else 0
     if bool(args.files) == bool(args.commit):
         parser.error("give files or --commit")
     if args.commit:

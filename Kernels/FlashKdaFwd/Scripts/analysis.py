@@ -27,13 +27,35 @@ from pathlib import Path
 KERNEL = Path(__file__).resolve().parents[1]
 ROOT = KERNEL.parents[1]
 sys.path.insert(0, str(ROOT / "Tools"))
-import flow_gen  # noqa: E402
 import parse_ptx  # noqa: E402
+from ptx_cert import ptx_ir  # noqa: E402
 
 PTX = KERNEL / "packed_fp32_sm100a.ptx"
 ROLES = {"compute": (0, 127), "load": (128, 159), "store": (160, 191)}
 M32 = (1 << 32) - 1
 TERMINAL = ("ret", "trap", "brkpt")
+
+
+def _kind_name(opcode: str) -> str:
+    if opcode.startswith(("ld.shared", "ld.global", "ld.local", "ldmatrix")):
+        return "load"
+    if opcode.startswith(("st.shared", "st.global", "st.local", "stmatrix")):
+        return "store"
+    if opcode.startswith("cp.async.bulk"):
+        return "tma"
+    if opcode.startswith("mbarrier."):
+        return "mbarrier"
+    if opcode.startswith(("bar.", "barrier.")):
+        return "bar"
+    if opcode.startswith(("shfl.", "vote.", "redux.", "elect.")):
+        return "warp"
+    if opcode.startswith("fence."):
+        return "fence"
+    if opcode.startswith("tcgen05."):
+        return "tc"
+    if opcode in TERMINAL:
+        return "exit"
+    return "site"
 
 
 def short(text: str) -> str:
@@ -42,19 +64,18 @@ def short(text: str) -> str:
 
 
 def load():
-    flow_gen.CORE_EVENTS = True
     program = parse_ptx.parse(PTX.read_text())
     function = next(f for f in program.functions if not f.declaration)
-    code = flow_gen.flatten(function)
+    code = ptx_ir.flatten(function)
     for ins in code:
         ins["operands"] = [short(o) for o in ins["operands"]]
-    ids = flow_gen.register_ids(function)
+    ids = ptx_ir.register_ids(function)
     widths = {}
 
     def walk(body, path):
         for i, s in enumerate(body):
             if s.kind == "declaration" and s.tokens and s.tokens[0] == ".reg":
-                for _, count, target in flow_gen.scope_bindings([s], path):
+                for _, count, target in ptx_ir.scope_bindings([s], path):
                     names = [target] if count == 0 else [f"{target}{k}" for k in range(count)]
                     for n in names:
                         widths[n] = s.tokens[1]
@@ -296,7 +317,7 @@ def analyze():
             table.append(
                 {
                     "pc": pc,
-                    "kind": flow_gen.kind_name(ins["opcode"]),
+                    "kind": _kind_name(ins["opcode"]),
                     "opcode": ins["opcode"],
                     "operands": ins["operands"],
                     "paths": paths,

@@ -71,16 +71,6 @@ def test_sym_cert_freshness_v5_kernels(tmp_path):
         ), f"{kernel}/Proof/Cert.lean is out of sync with sym_cert.py"
 
 
-def test_flow_gen_site_live_only_shrinks_output():
-    sys.path.insert(0, str(TOOLS))
-    flow_gen = importlib.import_module("flow_gen")
-    ptx = next((ROOT / "Kernels" / "RmsNorm").glob("*.ptx"))
-    full_lean, _ = flow_gen.generate(ptx, "PTX.Test.Flow")
-    slim_lean, _ = flow_gen.generate(ptx, "PTX.Test.Flow", site_live_only=True)
-    assert len(slim_lean["Sites.lean"]) < len(full_lean["Sites.lean"])
-    assert "noncomputable def live " in slim_lean["Sites.lean"]
-
-
 def test_v5_lint_and_lightweight_cert_graph():
     r = subprocess.run(
         [sys.executable, str(TOOLS / "v5_lint.py")],

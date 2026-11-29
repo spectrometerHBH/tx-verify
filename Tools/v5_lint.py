@@ -34,7 +34,9 @@ import modcost  # noqa: E402
 EXPOSE_RE = re.compile(r"@\[expose\]\s+public\s+section")
 IMPORT_ALL_RE = re.compile(r"^(?:public\s+)?import\s+all\s+", re.M)
 MAX_HB_RE = re.compile(r"set_option\s+maxHeartbeats\b")
-RAW_PC_ABBREV_RE = re.compile(r"^\s*(?:private\s+)?(?:abbrev|def)\s+\w*Pc\s*:\s*Nat\s*:=\s*\d+", re.M)
+RAW_PC_ABBREV_RE = re.compile(
+    r"^\s*(?:private\s+)?(?:abbrev|def)\s+\w*Pc\s*:\s*Nat\s*:=\s*\d+", re.M
+)
 RAW_PTX_REG_RE = re.compile(r"\breg_(?:r|rd|f|fd|p|b|h)\d+\b")
 RAW_INSTR_LIT_RE = re.compile(r"\{\s*guard\s*:=")
 RAW_AST_DEF_RE = re.compile(r"\b(?:IntInstr|FloatInstr|MoveInstr|CvtInstr|MemAccess)\b")
@@ -77,7 +79,9 @@ def check_kernel(kernel: str, graph: modcost.Graph) -> list[str]:
 
         if rel not in ("Contracts.lean", "Cert.lean") and top not in ("Data", "Cert"):
             if EXPOSE_RE.search(txt):
-                errs.append(f"{kernel}: {rel} uses `@[expose] public section` (use `public section`)")
+                errs.append(
+                    f"{kernel}: {rel} uses `@[expose] public section` (use `public section`)"
+                )
 
         if IMPORT_ALL_RE.search(txt):
             errs.append(f"{kernel}: {rel} uses `import all`")
@@ -106,8 +110,7 @@ def check_kernel(kernel: str, graph: modcost.Graph) -> list[str]:
                     errs.append(f"{kernel}: {rel} embeds hand-written `Instr` literal")
                 for imp in graph.imports.get(mod, []):
                     if imp.public and (
-                        imp.module == f"{prefix}Cert"
-                        or imp.module.startswith(f"{prefix}Cert.")
+                        imp.module == f"{prefix}Cert" or imp.module.startswith(f"{prefix}Cert.")
                     ):
                         errs.append(
                             f"{kernel}: {rel} uses `public import {imp.module}` "
@@ -154,9 +157,9 @@ def check_kernel(kernel: str, graph: modcost.Graph) -> list[str]:
                         continue
                     sub = m[len(prefix) :].split(".")
                     if sub[0] in UPPER_DIRS:
-                        errs.append(f"{kernel}: {rel} rebuilds upper module {m[len(prefix):]}")
+                        errs.append(f"{kernel}: {rel} rebuilds upper module {m[len(prefix) :]}")
                     elif sub[0] == "Ref" and len(sub) >= 2 and sub[1] != phase:
-                        errs.append(f"{kernel}: {rel} rebuilds sibling phase {m[len(prefix):]}")
+                        errs.append(f"{kernel}: {rel} rebuilds sibling phase {m[len(prefix) :]}")
 
     # 3. Reachability from Theorem.lean
     thm = f"Kernels.{kernel}.Theorem"

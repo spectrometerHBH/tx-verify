@@ -80,7 +80,7 @@ def kernel_metrics(kernel: str, graph: modcost.Graph) -> dict:
     top_mod = ""
     if pmods:
         top_r, top_m = max((len(graph.downstream([m])), m) for m in pmods)
-        top_mod = f"{top_m[len(prefix):]} ({top_r})"
+        top_mod = f"{top_m[len(prefix) :]} ({top_r})"
 
     return {
         "total_lines": gen_lines + hw_lines,
@@ -146,9 +146,11 @@ def print_table(data: dict, base: dict | None = None) -> None:
     )
     if base:
         bt = base["totals"]
+
         def delta(cur, old):
             pct = 100.0 * (cur - old) / old if old else 0.0
             return f"{cur - old:+,} ({pct:+.1f}%)"
+
         print(
             f"Delta vs baseline: KernelHW {delta(t['kernel_hw_lines'], bt['kernel_hw_lines'])}, "
             f"Gen {delta(t['kernel_gen_lines'], bt['kernel_gen_lines'])}, "
