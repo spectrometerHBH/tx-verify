@@ -40,6 +40,18 @@ RAW_PC_ABBREV_RE = re.compile(
 RAW_PTX_REG_RE = re.compile(r"\breg_(?:r|rd|f|fd|p|b|h)\d+\b")
 RAW_INSTR_LIT_RE = re.compile(r"\{\s*guard\s*:=")
 RAW_AST_DEF_RE = re.compile(r"\b(?:IntInstr|FloatInstr|MoveInstr|CvtInstr|MemAccess)\b")
+STRICT_LIVE_RE = re.compile(r"\b(?:Flow\.factsFrom|seg_fp|Ref\.refLive)\b")
+STRICT_RAW_PC_ARR_RE = re.compile(r"#\[\s*\d+\s*,\s*\d+\s*,\s*\d+")
+STRICT_RAW_REG_TUPLE_RE = re.compile(r"\(\s*\d{2,4}\s*,\s*(?:b32|b64|\.pred|\.ptr)\b")
+STRICT_CONTRACTS_FACTS_RE = re.compile(r"\bfacts\s*:\s*.*List\s*\(\s*Nat\s*×\s*Value\s*\)")
+STRICT_ALLOWED_CERT_RE = re.compile(r"^(?:Exhaustive|Regs|Shard\d+|Paths\d+)\.lean$")
+STRICT_FORBIDDEN_FLOW_PREFIXES = (
+    "Lemmas.Flow.Live",
+    "Lemmas.Flow.Seg",
+    "Lemmas.Flow.Footprint",
+    "Lemmas.Flow.Step",
+    "Lemmas.Flow.Tmpl",
+)
 UPPER_DIRS = {"Protocol", "Progress", "Top", "Math"}
 
 
@@ -51,7 +63,7 @@ def v5_kernels() -> list[str]:
     return out
 
 
-def check_kernel(kernel: str, graph: modcost.Graph) -> list[str]:
+def check_kernel(kernel: str, graph: modcost.Graph, strict: bool = False) -> list[str]:
     errs: list[str] = []
     kroot = ROOT / "Kernels" / kernel
     proot = kroot / "Proof"
@@ -140,6 +152,39 @@ def check_kernel(kernel: str, graph: modcost.Graph) -> list[str]:
                         f"{kernel}: monolithic Cert.lean exceeds 1500 lines "
                         f"(use zero-hub Proof/Cert/Exhaustive.lean + Proof/Cert/Shard*.lean)"
                     )
+                if strict and top == "Cert" and not STRICT_ALLOWED_CERT_RE.match(p.name):
+                    errs.append(
+                        f"{kernel}: strict Pure-PCC forbids compatibility cert {rel} "
+                        f"(only Exhaustive, Regs, Shard*, Paths* allowed)"
+                    )
+
+            if strict:
+                if rel == "Contracts.lean" and STRICT_CONTRACTS_FACTS_RE.search(txt):
+                    errs.append(
+                        f"{kernel}: strict Pure-PCC forbids register-table `facts` in Contracts.lean"
+                    )
+                if top == "Ref":
+                    if p.name.startswith("Live"):
+                        errs.append(
+                            f"{kernel}: strict Pure-PCC forbids legacy liveness table {rel}"
+                        )
+                    if STRICT_LIVE_RE.search(txt):
+                        errs.append(
+                            f"{kernel}: strict Pure-PCC forbids `seg_fp`/`factsFrom` in {rel}"
+                        )
+                    if STRICT_RAW_PC_ARR_RE.search(txt):
+                        errs.append(
+                            f"{kernel}: strict Pure-PCC forbids hardcoded PC array in {rel}"
+                        )
+                    if STRICT_RAW_REG_TUPLE_RE.search(txt):
+                        errs.append(
+                            f"{kernel}: strict Pure-PCC forbids raw numeric register tuple in {rel}"
+                        )
+                    for imp in graph.imports.get(mod, []):
+                        if imp.module.startswith(STRICT_FORBIDDEN_FLOW_PREFIXES):
+                            errs.append(
+                                f"{kernel}: strict Pure-PCC forbids `{imp.module}` in {rel}"
+                            )
 
     # 2. Zero cross-phase / upper rebuild leakage for Ref/<Phase> internals
     ref_root = proot / "Ref"
@@ -177,6 +222,11 @@ def check_kernel(kernel: str, graph: modcost.Graph) -> list[str]:
 def main() -> int:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("kernels", nargs="*", help="Kernels to check (default: all v5 kernels)")
+    cli.add_argument(
+        "--strict",
+        action="store_true",
+        help="Enforce anti-compatibility-shim Pure-PCC rules (no Cert/Code*, Ref/Live*, seg_fp)",
+    )
     args = cli.parse_args()
     targets = args.kernels or v5_kernels()
     if not targets:
@@ -185,7 +235,7 @@ def main() -> int:
     graph = modcost.Graph.from_tree(ROOT)
     all_errs: list[str] = []
     for k in targets:
-        all_errs.extend(check_kernel(k, graph))
+        all_errs.extend(check_kernel(k, graph, strict=args.strict))
     if all_errs:
         for e in all_errs[:50]:
             print(f"FAIL: {e}")
