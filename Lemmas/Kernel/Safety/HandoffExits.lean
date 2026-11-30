@@ -19,7 +19,7 @@ return closes a cycle through the thread's last CTA barrier), without knowing th
 
 namespace PTX.Frame
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 variable {L : Launch} {X : Execution} {K : Kernel} {A : List Assumption} {mem0 : Mem0}
 

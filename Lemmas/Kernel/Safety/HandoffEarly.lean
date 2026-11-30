@@ -27,7 +27,7 @@ Both speak only of each thread's events up to its `(N + 1)`-th arrival. The proo
 
 namespace PTX.Frame
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 variable {L : Launch} {X : Execution} {K : Kernel} {A : List Assumption} {mem0 : Mem0}
   [Fact K.NoBarArrive]
