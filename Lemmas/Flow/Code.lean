@@ -27,15 +27,43 @@ noncomputable section
 
 open PTX.Proof
 
-/-- Abstract states described by a program counter and register facts. -/
+namespace Code
+
+/-- The guard of an instruction holds whenever the facts hold. -/
+def GuardTrue (F : List (Nat × Value)) : Option (Nat × Bool) → Prop
+  | none => True
+  | some (p, neg) => (p, Value.pred (!neg)) ∈ F
+
+theorem guardHolds_of {t : TState} {F : List (Nat × Value)} {gd : Option (Nat × Bool)}
+    (hF : Holds t.regs F) (h : GuardTrue F gd) : guardHolds t gd = .ok true := by
+  cases gd with
+  | none => rfl
+  | some pn =>
+    obtain ⟨p, neg⟩ := pn
+    have hr := holds_mem hF h
+    simp [guardHolds, readReg, hr, bind, Except.bind, pure, Except.pure]
+
+end Code
+
+/-- Abstract states described by a program counter and either register facts (`facts`) or a
+Pure-PCC state predicate (`AtD`). -/
 structure Code (K : Kernel) (A : List Assumption) (L : Launch) (g : Nat) where
   D : Type
   init : D
   pc : D → Nat
-  facts : D → List (Nat × Value)
+  facts : D → List (Nat × Value) := fun _ => []
   /-- The sub-step and accumulator: nonzero only between the events of one instruction. -/
   sub : D → Nat := fun _ => 0
   acc : D → List Value := fun _ => []
+  /-- Concrete state predicate for abstract state `d`. Defaults to `At t (pc d) (facts d)`. -/
+  AtD : D → TState → Prop := fun d t =>
+    t.pc = pc d ∧ t.sub = sub d ∧ t.acc = acc d ∧ t.fault = none ∧ Holds t.regs (facts d)
+  atD_pc : ∀ {d t}, AtD d t → t.pc = pc d := by intro _ _ h; exact h.1
+  atD_fault : ∀ {d t}, AtD d t → t.fault = none := by intro _ _ h; exact h.2.2.2.1
+  /-- Guard satisfaction at abstract state `d`. Defaults to `Code.GuardTrue (facts d)`. -/
+  guardOk : D → Option (Nat × Bool) → Prop := fun d gd => Code.GuardTrue (facts d) gd
+  guardOk_sound : ∀ {d t gd}, AtD d t → guardOk d gd → guardHolds t gd = .ok true := by
+    intro _ _ _ ha hg; exact Code.guardHolds_of ha.2.2.2.2 hg
   inv : D → Prop
   /-- Successor after event `e`: `some none` is a pending fault. -/
   next : D → Event → Option (Option D)
@@ -43,16 +71,6 @@ structure Code (K : Kernel) (A : List Assumption) (L : Launch) (g : Nat) where
 namespace Code
 
 variable {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat} (C : Code K A L g)
-
-/-- A concrete state of the abstract state `d`. With the default `sub` and `acc` this is
-`At t (C.pc d) (C.facts d)`. -/
-def AtD (d : C.D) (t : TState) : Prop :=
-  t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧ t.fault = none ∧ Holds t.regs (C.facts d)
-
-/-- The guard of an instruction holds whenever the facts hold. -/
-def GuardTrue (F : List (Nat × Value)) : Option (Nat × Bool) → Prop
-  | none => True
-  | some (p, neg) => (p, Value.pred (!neg)) ∈ F
 
 def Good : Option C.D → TState → Prop
   | none, t => ∃ m, out K A L g t = .ev m
@@ -80,7 +98,7 @@ holds, and every continuing event reaches a concrete state of its successor, or 
 state, where the machine stops. -/
 structure StepAt (d : C.D) : Prop where
   site : C.inv d → ∃ ins, K.code[C.pc d]? = some ins ∧ ins.op.isLocal = false ∧
-    GuardTrue (C.facts d) ins.guard
+    C.guardOk d ins.guard
   step : ∀ {t e u} ins, C.AtD d t → C.inv d → K.code[C.pc d]? = some ins →
     Fires (C.pc d) (eventTmpl A L g t ins.op) e (some u) →
     (C.next d e = some none ∨
@@ -96,22 +114,12 @@ structure Sound : Prop where
 
 variable {C}
 
-
-theorem guardHolds_of {t : TState} {F : List (Nat × Value)} {gd : Option (Nat × Bool)}
-    (hF : Holds t.regs F) (h : GuardTrue F gd) : guardHolds t gd = .ok true := by
-  cases gd with
-  | none => rfl
-  | some pn =>
-    obtain ⟨p, neg⟩ := pn
-    have hr := holds_mem hF h
-    simp [guardHolds, readReg, hr, bind, Except.bind, pure, Except.pure]
-
 theorem site_out_steps (hS : ∀ d, C.StepAt d) {d : C.D} {t : TState} (h : C.Good (some d) t) :
     out K A L g t = .ev (C.tmpl (some d) t) := by
   obtain ⟨ha, hinv⟩ := h
   obtain ⟨ins, hc, hl, hg⟩ := (hS d).site hinv
-  have hc' : K.code[t.pc]? = some ins := by rw [ha.1]; exact hc
-  rw [out_event ha.2.2.2.1 hc' (guardHolds_of ha.2.2.2.2 hg) hl]
+  have hc' : K.code[t.pc]? = some ins := by rw [C.atD_pc ha]; exact hc
+  rw [out_event (C.atD_fault ha) hc' (C.guardOk_sound ha hg) hl]
   simp only [tmpl, hc]
 
 theorem site_out (hC : C.Sound) {d : C.D} {t : TState} (h : C.Good (some d) t) :
@@ -142,7 +150,7 @@ theorem machine_step (hS : ∀ d, C.StepAt d) {σ : Option C.D} {t : TState} {e 
     obtain ⟨ha, hinv⟩ := h
     obtain ⟨ins, hc, -, -⟩ := (hS d).site hinv
     change Fires t.pc (C.tmpl (some d) t) e (some u) at hf
-    simp only [tmpl, hc, ha.1] at hf
+    simp only [tmpl, hc, C.atD_pc ha] at hf
     rcases (hS d).step ins ha hinv hc hf with (hn | ⟨d', t', hn, hl, hg⟩) | ⟨hn, hd⟩
     · exact .inl ⟨none, by simp [toMachine, hn], fun t1 _ hs => hs⟩
     · exact .inl ⟨some d', by simp [toMachine, hn],

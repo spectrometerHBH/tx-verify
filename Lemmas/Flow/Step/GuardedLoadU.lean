@@ -18,7 +18,8 @@ theorem guardedLoadU {d dn : C.D} {gd : Option (Nat × Bool)} {a : MemAccess} {r
     (scalar : C.sub d = 0) (acc : C.acc d = []) (scalar' : C.sub dn = 0) (acc' : C.acc dn = [])
     (go : ∀ x bs, C.next d ⟨C.pc d,.rd x bs⟩ = some (some dn)) (inv : C.inv dn)
     (free : r ∉ (C.facts d).map Prod.fst)
-    (seg : SegU K A L g (C.pc d + 1) (C.facts d) (C.pc dn) (C.facts dn)) : C.StepAtU d where
+    (seg : SegU K A L g (C.pc d + 1) (C.facts d) (C.pc dn) (C.facts dn))
+    (hAt : IsFactsCode C := by rfl) : C.StepAtU d where
   site := fun _ => ⟨_,fetch,nonlocal,guardAt⟩
   step := by
     intro t e u ins atD _ hi fire
@@ -26,7 +27,7 @@ theorem guardedLoadU {d dn : C.D} {gd : Option (Nat × Bool)} {a : MemAccess} {r
     obtain ⟨x,bs,rfl,rfl⟩ := fires_load load cached fire ext
     refine .inl (.inr ⟨dn,?_⟩)
     rw [reg]
-    have hat := at_of_atD atD scalar acc
+    have hat := at_of_atD (hAt := hAt) atD scalar acc
     have hu : ∃ s, Relation.ReflTransGen (Tau K A L g) (afterLoad t [r] bs) s ∧
         C.GoodU (some dn) s := by
       cases h : rebuild 3 bs with

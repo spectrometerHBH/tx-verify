@@ -30,7 +30,7 @@ theorem fired_siteU (hC : C.SoundU) {d : C.D} {e : Event} {o : Option TState}
   change Fires t.pc (C.tmpl none t) e o at hf
   rcases hg with hg | ⟨f, ho⟩
   · obtain ⟨ins, hc, ho⟩ := site_outU (hC.steps d) hg
-    exact ⟨t, ins, hg.1, hg.2, hc, by simpa only [tmpl, ho, hg.1.1] using hf⟩
+    exact ⟨t, ins, hg.1, hg.2, hc, by simpa only [tmpl, ho, C.atD_pc hg.1] using hf⟩
   · simp only [tmpl, ho] at hf
     exact absurd (congrArg Event.kind hf.1) (hu f)
 
@@ -52,7 +52,7 @@ theorem end_site_fromU (hC : C.SoundU) {es : List Event} {t u : TState} {d d' : 
     · obtain ⟨ins, hc, hout⟩ := site_outU (hC.steps d) hg
       rw [hout] at hm
       cases hm
-      rw [hg.1.1] at hf
+      rw [C.atD_pc hg.1] at hf
       change (C.next d _).bind _ = _ at ha
       rcases (hC.steps d).step ins hg.1 hg.2 hc hf with (hn | ⟨_, s, hn, hl', hg'⟩) | ⟨hn, _⟩
       · rw [hn] at ha

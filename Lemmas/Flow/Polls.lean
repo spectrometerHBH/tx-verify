@@ -96,7 +96,7 @@ theorem Code.fired_site {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat
   change Fires t.pc (C.tmpl (some d) t) e o at hfire
   obtain ⟨ins, hc, -, -⟩ := (hC.steps d).site hinv
   simp only [Code.tmpl, hc] at hfire
-  rw [hat.1] at hfire
+  rw [C.atD_pc hat] at hfire
   exact ⟨t, ins, hat, hinv, hc, hfire⟩
 
 /-- An instruction that is not a poll leaves every poll count unchanged. -/

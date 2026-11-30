@@ -21,7 +21,8 @@ theorem dataLoadU {d : C.D} {dn : List (Option Byte) → C.D} {a : MemAccess} {r
     (go : ∀ x bs, C.next d ⟨C.pc d,.rd x bs⟩ = some (some (dn bs))) (inv : ∀ bs, C.inv (dn bs))
     (free : r ∉ (C.facts d).map Prod.fst)
     (seg : ∀ bs v, rebuild 3 bs = .ok v →
-      SegU K A L g (C.pc d + 1) ((r,v) :: C.facts d) (C.pc (dn bs)) (C.facts (dn bs))) :
+      SegU K A L g (C.pc d + 1) ((r,v) :: C.facts d) (C.pc (dn bs)) (C.facts (dn bs)))
+    (hAt : IsFactsCode C := by rfl) :
     C.StepAtU d where
   site := fun _ => ⟨_,fetch,nonlocal,trivial⟩
   step := by
@@ -30,7 +31,7 @@ theorem dataLoadU {d : C.D} {dn : List (Option Byte) → C.D} {a : MemAccess} {r
     obtain ⟨x,bs,rfl,rfl⟩ := fires_load load cached fire ext
     refine .inl (.inr ⟨dn bs,?_⟩)
     rw [reg]
-    have hat := at_of_atD atD scalar acc
+    have hat := at_of_atD (hAt := hAt) atD scalar acc
     have hu : ∃ s, Relation.ReflTransGen (Tau K A L g) (afterLoad t [r] bs) s ∧
         C.GoodU (some (dn bs)) s := by
       cases h : rebuild 3 bs with

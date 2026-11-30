@@ -113,7 +113,7 @@ theorem Code.fired_op {C : Code K A L g} {σ : Option C.D} {e : Event} {o : Opti
     simp only [Code.tmpl] at hfire
     split at hfire
     · rename_i ins hc
-      rw [← hg.1.1] at hc
+      rw [← C.atD_pc hg.1] at hc
       exact .inr ⟨t, ins, hc, hfire⟩
     · exact .inl (hub _ hfire)
 

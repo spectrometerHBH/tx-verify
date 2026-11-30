@@ -39,6 +39,11 @@ def bump {κ : Type} (cls : κ → Event → Bool) (n : κ → Nat) (e : Event) 
   facts := fun d => C.facts d.1
   sub := fun d => C.sub d.1
   acc := fun d => C.acc d.1
+  AtD := fun d t => C.AtD d.1 t
+  atD_pc := fun h => C.atD_pc h
+  atD_fault := fun h => C.atD_fault h
+  guardOk := fun d gd => C.guardOk d.1 gd
+  guardOk_sound := fun ha hg => C.guardOk_sound ha hg
   inv := fun d => C.inv d.1
   next := fun d e => (C.next d.1 e).map (Option.map fun d' => (d', bump cls d.2 e))
 

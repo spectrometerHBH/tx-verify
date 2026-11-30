@@ -290,13 +290,14 @@ theorem step_arrive_sel {d : C.D} {o : Option (Option C.D)} {gd : Option (Nat ×
     (hc0 : K.code[C.pc d]? = some ⟨gd, .mbarArrive base off tx count cluster release scope none⟩)
     (hn : ∀ e, C.next d e = o) (hs : C.sub d = 0) (ha : C.acc d = [])
     (hdead : o = none → DeadFrom K A L g (C.pc d + 1) (C.facts d))
-    (hl : ∀ d', o = some (some d') → C.Lands d (C.pc d + 1) (C.facts d) d') : C.StepOk d := by
+    (hl : ∀ d', o = some (some d') → C.Lands d (C.pc d + 1) (C.facts d) d')
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain rfl := fires_arrive_next hf
-  have hu := At.next (at_of_atD h hs ha)
-  exact cont_sel hi (hn _) hu (fun hx => hdead hx _ hu) hl
+  have hu := At.next (at_of_atD (hAt := hAt) h hs ha)
+  exact cont_sel (hAt := hAt) hi (hn _) hu (fun hx => hdead hx _ hu) hl
 
 /-- `step_arrive_sel` with the successor written as the machine's transition on a fixed event (an
 arrival's successor does not depend on the event): `site_step` unifies `hn` by `rfl` and splits
@@ -307,9 +308,10 @@ theorem step_arrive_fix {d : C.D} {gd : Option (Nat × Bool)}
     (hc0 : K.code[C.pc d]? = some ⟨gd, .mbarArrive base off tx count cluster release scope none⟩)
     (hn : ∀ e, C.next d e = C.next d ⟨0, .exit⟩) (hs : C.sub d = 0) (ha : C.acc d = [])
     (hdead : C.next d ⟨0, .exit⟩ = none → DeadFrom K A L g (C.pc d + 1) (C.facts d))
-    (hl : ∀ d', C.next d ⟨0, .exit⟩ = some (some d') → C.Lands d (C.pc d + 1) (C.facts d) d') :
+    (hl : ∀ d', C.next d ⟨0, .exit⟩ = some (some d') → C.Lands d (C.pc d + 1) (C.facts d) d')
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d :=
-  step_arrive_sel hc0 hn hs ha hdead hl
+  step_arrive_sel hc0 hn hs ha hdead hl hAt
 
 end Code
 

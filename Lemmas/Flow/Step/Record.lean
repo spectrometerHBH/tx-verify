@@ -79,11 +79,12 @@ theorem NcLoad.fires {pc : Nat} {t u : TState} {a : MemAccess} {e : Event} (h : 
 theorem cont_sel {d : C.D} {e : Event} {u : TState} {s : Nat} {F : List (Nat × Value)}
     {o : Option (Option C.D)} (hi : C.inv d) (hn : C.next d e = o) (hu : At u s F)
     (hdead : o = none → Machine.Dead (K := K) (A := A) (L := L) (g := g) u)
-    (hl : ∀ d', o = some (some d') → C.Lands d s F d') : C.Cont d e u := by
+    (hl : ∀ d', o = some (some d') → C.Lands d s F d')
+    (hAt : IsFactsCode C := by rfl) : C.Cont d e u := by
   rcases o with _ | _ | d'
   · exact .inr ⟨hn, hdead rfl⟩
   · exact .inl (.inl hn)
-  · exact (hl d' rfl).cont hi hn hu
+  · exact (hl d' rfl).cont (hAt := hAt) hi hn hu
 
 /-- A scalar `.nc` load into register `r` whose machine's successor is a function `nv` of the
 value read. Bytes that do not rebuild fault the thread (`next = none`). -/
@@ -97,13 +98,14 @@ theorem step_nc_sel {d : C.D} {nv : Value → Option (Option C.D)} {gd : Option 
     (hdead : ∀ v u, v.bytes = a.elem.width / 8 → nv v = none →
       At u (C.pc d + 1) ((r, v) :: C.facts d) → Machine.Dead (K := K) (A := A) (L := L) (g := g) u)
     (hl : ∀ v d', v.bytes = a.elem.width / 8 → nv v = some (some d') →
-      C.Lands d (C.pc d + 1) ((r, v) :: C.facts d) d') :
+      C.Lands d (C.pc d + 1) ((r, v) :: C.facts d) d')
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
-  obtain ⟨x, bs, hlen, rfl, rfl⟩ := hnc.fires h.1 hf
+  have h0 := at_of_atD (hAt := hAt) h hs ha
+  obtain ⟨x, bs, hlen, rfl, rfl⟩ := hnc.fires (C.atD_pc h) hf
   rw [hregs]
   cases hv : rebuild 3 bs with
   | error f =>
@@ -120,7 +122,7 @@ theorem step_nc_sel {d : C.D} {nv : Value → Option (Option C.D)} {gd : Option 
     rw [afterLoad_ok h0.2.1 h0.2.2.1 hv, hst]
     have hb := (rebuild_bytes_eq_length 3 bs v hv).trans hlen
     have hu := At.set (v := v) h0 hr
-    exact cont_sel hi (hok x bs v hv) hu (fun hn => hdead v _ hb hn hu) (hl v · hb)
+    exact cont_sel (hAt := hAt) hi (hok x bs v hv) hu (fun hn => hdead v _ hb hn hu) (hl v · hb)
 
 /-- The first element of a two-element `.nc` load: the thread stays at the instruction with the
 value in its accumulator, at the state `dn v`. -/
@@ -133,10 +135,12 @@ theorem step_nc_first {d : C.D} {dn : Value → C.D} {gd : Option (Nat × Bool)}
     (hs : C.sub d = 0) (ha : C.acc d = [])
     (hpc : ∀ v, C.pc (dn v) = C.pc d) (hsub : ∀ v, C.sub (dn v) = 1)
     (hacc : ∀ v, C.acc (dn v) = [v]) (hF : ∀ v, C.facts (dn v) = C.facts d)
-    (hinv : ∀ v, v.bytes = a.elem.width / 8 → C.inv d → C.inv (dn v)) : C.StepOk d := by
+    (hinv : ∀ v, v.bytes = a.elem.width / 8 → C.inv d → C.inv (dn v))
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
+  rw [hAt] at h
   obtain ⟨x, bs, hlen, rfl, rfl⟩ := hnc.fires h.1 hf
   rw [hregs]
   cases hv : rebuild 3 bs with
@@ -148,7 +152,9 @@ theorem step_nc_first {d : C.D} {dn : Value → C.D} {gd : Option (Nat × Bool)}
     have hs0 : t.sub = 0 := h.2.1.trans hs
     have ha0 : t.acc = [] := h.2.2.1.trans ha
     have hb := (rebuild_bytes_eq_length 3 bs v hv).trans hlen
-    refine .inl (.inr ⟨dn v, _, hok x bs v hv, .refl, ⟨?_, ?_, ?_, ?_, ?_⟩, hinv v hb hi⟩)
+    refine .inl (.inr ⟨dn v, _, hok x bs v hv, .refl, ?_, hinv v hb hi⟩)
+    rw [hAt]
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · simp [afterLoad, hv, hs0, h.1, hpc]
     · simp [afterLoad, hv, hs0, hsub]
     · simp [afterLoad, hv, hs0, ha0, hacc]
@@ -171,10 +177,12 @@ theorem step_nc_last_sel {d : C.D} {nv : Value → Option (Option C.D)} {gd : Op
       At u (C.pc d + 1) ((r1, v) :: (r0, v0) :: C.facts d) →
       Machine.Dead (K := K) (A := A) (L := L) (g := g) u)
     (hl : ∀ v d', v.bytes = a.elem.width / 8 → nv v = some (some d') →
-      C.Lands d (C.pc d + 1) ((r1, v) :: (r0, v0) :: C.facts d) d') : C.StepOk d := by
+      C.Lands d (C.pc d + 1) ((r1, v) :: (r0, v0) :: C.facts d) d')
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
+  rw [hAt] at h
   obtain ⟨x, bs, hlen, rfl, rfl⟩ := hnc.fires h.1 hf
   rw [hregs]
   cases hv : rebuild 3 bs with
@@ -196,7 +204,7 @@ theorem step_nc_last_sel {d : C.D} {nv : Value → Option (Option C.D)} {gd : Op
         refine ⟨by simp [setReg], by simp [setReg, h01], ?_⟩
         exact holds_update (holds_update h.2.2.2.2 hr0) hr1
     have hb := (rebuild_bytes_eq_length 3 bs v hv).trans hlen
-    exact cont_sel hi (hok x bs v hv) hu (fun hn => hdead v _ hb hn hu) (hl v · hb)
+    exact cont_sel (hAt := hAt) hi (hok x bs v hv) hu (fun hn => hdead v _ hb hn hu) (hl v · hb)
 
 /-- A shuffle into register `r` and validity predicate `p` whose machine's successor is a
 function `nv` of the received value and its validity. -/
@@ -212,11 +220,12 @@ theorem step_shfl_valid {d : C.D} {nv : Value → Bool → Option (Option C.D)}
       At u (C.pc d + 1) ((p, .pred ok) :: (r, recv) :: C.facts d) →
       Machine.Dead (K := K) (A := A) (L := L) (g := g) u)
     (hl : ∀ recv ok d', nv recv ok = some (some d') →
-      C.Lands d (C.pc d + 1) ((p, .pred ok) :: (r, recv) :: C.facts d) d') : C.StepOk d := by
+      C.Lands d (C.pc d + 1) ((p, .pred ok) :: (r, recv) :: C.facts d) d')
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD (hAt := hAt) h hs ha
   obtain ⟨av, bv, cv, recv, ok, rfl, rfl⟩ := fires_shfl (p := some p) hf
   have h1 : At (setReg t r recv) (C.pc d) ((r, recv) :: C.facts d) :=
     ⟨h0.1, h0.2.1, h0.2.2.1, h0.2.2.2.1, Function.update_self .., holds_update h0.2.2.2.2 hr⟩
@@ -226,7 +235,7 @@ theorem step_shfl_valid {d : C.D} {nv : Value → Bool → Option (Option C.D)}
     · exact hrp
     · exact hp q hq
   have hu := At.set (v := .pred ok) h1 hp'
-  exact cont_sel hi (hn ..) hu (fun hx => hdead recv ok _ hx hu) (hl recv ok)
+  exact cont_sel (hAt := hAt) hi (hn ..) hu (fun hx => hdead recv ok _ hx hu) (hl recv ok)
 
 end
 end PTX.Flow.Code

@@ -38,11 +38,12 @@ theorem step_ldv_mid {d : C.D} {dok : Value → C.D} {gd : Option (Nat × Bool)}
     (herr : ∀ x bs f, rebuild 3 bs = .error f → C.next d ⟨C.pc d, .rd x bs⟩ = none)
     (hpc : ∀ v, C.pc (dok v) = C.pc d) (hs : ∀ v, C.sub (dok v) = C.sub d + 1)
     (ha : ∀ v, C.acc (dok v) = C.acc d ++ [v]) (hF : ∀ v, C.facts (dok v) = C.facts d)
-    (hinv : ∀ v, C.inv d → C.inv (dok v)) : C.StepOk d := by
+    (hinv : ∀ v, C.inv d → C.inv (dok v)) (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf he
+  rw [hAt] at h
   cases hv : rebuild 3 bs with
   | error f =>
     exact .inr ⟨herr x bs f hv, Machine.dead_of_fault (f := f) (by simp [afterLoad, hv])⟩
@@ -51,7 +52,9 @@ theorem step_ldv_mid {d : C.D} {dok : Value → C.D} {gd : Option (Nat × Bool)}
     have hu : afterLoad t a.regs bs = { t with sub := t.sub + 1, acc := t.acc ++ [v] } := by
       simp [afterLoad, hv, hm]
     rw [hu]
-    refine .inl (.inr ⟨dok v, _, hok x bs v hv, .refl, ⟨?_, ?_, ?_, h.2.2.2.1, ?_⟩, hinv v hi⟩)
+    refine .inl (.inr ⟨dok v, _, hok x bs v hv, .refl, ?_, hinv v hi⟩)
+    rw [hAt]
+    refine ⟨?_, ?_, ?_, h.2.2.2.1, ?_⟩
     · exact h.1.trans (hpc v).symm
     · show t.sub + 1 = C.sub (dok v)
       rw [h.2.1, hs]
@@ -70,11 +73,13 @@ theorem step_ldv_last {d : C.D} {dok : Value → C.D} {gd : Option (Nat × Bool)
     (herr : ∀ x bs f, rebuild 3 bs = .error f → C.next d ⟨C.pc d, .rd x bs⟩ = none)
     (hF : ∀ (t : TState) v, Holds t.regs (C.facts d) →
       Holds (setRegs t a.regs (C.acc d ++ [v])).regs (F' v))
-    (hl : ∀ v, C.Lands d (C.pc d + 1) (F' v) (dok v)) : C.StepOk d := by
+    (hl : ∀ v, C.Lands d (C.pc d + 1) (F' v) (dok v))
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf he
+  rw [hAt] at h
   cases hv : rebuild 3 bs with
   | error f =>
     exact .inr ⟨herr x bs f hv, Machine.dead_of_fault (f := f) (by simp [afterLoad, hv])⟩
@@ -85,7 +90,7 @@ theorem step_ldv_last {d : C.D} {dok : Value → C.D} {gd : Option (Nat × Bool)
       simp [afterLoad, hv, hm]
     rw [hu]
     have hsk := setRegs_skel t a.regs (t.acc ++ [v])
-    refine (hl v).cont hi (hok x bs v hv) ⟨?_, rfl, rfl, ?_, ?_⟩
+    refine (hl v).cont (hAt := hAt) hi (hok x bs v hv) ⟨?_, rfl, rfl, ?_, ?_⟩
     · show t.pc + 1 = C.pc d + 1
       rw [h.1]
     · show (setRegs t a.regs (t.acc ++ [v])).fault = none
@@ -144,12 +149,13 @@ theorem step_load_ext {d : C.D} {nv : Value → Option (Option C.D)} {gd : Optio
     (hs : C.sub d = 0) (ha : C.acc d = []) (hnn : ∀ v, nv v ≠ none)
     (hext : ∀ v f d', extendLoaded a.ext a.elem.width v = .error f → nv v ≠ some (some d'))
     (hl : ∀ v v' d', nv v = some (some d') → extendLoaded a.ext a.elem.width v = .ok v' →
-      C.Lands d (C.pc d + 1) ((r, v') :: dropReg r (C.facts d)) d') :
+      C.Lands d (C.pc d + 1) ((r, v') :: dropReg r (C.facts d)) d')
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD (hAt := hAt) h hs ha
   obtain ⟨x, bs, rfl, rfl⟩ := fires_accessLoad hk hnc hsp hf
   rw [hregs]
   cases hv : rebuild 3 bs with
@@ -175,7 +181,7 @@ theorem step_load_ext {d : C.D} {nv : Value → Option (Option C.D)} {gd : Optio
         have h1 : At t (C.pc d) (dropReg r (C.facts d)) := h0.mono (holds_dropReg r h0.2.2.2.2)
         have hr : ∀ q ∈ dropReg r (C.facts d), q.1 ≠ r := fun q hq => by
           simpa using (List.mem_filter.mp hq).2
-        exact (hl v v' d' hnv hx).cont hi (hn.trans hnv) (At.set h1 hr)
+        exact (hl v v' d' hnv hx).cont (hAt := hAt) hi (hn.trans hnv) (At.set h1 hr)
 
 /-- `step_ldv_mid` with the successor a function `nv` of the value read, which may stop on it. -/
 theorem step_ldv_mid_sel {d : C.D} {nv : Value → Option (Option C.D)}
@@ -187,12 +193,14 @@ theorem step_ldv_mid_sel {d : C.D} {nv : Value → Option (Option C.D)}
       C.next d ⟨C.pc d, .rd x bs⟩ = none ∨ C.next d ⟨C.pc d, .rd x bs⟩ = some none)
     (hnn : ∀ v, nv v ≠ none)
     (hmid : ∀ v d', nv v = some (some d') → C.pc d' = C.pc d ∧ C.sub d' = C.sub d + 1 ∧
-      C.acc d' = C.acc d ++ [v] ∧ C.facts d' = C.facts d ∧ (C.inv d → C.inv d')) :
+      C.acc d' = C.acc d ++ [v] ∧ C.facts d' = C.facts d ∧ (C.inv d → C.inv d'))
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf he
+  rw [hAt] at h
   cases hv : rebuild 3 bs with
   | error f =>
     rcases herr x bs f hv with hn | hn
@@ -208,7 +216,9 @@ theorem step_ldv_mid_sel {d : C.D} {nv : Value → Option (Option C.D)}
       have hu : afterLoad t a.regs bs = { t with sub := t.sub + 1, acc := t.acc ++ [v] } := by
         simp [afterLoad, hv, hm]
       rw [hu]
-      refine .inl (.inr ⟨d', _, hn.trans hnv, .refl, ⟨?_, ?_, ?_, h.2.2.2.1, ?_⟩, hinv hi⟩)
+      refine .inl (.inr ⟨d', _, hn.trans hnv, .refl, ?_, hinv hi⟩)
+      rw [hAt]
+      refine ⟨?_, ?_, ?_, h.2.2.2.1, ?_⟩
       · exact h.1.trans hpc.symm
       · show t.sub + 1 = C.sub d'
         rw [h.2.1, hs]
@@ -247,12 +257,14 @@ theorem step_ldv_last_sel {d : C.D} {nv : Value → Option (Option C.D)}
       C.next d ⟨C.pc d, .rd x bs⟩ = none ∨ C.next d ⟨C.pc d, .rd x bs⟩ = some none)
     (hnn : ∀ v, nv v ≠ none)
     (hl : ∀ v d', nv v = some (some d') →
-      C.Lands d (C.pc d + 1) (vecFacts a.regs (C.acc d ++ [v]) (C.facts d)) d') :
+      C.Lands d (C.pc d + 1) (vecFacts a.regs (C.acc d ++ [v]) (C.facts d)) d')
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf he
+  rw [hAt] at h
   cases hv : rebuild 3 bs with
   | error f =>
     rcases herr x bs f hv with hn | hn
@@ -269,7 +281,7 @@ theorem step_ldv_last_sel {d : C.D} {nv : Value → Option (Option C.D)}
         simp [afterLoad, hv, hm]
       rw [hu]
       have hsk := setRegs_skel t a.regs (t.acc ++ [v])
-      refine (hl v d' hnv).cont hi (hn.trans hnv) ⟨?_, rfl, rfl, ?_, ?_⟩
+      refine (hl v d' hnv).cont (hAt := hAt) hi (hn.trans hnv) ⟨?_, rfl, rfl, ?_, ?_⟩
       · show t.pc + 1 = C.pc d + 1
         rw [h.1]
       · show (setRegs t a.regs (t.acc ++ [v])).fault = none

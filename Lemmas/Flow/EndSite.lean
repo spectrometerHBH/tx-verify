@@ -52,7 +52,7 @@ theorem end_site_from (hC : C.Sound) {es : List Event} {t u : TState} {d : C.D}
     cases hm
     obtain ⟨ins, hc, -, -⟩ := (hC.steps d).site hinv
     change Fires _ (C.tmpl (some d) _) _ _ at hf
-    simp only [tmpl, hc, hat.1] at hf
+    simp only [tmpl, hc, C.atD_pc hat] at hf
     rcases (hC.steps d).step ins hat hinv hc hf with (hn | ⟨d'', t'', hn, hl', hg'⟩) | ⟨hn, -⟩
     · change (C.next d _).bind (fun σ' => C.toMachine.after σ' _) = _ at ha
       rw [hn] at ha

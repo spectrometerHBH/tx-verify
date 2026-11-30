@@ -54,18 +54,22 @@ theorem step_alloc {d dw dn : C.D} {group : CtaGroup} {base : Nat} {off : Int} {
     (hn : laneOf L g ≠ 0 → ∀ e, C.next d e = some (some dn))
     (hwpc : C.pc dw = C.pc d) (hwsub : C.sub dw = 1) (hwacc : C.acc dw = [])
     (hwf : C.facts dw = C.facts d) (hwinv : C.inv d → C.inv dw)
-    (hl : C.Lands d (C.pc d + 1) (C.facts d) dn) : C.StepOk d := by
+    (hl : C.Lands d (C.pc d + 1) (C.facts d) dn)
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
+  rw [hAt] at h
   obtain ⟨dst, n, rfl, rfl⟩ := fires_tcAlloc (h.2.1.trans hs) hf
   by_cases hl0 : laneOf L g = 0
   · simp only [hl0, ↓reduceIte]
     refine .inl (.inr ⟨dw, { t with sub := 1 }, hw hl0 _, .refl, ⟨?_, hwinv hi⟩⟩)
+    rw [hAt]
     exact ⟨h.1.trans hwpc.symm, hwsub.symm, h.2.2.1.trans (ha.trans hwacc.symm), h.2.2.2.1,
       hwf ▸ h.2.2.2.2⟩
   · simp only [hl0, ↓reduceIte]
-    exact hl.cont hi (hn hl0 _) (At.next (at_of_atD h hs ha))
+    exact hl.cont (hAt := hAt) hi (hn hl0 _)
+      (At.next ⟨h.1, h.2.1.trans hs, h.2.2.1.trans ha, h.2.2.2.1, h.2.2.2.2⟩)
 
 /-- The address store of `tcgen05.alloc` on lane 0 (sub-step 1): the thread continues at the
 next instruction. -/
@@ -73,12 +77,14 @@ theorem step_allocWr {d dn : C.D} {group : CtaGroup} {base : Nat} {off : Int} {n
     {gd : Option (Nat × Bool)}
     (hc0 : K.code[C.pc d]? = some ⟨gd, .tcAlloc group base off nc⟩)
     (hs : C.sub d = 1) (ha : C.acc d = []) (hn : ∀ e, C.next d e = some (some dn))
-    (hl : C.Lands d (C.pc d + 1) (C.facts d) dn) : C.StepOk d := by
+    (hl : C.Lands d (C.pc d + 1) (C.facts d) dn)
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
+  rw [hAt] at h
   obtain ⟨a, bs, rfl, rfl⟩ := fires_tcAlloc_write (h.2.1.trans hs) hf
-  refine hl.cont hi (hn _) ⟨by simp [h.1], rfl, h.2.2.1.trans ha, h.2.2.2.1, h.2.2.2.2⟩
+  refine hl.cont (hAt := hAt) hi (hn _) ⟨by simp [h.1], rfl, h.2.2.1.trans ha, h.2.2.2.1, h.2.2.2.2⟩
 
 end Code
 

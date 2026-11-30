@@ -44,7 +44,14 @@ open PTX PTX.Proof
 
 noncomputable section
 
-variable {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat} {C : Code K A L g}
+variable {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat}
+
+/-- Standard `facts`-based `Code` predicate witness (auto-discharged by `rfl`). -/
+abbrev IsFactsCode (C : Code K A L g) : Prop :=
+  C.AtD = fun d t => t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧
+    t.fault = none ∧ Holds t.regs (C.facts d)
+
+variable {C : Code K A L g}
 
 /-- What `StepAt.step` asks after the event `e` fired at `d` and left the thread in `u`. -/
 abbrev Cont (C : Code K A L g) (d : C.D) (e : Event) (u : TState) : Prop :=
@@ -60,9 +67,10 @@ structure StepOk (C : Code K A L g) (d : C.D) : Prop where
 
 /-- `StepAt` from its two fields. -/
 theorem StepAt.of {d : C.D} (hsite : C.inv d → ∃ ins, K.code[C.pc d]? = some ins ∧
-    ins.op.isLocal = false ∧ GuardTrue (C.facts d) ins.guard) (hstep : C.StepOk d) :
+    ins.op.isLocal = false ∧ GuardTrue (C.facts d) ins.guard) (hstep : C.StepOk d)
+    (hGd : C.guardOk = fun d gd => GuardTrue (C.facts d) gd := by rfl) :
     C.StepAt d :=
-  ⟨hsite, hstep.step⟩
+  ⟨fun hi => by rw [hGd]; exact hsite hi, hstep.step⟩
 
 /-- The successor `d'` of `d` is reached from a state at `s` with facts `F`: under `d`'s
 invariant, local steps lead to its site with its facts; it sits at sub-step 0 with an empty
@@ -88,17 +96,20 @@ theorem guardTrue_factsFrom {live : List Nat} {v : Nat → Value} {p : Nat} {neg
   exact mem_factsFrom hp
 
 theorem at_of_atD {d : C.D} {t : TState} (h : C.AtD d t) (hs : C.sub d = 0)
-    (ha : C.acc d = []) : At t (C.pc d) (C.facts d) :=
-  ⟨h.1, h.2.1.trans hs, h.2.2.1.trans ha, h.2.2.2.1, h.2.2.2.2⟩
+    (ha : C.acc d = [])
+    (hAt : IsFactsCode C := by rfl) : At t (C.pc d) (C.facts d) := by
+  rw [hAt] at h
+  exact ⟨h.1, h.2.1.trans hs, h.2.2.1.trans ha, h.2.2.2.1, h.2.2.2.2⟩
 
 theorem Lands.cont {d d' : C.D} {e : Event} {u : TState} {s : Nat} {F : List (Nat × Value)}
-    (hl : C.Lands d s F d') (hi : C.inv d) (hn : C.next d e = some (some d')) (hu : At u s F) :
+    (hl : C.Lands d s F d') (hi : C.inv d) (hn : C.next d e = some (some d')) (hu : At u s F)
+    (hAt : IsFactsCode C := by rfl) :
     C.Cont d e u := by
   obtain ⟨n, hseg⟩ := hl.seg hi
   obtain ⟨t', hr, ht⟩ := hseg u hu
-  exact .inl (.inr ⟨d', t', hn, run_rtg hr,
-    ⟨⟨ht.1, ht.2.1.trans hl.sub.symm, ht.2.2.1.trans hl.acc.symm, ht.2.2.2.1, ht.2.2.2.2⟩,
-      hl.inv hi⟩⟩)
+  refine .inl (.inr ⟨d', t', hn, run_rtg hr, ?_, hl.inv hi⟩)
+  rw [hAt]
+  exact ⟨ht.1, ht.2.1.trans hl.sub.symm, ht.2.2.1.trans hl.acc.symm, ht.2.2.2.1, ht.2.2.2.2⟩
 
 /-- An event that continues at the next instruction whatever it observed (`hadv`, e.g. an
 MMA, a commit, `bar.sync`, `setmaxnreg`, an arrival without state): the local code from there
@@ -106,12 +117,13 @@ to the successor `dn`. -/
 theorem step_issue {d dn : C.D} {ins0 : Instr} (hc0 : K.code[C.pc d]? = some ins0)
     (hadv : ∀ {t e u}, Fires (C.pc d) (eventTmpl A L g t ins0.op) e (some u) → u = PTX.next t)
     (hn : ∀ e, C.next d e = some (some dn)) (hs : C.sub d = 0) (ha : C.acc d = [])
-    (hl : C.Lands d (C.pc d + 1) (C.facts d) dn) : C.StepOk d := by
+    (hl : C.Lands d (C.pc d + 1) (C.facts d) dn)
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain rfl := hadv hf
-  exact hl.cont hi (hn e) (At.next (at_of_atD h hs ha))
+  exact hl.cont (hAt := hAt) hi (hn e) (At.next (at_of_atD (hAt := hAt) h hs ha))
 
 /-- After an arrival the thread is at the next instruction with its state destination cleared. -/
 theorem fires_arrive_next {t u : TState} {base : Nat} {off : Int} {tx count : Opnd}
@@ -150,13 +162,14 @@ theorem step_arrive {d dn : C.D} {gd : Option (Nat × Bool)} {base : Nat} {off :
     (hc0 : K.code[C.pc d]? = some ⟨gd, .mbarArrive base off tx count cluster release scope state⟩)
     (hst : ∀ r ∈ state, ∀ q ∈ C.facts d, q.1 ≠ r)
     (hn : ∀ e, C.next d e = some (some dn)) (hs : C.sub d = 0) (ha : C.acc d = [])
-    (hl : C.Lands d (C.pc d + 1) (C.facts d) dn) : C.StepOk d := by
+    (hl : C.Lands d (C.pc d + 1) (C.facts d) dn)
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain rfl := fires_arrive_next hf
-  have h0 := at_of_atD h hs ha
-  refine hl.cont hi (hn e) ?_
+  have h0 := at_of_atD (hAt := hAt) h hs ha
+  refine hl.cont (hAt := hAt) hi (hn e) ?_
   cases state with
   | none => exact At.next h0
   | some r =>
@@ -173,18 +186,20 @@ theorem step_wait {d dok dfail : C.D} {gd : Option (Nat × Bool)} {p base : Nat}
     (hfail : ∀ m q a s, C.next d ⟨C.pc d, .wait m q false a s⟩ = some (some dfail))
     (hs : C.sub d = 0) (ha : C.acc d = [])
     (hlok : C.Lands d (C.pc d + 1) ((p, .pred true) :: C.facts d) dok)
-    (hlfail : C.Lands d (C.pc d + 1) ((p, .pred false) :: C.facts d) dfail) : C.StepOk d := by
+    (hlfail : C.Lands d (C.pc d + 1) ((p, .pred false) :: C.facts d) dfail)
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
-  rw [← h.1] at hf
+  have h0 := at_of_atD (hAt := hAt) h hs ha
+  have hpc := C.atD_pc h
+  rw [← hpc] at hf
   obtain ⟨m, q, ok, s, rfl, rfl⟩ := fires_wait hf
   have h1 := At.set (r := p) (v := .pred ok) h0 hp
-  rw [h.1]
+  rw [hpc]
   cases ok with
-  | false => exact hlfail.cont hi (hfail m q acq s) h1
-  | true => exact hlok.cont hi (hok m q acq s) h1
+  | false => exact hlfail.cont (hAt := hAt) hi (hfail m q acq s) h1
+  | true => exact hlok.cont (hAt := hAt) hi (hok m q acq s) h1
 
 /-- An election into predicate `p` and, if `dst` names one, the leader register: the elected
 lane continues to `dl`, the others to `ds`. -/
@@ -200,11 +215,12 @@ theorem step_elect {d dl ds : C.D} {gd : Option (Nat × Bool)} {ty : Option DTyp
     (hs : C.sub d = 0) (ha : C.acc d = [])
     (hll : ∀ ld, C.Lands d (C.pc d + 1) ((p, .pred true) :: electFacts dst ld (C.facts d)) dl)
     (hls : ∀ ld, C.Lands d (C.pc d + 1) ((p, .pred false) :: electFacts dst ld (C.facts d))
-      ds) : C.StepOk d := by
+      ds)
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD (hAt := hAt) h hs ha
   obtain ⟨mk, inst, ld, rfl, rfl⟩ := fires_elect hf
   -- the state before the predicate is written, with the leader register set
   have h1 : ∃ t1, At t1 (C.pc d) (electFacts dst ld (C.facts d)) ∧
@@ -228,10 +244,10 @@ theorem step_elect {d dl ds : C.D} {gd : Option (Nat × Bool)} {ty : Option DTyp
   by_cases hld : laneOf L g = ld
   · have hb : (laneOf L g == ld) = true := by simp [hld]
     rw [hb]
-    exact (hll ld).cont hi (hnl mk inst ld hld) (At.set ht1 hp')
+    exact (hll ld).cont (hAt := hAt) hi (hnl mk inst ld hld) (At.set ht1 hp')
   · have hb : (laneOf L g == ld) = false := by simp [hld]
     rw [hb]
-    exact (hls ld).cont hi (hns mk inst ld hld) (At.set ht1 hp')
+    exact (hls ld).cont (hAt := hAt) hi (hns mk inst ld hld) (At.set ht1 hp')
 
 /-- A shuffle into register `r` whose machine follows the received value `v` only: another
 value stops the machine (`some none`), `v` continues to `dok`. -/
@@ -242,14 +258,15 @@ theorem step_shfl {d dok : C.D} {gd : Option (Nat × Bool)} {mode : ShflMode}
     (hn : ∀ m av bv cv recv ok, C.next d ⟨C.pc d, .shfl m av bv cv recv ok⟩ =
       if recv = v then some (some dok) else some none)
     (hs : C.sub d = 0) (ha : C.acc d = [])
-    (hl : C.Lands d (C.pc d + 1) ((r, v) :: C.facts d) dok) : C.StepOk d := by
+    (hl : C.Lands d (C.pc d + 1) ((r, v) :: C.facts d) dok)
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨av, bv, cv, recv, ok, rfl, rfl⟩ := fires_shfl (p := none) hf
   by_cases hv : recv = v
   · subst hv
-    exact hl.cont hi (by rw [hn]; simp) (At.set (at_of_atD h hs ha) hr)
+    exact hl.cont (hAt := hAt) hi (by rw [hn]; simp) (At.set (at_of_atD (hAt := hAt) h hs ha) hr)
   · exact .inl (.inl (by rw [hn]; simp [hv]))
 
 /-- A shuffle into register `r` whose machine records the received value. -/
@@ -260,12 +277,13 @@ theorem step_shfl_rec {d : C.D} {dok : Value → C.D} {gd : Option (Nat × Bool)
     (hn : ∀ m av bv cv recv ok, C.next d ⟨C.pc d, .shfl m av bv cv recv ok⟩ =
       some (some (dok recv)))
     (hs : C.sub d = 0) (ha : C.acc d = [])
-    (hl : ∀ v, C.Lands d (C.pc d + 1) ((r, v) :: C.facts d) (dok v)) : C.StepOk d := by
+    (hl : ∀ v, C.Lands d (C.pc d + 1) ((r, v) :: C.facts d) (dok v))
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨av, bv, cv, recv, ok, rfl, rfl⟩ := fires_shfl (p := none) hf
-  exact (hl recv).cont hi (hn ..) (At.set (at_of_atD h hs ha) hr)
+  exact (hl recv).cont (hAt := hAt) hi (hn ..) (At.set (at_of_atD (hAt := hAt) h hs ha) hr)
 
 /-- A shuffle into register `r` whose machine's successor is a function `nv` of the received value:
 it may follow the value to a state or stop following on it (`some none`). -/
@@ -275,7 +293,8 @@ theorem step_shfl_sel {d : C.D} {nv : Value → Option (Option C.D)} {gd : Optio
     (hr : ∀ q ∈ C.facts d, q.1 ≠ r)
     (hn : ∀ m av bv cv recv ok, C.next d ⟨C.pc d, .shfl m av bv cv recv ok⟩ = nv recv)
     (hs : C.sub d = 0) (ha : C.acc d = []) (hnn : ∀ v, nv v ≠ none)
-    (hl : ∀ v d', nv v = some (some d') → C.Lands d (C.pc d + 1) ((r, v) :: C.facts d) d') :
+    (hl : ∀ v d', nv v = some (some d') → C.Lands d (C.pc d + 1) ((r, v) :: C.facts d) d')
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
@@ -285,7 +304,8 @@ theorem step_shfl_sel {d : C.D} {nv : Value → Option (Option C.D)} {gd : Optio
   rcases hv : nv recv with _ | _ | d'
   · exact absurd hv (hnn recv)
   · exact .inl (.inl (hnr.trans hv))
-  · exact (hl recv d' hv).cont hi (hnr.trans hv) (At.set (at_of_atD h hs ha) hr)
+  · exact (hl recv d' hv).cont (hAt := hAt) hi (hnr.trans hv)
+      (At.set (at_of_atD (hAt := hAt) h hs ha) hr)
 
 /-- A shuffle into register `r` whose machine's successor is a function `nv` of the received value,
 where the value may also kill the thread (`nv v = none`): the local code after it reaches undefined
@@ -299,18 +319,19 @@ theorem step_shfl_dead {d : C.D} {nv : Value → Option (Option C.D)} {gd : Opti
     (hl : ∀ v d', nv v = some (some d') → C.Lands d (C.pc d + 1) ((r, v) :: C.facts d) d')
     (hdead : ∀ v, nv v = none → C.inv d →
       ∀ u, At u (C.pc d + 1) ((r, v) :: C.facts d) →
-        Machine.Dead (K := K) (A := A) (L := L) (g := g) u) :
+        Machine.Dead (K := K) (A := A) (L := L) (g := g) u)
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨av, bv, cv, recv, ok, rfl, rfl⟩ := fires_shfl (p := none) hf
   have hnr := hn mode av bv cv recv ok
-  have hat := At.set (v := recv) (at_of_atD h hs ha) hr
+  have hat := At.set (v := recv) (at_of_atD (hAt := hAt) h hs ha) hr
   rcases hv : nv recv with _ | _ | d'
   · exact .inr ⟨hnr.trans hv, hdead recv hv hi _ hat⟩
   · exact .inl (.inl (hnr.trans hv))
-  · exact (hl recv d' hv).cont hi (hnr.trans hv) hat
+  · exact (hl recv d' hv).cont (hAt := hAt) hi (hnr.trans hv) hat
 
 /-- A scalar load into register `r` whose machine records the value read; bytes that do not
 rebuild a value fault the thread, where the machine stops (`next = none`). -/
@@ -321,11 +342,12 @@ theorem step_load {d : C.D} {dok : Value → C.D} {gd : Option (Nat × Bool)} {a
     (hok : ∀ x bs v, rebuild 3 bs = .ok v → C.next d ⟨C.pc d, .rd x bs⟩ = some (some (dok v)))
     (herr : ∀ x bs f, rebuild 3 bs = .error f → C.next d ⟨C.pc d, .rd x bs⟩ = none)
     (hs : C.sub d = 0) (ha : C.acc d = [])
-    (hl : ∀ v, C.Lands d (C.pc d + 1) ((r, v) :: C.facts d) (dok v)) : C.StepOk d := by
+    (hl : ∀ v, C.Lands d (C.pc d + 1) ((r, v) :: C.facts d) (dok v))
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD (hAt := hAt) h hs ha
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf he
   rw [hregs]
   cases hv : rebuild 3 bs with
@@ -339,7 +361,7 @@ theorem step_load {d : C.D} {dok : Value → C.D} {gd : Option (Nat × Bool)} {a
       cases t
       simp_all [PTX.next, setReg]
     rw [afterLoad_ok h0.2.1 h0.2.2.1 hv, hst]
-    exact (hl v).cont hi (hok x bs v hv) (At.set h0 hr)
+    exact (hl v).cont (hAt := hAt) hi (hok x bs v hv) (At.set h0 hr)
 
 /-- The facts other than those of register `r`. -/
 def dropReg (r : Nat) (F : List (Nat × Value)) : List (Nat × Value) :=
@@ -375,12 +397,13 @@ theorem step_load_sel {d : C.D} {nv : Value → Option (Option C.D)} {gd : Optio
       C.next d ⟨C.pc d, .rd x bs⟩ = none ∨ C.next d ⟨C.pc d, .rd x bs⟩ = some none)
     (hs : C.sub d = 0) (ha : C.acc d = []) (hnn : ∀ v, nv v ≠ none)
     (hl : ∀ v d', nv v = some (some d') →
-      C.Lands d (C.pc d + 1) ((r, v) :: dropReg r (C.facts d)) d') :
+      C.Lands d (C.pc d + 1) ((r, v) :: dropReg r (C.facts d)) d')
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD (hAt := hAt) h hs ha
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf he
   rw [hregs]
   cases hv : rebuild 3 bs with
@@ -403,7 +426,7 @@ theorem step_load_sel {d : C.D} {nv : Value → Option (Option C.D)} {gd : Optio
     rcases hnv : nv v with _ | _ | d'
     · exact absurd hnv (hnn v)
     · exact .inl (.inl (hn.trans hnv))
-    · exact (hl v d' hnv).cont hi (hn.trans hnv) (At.set h1 hr)
+    · exact (hl v d' hnv).cont (hAt := hAt) hi (hn.trans hnv) (At.set h1 hr)
 
 /-- A scalar load (not `.nc`, no extension) whose successor is a function `nv` of the value
 read, where `nv v = none` means the thread dies by its local steps after the load (a `trap`
@@ -419,12 +442,13 @@ theorem step_load_dead {d : C.D} {nv : Value → Option (Option C.D)} {gd : Opti
       C.Lands d (C.pc d + 1) ((r, v) :: dropReg r (C.facts d)) d')
     (hdead : ∀ v, nv v = none → C.inv d →
       ∀ u, At u (C.pc d + 1) ((r, v) :: dropReg r (C.facts d)) →
-        Machine.Dead (K := K) (A := A) (L := L) (g := g) u) :
+        Machine.Dead (K := K) (A := A) (L := L) (g := g) u)
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD (hAt := hAt) h hs ha
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf he
   rw [hregs]
   cases hv : rebuild 3 bs with
@@ -448,7 +472,7 @@ theorem step_load_dead {d : C.D} {nv : Value → Option (Option C.D)} {gd : Opti
     rcases hnv : nv v with _ | _ | d'
     · exact .inr ⟨hn.trans hnv, hdead v hnv hi _ hat⟩
     · exact .inl (.inl (hn.trans hnv))
-    · exact (hl v d' hnv).cont hi (hn.trans hnv) hat
+    · exact (hl v d' hnv).cont (hAt := hAt) hi (hn.trans hnv) hat
 
 /-- An event after which the machine stops following the thread whatever it observed (the end
 of a role, whose next instruction another machine follows). -/
@@ -461,31 +485,34 @@ theorem step_vec_mid {d dn : C.D} {gd : Option (Nat × Bool)} {a : MemAccess}
     (hc0 : K.code[C.pc d]? = some ⟨gd, .mem a⟩) (hk : a.kind = .store)
     (hsub : C.sub d + 1 < a.srcs.length) (hn : ∀ e, C.next d e = some (some dn))
     (hpc : C.pc dn = C.pc d) (hs : C.sub dn = C.sub d + 1) (ha : C.acc dn = C.acc d)
-    (hF : C.facts dn = C.facts d) (hinv : C.inv d → C.inv dn) : C.StepOk d := by
+    (hF : C.facts dn = C.facts d) (hinv : C.inv d → C.inv dn)
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_st hk hf
+  rw [hAt] at h
   rw [afterStore_mid (by rw [h.2.1]; exact hsub)]
-  refine .inl (.inr ⟨dn, _, hn _, .refl, ⟨?_, ?_, ?_, h.2.2.2.1, ?_⟩, hinv hi⟩)
-  · exact h.1.trans hpc.symm
-  · show t.sub + 1 = C.sub dn
-    rw [h.2.1, hs]
-  · exact h.2.2.1.trans ha.symm
-  · rw [hF]; exact h.2.2.2.2
+  refine .inl (.inr ⟨dn, _, hn _, .refl, ?_, hinv hi⟩)
+  rw [hAt]
+  refine ⟨h.1.trans hpc.symm, ?_, h.2.2.1.trans ha.symm, h.2.2.2.1, by rw [hF]; exact h.2.2.2.2⟩
+  show t.sub + 1 = C.sub dn
+  rw [h.2.1, hs]
 
 /-- The last element of a vector store (or a scalar store): the thread continues at the next
 instruction, from where the local code leads to the successor `dn`. -/
 theorem step_vec_last {d dn : C.D} {gd : Option (Nat × Bool)} {a : MemAccess}
     (hc0 : K.code[C.pc d]? = some ⟨gd, .mem a⟩) (hk : a.kind = .store)
     (hsub : ¬ C.sub d + 1 < a.srcs.length) (hn : ∀ e, C.next d e = some (some dn))
-    (ha : C.acc d = []) (hl : C.Lands d (C.pc d + 1) (C.facts d) dn) : C.StepOk d := by
+    (ha : C.acc d = []) (hl : C.Lands d (C.pc d + 1) (C.facts d) dn)
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_st hk hf
+  rw [hAt] at h
   rw [afterStore_last (by rw [h.2.1]; exact hsub)]
-  exact hl.cont hi (hn _)
+  exact hl.cont (hAt := hAt) hi (hn _)
     ⟨by simp [h.1], rfl, h.2.2.1.trans ha, h.2.2.2.1, h.2.2.2.2⟩
 
 /-- A ballot vote of the predicate fact `(p, pv)` into register `dv`, whose machine records the
@@ -498,16 +525,17 @@ theorem step_vote {d : C.D} {dok : BitVec 32 → C.D} {gd : Option (Nat × Bool)
     (hn : ∀ m b, C.next d ⟨C.pc d, .vote m (pv != neg) b⟩ = some (some (dok b)))
     (hs : C.sub d = 0) (ha : C.acc d = [])
     (hl : ∀ b : BitVec 32, C.Lands d (C.pc d + 1)
-      ((dv, .bits 32 (BitVec.ofNat 64 b.toNat)) :: C.facts d) (dok b)) : C.StepOk d := by
+      ((dv, .bits 32 (BitVec.ofNat 64 b.toNat)) :: C.facts d) (dok b))
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD (hAt := hAt) h hs ha
   have hp : readPred L g t (.reg p) = .ok pv := by
     have hm := holds_mem h0.2.2.2.2 hpv
     simp [readPred, readReg, hm, bind, Except.bind, pure, Except.pure]
   obtain ⟨m, b, rfl, rfl⟩ := fires_vote hp hf
-  exact (hl b).cont hi (hn m b) (At.set h0 hr)
+  exact (hl b).cont (hAt := hAt) hi (hn m b) (At.set h0 hr)
 
 /-- `ret` and `exit` fire no event that continues. -/
 theorem step_exit {d : C.D} {gd : Option (Nat × Bool)} {op : Op}

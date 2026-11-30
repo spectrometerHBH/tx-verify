@@ -150,12 +150,13 @@ theorem step_issueAt {d dn : C.D} {ins0 : Instr} (hc0 : K.code[C.pc d]? = some i
     (hadv : ∀ {t e u}, t.pc = C.pc d → Fires (C.pc d) (eventTmpl A L g t ins0.op) e (some u) →
       u = PTX.next t)
     (hn : ∀ e, C.next d e = some (some dn)) (hs : C.sub d = 0) (ha : C.acc d = [])
-    (hl : C.Lands d (C.pc d + 1) (C.facts d) dn) : C.StepOk d := by
+    (hl : C.Lands d (C.pc d + 1) (C.facts d) dn)
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain rfl := hadv h.1 hf
-  exact hl.cont hi (hn e) (At.next (at_of_atD h hs ha))
+  exact hl.cont (hAt := hAt) hi (hn e) (At.next (at_of_atD (hAt := hAt) h hs ha))
 
 /-- A `tcgen05.ld` (no `.pack::16b`, no reduction) at a site no assumption selects with
 `tcLdWait`: the machine's successor is a function `nv` of the loaded values; each successor is
@@ -169,12 +170,13 @@ theorem step_tcLd {d : C.D} {nv : List Value → Option (Option C.D)} {gd : Opti
     (hF : ∀ (t : TState) vals d', nv vals = some (some d') → vals.length = ds.length →
       Holds t.regs (C.facts d) → Holds (setRegs t ds vals).regs (F' vals))
     (hnn : ∀ vals, nv vals ≠ none)
-    (hl : ∀ vals d', nv vals = some (some d') → C.Lands d (C.pc d + 1) (F' vals) d') :
+    (hl : ∀ vals d', nv vals = some (some d') → C.Lands d (C.pc d + 1) (F' vals) d')
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD (hAt := hAt) h hs ha
   obtain ⟨a, vals, hlen, rfl, rfl⟩ := fires_tcLd hsh hf (by rw [h.1]; exact hw)
   have hnv := hn a vals
   rcases hv : nv vals with _ | _ | d'
@@ -183,7 +185,7 @@ theorem step_tcLd {d : C.D} {nv : List Value → Option (Option C.D)} {gd : Opti
   · have hR := hF t vals d' hv hlen h0.2.2.2.2
     have hsk := setRegs_skel (PTX.next t) ds vals
     have hreg := setRegs_next_regs t ds vals
-    refine (hl vals d' hv).cont hi (hnv.trans hv) ⟨?_, ?_, ?_, ?_, ?_⟩
+    refine (hl vals d' hv).cont (hAt := hAt) hi (hnv.trans hv) ⟨?_, ?_, ?_, ?_, ?_⟩
     · rw [hsk.1]; simp [PTX.next, h0.1]
     · rw [hsk.2.1]; exact h0.2.1
     · rw [hsk.2.2.1]; exact h0.2.2.1
@@ -203,12 +205,13 @@ theorem step_tcLdLoad {d : C.D} {nv : List Value → Option (Option C.D)}
     (hd' : ∀ vals d', nv vals = some (some d') →
       C.pc d' = C.pc d ∧ C.sub d' = 1 ∧ C.acc d' = [] ∧ (C.inv d → C.inv d') ∧
       (vals.length = ds.length → ∀ t : TState, Holds t.regs (C.facts d) →
-        Holds (setRegs t ds vals).regs (C.facts d'))) :
+        Holds (setRegs t ds vals).regs (C.facts d')))
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD (hAt := hAt) h hs ha
   obtain ⟨vals, hlen, rfl, rfl⟩ :=
     fires_tcLd_load hsh (by rw [h.1]; exact hw) h0.2.1 (holds_mem h0.2.2.2.2 hta) ha0 hf
   have hnv := hn a0 vals
@@ -236,12 +239,13 @@ theorem step_tcLdWait {d dn : C.D} {gd : Option (Nat × Bool)} {ds : List Nat} {
     {sh : TcShape} (hc0 : K.code[C.pc d]? = some ⟨gd, .tcLd ds ta sh none⟩)
     (hw : A.any (·.tcLdWait (C.pc d)) = true)
     (hn : ∀ e, C.next d e = some (some dn)) (hs : C.sub d = 1) (ha : C.acc d = [])
-    (hl : C.Lands d (C.pc d + 1) (C.facts d) dn) : C.StepOk d := by
+    (hl : C.Lands d (C.pc d + 1) (C.facts d) dn)
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨rfl, rfl⟩ := fires_tcLd_wait (by rw [h.1]; exact hw) (by rw [h.2.1, hs]; decide) hf
-  refine hl.cont hi (hn _) ⟨by simp [PTX.next, h.1], rfl, h.2.2.1.trans ha, h.2.2.2.1, ?_⟩
+  refine hl.cont (hAt := hAt) hi (hn _) ⟨by simp [PTX.next, h.1], rfl, h.2.2.1.trans ha, h.2.2.2.1, ?_⟩
   exact h.2.2.2.2
 
 /-- The implicit wait of a `tcgen05.st` that an assumption selects with `tcStWaitLd`, at
@@ -275,7 +279,8 @@ after its wait: the thread continues at the next instruction with the same facts
 theorem step_tcStStore {d dn : C.D} {gd : Option (Nat × Bool)} {ta : Nat} {ss : List Opnd}
     {sh : TcShape} (hc0 : K.code[C.pc d]? = some ⟨gd, .tcSt ta ss sh⟩)
     (hw : A.any (·.tcStWaitLd (C.pc d)) = true) (hs : C.sub d = 1) (ha : C.acc d = [])
-    (hn : ∀ e, C.next d e = some (some dn)) (hl : C.Lands d (C.pc d + 1) (C.facts d) dn) :
+    (hn : ∀ e, C.next d e = some (some dn)) (hl : C.Lands d (C.pc d + 1) (C.facts d) dn)
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
@@ -284,7 +289,7 @@ theorem step_tcStStore {d dn : C.D} {gd : Option (Nat × Bool)} {ta : Nat} {ss :
   have ht : t.sub = 1 := h.2.1.trans hs
   simp only [eventTmpl, tcStTmpl, hw', ht, ↓reduceIte, Nat.one_ne_zero] at hf
   obtain rfl := fires_tcStTmpl_next hf
-  exact hl.cont hi (hn e) (At.next ⟨h.1, rfl, h.2.2.1.trans ha, h.2.2.2.1, h.2.2.2.2⟩)
+  exact hl.cont (hAt := hAt) hi (hn e) (At.next ⟨h.1, rfl, h.2.2.1.trans ha, h.2.2.2.1, h.2.2.2.2⟩)
 
 end Code
 

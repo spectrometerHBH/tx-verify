@@ -23,7 +23,7 @@ def toMachineU : Machine K A L g :=
 /-- The concrete successor reaches its predicted site or fires UB during the crossing. -/
 structure StepAtU (d : C.D) : Prop where
   site : C.inv d → ∃ ins, K.code[C.pc d]? = some ins ∧ ins.op.isLocal = false ∧
-    GuardTrue (C.facts d) ins.guard
+    C.guardOk d ins.guard
   step : ∀ {t e u} ins, C.AtD d t → C.inv d → K.code[C.pc d]? = some ins →
     Fires (C.pc d) (eventTmpl A L g t ins.op) e (some u) →
     (C.next d e = some none ∨
@@ -53,7 +53,7 @@ theorem site_outU {d : C.D} (hs : C.StepAtU d) {t : TState} (h : C.Good (some d)
     ∃ ins, K.code[C.pc d]? = some ins ∧ out K A L g t = .ev (eventTmpl A L g t ins.op) := by
   obtain ⟨ht, hi⟩ := h
   obtain ⟨ins, hc, hl, hg⟩ := hs.site hi
-  exact ⟨ins, hc, out_event ht.2.2.2.1 (ht.1.symm ▸ hc) (guardHolds_of ht.2.2.2.2 hg) hl⟩
+  exact ⟨ins, hc, out_event (C.atD_fault ht) ((C.atD_pc ht).symm ▸ hc) (C.guardOk_sound ht hg) hl⟩
 
 theorem out_eq_stepsU (hs : ∀ d, C.StepAtU d) {σ : Option C.D} {t : TState}
     (h : C.GoodU σ t) : out K A L g t = .ev (C.toMachineU.tmpl σ t) := by
@@ -81,7 +81,7 @@ theorem SoundU.machine (hC : C.SoundU) : C.toMachineU.Sound where
       change Fires t.pc (C.tmpl none t) e (some u) at hf
       rcases h with h | ⟨f, ho⟩
       · obtain ⟨ins, hc, ho⟩ := site_outU (hC.steps d) h
-        simp only [tmpl, ho, h.1.1] at hf
+        simp only [tmpl, ho, C.atD_pc h.1] at hf
         rcases (hC.steps d).step ins h.1 h.2 hc hf with (hn | ⟨d', s, hn, hl, hg⟩) | hd
         · exact .inl ⟨none, hn, fun _ _ stop => stop⟩
         · exact .inl ⟨some d', hn, Machine.reach_of (M := C.toMachineU)

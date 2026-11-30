@@ -44,6 +44,13 @@ def enter (P : Code K A L g) {ι : Type} (R : ι → Code K A L g) (exit : P.D �
   facts := fun | .inl d => P.facts d | .inr ⟨i, d⟩ => (R i).facts d
   sub := fun | .inl d => P.sub d | .inr ⟨i, d⟩ => (R i).sub d
   acc := fun | .inl d => P.acc d | .inr ⟨i, d⟩ => (R i).acc d
+  AtD := fun | .inl d, t => P.AtD d t | .inr ⟨i, d⟩, t => (R i).AtD d t
+  atD_pc := fun {d _} h => match d with | .inl _ => P.atD_pc h | .inr ⟨i, _⟩ => (R i).atD_pc h
+  atD_fault := fun {d _} h => match d with
+    | .inl _ => P.atD_fault h | .inr ⟨i, _⟩ => (R i).atD_fault h
+  guardOk := fun | .inl d, gd => P.guardOk d gd | .inr ⟨i, d⟩, gd => (R i).guardOk d gd
+  guardOk_sound := fun {d _ _} ha hg => match d with
+    | .inl _ => P.guardOk_sound ha hg | .inr ⟨i, _⟩ => (R i).guardOk_sound ha hg
   inv := fun | .inl d => P.inv d ∧ exit d = none | .inr ⟨i, d⟩ => (R i).inv d
   next := fun
     | .inl d, e => (P.next d e).map (Option.map (enter P R exit))

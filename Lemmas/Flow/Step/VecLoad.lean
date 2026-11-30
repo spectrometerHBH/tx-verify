@@ -63,7 +63,8 @@ theorem step_vload_last {d : C.D} {nv : Value → Option (Option C.D)} {gd : Opt
       C.next d ⟨C.pc d, .rd x bs⟩ = none ∨ C.next d ⟨C.pc d, .rd x bs⟩ = some none)
     (hnn : ∀ v, nv v ≠ none)
     (hl : ∀ v d', nv v = some (some d') →
-      C.Lands d (C.pc d + 1) (a.regs.zip (C.acc d ++ [v]) ++ C.facts d) d') : C.StepOk d := by
+      C.Lands d (C.pc d + 1) (a.regs.zip (C.acc d ++ [v]) ++ C.facts d) d')
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
@@ -79,7 +80,7 @@ theorem step_vload_last {d : C.D} {nv : Value → Option (Option C.D)} {gd : Opt
     rcases hnv : nv v with _ | _ | d'
     · exact absurd hnv (hnn v)
     · exact .inl (.inl (hn.trans hnv))
-    · refine (hl v d' hnv).cont hi (hn.trans hnv) ?_
+    · refine (hl v d' hnv).cont (hAt := hAt) hi (hn.trans hnv) ?_
       obtain ⟨hp, -, ha, hf0, hF⟩ := h
       obtain ⟨-, -, -, hskF⟩ := setRegs_skel t a.regs (t.acc ++ [v])
       refine ⟨by show t.pc + 1 = _; rw [hp], rfl, rfl, hskF.trans hf0, (holds_append _ _ _).mpr

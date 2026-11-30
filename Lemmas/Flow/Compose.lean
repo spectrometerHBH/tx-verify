@@ -59,26 +59,47 @@ structure Embeds (C C' : Code K A L g) (f : C.D → C'.D) : Prop where
 
 variable {C C' : Code K A L g} {f : C.D → C'.D}
 
-theorem Embeds.atD (h : Embeds C C' f) {d : C.D} {t : TState} : C'.AtD (f d) t ↔ C.AtD d t := by
-  simp only [AtD, h.pc, h.sub, h.acc, h.facts]
+theorem Embeds.atD (h : Embeds C C' f) {d : C.D} {t : TState}
+    (hAt : C.AtD = fun d t => t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧
+      t.fault = none ∧ Holds t.regs (C.facts d) := by rfl)
+    (hAt' : C'.AtD = fun d t => t.pc = C'.pc d ∧ t.sub = C'.sub d ∧ t.acc = C'.acc d ∧
+      t.fault = none ∧ Holds t.regs (C'.facts d) := by rfl) :
+    C'.AtD (f d) t ↔ C.AtD d t := by
+  rw [hAt, hAt']
+  simp only [h.pc, h.sub, h.acc, h.facts]
 
 /-- A concrete state of a role state is one of its image. -/
-theorem Embeds.good (h : Embeds C C' f) {d : C.D} {t : TState} (hg : C.Good (some d) t) :
+theorem Embeds.good (h : Embeds C C' f) {d : C.D} {t : TState} (hg : C.Good (some d) t)
+    (hAt : C.AtD = fun d t => t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧
+      t.fault = none ∧ Holds t.regs (C.facts d) := by rfl)
+    (hAt' : C'.AtD = fun d t => t.pc = C'.pc d ∧ t.sub = C'.sub d ∧ t.acc = C'.acc d ∧
+      t.fault = none ∧ Holds t.regs (C'.facts d) := by rfl) :
     C'.Good (some (f d)) t :=
-  ⟨h.atD.2 hg.1, h.inv d hg.2⟩
+  ⟨(h.atD hAt hAt').2 hg.1, h.inv d hg.2⟩
 
 /-- **A role state's obligation is its image's**, where the thread's invariant gives the
 role's. -/
 theorem Embeds.stepAt (h : Embeds C C' f) {d : C.D} (hinv : C'.inv (f d) → C.inv d)
-    (hs : C.StepAt d) : C'.StepAt (f d) where
-  site hi := by rw [h.pc, h.facts]; exact hs.site (hinv hi)
+    (hs : C.StepAt d)
+    (hAt : C.AtD = fun d t => t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧
+      t.fault = none ∧ Holds t.regs (C.facts d) := by rfl)
+    (hAt' : C'.AtD = fun d t => t.pc = C'.pc d ∧ t.sub = C'.sub d ∧ t.acc = C'.acc d ∧
+      t.fault = none ∧ Holds t.regs (C'.facts d) := by rfl)
+    (hGd : C.guardOk = fun d gd => Code.GuardTrue (C.facts d) gd := by rfl)
+    (hGd' : C'.guardOk = fun d gd => Code.GuardTrue (C'.facts d) gd := by rfl) :
+    C'.StepAt (f d) where
+  site hi := by
+    have hsi := hs.site (hinv hi)
+    rw [hGd] at hsi
+    rw [h.pc, hGd']
+    simpa only [h.facts] using hsi
   step := by
     intro t e u ins ha hi hc hf
     rw [h.pc] at hc hf
-    rcases hs.step ins (h.atD.1 ha) (hinv hi) hc hf with
+    rcases hs.step ins ((h.atD hAt hAt').1 ha) (hinv hi) hc hf with
       (hn | ⟨d', t', hn, hr, hg⟩) | ⟨hn, hd⟩
     · exact .inl (.inl (by rw [h.next, hn]; rfl))
-    · exact .inl (.inr ⟨f d', t', by rw [h.next, hn]; rfl, hr, h.good hg⟩)
+    · exact .inl (.inr ⟨f d', t', by rw [h.next, hn]; rfl, hr, h.good hg hAt hAt'⟩)
     · exact .inr ⟨by rw [h.next, hn]; rfl, hd⟩
 
 /-- Along a trace, an invariant kept by the continuing events holds at the state before each
