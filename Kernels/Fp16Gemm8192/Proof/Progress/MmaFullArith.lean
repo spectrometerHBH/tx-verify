@@ -16,7 +16,7 @@ task-end or drain site has at most `D / 128` tasks. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

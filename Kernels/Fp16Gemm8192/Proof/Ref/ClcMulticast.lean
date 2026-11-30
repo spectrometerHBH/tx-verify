@@ -6,11 +6,9 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.Prologue
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.RingUsers
 import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerSites
+import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerV5
 import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
-import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -23,7 +21,7 @@ scheduler's `tryCancel` site). Its targets are every CTA below the grid of its i
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -86,17 +84,10 @@ theorem clc_multicast_thm {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution
       cases k <;> cases f <;> simp only [Bar.clcBy] at hb
       exact hb.1
     obtain ⟨sd, rfl⟩ := hsd
-    obtain ⟨t, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX hget hσ
-    obtain ⟨site, ap, cp, resp, x⟩ := sd
+    obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+      Frame.fired_site (fun _ => sound hpre) hX hget hσ (.inl rfl)
     have hs := Scheduler.clcIssue_site hat hc hfire hk
-    simp only at hs
-    subst hs
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcIssue_0)
-    have hfire' : Fires _ (eventTmpl Prod L h t (.clcTryCancel true 634 0 635 0))
-        ⟨pc, .clcIssue sp tg⟩ o := hfire
-    have hcl' : L.clusterOfCta c' = L.clusterOfCta (h / L.block) := by
-      simpa [clusterOfCta_eq hpre] using hcl
-    exact fires_clcIssue_all hfire' sp tg hk c' hc' hcl'
+    exact Scheduler.tryCancel_multicast hpre hs hat hc hfire hk c' hc' hcl
 
 end
 end PTX.Kernels.Fp16Gemm8192.Proof

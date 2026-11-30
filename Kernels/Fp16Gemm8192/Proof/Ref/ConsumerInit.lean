@@ -7,7 +7,7 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 import Kernels.Fp16Gemm8192.Proof.Ref.RingUsers
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleRun
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
@@ -22,7 +22,7 @@ event (`ring_initialized`) covers the consumer's accumulator-full barrier in its
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

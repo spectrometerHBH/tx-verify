@@ -14,7 +14,7 @@ cell, and no MMA of the thread lies between the two. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
-open PTX PTX.Flow TcMma
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain TcMma
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]

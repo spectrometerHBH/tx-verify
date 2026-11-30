@@ -26,7 +26,7 @@ read of the byte of its production, which precedes the later one (`copies_chain`
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -70,7 +70,7 @@ theorem write_at (ht : ThreadFacts L X) (hX : Consistent L kernel Prod mem0 X) {
   obtain ⟨g, k⟩ := i
   obtain ⟨acc, w, ⟨-, sp, addr, ⟨pc, hget⟩, hwl, hsz⟩, hcov⟩ := h
   have hg := Frame.lt_of_get hX hget
-  obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked hget (by simp)
+  obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked hget (by simp)
   obtain ⟨ld, b, j, -, -, hm, ⟨base, cls, origin, hsp, -⟩, -, hcnt⟩ :=
     ht.tensor_issue hg hget hσ rfl
   rw [hsp] at hwl
@@ -101,7 +101,7 @@ theorem read_at (hpre : Pre P L mem0) (ht : ThreadFacts L X) (hX : Consistent L 
   obtain ⟨acc, w, ⟨-, hsz, hfp⟩, hcov⟩ := h
   rcases hfp with ⟨dst, sp, a, mask, ⟨pc, hget⟩, hbl⟩ | ⟨a, src, cta, ⟨pc, hget⟩, -⟩
   · have hg := Frame.lt_of_get hX hget
-    obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked hget (by simp)
+    obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked hget (by simp)
     obtain ⟨m, s, jj, rfl, -, hlead, hsp, hcnt⟩ := ht.mma_issue hg hget hσ rfl
     have hw := ht.role_warp hg (idx_le hget) hσ
     simp only [roleWarp] at hw
@@ -139,7 +139,7 @@ theorem read_at (hpre : Pre P L mem0) (ht : ThreadFacts L X) (hX : Consistent L 
       · simp only [opTile, ↓reduceIte]
     rw [h2, hop]
   · have hg := Frame.lt_of_get hX hget
-    obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked hget (by simp)
+    obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked hget (by simp)
     exact absurd rfl (ht.no_tc_cp hg hget hσ)
 
 /-- A commit's step counts no MMA: the commits to a slot up to an MMA and up to its next event are
@@ -202,7 +202,7 @@ theorem copies_chain (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
     have hgmc : consumerThread L c b gm = true := consumerOf_thread hpre c s b
     simp only [consumerThread, decide_eq_true_eq] at hgmc
     have hgmt := Frame.lt_of_get hX hec
-    obtain ⟨dm, hσm⟩ := Frame.event_state ht.sound hX ht.tracked hec (by simp)
+    obtain ⟨dm, hσm⟩ := V5.Frame.event_state ht.sound hX ht.tracked hec (by simp)
     have hmc' : spc.mbar = inputEmpty L (gm / L.block) s.val := by
       rw [hmc, hgmc.1]; rfl
     have htg := ht.commit_ranks s 0 hgmt hec hσm rfl hmc' (by decide)
@@ -276,7 +276,7 @@ theorem mma_pairTc (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X)
     {dst : Nat} {sp : TcMma.OperandSpec} {acc : Bool} {mask : List Nat}
     (hi : X.MmaIssue i dst sp acc mask) : PairTc X i := by
   obtain ⟨pc, he⟩ := id hi
-  obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he (by simp)
+  obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked he (by simp)
   obtain ⟨_, _, _, -, -, -, hs, -⟩ := ht.mma_issue (Frame.lt_of_get hX he) he hσ rfl
   exact .inl ⟨dst, sp, acc, mask, hi, by rw [hs]; rfl⟩
 

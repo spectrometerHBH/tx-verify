@@ -2,31 +2,23 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
-public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 public import Kernels.Fp16Gemm8192.Proof.Contracts
-import Kernels.Fp16Gemm8192.Proof.Ref.UbLoader
-import Kernels.Fp16Gemm8192.Proof.Ref.Warp
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueV5
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
 
 public section
 
 /-! # The prologue's sites are not undefined behaviour
 
 At every site of the prologue, the instruction's event is not undefined behaviour
-(`Prologue.tmpl_ok`): the shuffle and the elections use the full mask, the initializations name
-aligned barriers of the CTA with counts in range, the allocation takes the 512 columns into the
-CTA's base word, and the remaining instructions are fences, cluster operations and the register
-request. -/
+(`Prologue.tmpl_ok`), derived directly from Pure-PCC `Prologue.no_ub`. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
-
-set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {t : TState}
 
@@ -36,51 +28,26 @@ namespace Prologue
 theorem tmpl_ok (hpre : Pre P L mem0) {d : D} {ins : Instr}
     (hat : (code L g).AtD (.inl d) t) (hc : kernel.code[d.site.pc]? = some ins) (f : Fault) :
     eventTmpl Prod L g t ins.op ≠ .ub f := by
-  have hb : L.block % 32 = 0 := by rw [hpre.block]
-  have hbase := hpre.sharedRange
-  unfold sharedBytes at hbase
-  have hal := hpre.sharedAlignment
-  have hF := hat.2.2.2.2
-  obtain ⟨site, w⟩ := d
-  cases site with
-  | shfl =>
-    code_at hc
-    subst hc
-    have hr9 : t.regs 55 = some (b32 (warpOf L g)) :=
-      (holds_mem hF (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by pro_values))
-    simp only [eventTmpl, warpTmpl_shfl_idx, shflTmpl, readBits, readValue, readReg, hr9, b32,
-      Value.bytes, hb, pure, Except.pure]
-    rw [show (truncBits 32 (BitVec.ofInt 64 (-1))).toNat = 4294967295 by decide]
-    simp
-  | elect | roleElect =>
-    code_at hc
-    subst hc
-    exact elect_ok ((holds_mem hF (Flow.mem_factsFrom (by lit_mem))).trans
-      (congrArg some (by pro_values))) f
-  | warpBar =>
-    code_at hc
-    subst hc
-    exact warpBar_ok f
-  | init i =>
-    fin_cases i
-    all_goals
-      code_at hc
-      subst hc
-      exact mbarInit_ok ((holds_mem hF (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by pro_values; rfl))) (by omega) (by omega)
-        ((holds_mem hF (Flow.mem_factsFrom (by lit_mem))).trans
-          (congrArg some (by pro_values; rfl))) (by decide) (by decide) f
-  | alloc | allocWrite =>
-    code_at hc
-    subst hc
-    exact tcAlloc_ok hb ((holds_mem hF (Flow.mem_factsFrom (by lit_mem))).trans
-      (congrArg some (by pro_values; rfl))) (by omega) (by omega)
-      ((holds_mem hF (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by pro_values))) f
-  | fence | fenceInit | arrive | wait | setMaxReg =>
-    code_at hc
-    subst hc
-    exact plainOk_tmpl hb rfl f
+  intro hub
+  obtain ⟨s, w⟩ := d
+  have hnl : ins.op.isLocal = false := by
+    cases s with
+    | shfl => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_shfl_0); rfl
+    | elect => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_elect_0); rfl
+    | init i => obtain rfl := Option.some.inj (hc.symm.trans (code_init i)); rfl
+    | alloc => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_tc_0); rfl
+    | allocWrite => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_tc_0); rfl
+    | warpBar => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_bar_0); rfl
+    | fence => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_fence_0); rfl
+    | fenceInit => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_fence_1); rfl
+    | arrive => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_bar_1); rfl
+    | wait => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_bar_2); rfl
+    | setMaxReg => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_setMaxReg_0); rfl
+    | roleElect => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_elect_1); rfl
+  have hout : out kernel Prod L g t = .ev (.ub f) := by
+    rw [PTX.Proof.out_event (Prologue.atD_fault hat) (by rw [Prologue.atD_pc hat]; exact hc)
+      (Prologue.guardOk hat hc) hnl, hub]
+  exact Prologue.no_ub hpre hat f hout
 
 end Prologue
 

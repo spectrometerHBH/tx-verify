@@ -24,7 +24,7 @@ and of the two steps. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow MBarrier AsyncCopy Classical
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain MBarrier AsyncCopy Classical
 
 noncomputable section
 
@@ -41,7 +41,7 @@ structure ClcWaitFacts (L : Launch) (mem0 : Mem0) : Prop where
   one: its next event is in the block of its own acknowledgements. -/
   ackRank : ∀ Y, Consistent L kernel Prod mem0 Y → ∀ (b : Nat) (d : ThreadD), b < L.threads →
     (∃ f : Fin 10, ClcRing.consumerSel L (b / L.block / 2) f b = true) →
-    Frame.stateAt (code L) Y b (Y.tr b).length = some (some d) → d.exitOff = none →
+    V5.Frame.stateAt (code L) Y b (Y.tr b).length = some (some d) → d.exitOff = none →
     d.vtime L b (Y.tr b) + 1 <
       blockAt (arrivals (Bar.loc L (2 * (b / L.block / 2)) ⟨.clc, 0, false⟩) (Y.tr b) + 1)
 
@@ -55,15 +55,15 @@ variable {L : Launch} {mem0 : Mem0} {X : Execution}
 released, extends a maximal execution or passes to an obligation of smaller rank. Its rank is at
 least `blockAt n + 6` for its `n` successful response polls (`hcount`). -/
 theorem clc_wait_steps (hF : ClcWaitFacts L mem0) (hmax : Maximal L kernel Prod mem0 X) {g : Nat}
-    (hp : Frame.Pending L X g) (hrel : Step.Released L X g) (hne : X.tr g ≠ [])
-    {d : ThreadD} (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d))
+    (hp : V5.Frame.Pending L X g) (hrel : Step.Released L X g) (hne : X.tr g ≠ [])
+    {d : ThreadD} (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d))
       (hd : d.AtClcWait)
     (hcount : blockAt (okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g)) + 6 ≤
       threadTime L X g)
     {before : MBarrier.State}
     (hstate : stateBefore (X.objects (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩))
       (X.objects (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩)).length = some before) :
-    Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X (.thread g) := by
+    V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
   refine Descent.mbar_wait_steps prod_wfFree (hF.ub X hX) hmax hp hrel hne
@@ -81,8 +81,8 @@ theorem clc_wait_steps (hF : ClcWaitFacts L mem0) (hmax : Maximal L kernel Prod 
         true sc⟩] := by
       rw [← hY, Step.failedPoll_tr]
       simp
-    have hσY : Frame.stateAt (code L) Y g (Y.tr g).length = some (some d) := by
-      unfold Frame.stateAt
+    have hσY : V5.Frame.stateAt (code L) Y g (Y.tr g).length = some (some d) := by
+      unfold V5.Frame.stateAt
       rw [List.take_length, htrY]
       exact hq
     have hlastY : (Y.tr g).getLast? = some ⟨pcw, .wait (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩)
@@ -96,7 +96,7 @@ theorem clc_wait_steps (hF : ClcWaitFacts L mem0) (hmax : Maximal L kernel Prod 
     have hcnt : okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (Y.tr g) =
         okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g) := by
       rw [htrY]
-      simp [Flow.okPolls, List.countP_append, okPoll, sourceWaitSuccess]
+      simp [V5.okPolls, List.countP_append, okPoll, sourceWaitSuccess]
     have hrank : rank L X (.thread g) = threadTime L X g := rank_released hrel
     have hcX : 1 < rank L X (.thread g) := by
       rw [hrank]
@@ -108,7 +108,7 @@ theorem clc_wait_steps (hF : ClcWaitFacts L mem0) (hmax : Maximal L kernel Prod 
       have h1 : rank L Y .clc = 1 := rfl
       rw [h1]
       exact hcX
-    · have hpend : Frame.Pending L Y h := ⟨hh, fun hc => hne' hc.1, fun pc' hl => by
+    · have hpend : V5.Frame.Pending L Y h := ⟨hh, fun hc => hne' hc.1, fun pc' hl => by
         rw [(hF.thread Y hYc).exited_state hh hl] at hσh
         cases hσh⟩
       have hdv' : d'.vtime L h (Y.tr h) ≤
@@ -122,7 +122,7 @@ theorem clc_wait_steps (hF : ClcWaitFacts L mem0) (hmax : Maximal L kernel Prod 
       unfold blockAt blockSpan at hdv' hcount
       omega
     · -- a warp-10 thread stopped without its exit is pending, of rank at most one
-      have hpend : Frame.Pending L Y h := ⟨hh, fun hc => hne' hc.1, hnx⟩
+      have hpend : V5.Frame.Pending L Y h := ⟨hh, fun hc => hne' hc.1, hnx⟩
       have hr1 : rank L Y (.thread h) ≤ threadTime L Y h + 1 := rank_thread_le
       have hr2 : threadTime L Y h = 0 := by simp [threadTime, hdead]
       refine ⟨.thread h, hpend, ?_⟩
@@ -133,7 +133,7 @@ an even CTA) at its acknowledgement poll, whose last event is released, extends 
 or passes to an obligation of smaller rank. Its rank is the block of its successful response polls,
 which are its successful acknowledgement polls (`hcount`). -/
 theorem ack_wait_steps (hF : ClcWaitFacts L mem0) (hmax : Maximal L kernel Prod mem0 X) {g : Nat}
-    (hp : Frame.Pending L X g) (hrel : Step.Released L X g) (hne : X.tr g ≠ [])
+    (hp : V5.Frame.Pending L X g) (hrel : Step.Released L X g) (hne : X.tr g ≠ [])
     (hlead : g / L.block % 2 = 0) (hwarp : g % L.block / 32 = 10) {pcw par : Nat}
     (hpoll : ∀ t, Run kernel Prod L g {} (X.tr g) (some t) → ∀ ok : Bool, ∃ t1 u sc,
       Relation.ReflTransGen (Tau kernel Prod L g) t t1 ∧
@@ -144,7 +144,7 @@ theorem ack_wait_steps (hF : ClcWaitFacts L mem0) (hmax : Maximal L kernel Prod 
     {before : MBarrier.State}
     (hstate : stateBefore (X.objects (Bar.loc L (g / L.block) ⟨.clc, 0, false⟩))
       (X.objects (Bar.loc L (g / L.block) ⟨.clc, 0, false⟩)).length = some before) :
-    Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X (.thread g) := by
+    V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X (.thread g) := by
   have hX := hmax.1
   refine Descent.mbar_wait_steps prod_wfFree (hF.ub X hX) hmax hp hrel hne
     (m := Bar.loc L (g / L.block) ⟨.clc, 0, false⟩) (pcw := pcw) (par := par)
@@ -170,13 +170,13 @@ theorem ack_wait_steps (hF : ClcWaitFacts L mem0) (hmax : Maximal L kernel Prod 
     have hcnt : okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, false⟩) (Y.tr g) =
         okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, false⟩) (X.tr g) := by
       rw [htrY]
-      simp [Flow.okPolls, List.countP_append, okPoll, sourceWaitSuccess]
+      simp [V5.okPolls, List.countP_append, okPoll, sourceWaitSuccess]
     have hrank : rank L X (.thread g) = threadTime L X g := rank_released hrel
     obtain ⟨b, hb, hbne, ⟨f, hf⟩, harr, ⟨d, hσb, hex⟩ | ⟨hdead, hnx⟩⟩ :=
       hF.ackBlocked Y hYc g pcw par true sc before hg hlead hwarp hlastY hstateY hready
     swap
     · -- an acknowledging thread stopped without its exit is pending, of rank at most one
-      have hpend : Frame.Pending L Y b := ⟨hb, fun hc => hbne hc.1, hnx⟩
+      have hpend : V5.Frame.Pending L Y b := ⟨hb, fun hc => hbne hc.1, hnx⟩
       have hr1 : rank L Y (.thread b) ≤ threadTime L Y b + 1 := rank_thread_le
       have hr2 : threadTime L Y b = 0 := by simp [threadTime, hdead]
       refine ⟨.thread b, hpend, ?_⟩
@@ -203,7 +203,7 @@ theorem ack_wait_steps (hF : ClcWaitFacts L mem0) (hmax : Maximal L kernel Prod 
       blockAt_mono (by omega)
     have hr1 : rank L Y (.thread b) ≤ threadTime L Y b + 1 := rank_thread_le
     have hr2 : threadTime L Y b = d.vtime L b (Y.tr b) := threadTime_of hσb hex
-    have hpend : Frame.Pending L Y b := ⟨hb, fun hc => hbne hc.1, fun pc' hl => by
+    have hpend : V5.Frame.Pending L Y b := ⟨hb, fun hc => hbne hc.1, fun pc' hl => by
       rw [(hF.thread Y hYc).exited_state hb hl] at hσb
       cases hσb⟩
     refine ⟨.thread b, hpend, ?_⟩

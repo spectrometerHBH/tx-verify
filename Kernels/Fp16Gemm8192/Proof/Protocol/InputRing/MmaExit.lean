@@ -23,7 +23,7 @@ finished before an exit of the CTA (`CommitNotified`): so did the MMA (`mma_exit
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -59,7 +59,7 @@ theorem mma_exit_commit (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem
   have hb := hpre.block
   have hgr := hpre.grid
   have hg := Frame.lt_of_get hX he
-  obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he (by simp)
+  obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked he (by simp)
   obtain ⟨m, s, j, rfl, hsite, heven, -, hcnt⟩ := ht.mma_issue hg he hσ rfl
   have hw := ht.role_warp hg (len_of_get he).le hσ
   simp only [roleWarp] at hw
@@ -121,7 +121,8 @@ theorem mma_exit_commit (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem
       hec hecm
     omega
   obtain ⟨csp, hck, hcmb⟩ := commitsTo_form hecm
-  obtain ⟨dc, hσc⟩ := Frame.event_state ht.sound hX ht.tracked hec' (by rintro pc f rfl; cases hck)
+  obtain ⟨dc, hσc⟩ := V5.Frame.event_state ht.sound hX ht.tracked hec'
+    (by rintro pc f rfl; cases hck)
   have hmb : csp.mbar = inputEmpty L (g / L.block) s := by
     rw [hcmb, ← emptyLoc_eq_inputEmpty]
     rfl
@@ -142,7 +143,7 @@ theorem mmaExitDone (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     (ht : ThreadFacts L X) (hcn : CommitNotified L X) : MmaExitDone L X := by
   intro ⟨g, k⟩ dst sp acc mask ⟨pc, he⟩ owner ho hex
   have hg := Frame.lt_of_get hX he
-  obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he (by simp)
+  obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked he (by simp)
   obtain ⟨m, s, j, rfl, -, heven, hsp, -⟩ := ht.mma_issue hg he hσ rfl
   obtain ⟨r, hr, rfl⟩ : ∃ r : Fin 16, r.val < 2 ∧ owner = g / L.block + r.val := by
     rw [hsp] at ho

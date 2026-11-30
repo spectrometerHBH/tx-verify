@@ -5,8 +5,6 @@ public import Kernels.Fp16Gemm8192.Proof.Rings
 public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
 public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerCount
-public import Lemmas.Flow.Polls
-public import Lemmas.Flow.RunInv
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
@@ -22,7 +20,7 @@ while it is at `arriveTx`, so each response arrival follows the request it expec
 (`Scheduler.lead_arrive_after_issue`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -44,7 +42,8 @@ theorem Scheduler.lead_arrive_after_issue (hpre : Pre P L mem0)
     ((X.tr g).take k).countP (clcIssuesTo (clcResp L g))
   have htr := Frame.trace (fun _ => sound hpre) hX hg
   have hL : Scheduler.LeadRel L g sd ((X.tr g).take k) := (Scheduler.run_of hpre hX hg hσ).lead
-  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hcount := hL hl
   rcases arrive_site hpre hg hat hc hfire hk with ⟨hs, -⟩ | ⟨-, hm⟩
   · simp only [hs, ↓reduceIte] at hcount

@@ -4,19 +4,20 @@ module
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaAcc
 public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerAcc
 import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerSites
-public import Lemmas.Flow.GateCount
 import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 public import Kernels.Fp16Gemm8192.Proof.Ref.MmaDiscipline
 public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Slot
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
+import Kernels.Fp16Gemm8192.Proof.Ref.LoaderEvents
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderArrivals
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaSteps_Base
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard1
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard2
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -30,7 +31,7 @@ holds unacknowledged and with which parity its polls go on. One run invariant ov
 its poll and acknowledgement sites and its step are proved. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -159,7 +160,7 @@ namespace Loader
 /-- The loader polls the response barrier only at its CLC poll, with its phase, and arrives on the
 acknowledgement barrier only at its acknowledgement. -/
 theorem clc_sites (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState} {ins : Instr}
-    {e : Event} {o : Option TState} (hat : At t d.site.pc (facts L g d))
+    {e : Event} {o : Option TState} (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     (∀ p ok acq sc, e.kind = .wait (clcResp L g) p ok acq sc →
@@ -168,7 +169,7 @@ theorem clc_sites (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState
   obtain ⟨site, m, n, q, cp, r, x⟩ := d
   refine ⟨fun p ok acq sc hk => ?_, fun tx c rel sc hk => ?_⟩
   · cases hp : site.polls
-    · exact (fires_notWait (eventTmpl_notWait (code_notPoll site hp hc)) hf _ _ _ _ _ hk).elim
+    · exact (notWait_of_op (code_notPoll site hp hc) hf _ _ _ _ _ hk).elim
     cases site <;> simp only [Site.polls, Bool.false_eq_true] at hp
     · obtain ⟨_, _, _, rfl⟩ := wait_event hpre _ rfl hat hc hf
       have := (InputRing.slotOf ‹Fin 8›).isLt
@@ -191,7 +192,7 @@ theorem clc_sites (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState
     · rfl
 
 theorem clc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
-    {ins : Instr} {e : Event} {o : Option TState} (hi : Inv d) (hat : At t d.site.pc (facts L g d))
+    {ins : Instr} {e : Event} {o : Option TState} (hi : Inv d) (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) (hn : next L g d e = some (some d')) :
     GateStep (clcResp L g) (arrivesOn (clcAck L g)) d.clcView e d'.clcView ∧
@@ -223,7 +224,7 @@ theorem clc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSta
 /-- A step into a fenced state is the proxy fence or keeps a fenced state, without a successful
 response poll. -/
 theorem fence_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
-    {ins : Instr} {e : Event} {o : Option TState} (hat : At t d.site.pc (facts L g d))
+    {ins : Instr} {e : Event} {o : Option TState} (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o)
     (hn : next L g d e = some (some d')) :
@@ -235,8 +236,7 @@ theorem fence_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TS
   obtain ⟨site, m, n, q, cp, r, x⟩ := d
   cases site
   case clcFence =>
-    code_at hc
-    subst hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard1.code_fence_2)
     exact ⟨hok (by simp), .inl (fence_fires hf)⟩
   all_goals clear hat hc hf hW hA
   all_goals dsimp only at hok
@@ -249,10 +249,15 @@ end Loader
 
 namespace Mma
 
+private theorem mma_notArrive_all : ∀ s : Site,
+    s ≠ .ack →
+      (kernel.code[Ref.refPcs.mmaPc s]?).all (fun ins => !arriveOp ins.op) = true := by
+  decide +kernel
+
 /-- The MMA thread polls the response barrier only at its CLC poll, with its phase, and arrives
 only at its acknowledgement. -/
 theorem clc_sites (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} (hi : Inv d) (hat : At t d.site.pc (facts L g d))
+    {o : Option TState} (hi : Inv d) (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     (∀ p ok acq sc, e.kind = .wait (clcResp L g) p ok acq sc →
@@ -272,24 +277,16 @@ theorem clc_sites (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : 
       simp only [Kind.wait.injEq] at hk
       exact ⟨hs, hk.2.1 ▸ hp'⟩
   · by_contra hs
-    refine fires_notArrive (eventTmpl_notArrive (arriveOp_ne ?_)) hf _ _ _ _ _ hk
-    obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := d
-    cases site
-    case ack => exact absurd rfl hs
-    case full s => rw [code_full_ops s] at hc; cases hc; rfl
-    case mma s j =>
-      obtain ⟨ad, bd, en, hc'⟩ := code_mma s j
-      rw [hc'] at hc
-      cases hc
-      rfl
-    case commit s => rw [code_commit_ops s] at hc; cases hc; rfl
-    all_goals (code_at hc; subst hc; rfl)
+    refine notArrive_of_arriveOp ?_ hf _ _ _ _ _ hk
+    have hall := mma_notArrive_all d.site hs
+    change kernel.code[Ref.refPcs.mmaPc d.site]? = some ins at hc
+    simpa [hc] using hall
 
 /-- The acknowledgement of an MMA thread arrives on the acknowledgement barrier of its cluster's
 leader CTA. -/
 theorem ack_arrive {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
     {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hg : g < L.threads)
-    (hs : d.site = .ack) (h : At t d.site.pc (facts L g d))
+    (hs : d.site = .ack) (h : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     ∃ tx c rel sc, e = ⟨d.site.pc, .arrive (clcAck L g) tx c rel sc⟩ := by
@@ -300,10 +297,9 @@ theorem ack_arrive {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t 
   obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := d
   simp only at hs h hc hf ⊢
   subst hs
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarArrive_11)
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard3.code_mbarArrive_11)
   have hv : t.regs 855 = some (.ptr 32 false (.shared (g / L.block) (2 * ((g / L.block) / 2)))
-      (BitVec.ofNat 64 (L.sharedBase + 128))) :=
-    (holds_mem h.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by mma_values))
+      (BitVec.ofNat 64 (L.sharedBase + 128))) := h.2.2.2.2.2.2.2.1
   have hm := mbarClusterLoc_ptr hv hg (by rw [hpre.grid] at hcta ⊢; omega)
     (by simp only [clusterOfCta_eq hpre]; omega) (by omega) (by omega)
   obtain ⟨rel, sc, he, -⟩ := fires_arrive_at (cluster := true) (by simpa using hm)
@@ -317,7 +313,7 @@ theorem ack_arrive {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t 
     rel, sc, by rw [he, hl]⟩
 
 theorem clc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState} {ins : Instr}
-    {e : Event} {o : Option TState} (hi : Inv d) (hat : At t d.site.pc (facts L g d))
+    {e : Event} {o : Option TState} (hi : Inv d) (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) (hn : next L g d e = some (some d')) :
     GateStep (clcResp L g) (arrivesOn (clcAck L g)) d.clcView e d'.clcView ∧
@@ -349,7 +345,7 @@ theorem clc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSta
 /-- A step into a fenced state is the proxy fence or keeps a fenced state, without a successful
 response poll. -/
 theorem fence_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} (hi : Inv d) (hat : At t d.site.pc (facts L g d))
+    {o : Option TState} (hi : Inv d) (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o)
     (hn : next L g d e = some (some d')) :
@@ -361,8 +357,7 @@ theorem fence_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {
   obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := d
   cases site
   case clcFence =>
-    code_at hc
-    subst hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard3.code_fence_4)
     exact ⟨hok (by simp), .inl (fence_fires hf)⟩
   all_goals clear hat hc hf hW hA
   all_goals dsimp only at hok
@@ -378,7 +373,7 @@ namespace Scheduler
 /-- The scheduler polls the response barrier only at its CLC poll, with its phase, and arrives on
 the acknowledgement barrier only at its acknowledgement. -/
 theorem clc_sites (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState} {ins : Instr}
-    {e : Event} {o : Option TState} (hi : Inv d) (hat : At t d.site.pc (facts L g d))
+    {e : Event} {o : Option TState} (hi : Inv d) (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     (∀ p ok acq sc, e.kind = .wait (clcResp L g) p ok acq sc →
@@ -397,7 +392,7 @@ theorem clc_sites (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState
     · exact hs
 
 theorem clc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
-    {ins : Instr} {e : Event} {o : Option TState} (hi : Inv d) (hat : At t d.site.pc (facts L g d))
+    {ins : Instr} {e : Event} {o : Option TState} (hi : Inv d) (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) (hn : next L g d e = some (some d')) :
     GateStep (clcResp L g) (arrivesOn (clcAck L g)) d.clcView e d'.clcView ∧
@@ -414,7 +409,8 @@ theorem clc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSta
   case clcWait =>
     obtain ⟨ok, acq, sc, he⟩ := clcWait_event hpre hi rfl hat hc hf
     subst he
-    have h1 : okPoll (clcResp L g) ⟨Site.clcWait.pc, .wait (respBar L g) cp ok acq sc⟩ = ok := by
+    have h1 : okPoll (clcResp L g)
+        ⟨Ref.refPcs.schedPc .clcWait, .wait (respBar L g) cp ok acq sc⟩ = ok := by
       rw [okPoll_wait rfl]
       simp
     simp only [next] at hn
@@ -432,7 +428,7 @@ theorem clc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSta
 /-- A step into a fenced state is the proxy fence or keeps a fenced state, without a successful
 response poll. -/
 theorem fence_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
-    {ins : Instr} {e : Event} {o : Option TState} (hi : Inv d) (hat : At t d.site.pc (facts L g d))
+    {ins : Instr} {e : Event} {o : Option TState} (hi : Inv d) (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o)
     (hn : next L g d e = some (some d')) :
@@ -444,8 +440,7 @@ theorem fence_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TS
   obtain ⟨site, ap, cp, r, x⟩ := d
   cases site
   case clcFence =>
-    code_at hc
-    subst hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard2.code_fence_3)
     exact ⟨hok (by simp), .inl (fence_fires hf)⟩
   all_goals clear hat hc hf hW hA
   all_goals dsimp only at hok
@@ -461,7 +456,7 @@ namespace Consumer
 /-- The consumer thread polls the response barrier only at its CLC poll, with its phase, and
 arrives on the acknowledgement barrier only at its acknowledgement. -/
 theorem clc_sites (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState} {ins : Instr}
-    {e : Event} {o : Option TState} (hi : Inv d) (h : Holds t.regs (facts L g d))
+    {e : Event} {o : Option TState} (hi : Inv d) (h : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     (∀ p ok acq sc, e.kind = .wait (clcResp L g) p ok acq sc →
@@ -488,7 +483,7 @@ theorem clc_sites (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState
 cluster's leader CTA: its arrival register holds that barrier. -/
 theorem ack_arrive {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
     {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hg : g < L.threads)
-    (hs : d.site = .ack) (h : Holds t.regs (facts L g d))
+    (hs : d.site = .ack) (h : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     ∃ tx c rel sc, e = ⟨d.site.pc, .arrive (clcAck L g) tx c rel sc⟩ := by
@@ -499,10 +494,11 @@ theorem ack_arrive {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t 
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   simp only at hs h hc hf ⊢
   subst hs
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarArrive_12)
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_mbarArrive_12)
   have hv : t.regs 149 = some (.ptr 32 false (.shared (g / L.block) (2 * ((g / L.block) / 2)))
-      (BitVec.ofNat 64 (L.sharedBase + 128))) :=
-    (holds_mem h (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by cons_values))
+      (BitVec.ofNat 64 (L.sharedBase + 128))) := by
+    have hreg : rAckAddr = 149 := by decide +kernel
+    rw [← hreg]; exact h.2.2.2.2.2.2.2.2.1
   have hm := mbarClusterLoc_ptr hv hg (by rw [hpre.grid] at hcta ⊢; omega)
     (by simp only [clusterOfCta_eq hpre]; omega) (by omega) (by omega)
   obtain ⟨rel, sc, he, -⟩ := fires_arrive_at (cluster := true) (by simpa using hm)
@@ -516,7 +512,7 @@ theorem ack_arrive {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t 
     rel, sc, by rw [he, hl]⟩
 
 theorem clc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
-    {ins : Instr} {e : Event} {o : Option TState} (hi : Inv d) (h : Holds t.regs (facts L g d))
+    {ins : Instr} {e : Event} {o : Option TState} (hi : Inv d) (h : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) (hn : next L g d e = some (some d')) :
     GateStep (clcResp L g) (arrivesOn (clcAck L g)) d.clcView e d'.clcView ∧
@@ -550,7 +546,7 @@ theorem clc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSta
 /-- A step into a fenced state is the proxy fence or keeps a fenced state, without a successful
 response poll. -/
 theorem fence_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
-    {ins : Instr} {e : Event} {o : Option TState} (hi : Inv d) (h : Holds t.regs (facts L g d))
+    {ins : Instr} {e : Event} {o : Option TState} (hi : Inv d) (h : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o)
     (hn : next L g d e = some (some d')) :
@@ -562,8 +558,7 @@ theorem fence_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TS
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   cases site
   case clcFence =>
-    code_at hc
-    subst hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_fence_5)
     exact ⟨hok (by simp), .inl (fence_fires hf)⟩
   all_goals clear h hc hf hW hA
   all_goals dsimp only at hok
@@ -604,7 +599,7 @@ theorem clcInv (hpre : Pre P L mem0) (hg : g < L.threads) {es : List Event}
     (htr : (code L g).toMachine.Trace (some (code L g).init) es) :
     ∀ j d, (code L g).toMachine.after (some (code L g).init) (es.take j) = some (some d) →
       ClcInv L g d (es.take j) := by
-  refine Code.run_inv (sound hpre hg) htr (ClcInv L g) quiet_nil ?_
+  refine SiteMachine.run_inv (sound hpre hg) htr (ClcInv L g) quiet_nil ?_ (.inl rfl)
   intro d d' pre e t ins o hq hat hinv hc hf hn
   rcases d with p | (l | m | sd | cs)
   · have hq' := hq.snoc (Prologue.fires_quiet hc hf)
@@ -627,9 +622,9 @@ theorem clcInv (hpre : Pre P L mem0) (hg : g < L.threads) {es : List Event}
     exact ⟨hq.1.step h1, mark_step hq.2.1 (Scheduler.fence_step hpre hg hinv.1 hat hc hf hs),
       fun _ => (hq.2.2 rfl).step h2⟩
   · obtain ⟨c', hc', rfl⟩ := next_of_cons hn
-    obtain ⟨h1, h2⟩ := Consumer.clc_step hpre hg hinv.1 hat.2.2.2.2 hc hf hc'
+    obtain ⟨h1, h2⟩ := Consumer.clc_step hpre hg hinv.1 hat hc hf hc'
     exact ⟨hq.1.step h1,
-      mark_step hq.2.1 (Consumer.fence_step hpre hg hinv.1 hat.2.2.2.2 hc hf hc'),
+      mark_step hq.2.1 (Consumer.fence_step hpre hg hinv.1 hat hc hf hc'),
       fun hfst => (hq.2.2 hfst).step (h2 hfst)⟩
 
 /-- A role's poll of its CTA's response barrier, and its acknowledgement, are at its CLC poll and
@@ -672,7 +667,7 @@ theorem clc_role_sites (hpre : Pre P L mem0) (hg : g < L.threads) {r : Prologue.
       (fun h => by subst h; simp [Prologue.Role.clcView, Scheduler.D.clcView,
         Prologue.Role.clcFenced,
         Scheduler.D.clcFenced])
-  · obtain ⟨hW, hA⟩ := Consumer.clc_sites hpre hg hinv.1 hat.2.2.2.2 hc hf
+  · obtain ⟨hW, hA⟩ := Consumer.clc_sites hpre hg hinv.1 hat hc hf
     exact key hW hA
       (fun h => by subst h; simp [Prologue.Role.clcView, Consumer.D.clcView, Consumer.Site.looping])
       (fun h => by subst h; simp [Prologue.Role.clcView, Consumer.D.clcView,
@@ -692,7 +687,8 @@ theorem clc_counts {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L kern
       ∃ j f, j < k ∧ X.get (g, j) = some f ∧ isFence f = true ∧
         okPolls (clcResp L g) ((X.tr g).take j) = okPolls (clcResp L g) ((X.tr g).take k)) := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   obtain ⟨hW, hA⟩ := clc_role_sites hpre hg hat hinv hc hfire
   obtain ⟨h, hm, -⟩ := clcInv hpre hg htr k _ hσ
   refine ⟨fun p ok acq sc hk => GateRel.parity h (hW _ _ _ _ hk).1 (hW _ _ _ _ hk).2,

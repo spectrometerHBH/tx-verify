@@ -25,7 +25,7 @@ exit stage whose time is at most `B` ranks at most `B + 1` (`rank_le_of_state`).
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -81,8 +81,8 @@ theorem prologue_vtime_le (s : Prologue.Site) : Prologue.Site.vtime s ≤ 56 := 
 /-- **A thread outside its exit stage ranks at most one above its time.** A thread whose state is
 `none` (dead) has time zero. -/
 theorem rank_le_of_state {L : Launch} {X : Execution} {g B : Nat}
-    (h : Frame.stateAt (code L) X g (X.tr g).length = none ∨
-      ∃ d, Frame.stateAt (code L) X g (X.tr g).length = some (some d) ∧ d.exitOff = none ∧
+    (h : V5.Frame.stateAt (code L) X g (X.tr g).length = none ∨
+      ∃ d, V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d) ∧ d.exitOff = none ∧
         d.vtime L g (X.tr g) ≤ B) :
     rank L X (.thread g) ≤ B + 1 := by
   refine le_trans rank_thread_le ?_
@@ -96,7 +96,7 @@ has exited: an exit would make its cluster's arrivals two. -/
 theorem pending_of_cluster {L : Launch} {X : Execution} (hce : ClusterExitAll L X) {g h : Nat}
     (hg : g < L.threads) (hh : h < L.threads)
     (hc : L.clusterOfCta (h / L.block) = L.clusterOfCta (g / L.block))
-    (hclg : clArrives (X.tr g) = 1) (hne : X.tr h ≠ []) : Frame.Pending L X h := by
+    (hclg : clArrives (X.tr g) = 1) (hne : X.tr h ≠ []) : V5.Frame.Pending L X h := by
   refine ⟨hh, fun hcan => hne hcan.1, fun pc hl => ?_⟩
   have h2 := hce h pc hh hl g hg hc.symm
   omega
@@ -140,8 +140,8 @@ claiming: so the MMA thread has not polled more responses than the loader. -/
 theorem mma_polls_le_exit {L : Launch} {X : Execution} (ht : ThreadFacts L X)
     (hag : AllResponsesAgree L X) {g h : Nat} {mm : Mma.D} {l : Loader.D}
     (hg : g < L.threads) (hh : h < L.threads) (hcl : h / L.block / 2 = g / L.block / 2)
-    (hσg : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma mm))))
-    (hσh : Frame.stateAt (code L) X h (X.tr h).length = some (some (.inr (.loader l))))
+    (hσg : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma mm))))
+    (hσh : V5.Frame.stateAt (code L) X h (X.tr h).length = some (some (.inr (.loader l))))
     (hdisj : (∃ i : Fin 4, l.site = .drain i) ∨ l.site = .exitArrive ∨ l.site = .exitWait ∨
       l.site = .exit)
     (hpos : 0 < okPolls (Bar.loc L (h / L.block) ⟨.clc, 0, true⟩) (X.tr h)) :
@@ -178,7 +178,7 @@ block. -/
 theorem elected_loader_iss {L : Launch} {X : Execution} (ht : ThreadFacts L X) (hub : ¬ HasUb X)
     (hce : ClusterExitAll L X) (hag : AllResponsesAgree L X) {g h : Nat} {mm : Mma.D} {s : Fin 4}
     {u : Nat} (hg : g < L.threads) (hh : h < L.threads)
-    (hσg : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma mm))))
+    (hσg : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma mm))))
     (hclg : clArrives (X.tr g) = 1)
     (hcl : h / L.block / 2 = g / L.block / 2)
     (hcc : L.clusterOfCta (h / L.block) = L.clusterOfCta (g / L.block))
@@ -202,7 +202,7 @@ theorem elected_loader_iss {L : Launch} {X : Execution} (ht : ThreadFacts L X) (
     fun k pc' f hk => hub ⟨(h, k), pc', f, hk⟩
   have hfo : Loader.fullOf L h s = InputRing.fullLoc L (g / L.block / 2) s := by
     simp only [Loader.fullOf, hcl]
-  rcases hσh : Frame.stateAt (code L) X h (X.tr h).length with _ | o
+  rcases hσh : V5.Frame.stateAt (code L) X h (X.tr h).length with _ | o
   · refine ⟨.thread h, hpend, ?_⟩
     have h1 := rank_le_of_state (B := 0) (Or.inl hσh)
     have h2 := ringAt_pos_58 (mmaCount L g (X.tr g))
@@ -270,7 +270,7 @@ excluded as in `elected_loader_iss`; otherwise its time is at most the MMA's blo
 theorem elected_loader_arr {L : Launch} {X : Execution} (ht : ThreadFacts L X) (hub : ¬ HasUb X)
     (hce : ClusterExitAll L X) (hag : AllResponsesAgree L X) {g h : Nat} {mm : Mma.D} {s : Fin 4}
     {u : Nat} (hg : g < L.threads) (hh : h < L.threads)
-    (hσg : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma mm))))
+    (hσg : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma mm))))
     (hclg : clArrives (X.tr g) = 1)
     (hcl : h / L.block / 2 = g / L.block / 2) (hlh : h / L.block % 2 = 0)
     (hcc : L.clusterOfCta (h / L.block) = L.clusterOfCta (g / L.block))
@@ -295,7 +295,7 @@ theorem elected_loader_arr {L : Launch} {X : Execution} (ht : ThreadFacts L X) (
   have hfo : Loader.fullOf L h s = InputRing.fullLoc L (g / L.block / 2) s := by
     simp only [Loader.fullOf, hcl]
   have hleader : Loader.leader L h = true := by simp [Loader.leader, hlh]
-  rcases hσh : Frame.stateAt (code L) X h (X.tr h).length with _ | o
+  rcases hσh : V5.Frame.stateAt (code L) X h (X.tr h).length with _ | o
   · refine ⟨.thread h, hpend, ?_⟩
     have h1 := rank_le_of_state (B := 0) (Or.inl hσh)
     have h2 := ringAt_pos_58 (mmaCount L g (X.tr g))
@@ -364,9 +364,9 @@ theorem mma_full_blocked_of {P : Params} {L : Launch} {mem0 : Mem0} {X : Executi
     (hpre : Pre P L mem0) (ht : ThreadFacts L X) (hub : ¬ HasUb X) (hIF : InputFullBlocked L X)
     (hag : AllResponsesAgree L X) (hce : ClusterExitAll L X)
     {g : Nat} {mm : Mma.D} {s : Fin 4} {pc : Nat} {sc : MbarScope} {before : MBarrier.State}
-    (hg : g < L.threads) (hσ : Frame.stateAt (code L) X g (X.tr g).length =
+    (hg : g < L.threads) (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length =
       some (some (.inr (.mma mm))))
-    (hσp : Frame.stateAt (code L) X g ((X.tr g).length - 1) = some (some (.inr (.mma mm))))
+    (hσp : V5.Frame.stateAt (code L) X g ((X.tr g).length - 1) = some (some (.inr (.mma mm))))
     (hs : mm.site = .full s)
     (hlast : (X.tr g).getLast? = some ⟨pc, .wait (mmaFullLoc L g s) (mm.fp % 2) false true sc⟩)
     (hstate : MBarrier.stateBefore (X.objects (mmaFullLoc L g s))

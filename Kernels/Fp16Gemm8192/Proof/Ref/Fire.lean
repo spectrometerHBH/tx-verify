@@ -8,7 +8,7 @@ import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 public section
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -21,7 +21,7 @@ theorem fire_fact {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : N
     (hr : Run kernel Prod L g {} (X.tr g) (some t)) :
     ∃ t1 m, Relation.ReflTransGen (Tau kernel Prod L g) t t1 ∧ (code L g).AtD d t1 ∧
       out kernel Prod L g t1 = .ev m ∧ ((∃ f, m = .ub f) ∨ KindTmpl L g (nextKind d) m) := by
-  obtain ⟨t1, ins, hl, hat, -, hc, hout⟩ := Frame.end_at (fun _ => sound hpre) hg hr hσ
+  obtain ⟨t1, ins, hl, hat, -, hc, hout⟩ := Frame.end_at (fun _ => sound hpre) hg hr hσ (.inl rfl)
   refine ⟨t1, _, hl, hat, hout, ?_⟩
   rcases eventTmpl_opTmpl (A := Prod) (L := L) (g := g) (t := t1) ins.op with hub | hev
   · exact .inl hub
@@ -35,7 +35,11 @@ theorem fire_fact {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : N
       rcases hs with hs | hs
       · simp [nextKind, prologueKind, hs] at hk
       · exact hs
-    exact eventTmpl_alloc_sub (by simp [hsub, Prologue.sub, hs'])
+    intro grp' dst act u hw
+    rcases eventTmpl_alloc_store (A := Prod) (L := L) (g := g) (t := t1)
+      (group := grp) (base := b) (off := o) (nc := nc)
+      (by simp [hsub, Prologue.sub, hs']) with ⟨_, h⟩ | ⟨_, _, h⟩ <;>
+      rw [h] at hw <;> cases hw
   · have hs' : p.site = .alloc := by
       rcases hs with hs | hs
       · exact hs

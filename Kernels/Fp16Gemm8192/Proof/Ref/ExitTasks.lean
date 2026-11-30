@@ -14,7 +14,7 @@ import Kernels.Fp16Gemm8192.Proof.Ref.ExitSite
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerClc
 import Kernels.Fp16Gemm8192.Proof.Ref.AccExit
 import Kernels.Fp16Gemm8192.Proof.Ref.ReaderExitCons
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOutFacts
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
@@ -44,7 +44,7 @@ drain's one on each slot, and its latest response read claims no CTA (`LoaderTas
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -74,7 +74,7 @@ theorem loader_load_tasks_fact (hpre : Pre P L mem0) (hX : Consistent L kernel P
       ∃ pcr, ∃ src : Acc, ∃ bs rr, X.get (g, j' + 1) = some ⟨pcr, .rd src bs⟩ ∧
         src.SameFootprint
           ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0, false⟩ ∧
-        Flow.responseOf bs = some rr ∧ Loader.claims rr := by
+        responseOf bs = some rr ∧ Loader.claims rr := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
   have c : LoaderTasks.Counts L g l ((X.tr g).take k) := LoaderTasks.run hpre hg htr k _ hσ
   refine ⟨fun s => ?_, ?_⟩
@@ -124,7 +124,7 @@ theorem mma_exit_tasks_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod
         X.get (g, j + 1) = some ⟨pcr, .rd a bs⟩ ∧
         a.SameFootprint
           ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0, false⟩ ∧
-        Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
+        responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
         okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take j) + 1 =
           okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take k)) ∧
     (okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take k) = 0 →
@@ -190,7 +190,7 @@ theorem mma_reads_claim (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem
       ∃ pcr, ∃ a : Acc, ∃ bs rr, X.get (g, j + 1) = some ⟨pcr, .rd a bs⟩ ∧
         a.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
             false⟩ ∧
-        Flow.responseOf bs = some rr ∧ Loader.claims rr := by
+        responseOf bs = some rr ∧ Loader.claims rr := by
   intro j pc p acq sc hj hcnt
   have htr := Frame.trace (fun _ => sound hpre) hX hg
   have c : Mma.Counts L g m ((X.tr g).take k) := threadCounts_run hpre hg htr k _ hσ
@@ -227,7 +227,7 @@ theorem mma_exit_reads_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod
       ∃ pcr, ∃ a : Acc, ∃ bs rr, X.get (g, j + 1) = some ⟨pcr, .rd a bs⟩ ∧
         a.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
             false⟩ ∧
-        Flow.responseOf bs = some rr ∧ Loader.claims rr := by
+        responseOf bs = some rr ∧ Loader.claims rr := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
   have c : Mma.Counts L g m ((X.tr g).take k) := threadCounts_run hpre hg htr k _ hσ
   have hrw := role_warp hpre hX hg k hk _ hσ
@@ -284,7 +284,7 @@ theorem loader_exit_drain_fact (hpre : Pre P L mem0) (hX : Consistent L kernel P
       X.get (g, j + 1) = some ⟨pcr, .rd a bs⟩ ∧
       a.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
+      responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
       okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take j) + 1 =
         okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g) := by
   obtain ⟨ys, hys, hget, htake, hok⟩ := exit_split hlast
@@ -347,7 +347,7 @@ theorem cons_exit_stage_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Pro
       X.get (g, j + 1) = some ⟨pcr, .rd a bs⟩ ∧
       a.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
+      responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
       okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take j) + 1 =
         okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take k) := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
@@ -392,7 +392,7 @@ theorem cons_exit_tiles_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Pro
       X.get (g, j + 1) = some ⟨pcr, .rd a bs⟩ ∧
       a.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
+      responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
       okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take j) + 1 =
         okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g) := by
   obtain ⟨ys, hys, hget, htake, hok⟩ := exit_split hlast

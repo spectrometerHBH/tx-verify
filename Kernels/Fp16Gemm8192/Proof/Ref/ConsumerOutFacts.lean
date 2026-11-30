@@ -5,15 +5,13 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOutEvents
 public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerTc
 public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerTiles
 public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerVals
-public import Lemmas.Flow.OpPcsFast
 public import Kernels.Fp16Gemm8192.Proof.Ref.ReaderExitCons
 public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOut
 public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerExit
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerEpilogue_Base
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Epilogue
+import Kernels.Fp16Gemm8192.Proof.Ref.AccessAddr
 
 public section
 
@@ -25,23 +23,40 @@ its proxy fence (`cons_out_facts`). One run invariant `ConsInv` carries these an
 (`consumer_exit`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
-set_option maxRecDepth 100000
 
 /-- The kernel's stores are its staging stores and the allocation write (decided on the code). -/
 private theorem kernel_write_pcs :
-    OpPcs kernel.code writeOp (Flow.store.toList ++ Flow.tmemAlloc.toList) = true :=
+    OpPcs kernel.code writeOp
+      ((List.finRange 8).flatMap (fun k =>
+        (List.finRange 4).flatMap (fun i =>
+          (List.finRange 4).map (fun el => Ref.refPcs.consPc (.store k i el)))) ++
+        [Ref.refPcs.proPc .alloc]) = true :=
   OpPcsFast.opPcs (by decide +kernel)
 
 /-- The kernel's tensor stores are its slices' TMA stores (decided on the code). -/
 private theorem kernel_tensorStore_pcs :
-    OpPcs kernel.code tensorStoreOp (Flow.tensorCopy.toList.drop 24) = true :=
+    OpPcs kernel.code tensorStoreOp
+      ((List.finRange 8).map (fun k => Ref.refPcs.consPc (.tma k))) = true :=
   OpPcsFast.opPcs (by decide +kernel)
 
+private def bulkWaitOp (op : Op) : Bool := decide (opEventClass op = .bulkWait)
+
+private theorem fires_bulkWait_op {A : List Assumption} {L : Launch} {g pc : Nat}
+    {t : TState} {op : Op} {e : Event} {o : Option TState}
+    (hf : Fires pc (eventTmpl A L g t op) e o) {m : BulkGroup.WaitMode} {r : Nat}
+    (hk : e.kind = .bulkWait m r) : bulkWaitOp op = true := by
+  have hcls := fires_eventClass hf
+  rw [hk] at hcls
+  cases hc : opEventClass op <;> simp [hc, EventInClass, bulkWaitOp] at hcls ⊢
+
 /-- The kernel's bulk waits are its drains (decided on the code). -/
-private theorem kernel_bulkWait_pcs : OpPcs kernel.code bulkWaitOp Flow.bulkWait.toList = true :=
+private theorem kernel_bulkWait_pcs :
+    OpPcs kernel.code bulkWaitOp
+      ((List.finRange 8).map (fun k => Ref.refPcs.consPc (.drain k)) ++
+        [Ref.refPcs.consPc .finalDrain]) = true :=
   OpPcsFast.opPcs (by decide +kernel)
 
 namespace Consumer
@@ -87,9 +102,8 @@ theorem drainRel_step {d d' : D} {t : TState} {ins : Instr} {e : Event} {o : Opt
     cases site
     case commit j =>
       have he : e = ⟨(Site.commit j).pc, .bulkCommit⟩ := by
-        obtain ⟨ins', hc', -⟩ := epi_commit_code j
-        have := hc.symm.trans hc'
-        fin_cases j <;> code_at hc <;> subst hc <;> exact fires_bulkCommit hf
+        rw [tmpl_commit j hc] at hf
+        exact hf.1
       rw [he]
       exact ⟨_, List.getLast?_concat⟩
     all_goals exfalso
@@ -193,10 +207,7 @@ theorem tmaRel_step {d d' : D} {t : TState} {ins : Instr} {e : Event} {o : Optio
     simp only [next, Option.some.injEq] at hn
     subst hn
     refine ⟨fun _ h => by simp at h, fun hnu => ?_⟩
-    obtain ⟨cs, pol, hop⟩ : ∃ cs pol, ins.op = .cpTensorStore (.reg (tmaMap k)) cs
-        (tmaSrc (k.val % 2)) 0 pol .tile none := by
-      simp only at hc
-      fin_cases k <;> code_at hc <;> subst hc <;> exact ⟨_, _, rfl⟩
+    obtain ⟨cs, pol, hop⟩ := code_tma_shape hc
     rw [hop] at hf
     have hst : isTensorStore e = true := by
       rcases fires_cpTensorStore_kind hf with ⟨a, sp, hk⟩ | ⟨f, hk⟩
@@ -207,9 +218,8 @@ theorem tmaRel_step {d d' : D} {t : TState} {ins : Instr} {e : Event} {o : Optio
     simp [hfirst, D.tmaPend]
   case commit k =>
     have he : e = ⟨(Site.commit k).pc, .bulkCommit⟩ := by
-      obtain ⟨ins', hc', -⟩ := epi_commit_code k
-      have := hc.symm.trans hc'
-      fin_cases k <;> code_at hc <;> subst hc <;> exact fires_bulkCommit hf
+      rw [tmpl_commit k hc] at hf
+      exact hf.1
     subst he
     refine ⟨fun k' hk' => ?_, fun hnu => ?_⟩
     · simp only [next] at hn
@@ -287,7 +297,8 @@ theorem consInv (hpre : Pre P L mem0) (hg : g < L.threads) {es : List Event}
     (htr : (code L g).toMachine.Trace (some (code L g).init) es) :
     ∀ j d, (code L g).toMachine.after (some (code L g).init) (es.take j) = some (some d) →
       ConsInv L g d (es.take j) := by
-  refine Code.run_inv (sound hpre hg) htr (ConsInv L g) ⟨rfl, rfl, quiet_nil, rfl, rfl⟩ ?_
+  refine SiteMachine.run_inv (sound hpre hg) htr (ConsInv L g)
+    ⟨rfl, rfl, quiet_nil, rfl, rfl⟩ ?_ (.inl rfl)
   intro d d' pre e t ins o hq hat hinv hc hf hn
   rcases d with p | (l | m | sd | cs)
   · obtain ⟨hb, hcm⟩ := prologue_no_bar hc hf
@@ -363,7 +374,7 @@ theorem Consumer.fail_wait {X : Execution} (hpre : Pre P L mem0)
     (hs : c.site = .clcWait) :
     ∀ j pc p acq sc pcr src bs rr, (X.tr g)[j]? = some ⟨pc, .wait (clcResp L g) p true acq sc⟩ →
       (X.tr g)[j + 1]? = some ⟨pcr, .rd src bs⟩ → src.loc = respLoc L g → src.size = 16 →
-      Flow.responseOf bs = some rr → Loader.claims rr := by
+      responseOf bs = some rr → Loader.claims rr := by
   have h := Consumer.readInv_of hpre hX hg (k := (X.tr g).length)
     (by rw [List.take_length]; exact hσ)
   rw [List.take_length] at h
@@ -402,7 +413,8 @@ theorem cons_out_facts {X : Execution} (hpre : Pre P L mem0)
       ((∃ s, c.site = .barA s ∨ c.site = .barB s) ∧ id = Consumer.outId L g ∧ cnt = some 128)) ∧
     (∀ s, c.site = .barA s → ∃ pc, 0 < k ∧ X.get (g, k - 1) = some ⟨pc, .bulkWait .read 1⟩) := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   change kernel.code[c.site.pc]? = some ins at hc
   change Fires c.site.pc (eventTmpl Prod L g t ins.op) e o at hfire
   obtain ⟨hout, -, -, hfen, hdrn, -, -⟩ : ConsInv L g (.inr (.cons c)) ((X.tr g).take k) :=
@@ -450,10 +462,10 @@ theorem consumer_exit {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L k
     ∃ j pc p acq sc pcr, ∃ src : Acc, ∃ bs rr, j + 1 < k ∧
       X.get (g, j) = some ⟨pc, .wait (clcResp L g) p true acq sc⟩ ∧
       X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ ∧
-      src.loc = respLoc L g ∧ src.size = 16 ∧ Flow.responseOf bs = some rr ∧
+      src.loc = respLoc L g ∧ src.size = 16 ∧ responseOf bs = some rr ∧
       ¬ Loader.claims rr := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hs := Consumer.exit_site hc hfire hk
   obtain ⟨j, pc, p, acq, sc, pcr, src, bs, rr, hw, hr, h1, h2, h3, h4⟩ :=
     (consInv hpre hg htr k _ hσ).2.2.1 (by simp [Consumer.D.doomed, hs])
@@ -477,7 +489,7 @@ theorem cons_exit_drain_fact {X : Execution} (hpre : Pre P L mem0)
       X.get (g, j - 1) = some ⟨pcc, .bulkCommit⟩ ∧
       ∀ i, j ≤ i → i < k → ∀ pc' a s, X.get (g, i) ≠ some ⟨pc', .tensorStore a s⟩ := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hs := Consumer.exit_site hc hfire rfl
   obtain ⟨j, pcw, pcc, hj, h1, h2, h3⟩ :=
     ((consInv hpre hg htr k _ hσ).2.2.2.2.1).2.2 (by simp [Consumer.D.drained, hs])
@@ -504,7 +516,7 @@ theorem bar_role {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L kernel
     {k : Nat} {e : Event} (he : X.get (g, k) = some e) {d : ThreadD}
     (hσ : (code L g).toMachine.after (some (code L g).init) ((X.tr g).take k) = some (some d))
     {id : Nat} {cnt : Option Nat} (hk : e.kind = .bar id cnt) : ∃ c, d = .inr (.cons c) := by
-  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hpc := OpPcs.mem kernel_bar_pcs hc (fires_bar_op hfire hk)
   clear hc hfire hσ
   rcases d with ⟨site, w⟩ | (⟨site, m, n, q, cp, r, x⟩ | ⟨site, w, q, fp, ap, cp, r, x⟩ |
@@ -524,7 +536,7 @@ theorem bulk_role {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L kerne
     {k : Nat} {e : Event} (he : X.get (g, k) = some e) {d : ThreadD}
     (hσ : (code L g).toMachine.after (some (code L g).init) ((X.tr g).take k) = some (some d))
     {m : BulkGroup.WaitMode} {r : Nat} (hk : e.kind = .bulkWait m r) : ∃ c, d = .inr (.cons c) := by
-  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hpc := OpPcs.mem kernel_bulkWait_pcs hc (fires_bulkWait_op hfire hk)
   clear hc hfire hσ
   rcases d with ⟨site, w⟩ | (⟨site, m, n, q, cp, r, x⟩ | ⟨site, w, q, fp, ap, cp, r, x⟩ |

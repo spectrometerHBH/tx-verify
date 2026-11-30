@@ -31,7 +31,7 @@ observes the MMA (`mma_observed`): the MMA is observed complete before the event
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -41,6 +41,10 @@ variable [CodeParams]
 namespace TmemRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- The two poll counts agree. -/
+private theorem okPolls_flow (m : Loc) (es : List Event) :
+    V5.okPolls m es = Flow.okPolls m es := rfl
 
 /-- An event past its thread's exit wait: every thread of its cluster has made both its cluster
 arrivals. -/
@@ -196,7 +200,9 @@ theorem mma_done (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     by_contra hgt
     push Not at hgt
     obtain ⟨jm, pcm', pm, acqm, scm, hjm, hwm, hcm'⟩ := MbarRing.Poll.exists_nth (X := X) (g := M)
-      (k := k) (m := Bar.loc L (M / L.block) ⟨.clc, 0, true⟩) (n := Rh - 1) (by omega)
+      (k := k) (m := Bar.loc L (M / L.block) ⟨.clc, 0, true⟩) (n := Rh - 1)
+      (by rw [← okPolls_flow]; omega)
+    rw [← okPolls_flow] at hcm'
     obtain ⟨pcr, a', bs', rr', hrd, hsf, hresp, hcl⟩ := hclaims jm pcm' pm acqm scm hwm (by omega)
     have hbs := hag c h M jhr jm pchr pcm' phr pm pcrh pcr acqhr acqm schr scm srch a' bsh bs'
       (by omega) rfl hwhr hwm (by omega) hrhr hsfh hrd hsf
@@ -211,7 +217,8 @@ theorem mma_done (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   rw [hF] at hpollh
   obtain ⟨jw, pcw, pw, acqw, scw, hjw, hww, hcw⟩ := MbarRing.Poll.exists_nth (X := X) (g := h)
     (k := ka) (m := (slot L c j).full ((slot L c j).owner 0))
-    (n := ((X.tr M).take k).countP (commitsTo ((slot L c j).full 0))) (by omega)
+    (n := ((X.tr M).take k).countP (commitsTo ((slot L c j).full 0)))
+    (by rw [← okPolls_flow]; omega)
   have hsucc : ((X.tr M).take (k + 1)).countP (commitsTo ((slot L c j).full 0)) =
       ((X.tr M).take k).countP (commitsTo ((slot L c j).full 0)) := by
     rw [List.take_add_one, show (X.tr M)[k]? = _ from hem]

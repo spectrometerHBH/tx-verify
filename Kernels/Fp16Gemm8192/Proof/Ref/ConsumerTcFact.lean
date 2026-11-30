@@ -6,8 +6,7 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerTc
 public import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerCount
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOutFacts
 import Kernels.Fp16Gemm8192.Proof.Ref.AccTiles
-public import Lemmas.Flow.EndSite
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoad_Wait
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Load
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
@@ -21,7 +20,7 @@ thirty-two per accumulator it has released, plus its position in the tile it is 
 polls less the one it holds. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -64,7 +63,8 @@ theorem cons_after_tc_fact {X : Execution} (hpre : Pre P L mem0)
     (hσ0 : Frame.stateAt (code L) X g k = some (some d0))
     (hσ1 : Frame.stateAt (code L) X g (k + 1) = some (some (.inr (.cons c)))) :
     Consumer.exitOff c = none ∧ c.site ≠ .setMaxReg := by
-  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ0
+  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ0 (.inl rfl)
   have hn : (code L g).next d0 e = some (some (.inr (.cons c))) := by
     have h1 := Frame.stateAt_succ (C := code L) he
     rw [hσ0] at h1
@@ -99,11 +99,11 @@ theorem cons_wait_fire_fact (hpre : Pre P L mem0) (hg : g < L.threads) {c : Cons
     have h := hσ
     simp only [Frame.stateAt, List.take_length] at h
     exact h
-  obtain ⟨t1, hl, hgood⟩ := Code.end_site (sound hpre hg) hr hσ'
-  have hout := Code.site_out (sound hpre hg) hgood
+  obtain ⟨t1, hl, hgood⟩ := SiteMachine.end_good (sound hpre hg) hr hσ'
+  have hout := SiteMachine.out_eq_of (sound hpre hg) hgood
   obtain ⟨ins, hc, -, -⟩ := ((sound hpre hg).steps _).site hgood.2
   obtain ⟨j, hj⟩ := hs
-  simp only [Code.tmpl, hc] at hout
+  simp only [SiteMachine.tmpl, hc] at hout
   change kernel.code[c.site.pc]? = some ins at hc
   rw [hj] at hc
   obtain rfl := Option.some.inj (hc.symm.trans (Consumer.code_wait j))

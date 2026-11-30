@@ -19,7 +19,7 @@ before a request are early and the states after it are late (`regEarly`, `regLat
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX Classical
+open PTX PTX.V5 Classical
 
 noncomputable section
 
@@ -105,14 +105,15 @@ theorem unissued_not_exit (ht : ThreadFacts L X) {h : Nat} (hh : h < L.threads)
 theorem pending_unissued (ht : ThreadFacts L X) (hX : Consistent L kernel Prod mem0 X)
     {g h : Nat} (hg : g < L.threads) (hne : X.tr g ≠ []) (hh : h < L.threads)
     (hc : L.clusterOfCta (h / L.block) = L.clusterOfCta (g / L.block))
-    (hu : regOps (X.tr h) = 0) : Frame.Pending L X h :=
+    (hu : regOps (X.tr h) = 0) : V5.Frame.Pending L X h :=
   ⟨hh, not_canceled_of_peer hX hg hne hc, unissued_not_exit ht hh hu⟩
 
 /-- **An unissued thread is earlier than an issued one.** A thread with no request is early in the
 rank table, and a thread with one is late, when the warps' bounds are ordered. -/
 theorem threadTime_lt_of_reg (ht : ThreadFacts L X) {g h : Nat} (hg : g < L.threads)
     (hh : h < L.threads) {dg : ThreadD}
-    (hσg : Frame.stateAt (code L) X g (X.tr g).length = some (some dg)) (hgi : regOps (X.tr g) ≠ 0)
+    (hσg : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some dg)) (hgi : regOps
+      (X.tr g) ≠ 0)
     (hhu : regOps (X.tr h) = 0)
     (hlt : regEarly (h % L.block / 32) < regLate (g % L.block / 32)) :
     threadTime L X h < threadTime L X g := by
@@ -121,7 +122,7 @@ theorem threadTime_lt_of_reg (ht : ThreadFacts L X) {g h : Nat} (hg : g < L.thre
   -- the early thread `h`
   have hh1 : threadTime L X h < exitBase L X ∧
       threadTime L X h ≤ regEarly (h % L.block / 32) := by
-    cases hσh : Frame.stateAt (code L) X h (X.tr h).length with
+    cases hσh : V5.Frame.stateAt (code L) X h (X.tr h).length with
     | none => simp only [threadTime, hσh]; omega
     | some σ =>
       cases σ with
@@ -163,11 +164,12 @@ no matching request (DEP-SETMAXNREG-RENDEZVOUS). -/
 in the rank table. -/
 theorem steps_of_unissued (ht : ThreadFacts L X) (hmax : Maximal L kernel Prod mem0 X) {g h : Nat}
     (hg : g < L.threads) (hne : X.tr g ≠ []) {dg : ThreadD}
-    (hσg : Frame.stateAt (code L) X g (X.tr g).length = some (some dg)) (hgi : regOps (X.tr g) ≠ 0)
+    (hσg : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some dg)) (hgi : regOps
+      (X.tr g) ≠ 0)
     (hh : h < L.threads) (hc : L.clusterOfCta (h / L.block) = L.clusterOfCta (g / L.block))
     (hu : regOps (X.tr h) = 0) (hrel : ¬ Step.Released L X g)
     (hlt : regEarly (h % L.block / 32) < regLate (g % L.block / 32)) :
-    Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X (.thread g) := by
+    V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X (.thread g) := by
   refine .inr ⟨X, .thread h, hmax, pending_unissued ht hmax.1 hg hne hh hc hu, ?_⟩
   have h1 := rank_thread_le (L := L) (X := X) (g := h)
   have h2 : rank L X (.thread g) = threadTime L X g + 1 := by simp [rank, hrel]
@@ -179,7 +181,7 @@ whose warp is incomplete steps: a thread of the warp that has made no request is
 earlier in the rank table. -/
 theorem reg_wait_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
     (hsafe : ¬ Unsafe L kernel Prod mem0 X) (hmax : Maximal L kernel Prod mem0 X) {g : Nat}
-    (hp : Frame.Pending L X g) (hw : RegWait L X g) : Descent.Steps L kernel Prod mem0
+    (hp : V5.Frame.Pending L X g) (hw : RegWait L X g) : V5.Descent.Steps L kernel Prod mem0
       (Descent.Obl L) (rank L) X (.thread g) := by
   obtain ⟨pc, inc, n, inst, hlast, hm⟩ := hw
   have hg := hp.1
@@ -189,7 +191,7 @@ theorem reg_wait_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
   have hne : X.tr g ≠ [] := List.ne_nil_of_length_pos hlen
   have hrel : ¬ Step.Released L X g := fun hr => hm (hr.ready pc _ hlast rfl)
   obtain ⟨-, -, dg, hσ'⟩ := ht.reg_event hg hlast
-  have hσg : Frame.stateAt (code L) X g (X.tr g).length = some (some dg) := by
+  have hσg : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some dg) := by
     rwa [Nat.sub_add_cancel hlen] at hσ'
   have hgi := regOps_ne_of_get hlast
   obtain ⟨lane, hl, hmiss⟩ := Step.missing_member_lane hsafe hlast hm
@@ -204,13 +206,13 @@ theorem reg_wait_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
 request, and whose last event (the prologue's cluster wait) is released, issues it: a counted
 extension. -/
 theorem reg_next_steps (ht : ThreadFacts L X) (hmax : Maximal L kernel Prod mem0 X)
-    (hub : ¬ HasUb X) {g : Nat} (hp : Frame.Pending L X g) {d : ThreadD}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hat : d.AtSetMaxReg)
-    (hrel : Step.Released L X g) : Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+    (hub : ¬ HasUb X) {g : Nat} (hp : V5.Frame.Pending L X g) {d : ThreadD}
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hat : d.AtSetMaxReg)
+    (hrel : Step.Released L X g) : V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
       (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
-  obtain ⟨t, hrun⟩ := Frame.run_some hX hub hp
+  obtain ⟨t, hrun⟩ := V5.Frame.run_some hX hub hp
   obtain ⟨t1, u, hl, he⟩ := ht.reg_fire hg hσ hat hrun
   obtain ⟨pc, hprev⟩ := ht.reg_prev hg hσ hat
   have hne : X.tr g ≠ [] := by

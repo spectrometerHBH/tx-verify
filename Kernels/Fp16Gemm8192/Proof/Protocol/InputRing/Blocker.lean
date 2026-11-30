@@ -19,7 +19,7 @@ the CTA). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow MBarrier AsyncCopy
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain MBarrier AsyncCopy
 
 noncomputable section
 
@@ -41,7 +41,7 @@ theorem emptyLoc_eq_inputEmpty (L : Launch) (cta : Nat) (s : Fin 4) :
 notifications to the barrier number its phase. -/
 theorem slot_blocker (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     (ht : ThreadFacts L X) {g : Nat} (hg : g < L.threads) {l : Loader.D} {s : Fin 4} {q : Nat}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.loader l))))
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.loader l))))
     {pc : Nat} {m : Loc} {p : Nat} {acq : Bool} {sc : MbarScope}
     (hlast : (X.tr g).getLast? = some ⟨pc, .wait m p false acq sc⟩)
     (hm : m = emptyLoc L (g / L.block) s)
@@ -85,7 +85,7 @@ theorem slot_blocker (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
 parity is blocked by an MMA consumer whose notifications to the barrier number its phase. -/
 theorem loader_blocker (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     (ht : ThreadFacts L X) {g : Nat} (hg : g < L.threads) {l : Loader.D} {b : Fin 8}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.loader l))))
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.loader l))))
     (hs : l.site = .wait b)
     {pc : Nat} {m : Loc} {p : Nat} {acq : Bool} {sc : MbarScope}
     (hlast : (X.tr g).getLast? = some ⟨pc, .wait m p false acq sc⟩) {before : State}
@@ -104,7 +104,7 @@ ready for it is blocked by an MMA consumer whose notifications to the barrier nu
 loader's polls of the slot are even in number there (`hev`). -/
 theorem drain_blocker (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     (ht : ThreadFacts L X) {g : Nat} (hg : g < L.threads) {l : Loader.D} {i : Fin 4}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.loader l))))
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.loader l))))
     (hs : l.site = .drain i)
     {pc : Nat} {m : Loc} {p : Nat} {acq : Bool} {sc : MbarScope}
     (hlast : (X.tr g).getLast? = some ⟨pc, .wait m p false acq sc⟩)

@@ -7,7 +7,7 @@ import Kernels.Fp16Gemm8192.Proof.Bound.Loader
 import Kernels.Fp16Gemm8192.Proof.Bound.Mma
 import Kernels.Fp16Gemm8192.Proof.Bound.Scheduler
 import Kernels.Fp16Gemm8192.Proof.Bound.Consumer
-public import Lemmas.Kernel.Bound
+public import Lemmas.V5.Kernel.Bound
 
 public section
 
@@ -22,7 +22,7 @@ resets). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Bound
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]

@@ -1,9 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Execution.NoBarArrive
-public import Lemmas.Execution.NoTma
 public import Lemmas.V5.NotEvent
+public import Lemmas.V5.Domain.Ops
 
 @[expose] public section
 
@@ -81,6 +80,30 @@ private theorem scan_class_eq (op : Op) : ScanClassEq op := by
   | warp w => constructor <;> simp only [opEventClass] <;> split <;> rfl
   | fence f => cases f <;> constructor <;> rfl
   | _ => constructor <;> rfl
+
+/-- Exclude an event kind using a scan and its instruction-level firing condition. -/
+theorem no_kind_of_code (hX : Consistent L K A mem0 X)
+    (p : Op → Bool) (bad : Kind → Prop) (hub : ∀ f, ¬ bad (.ub f))
+    (hfire : ∀ {g pc t op e o}, Fires pc (eventTmpl A L g t op) e o →
+      bad e.kind → p op = true)
+    (hscan : K.code.all (fun ins => !p ins.op) = true) {i : EvId} {e : Event}
+    (he : X.get i = some e) : ¬ bad e.kind := by
+  intro hb
+  rcases Core.get_source hX he with ⟨f, hf⟩ | ⟨_, ins, _, _, hc, hf⟩
+  · exact hub f (hf ▸ hb)
+  · have hp := hfire hf hb
+    have hall := List.all_eq_true.mp hscan ins (List.mem_of_getElem? hc)
+    simp [hp] at hall
+
+/-- A cancellation request can only come from a cancellation instruction. -/
+theorem fires_clcIssue_op {g : Nat} {t : TState} {op : Op} {pc : Nat} {e : Event}
+    {o : Option TState} (hf : Fires pc (eventTmpl A L g t op) e o)
+    {sp : Clc.Spec} {tg : List Nat} (hk : e.kind = .clcIssue sp tg) :
+    Scan.clcOp op = true := by
+  have h := hk ▸ fires_eventClass hf
+  rw [← (scan_class_eq op).clc]
+  generalize opEventClass op = c at h ⊢
+  cases c <;> first | rfl | cases h
 
 /-- No `tcgen05` instruction in `K.code` implies `X.NoTc`, discharging all 8 TC/TMEM UB classes. -/
 theorem noTc_of_scan (hX : Consistent L K A mem0 X)
@@ -180,3 +203,12 @@ theorem noTensorPrefetch_of_scan (hX : Consistent L K A mem0 X)
   cases c <;> first | rfl | cases h
 
 end PTX.V5.Cert
+
+namespace PTX
+
+-- Make the scan names available in existing kernel namespaces.
+export V5.Cert.Scan (tcAnyOp clusterOp setMaxRegOp bulkOp invalOp tensorPrefetchOp)
+export V5.Cert (no_kind_of_code fires_clcIssue_op)
+export V5.Core (get_source)
+
+end PTX

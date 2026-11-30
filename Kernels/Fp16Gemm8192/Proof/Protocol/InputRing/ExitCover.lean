@@ -30,7 +30,7 @@ before the exit of any thread of an exited CTA it targets (`tensorExitFinished`)
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -40,6 +40,10 @@ variable [CodeParams]
 namespace InputRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- The two poll counts agree. -/
+private theorem okPolls_flow (m : Loc) (es : List Event) :
+    V5.okPolls m es = Flow.okPolls m es := rfl
 
 /-- A state outside the exit stage has made at most one cluster arrival. -/
 theorem clPhase_le_of_exitOff {d : ThreadD} (h : d.exitOff = none) : d.clPhase ≤ 1 := by
@@ -99,7 +103,7 @@ makes the second at an MMA state at its exit arrival, with one arrival before it
 theorem exit_arrival (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X) {M : Nat}
     (hM : M < L.threads) (hMw : M % L.block / 32 = 8 ∨ M % L.block / 32 = 9)
     (h2 : clArrives (X.tr M) = 2) :
-    ∃ ka m, ka < (X.tr M).length ∧ Frame.stateAt (code L) X M ka = some (some (.inr (.mma m))) ∧
+    ∃ ka m, ka < (X.tr M).length ∧ V5.Frame.stateAt (code L) X M ka = some (some (.inr (.mma m))) ∧
       m.site = .exitArrive ∧ clArrives ((X.tr M).take ka) = 1 ∧
       ∃ ea, X.get (M, ka) = some ea ∧ isClArrive ea = true := by
   obtain ⟨ka, ea, hea, harr, hcnt⟩ := MbarRing.Slot.exists_nth_countP isClArrive
@@ -107,7 +111,7 @@ theorem exit_arrival (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L 
   have hlt := (List.getElem?_eq_some_iff.mp hea).1
   obtain ⟨rel, al, hk⟩ := ClusterTrace.isArr_kind harr
   have he : X.get (M, ka) = some ea := hea
-  obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he (by rintro pc f rfl; cases hk)
+  obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked he (by rintro pc f rfl; cases hk)
   have hph := (ht.cluster hM he hσ).1
   have hc1 : clArrives ((X.tr M).take ka) = 1 := hcnt
   rw [hc1] at hph
@@ -149,7 +153,7 @@ theorem issue_observed (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
   have hb := hpre.block
   have hgl := Frame.lt_of_get hX hel
   set c := gl / L.block / 2 with hc
-  obtain ⟨dl, hσl⟩ := Frame.event_state ht.sound hX ht.tracked hel (by simp)
+  obtain ⟨dl, hσl⟩ := V5.Frame.event_state ht.sound hX ht.tracked hel (by simp)
   obtain ⟨l, bb, jj, rfl, hsite, hmb, -, -, hcount⟩ := ht.tensor_issue hgl hel hσl rfl
   set s := slotOf bb with hs
   have hml : sp.mbar = (slot L c s).full 0 := by rw [hmb, fullLoc_bar]; rfl
@@ -177,7 +181,9 @@ theorem issue_observed (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
   have hlt : Rl < RM := by
     by_contra hge
     obtain ⟨jl, pcl, pl, acql, scl, hjl, hwl, hcl'⟩ := MbarRing.Poll.exists_nth (X := X) (g := gl)
-      (k := kl) (m := Bar.loc L (gl / L.block) ⟨.clc, 0, true⟩) (n := RM - 1) (by omega)
+      (k := kl) (m := Bar.loc L (gl / L.block) ⟨.clc, 0, true⟩) (n := RM - 1)
+      (by rw [← okPolls_flow]; omega)
+    rw [← okPolls_flow] at hcl'
     obtain ⟨pcr2, src2, bs2, rr2, hr2, hf2, hresp2, hcl2⟩ := hclaims jl pcl pl acql scl hjl hwl
     have hbs := hag c gl M jl jm pcl pcm pl pm pcr2 pcr acql acqm scl scm src2 ra bs2 bs rfl
       (by omega) hwl hwm (by omega) hr2 hf2 hrm hram
@@ -212,7 +218,7 @@ theorem issue_observed (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
   rw [← hMeq] at hTO
   refine ⟨(M, jp), _, hTO, fun f pcf hf hfc => ?_⟩
   -- the poll is before the exit arrival, so before every exit of the cluster
-  obtain ⟨dp, hσp⟩ := Frame.event_state ht.sound hX ht.tracked hwp (by simp)
+  obtain ⟨dp, hσp⟩ := V5.Frame.event_state ht.sound hX ht.tracked hwp (by simp)
   have hph1 : dp.clPhase ≤ 1 := by
     have h1 := (ht.cluster hM hwp hσp).1
     have hmono := ((List.take_prefix_take_left (l := X.tr M) (show jp ≤ ka by omega)).sublist
@@ -274,7 +280,7 @@ theorem tensorExitFinished (hpre : Pre P L mem0) (hX : Consistent L kernel Prod 
         s.mbar.cta = 2 * (i.1 / L.block / 2) := by
     intro i address s ⟨pc, hel⟩
     have hg := Frame.lt_of_get hX hel
-    obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked hel (by simp)
+    obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked hel (by simp)
     obtain ⟨l, b, j, -, -, hmb, ⟨base, cls, origin, hsp, -⟩, -⟩ :=
       ht.tensor_issue hg hel hσ rfl
     refine ⟨(Nat.div_lt_iff_lt_mul (by omega)).mpr hg, by rw [hsp]; rfl, by rw [hmb]; rfl⟩

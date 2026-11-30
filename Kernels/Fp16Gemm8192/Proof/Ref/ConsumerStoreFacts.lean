@@ -18,7 +18,7 @@ staging stores a thread has made when it arrives at a slice's second output barr
 writes (`cons_write_len_fact`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -111,7 +111,8 @@ theorem cons_tma_fact {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L k
         ⟨.shared, g / L.block, L.sharedBase +
           Consumer.stagingBase (Consumer.tidOf L g) (s.val % 2)⟩,
         none⟩, none⟩ := by
-  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   obtain ⟨c, s, rfl, hs⟩ :=
     store_state (OpPcsFast.mem kernel_store_pcs hc (fires_tensorStore_op hfire rfl))
   obtain ⟨-, htid, -⟩ := hinv
@@ -136,7 +137,8 @@ theorem cons_write_len_fact {X : Execution} (hpre : Pre P L mem0)
       some (some (.inr (.cons c)))) : bs.length = a.size := by
   have hk' : k ≤ (X.tr g).length := (List.getElem?_eq_some_iff.mp he).1.le
   have htid := cons_tid_lt hpre hX hg hk' hσ
-  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   change kernel.code[c.site.pc]? = some ins at hc
   change Fires c.site.pc (eventTmpl Prod L g t ins.op) ⟨pc, .wr a bs⟩ o at hfire
   obtain ⟨wrS, -, -⟩ := Consumer.out_site hc hfire

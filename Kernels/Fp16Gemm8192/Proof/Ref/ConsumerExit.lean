@@ -3,9 +3,8 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Ref.ClcQuery
 public import Kernels.Fp16Gemm8192.Proof.Contracts
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueCluster
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -17,7 +16,7 @@ query relation (`QueryRel`) gives that read at the query. So its exit follows it
 (`consumer_exit`, in `ConsumerOutFacts`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 /-- Whether an instruction returns or exits. -/
@@ -40,7 +39,7 @@ claims no CTA. -/
 def FailRead (L : Launch) (g : Nat) (es : List Event) : Prop :=
   ∃ j pc p acq sc pcr, ∃ src : Acc, ∃ bs rr,
     es[j]? = some ⟨pc, .wait (clcResp L g) p true acq sc⟩ ∧ es[j + 1]? = some ⟨pcr, .rd src bs⟩ ∧
-    src.loc = respLoc L g ∧ src.size = 16 ∧ Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr
+    src.loc = respLoc L g ∧ src.size = 16 ∧ responseOf bs = some rr ∧ ¬ Loader.claims rr
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
@@ -134,11 +133,15 @@ theorem exit_role {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L kerne
     (hσ : (code L g).toMachine.after (some (code L g).init) ((X.tr g).take k) = some (some d))
     (hk : e.kind = .exit) : ∃ r, d = .inr r := by
   obtain ⟨o, hf⟩ := (Frame.trace (fun _ => sound hpre) hX hg).fired_at he hσ
-  obtain ⟨t, ins, -, -, hc, hfire⟩ := Code.fired_site (sound hpre hg) hf
+  obtain ⟨t, ins, -, -, hc, hfire⟩ := SiteMachine.fired_site (sound hpre hg) hf (.inl rfl)
   rcases d with ⟨site, w⟩ | r
   · exfalso; have hpc := ret_pc hc (fires_exit_op hfire hk)
-    clear hc hfire hf hσ; change site.pc ∈ Flow.exit.toList at hpc; revert hpc
-    cases site <;> simp only [Prologue.Site.pc] <;> decide +revert
+    clear hc hfire hf hσ
+    change Ref.refPcs.proPc site ∈ [Ref.refPcs.loaderPc .exit] at hpc
+    revert hpc
+    cases site with
+    | init i => revert i; decide
+    | _ => decide
   · exact ⟨r, rfl⟩
 
 end

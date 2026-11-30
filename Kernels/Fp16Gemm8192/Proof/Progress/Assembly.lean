@@ -18,7 +18,6 @@ import Kernels.Fp16Gemm8192.Proof.Progress.NextTc
 import Kernels.Fp16Gemm8192.Proof.Progress.NextIssue
 import Kernels.Fp16Gemm8192.Proof.Progress.TcLoad
 import Kernels.Fp16Gemm8192.Proof.Progress.WarpWaitsStep
-public import Lemmas.Flow.EndSite
 public import Lemmas.Kernel.Unreleased
 public import Kernels.Fp16Gemm8192.Proof.Progress.LoaderEmpty
 public import Kernels.Fp16Gemm8192.Proof.Progress.MmaFull
@@ -32,7 +31,7 @@ public section
 /-! # The progress assembly: every open obligation steps
 
 Every open obligation of a maximal execution steps (`obl_steps`), so every maximal execution is
-complete (`progress_of_classes`, through `Descent.progress_of_steps`).
+complete (`progress_of_classes`, through `V5.Descent.progress_of_steps`).
 
 A pending thread splits on its last event.
 
@@ -44,7 +43,7 @@ A pending thread splits on its last event.
   bulk-group wait whose stores are open (`bulk_unready_steps`). After an allocation completes,
   a lane waiting for the address can advance its warp's leader through the result store
   (`allocation_publication`).
-* Released, machine stopped: the thread performs its undefined behaviour (`Descent.dead_steps`).
+* Released, machine stopped: the thread performs its undefined behaviour (`V5.Descent.dead_steps`).
 * Released, machine at a state: the kind of its next event (`nextKind`) picks the class. The
   mbarrier waits (loader empty, MMA full, both accumulator waits, CLC response, acknowledgement)
   poll (`Descent.mbar_wait_steps` through the class theorems; the loader's tail drain among them);
@@ -65,7 +64,7 @@ tree (`Proof/ProgressFacts.lean`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow MBarrier Classical
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain MBarrier Classical
 
 noncomputable section
 
@@ -88,17 +87,18 @@ structure ClassFacts (L : Launch) (mem0 : Mem0) : Prop where
   store : StoreFacts L mem0
   /-- An issued MMA that has not completed. -/
   mmaObl : ∀ X, Maximal L kernel Prod mem0 X → Descent.Obl L X .mma →
-    Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X .mma
+    V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X .mma
   /-- An issued tensor copy that has not notified. -/
   tensorObl : ∀ X, Maximal L kernel Prod mem0 X → Descent.Obl L X .tensor →
-    Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X .tensor
+    V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X .tensor
   mmaFull : MmaFullFacts L mem0
   acc : AccWaitFacts L mem0
   consAcc : ConsAccBlocked L mem0
   clc : ClcWaitFacts L mem0
   /-- A consumer at its CLC response wait finds its CTA's response barrier initialized. -/
   consClcInit : ∀ Y g (c : Consumer.D), Consistent L kernel Prod mem0 Y → g < L.threads →
-    Frame.stateAt (code L) Y g (Y.tr g).length = some (some (.inr (.cons c))) → c.site = .clcWait →
+    V5.Frame.stateAt (code L) Y g (Y.tr g).length = some (some (.inr (.cons c))) → c.site
+      = .clcWait →
     ∃ pc, Y.get (g / L.block * L.block, (⟨.clc, 0, true⟩ : Bar).initIndex) =
       some ⟨pc, .mbInit (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (⟨.clc, 0, true⟩ : Bar).count⟩
   /-- The machine does not stop after a cluster operation, a named barrier arrival or a
@@ -107,7 +107,7 @@ structure ClassFacts (L : Launch) (mem0 : Mem0) : Prop where
     ((∃ pc op, Y.get (g, (Y.tr g).length - 1) = some ⟨pc, .cluster op⟩) ∨
       (∃ pc id cnt, Y.get (g, (Y.tr g).length - 1) = some ⟨pc, .bar id cnt⟩) ∨
       ∃ pc m n, Y.get (g, (Y.tr g).length - 1) = some ⟨pc, .bulkWait m n⟩) →
-    Frame.stateAt (code L) Y g (Y.tr g).length ≠ none
+    V5.Frame.stateAt (code L) Y g (Y.tr g).length ≠ none
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
@@ -164,10 +164,10 @@ theorem cta_lt (hpre : Pre P L mem0) {g : Nat} (hg : g < L.threads) : g / L.bloc
 /-- **A role at its CLC response wait steps** (`clc_wait_steps`): its time is at least the block
 of its successful response polls plus six, and its CTA's response barrier is initialized. -/
 theorem clc_class_steps (hC : ClassFacts L mem0) (hpre : Pre P L mem0)
-    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g)
+    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : V5.Frame.Pending L X g)
     (hrel : Step.Released L X g) {d : ThreadD}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hd : d.AtClcWait) :
-    Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X (.thread g) := by
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hd : d.AtClcWait) :
+    V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
   have ht := hC.thread X hX
@@ -224,10 +224,10 @@ theorem clc_class_steps (hC : ClassFacts L mem0) (hpre : Pre P L mem0)
 its cluster's leader CTA in warp 10, its time is the block of its successful acknowledgement
 polls, and its CTA's acknowledgement barrier is initialized. -/
 theorem ack_class_steps (hC : ClassFacts L mem0) (hpre : Pre P L mem0)
-    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g)
+    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : V5.Frame.Pending L X g)
     (hrel : Step.Released L X g) {s : Scheduler.D}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.sched s))))
-    (hs : s.site = .ackWait) : Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.sched s))))
+    (hs : s.site = .ackWait) : V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
       (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
@@ -236,8 +236,8 @@ theorem ack_class_steps (hC : ClassFacts L mem0) (hpre : Pre P L mem0)
   have hub' : ∀ k pc f, X.get (g, k) ≠ some ⟨pc, .ub f⟩ := fun k pc f h => hub ⟨(g, k), pc, f, h⟩
   have hgrid := cta_lt hpre hg
   have hne := trace_ne_nil_of_role hσ
-  obtain ⟨t, hrun⟩ := Frame.run_some hX hub hp
-  obtain ⟨-, -, -, -, hinv, -⟩ := Frame.end_at ht.sound hg hrun hσ
+  obtain ⟨t, hrun⟩ := V5.Frame.run_some hX hub hp
+  obtain ⟨-, -, -, -, hinv, -⟩ := V5.Frame.end_at ht.sound hg hrun hσ (.inl rfl)
   have hlead : Loader.leader L g = true := CodeParams.inv_sched_lead hinv (.inl hs)
   have hw : g % L.block / 32 = 10 := by
     have := ht.role_warp hg (le_refl _) hσ
@@ -255,16 +255,16 @@ theorem ack_class_steps (hC : ClassFacts L mem0) (hpre : Pre P L mem0)
 
 /-- **A released pending thread steps**, by the kind of its next event. -/
 theorem released_steps (hC : ClassFacts L mem0) (hpre : Pre P L mem0)
-    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g)
-    (hrel : Step.Released L X g) : Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : V5.Frame.Pending L X g)
+    (hrel : Step.Released L X g) : V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
       (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
   have ht := hC.thread X hX
   have hsafe := hC.safe X hX
   have hub := noUb_of_safe hsafe
-  cases hσ : Frame.stateAt (code L) X g (X.tr g).length with
-  | none => exact Descent.dead_steps prod_wfFree hmax hub ht.sound hp hσ hrel
+  cases hσ : V5.Frame.stateAt (code L) X g (X.tr g).length with
+  | none => exact V5.Descent.dead_steps prod_wfFree hmax hub ht.sound hp hσ hrel
   | some σ =>
     cases σ with
     | none => exact absurd hσ (ht.tracked g _ hg)
@@ -314,8 +314,8 @@ theorem released_steps (hC : ClassFacts L mem0) (hpre : Pre P L mem0)
 
 /-- **A pending thread steps**: by the failing part of its release, or by its next event. -/
 theorem thread_steps (hC : ClassFacts L mem0) (hpre : Pre P L mem0)
-    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g) :
-    Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X (.thread g) := by
+    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : V5.Frame.Pending L X g) :
+    V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
   have ht := hC.thread X hX
@@ -325,7 +325,7 @@ theorem thread_steps (hC : ClassFacts L mem0) (hpre : Pre P L mem0)
   · exact released_steps hC hpre hmax hp hrel
   rcases unreleased_cases hX hrel with
     ⟨pc, op, hlast, hnr⟩ | hw | hw | ⟨pc, id, cnt, hlast⟩ | ⟨e, hlast, hd⟩ | ⟨pc, m, n, hlast, hnr⟩
-  · cases hσ : Frame.stateAt (code L) X g (X.tr g).length with
+  · cases hσ : V5.Frame.stateAt (code L) X g (X.tr g).length with
     | none =>
       have hl : 0 < (X.tr g).length := by
         have := len_of_get hlast
@@ -358,16 +358,16 @@ theorem thread_steps (hC : ClassFacts L mem0) (hpre : Pre P L mem0)
       have := len_of_get hlast
       simp only at this
       omega
-    obtain ⟨d0, hd0⟩ := Frame.state_of_noUb ht.sound hX ht.tracked hub hlast
+    obtain ⟨d0, hd0⟩ := V5.Frame.state_of_noUb ht.sound hX ht.tracked hub hlast
     obtain ⟨c0, rfl⟩ := ht.bar_role hg hlast hd0 rfl
     have hcnt : cnt = some 128 := by
       rcases (ht.cons_out hg hlast hd0).2.2.2.2.1 id cnt rfl with
         ⟨-, -, h⟩ | ⟨-, -, h⟩ <;> exact h
     subst hcnt
     have hlast' : (X.tr g)[(X.tr g).length - 1]? = some ⟨pc, .bar id (some 128)⟩ := hlast
-    have hsucc := Frame.stateAt_succ (C := code L) hlast'
+    have hsucc := V5.Frame.stateAt_succ (C := code L) hlast'
     rw [Nat.sub_add_cancel hl, hd0] at hsucc
-    cases hσ : Frame.stateAt (code L) X g (X.tr g).length with
+    cases hσ : V5.Frame.stateAt (code L) X g (X.tr g).length with
     | none => exact absurd hσ (hC.live X g hX hg hl (.inr (.inl ⟨pc, id, some 128, hlast⟩)))
     | some σ =>
       cases σ with
@@ -398,7 +398,7 @@ theorem thread_steps (hC : ClassFacts L mem0) (hpre : Pre P L mem0)
 /-- **Every open obligation steps.** -/
 theorem obl_steps (hC : ClassFacts L mem0) (hpre : Pre P L mem0)
     (hmax : Maximal L kernel Prod mem0 X) {o : Descent.Obligation} (ho : Descent.Obl L X o) :
-    Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X o := by
+    V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X o := by
   have hX := hmax.1
   have ht := hC.thread X hX
   have hsafe := hC.safe X hX
@@ -418,7 +418,7 @@ theorem obl_steps (hC : ClassFacts L mem0) (hpre : Pre P L mem0)
 execution is complete. -/
 theorem progress_of_classes (hC : ClassFacts L mem0)
     (hpre : Pre P L mem0) : ProgressGoal kernel Prod L mem0 :=
-  Descent.progress_of_steps (Descent.Obl L) (rank L)
+  V5.Descent.progress_of_steps (Descent.Obl L) (rank L)
     (fun _ _ hn => Descent.cover hn)
     fun _ _ hmax ho => obl_steps hC hpre hmax ho
 

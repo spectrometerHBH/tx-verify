@@ -6,7 +6,7 @@ public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
 public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.RingUsers
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 import Kernels.Fp16Gemm8192.Proof.Ref.PrologueCluster
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
@@ -20,7 +20,7 @@ trace's first event. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

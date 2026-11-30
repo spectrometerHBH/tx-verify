@@ -18,7 +18,7 @@ successful response poll that is the thread's last event leaves it at its read, 
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -39,7 +39,7 @@ theorem loader_fail_wait_thm {X : Execution} (hpre : Pre P L mem0)
       X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ →
       src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ →
-      Flow.responseOf bs = some rr → Loader.claims rr := by
+      responseOf bs = some rr → Loader.claims rr := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
   have c : LoaderTasks.Counts L g l (X.tr g) := by
     have h := LoaderTasks.run hpre hg htr (X.tr g).length (.inr (.loader l))

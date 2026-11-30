@@ -22,7 +22,7 @@ stage. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Tmem.Pair Classical
+open PTX PTX.V5 PTX.Tmem.Pair Classical
 
 noncomputable section
 
@@ -43,7 +43,7 @@ theorem pair_dichotomy (hpre : Pre P L mem0) (ht : ThreadFacts L X)
     {g j pc : Nat} {grp : CtaGroup} {dst : Option Loc} {act : Tmem.Request} (hg : g < L.threads)
     (he : X.get (g, j) = some ⟨pc, .tc (.resource grp dst act)⟩) (hn : ¬ Covered L X (g, j)) :
     ((∃ c r, Step.EntryReady L X c r) ∨ ∃ q, Step.PairingReady L X q) ∨
-      ∃ h, Frame.Pending L X h ∧ h % L.block / 32 = 0 ∧
+      ∃ h, V5.Frame.Pending L X h ∧ h % L.block / 32 = 0 ∧
         tmemOps (X.tr h) ≤ tmemOps ((X.tr g).take j) := by
   have hb := hpre.block
   have hgr := hpre.grid
@@ -122,7 +122,7 @@ theorem pair_dichotomy (hpre : Pre P L mem0) (ht : ThreadFacts L X)
 
 /-- The time of a thread at its trace's end, in the rank table, when it just made its `m`-th
 operation. -/
-theorem time_after {g : Nat} {d : ThreadD} (hσ : Frame.stateAt (code L) X g (X.tr g).length =
+theorem time_after {g : Nat} {d : ThreadD} (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length =
     some (some d)) {m : Nat}
     (ha : TmemAfter m d) (hm : m < 3) :
     (m = 0 → 42 ≤ threadTime L X g) ∧ (m = 1 → threadTime L X g = exitBase L X + 6) ∧
@@ -143,12 +143,12 @@ theorem time_after {g : Nat} {d : ThreadD} (hσ : Frame.stateAt (code L) X g (X.
 /-- **A lane with no more operations than a thread's last is earlier than it.** -/
 theorem time_lt_of_tmem (ht : ThreadFacts L X) (hub : ¬ HasUb X) {g h m : Nat} {d : ThreadD}
     (hh : h < L.threads) (hh0 : h % L.block / 32 = 0)
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (ha : TmemAfter m d)
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (ha : TmemAfter m d)
       (hm : m < 3)
     (hle : tmemOps (X.tr h) ≤ m) : threadTime L X h < threadTime L X g := by
   obtain ⟨t0, t1, t2⟩ := time_after hσ ha hm
   have hbase : 1 ≤ exitBase L X := by simp only [exitBase]; omega
-  cases hσh : Frame.stateAt (code L) X h (X.tr h).length with
+  cases hσh : V5.Frame.stateAt (code L) X h (X.tr h).length with
   | none =>
     have : threadTime L X h = 0 := by simp [threadTime, hσh]
     rcases (by omega : m = 0 ∨ m = 1 ∨ m = 2) with rfl | rfl | rfl

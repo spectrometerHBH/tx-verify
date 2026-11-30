@@ -26,7 +26,7 @@ tensor-load obligation (`tensor_obl`): the `mmaObl` and `tensorObl` classes of
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof
+open PTX PTX.V5 PTX.Proof
 
 noncomputable section
 
@@ -35,7 +35,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0}
 /-- **A maximal execution has completed every MMA.** -/
 theorem mma_obl (hpre : Pre P L mem0) :
     ∀ X, Maximal L kernel Prod mem0 X → Descent.Obl L X .mma →
-      Descent.Steps L kernel Prod mem0 (Descent.Obl L) (Progress.rank L) X .mma :=
+      V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L) (Progress.rank L) X .mma :=
   fun _ hmax ho => Progress.mma_steps hmax (sync_guarded hpre hmax.1)
     (InputRing.operandSources hpre hmax.1 (threadFacts hpre hmax.1)
       (Region.inputAccessors hpre hmax.1 (threadFacts hpre hmax.1))) ho
@@ -43,7 +43,7 @@ theorem mma_obl (hpre : Pre P L mem0) :
 /-- **A maximal execution has completed every tensor load.** -/
 theorem tensor_obl (hpre : Pre P L mem0) :
     ∀ X, Maximal L kernel Prod mem0 X → Descent.Obl L X .tensor →
-      Descent.Steps L kernel Prod mem0 (Descent.Obl L) (Progress.rank L) X .tensor :=
+      V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L) (Progress.rank L) X .tensor :=
   fun _ hmax ho => Progress.tensor_steps hmax
     (InputRing.tensorSources hpre hmax.1 (threadFacts hpre hmax.1)) ho
 

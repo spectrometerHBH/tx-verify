@@ -23,7 +23,7 @@ have sources (`operandSources`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -33,6 +33,10 @@ variable [CodeParams]
 namespace InputRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- The two poll counts agree. -/
+private theorem okPolls_flow (m : Loc) (es : List Event) :
+    V5.okPolls m es = Flow.okPolls m es := rfl
 
 /-- **Every copy of a production has completed by its poll.** MMA thread `b`'s successful full
 poll for use `p` observed, for each producer `a` and each `i < 3`, the completion of `a`'s tensor
@@ -58,13 +62,13 @@ theorem copy_exists (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   obtain ⟨pc, kd⟩ := e
   cases kd with
   | tensorIssue al sp =>
-    simp only [issuesTo, decide_eq_true_eq] at hpe
+    simp only [Flow.issuesTo, decide_eq_true_eq] at hpe
     have hpa := producerOf_thread (X := X) hpre c s a
     simp only [producerThread, decide_eq_true_eq] at hpa
     refine ⟨_, _, pc, al, sp, jd, d, he, hpe, by simp only [pslot]; omega, hcnt, hd, ?_,
       (isCompletion_iff d).mpr ⟨hda, hf⟩⟩
     rw [hid, PairTmaRing.itF_ne hk, PairTmaRing.kOwner_copyKind, PairTmaRing.kIdx_copyKind]
-  | _ => simp [issuesTo] at hpe
+  | _ => simp [Flow.issuesTo] at hpe
 
 /-- An MMA of the MMA thread of selector `b` of cluster `c`, at slot `s`, K step `jj`. -/
 theorem mma_at (ht : ThreadFacts L X) (hX : Consistent L kernel Prod mem0 X)
@@ -75,11 +79,11 @@ theorem mma_at (ht : ThreadFacts L X) (hX : Consistent L kernel Prod mem0 X)
       sp = mmaSpec L (g / L.block) (g % L.block / 32) s.val jj.val ∧
       ((X.tr g).take k).countP (commitsTo ((slot L (g / L.block / 2) s).empty 0)) + 1 =
         okPolls ((slot L (g / L.block / 2) s).full 0) ((X.tr g).take k) ∧
-      ∃ m : Mma.D, Frame.stateAt (code L) X g k = some (some (.inr (.mma m))) ∧ m.site =
+      ∃ m : Mma.D, V5.Frame.stateAt (code L) X g k = some (some (.inr (.mma m))) ∧ m.site =
         .mma s jj := by
   obtain ⟨pc, hget⟩ := hi
   have hg := Frame.lt_of_get hX hget
-  obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked hget (by simp)
+  obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked hget (by simp)
   obtain ⟨m, s, jj, rfl, hms, hlead, hsp, hcnt⟩ := ht.mma_issue hg hget hσ rfl
   have hw := ht.role_warp hg (idx_le hget) hσ
   simp only [roleWarp] at hw
@@ -179,9 +183,9 @@ theorem pair_copy (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     {m : Nat} (hm : m < 4096) :
     ∃ (copy : EvId) (o : TensorCopy.Observation) (x y : Nat), X.tensor copy = some o ∧
       (∃ (mm : Mma.D) (s jj : Fin 4) (lw : Loader.D) (bw : Fin 8) (jw : Fin 3) (pcw alw : Nat),
-        Frame.stateAt (code L) X g km = some (some (.inr (.mma mm))) ∧ mm.site = .mma s jj ∧
+        V5.Frame.stateAt (code L) X g km = some (some (.inr (.mma mm))) ∧ mm.site = .mma s jj ∧
         X.get copy = some ⟨pcw, .tensorIssue alw o.spec⟩ ∧
-        Frame.stateAt (code L) X copy.1 copy.2 = some (some (.inr (.loader lw))) ∧ lw.site =
+        V5.Frame.stateAt (code L) X copy.1 copy.2 = some (some (.inr (.loader lw))) ∧ lw.site =
           .load bw jw ∧
         InputRing.slotOf bw = s ∧ jw.val = (if isB then 2 else g % L.block / 32 % 2) ∧
         copy.1 / L.block = g / L.block / 2 * 2 + m / 16 / 128 ∧
@@ -220,14 +224,14 @@ theorem pair_copy (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   obtain ⟨j, pc, pw, acq', sc, hj, hew, hcw⟩ :=
     MbarRing.Poll.exists_nth (X := X) (g := consumerOf L X c s b) (k := km)
       (m := (slot L c s).full 0) (n := p)
-      (by omega)
+      (by rw [← okPolls_flow]; omega)
   have hjp := PairTmaRing.okPolls_lt_of_get hew
   rw [hcw] at hjp
   obtain ⟨gw, kw, pcw, alw, spw, jd, d, hew', hmw, hrw, hIw, hd, hdi, -⟩ :=
     copy_exists hpre hX ht hjp ⟨r, hr⟩ tile hti
   replace hrw : gw / L.block % 2 = r := hrw
   obtain ⟨hgw, hcw', hprodw, -⟩ := issue_facts hX ht hew' hmw
-  obtain ⟨dw, hσw⟩ := Frame.event_state ht.sound hX ht.tracked hew' (by simp)
+  obtain ⟨dw, hσw⟩ := V5.Frame.event_state ht.sound hX ht.tracked hew' (by simp)
   obtain ⟨lw, bw, jw, hdw, hlsite, hmw', ⟨base, cls, origin, hspw, -⟩, -, hcntw⟩ :=
     ht.tensor_issue hgw hew' hσw rfl
   have hsw : InputRing.slotOf bw = s := by

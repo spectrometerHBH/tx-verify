@@ -18,7 +18,7 @@ A loader at its tail drain of slot `i` polls that slot's empty barrier in its CT
 succeeding or failing; after a failed poll it is still at that drain site (`loader_drain_poll`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -30,7 +30,7 @@ namespace Loader
 theorem drain_op {l : D} {i : Fin 4} {ins : Instr} (hs : l.site = .drain i)
     (hc : kernel.code[l.site.pc]? = some ins) :
     ∃ p b off par, ins.op = .mbarWait p b off par true .cta := by
-  obtain ⟨b, par, hb⟩ := code_drain i
+  have hb := code_drain_ops i
   rw [hs] at hc
   obtain rfl := Option.some.inj (hc.symm.trans hb)
   exact ⟨_, _, _, _, rfl⟩

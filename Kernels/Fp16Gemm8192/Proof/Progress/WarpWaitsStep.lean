@@ -25,7 +25,7 @@ warp-synchronous collective (`warp_steps`, the class `NextSteps L mem0 .warp` of
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow Classical
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain Classical
 
 noncomputable section
 
@@ -64,11 +64,11 @@ theorem elect_batch {g : Nat} (hg : g < L.threads) {s : CollSite}
   exact ⟨t, t1, _, hr, hl, hu⟩
 
 /-- **Every lane at the site: the warp performs the collective**, a counted extension. -/
-theorem warp_batch {g : Nat} (hp : Frame.Pending L X g) {d : ThreadD}
-    {s : CollSite} (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d))
+theorem warp_batch {g : Nat} (hp : V5.Frame.Pending L X g) {d : ThreadD}
+    {s : CollSite} (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d))
     (hs : d.coll = some s)
     (hrel : Step.Released L X g)
-    (hall : ∀ h, SameWarp L g h → ∃ dh, Frame.stateAt (code L) X h (X.tr h).length =
+    (hall : ∀ h, SameWarp L g h → ∃ dh, V5.Frame.stateAt (code L) X h (X.tr h).length =
       some (some dh) ∧
       dh.coll = some s) :
     ∃ Y, Consistent L kernel Prod mem0 Y ∧ X.le Y ∧ X.size L < Y.size L := by
@@ -152,18 +152,19 @@ event is released, steps: a lane of its warp before the site is an obligation of
 the whole warp performs the collective. -/
 theorem warp_next_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X) (hub : ¬ HasUb X)
     (hmax : Maximal L kernel Prod mem0 X) {g : Nat}
-    (hp : Frame.Pending L X g) {d : ThreadD} (hσ : Frame.stateAt (code L) X g (X.tr g).length =
+    (hp : V5.Frame.Pending L X g) {d : ThreadD} (hσ : V5.Frame.stateAt (code L) X g
+      (X.tr g).length =
       some (some d))
     {s : CollSite} (hs : d.coll = some s) (hrel : Step.Released L X g) :
-    Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X (.thread g) := by
+    V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
   by_cases hlow : ∃ h, SameWarp L g h ∧
-      ¬ ∃ dh, Frame.stateAt (code L) X h (X.tr h).length = some (some dh) ∧ dh.coll = some s
+      ¬ ∃ dh, V5.Frame.stateAt (code L) X h (X.tr h).length = some (some dh) ∧ dh.coll = some s
   · obtain ⟨h, hw, hn⟩ := hlow
     rcases ht.coll_lane hg hσ hs hw (noUb_of hub h) with ⟨j, e, he, hm⟩ | hstop |
       ⟨d', hσh, hat | hbe⟩
-    · exact (coll_matched ht hX hg hσ hs hw he hm (Frame.run_some hX hub hp)).elim
+    · exact (coll_matched ht hX hg hσ hs hw he hm (V5.Frame.run_some hX hub hp)).elim
     · obtain ⟨ho, hr⟩ := lane_lower ht hX hub hg hσ hs hrel hw (.inl hstop)
       exact .inr ⟨X, .thread h, hmax, ho, hr⟩
     · exact (hn ⟨d', hσh, hat⟩).elim
@@ -178,8 +179,8 @@ theorem warp_steps (hpre : Pre P L mem0)
     (hfacts : ∀ Y, Consistent L kernel Prod mem0 Y → ThreadFacts L Y)
     (hsafe : ∀ Y, Consistent L kernel Prod mem0 Y → ¬ Unsafe L kernel Prod mem0 Y) :
     ∀ (X : Execution) (g : Nat) (d : ThreadD), Maximal L kernel Prod mem0 X →
-      Frame.Pending L X g → Frame.stateAt (code L) X g (X.tr g).length = some (some d) →
-      nextKind d = .warp → Step.Released L X g → Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+      V5.Frame.Pending L X g → V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d) →
+      nextKind d = .warp → Step.Released L X g → V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
         (rank L) X (.thread g) := by
   intro X g d hmax hp hσ hk hrel
   obtain ⟨s, hs⟩ := coll_of_warp hk

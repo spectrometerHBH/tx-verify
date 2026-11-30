@@ -9,7 +9,6 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderTasks
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleRun
-public import Lemmas.Flow.Retry
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
@@ -20,7 +19,7 @@ A loader whose trace ends with a failed poll of a slot's empty barrier is still 
 after its run, local steps reach the poll, which can succeed (`loader_retry`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -43,17 +42,17 @@ theorem loader_retry {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L ke
   cases o with
   | none => exact absurd hlast (run_last_not_wait hr pc m p false acq sc)
   | some t =>
-    obtain ⟨t1, hl, hgood⟩ := Code.end_site (sound hpre hg) hr hσ
+    obtain ⟨t1, hl, hgood⟩ := SiteMachine.end_good (sound hpre hg) hr hσ
     have hat := hgood.1
     have hinv := hgood.2
     have hpc : (code L g).pc (.inr (.loader l)) = (Loader.Site.wait b).pc := by
       show l.site.pc = _
       rw [hs]
-    have hout := Code.site_out (sound hpre hg) hgood
+    have hout := SiteMachine.out_eq_of (sound hpre hg) hgood
     have hc : kernel.code[l.site.pc]? = some ⟨none, .mbarWait (Loader.waitPred b)
         (Loader.waitBase b) 0 (.reg (Loader.waitPar b)) true .cta⟩ := by
       rw [hs]; exact Loader.code_wait_ops b
-    rw [Code.tmpl, hpc, Loader.code_wait_ops b] at hout
+    rw [SiteMachine.tmpl, hpc, Loader.code_wait_ops b] at hout
     dsimp only at hout
     have htpc : t1.pc = l.site.pc := hat.1
     rcases mbarWait_tmpl (A := Prod) (L := L) (g := g) (t := t1) (p' := Loader.waitPred b)
@@ -88,7 +87,7 @@ theorem loader_wait_parity {X : Execution} (hpre : Pre P L mem0)
     (hs : l.site = .wait b) :
     InputRing.producerParity b % 2 =
       (okPolls (InputRing.emptyLoc L (g / L.block) (InputRing.slotOf b)) (X.tr g) + 1) % 2 := by
-  have htr := Frame.trace (fun _ => sound hpre) hX hg
+  have htr := PTX.V5.Frame.trace (fun _ => sound hpre) hX hg
   have hc : LoaderTasks.Counts L g l (X.tr g) := by
     have h := LoaderTasks.run hpre hg htr (X.tr g).length _ (by rw [List.take_length]; exact hσ)
     rw [List.take_length] at h
@@ -127,7 +126,8 @@ theorem loader_last_wait {X : Execution} (hpre : Pre P L mem0)
         some σ' := by rw [hpe, List.take_left' rfl]; exact ha
     rcases σ' with _ | d'
     · cases hσ
-    obtain ⟨t, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX hj hta
+    obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+      PTX.V5.Frame.fired_site (fun _ => sound hpre) hX hj hta (.inl rfl)
     rcases d' with p' | (l' | m' | sd | cs)
     · exfalso
       change Prologue.next L g p' e = _ at hσ
@@ -161,8 +161,7 @@ theorem loader_last_wait {X : Execution} (hpre : Pre P L mem0)
         subst hn
         simp at hs
       all_goals exfalso
-      all_goals exact fires_notWait (eventTmpl_notWait (Loader.code_notPoll _ rfl hc)) hfire _ _ _ _
-                  _ rfl
+      all_goals exact notWait_of_op (Loader.code_notPoll _ rfl hc) hfire _ _ _ _ _ rfl
     · obtain ⟨_, -, h⟩ := next_of_mma hσ; cases h
     · obtain ⟨_, -, h⟩ := next_of_sched hσ; cases h
     · obtain ⟨_, -, h⟩ := next_of_cons hσ; cases h

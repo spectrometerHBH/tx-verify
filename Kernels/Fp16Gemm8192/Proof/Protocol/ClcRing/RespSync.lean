@@ -18,7 +18,7 @@ leader's arrival with `n` earlier ones (`resp_units`), which is po-after the req
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -56,7 +56,7 @@ theorem resp_units (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     (hσ : ∃ r, Frame.stateAt (code L) X g jj = some (some (.inr r)) ∧ roleWarp (g % L.block / 32) r)
     (hke : ObjectKind e.kind) :
     unitsBefore (X.objects ((slot L c).full f)) ix =
-      Flow.arrivals ((slot L c).full f) ((X.tr g).take jj) := by
+      arrivals ((slot L c).full f) ((X.tr g).take jj) := by
   have hch := (hX.tma.2.2.1 ((slot L c).full f)).1
   have hclean := fault_free hpre hX ht ((slot L c).full_mem f)
   have hunit : ∀ r ∈ (X.objects ((slot L c).full f)).take ix, ∀ c' tx, r.fault = none →
@@ -69,7 +69,7 @@ theorem resp_units (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     ((X.objects ((slot L c).full f)).take ix) (fun _ hq => List.mem_of_mem_take hq)
     (hch.1.sublist ((List.take_sublist ix _).map _))
     (fun q j hq hqid => hX.object_thread_take_mem_iff hix hid hq hqid)
-  unfold Flow.arrivals
+  unfold arrivals
   rw [← hwin]
   refine List.countP_congr fun q hq => ?_
   have hqm := List.mem_of_mem_take hq
@@ -165,7 +165,7 @@ theorem issue_baseCausality_observer (hpre : Pre P L mem0) (hX : Consistent L ke
     incrementsBefore_eq_zero _ (incrementsBefore_zero hX ht _)] at hux
   have hunits := resp_units hpre hX ht hxi hidx hselg heidx
     ⟨_, hσx, ht.role_warp (Frame.lt_of_get hX heidx) (idx_le heidx) hσx⟩ trivial
-  have harr : Flow.arrivals ((slot L c).full 0) ((X.tr (producer L X c)).take jj) = s0 := by
+  have harr : arrivals ((slot L c).full 0) ((X.tr (producer L X c)).take jj) = s0 := by
     omega
   have hkind : (⟨pcx, .arrive ((slot L c).full 0) 16 1 rel scx⟩ : Event).kind =
       .arrive (Bar.loc L ((producer L X c) / L.block) ⟨.clc, 0, true⟩) 16 1 rel scx := by

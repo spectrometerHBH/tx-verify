@@ -21,7 +21,7 @@ request selects (`Step.cancelSpec_targets`, `Step.clc_issue_counted_extension`).
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX
+open PTX PTX.V5
 
 noncomputable section
 
@@ -33,10 +33,10 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 /-- **A released pending thread at a TMA load steps.** -/
 theorem tensorLoad_next_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
     (hsg : SyncGuarded L kernel X) (hsafe : ¬ Unsafe L kernel Prod mem0 X)
-    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g) {d : ThreadD}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d))
+    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : V5.Frame.Pending L X g) {d : ThreadD}
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d))
       (hk : nextKind d = .tensorLoad)
-    (hrel : Step.Released L X g) : Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+    (hrel : Step.Released L X g) : V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
       (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
@@ -44,7 +44,7 @@ theorem tensorLoad_next_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
   obtain ⟨t, t1, m, hrun, hl, -, hout, hm⟩ := next_fire ht hX (fun h => hsafe (.inl h)) hp hσ
   rw [hk] at hm
   rcases hm with ⟨f, rfl⟩ | ⟨a, s, u, rfl⟩
-  · exact Descent.ub_steps prod_wfFree hX hg hne hrel hrun hl hout
+  · exact V5.Descent.ub_steps prod_wfFree hX hg hne hrel hrun hl hout
   · exact .inl (Step.issue_counted_extension hX (noMixed_of_safe hsafe) (noRace_of_safe hsafe)
       (strongOrdered hpre hX)
       hg hne hrel hrun hl (e := ⟨t1.pc, .tensorIssue a s⟩) (o := some u) ⟨_, hout, rfl, rfl⟩
@@ -55,10 +55,10 @@ theorem tensorLoad_next_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
 /-- **A released pending thread at a TMA store steps.** -/
 theorem tensorStore_next_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
     (hsg : SyncGuarded L kernel X) (hsafe : ¬ Unsafe L kernel Prod mem0 X)
-    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g) {d : ThreadD}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d))
+    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : V5.Frame.Pending L X g) {d : ThreadD}
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d))
       (hk : nextKind d = .tensorStore)
-    (hrel : Step.Released L X g) : Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+    (hrel : Step.Released L X g) : V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
       (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
@@ -66,7 +66,7 @@ theorem tensorStore_next_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
   obtain ⟨t, t1, m, hrun, hl, -, hout, hm⟩ := next_fire ht hX (fun h => hsafe (.inl h)) hp hσ
   rw [hk] at hm
   rcases hm with ⟨f, rfl⟩ | ⟨a, s, u, rfl⟩
-  · exact Descent.ub_steps prod_wfFree hX hg hne hrel hrun hl hout
+  · exact V5.Descent.ub_steps prod_wfFree hX hg hne hrel hrun hl hout
   · exact .inl (Step.issue_counted_extension hX (noMixed_of_safe hsafe) (noRace_of_safe hsafe)
       (strongOrdered hpre hX)
       hg hne hrel hrun hl (e := ⟨t1.pc, .tensorStore a s⟩) (o := some u) ⟨_, hout, rfl, rfl⟩
@@ -88,9 +88,10 @@ tasks are launched. -/
 theorem clcIssue_next_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
     (hsg : SyncGuarded L kernel X)
     (hsafe : ∀ Y, Consistent L kernel Prod mem0 Y → ¬ Unsafe L kernel Prod mem0 Y)
-    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g) {d : ThreadD}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hk : nextKind d = .clcIssue)
-    (hrel : Step.Released L X g) : Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : V5.Frame.Pending L X g) {d : ThreadD}
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hk : nextKind d
+      = .clcIssue)
+    (hrel : Step.Released L X g) : V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
       (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
@@ -99,7 +100,7 @@ theorem clcIssue_next_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
     next_fire ht hX (fun h => hsafe X hX (.inl h)) hp hσ
   rw [hk] at hm
   rcases hm with ⟨f, rfl⟩ | ⟨s, ts, u, rfl, hspec⟩
-  · exact Descent.ub_steps prod_wfFree hX hg hne hrel hrun hl hout
+  · exact V5.Descent.ub_steps prod_wfFree hX hg hne hrel hrun hl hout
   obtain ⟨st, hZ, hle, hown⟩ := Step.prepare_launched (A := Prod)
     (fun a ha Y => prod_wf (L := L) (mem0 := mem0) Y a ha) hX
     (fun h hh => cluster_validTask hpre hh)

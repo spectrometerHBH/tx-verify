@@ -8,6 +8,7 @@ public import Lemmas.V5.SiteStep.Tc
 public import Lemmas.V5.SiteStep.Matrix
 public import Lemmas.V5.ThreadKit
 public import Lemmas.V5.SafetyKit
+public import Lemmas.V5.Domain.WarpUniform
 public import Lemmas.V5.Protocol.Arena
 public import Lemmas.V5.Protocol.MbarRing
 public import Lemmas.V5.Protocol.SharedLife

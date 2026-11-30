@@ -18,7 +18,7 @@ in `(m', n')` (`TileRel`, a conjunct of the consumer's run invariant). The task'
 to the next tile, the claimed one, or leaves when nothing is claimed. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -53,7 +53,7 @@ theorem query_claim {es : List Event} {n : Nat} {rr : ClcResponse}
 
 /-- A consumer's event other than at its response poll is no successful response poll. -/
 theorem not_okPoll (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState} {ins : Instr}
-    {e : Event} {o : Option TState} (hi : Inv d) (h : Holds t.regs (facts L g d))
+    {e : Event} {o : Option TState} (hi : Inv d) (h : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) (hs : d.site ≠ .clcWait) :
     okPoll (clcResp L g) e = false := by
@@ -93,11 +93,10 @@ theorem tileRel_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : 
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) (hn : next L g d e = some (some d'))
     (hq : TileRel L g d pre) (hqr : QueryRel L g d.clcStage d.resp pre) :
     TileRel L g d' (pre ++ [e]) := by
-  have h : Holds t.regs (facts L g d) := hat.2.2.2.2
   have hqs := fun {q : ClcQuery} {r : ClcResponse} (hk : e.kind = .clcQuery q r) =>
     query_site hat hc hf hk
   have hp : d.site ≠ .clcWait → okPoll (clcResp L g) e = false :=
-    not_okPoll hpre hg hi h hc hf
+    not_okPoll hpre hg hi hat hc hf
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   cases site
   case setMaxReg =>
@@ -111,7 +110,7 @@ theorem tileRel_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : 
     simp only [epoch, ↓reduceIte, hpo]
     exact .inl ⟨rfl, rfl, rfl⟩
   case clcWait =>
-    obtain ⟨p, ok, acq, sc, -, rfl⟩ := clcWait_event hpre rfl h hc hf
+    obtain ⟨p, ok, acq, sc, -, rfl⟩ := clcWait_event hpre rfl hat hc hf
     simp only [next] at hn
     have hloc : (⟨.shared, g / L.block, L.sharedBase + 104⟩ : Loc) = clcResp L g := rfl
     cases ok <;> simp only [Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at hn <;> subst hn

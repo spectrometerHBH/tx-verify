@@ -29,7 +29,7 @@ The class of the cluster barrier: the prologue's arrival and wait and the exit's
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow ClusterBarrier ClusterLanes ClusterPhase
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain ClusterBarrier ClusterLanes ClusterPhase
 
 noncomputable section
 
@@ -41,15 +41,15 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 /-- **Progress at a cluster site.** A pending thread at a cluster site, whose last event is
 released, performs the cluster operation: a counted extension. -/
 theorem cluster_next_steps (ht : ThreadFacts L X) (hub : ¬ HasUb X)
-    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g) {d : ThreadD}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hat : d.AtCluster)
-    (hrel : Step.Released L X g) : Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : V5.Frame.Pending L X g) {d : ThreadD}
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hat : d.AtCluster)
+    (hrel : Step.Released L X g) : V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
       (rank L) X (.thread g) := by
-  obtain ⟨t, hrun⟩ := Frame.run_some hmax.1 hub hp
+  obtain ⟨t, hrun⟩ := V5.Frame.run_some hmax.1 hub hp
   obtain ⟨t1, u, hl, he⟩ := ht.cluster_fire hp.1 hσ hat hrun
   have hne : X.tr g ≠ [] := by
     intro h0
-    simp only [Frame.stateAt, h0, List.take_nil] at hσ
+    simp only [V5.Frame.stateAt, h0, List.take_nil] at hσ
     cases hσ
     simp [ThreadD.AtCluster] at hat
   obtain ⟨op, hev⟩ := clEvent_shape d.clOps
@@ -83,7 +83,7 @@ theorem four_of_exit (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L 
     {h j pc : Nat}
     (hh : h < L.threads) (he : X.get (h, j) = some ⟨pc, .exit⟩) :
     clOps ((X.tr h).take j) = 4 := by
-  obtain ⟨d, hd⟩ := Frame.state_of_noUb ht.sound hX ht.tracked hub he
+  obtain ⟨d, hd⟩ := V5.Frame.state_of_noUb ht.sound hX ht.tracked hub he
   obtain ⟨h1, h2⟩ := ht.cl_ops hh hd
   rw [h1]
   exact (h2 _ he).2 rfl
@@ -95,7 +95,7 @@ theorem cluster_blocker (ht : ThreadFacts L X) (hub : ¬ HasUb X)
     (hX : Consistent L kernel Prod mem0 X) {g h n : Nat} (hg : g < L.threads)
     (hh : h < L.threads) (hne : X.tr g ≠ [])
     (hc : L.clusterOfCta (h / L.block) = L.clusterOfCta (g / L.block)) {dg : ThreadD}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some dg)) (hdg : dg.clOps = n + 1)
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some dg)) (hdg : dg.clOps = n + 1)
     (hrel : ¬ Step.Released L X g) (hle : clOps (X.tr h) ≤ n) :
     Descent.Obl L X (.thread h) ∧ rank L X (.thread h) < rank L X (.thread g) := by
   have hn3 : n ≤ 3 := by have := (clOps_stage dg L g (X.tr g)).2.2.2.2.2; omega
@@ -105,7 +105,7 @@ theorem cluster_blocker (ht : ThreadFacts L X) (hub : ¬ HasUb X)
     omega
   · have hlt : threadTime L X h < threadTime L X g := by
       refine time_lt_of_clOps hh hσ (by omega) ?_
-      cases hσh : Frame.stateAt (code L) X h (X.tr h).length with
+      cases hσh : V5.Frame.stateAt (code L) X h (X.tr h).length with
       | none => exact .inl rfl
       | some σ =>
         cases σ with

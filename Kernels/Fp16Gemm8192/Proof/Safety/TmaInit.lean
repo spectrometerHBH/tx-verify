@@ -20,7 +20,7 @@ and its initialization is fault-free (`record_published`, `init_record_fault_fre
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
-open PTX AsyncCopy MBarrier
+open PTX PTX.V5 AsyncCopy MBarrier
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]

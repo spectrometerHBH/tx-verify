@@ -8,10 +8,7 @@ import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
 import Kernels.Fp16Gemm8192.Proof.Ref.ExitSite
 import Kernels.Fp16Gemm8192.Proof.Ref.TmemFacts
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
-public import Lemmas.Flow.Alloc
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -28,11 +25,9 @@ barrier instruction fires a warp barrier (`fires_notWarpBar_op`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
-
-set_option maxRecDepth 100000
 
 /-! ## Warp barrier events of instructions that are not warp barriers -/
 
@@ -70,43 +65,23 @@ theorem widen_notWarpBar {A : List Assumption} {site : Nat} {m : Tmpl} (h : NotW
 theorem eventTmpl_notWarpBar {A : List Assumption} {L : Launch} {g : Nat} {t : TState} {op : Op}
     (hop : ∀ w : WarpInstr, op = .warp w → w.kind ≠ .barWarp) :
     NotWarpBar (eventTmpl A L g t op) := by
-  cases op
-  case warp w =>
-    rcases w with ⟨⟨⟩, _, _, _, _⟩ <;> first
-      | exact absurd rfl (hop _ rfl)
-      | (simp only [eventTmpl, warpTmpl, electTmpl, shflTmpl, voteTmpl,
-           voteModeTmpl, reduxTmpl, matchTmpl, activemaskTmpl]
-         repeat' first
-           | trivial
-           | split)
-  all_goals simp only [eventTmpl]
-  all_goals try (apply tcLdTmpl_pres (thenWaitLd_of fun _ _ _ _ _ h => h) fun _ => trivial)
-  all_goals try (refine Flow.tcStTmpl_pres (fun _ => trivial) trivial ?_; intro)
-  all_goals first
-    | (apply widen_notWarpBar
-       simp only [tmaTmpl]
-       repeat' first
-         | trivial
-         | (apply ofExec_notWarpBar)
-         | (apply PTX.EventFrame.allOk_bind; intro _)
-         | (apply PTX.EventFrame.allOk_ite)
-         | split
-         | dsimp only)
-    | (simp only [memTmpl, accessTmpl, atomTmpl, bulkInitTmpl, acquireLoadTmpl,
-        releaseStoreTmpl, loadTmpl, storeTmpl,
-        barTmpl, SetMaxNReg.tmpl, fenceTmpl, cpAsyncTmpl, asyncStoreTmpl,
-        matrixTmpl, matrixMoveTmpl, tensorTmpl, tensorStoreTmpl,
-        tensorPrefetchTmpl, clcTmpl, tcCommitTmpl,
-        tcTmpl, mmaTmpl, localSregTmpl, sregTmpl]
-       repeat' first
-         | trivial
-         | (apply ofExec_notWarpBar)
-         | (apply PTX.EventFrame.allOk_bind; intro _)
-         | (apply PTX.EventFrame.allOk_ite)
-         | split
-         | (dsimp only; done)
-         | dsimp only)
-    | trivial
+  have hclass : opEventClass op ≠ .warpBar := by
+    cases op <;> simp [opEventClass]
+    case mem a => cases a.kind <;> simp
+    case warp w =>
+      have hw := hop w rfl
+      cases h : w.kind <;> simp_all
+      rename_i mode _
+      cases mode <;> simp
+    case fence f => cases f <;> simp
+  generalize hm : eventTmpl A L g t op = m
+  cases m <;> try trivial
+  case warpBar mask u =>
+    have hf : Fires 0 (eventTmpl A L g t op) ⟨0, .warpBar mask 0⟩ (some u) := by
+      rw [hm]
+      exact ⟨0, rfl, rfl⟩
+    have hc := fires_eventClass hf
+    cases h : opEventClass op <;> simp [h, EventInClass] at hc hclass
 
 theorem fires_notWarpBar_op {A : List Assumption} {L : Launch} {g : Nat} {t : TState} {op : Op}
     {pc : Nat} {e : Event} {o : Option TState}
@@ -114,27 +89,23 @@ theorem fires_notWarpBar_op {A : List Assumption} {L : Launch} {g : Nat} {t : TS
     (hf : Fires pc (eventTmpl A L g t op) e o) : ∀ mask inst, e.kind ≠ .warpBar mask inst :=
   fires_notWarpBar (eventTmpl_notWarpBar hop) hf
 
+private def isBarWarpOp : Op → Bool
+  | .warp w => decide (w.kind = .barWarp)
+  | _ => false
+
+private theorem pro_notWarpBar_all : ∀ s : Prologue.Site,
+    s ≠ .warpBar →
+      (kernel.code[Ref.refPcs.proPc s]?).all (fun ins => !isBarWarpOp ins.op) = true := by
+  decide +kernel
+
 /-- The prologue sites other than the warp barrier are not warp barriers. -/
 theorem Prologue.notWarpBar_site {s : Prologue.Site} (hs : s ≠ .warpBar) {ins : Instr}
     (hc : kernel.code[s.pc]? = some ins) :
     ∀ w : WarpInstr, ins.op = .warp w → w.kind ≠ .barWarp := by
-  intro w h
-  cases s with
-  | shfl => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_shfl_0); cases h; nofun
-  | elect => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_0); cases h; nofun
-  | init i =>
-    rw [code_init_op i] at hc
-    obtain rfl := Option.some.inj hc
-    cases h
-  | alloc => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemAlloc_0); cases h
-  | allocWrite => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemAlloc_0); cases h
-  | warpBar => exact (hs rfl).elim
-  | fence => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceProxy_0); cases h
-  | fenceInit => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceMbarInit_0); cases h
-  | arrive => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_0); cases h
-  | wait => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterWait_0); cases h
-  | setMaxReg => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_setMaxReg_0); cases h
-  | roleElect => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_1); cases h; nofun
+  intro w h hkind
+  have hall := pro_notWarpBar_all s hs
+  change kernel.code[Ref.refPcs.proPc s]? = some ins at hc
+  simp [hc, h, isBarWarpOp, hkind] at hall
 
 /-- The warp barrier fires a full-mask warp barrier event. -/
 theorem fires_warpBar_full {A : List Assumption} {L : Launch} {g : Nat} {t : TState} {pc : Nat}

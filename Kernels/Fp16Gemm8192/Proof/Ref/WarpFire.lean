@@ -5,10 +5,10 @@ public import Kernels.Fp16Gemm8192.Proof.Rings
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaUnelected
 import Kernels.Fp16Gemm8192.Proof.Ref.Warp
-public import Lemmas.Flow.EndSite
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard2
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
 
 public section
 
@@ -21,11 +21,9 @@ label and leader, and the shuffle of the thread's warp index with any received v
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
-
-set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
@@ -68,24 +66,26 @@ theorem coll_fire_thm (hpre : Pre P L mem0) (hg : g < L.threads) {es : List Even
     (hs : d.coll = some s) (hr : Run kernel Prod L g {} es (some t)) :
     ∃ t1, Relation.ReflTransGen (Tau kernel Prod L g) t t1 ∧
       ∀ e, s.Fires L g e → ∃ u, EStep kernel Prod L g t1 e (some u) := by
-  obtain ⟨t1, hl, hgood⟩ := Code.end_site (sound hpre hg) hr hσ
-  have hout := Code.site_out (sound hpre hg) hgood
+  obtain ⟨t1, hl, hgood⟩ := SiteMachine.end_good (sound hpre hg) hr hσ
+  have hout := SiteMachine.out_eq_of (sound hpre hg) hgood
   have hat := hgood.1
   refine ⟨t1, hl, fun e he => ?_⟩
   rcases d with ⟨site, w⟩ | (l | ⟨site, w', q, fp, ap, cp, r, x⟩ | ⟨site, ap, cp, r, x⟩ | c)
   · cases site <;> simp only [ThreadD.coll, reduceCtorEq, Option.some.injEq] at hs <;> subst hs
     · obtain ⟨recv, ok, rfl⟩ := he
-      have hr9 : t1.regs 55 = some (b32 (g % L.block / 32)) :=
-        holds_mem hat.2.2.2.2 (Flow.mem_factsFrom
-          (show 55 ∈ Ref.refLive Prologue.Site.shfl.pc by table_decide))
+      have hr9 : t1.regs 55 = some (PTX.V5.Core.b32 (g % L.block / 32)) := by
+        have hreg : Prologue.regShflVal = 55 := by decide +kernel
+        rw [← hreg]; exact hat.2.2.2.2.2.2.2.2
       have hb : L.block % 32 = 0 := by rw [hpre.block]
       have hpc : t1.pc = Prologue.Site.shfl.pc := hat.1
-      have hc := Flow.code_shfl_0
+      have hc := Cert.Shard0.code_shfl_0
       change kernel.code[(code L g).pc (.inl ⟨.shfl, w⟩)]? = _ at hc
       have hu : ∃ u, Fires t1.pc ((code L g).tmpl (some (.inl ⟨.shfl, w⟩)) t1)
-          ⟨CollSite.shfl.pc, .shfl .idx (b32 (g % L.block / 32)) 0 31 recv ok⟩ (some u) := by
-        simp only [Code.tmpl, hc, eventTmpl, warpTmpl_shfl_idx, shflTmpl,
-          readBits, readValue, readReg, hr9, b32, Value.bytes, hb, pure, Except.pure]
+          ⟨CollSite.shfl.pc, .shfl .idx (PTX.V5.Core.b32 (g % L.block / 32)) 0 31 recv ok⟩
+          (some u) := by
+        simp only [SiteMachine.tmpl, hc, Cert.Shard0.instr_shfl_0, eventTmpl, warpTmpl_shfl_idx,
+          shflTmpl,
+          readBits, readValue, readReg, hr9, PTX.V5.Core.b32, Value.bytes, hb, pure, Except.pure]
         rw [ite_eq_left (by decide), ite_eq_left trivial,
           show (truncBits 32 (BitVec.ofInt 64 0)).toNat = 0 by decide,
           show (truncBits 32 (BitVec.ofInt 64 31)).toNat = 31 by decide]
@@ -94,65 +94,67 @@ theorem coll_fire_thm (hpre : Pre P L mem0) (hg : g < L.threads) {es : List Even
       obtain ⟨u, hu⟩ := hu
       exact ⟨u, _, hout, hu⟩
     · obtain ⟨inst, leader, rfl⟩ := he
-      have hm : readBits L g t1 32 (.reg 57) = .ok (BitVec.ofNat 64 4294967295) :=
-        readBits_b32 (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom
-          (show 57 ∈ Ref.refLive Prologue.Site.elect.pc by table_decide))) (by decide)
+      have hm : readBits L g t1 32 (.reg 57) = .ok (BitVec.ofNat 64 4294967295) := by
+        have hreg : Prologue.regElectMask = 57 := by decide +kernel
+        have h57 : t1.regs 57 = some (PTX.V5.Core.b32 4294967295) := by
+          rw [← hreg]; exact hat.2.2.2.2.2.2.2.2.2.2
+        exact readBits_b32 h57 (by decide)
       obtain ⟨u, hu⟩ := fires_elect_any (A := Prod) (dst := none) (p := 976)
         (pc := t1.pc) hm (by decide) inst leader
       refine ⟨u, _, hout, ?_⟩
       have hpc : t1.pc = Prologue.Site.elect.pc := hat.1
-      have hc := Flow.code_elect_0
+      have hc := Cert.Shard0.code_elect_0
       change kernel.code[(code L g).pc (.inl ⟨.elect, w⟩)]? = _ at hc
-      simp only [Code.tmpl, hc, hpc] at hu ⊢
+      simp only [SiteMachine.tmpl, hc, hpc] at hu ⊢
       exact hu
     · obtain ⟨inst, rfl⟩ := he
       obtain ⟨u, hu⟩ := fires_warpBar_any (A := Prod) (L := L) (g := g) (t := t1) (pc := t1.pc) inst
       refine ⟨u, _, hout, ?_⟩
       have hpc : t1.pc = Prologue.Site.warpBar.pc := hat.1
-      have hc := Flow.code_warpBar_0
+      have hc := Cert.Shard0.code_bar_0
       change kernel.code[(code L g).pc (.inl ⟨.warpBar, w⟩)]? = _ at hc
-      simp only [Code.tmpl, hc, hpc] at hu ⊢
+      simp only [SiteMachine.tmpl, hc, hpc] at hu ⊢
       exact hu
     · obtain ⟨inst, leader, rfl⟩ := he
-      have hm : readBits L g t1 32 (.reg 649) = .ok (BitVec.ofNat 64 4294967295) :=
-        readBits_b32 (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom
-          (show 649 ∈ Ref.refLive Prologue.Site.roleElect.pc by table_decide))) (by decide)
+      have hm : readBits L g t1 32 (.reg 649) = .ok (BitVec.ofNat 64 4294967295) := by
+        have hreg : Prologue.regRoleElectMask = 649 := by decide +kernel
+        have h649 : t1.regs 649 = some (PTX.V5.Core.b32 4294967295) := by
+          rw [← hreg]; exact hat.2.2.2.2.2.2.2.2.2.2.2
+        exact readBits_b32 h649 (by decide)
       obtain ⟨u, hu⟩ := fires_elect_any (A := Prod) (dst := none) (p := 977)
         (pc := t1.pc) hm (by decide) inst leader
       refine ⟨u, _, hout, ?_⟩
       have hpc : t1.pc = Prologue.Site.roleElect.pc := hat.1
-      have hc := Flow.code_elect_1
+      have hc := Cert.Shard0.code_elect_1
       change kernel.code[(code L g).pc (.inl ⟨.roleElect, w⟩)]? = _ at hc
-      simp only [Code.tmpl, hc, hpc] at hu ⊢
+      simp only [SiteMachine.tmpl, hc, hpc] at hu ⊢
       exact hu
   · simp [ThreadD.coll] at hs
   · cases site <;> simp only [ThreadD.coll, reduceCtorEq, Option.some.injEq] at hs
     subst hs
     obtain ⟨inst, leader, rfl⟩ := he
     have hm : readBits L g t1 32 (.reg 836) = .ok (BitVec.ofNat 64 4294967295) :=
-      readBits_b32 (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom
-        (show 836 ∈ Ref.refLive Mma.Site.elect.pc by table_decide))) (by decide)
+      readBits_b32 hat.2.2.2.2.2.2 (by decide)
     obtain ⟨u, hu⟩ := fires_elect_any (A := Prod) (dst := none) (p := 1000)
       (pc := t1.pc) hm (by decide) inst leader
     refine ⟨u, _, hout, ?_⟩
     have hpc : t1.pc = Mma.Site.elect.pc := hat.1
-    have hc := Flow.code_elect_3
+    have hc := Cert.Shard3.code_elect_3
     change kernel.code[(code L g).pc (.inr (.mma ⟨.elect, w', q, fp, ap, cp, r, x⟩))]? = _ at hc
-    simp only [Code.tmpl, hc, hpc] at hu ⊢
+    simp only [SiteMachine.tmpl, hc, hpc] at hu ⊢
     exact hu
   · cases site <;> simp only [ThreadD.coll, reduceCtorEq, Option.some.injEq] at hs
     subst hs
     obtain ⟨inst, leader, rfl⟩ := he
     have hm : readBits L g t1 32 (.reg 630) = .ok (BitVec.ofNat 64 4294967295) :=
-      readBits_b32 (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom
-        (show 630 ∈ Ref.refLive Scheduler.Site.elect.pc by table_decide))) (by decide)
+      readBits_b32 hat.2.2.2.2.2.1 (by decide)
     obtain ⟨u, hu⟩ := fires_elect_any (A := Prod) (dst := none) (p := 994)
       (pc := t1.pc) hm (by decide) inst leader
     refine ⟨u, _, hout, ?_⟩
     have hpc : t1.pc = Scheduler.Site.elect.pc := hat.1
-    have hc := Flow.code_elect_2
+    have hc := Cert.Shard2.code_elect_2
     change kernel.code[(code L g).pc (.inr (.sched ⟨.elect, ap, cp, r, x⟩))]? = _ at hc
-    simp only [Code.tmpl, hc, hpc] at hu ⊢
+    simp only [SiteMachine.tmpl, hc, hpc] at hu ⊢
     exact hu
   · simp [ThreadD.coll] at hs
 

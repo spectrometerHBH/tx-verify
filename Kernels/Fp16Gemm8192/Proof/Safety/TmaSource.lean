@@ -19,7 +19,7 @@ tables say, and the polls of such a barrier are by a leader CTA's threads. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
-open PTX AsyncCopy MBarrier
+open PTX PTX.V5 AsyncCopy MBarrier
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]

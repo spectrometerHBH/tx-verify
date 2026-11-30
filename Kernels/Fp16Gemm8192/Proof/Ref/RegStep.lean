@@ -3,11 +3,9 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleRun
-public import Lemmas.Flow.NotRegister
-public import Lemmas.Flow.OpPcsFast
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -18,7 +16,7 @@ step keeps the requests of a thread's events counting its state's (`reg_step`). 
 conjunct of the run invariant `ClInv` of `ClusterCount.lean`. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -53,6 +51,18 @@ theorem Prologue.next_regOps {p : Prologue.D} {e : Event} {d' : ThreadD}
     | (cases hn; simp [ThreadD.regOps, Prologue.consStart, Prologue.afterInits,
         Prologue.afterElect]; try (split_ifs <;> simp_all))
 
+/-- Whether an instruction requests a register adjustment. -/
+@[expose]
+def setMaxRegOp (op : Op) : Bool := isSetMaxRegClass (opEventClass op)
+
+private theorem fires_of_setMaxReg_op {t : TState} {o : Option TState}
+    {inc : Bool} {n pc : Nat} {e : Event} (hv : SetMaxNReg.validCount n = true)
+    (hf : Fires pc (eventTmpl Prod L g t (.setMaxReg inc n)) e o) :
+    ∃ inst, e = ⟨pc, .setMaxReg inc n inst⟩ := by
+  rw [setMaxReg_tmpl hv] at hf
+  obtain ⟨inst, he, -⟩ := hf
+  exact ⟨inst, he⟩
+
 /-- The kernel's register adjustments are at its two request sites (decided on the code, in one
 pass). -/
 theorem kernel_reg_pcs :
@@ -68,8 +78,12 @@ theorem reg_site {d : ThreadD} {t : TState} {ins : Instr} {e : Event} {o : Optio
   unfold isSetMaxReg at h
   split at h
   · rename_i inc n inst hk
-    have hop := fires_setMaxReg_op hf hk
-    have hpc := OpPcsFast.mem kernel_reg_pcs hc (by rw [hop]; rfl)
+    have hclass := fires_eventClass hf
+    rw [hk] at hclass
+    have hop : setMaxRegOp ins.op = true := by
+      cases hcls : opEventClass ins.op <;>
+        simp [hcls, EventInClass, setMaxRegOp, isSetMaxRegClass] at hclass ⊢
+    have hpc := OpPcsFast.mem kernel_reg_pcs hc hop
     clear hc hf hk hop h
     rcases d with ⟨site, w⟩ | (⟨site, m, n, q, cp, r, x⟩ | ⟨site, w, q, fp, ap, cp, r, x⟩ |
         ⟨site, ap, cp, r, x⟩ | ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩)
@@ -88,16 +102,16 @@ theorem reg_fire {d : ThreadD} {t : TState} {ins : Instr} {e : Event} {o : Optio
       ⟨site, ap, cp, r, x⟩ | ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩)
   · change site = .setMaxReg at hat
     subst hat
-    change kernel.code[Flow.setMaxReg_0]? = some ins at hc
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_setMaxReg_0)
+    change kernel.code[Cert.Shard0.pc_setMaxReg_0]? = some ins at hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_setMaxReg_0)
     exact fires_of_setMaxReg_op (n := 56) (by decide) hf
   · exact hat.elim
   · exact hat.elim
   · exact hat.elim
   · change site = .setMaxReg at hat
     subst hat
-    change kernel.code[Flow.setMaxReg_1]? = some ins at hc
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_setMaxReg_1)
+    change kernel.code[Cert.Shard4.pc_setMaxReg_1]? = some ins at hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_setMaxReg_1)
     exact fires_of_setMaxReg_op (n := 224) (by decide) hf
 
 /-- **A step keeps the register requests**: the requests of a thread's events count its state's. -/

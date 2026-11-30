@@ -20,7 +20,7 @@ as its tasks (its input commits over 128). The exit event commits nothing. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow MBarrier AsyncCopy
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain MBarrier AsyncCopy
 
 noncomputable section
 

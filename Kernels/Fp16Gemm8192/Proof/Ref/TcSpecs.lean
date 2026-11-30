@@ -5,7 +5,7 @@ public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
 public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 import Kernels.Fp16Gemm8192.Proof.Ref.InputIssues
 import Kernels.Fp16Gemm8192.Proof.Ref.ProgressFacts
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 import Kernels.Fp16Gemm8192.Proof.Ref.InputOps
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
 public import Kernels.Fp16Gemm8192.Proof.Contracts
@@ -23,7 +23,7 @@ accumulator commit to its buffer's full barrier, both multicast to the CTA pair
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -38,7 +38,8 @@ theorem mma_dst_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
     (hσ : Frame.stateAt (code L) X g k = some (some d)) (hk : e.kind = .tc (.mma dst sp acc mask)) :
     dst = 256 * (g % L.block / 32 % 2) ∧ mask = List.replicate 8 0 := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   obtain ⟨m, s, j, rfl, hs⟩ := mma_state (OpPcsFast.mem kernel_mma_pcs hc (fires_tcMma_op hfire hk))
   have he' := Mma.mma_event hpre hg s j hs hat hc hfire
   rw [he'] at hk
@@ -61,7 +62,8 @@ theorem commit_spec_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod me
         (m.site = .accCommit ∧ sp = ⟨.two, ⟨.shared, g / L.block,
           L.sharedBase + 8 * (g % L.block / 32 % 2) + 72⟩, 3, g / L.block / 2 * 2, 2⟩)) := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   obtain ⟨m, rfl, hsite⟩ := commit_role hat hc hfire hk
   have hlead : Mma.Lead L g m := hinv.2.2
   refine ⟨m, rfl, ?_⟩

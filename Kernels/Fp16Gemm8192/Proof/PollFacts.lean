@@ -11,7 +11,8 @@ import Kernels.Fp16Gemm8192.Proof.Ref.LoaderEvents
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerClc
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Observes
-public import Lemmas.Flow.PollFacts
+public import Lemmas.Register.RegisterFrame
+public import Lemmas.V5.Domain.WarpUniform
 public import Kernels.Fp16Gemm8192.Proof.NoBarArrive
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
@@ -19,11 +20,11 @@ public section
 
 /-! # The kernel's polls: one object per position, and selected where two lanes poll
 
-`not_warpDivergent_polls` needs three facts of the kernel. Its guarded uniform instructions are
-the branches of its wait loops (`poll_guards`, decided on the code). Each poll position polls one
-mbarrier in all lanes of a warp (`poll_obj_uniform`, by `PollObjUniform.of_at`): every role polls
-at a fixed set of sites, and the object of each site depends on the thread only through its CTA and
-warp (`PollAt`). Two distinct lanes of a warp polling one object at a position whose branch
+Every instruction that compares a guard or index between lanes is a poll branch
+(`poll_guards`, decided on the code). Each poll position polls one mbarrier in all lanes of a warp
+(`poll_obj_uniform`, by `PollObjUniform.of_at`). Every role polls at a fixed set of sites, and the
+object of each site depends on the thread only through its CTA and warp (`PollAt`).
+Two distinct lanes of a warp polling one object at a position whose branch
 `Assumptions.pollAgree` does not select are ordered (`poll_ordered`, by `PollOrdered.of_cases`):
 
 * the loader, MMA and scheduler roles run on the lane their warp elected; one warp elects one
@@ -36,21 +37,21 @@ warp (`PollAt`). Two distinct lanes of a warp polling one object at a position w
 This file sits at the top of the proof tree, outside the layer order: the safety root uses it. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
 set_option maxRecDepth 100000
 
-/-- Every guarded `bra.uni` or aligned instruction of the kernel is the branch of a wait loop on
-the poll right before it, and every poll is followed by its branch. -/
-theorem poll_guards : kernel.pollGuardsOk = true := by decide +kernel
+/-- Every instruction that compares a guard or index between lanes is a poll branch. -/
+theorem poll_guards : PTX.V5.Domain.pollGuardsOk kernel = true := by
+  decide +kernel
 
 /-- The local rules of the kernel's assumptions advance or branch, writing only their
 destinations. -/
 theorem local_frames {L : Launch} :
-    ∀ g t op t', execLocalA Prod L g t op = .ok t' → LocalFrame op t t' :=
-  fun _ _ _ _ => execLocalA_frame (RulesFrame.idealReal fun a ha => by
+    ∀ g t op t', execLocalA Prod L g t op = .ok t' → PTX.Proof.LocalFrame op t t' :=
+  fun _ _ _ _ => PTX.Proof.execLocalA_frame (PTX.Proof.RulesFrame.idealReal fun a ha => by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl <;> intro _ _ _ _ _ h <;> cases h)
 
@@ -97,7 +98,8 @@ theorem poll_at {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
         (c.site = .clcWait ∧ pc = Consumer.Site.clcWait.pc ∧ m = clcLoc L x) := by
   obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he nofun
   have hloc := ht.wait_local hx he hσ rfl
-  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hpc : pc = (code L x).pc d := EventFrame.fires_source_pc hfire
   rcases d with q | r
   · exact absurd rfl (ht.prologue_no_wait hx he hσ m p ok acq sc)
@@ -106,21 +108,18 @@ theorem poll_at {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   · -- the loader
     refine ⟨?_, fun c h => by cases h⟩
     obtain ⟨site, m0, n, q, cp, r, x0⟩ := l
-    simp only [code] at hpc hat hc hfire
+    simp only at hpc hat hc hfire
     cases hp : site.polls with
     | false =>
-      exact (fires_notWait (eventTmpl_notWait (Loader.code_notPoll _ hp hc)) hfire _ _ _ _ _
-        rfl).elim
+      exact (notWait_of_op (Loader.code_notPoll _ hp hc) hfire _ _ _ _ _ rfl).elim
     | true =>
       cases site with
       | wait b =>
-        obtain ⟨ok', acq', sc', he'⟩ := Loader.wait_event hpre b rfl
-          ⟨hat.1, hat.2.1, hat.2.2.1, hat.2.2.2.1, hat.2.2.2.2⟩ hc hfire
+        obtain ⟨ok', acq', sc', he'⟩ := Loader.wait_event hpre b rfl hat hc hfire
         simp only [Event.mk.injEq, Kind.wait.injEq] at he'
         exact .inl ⟨b, hpc, he'.2.1⟩
       | drain i =>
-        obtain ⟨ok', acq', sc', he'⟩ := Loader.drain_event hpre i rfl
-          ⟨hat.1, hat.2.1, hat.2.2.1, hat.2.2.2.1, hat.2.2.2.2⟩ hc hfire
+        obtain ⟨ok', acq', sc', he'⟩ := Loader.drain_event hpre i rfl hat hc hfire
         simp only [Event.mk.injEq, Kind.wait.injEq] at he'
         exact .inr (.inl ⟨i, hpc, he'.2.1⟩)
       | clcWait =>
@@ -131,7 +130,7 @@ theorem poll_at {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
       | _ => simp [Loader.Site.polls] at hp
   · -- an MMA thread
     refine ⟨?_, fun c h => by cases h⟩
-    simp only [code, SitePcs.threadPc] at hpc hat hc hfire hinv
+    simp only [SitePcs.threadPc] at hpc hat hc hfire hinv
     rcases Mma.wait_site hpre hinv.1 hat hc hfire rfl with ⟨s, hs, hm, -⟩ | ⟨hs, hm, -⟩ |
         ⟨hs, ha⟩
     · exact .inl ⟨s, by rw [hpc, hs]; rfl, hm⟩
@@ -139,13 +138,13 @@ theorem poll_at {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     · exact .inr (.inr ⟨by rw [hpc, hs]; rfl, clc_loc_of ha hloc⟩)
   · -- the scheduler
     refine ⟨?_, fun c h => by cases h⟩
-    simp only [code, SitePcs.threadPc] at hpc hat hc hfire hinv
+    simp only [SitePcs.threadPc] at hpc hat hc hfire hinv
     rcases Scheduler.wait_site hpre hinv.1 hat hc hfire rfl with ⟨hs, hm, -⟩ | ⟨hs, hm, -⟩
     · exact .inl ⟨by rw [hpc, hs]; rfl, hm⟩
     · exact .inr ⟨by rw [hpc, hs]; rfl, hm⟩
   · -- a consumer thread
-    simp only [code, SitePcs.threadPc] at hpc hat hc hfire hinv
-    rcases Consumer.wait_site hpre hinv.1 hat.2.2.2.2 hc hfire rfl with ⟨hs, hm, -⟩ |
+    simp only [SitePcs.threadPc] at hpc hat hc hfire hinv
+    rcases Consumer.wait_site hpre hinv.1 hat hc hfire rfl with ⟨hs, hm, -⟩ |
         ⟨hs, ha, -⟩
     · exact ⟨.inl ⟨by rw [hpc, hs]; rfl, hm⟩, fun c' h => by
       cases h; exact .inl ⟨hs, by rw [hpc, hs]; rfl, hm⟩⟩

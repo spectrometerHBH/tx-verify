@@ -12,22 +12,15 @@ public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Slot
 public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Stage
 public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Slot
 public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Slot
-public import Lemmas.Flow.Code
-public import Lemmas.Flow.RoundTrip
-public import Lemmas.Flow.Cvt
-public import Lemmas.Flow.BulkCount
-public import Lemmas.Flow.Polls
-public import Lemmas.Flow.NotCommit
-public import Lemmas.Flow.NotTcData
-public import Lemmas.Flow.NotTensor
-public import Lemmas.Flow.NotObject
-public import Lemmas.Flow.Resource
-public import Lemmas.Flow.RunInv
-public import Lemmas.Flow.Fire
-public import Lemmas.Flow.OpPcsFast
-public import Lemmas.Flow.Events
+public import Lemmas.V5.Machine
+public import Lemmas.V5.NotEvent
+public import Lemmas.V5.Core.Exec
+public import Lemmas.V5.Core.Values
+public import Lemmas.V5.Core.Tmpl
+public import Lemmas.V5.Domain.Ops
+public import Lemmas.V5.Domain.Trace
 public import Lemmas.Kernel.Goals
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 public import Lemmas.Step.StoreDone
 public import Lemmas.Tcgen05.TcMmaSource
@@ -43,7 +36,7 @@ State-free, PC-free, register-free, AST-free interface between the thread refine
 and all upper layers (`Protocol/`, `Progress/`, `Safety/`, `Result/`, `Bound/`, `Region/`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow PTX.Tmem.Pair
+open PTX PTX.V5.Core PTX.V5 PTX.V5.Domain PTX.Tmem.Pair
 
 noncomputable section
 
@@ -105,7 +98,7 @@ def endOfTrip (d : D) : D :=
 
 /-- The abstract successor after event `e`. After the read of the CLC response the code moves
 the value through two halves and queries it: unless the bytes are a response
-(`Flow.responseOf`), the thread faults (`none`), in the read or in the moves and the query. -/
+(`responseOf`), the thread faults (`none`), in the read or in the moves and the query. -/
 def next (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
   match d.site with
   | .wait b =>
@@ -126,7 +119,7 @@ def next (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
     | _ => none
   | .clcLoad =>
     match e.kind with
-    | .rd _ bs => (Flow.responseOf bs).map fun r =>
+    | .rd _ bs => (responseOf bs).map fun r =>
       some { d with site := .clcStatus, resp := .clc r }
     | _ => none
   | .clcStatus =>
@@ -279,7 +272,7 @@ def next (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
     | _ => none
   | .clcLoad =>
     match e.kind with
-    | .rd _ bs => (Flow.responseOf bs).map fun r => some { d with site := .clcStatus,
+    | .rd _ bs => (responseOf bs).map fun r => some { d with site := .clcStatus,
                                                                   resp := .clc r }
     | _ => none
   | .clcStatus =>
@@ -373,7 +366,7 @@ def next (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
     | _ => none
   | .clcLoad =>
     match e.kind with
-    | .rd _ bs => (Flow.responseOf bs).map fun r => some { d with site := .clcStatus,
+    | .rd _ bs => (responseOf bs).map fun r => some { d with site := .clcStatus,
                                                                   resp := .clc r }
     | _ => none
   | .clcStatus =>
@@ -748,7 +741,7 @@ def KindTmpl (L : Launch) (g : Nat) : NextKind → Tmpl → Prop
   | .tensorStore, m => ∃ a s t, m = .tensorStore a s t
   | .mma, m => ∃ d s acc ms t, m = .tc (.mma d s acc ms) t
   | .commit, m => ∃ s t, m = .tc (.commit s) t
-  | .clcIssue, m => ∃ s ts t, m = .clcIssue s ts t ∧ Flow.CancelSpec L g s ts
+  | .clcIssue, m => ∃ s ts t, m = .clcIssue s ts t ∧ CancelSpec L g s ts
   | .bulkWait, m => ∃ md n t, m = .bulkWait md n t
   | .tcLoad, m => (∃ a n sh k, m = .tcLd a n sh k) ∨ ∃ t, m = .tc .waitLd t
   | .read, m => ∃ a k, m = .read a k
@@ -760,9 +753,10 @@ def KindTmpl (L : Launch) (g : Nat) : NextKind → Tmpl → Prop
 /-- An event of an instruction a kind accepts is of that kind; the allocation is of the kind
 whose templates it fires (the request, or the store of its address). -/
 theorem kindTmpl_of {L : Launch} {g : Nat} {k : NextKind} {op : Op} {m : Tmpl}
-    (hk : kindOp k op = true) (h : Flow.OpEv L g op m)
+    (hk : kindOp k op = true) (h : OpEv L g op m)
     (halloc : ∀ grp b o nc, op = .tcAlloc grp b o nc →
-      (k = .plain → Flow.NotResource m) ∧ (k = .tmem → ∀ dst t, m ≠ .tcAllocStore dst t)) :
+      (k = .plain → ∀ grp dst act t, m ≠ .tc (.resource grp dst act) t) ∧
+      (k = .tmem → ∀ dst t, m ≠ .tcAllocStore dst t)) :
     KindTmpl L g k m := by
   cases k <;> cases op <;> (try simp only [kindOp, Bool.false_eq_true] at hk)
   case read.mem a =>
@@ -791,7 +785,7 @@ theorem kindTmpl_of {L : Launch} {g : Nat} {k : NextKind} {op : Op} {m : Tmpl}
     · exact absurd rfl ((halloc grp b o nc rfl).2 rfl dst t)
   case plain.tcAlloc grp b o nc =>
     rcases h with ⟨grp', dst, n, t, rfl⟩ | h
-    · exact ((halloc grp b o nc rfl).1 rfl : False).elim
+    · exact ((halloc grp b o nc rfl).1 rfl _ _ _ _ rfl : False).elim
     · exact .inr (.inr (.inr (.inr (.inl h))))
   case tmem.tcDealloc =>
     obtain ⟨grp, act, t, rfl, -⟩ := h
@@ -834,7 +828,12 @@ def SitePcs.threadPc (pcs : SitePcs) : ThreadD → Nat
 class CodeParams where
   pcs : SitePcs
   chunkOk : (Nat → Value) → Fin 16 → Bool
-  facts : Launch → Nat → ThreadD → List (Nat × Value)
+  atD : Launch → Nat → ThreadD → TState → Prop
+  atD_pc : ∀ {L g d t}, atD L g d t → t.pc = pcs.threadPc d
+  atD_sub : ∀ {L g d t}, atD L g d t → t.sub = match d with
+    | .inl p => Prologue.sub p | .inr (.cons c) => c.site.sub | .inr _ => 0
+  atD_acc : ∀ {L g d t}, atD L g d t → t.acc = []
+  atD_fault : ∀ {L g d t}, atD L g d t → t.fault = none
   inv : Launch → Nat → ThreadD → Prop
   site_kindOp : ∀ (d : ThreadD) {ins : Instr},
     kernel.code[pcs.threadPc d]? = some ins → kindOp (nextKind d) ins.op = true
@@ -844,8 +843,7 @@ class CodeParams where
   allocWrite_no_wr : ∀ {L : Launch} {g : Nat} {p : Prologue.D} {t : TState}
     {a : Acc} {bs : List Byte} {u : TState},
     p.site = .allocWrite →
-    (t.pc = pcs.proPc p.site ∧ t.sub = Prologue.sub p ∧ t.acc = [] ∧ t.fault = none ∧
-      Holds t.regs (facts L g (.inl p))) →
+    atD L g (.inl p) t →
     out kernel Prod L g t ≠ .ev (.write a bs u)
   inv_loader : ∀ {L : Launch} {g : Nat} {l : Loader.D},
     inv L g (.inr (.loader l)) → Loader.Inv l
@@ -872,7 +870,7 @@ def Consumer.next [cp : CodeParams] (L : Launch) (g : Nat) (d : Consumer.D)
     | .wait _ _ ok _ _ => some (some { d with site := if ok then .clcLoad else .clcWait })
     | _ => none
   | .clcLoad => match e.kind with
-    | .rd _ bs => (Flow.responseOf bs).map fun r =>
+    | .rd _ bs => (responseOf bs).map fun r =>
       some { d with site := .clcStatus, resp := .clc r }
     | _ => none
   | .clcStatus => match e.kind with
@@ -937,14 +935,19 @@ def Consumer.next [cp : CodeParams] (L : Launch) (g : Nat) (d : Consumer.D)
   | _ => none
 
 
-/-- A thread of the kernel as a code machine, parameterized by `CodeParams`. -/
-@[reducible] def code [cp : CodeParams] (L : Launch) (g : Nat) : Flow.Code kernel Prod L g where
+/-- A thread of the kernel as a Pure-PCC site machine, parameterized by `CodeParams`. -/
+@[reducible] def code [cp : CodeParams] (L : Launch) (g : Nat) :
+    SiteMachine .inline kernel Prod L g where
   D := ThreadD
   init := .inl ⟨.shfl, 0⟩
   pc := cp.pcs.threadPc
-  facts := cp.facts L g
   sub := fun | .inl p => Prologue.sub p | .inr (.cons c) => c.site.sub | .inr _ => 0
   acc := fun _ => []
+  AtD := cp.atD L g
+  atD_pc := cp.atD_pc
+  atD_fault := cp.atD_fault
+  guardOk := fun d gd => ∀ t, cp.atD L g d t → guardHolds t gd = .ok true
+  guardOk_sound := fun ha hg => hg _ ha
   inv := cp.inv L g
   next := fun d e => match d with
     | .inl p => Prologue.next L g p e
@@ -1017,8 +1020,8 @@ theorem clcWait_fire {P : Params} {L : Launch} {mem0 : Mem0} {g pc cp : Nat} {t 
   have hbase := hpre.sharedRange
   unfold sharedBytes at hbase
   have hal := hpre.sharedAlignment
-  have hm := mbarLoc_b32 (L := L) (g := g) hb (by omega) (by omega)
-  obtain ⟨ok, acq, sc, he, -⟩ := fires_wait_at hm
+  have hm := PTX.V5.Core.mbarLoc_b32 (L := L) (g := g) hb (by omega) (by omega)
+  obtain ⟨ok, acq, sc, he, -⟩ := PTX.V5.Domain.fires_wait_at hm
     (show readBits L g t 32 (.reg par) = .ok (truncBits 32 (BitVec.ofNat 64 cp)) by
       simp [readBits, readReg, hp, b32, bind, Except.bind, pure, Except.pure]) hf
   exact ⟨ok, acq, sc, by rw [he, clcResp_loc]⟩
@@ -1164,7 +1167,7 @@ def stagingBase (tid b : Nat) : Nat := 197632 + 8192 * b + 16384 * (tid / 32 / 4
 /-- The word a staging store of element `el` of chunk `i` of slice `k` writes: the pair the
 conversion makes of two consecutive accumulator values, the lower in the low half. -/
 def storeWord (acc : Nat → Value) (k i el : Nat) : Value :=
-  Flow.cvtPairV (acc (32 * k + 8 * i + 2 * el + 1)) (acc (32 * k + 8 * i + 2 * el))
+  PTX.V5.Domain.cvtPairV (acc (32 * k + 8 * i + 2 * el + 1)) (acc (32 * k + 8 * i + 2 * el))
 
 end Consumer
 
@@ -1178,7 +1181,7 @@ def ReadClaim (L : Launch) (g : Nat) (es : List Event) (E x : Nat) : Prop :=
   ∃ j pc p acq sc pcr, ∃ a : Acc, ∃ bs rr,
     es[j]? = some ⟨pc, .wait (clcResp L g) p true acq sc⟩ ∧
     okPolls (clcResp L g) (es.take j) = E ∧ es[j + 1]? = some ⟨pcr, .rd a bs⟩ ∧
-    Flow.responseOf bs = some rr ∧ x = (rr.firstCta.map fun c => c.1.toNat).getD Loader.none32
+    responseOf bs = some rr ∧ x = (rr.firstCta.map fun c => c.1.toNat).getD Loader.none32
 
 /-- The tile `(m, n)` of a consumer's task `E`: its CTA's own for the first task, the claimed CTA's
 for a later one. -/
@@ -1620,7 +1623,7 @@ def RespRead (L : Launch) (g : Nat) (es : List Event) (j : Nat) (rr : ClcRespons
     es[j + 1]? = some ⟨pcr, .rd src bs⟩ ∧
     src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
         false⟩ ∧
-    Flow.responseOf bs = some rr
+    responseOf bs = some rr
 
 /-- Every response read that claims no CTA is after the latest successful response poll. -/
 def NcLast (L : Launch) (g : Nat) (es : List Event) : Prop :=
@@ -1942,6 +1945,18 @@ def ConsAccBlockedX (L : Launch) (X : Execution) : Prop :=
       Frame.stateAt (code L) X h (X.tr h).length = none ∧ ∀ pc', (X.tr h).getLast? ≠
         some ⟨pc', .exit⟩)
 
+/-- Event kinds that can make a record in an mbarrier object's history. -/
+def ObjectKind : Kind → Prop
+  | .mbInit .. | .mbInval .. | .arrive .. | .wait .. | .tensorIssue .. | .copy _
+  | .asyncArrive .. | .clcIssue .. | .tc (.commit _) => True
+  | _ => False
+
+/-- Tensor Memory loads, stores, and their collective waits. -/
+def isTcData (e : Event) : Bool :=
+  match e.kind with
+  | .tc (.ld ..) | .tc .waitLd | .tc (.st ..) | .tc .waitSt => true
+  | _ => false
+
 /-- Per-thread facts of an execution. -/
 structure ThreadFacts (L : Launch) (X : Execution) : Prop where
   /-- Every launched thread is simulated by its machine. -/
@@ -2026,7 +2041,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ ∧
       src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some rr
+      responseOf bs = some rr
   /-- At a request the scheduler has requested at most once per response it observed, and each
   of its earlier successful response polls was followed by a read of a response that claims a
   CTA: after a response claiming none, it requests no more. -/
@@ -2041,7 +2056,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       ∃ pcr, ∃ src : Acc, ∃ bs rr, X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ ∧
         src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
             false⟩ ∧
-        Flow.responseOf bs = some rr ∧ Loader.claims rr
+        responseOf bs = some rr ∧ Loader.claims rr
   /-- A consumer thread exits only after a successful poll of its CTA's response barrier and the
   read, right after it, of a response that claims no CTA. -/
   consumer_exit : ∀ {g k : Nat} {e : Event} {d : ThreadD}, g < L.threads →
@@ -2052,7 +2067,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ ∧
       src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr
+      responseOf bs = some rr ∧ ¬ Loader.claims rr
   /-- A consumer's output events: its output barrier arrivals and bulk commits by site
   (`Consumer.OutRel`), its writes (staging stores of its slice's parity), its TMA stores (reading
   only the 8 KB staging buffer of the slice's parity, right after its proxy fence), its bulk waits
@@ -2352,7 +2367,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       (X.tr g)[j + 1]? = some ⟨pcr, .rd src bs⟩ ∧
       src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr
+      responseOf bs = some rr ∧ ¬ Loader.claims rr
   /-- A scheduler at its response wait has read no non-claiming response after a successful response
   poll: each read after a successful poll of its CTA's response barrier names a response that claims
   a CTA. -/
@@ -2364,7 +2379,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ →
       src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ →
-      Flow.responseOf bs = some rr → Loader.claims rr
+      responseOf bs = some rr → Loader.claims rr
   /-- A warp-10 thread with no election event is before its scheduler election: a prologue state, or
   the scheduler's first state (its election), with time at most 58 and no exit. -/
   sched_unelected : ∀ {g : Nat}, g < L.threads → g % L.block / 32 = 10 →
@@ -2403,7 +2418,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ →
       src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ →
-      Flow.responseOf bs = some rr → Loader.claims rr
+      responseOf bs = some rr → Loader.claims rr
   /-- A consumer thread at its response wait has read no non-claiming response after a successful
   response poll: each read after a successful poll of its CTA's response barrier names a response
   that claims a CTA (after a non-claiming read it drains and exits, and polls the response barrier
@@ -2415,7 +2430,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ →
       src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ →
-      Flow.responseOf bs = some rr → Loader.claims rr
+      responseOf bs = some rr → Loader.claims rr
   /-- A successful poll of a thread's response barrier that is not the thread's last event is
   followed by a read of its CTA's response buffer: the read of the response at the next index, with
   the buffer's footprint, in every role. -/
@@ -2436,7 +2451,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ →
       src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ →
-      Flow.responseOf bs = some rr → Loader.claims rr
+      responseOf bs = some rr → Loader.claims rr
   /-- A thread has at most one election event: a warp's election at the thread's election site is
   executed once (the prologue's and the roles' elections are straight-line). -/
   elect_once : ∀ {g j j' pc pc' mask mask' inst inst' leader leader' : Nat}, g < L.threads →
@@ -2530,7 +2545,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       ∃ pcr, ∃ src : Acc, ∃ bs rr, X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ ∧
         src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
             false⟩ ∧
-        Flow.responseOf bs = some rr ∧ Loader.claims rr
+        responseOf bs = some rr ∧ Loader.claims rr
   /-- A loader's successful response polls that are not its latest are followed by a read of a
   response that claims a CTA. -/
   loader_claims_before : ∀ {g : Nat} {l : Loader.D}, g < L.threads →
@@ -2542,7 +2557,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       ∃ pcr, ∃ src : Acc, ∃ bs rr, X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ ∧
         src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
             false⟩ ∧
-        Flow.responseOf bs = some rr ∧ Loader.claims rr
+        responseOf bs = some rr ∧ Loader.claims rr
   /-- An MMA thread of a leader CTA that won its warp's election is working (between its first
   response poll and its accumulator commit), or has finished: one task of 128 commits per
   successful response poll, the last followed by a read of a response that claims nothing. -/
@@ -2561,7 +2576,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
         X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ ∧
         src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
             false⟩ ∧
-        Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr) ∨
+        responseOf bs = some rr ∧ ¬ Loader.claims rr) ∨
     (Frame.stateAt (code L) X g (X.tr g).length = none ∧ ∀ pc, (X.tr g).getLast? ≠ some ⟨pc, .exit⟩)
   /-- An MMA-warp thread of a leader CTA without an election event is before its election. -/
   mma_unelected : ∀ {g : Nat}, g < L.threads → g / L.block % 2 = 0 →
@@ -2701,7 +2716,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
     ∃ j pc p acq sc pcr a bs rr, (X.tr g)[j]? = some
       ⟨pc, .wait (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) p true acq sc⟩ ∧
       (X.tr g)[j + 1]? = some ⟨pcr, .rd a bs⟩ ∧ a.loc = ⟨.shared, g / L.block, L.sharedBase + 144⟩ ∧
-      a.size = 16 ∧ Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
+      a.size = 16 ∧ responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
       okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take j) + 1 =
         okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g)
   /-- A loader state's trip starts at a block that is a multiple of eight: its block register `q` is
@@ -2727,7 +2742,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
         okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g) →
       ∃ pcr a bs rr, (X.tr g)[j + 1]? = some ⟨pcr, .rd a bs⟩ ∧
         a.loc = ⟨.shared, g / L.block, L.sharedBase + 144⟩ ∧ a.size = 16 ∧
-        Flow.responseOf bs = some rr ∧ Loader.claims rr
+        responseOf bs = some rr ∧ Loader.claims rr
   /-- A warp-11 thread without an election event is in a prologue state before its role election
   (time at most 56, no exit). -/
   loader_unelected : ∀ {g : Nat}, g < L.threads → g % L.block / 32 = 11 →
@@ -2748,7 +2763,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       ∃ pcr, ∃ src : Acc, ∃ bs rr, X.get (g, j' + 1) = some ⟨pcr, .rd src bs⟩ ∧
         src.SameFootprint
           ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0, false⟩ ∧
-        Flow.responseOf bs = some rr ∧ Loader.claims rr
+        responseOf bs = some rr ∧ Loader.claims rr
   /-- An MMA thread at its exit arrival, at any position of its run: its successful polls of each
   slot's full barrier are 32 per successful response poll; after a response poll, its latest one
   is followed by a read of a response that claims no CTA; without one, it is not on a leader CTA or
@@ -2765,7 +2780,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
         X.get (g, j + 1) = some ⟨pcr, .rd a bs⟩ ∧
         a.SameFootprint
           ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0, false⟩ ∧
-        Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
+        responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
         okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take j) + 1 =
           okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take k)) ∧
     (okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take k) = 0 →
@@ -2790,7 +2805,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       ∃ pcr, ∃ a : Acc, ∃ bs rr, X.get (g, j + 1) = some ⟨pcr, .rd a bs⟩ ∧
         a.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
             false⟩ ∧
-        Flow.responseOf bs = some rr ∧ Loader.claims rr
+        responseOf bs = some rr ∧ Loader.claims rr
   /-- An elected loader whose trace ends with its exit has drained: it polled the response, its
   successful empty polls on each slot are 32 per successful response poll plus one, and its latest
   successful response poll is followed by a read of a response that claims no CTA. -/
@@ -2805,7 +2820,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       X.get (g, j + 1) = some ⟨pcr, .rd a bs⟩ ∧
       a.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
+      responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
       okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take j) + 1 =
         okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g)
   /-- A consumer whose trace ends with its exit: its successful polls of its accumulator's full
@@ -2820,7 +2835,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       X.get (g, j + 1) = some ⟨pcr, .rd a bs⟩ ∧
       a.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
+      responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
       okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take j) + 1 =
         okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g)
   /-- A consumer's TMA stores along its run: only its group's first thread reaches a slice's fence
@@ -2907,7 +2922,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       (X.tr g)[j + 1]? = some ⟨pcr, .rd src bs⟩ ∧
       src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr
+      responseOf bs = some rr ∧ ¬ Loader.claims rr
   /-- A scheduler's exit-stage facts at every state of its run (`Scheduler.ExitQ`): its exit stage
   follows a no-claim query or an election that left it unelected, and its fence or acknowledgement
   of a no-CTA value follows a no-claim query. -/
@@ -2933,7 +2948,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       ∃ pcr, ∃ src : Acc, ∃ bs rr, (X.tr g)[j + 1]? = some ⟨pcr, .rd src bs⟩ ∧
         src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
             false⟩ ∧
-        Flow.responseOf bs = some rr ∧ Loader.claims rr
+        responseOf bs = some rr ∧ Loader.claims rr
   /-- An exit event is fired from an exit stage of its thread. -/
   exit_event_state : ∀ {g k : Nat} {pc : Nat}, g < L.threads → X.get (g, k) = some ⟨pc, .exit⟩ →
     ∃ d : ThreadD, Frame.stateAt (code L) X g k = some (some d) ∧ d.exitOff ≠ none
@@ -3003,7 +3018,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       ((X.tr g).take k)[j + 1]? = some ⟨pcr, .rd src bs⟩ →
       src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ →
-      Flow.responseOf bs = some rr →
+      responseOf bs = some rr →
       okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (((X.tr g).take k).take j) + 1 <
         okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take k) → Loader.claims rr
   /-- A consumer's state after a named barrier arrival is in its task loop, not in its exit stage
@@ -3101,7 +3116,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
     Frame.stateAt (code L) X g (X.tr g).length = some (some d) → d.AtTmem →
     Run kernel Prod L g {} (X.tr g) (some t) → ∃ t1 m,
       Relation.ReflTransGen (Tau kernel Prod L g) t t1 ∧ out kernel Prod L g t1 = .ev m ∧
-      Flow.TmemTmpl .two m
+      TmemTmpl .two m
   /-- A thread at a warp-synchronous collective site can perform every event of the site. -/
   coll_fire : ∀ {g : Nat} {d : ThreadD} {s : CollSite} {t : TState}, g < L.threads →
     Frame.stateAt (code L) X g (X.tr g).length = some (some d) → d.coll = some s →
@@ -3224,7 +3239,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
     k + 1 < (X.tr g).length → Frame.stateAt (code L) X g k = some (some d) →
       Frame.stateAt (code L) X g (k + 1) = none →
     (∃ a bs, e.kind = .rd a bs ∧ a.loc = ⟨.shared, g / L.block, L.sharedBase + 144⟩ ∧
-        a.size = 16 ∧ Flow.responseOf bs = none ∧ 0 < k ∧ ∃ pc p acq sc, X.get (g, k - 1) =
+        a.size = 16 ∧ responseOf bs = none ∧ 0 < k ∧ ∃ pc p acq sc, X.get (g, k - 1) =
           some ⟨pc, .wait (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) p true acq sc⟩) ∨
       (∃ a bs f, e.kind = .rd a bs ∧ a.loc = ⟨.shared, g / L.block, L.sharedBase⟩ ∧ a.size = 4 ∧
         rebuild 3 bs = .error f) ∨
@@ -3337,7 +3352,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       ∃ pcr, ∃ a : Acc, ∃ bs rr, X.get (g, j + 1) = some ⟨pcr, .rd a bs⟩ ∧
         a.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
             false⟩ ∧
-        Flow.responseOf bs = some rr ∧ Loader.claims rr
+        responseOf bs = some rr ∧ Loader.claims rr
   /-- A consumer in its exit stage, at any position of its run: its successful polls of its
   accumulator's full barrier are its successful response polls, and its latest successful response
   poll is followed by a read of a response that claims no CTA. -/
@@ -3350,7 +3365,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
       X.get (g, j + 1) = some ⟨pcr, .rd a bs⟩ ∧
       a.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
+      responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
       okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take j) + 1 =
         okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take k)
   /-- A consumer at a slice's second output barrier, on a trace without undefined behaviour: element
@@ -3462,7 +3477,7 @@ structure ThreadFacts (L : Launch) (X : Execution) : Prop where
           (some ⟨.shared, g / L.block, L.sharedBase⟩) (.alloc 512))⟩ ∧
         X.get (g, 21) = some ⟨Prologue.Site.alloc.pc,
           .wr { loc := ⟨.shared, g / L.block, L.sharedBase⟩, size := 4 }
-            (PTX.Proof.b32 col).toBytes⟩)
+            (PTX.V5.Core.b32 col).toBytes⟩)
 
 /-- The input ring's facts, for the layers above the protocols: the facts of a ring of
 mbarrier slots (`MbarRing.RingSlot.Facts`), one slot per cluster and stage. -/
@@ -3576,7 +3591,7 @@ def MmaWorkingClaims (L : Launch) (X : Execution) : Prop :=
       ∃ pcr, ∃ src : Acc, ∃ bs rr, (X.tr g)[j + 1]? = some ⟨pcr, .rd src bs⟩ ∧
         src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
             false⟩ ∧
-        Flow.responseOf bs = some rr ∧ Loader.claims rr) ∧
+        responseOf bs = some rr ∧ Loader.claims rr) ∧
     okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g) = mmaCount L g (X.tr g) / 128 + 1
 
 /-- The input ring, for the progress layer: a loader stopped at a failed poll of a slot's empty

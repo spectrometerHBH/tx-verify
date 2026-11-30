@@ -3,16 +3,12 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Rings
 public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
-public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
-public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderTask
 public import Kernels.Fp16Gemm8192.Proof.Contracts
-import Kernels.Fp16Gemm8192.Proof.Ref.PrologueOps
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderEvents
-public import Lemmas.Flow.Polls
-public import Lemmas.Flow.TraceInduction
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderV5
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard1
+import Kernels.Fp16Gemm8192.Proof.Ref.LoaderEvents
+import Lemmas.V5.NotEvent
 
 public section
 
@@ -24,115 +20,97 @@ barrier, modulo 2, is a function of its abstract state (`polled`); so every poll
 with the parity `(successful polls so far + 1) % 2`. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
-set_option maxRecDepth 100000
+private theorem waitClass_ne {op : Op}
+    (hop : ∀ p b off par a sc, op ≠ .mbarWait p b off par a sc) :
+    opEventClass op ≠ .wait := by
+  intro h
+  cases op <;> simp [opEventClass] at h
+  case mem a => cases hk : a.kind <;> simp [hk] at h
+  case warp w =>
+    cases hk : w.kind <;> simp [hk] at h
+    cases ‹VoteMode› <;> simp_all
+  case fence f => cases f <;> simp at h
+  case mbarWait => exact hop _ _ _ _ _ _ rfl
 
+theorem notWait_of_op {A : List Assumption} {L : Launch} {g pc : Nat} {t : TState} {op : Op}
+    {e : Event} {o : Option TState}
+    (hop : ∀ p b off par a sc, op ≠ .mbarWait p b off par a sc)
+    (hf : Fires pc (eventTmpl A L g t op) e o) :
+    ∀ l p ok acq sc, e.kind ≠ .wait l p ok acq sc := by
+  intro l p ok acq sc hk
+  have h := fires_eventClass hf
+  have hn := waitClass_ne hop
+  rw [hk] at h
+  cases hc : opEventClass op <;> simp [hc, EventInClass] at h hn
+
+theorem okPoll_of_notPoll {A : List Assumption} {L : Launch} {g pc : Nat} {t : TState}
+    {op : Op} {e : Event} {o : Option TState} {m : Loc}
+    (hop : ∀ p b off par a sc, op ≠ .mbarWait p b off par a sc)
+    (hf : Fires pc (eventTmpl A L g t op) e o) : okPoll m e = false :=
+  okPoll_of_notWaitClass (waitClass_ne hop) hf
 
 namespace Loader
 
-@[expose]
-def drainBase : Fin 4 → Nat
-  | 0 => 827 | 1 => 830 | 2 => 831 | 3 => 832
+abbrev drainBase : Fin 4 → Nat := rDrainAddr
 
 theorem code_drain_ops : ∀ i : Fin 4, kernel.code[(Site.drain i).pc]? =
-    some ⟨none, .mbarWait (taskPred (.drain i)) (drainBase i) 0 (.reg 828) true .cta⟩
-  | 0 => Flow.code_mbarWait_9 | 1 => Flow.code_mbarWait_10 | 2 => Flow.code_mbarWait_11
-  | 3 => Flow.code_mbarWait_12
-
-theorem drainBase_live : ∀ i : Fin 4, drainBase i ∈ Ref.refLive (Site.drain i).pc := by
-  intro i
-  fin_cases i <;> table_decide
-
-theorem drainPar_live : ∀ i : Fin 4, 828 ∈ Ref.refLive (Site.drain i).pc := by
-  intro i
-  fin_cases i <;> table_decide
-
-theorem drainBase_value (L : Launch) (g : Nat) (d : D) (i : Fin 4) :
-    valueOf L g d (drainBase i) = b32 (L.sharedBase + 40 + 8 * i.val) := by
-  fin_cases i <;> simp only [drainBase] <;> loader_values
+    some ⟨none, .mbarWait (rDrainPred i) (drainBase i) 0 (.reg rDrainPar) true .cta⟩
+  | 0 => Cert.Shard1.code_mbarWait_9 | 1 => Cert.Shard1.code_mbarWait_10
+  | 2 => Cert.Shard1.code_mbarWait_11 | 3 => Cert.Shard1.code_mbarWait_12
 
 /-- The drain's poll of slot `i` names slot `i`'s empty barrier in the loader's CTA with
 parity 1. -/
-theorem drain_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState} {o :
-    Option TState}
-    {e : Event} {ins : Instr} (hpre : Pre P L mem0) (i : Fin 4)
-    (hs : d.site = .drain i) (h : At t d.site.pc (facts L g d))
-    (hc : kernel.code[d.site.pc]? = some ins)
+theorem drain_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
+    {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (i : Fin 4)
+    (hs : d.site = .drain i) (h : AtD L g d t) (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     ∃ ok acq sc, e = ⟨d.site.pc, .wait (InputRing.emptyLoc L (g / L.block) i) 1 ok acq sc⟩ := by
-  obtain ⟨s, m, n, q, cp, r, x⟩ := d
-  simp only at hs h hc hf ⊢
-  subst hs
-  rw [code_drain_ops i] at hc
-  cases hc
-  have hbase := hpre.sharedRange
-  unfold sharedBytes at hbase
-  have hal := hpre.sharedAlignment
-  have hb := (drainBase_value L g _ i) ▸ holds_mem h.2.2.2.2 (Flow.mem_factsFrom (drainBase_live i))
-  have hp : t.regs 828 = some (b32 1) :=
-    (show valueOf L g ⟨.drain i, m, n, q, cp, r, x⟩ 828 = b32 1 by loader_values) ▸
-      holds_mem h.2.2.2.2 (Flow.mem_factsFrom (drainPar_live i))
-  have hm := mbarLoc_b32 (L := L) (g := g) hb (by omega) (by omega)
-  obtain ⟨ok, acq, sc, he, -⟩ := fires_wait_at hm
-    (show readBits L g t 32 (.reg 828) = .ok (truncBits 32 (BitVec.ofNat 64 1)) by
-      simp [readBits, readReg, hp, b32, bind, Except.bind, pure, Except.pure]) hf
-  exact ⟨ok, acq, sc, by rw [he]; rfl⟩
+  obtain ⟨ok, sc, he, -⟩ := drain_event_step hpre i hs h hc hf
+  exact ⟨ok, true, sc, he⟩
 
 /-- The task's CLC poll names the CTA's CLC barrier. -/
-theorem clcWait_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState} {o :
-    Option TState}
-    {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site = .clcWait)
-    (h : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
+theorem clcWait_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
+    {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site = .clcWait)
+    (h : AtD L g d t) (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     ∃ p ok acq sc, p % 2 = d.cp % 2 ∧
       e = ⟨d.site.pc, .wait ⟨.shared, g / L.block, L.sharedBase + 104⟩ p ok acq sc⟩ := by
   obtain ⟨s, m, n, q, cp, r, x⟩ := d
   simp only at hs h hc hf ⊢
   subst hs
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_8)
-  have hb : t.regs 812 = some (b32 (L.sharedBase + 104)) :=
-    (show valueOf L g ⟨.clcWait, m, n, q, cp, r, x⟩ 812 = b32 (L.sharedBase + 104) by
-      loader_values) ▸ holds_mem h.2.2.2.2
-        (Flow.mem_factsFrom (show 812 ∈ Ref.refLive Site.clcWait.pc by table_decide))
-  have hp : t.regs 876 = some (b32 cp) :=
-    (show valueOf L g ⟨.clcWait, m, n, q, cp, r, x⟩ 876 = b32 cp by loader_values) ▸
-      holds_mem h.2.2.2.2
-        (Flow.mem_factsFrom (show 876 ∈ Ref.refLive Site.clcWait.pc by table_decide))
-  obtain ⟨ok, acq, sc, he⟩ := clcWait_fire hpre hb hp hf
-  rw [clcResp_loc] at he
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard1.code_mbarWait_8)
+  have hbase := hpre.sharedRange; unfold sharedBytes at hbase
+  have hal := hpre.sharedAlignment
+  have hb : t.regs rClcWaitAddr = some (PTX.V5.Core.b32 (L.sharedBase + 104)) := h.2.2.2.2.2.2
+  have hp : t.regs rCp = some (PTX.V5.Core.b32 cp) := h.2.2.2.2.1.2.2.2.2
+  have hm := mbarLoc_b32 (L := L) (g := g) hb (by omega) (by omega)
+  have hq : readBits L g t 32 (.reg rCp) = .ok (truncBits 32 (BitVec.ofNat 64 cp)) := by
+    simp [readBits, readReg, hp, PTX.V5.Core.b32, bind, Except.bind, pure, Except.pure]
+  obtain ⟨ok, acq, sc, he, -⟩ := fires_wait_at hm hq hf
   refine ⟨_, ok, acq, sc, ?_, he⟩
   rw [Nat.mod_mod, truncBits_parity]
 
+private def isMbarWaitOp : Op → Bool
+  | .mbarWait _ _ _ _ _ _ => true
+  | _ => false
+
+private theorem loader_notPoll_all : ∀ s : Site,
+    s.polls = false →
+      (kernel.code[Ref.refPcs.loaderPc s]?).all (fun ins => !isMbarWaitOp ins.op) = true := by
+  decide +kernel
+
 /-- The instruction at every other site is not a poll. -/
 theorem code_notPoll (s : Site) (hs : s.polls = false) {ins : Instr}
-    (hc : kernel.code[s.pc]? = some ins) : ∀ p b off par a sc, ins.op ≠
-    .mbarWait p b off par a sc := by
+    (hc : kernel.code[s.pc]? = some ins) :
+    ∀ p b off par a sc, ins.op ≠ .mbarWait p b off par a sc := by
   intro p b off par a sc hop
-  cases s with
-  | wait _ | clcWait | drain _ => simp [Site.polls] at hs
-  | load bb j =>
-    obtain ⟨ins', hc', -, hadv, -⟩ := code_advances ⟨.load bb j, bb, j, .inl rfl⟩
-    rw [hc] at hc'
-    cases hc'
-    rw [hop] at hadv
-    exact hadv
-  | arrive bb =>
-    obtain ⟨ins', hc', -, hadv, -⟩ := code_advances ⟨.arrive bb, bb, 0, .inr rfl⟩
-    rw [hc] at hc'
-    cases hc'
-    rw [hop] at hadv
-    exact hadv
-  | clcLoad => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_loadAcquire_0); cases hop
-  | clcStatus => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_0); cases hop
-  | clcFirst => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_1); cases hop
-  | clcFence => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceProxy_1); cases hop
-  | ack => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarArrive_8); cases hop
-  | exitArrive => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_1); cases hop
-  | exitWait => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterWait_1); cases hop
-  | exit => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_exit_0); cases hop
+  have h := loader_notPoll_all s hs
+  change kernel.code[Ref.refPcs.loaderPc s]? = some ins at hc
+  simp [hc, hop, isMbarWaitOp] at h
 
 theorem emptyLoc_eq {L : Launch} {c : Nat} {s s' : Fin 4} :
     InputRing.emptyLoc L c s = InputRing.emptyLoc L c s' ↔ s = s' := by

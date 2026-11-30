@@ -31,7 +31,7 @@ read,
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -121,10 +121,10 @@ a Tensor Memory load or a wait, not released, passes to a lane of its warp that 
 collectives: pending, and earlier in the rank table. -/
 theorem tc_wait_steps (ht : ThreadFacts L X) (hub : ¬ HasUb X)
     (hmax : Maximal L kernel Prod mem0 X) (hagree : AllResponsesAgree L X)
-    (hexit : ClusterExitAll L X) {g : Nat} (hp : Frame.Pending L X g) {c : Consumer.D}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.cons c)))) {e : Event}
+    (hexit : ClusterExitAll L X) {g : Nat} (hp : V5.Frame.Pending L X g) {c : Consumer.D}
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.cons c)))) {e : Event}
     (hlast : X.get (g, (X.tr g).length - 1) = some e) (hd : isTcData e = true)
-    (hnr : ¬ Step.Released L X g) : Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+    (hnr : ¬ Step.Released L X g) : V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
       (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
@@ -133,8 +133,9 @@ theorem tc_wait_steps (ht : ThreadFacts L X) (hub : ¬ HasUb X)
     simp only at this
     omega
   have hne : X.tr g ≠ [] := List.ne_nil_of_length_pos hlen
-  obtain ⟨d0, hd0⟩ := Frame.state_of_noUb ht.sound hX ht.tracked hub hlast
-  have hσ1 : Frame.stateAt (code L) X g ((X.tr g).length - 1 + 1) = some (some (.inr (.cons c))) :=
+  obtain ⟨d0, hd0⟩ := V5.Frame.state_of_noUb ht.sound hX ht.tracked hub hlast
+  have hσ1 : V5.Frame.stateAt (code L) X g ((X.tr g).length - 1 + 1) = some (some (.inr
+    (.cons c))) :=
     by
     rw [show (X.tr g).length - 1 + 1 = (X.tr g).length by omega]
     exact hσ
@@ -170,7 +171,7 @@ theorem tc_wait_steps (ht : ThreadFacts L X) (hub : ¬ HasUb X)
   have hw0 : decide (h % L.block / 32 = 0) = decide (g % L.block / 32 = 0) := by rw [hwarp]
   have hwg := ht.role_warp hg (le_refl _) hσ
   simp only [roleWarp] at hwg
-  cases hσh : Frame.stateAt (code L) X h (X.tr h).length with
+  cases hσh : V5.Frame.stateAt (code L) X h (X.tr h).length with
   | none =>
     have : threadTime L X h = 0 := by simp [threadTime, hσh]
     omega

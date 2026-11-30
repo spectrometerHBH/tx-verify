@@ -1,17 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Rings
-public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
-public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
-public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderEvents
 public import Kernels.Fp16Gemm8192.Proof.Contracts
-import Kernels.Fp16Gemm8192.Proof.Ref.RoleRun
-import Kernels.Fp16Gemm8192.Proof.Support.Cluster
-public import Lemmas.Flow.NotObject
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+public import Kernels.Fp16Gemm8192.Proof.Ref.Scheduler
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard2
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
+import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerV5
 
 public section
 
@@ -25,20 +20,13 @@ acknowledgement barrier. These are its only polls, arrivals and requests (`wait_
 `arrive_site`, `clcIssue_site`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
 namespace Scheduler
 
-/-- The CLC response barrier of the thread's own CTA: its response arrival and its CLC poll. -/
-abbrev respBar (L : Launch) (g : Nat) : Loc := Bar.loc L (g / L.block) ⟨.clc, 0, true⟩
-
-/-- The acknowledgement barrier of the thread's own CTA: the leader's acknowledgement poll. -/
-abbrev ackBar (L : Launch) (g : Nat) : Loc := Bar.loc L (g / L.block) ⟨.clc, 0, false⟩
-
-/-- The acknowledgement barrier of the cluster's leader CTA: the acknowledgement arrival. -/
-abbrev leadAck (L : Launch) (g : Nat) : Loc := Bar.loc L (2 * (g / L.block / 2)) ⟨.clc, 0, false⟩
+open Cert.Shard2 Cert.Shard4
 
 /-- The sites whose instruction uses an mbarrier object or issues a cluster launch control
 request. -/
@@ -47,192 +35,156 @@ def Site.object : Site → Bool
   | .ackWait | .tryCancel | .arriveTx | .clcWait | .ack => true
   | _ => false
 
-
 /-- The instruction of a site that uses no mbarrier object. -/
 theorem code_object (s : Site) (hs : s.object = false) {ins : Instr}
-    (hc : kernel.code[s.pc]? = some ins) : objectOp ins.op = false := by
-  cases s <;> simp only [Site.object, Bool.true_eq_false] at hs
-  all_goals (code_at hc; subst hc; rfl)
+    (hc : kernel.code[Ref.refPcs.schedPc s]? = some ins) :
+    isMbarObjectClass (opEventClass ins.op) = false := by
+  cases s with
+  | ackWait | tryCancel | arriveTx | clcWait | ack =>
+    simp only [Site.object, Bool.true_eq_false] at hs
+  | elect => obtain rfl := Option.some.inj (hc.symm.trans code_elect_2); rfl
+  | clcLoad => obtain rfl := Option.some.inj (hc.symm.trans code_load_1); rfl
+  | clcStatus => obtain rfl := Option.some.inj (hc.symm.trans code_clc_3); rfl
+  | clcFirst => obtain rfl := Option.some.inj (hc.symm.trans code_clc_4); rfl
+  | clcFence => obtain rfl := Option.some.inj (hc.symm.trans code_fence_3); rfl
+  | exitArrive => obtain rfl := Option.some.inj (hc.symm.trans code_bar_20); rfl
+  | exitWait => obtain rfl := Option.some.inj (hc.symm.trans code_bar_21); rfl
+  | exit => obtain rfl := Option.some.inj (hc.symm.trans code_exit_0); rfl
 
+/-- An instruction outside the mbarrier-object classes fires no poll. -/
+private theorem wait_absurd {A : List Assumption} {L : Launch} {g pc : Nat} {t : TState}
+    {op : Op} {e : Event} {o : Option TState} (hop : isMbarObjectClass (opEventClass op) = false)
+    (hf : Fires pc (eventTmpl A L g t op) e o) {m : Loc} {p : Nat} {ok acq : Bool}
+    {sc : MbarScope} (hk : e.kind = .wait m p ok acq sc) : False := by
+  have h := fires_eventClass hf
+  rw [hk] at h
+  cases hc : opEventClass op <;> rw [hc] at h hop <;>
+    simp [EventInClass, isMbarObjectClass] at h hop
+
+/-- An instruction outside the mbarrier-object classes fires no arrival. -/
+private theorem arrive_absurd {A : List Assumption} {L : Launch} {g pc : Nat} {t : TState}
+    {op : Op} {e : Event} {o : Option TState} (hop : isMbarObjectClass (opEventClass op) = false)
+    (hf : Fires pc (eventTmpl A L g t op) e o) {m : Loc} {tx c : Nat} {rel : Bool}
+    {sc : MbarScope} (hk : e.kind = .arrive m tx c rel sc) : False := by
+  have h := fires_eventClass hf
+  rw [hk] at h
+  cases hc : opEventClass op <;> rw [hc] at h hop <;>
+    simp [EventInClass, isMbarObjectClass] at h hop
 
 /-- The acknowledgement poll names the own CTA's acknowledgement barrier and polls with `ap`. -/
 theorem ackWait_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
     {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hi : Inv d)
-    (hs : d.site = .ackWait) (h : At t d.site.pc (facts L g d))
-    (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
-    ∃ ok acq sc, e = ⟨d.site.pc, .wait (ackBar L g) d.ap ok acq sc⟩ := by
-  have hbase := hpre.sharedRange
-  unfold sharedBytes at hbase
-  have hal := hpre.sharedAlignment
-  obtain ⟨site, ap, cp, resp, x⟩ := d
-  simp only at hs h hc hf hi ⊢
-  subst hs
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_13)
-  have hap : ap < 2 := hi.ap
-  have hr : t.regs 632 = some (b32 (L.sharedBase + 128)) :=
-    (holds_mem h.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by sched_values))
-  have hp : t.regs 881 = some (b32 ap) :=
-    (holds_mem h.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by sched_values))
-  have hm := mbarLoc_b32 (L := L) (g := g) hr (by omega) (by omega)
-  obtain ⟨ok, acq, sc, he, -⟩ := fires_wait_at hm
-    (show readBits L g t 32 (.reg 881) = .ok (truncBits 32 (BitVec.ofNat 64 ap)) by
-      simp [readBits, readReg, hp, b32, bind, Except.bind, pure, Except.pure]) hf
-  have hpar : (truncBits 32 (BitVec.ofNat 64 ap)).toNat % 2 = ap := by
-    rcases (by omega : ap = 0 ∨ ap = 1) with rfl | rfl <;> decide
-  have hl : (⟨.shared, g / L.block, L.sharedBase + 128⟩ : Loc) = ackBar L g := by
-    simp [ackBar, Bar.loc, Bar.off]
-  exact ⟨ok, acq, sc, by rw [he, hpar, hl]⟩
+    (hs : d.site = .ackWait) (h : AtD L g d t)
+    (hc : kernel.code[Ref.refPcs.schedPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.schedPc d.site) (eventTmpl Prod L g t ins.op) e o) :
+    ∃ ok acq sc, e = ⟨Ref.refPcs.schedPc d.site, .wait (ackBar L g) d.ap ok acq sc⟩ := by
+  obtain ⟨ok, sc, he, -⟩ := ackWait_event_v5 hpre hi hs h hc hf
+  exact ⟨ok, true, sc, by rw [hs]; exact he⟩
 
 /-- The CLC poll names the own CTA's CLC response barrier and polls with `cp`. -/
 theorem clcWait_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
     {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hi : Inv d)
-    (hs : d.site = .clcWait) (h : At t d.site.pc (facts L g d))
-    (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
-    ∃ ok acq sc, e = ⟨d.site.pc, .wait (respBar L g) d.cp ok acq sc⟩ := by
-  obtain ⟨site, ap, cp, resp, x⟩ := d
-  simp only at hs h hc hf hi ⊢
-  subst hs
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_14)
-  have hcp : cp < 2 := hi.cp
-  have hr : t.regs 637 = some (b32 (L.sharedBase + 104)) :=
-    (holds_mem h.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by sched_values))
-  have hp : t.regs 880 = some (b32 cp) :=
-    (holds_mem h.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by sched_values))
-  obtain ⟨ok, acq, sc, he⟩ := clcWait_fire hpre hr hp hf
-  exact ⟨ok, acq, sc, by rw [he, truncBits_phase hcp]⟩
+    (hs : d.site = .clcWait) (h : AtD L g d t)
+    (hc : kernel.code[Ref.refPcs.schedPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.schedPc d.site) (eventTmpl Prod L g t ins.op) e o) :
+    ∃ ok acq sc, e = ⟨Ref.refPcs.schedPc d.site, .wait (respBar L g) d.cp ok acq sc⟩ := by
+  obtain ⟨ok, sc, he, -⟩ := clcWait_event_v5 hpre hi hs h hc hf
+  exact ⟨ok, true, sc, by rw [hs]; exact he⟩
 
 /-- The response arrival is on the own CTA's CLC response barrier. -/
 theorem arriveTx_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
     {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site = .arriveTx)
-    (h : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
-    ∃ tx c rel sc, e = ⟨d.site.pc, .arrive (respBar L g) tx c rel sc⟩ := by
-  have hbase := hpre.sharedRange
-  unfold sharedBytes at hbase
-  have hal := hpre.sharedAlignment
-  obtain ⟨site, ap, cp, resp, x⟩ := d
-  simp only at hs h hc hf ⊢
-  subst hs
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarArrive_9)
-  have hr : t.regs 637 = some (b32 (L.sharedBase + 104)) :=
-    (holds_mem h.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by sched_values))
-  have hb : t.regs 638 = some (b32 16) :=
-    (holds_mem h.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by sched_values))
-  have hm := mbarLoc_b32 (L := L) (g := g) hr (by omega) (by omega)
-  obtain ⟨rel, sc, he, -⟩ := fires_arrive_at (cluster := false) (by simpa using hm)
-    (show readBits L g t 32 (.reg 638) = .ok (truncBits 32 (BitVec.ofNat 64 16)) by
-      simp [readBits, readReg, hb, b32, bind, Except.bind, pure, Except.pure])
-    (show readBits L g t 32 (.imm 1) = .ok (truncBits 32 (BitVec.ofInt 64 1)) by
-      simp [readBits, pure, Except.pure]) hf
-  have hl : (⟨.shared, g / L.block, L.sharedBase + 104⟩ : Loc) = respBar L g := by
-    simp [respBar, Bar.loc, Bar.off]
-  exact ⟨(truncBits 32 (BitVec.ofNat 64 16)).toNat, (truncBits 32 (BitVec.ofInt 64 1)).toNat,
-    rel, sc, by rw [he, hl]⟩
+    (h : AtD L g d t) (hc : kernel.code[Ref.refPcs.schedPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.schedPc d.site) (eventTmpl Prod L g t ins.op) e o) :
+    ∃ tx c rel sc, e = ⟨Ref.refPcs.schedPc d.site, .arrive (respBar L g) tx c rel sc⟩ := by
+  obtain ⟨sc, he, -⟩ := arriveTx_event_v5 hpre hs h hc hf
+  exact ⟨16, 1, true, sc, by rw [hs]; exact he⟩
 
 /-- The acknowledgement is an arrival on the leader CTA's acknowledgement barrier. -/
 theorem ack_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
     {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hg : g < L.threads)
-    (hs : d.site = .ack) (h : At t d.site.pc (facts L g d))
-    (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
-    ∃ tx c rel sc, e = ⟨d.site.pc, .arrive (leadAck L g) tx c rel sc⟩ := by
-  have hbase := hpre.sharedRange
-  unfold sharedBytes at hbase
-  have hal := hpre.sharedAlignment
-  have hcta := cta_lt hpre hg
-  obtain ⟨site, ap, cp, resp, x⟩ := d
-  simp only at hs h hc hf ⊢
-  subst hs
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarArrive_10)
-  have hv : t.regs 645 = some (.ptr 32 false (.shared (g / L.block) (2 * ((g / L.block) / 2)))
-      (BitVec.ofNat 64 (L.sharedBase + 128))) :=
-    (holds_mem h.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by sched_values))
-  have hm := mbarClusterLoc_ptr hv hg (by rw [hpre.grid] at hcta ⊢; omega)
-    (by simp only [clusterOfCta_eq hpre]; omega) (by omega) (by omega)
-  obtain ⟨rel, sc, he, -⟩ := fires_arrive_at (cluster := true) (by simpa using hm)
-    (show readBits L g t 32 (.imm 0) = .ok (truncBits 32 (BitVec.ofInt 64 0)) by
-      simp [readBits, pure, Except.pure])
-    (show readBits L g t 32 (.imm 1) = .ok (truncBits 32 (BitVec.ofInt 64 1)) by
-      simp [readBits, pure, Except.pure]) hf
-  have hl : (⟨.shared, 2 * (g / L.block / 2), L.sharedBase + 128⟩ : Loc) = leadAck L g := by
-    simp [leadAck, Bar.loc, Bar.off]
-  exact ⟨(truncBits 32 (BitVec.ofInt 64 0)).toNat, (truncBits 32 (BitVec.ofInt 64 1)).toNat,
-    rel, sc, by rw [he, hl]⟩
+    (hs : d.site = .ack) (h : AtD L g d t)
+    (hc : kernel.code[Ref.refPcs.schedPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.schedPc d.site) (eventTmpl Prod L g t ins.op) e o) :
+    ∃ tx c rel sc, e = ⟨Ref.refPcs.schedPc d.site, .arrive (leadAck L g) tx c rel sc⟩ := by
+  obtain ⟨sc, he, -⟩ := ack_event_v5 hpre hg hs h hc hf
+  exact ⟨0, 1, true, sc, by rw [hs]; exact he⟩
 
 /-! ## The steps, site by site -/
 
-
 theorem wait_site {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
     {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState} (hi : Inv d)
-    (hat : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o)
+    (hat : AtD L g d t) (hc : kernel.code[Ref.refPcs.schedPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.schedPc d.site) (eventTmpl Prod L g t ins.op) e o)
     {m : Loc} {p : Nat} {ok acq : Bool} {sc : MbarScope} (hk : e.kind = .wait m p ok acq sc) :
     (d.site = .ackWait ∧ m = ackBar L g ∧ p = d.ap) ∨
       (d.site = .clcWait ∧ m = respBar L g ∧ p = d.cp) := by
   obtain ⟨site, ap, cp, resp, x⟩ := d
   simp only at hi hat hc hf hk ⊢
   cases hs : site.object
-  · exact absurd (by rw [hk]; trivial) (notObject_of_op (code_object site hs hc) hf)
+  · exact (wait_absurd (code_object site hs hc) hf hk).elim
   cases site <;> simp only [Site.object, Bool.false_eq_true] at hs
   · obtain ⟨ok', acq', sc', he⟩ := ackWait_event hpre hi rfl hat hc hf
-    rw [he] at hk
-    simp only [Kind.wait.injEq] at hk
+    rw [he] at hk; simp only [Kind.wait.injEq] at hk
     exact .inl ⟨rfl, hk.1.symm, hk.2.1.symm⟩
-  · obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcIssue_0)
-    rcases fires_clcTryCancel_kind hf with ⟨_, _, h'⟩ | ⟨_, h'⟩ <;> rw [hk] at h' <;> cases h'
-  · obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarArrive_9)
-    rcases fires_mbarArrive_kind hf with ⟨_, _, _, _, _, h'⟩ | ⟨_, h'⟩ <;> rw [hk] at h' <;>
-      cases h'
+  · obtain rfl := Option.some.inj (hc.symm.trans code_clc_2)
+    have h := fires_eventClass hf
+    rw [hk] at h
+    simp [instr_clc_2, opEventClass, EventInClass] at h
+  · obtain rfl := Option.some.inj (hc.symm.trans code_mbarArrive_9)
+    have h := fires_eventClass hf
+    rw [hk] at h
+    simp [instr_mbarArrive_9, opEventClass, EventInClass] at h
   · obtain ⟨ok', acq', sc', he⟩ := clcWait_event hpre hi rfl hat hc hf
-    rw [he] at hk
-    simp only [Kind.wait.injEq] at hk
+    rw [he] at hk; simp only [Kind.wait.injEq] at hk
     exact .inr ⟨rfl, hk.1.symm, hk.2.1.symm⟩
-  · obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarArrive_10)
-    rcases fires_mbarArrive_kind hf with ⟨_, _, _, _, _, h'⟩ | ⟨_, h'⟩ <;> rw [hk] at h' <;>
-      cases h'
+  · obtain rfl := Option.some.inj (hc.symm.trans code_mbarArrive_10)
+    have h := fires_eventClass hf
+    rw [hk] at h
+    simp [instr_mbarArrive_10, opEventClass, EventInClass] at h
 
 /-- A response arrival is on the own CTA's response barrier, and an acknowledgement is on the
 leader CTA's acknowledgement barrier. -/
 theorem arrive_site {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
     (hg : g < L.threads) {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
-    (hat : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o)
+    (hat : AtD L g d t) (hc : kernel.code[Ref.refPcs.schedPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.schedPc d.site) (eventTmpl Prod L g t ins.op) e o)
     {m : Loc} {tx c : Nat} {rel : Bool} {sc : MbarScope} (hk : e.kind = .arrive m tx c rel sc) :
     (d.site = .arriveTx ∧ m = respBar L g) ∨ (d.site = .ack ∧ m = leadAck L g) := by
   obtain ⟨site, ap, cp, resp, x⟩ := d
   simp only at hat hc hf ⊢
   cases hs : site.object
-  · exact absurd (by rw [hk]; trivial) (notObject_of_op (code_object site hs hc) hf)
+  · exact (arrive_absurd (code_object site hs hc) hf hk).elim
   cases site <;> simp only [Site.object, Bool.false_eq_true] at hs
-  · obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_13)
-    rcases fires_mbarWait_kind hf with ⟨_, _, _, _, _, h'⟩ | ⟨_, h'⟩ <;> rw [hk] at h' <;>
-      cases h'
-  · obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcIssue_0)
-    rcases fires_clcTryCancel_kind hf with ⟨_, _, h'⟩ | ⟨_, h'⟩ <;> rw [hk] at h' <;> cases h'
+  · obtain rfl := Option.some.inj (hc.symm.trans code_mbarWait_13)
+    have h := fires_eventClass hf
+    rw [hk] at h
+    simp [instr_mbarWait_13, opEventClass, EventInClass] at h
+  · obtain rfl := Option.some.inj (hc.symm.trans code_clc_2)
+    have h := fires_eventClass hf
+    rw [hk] at h
+    simp [instr_clc_2, opEventClass, EventInClass] at h
   · obtain ⟨tx', c', rel', sc', he⟩ :=
       arriveTx_event (d := ⟨.arriveTx, ap, cp, resp, x⟩) hpre rfl hat hc hf
-    rw [he] at hk
-    simp only [Kind.arrive.injEq] at hk
+    rw [he] at hk; simp only [Kind.arrive.injEq] at hk
     exact .inl ⟨rfl, hk.1.symm⟩
-  · obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_14)
-    rcases fires_mbarWait_kind hf with ⟨_, _, _, _, _, h'⟩ | ⟨_, h'⟩ <;> rw [hk] at h' <;>
-      cases h'
+  · obtain rfl := Option.some.inj (hc.symm.trans code_mbarWait_14)
+    have h := fires_eventClass hf
+    rw [hk] at h
+    simp [instr_mbarWait_14, opEventClass, EventInClass] at h
   · obtain ⟨tx', c', rel', sc', he⟩ :=
       ack_event (d := ⟨.ack, ap, cp, resp, x⟩) hpre hg rfl hat hc hf
-    rw [he] at hk
-    simp only [Kind.arrive.injEq] at hk
+    rw [he] at hk; simp only [Kind.arrive.injEq] at hk
     exact .inr ⟨rfl, hk.1.symm⟩
 
 /-- A cancellation request is issued at the scheduler's cancellation site. -/
 theorem clcIssue_site {L : Launch} {g : Nat} {d : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} (hat : At t d.site.pc (facts L g d))
-    (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o)
+    {o : Option TState} (_hat : AtD L g d t)
+    (hc : kernel.code[Ref.refPcs.schedPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.schedPc d.site) (eventTmpl Prod L g t ins.op) e o)
     {sp : Clc.Spec} {tg : List Nat} (hk : e.kind = .clcIssue sp tg) : d.site = .tryCancel := by
   obtain ⟨site, ap, cp, resp, x⟩ := d
-  simp only at hat hc hf ⊢
+  simp only at hc hf ⊢
   cases hs : site.object
   · exfalso
     have hq := (quiet (code_object site hs hc) hf sp.mbar).2.2.2.2
@@ -240,19 +192,23 @@ theorem clcIssue_site {L : Launch} {g : Nat} {d : D} {t : TState} {ins : Instr} 
     rw [hk'] at hq
     exact absurd hq (by decide)
   cases site <;> simp only [Site.object, Bool.false_eq_true] at hs
-  · obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_13)
-    rcases fires_mbarWait_kind hf with ⟨_, _, _, _, _, h'⟩ | ⟨_, h'⟩ <;> rw [hk] at h' <;>
-      cases h'
+  · obtain rfl := Option.some.inj (hc.symm.trans code_mbarWait_13)
+    have h := fires_eventClass hf
+    rw [hk] at h
+    simp [instr_mbarWait_13, opEventClass, EventInClass] at h
   · rfl
-  · obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarArrive_9)
-    rcases fires_mbarArrive_kind hf with ⟨_, _, _, _, _, h'⟩ | ⟨_, h'⟩ <;> rw [hk] at h' <;>
-      cases h'
-  · obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_14)
-    rcases fires_mbarWait_kind hf with ⟨_, _, _, _, _, h'⟩ | ⟨_, h'⟩ <;> rw [hk] at h' <;>
-      cases h'
-  · obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarArrive_10)
-    rcases fires_mbarArrive_kind hf with ⟨_, _, _, _, _, h'⟩ | ⟨_, h'⟩ <;> rw [hk] at h' <;>
-      cases h'
+  · obtain rfl := Option.some.inj (hc.symm.trans code_mbarArrive_9)
+    have h := fires_eventClass hf
+    rw [hk] at h
+    simp [instr_mbarArrive_9, opEventClass, EventInClass] at h
+  · obtain rfl := Option.some.inj (hc.symm.trans code_mbarWait_14)
+    have h := fires_eventClass hf
+    rw [hk] at h
+    simp [instr_mbarWait_14, opEventClass, EventInClass] at h
+  · obtain rfl := Option.some.inj (hc.symm.trans code_mbarArrive_10)
+    have h := fires_eventClass hf
+    rw [hk] at h
+    simp [instr_mbarArrive_10, opEventClass, EventInClass] at h
 
 end Scheduler
 

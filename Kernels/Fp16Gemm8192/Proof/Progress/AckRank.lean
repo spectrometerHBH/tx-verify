@@ -16,7 +16,7 @@ scheduler's response polls themselves. Every site is then arithmetic on the rank
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -29,7 +29,7 @@ variable {L : Launch} {X : Execution}
 theorem ack_rank_of (ht : ThreadFacts L X) (hub : ∀ g k pc f, X.get (g, k) ≠ some ⟨pc, .ub f⟩)
     {b : Nat} {d : ThreadD} (hb : b < L.threads)
     (hsel : ∃ f : Fin 10, ClcRing.consumerSel L (b / L.block / 2) f b = true)
-    (hσ : Frame.stateAt (code L) X b (X.tr b).length = some (some d)) (hex : d.exitOff = none) :
+    (hσ : V5.Frame.stateAt (code L) X b (X.tr b).length = some (some d)) (hex : d.exitOff = none) :
     d.vtime L b (X.tr b) + 1 <
       blockAt (arrivals (Bar.loc L (2 * (b / L.block / 2)) ⟨.clc, 0, false⟩) (X.tr b) + 1) := by
   have hE := ht.ack_exact hb hsel le_rfl hσ

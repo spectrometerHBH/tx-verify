@@ -6,10 +6,11 @@ import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
 import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
 public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerExit
 import Kernels.Fp16Gemm8192.Proof.Ref.ExitSite
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueCluster
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -24,7 +25,7 @@ table before its next operation (`tmem_stage_fact`), and exits after all three
 (`tmem_fire_fact`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -60,25 +61,30 @@ theorem prologue_w (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   all_goals first | exact absurd rfl hs | omega | (split_ifs <;> omega)
 
 /-- The column count register at the allocation holds 512. -/
-theorem alloc_cols {d : Prologue.D} {t : TState} (h : Holds t.regs (Prologue.facts L g d))
+theorem alloc_cols {d : Prologue.D} {t : TState} (hat : Prologue.AtD L g d t)
     (hs : d.site = .alloc) : readBits L g t 32 (.reg 91) =
       .ok (truncBits 32 (BitVec.ofNat 64 512)) := by
-  have hr : t.regs 91 = some (b32 512) := by
-    have hl : 91 ∈ Ref.refLive d.site.pc := by rw [hs]; table_decide
-    have := holds_mem h (Flow.mem_factsFrom hl)
-    simpa [Prologue.valueOf, Prologue.values, PTX.Flow.lookupLit] using this
-  simp [readBits, readReg, hr, b32, bind, Except.bind, pure, Except.pure]
+  obtain ⟨s, w⟩ := d; simp only at hs hat; subst hs
+  have hr : t.regs 91 = some (PTX.V5.Core.b32 512) := by
+    have hreg : Prologue.regTcCols = 91 := by
+      simp [Prologue.regTcCols, Prologue.tcAllocColsAt, Ref.refPcs,
+        Cert.Shard0.code_tc_0, Cert.Shard0.instr_tc_0]
+    rw [← hreg]
+    exact hat.2.2.2.2.2.2.2.2.2.2.2
+  simp [readBits, readReg, hr, PTX.V5.Core.b32, bind, Except.bind, pure, Except.pure]
 
 /-- The column count register at the deallocation holds 512. -/
-theorem dealloc_cols {d : Consumer.D} {t : TState} (h : Holds t.regs (Consumer.facts L g d))
+theorem dealloc_cols {d : Consumer.D} {t : TState} (hat : Consumer.AtD L g d t)
     (hs : d.site = .dealloc) :
     readBits L g t 32 (.reg 875) = .ok (truncBits 32 (BitVec.ofNat 64 512)) := by
-  have hr : t.regs 875 = some (b32 512) := by
-    have hl : 875 ∈ Ref.refLive d.site.pc := by rw [hs]; table_decide
-    have := holds_mem h (Flow.mem_factsFrom hl)
-    simpa [Consumer.valueOf, Consumer.values, Consumer.accValues, Consumer.dataTable,
-      Consumer.packTable, PTX.Flow.lookupLit] using this
-  simp [readBits, readReg, hr, b32, bind, Except.bind, pure, Except.pure]
+  obtain ⟨site, _, _, _, _, _, _, _, _, _, _⟩ := d; simp only at hs hat; subst hs
+  have hr : t.regs 875 = some (PTX.V5.Core.b32 512) := by
+    have hreg : Consumer.rDeallocCols = 875 := by
+      simp [Consumer.rDeallocCols, Consumer.regAt, Consumer.tcDeallocColsReg,
+        Consumer.opndReg, Ref.refPcs, Cert.Shard4.code_tc_39, Cert.Shard4.instr_tc_39]
+    rw [← hreg]
+    exact hat.2.2.2.2.2.2
+  simp [readBits, readReg, hr, PTX.V5.Core.b32, bind, Except.bind, pure, Except.pure]
 
 theorem toNat_512 : (truncBits 32 (BitVec.ofNat 64 512)).toNat = 512 := by
   simp [truncBits]
@@ -106,7 +112,8 @@ theorem tmem_event_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem
     cases σ with
     | none => exact absurd hσ (tracked hpre hX g k hg)
     | some d => exact ⟨d, rfl⟩
-  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hsite := tmem_site hat hc hfire (e := ⟨pc, .tc (.resource grp dst act)⟩) rfl
   have hpc : pc = (code L g).pc d := by
     rcases fires_tmemTmpl (tmem_tmpl hat hsite hc) hfire with ⟨f, h⟩ | ⟨dst', act', h⟩ <;>
@@ -118,10 +125,10 @@ theorem tmem_event_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem
     subst hsite
     have hw0 : w = 0 := hw (.inl rfl)
     have hW : w = g % L.block / 32 := prologue_w hpre hX hg hlen.le hσ (by simp)
-    change kernel.code[Flow.tmemAlloc_0]? = some ins at hc
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemAlloc_0)
+    change kernel.code[Cert.Shard0.pc_tc_0]? = some ins at hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_tc_0)
     obtain ⟨-, hgrp, n, hn, hact⟩ := fires_tcAlloc_resource hfire rfl
-    rw [alloc_cols hat.2.2.2.2 rfl] at hn
+    rw [alloc_cols hat rfl] at hn
     obtain rfl := (Except.ok.inj hn).symm
     show g % L.block / 32 = 0 ∧ grp = .two ∧ pc = tmemPc 0 ∧ TmemShape 0 act ∧
       ∃ d, Frame.stateAt (code L) X g (k + 1) = some (some d) ∧ TmemAfter 0 d
@@ -147,8 +154,8 @@ theorem tmem_event_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem
     · have hw0 : decide (g % L.block / 32 = 0) = true := hw (by simp)
       have h0 : g % L.block / 32 = 0 := by simpa using hw0
       rw [hw0]
-      change kernel.code[Flow.tmemRelinquish_0]? = some ins at hc
-      obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemRelinquish_0)
+      change kernel.code[Cert.Shard4.pc_tc_38]? = some ins at hc
+      obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_tc_38)
       obtain ⟨hgrp, -, hact⟩ := fires_tcRelinquish_resource hfire rfl
       show g % L.block / 32 = 0 ∧ grp = .two ∧ pc = tmemPc 1 ∧ TmemShape 1 act ∧
         ∃ d, Frame.stateAt (code L) X g (k + 1) = some (some d) ∧ TmemAfter 1 d
@@ -158,10 +165,10 @@ theorem tmem_event_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem
     · have hw0 : decide (g % L.block / 32 = 0) = true := hw (by simp)
       have h0 : g % L.block / 32 = 0 := by simpa using hw0
       rw [hw0]
-      change kernel.code[Flow.tmemDealloc_0]? = some ins at hc
-      obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemDealloc_0)
+      change kernel.code[Cert.Shard4.pc_tc_39]? = some ins at hc
+      obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_tc_39)
       obtain ⟨hgrp, -, n'', a, hn, hact⟩ := fires_tcDealloc_resource hfire rfl
-      rw [dealloc_cols hat.2.2.2.2 rfl] at hn
+      rw [dealloc_cols hat rfl] at hn
       obtain rfl := (Except.ok.inj hn).symm
       show g % L.block / 32 = 0 ∧ grp = .two ∧ pc = tmemPc 2 ∧ TmemShape 2 act ∧
         ∃ d, Frame.stateAt (code L) X g (k + 1) = some (some d) ∧ TmemAfter 2 d
@@ -213,7 +220,7 @@ theorem tmem_exit_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
   have hlen : k < (X.tr g).length := len_of_get he
   have htr := Frame.trace (fun _ => sound hpre) hX hg
   obtain ⟨d, hσ, -⟩ := exit_event_state' hpre hX hg he
-  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hp := ret_pc hc (fires_exit_op hfire rfl)
   obtain ⟨hops, -⟩ := tmem_ops_fact hpre hX hg hnu hσ
   rw [hops]
@@ -248,10 +255,10 @@ theorem tmem_fire_fact (hpre : Pre P L mem0) (hg : g < L.threads) {d : ThreadD} 
     have h := hσ
     simp only [Frame.stateAt, List.take_length] at h
     exact h
-  obtain ⟨t1, hl, hgood⟩ := Code.end_site (sound hpre hg) hr hσ'
-  have hout := Code.site_out (sound hpre hg) hgood
+  obtain ⟨t1, hl, hgood⟩ := SiteMachine.end_good (sound hpre hg) hr hσ'
+  have hout := SiteMachine.out_eq_of (sound hpre hg) hgood
   obtain ⟨ins, hc, -, -⟩ := ((sound hpre hg).steps d).site hgood.2
-  simp only [Code.tmpl, hc] at hout
+  simp only [SiteMachine.tmpl, hc] at hout
   exact ⟨t1, _, hl, hout, tmem_tmpl hgood.1 hat hc⟩
 
 end

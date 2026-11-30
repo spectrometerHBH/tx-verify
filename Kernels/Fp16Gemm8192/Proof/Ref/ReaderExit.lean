@@ -18,7 +18,7 @@ successful response poll, and the thread is then at a site where `nc` holds (`Fa
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -68,7 +68,7 @@ theorem heldRead_eq_of_fail {L : Launch} {g : Nat} {es : List Event} {rr rr' : C
       some ⟨pc, .wait (clcResp L g) p true acq sc⟩)
     (hr : es[j + 1]? = some ⟨pcr, .rd src bs⟩)
     (hT : okPolls (clcResp L g) (es.take j) + 1 = okPolls (clcResp L g) es)
-    (hbs : Flow.responseOf bs = some rr) : rr' = rr := by
+    (hbs : responseOf bs = some rr) : rr' = rr := by
   unfold HeldRead at hH
   obtain ⟨j', pc', p', acq', sc', pcr', src', bs', hT', hj', hr', -, -, hrr'⟩ := hH
   have hjj := okPolls_last_eq (L := L) (g := g) hj hj' hT hT'
@@ -126,7 +126,7 @@ such poll, and at a state where `nc` holds; the last event is a successful respo
 def FailRel (L : Launch) (g : Nat) (nc ld : Prop) (es : List Event) : Prop :=
   (∀ j pc p acq sc pcr src bs rr, es[j]? = some ⟨pc, .wait (clcResp L g) p true acq sc⟩ →
     es[j + 1]? = some ⟨pcr, .rd src bs⟩ → src.loc = respLoc L g → src.size = 16 →
-    Flow.responseOf bs = some rr → ¬ Loader.claims rr →
+    responseOf bs = some rr → ¬ Loader.claims rr →
     okPolls (clcResp L g) (es.take j) + 1 = okPolls (clcResp L g) es ∧ nc) ∧
   (∀ pc p acq sc, es.getLast? = some ⟨pc, .wait (clcResp L g) p true acq sc⟩ → ld)
 
@@ -143,7 +143,7 @@ theorem FailRel.step_dep {nc ld nc' : Prop} (ld' : Prop) {pre : List Event} {e :
     (h : FailRel L g nc ld pre) (hld : ¬ ld) (hw : okPoll (clcResp L g) e = false)
     (hnc : ∀ j pc p acq sc pcr src bs rr, pre[j]? = some ⟨pc, .wait (clcResp L g) p true acq sc⟩ →
       pre[j + 1]? = some ⟨pcr, .rd src bs⟩ → src.loc = respLoc L g → src.size = 16 →
-      Flow.responseOf bs = some rr → ¬ Loader.claims rr → nc → nc') :
+      responseOf bs = some rr → ¬ Loader.claims rr → nc → nc') :
     FailRel L g nc' ld' (pre ++ [e]) := by
   have hcnt := (Scheduler.counts_snoc (L := L) (g := g) pre e).2
   rw [hw] at hcnt
@@ -213,7 +213,7 @@ theorem FailRel.of_quiet {nc ld : Prop} {es : List Event} (h : okPolls (clcResp 
 theorem heldRead_of_read {pre : List Event} {pc p : Nat} {acq : Bool} {sc : MbarScope} {epc : Nat}
     {a : Acc} {bs : List (Option Byte)} {rr : ClcResponse}
     (hl : pre.getLast? = some ⟨pc, .wait (clcResp L g) p true acq sc⟩) (ha : a.loc = respLoc L g)
-    (hs : a.size = 16) (hrr : Flow.responseOf bs = some rr) :
+    (hs : a.size = 16) (hrr : responseOf bs = some rr) :
     Scheduler.HeldRead L g (pre ++ [⟨epc, .rd a bs⟩]) rr := by
   obtain ⟨ys, rfl⟩ := List.getLast?_eq_some_iff.mp hl
   have hwok : okPoll (clcResp L g) ⟨pc, .wait (clcResp L g) p true acq sc⟩ = true := by
@@ -243,7 +243,7 @@ theorem heldRead_nc {es : List Event} {rr0 rr : ClcResponse} (hH : Scheduler.Hel
     (hj : es[j]? = some ⟨pc, .wait (clcResp L g) p true acq sc⟩)
     (hr : es[j + 1]? = some ⟨pcr, .rd src bs⟩)
     (hT : okPolls (clcResp L g) (es.take j) + 1 = okPolls (clcResp L g) es)
-    (hbs : Flow.responseOf bs = some rr) (hc : ¬ Loader.claims rr) :
+    (hbs : responseOf bs = some rr) (hc : ¬ Loader.claims rr) :
     (rr0.firstCta.map fun c => c.1.toNat).getD Loader.none32 = Loader.none32 := by
   have := Scheduler.heldRead_eq_of_fail hH hj hr hT hbs
   subst this

@@ -16,7 +16,7 @@ its round-robin share of its commits (`mma_full_count`), and at its accumulator 
 accumulator commits and accumulator-empty polls are its commits over 128 (`mma_acc_count`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

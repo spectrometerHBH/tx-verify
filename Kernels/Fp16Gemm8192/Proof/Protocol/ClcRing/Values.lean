@@ -20,7 +20,7 @@ synchronizes with the request (`ack_sync`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -431,7 +431,7 @@ private theorem clcValues (hpre : Pre P L mem0) (hX : Consistent L kernel Prod m
       rw [hloc] at hfc
       have hj1 : okPolls ((slot L c).full ((slot L c).owner b)) ((X.tr g).take (j + 1)) =
           issuesBefore L X c h' ki + 1 := by
-        rw [Flow.okPolls, List.take_add_one, List.countP_append]
+        rw [V5.okPolls, List.take_add_one, List.countP_append]
         have : (X.tr g)[j]? =
           some ⟨pc, .wait ((slot L c).full ((slot L c).owner b)) p true acq sc⟩ :=
           he

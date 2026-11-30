@@ -6,11 +6,9 @@ public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Slot
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.Warp
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
-public import Lemmas.Flow.TraceInduction
 public import Mathlib.Tactic.FinCases
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueV5
 
 public section
 
@@ -30,7 +28,7 @@ is reached after the cluster arrive and wait. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -73,41 +71,13 @@ def Canon (L : Launch) (g : Nat) (p : D) : Prop :=
     (∀ i, p.site = .init i → first L g = true) ∧ (p.site = .allocWrite → first L g = true) ∧
     (p.site = .setMaxReg → p.w / 4 = 2) ∧ (p.site = .roleElect → p.w = 11)
 
-/-- The shared offset of the mbarrier that initialization `i` initializes. -/
-@[expose]
-def initOff (i : Fin 18) : Nat :=
-  match i.val with
-  | 0 => 8 | 1 => 16 | 2 => 24 | 3 => 32 | 4 => 40 | 5 => 48 | 6 => 56 | 7 => 64 | 8 => 72
-  | 9 => 80 | 10 => 88 | 11 => 96 | 12 => 104 | 13 => 112 | 14 => 120 | 15 => 128
-  | 16 => 160 | _ => 168
-
-/-- The arrival count initialization `i` gives its mbarrier. -/
-@[expose]
-def initCount (i : Fin 18) : Nat :=
-  match i.val with
-  | 0 => 1 | 1 => 1 | 2 => 1 | 3 => 1 | 4 => 2 | 5 => 2 | 6 => 2 | 7 => 2 | 8 => 1 | 9 => 1
-  | 10 => 256 | 11 => 256 | 12 => 1 | 13 => 1 | 14 => 1 | 15 => 10 | 16 => 1 | _ => 1
-
 /-- The register that holds the mbarrier address of initialization `i`. -/
 @[expose]
-def initBase (i : Fin 18) : Nat :=
-  match i.val with
-  | 0 => 65 | 1 => 67 | 2 => 68 | 3 => 69 | 4 => 70 | 5 => 72
-  | 6 => 73 | 7 => 74 | 8 => 75 | 9 => 76 | 10 => 77 | 11 => 79
-  | 12 => 80 | 13 => 81 | 14 => 82 | 15 => 83 | 16 => 85 | _ => 86
+def initBase (i : Fin 18) : Nat := regInitAddr i
 
 /-- The register that holds the arrival count of initialization `i`. -/
 @[expose]
-def initReg (i : Fin 18) : Nat :=
-  match i.val with
-  | 0 => 66 | 1 => 66 | 2 => 66 | 3 => 66 | 4 => 71 | 5 => 71
-  | 6 => 71 | 7 => 71 | 8 => 66 | 9 => 66 | 10 => 78 | 11 => 78
-  | 12 => 66 | 13 => 66 | 14 => 66 | 15 => 84 | 16 => 66 | _ => 66
-
-/-- The mbarrier that initialization `i` of thread `g` initializes: in the thread's CTA. -/
-@[expose]
-def initLoc (L : Launch) (g : Nat) (i : Fin 18) : Loc :=
-  ⟨.shared, g / L.block, L.sharedBase + initOff i⟩
+def initReg (i : Fin 18) : Nat := regInitCnt i
 
 theorem warpOf_of_first {L : Launch} {g : Nat} (hf : first L g = true) : warpOf L g = 0 := by
   rw [first_iff] at hf
@@ -307,7 +277,7 @@ theorem stateAt_one {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   have h1 : Frame.stateAt (code L) X g 1 = Prologue.next L g ⟨.shfl, 0⟩ e0 :=
     stateAt_succ_inl he0 (stateAt_zero L X g)
   rw [h1, hfirst]
-  simp [Prologue.next, b32, hv, hw12]
+  simp [Prologue.next, PTX.V5.Core.b32, hv, hw12]
 
 /-- What the run of thread `g` looks like before its `k`-th event: a prologue state is at index `k`
 (with its canonical facts), and a role state is past the cluster arrive and wait. -/
@@ -448,60 +418,15 @@ theorem stateAt_init_chain {P : Params} {L : Launch} {mem0 : Mem0} {X : Executio
 /-- The initializations' offsets and arrival counts fit the bounds of an mbarrier address and
 count. -/
 theorem initOff_facts : ∀ i : Fin 18,
-    initOff i ≤ 168 ∧ initOff i % 8 = 0 ∧ 0 < initCount i ∧ initCount i < 2 ^ 20 := by
+    Prologue.initOff i ≤ 168 ∧ Prologue.initOff i % 8 = 0 ∧
+      0 < Prologue.initCount i ∧ Prologue.initCount i < 2 ^ 20 := by
   decide
-
-theorem initBase_value (L : Launch) (g : Nat) (i : Fin 18) :
-    valueOf L g ⟨.init i, 0⟩ (initBase i) = b32 (L.sharedBase + initOff i) := by
-  fin_cases i <;> simp only [initBase, initOff] <;> pro_values
-
-theorem initReg_value (L : Launch) (g : Nat) (i : Fin 18) :
-    valueOf L g ⟨.init i, 0⟩ (initReg i) = b32 (initCount i) := by
-  fin_cases i <;> simp only [initReg, initCount] <;> pro_values
-
-theorem init_live (i : Fin 18) :
-    initBase i ∈ Ref.refLive (Prologue.Site.init i).pc ∧
-      initReg i ∈ Ref.refLive (Prologue.Site.init i).pc := by
-  fin_cases i <;> table_decide
 
 /-- Initialization `i` is the instruction `mbarrier.init [base], reg`. -/
 theorem code_init_op (i : Fin 18) :
     kernel.code[(Prologue.Site.init i).pc]? =
-      some ⟨none, .mbarInit (initBase i) 0 (.reg (initReg i))⟩ := by
-  fin_cases i <;> first
-    | exact Flow.code_mbarInit_0 | exact Flow.code_mbarInit_1 | exact Flow.code_mbarInit_2
-    | exact Flow.code_mbarInit_3 | exact Flow.code_mbarInit_4 | exact Flow.code_mbarInit_5
-    | exact Flow.code_mbarInit_6 | exact Flow.code_mbarInit_7 | exact Flow.code_mbarInit_8
-    | exact Flow.code_mbarInit_9 | exact Flow.code_mbarInit_10 | exact Flow.code_mbarInit_11
-    | exact Flow.code_mbarInit_12 | exact Flow.code_mbarInit_13 | exact Flow.code_mbarInit_14
-    | exact Flow.code_mbarInit_15 | exact Flow.code_mbarInit_16 | exact Flow.code_mbarInit_17
-
-theorem init_regs (L : Launch) (g : Nat) (i : Fin 18) {t : TState}
-    (h : Holds t.regs (Prologue.facts L g ⟨.init i, 0⟩)) :
-    t.regs (initBase i) = some (b32 (L.sharedBase + initOff i)) ∧
-      t.regs (initReg i) = some (b32 (initCount i)) := by
-  refine ⟨?_, ?_⟩
-  · rw [← initBase_value L g i]
-    exact holds_mem h (Flow.mem_factsFrom (init_live i).1)
-  · rw [← initReg_value L g i]
-    exact holds_mem h (Flow.mem_factsFrom (init_live i).2)
-
-/-- A barrier initialization (`mbarrier.init`) fires the initialization of the mbarrier its
-address register names, with the count its count register holds. -/
-theorem fires_mbInit_reg {A : List Assumption} {L : Launch} {g : Nat} {t : TState}
-    {base cnt : Nat} {a n pc : Nat} {e : Event} {o : Option TState}
-    (hb : t.regs base = some (b32 a)) (ha : a < 2 ^ 32) (ha8 : a % 8 = 0)
-    (hc : t.regs cnt = some (b32 n)) (hn : 0 < n) (hn' : n < 2 ^ 20)
-    (hf : Fires pc (eventTmpl A L g t (.mbarInit base 0 (.reg cnt))) e o) :
-    e = ⟨pc, .mbInit ⟨.shared, g / L.block, a⟩ n⟩ := by
-  have hm := mbarLoc_b32 (L := L) (g := g) hb ha ha8
-  have hq : readBits L g t 32 (.reg cnt) = .ok (truncBits 32 (BitVec.ofNat 64 n)) := by
-    simp [readBits, readReg, hc, b32, bind, Except.bind, pure, Except.pure]
-  have hnt : (truncBits 32 (BitVec.ofNat 64 n)).toNat = n := by
-    rw [truncBits_ofNat (show n < 2 ^ 32 by omega) (by norm_num), toNat_ofNat_lt (by omega)]
-  simp only [eventTmpl, widenMbarScope, tmaTmpl, hm, hq, bind, Except.bind, pure, Except.pure,
-    ofExec, hnt, hn, hn', and_self, ↓reduceIte, ite_self] at hf
-  exact hf.1
+      some ⟨none, .mbarInit (Prologue.initBase i) 0 (.reg (Prologue.initReg i))⟩ :=
+  Prologue.code_init i
 
 /-- **Initialization events.** On a CTA's thread 0, event `2 + i` is initialization `i`: it
 initializes the mbarrier at offset `initOff i` of the CTA's shared memory, with the arrival count
@@ -515,18 +440,9 @@ theorem init_event {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     obtain ⟨h, -⟩ := List.getElem?_eq_some_iff.mp he'
     exact h
   have hs := stateAt_init_chain hpre hX hg ((first_iff L g).2 hf) i.val i.isLt hlen
-  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he' hs
-  have hc' : kernel.code[(Prologue.Site.init i).pc]? = some ins := hc
-  rw [code_init_op i] at hc'
-  obtain rfl := Option.some.inj hc'.symm
-  obtain ⟨hb, hcnt⟩ := init_regs L g i hat.2.2.2.2
-  obtain ⟨hoff, hal, hpos, hlt⟩ := initOff_facts i
-  have hbase := hpre.sharedRange
-  have halign := hpre.sharedAlignment
-  unfold sharedBytes at hbase
-  have hmk := fires_mbInit_reg hb (by omega) (by omega) hcnt hpos hlt hfire
-  rw [hmk]
-  rfl
+  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he' hs (.inl rfl)
+  rw [(Prologue.event_init hpre i rfl hat hc hfire).1]
 
 /-- **The cluster barrier before the role.** A role state is reached after the cluster arrive
 and the cluster wait of the thread. -/

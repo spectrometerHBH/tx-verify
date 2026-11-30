@@ -2,7 +2,6 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Select
-public import Lemmas.Flow.NthEv
 public import Lemmas.Protocol.MbarUnitTx
 public import Lemmas.Protocol.MbarRingItems
 public import Lemmas.Protocol.PollIndex
@@ -29,7 +28,7 @@ acknowledgements (`card_unit_arrivals_phase`); a thread's later polls observe la
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -40,6 +39,10 @@ namespace ClcRing
 
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- The two poll counts agree. -/
+private theorem okPolls_flow (m : Loc) (es : List Event) :
+    V5.okPolls m es = Flow.okPolls m es := rfl
 
 /-! ### The objects' histories -/
 
@@ -117,7 +120,7 @@ theorem resp_alt (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     have hg := Frame.lt_of_get hX he
     obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he (by simp)
     have := ht.poll_parity (b := ⟨.clc, 0, true⟩) hg he hσ rfl Nat.one_pos
-    simpa [Bar.pollOffset] using this
+    simpa [Bar.pollOffset, V5.okPolls, Flow.okPolls] using this
 
 /-- A thread's successful polls of an acknowledgement barrier alternate parity, after a first
 free one. -/
@@ -129,7 +132,7 @@ theorem ack_alt (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     have hg := Frame.lt_of_get hX he
     obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he (by simp)
     have := ht.poll_parity (b := ⟨.clc, 0, false⟩) hg he hσ rfl Nat.one_pos
-    simpa [Bar.pollOffset] using this
+    simpa [Bar.pollOffset, V5.okPolls, Flow.okPolls] using this
 
 /-- A response barrier's history: count one, arrivals expecting 16 bytes, completions of 16. -/
 theorem resp_unitTx (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
@@ -340,7 +343,7 @@ theorem req_guard (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   rw [hcnt'] at hcb
   exact MbarRing.Poll.guard
     (fun w pc m q acq sc hw => ht.wait_spins (Frame.lt_of_get hX hw) hw)
-    (List.getElem?_eq_some_iff.mp he).1 (by omega)
+    (List.getElem?_eq_some_iff.mp he).1 (by rw [okPolls_flow] at *; omega)
 
 /-- An acknowledgement is an arrival on the acknowledgement barrier. -/
 theorem ack_event {c : Nat} {b : Fin 10} {t : Nat} {e : Event}
@@ -365,7 +368,7 @@ theorem ack_guard (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   rw [hcnt'] at hb
   exact MbarRing.Poll.guard
     (fun w pc m q acq sc hw => ht.wait_spins (Frame.lt_of_get hX hw) hw)
-    (List.getElem?_eq_some_iff.mp he).1 (by omega)
+    (List.getElem?_eq_some_iff.mp he).1 (by rw [okPolls_flow] at *; omega)
 
 /-! ### Object layer -/
 

@@ -11,7 +11,6 @@ public import Lemmas.Step.WarpBar
 public import Lemmas.Step.ExitLast
 public import Lemmas.Step.WarpShfl
 public import Lemmas.Step.SetMaxNReg
-public import Lemmas.Flow.ElectActor
 public import Lemmas.Order.ElectOrdinal
 public import Lemmas.Order.WarpBarOrdinal
 
@@ -32,7 +31,7 @@ For a pending thread `g` at a collective site (`ThreadD.coll`), whose last event
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -54,7 +53,7 @@ theorem laneOf_lt (L : Launch) (g : Nat) : laneOf L g < 32 := Nat.mod_lt _ (by n
 `g`, which has made none. -/
 theorem coll_matched (ht : ThreadFacts L X) (hX : Consistent L kernel Prod mem0 X) {g h : Nat}
     (hg : g < L.threads) {d : ThreadD} {s : CollSite}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hs : d.coll = some s)
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hs : d.coll = some s)
     (hw : SameWarp L g h) {j : Nat} {e : Event} (he : X.get (h, j) = some e) (hm : s.Matches e)
     (hrun : ∃ t, Run kernel Prod L g {} (X.tr g) (some t)) :
     False := by
@@ -90,7 +89,8 @@ theorem coll_matched (ht : ThreadFacts L X) (hX : Consistent L kernel Prod mem0 
 
 /-- A thread at a collective site other than the shuffle has made an event. -/
 theorem coll_ne_nil (ht : ThreadFacts L X) (hub : ¬ HasUb X) {g : Nat} (hg : g < L.threads)
-    {d : ThreadD} {s : CollSite} (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d))
+    {d : ThreadD} {s : CollSite} (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some
+      (some d))
     (hs : d.coll = some s) (hsh : s ≠ .shfl) : X.tr g ≠ [] := by
   have hb := ht.coll_before hg (noUb_of hub g) hσ hs
   cases s
@@ -107,12 +107,12 @@ theorem coll_ne_nil (ht : ThreadFacts L X) (hub : ¬ HasUb X) {g : Nat} (hg : g 
 `g`.** -/
 theorem lane_lower (ht : ThreadFacts L X) (hX : Consistent L kernel Prod mem0 X) (hub : ¬ HasUb X)
     {g h : Nat} (hg : g < L.threads) {d : ThreadD} {s : CollSite}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hs : d.coll = some s)
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hs : d.coll = some s)
     (hrel : Step.Released L X g) (hw : SameWarp L g h)
-    (hlow : (Frame.stateAt (code L) X h (X.tr h).length = none ∧
+    (hlow : (V5.Frame.stateAt (code L) X h (X.tr h).length = none ∧
       (∀ pc, (X.tr h).getLast? ≠ some ⟨pc, .exit⟩) ∧
         s ≠ .shfl) ∨
-      ∃ d', Frame.stateAt (code L) X h (X.tr h).length = some (some d') ∧ d'.exitOff = none ∧
+      ∃ d', V5.Frame.stateAt (code L) X h (X.tr h).length = some (some d') ∧ d'.exitOff = none ∧
         d'.vtime L h (X.tr h) + 2 ≤ d.vtime L g (X.tr g)) :
     Descent.Obl L X (.thread h) ∧ rank L X (.thread h) < rank L X (.thread g) := by
   have hrg : rank L X (.thread g) = d.vtime L g (X.tr g) := by

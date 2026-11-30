@@ -20,7 +20,7 @@ the thread facts and the protocol exports of `MmaFullFacts`. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow MBarrier AsyncCopy
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain MBarrier AsyncCopy
 
 noncomputable section
 
@@ -40,19 +40,19 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The thread's state after a trace that is not empty. -/
 theorem trace_ne_nil_of_mma {g : Nat} {mm : Mma.D}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma mm)))) : X.tr g ≠
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma mm)))) : X.tr g ≠
       [] := by
   intro h
-  simp only [Frame.stateAt, h, List.length_nil, List.take_zero] at hσ
+  simp only [V5.Frame.stateAt, h, List.length_nil, List.take_zero] at hσ
   cases hσ
 
 /-- **Progress at an MMA thread's full wait.** A pending MMA thread at a slot's full wait, whose
 last event is released, extends a maximal execution or passes to an obligation of smaller rank. -/
 theorem mma_full_steps (hpre : Pre P L mem0) (hM : MmaFullFacts L mem0)
-    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g)
+    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : V5.Frame.Pending L X g)
     {mm : Mma.D} {s : Fin 4}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma mm))))
-    (hs : mm.site = .full s) (hrel : Step.Released L X g) : Descent.Steps L kernel Prod mem0
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma mm))))
+    (hs : mm.site = .full s) (hrel : Step.Released L X g) : V5.Descent.Steps L kernel Prod mem0
       (Descent.Obl L) (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
@@ -88,15 +88,16 @@ theorem mma_full_steps (hpre : Pre P L mem0) (hM : MmaFullFacts L mem0)
   have htrY : Y.tr g = X.tr g ++ [⟨mm.site.pc,
       .wait (mmaFullLoc L g s) (mm.fp % 2) false true sc⟩] := by
     rw [hY, Step.failedPoll_tr]; simp
-  have hσY : Frame.stateAt (code L) Y g (Y.tr g).length = some (some (.inr (.mma mm))) := by
-    simp only [Frame.stateAt, List.take_length]
+  have hσY : V5.Frame.stateAt (code L) Y g (Y.tr g).length = some (some (.inr (.mma mm))) := by
+    simp only [V5.Frame.stateAt, List.take_length]
     rw [htrY]
     exact hafter
-  have hσpY : Frame.stateAt (code L) Y g ((Y.tr g).length - 1) = some (some (.inr (.mma mm))) := by
-    simp only [Frame.stateAt]
+  have hσpY : V5.Frame.stateAt (code L) Y g ((Y.tr g).length - 1) = some (some (.inr
+    (.mma mm))) := by
+    simp only [V5.Frame.stateAt]
     rw [htrY, List.length_append, List.length_singleton, Nat.add_sub_cancel,
       List.take_left' rfl]
-    simpa [Frame.stateAt] using hσ
+    simpa [V5.Frame.stateAt] using hσ
   have hlastY : (Y.tr g).getLast? = some ⟨mm.site.pc,
       .wait (mmaFullLoc L g s) (mm.fp % 2) false true sc⟩ := by
     rw [htrY]; simp

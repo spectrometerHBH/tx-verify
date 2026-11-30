@@ -3,19 +3,14 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Rings
 public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
-public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderEvents
-public import Lemmas.Flow.Polls
-public import Lemmas.Order.CausalThreadCount
-public import Lemmas.Flow.TraceInduction
-public import Lemmas.Flow.NotArrive
-import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderV5
+public import Lemmas.Order.CausalThreadCount
+import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
+import Kernels.Fp16Gemm8192.Proof.Ref.LoaderEvents
+import Lemmas.V5.NotEvent
 
 public section
 
@@ -28,14 +23,10 @@ its run, the arrivals on each full barrier, plus one for the batch the loader is
 (`LoaderTasks.Counts`). So every arrival is preceded by a successful poll that no earlier
 arrival has consumed (`InputRing.arrival_budget`, in `LoaderTasks`). -/
 
-
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
-
-set_option maxRecDepth 100000
-
 
 /-- The leader CTA's acknowledgement barrier is not a full barrier. -/
 theorem ackLoc_ne_fullOf (L : Launch) (g : Nat) (s : Fin 4) :
@@ -46,100 +37,67 @@ theorem ackLoc_ne_fullOf (L : Launch) (g : Nat) (s : Fin 4) :
   have := s.isLt
   omega
 
+/-- Whether an instruction is an mbarrier arrival. -/
+@[expose]
+def arriveOp (op : Op) : Bool :=
+  decide (opEventClass op = .arrive)
+
+theorem notArrive_of_arriveOp {A : List Assumption} {L : Launch} {g pc : Nat}
+    {t : TState} {op : Op} {e : Event} {o : Option TState} (hop : arriveOp op = false)
+    (hf : Fires pc (eventTmpl A L g t op) e o) :
+    ∀ l tx c rel sc, e.kind ≠ .arrive l tx c rel sc := by
+  intro l tx c rel sc hk
+  have hc := fires_eventClass hf
+  rw [hk] at hc
+  cases hcls : opEventClass op <;> simp [arriveOp, hcls, EventInClass] at hc hop
+
+theorem arrivesOn_of_arriveOp {A : List Assumption} {L : Launch} {g pc : Nat}
+    {t : TState} {op : Op} {e : Event} {o : Option TState} {m : Loc}
+    (hop : arriveOp op = false) (hf : Fires pc (eventTmpl A L g t op) e o) :
+    arrivesOn m e = false :=
+  arrivesOn_of_notArriveClass (by simpa [arriveOp] using hop) hf
+
+theorem fires_none_notArrive {pc : Nat} {m : Tmpl} {e : Event} (hf : Fires pc m e none) :
+    ∀ l tx c rel sc, e.kind ≠ .arrive l tx c rel sc := by
+  intro l tx c rel sc hk
+  rcases fires_none_ends hf with ⟨f, h⟩ | h <;> rw [hk] at h <;> cases h
+
 namespace Loader
 
-/-- The loads' instructions are not mbarrier arrivals (decided on the code). -/
-theorem load_arriveOp : ∀ (b : Fin 8) (j : Fin 3),
-    (kernel.code[(Site.load b j).pc]?).map (fun ins => arriveOp ins.op) ≠ some true := by
-  table_decide
+private theorem loader_notArrive_all : ∀ s : Site,
+    s.arrives = false →
+      (kernel.code[Ref.refPcs.loaderPc s]?).all (fun ins => !arriveOp ins.op) = true := by
+  decide +kernel
 
 /-- A loader site that is not an arrival runs an instruction that is not an mbarrier arrival. -/
 theorem code_arriveOp (s : Site) (hs : s.arrives = false) {ins : Instr}
     (hc : kernel.code[s.pc]? = some ins) : arriveOp ins.op = false := by
-  cases s with
-  | wait b =>
-    rw [code_wait_ops b] at hc
-    cases hc
-    rfl
-  | load b j =>
-    have h := load_arriveOp b j
-    rw [hc] at h
-    simpa using h
-  | arrive b => simp [Site.arrives] at hs
-  | clcWait =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_8)
-    rfl
-  | clcLoad =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_loadAcquire_0)
-    rfl
-  | clcStatus =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_0)
-    rfl
-  | clcFirst =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_1)
-    rfl
-  | clcFence =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceProxy_1)
-    rfl
-  | ack => simp [Site.arrives] at hs
-  | drain i =>
-    rw [code_drain_ops i] at hc
-    cases hc
-    rfl
-  | exitArrive =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_1)
-    rfl
-  | exitWait =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterWait_1)
-    rfl
-  | exit =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_exit_0)
-    rfl
+  have h := loader_notArrive_all s hs
+  change kernel.code[Ref.refPcs.loaderPc s]? = some ins at hc
+  simpa [hc] using h
 
 /-- The events of a loader site that is not an arrival fire no arrival. -/
 theorem notArrive_fires {L : Launch} {g : Nat} {t : TState} (s : Site) (hs : s.arrives = false)
     {ins : Instr} {e : Event} {o : Option TState} (hc : kernel.code[s.pc]? = some ins)
     (hf : Fires s.pc (eventTmpl Prod L g t ins.op) e o) :
     ∀ (l : Loc) (tx c : Nat) (rel : Bool) (sc : MbarScope), e.kind ≠ .arrive l tx c rel sc :=
-  fires_notArrive (eventTmpl_notArrive (arriveOp_ne (code_arriveOp s hs hc))) hf
+  notArrive_of_arriveOp (code_arriveOp s hs hc) hf
 
 /-- The acknowledgement arrives on the leader CTA's acknowledgement barrier. -/
-theorem ack_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState} {o :
-    Option TState}
-    {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hg : g < L.threads)
-    (hs : d.site = .ack) (h : At t d.site.pc (facts L g d))
-    (hc : kernel.code[d.site.pc]? = some ins)
+theorem ack_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
+    {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hg : g < L.threads)
+    (hs : d.site = .ack) (h : AtD L g d t) (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     ∃ (tx c : Nat) (rel : Bool) (sc : MbarScope),
-      e = ⟨d.site.pc, .arrive ⟨.shared, 2 * ((g / L.block) / 2), L.sharedBase + 128⟩ tx c rel sc⟩ :=
-        by
-  obtain ⟨s, m, n, q, cp, r, x⟩ := d
-  simp only at hs h hc hf ⊢
-  subst hs
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarArrive_8)
-  have hbase := hpre.sharedRange
-  unfold sharedBytes at hbase
-  have hal := hpre.sharedAlignment
-  have hcta := cta_lt hpre hg
-  have hv : t.regs 819 = some (.ptr 32 false (.shared (g / L.block) (2 * ((g / L.block) / 2)))
-      (BitVec.ofNat 64 (L.sharedBase + 128))) :=
-    (show valueOf L g ⟨.ack, m, n, q, cp, r, x⟩ 819 = .ptr 32 false
-        (.shared (g / L.block) (2 * ((g / L.block) / 2))) (BitVec.ofNat 64 (L.sharedBase + 128)) by
-        loader_values) ▸
-      holds_mem h.2.2.2.2 (Flow.mem_factsFrom (show 819 ∈ Ref.refLive Site.ack.pc by table_decide))
-  have hm := mbarClusterLoc_ptr hv hg (by rw [hpre.grid] at hcta ⊢; omega)
-    (by simp only [clusterOfCta_eq hpre]; omega) (by omega) (by omega)
-  obtain ⟨rel', sc', he, -⟩ := fires_arrive_at (cluster := true) (by simpa using hm)
-    (show readBits L g t 32 (.imm 0) = .ok (truncBits 32 (BitVec.ofInt 64 0)) by
-      simp [readBits, pure, Except.pure])
-    (show readBits L g t 32 (.imm 1) = .ok (truncBits 32 (BitVec.ofInt 64 1)) by
-      simp [readBits, pure, Except.pure]) hf
-  exact ⟨_, _, rel', sc', he⟩
+      e = ⟨d.site.pc, .arrive ⟨.shared, 2 * ((g / L.block) / 2), L.sharedBase + 128⟩
+        tx c rel sc⟩ := by
+  obtain ⟨sc, he, -⟩ := ack_event_step hpre hg hs h hc hf
+  exact ⟨0, 1, true, sc, he⟩
 
 /-- At a loader's arrival on slot `s`'s full barrier, the loader's batch is on slot `s`. -/
 theorem arrive_pending {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
     (hg : g < L.threads) {l : D} {e : Event} {t : TState} {ins : Instr} {o : Option TState}
-    (hat : At t l.site.pc (facts L g l)) (hc : kernel.code[l.site.pc]? = some ins)
+    (hat : AtD L g l t) (hc : kernel.code[l.site.pc]? = some ins)
     (hfire : Fires l.site.pc (eventTmpl Prod L g t ins.op) e o) {s : Fin 4} {tx c : Nat}
     {rel : Bool} {sc : MbarScope} (hk : e.kind = .arrive (Loader.fullOf L g s) tx c rel sc) :
     pending l s = true := by
@@ -178,30 +136,16 @@ end Loader
 
 namespace Prologue
 
-/-- The prologue's `init` instructions are not mbarrier arrivals (decided on the code). -/
-theorem init_arriveOp : ∀ i : Fin 18,
-    (kernel.code[(Site.init i).pc]?).map (fun ins => arriveOp ins.op) ≠ some true := by
-  table_decide
+private theorem prologue_notArrive_all : ∀ s : Site,
+    (kernel.code[Ref.refPcs.proPc s]?).all (fun ins => !arriveOp ins.op) = true := by
+  decide +kernel
 
 /-- No prologue instruction is an mbarrier arrival. -/
 theorem code_arriveOp (s : Site) {ins : Instr} (hc : kernel.code[s.pc]? = some ins) :
     arriveOp ins.op = false := by
-  cases s with
-  | shfl => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_shfl_0); rfl
-  | elect => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_0); rfl
-  | init i =>
-    have h := init_arriveOp i
-    rw [hc] at h
-    simpa using h
-  | alloc => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemAlloc_0); rfl
-  | allocWrite => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemAlloc_0); rfl
-  | warpBar => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_warpBar_0); rfl
-  | fence => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceProxy_0); rfl
-  | fenceInit => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceMbarInit_0); rfl
-  | arrive => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_0); rfl
-  | wait => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterWait_0); rfl
-  | setMaxReg => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_setMaxReg_0); rfl
-  | roleElect => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_1); rfl
+  have h := prologue_notArrive_all s
+  change kernel.code[Ref.refPcs.proPc s]? = some ins at hc
+  simpa [hc] using h
 
 end Prologue
 

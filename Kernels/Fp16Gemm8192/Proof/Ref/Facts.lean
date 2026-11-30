@@ -102,7 +102,7 @@ Every execution of the kernel has the per-thread facts the protocol layer uses. 
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -113,8 +113,21 @@ theorem prologue_no_wait {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     {p : Prologue.D} (he : X.get (g, k) = some e)
     (hσ : Frame.stateAt (code L) X g k = some (some (.inl p))) :
     ∀ m par ok acq sc, e.kind ≠ .wait m par ok acq sc := by
-  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
-  exact fires_notWait (eventTmpl_notWait (Prologue.code_notPoll p.site hc)) hfire
+  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
+  intro m par ok acq sc hk
+  have hcls := fires_eventClass hfire
+  rw [hk] at hcls
+  have hnp := Prologue.code_notPoll p.site hc
+  have hok : opEventClass ins.op = .wait := by
+    cases hc' : opEventClass ins.op <;> simp [hc', EventInClass] at hcls ⊢
+  cases hop : ins.op with
+  | mbarWait _ _ _ _ _ _ => exact hnp _ _ _ _ _ _ hop
+  | mem a => rw [hop] at hok; cases hk' : a.kind <;> simp [opEventClass, hk'] at hok
+  | warp w => rw [hop] at hok; cases hk' : w.kind with
+    | vote vm _ => cases vm <;> simp [opEventClass, hk'] at hok
+    | _ => simp [opEventClass, hk'] at hok
+  | fence f => rw [hop] at hok; cases f <;> simp [opEventClass] at hok
+  | _ => rw [hop] at hok; simp [opEventClass] at hok
 
 /-- An event of a thread at its response wait polls its CTA's response barrier. -/
 theorem clc_wait_event_fact {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
@@ -122,7 +135,8 @@ theorem clc_wait_event_fact {P : Params} {L : Launch} {mem0 : Mem0} {X : Executi
     {d : ThreadD} (he : X.get (g, k) = some e)
     (hσ : Frame.stateAt (code L) X g k = some (some d)) (hd : d.AtClcWait) :
     ∃ p ok acq sc, e.kind = .wait (clcResp L g) p ok acq sc := by
-  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   obtain ⟨ok, acq, sc, rfl⟩ := clc_event hpre hinv hd hat hc hfire
   exact ⟨_, ok, acq, sc, rfl⟩
 
@@ -402,7 +416,8 @@ theorem threadFacts {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     have hwg : g % L.block / 32 = 0 := by omega
     have hfirst := (Prologue.first_iff L g).2 hzero
     obtain ⟨d, hs⟩ := Frame.event_state (fun _ => sound hpre) hX (tracked hpre hX) hget (by simp)
-    obtain ⟨t, ins, o, hat, -, hcode, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX hget hs
+    obtain ⟨t, ins, o, hat, -, hcode, hfire⟩ :=
+      Frame.fired_site (fun _ => sound hpre) hX hget hs (.inl rfl)
     have hsite := tmem_site hat hcode hfire
       (e := ⟨pc, .tc (.resource group dst (.alloc count))⟩) rfl
     cases d with

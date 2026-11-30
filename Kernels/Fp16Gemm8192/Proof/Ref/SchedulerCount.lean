@@ -5,10 +5,8 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.ClcCount
 public import Kernels.Fp16Gemm8192.Proof.Ref.ClcQuery
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerSites
-import Lemmas.Flow.Machine
+import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerV5
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -25,7 +23,7 @@ response of its latest poll until its exit (`ExitRel`), and it leaves its loop o
 naming no first CTA (`ExitQ`). `Run` collects them, and one run invariant proves them all. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -61,7 +59,7 @@ def D.Live (d : D) : Prop := match d.site with
 @[expose]
 def ReadOk (L : Launch) (g : Nat) (es : List Event) (i : Nat) : Prop :=
   ∃ pcr, ∃ src : Acc, ∃ bs rr, es[i]? = some ⟨pcr, .rd src bs⟩ ∧ src.loc = respLoc L g ∧
-    src.size = 16 ∧ Flow.responseOf bs = some rr ∧ Loader.claims rr
+    src.size = 16 ∧ responseOf bs = some rr ∧ Loader.claims rr
 
 /-- The scheduler's requests and reads along its run. -/
 @[expose]
@@ -108,24 +106,6 @@ def LeadRel (L : Launch) (g : Nat) (d : D) (es : List Event) : Prop :=
     es.countP (clcIssuesTo (clcResp L g)) =
       arrivals (clcResp L g) es + (if d.site = .arriveTx then 1 else 0)
 
-/-- The request at `tryCancel` names the own CTA's response barrier as its mbar. Its response buffer
-is 16-byte aligned, so the event is no undefined behaviour. -/
-theorem tryCancel_request (hal : L.sharedBase % 1024 = 0)
-    (hbase : L.sharedBase + sharedBytes ≤ 2 ^ 18) {t : TState} {pc : Nat} {e : Event}
-    {o : Option TState} (hr : t.regs 634 = some (b32 (L.sharedBase + 144)))
-    (hm : t.regs 635 = some (b32 (L.sharedBase + 104)))
-    (hf : Fires pc (eventTmpl Prod L g t (.clcTryCancel true 634 0 635 0)) e o) :
-    ∃ sp tg, e.kind = .clcIssue sp tg ∧ sp.mbar = respBar L g := by
-  unfold sharedBytes at hbase
-  have hd := effAddr_b32 (L := L) (g := g) hr (by omega)
-  have hmb := mbarLoc_b32 (L := L) (g := g) hm (by omega) (by omega)
-  have ha16 : (L.sharedBase + 144) % 16 = 0 := by omega
-  simp only [eventTmpl, clcTmpl, bind, Except.bind, pure, Except.pure, hd, hmb, ha16,
-    ↓reduceIte, ofExec, Fires] at hf
-  obtain ⟨hk, -⟩ := hf
-  subst hk
-  exact ⟨_, _, rfl, by simp [respBar, Bar.loc, Bar.off]⟩
-
 /-- The request the scheduler has open: from its request to the poll of its response. -/
 @[expose]
 def D.reqOpen (d : D) : Nat :=
@@ -151,8 +131,9 @@ theorem reqOpen_next {L : Launch} {g : Nat} (hl : Loader.leader L g = true) {d d
 /-- One step of the leader's acknowledgement polls, response polls and open request. -/
 theorem ack_step (hpre : Pre P L mem0) {d d' : D} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} {pre : List Event} (hi : Inv d)
-    (hat : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) (hn : next L g d e = some (some d'))
+    (hat : AtD L g d t) (hc : kernel.code[Ref.refPcs.schedPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.schedPc d.site) (eventTmpl Prod L g t ins.op) e o)
+    (hn : next L g d e = some (some d'))
     (hq : AckRel L g d pre) : AckRel L g d' (pre ++ [e]) := by
   obtain ⟨hL, hR⟩ := hq
   refine ⟨next_lead hL hn, fun hl => ?_⟩
@@ -233,8 +214,9 @@ theorem next_clcWait {d d' : D} {e : Event} (hn : next L g d e = some (some d'))
 /-- One step of the exact response arrivals. -/
 theorem arr_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} {pre : List Event} (hi : Inv d)
-    (hat : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) (hn : next L g d e = some (some d'))
+    (hat : AtD L g d t) (hc : kernel.code[Ref.refPcs.schedPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.schedPc d.site) (eventTmpl Prod L g t ins.op) e o)
+    (hn : next L g d e = some (some d'))
     (hq : ArrRel L g d pre) : ArrRel L g d' (pre ++ [e]) := by
   have hW : d.site ≠ .clcWait → okPoll (clcResp L g) e = false := fun h1 =>
     Bool.eq_false_iff.mpr fun h => by
@@ -308,7 +290,7 @@ def HeldRead (L : Launch) (g : Nat) (es : List Event) (rr : ClcResponse) : Prop 
     okPolls (clcResp L g) (es.take j) + 1 = okPolls (clcResp L g) es ∧
     es[j]? = some ⟨pc, .wait (clcResp L g) p true acq sc⟩ ∧
     es[j + 1]? = some ⟨pcr, .rd src bs⟩ ∧
-    src.loc = respLoc L g ∧ src.size = 16 ∧ Flow.responseOf bs = some rr
+    src.loc = respLoc L g ∧ src.size = 16 ∧ responseOf bs = some rr
 
 /-- The scheduler's exit facts along its run: nothing is polled before the election; at its
 response load the last event is a successful poll; from the read on it holds the response; in the
@@ -345,11 +327,10 @@ theorem HeldRead.snoc {L : Launch} {g : Nat} {es : List Event} {rr : ClcResponse
 /-- One step of the exit facts. -/
 theorem exit_step (hpre : Pre P L mem0) {d d' : D} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} {pre : List Event} (hi : Inv d)
-    (hat : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) (hn : next L g d e = some (some d'))
+    (hat : AtD L g d t) (hc : kernel.code[Ref.refPcs.schedPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.schedPc d.site) (eventTmpl Prod L g t ins.op) e o)
+    (hn : next L g d e = some (some d'))
     (hq : ExitRel L g d pre) : ExitRel L g d' (pre ++ [e]) := by
-  have hbase := hpre.sharedRange
-  unfold sharedBytes at hbase
   have hW : d.site ≠ .clcWait → okPoll (clcResp L g) e = false := fun h1 =>
     Bool.eq_false_iff.mpr fun h => by
       obtain ⟨p, acq, sc, hk⟩ := okPoll_wait_form h
@@ -412,49 +393,44 @@ theorem exit_step (hpre : Pre P L mem0) {d d' : D} {t : TState}
       subst hn
       refine ⟨by simp, ?_, by simp, by simp, by simp⟩
       intro _
-      exact ⟨Site.clcWait.pc, cp, acq, sc, by simp [respBar, clcResp]⟩
+      exact ⟨Ref.refPcs.schedPc .clcWait, cp, acq, sc, by simp [respBar, clcResp]⟩
   case clcLoad =>
-    code_at hc
-    subst hc
-    have hr : t.regs 640 = some (b32 (L.sharedBase + 144)) :=
-      (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by sched_values))
-    rcases fires_ldAcquire_kind hf with ⟨a, bs, hk⟩ | ⟨f, hk⟩
-    · obtain ⟨ha, hs⟩ := (fires_ldAcquire128 (effAddr_b32 hr (by omega)) hat.2.1 hf) a bs hk
-      obtain ⟨epc, ek⟩ := e
-      simp only at hk
-      subst hk
-      simp only [next, Option.map_eq_some_iff, Option.some.injEq] at hn
-      obtain ⟨rr, hrr, rfl⟩ := hn
-      obtain ⟨pc, p, acq, sc, hl⟩ := hLd rfl
-      obtain ⟨ys, rfl⟩ := List.getLast?_eq_some_iff.mp hl
-      have hwok : okPoll (clcResp L g) ⟨pc, .wait (clcResp L g) p true acq sc⟩ = true := by
-        simp [okPoll, sourceWaitSuccess]
-      have hread : okPoll (clcResp L g) ⟨epc, .rd a bs⟩ = false := by
-        simp [okPoll, sourceWaitSuccess]
-      refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-      intro _
-      refine ⟨rr, rfl, ?_⟩
-      unfold HeldRead
-      refine ⟨ys.length, pc, p, acq, sc, epc, a, bs, ?_, ?_, ?_, ha, hs, hrr⟩
-      · have htake : (ys ++ [(⟨pc, .wait (clcResp L g) p true acq sc⟩ : Event)] ++
-            [(⟨epc, .rd a bs⟩ : Event)]).take ys.length = ys := by simp
-        have hcnt2 := (counts_snoc (L := L) (g := g)
-          (ys ++ [(⟨pc, .wait (clcResp L g) p true acq sc⟩ : Event)]) ⟨epc, .rd a bs⟩).2
-        rw [hread] at hcnt2
-        simp only [Bool.false_eq_true, ↓reduceIte, Nat.add_zero] at hcnt2
-        rw [htake, hcnt2]
-        have hcnt3 := (counts_snoc (L := L) (g := g) ys
-          (⟨pc, .wait (clcResp L g) p true acq sc⟩ : Event)).2
-        rw [hwok] at hcnt3
-        simp only [↓reduceIte] at hcnt3
-        rw [hcnt3]
-      · simp
-      · simp
-    · obtain ⟨epc, ek⟩ := e
-      simp only at hk
-      subst hk
-      simp [next] at hn
+    obtain ⟨bs, -, rfl, -⟩ := clcLoad_event hpre rfl hat hc hf
+    simp only [next, Option.map_eq_some_iff, Option.some.injEq] at hn
+    obtain ⟨rr, hrr, rfl⟩ := hn
+    obtain ⟨pc, p, acq, sc, hl⟩ := hLd rfl
+    obtain ⟨ys, rfl⟩ := List.getLast?_eq_some_iff.mp hl
+    have hwok : okPoll (clcResp L g) ⟨pc, .wait (clcResp L g) p true acq sc⟩ = true := by
+      simp [okPoll, sourceWaitSuccess]
+    have hread : okPoll (clcResp L g)
+        ⟨Ref.refPcs.schedPc .clcLoad,
+          .rd { loc := respLoc L g, size := 16, acquire := true, scope := .cta } bs⟩ = false := by
+      simp [okPoll, sourceWaitSuccess]
+    refine ⟨by simp, by simp, ?_, by simp, by simp⟩
+    intro _
+    refine ⟨rr, rfl, ?_⟩
+    unfold HeldRead
+    refine ⟨ys.length, pc, p, acq, sc, Ref.refPcs.schedPc .clcLoad,
+      { loc := respLoc L g, size := 16, acquire := true, scope := .cta }, bs, ?_, ?_, ?_,
+      rfl, rfl, hrr⟩
+    · have htake : (ys ++ [(⟨pc, .wait (clcResp L g) p true acq sc⟩ : Event)] ++
+          [(⟨Ref.refPcs.schedPc .clcLoad,
+            .rd { loc := respLoc L g, size := 16, acquire := true, scope := .cta } bs⟩ :
+            Event)]).take ys.length = ys := by simp
+      have hcnt2 := (counts_snoc (L := L) (g := g)
+        (ys ++ [(⟨pc, .wait (clcResp L g) p true acq sc⟩ : Event)])
+        ⟨Ref.refPcs.schedPc .clcLoad,
+          .rd { loc := respLoc L g, size := 16, acquire := true, scope := .cta } bs⟩).2
+      rw [hread] at hcnt2
+      simp only [Bool.false_eq_true, ↓reduceIte, Nat.add_zero] at hcnt2
+      rw [htake, hcnt2]
+      have hcnt3 := (counts_snoc (L := L) (g := g) ys
+        (⟨pc, .wait (clcResp L g) p true acq sc⟩ : Event)).2
+      rw [hwok] at hcnt3
+      simp only [↓reduceIte] at hcnt3
+      rw [hcnt3]
+    · simp
+    · simp
   case clcStatus =>
     obtain ⟨rr0, hres0, hH⟩ := hSt (Or.inl rfl)
     simp only [next] at hn
@@ -462,19 +438,20 @@ theorem exit_step (hpre : Pre P L mem0) {d d' : D} {t : TState}
     · rename_i q r hk
       simp only [Option.some.injEq] at hn
       subst hn
-      have hrr := (query_site hat hc hf hk).2 rr0 hres0
-      subst hrr
+      obtain ⟨he, -⟩ := clcStatus_event rfl hres0 hat hc hf
+      rw [he] at hk
+      obtain ⟨rfl, rfl⟩ := Kind.clcQuery.inj hk
       have hq0 : okPoll (clcResp L g) e = false := hW (by simp)
-      by_cases hfc : r.firstCta.isSome = true
+      by_cases hfc : rr0.firstCta.isSome = true
       · simp only [hfc, ite_true]
         refine ⟨by simp, by simp, ?_, by simp, by simp⟩
         intro _
-        exact ⟨r, hres0, hH.snoc hq0⟩
-      · have hfc' : r.firstCta = none := by simpa using hfc
+        exact ⟨rr0, hres0, hH.snoc hq0⟩
+      · have hfc' : rr0.firstCta = none := by simpa using hfc
         simp only [hfc, ite_false, Bool.false_eq_true]
         refine ⟨by simp, by simp, by simp, ?_, by simp⟩
         intro _
-        exact ⟨r, hres0, hH.snoc hq0, by simp [firstX, hfc']⟩
+        exact ⟨rr0, hres0, hH.snoc hq0, by simp [firstX, hfc']⟩
     · cases hn
   case clcFirst =>
     obtain ⟨rr0, hres0, hH⟩ := hSt (Or.inr rfl)
@@ -483,7 +460,7 @@ theorem exit_step (hpre : Pre P L mem0) {d d' : D} {t : TState}
     · rename_i q r hk
       simp only [Option.some.injEq] at hn
       subst hn
-      have hrr := (query_site hat hc hf hk).2 rr0 hres0
+      have hrr := clcFirst_resp_eq rfl hres0 hat hc hf hk
       subst hrr
       have hq0 : okPoll (clcResp L g) e = false := hW (by simp)
       refine ⟨by simp, by simp, by simp, ?_, by simp⟩
@@ -577,7 +554,7 @@ theorem exitQ_step {s s' : D} {es : List Event} {e : Event} (h : ExitQ L g s es)
   · -- clcLoad
     cases kind <;> simp only [reduceCtorEq] at hn
     rename_i w bs
-    cases hr : Flow.responseOf bs <;> simp only [hr, Option.map_none, Option.map_some,
+    cases hr : responseOf bs <;> simp only [hr, Option.map_none, Option.map_some,
       Option.some.injEq, reduceCtorEq] at hn
     subst hn
     simp
@@ -654,9 +631,10 @@ def SchedInv (L : Launch) (g : Nat) : ThreadD → List Event → Prop
   | _, _ => True
 
 theorem sched_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
-    {ins : Instr} {e : Event} {o : Option TState} (hi : Inv d) (hat : At t d.site.pc (facts L g d))
-    (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) (hn : next L g d e = some (some d')) :
+    {ins : Instr} {e : Event} {o : Option TState} (hi : Inv d) (hat : AtD L g d t)
+    (hc : kernel.code[Ref.refPcs.schedPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.schedPc d.site) (eventTmpl Prod L g t ins.op) e o)
+    (hn : next L g d e = some (some d')) :
     GateStep (ackBar L g) (clcIssuesTo (clcResp L g)) d.ackView e d'.ackView ∧
       GateStep (clcResp L g) (arrivesOn (clcResp L g)) d.respView e d'.respView := by
   have hW : ∀ m, d.site ≠ .ackWait → d.site ≠ .clcWait → okPoll m e = false := fun m h1 h2 =>
@@ -710,8 +688,9 @@ set_option maxRecDepth 100000 in
 /-- One step of the leader's requests and response arrivals. -/
 theorem lead_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} {pre : List Event}
-    (hat : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) (hn : next L g d e = some (some d'))
+    (hat : AtD L g d t) (hc : kernel.code[Ref.refPcs.schedPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.schedPc d.site) (eventTmpl Prod L g t ins.op) e o)
+    (hn : next L g d e = some (some d'))
     (hq : LeadRel L g d pre) : LeadRel L g d' (pre ++ [e]) := by
   unfold LeadRel at hq ⊢
   intro hl
@@ -735,17 +714,11 @@ theorem lead_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSt
   case tryCancel =>
     simp only [next, Option.some.injEq] at hn
     subst hn
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcIssue_0)
-    have h4 := hat.2.2.2.2
-    have hr : t.regs 634 = some (b32 (L.sharedBase + 144)) :=
-      (holds_mem h4 (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by sched_values))
-    have hm : t.regs 635 = some (b32 (L.sharedBase + 104)) :=
-      (holds_mem h4 (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by sched_values))
-    obtain ⟨sp, tg, hk, hmb⟩ :=
-      tryCancel_request hpre.sharedAlignment hpre.sharedRange hr hm hf
-    have hcl : clcIssuesTo (clcResp L g) e = true := by simp [clcIssuesTo, hk, hmb]
-    have hna : arrivesOn (clcResp L g) e = false :=
-      arrivesOn_notArrive (fun l tx c rel sc => by simp [hk])
+    obtain ⟨he, -⟩ := tryCancel_event hpre rfl hat hc hf
+    have hcl : clcIssuesTo (clcResp L g) e = true := by
+      simp [clcIssuesTo, he, respBar, clcResp]
+    have hna : arrivesOn (clcResp L g) e = false := by
+      simp [arrivesOn, he, sourceArrive]
     simp only [hcl, hna, ↓reduceIte, Bool.false_eq_true, Nat.add_zero, reduceCtorEq] at hq' ⊢
     omega
   case arriveTx =>
@@ -767,12 +740,11 @@ theorem lead_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSt
   all_goals simp_all
 
 theorem stop_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} {pre : List Event} (hi : Inv d) (hat : At t d.site.pc (facts L g d))
-    (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) (hn : next L g d e = some (some d'))
+    {o : Option TState} {pre : List Event} (hi : Inv d) (hat : AtD L g d t)
+    (hc : kernel.code[Ref.refPcs.schedPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.schedPc d.site) (eventTmpl Prod L g t ins.op) e o)
+    (hn : next L g d e = some (some d'))
     (hq : StopRel L g d pre) : StopRel L g d' (pre ++ [e]) := by
-  have hbase := hpre.sharedRange
-  unfold sharedBytes at hbase
   have hW : d.site ≠ .clcWait → okPoll (clcResp L g) e = false := fun h1 =>
     Bool.eq_false_iff.mpr fun h => by
       obtain ⟨p, acq, sc, hk⟩ := okPoll_wait_form h
@@ -800,8 +772,8 @@ theorem stop_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {e
   cases site
   case clcWait =>
     obtain ⟨ok, acq, sc, rfl⟩ := clcWait_event hpre hi rfl hat hc hf
-    have hok := okPoll_wait (m := clcResp L g) (rfl : (⟨Site.clcWait.pc, .wait (respBar L g) cp ok
-      acq sc⟩ : Event) = _)
+    have hok := okPoll_wait (m := clcResp L g)
+      (rfl : (⟨Ref.refPcs.schedPc .clcWait, .wait (respBar L g) cp ok acq sc⟩ : Event) = _)
     have hiss := hI (by simp)
     simp only [next] at hn
     cases ok <;> simp only [Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at hn <;> subst hn
@@ -819,30 +791,19 @@ theorem stop_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {e
       simp [D.pending] at hI0 ⊢
       omega
   case clcLoad =>
-    code_at hc
-    subst hc
-    have hr : t.regs 640 = some (b32 (L.sharedBase + 144)) :=
-      (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by sched_values))
-    rcases fires_ldAcquire_kind hf with ⟨a, bs, hk⟩ | ⟨f, hk⟩
-    · obtain ⟨ha, hs⟩ := (fires_ldAcquire128 (effAddr_b32 hr (by omega)) hat.2.1 hf) a bs hk
-      obtain ⟨epc, ek⟩ := e
-      simp only at hk
-      subst hk
-      simp only [next, Option.map_eq_some_iff, Option.some.injEq] at hn
-      obtain ⟨rr, hrr, rfl⟩ := hn
-      refine hq.step ?_ (fun _ _ _ _ h => by cases h) ?_ (fun _ => trivial)
-      · have h1 := hI (by simp)
-        have h2 := hW (by simp)
-        simp only [h1, h2, Bool.false_eq_true, ↓reduceIte, Nat.add_zero] at hc1 hc2
-        rw [hc1, hc2]
-        exact hI0
-      · intro _ _ _ _ _ hL
-        exact ⟨epc, a, bs, rr, by simp, ha, hs, hrr, hL rr rfl⟩
-    · obtain ⟨epc, ek⟩ := e
-      simp only at hk
-      subst hk
-      simp [next] at hn
+    obtain ⟨bs, -, rfl, -⟩ := clcLoad_event hpre rfl hat hc hf
+    simp only [next, Option.map_eq_some_iff, Option.some.injEq] at hn
+    obtain ⟨rr, hrr, rfl⟩ := hn
+    refine hq.step ?_ (fun _ _ _ _ h => by cases h) ?_ (fun _ => trivial)
+    · have h1 := hI (by simp)
+      have h2 := hW (by simp)
+      simp only [h1, h2, Bool.false_eq_true, ↓reduceIte, Nat.add_zero] at hc1 hc2
+      rw [hc1, hc2]
+      exact hI0
+    · intro _ _ _ _ _ hL
+      exact ⟨Ref.refPcs.schedPc .clcLoad,
+        { loc := respLoc L g, size := 16, acquire := true, scope := .cta }, bs, rr,
+        by simp, rfl, rfl, hrr, hL rr rfl⟩
   case tryCancel =>
     simp only [next, Option.some.injEq] at hn
     subst hn
@@ -859,7 +820,8 @@ theorem stop_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {e
     · rename_i q r hk
       simp only [Option.some.injEq] at hn
       subst hn
-      have hrr := (query_site hat hc hf hk).2
+      have hrr : ∀ r0, resp = .clc r0 → r = r0 := fun r0 hr0 =>
+        clcFirst_resp_eq rfl hr0 hat hc hf hk
       have h1 := hI (by simp)
       have h2 := hW (by simp)
       simp only [h1, h2, Bool.false_eq_true, ↓reduceIte, Nat.add_zero] at hc1 hc2
@@ -890,7 +852,7 @@ theorem schedInv (hpre : Pre P L mem0) (hg : g < L.threads) {es : List Event}
     (htr : (code L g).toMachine.Trace (some (code L g).init) es) :
     ∀ j d, (code L g).toMachine.after (some (code L g).init) (es.take j) = some (some d) →
       SchedInv L g d (es.take j) := by
-  refine Code.run_inv (sound hpre hg) htr (SchedInv L g) quiet_nil ?_
+  refine SiteMachine.run_inv (sound hpre hg) htr (SchedInv L g) quiet_nil ?_ (.inl rfl)
   intro d d' pre e t ins o hq hat hinv hc hf hn
   rcases d with p | (l | m | sd | cs)
   · have hq' := hq.snoc (Prologue.fires_quiet hc hf)
@@ -955,10 +917,12 @@ private theorem at_event {X : Execution} (hpre : Pre P L mem0)
     (he : X.get (g, k) = some e) {s : D}
     (hσ : (code L g).toMachine.after (some (code L g).init) ((X.tr g).take k) =
       some (some (.inr (.sched s)))) :
-    ∃ t ins o, Inv s ∧ At t s.site.pc (facts L g s) ∧ kernel.code[s.site.pc]? = some ins ∧
-      Fires s.site.pc (eventTmpl Prod L g t ins.op) e o ∧ Run L g s ((X.tr g).take k) := by
+    ∃ t ins o, Inv s ∧ AtD L g s t ∧ kernel.code[Ref.refPcs.schedPc s.site]? = some ins ∧
+      Fires (Ref.refPcs.schedPc s.site) (eventTmpl Prod L g t ins.op) e o ∧
+      Run L g s ((X.tr g).take k) := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   exact ⟨t, ins, o, hinv.1, hat, hc, hfire, run_of hpre hX hg hσ⟩
 
 end Scheduler
@@ -1054,10 +1018,11 @@ theorem Scheduler.sched_issue (hpre : Pre P L mem0) (hX : Consistent L kernel Pr
     ((X.tr g).take k).countP (clcIssuesTo (clcResp L g)) ≤ okPolls (clcResp L g) ((X.tr g).take k) ∧
     ∀ j pc p acq sc, j < k → X.get (g, j) = some ⟨pc, .wait (clcResp L g) p true acq sc⟩ →
       ∃ pcr, ∃ src : Acc, ∃ bs rr, X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ ∧
-        src.loc = respLoc L g ∧ src.size = 16 ∧ Flow.responseOf bs = some rr ∧
+        src.loc = respLoc L g ∧ src.size = 16 ∧ responseOf bs = some rr ∧
         Loader.claims rr := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hs := Scheduler.clcIssue_site hat hc hfire hk
   have h := (Scheduler.run_of hpre hX hg hσ).stop
   have hk' : k ≤ (X.tr g).length := (List.getElem?_eq_some_iff.mp he).1.le
@@ -1092,7 +1057,7 @@ theorem Scheduler.sched_exit (hpre : Pre P L mem0) (hX : Consistent L kernel Pro
       okPolls (clcResp L g) ((X.tr g).take j) + 1 = okPolls (clcResp L g) (X.tr g) ∧
       (X.tr g)[j]? = some ⟨pc, .wait (clcResp L g) p true acq sc⟩ ∧
       (X.tr g)[j + 1]? = some ⟨pcr, .rd src bs⟩ ∧
-      src.loc = respLoc L g ∧ src.size = 16 ∧ Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr :=
+      src.loc = respLoc L g ∧ src.size = 16 ∧ responseOf bs = some rr ∧ ¬ Loader.claims rr :=
         by
   obtain ⟨-, -, -, -, h5⟩ := (Scheduler.run_end hpre hX hg hσ).exit
   rcases h5 hs with h0 | ⟨rr, hH, hx, hn⟩
@@ -1113,7 +1078,7 @@ theorem Scheduler.sched_fail_wait (hpre : Pre P L mem0) (hX : Consistent L kerne
     (hs : s.site = .clcWait) :
     ∀ j pc p acq sc pcr src bs rr, (X.tr g)[j]? = some ⟨pc, .wait (clcResp L g) p true acq sc⟩ →
       (X.tr g)[j + 1]? = some ⟨pcr, .rd src bs⟩ → src.loc = respLoc L g → src.size = 16 →
-      Flow.responseOf bs = some rr → Loader.claims rr := by
+      responseOf bs = some rr → Loader.claims rr := by
   intro j pc p acq sc pcr src bs rr ha hb _ _ hr
   obtain ⟨pcr', src', bs', rr', hb', -, -, hr', hc⟩ := (Scheduler.run_end hpre hX hg hσ).stop.2.2 j
     pc p acq sc (List.getElem?_eq_some_iff.mp hb).1 ha (by simp [Scheduler.D.Live, hs])

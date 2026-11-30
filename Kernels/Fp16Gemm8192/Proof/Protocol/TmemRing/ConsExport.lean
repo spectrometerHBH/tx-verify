@@ -22,7 +22,7 @@ With every commit notified, the leader lane `h` of the producer warp commits at 
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow MBarrier AsyncCopy
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain MBarrier AsyncCopy
 
 noncomputable section
 
@@ -78,7 +78,7 @@ theorem clc_count_le (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
     (hhr : ∃ pcr src bs rr, X.get (h, jh + 1) = some ⟨pcr, .rd src bs⟩ ∧
       src.SameFootprint ⟨⟨.shared, h / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr) :
+      responseOf bs = some rr ∧ ¬ Loader.claims rr) :
     okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take j) ≤
       okPolls (Bar.loc L (h / L.block) ⟨.clc, 0, true⟩) ((X.tr h).take jh) := by
   obtain ⟨pc, p, acq, sc, hgj⟩ := hgj
@@ -148,7 +148,7 @@ theorem finished_false {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
       X.get (h, j' + 1) = some ⟨pcr, .rd src bs⟩ ∧
       src.SameFootprint ⟨⟨.shared, h / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr)
+      responseOf bs = some rr ∧ ¬ Loader.claims rr)
     (hfin : ∀ s : Fin 4, (X.tr h).countP (commitsTo (inputEmpty L (h / L.block) s)) =
       32 * okPolls (Bar.loc L (h / L.block) ⟨.clc, 0, true⟩) (X.tr h))
     (hN : (X.tr h).countP (commitsTo (Bar.loc L (h / L.block) ⟨.acc, j.val, true⟩)) =

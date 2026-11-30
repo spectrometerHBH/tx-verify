@@ -21,7 +21,7 @@ the output barrier arrivals there and at a TMA store count the tile's slices, an
 the response polls are the accumulator arrivals (`cons_tma_epoch_fact`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

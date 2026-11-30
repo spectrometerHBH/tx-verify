@@ -28,7 +28,7 @@ with the interface's `IssueBeforeObservers` and `RequestsBeforeFailure`; composi
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
-open PTX AsyncCopy
+open PTX PTX.V5 AsyncCopy
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]
@@ -122,7 +122,7 @@ theorem failed_query_of_observed (hpre : Pre P L mem0) (hX : Consistent L kernel
   obtain ⟨i', -, -, rq, -, -, -, -, hobsv, hres', hread⟩ :=
     hquery (g / L.block / 2) g j pc' p acq sc rfl hw
   have hrq : rq = r := by
-    rw [hread pcr src bs hr1 hs, PTX.Flow.responseOf_clc] at hres
+    rw [hread pcr src bs hr1 hs, PTX.V5.Domain.responseOf_clc] at hres
     exact Option.some.inj hres
   rw [hrq] at hres'
   obtain ⟨s'', tg'', hi'', hmemo, -⟩ :=

@@ -22,7 +22,7 @@ finished before that exit (`exitNotified`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -38,7 +38,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The response a read decodes to is the one `ReaderValues` gives for it. -/
 theorem read_response {r rr : ClcResponse} {bs : List (Option Byte)}
-    (hb : bs = (Value.clc r).toBytes.map some) (hr : Flow.responseOf bs = some rr) : rr = r := by
+    (hb : bs = (Value.clc r).toBytes.map some) (hr : responseOf bs = some rr) : rr = r := by
   rw [hb, responseOf_clc] at hr
   exact (Option.some.inj hr).symm
 
@@ -150,7 +150,7 @@ theorem exitNotified (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
     have h1 : issuesBefore L X cl i_f.1 i_f.2 =
         okPolls (Bar.loc L (2 * cl + ctaOf (firstSel c)) ⟨.clc, 0, true⟩) ((X.tr g0).take jf) :=
       hord_f
-    rw [Flow.okPolls, List.take_add_one, List.countP_append]
+    rw [V5.okPolls, List.take_add_one, List.countP_append]
     have : (X.tr g0)[jf]? =
       some ⟨pcf, .wait (Bar.loc L (2 * cl + ctaOf (firstSel c)) ⟨.clc, 0, true⟩)
         pf true acqf scf⟩ := by rw [← hcta0]; exact hwf

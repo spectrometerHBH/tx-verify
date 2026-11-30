@@ -26,7 +26,7 @@ tile); it is not proven here. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow MBarrier AsyncCopy
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain MBarrier AsyncCopy
 
 noncomputable section
 
@@ -50,7 +50,8 @@ barrier, whose phase has the poll's parity, some open obligation ranks below the
   ∀ (Y : Execution) (g : Nat) (c : Consumer.D) (pc : Nat) (sc : MbarScope)
     (before : MBarrier.State),
     Maximal L kernel Prod mem0 Y → g < L.threads →
-    Frame.stateAt (code L) Y g (Y.tr g).length = some (some (.inr (.cons c))) → c.site = .accWait →
+    V5.Frame.stateAt (code L) Y g (Y.tr g).length = some (some (.inr (.cons c))) → c.site
+      = .accWait →
     (Y.tr g).getLast? = some ⟨pc, .wait (consAccLoc L g) c.ap false true sc⟩ →
     stateBefore (Y.objects (consAccLoc L g)) (Y.objects (consAccLoc L g)).length = some before →
     before.phase % 2 = c.ap % 2 →
@@ -60,10 +61,10 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
 /-- The thread's state after a trace that is not empty, for a consumer. -/
 theorem trace_ne_nil_of_cons {g : Nat} {c : Consumer.D}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.cons c)))) : X.tr g ≠
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.cons c)))) : X.tr g ≠
       [] := by
   intro h
-  simp only [Frame.stateAt, h, List.length_nil, List.take_zero] at hσ
+  simp only [V5.Frame.stateAt, h, List.length_nil, List.take_zero] at hσ
   cases hσ
 
 /-- The per-execution facts the accumulator classes use. The MMA leaders' accumulator witness
@@ -81,9 +82,9 @@ accumulator-empty wait, whose last event is released, extends a maximal executio
 obligation of smaller rank: the consumer that the accumulator witness of its failed poll names,
 whose time is below the thread's rank `blockAt (D / 128) + 32` with `D` its commits. -/
 theorem mma_acc_steps (hpre : Pre P L mem0) (hub : ¬ HasUb X) (hmax : Maximal L kernel Prod mem0 X)
-    (ht : ThreadFacts L X) (hF : AccWaitFacts L mem0) {g : Nat} (hp : Frame.Pending L X g)
-    {mm : Mma.D} (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma mm))))
-    (hs : mm.site = .accWait) (hrel : Step.Released L X g) : Descent.Steps L kernel Prod mem0
+    (ht : ThreadFacts L X) (hF : AccWaitFacts L mem0) {g : Nat} (hp : V5.Frame.Pending L X g)
+    {mm : Mma.D} (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma mm))))
+    (hs : mm.site = .accWait) (hrel : Step.Released L X g) : V5.Descent.Steps L kernel Prod mem0
       (Descent.Obl L) (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
@@ -122,8 +123,8 @@ theorem mma_acc_steps (hpre : Pre P L mem0) (hub : ¬ HasUb X) (hmax : Maximal L
   have htrY : Y.tr g = X.tr g ++ [⟨mm.site.pc, .wait (mmaAccLoc L g mm.w) mm.ap false true sc⟩] :=
     by
     rw [hY, Step.failedPoll_tr]; simp
-  have hσY : Frame.stateAt (code L) Y g (Y.tr g).length = some (some (.inr (.mma mm))) := by
-    simp only [Frame.stateAt, List.take_length]
+  have hσY : V5.Frame.stateAt (code L) Y g (Y.tr g).length = some (some (.inr (.mma mm))) := by
+    simp only [V5.Frame.stateAt, List.take_length]
     rw [htrY]
     exact hafter
   have hlastY : (Y.tr g).getLast? = some ⟨mm.site.pc,
@@ -165,18 +166,18 @@ theorem mma_acc_steps (hpre : Pre P L mem0) (hub : ¬ HasUb X) (hmax : Maximal L
     change (Y.tr g)[(X.tr g).length]? = _
     rw [htrY]
     simp
-  have hYσ : Frame.stateAt (code L) Y g (X.tr g).length = some (some (.inr (.mma mm))) := by
+  have hYσ : V5.Frame.stateAt (code L) Y g (X.tr g).length = some (some (.inr (.mma mm))) := by
     have htk : (Y.tr g).take (X.tr g).length = X.tr g := by
       rw [htrY]
       exact List.take_left' rfl
-    unfold Frame.stateAt
+    unfold V5.Frame.stateAt
     rw [htk]
-    simpa [Frame.stateAt] using hσ
+    simpa [V5.Frame.stateAt] using hσ
   have hclus : L.clusterOfCta (kc / L.block) = L.clusterOfCta (g / L.block) := by
     rw [clusterOfCta_eq hpre, clusterOfCta_eq hpre]
     omega
   have hkne : Y.tr kc ≠ [] := hYt.cluster_started hg hYget hYσ hkc hclus
-  have hpend : Frame.Pending L Y kc := ⟨hkc, fun hc => hkne hc.1, hnx⟩
+  have hpend : V5.Frame.Pending L Y kc := ⟨hkc, fun hc => hkne hc.1, hnx⟩
   -- the consumer's time: a thread outside its exit stage ranks below `blockAt n + 32`, where `n`
   -- is the MMA leader's task count (`Consumer.vtime_lt_block`); prologue times are small
   have hv56 : ∀ s : Prologue.Site, Prologue.Site.vtime s ≤ 56 := by
@@ -207,7 +208,7 @@ theorem mma_acc_steps (hpre : Pre P L mem0) (hub : ¬ HasUb X) (hmax : Maximal L
     rw [h1, h2]
   have hTT : threadTime L Y kc + 1 < blockAt (mmaCount L g (Y.tr g) / 128) + 32 := by
     have hb := hblockpos (mmaCount L g (Y.tr g) / 128)
-    obtain ⟨σ, hσk⟩ : ∃ σ, Frame.stateAt (code L) Y kc (Y.tr kc).length = σ := ⟨_, rfl⟩
+    obtain ⟨σ, hσk⟩ : ∃ σ, V5.Frame.stateAt (code L) Y kc (Y.tr kc).length = σ := ⟨_, rfl⟩
     cases σ with
     | none =>
       simp only [threadTime, hσk]
@@ -254,10 +255,10 @@ obligation of smaller rank (`ConsAccBlocked`). The barrier's initialization is t
 `ThreadFacts.cons_acc_init`. -/
 theorem cons_acc_steps (hub : ¬ HasUb X) (hmax : Maximal L kernel Prod mem0 X)
     (ht : ThreadFacts L X) (hblk : ConsAccBlocked L mem0)
-    {g : Nat} (hp : Frame.Pending L X g)
-    {c : Consumer.D} (hσ : Frame.stateAt (code L) X g (X.tr g).length =
+    {g : Nat} (hp : V5.Frame.Pending L X g)
+    {c : Consumer.D} (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length =
       some (some (.inr (.cons c))))
-    (hs : c.site = .accWait) (hrel : Step.Released L X g) : Descent.Steps L kernel Prod mem0
+    (hs : c.site = .accWait) (hrel : Step.Released L X g) : V5.Descent.Steps L kernel Prod mem0
       (Descent.Obl L) (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
@@ -277,8 +278,8 @@ theorem cons_acc_steps (hub : ¬ HasUb X) (hmax : Maximal L kernel Prod mem0 X)
   have htrY : Y.tr g = X.tr g ++ [⟨Consumer.Site.accWait.pc,
       .wait (consAccLoc L g) c.ap false true sc⟩] := by
     rw [hY, Step.failedPoll_tr]; simp
-  have hσY : Frame.stateAt (code L) Y g (Y.tr g).length = some (some (.inr (.cons c))) := by
-    simp only [Frame.stateAt, List.take_length]
+  have hσY : V5.Frame.stateAt (code L) Y g (Y.tr g).length = some (some (.inr (.cons c))) := by
+    simp only [V5.Frame.stateAt, List.take_length]
     rw [htrY]
     exact hafter
   have hlastY : (Y.tr g).getLast? = some ⟨Consumer.Site.accWait.pc,
@@ -293,7 +294,7 @@ theorem cons_acc_steps (hub : ¬ HasUb X) (hmax : Maximal L kernel Prod mem0 X)
     hstateY hready
   have hK : consCount L g (Y.tr g) = consCount L g (X.tr g) := by
     rw [htrY]
-    simp [consCount, Flow.okPolls, List.countP_append, okPoll, sourceWaitSuccess]
+    simp [consCount, V5.okPolls, List.countP_append, okPoll, sourceWaitSuccess]
   refine ⟨o', hobl, ?_⟩
   rw [hrank, ← hK]
   exact hlt

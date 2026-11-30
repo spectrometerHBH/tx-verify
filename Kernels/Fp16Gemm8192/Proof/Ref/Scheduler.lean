@@ -22,7 +22,7 @@ Every register assertion in `AtD` uses semantic register anchors derived from `C
 (matching `Cert.Regs.reg_*` by `rfl`), with zero register-fact tables or `Ref.Live`. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Scheduler
-open PTX PTX.Proof
+open PTX PTX.V5.Core
 
 noncomputable section
 

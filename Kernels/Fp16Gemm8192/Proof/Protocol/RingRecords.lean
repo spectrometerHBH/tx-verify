@@ -5,7 +5,6 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Lemmas.Protocol.ObjectSource
 public import Lemmas.Protocol.MbarInit
 public import Lemmas.MBarrier.MBarrierInitOrder
-public import Lemmas.Flow.ElectActor
 public import Lemmas.Protocol.PollPhase
 import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 
@@ -23,7 +22,7 @@ initialization is the object's first record and succeeds (`first_record`, by
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -87,26 +86,13 @@ theorem mma_unique (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X)
 
 /-- No thread issues `cp.async.mbarrier.arrive`: the instruction at no site of the code is one. -/
 theorem no_asyncArrive (hX : Consistent L kernel Prod mem0 X)
-    (ht : ThreadFacts L X) {g k pc : Nat} {m : Loc} {noinc : Bool}
-    (he : X.get (g, k) = some ⟨pc, .asyncArrive m noinc⟩) : False := by
-  obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he (by simp)
-  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site ht.sound hX he hσ
-  have hk := site_kindOp d hc
-  cases hob : objectOp ins.op
-  · exact notObject_of_op hob hf trivial
-  rcases eventTmpl_opTmpl (A := Prod) (L := L) (g := g) (t := t) ins.op with ⟨f, hub⟩ | hev
-  · rw [hub] at hf
-    simp [Fires] at hf
-  generalize eventTmpl Prod L g t ins.op = tm at hf hev
-  generalize nextKind d = nk at hk
-  cases hop : ins.op <;> rw [hop] at hob hk hev <;>
-    simp only [objectOp, Bool.false_eq_true] at hob <;>
-    simp only [OpEv] at hev
-  all_goals first
-    | (cases nk <;> simp [kindOp] at hk; done)
-    | (obtain ⟨_, _, _, rfl⟩ := hev; simp [Fires] at hf)
-    | (obtain ⟨_, _, _, _, _, _, rfl⟩ := hev; simp [Fires] at hf)
-    | (obtain ⟨_, _, _, rfl, -⟩ := hev; simp [Fires] at hf)
+    (_ht : ThreadFacts L X) {g k pc : Nat} {m : Loc} {noinc : Bool}
+    (he : X.get (g, k) = some ⟨pc, .asyncArrive m noinc⟩) : False :=
+  not_event_of_code hX (bad := fun c => c == .asyncArrive)
+    (pred := fun k => ∃ m noinc, k = .asyncArrive m noinc) (by decide +kernel)
+    (fun _ ⟨_, _, h⟩ => by cases h)
+    (fun c k hc ⟨_, _, hk⟩ => by rw [hk] at hc; cases c <;> simp [EventInClass] at hc ⊢)
+    he ⟨m, noinc, rfl⟩
 
 /-- No mbarrier record is a pending-count increment: only `cp.async.mbarrier.arrive` without
 `.noinc` records one, and no thread issues it. -/

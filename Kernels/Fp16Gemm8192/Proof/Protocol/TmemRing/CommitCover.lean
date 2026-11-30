@@ -27,7 +27,7 @@ targets, before an exit of that CTA (`commitNotified`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -37,6 +37,10 @@ variable [CodeParams]
 namespace TmemRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- The two poll counts agree. -/
+private theorem okPolls_flow (m : Loc) (es : List Event) :
+    V5.okPolls m es = Flow.okPolls m es := rfl
 
 /-- **An accumulator commit notified an exited CTA of the pair.** -/
 theorem acc_commit_notified (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
@@ -116,7 +120,9 @@ theorem acc_commit_notified (hpre : Pre P L mem0) (hX : Consistent L kernel Prod
     by_contra hlt
     push Not at hlt
     obtain ⟨jm, pcm, pm, acqm, scm, hjm, hwm, hcm'⟩ := MbarRing.Poll.exists_nth (X := X) (g := M)
-      (k := ka) (m := Bar.loc L (M / L.block) ⟨.clc, 0, true⟩) (n := Rh - 1) (by omega)
+      (k := ka) (m := Bar.loc L (M / L.block) ⟨.clc, 0, true⟩) (n := Rh - 1)
+      (by rw [← okPolls_flow]; omega)
+    rw [← okPolls_flow] at hcm'
     obtain ⟨pcr, a', bs', rr', hrd, hsf, hresp, hcl⟩ := hcbm jm pcm pm acqm scm hwm (by omega)
     have hbs := hag c h M jhr jm pchr pcm phr pm pcrh pcr acqhr acqm schr scm srch a' bsh bs'
       (by omega) rfl hwhr hwm (by omega) hrhr hsfh hrd hsf
@@ -126,7 +132,8 @@ theorem acc_commit_notified (hpre : Pre P L mem0) (hX : Consistent L kernel Prod
   -- the consumer's last full poll
   have hRh1 : 1 ≤ Rh := by omega
   obtain ⟨jw, pcw, pw, acqw, scw, hjw, hww, hcw⟩ := MbarRing.Poll.exists_nth (X := X) (g := h)
-    (k := (X.tr h).length) (m := F) (n := Rh - 1) (by rw [List.take_length, hpollh]; omega)
+    (k := (X.tr h).length) (m := F) (n := Rh - 1) 
+    (by rw [List.take_length, ← okPolls_flow, hpollh]; omega)
   have hww' : X.get (consumerOf L c j b, jw) =
       some ⟨pcw, .wait ((slot L c j).full ((slot L c j).owner b)) pw true acqw scw⟩ := by
     rw [hcb, hown]
@@ -135,6 +142,7 @@ theorem acc_commit_notified (hpre : Pre P L mem0) (hX : Consistent L kernel Prod
   rw [hcb, hown, ← hF] at hfl
   rw [hown, ← hF] at hjr
   rw [hcb] at hwid
+  rw [← okPolls_flow] at hcw
   rw [hcw] at hfl
   -- the MMA thread is the buffer's producer
   have hF0 : Bar.loc L (M / L.block) ⟨.acc, M % L.block / 32 % 2, true⟩ = (slot L c j).full 0 := by

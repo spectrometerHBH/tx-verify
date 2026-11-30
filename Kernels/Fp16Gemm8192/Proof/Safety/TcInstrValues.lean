@@ -26,7 +26,7 @@ its operands is an FP16 value (`operand_elements`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
-open PTX PTX.Flow TcMma TensorDescriptor
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain TcMma TensorDescriptor
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]

@@ -14,7 +14,7 @@ public section
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow PTX.Tmem.Pair
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain PTX.Tmem.Pair
 
 noncomputable section
 
@@ -31,8 +31,8 @@ theorem allocation_publication (_hpre : Pre P L mem0) (ht : ThreadFacts L X)
     (he : X.get i = some ⟨pc, .tc (.resource group dst (.alloc count))⟩)
     (hr : ReturnReady L X i) :
     (∃ store addr, AllocResult L X store i addr) ∨
-      ∃ g w, SameWarp L i.1 g ∧ Frame.Pending L X g ∧ Step.Released L X g ∧
-        Frame.stateAt (code L) X g (X.tr g).length = some (some (.inl ⟨.allocWrite, w⟩)) := by
+      ∃ g w, SameWarp L i.1 g ∧ V5.Frame.Pending L X g ∧ Step.Released L X g ∧
+        V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inl ⟨.allocWrite, w⟩)) := by
   obtain ⟨cta, r, hrec, lane, hlane⟩ := hr.1
   have hv := ((hX.tmemPair.1 cta).1 r hrec).2.2
   have hp := hv.2.2.1 lane
@@ -79,14 +79,14 @@ theorem allocation_publication (_hpre : Pre P L mem0) (ht : ThreadFacts L X)
     have hc := (WarpRequest.event_props hv 0).1
     have hstore : X.get (g, j + 1) = some
         ⟨r.own.pc, .wr { loc := ⟨.shared, g / L.block, L.sharedBase⟩, size := 4 }
-          (PTX.Proof.b32 col).toBytes⟩ := by rw [h20, hpc, htag]; exact hw
+          (PTX.V5.Core.b32 col).toBytes⟩ := by rw [h20, hpc, htag]; exact hw
     left
     exact ⟨_, _, hlane ▸ AllocResult.of_warpRequest hv (hreq.trans h512)
       (hdst.trans haddr) rfl hc hstore lane⟩
   · have hend : (X.tr g).length = j + 1 := by omega
-    have hstate := Frame.stateAt_succ (C := code L) hget
+    have hstate := V5.Frame.stateAt_succ (C := code L) hget
     rw [hs] at hstate
-    have hs' : Frame.stateAt (code L) X g (X.tr g).length =
+    have hs' : V5.Frame.stateAt (code L) X g (X.tr g).length =
         some (some (.inl ⟨.allocWrite, d.w⟩)) := by
       rw [hend, hstate]
       change Prologue.next L g d ⟨pc, .tc (.resource group dst (.alloc count))⟩ = _

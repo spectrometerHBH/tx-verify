@@ -29,7 +29,7 @@ request through its consumer selector (`sel_observed`, in `Values.lean`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -39,6 +39,10 @@ variable [CodeParams]
 namespace ClcRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- The two poll counts agree. -/
+private theorem okPolls_flow (m : Loc) (es : List Event) :
+    V5.okPolls m es = Flow.okPolls m es := rfl
 
 /-- **The acknowledgement chain of a selected consumer `b`, without naming the reader.** -/
 theorem ack_sync_sel (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
@@ -388,6 +392,7 @@ theorem cons_poll_phase (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem
       (show j + 1 ≤ (X.tr g).length from len_of_get he)
     rw [List.take_length] at h2
     rw [hn, respFull_eq]
+    simp only [← okPolls_flow] at *
     omega
   obtain ⟨i, w, p', hi, hwid, -, hww, -, hsel⟩ :=
     MbarRing.Poll.record hX (poll_clean (b := ⟨.clc, 0, true⟩) hpre hX ht Nat.one_pos) hlt

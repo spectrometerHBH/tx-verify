@@ -6,7 +6,6 @@ public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Slot
 public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Slot
 public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Slot
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Joint
-public import Lemmas.Flow.Polls
 
 public section
 
@@ -18,7 +17,7 @@ that selector: each of its arrivals is a record of the barrier whose thread is s
 arrivals over its whole trace are at most the selector's records on the barrier. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 

@@ -3,11 +3,8 @@ module
 
 public import Core.Tc.TcMmaValue
 public import Lemmas.V5.NotEvent
-public import Lemmas.V5.Core.Tmpl
-public import Lemmas.Isa.Tmpl
-public import Lemmas.Order.GuardSnoc
-public import Lemmas.Execution.ShapeExecution
-public import Lemmas.Execution.EventFrameSource
+public import Lemmas.V5.Domain.Trace
+public import Lemmas.V5.Cert.StaticSafe
 
 @[expose] public section
 
@@ -28,11 +25,7 @@ variable {K : Kernel} {A : List Assumption} {L : Launch} {m : Mem0} {X : Executi
 namespace Scan
 
 -- Keep the original scan predicates reducible for existing certificates.
-def releaseOp : Op → Bool
-  | .mem a => match a.kind, a.sem with
-    | .store, .release | .store, .acqRel => true
-    | _, _ => false
-  | _ => false
+abbrev releaseOp : Op → Bool := Domain.releaseOp
 
 def atomicOp : Op → Bool
   | .mem a => decide (a.rule = some .threadAtomic)
@@ -40,6 +33,10 @@ def atomicOp : Op → Bool
 
 def threadFenceOp : Op → Bool
   | .fence (.thread ..) => true
+  | _ => false
+
+def tcShiftOp : Op → Bool
+  | .tcShift .. => true
   | _ => false
 
 end Scan
@@ -112,110 +109,6 @@ theorem collectorSafe_of_scan (hX : Consistent L K A m X)
 
 /-! ## Guarded synchronization (`SyncGuarded`) -/
 
-private theorem access_write_no_release {g : Nat} {t u : TState} {ma : MemAccess}
-    {a : Acc} {bs : List Byte} (h : accessTmpl A L g t ma = .write a bs u)
-    (hOp : Scan.releaseOp (.mem ma) = false) : a.release = false := by
-  unfold accessTmpl at h
-  split at h
-  · unfold bulkInitTmpl at h
-    dsimp only at h
-    split at h <;> cases h
-    rfl
-  · repeat' first | split at h | cases h
-  · rename_i hk
-    rcases accessTmpl_store (A := A) (L := L) (g := g) (t := t) hk with
-      ⟨f, hu⟩ | ⟨a', bs', hr, hw⟩
-    · simp only [accessTmpl, hk] at hu
-      rw [hu] at h
-      cases h
-    · simp only [accessTmpl, hk] at hw
-      rw [hw] at h
-      cases h
-      cases ha : a.release
-      · rfl
-      · rcases hr.mp ha with hs | hs <;> simp [Scan.releaseOp, hk, hs] at hOp
-  · cases h
-
-private theorem load_ne_write {g : Nat} {t u : TState} {sp : Space}
-    {nc : Bool} {w base : Nat} {ds : List Nat} {off : Int} {a : Acc} {bs : List Byte} :
-    loadTmpl A L g t sp nc w ds base off ≠ .write a bs u := by
-  simp only [loadTmpl]
-  intro h
-  repeat' first | split at h | cases h
-
-private theorem store_write_no_release {g : Nat} {t u : TState} {sp : Space}
-    {w base : Nat} {off : Int} {srcs : List Opnd} {a : Acc} {bs : List Byte}
-    (h : storeTmpl L g t sp w base off srcs = .write a bs u) : a.release = false := by
-  simp only [storeTmpl] at h
-  split at h
-  · cases h
-  · rename_i acc hacc
-    repeat' first | split at h | cases h
-    cases he : effAddr L g t sp base off with
-    | error => simp [he, bind, Except.bind] at hacc
-    | ok loc =>
-      rw [he] at hacc
-      exact (elemAcc_weak hacc).2.1
-
-private theorem mem_write_no_release {g : Nat} {t u : TState} {ma : MemAccess}
-    {a : Acc} {bs : List Byte} (h : memTmpl A L g t ma = .write a bs u)
-    (hOp : Scan.releaseOp (.mem ma) = false) : a.release = false := by
-  unfold memTmpl at h
-  split at h
-  · split at h
-    · simp only [acquireLoadTmpl] at h
-      split at h
-      · cases h
-      · exact (load_ne_write h).elim
-    · exact (load_ne_write h).elim
-    · have hk : ma.kind = .store := by assumption
-      have hs : ma.sem = .release := by assumption
-      simp [Scan.releaseOp, hk, hs] at hOp
-    · exact store_write_no_release h
-    · exact access_write_no_release h hOp
-  · unfold atomTmpl at h
-    dsimp only at h
-    split at h <;> cases h
-  · split at h
-    · exact access_write_no_release h hOp
-    · cases h
-
-private theorem fires_write_no_release {g pc : Nat} {t : TState} {op : Op}
-    {a : Acc} {bs : List Byte} {o : Option TState}
-    (hf : Fires pc (eventTmpl A L g t op) ⟨pc, .wr a bs⟩ o)
-    (hOp : Scan.releaseOp op = false) : a.release = false := by
-  have hclass := fires_eventClass hf
-  have hw : (∃ u, eventTmpl A L g t op = .write a bs u) ∨ a.release = false := by
-    generalize eventTmpl A L g t op = tmpl at hf ⊢
-    cases tmpl <;> simp [Fires] at hf
-    · obtain ⟨⟨rfl, rfl⟩, _⟩ := hf
-      exact .inl ⟨_, rfl⟩
-    · obtain ⟨_, _, ⟨rfl, _⟩, _⟩ := hf
-      exact .inr rfl
-  rcases hw with ⟨u, hw⟩ | hr
-  swap
-  · exact hr
-  cases op
-  case mem => exact mem_write_no_release hw hOp
-  all_goals try (exact hclass.elim)
-  case fence f => cases f <;> cases hclass
-  case warp =>
-    simp only [opEventClass] at hclass
-    split at hclass <;> cases hclass
-  all_goals simp only [eventTmpl] at hw
-  case matrix =>
-    unfold matrixTmpl at hw
-    repeat' first
-      | dsimp only at hw
-      | unfold matrixMoveTmpl at hw
-      | split at hw
-      | (cases hw; rfl)
-      | cases hw
-  case tcAlloc =>
-    simp only [tcTmpl, bind, Except.bind, pure, Except.pure, throw, throwThe,
-      MonadExceptOf.throw] at hw
-    repeat' first | split at hw | (simp only [ofExec] at hw) | cases hw
-
 theorem noReleasingStore_of_scan (hX : Consistent L K A m X)
     (hscan : K.code.all (fun ins => !Scan.releaseOp ins.op) = true)
     {i : EvId} {pc : Nat} {a : Acc} {bs : List Byte}
@@ -224,7 +117,7 @@ theorem noReleasingStore_of_scan (hX : Consistent L K A m X)
   · cases hu
   have hOp : Scan.releaseOp ins.op = false := by
     simpa using List.all_eq_true.mp hscan ins (List.mem_of_getElem? hc)
-  exact fires_write_no_release hf hOp
+  exact Domain.fires_write_release hf hOp rfl
 
 theorem noAtomicEvent_of_scan (hX : Consistent L K A m X)
     (hscan : K.code.all (fun ins => !Scan.atomicOp ins.op) = true)
@@ -283,12 +176,33 @@ theorem guarded_of_scans (hX : Consistent L K A m X)
       ∃ exit, K.CanonicalSpin pc exit)
     (hf : ∀ mb r, r ∈ X.objects mb → r.fault = none) : SyncGuarded L K X where
   spin := hpoll
-  noMemSync i j := ⟨noSynchronizesWith_of (fun _ _ _ _ he => noReleasingStore_of_scan hX hrel he)
-    (fun _ _ _ _ _ he => (noAtomicEvent_of_scan hX hatom he).elim) i j,
-    not_fenceSync_of_noFence (fun _ _ _ => noThreadFence_of_scan hX hfence) i j⟩
+  noMemSync i j := by
+    refine ⟨?_, not_fenceSync_of_noFence (fun _ _ _ => noThreadFence_of_scan hX hfence) i j⟩
+    rintro ⟨a, _, bs, _, ⟨pc, hw⟩ | ⟨_, _, hw⟩, -, hrelease, -⟩
+    · rw [noReleasingStore_of_scan hX hrel (a := a) (bs := bs) (pc := pc) hw] at hrelease
+      cases hrelease
+    · exact noAtomicEvent_of_scan hX hatom hw
   noFault mb _ _ r _ hr _ _ _ := hf mb r (List.mem_of_getElem? hr)
 
 /-! ## TMEM 4-byte word width (`tcgen05.cp` / `tcgen05.st`) -/
+
+/-- A kernel without `tcgen05.shift` fires no shift event. -/
+theorem no_shift_of_code (hX : Consistent L K A m X)
+    (hscan : K.code.all (fun ins => !Scan.tcShiftOp ins.op) = true) {i : EvId} {e : Event}
+    (he : X.get i = some e) (s : TcShift.Spec) : e.kind ≠ .tc (.shift s) := by
+  refine not_event_of_code hX (bad := (· == .tcShift)) (pred := (· = .tc (.shift s)))
+    ?_ (by intro f h; cases h) ?_ he
+  · apply List.all_eq_true.mpr
+    intro ins hi
+    have hop : ∀ op, (opEventClass op == .tcShift) = Scan.tcShiftOp op := by
+      intro op
+      cases op with
+      | mem | warp => simp only [opEventClass]; split <;> rfl
+      | fence f => cases f <;> rfl
+      | _ => rfl
+    simpa only [hop] using List.all_eq_true.mp hscan ins hi
+  · rintro c _ h rfl
+    cases c <;> first | rfl | cases h
 
 def notPackedTcSt : Op → Bool
   | .tcSt _ _ (.packed16 _) => false
@@ -351,3 +265,12 @@ theorem tcSt_value_bytes_of_scan (hX : Consistent L K A m X)
 
 end
 end PTX.V5.Cert
+
+namespace PTX
+
+-- Export aliases so kernels can also import the original scan declarations.
+export V5.Cert.Scan (atomicOp threadFenceOp tcShiftOp)
+export V5.Cert (no_shift_of_code)
+export V5.Domain (releaseOp)
+
+end PTX

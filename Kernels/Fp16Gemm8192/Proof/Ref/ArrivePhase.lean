@@ -3,9 +3,9 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.Fire
+import Kernels.Fp16Gemm8192.Proof.Ref.LoaderArrivals
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaLeader
-public import Lemmas.Flow.NotArrive
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
@@ -17,7 +17,7 @@ a role's exit stage: the thread has made at most its first cluster arrival (`arr
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -38,16 +38,24 @@ theorem arrive_phase_fact {X : Execution} (hpre : Pre P L mem0)
     (he : X.get (g, k) = some e) (hσ : Frame.stateAt (code L) X g k = some (some d)) {m : Loc}
     {tx c : Nat} {rel : Bool} {sc : MbarScope} (hk : e.kind = .arrive m tx c rel sc) :
     d.clPhase ≤ 1 := by
-  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, -, -, hc, hf⟩ :=
+    PTX.V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hop : arriveOp ins.op = true := by
     cases h : arriveOp ins.op
-    · exact absurd hk (fires_notArrive (eventTmpl_notArrive (arriveOp_ne h)) hf _ _ _ _ _)
+    · exact absurd hk (notArrive_of_arriveOp h hf _ _ _ _ _)
     · rfl
   have hk' := site_kindOp d hc
   apply arrive_kind_phase
-  revert hk'
-  cases hop' : ins.op <;> simp [arriveOp, hop'] at hop
-  cases nextKind d <;> simp [kindOp]
+  have hc' : opEventClass ins.op = .arrive := by simpa [arriveOp] using hop
+  cases hop' : ins.op <;> simp [hop', opEventClass] at hc'
+  case mem a => cases hkind : a.kind <;> simp [hkind] at hc'
+  case warp w =>
+    cases hkind : w.kind <;> simp [hkind] at hc'
+    cases ‹VoteMode› <;> simp_all
+  case fence f => cases f <;> simp at hc'
+  case mbarArrive =>
+    rw [hop'] at hk'
+    cases hkind : nextKind d <;> simp [hkind, kindOp] at hk' ⊢
 
 end
 

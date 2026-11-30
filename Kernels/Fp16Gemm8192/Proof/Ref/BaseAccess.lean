@@ -6,8 +6,7 @@ public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
 public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 import Kernels.Fp16Gemm8192.Proof.Ref.AccessAddr
 import Kernels.Fp16Gemm8192.Proof.Ref.PrologueCluster
-public import Lemmas.Flow.NotClc
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
@@ -25,22 +24,30 @@ event of its cluster, which follows the first cluster wait (`clusterSync_of_post
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
 /-- The allocation's first sub-step fires no write. -/
-theorem alloc_zero_notWrite {A : List Assumption} {t : TState} {grp : CtaGroup} {base : Nat}
-    {off : Int} {nc : Opnd} (hs : t.sub = 0) :
-    NotWrite (eventTmpl A L g t (.tcAlloc grp base off nc)) := by
-  simp only [eventTmpl, tcTmpl, hs, ite_true]
-  apply ofExec_notWrite
-  repeat' first
-    | exact trivial
-    | (apply PTX.EventFrame.allOk_bind; intro _)
-    | split
+theorem alloc_zero_notWrite {A : List Assumption} {L : Launch} {g : Nat} {t : TState}
+    {grp : CtaGroup} {base : Nat} {off : Int} {nc : Opnd} {pc : Nat} {e : Event}
+    {o : Option TState} {a : Acc} {bs : List Byte} (hs : t.sub = 0)
+    (hf : Fires pc (eventTmpl A L g t (.tcAlloc grp base off nc)) e o)
+    (hk : e.kind = .wr a bs) : False := by
+  obtain ⟨epc, ek⟩ := e; simp only at hk; subst hk
+  rcases fires_write_tmpl hf with ⟨u, hm⟩ | ⟨u, hm, -⟩ <;>
+    (simp only [eventTmpl, tcTmpl, hs, ite_true] at hm;
+     split at hm <;>
+     simp only [ofExec, bind, Except.bind, pure, Except.pure, throw, throwThe,
+       MonadExceptOf.throw] at hm;
+     · cases he1 : effAddr L g t Space.shared base off <;>
+         simp only [he1] at hm <;>
+         try (cases he2 : readBits L g t 32 nc <;> simp only [he2] at hm)
+       all_goals try split_ifs at hm
+       all_goals cases hm
+     · cases hm)
 
 /-- **The base word's write.** A write other than a consumer's is CTA thread 0's event 21, and it
 happens before every role event of its cluster. -/
@@ -52,7 +59,7 @@ theorem base_write_fact {X : Execution} (hpre : Pre P L mem0)
     g % L.block = 0 ∧ k = 21 ∧ ∀ h j ev r, X.get (h, j) = some ev →
       Frame.stateAt (code L) X h j = some (some (.inr r)) → SameCluster L g h →
         baseCausality L X (g, k) (h, j) := by
-  obtain ⟨t, ins, o, hat, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   rcases write_site hc (fires_write_op hf hk) with ⟨c, rfl⟩ | halloc
   · exact absurd rfl (hnc c)
   obtain ⟨p, rfl, hs⟩ := alloc_site hc halloc
@@ -65,14 +72,8 @@ theorem base_write_fact {X : Execution} (hpre : Pre P L mem0)
       have hsub : t.sub = 0 := by
         have := hat.2.1
         simpa [code, Prologue.sub, hs] using this
-      have hm := alloc_zero_notWrite (A := Prod) (L := L) (g := g) (grp := grp) (base := base)
-        (off := off) (nc := nc) hsub
       rw [hop] at hf
-      obtain ⟨epc, ek⟩ := e
-      simp only at hk
-      subst hk
-      cases h : eventTmpl Prod L g t (.tcAlloc grp base off nc) <;> rw [h] at hm hf <;>
-        simp only [NotWrite] at hm <;> simp only [Fires] at hf <;> aesop
+      exact alloc_zero_notWrite hsub hf hk
     · exact hs
   have hk' : k ≤ (X.tr g).length := (len_of_get he).le
   obtain ⟨hidx, -, hcan⟩ := (onPath_all hpre hX hg k hk').1 p hσ
@@ -93,7 +94,7 @@ theorem read_role_fact {X : Execution} (hpre : Pre P L mem0)
     {bs : List (Option Byte)} (he : X.get (g, k) = some e)
     (hσ : Frame.stateAt (code L) X g k = some (some d)) (hk : e.kind = .rd a bs) : ∃ r, d =
     .inr r := by
-  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hn := read_kind hc hf hk
   rcases d with p | r
   · cases hs : p.site <;> simp [nextKind, prologueKind, hs] at hn

@@ -2,16 +2,11 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Rings
-public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 public import Kernels.Fp16Gemm8192.Proof.Contracts
-import Kernels.Fp16Gemm8192.Proof.Ref.PrologueOps
-public import Lemmas.Flow.Polls
-public import Lemmas.Flow.TraceInduction
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaEvents
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaSteps
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.MmaV5
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 /-! # The MMA warps' polls: their sites, their events and the parities of their polls
@@ -22,71 +17,33 @@ is the parity of the thread's successful polls on a slot's full barrier, which `
 The events of these sites are `clcWait_event`, `accWait_event` and `MmaEvents.full_event`. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
-set_option maxRecDepth 100000
-
-
 namespace Mma
+
+open Cert.Shard3 Cert.Shard4
 
 /-- The CLC poll names the CTA's CLC barrier. -/
 theorem clcWait_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
-    {o : Option TState}
-    {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site = .clcWait)
-    (h : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
+    {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site = .clcWait)
+    (h : AtD L g d t) (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     ∃ p ok acq sc, p % 2 = d.cp % 2 ∧
       e = ⟨d.site.pc, .wait ⟨.shared, g / L.block, L.sharedBase + 104⟩ p ok acq sc⟩ := by
-  obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := d
-  simp only at hs h hc hf ⊢
-  subst hs
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_15)
-  have hb : t.regs 849 = some (b32 (L.sharedBase + 104)) :=
-    (show valueOf L g ⟨.clcWait, w, q, fp, ap, cp, r, x⟩ 849 = b32 (L.sharedBase + 104) by
-      mma_values) ▸ holds_mem h.2.2.2.2
-        (Flow.mem_factsFrom (show 849 ∈ Ref.refLive Site.clcWait.pc by table_decide))
-  have hp : t.regs 883 = some (b32 cp) :=
-    (show valueOf L g ⟨.clcWait, w, q, fp, ap, cp, r, x⟩ 883 = b32 cp by mma_values) ▸
-      holds_mem h.2.2.2.2
-        (Flow.mem_factsFrom (show 883 ∈ Ref.refLive Site.clcWait.pc by table_decide))
-  obtain ⟨ok, acq, sc, he⟩ := clcWait_fire hpre hb hp hf
-  rw [clcResp_loc] at he
-  refine ⟨_, ok, acq, sc, ?_, he⟩
-  rw [Nat.mod_mod, truncBits_parity]
+  obtain ⟨p, ok, sc, hp, he⟩ := clcWait_event_v5_raw hpre hs h hc hf
+  exact ⟨p, ok, true, sc, hp, he⟩
 
 /-- The accumulator poll names the thread's accumulator-empty barrier and polls with `ap`. -/
 theorem accWait_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
     {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site = .accWait)
-    (hi : Inv d) (h : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
+    (hi : Inv d) (h : AtD L g d t) (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     ∃ ok acq sc, e = ⟨d.site.pc,
       .wait ⟨.shared, g / L.block, L.sharedBase + 8 * (d.w % 2) + 88⟩ d.ap ok acq sc⟩ := by
-  obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := d
-  simp only at hs h hc hf hi ⊢
-  subst hs
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_16)
-  have hbase := hpre.sharedRange
-  unfold sharedBytes at hbase
-  have hal := hpre.sharedAlignment
-  have hap : ap < 2 := hi.ap
-  have hb : t.regs 857 = some (b32 (L.sharedBase + 8 * (w % 2) + 88)) :=
-    (show valueOf L g ⟨.accWait, w, q, fp, ap, cp, r, x⟩ 857 =
-      b32 (L.sharedBase + 8 * (w % 2) + 88) by mma_values) ▸ holds_mem h.2.2.2.2
-        (Flow.mem_factsFrom (show 857 ∈ Ref.refLive Site.accWait.pc by table_decide))
-  have hp : t.regs 882 = some (b32 ap) :=
-    (show valueOf L g ⟨.accWait, w, q, fp, ap, cp, r, x⟩ 882 = b32 ap by mma_values) ▸
-      holds_mem h.2.2.2.2
-        (Flow.mem_factsFrom (show 882 ∈ Ref.refLive Site.accWait.pc by table_decide))
-  have hw2 : w % 2 < 2 := Nat.mod_lt _ (by decide)
-  have hm := mbarLoc_b32 (L := L) (g := g) hb (by omega) (by omega)
-  obtain ⟨ok, acq, sc, he, -⟩ := fires_wait_at hm
-    (show readBits L g t 32 (.reg 882) = .ok (truncBits 32 (BitVec.ofNat 64 ap)) by
-      simp [readBits, readReg, hp, b32, bind, Except.bind, pure, Except.pure]) hf
-  have hpar : (truncBits 32 (BitVec.ofNat 64 ap)).toNat % 2 = ap := by
-    rcases (by omega : ap = 0 ∨ ap = 1) with rfl | rfl <;> decide
-  exact ⟨ok, acq, sc, by rw [he, hpar]⟩
+  obtain ⟨ok, sc, he⟩ := accWait_event_v5 hpre hs hi h hc hf
+  exact ⟨ok, true, sc, he⟩
 
 /-- Whether the MMA thread polls at site `s`. -/
 @[expose]
@@ -101,24 +58,22 @@ theorem code_notPoll (s : Site) (hs : s.polls = false) {ins : Instr}
   intro p b off par a sc hop
   cases s with
   | full _ | clcWait | accWait => simp [Site.polls] at hs
-  | elect => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_3); cases hop
-  | clcLoad => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_loadAcquire_2); cases hop
-  | clcStatus => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_4); cases hop
-  | clcFirst => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_5); cases hop
-  | clcFence => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceProxy_3); cases hop
-  | ack => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarArrive_11); cases hop
+  | elect => obtain rfl := Option.some.inj (hc.symm.trans code_elect_3); cases hop
+  | clcLoad => obtain rfl := Option.some.inj (hc.symm.trans code_load_2); cases hop
+  | clcStatus => obtain rfl := Option.some.inj (hc.symm.trans code_clc_5); cases hop
+  | clcFirst => obtain rfl := Option.some.inj (hc.symm.trans code_clc_6); cases hop
+  | clcFence => obtain rfl := Option.some.inj (hc.symm.trans code_fence_4); cases hop
+  | ack => obtain rfl := Option.some.inj (hc.symm.trans code_mbarArrive_11); cases hop
   | mma s j =>
-    obtain ⟨ad, bd, en, hc'⟩ := code_mma s j
-    obtain rfl := Option.some.inj (hc.symm.trans hc')
+    obtain rfl := Option.some.inj (hc.symm.trans (code_mma_site s j))
     cases hop
   | commit s =>
-    rw [code_commit_ops s] at hc
-    cases hc
+    obtain rfl := Option.some.inj (hc.symm.trans (code_commit_site s))
     cases hop
-  | accCommit => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tcCommit_4); cases hop
-  | exitArrive => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_1); cases hop
-  | exitWait => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterWait_1); cases hop
-  | exit => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_exit_0); cases hop
+  | accCommit => obtain rfl := Option.some.inj (hc.symm.trans code_tc_5); cases hop
+  | exitArrive => obtain rfl := Option.some.inj (hc.symm.trans code_bar_20); cases hop
+  | exitWait => obtain rfl := Option.some.inj (hc.symm.trans code_bar_21); cases hop
+  | exit => obtain rfl := Option.some.inj (hc.symm.trans code_exit_0); cases hop
 
 /-- Whether slot `s` has been polled in the current trip. -/
 @[expose]

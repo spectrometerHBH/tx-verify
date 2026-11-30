@@ -21,7 +21,7 @@ its staging buffer (`ThreadFacts.cons_out`) and writes through the `D` map
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety.Memory
 
-open PTX AsyncCopy TensorDescriptor
+open PTX PTX.V5 AsyncCopy TensorDescriptor
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]

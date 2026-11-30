@@ -25,7 +25,7 @@ bounded by the counted events (`terminates_of_count`; the kernel issues no linea
 exceeds its size bound), so every consistent execution has bounded size. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 noncomputable section
 
 variable {P : Params} {L : Launch} {mem0 : Mem0}

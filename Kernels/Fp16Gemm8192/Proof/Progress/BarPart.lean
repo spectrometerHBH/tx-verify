@@ -18,7 +18,7 @@ the group's warps are the participants of the named resource (`bar_part`, `Named
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -53,7 +53,7 @@ theorem bar_event_facts (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts
     cnt = some 128 ∧
       (id = Consumer.tidOf L y / 32 / 4 + 1 ∨ id = Consumer.outId L y) ∧
       Consumer.tidOf L y / 32 < 8 := by
-  obtain ⟨d, hσ⟩ := Frame.state_of_noUb ht.sound hX ht.tracked hub he
+  obtain ⟨d, hσ⟩ := V5.Frame.state_of_noUb ht.sound hX ht.tracked hub he
   obtain ⟨c, rfl⟩ := ht.bar_role hy he hσ rfl
   have hrw := ht.role_warp hy (len_of_get he).le hσ
   simp only [roleWarp] at hrw
@@ -92,7 +92,7 @@ theorem bar_part (ht : ThreadFacts L X) (hub : ¬ HasUb X) (hX : Consistent L ke
     (hcl1 : clArrives (X.tr g) = 1) :
     NamedBar.Part L X (g / L.block) (some 128) (barId clc q) (group q) := by
   refine NamedBar.Sources.part hX (bar_sources ht hub hX clc hq) fun y hyc hyw j pc hj => ?_
-  have hy : y < L.threads := Frame.lt_of_get hX hj
+  have hy : y < L.threads := V5.Frame.lt_of_get hX hj
   have hlast := Execution.exit_last hX hy hj
   have hl : (X.tr y).getLast? = some ⟨pc, .exit⟩ := by
     rw [List.getLast?_eq_getElem?]

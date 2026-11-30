@@ -21,7 +21,7 @@ thread outside it. A thread of a started cluster is not canceled (`not_canceled_
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -69,13 +69,13 @@ theorem clEvent_wait {n : Nat} (h : n = 1 ∨ n = 3) :
 
 /-- A thread in the exit stage is at its offset above `exitBase`. -/
 theorem threadTime_exit {g o : Nat} {d : ThreadD}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (he : d.exitOff = some o) :
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (he : d.exitOff = some o) :
     threadTime L X g = exitBase L X + o := by
   simp [threadTime, hσ, he]
 
 /-- A thread outside the exit stage is below `exitBase`. -/
 theorem threadTime_lt_exitBase {g : Nat} {d : ThreadD} (hg : g < L.threads)
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (he : d.exitOff = none) :
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (he : d.exitOff = none) :
     threadTime L X g < exitBase L X := by
   have h1 := baseTime_lt_exitBase (X := X) hg
   have h2 : baseTime L X g = d.vtime L g (X.tr g) := by simp [baseTime, hσ, he]
@@ -85,9 +85,9 @@ theorem threadTime_lt_exitBase {g : Nat} {d : ThreadD} (hg : g < L.threads)
 /-- **A thread with fewer cluster operations is earlier**: a thread that is dead, or has made
 fewer cluster operations than a thread that has made one, has a smaller time. -/
 theorem time_lt_of_clOps {g h : Nat} {dg : ThreadD} (hh : h < L.threads)
-    (hσg : Frame.stateAt (code L) X g (X.tr g).length = some (some dg)) (h1 : 1 ≤ dg.clOps)
-    (hσh : Frame.stateAt (code L) X h (X.tr h).length = none ∨
-      ∃ dh, Frame.stateAt (code L) X h (X.tr h).length = some (some dh) ∧ dh.clOps < dg.clOps) :
+    (hσg : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some dg)) (h1 : 1 ≤ dg.clOps)
+    (hσh : V5.Frame.stateAt (code L) X h (X.tr h).length = none ∨
+      ∃ dh, V5.Frame.stateAt (code L) X h (X.tr h).length = some (some dh) ∧ dh.clOps < dg.clOps) :
     threadTime L X h < threadTime L X g := by
   have sg := clOps_stage dg L g (X.tr g)
   have hgpos : 1 ≤ threadTime L X g := by

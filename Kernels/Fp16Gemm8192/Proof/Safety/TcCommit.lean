@@ -25,7 +25,7 @@ pair's mask, so they resolve as issued and target that barrier in both CTAs of t
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
-open PTX TcCommit
+open PTX PTX.V5 TcCommit
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]

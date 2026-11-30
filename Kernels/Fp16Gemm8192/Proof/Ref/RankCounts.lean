@@ -5,7 +5,6 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleRun
-public import Lemmas.Flow.RunInv
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
@@ -18,7 +17,7 @@ per-slot counts are the round-robin shares of the total (`mma_counts`). The thre
 that total modulo the 128 blocks of a task. The loader's polls are in `LoaderTasks`. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

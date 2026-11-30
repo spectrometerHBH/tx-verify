@@ -7,7 +7,6 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderTasks
 public import Kernels.Fp16Gemm8192.Proof.Ref.MmaDiscipline
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
-public import Lemmas.Flow.TraceInduction
 public import Mathlib.Tactic.FinCases
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
@@ -22,7 +21,7 @@ successful polls on it. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -34,7 +33,7 @@ namespace Loader
 /-- A loader poll on the empty barrier of slot `s` uses the parity after `polled`. -/
 theorem poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
     {l : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
-    (hat : At t l.site.pc (facts L g l)) (hc : kernel.code[l.site.pc]? = some ins)
+    (hat : AtD L g l t) (hc : kernel.code[l.site.pc]? = some ins)
     (hfire : Fires l.site.pc (eventTmpl Prod L g t ins.op) e o)
     {s : Fin 4} {p : Nat} {ok acq : Bool} {sc : MbarScope}
     (he : e.kind = .wait (emptyOf L g s) p ok acq sc) : p % 2 = (polled l s + 1) % 2 := by
@@ -47,7 +46,7 @@ theorem poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pr
     obtain ⟨site, m, n, q, cp, r, x⟩ := l
     cases hp : site.polls with
     | false =>
-      exact (fires_notWait (eventTmpl_notWait (code_notPoll site hp hc)) hfire _ _ _ _ _ rfl).elim
+      exact (notWait_of_op (code_notPoll site hp hc) hfire _ _ _ _ _ rfl).elim
     | true =>
       cases site with
       | wait b =>
@@ -77,7 +76,7 @@ namespace Mma
 /-- An MMA poll on the full barrier of slot `s` uses the parity of `polledFull`. -/
 theorem poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
     (hg : g < L.threads) {m : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
-    (hi : Inv m) (hat : At t m.site.pc (facts L g m)) (hc : kernel.code[m.site.pc]? = some ins)
+    (hi : Inv m) (hat : AtD L g m t) (hc : kernel.code[m.site.pc]? = some ins)
     (hfire : Fires m.site.pc (eventTmpl Prod L g t ins.op) e o)
     {s : Fin 4} {p : Nat} {ok acq : Bool} {sc : MbarScope}
     (he : e.kind = .wait (fullOf L g s) p ok acq sc) : p % 2 = polledFull m s % 2 := by
@@ -134,14 +133,15 @@ theorem producer_poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {X : Execut
     (hk : e.kind = .wait (Loader.emptyOf L g s) p ok acq sc) :
     p % 2 = (okPolls (Loader.emptyOf L g s) ((X.tr g).take k) + 1) % 2 := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hnd : l.site.done = false := by
     cases hd : l.site.done
     · rfl
     · exfalso
       have hp : l.site.polls = false := by
         revert hd; cases l.site <;> simp [Loader.Site.done, Loader.Site.polls]
-      exact fires_notWait (eventTmpl_notWait (Loader.code_notPoll _ hp hc)) hfire _ _ _ _ _ hk
+      exact notWait_of_op (Loader.code_notPoll _ hp hc) hfire _ _ _ _ _ hk
   have hcnt : LoaderTasks.Counts L g l ((X.tr g).take k) := LoaderTasks.run hpre hg htr k _ hσ
   rw [Nat.add_mod, hcnt.parity hnd s, ← Nat.add_mod]
   exact Loader.poll_parity hpre hat hc hfire hk
@@ -157,17 +157,18 @@ theorem consumer_poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {X : Execut
     (hk : e.kind = .wait (Mma.fullOf L g s) p ok acq sc) :
     p % 2 = okPolls (Mma.fullOf L g s) ((X.tr g).take k) % 2 := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨t, ins, o, hat, ⟨hi, -⟩, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, hi, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hnd : m.site.done = false := by
     cases hd : m.site.done
     · rfl
     · exfalso
       have hp : m.site.polls = false := by
         revert hd; cases m.site <;> simp [Mma.Site.done, Mma.Site.polls]
-      exact fires_notWait (eventTmpl_notWait (Mma.code_notPoll _ hp hc)) hfire _ _ _ _ _ hk
+      exact notWait_of_op (Mma.code_notPoll _ hp hc) hfire _ _ _ _ _ hk
   have hC : Mma.Counts L g m ((X.tr g).take k) := threadCounts_run hpre hg htr k _ hσ
   rw [hC.full hnd s]
-  exact Mma.poll_parity hpre hg hi hat hc hfire hk
+  exact Mma.poll_parity hpre hg hi.1 hat hc hfire hk
 
 end RingPolls
 

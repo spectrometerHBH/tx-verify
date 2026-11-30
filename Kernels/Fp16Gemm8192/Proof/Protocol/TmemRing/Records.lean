@@ -2,7 +2,6 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
-public import Lemmas.Flow.NthEv
 public import Lemmas.Protocol.MbarCount
 public import Lemmas.Protocol.PollIndex
 public import Lemmas.Protocol.MbarRingItems
@@ -25,7 +24,7 @@ barrier guard the arrival (`arrive_guard`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -285,7 +284,7 @@ theorem commit_guard (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
     rfl
   rw [hmb, producer_cta hpre] at hcb
   have hcb' : ((X.tr (producer L X c j)).take kk).countP (commitsTo ((slot L c j).full 0)) + 1 ≤
-      okPolls ((slot L c j).empty 0) ((X.tr (producer L X c j)).take kk) := hcb
+      Flow.okPolls ((slot L c j).empty 0) ((X.tr (producer L X c j)).take kk) := hcb
   exact MbarRing.Poll.guard (fun w pc m q acq sc hw => ht.wait_spins (Frame.lt_of_get hX hw) hw)
     (len_of_get he) (by omega)
 
@@ -335,7 +334,8 @@ theorem arrive_guard (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
     rfl
   rw [hgate] at hab
   have hab' : arrivals ((slot L c j).empty 0) ((X.tr (consumerOf L c j b)).take ka) + 1 ≤
-      okPolls ((slot L c j).full ((slot L c j).owner b)) ((X.tr (consumerOf L c j b)).take ka) :=
+      Flow.okPolls ((slot L c j).full ((slot L c j).owner b))
+        ((X.tr (consumerOf L c j b)).take ka) :=
     hab
   exact MbarRing.Poll.guard (fun w pc m q acq sc hw => ht.wait_spins (Frame.lt_of_get hX hw) hw)
     (len_of_get he) (by omega)

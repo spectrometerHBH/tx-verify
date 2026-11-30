@@ -19,7 +19,7 @@ of its request. With the regions of the window (`regions`), every shared access 
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy
 
 noncomputable section
 
@@ -45,11 +45,11 @@ theorem access_cta (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     ⟨⟨gi, ki⟩, c, s, tg, rfl, hi, hm, rfl⟩ | ⟨i, q, sc, rfl, hcopy⟩ | ⟨i, rfl, hpf⟩
   · rcases hacc with ⟨bs, ⟨pc, hget⟩, rfl⟩ | ⟨bs, ⟨pc, hget⟩, rfl⟩ | ⟨old, new, pc, hget⟩
     · have hg := Frame.lt_of_get hX hget
-      obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked hget (by simp)
+      obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked hget (by simp)
       rcases (ht.access_region hg hget hσ).1 a bs rfl with ⟨hl, -⟩ | ⟨hl, -⟩ <;>
         rw [hct, hl] <;> exact cta_lt hpre hg
     · have hg := Frame.lt_of_get hX hget
-      obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked hget (by simp)
+      obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked hget (by simp)
       rcases (ht.access_region hg hget hσ).2.1 a bs rfl with ⟨c, rfl⟩ | ⟨hl, -⟩
       · obtain ⟨-, hst, -⟩ := ht.cons_out hg hget hσ
         obtain ⟨s0, i0, el0, -, hl, -⟩ := hst a bs rfl
@@ -68,7 +68,7 @@ theorem access_cta (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     omega
   · obtain ⟨-, sp, addr, ⟨pc, hget⟩, -, -⟩ := id h
     have hg := Frame.lt_of_get hX hget
-    obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked hget (by simp)
+    obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked hget (by simp)
     obtain ⟨c, rfl⟩ := (ht.access_region hg hget hσ).2.2 addr sp rfl
     obtain ⟨-, -, -, -, -, -, -, -, -, -, hl, -⟩ :=
       OutputRing.tma_info hX ht hσ h ⟨hsp, hct, hlo, hhi⟩

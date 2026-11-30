@@ -4,7 +4,7 @@ module
 public import Kernels.Fp16Gemm8192.Data.Decoded
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.Pcs
-public import Lemmas.Flow.Cvt
+public import Lemmas.V5.Domain.Ops
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 import Kernels.Fp16Gemm8192.Proof.Cert.Regs
 
@@ -17,7 +17,8 @@ Semantic register predicates for the consumer warps (warps 0–7), using zero `R
 semantically from `Decoded.kernel.code` anchored to `Ref.refPcs.consPc`. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Consumer
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.V5.Core
+open PTX.V5.Domain (cvtPairE cvtPairV)
 
 noncomputable section
 
@@ -27,7 +28,7 @@ noncomputable section
 accumulator values in chunk `j`. -/
 @[expose] def chunkOk (acc : Nat → Value) (j : Fin 16) : Bool :=
   (List.finRange 8).all fun p =>
-    (Flow.cvtPairE (acc (16 * j.val + 2 * p.val + 1)) (acc (16 * j.val + 2 * p.val))).toBool
+    (cvtPairE (acc (16 * j.val + 2 * p.val + 1)) (acc (16 * j.val + 2 * p.val))).toBool
 
 /-! ## Semantic register extractors anchored to `Ref.refPcs.consPc` -/
 
@@ -232,7 +233,7 @@ across every iteration of the consumer task loop. -/
 @[expose] def PackedPrefix (acc : Nat → Value) (n : Nat) (t : TState) : Prop :=
   ∀ (j : Fin 16), j.val < n → ∀ (p : Fin 8),
     t.regs (rPackReg j p) =
-      some (Flow.cvtPairV (acc (16 * j.val + 2 * p.val + 1)) (acc (16 * j.val + 2 * p.val)))
+      some (cvtPairV (acc (16 * j.val + 2 * p.val + 1)) (acc (16 * j.val + 2 * p.val)))
 
 /-- Raw f32 accumulator registers loaded by chunk `j`. -/
 @[expose] def LoadedChunk (acc : Nat → Value) (j : Fin 16) (t : TState) : Prop :=

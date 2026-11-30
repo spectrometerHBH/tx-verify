@@ -17,7 +17,7 @@ on the leader CTA, against its successful empty polls, less the drain's polls (`
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -108,7 +108,7 @@ theorem loader_exit_claim_fact (hpre : Pre P L mem0) (hX : Consistent L kernel P
     0 < okPolls (clcResp L g) (X.tr g) →
     ∃ j pc p acq sc pcr a bs rr, (X.tr g)[j]? = some ⟨pc, .wait (clcResp L g) p true acq sc⟩ ∧
       (X.tr g)[j + 1]? = some ⟨pcr, .rd a bs⟩ ∧ a.loc = respLoc L g ∧ a.size = 16 ∧
-      Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
+      responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
       okPolls (clcResp L g) ((X.tr g).take j) + 1 = okPolls (clcResp L g) (X.tr g) := by
   intro g l hg hσ hd hpos
   have hleave : l.site.leaving = true := by

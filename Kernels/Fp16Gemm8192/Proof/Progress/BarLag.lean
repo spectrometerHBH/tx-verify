@@ -26,7 +26,7 @@ pending. Its next event is earlier in the rank table:
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -48,7 +48,7 @@ theorem holds_le_tileOpen (c : Consumer.D) : Consumer.holds c ≤ Consumer.tileO
 
 /-- **A consumer's barrier arrivals** at its trace's end, for the group's barrier of the kind. -/
 theorem barFact_of (ht : ThreadFacts L X) {h q : Nat} {c : Consumer.D} (clc : Bool)
-    (hh : h < L.threads) (hσ : Frame.stateAt (code L) X h (X.tr h).length =
+    (hh : h < L.threads) (hσ : V5.Frame.stateAt (code L) X h (X.tr h).length =
       some (some (.inr (.cons c))))
     (hq : Consumer.tidOf L h / 32 / 4 = q) :
     BarFact clc c (consCount L h (X.tr h)) (barCount clc q (X.tr h)) ∧
@@ -90,8 +90,8 @@ has read a claiming response at the poll the exit stage's consumer read as claim
 theorem exit_excluded (ht : ThreadFacts L X) (hagree : AllResponsesAgree L X) {g h : Nat}
     {cg ch : Consumer.D} (hg : g < L.threads) (hh : h < L.threads)
     (hsame : h / L.block / 2 = g / L.block / 2)
-    (hσg : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.cons cg))))
-    (hσh : Frame.stateAt (code L) X h (X.tr h).length = some (some (.inr (.cons ch))))
+    (hσg : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.cons cg))))
+    (hσh : V5.Frame.stateAt (code L) X h (X.tr h).length = some (some (.inr (.cons ch))))
     (hx : Consumer.exitOff ch ≠ none)
     (hlt : consCount L h (X.tr h) <
       okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g))
@@ -163,7 +163,7 @@ theorem bar_lag_blocker (ht : ThreadFacts L X) (hub : ¬ HasUb X)
     (hexit : ClusterExitAll L X) {g h q : Nat} {clc : Bool} {cg : Consumer.D}
     (hg : g < L.threads) (hh : h < L.threads) (hne : X.tr g ≠ [])
     (hcta : h / L.block = g / L.block)
-    (hσg : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.cons cg))))
+    (hσg : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.cons cg))))
     (hxg : Consumer.exitOff cg = none) (hs0 : cg.site ≠ .setMaxReg)
     (hqg : Consumer.tidOf L g / 32 / 4 = q) (hqh : Consumer.tidOf L h / 32 / 4 = q)
     (hcl1 : clArrives (X.tr g) = 1) (hrel : ¬ Step.Released L X g)
@@ -193,7 +193,7 @@ theorem bar_lag_blocker (ht : ThreadFacts L X) (hub : ¬ HasUb X)
   have hq2 : q < 2 := by
     simp only [Consumer.tidOf] at hqg
     omega
-  cases hσh : Frame.stateAt (code L) X h (X.tr h).length with
+  cases hσh : V5.Frame.stateAt (code L) X h (X.tr h).length with
   | none =>
     have : threadTime L X h = 0 := by simp [threadTime, hσh]
     omega

@@ -7,12 +7,11 @@ public import Kernels.Fp16Gemm8192.Proof.Support.Geometry
 public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
 public import Kernels.Fp16Gemm8192.Proof.Contracts
-import Kernels.Fp16Gemm8192.Proof.Ref.InputIssues
-public import Lemmas.Flow.TensorCoords
-public import Lemmas.Kernel.Frame
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.LoaderIssues
+public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderV5
+import Kernels.Fp16Gemm8192.Proof.Ref.InputIssues
+public import Lemmas.V5.Frame
 
 public section
 
@@ -26,22 +25,40 @@ at block `q + b` of that task (`loader_block_fact`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
-set_option maxRecDepth 100000
-
-/-- The row of the box of part `j` of a load of tile `(m, n)` by a loader of CTA rank `r`. -/
-@[expose]
-def Loader.loadRow (m n r j : Nat) : Nat := if j < 2 then outputRow m r j 0 else 256 * n + 128 * r
 
 namespace Loader
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
+private theorem code_load_coords : ∀ (b : Fin 8) (j : Fin 3),
+    (kernel.code[Ref.refPcs.loaderPc (.load b j)]?).any (fun ins =>
+      match ins.op with
+      | .cpTensor true true _ 0 (.reg map) [.reg c0, .reg c1] _ 0 none .tile =>
+        decide (map = if j.val < 2 then rMapA else rMapB) &&
+        decide (c0 = rLoadK b) && decide (c1 = rLoadRow b j)
+      | _ => false) = true := by
+  decide +kernel
+
+private theorem code_load_shape {b : Fin 8} {j : Fin 3} {ins : Instr}
+    (hc : kernel.code[Ref.refPcs.loaderPc (.load b j)]? = some ins) :
+    ∃ dst mb, ins.op = .cpTensor true true dst 0
+      (.reg (if j.val < 2 then rMapA else rMapB))
+      [.reg (rLoadK b), .reg (rLoadRow b j)] mb 0 none .tile := by
+  have h := code_load_coords b j
+  rw [hc, Option.any_some] at h
+  split at h
+  · rename_i dst map c0 c1 mb hmatch
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨⟨rfl, rfl⟩, rfl⟩ := h
+    exact ⟨dst, mb, hmatch⟩
+  · cases h
+
 /-- **The origin of a load's box.** -/
 theorem load_origin {d : D} {t u : TState} {ins : Instr} {e : Event}
-    {b : Fin 8} {j : Fin 3} (hs : d.site = .load b j) (h : At t d.site.pc (facts L g d))
+    {b : Fin 8} {j : Fin 3} (hs : d.site = .load b j) (h : AtD L g d t)
     (hi : Inv d) (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e (some u)) :
     ∀ a sp, e.kind = .tensorIssue a sp → ∀ i : Fin (sp.outer + 1),
@@ -54,13 +71,16 @@ theorem load_origin {d : D} {t u : TState} {ins : Instr} {e : Event}
   obtain ⟨site, m, n, q, cp, r, x⟩ := d
   simp only at hs h hc hf hm hn hq ⊢
   subst hs
-  fin_cases b <;> fin_cases j <;> code_at hc <;> subst hc <;>
-    exact fires_cpTensor_origin2 hf
-      ((holds_mem h.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by loader_values)))
-      ((holds_mem h.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by loader_values; simp [loadRow, outputRow])))
-      (by omega) (by simp [loadRow, outputRow]; omega)
+  obtain ⟨dst, mb, hop⟩ := code_load_shape hc
+  rw [hop] at hf
+  have hk : t.regs (rLoadK b) = some (PTX.V5.Core.b32 (64 * (q + b.val))) := h.2.2.2.2.2.2.2.2.1
+  have hrow : t.regs (rLoadRow b j) =
+      some (PTX.V5.Core.b32 (loadRow m n (g / L.block % 2) j.val)) :=
+    h.2.2.2.2.2.2.2.2.2.2.2.2
+  have hb := b.isLt
+  have hj := j.isLt
+  exact fires_cpTensor_origin2 hf hk hrow (by omega)
+    (by simp only [loadRow, outputRow]; split_ifs <;> omega)
 
 /-- A tensor map held as a kernel parameter's pointer is the parameter's map. -/
 theorem map_param (hpre : Pre P L mem0) {t : TState} {r : Nat} {name : String} {a : Nat}
@@ -82,7 +102,7 @@ theorem map_param (hpre : Pre P L mem0) {t : TState} {r : Nat} {name : String} {
 
 /-- **The map a load reads**: the A parameter's for an A part, the B parameter's for the B part. -/
 theorem load_param (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : Instr} {e : Event}
-    {b : Fin 8} {j : Fin 3} (hs : d.site = .load b j) (h : At t d.site.pc (facts L g d))
+    {b : Fin 8} {j : Fin 3} (hs : d.site = .load b j) (h : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e (some u)) :
     ∀ a sp, e.kind = .tensorIssue a sp →
@@ -93,11 +113,20 @@ theorem load_param (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : Instr} {e
   simp only at hs h hc hf ⊢
   subst hs
   intro a sp hk
-  fin_cases b <;> fin_cases j <;> code_at hc <;> subst hc <;>
-    obtain ⟨a', s', he', hma, -⟩ := fires_cpTensor_box hf <;>
-    rw [he'] at hk <;> simp only [Kind.tensorIssue.injEq] at hk <;> obtain ⟨rfl, rfl⟩ := hk <;>
-    exact map_param hpre ((holds_mem h.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-      (congrArg some (by loader_values; rfl))) (by decide) hma
+  obtain ⟨dst, mb, hop⟩ := code_load_shape hc
+  rw [hop] at hf
+  obtain ⟨a', s', he', hma, -⟩ := fires_cpTensor_box hf
+  rw [he'] at hk
+  simp only [Kind.tensorIssue.injEq] at hk
+  obtain ⟨rfl, rfl⟩ := hk
+  have hmap : t.regs (if j.val < 2 then rMapA else rMapB) =
+      some (.ptr 64 true (.param (if j.val < 2 then "gemm_kernel_param_0" else
+        "gemm_kernel_param_1")) 0) := by
+    have hj := j.isLt
+    split_ifs with hj2
+    · exact h.2.2.2.2.2.2.1
+    · exact h.2.2.2.2.2.2.2.1 (.inr (by omega))
+  exact map_param hpre hmap (by split_ifs <;> simp) hma
 
 end Loader
 
@@ -110,7 +139,8 @@ row `loadRow m n r j`. -/
 theorem loader_block_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     (hg : g < L.threads) {k pc a : Nat} {sp : TensorCopy.Spec} {l : Loader.D} {b : Fin 8}
     {j : Fin 3} (he : X.get (g, k) = some ⟨pc, .tensorIssue a sp⟩)
-    (hσ : Frame.stateAt (code L) X g k = some (some (.inr (.loader l)))) (hs : l.site = .load b j) :
+    (hσ : PTX.V5.Frame.stateAt (code L) X g k = some (some (.inr (.loader l))))
+    (hs : l.site = .load b j) :
     loaderCount L g ((X.tr g).take k) =
       128 * okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take k) + l.q + b.val + 1 ∧
     l.q % 8 = 0 ∧ l.q < 128 ∧
@@ -124,10 +154,11 @@ theorem loader_block_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod m
       else 0) ∧
     L.paramObjects (if j.val < 2 then "gemm_kernel_param_0" else "gemm_kernel_param_1") =
       some (mapParam (if j.val < 2 then "gemm_kernel_param_0" else "gemm_kernel_param_1"), a) := by
-  have htr := Frame.trace (fun _ => sound hpre) hX hg
+  have htr := PTX.V5.Frame.trace (fun _ => sound hpre) hX hg
   obtain ⟨hC, hT, -⟩ : LoaderTasks.AlongT L g (.inr (.loader l)) ((X.tr g).take k) :=
     LoaderTasks.runT hpre hg htr k _ hσ
-  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ :=
+    PTX.V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hi : Loader.Inv l := hinv.1
   have hcond : LoaderCond l (lcount L g ((X.tr g).take k)) := hC.cond
   have hresp : LoaderTasks.CountOK l (lcount L g ((X.tr g).take k))

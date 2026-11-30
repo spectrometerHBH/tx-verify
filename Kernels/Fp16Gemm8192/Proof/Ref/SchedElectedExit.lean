@@ -8,7 +8,7 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.ElectOnce
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderTasks
 import Kernels.Fp16Gemm8192.Proof.Ref.ClcQuery
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerCount
 import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
@@ -27,7 +27,7 @@ query. A query reports a response read right after a successful poll of the resp
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

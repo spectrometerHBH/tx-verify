@@ -2,9 +2,7 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
-public import Lemmas.Kernel.Frame
-public import Lemmas.Flow.WaitAcquire
-public import Lemmas.Flow.RunInv
+public import Lemmas.V5.Frame
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
@@ -17,7 +15,7 @@ Every `mbarrier.try_wait` of the kernel is a CTA-scope acquire poll and every
 assumption their events are cluster-scope acquire waits and release arrivals. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -39,9 +37,9 @@ theorem sync_flags {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     (∀ m p ok acq sc, e.kind = .wait m p ok acq sc → acq = true ∧ sc = .cluster) ∧
     (∀ m tx c rel sc, e.kind = .arrive m tx c rel sc → rel = true ∧ sc = .cluster) := by
   obtain ⟨_, hfo⟩ := (Frame.trace (fun _ => sound hpre) hX hg).fired_at he hσ
-  obtain ⟨t, ins, ht, -, hc, hfire⟩ := Code.fired_site (sound hpre hg) hfo
+  obtain ⟨t, ins, ht, -, hc, hfire⟩ := SiteMachine.fired_site (sound hpre hg) hfo (.inl rfl)
   have h := List.all_eq_true.mp kernel_sync_flags ins (List.mem_of_getElem? hc)
-  rw [← ht.1] at hc
+  rw [← (code L g).atD_pc ht] at hc
   refine ⟨fun m p ok acq sc hk => ?_, fun m tx c rel sc hk => ?_⟩
   · obtain ⟨p', b, off, par, sc0, hop, hw⟩ := fires_wait_flags hfire hk
     rw [hop] at h

@@ -21,7 +21,7 @@ accumulator source (`MmaAccSources`, `ThreadFacts.mma_prev`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Flow TcMma
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain TcMma
 
 noncomputable section
 

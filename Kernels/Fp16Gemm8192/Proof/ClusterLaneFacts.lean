@@ -19,7 +19,7 @@ layer order: the safety root and the progress layer both use it. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX ClusterBarrier ClusterLanes ClusterPhase
+open PTX PTX.V5 ClusterBarrier ClusterLanes ClusterPhase
 
 noncomputable section
 
@@ -40,7 +40,7 @@ theorem cl_event (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X) {
     {op : ClusterOp} (hg : g < L.threads) (he : X.get (g, k) = some ⟨pc, .cluster op⟩) :
     ((X.tr g).take k).countP isCluster ≤ 3 ∧
       (⟨pc, .cluster op⟩ : Event) = clEvent (((X.tr g).take k).countP isCluster) := by
-  obtain ⟨d, hd⟩ := Frame.event_state ht.sound hX ht.tracked he nofun
+  obtain ⟨d, hd⟩ := V5.Frame.event_state ht.sound hX ht.tracked he nofun
   obtain ⟨hn, hev⟩ := ht.cl_ops hg hd
   obtain ⟨heq, hat⟩ := (hev _ he).1 rfl
   change clOps _ ≤ 3 ∧ _ = clEvent (clOps _)
@@ -62,7 +62,7 @@ theorem clEvent_wait_odd {k pc : Nat} {al : Bool} (hk : k ≤ 3)
 theorem ops_alternate (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X) :
     OpsAlternate X := by
   intro g k pc op he
-  have hg : g < L.threads := Frame.lt_of_get hX he
+  have hg : g < L.threads := V5.Frame.lt_of_get hX he
   obtain ⟨h3, h4⟩ := cl_event hX ht hg he
   cases op with
   | arrive rel al => exact clEvent_arrive_even h3 h4

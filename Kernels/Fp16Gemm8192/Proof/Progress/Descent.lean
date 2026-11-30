@@ -4,10 +4,9 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Lemmas.Kernel.Obligation
-public import Lemmas.Kernel.Next
+public import Lemmas.V5.Kernel.Next
 public import Lemmas.Step.Released
-public import Lemmas.Flow.Final
-public import Lemmas.Kernel.Descent
+public import Lemmas.V5.Kernel.Descent
 
 public section
 
@@ -24,12 +23,12 @@ ranks 1 and a commit's delivery 2, above the MMAs it waits for; a paired Tensor 
 register request ranks above every thread, whose collective requests it waits for.
 
 Every open obligation of a maximal execution either extends it by a counted event or passes to
-an open obligation of smaller rank in a maximal execution (`Descent.Steps` with `Descent.Obl` and
-`rank`). Then every maximal execution is complete (`Descent.progress_of_steps`). -/
+an open obligation of smaller rank in a maximal execution (`V5.Descent.Steps` with `Descent.Obl` and
+`rank`). Then every maximal execution is complete (`V5.Descent.progress_of_steps`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX Classical
+open PTX PTX.V5 Classical
 
 noncomputable section
 
@@ -48,7 +47,7 @@ theorem prod_wfFree {L : Launch} {mem0 : Mem0} : Assumption.WfFree L mem0 Prod :
 
 /-- The time of thread `h`'s next event if it is outside the exit stage, else 0. -/
 @[expose] def baseTime (L : Launch) (X : Execution) (h : Nat) : Nat :=
-  match Frame.stateAt (code L) X h (X.tr h).length with
+  match V5.Frame.stateAt (code L) X h (X.tr h).length with
   | some (some d) => if d.exitOff.isSome then 0 else d.vtime L h (X.tr h)
   | _ => 0
 
@@ -59,7 +58,7 @@ theorem prod_wfFree {L : Launch} {mem0 : Mem0} : Assumption.WfFree L mem0 Prod :
 /-- The time of thread `g`'s next event: the rank table outside the exit stage, above
 `exitBase` inside it. -/
 @[expose] def threadTime (L : Launch) (X : Execution) (g : Nat) : Nat :=
-  match Frame.stateAt (code L) X g (X.tr g).length with
+  match V5.Frame.stateAt (code L) X g (X.tr g).length with
   | some (some d) =>
     match d.exitOff with
     | some o => exitBase L X + o
@@ -86,7 +85,7 @@ theorem rank_released {L : Launch} {X : Execution} {g : Nat} (h : Step.Released 
 
 /-- A thread outside the exit stage has the rank table's time. -/
 theorem threadTime_of {L : Launch} {X : Execution} {g : Nat} {d : ThreadD}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (he : d.exitOff = none) :
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (he : d.exitOff = none) :
     threadTime L X g = d.vtime L g (X.tr g) := by
   simp [threadTime, hσ, he]
 

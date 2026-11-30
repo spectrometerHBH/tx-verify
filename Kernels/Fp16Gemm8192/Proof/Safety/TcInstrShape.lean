@@ -21,7 +21,7 @@ Tensor Memory A source is needed (`completed_a_sources`). The kernel issues no `
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
-open PTX PTX.Flow TcMma
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain TcMma
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]

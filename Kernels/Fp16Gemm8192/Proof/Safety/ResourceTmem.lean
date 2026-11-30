@@ -18,7 +18,7 @@ deallocation frees column 0 (`dealloc_zero`). These are the library's pair facts
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
-open PTX Tmem.Pair
+open PTX PTX.V5 Tmem.Pair
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]
@@ -50,7 +50,7 @@ theorem dealloc_zero (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
   have hst := hX.tmemPairResult _ _ _ _ _ hal _ r 0 hr hwi hwa _ _ _ h21
   have hc0 : col = 0 := by
     have h0 := congrArg List.head? hst
-    simp only [Value.toBytes, Value.bytes, PTX.Proof.b32, List.head?_map,
+    simp only [Value.toBytes, Value.bytes, PTX.V5.Core.b32, List.head?_map,
       show (List.range 4).head? = some 0 from rfl, Option.map_some, Option.some.injEq,
       Value.byteAt, Prod.mk.injEq, Value.bits.injEq, true_and, and_true] at h0
     have := congrArg BitVec.toNat h0

@@ -26,7 +26,7 @@ allocated by `Pre.sharedAllocated`; a global byte is in one of the three matrice
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety.Memory
 
-open PTX AsyncCopy
+open PTX PTX.V5 AsyncCopy
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]

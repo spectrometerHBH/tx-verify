@@ -9,14 +9,12 @@ import Kernels.Fp16Gemm8192.Proof.Ref.MmaLead
 import Kernels.Fp16Gemm8192.Proof.Ref.RegStep
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaUnelected
 import Kernels.Fp16Gemm8192.Proof.Ref.WarpStage
-import Lemmas.Flow.TcTmpl
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
 import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaLeader
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
 
 public section
 
@@ -37,11 +35,9 @@ For a thread at a collective site at the end of its trace (`coll_none_fact`, `co
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow Prologue
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain Prologue
 
 noncomputable section
-
-set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : Nat}
 
@@ -76,12 +72,14 @@ theorem elect_event (hg : g < L.threads) (hw : warpOf L g = 0) (h1 : 1 < (X.tr g
   obtain ⟨e, he⟩ : ∃ e, (X.tr g)[1]? = some e := ⟨_, List.getElem?_eq_getElem h1⟩
   have hσ := stateAt_one hpre hX hg (by omega)
   simp only [hw, ↓reduceIte] at hσ
-  obtain ⟨t, ins, o, hat, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   change kernel.code[Prologue.Site.elect.pc]? = some ins at hc
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_0)
-  have hm : readBits L g t 32 (.reg 57) = .ok (BitVec.ofNat 64 4294967295) :=
-    readBits_b32 (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom
-      (show 57 ∈ Ref.refLive Prologue.Site.elect.pc by table_decide))) (by decide)
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_elect_0)
+  have hm : readBits L g t 32 (.reg 57) = .ok (BitVec.ofNat 64 4294967295) := by
+    have hreg : Prologue.regElectMask = 57 := by decide +kernel
+    have h57 : t.regs 57 = some (Core.b32 4294967295) := by
+      rw [← hreg]; exact hat.2.2.2.2.2.2.2.2.2.2
+    exact readBits_b32 h57 (by decide)
   obtain ⟨inst, leader, rfl⟩ := fires_elect_full hm (by decide) hf
   exact ⟨inst, leader, he⟩
 
@@ -113,9 +111,9 @@ theorem warpBar_event (hg : g < L.threads) (hw : warpOf L g = 0)
     (fun pc f h => hnu _ pc f (h ▸ he))
   have hd := wb_state hpre hX hg hw hlt.le hτ
   subst hd
-  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hτ
+  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hτ (.inl rfl)
   change kernel.code[Prologue.Site.warpBar.pc]? = some ins at hc
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_warpBar_0)
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_bar_0)
   obtain ⟨inst, rfl⟩ := fires_warpBar_full hf
   exact ⟨inst, he⟩
 
@@ -138,7 +136,7 @@ theorem role_before (hg : g < L.threads) (hw0 : warpOf L g ≠ 0) (hq : warpOf L
     ∃ pc inc n inst, X.get (g, 5) = some ⟨pc, .setMaxReg inc n inst⟩ := by
   obtain ⟨e, he⟩ : ∃ e, (X.tr g)[5]? = some e := ⟨_, List.getElem?_eq_getElem h5⟩
   have hs5 := mmaPath5 hpre hX hg hw0 hq (by omega)
-  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hs5
+  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hs5 (.inl rfl)
   obtain ⟨inst, rfl⟩ := reg_fire (d := .inl ⟨.setMaxReg, warpOf L g⟩) rfl hc hf
   exact ⟨_, _, _, inst, he⟩
 

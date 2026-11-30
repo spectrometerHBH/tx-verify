@@ -20,7 +20,7 @@ float (`wrote_f32`, FP16 inputs with FP32 accumulation under the ideal-real prof
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof TcMma
+open PTX PTX.V5 PTX.Proof TcMma
 
 noncomputable section
 

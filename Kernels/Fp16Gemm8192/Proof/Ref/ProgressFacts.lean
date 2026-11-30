@@ -8,11 +8,9 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerExit
 import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
 public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderEvents
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderLoop
 public import Kernels.Fp16Gemm8192.Proof.Contracts
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueCluster
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -22,7 +20,7 @@ A loader at a slot's empty wait can poll that barrier with either outcome, and a
 leaves it at the same wait (`loader_poll`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -42,17 +40,17 @@ theorem loader_poll {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Execu
       (ok = false → (code L g).toMachine.after (some (code L g).init) (X.tr g ++
         [⟨(Loader.Site.wait b).pc, .wait (InputRing.emptyLoc L (g / L.block) (InputRing.slotOf b))
           (InputRing.producerParity b) false true sc⟩]) = some (some (.inr (.loader l)))) := by
-  obtain ⟨t1, hl, hgood⟩ := Code.end_site (sound hpre hg) hr hσ
+  obtain ⟨t1, hl, hgood⟩ := SiteMachine.end_good (sound hpre hg) hr hσ
   have hat := hgood.1
   have hinv := hgood.2
   have hpc : (code L g).pc (.inr (.loader l)) = (Loader.Site.wait b).pc := by
     show l.site.pc = _
     rw [hs]
-  have hout := Code.site_out (sound hpre hg) hgood
+  have hout := SiteMachine.out_eq_of (sound hpre hg) hgood
   have hc : kernel.code[l.site.pc]? = some ⟨none, .mbarWait (Loader.waitPred b)
       (Loader.waitBase b) 0 (.reg (Loader.waitPar b)) true .cta⟩ := by
     rw [hs]; exact Loader.code_wait_ops b
-  rw [Code.tmpl, hpc, Loader.code_wait_ops b] at hout
+  rw [SiteMachine.tmpl, hpc, Loader.code_wait_ops b] at hout
   dsimp only at hout
   have htpc : t1.pc = l.site.pc := hat.1
   rcases mbarWait_tmpl (A := Prod) (L := L) (g := g) (t := t1) (p' := Loader.waitPred b)
@@ -88,10 +86,19 @@ theorem loader_poll {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Execu
         subst hs
         simp [Loader.next]
       rw [Machine.after_snoc (code L g).toMachine (some (code L g).init) (X.tr g), hσ]
-      simp [Code.toMachine, code, hn]
+      simp [SiteMachine.toMachine, code, hn]
 
 /-- The kernel's Tensor Core commits are at the commit pcs (decided on the code). -/
-private theorem kernel_tcCommit_pcs : OpPcs kernel.code commitOp Flow.tcCommit.toList = true :=
+private def commitPcs : List Nat :=
+  [Ref.refPcs.mmaPc (.commit 0), Ref.refPcs.mmaPc (.commit 1),
+   Ref.refPcs.mmaPc (.commit 2), Ref.refPcs.mmaPc (.commit 3), Ref.refPcs.mmaPc .accCommit]
+
+private theorem kernel_tcCommit_pcs : OpPcs kernel.code commitOp commitPcs = true :=
+  OpPcsFast.opPcs (by decide +kernel)
+
+private theorem pf_ret_pcs :
+    OpPcs kernel.code (fun op => match op with | .ret | .exit => true | _ => false)
+      [Ref.refPcs.loaderPc .exit] = true :=
   OpPcsFast.opPcs (by decide +kernel)
 
 /-- A Tensor Core commit is fired at an MMA thread's commit site or accumulator commit site. -/
@@ -103,15 +110,15 @@ theorem commit_role {L : Launch} {g : Nat} {d : ThreadD} {t : TState} {ins : Ins
     ∃ m : Mma.D, d = .inr (.mma m) ∧ ((∃ s0, m.site = .commit s0) ∨ m.site = .accCommit) := by
   have hcm : commitOp ins.op = true := by
     cases h : commitOp ins.op
-    · exact absurd hk (fires_notCommit (eventTmpl_notCommit (commitOp_ne h)) hfire sp)
+    · exact absurd hk (notCommit_of_commitOp h hfire sp)
     · rfl
-  have hp : (code L g).pc d ∈ Flow.tcCommit.toList := OpPcs.mem kernel_tcCommit_pcs hc hcm
+  have hp : (code L g).pc d ∈ commitPcs := OpPcs.mem kernel_tcCommit_pcs hc hcm
   rcases d with p | (l | m | sd | cs)
   · exact absurd hk (Prologue.notCommit_fires p.site hc hfire sp)
   · exfalso
     obtain ⟨site, mm, n, q, cp, r, x⟩ := l
-    change site.pc ∈ _ at hp
-    cases site <;> (exfalso; clear * - hp; revert hp; simp only [Loader.Site.pc]; decide +revert)
+    change Ref.refPcs.loaderPc site ∈ commitPcs at hp
+    cases site <;> (exfalso; clear * - hp; revert hp; decide +revert)
   · obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := m
     by_cases hs : site.commits = false
     · exact absurd hk (Mma.notCommit_fires site hs hc hfire sp)
@@ -122,12 +129,12 @@ theorem commit_role {L : Launch} {g : Nat} {d : ThreadD} {t : TState} {ins : Ins
       | _ => simp [Mma.Site.commits] at hs'
   · exfalso
     obtain ⟨site, ap, cp, r, x⟩ := sd
-    change site.pc ∈ _ at hp
-    cases site <;> (exfalso; clear * - hp; revert hp; simp only [Scheduler.Site.pc]; decide +revert)
+    change Ref.refPcs.schedPc site ∈ commitPcs at hp
+    cases site <;> (exfalso; clear * - hp; revert hp; decide +revert)
   · exfalso
     obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := cs
-    change site.pc ∈ _ at hp
-    cases site <;> (exfalso; clear * - hp; revert hp; simp only [Consumer.Site.pc]; decide +revert)
+    change Ref.refPcs.consPc site ∈ commitPcs at hp
+    cases site <;> (exfalso; clear * - hp; revert hp; decide +revert)
 
 /-- A commit to slot `s`'s input empty barrier by an MMA thread of a leader CTA: its target at
 rank `r < 2` is the same slot's barrier in the cluster's CTA `r`. -/
@@ -140,7 +147,8 @@ theorem commit_ranks_fact {P : Params} {L : Launch} {mem0 : Mem0} {g k : Nat} {X
       2) :
     TcCommit.target sp rank = some (inputEmpty L (g / L.block + rank.val) s) := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   obtain ⟨m, rfl, hsite⟩ := commit_role hat hc hfire hk
   rcases hsite with ⟨s0, hs0⟩ | hacc
   · obtain rfl := Mma.commit_event hpre hg s0 hs0 hat hc hfire
@@ -174,43 +182,38 @@ theorem commit_ranks_fact {P : Params} {L : Launch} {mem0 : Mem0} {g k : Nat} {X
 
 /-- An exit event fired at a role's exit site leads to no machine state. -/
 theorem exit_role_next {L : Launch} {g : Nat} {d : ThreadD} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} (hat : (code L g).AtD d t) (hc : kernel.code[(code L g).pc d]? = some ins)
+    {o : Option TState} (_hat : (code L g).AtD d t) (hc : kernel.code[(code L g).pc d]? = some ins)
     (hfire : Fires ((code L g).pc d) (eventTmpl Prod L g t ins.op) e o) (hk : e.kind = .exit) :
     (code L g).next d e = none := by
-  have hp := ret_pc hc (fires_exit_op hfire hk)
+  have hp : (code L g).pc d ∈ [Ref.refPcs.loaderPc .exit] :=
+    OpPcs.mem pf_ret_pcs hc (by rcases fires_exit_op hfire hk with h | h <;> simp [h])
   rcases d with p | (l | m | sd | cs)
   · exfalso
     obtain ⟨site, w⟩ := p
-    change site.pc ∈ Flow.exit.toList at hp
-    clear hc hfire hat hk
-    revert hp
-    cases site <;> simp only [Prologue.Site.pc] <;> decide +revert
+    change Ref.refPcs.proPc site ∈ [Ref.refPcs.loaderPc .exit] at hp
+    cases site <;> (clear * - hp; revert hp; decide +revert)
   · obtain ⟨site, mm, n, q, cp, r, x⟩ := l
     have hsite : site = .exit := by
-      change site.pc ∈ Flow.exit.toList at hp
-      cases site <;> first | rfl | (exfalso; clear * - hp;
-                                    revert hp; simp only [Loader.Site.pc]; decide +revert)
+      change Ref.refPcs.loaderPc site ∈ [Ref.refPcs.loaderPc .exit] at hp
+      cases site <;> first | rfl | (exfalso; clear * - hp; revert hp; decide +revert)
     subst hsite
     simp [code, Loader.next]
   · obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := m
     have hsite : site = .exit := by
-      change site.pc ∈ Flow.exit.toList at hp
-      cases site <;> first | rfl | (exfalso; clear * - hp;
-                                    revert hp; simp only [Mma.Site.pc]; decide +revert)
+      change Ref.refPcs.mmaPc site ∈ [Ref.refPcs.loaderPc .exit] at hp
+      cases site <;> first | rfl | (exfalso; clear * - hp; revert hp; decide +revert)
     subst hsite
     simp [code, Mma.next]
   · obtain ⟨site, ap, cp, r, x⟩ := sd
     have hsite : site = .exit := by
-      change site.pc ∈ Flow.exit.toList at hp
-      cases site <;> first | rfl | (exfalso; clear * - hp;
-                                    revert hp; simp only [Scheduler.Site.pc]; decide +revert)
+      change Ref.refPcs.schedPc site ∈ [Ref.refPcs.loaderPc .exit] at hp
+      cases site <;> first | rfl | (exfalso; clear * - hp; revert hp; decide +revert)
     subst hsite
     simp [code, Scheduler.next]
   · obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := cs
     have hsite : site = .exit := by
-      change site.pc ∈ Flow.exit.toList at hp
-      cases site <;> first | rfl | (exfalso; clear * - hp;
-                                    revert hp; simp only [Consumer.Site.pc]; decide +revert)
+      change Ref.refPcs.consPc site ∈ [Ref.refPcs.loaderPc .exit] at hp
+      cases site <;> first | rfl | (exfalso; clear * - hp; revert hp; decide +revert)
     subst hsite
     simp [code, Consumer.next]
 
@@ -236,7 +239,7 @@ theorem exited_state_fact {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X :
       have hta' : (code L g).toMachine.after (some (code L g).init)
           ((X.tr g).take pre.length) = some (some d') := hta.trans ha
       obtain ⟨o, hf⟩ := htr.fired_at hj hta'
-      obtain ⟨t, ins, hat, -, hc, hfire⟩ := Code.fired_site (sound hpre hg) hf
+      obtain ⟨t, ins, hat, -, hc, hfire⟩ := SiteMachine.fired_site (sound hpre hg) hf (.inl rfl)
       exact exit_role_next hat hc hfire rfl
 
 end

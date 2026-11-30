@@ -21,7 +21,7 @@ exactly the barrier's phase many arrivals (`ack_pigeonhole`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow MBarrier AsyncCopy
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain MBarrier AsyncCopy
 
 noncomputable section
 
@@ -31,6 +31,10 @@ variable [CodeParams]
 namespace ClcRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- The two poll counts agree. -/
+private theorem okPolls_flow (m : Loc) (es : List Event) :
+    V5.okPolls m es = Flow.okPolls m es := rfl
 
 /-- Whether a record is an arrival. -/
 @[expose]
@@ -164,6 +168,7 @@ theorem ack_pigeonhole (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
         rw [hpg] at this
         omega)
     rw [List.take_length] at this
+    simp only [← okPolls_flow] at *
     omega
   -- every counted acknowledgement is of a use below `T`
   have hack : ∀ y ∈ SE L X c, y.2 + 1 ≤ T := by

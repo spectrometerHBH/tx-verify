@@ -24,7 +24,7 @@ The records of a buffer's barriers, located by their phase:
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -34,6 +34,10 @@ variable [CodeParams]
 namespace TmemRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- The two poll counts agree. -/
+private theorem okPolls_flow (m : Loc) (es : List Event) :
+    V5.okPolls m es = Flow.okPolls m es := rfl
 
 /-- The arrival units of records of an accumulator barrier are its fault-free arrivals. -/
 theorem units_eq_isArrival (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X)
@@ -54,6 +58,7 @@ theorem nth_of_get {g jw pc p : Nat} {m : Loc} {acq : Bool} {sc : MbarScope}
     (he : X.get (g, jw) = some ⟨pc, .wait m p true acq sc⟩) :
     MbarRing.Poll.nth X m g (okPolls m ((X.tr g).take jw)) = jw ∧
       okPolls m ((X.tr g).take jw) < okPolls m (X.tr g) := by
+  simp only [okPolls_flow]
   refine ⟨MbarRing.Poll.nth_eq he, ?_⟩
   have h1 := MbarRing.Poll.okPoll_get he
   have h2 := MbarRing.Poll.okPolls_mono m (X.tr g) (show jw + 1 ≤ (X.tr g).length from
@@ -457,6 +462,7 @@ theorem mma_observed (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
   obtain ⟨hacq_t, hsc_t⟩ := hacqf _ _ _ _ _ rfl
   subst hacq_t hsc_t
   obtain ⟨jr', w', hjr', hwid', hwf', hww', hobs', -⟩ := cons_poll hpre hX ht hew'
+  rw [← okPolls_flow] at hcw
   rw [hcw] at hobs'
   have hxm := List.mem_of_getElem? hix
   have hobj : objectAction X X.async F
@@ -522,7 +528,8 @@ theorem load_before_mma (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem
   have hblock := hpre.block
   set q := arrivals ((slot L c j).empty 0) ((X.tr (consumerOf L c j b)).take k') with hq
   obtain ⟨jl, pcw, pw, acqw, scw, hjl, hwl, hcl⟩ := MbarRing.Poll.exists_nth (X := X)
-    (g := producer L X c j) (k := km) (m := (slot L c j).empty 0) (n := q + 1) (by omega)
+    (g := producer L X c j) (k := km) (m := (slot L c j).empty 0) (n := q + 1)
+    (by rw [← okPolls_flow]; omega)
   obtain ⟨jr, w, hjr, hwid, hwf, hww, hobs, hnot⟩ := prod_poll hpre hX ht hwl hcl
   obtain ⟨jN, x, hx, hxn, hcN⟩ :=
     MbarRing.Slot.exists_nth_countP ((slot L c j).notification 0 b)

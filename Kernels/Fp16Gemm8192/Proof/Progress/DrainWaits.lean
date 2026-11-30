@@ -30,7 +30,7 @@ index, since that poll is not its latest (`ThreadFacts.loader_claims_before`; `A
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow MBarrier AsyncCopy Classical
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain MBarrier AsyncCopy Classical
 
 noncomputable section
 
@@ -53,9 +53,9 @@ loader's next event. -/
 theorem drain_blocker_rank (hF : DrainWaitFacts L mem0) (hpre : Pre P L mem0)
     {Y : Execution} (hY : Maximal L kernel Prod mem0 Y) {g : Nat} (hg : g < L.threads)
     {l : Loader.D} {i : Fin 4}
-    (hσ : Frame.stateAt (code L) Y g (Y.tr g).length = some (some (.inr (.loader l))))
+    (hσ : V5.Frame.stateAt (code L) Y g (Y.tr g).length = some (some (.inr (.loader l))))
       (hs : l.site = .drain i)
-    (hσp : Frame.stateAt (code L) Y g ((Y.tr g).length - 1) = some (some (.inr (.loader l))))
+    (hσp : V5.Frame.stateAt (code L) Y g ((Y.tr g).length - 1) = some (some (.inr (.loader l))))
     {pc : Nat} {m : Loc} {p : Nat} {acq : Bool} {sc : MbarScope}
     (hlast : (Y.tr g).getLast? = some ⟨pc, .wait m p false acq sc⟩)
     (hm : m = InputRing.emptyLoc L (g / L.block) i) {before : State}
@@ -219,17 +219,17 @@ theorem drain_blocker_rank (hF : DrainWaitFacts L mem0) (hpre : Pre P L mem0)
 barrier, whose last event is released, extends a maximal execution or passes to an obligation of
 smaller rank. -/
 theorem loader_drain_steps (hF : DrainWaitFacts L mem0) (hpre : Pre P L mem0)
-    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g)
+    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : V5.Frame.Pending L X g)
     {l : Loader.D} {i : Fin 4}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.loader l))))
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.loader l))))
       (hs : l.site = .drain i)
-    (hrel : Step.Released L X g) : Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+    (hrel : Step.Released L X g) : V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
       (rank L) X (.thread g) := by
   have hX := hmax.1
   have ht := hF.thread X hX
   have hg := hp.1
   have hblock := hpre.block
-  obtain ⟨t, hrun⟩ := Frame.run_some hX (hF.ub X hX) hp
+  obtain ⟨t, hrun⟩ := V5.Frame.run_some hX (hF.ub X hX) hp
   have hne := trace_ne_nil_of_role hσ
   set cta := g / L.block with hcta
   set m := InputRing.emptyLoc L cta i with hm
@@ -259,16 +259,17 @@ theorem loader_drain_steps (hF : DrainWaitFacts L mem0) (hpre : Pre P L mem0)
   set Y := Step.failedPoll X g (Loader.Site.drain i).pc 1 m true sc before with hY
   have htrY : Y.tr g = X.tr g ++ [⟨(Loader.Site.drain i).pc, .wait m 1 false true sc⟩] := by
     rw [hY, Step.failedPoll_tr]; simp
-  have hσY : Frame.stateAt (code L) Y g (Y.tr g).length = some (some (.inr (.loader l))) := by
-    simp only [Frame.stateAt, List.take_length]
+  have hσY : V5.Frame.stateAt (code L) Y g (Y.tr g).length = some (some (.inr (.loader l))) := by
+    simp only [V5.Frame.stateAt, List.take_length]
     rw [htrY]
     exact hafter
-  have hσpY : Frame.stateAt (code L) Y g ((Y.tr g).length - 1) = some (some (.inr (.loader l))) :=
+  have hσpY : V5.Frame.stateAt (code L) Y g ((Y.tr g).length - 1) = some (some (.inr
+    (.loader l))) :=
     by
-    simp only [Frame.stateAt]
+    simp only [V5.Frame.stateAt]
     rw [htrY, List.length_append, List.length_singleton, Nat.add_sub_cancel,
       List.take_left' rfl]
-    simpa [Frame.stateAt] using hσ
+    simpa [V5.Frame.stateAt] using hσ
   have hlastY : (Y.tr g).getLast? = some ⟨(Loader.Site.drain i).pc, .wait m 1 false true sc⟩ := by
     rw [htrY]; simp
   have hstateY : stateBefore (Y.objects m) (Y.objects m).length = some before := by
@@ -279,7 +280,7 @@ theorem loader_drain_steps (hF : DrainWaitFacts L mem0) (hpre : Pre P L mem0)
     hready
   have hK : loaderCount L g (Y.tr g) = loaderCount L g (X.tr g) := by
     rw [htrY]
-    simp [loaderCount, Flow.okPolls, List.countP_append, okPoll, sourceWaitSuccess]
+    simp [loaderCount, V5.okPolls, List.countP_append, okPoll, sourceWaitSuccess]
   refine ⟨o', hobl, ?_⟩
   rw [hrank, ← hK]
   exact hlt

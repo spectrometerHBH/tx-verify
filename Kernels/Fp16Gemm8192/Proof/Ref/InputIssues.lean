@@ -9,6 +9,7 @@ public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Stage
 public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderArrivals
 public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderTasks
 import Kernels.Fp16Gemm8192.Proof.Ref.InputOps
+import Kernels.Fp16Gemm8192.Proof.Ref.LoaderIssues
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
 public import Kernels.Fp16Gemm8192.Proof.Ref.MmaCommits
@@ -31,7 +32,7 @@ it (`mma_batch_fact`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -70,7 +71,7 @@ CTA, completing on the slot's full barrier, after three issues there per earlier
 of the slot's empty barrier, less the batch's loads still to issue. -/
 theorem tensor_issue_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     {g k : Nat} {e : Event} {d : ThreadD} {a : Nat} {sp : TensorCopy.Spec} (hg : g < L.threads)
-    (he : X.get (g, k) = some e) (hσ : Frame.stateAt (code L) X g k = some (some d))
+    (he : X.get (g, k) = some e) (hσ : PTX.V5.Frame.stateAt (code L) X g k = some (some d))
     (hk : e.kind = .tensorIssue a sp) :
     ∃ (l : Loader.D) (b : Fin 8) (j : Fin 3), d = .inr (.loader l) ∧ l.site = .load b j ∧
       sp.mbar = InputRing.fullLoc L (g / L.block / 2) (InputRing.slotOf b) ∧
@@ -82,11 +83,12 @@ theorem tensor_issue_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod m
       TensorCopy.RoutingOk L (g / L.block) sp ∧
       ((X.tr g).take k).countP (issuesTo (Loader.fullOf L g (InputRing.slotOf b))) + 3 =
         3 * okPolls (Loader.emptyOf L g (InputRing.slotOf b)) ((X.tr g).take k) + j.val := by
-  have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  have htr := PTX.V5.Frame.trace (fun _ => sound hpre) hX hg
+  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+    PTX.V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hop : tensorOp ins.op = true := by
     cases h : tensorOp ins.op
-    · exact absurd hk (fires_notTensor (eventTmpl_notTensor h) hfire a sp)
+    · exact absurd hk (notTensor_of_tensorOp h hfire a sp)
     · rfl
   obtain ⟨l, b, j, rfl, hs⟩ := load_state (OpPcsFast.mem kernel_load_pcs hc hop)
   cases o with
@@ -115,13 +117,15 @@ the slot's full barrier than its commits to the slot's empty barrier. -/
 theorem mma_issue_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     {g k : Nat} {e : Event} {d : ThreadD} {dst : Nat} {sp : TcMma.OperandSpec} {acc : Bool}
     {mask : List Nat} (hg : g < L.threads) (he : X.get (g, k) = some e)
-    (hσ : Frame.stateAt (code L) X g k = some (some d)) (hk : e.kind = .tc (.mma dst sp acc mask)) :
+    (hσ : PTX.V5.Frame.stateAt (code L) X g k = some (some d))
+    (hk : e.kind = .tc (.mma dst sp acc mask)) :
     ∃ (m : Mma.D) (s j : Fin 4), d = .inr (.mma m) ∧ m.site = .mma s j ∧ g / L.block % 2 = 0 ∧
       sp = InputRing.mmaSpec L (g / L.block) (g % L.block / 32) s.val j.val ∧
       ((X.tr g).take k).countP (commitsTo (emptyAt L g s)) + 1 =
         okPolls (Mma.fullOf L g s) ((X.tr g).take k) := by
-  have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  have htr := PTX.V5.Frame.trace (fun _ => sound hpre) hX hg
+  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ :=
+    PTX.V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   obtain ⟨m, s, j, rfl, hs⟩ := mma_state (OpPcsFast.mem kernel_mma_pcs hc (fires_tcMma_op hfire hk))
   have hlead : g / L.block % 2 = 0 := by
     rcases hinv.2.2 with h | h | h | h <;> first | exact h | (rw [hs] at h; cases h)
@@ -167,12 +171,12 @@ theorem Mma.next_mma_pred {m m' : Mma.D} {e : Event} (hn : Mma.next L g m e = so
 /-- An MMA state with an MMA or commit site after an event: the state before it is an MMA state
 whose step is that event. -/
 theorem stateAt_mma_pred {g k : Nat} {e : Event} (he : (X.tr g)[k]? = some e) {m' : Mma.D}
-    (hσ : Frame.stateAt (code L) X g (k + 1) = some (some (.inr (.mma m'))))
+    (hσ : PTX.V5.Frame.stateAt (code L) X g (k + 1) = some (some (.inr (.mma m'))))
     (hs : m'.site ≠ .elect ∧ m'.site ≠ .exitArrive) :
-    ∃ m, Frame.stateAt (code L) X g k = some (some (.inr (.mma m))) ∧ Mma.next L g m e =
+    ∃ m, PTX.V5.Frame.stateAt (code L) X g k = some (some (.inr (.mma m))) ∧ Mma.next L g m e =
       some (some m') := by
-  rw [Frame.stateAt_succ he] at hσ
-  cases h : Frame.stateAt (code L) X g k with
+  rw [PTX.V5.Frame.stateAt_succ he] at hσ
+  cases h : PTX.V5.Frame.stateAt (code L) X g k with
   | none => rw [h] at hσ; cases hσ
   | some σ =>
     rw [h] at hσ
@@ -196,10 +200,12 @@ theorem stateAt_mma_pred {g k : Nat} {e : Event} (he : (X.tr g)[k]? = some e) {m
 /-- The event a state at an MMA site fires is that MMA. -/
 theorem mma_site_event (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g k : Nat}
     {e : Event} {m : Mma.D} {s t : Fin 4} (hg : g < L.threads) (he : X.get (g, k) = some e)
-    (hσ : Frame.stateAt (code L) X g k = some (some (.inr (.mma m)))) (hs : m.site = .mma s t) :
+    (hσ : PTX.V5.Frame.stateAt (code L) X g k = some (some (.inr (.mma m))))
+    (hs : m.site = .mma s t) :
     ∃ pc dst acc mask, e = ⟨pc, .tc (.mma dst
       (InputRing.mmaSpec L (g / L.block) (g % L.block / 32) s.val t.val) acc mask)⟩ := by
-  obtain ⟨tt, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨tt, ins, o, hat, -, hc, hfire⟩ :=
+    PTX.V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   obtain rfl := Mma.mma_event hpre hg s t hs hat hc hfire
   have hw := role_warp hpre hX hg k (List.getElem?_eq_some_iff.mp he).1.le _ hσ
   simp only [roleWarp] at hw
@@ -208,10 +214,10 @@ theorem mma_site_event (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
 /-- One step back from an MMA state at a slot's MMA of K step `t + 1`, or at its commit (`t = 3`):
 the state before is at the slot's MMA of K step `t`. -/
 theorem mma_back {g k : Nat} {m' : Mma.D} {s t : Fin 4} (hk : k < (X.tr g).length)
-    (hσ : Frame.stateAt (code L) X g (k + 1) = some (some (.inr (.mma m'))))
+    (hσ : PTX.V5.Frame.stateAt (code L) X g (k + 1) = some (some (.inr (.mma m'))))
     (hs : (t.val = 3 ∧ m'.site = .commit s) ∨ ∃ h : t.val < 3, m'.site =
     .mma s ⟨t.val + 1, by omega⟩) :
-    ∃ m, Frame.stateAt (code L) X g k = some (some (.inr (.mma m))) ∧ m.site = .mma s t := by
+    ∃ m, PTX.V5.Frame.stateAt (code L) X g k = some (some (.inr (.mma m))) ∧ m.site = .mma s t := by
   have he : (X.tr g)[k]? = some (X.tr g)[k] := List.getElem?_eq_getElem hk
   have hs' : m'.site ≠ .elect ∧ m'.site ≠ .exitArrive := by
     rcases hs with ⟨_, hh⟩ | ⟨_, hh⟩ <;> rw [hh] <;> simp
@@ -222,7 +228,7 @@ theorem mma_back {g k : Nat} {m' : Mma.D} {s t : Fin 4} (hk : k < (X.tr g).lengt
   · exact Mma.next_mma_pred hn ⟨t.val, ht⟩ hh
 
 /-- A state at an MMA or commit site is not the first: the thread starts in its prologue. -/
-theorem mma_state_pos {g k : Nat} {m : Mma.D} (hσ : Frame.stateAt (code L) X g k =
+theorem mma_state_pos {g k : Nat} {m : Mma.D} (hσ : PTX.V5.Frame.stateAt (code L) X g k =
     some (some (.inr (.mma m)))) :
     0 < k := by
   rcases Nat.eq_zero_or_pos k with rfl | h
@@ -234,7 +240,8 @@ slot's four MMAs, right before it: the MMA of K step `t` is `4 - t` events befor
 with the same commits to the slot before it. -/
 theorem mma_batch_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     {g jc : Nat} {e : Event} {m : Mma.D} {sp : TcCommit.Spec} {s : Fin 4} (hg : g < L.threads)
-    (he : X.get (g, jc) = some e) (hσ : Frame.stateAt (code L) X g jc = some (some (.inr (.mma m))))
+    (he : X.get (g, jc) = some e)
+    (hσ : PTX.V5.Frame.stateAt (code L) X g jc = some (some (.inr (.mma m))))
     (hk : e.kind = .tc (.commit sp)) (hm : sp.mbar = emptyAt L g s) :
     4 ≤ jc ∧ ∀ t : Fin 4, ∃ pc dst acc mask, X.get (g, jc - 4 + t.val) =
         some ⟨pc, .tc (.mma dst (InputRing.mmaSpec L (g / L.block) (g % L.block / 32) s.val t.val)
@@ -243,8 +250,9 @@ theorem mma_batch_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
         ((X.tr g).take jc).countP (commitsTo (emptyAt L g s)) ∧
       ((X.tr g).take (jc - 4 + t.val)).countP (commitsTo (emptyAt L g s)) + 1 =
         okPolls (Mma.fullOf L g s) ((X.tr g).take (jc - 4 + t.val)) := by
-  have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨tt, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  have htr := PTX.V5.Frame.trace (fun _ => sound hpre) hX hg
+  obtain ⟨tt, ins, o, hat, -, hc, hfire⟩ :=
+    PTX.V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hsite : m.site = .commit s := by
     have h := commitsTo_iff_site hpre hg hat hc hfire s
     have hct : commitsTo (emptyAt L g s) e = true := by
@@ -265,7 +273,7 @@ theorem mma_batch_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
   obtain ⟨k0, rfl⟩ : ∃ k0, k1 = k0 + 1 := ⟨k1 - 1, by have := mma_state_pos h1; omega⟩
   obtain ⟨m0, h0, hs0⟩ := mma_back (t := 0) (by omega) h1 (.inr ⟨by decide, hs1⟩)
   have hev : ∀ (i : Nat) (mi : Mma.D) (t : Fin 4), i < (X.tr g).length →
-      Frame.stateAt (code L) X g i = some (some (.inr (.mma mi))) → mi.site = .mma s t →
+      PTX.V5.Frame.stateAt (code L) X g i = some (some (.inr (.mma mi))) → mi.site = .mma s t →
       ∃ pc dst acc mask, X.get (g, i) = some ⟨pc, .tc (.mma dst
         (InputRing.mmaSpec L (g / L.block) (g % L.block / 32) s.val t.val) acc mask)⟩ := by
     intro i mi t hi hσi hsi
@@ -283,7 +291,7 @@ theorem mma_batch_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
     rw [List.take_add_one, show (X.tr g)[i]? = _ from hi]
     simp [commitsTo]
   have hpol : ∀ (i : Nat) (mi : Mma.D) (t : Fin 4),
-      Frame.stateAt (code L) X g i = some (some (.inr (.mma mi))) → mi.site = .mma s t →
+      PTX.V5.Frame.stateAt (code L) X g i = some (some (.inr (.mma mi))) → mi.site = .mma s t →
       ((X.tr g).take i).countP (commitsTo (emptyAt L g s)) + 1 =
         okPolls (Mma.fullOf L g s) ((X.tr g).take i) := by
     intro i mi t hσi hsi

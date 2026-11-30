@@ -23,7 +23,7 @@ initialization is published to the use (`no_mbarUninit`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
-open PTX AsyncCopy MBarrier
+open PTX PTX.V5 AsyncCopy MBarrier
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]

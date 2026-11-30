@@ -5,13 +5,9 @@ public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
 public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerAcc
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOut
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoad_Wait
-public import Lemmas.Flow.NotTcData
-public import Lemmas.Flow.OpPcsFast
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Load
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -23,10 +19,33 @@ warp-collective `tcgen05` data events per accumulator. Along a consumer's run, i
 (`D.tcPos`): `TcTile`, a conjunct of the consumer's run invariant `ConsInv`. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
-set_option maxRecDepth 100000
+
+@[expose] def tcDataOp : Op → Bool
+  | .tcLd .. | .tcWaitLd | .tcSt .. | .tcWaitSt => true
+  | _ => false
+
+theorem fires_tcData_op {A : List Assumption} {L : Launch} {g : Nat} {t : TState} {op : Op}
+    {pc : Nat} {e : Event} {o : Option TState} (hf : Fires pc (eventTmpl A L g t op) e o)
+    (hd : isTcData e = true) : tcDataOp op = true := by
+  have hcls := fires_eventClass hf
+  have hok : opEventClass op = .tcLd ∨ opEventClass op = .tcWaitLd ∨
+      opEventClass op = .tcSt ∨ opEventClass op = .tcWaitSt := by
+    cases he : e.kind <;> simp [isTcData, he] at hd
+    rename_i tk
+    cases tk <;> simp at hd
+    all_goals
+      rw [he] at hcls
+      cases hc : opEventClass op <;> simp [hc, EventInClass] at hcls ⊢
+  cases op with
+  | mem a => cases hk : a.kind <;> simp [opEventClass, hk] at hok
+  | warp w => cases hk : w.kind with
+    | vote m _ => cases m <;> simp [opEventClass, hk] at hok
+    | _ => simp [opEventClass, hk] at hok
+  | fence f => cases f <;> simp [opEventClass] at hok
+  | _ => simp [opEventClass, tcDataOp] at hok ⊢
 
 /-- The kernel's Tensor Memory loads, stores and waits are at its load and wait sites (decided on
 the code, in one pass). -/
@@ -109,15 +128,17 @@ theorem tc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TStat
   case loadWait j =>
     have ha := hR0 (by simp)
     have hd : isTcData e = true := by
-      obtain rfl := Option.some.inj (hc.symm.trans (code_wait j))
-      simp [isTcData, fires_tcWaitLd hblk hf]
+      have htmpl := tmpl_loadWait (g := g) (t := t) j hpre rfl hc
+      rw [htmpl] at hf
+      obtain ⟨rfl, -⟩ := hf
+      rfl
     simp only [next] at hn
     simp only [hd, ha, ↓reduceIte, Bool.false_eq_true, Nat.add_zero] at hq ⊢
     simp only [D.tcPos] at hq
     split_ifs at hn <;> simp only [Option.some.injEq] at hn <;> subst hn <;>
       simp only [D.tcPos] <;> omega
   case accArrive =>
-    obtain ⟨rel, sc, rfl⟩ := accArrive_event hpre hg rfl hat.2.2.2.2 hc hf
+    obtain ⟨rel, sc, rfl⟩ := accArrive_event hpre hg rfl hat hc hf
     have hd : isTcData ⟨(Site.accArrive).pc, .arrive (accEmpty L g (accIdx L g)) 0 1 rel sc⟩ =
         false := by simp [isTcData]
     simp only [next, Option.some.injEq] at hn

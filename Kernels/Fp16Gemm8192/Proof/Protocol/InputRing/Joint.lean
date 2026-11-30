@@ -4,7 +4,6 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
 import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Records
-public import Lemmas.Flow.NthEv
 
 public section
 
@@ -16,7 +15,7 @@ the copies' completions; and the MMA threads' commit notifications on the empty 
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 

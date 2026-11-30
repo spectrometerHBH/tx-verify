@@ -6,7 +6,6 @@ public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Barrier
 import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Sync
 public import Lemmas.CtaBarrier.CtaBarrierIdentity
 public import Lemmas.Protocol.ClusterPhase
-public import Lemmas.Flow.BulkCount
 public import Kernels.Fp16Gemm8192.Proof.NoBarArrive
 public import Lemmas.Step.BulkWaitReady
 import Kernels.Fp16Gemm8192.Proof.Protocol.RingRecords
@@ -22,7 +21,7 @@ in (`store_before_fence`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow CtaBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain CtaBarrier
 
 noncomputable section
 

@@ -4,7 +4,7 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerAcc
 import Kernels.Fp16Gemm8192.Proof.Ref.RingUsers
 import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
@@ -19,7 +19,7 @@ holds (`cons_acc_count`). A consumer at its accumulator poll was entered from a 
 ring of its accumulator was initialized before that state (`prior_role`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

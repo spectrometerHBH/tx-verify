@@ -11,17 +11,15 @@ import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoadWords
 import Kernels.Fp16Gemm8192.Proof.Ref.BaseAccess
 import Kernels.Fp16Gemm8192.Proof.Ref.TmemStep
 import Kernels.Fp16Gemm8192.Proof.Ref.TcColl
-public import Lemmas.Kernel.Frame
-public import Lemmas.Flow.NotTcData
+public import Lemmas.V5.Frame
 import Kernels.Fp16Gemm8192.Proof.Ref.PrologueIndex
 import Kernels.Fp16Gemm8192.Proof.Ref.PrologueCluster
 import Kernels.Fp16Gemm8192.Proof.Ref.ClusterCount
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoad_Wait
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Load
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
 
 public section
 
@@ -37,7 +35,7 @@ polls claim a CTA (`mma_tile_fact`: `Mma.Counts`, with `mma_reads_claim`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -104,7 +102,8 @@ theorem dealloc_waited_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod
     ExitWaited ((X.tr g).take k) := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
   obtain ⟨d, hσ⟩ := state_at hpre hX hg he (by intro _ _ h; cases h)
-  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hsite := tmem_site hat hc hfire rfl
   have hI := clusterInv hpre hg htr k _ hσ
   refine hI.2.1 ?_
@@ -112,8 +111,8 @@ theorem dealloc_waited_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod
   · exfalso
     change site = .alloc at hsite
     subst hsite
-    change kernel.code[Flow.tmemAlloc_0]? = some ins at hc
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemAlloc_0)
+    change kernel.code[Cert.Shard0.pc_tc_0]? = some ins at hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_tc_0)
     obtain ⟨-, -, n', -, hact⟩ := fires_tcAlloc_resource hfire rfl
     cases hact
   · exact hsite.elim
@@ -138,28 +137,30 @@ theorem data_loop_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
   refine ⟨c, hσ, ?_, fun pc a vals hev => ?_⟩
   · rcases hs with ⟨j, hj⟩ | ⟨j, hj⟩ <;> simp [Consumer.exitOff, hj]
   · subst hev
-    obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+    obtain ⟨t, ins, o, -, -, hc, hfire⟩ :=
+      Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
     change kernel.code[c.site.pc]? = some ins at hc
     change Fires c.site.pc (eventTmpl Prod L g t ins.op) _ o at hfire
     have hb : L.block % 32 = 0 := by rw [hpre.block]
     rcases hs with ⟨j, hj⟩ | ⟨j, hj⟩
     · rw [hj] at hc hfire
-      obtain rfl := Option.some.inj (hc.symm.trans (Consumer.code_load j))
+      obtain ⟨ds, ta, hlen_ds, hcl⟩ := Consumer.code_load_spec j
+      obtain rfl := Option.some.inj (hc.symm.trans hcl)
       rcases o with _ | u
       · rw [eventTmpl_tcLd_noWait (by hooks_off)] at hfire
         simp only [tcTmpl, Fires] at hfire
         revert hfire
-        cases readBits L g t 32 (.reg (Consumer.ldAddr j)) <;>
+        cases readBits L g t 32 (.reg ta) <;>
           simp [ofExec, bind, Except.bind, pure, Except.pure, throw, throwThe,
             MonadExceptOf.throw] <;> split_ifs <;> simp
-      · obtain ⟨a', vals', hlen, hev, -⟩ := fires_tcLd (fun _ h => by cases h) hfire
+      · obtain ⟨a', vals', hlen, hev, -⟩ := fires_tcLd (fun _ h => by cases h) hfire rfl
         simp only [Event.mk.injEq, Kind.tc.injEq, TcKind.ld.injEq] at hev
         obtain ⟨-, -, rfl, -⟩ := hev
-        rw [hlen, Consumer.ldRegs_len]
+        rw [hlen, hlen_ds]
     · rw [hj] at hc hfire
       obtain rfl := Option.some.inj (hc.symm.trans (Consumer.code_wait j))
-      have hev := fires_tcWaitLd hb hfire
-      simp at hev
+      simp only [eventTmpl, tcTmpl, hb, ↓reduceIte, Fires] at hfire
+      cases hfire.1
 
 /-- **An MMA's batch is below the thread's response polls.** Its accumulator commits before it are
 fewer than its successful response polls, and a successful response poll that is not its latest
@@ -178,7 +179,7 @@ theorem mma_tile_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 
       ∃ pcr, ∃ a : Acc, ∃ bs rr, X.get (g, j + 1) = some ⟨pcr, .rd a bs⟩ ∧
         a.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
             false⟩ ∧
-        Flow.responseOf bs = some rr ∧ Loader.claims rr := by
+        responseOf bs = some rr ∧ Loader.claims rr := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
   obtain ⟨m, s, j, rfl, hs, -, -, -⟩ := mma_issue_fact hpre hX hg he hσ hk
   have hk' : k ≤ (X.tr g).length := (len_of_get he).le

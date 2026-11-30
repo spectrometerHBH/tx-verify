@@ -3,14 +3,16 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaUnelected
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueCluster
 public import Kernels.Fp16Gemm8192.Proof.Contracts
-public import Lemmas.Flow.ElectMask
-public import Lemmas.Kernel.Frame
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaSteps_Base
+public import Lemmas.V5.Frame
 import Kernels.Fp16Gemm8192.Proof.Ref.PrologueIndex
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueV5
+import Kernels.Fp16Gemm8192.Proof.Ref.MmaV5
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -27,11 +29,9 @@ bytes do not decode, or undefined behaviour). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
-
-set_option maxRecDepth 100000
 
 /-! ## Elect events of instructions that are not elections -/
 
@@ -41,13 +41,13 @@ theorem fires_notElect_op {A : List Assumption} {L : Launch} {g : Nat} {t : TSta
     (hop : ∀ w : WarpInstr, op = .warp w → w.kind ≠ .elect)
     (hf : Fires pc (eventTmpl A L g t op) e o) : ∀ mask inst leader, e.kind ≠
       .elect mask inst leader := by
-  refine fires_notElect (eventTmpl_notElect ?_) hf
-  cases op <;> try rfl
-  rename_i w
-  obtain ⟨k, _, _, _, _⟩ := w
-  cases k <;> first | rfl | exact absurd rfl (hop _ rfl)
+  intro mask inst leader hk
+  obtain ⟨ty, d, p, mk, hop', -⟩ := elect_op hf hk
+  exact hop _ hop' rfl
 
 namespace Mma
+
+open Cert.Shard3 Cert.Shard4
 
 /-- Every MMA site other than the exit is an instruction that is not the exit. -/
 theorem notExit_site {s : Site} (hs : s ≠ .exit) {ins : Instr}
@@ -55,30 +55,27 @@ theorem notExit_site {s : Site} (hs : s ≠ .exit) {ins : Instr}
   intro h
   cases s with
   | exit => exact hs rfl
-  | elect => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_3); cases h
-  | clcWait => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_15); cases h
-  | clcLoad => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_loadAcquire_2); cases h
-  | clcStatus => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_4); cases h
-  | clcFirst => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_5); cases h
-  | clcFence => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceProxy_3); cases h
-  | ack => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarArrive_11); cases h
-  | accWait => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_16); cases h
-  | full s' => obtain rfl := Option.some.inj ((code_full_ops s').symm.trans hc); cases h
+  | elect => obtain rfl := Option.some.inj (hc.symm.trans code_elect_3); cases h
+  | clcWait => obtain rfl := Option.some.inj (hc.symm.trans code_mbarWait_15); cases h
+  | clcLoad => obtain rfl := Option.some.inj (hc.symm.trans code_load_2); cases h
+  | clcStatus => obtain rfl := Option.some.inj (hc.symm.trans code_clc_5); cases h
+  | clcFirst => obtain rfl := Option.some.inj (hc.symm.trans code_clc_6); cases h
+  | clcFence => obtain rfl := Option.some.inj (hc.symm.trans code_fence_4); cases h
+  | ack => obtain rfl := Option.some.inj (hc.symm.trans code_mbarArrive_11); cases h
+  | accWait => obtain rfl := Option.some.inj (hc.symm.trans code_mbarWait_16); cases h
+  | full s' =>
+    obtain ⟨_, hcs⟩ := code_full_site s'
+    obtain rfl := Option.some.inj (hcs.symm.trans hc)
+    cases h
   | mma s' j' =>
-    obtain ⟨ad, bd, en, hc'⟩ := code_mma s' j'
-    obtain rfl := Option.some.inj (hc'.symm.trans hc)
+    obtain rfl := Option.some.inj ((code_mma_site s' j').symm.trans hc)
     cases h
   | commit s' =>
-    obtain ⟨base, mask, hc'⟩ := code_commit s'
-    obtain rfl := Option.some.inj (hc'.symm.trans hc)
+    obtain rfl := Option.some.inj ((code_commit_site s').symm.trans hc)
     cases h
-  | accCommit => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tcCommit_4); cases h
-  | exitArrive => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_1); cases h
-  | exitWait => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterWait_1); cases h
-
-end Mma
-
-namespace Mma
+  | accCommit => obtain rfl := Option.some.inj (hc.symm.trans code_tc_5); cases h
+  | exitArrive => obtain rfl := Option.some.inj (hc.symm.trans code_bar_20); cases h
+  | exitWait => obtain rfl := Option.some.inj (hc.symm.trans code_bar_21); cases h
 
 /-- Every MMA site other than the election is an instruction that is not an election. -/
 theorem notElect_site {s : Site} (hs : s ≠ .elect) {ins : Instr}
@@ -87,31 +84,33 @@ theorem notElect_site {s : Site} (hs : s ≠ .elect) {ins : Instr}
   intro w h
   cases s with
   | elect => exact (hs rfl).elim
-  | clcWait => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_15); cases h
-  | clcLoad => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_loadAcquire_2); cases h
-  | clcStatus => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_4); cases h
-  | clcFirst => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_5); cases h
-  | clcFence => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceProxy_3); cases h
-  | ack => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarArrive_11); cases h
-  | accWait => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_16); cases h
-  | full s' => obtain rfl := Option.some.inj ((code_full_ops s').symm.trans hc); cases h
+  | clcWait => obtain rfl := Option.some.inj (hc.symm.trans code_mbarWait_15); cases h
+  | clcLoad => obtain rfl := Option.some.inj (hc.symm.trans code_load_2); cases h
+  | clcStatus => obtain rfl := Option.some.inj (hc.symm.trans code_clc_5); cases h
+  | clcFirst => obtain rfl := Option.some.inj (hc.symm.trans code_clc_6); cases h
+  | clcFence => obtain rfl := Option.some.inj (hc.symm.trans code_fence_4); cases h
+  | ack => obtain rfl := Option.some.inj (hc.symm.trans code_mbarArrive_11); cases h
+  | accWait => obtain rfl := Option.some.inj (hc.symm.trans code_mbarWait_16); cases h
+  | full s' =>
+    obtain ⟨_, hcs⟩ := code_full_site s'
+    obtain rfl := Option.some.inj (hcs.symm.trans hc)
+    cases h
   | mma s' j' =>
-    obtain ⟨ad, bd, en, hc'⟩ := code_mma s' j'
-    obtain rfl := Option.some.inj (hc'.symm.trans hc)
+    obtain rfl := Option.some.inj ((code_mma_site s' j').symm.trans hc)
     cases h
   | commit s' =>
-    obtain ⟨base, mask, hc'⟩ := code_commit s'
-    obtain rfl := Option.some.inj (hc'.symm.trans hc)
+    obtain rfl := Option.some.inj ((code_commit_site s').symm.trans hc)
     cases h
-  | accCommit => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tcCommit_4); cases h
-  | exitArrive => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_1); cases h
-  | exitWait => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterWait_1); cases h
-  | exit => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_exit_0); cases h
+  | accCommit => obtain rfl := Option.some.inj (hc.symm.trans code_tc_5); cases h
+  | exitArrive => obtain rfl := Option.some.inj (hc.symm.trans code_bar_20); cases h
+  | exitWait => obtain rfl := Option.some.inj (hc.symm.trans code_bar_21); cases h
+  | exit => obtain rfl := Option.some.inj (hc.symm.trans code_exit_0); cases h
 
 end Mma
 
-
 namespace Prologue
+
+open Cert.Shard0
 
 /-- The prologue sites other than the elections are not elections. -/
 theorem notElect_site {s : Site} (hs : s ≠ .elect) (hs' : s ≠ .roleElect) {ins : Instr}
@@ -119,20 +118,17 @@ theorem notElect_site {s : Site} (hs : s ≠ .elect) (hs' : s ≠ .roleElect) {i
     ∀ w : WarpInstr, ins.op = .warp w → w.kind ≠ .elect := by
   intro w h
   cases s with
-  | shfl => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_shfl_0); cases h; nofun
+  | shfl => obtain rfl := Option.some.inj (hc.symm.trans code_shfl_0); cases h; nofun
   | elect => exact (hs rfl).elim
-  | init i =>
-    rw [code_init_op i] at hc
-    obtain rfl := Option.some.inj hc
-    cases h
-  | alloc => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemAlloc_0); cases h
-  | allocWrite => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemAlloc_0); cases h
-  | warpBar => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_warpBar_0); cases h; nofun
-  | fence => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceProxy_0); cases h
-  | fenceInit => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceMbarInit_0); cases h
-  | arrive => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_0); cases h
-  | wait => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterWait_0); cases h
-  | setMaxReg => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_setMaxReg_0); cases h
+  | init i => obtain rfl := Option.some.inj (hc.symm.trans (code_init i)); cases h
+  | alloc => obtain rfl := Option.some.inj (hc.symm.trans code_tc_0); cases h
+  | allocWrite => obtain rfl := Option.some.inj (hc.symm.trans code_tc_0); cases h
+  | warpBar => obtain rfl := Option.some.inj (hc.symm.trans code_bar_0); cases h; nofun
+  | fence => obtain rfl := Option.some.inj (hc.symm.trans code_fence_0); cases h
+  | fenceInit => obtain rfl := Option.some.inj (hc.symm.trans code_fence_1); cases h
+  | arrive => obtain rfl := Option.some.inj (hc.symm.trans code_bar_1); cases h
+  | wait => obtain rfl := Option.some.inj (hc.symm.trans code_bar_2); cases h
+  | setMaxReg => obtain rfl := Option.some.inj (hc.symm.trans code_setMaxReg_0); cases h
   | roleElect => exact (hs' rfl).elim
 
 end Prologue
@@ -147,7 +143,7 @@ theorem prologue_not_elect {P : Params} {L : Launch} {mem0 : Mem0} {X : Executio
     (hσ : Frame.stateAt (code L) X g k = some (some (.inl p))) (hs : p.site ≠ .elect)
     (hs' : p.site ≠ .roleElect) : ∀ mask inst leader, e.kind ≠ .elect mask inst leader := by
   obtain ⟨_, hfo⟩ := (Frame.trace (fun _ => sound hpre) hX hg).fired_at he hσ
-  obtain ⟨t, ins, -, -, hc, hf⟩ := Code.fired_site (sound hpre hg) hfo
+  obtain ⟨t, ins, -, -, hc, hf⟩ := SiteMachine.fired_site (sound hpre hg) hfo (.inl rfl)
   exact fires_notElect_op (Prologue.notElect_site hs hs' hc) hf
 
 /-- A state's event fired from an MMA state that is not the election is no election. -/
@@ -156,7 +152,7 @@ theorem mma_not_elect {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     {m : Mma.D} (he : X.get (g, k) = some e)
     (hσ : Frame.stateAt (code L) X g k = some (some (.inr (.mma m)))) (hs : m.site ≠ .elect) :
     ∀ mask inst leader, e.kind ≠ .elect mask inst leader := by
-  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   exact fires_notElect_op (Mma.notElect_site hs hc) hf
 
 /-- A state's event fired from an MMA state that is not the exit is no exit event. -/
@@ -165,7 +161,7 @@ theorem mma_not_exit {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     {m : Mma.D} (he : X.get (g, k) = some e)
     (hσ : Frame.stateAt (code L) X g k = some (some (.inr (.mma m)))) (hs : m.site ≠ .exit) :
     e.kind ≠ .exit := by
-  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   exact fun hk => (fires_exit_op hf hk).elim (Mma.notExit_site hs hc) (not_exit hc)
 
 /-- The MMA state's successor. -/
@@ -324,7 +320,7 @@ theorem finished_of {X : Execution} {L : Launch} {g k : Nat} {m : Mma.D}
       X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ ∧
       src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr := by
+      responseOf bs = some rr ∧ ¬ Loader.claims rr := by
   -- the tail moves neither the commits nor the response polls
   have hcnt : ∀ s : Fin 4, (X.tr g).countP (commitsTo (emptyAt L g s)) =
       ((X.tr g).take k).countP (commitsTo (emptyAt L g s)) := fun s =>
@@ -395,7 +391,7 @@ theorem mma_leader_thm {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
         X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ ∧
         src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
             false⟩ ∧
-        Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr) ∨
+        responseOf bs = some rr ∧ ¬ Loader.claims rr) ∨
     (Frame.stateAt (code L) X g (X.tr g).length = none ∧ ∀ pc, (X.tr g).getLast? ≠
       some ⟨pc, .exit⟩) := by
   intro g j pc mask inst hg hl hw hj

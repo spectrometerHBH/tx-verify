@@ -22,7 +22,7 @@ ordinal are at the same site, hence at the same source line, barrier and count
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
-open PTX
+open PTX PTX.V5
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]
@@ -42,7 +42,7 @@ theorem bar_info (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X) {
   obtain ⟨c, rfl⟩ := ht.bar_role hg he' hσ rfl
   have hrw := ht.role_warp hg (len_of_get he').le hσ
   simp only [roleWarp] at hrw
-  have hpc : pc = c.site.pc := Frame.event_pc ht.sound hX he' hσ
+  have hpc : pc = c.site.pc := Frame.event_pc ht.sound hX he' hσ (.inl rfl)
   refine ⟨hg, c, hσ, hpc, ?_, by simp only [Consumer.tidOf]; omega, ?_⟩
   · rcases (ht.cons_out hg he' hσ).2.2.2.2.1 id cnt rfl with ⟨-, -, h⟩ | ⟨-, -, h⟩ <;> exact h
   · rcases (ht.cons_out hg he' hσ).2.2.2.2.1 id cnt rfl with ⟨hs, hid, -⟩ | ⟨hs, hid, -⟩

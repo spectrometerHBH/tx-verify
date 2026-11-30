@@ -32,7 +32,7 @@ read every response it polled claiming a CTA (`exit_contra`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.ClcRing
 
-open PTX PTX.Proof PTX.Flow MBarrier AsyncCopy
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain MBarrier AsyncCopy
 
 noncomputable section
 
@@ -79,7 +79,7 @@ theorem reader_claims (ht : ThreadFacts L X) (hv : ReaderValues L X)
     ∃ pcr src bs rr, X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ ∧
       src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some rr ∧ Loader.claims rr := by
+      responseOf bs = some rr ∧ Loader.claims rr := by
   have hjl : j + 1 < (X.tr g).length := by
     have hlt := get_lt hj
     have hne : j ≠ (X.tr g).length - 1 := by
@@ -95,7 +95,7 @@ theorem reader_claims (ht : ThreadFacts L X) (hv : ReaderValues L X)
     omega
   obtain ⟨pcr, src, bs, hrd, hfp⟩ := ht.poll_read hg hj hjl
   obtain ⟨-, -, -, r, -, -, -, -, -, -, hbytes⟩ := hv (g / L.block / 2) g j pcj pj acqj scj rfl hj
-  have hrr : Flow.responseOf bs = some r := by
+  have hrr : responseOf bs = some r := by
     rw [hbytes pcr src bs hrd hfp]
     exact responseOf_clc r
   refine ⟨pcr, src, bs, r, hrd, hfp, hrr, ?_⟩
@@ -210,7 +210,7 @@ theorem exit_contra (ht : ThreadFacts L X) (hag : AllResponsesAgree L X) {g h : 
       ∃ pcr src bs rr, X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ ∧
         src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
             false⟩ ∧
-        Flow.responseOf bs = some rr ∧ Loader.claims rr)
+        responseOf bs = some rr ∧ Loader.claims rr)
     {sd : Scheduler.D}
     (hσh : Frame.stateAt (code L) X h (X.tr h).length = some (some (.inr (.sched sd))))
     (hex : Scheduler.exitOff sd ≠ none)
@@ -248,7 +248,7 @@ theorem lane_blocker (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
       ∃ pcr src bs rr, X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ ∧
         src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
             false⟩ ∧
-        Flow.responseOf bs = some rr ∧ Loader.claims rr)
+        responseOf bs = some rr ∧ Loader.claims rr)
     {cta : Nat} (hcta : cta < L.grid) (hcc : cta / 2 = g / L.block / 2)
     (hB : ∀ h, h < L.threads → h / L.block = cta → h % L.block / 32 = 10 →
       arrivals (Bar.loc L cta ⟨.clc, 0, true⟩) (X.tr h) ≤

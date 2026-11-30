@@ -13,7 +13,7 @@ the same event, with the same source line and qualifiers. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
-open PTX
+open PTX PTX.V5
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]

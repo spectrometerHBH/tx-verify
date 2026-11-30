@@ -37,7 +37,7 @@ exports and the blocker lemmas, and two static facts of the machines (`cons_clc_
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -48,7 +48,7 @@ last event was fired from a role state: the prologue enters the consumers at the
 request (`Prologue.next_cons`), not at the response wait. -/
 private theorem cons_clc_init (hpre : Pre P L mem0) {Y : Execution}
     (hY : Consistent L kernel Prod mem0 Y) {g : Nat} {c : Consumer.D} (hg : g < L.threads)
-    (hub : ¬ HasUb Y) (hσ : Frame.stateAt (code L) Y g (Y.tr g).length =
+    (hub : ¬ HasUb Y) (hσ : V5.Frame.stateAt (code L) Y g (Y.tr g).length =
       some (some (.inr (.cons c))))
     (hs : c.site = .clcWait) :
     ∃ pc, Y.get (g / L.block * L.block, (⟨.clc, 0, true⟩ : Bar).initIndex) =
@@ -60,8 +60,8 @@ private theorem cons_clc_init (hpre : Pre P L mem0) {Y : Execution}
   obtain ⟨e, he⟩ : ∃ e, (Y.tr g)[(Y.tr g).length - 1]? = some e :=
     ⟨_, List.getElem?_eq_getElem (by omega)⟩
   have hget : Y.get (g, (Y.tr g).length - 1) = some e := he
-  obtain ⟨d0, hd0⟩ := Frame.state_of_noUb ht.sound hY ht.tracked hub hget
-  have hsucc := Frame.stateAt_succ (C := code L) he
+  obtain ⟨d0, hd0⟩ := V5.Frame.state_of_noUb ht.sound hY ht.tracked hub hget
+  have hsucc := V5.Frame.stateAt_succ (C := code L) he
   rw [Nat.sub_add_cancel hl, hd0, hσ] at hsucc
   rcases d0 with p | r
   · have hn : Prologue.next L g p e = some (some (.inr (.cons c))) := hsucc.symm
@@ -82,13 +82,13 @@ private theorem live_after (hpre : Pre P L mem0) {Y : Execution}
     (hk : (∃ pc op, Y.get (g, (Y.tr g).length - 1) = some ⟨pc, .cluster op⟩) ∨
       (∃ pc id cnt, Y.get (g, (Y.tr g).length - 1) = some ⟨pc, .bar id cnt⟩) ∨
       ∃ pc m n, Y.get (g, (Y.tr g).length - 1) = some ⟨pc, .bulkWait m n⟩) :
-    Frame.stateAt (code L) Y g (Y.tr g).length ≠ none := by
+    V5.Frame.stateAt (code L) Y g (Y.tr g).length ≠ none := by
   have ht := threadFacts hpre hY
   obtain ⟨e, he⟩ : ∃ e, (Y.tr g)[(Y.tr g).length - 1]? = some e :=
     ⟨_, List.getElem?_eq_getElem (by omega)⟩
   have hget : Y.get (g, (Y.tr g).length - 1) = some e := he
-  obtain ⟨d0, hd0⟩ := Frame.state_of_noUb ht.sound hY ht.tracked hub hget
-  have hsucc := Frame.stateAt_succ (C := code L) he
+  obtain ⟨d0, hd0⟩ := V5.Frame.state_of_noUb ht.sound hY ht.tracked hub hget
+  have hsucc := V5.Frame.stateAt_succ (C := code L) he
   rw [Nat.sub_add_cancel hl, hd0] at hsucc
   rw [hsucc]
   show (code L g).next d0 e ≠ none

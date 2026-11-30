@@ -20,7 +20,7 @@ public section
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
-open PTX
+open PTX PTX.V5
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]

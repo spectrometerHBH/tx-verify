@@ -8,9 +8,9 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.TcColl
 import Kernels.Fp16Gemm8192.Proof.Ref.TcSpecs
 import Kernels.Fp16Gemm8192.Proof.Ref.RankCounts
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoadWords
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoad_Wait
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Load
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
 import Kernels.Fp16Gemm8192.Proof.Ref.InputIssues
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
@@ -26,7 +26,7 @@ commits to the input empty barriers (`mma_counts`, a projection of `Mma.Counts`)
 the four MMAs of its slot (`mma_batch_fact`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -41,19 +41,29 @@ theorem ld_len_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   obtain ⟨d, hσ⟩ := state_at hpre hX hg he (by intro _ _ h; cases h)
   have hd : isTcData ⟨pc, .tc (.ld a vals .s32x32b)⟩ = true := rfl
   obtain ⟨c, rfl, hs⟩ := data_role hpre hX hg he hσ hd
-  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   change kernel.code[c.site.pc]? = some ins at hc
   change Fires c.site.pc (eventTmpl Prod L g t ins.op) _ o at hfire
   have hb : L.block % 32 = 0 := by rw [hpre.block]
   rcases hs with ⟨j, hj⟩ | ⟨j, hj⟩
   · rw [hj] at hc hfire
-    obtain rfl := Option.some.inj (hc.symm.trans (Consumer.code_load j))
-    rw [fires_tcLd_len (fun _ h => by cases h) hfire rfl]
-    exact Consumer.ldRegs_len j
+    obtain ⟨ds, ta, hlen, hcl⟩ := Consumer.code_load_spec j
+    obtain rfl := Option.some.inj (hc.symm.trans hcl)
+    rcases o with _ | u
+    · rw [eventTmpl_tcLd_noWait rfl] at hfire
+      simp only [tcTmpl, Fires] at hfire
+      revert hfire
+      cases readBits L g t 32 (.reg ta) <;>
+        simp [ofExec, bind, Except.bind, pure, Except.pure, throw, throwThe,
+          MonadExceptOf.throw] <;> split_ifs <;> simp
+    · obtain ⟨_, _, hvl, hev, -⟩ := fires_tcLd (fun _ h => by cases h) hfire rfl
+      simp only [Event.mk.injEq, Kind.tc.injEq, TcKind.ld.injEq] at hev
+      obtain ⟨-, -, rfl, -⟩ := hev
+      exact hvl.trans hlen
   · rw [hj] at hc hfire
     obtain rfl := Option.some.inj (hc.symm.trans (Consumer.code_wait j))
-    have := fires_tcWaitLd hb hfire
-    simp at this
+    simp only [eventTmpl, tcTmpl, hb, ↓reduceIte, Fires] at hfire
+    cases hfire.1
 
 /-- **Every Tensor Memory load is a `.32x32b` load**: the consumer's load instruction has the
 default shape. -/
@@ -64,20 +74,21 @@ theorem ld_shape_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 
   obtain ⟨d, hσ⟩ := state_at hpre hX hg he (by intro _ _ h; cases h)
   have hd : isTcData ⟨pc, .tc (.ld a vals sh)⟩ = true := rfl
   obtain ⟨c, rfl, hs⟩ := data_role hpre hX hg he hσ hd
-  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   change kernel.code[c.site.pc]? = some ins at hc
   change Fires c.site.pc (eventTmpl Prod L g t ins.op) _ o at hfire
   have hb : L.block % 32 = 0 := by rw [hpre.block]
   rcases hs with ⟨j, hj⟩ | ⟨j, hj⟩
   · rw [hj] at hc hfire
-    obtain rfl := Option.some.inj (hc.symm.trans (Consumer.code_load j))
+    obtain ⟨ds, ta, -, hcl⟩ := Consumer.code_load_spec j
+    obtain rfl := Option.some.inj (hc.symm.trans hcl)
     obtain ⟨_, _, he'⟩ := fires_tcLd_data hfire hd
     simp only [Event.mk.injEq, Kind.tc.injEq, TcKind.ld.injEq] at he'
     exact he'.2.2.2
   · rw [hj] at hc hfire
     obtain rfl := Option.some.inj (hc.symm.trans (Consumer.code_wait j))
-    have := fires_tcWaitLd hb hfire
-    simp at this
+    simp only [eventTmpl, tcTmpl, hb, ↓reduceIte, Fires] at hfire
+    cases hfire.1
 
 /-- **An accumulator commit follows an MMA of its thread.** -/
 theorem acc_commit_mma_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)

@@ -17,7 +17,7 @@ whose read claims a CTA (`ThreadFacts.sched_ack_claims`), since the readers read
 at the same count (`AllResponsesAgree`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -36,7 +36,7 @@ theorem noClaim_before (ht : ThreadFacts L X) {g i pc : Nat} {q : ClcQuery} {r :
       X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ ∧
       src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some r := by
+      responseOf bs = some r := by
   obtain ⟨st, hst⟩ := ht.query_role hg hi
   obtain ⟨j, pc', p, acq, sc, pcr, src, bs, -, hjk, hw, hr, hsf, hres⟩ :=
     ht.clc_query hg hi hst rfl
@@ -104,7 +104,7 @@ theorem noclaim_lt (ht : ThreadFacts L X) (hag : AllResponsesAgree L X) {g b : N
     (hbr : (X.tr b)[j + 1]? = some ⟨pcr, .rd src bs⟩)
     (hbsrc : src.SameFootprint ⟨⟨.shared, b / L.block, L.sharedBase + 144⟩, 16, false, false, .cta,
       0, false⟩)
-    (hrr : Flow.responseOf bs = some rr) (hnc : ¬ Loader.claims rr) :
+    (hrr : responseOf bs = some rr) (hnc : ¬ Loader.claims rr) :
     okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g) <
       okPolls (Bar.loc L (b / L.block) ⟨.clc, 0, true⟩) ((X.tr b).take j) + 1 := by
   by_contra hle

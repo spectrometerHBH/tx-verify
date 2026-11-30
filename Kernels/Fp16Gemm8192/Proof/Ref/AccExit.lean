@@ -19,7 +19,7 @@ response barrier (`cons_exit_read`): the exit stage is doomed (`Consumer.D.doome
 consumer's invariant gives the read. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -53,7 +53,7 @@ theorem cons_exit_read {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
       (X.tr g)[j + 1]? = some ⟨pcr, .rd src bs⟩ ∧
       src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr := by
+      responseOf bs = some rr ∧ ¬ Loader.claims rr := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
   have h := consInv hpre hg htr (X.tr g).length (.inr (.cons c)) hσ
   rw [List.take_length] at h

@@ -15,7 +15,7 @@ the decoded site instructions via `Ref.refPcs` (zero `Ref.Live`, zero `factsFrom
 `List (Nat × Value)`, zero raw register numbers). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Loader
-open PTX PTX.Proof PTX.V5.Cert
+open PTX PTX.V5.Core PTX.V5.Cert
 
 noncomputable section
 

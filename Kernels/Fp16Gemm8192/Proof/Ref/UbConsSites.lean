@@ -2,15 +2,14 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Ref.UbCons
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoad
-import Lemmas.Flow.UbStop
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Entry
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Load
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Epilogue
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOut
 import Kernels.Fp16Gemm8192.Proof.Ref.PollRead
 import Kernels.Fp16Gemm8192.Proof.Ref.UbLoader
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -23,11 +22,9 @@ cluster operations and the return. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
-
-set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {t : TState}
 
@@ -39,75 +36,49 @@ theorem tmpl_ok (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {ins : Instr}
     (htid : tidOf L g < 256) (hat : (code L g).AtD (.inr (.cons d)) t)
     (hc : kernel.code[d.site.pc]? = some ins) (hh : Held d) (f : Fault) :
     eventTmpl Prod L g t ins.op ≠ .ub f := by
-  have hb : L.block % 32 = 0 := by rw [hpre.block]
-  have hbase := hpre.sharedRange
-  unfold sharedBytes at hbase
-  have hal := hpre.sharedAlignment
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   cases site with
+  | setMaxReg => rw [tmpl_setMaxReg hc]; simp
   | clcWait => exact not_ub_of_fires (pc := Site.clcWait.pc) (fun f hf => by
-      obtain ⟨_, _, _, _, -, he⟩ := clcWait_event hpre rfl hat.2.2.2.2 hc hf; cases he) f
+      obtain ⟨_, _, _, _, -, he⟩ := clcWait_event hpre rfl hat hc hf; cases he) f
   | clcLoad => exact not_ub_of_fires (pc := Site.clcLoad.pc) (fun f hf => by
       obtain ⟨_, _, he, -⟩ := clcLoad_read hpre rfl hat hc hf; cases he) f
+  | clcStatus =>
+    obtain ⟨rr, hr⟩ := hh.1 rfl
+    obtain ⟨_, htm⟩ := tmpl_clcStatus rfl hr hat hc
+    rw [htm]; simp
+  | clcFirst =>
+    obtain ⟨rr, hr, hs⟩ := hh.2.1 rfl
+    obtain ⟨c, hc'⟩ := Option.isSome_iff_exists.mp hs
+    obtain ⟨_, htm⟩ := tmpl_clcFirst rfl hr hc' hat hc
+    rw [htm]; simp
+  | clcFence => rw [tmpl_clcFence hc]; simp
   | clcBar => exact not_ub_of_fires (pc := Site.clcBar.pc) (fun f hf => by
       cases clcBar_event hpre hat hc hf rfl) f
   | ack => exact not_ub_of_fires (pc := Site.ack.pc) (fun f hf => by
-      obtain ⟨_, _, _, _, he⟩ := ack_arrive hpre hg rfl hat.2.2.2.2 hc hf; cases he) f
+      obtain ⟨_, _, _, _, he⟩ := ack_arrive hpre hg rfl hat hc hf; cases he) f
   | accWait => exact not_ub_of_fires (pc := Site.accWait.pc) (fun f hf => by
-      obtain ⟨_, _, _, he⟩ := accWait_event hpre rfl hi hat.2.2.2.2 hc hf; cases he) f
-  | accArrive => exact not_ub_of_fires (pc := Site.accArrive.pc) (fun f hf => by
-      obtain ⟨_, _, he⟩ := accArrive_event hpre hg rfl hat.2.2.2.2 hc hf; cases he) f
-  | barA k => exact not_ub_of_fires (pc := (Site.barA k).pc) (fun f hf => by
-      cases out_bar_event hpre hat hc hf (.inl rfl)) f
-  | barB k => exact not_ub_of_fires (pc := (Site.barB k).pc) (fun f hf => by
-      cases out_bar_event hpre hat hc hf (.inr rfl)) f
+      obtain ⟨_, _, _, he⟩ := accWait_event hpre rfl hi hat hc hf; cases he) f
   | load j => exact load_ok hpre htid rfl hat hc f
+  | loadWait j => rw [tmpl_loadWait j hpre rfl hc]; simp
+  | accArrive => exact not_ub_of_fires (pc := Site.accArrive.pc) (fun f hf => by
+      obtain ⟨_, _, he⟩ := accArrive_event hpre hg rfl hat hc hf; cases he) f
+  | drain k => rw [tmpl_drain k hc]; simp
+  | barA k => rw [tmpl_barA k hpre htid rfl hat hc]; simp
   | store k i el => exact store_ok hpre htid rfl hat hc f
+  | barB k => rw [tmpl_barB k hpre htid rfl hat hc]; simp
+  | fence k => rw [tmpl_fence k hc]; simp
   | tma k => exact tma_ok hpre hi htid rfl hat hc f
-  | clcStatus =>
-    obtain ⟨rr, hr⟩ := hh.1 rfl
-    simp only at hr
-    subst hr
-    code_at hc
-    subst hc
-    exact query_ok (r := rr) ((holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-      (congrArg some (by cons_values))) (.inl rfl) f
-  | clcFirst =>
-    obtain ⟨rr, hr, hs⟩ := hh.2.1 rfl
-    simp only at hr
-    subst hr
-    code_at hc
-    subst hc
-    exact query_ok (r := rr) ((holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-      (congrArg some (by cons_values))) (.inr hs) f
-  | ldBase =>
-    code_at hc
-    subst hc
-    exact ld_ok (b32_reg hat.2.2.2.2 (by lit_mem) (by cons_values; rfl)) (by omega) (by omega)
-      hat.2.1 f
+  | commit k => rw [tmpl_commit k hc]; simp
+  | finalDrain => rw [tmpl_finalDrain hc]; simp
+  | exitArrive => rw [tmpl_exitArrive hc]; simp
+  | exitWait => rw [tmpl_exitWait hc]; simp
+  | relinquish => rw [tmpl_relinquish hpre hc]; simp
+  | ldBase => obtain ⟨k, hk⟩ := tmpl_ldBase hpre rfl hat hc; rw [hk]; simp
   | dealloc =>
-    obtain ⟨w, v, hv⟩ := hh.2.2 rfl
-    simp only at hv
-    subst hv
-    code_at hc
-    subst hc
-    exact tcDealloc_ok (w := w) (x :=
-      v) hb ((holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-      (congrArg some (by cons_values))) (b32_reg hat.2.2.2.2 (by lit_mem) (by cons_values)) f
-  | loadWait j =>
-    rw [code_wait j] at hc
-    cases hc
-    exact plainOk_tmpl hb rfl f
-  | drain k | fence k | commit k =>
-    fin_cases k
-    all_goals
-      code_at hc
-      subst hc
-      exact plainOk_tmpl hb rfl f
-  | setMaxReg | clcFence | finalDrain | exitArrive | exitWait | relinquish | exit =>
-    code_at hc
-    subst hc
-    exact plainOk_tmpl hb rfl f
+    obtain ⟨w, bv, hb⟩ := hh.2.2 rfl
+    rw [tmpl_dealloc hpre rfl hb hat hc]; simp
+  | exit => rw [tmpl_exit hc]; simp
 
 end Consumer
 

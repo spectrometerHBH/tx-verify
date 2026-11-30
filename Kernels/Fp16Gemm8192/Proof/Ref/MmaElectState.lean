@@ -7,7 +7,7 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaLeader
 import Kernels.Fp16Gemm8192.Proof.Ref.ClusterStart
 import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
@@ -22,7 +22,7 @@ lane's state at the end of its trace is an MMA state or none. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

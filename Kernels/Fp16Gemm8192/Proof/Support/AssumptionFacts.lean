@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Assumptions
 public import Lemmas.Assumption.Facts
-public import Lemmas.Flow.RoundTrip
+public import Lemmas.V5.Domain.Trace
 
 public section
 
@@ -76,12 +76,12 @@ theorem prod_localRule_bra (L : Launch) (g : Nat) (t : TState) (target : Nat) (u
   prod_localRule_none (by simp [Assumption.FloatForm.ofOp]) L g t
 
 /-- No assumption names the 128-bit unpack of a register into two halves. -/
-theorem prod_noUnpack128 : Flow.NoUnpack128 Prod := fun lo hi src L g t =>
+theorem prod_noUnpack128 : V5.Domain.NoUnpack128 Prod := fun lo hi src L g t =>
   prod_localRule_none (op := .move ⟨.unpack, .int .b 128, [some lo, some hi], [.reg src]⟩)
     (by simp [Assumption.FloatForm.ofOp]) L g t
 
 /-- No assumption names the 128-bit pack of two halves into one register. -/
-theorem prod_noPack128 : Flow.NoPack128 Prod := fun d lo hi L g t =>
+theorem prod_noPack128 : V5.Domain.NoPack128 Prod := fun d lo hi L g t =>
   prod_localRule_none (op := .move ⟨.pack, .int .b 128, [some d], [.reg lo, .reg hi]⟩)
     (by simp [Assumption.FloatForm.ofOp]) L g t
 

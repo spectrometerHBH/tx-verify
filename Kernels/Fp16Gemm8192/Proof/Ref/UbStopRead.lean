@@ -6,23 +6,21 @@ public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
 public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 public import Kernels.Fp16Gemm8192.Proof.Ref.ClcQuery
 import Kernels.Fp16Gemm8192.Proof.Ref.UbSite
-public import Lemmas.Flow.NotTcData
 import Kernels.Fp16Gemm8192.Proof.Ref.PollRead
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoad_Base
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderEvents
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaEvents
 import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerSites
-import Lemmas.Flow.Alloc
-import Lemmas.Flow.TraceInduction
-import Lemmas.Flow.Machine
-import Lemmas.Flow.UbStop
 import Kernels.Fp16Gemm8192.Proof.Ref.AccessAddr
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoad_Wait
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Entry
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Load
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard1
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard2
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -36,7 +34,7 @@ step expects (the sites' event lemmas). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -44,11 +42,34 @@ set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {t u : TState}
 
+private theorem clcQuery_event {A : List Assumption} {q : ClcQuery} {dst pc : Nat}
+    {src : Opnd} {e : Event}
+    (hf : Fires pc (eventTmpl A L g t (.clcQuery q dst src)) e (some u)) :
+    ∃ q' r, e = ⟨pc, .clcQuery q' r⟩ := by
+  rcases eventTmpl_opTmpl (A := A) (L := L) (g := g) (t := t) (.clcQuery q dst src) with
+    ⟨f, ht⟩ | ⟨q', r, v, ht⟩
+  · rw [ht] at hf
+    cases hf.2
+  · rw [ht] at hf
+    exact ⟨q', r, hf.1⟩
+
+private theorem continuing_elect_event {A : List Assumption} {w : WarpInstr} {pc : Nat} {e : Event}
+    (hw : w.kind = .elect) (hf : Fires pc (eventTmpl A L g t (.warp w)) e (some u)) :
+    ∃ mask inst leader, e = ⟨pc, .elect mask inst leader⟩ := by
+  rcases eventTmpl_opTmpl (A := A) (L := L) (g := g) (t := t) (.warp w) with ⟨f, ht⟩ | ht
+  · rw [ht] at hf
+    cases hf.2
+  · simp only [OpEv, hw] at ht
+    obtain ⟨mask, _, ht⟩ := ht
+    rw [ht] at hf
+    obtain ⟨inst, leader, he, _⟩ := hf
+    exact ⟨mask, inst, leader, he⟩
+
 theorem Loader.next_none (hpre : Pre P L mem0) {d : Loader.D} {ins : Instr} {e : Event}
-    (h : At t d.site.pc (Loader.facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e (some u))
+    (h : Loader.AtD L g d t) (hc : kernel.code[Ref.refPcs.loaderPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.loaderPc d.site) (eventTmpl Prod L g t ins.op) e (some u))
     (hn : Loader.next L g d e = none) :
-    d.site = .clcLoad ∧ ∃ a bs, e.kind = .rd a bs ∧ Flow.responseOf bs = none := by
+    d.site = .clcLoad ∧ ∃ a bs, e.kind = .rd a bs ∧ responseOf bs = none := by
   obtain ⟨site, m, n, q, cp, r, x⟩ := d
   cases site with
   | wait b =>
@@ -66,15 +87,17 @@ theorem Loader.next_none (hpre : Pre P L mem0) {d : Loader.D} {ins : Instr} {e :
     obtain ⟨a, bs, hk, -⟩ := Loader.clcLoad_read hpre rfl h hc hf
     refine ⟨rfl, a, bs, hk, ?_⟩
     simpa [Loader.next, hk] using hn
-  | clcStatus | clcFirst =>
-    code_at hc
-    subst hc
-    obtain ⟨_, _, -, -, rfl, -⟩ := fires_clcQuery hf
+  | clcStatus =>
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard1.code_clc_0)
+    obtain ⟨_, _, rfl⟩ := clcQuery_event hf
+    simp [Loader.next] at hn
+  | clcFirst =>
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard1.code_clc_1)
+    obtain ⟨_, _, rfl⟩ := clcQuery_event hf
     simp [Loader.next] at hn
   | exit =>
-    code_at hc
-    subst hc
-    simp [eventTmpl, Fires] at hf
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_exit_0)
+    simp [Cert.Shard4.instr_exit_0, eventTmpl, Fires] at hf
   | _ =>
     revert hn
     simp only [Loader.next]
@@ -82,16 +105,15 @@ theorem Loader.next_none (hpre : Pre P L mem0) {d : Loader.D} {ins : Instr} {e :
     all_goals simp
 
 theorem Mma.next_none (hpre : Pre P L mem0) {d : Mma.D} {ins : Instr} {e : Event} (hi : Mma.Inv d)
-    (h : At t d.site.pc (Mma.facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e (some u))
+    (h : Mma.AtD L g d t) (hc : kernel.code[Ref.refPcs.mmaPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.mmaPc d.site) (eventTmpl Prod L g t ins.op) e (some u))
     (hn : Mma.next L g d e = none) :
-    d.site = .clcLoad ∧ ∃ a bs, e.kind = .rd a bs ∧ Flow.responseOf bs = none := by
+    d.site = .clcLoad ∧ ∃ a bs, e.kind = .rd a bs ∧ responseOf bs = none := by
   obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := d
   cases site with
   | elect =>
-    code_at hc
-    subst hc
-    obtain ⟨_, _, _, rfl, -⟩ := fires_elect hf
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard3.code_elect_3)
+    obtain ⟨_, _, _, rfl⟩ := continuing_elect_event rfl hf
     revert hn
     simp only [Mma.next]
     split_ifs <;> simp
@@ -108,15 +130,17 @@ theorem Mma.next_none (hpre : Pre P L mem0) {d : Mma.D} {ins : Instr} {e : Event
     obtain ⟨a, bs, hk, -⟩ := Mma.clcLoad_read hpre rfl h hc hf
     refine ⟨rfl, a, bs, hk, ?_⟩
     simpa [Mma.next, hk] using hn
-  | clcStatus | clcFirst =>
-    code_at hc
-    subst hc
-    obtain ⟨_, _, -, -, rfl, -⟩ := fires_clcQuery hf
+  | clcStatus =>
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard3.code_clc_5)
+    obtain ⟨_, _, rfl⟩ := clcQuery_event hf
+    simp [Mma.next] at hn
+  | clcFirst =>
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard3.code_clc_6)
+    obtain ⟨_, _, rfl⟩ := clcQuery_event hf
     simp [Mma.next] at hn
   | exit =>
-    code_at hc
-    subst hc
-    simp [eventTmpl, Fires] at hf
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_exit_0)
+    simp [Cert.Shard4.instr_exit_0, eventTmpl, Fires] at hf
   | _ =>
     revert hn
     simp only [Mma.next]
@@ -124,17 +148,16 @@ theorem Mma.next_none (hpre : Pre P L mem0) {d : Mma.D} {ins : Instr} {e : Event
     all_goals simp
 
 theorem Scheduler.next_none (hpre : Pre P L mem0) {d : Scheduler.D} {ins : Instr} {e : Event}
-    (hi : Scheduler.Inv d) (h : At t d.site.pc (Scheduler.facts L g d))
-    (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e (some u))
+    (hi : Scheduler.Inv d) (h : Scheduler.AtD L g d t)
+    (hc : kernel.code[Ref.refPcs.schedPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.schedPc d.site) (eventTmpl Prod L g t ins.op) e (some u))
     (hn : Scheduler.next L g d e = none) :
-    d.site = .clcLoad ∧ ∃ a bs, e.kind = .rd a bs ∧ Flow.responseOf bs = none := by
+    d.site = .clcLoad ∧ ∃ a bs, e.kind = .rd a bs ∧ responseOf bs = none := by
   obtain ⟨site, ap, cp, r, x⟩ := d
   cases site with
   | elect =>
-    code_at hc
-    subst hc
-    obtain ⟨_, _, _, rfl, -⟩ := fires_elect hf
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard2.code_elect_2)
+    obtain ⟨_, _, _, rfl⟩ := continuing_elect_event rfl hf
     revert hn
     simp only [Scheduler.next]
     split_ifs <;> simp
@@ -152,15 +175,17 @@ theorem Scheduler.next_none (hpre : Pre P L mem0) {d : Scheduler.D} {ins : Instr
     obtain ⟨a, bs, hk, -⟩ := Scheduler.clcLoad_read hpre rfl h hc hf
     refine ⟨rfl, a, bs, hk, ?_⟩
     simpa [Scheduler.next, hk] using hn
-  | clcStatus | clcFirst =>
-    code_at hc
-    subst hc
-    obtain ⟨_, _, -, -, rfl, -⟩ := fires_clcQuery hf
+  | clcStatus =>
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard2.code_clc_3)
+    obtain ⟨_, _, rfl⟩ := clcQuery_event hf
+    simp [Scheduler.next] at hn
+  | clcFirst =>
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard2.code_clc_4)
+    obtain ⟨_, _, rfl⟩ := clcQuery_event hf
     simp [Scheduler.next] at hn
   | exit =>
-    code_at hc
-    subst hc
-    simp [eventTmpl, Fires] at hf
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_exit_0)
+    simp [Cert.Shard4.instr_exit_0, eventTmpl, Fires] at hf
   | _ =>
     revert hn
     simp only [Scheduler.next]
@@ -169,40 +194,56 @@ theorem Scheduler.next_none (hpre : Pre P L mem0) {d : Scheduler.D} {ins : Instr
 
 theorem Consumer.next_none (hpre : Pre P L mem0) {d : Consumer.D} {ins : Instr} {e : Event}
     (hi : Consumer.Inv d) (hat : (code L g).AtD (.inr (.cons d)) t)
-    (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e (some u))
+    (hc : kernel.code[Ref.refPcs.consPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.consPc d.site) (eventTmpl Prod L g t ins.op) e (some u))
     (hn : Consumer.next L g d e = none) :
-    (d.site = .clcLoad ∧ ∃ a bs, e.kind = .rd a bs ∧ Flow.responseOf bs = none) ∨
+    (d.site = .clcLoad ∧ ∃ a bs, e.kind = .rd a bs ∧ responseOf bs = none) ∨
       (d.site = .ldBase ∧ ∃ a bs f, e.kind = .rd a bs ∧ rebuild 3 bs = .error f) ∨
       ∃ j, d.site = .loadWait j := by
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   cases site with
   | clcWait =>
-    obtain ⟨_, _, _, _, -, rfl⟩ := Consumer.clcWait_event hpre rfl hat.2.2.2.2 hc hf
+    obtain ⟨k, sc, htm⟩ := Consumer.tmpl_clcWait hpre rfl hi hat hc
+    rw [htm] at hf; obtain ⟨ok, rfl, -⟩ := hf
     simp [Consumer.next] at hn
   | accWait =>
-    obtain ⟨_, _, _, rfl⟩ := Consumer.accWait_event hpre rfl hi hat.2.2.2.2 hc hf
-    simp [Consumer.next] at hn
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_mbarWait_22)
+    rcases eventTmpl_opTmpl (A := Prod) (L := L) (g := g) (t := t)
+        Cert.Shard4.instr_mbarWait_22.op with ⟨f, ht⟩ | ⟨m, p, k, acq, sc, ht⟩
+    · rw [ht] at hf
+      cases hf.2
+    · rw [ht] at hf
+      obtain ⟨ok, rfl, -⟩ := hf
+      simp [Consumer.next] at hn
   | clcLoad =>
     obtain ⟨a, bs, hk, -⟩ := Consumer.clcLoad_read hpre rfl hat hc hf
     refine .inl ⟨rfl, a, bs, hk, ?_⟩
     simpa [Consumer.next, hk] using hn
-  | clcStatus | clcFirst =>
-    code_at hc
-    subst hc
-    obtain ⟨_, _, -, -, rfl, -⟩ := fires_clcQuery hf
+  | clcStatus =>
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_clc_7)
+    obtain ⟨_, _, rfl⟩ := clcQuery_event hf
+    simp [Consumer.next] at hn
+  | clcFirst =>
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_clc_8)
+    obtain ⟨_, _, rfl⟩ := clcQuery_event hf
     simp [Consumer.next] at hn
   | load j =>
-    change kernel.code[(Consumer.Site.load j).pc]? = some ins at hc
-    rw [Consumer.code_load j] at hc
+    change kernel.code[Ref.refPcs.consPc (.load j)]? = some ins at hc
+    obtain ⟨ds, ta, -, hcl⟩ := Consumer.code_load_spec j
+    rw [hcl] at hc
     cases hc
-    obtain ⟨_, _, -, rfl, -⟩ := fires_tcLd (fun _ h => by cases h) hf
+    obtain ⟨_, _, -, rfl, -⟩ := fires_tcLd (fun _ h => by cases h) hf rfl
     simp [Consumer.next] at hn
   | loadWait j => exact .inr (.inr ⟨j, rfl⟩)
   | ldBase =>
-    code_at hc
-    subst hc
-    obtain ⟨a, bs, rfl, -⟩ := fires_load rfl rfl hf
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_load_4)
+    rcases eventTmpl_opTmpl (A := Prod) (L := L) (g := g) (t := t)
+        Cert.Shard4.instr_load_4.op with ⟨f, ht⟩ | ht
+    · rw [ht] at hf
+      cases hf.2
+    obtain ⟨a, _, ht, -⟩ := ht
+    rw [ht] at hf
+    obtain ⟨bs, _, rfl, -⟩ := hf
     refine .inr (.inl ⟨rfl, a, bs, ?_⟩)
     revert hn
     simp only [Consumer.next]
@@ -210,9 +251,8 @@ theorem Consumer.next_none (hpre : Pre P L mem0) {d : Consumer.D} {ins : Instr} 
     | ok v => simp
     | error f => exact fun _ => ⟨f, by simp⟩
   | exit =>
-    code_at hc
-    subst hc
-    simp [eventTmpl, Fires] at hf
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_exit_0)
+    simp [Cert.Shard4.instr_exit_0, eventTmpl, Fires] at hf
   | _ =>
     revert hn
     simp only [Consumer.next]
@@ -220,22 +260,20 @@ theorem Consumer.next_none (hpre : Pre P L mem0) {d : Consumer.D} {ins : Instr} 
     all_goals simp
 
 theorem Prologue.next_none {d : Prologue.D} {ins : Instr} {e : Event}
-    (hat : (code L g).AtD (.inl d) t) (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e (some u))
+    (hat : (code L g).AtD (.inl d) t) (hc : kernel.code[Ref.refPcs.proPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.proPc d.site) (eventTmpl Prod L g t ins.op) e (some u))
     (hn : Prologue.next L g d e = none) : False := by
   obtain ⟨site, w⟩ := d
   cases site with
   | alloc =>
-    code_at hc
-    subst hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_tc_0)
     obtain ⟨_, _, rfl, -⟩ := fires_tcAlloc hat.2.1 hf
     revert hn
     simp only [Prologue.next]
     split_ifs <;> simp
   | roleElect =>
-    code_at hc
-    subst hc
-    obtain ⟨_, _, _, rfl, -⟩ := fires_elect hf
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_elect_1)
+    obtain ⟨_, _, _, rfl⟩ := continuing_elect_event rfl hf
     revert hn
     simp only [Prologue.next]
     split_ifs <;> simp
@@ -276,17 +314,20 @@ theorem stop_read_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
     (hk : k + 1 < (X.tr g).length) (hσ : Frame.stateAt (code L) X g k = some (some d))
     (hn : Frame.stateAt (code L) X g (k + 1) = none) :
     (∃ a bs, e.kind = .rd a bs ∧ a.loc = ⟨.shared, g / L.block, L.sharedBase + 144⟩ ∧
-        a.size = 16 ∧ Flow.responseOf bs = none ∧ 0 < k ∧ ∃ pc p acq sc, X.get (g, k - 1) =
+        a.size = 16 ∧ responseOf bs = none ∧ 0 < k ∧ ∃ pc p acq sc, X.get (g, k - 1) =
           some ⟨pc, .wait (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) p true acq sc⟩) ∨
-      (∃ a bs f, e.kind = .rd a bs ∧ a.loc = ⟨.shared, g / L.block, L.sharedBase⟩ ∧ a.size = 4 ∧
-        rebuild 3 bs = .error f) ∨
+      (∃ a bs f, e.kind = .rd a bs ∧ a.loc = ⟨.shared, g / L.block, L.sharedBase⟩ ∧
+        a.size = 4 ∧ rebuild 3 bs = .error f) ∨
       isTcData e = true := by
   have hkl : k ≤ (X.tr g).length := by omega
-  have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨τ, u, ha, hf⟩ := htr.fired_some he hk
-  have hτ : τ = some d := Option.some.inj (ha.symm.trans hσ)
-  subst hτ
-  obtain ⟨t, ins, hat, hinv, hc, hfire⟩ := Code.fired_site (sound hpre hg) hf
+  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
+  obtain ⟨u, rfl⟩ : ∃ u, o = some u := by
+    cases o with
+    | none =>
+      obtain ⟨_, hr⟩ := hX.thr g hg
+      exact (Nat.ne_of_lt hk (run_end_last hr he (fires_none_ends hfire))).elim
+    | some u => exact ⟨u, rfl⟩
   have hnext : (code L g).next d e = none := by
     rw [Frame.stateAt_succ he, hσ] at hn
     exact hn
@@ -328,12 +369,7 @@ theorem stop_read_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
     · obtain ⟨hloc, hsz⟩ := Consumer.ldBase_read hpre hs hat hc hfire a bs hk'
       exact .inr (.inl ⟨a, bs, f, hk', hloc, hsz, hr⟩)
     · refine .inr (.inr ?_)
-      change kernel.code[cs.site.pc]? = some ins at hc
-      rw [hs, Consumer.code_wait j] at hc
-      cases hc
-      change Fires cs.site.pc (eventTmpl Prod L g t .tcWaitLd) e (some u) at hfire
-      have hb : L.block % 32 = 0 := by rw [hpre.block]
-      simp only [eventTmpl, tcTmpl, hb, ofExec, Fires] at hfire
+      rw [Consumer.tmpl_loadWait j hpre hs hc] at hfire
       rw [hfire.1]
       rfl
 

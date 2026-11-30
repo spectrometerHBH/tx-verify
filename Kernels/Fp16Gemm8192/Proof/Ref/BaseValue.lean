@@ -5,12 +5,10 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.PrologueIndex
 import Kernels.Fp16Gemm8192.Proof.Ref.BaseAccess
 import Kernels.Fp16Gemm8192.Proof.Ref.TmemFacts
-public import Lemmas.Flow.AllocTmpl
 import Kernels.Fp16Gemm8192.Proof.Ref.UbSite
 import Kernels.Fp16Gemm8192.Proof.Ref.PrologueCluster
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueV5
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -22,7 +20,7 @@ role event of any thread of the CTA's cluster comes after that write (`base_writ
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -37,61 +35,39 @@ theorem first_site {g k : Nat} {p : Prologue.D} (hf : Prologue.first L g = true)
   have hw0 := Prologue.warpOf_of_first hf
   obtain ⟨site, w⟩ := p
   simp only at hw ⊢
-  cases site <;> simp only [Prologue.index, Prologue.fenceIdx, hf, hw, hw0, ↓reduceIte] at hidx <;>
-    constructor <;> intro h <;> first | rfl | omega
+  cases site <;> simp only [Prologue.index, Prologue.fenceIdx, hf, hw, hw0, ↓reduceIte] at hidx
+  all_goals constructor <;> intro h <;> first | rfl | omega
 
 /-- **CTA thread 0's allocation request and address store.** -/
 theorem first_alloc (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat}
     (hg : g < L.threads) (hf0 : g % L.block = 0) (hlen : 21 < (X.tr g).length) :
-    ∃ col, X.get (g, 20) = some ⟨Prologue.Site.alloc.pc, .tc (.resource .two
+    ∃ col, X.get (g, 20) = some ⟨Ref.refPcs.proPc .alloc, .tc (.resource .two
         (some ⟨.shared, g / L.block, L.sharedBase⟩) (.alloc 512))⟩ ∧
-      X.get (g, 21) = some ⟨Prologue.Site.alloc.pc, .wr
+      X.get (g, 21) = some ⟨Ref.refPcs.proPc .alloc, .wr
         ⟨⟨.shared, g / L.block, L.sharedBase⟩, 4, false, false, .cta, 0, false⟩
-        (b32 col).toBytes⟩ ∧ col < 2 ^ 16 := by
-  have hbase := hpre.sharedRange
-  unfold sharedBytes at hbase
-  have hal := hpre.sharedAlignment
-  have hb : L.block % 32 = 0 := by rw [hpre.block]
+        (PTX.V5.Core.b32 col).toBytes⟩ ∧ col < 2 ^ 16 := by
   have hf : Prologue.first L g = true := (Prologue.first_iff L g).2 hf0
   have hl0 : laneOf L g = 0 := Prologue.laneOf_of_first hf
   have hci := Prologue.clusterIndex_first hf
-  have htr := Frame.trace (fun _ => sound hpre) hX hg
   obtain ⟨p20, h20⟩ := Prologue.prologue_state hpre hX hg 20 (by omega) (by omega) (by omega)
   obtain ⟨hidx, hwp, -⟩ := (onPath_all hpre hX hg 20 (by omega)).1 p20 h20
   have hs20 := (first_site hf hidx (hwp (by omega))).1 rfl
-  obtain ⟨e20, he20⟩ : ∃ e, (X.tr g)[20]? = some e := ⟨_, List.getElem?_eq_getElem (by omega)⟩
-  obtain ⟨τ, u, ha, hfd⟩ := htr.fired_some he20 (by omega)
-  have hτ : τ = some (.inl p20) := Option.some.inj (ha.symm.trans h20)
-  subst hτ
-  obtain ⟨t, ins, hat, -, hc, hfire⟩ := Code.fired_site (sound hpre hg) hfd
+  obtain ⟨e20, he20⟩ : ∃ e, (X.tr g)[20]? = some e :=
+    ⟨_, List.getElem?_eq_getElem (by omega)⟩
+  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he20 h20 (.inl rfl)
   obtain ⟨s, w⟩ := p20
   simp only at hs20
   subst hs20
-  change kernel.code[Flow.tmemAlloc_0]? = some ins at hc
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemAlloc_0)
-  have hr44 : t.regs 90 = some (b32 L.sharedBase) :=
-    (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by pro_values))
-  have hr45 : t.regs 91 = some (b32 512) :=
-    (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by pro_values))
-  have hsub : t.sub = 0 := hat.2.1
-  change Fires Flow.tmemAlloc_0 (eventTmpl Prod L g t _) e20 (some u) at hfire
-  rw [tcAlloc_tmpl0 hb hr44 (by omega) (by omega) hr45 hsub] at hfire
-  obtain ⟨rfl, -⟩ := hfire
+  obtain ⟨rfl, -⟩ := Prologue.event_alloc hpre rfl hat hc hfire
   -- the write at 21
   have h21 : Frame.stateAt (code L) X g 21 = some (some (.inl ⟨.allocWrite, w⟩)) := by
     rw [stateAt_succ_inl he20 h20]
     simp [Prologue.next, hl0]
   obtain ⟨e21, he21⟩ : ∃ e, (X.tr g)[21]? = some e := ⟨_, List.getElem?_eq_getElem hlen⟩
-  obtain ⟨t', ins', o', hat', -, hc', hfire'⟩ := Frame.fired_site (fun _ => sound hpre) hX he21 h21
-  change kernel.code[Flow.tmemAlloc_0]? = some ins' at hc'
-  obtain rfl := Option.some.inj (hc'.symm.trans Flow.code_tmemAlloc_0)
-  have hr44' : t'.regs 90 = some (b32 L.sharedBase) :=
-    (holds_mem hat'.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by pro_values))
-  have hr45' : t'.regs 91 = some (b32 512) :=
-    (holds_mem hat'.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by pro_values))
-  change Fires Flow.tmemAlloc_0 (eventTmpl Prod L g t' _) e21 o' at hfire'
-  rw [tcAlloc_tmpl1 hb hr44' (by omega) (by omega) hr45' hat'.2.1] at hfire'
-  obtain ⟨col, hcol, rfl, -⟩ := hfire'
+  obtain ⟨t', ins', o', hat', -, hc', hfire'⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he21 h21 (.inl rfl)
+  obtain ⟨col, hcol, rfl, -⟩ := Prologue.event_allocWrite hpre rfl hat' hc' hfire'
   exact ⟨col, he20, he21, hcol⟩
 
 /-- **The base word is written before every role event.** A role event of a thread follows its
@@ -102,7 +78,8 @@ theorem base_written_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod m
     ∃ pca pcw col, X.get (g / L.block * L.block, 20) = some ⟨pca, .tc (.resource .two
         (some ⟨.shared, g / L.block, L.sharedBase⟩) (.alloc 512))⟩ ∧
       X.get (g / L.block * L.block, 21) = some ⟨pcw, .wr
-        ⟨⟨.shared, g / L.block, L.sharedBase⟩, 4, false, false, .cta, 0, false⟩ (b32 col).toBytes⟩ ∧
+        ⟨⟨.shared, g / L.block, L.sharedBase⟩, 4, false, false, .cta, 0, false⟩
+        (PTX.V5.Core.b32 col).toBytes⟩ ∧
       col < 2 ^ 16 ∧ baseCausality L X (g / L.block * L.block, 21) (g, k) := by
   have hblock : 0 < L.block := by rw [hpre.block]; norm_num
   have hg0 : g / L.block * L.block < L.threads := lt_of_le_of_lt (Nat.div_mul_le_self g L.block) hg

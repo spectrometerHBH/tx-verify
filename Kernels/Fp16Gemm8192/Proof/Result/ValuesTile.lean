@@ -16,7 +16,7 @@ response there (`AllResponsesAgree`, the read after a poll being of the response
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -47,7 +47,7 @@ theorem readClaim_read (ht : ThreadFacts L X) {g k E x : Nat} (hg : g < L.thread
       X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ ∧
       src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some rr ∧ x = (rr.firstCta.map fun c => c.1.toNat).getD Loader.none32 :=
+      responseOf bs = some rr ∧ x = (rr.firstCta.map fun c => c.1.toNat).getD Loader.none32 :=
         by
   obtain ⟨j, pc, p, acq, sc, pcr, a, bs, rr, hj, hc, hj1, hr, hx⟩ := h
   have hl1 : j + 1 < ((X.tr g).take k).length := (List.getElem?_eq_some_iff.mp hj1).1

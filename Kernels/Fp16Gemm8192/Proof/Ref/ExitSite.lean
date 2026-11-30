@@ -4,9 +4,8 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerExit
 import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
 public import Kernels.Fp16Gemm8192.Proof.Contracts
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueCluster
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -16,7 +15,7 @@ A thread's exit event is fired by the exit instruction, which only an exit stage
 machine reaches; so the state the exit event fires from has an exit offset (`ThreadD.exitOff`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -26,38 +25,38 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 theorem exit_stage_of_exit (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     {g k pc : Nat} {d : ThreadD} (he : X.get (g, k) = some ⟨pc, .exit⟩)
     (hσ : Frame.stateAt (code L) X g k = some (some d)) : d.exitOff ≠ none := by
-  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hp := ret_pc hc (fires_exit_op hfire rfl)
   rcases d with p | (l | m | sd | cs)
   · exfalso
     obtain ⟨site, w⟩ := p
-    change site.pc ∈ Flow.exit.toList at hp
+    change site.pc ∈ _ at hp
     cases site <;> simp only [Prologue.Site.pc] at hp <;> clear * - hp <;> revert hp <;>
       decide +revert
   · obtain ⟨site, mm, n, q, cp, r, x⟩ := l
     have hsite : site = .exit := by
-      change site.pc ∈ Flow.exit.toList at hp
+      change site.pc ∈ _ at hp
       cases site <;> first | rfl | (exfalso; clear * - hp; revert hp; simp only [Loader.Site.pc];
                                     decide +revert)
     subst hsite
     simp [ThreadD.exitOff, Loader.exitOff]
   · obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := m
     have hsite : site = .exit := by
-      change site.pc ∈ Flow.exit.toList at hp
+      change site.pc ∈ _ at hp
       cases site <;> first | rfl | (exfalso; clear * - hp; revert hp; simp only [Mma.Site.pc];
                                     decide +revert)
     subst hsite
     simp [ThreadD.exitOff, Mma.exitOff]
   · obtain ⟨site, ap, cp, r, x⟩ := sd
     have hsite : site = .exit := by
-      change site.pc ∈ Flow.exit.toList at hp
+      change site.pc ∈ _ at hp
       cases site <;> first | rfl | (exfalso; clear * - hp; revert hp; simp only [Scheduler.Site.pc];
                                     decide +revert)
     subst hsite
     simp [ThreadD.exitOff, Scheduler.exitOff]
   · obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := cs
     have hsite : site = .exit := by
-      change site.pc ∈ Flow.exit.toList at hp
+      change site.pc ∈ _ at hp
       cases site <;> first | rfl | (exfalso; clear * - hp; revert hp; simp only [Consumer.Site.pc];
                                     decide +revert)
     subst hsite

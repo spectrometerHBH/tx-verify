@@ -33,7 +33,7 @@ accessor premises follow: only tensor loads and MMA reads access the input stage
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy
 
 noncomputable section
 
@@ -62,9 +62,9 @@ theorem regions (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht
     (IsInputStage L l ∧ ((∃ i x y k, ref = .async i (.write (.load x y k))) ∨
       ∃ i isB idx, ref = .async i (.mmaRead isB idx))) ∨
     (IsStaging L l ∧ ((∃ e pc bs c, ref = .thread e ∧ X.get e = some ⟨pc, .wr a bs⟩ ∧
-        Frame.stateAt (code L) X e.1 e.2 = some (some (.inr (.cons c)))) ∨
+        V5.Frame.stateAt (code L) X e.1 e.2 = some (some (.inr (.cons c)))) ∨
       ∃ i x y k c, ref = .async i (.read (.store x y k)) ∧
-        Frame.stateAt (code L) X i.1 i.2 = some (some (.inr (.cons c))))) ∨
+        V5.Frame.stateAt (code L) X i.1 i.2 = some (some (.inr (.cons c))))) ∨
     (IsResponse L l ∧ ((∃ e, ref = .thread e ∧ w = false) ∨
       ∃ i s tg, ref = .async i (.write (.cta l.cta)) ∧ X.ClcIssue i s tg ∧ l.cta ∈ tg)) ∨
     (IsBase L l ∧ ∃ e, ref = .thread e) := by
@@ -75,14 +75,14 @@ theorem regions (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht
   · -- A thread's access.
     rcases hacc with ⟨bs, ⟨pc, hget⟩, rfl⟩ | ⟨bs, ⟨pc, hget⟩, rfl⟩ | ⟨old, new, pc, hget⟩
     · have hg := Frame.lt_of_get hX hget
-      obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked hget (by simp)
+      obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked hget (by simp)
       rcases (ht.access_region hg hget hσ).1 a bs rfl with ⟨hl, hz⟩ | ⟨hl, hz⟩
       · simp only [hl, hz] at hlo hhi
         exact .inr (.inr (.inl ⟨⟨hs, hlo, by omega⟩, .inl ⟨_, rfl, rfl⟩⟩))
       · simp only [hl, hz] at hlo hhi
         exact .inr (.inr (.inr ⟨⟨hs, hlo, hhi⟩, _, rfl⟩))
     · have hg := Frame.lt_of_get hX hget
-      obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked hget (by simp)
+      obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked hget (by simp)
       rcases (ht.access_region hg hget hσ).2.1 a bs rfl with ⟨c, rfl⟩ | ⟨hl, hz⟩
       · obtain ⟨kk, i, el, -, -, -, htid, h1, h2⟩ :=
           OutputRing.store_info hX ht hget hσ ⟨hsp, hct, hlo, hhi⟩
@@ -105,7 +105,7 @@ theorem regions (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht
   · -- A tensor store's read.
     obtain ⟨-, sp, addr, ⟨pc, hget⟩, -, -⟩ := id h
     have hg := Frame.lt_of_get hX hget
-    obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked hget (by simp)
+    obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked hget (by simp)
     obtain ⟨c, rfl⟩ := (ht.access_region hg hget hσ).2.2 addr sp rfl
     obtain ⟨-, -, -, -, st, -, -, -, -, -, -, htid, h1, h2, -⟩ :=
       OutputRing.tma_info hX ht hσ h ⟨hsp, hct, hlo, hhi⟩
@@ -119,7 +119,7 @@ theorem regions (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht
   · -- A cancellation response's write.
     obtain ⟨pc, hget⟩ := hi
     have hg := Frame.lt_of_get hX hget
-    obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked hget (by simp)
+    obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked hget (by simp)
     obtain ⟨⟨rg, sl, f⟩, -, hby, -, hresp, -⟩ := (ht.ring_event hg hget hσ).clc s tg rfl
     have hoff : Bar.responseOff ⟨rg, sl, f⟩ = 144 := by
       cases rg <;> cases f <;> simp only [Bar.clcBy] at hby

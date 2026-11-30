@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Spec
 public import Core.Thread.Run
-public import Lemmas.Flow.Run
+public import Lemmas.V5.Core.Exec
 
 @[expose] public section
 
@@ -20,7 +20,7 @@ The regenerated production instruction explicitly converts in cluster space and
 preserves the target, producer and offset, including through the following 32-bit narrowing.
 -/
 namespace PTX.Kernels.Fp16Gemm8192.PeerCvtaAudit
-open PTX
+open PTX PTX.V5.Core
 
 def launch : Launch where
   grid := 2

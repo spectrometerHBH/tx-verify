@@ -18,7 +18,7 @@ So the read returns the write's bytes (`Hidden`, `RfWf`): the bytes of the alloc
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy
 
 noncomputable section
 
@@ -39,8 +39,8 @@ theorem baseValue (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   obtain ⟨pca, pcw, col, h20, h21, hcol, hhb⟩ := ht.base_written hg hrd hσ
   refine ⟨pca, pcw, col, h20, h21, hcol, ?_⟩
   obtain ⟨hlen, hbytes⟩ := hX.rf (.thread (g, k)) a bs (.inl ⟨pc, hrd⟩)
-  have hblen : ((b32 col).toBytes.map some).length = 4 := by
-    simp [b32, Value.toBytes, Value.bytes]
+  have hblen : ((Core.b32 col).toBytes.map some).length = 4 := by
+    simp [Core.b32, Value.toBytes, Value.bytes]
   apply List.ext_getElem?
   intro j
   by_cases hj : j < 4
@@ -49,7 +49,8 @@ theorem baseValue (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
       rw [hloc]
       exact ⟨rfl, rfl, by simp [Loc.at], by simp [Loc.at]; omega⟩
     have hh := hX.hidden (.thread (g, k)) a bs j (.thread (g / L.block * L.block, 21))
-      { loc := ⟨.shared, g / L.block, L.sharedBase⟩, size := 4 } (b32 col).toBytes (.inl ⟨pc, hrd⟩)
+      { loc := ⟨.shared, g / L.block, L.sharedBase⟩, size := 4 } (Core.b32 col).toBytes
+      (.inl ⟨pc, hrd⟩)
       (by omega) (.inl ⟨pcw, h21⟩) hcov (.direct (.inl hhb))
     have hb := hbytes j (by omega)
     revert hh hb
@@ -95,8 +96,8 @@ theorem baseValue (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
           rw [h21] at hx
           simp only [Option.some.injEq, Event.mk.injEq, Kind.wr.injEq] at hx
           obtain ⟨-, rfl, rfl⟩ := hx
-          have hjl : j < ((b32 col).toBytes).length := by
-            simp [b32, Value.toBytes, Value.bytes]; omega
+          have hjl : j < ((Core.b32 col).toBytes).length := by
+            simp [Core.b32, Value.toBytes, Value.bytes]; omega
           rw [hbj, List.getElem?_map, List.getElem?_eq_getElem hjl]
           simp only [wbyte, Loc.at, hloc, Nat.add_sub_cancel_left, List.getElem?_eq_getElem hjl,
             Option.map_some]

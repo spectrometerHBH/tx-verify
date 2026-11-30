@@ -18,7 +18,7 @@ out-of-bounds elements with zero of a half-precision format, so the fill's byte 
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
-open PTX AsyncCopy
+open PTX PTX.V5 AsyncCopy
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]

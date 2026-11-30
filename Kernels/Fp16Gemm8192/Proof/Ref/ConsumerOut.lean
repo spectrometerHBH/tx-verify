@@ -3,13 +3,10 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerExit
 public import Kernels.Fp16Gemm8192.Proof.Contracts
-public import Lemmas.Flow.Bar
-public import Lemmas.Flow.BulkCount
-public import Lemmas.Flow.OpPcsFast
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerEpilogue_Base
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Epilogue
+import Lemmas.V5.NotEvent
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -21,10 +18,37 @@ barrier (`Consumer.outBars`) count the slices it began, modulo the eight slices 
 (`D.outPhase`), and its commits trail them by the slice's position (`D.outLag`): `OutRel`. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
-set_option maxRecDepth 100000
+
+@[expose]
+def barOp (op : Op) : Bool :=
+  match opEventClass op with
+  | .barSync | .barArrive => true
+  | _ => false
+
+@[expose]
+def bulkCommitOp (op : Op) : Bool :=
+  decide (opEventClass op = .bulkCommit)
+
+theorem fires_bar_op {A : List Assumption} {L : Launch} {g pc : Nat}
+    {t : TState} {op : Op} {e : Event} {o : Option TState}
+    (hf : Fires pc (eventTmpl A L g t op) e o)
+    {id : Nat} {c : Option Nat} {m : BarMode} (hk : e.kind = .bar id c m) :
+    barOp op = true := by
+  have hc := fires_eventClass hf
+  rw [hk] at hc
+  cases m <;> cases hcls : opEventClass op <;> simp [hcls, EventInClass, barOp] at hc ⊢
+
+theorem fires_bulkCommit_op {A : List Assumption} {L : Launch} {g pc : Nat}
+    {t : TState} {op : Op} {e : Event} {o : Option TState}
+    (hf : Fires pc (eventTmpl A L g t op) e o) (hk : e.kind = .bulkCommit) :
+    bulkCommitOp op = true := by
+  have hc := fires_eventClass hf
+  rw [hk] at hc
+  cases hcls : opEventClass op <;> simp [hcls, EventInClass, bulkCommitOp] at hc ⊢
+
 /-- The kernel's named barriers are at its barrier sites (decided on the code). -/
 theorem kernel_bar_pcs : OpPcs kernel.code barOp Ref.refBarPcs = true :=
   OpPcsFast.opPcs (by decide +kernel)
@@ -61,6 +85,20 @@ theorem bar_site {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TSta
   clear hc hf hk
   site_of_pc d hpc
 
+private theorem code_barA : ∀ k : Fin 8,
+    kernel.code[(Site.barA k).pc]? = some Cert.Shard4.instr_bar_4
+  | 0 => Cert.Shard4.code_bar_4 | 1 => Cert.Shard4.code_bar_6
+  | 2 => Cert.Shard4.code_bar_8 | 3 => Cert.Shard4.code_bar_10
+  | 4 => Cert.Shard4.code_bar_12 | 5 => Cert.Shard4.code_bar_14
+  | 6 => Cert.Shard4.code_bar_16 | 7 => Cert.Shard4.code_bar_18
+
+private theorem code_barB : ∀ k : Fin 8,
+    kernel.code[(Site.barB k).pc]? = some Cert.Shard4.instr_bar_4
+  | 0 => Cert.Shard4.code_bar_5 | 1 => Cert.Shard4.code_bar_7
+  | 2 => Cert.Shard4.code_bar_9 | 3 => Cert.Shard4.code_bar_11
+  | 4 => Cert.Shard4.code_bar_13 | 5 => Cert.Shard4.code_bar_15
+  | 6 => Cert.Shard4.code_bar_17 | 7 => Cert.Shard4.code_bar_19
+
 /-- A slice's barrier is an arrival on the group's output barrier, counting its 128 threads. -/
 theorem out_bar_event (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (hat : (code L g).AtD (.inr (.cons d)) t)
@@ -72,11 +110,19 @@ theorem out_bar_event (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {
   have htid : tidOf L g < 384 := by rw [← hblock]; exact Nat.mod_lt _ (by omega)
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   simp only at hs hc hf hat ⊢
-  rcases hs with rfl | rfl <;> fin_cases k <;> code_at hc <;> subst hc <;>
-    exact fires_barN (id := tidOf L g / 32 / 4 + 10) (n := 128)
-      ((holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by cons_values))) (by omega) (by decide) (by decide) (by decide)
-      (by omega) hf
+  rcases hs with rfl | rfl
+  · obtain rfl := Option.some.inj (hc.symm.trans (code_barA k))
+    have h435 : t.regs 435 = some (PTX.V5.Core.b32 (tidOf L g / 32 / 4 + 10)) := by
+      have hreg : rOutBarId = 435 := by decide +kernel
+      rw [← hreg]; exact hat.2.2.2.2.2.1.2.2.1
+    exact fires_barN (id := tidOf L g / 32 / 4 + 10) (n := 128) h435 (by omega) (by decide)
+      (by decide) (by decide) (by omega) hf
+  · obtain rfl := Option.some.inj (hc.symm.trans (code_barB k))
+    have h435 : t.regs 435 = some (PTX.V5.Core.b32 (tidOf L g / 32 / 4 + 10)) := by
+      have hreg : rOutBarId = 435 := by decide +kernel
+      rw [← hreg]; exact hat.2.2.2.2.2.1.2.2.1
+    exact fires_barN (id := tidOf L g / 32 / 4 + 10) (n := 128) h435 (by omega) (by decide)
+      (by decide) (by decide) (by omega) hf
 
 /-- The group's CLC barrier is an arrival on its CLC barrier, counting its 128 threads. -/
 theorem clcBar_event (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
@@ -89,12 +135,12 @@ theorem clcBar_event (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   simp only at hs hc hf hat ⊢
   subst hs
-  code_at hc
-  subst hc
-  exact fires_barN (id := tidOf L g / 32 / 4 + 1) (n := 128)
-    ((holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-      (congrArg some (by cons_values))) (by omega) (by decide) (by decide) (by decide)
-    (by omega) hf
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bar_3)
+  have h145 : t.regs 145 = some (PTX.V5.Core.b32 (tidOf L g / 32 / 4 + 1)) := by
+    have hreg : rClcBarId = 145 := by decide +kernel
+    rw [← hreg]; exact hat.2.2.2.2.2.1.2.1
+  exact fires_barN (id := tidOf L g / 32 / 4 + 1) (n := 128) h145 (by omega) (by decide)
+    (by decide) (by decide) (by omega) hf
 
 theorem out_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} {pre : List Event} (hat : (code L g).AtD (.inr (.cons d)) t)
@@ -151,9 +197,8 @@ theorem out_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {e 
       refine ⟨?_, ?_⟩ <;> simp only [D.outPhase, D.outLag, hb1, hc1] <;> omega
   case commit k =>
     have he : e = ⟨(Site.commit k).pc, .bulkCommit⟩ := by
-      obtain ⟨ins', hc', -⟩ := epi_commit_code k
-      have := hc.symm.trans hc'
-      fin_cases k <;> code_at hc <;> subst hc <;> exact fires_bulkCommit hf
+      rw [tmpl_commit k hc] at hf
+      exact hf.1
     subst he
     simp only [isOutBar, Bool.false_eq_true, ↓reduceIte, isCommit, Nat.add_zero] at hb1 hc1
     simp only [D.outPhase, D.outLag] at h1 h2
@@ -186,7 +231,7 @@ theorem arrives_acc_site (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t :
   have hw := group_lt (g := g) hpre
   intro har
   obtain ⟨tx, n, rel, sc, hk⟩ := arrivesOn_form har
-  rcases arrive_site hpre hg hat.2.2.2.2 hc hf hk with ⟨h1, -⟩ | ⟨-, hl⟩
+  rcases arrive_site hpre hg hat hc hf hk with ⟨h1, -⟩ | ⟨-, hl⟩
   · exact h1
   · simp only [Bar.loc, Bar.off, accIdx] at hl
     omega
@@ -236,7 +281,7 @@ theorem tile_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSt
     split_ifs at hn <;> simp only [Option.some.injEq] at hn <;> subst hn <;>
       simp only [D.outPhase, D.inEpi, D.started] <;> refine ⟨by omega, by omega⟩
   case accArrive =>
-    obtain ⟨rel, sc, rfl⟩ := accArrive_event hpre hg rfl hat.2.2.2.2 hc hf
+    obtain ⟨rel, sc, rfl⟩ := accArrive_event hpre hg rfl hat hc hf
     have hb := hNB (fun _ h => by cases h) (fun _ h => by cases h)
     simp only [next, Option.some.injEq] at hn
     subst hn

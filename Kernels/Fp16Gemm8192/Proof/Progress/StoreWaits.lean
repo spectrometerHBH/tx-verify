@@ -18,7 +18,7 @@ reads are recorded from the latest visible writers, then its writes and its comp
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -37,7 +37,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 extends the execution by a counted event. -/
 theorem store_obl_steps (hF : StoreFacts L mem0)
     (hmax : Maximal L kernel Prod mem0 X) (hsg : SyncGuarded L kernel X)
-    (ho : Descent.Obl L X .store) : Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+    (ho : Descent.Obl L X .store) : V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
       (rank L) X .store := by
   classical
   have hX := hmax.1
@@ -48,8 +48,8 @@ theorem store_obl_steps (hF : StoreFacts L mem0)
     exact ho fun i a spec hi => hc i a spec hi
   have ht := hF.thread X hX
   obtain ⟨pc, hge⟩ := hi
-  have hht : i.1 < L.threads := Frame.lt_of_get hX hge
-  obtain ⟨d, hσ⟩ := Frame.state_of_noUb ht.sound hX ht.tracked (hF.ub X hX) hge
+  have hht : i.1 < L.threads := V5.Frame.lt_of_get hX hge
+  obtain ⟨d, hσ⟩ := V5.Frame.state_of_noUb ht.sound hX ht.tracked (hF.ub X hX) hge
   obtain ⟨c, st, rfl, hsite, hvalid, b, cls, origin, hsp⟩ := ht.cons_tma hht hge hσ
   exact .inl (Step.StoreDone.pending_issue_visible hX (fun Y a ha => prod_wfFree a ha Y)
     ⟨a, pc, hge⟩ hvalid hn (hF.sources X hX i a spec ⟨pc, hge⟩) hsg (by rw [hsp]))

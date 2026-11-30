@@ -18,7 +18,7 @@ A pending thread whose last event is a cluster operation that no record holds st
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow ClusterBarrier ClusterLanes ClusterPhase
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain ClusterBarrier ClusterLanes ClusterPhase
 
 noncomputable section
 
@@ -50,7 +50,7 @@ theorem cluster_lane (ht : ThreadFacts L X) (hub : ¬ HasUb X)
     change clOps (X.tr y) ≤ _ at this
     omega
   obtain ⟨pc, op, hgy, hny⟩ := hlastY
-  obtain ⟨dy, hdy⟩ := Frame.state_of_noUb ht.sound hX ht.tracked hub hgy
+  obtain ⟨dy, hdy⟩ := V5.Frame.state_of_noUb ht.sound hX ht.tracked hub hgy
   obtain ⟨hcy, hevy⟩ := ht.cl_ops hy hdy
   have hey := ((hevy _ hgy).1 rfl).1
   have hty : clOps ((X.tr y).take ((X.tr y).length - 1)) ≤ recCount L X y :=
@@ -89,10 +89,11 @@ theorem clOps_split {es : List Event} {e : Event} (h : es[es.length - 1]? = some
 cluster operation that no record holds extends a maximal execution or passes to an obligation of
 smaller rank. -/
 theorem cluster_last_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X) (hub : ¬ HasUb X)
-    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g) {dg : ThreadD}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some dg)) {pc : Nat} {op : ClusterOp}
+    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : V5.Frame.Pending L X g) {dg : ThreadD}
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some dg)) {pc : Nat}
+      {op : ClusterOp}
     (hlast : X.get (g, (X.tr g).length - 1) = some ⟨pc, .cluster op⟩)
-    (hnready : ¬ Ready L X (g, (X.tr g).length - 1)) : Descent.Steps L kernel Prod mem0
+    (hnready : ¬ Ready L X (g, (X.tr g).length - 1)) : V5.Descent.Steps L kernel Prod mem0
       (Descent.Obl L) (rank L) X (.thread g) := by
   have hX := hmax.1
   have hnr : ¬ ClusterRecorded L X (g, (X.tr g).length - 1) :=
@@ -109,7 +110,7 @@ theorem cluster_last_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X) (hub : �
   have hne : X.tr g ≠ [] := List.ne_nil_of_length_pos hlen
   have hrel : ¬ Step.Released L X g := fun hr => hnready (hr.ready pc _ hlast rfl)
   -- the last event is the thread's operation `n`
-  obtain ⟨d0, hd0⟩ := Frame.state_of_noUb ht.sound hX ht.tracked hub hlast
+  obtain ⟨d0, hd0⟩ := V5.Frame.state_of_noUb ht.sound hX ht.tracked hub hlast
   obtain ⟨hc0, hev0⟩ := ht.cl_ops hg hd0
   have he0 := ((hev0 _ hlast).1 rfl).1
   have hcg : clOps (X.tr g) = dg.clOps := by
@@ -123,7 +124,7 @@ theorem cluster_last_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X) (hub : �
   -- a thread of the cluster with at most `n` operations blocks
   have hblock : ∀ h, h < L.threads →
       L.clusterOfCta (h / L.block) = L.clusterOfCta (g / L.block) →
-      clOps (X.tr h) ≤ d0.clOps → Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+      clOps (X.tr h) ≤ d0.clOps → V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
         (rank L) X (.thread g) := fun h hh hc hle =>
     .inr ⟨X, .thread h, hmax, cluster_blocker ht hub hX hg hh hne hc hσ hdg hrel hle⟩
   have hcta : g / L.block < L.grid := by
@@ -240,7 +241,7 @@ theorem cluster_last_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X) (hub : �
   have hrecord : ∀ R : ClusterBarrier.Record EvId,
       R.refs = (Step.warpLanes L X (g / L.block) (g % L.block / 32)).map Prod.snd →
       Maximal L kernel Prod mem0 (X.withClusterRecord (L.clusterOfCta (g / L.block)) R) →
-      Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X (.thread g) := by
+      V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X (.thread g) := by
     intro R hR hmaxY
     have hrelY : Step.Released L (X.withClusterRecord (L.clusterOfCta (g / L.block)) R) g :=
       Step.released_of_record hb hR hmaxY.1.cluster hlast

@@ -17,10 +17,10 @@ public section
 The facts of `ThreadFacts` about the exit stages (`exit_event_state`), the leader scheduler's
 acknowledgement wait (`sched_ack_wait_site`, `sched_ack_claims`) and the loader's counts by site
 (`loader_count_ok`). Each is read off the thread's run: the machine fires each event from the
-state of its site (`Code.fired_site`), and the run invariants of the roles give the rest. -/
+state of its site (`SiteMachine.fired_site`), and the run invariants of the roles give the rest. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -33,7 +33,8 @@ theorem sched_ack_site_of_wait (hpre : Pre P L mem0) (hX : Consistent L kernel P
     (hσ : Frame.stateAt (code L) X g k = some (some (.inr (.sched sd))))
     (hk : e.kind = .wait (Bar.loc L (g / L.block) ⟨.clc, 0, false⟩) p ok acq sc) :
     sd.site = .ackWait := by
-  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   rcases Scheduler.wait_site (g := g) (d := sd) hpre hinv.1 hat hc hfire hk with
     ⟨h, -, -⟩ | ⟨-, hm, -⟩
   · exact h
@@ -54,7 +55,7 @@ theorem sched_claims_of (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem
       ∃ pcr, ∃ src : Acc, ∃ bs rr, (X.tr g)[j + 1]? = some ⟨pcr, .rd src bs⟩ ∧
         src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
             false⟩ ∧
-        Flow.responseOf bs = some rr ∧ Loader.claims rr := by
+        responseOf bs = some rr ∧ Loader.claims rr := by
   have hσ' : (code L g).toMachine.after (some (code L g).init) (X.tr g) =
       some (some (.inr (.sched sd))) := by
     unfold Frame.stateAt at hσ

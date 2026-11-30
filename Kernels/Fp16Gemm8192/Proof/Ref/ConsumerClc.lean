@@ -21,7 +21,7 @@ successful poll (`cons_clc_fence`), and the acknowledgement arrival holds no res
 -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -97,14 +97,14 @@ theorem clc_key (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TStat
     (hn : Consumer.next L g d e = some (some d')) :
     d.clcHold + (if okPoll (clcResp L g) e then 1 else 0) =
       (if Execution.isBarId (tidOf L g / 32 / 4 + 1) e then 1 else 0) + d'.clcHold := by
-  obtain ⟨hW, hA⟩ := clc_sites hpre hg hi hat.2.2.2.2 hc hf
+  obtain ⟨hW, hA⟩ := clc_sites hpre hg hi hat hc hf
   obtain ⟨hok, -⟩ := clc_off hW hA
   have hbar : d.site ≠ .clcBar → Execution.isBarId (tidOf L g / 32 / 4 + 1) e = false :=
     fun hs => Bool.eq_false_iff.mpr fun h => hs (isBarId_clcBar hpre hat hc hf h)
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   cases site
   case clcWait =>
-    obtain ⟨p, ok, acq, sc, -, rfl⟩ := clcWait_event hpre rfl hat.2.2.2.2 hc hf
+    obtain ⟨p, ok, acq, sc, -, rfl⟩ := clcWait_event hpre rfl hat hc hf
     obtain ⟨h1, -⟩ := okPoll_clc (L := L) (g := g) (pc := Site.clcWait.pc) (p := p) (ok := ok)
       (acq := acq) (sc := sc)
     simp only [Consumer.next, Option.some.injEq] at hn
@@ -126,7 +126,7 @@ theorem clc_key (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TStat
 
 /-- A consumer's step polls no accumulator-full barrier of another accumulator than its own. -/
 theorem okPoll_accFull_other (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} (hi : Inv d) (h : Holds t.regs (facts L g d))
+    {o : Option TState} (hi : Inv d) (h : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o)
     {j : Nat} (hj2 : j < 2) (hj : j ≠ accIdx L g) : okPoll (accFull L g j) e = false := by
@@ -159,7 +159,7 @@ theorem tile_key (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSta
     (if okPoll (clcResp L g) e then 1 else 0) + tileOpen d =
       (if arrivesOn (accEmpty L g (accIdx L g)) e then 1 else 0) + tileOpen d' := by
   by_cases hs : d.site = .clcWait
-  · obtain ⟨p, ok, acq, sc, -, he⟩ := clcWait_event hpre hs hat.2.2.2.2 hc hf
+  · obtain ⟨p, ok, acq, sc, -, he⟩ := clcWait_event hpre hs hat hc hf
     obtain ⟨hok, -⟩ := okPoll_clc (L := L) (g := g) (pc := d.site.pc) (p := p) (ok := ok)
       (acq := acq) (sc := sc)
     have har : ∀ (pc : Nat) (l : Loc) (p : Nat) (ok acq : Bool) (sc : MbarScope),
@@ -172,7 +172,7 @@ theorem tile_key (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSta
       simp only [hok, har, Bool.false_eq_true, ↓reduceIte] <;>
       simp [tileOpen, hs]
   by_cases ha : d.site = .accArrive
-  · obtain ⟨rel, sc, he⟩ := accArrive_event hpre hg ha hat.2.2.2.2 hc hf
+  · obtain ⟨rel, sc, he⟩ := accArrive_event hpre hg ha hat hc hf
     subst he
     simp only [Consumer.next, ha, Option.some.injEq] at hn
     subst hn
@@ -183,11 +183,11 @@ theorem tile_key (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSta
   have hW : okPoll (clcResp L g) e = false := by
     refine Bool.eq_false_iff.mpr fun h' => hs ?_
     obtain ⟨p, acq, sc, hk⟩ := okPoll_wait_form h'
-    exact ((clc_sites hpre hg hi hat.2.2.2.2 hc hf).1 p true acq sc hk).1
+    exact ((clc_sites hpre hg hi hat hc hf).1 p true acq sc hk).1
   have hA : arrivesOn (accEmpty L g (accIdx L g)) e = false := by
     refine Bool.eq_false_iff.mpr fun h' => ha ?_
     obtain ⟨tx, c, rel, sc, hk⟩ := arrivesOn_form h'
-    rcases arrive_site hpre hg hat.2.2.2.2 hc hf hk with ⟨h1, -⟩ | ⟨-, hl⟩
+    rcases arrive_site hpre hg hat hc hf hk with ⟨h1, -⟩ | ⟨-, hl⟩
     · exact h1
     · simp only [Bar.loc, Bar.off, accIdx] at hl
       omega
@@ -200,7 +200,7 @@ theorem clcPoll_inv (hpre : Pre P L mem0) (hg : g < L.threads) {es : List Event}
     (htr : (code L g).toMachine.Trace (some (code L g).init) es) :
     ∀ j d, (code L g).toMachine.after (some (code L g).init) (es.take j) = some (some d) →
       ClcPollInv L g d (es.take j) := by
-  refine Code.run_inv (sound hpre hg) htr (ClcPollInv L g) ⟨quiet_nil, rfl⟩ ?_
+  refine SiteMachine.run_inv (sound hpre hg) htr (ClcPollInv L g) ⟨quiet_nil, rfl⟩ ?_ (.inl rfl)
   intro d d' pre e t ins o hq hat hinv hc hf hn
   rcases d with p | (l | m | sd | cs)
   · obtain ⟨hq1, hq2⟩ := hq
@@ -235,7 +235,7 @@ theorem clcPoll_inv (hpre : Pre P L mem0) (hg : g < L.threads) {es : List Event}
     have hk := Consumer.clc_key hpre hg hinv.1 hat hc hf hc'
     have ht := Consumer.tile_key hpre hg hinv.1 hinv.2.1 hat hc hf hc'
     have hz : ∀ j, j < 2 → j ≠ Consumer.accIdx L g → okPoll (Consumer.accFull L g j) e = false :=
-      fun j hj hn => Consumer.okPoll_accFull_other hpre hinv.1 hat.2.2.2.2 hc hf hj hn
+      fun j hj hn => Consumer.okPoll_accFull_other hpre hinv.1 hat hc hf hj hn
     show okPolls (clcResp L g) (pre ++ [e]) =
         (pre ++ [e]).countP (Execution.isBarId (Consumer.tidOf L g / 32 / 4 + 1)) + c'.clcHold ∧
       okPolls (clcResp L g) (pre ++ [e]) =
@@ -326,8 +326,9 @@ theorem ack_hold {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L kernel
     (hg : g < L.threads) {k : Nat} {e : Event} (he : X.get (g, k) = some e) {c : Consumer.D}
     (hσ : Frame.stateAt (code L) X g k = some (some (.inr (.cons c)))) {tx n : Nat} {rel : Bool}
     {sc : MbarScope} (ha : e.kind = .arrive (clcAck L g) tx n rel sc) : c.clcHold = 0 := by
-  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
-  have hs := (Consumer.clc_sites hpre hg hinv.1 hat.2.2.2.2 hc hfire).2 tx n rel sc ha
+  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
+  have hs := (Consumer.clc_sites hpre hg hinv.1 hat hc hfire).2 tx n rel sc ha
   simp [Consumer.D.clcHold, hs]
 
 end

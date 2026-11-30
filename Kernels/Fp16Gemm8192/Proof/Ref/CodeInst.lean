@@ -1,20 +1,19 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.Pcs
 public import Kernels.Fp16Gemm8192.Proof.Ref.Loader
 public import Kernels.Fp16Gemm8192.Proof.Ref.Mma
 public import Kernels.Fp16Gemm8192.Proof.Ref.Scheduler
 public import Kernels.Fp16Gemm8192.Proof.Ref.Consumer
 public import Kernels.Fp16Gemm8192.Proof.Ref.Prologue
-public import Mathlib.Tactic.DeriveFintype
+import Lemmas.V5.Cert.ShardLookup
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
 
 public section
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof
 
 noncomputable section
 
@@ -113,17 +112,12 @@ end Scheduler
 def Consumer.AckFirst (L : Launch) (g : Nat) (d : Consumer.D) : Prop :=
   d.site = .ack → Consumer.first L g = true
 
-deriving instance Fintype for Prologue.Site
-deriving instance Fintype for Loader.Site
-deriving instance Fintype for Mma.Site
-deriving instance Fintype for Consumer.Site
-
 /-- Whether the instruction at `pc` is one kind `k` accepts. -/
 def siteOk (k : NextKind) (pc : Nat) : Bool :=
   (kernel.code[pc]?).any fun ins => kindOp k ins.op
 
-theorem prologue_sites : ∀ s : Prologue.Site, siteOk (prologueKind s) (Ref.refPcs.proPc s) = true :=
-    by
+theorem prologue_sites : ∀ s : Prologue.Site,
+    siteOk (prologueKind s) (Ref.refPcs.proPc s) = true := by
   decide +kernel
 
 theorem loader_sites : ∀ s : Loader.Site, siteOk (loaderKind s) (Ref.refPcs.loaderPc s) = true := by
@@ -159,8 +153,6 @@ theorem cons_no_alloc : ∀ s : Consumer.Site,
     (kernel.code[Ref.refPcs.consPc s]?).all (fun ins => !allocOp ins.op) = true := by
   decide +kernel
 
-
-
 theorem ref_site_kindOp (d : ThreadD) {ins : Instr}
     (hc : kernel.code[Ref.refPcs.threadPc d]? = some ins) :
     kindOp (nextKind d) ins.op = true := by
@@ -178,24 +170,19 @@ theorem ref_alloc_site {d : ThreadD} {ins : Instr}
     ∃ p : Prologue.D, d = .inl p ∧ (p.site = .alloc ∨ p.site = .allocWrite) := by
   rcases d with p | (l | m | s | c)
   · have h := prologue_alloc p.site
-    change (kernel.code[Ref.refPcs.proPc p.site]?).all _ = true at h
     change kernel.code[Ref.refPcs.proPc p.site]? = some ins at hc
     simp only [hc, Option.all_some, ha, Bool.not_true, Bool.false_or, Bool.or_eq_true,
       decide_eq_true_eq] at h
     exact ⟨p, rfl, h⟩
   all_goals exfalso
-  · have h := loader_no_alloc l.site
-    change kernel.code[Ref.refPcs.loaderPc l.site]? = some ins at hc
-    simp [hc, ha] at h
-  · have h := mma_no_alloc m.site
-    change kernel.code[Ref.refPcs.mmaPc m.site]? = some ins at hc
-    simp [hc, ha] at h
-  · have h := sched_no_alloc s.site
-    change kernel.code[Ref.refPcs.schedPc s.site]? = some ins at hc
-    simp [hc, ha] at h
-  · have h := cons_no_alloc c.site
-    change kernel.code[Ref.refPcs.consPc c.site]? = some ins at hc
-    simp [hc, ha] at h
+  · change kernel.code[Ref.refPcs.loaderPc l.site]? = some ins at hc
+    simpa [hc, ha] using loader_no_alloc l.site
+  · change kernel.code[Ref.refPcs.mmaPc m.site]? = some ins at hc
+    simpa [hc, ha] using mma_no_alloc m.site
+  · change kernel.code[Ref.refPcs.schedPc s.site]? = some ins at hc
+    simpa [hc, ha] using sched_no_alloc s.site
+  · change kernel.code[Ref.refPcs.consPc c.site]? = some ins at hc
+    simpa [hc, ha] using cons_no_alloc c.site
 
 theorem ref_allocWrite_no_wr {L : Launch} {g : Nat} {p : Prologue.D} {t : TState}
     {a : Acc} {bs : List Byte} {u : TState}
@@ -205,23 +192,14 @@ theorem ref_allocWrite_no_wr {L : Launch} {g : Nat} {p : Prologue.D} {t : TState
   intro hout
   have hpc : t.pc = Cert.Shard0.pc_tc_0 := by
     rw [Prologue.atD_pc hat, hs]; rfl
-  have hsub : t.sub ≠ 0 := by
-    have hsub' := Prologue.atD_sub hat
-    simp [Prologue.sub, hs] at hsub'
-    omega
+  have hsub : t.sub ≠ 0 := by simp [Prologue.atD_sub hat, Prologue.sub, hs]
   have hc : kernel.code[t.pc]? = some Cert.Shard0.instr_tc_0 := by
-    rw [hpc]; exact Cert.Shard0.code_tc_0
-  rw [PTX.Proof.out_event (Prologue.atD_fault hat) hc rfl rfl] at hout
-  simp only [Cert.Shard0.instr_tc_0, eventTmpl, tcTmpl, hsub, ↓reduceIte] at hout
-  split_ifs at hout <;>
-    simp only [bind, Except.bind, pure, Except.pure, throw, throwThe, MonadExceptOf.throw,
-      ofExec] at hout
-  · cases h1 : effAddr L g t Space.shared 90 0 <;> simp only [h1] at hout
-    · cases hout
-    · cases h2 : readBits L g t 32 (Opnd.reg 91) <;> simp only [h2] at hout
-      · cases hout
-      · split_ifs at hout <;> cases hout
-  · cases hout
+    rw [hpc]; shard_lookup Cert.Shard0.shardCode_ok
+  rw [PTX.V5.Core.out_event (Prologue.atD_fault hat) hc rfl rfl] at hout
+  change Out.ev (eventTmpl Prod L g t (.tcAlloc .two 90 0 (.reg 91))) = .ev (.write a bs u) at hout
+  rcases PTX.V5.Domain.eventTmpl_alloc_store (A := Prod) (L := L) (g := g) (group := .two)
+      (base := 90) (off := 0) (nc := .reg 91) hsub with ⟨f, h⟩ | ⟨dst, u', h⟩ <;>
+    rw [h] at hout <;> cases hout
 
 @[expose]
 def refAtD (L : Launch) (g : Nat) : ThreadD → TState → Prop
@@ -288,7 +266,7 @@ instance refCodeParams : CodeParams where
   inv := refInv
   site_kindOp := ref_site_kindOp
   alloc_site := ref_alloc_site
-  allocWrite_no_wr := fun hs hat => ref_allocWrite_no_wr hs hat
+  allocWrite_no_wr := ref_allocWrite_no_wr
   inv_loader := fun h => h.1
   inv_mma := fun h => h.1
   inv_sched_lead := fun h => h.2

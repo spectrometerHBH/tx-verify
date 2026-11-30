@@ -6,6 +6,7 @@ public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
 public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 public import Kernels.Fp16Gemm8192.Proof.Ref.ClcQuery
 import Kernels.Fp16Gemm8192.Proof.Ref.UbMma
+import Kernels.Fp16Gemm8192.Proof.Ref.UbLoader
 import Kernels.Fp16Gemm8192.Proof.Ref.UbSched
 import Kernels.Fp16Gemm8192.Proof.Ref.UbConsSites
 import Kernels.Fp16Gemm8192.Proof.Ref.UbPro
@@ -29,7 +30,7 @@ the one site whose template can be undefined behaviour. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -120,7 +121,8 @@ theorem role_held (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (
     have hrel0 : QueryRel L g r0.clcStage r0.resp ((X.tr g).take k') :=
       queryInv hpre hg htr k' _ hd
     obtain ⟨-, -, -, -, -, -, -, -, rr0, -, -, -, -, -, -, hv⟩ := hrel0.2 (by omega)
-    obtain ⟨t, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hd
+    obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+      Frame.fired_site (fun _ => sound hpre) hX he hd (.inl rfl)
     have hrr := role_query hat hc hfire hq rr0 hv
     subst hrr
     exact ⟨rr, hresp.trans hv, hsome⟩
@@ -151,7 +153,8 @@ theorem dealloc_pred (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
     cases he'
     obtain ⟨h0, a, bs, hk', hrb⟩ := Consumer.next_dealloc hc' hs
     have htr := Frame.trace (fun _ => sound hpre) hX hg
-    obtain ⟨t, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hd
+    obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+      Frame.fired_site (fun _ => sound hpre) hX he hd (.inl rfl)
     obtain ⟨epc, ek⟩ := e
     simp only at hk'
     subst hk'
@@ -173,7 +176,7 @@ theorem ub_site_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
     | none => exact absurd ha (tracked hpre hX g k hg)
     | some d =>
       have hσ : Frame.stateAt (code L) X g k = some (some d) := ha
-      obtain ⟨t, ins, hat, hinv, hc, hfire⟩ := Code.fired_site (sound hpre hg) hf
+      obtain ⟨t, ins, hat, hinv, hc, hfire⟩ := SiteMachine.fired_site (sound hpre hg) hf (.inl rfl)
       have hT := fires_ub hfire rfl
       rcases d with p | (l | m | sd | cs)
       · exact absurd hT (Prologue.tmpl_ok hpre hat hc f)

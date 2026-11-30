@@ -8,12 +8,10 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderArrivals
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderIssues
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaCommits
-public import Lemmas.Flow.RunInv
-public import Lemmas.Flow.NotClc
 import Kernels.Fp16Gemm8192.Proof.Ref.PrologueOps
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueV5
+public import Lemmas.V5.NotEvent
 
 public section
 
@@ -28,7 +26,7 @@ roles, and proved with `Code.run_inv`. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -46,37 +44,62 @@ theorem Quiet.snoc {es : List Event} {e : Event} (h : Quiet es)
   intro m
   obtain ⟨h1, h2, h3, h4, h5⟩ := h m
   obtain ⟨e1, e2, e3, e4, e5⟩ := he m
-  rw [okPolls_snoc, arrivals_snoc, commits_snoc, issues_snoc, clcIssues_snoc]
+  rw [okPolls_snoc, arrivals_snoc]
+  simp only [List.countP_append, List.countP_singleton]
   simp [h1, h2, h3, h4, h5, e1, e2, e3, e4, e5]
 
 variable {L : Launch} {g : Nat}
 
-/-- The prologue's `init` instructions are not cancellation requests (decided on the code). -/
-theorem Prologue.init_clcOp : ∀ i : Fin 18,
-    (kernel.code[(Prologue.Site.init i).pc]?).map (fun ins => clcOp ins.op) ≠ some true := by
-  table_decide
+/-- Whether an instruction can use an mbarrier object. -/
+@[expose]
+def objectOp (op : Op) : Bool :=
+  isMbarObjectClass (opEventClass op) && opEventClass op != .fenceMbarInit
 
-/-- No prologue instruction is a cancellation request. -/
-theorem Prologue.code_clcOp (s : Prologue.Site) {ins : Instr}
-    (hc : kernel.code[s.pc]? = some ins) : clcOp ins.op = false := by
-  cases s with
-  | init i =>
-    have h := Prologue.init_clcOp i
-    rw [hc] at h
-    simpa using h
-  | _ => code_at hc; subst hc; rfl
+theorem notObject_of_op {A : List Assumption} {L : Launch} {g pc : Nat} {t : TState} {op : Op}
+    {e : Event} {o : Option TState} (hop : objectOp op = false)
+    (hf : Fires pc (eventTmpl A L g t op) e o) : ¬ ObjectKind e.kind := by
+  have hc := fires_eventClass hf
+  intro hk
+  cases he : e.kind <;> rw [he] at hk hc <;> (try exact hk)
+  case' tc tk => cases tk <;> (try exact hk)
+  all_goals cases hcls : opEventClass op <;>
+    simp [objectOp, hcls, isMbarObjectClass, EventInClass] at hop hc
+
+theorem fires_none_notObject {pc : Nat} {m : Tmpl} {e : Event} (hf : Fires pc m e none) :
+    ¬ ObjectKind e.kind := by
+  rcases fires_none_ends hf with ⟨f, h⟩ | h <;> rw [h] <;> exact id
+
+theorem quiet_of_kind {e : Event} (h : ¬ ObjectKind e.kind) (m : Loc) :
+    okPoll m e = false ∧ arrivesOn m e = false ∧ commitsTo m e = false ∧
+      issuesTo m e = false ∧ clcIssuesTo m e = false := by
+  obtain ⟨pc, k⟩ := e
+  cases k <;> simp_all [ObjectKind, okPoll, sourceWaitSuccess, arrivesOn, sourceArrive,
+    commitsTo, issuesTo, clcIssuesTo]
+  rename_i tk
+  cases tk <;> simp_all
+
+private theorem prologue_quiet_all : ∀ s : Prologue.Site,
+    (kernel.code[Ref.refPcs.proPc s]?).all
+      (fun ins => !objectOp ins.op || opEventClass ins.op == .mbInit) = true := by
+  decide +kernel
 
 /-- The prologue's events touch no object count. -/
 theorem Prologue.fires_quiet {p : Prologue.D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (hc : kernel.code[p.site.pc]? = some ins)
     (hf : Fires p.site.pc (eventTmpl Prod L g t ins.op) e o) (m : Loc) :
     okPoll m e = false ∧ arrivesOn m e = false ∧ commitsTo m e = false ∧
-      issuesTo m e = false ∧ clcIssuesTo m e = false :=
-  ⟨okPoll_of_notPoll (Prologue.code_notPoll _ hc) hf,
-    arrivesOn_of_arriveOp (Prologue.code_arriveOp _ hc) hf,
-    commitsTo_of_notCommit (Prologue.notCommit_fires _ hc hf),
-    issuesTo_notTensor (fires_notTensor (eventTmpl_notTensor (Prologue.code_tensorOp _ hc)) hf),
-    clcIssuesTo_of_op (Prologue.code_clcOp _ hc) hf⟩
+      issuesTo m e = false ∧ clcIssuesTo m e = false := by
+  have hall := prologue_quiet_all p.site
+  change kernel.code[Ref.refPcs.proPc p.site]? = some ins at hc
+  simp only [hc, Option.all_some, Bool.or_eq_true, Bool.not_eq_true',
+    beq_iff_eq] at hall
+  rcases hall with hn | hi
+  · exact quiet_of_kind (notObject_of_op hn hf) m
+  · have hclass := fires_eventClass hf
+    rw [hi] at hclass
+    cases hk : e.kind <;> simp [hk, EventInClass] at hclass <;>
+      simp [okPoll, sourceWaitSuccess, arrivesOn, sourceArrive, commitsTo,
+        issuesTo, clcIssuesTo, hk]
 
 theorem next_of_loader {l : Loader.D} {e : Event} {d' : ThreadD}
     (hn : (code L g).next (.inr (.loader l)) e = some (some d')) :

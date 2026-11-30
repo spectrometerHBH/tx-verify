@@ -12,7 +12,7 @@ wait (`r`), which starts the next task and raises the rank by less than `resetBu
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Bound
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 /-- An MMA event lowers the MMA thread's rank, except a successful poll at its response wait. -/
 theorem mma_step {L : Launch} {g : Nat} {d d' : Mma.D} {e : Event} {r : Bool}

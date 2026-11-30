@@ -25,7 +25,7 @@ follow the load. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier TcMma
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier TcMma
 
 noncomputable section
 
@@ -35,6 +35,10 @@ variable [CodeParams]
 namespace TmemRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- The two poll counts agree. -/
+private theorem okPolls_flow (m : Loc) (es : List Event) :
+    V5.okPolls m es = Flow.okPolls m es := rfl
 
 /-- **The source of a Tensor Memory load's word is its tile's last MMA**: two events before the
 producer's accumulator commit numbered by the load's tile. -/
@@ -88,7 +92,8 @@ theorem load_last (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   rw [hfull'] at htile
   obtain ⟨jw, pcw, pw, acqw, scw, -, hew, hcw⟩ := MbarRing.Poll.exists_nth (X := X) (g := h)
     (k := k')
-    (m := (slot L c jb).full ((slot L c jb).owner b)) (n := q) (by omega)
+    (m := (slot L c jb).full ((slot L c jb).owner b)) (n := q)
+    (by rw [← okPolls_flow]; omega)
   rw [← hb] at hew hcw
   have hP := producer_thread (X := X) hpre c jb
   simp only [producerThread, decide_eq_true_eq] at hP
@@ -101,6 +106,7 @@ theorem load_last (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   -- the producer made `q + 1` accumulator commits
   set F := (slot L c jb).full ((slot L c jb).owner b) with hF
   obtain ⟨jr, r, -, -, -, -, -, hfl⟩ := cons_poll hpre hX ht hew
+  rw [← okPolls_flow] at hcw
   rw [hcw] at hfl
   have hnd : (X.objects F).Nodup := List.Nodup.of_map _ (hX.tma.2.2.1 F).1.1
   have hNnd : (((X.objects F).take jr).filter isArrival).Nodup :=

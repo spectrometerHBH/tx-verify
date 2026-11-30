@@ -21,7 +21,7 @@ This is the accumulator analogue of `commit_ranks_fact`, the input commits' targ
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -37,7 +37,8 @@ theorem acc_commit_ranks_fact {P : Params} {L : Launch} {mem0 : Mem0} {g k : Nat
     (hk : e.kind = .tc (.commit sp)) (hm : sp.mbar = Bar.loc L (g / L.block) ⟨.acc, j.val, true⟩)
     (hr : rank.val < 2) :
     TcCommit.target sp rank = some (Bar.loc L (g / L.block + rank.val) ⟨.acc, j.val, true⟩) := by
-  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   obtain ⟨m, rfl, hsite⟩ := commit_role hat hc hfire hk
   rcases hsite with ⟨s0, hs0⟩ | hacc
   · -- an input commit targets an input empty barrier, never the accumulator-full barrier

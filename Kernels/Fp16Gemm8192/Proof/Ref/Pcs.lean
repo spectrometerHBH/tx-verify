@@ -2,6 +2,7 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
+public import Mathlib.Tactic.DeriveFintype
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard1
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard2
@@ -13,143 +14,15 @@ public section
 
 /-! # Concrete site PCs privately anchored to `Proof/Cert/Shard*` (Pure-PCC v5.3) -/
 
-namespace PTX.Kernels.Fp16Gemm8192.Proof.Ref
-open PTX PTX.Proof
+namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-private def certPcs : SitePcs where
-  proPc
-    | .shfl => Cert.Shard0.pc_shfl_0 | .elect => Cert.Shard0.pc_elect_0
-    | .init i => ([Cert.Shard0.pc_mbarInit_0, Cert.Shard0.pc_mbarInit_1,
-      Cert.Shard0.pc_mbarInit_2,
-  Cert.Shard0.pc_mbarInit_3, Cert.Shard0.pc_mbarInit_4, Cert.Shard0.pc_mbarInit_5,
-  Cert.Shard0.pc_mbarInit_6, Cert.Shard0.pc_mbarInit_7, Cert.Shard0.pc_mbarInit_8,
-  Cert.Shard0.pc_mbarInit_9, Cert.Shard0.pc_mbarInit_10, Cert.Shard0.pc_mbarInit_11,
-  Cert.Shard0.pc_mbarInit_12, Cert.Shard0.pc_mbarInit_13, Cert.Shard0.pc_mbarInit_14,
-  Cert.Shard0.pc_mbarInit_15, Cert.Shard0.pc_mbarInit_16,
-    Cert.Shard0.pc_mbarInit_17]).getD i.val 0
-    | .alloc => Cert.Shard0.pc_tc_0 | .allocWrite => Cert.Shard0.pc_tc_0
-      | .warpBar => Cert.Shard0.pc_bar_0
-    | .fence => Cert.Shard0.pc_fence_0 | .fenceInit => Cert.Shard0.pc_fence_1
-      | .arrive => Cert.Shard0.pc_bar_1
-    | .wait => Cert.Shard0.pc_bar_2 | .setMaxReg => Cert.Shard0.pc_setMaxReg_0
-      | .roleElect => Cert.Shard0.pc_elect_1
-  loaderPc
-    | .wait b => ([Cert.Shard1.pc_mbarWait_0, Cert.Shard1.pc_mbarWait_1,
-      Cert.Shard1.pc_mbarWait_2,
-  Cert.Shard1.pc_mbarWait_3, Cert.Shard1.pc_mbarWait_4, Cert.Shard1.pc_mbarWait_5,
-  Cert.Shard1.pc_mbarWait_6, Cert.Shard1.pc_mbarWait_7]).getD b.val 0
-    | .load b j => ([Cert.Shard1.pc_bulkCopy_0, Cert.Shard1.pc_bulkCopy_1,
-      Cert.Shard1.pc_bulkCopy_2,
-  Cert.Shard1.pc_bulkCopy_3, Cert.Shard1.pc_bulkCopy_4, Cert.Shard1.pc_bulkCopy_5,
-  Cert.Shard1.pc_bulkCopy_6, Cert.Shard1.pc_bulkCopy_7, Cert.Shard1.pc_bulkCopy_8,
-  Cert.Shard1.pc_bulkCopy_9, Cert.Shard1.pc_bulkCopy_10, Cert.Shard1.pc_bulkCopy_11,
-  Cert.Shard1.pc_bulkCopy_12, Cert.Shard1.pc_bulkCopy_13, Cert.Shard1.pc_bulkCopy_14,
-  Cert.Shard1.pc_bulkCopy_15, Cert.Shard1.pc_bulkCopy_16, Cert.Shard1.pc_bulkCopy_17,
-  Cert.Shard1.pc_bulkCopy_18, Cert.Shard1.pc_bulkCopy_19, Cert.Shard1.pc_bulkCopy_20,
-  Cert.Shard1.pc_bulkCopy_21, Cert.Shard1.pc_bulkCopy_22,
-    Cert.Shard1.pc_bulkCopy_23]).getD (3 * b.val + j.val) 0
-    | .arrive b => ([Cert.Shard1.pc_mbarArrive_0, Cert.Shard1.pc_mbarArrive_1,
-      Cert.Shard1.pc_mbarArrive_2,
-  Cert.Shard1.pc_mbarArrive_3, Cert.Shard1.pc_mbarArrive_4, Cert.Shard1.pc_mbarArrive_5,
-  Cert.Shard1.pc_mbarArrive_6, Cert.Shard1.pc_mbarArrive_7]).getD b.val 0
-    | .clcWait => Cert.Shard1.pc_mbarWait_8 | .clcLoad => Cert.Shard1.pc_load_0
-      | .clcStatus => Cert.Shard1.pc_clc_0
-    | .clcFirst => Cert.Shard1.pc_clc_1 | .clcFence => Cert.Shard1.pc_fence_2
-      | .ack => Cert.Shard1.pc_mbarArrive_8
-    | .drain i => ([Cert.Shard1.pc_mbarWait_9, Cert.Shard1.pc_mbarWait_10,
-      Cert.Shard1.pc_mbarWait_11,
-  Cert.Shard1.pc_mbarWait_12]).getD i.val 0
-    | .exitArrive => Cert.Shard4.pc_bar_20 | .exitWait => Cert.Shard4.pc_bar_21
-      | .exit => Cert.Shard4.pc_exit_0
-  mmaPc
-    | .elect => Cert.Shard3.pc_elect_3 | .clcWait => Cert.Shard3.pc_mbarWait_15
-      | .clcLoad => Cert.Shard3.pc_load_2
-    | .clcStatus => Cert.Shard3.pc_clc_5 | .clcFirst => Cert.Shard3.pc_clc_6
-      | .clcFence => Cert.Shard3.pc_fence_4
-    | .ack => Cert.Shard3.pc_mbarArrive_11 | .accWait => Cert.Shard3.pc_mbarWait_16
-    | .full s => ([Cert.Shard3.pc_mbarWait_17, Cert.Shard3.pc_mbarWait_18,
-      Cert.Shard3.pc_mbarWait_19,
-  Cert.Shard3.pc_mbarWait_20]).getD s.val 0
-    | .mma s j => ([Cert.Shard3.pc_mma_0, Cert.Shard3.pc_mma_1, Cert.Shard3.pc_mma_2,
-      Cert.Shard3.pc_mma_3,
-  Cert.Shard3.pc_mma_4, Cert.Shard3.pc_mma_5, Cert.Shard3.pc_mma_6, Cert.Shard3.pc_mma_7,
-  Cert.Shard3.pc_mma_8, Cert.Shard3.pc_mma_9, Cert.Shard3.pc_mma_10, Cert.Shard3.pc_mma_11,
-  Cert.Shard3.pc_mma_12, Cert.Shard3.pc_mma_13, Cert.Shard3.pc_mma_14,
-    Cert.Shard3.pc_mma_15]).getD (4 * s.val + j.val) 0
-    | .commit s => ([Cert.Shard3.pc_tc_1, Cert.Shard3.pc_tc_2, Cert.Shard3.pc_tc_3,
-      Cert.Shard3.pc_tc_4]).getD s.val 0
-    | .accCommit => Cert.Shard3.pc_tc_5
-    | .exitArrive => Cert.Shard4.pc_bar_20 | .exitWait => Cert.Shard4.pc_bar_21
-      | .exit => Cert.Shard4.pc_exit_0
-  schedPc
-    | .elect => Cert.Shard2.pc_elect_2 | .ackWait => Cert.Shard2.pc_mbarWait_13
-      | .tryCancel => Cert.Shard2.pc_clc_2
-    | .arriveTx => Cert.Shard2.pc_mbarArrive_9 | .clcWait => Cert.Shard2.pc_mbarWait_14
-      | .clcLoad => Cert.Shard2.pc_load_1
-    | .clcStatus => Cert.Shard2.pc_clc_3 | .clcFirst => Cert.Shard2.pc_clc_4
-      | .clcFence => Cert.Shard2.pc_fence_3
-    | .ack => Cert.Shard2.pc_mbarArrive_10
-    | .exitArrive => Cert.Shard4.pc_bar_20 | .exitWait => Cert.Shard4.pc_bar_21
-      | .exit => Cert.Shard4.pc_exit_0
-  consPc
-    | .setMaxReg => Cert.Shard4.pc_setMaxReg_1 | .clcWait => Cert.Shard4.pc_mbarWait_21
-      | .clcLoad => Cert.Shard4.pc_load_3
-    | .clcStatus => Cert.Shard4.pc_clc_7 | .clcFirst => Cert.Shard4.pc_clc_8
-      | .clcFence => Cert.Shard4.pc_fence_5
-    | .clcBar => Cert.Shard4.pc_bar_3 | .ack => Cert.Shard4.pc_mbarArrive_12
-      | .accWait => Cert.Shard4.pc_mbarWait_22
-    | .load j => ([Cert.Shard4.pc_tc_6, Cert.Shard4.pc_tc_8, Cert.Shard4.pc_tc_10,
-      Cert.Shard4.pc_tc_12,
-  Cert.Shard4.pc_tc_14, Cert.Shard4.pc_tc_16, Cert.Shard4.pc_tc_18, Cert.Shard4.pc_tc_20,
-  Cert.Shard4.pc_tc_22, Cert.Shard4.pc_tc_24, Cert.Shard4.pc_tc_26, Cert.Shard4.pc_tc_28,
-  Cert.Shard4.pc_tc_30, Cert.Shard4.pc_tc_32, Cert.Shard4.pc_tc_34,
-    Cert.Shard4.pc_tc_36]).getD j.val 0
-    | .loadWait j => ([Cert.Shard4.pc_tc_7, Cert.Shard4.pc_tc_9, Cert.Shard4.pc_tc_11,
-      Cert.Shard4.pc_tc_13,
-  Cert.Shard4.pc_tc_15, Cert.Shard4.pc_tc_17, Cert.Shard4.pc_tc_19, Cert.Shard4.pc_tc_21,
-  Cert.Shard4.pc_tc_23, Cert.Shard4.pc_tc_25, Cert.Shard4.pc_tc_27, Cert.Shard4.pc_tc_29,
-  Cert.Shard4.pc_tc_31, Cert.Shard4.pc_tc_33, Cert.Shard4.pc_tc_35,
-    Cert.Shard4.pc_tc_37]).getD j.val 0
-    | .accArrive => Cert.Shard4.pc_mbarArrive_13
-    | .drain k => ([Cert.Shard4.pc_bulkCopy_24, Cert.Shard4.pc_bulkCopy_27,
-      Cert.Shard4.pc_bulkCopy_30,
-  Cert.Shard4.pc_bulkCopy_33, Cert.Shard4.pc_bulkCopy_36, Cert.Shard4.pc_bulkCopy_39,
-  Cert.Shard4.pc_bulkCopy_42, Cert.Shard4.pc_bulkCopy_45]).getD k.val 0
-    | .barA k => ([Cert.Shard4.pc_bar_4, Cert.Shard4.pc_bar_6, Cert.Shard4.pc_bar_8,
-      Cert.Shard4.pc_bar_10,
-  Cert.Shard4.pc_bar_12, Cert.Shard4.pc_bar_14, Cert.Shard4.pc_bar_16,
-    Cert.Shard4.pc_bar_18]).getD k.val 0
-    | .barB k => ([Cert.Shard4.pc_bar_5, Cert.Shard4.pc_bar_7, Cert.Shard4.pc_bar_9,
-      Cert.Shard4.pc_bar_11,
-  Cert.Shard4.pc_bar_13, Cert.Shard4.pc_bar_15, Cert.Shard4.pc_bar_17,
-    Cert.Shard4.pc_bar_19]).getD k.val 0
-    | .store k i _ => ([Cert.Shard4.pc_store_0, Cert.Shard4.pc_store_1, Cert.Shard4.pc_store_2,
-  Cert.Shard4.pc_store_3, Cert.Shard4.pc_store_4, Cert.Shard4.pc_store_5,
-  Cert.Shard4.pc_store_6, Cert.Shard4.pc_store_7, Cert.Shard4.pc_store_8,
-  Cert.Shard4.pc_store_9, Cert.Shard4.pc_store_10, Cert.Shard4.pc_store_11,
-  Cert.Shard4.pc_store_12, Cert.Shard4.pc_store_13, Cert.Shard4.pc_store_14,
-  Cert.Shard4.pc_store_15, Cert.Shard4.pc_store_16, Cert.Shard4.pc_store_17,
-  Cert.Shard4.pc_store_18, Cert.Shard4.pc_store_19, Cert.Shard4.pc_store_20,
-  Cert.Shard4.pc_store_21, Cert.Shard4.pc_store_22, Cert.Shard4.pc_store_23,
-  Cert.Shard4.pc_store_24, Cert.Shard4.pc_store_25, Cert.Shard4.pc_store_26,
-  Cert.Shard4.pc_store_27, Cert.Shard4.pc_store_28, Cert.Shard4.pc_store_29,
-  Cert.Shard4.pc_store_30, Cert.Shard4.pc_store_31]).getD (4 * k.val + i.val) 0
-    | .fence k => ([Cert.Shard4.pc_fence_6, Cert.Shard4.pc_fence_7, Cert.Shard4.pc_fence_8,
-  Cert.Shard4.pc_fence_9, Cert.Shard4.pc_fence_10, Cert.Shard4.pc_fence_11,
-  Cert.Shard4.pc_fence_12, Cert.Shard4.pc_fence_13]).getD k.val 0
-    | .tma k => ([Cert.Shard4.pc_bulkCopy_25, Cert.Shard4.pc_bulkCopy_28,
-      Cert.Shard4.pc_bulkCopy_31,
-  Cert.Shard4.pc_bulkCopy_34, Cert.Shard4.pc_bulkCopy_37, Cert.Shard4.pc_bulkCopy_40,
-  Cert.Shard4.pc_bulkCopy_43, Cert.Shard4.pc_bulkCopy_46]).getD k.val 0
-    | .commit k => ([Cert.Shard4.pc_bulkCopy_26, Cert.Shard4.pc_bulkCopy_29,
-      Cert.Shard4.pc_bulkCopy_32,
-  Cert.Shard4.pc_bulkCopy_35, Cert.Shard4.pc_bulkCopy_38, Cert.Shard4.pc_bulkCopy_41,
-  Cert.Shard4.pc_bulkCopy_44, Cert.Shard4.pc_bulkCopy_47]).getD k.val 0
-    | .finalDrain => Cert.Shard4.pc_bulkCopy_48 | .exitArrive => Cert.Shard4.pc_bar_20
-      | .exitWait => Cert.Shard4.pc_bar_21
-    | .relinquish => Cert.Shard4.pc_tc_38 | .ldBase => Cert.Shard4.pc_load_4
-      | .dealloc => Cert.Shard4.pc_tc_39
-    | .exit => Cert.Shard4.pc_exit_0
+deriving instance Fintype for Prologue.Site
+deriving instance Fintype for Loader.Site
+deriving instance Fintype for Mma.Site
+deriving instance Fintype for Consumer.Site
+
+namespace Ref
+open PTX PTX.Proof
 
 @[expose] def refPcs : SitePcs where
   proPc
@@ -254,102 +127,57 @@ private def certPcs : SitePcs where
     | .relinquish => 1091 | .ldBase => 1093 | .dealloc => 1095
     | .exit => 1096
 
-private theorem refPcs_proPc : ∀ s, refPcs.proPc s = certPcs.proPc s := by
-  intro s; cases s with | init i => fin_cases i <;> rfl | _ => rfl
-private theorem refPcs_loaderPc : ∀ s, refPcs.loaderPc s = certPcs.loaderPc s := by
-  intro s; cases s with
-  | wait b => fin_cases b <;> rfl
-  | load b j => fin_cases b <;> fin_cases j <;> rfl
-  | arrive b => fin_cases b <;> rfl
-  | drain i => fin_cases i <;> rfl
-  | _ => rfl
-private theorem refPcs_mmaPc : ∀ s, refPcs.mmaPc s = certPcs.mmaPc s := by
-  intro s; cases s with
-  | full i => fin_cases i <;> rfl
-  | mma i j => fin_cases i <;> fin_cases j <;> rfl
-  | commit i => fin_cases i <;> rfl
-  | _ => rfl
-private theorem refPcs_schedPc : ∀ s, refPcs.schedPc s = certPcs.schedPc s := by
-  intro s; cases s <;> rfl
-private theorem refPcs_consPc : ∀ s, refPcs.consPc s = certPcs.consPc s := by
-  intro s; cases s with
-  | load j | loadWait j => fin_cases j <;> rfl
-  | drain k | barA k | barB k | fence k | tma k | commit k => fin_cases k <;> rfl
-  | store k i _ => fin_cases k <;> fin_cases i <;> rfl
-  | _ => rfl
+/-- The reference role sites, with shared PCs counted once and sorted in program order. -/
+private def refSitePcs : List Nat :=
+  let pro : List Prologue.Site := [.shfl, .elect, .alloc, .allocWrite, .warpBar, .fence,
+    .fenceInit, .arrive, .wait, .setMaxReg, .roleElect] ++ (List.finRange 18).map .init
+  let loader : List Loader.Site := [.clcWait, .clcLoad, .clcStatus, .clcFirst, .clcFence, .ack,
+    .exitArrive, .exitWait, .exit] ++ (List.finRange 4).map .drain ++
+    (List.finRange 8).flatMap (fun b => [.wait b, .arrive b] ++
+      (List.finRange 3).map (.load b))
+  let mma : List Mma.Site := [.elect, .clcWait, .clcLoad, .clcStatus, .clcFirst,
+    .clcFence, .ack, .accWait, .accCommit, .exitArrive, .exitWait, .exit] ++
+    (List.finRange 4).flatMap (fun s => [.full s, .commit s] ++
+      (List.finRange 4).map (.mma s))
+  let sched : List Scheduler.Site := [.elect, .ackWait, .tryCancel, .arriveTx, .clcWait,
+    .clcLoad, .clcStatus, .clcFirst, .clcFence, .ack, .exitArrive, .exitWait, .exit]
+  let cons : List Consumer.Site := [.setMaxReg, .clcWait, .clcLoad, .clcStatus, .clcFirst,
+    .clcFence, .clcBar, .ack, .accWait, .accArrive, .finalDrain, .exitArrive, .exitWait,
+    .relinquish, .ldBase, .dealloc, .exit] ++
+    (List.finRange 16).flatMap (fun j => [.load j, .loadWait j]) ++
+    (List.finRange 8).flatMap (fun k => [.drain k, .barA k, .barB k, .fence k, .tma k, .commit k] ++
+      (List.finRange 4).map (fun i => .store k i 0))
+  (pro.map refPcs.proPc ++ loader.map refPcs.loaderPc ++ mma.map refPcs.mmaPc ++
+    sched.map refPcs.schedPc ++ cons.map refPcs.consPc).foldr insertPc []
+where
+  insertPc (pc : Nat) : List Nat → List Nat
+    | [] => [pc]
+    | q :: qs => if pc < q then pc :: q :: qs else if pc = q then q :: qs else q :: insertPc pc qs
 
+private def shardSitePcs : List Nat :=
+  (Cert.Shard0.siteTable ++ Cert.Shard1.siteTable ++ Cert.Shard2.siteTable ++
+    Cert.Shard3.siteTable ++ Cert.Shard4.siteTable).map (·.1)
+
+set_option maxRecDepth 4096 in
 private theorem siteExhaustive_ref :
-    PTX.V5.Cert.checkSiteExhaustiveLinear Decoded.kernel Cert.Exhaustive.sitePcs = true :=
-  Cert.Exhaustive.siteExhaustive_ok
+    PTX.V5.Cert.checkSiteExhaustiveLinear Decoded.kernel refSitePcs = true := by
+  rw [show refSitePcs = shardSitePcs by kernel_rfl,
+    show shardSitePcs = Cert.Exhaustive.sitePcs by kernel_rfl]
+  exact Cert.Exhaustive.siteExhaustive_ok
 
 @[expose] def refBarPcs : List Nat := [720, 915, 920, 935, 940, 956, 961, 977, 982, 998, 1003,
   1019, 1024, 1040, 1045, 1061, 1066]
-private theorem refBarPcs_eq : refBarPcs = [Cert.Shard4.pc_bar_3, Cert.Shard4.pc_bar_4,
-  Cert.Shard4.pc_bar_5, Cert.Shard4.pc_bar_6,
-  Cert.Shard4.pc_bar_7, Cert.Shard4.pc_bar_8, Cert.Shard4.pc_bar_9, Cert.Shard4.pc_bar_10,
-  Cert.Shard4.pc_bar_11, Cert.Shard4.pc_bar_12, Cert.Shard4.pc_bar_13, Cert.Shard4.pc_bar_14,
-  Cert.Shard4.pc_bar_15, Cert.Shard4.pc_bar_16, Cert.Shard4.pc_bar_17, Cert.Shard4.pc_bar_18,
-  Cert.Shard4.pc_bar_19] := rfl
 
 @[expose] def refLoadPcs : List Nat := [128, 133, 139, 158, 163, 168, 187, 192, 197, 216, 221,
   226, 244, 249, 254, 272, 277, 282, 300, 305, 310, 328, 333, 338]
-private theorem refLoadPcs_eq : refLoadPcs = [Cert.Shard1.pc_bulkCopy_0, Cert.Shard1.pc_bulkCopy_1,
-  Cert.Shard1.pc_bulkCopy_2,
-  Cert.Shard1.pc_bulkCopy_3, Cert.Shard1.pc_bulkCopy_4, Cert.Shard1.pc_bulkCopy_5,
-  Cert.Shard1.pc_bulkCopy_6, Cert.Shard1.pc_bulkCopy_7, Cert.Shard1.pc_bulkCopy_8,
-  Cert.Shard1.pc_bulkCopy_9, Cert.Shard1.pc_bulkCopy_10, Cert.Shard1.pc_bulkCopy_11,
-  Cert.Shard1.pc_bulkCopy_12, Cert.Shard1.pc_bulkCopy_13, Cert.Shard1.pc_bulkCopy_14,
-  Cert.Shard1.pc_bulkCopy_15, Cert.Shard1.pc_bulkCopy_16, Cert.Shard1.pc_bulkCopy_17,
-  Cert.Shard1.pc_bulkCopy_18, Cert.Shard1.pc_bulkCopy_19, Cert.Shard1.pc_bulkCopy_20,
-  Cert.Shard1.pc_bulkCopy_21, Cert.Shard1.pc_bulkCopy_22, Cert.Shard1.pc_bulkCopy_23] := rfl
-
 @[expose] def refMmaPcs : List Nat := [526, 529, 532, 536, 547, 551, 555, 559, 569, 573, 577,
   581, 591, 595, 599, 603]
-private theorem refMmaPcs_eq : refMmaPcs = [Cert.Shard3.pc_mma_0, Cert.Shard3.pc_mma_1,
-  Cert.Shard3.pc_mma_2, Cert.Shard3.pc_mma_3,
-  Cert.Shard3.pc_mma_4, Cert.Shard3.pc_mma_5, Cert.Shard3.pc_mma_6, Cert.Shard3.pc_mma_7,
-  Cert.Shard3.pc_mma_8, Cert.Shard3.pc_mma_9, Cert.Shard3.pc_mma_10, Cert.Shard3.pc_mma_11,
-  Cert.Shard3.pc_mma_12, Cert.Shard3.pc_mma_13, Cert.Shard3.pc_mma_14,
-    Cert.Shard3.pc_mma_15] := rfl
-
 @[expose] def refBulkCommitPcs : List Nat := [933, 954, 975, 996, 1017, 1038, 1059, 1080]
-private theorem refBulkCommitPcs_eq :
-    refBulkCommitPcs = [Cert.Shard4.pc_bulkCopy_26, Cert.Shard4.pc_bulkCopy_29,
-      Cert.Shard4.pc_bulkCopy_32,
-  Cert.Shard4.pc_bulkCopy_35, Cert.Shard4.pc_bulkCopy_38, Cert.Shard4.pc_bulkCopy_41,
-  Cert.Shard4.pc_bulkCopy_44, Cert.Shard4.pc_bulkCopy_47] := rfl
-
 @[expose] def refStorePcs : List Nat := [931, 952, 973, 994, 1015, 1036, 1057, 1078]
-private theorem refStorePcs_eq : refStorePcs = [Cert.Shard4.pc_bulkCopy_25,
-  Cert.Shard4.pc_bulkCopy_28, Cert.Shard4.pc_bulkCopy_31,
-  Cert.Shard4.pc_bulkCopy_34, Cert.Shard4.pc_bulkCopy_37, Cert.Shard4.pc_bulkCopy_40,
-  Cert.Shard4.pc_bulkCopy_43, Cert.Shard4.pc_bulkCopy_46] := rfl
-
 @[expose] def refTcDataPcs : List Nat := [749, 759, 769, 779, 789, 799, 809, 819, 829, 839,
   849, 859, 869, 879, 889, 899, 750, 760, 770, 780, 790, 800, 810, 820, 830, 840, 850, 860,
   870, 880, 890, 900]
-private theorem refTcDataPcs_eq :
-    refTcDataPcs = [Cert.Shard4.pc_tc_6, Cert.Shard4.pc_tc_8, Cert.Shard4.pc_tc_10,
-      Cert.Shard4.pc_tc_12,
-  Cert.Shard4.pc_tc_14, Cert.Shard4.pc_tc_16, Cert.Shard4.pc_tc_18, Cert.Shard4.pc_tc_20,
-  Cert.Shard4.pc_tc_22, Cert.Shard4.pc_tc_24, Cert.Shard4.pc_tc_26, Cert.Shard4.pc_tc_28,
-  Cert.Shard4.pc_tc_30, Cert.Shard4.pc_tc_32, Cert.Shard4.pc_tc_34, Cert.Shard4.pc_tc_36,
-  Cert.Shard4.pc_tc_7, Cert.Shard4.pc_tc_9, Cert.Shard4.pc_tc_11, Cert.Shard4.pc_tc_13,
-  Cert.Shard4.pc_tc_15, Cert.Shard4.pc_tc_17, Cert.Shard4.pc_tc_19, Cert.Shard4.pc_tc_21,
-  Cert.Shard4.pc_tc_23, Cert.Shard4.pc_tc_25, Cert.Shard4.pc_tc_27, Cert.Shard4.pc_tc_29,
-  Cert.Shard4.pc_tc_31, Cert.Shard4.pc_tc_33, Cert.Shard4.pc_tc_35, Cert.Shard4.pc_tc_37] := rfl
-
 @[expose] def refMbarWaitPcs : List Nat := [119, 149, 178, 207, 236, 264, 292, 320, 350, 389,
   393, 397, 401, 419, 431, 494, 513, 520, 541, 563, 585, 707, 746]
-private theorem refMbarWaitPcs_eq :
-    refMbarWaitPcs = [Cert.Shard1.pc_mbarWait_0, Cert.Shard1.pc_mbarWait_1,
-      Cert.Shard1.pc_mbarWait_2,
-  Cert.Shard1.pc_mbarWait_3, Cert.Shard1.pc_mbarWait_4, Cert.Shard1.pc_mbarWait_5,
-  Cert.Shard1.pc_mbarWait_6, Cert.Shard1.pc_mbarWait_7, Cert.Shard1.pc_mbarWait_8,
-  Cert.Shard1.pc_mbarWait_9, Cert.Shard1.pc_mbarWait_10, Cert.Shard1.pc_mbarWait_11,
-  Cert.Shard1.pc_mbarWait_12, Cert.Shard2.pc_mbarWait_13, Cert.Shard2.pc_mbarWait_14,
-  Cert.Shard3.pc_mbarWait_15, Cert.Shard3.pc_mbarWait_16, Cert.Shard3.pc_mbarWait_17,
-  Cert.Shard3.pc_mbarWait_18, Cert.Shard3.pc_mbarWait_19, Cert.Shard3.pc_mbarWait_20,
-  Cert.Shard4.pc_mbarWait_21, Cert.Shard4.pc_mbarWait_22] := rfl
-
-end PTX.Kernels.Fp16Gemm8192.Proof.Ref
+end Ref
+end PTX.Kernels.Fp16Gemm8192.Proof

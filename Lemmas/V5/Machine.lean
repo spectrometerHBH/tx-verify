@@ -32,11 +32,11 @@ noncomputable section
 /-! ## 1. Trace Termination & Rank Bounds on `Core.Machine` -/
 
 /-- An event that ends the thread: undefined behaviour or the exit. -/
-def Ends (e : Event) : Prop := (∃ f, e.kind = .ub f) ∨ e.kind = .exit
+def EventEnds (e : Event) : Prop := (∃ f, e.kind = .ub f) ∨ e.kind = .exit
 
 /-- An undefined behaviour or the exit does not continue the thread. -/
 theorem fires_end_none {pc : Nat} {m : Tmpl} {e : Event} {o : Option TState}
-    (hf : Fires pc m e o) (he : Ends e) : o = none := by
+    (hf : Fires pc m e o) (he : EventEnds e) : o = none := by
   obtain ⟨epc, k⟩ := e
   cases m <;> simp only [Fires] at hf
   all_goals first | exact hf.2 | (rcases he with ⟨f, he⟩ | he <;> simp_all)
@@ -44,7 +44,7 @@ theorem fires_end_none {pc : Nat} {m : Tmpl} {e : Event} {o : Option TState}
 /-- An undefined behaviour or the exit is the last event of a run. -/
 theorem run_end_last {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat} {t : TState}
     {es : List Event} {o : Option TState} (hr : Run K A L g t es o) {j : Nat} {e : Event}
-    (he : es[j]? = some e) (hk : Ends e) : j + 1 = es.length := by
+    (he : es[j]? = some e) (hk : EventEnds e) : j + 1 = es.length := by
   induction hr generalizing j with
   | nil => simp at he
   | step _ hs _ ih =>
@@ -63,7 +63,8 @@ theorem run_end_last {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat} {
     | succ j => simp at he
 
 /-- An event after which the thread does not continue ends it. -/
-theorem fires_none_ends {pc : Nat} {m : Tmpl} {e : Event} (hf : Fires pc m e none) : Ends e := by
+theorem fires_none_ends {pc : Nat} {m : Tmpl} {e : Event} (hf : Fires pc m e none) :
+    EventEnds e := by
   obtain ⟨epc, k⟩ := e
   cases m <;> simp only [Fires] at hf
   all_goals first
@@ -73,7 +74,8 @@ theorem fires_none_ends {pc : Nat} {m : Tmpl} {e : Event} (hf : Fires pc m e non
 
 /-- A run that has ended finishes with an event that ends the thread. -/
 theorem run_ended_last {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat} {t : TState}
-    {es : List Event} (hr : Run K A L g t es none) : ∃ e, es.getLast? = some e ∧ Ends e := by
+    {es : List Event} (hr : Run K A L g t es none) :
+    ∃ e, es.getLast? = some e ∧ EventEnds e := by
   generalize ho : (none : Option TState) = o at hr
   induction hr with
   | nil => cases ho

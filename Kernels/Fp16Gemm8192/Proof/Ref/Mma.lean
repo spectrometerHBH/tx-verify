@@ -17,7 +17,7 @@ on the cluster's leader CTA) anchored solely to semantic register extractors ove
 PTX shards (`Cert.Shard0`, `Cert.Shard3`, `Cert.Shard4`), verified privately against `Cert.Regs`. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Mma
-open PTX PTX.Proof
+open PTX PTX.V5.Core
 
 noncomputable section
 

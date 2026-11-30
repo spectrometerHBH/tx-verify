@@ -22,7 +22,7 @@ returns as it is (`TcMma.LoadReadOk`), and its half is the half-precision dot pr
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Flow TcMma
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain TcMma
 
 noncomputable section
 
@@ -39,21 +39,21 @@ its pair are single-precision floats. -/
 theorem storeWord_byte (acc : Nat → Value) (s : Nat) {x z : Nat} (hz : z < 2)
     (hf : ∀ i, i / 2 = x / 2 → ∃ r, acc (32 * s + i) = .float .f32 r) :
     (Consumer.storeWord acc s (x / 8) (x / 2 % 4)).toBytes[2 * (x % 2) + z]? =
-      some ((Flow.half (acc (32 * s + x))).byteAt z) := by
+      some ((half (acc (32 * s + x))).byteAt z) := by
   have hv : ∀ i, i / 2 = x / 2 → ∃ r, valFloat .f32 (acc (32 * s + i)) = .ok r := fun i hi => by
     obtain ⟨r, hr⟩ := hf i hi
     exact ⟨r, by rw [hr]; simp [valFloat, pure, Except.pure]⟩
   obtain ⟨r0, h0⟩ := hv (8 * (x / 8) + 2 * (x / 2 % 4)) (by omega)
   obtain ⟨r1, h1⟩ := hv (8 * (x / 8) + 2 * (x / 2 % 4) + 1) (by omega)
   have hw : Consumer.storeWord acc s (x / 8) (x / 2 % 4) =
-      .pair (Flow.half (acc (32 * s + 8 * (x / 8) + 2 * (x / 2 % 4))))
-        (Flow.half (acc (32 * s + 8 * (x / 8) + 2 * (x / 2 % 4) + 1))) := by
+      .pair (half (acc (32 * s + 8 * (x / 8) + 2 * (x / 2 % 4))))
+        (half (acc (32 * s + 8 * (x / 8) + 2 * (x / 2 % 4) + 1))) := by
     rw [show 32 * s + (8 * (x / 8) + 2 * (x / 2 % 4)) =
       32 * s + 8 * (x / 8) + 2 * (x / 2 % 4) by omega] at h0
     rw [show 32 * s + (8 * (x / 8) + 2 * (x / 2 % 4) + 1) =
       32 * s + 8 * (x / 8) + 2 * (x / 2 % 4) + 1 by omega] at h1
-    exact Flow.cvtPairV_of_valFloat h1 h0
-  have h2 : ∀ v : Value, (Flow.half v).bytes = 2 := fun v => rfl
+    exact cvtPairV_of_valFloat h1 h0
+  have h2 : ∀ v : Value, (half v).bytes = 2 := fun v => rfl
   have hlen : (Consumer.storeWord acc s (x / 8) (x / 2 % 4)).bytes = 4 := by
     rw [hw]; simp only [Value.bytes, h2]
   rw [Value.toBytes, List.getElem?_map, hlen, List.getElem?_range (by omega), hw]
@@ -168,7 +168,7 @@ theorem output_values (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 
   rw [hword, hw1] at hacc
   have hidx : 16 * ((32 * s.val + x) / 16) + (32 * s.val + x) % 16 = 32 * s.val + x := by omega
   rw [hidx] at hacc
-  rw [← Option.some.inj hacc, Flow.half_of (x := prefixDot P _ _ _) rfl]
+  rw [← Option.some.inj hacc, half_of (x := prefixDot P _ _ _) rfl]
   rfl
 
 end Result

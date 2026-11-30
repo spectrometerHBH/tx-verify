@@ -24,7 +24,7 @@ From the ring of items (`ring`) and each object's own history:
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -35,6 +35,10 @@ namespace ClcRing
 
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- The two poll counts agree. -/
+private theorem okPolls_flow (m : Loc) (es : List Event) :
+    V5.okPolls m es = Flow.okPolls m es := rfl
 
 /-- A successful completion record. -/
 abbrev isDone (r : Record Ref) : Bool :=
@@ -111,6 +115,7 @@ theorem sel_poll_phase (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
   have hg := thr_eq hpre hX ht hsel he
   subst hg
   have hk := MbarRing.Poll.nth_eq he
+  rw [← okPolls_flow] at hk
   obtain ⟨i, w, st, hi, hwid, hww, hst, hph, -, ho⟩ := fpoll_phase hpre hX ht (c := c) (b := b)
     (j := okPolls ((slot L c).full ((slot L c).owner b)) ((X.tr (thr L X c b)).take k))
     (by rw [show fpoll L X c b _ = (thr L X c b, k) by simp only [fpoll, hk]]; exact ⟨_, he⟩)
@@ -370,12 +375,13 @@ theorem resp_arrive_ok (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
     have hab' : s ≤ okPolls ((slot L c).full f) ((X.tr g).take jj) := hab
     obtain ⟨w, pcw, pw, acqw, scw, hwj, hew, hcw⟩ :=
       MbarRing.Poll.exists_nth (X := X) (g := g) (k := jj) (m := (slot L c).full f)
-        (n := s - 1) (by omega)
+        (n := s - 1) (by rw [← okPolls_flow]; omega)
     have hown : (slot L c).owner ⟨2 + f.val, by have := f.isLt; omega⟩ = f := by
       fin_cases f <;> rfl
     obtain ⟨i', w', st', hi', hwid', hww', hst', hph', -⟩ := sel_poll_phase hpre hX ht hsel
       (by rw [hown]; exact hew)
     rw [hown] at hi' hst' hph'
+    rw [← okPolls_flow] at hcw
     rw [hcw] at hph'
     have hii : i' < i := (hX.object_thread_index_iff hi' hi hwid' hid).mpr hwj
     obtain ⟨t, ht', hle⟩ := hch.phase_mono hni hii.le hil hst'

@@ -22,7 +22,7 @@ at most `T + 1` (`full_phase_le`) and at least the phase its latest successful p
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow MBarrier AsyncCopy
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain MBarrier AsyncCopy
 
 noncomputable section
 
@@ -272,7 +272,7 @@ theorem okPolls_other_zero (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFa
     (hg : g < L.threads)
     {j : Fin 2} (hj : j.val ≠ g % L.block / 32 / 4) :
     okPolls (Bar.loc L (g / L.block) ⟨.acc, j.val, true⟩) (X.tr g) = 0 := by
-  unfold Flow.okPolls
+  unfold V5.okPolls
   refine List.countP_eq_zero.mpr fun e he => ?_
   obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp he
   intro hok

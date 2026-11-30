@@ -16,7 +16,7 @@ issued it. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX Classical
+open PTX PTX.V5 Classical
 
 noncomputable section
 
@@ -38,7 +38,7 @@ theorem exitOff_le {d : ThreadD} {o : Nat} (h : d.exitOff = some o) : o ≤ 10 :
 /-- A thread's time is at most the exit stage's last offset above `exitBase`. -/
 theorem threadTime_le_exitBase {g : Nat} (hg : g < L.threads) :
     threadTime L X g ≤ exitBase L X + 10 := by
-  cases hσ : Frame.stateAt (code L) X g (X.tr g).length with
+  cases hσ : V5.Frame.stateAt (code L) X g (X.tr g).length with
   | none => simp [threadTime, hσ]
   | some σ =>
     cases σ with

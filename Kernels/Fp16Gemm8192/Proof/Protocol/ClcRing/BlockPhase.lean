@@ -31,7 +31,7 @@ The failed poll's parity then fixes the final phase to `N` (`reader_phase`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.ClcRing
 
-open PTX PTX.Proof PTX.Flow MBarrier AsyncCopy
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain MBarrier AsyncCopy
 
 noncomputable section
 
@@ -39,6 +39,10 @@ set_option linter.unusedSectionVars false
 variable [CodeParams]
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- The two poll counts agree. -/
+private theorem okPolls_flow (m : Loc) (es : List Event) :
+    V5.okPolls m es = Flow.okPolls m es := rfl
 
 /-- A selector's successful polls of its own full object are the selector thread's, when the reader
 `g` has a role event on the object (`sel_eq`). -/
@@ -83,7 +87,7 @@ theorem sel_completions_le (hpre : Pre P L mem0) (hX : Consistent L kernel Prod 
       have hlt := MbarRing.Poll.nth_present.mp hpres
       obtain ⟨pcw, pw, acqw, scw, hew, -⟩ := MbarRing.Poll.nth_spec hlt
       have hgg := sel_only hpre hX ht hg hsel he _ _ _ _ _ _ (thr_sel hpre c b) hew
-      rw [hgg] at hlt
+      rw [hgg, ← okPolls_flow] at hlt
       omega)
   rw [List.take_length] at h
   exact h.trans (Finset.card_image_le.trans (by simp))

@@ -20,7 +20,7 @@ there raises it by at most `resetBudget`: the work of one task. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Bound
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 /-- The rank a successful response poll may add: above the work of any task. -/
 abbrev resetBudget : Nat := 1000

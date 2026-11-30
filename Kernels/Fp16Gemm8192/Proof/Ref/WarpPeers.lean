@@ -9,14 +9,14 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.Warp
 import Kernels.Fp16Gemm8192.Proof.Ref.WarpLane
 import Kernels.Fp16Gemm8192.Proof.Ref.WarpFacts
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderUnelected
-import Lemmas.Flow.TcTmpl
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaUnelected
 import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
 import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerTime
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard2
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
 
 public section
 
@@ -31,11 +31,9 @@ lane without an election is before it (`loader_unelected_thm`, `mma_unelected_th
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow Prologue
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain Prologue
 
 noncomputable section
-
-set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : Nat}
 
@@ -52,7 +50,7 @@ theorem role_lane_event {h j pc' mask inst leader : Nat} (hh : h < L.threads)
   obtain ⟨rfl, hlt⟩ := role_elect_event hpre hX hh hel hw0
   obtain ⟨e, he⟩ : ∃ e, (X.tr h)[6]? = some e := ⟨_, List.getElem?_eq_getElem hlt⟩
   refine ⟨e, he, ?_⟩
-  obtain ⟨t, ins, o, hat, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he h6
+  obtain ⟨t, ins, o, hat, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he h6 (.inl rfl)
   rcases d with ⟨site, w⟩ | (l | ⟨site, w', q, fp, ap, cp, r, x⟩ | ⟨site, ap, cp, r, x⟩ | c)
   · cases site <;> simp only [ThreadD.coll, reduceCtorEq, Option.some.injEq] at hs <;> subst hs
     · obtain ⟨-, -, hc'⟩ := pro_end hpre hX hh hlt.le h6
@@ -65,29 +63,29 @@ theorem role_lane_event {h j pc' mask inst leader : Nat} (hh : h < L.threads)
       have := h2 (by omega)
       omega
     · change kernel.code[Prologue.Site.roleElect.pc]? = some ins at hc
-      obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_1)
-      have hm : readBits L h t 32 (.reg 649) = .ok (BitVec.ofNat 64 4294967295) :=
-        readBits_b32 (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom
-          (show 649 ∈ Ref.refLive Prologue.Site.roleElect.pc by table_decide))) (by decide)
+      obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_elect_1)
+      have hm : readBits L h t 32 (.reg 649) = .ok (BitVec.ofNat 64 4294967295) := by
+        have hreg : Prologue.regRoleElectMask = 649 := by decide +kernel
+        have h649 : t.regs 649 = some (Core.b32 4294967295) := by
+          rw [← hreg]; exact hat.2.2.2.2.2.2.2.2.2.2.2
+        exact readBits_b32 h649 (by decide)
       obtain ⟨inst', leader', rfl⟩ := fires_elect_full hm (by decide) hf
       exact ⟨inst', leader', rfl⟩
   · simp [ThreadD.coll] at hs
   · cases site <;> simp only [ThreadD.coll, reduceCtorEq, Option.some.injEq] at hs
     subst hs
     change kernel.code[Mma.Site.elect.pc]? = some ins at hc
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_3)
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard3.code_elect_3)
     have hm : readBits L h t 32 (.reg 836) = .ok (BitVec.ofNat 64 4294967295) :=
-      readBits_b32 (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom
-        (show 836 ∈ Ref.refLive Mma.Site.elect.pc by table_decide))) (by decide)
+      readBits_b32 hat.2.2.2.2.2.2 (by decide)
     obtain ⟨inst', leader', rfl⟩ := fires_elect_full hm (by decide) hf
     exact ⟨inst', leader', rfl⟩
   · cases site <;> simp only [ThreadD.coll, reduceCtorEq, Option.some.injEq] at hs
     subst hs
     change kernel.code[Scheduler.Site.elect.pc]? = some ins at hc
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_2)
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard2.code_elect_2)
     have hm : readBits L h t 32 (.reg 630) = .ok (BitVec.ofNat 64 4294967295) :=
-      readBits_b32 (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom
-        (show 630 ∈ Ref.refLive Scheduler.Site.elect.pc by table_decide))) (by decide)
+      readBits_b32 hat.2.2.2.2.2.1 (by decide)
     obtain ⟨inst', leader', rfl⟩ := fires_elect_full hm (by decide) hf
     exact ⟨inst', leader', rfl⟩
   · simp [ThreadD.coll] at hs

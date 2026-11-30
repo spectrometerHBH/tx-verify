@@ -2,7 +2,6 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
-public import Lemmas.Flow.Store
 
 public section
 
@@ -17,7 +16,7 @@ whose index in its warp group is the row `y` (`source_in_store`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

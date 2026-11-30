@@ -47,7 +47,7 @@ The root of the safety layer: every branch of `Unsafe` is dispatched to its theo
 thread facts (`threadFacts`) and the protocols' exports. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 noncomputable section
 
 /-- **Every poll of the kernel is the poll of a canonical spin**, whether or not it succeeds: it
@@ -58,17 +58,15 @@ theorem poll_spins {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     (he : X.get e = some ⟨pc, .wait m p ok acq sc⟩) :
     ∃ exit, kernel.CanonicalSpin pc exit := by
   obtain ⟨g, k⟩ := e
-  obtain ⟨d, hσ⟩ := Frame.event_state (fun _ => sound hpre) hX (tracked hpre hX) he
+  obtain ⟨d, hσ⟩ := PTX.V5.Frame.event_state (fun _ => sound hpre) hX (tracked hpre hX) he
     (fun _ _ h => by cases h)
-  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, -, -, hc, hf⟩ :=
+    PTX.V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hpc := EventFrame.fires_source_pc hf
   simp only at hpc
   subst hpc
-  by_cases hw : ∃ q b off par a s, ins.op = .mbarWait q b off par a s
-  · obtain ⟨q, b, off, par, a, s, hop⟩ := hw
-    exact Kernel.canonicalSpin_of_waitLoopPcs kernel_poll_pcs kernel_wait_loops hc hop
-  · push Not at hw
-    exact absurd rfl (Flow.fires_notWait (Flow.eventTmpl_notWait hw) hf m p ok acq sc)
+  obtain ⟨q, b, off, par, s, hop, -⟩ := fires_wait_flags hf rfl
+  exact canonicalSpin_of_waitLoopPcs kernel_poll_pcs kernel_wait_loops hc hop
 
 /-- **No consistent execution is unsafe.** -/
 theorem safe_goal {P : Params} {L : Launch} {mem0 : Mem0} (hpre : Pre P L mem0) :
@@ -128,8 +126,8 @@ theorem safe_goal {P : Params} {L : Launch} {mem0 : Mem0} (hpre : Pre P L mem0) 
     obtain ⟨-, -, -, -, h2, -⟩ := Safety.bar_info (g := f.1) (i := f.2) hX ht hf
     rw [h1, h2]
   · exact no_cluster_fault hX ht h
-  · exact not_warpDivergent_polls poll_guards local_frames (poll_obj_uniform hpre hX ht)
-      (poll_ordered hpre hX ht) h
+  · exact PTX.V5.Domain.not_warpDivergent_polls poll_guards local_frames
+      (poll_obj_uniform hpre hX ht) (poll_ordered hpre hX ht) h
   · exact not_matrixUnsafe_of_none L (fun e ev he => Safety.no_matrix hX ht he) h
   · exact Safety.no_mbarUninit hpre hX ht h
 

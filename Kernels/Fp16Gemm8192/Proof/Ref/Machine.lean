@@ -1,34 +1,24 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Ref.Prologue
-import Kernels.Fp16Gemm8192.Proof.Ref.PrologueDispatch
-import Kernels.Fp16Gemm8192.Proof.Ref.PrologueEntry
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderWait
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderSteps
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderTask
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderClc
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaSteps
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaEvents
-import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerSteps
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerStart
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerEntry
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoad
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerEpilogue
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueV5
+import Kernels.Fp16Gemm8192.Proof.Ref.LoaderV5
+import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerV5
+import Kernels.Fp16Gemm8192.Proof.Ref.MmaV5
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Epilogue
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard2
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
-/-! # A thread of the kernel as a site machine
+/-! # A thread of the kernel as a Pure-PCC site machine
 
-Every thread runs the prologue and is then followed in its role (loader, MMA, scheduler or
-consumer) through its tasks to the exit; a value a role cannot use makes the thread fault,
-and the machine stops (`none`). The
-machine's obligations (`Flow.Code.Sound`) are the step lemmas of the prologue and the
-loader; `Flow.Code.Sound.machine` turns them into a simulation of the thread's code. -/
+Glues the five Pure-PCC v5.3 role refinements (`PrologueV5`, `LoaderV5`, `SchedulerV5`, `MmaV5`,
+`ConsumerV5Epilogue`) into `(code L g).Sound` (`sound`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
@@ -36,456 +26,326 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 
-set_option maxRecDepth 100000
+/-! ### Per-role `site` obligations (instruction lookup, non-local, guard holds under `AtD`) -/
 
-
-namespace Loader
-
-/-- The cluster arrival of the exit. -/
-theorem step_exitArrive {L : Launch} {g : Nat} {d : D} {t u : TState} {e : Event} {ins : Instr}
-    (hs : d.site = .exitArrive) (hi : Inv d) (h : At t d.site.pc (facts L g d))
-    (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e (some u)) :
-    ∃ d' t', next L g d e = some (some d') ∧
-      Relation.ReflTransGen (Tau kernel Prod L g) u t' ∧ At t' d'.site.pc (facts L g d') ∧
-        Inv d' := by
-  obtain ⟨s, m, n, q, cp, r, x⟩ := d
-  simp only at hs h hc hf hi ⊢
-  subst hs
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_1)
-  obtain rfl := fires_next (show AdvancesOp (.cluster _) from trivial) hf
-  refine ⟨⟨.exitWait, m, n, q, cp, r, x⟩, _, by simp [next], .refl, ?_,
-    ⟨hi.1, hi.2, hi.3, hi.4, hi.5, hi.6⟩⟩
-  exact At.mono (At.next h) (Flow.holds_factsFrom_mono (live := Ref.refLive Site.exitArrive.pc)
-    (live' := Ref.refLive Site.exitWait.pc) h.2.2.2.2 (by table_decide))
-
-/-- The cluster wait of the exit, then the branch past warp 0's deallocation. -/
-theorem step_exitWait {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}
-    {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site = .exitWait) (hi : Inv d)
-    (h : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e (some u)) :
-    ∃ d' t', next L g d e = some (some d') ∧
-      Relation.ReflTransGen (Tau kernel Prod L g) u t' ∧ At t' d'.site.pc (facts L g d') ∧
-        Inv d' := by
-  obtain ⟨s, m, n, q, cp, r, x⟩ := d
-  simp only at hs h hc hf hi ⊢
-  subst hs
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterWait_1)
-  obtain rfl := fires_next (show AdvancesOp (.cluster _) from trivial) hf
-  obtain ⟨t', hr, ht'⟩ : ∃ t', run kernel Prod L g 1 (PTX.next t) = some t' ∧
-      At t' Site.exit.pc (facts L g ⟨.exit, m, n, q, cp, r, x⟩) := by
-    loader_seg (At.next h) hpre
-  exact ⟨⟨.exit, m, n, q, cp, r, x⟩, t', by simp [next], run_rtg hr, ht',
-    ⟨hi.1, hi.2, hi.3, hi.4, hi.5, hi.6⟩⟩
-
-/-- Each loader site is an event instruction whose guard holds. -/
-theorem site_ok {L : Launch} {g : Nat} (d : D) :
-    ∃ ins, kernel.code[d.site.pc]? = some ins ∧ ins.op.isLocal = false ∧
-      Code.GuardTrue (facts L g d) ins.guard := by
-  obtain ⟨s, m, n, q, cp, r, x⟩ := d
+private theorem prologue_site_ok (L : Launch) (g : Nat) (p : Prologue.D) :
+    ∃ ins, kernel.code[Ref.refPcs.proPc p.site]? = some ins ∧ ins.op.isLocal = false ∧
+      ∀ t, Prologue.AtD L g p t → guardHolds t ins.guard = .ok true := by
+  obtain ⟨s, w⟩ := p
   cases s with
-  | wait b =>
-    obtain ⟨base, par, hc⟩ := code_wait b
-    exact ⟨_, hc, rfl, trivial⟩
-  | load b j =>
-    obtain ⟨ins, hc, hg, -, hl⟩ := code_advances ⟨.load b j, b, j, .inl rfl⟩
-    exact ⟨ins, hc, hl, by simp [hg, Code.GuardTrue]⟩
-  | arrive b =>
-    obtain ⟨ins, hc, hg, -, hl⟩ := code_advances ⟨.arrive b, b, 0, .inr rfl⟩
-    exact ⟨ins, hc, hl, by simp [hg, Code.GuardTrue]⟩
-  | clcWait =>
-    obtain ⟨base, par, hc⟩ := code_taskWait .clcWait (.inl rfl)
-    exact ⟨_, hc, rfl, trivial⟩
-  | drain i =>
-    obtain ⟨base, par, hc⟩ := code_taskWait (.drain i) (.inr ⟨i, rfl⟩)
-    exact ⟨_, hc, rfl, trivial⟩
-  | clcLoad => exact ⟨_, Flow.code_loadAcquire_0, rfl, trivial⟩
-  | clcStatus => exact ⟨_, Flow.code_clcQuery_0, rfl, trivial⟩
-  | clcFirst =>
-    refine ⟨_, Flow.code_clcQuery_1, rfl, ?_⟩
-    have hm := Flow.mem_factsFrom (val := valueOf L g ⟨.clcFirst, m, n, q, cp, r, x⟩)
-      (show 988 ∈ Ref.refLive Site.clcFirst.pc by table_decide)
-    have hv : valueOf L g ⟨.clcFirst, m, n, q, cp, r, x⟩ 988 = .pred true := by
-      simp only [valueOf, extra, List.lookup_cons, Nat.reduceBEq, Option.getD_some]
-      simp
-    show (988, Value.pred true) ∈ facts L g ⟨.clcFirst, m, n, q, cp, r, x⟩
-    exact hv ▸ hm
-  | clcFence => exact ⟨_, Flow.code_fenceProxy_1, rfl, trivial⟩
-  | ack =>
-    refine ⟨_, Flow.code_mbarArrive_8, rfl, ?_⟩
-    have hm := Flow.mem_factsFrom (val := valueOf L g ⟨.ack, m, n, q, cp, r, x⟩)
-      (show 989 ∈ Ref.refLive Site.ack.pc by table_decide)
-    have hv : valueOf L g ⟨.ack, m, n, q, cp, r, x⟩ 989 = .pred true := by
-      simp only [valueOf, extra, List.lookup_cons, Nat.reduceBEq, Option.getD_some]
-    show (989, Value.pred true) ∈ facts L g ⟨.ack, m, n, q, cp, r, x⟩
-    exact hv ▸ hm
-  | exitArrive => exact ⟨_, Flow.code_clusterArrive_1, rfl, trivial⟩
-  | exitWait => exact ⟨_, Flow.code_clusterWait_1, rfl, trivial⟩
-  | exit => exact ⟨_, Flow.code_exit_0, rfl, trivial⟩
+  | shfl => exact ⟨_, Cert.Shard0.code_shfl_0, rfl, fun _ _ => rfl⟩
+  | elect => exact ⟨_, Cert.Shard0.code_elect_0, rfl, fun _ _ => rfl⟩
+  | init i => exact ⟨_, Prologue.code_init i, rfl, fun _ _ => rfl⟩
+  | alloc => exact ⟨_, Cert.Shard0.code_tc_0, rfl, fun _ _ => rfl⟩
+  | allocWrite => exact ⟨_, Cert.Shard0.code_tc_0, rfl, fun _ _ => rfl⟩
+  | warpBar => exact ⟨_, Cert.Shard0.code_bar_0, rfl, fun _ _ => rfl⟩
+  | fence => exact ⟨_, Cert.Shard0.code_fence_0, rfl, fun _ _ => rfl⟩
+  | fenceInit => exact ⟨_, Cert.Shard0.code_fence_1, rfl, fun _ _ => rfl⟩
+  | arrive => exact ⟨_, Cert.Shard0.code_bar_1, rfl, fun _ _ => rfl⟩
+  | wait => exact ⟨_, Cert.Shard0.code_bar_2, rfl, fun _ _ => rfl⟩
+  | setMaxReg => exact ⟨_, Cert.Shard0.code_setMaxReg_0, rfl, fun _ _ => rfl⟩
+  | roleElect => exact ⟨_, Cert.Shard0.code_elect_1, rfl, fun _ _ => rfl⟩
 
-end Loader
-
-namespace Prologue
-
-/-- Each prologue site is an unguarded event instruction. -/
-theorem site_ok (s : Site) :
-    ∃ ins, kernel.code[s.pc]? = some ins ∧ ins.op.isLocal = false ∧ ins.guard = none := by
+private theorem mma_site_ok (L : Launch) (g : Nat) (m : Mma.D) :
+    ∃ ins, kernel.code[Ref.refPcs.mmaPc m.site]? = some ins ∧ ins.op.isLocal = false ∧
+      ∀ t, Mma.AtD L g m t → guardHolds t ins.guard = .ok true := by
+  have mk : ∀ ins, kernel.code[Ref.refPcs.mmaPc m.site]? = some ins → ins.op.isLocal = false →
+      ∃ ins, kernel.code[Ref.refPcs.mmaPc m.site]? = some ins ∧ ins.op.isLocal = false ∧
+        ∀ t, Mma.AtD L g m t → guardHolds t ins.guard = .ok true := by
+    intro ins hc hl
+    refine ⟨ins, hc, hl, fun t ht => ?_⟩
+    obtain ⟨ins', hc', -, hgd⟩ := Mma.guardOk ht
+    obtain rfl := Option.some.inj (hc.symm.trans hc')
+    exact hgd
+  obtain ⟨s, w, q, fp, ap, cp, resp, x⟩ := m
   cases s with
-  | shfl => exact ⟨_, Flow.code_shfl_0, rfl, rfl⟩
-  | elect => exact ⟨_, Flow.code_elect_0, rfl, rfl⟩
-  | init i =>
-    fin_cases i
-    all_goals first
-      | exact ⟨_, Flow.code_mbarInit_0, rfl, rfl⟩ | exact ⟨_, Flow.code_mbarInit_1, rfl, rfl⟩
-      | exact ⟨_, Flow.code_mbarInit_2, rfl, rfl⟩ | exact ⟨_, Flow.code_mbarInit_3, rfl, rfl⟩
-      | exact ⟨_, Flow.code_mbarInit_4, rfl, rfl⟩ | exact ⟨_, Flow.code_mbarInit_5, rfl, rfl⟩
-      | exact ⟨_, Flow.code_mbarInit_6, rfl, rfl⟩ | exact ⟨_, Flow.code_mbarInit_7, rfl, rfl⟩
-      | exact ⟨_, Flow.code_mbarInit_8, rfl, rfl⟩ | exact ⟨_, Flow.code_mbarInit_9, rfl, rfl⟩
-      | exact ⟨_, Flow.code_mbarInit_10, rfl, rfl⟩ | exact ⟨_, Flow.code_mbarInit_11, rfl, rfl⟩
-      | exact ⟨_, Flow.code_mbarInit_12, rfl, rfl⟩ | exact ⟨_, Flow.code_mbarInit_13, rfl, rfl⟩
-      | exact ⟨_, Flow.code_mbarInit_14, rfl, rfl⟩ | exact ⟨_, Flow.code_mbarInit_15, rfl, rfl⟩
-      | exact ⟨_, Flow.code_mbarInit_16, rfl, rfl⟩ | exact ⟨_, Flow.code_mbarInit_17, rfl, rfl⟩
-  | alloc => exact ⟨_, Flow.code_tmemAlloc_0, rfl, rfl⟩
-  | allocWrite => exact ⟨_, Flow.code_tmemAlloc_0, rfl, rfl⟩
-  | warpBar => exact ⟨_, Flow.code_warpBar_0, rfl, rfl⟩
-  | fence => exact ⟨_, Flow.code_fenceProxy_0, rfl, rfl⟩
-  | fenceInit => exact ⟨_, Flow.code_fenceMbarInit_0, rfl, rfl⟩
-  | arrive => exact ⟨_, Flow.code_clusterArrive_0, rfl, rfl⟩
-  | wait => exact ⟨_, Flow.code_clusterWait_0, rfl, rfl⟩
-  | setMaxReg => exact ⟨_, Flow.code_setMaxReg_0, rfl, rfl⟩
-  | roleElect => exact ⟨_, Flow.code_elect_1, rfl, rfl⟩
+  | elect => exact mk _ Cert.Shard3.code_elect_3 rfl
+  | clcWait => exact mk _ Cert.Shard3.code_mbarWait_15 rfl
+  | clcLoad => exact mk _ Cert.Shard3.code_load_2 rfl
+  | clcStatus => exact mk _ Cert.Shard3.code_clc_5 rfl
+  | clcFirst => exact mk _ Cert.Shard3.code_clc_6 rfl
+  | clcFence => exact mk _ Cert.Shard3.code_fence_4 rfl
+  | ack => exact mk _ Cert.Shard3.code_mbarArrive_11 rfl
+  | accWait => exact mk _ Cert.Shard3.code_mbarWait_16 rfl
+  | full s =>
+    match s with
+    | ⟨0, _⟩ => exact mk _ Cert.Shard3.code_mbarWait_17 rfl
+    | ⟨1, _⟩ => exact mk _ Cert.Shard3.code_mbarWait_18 rfl
+    | ⟨2, _⟩ => exact mk _ Cert.Shard3.code_mbarWait_19 rfl
+    | ⟨3, _⟩ => exact mk _ Cert.Shard3.code_mbarWait_20 rfl
+  | mma s j =>
+    match s, j with
+    | ⟨0, _⟩, ⟨0, _⟩ => exact mk _ Cert.Shard3.code_mma_0 rfl
+    | ⟨0, _⟩, ⟨1, _⟩ => exact mk _ Cert.Shard3.code_mma_1 rfl
+    | ⟨0, _⟩, ⟨2, _⟩ => exact mk _ Cert.Shard3.code_mma_2 rfl
+    | ⟨0, _⟩, ⟨3, _⟩ => exact mk _ Cert.Shard3.code_mma_3 rfl
+    | ⟨1, _⟩, ⟨0, _⟩ => exact mk _ Cert.Shard3.code_mma_4 rfl
+    | ⟨1, _⟩, ⟨1, _⟩ => exact mk _ Cert.Shard3.code_mma_5 rfl
+    | ⟨1, _⟩, ⟨2, _⟩ => exact mk _ Cert.Shard3.code_mma_6 rfl
+    | ⟨1, _⟩, ⟨3, _⟩ => exact mk _ Cert.Shard3.code_mma_7 rfl
+    | ⟨2, _⟩, ⟨0, _⟩ => exact mk _ Cert.Shard3.code_mma_8 rfl
+    | ⟨2, _⟩, ⟨1, _⟩ => exact mk _ Cert.Shard3.code_mma_9 rfl
+    | ⟨2, _⟩, ⟨2, _⟩ => exact mk _ Cert.Shard3.code_mma_10 rfl
+    | ⟨2, _⟩, ⟨3, _⟩ => exact mk _ Cert.Shard3.code_mma_11 rfl
+    | ⟨3, _⟩, ⟨0, _⟩ => exact mk _ Cert.Shard3.code_mma_12 rfl
+    | ⟨3, _⟩, ⟨1, _⟩ => exact mk _ Cert.Shard3.code_mma_13 rfl
+    | ⟨3, _⟩, ⟨2, _⟩ => exact mk _ Cert.Shard3.code_mma_14 rfl
+    | ⟨3, _⟩, ⟨3, _⟩ => exact mk _ Cert.Shard3.code_mma_15 rfl
+  | commit s =>
+    match s with
+    | ⟨0, _⟩ => exact mk _ Cert.Shard3.code_tc_1 rfl
+    | ⟨1, _⟩ => exact mk _ Cert.Shard3.code_tc_2 rfl
+    | ⟨2, _⟩ => exact mk _ Cert.Shard3.code_tc_3 rfl
+    | ⟨3, _⟩ => exact mk _ Cert.Shard3.code_tc_4 rfl
+  | accCommit => exact mk _ Cert.Shard3.code_tc_5 rfl
+  | exitArrive => exact mk _ Cert.Shard4.code_bar_20 rfl
+  | exitWait => exact mk _ Cert.Shard4.code_bar_21 rfl
+  | exit => exact mk _ Cert.Shard4.code_exit_0 rfl
 
-end Prologue
+private theorem sched_site_ok (L : Launch) (g : Nat) (sd : Scheduler.D) :
+    ∃ ins, kernel.code[Ref.refPcs.schedPc sd.site]? = some ins ∧ ins.op.isLocal = false ∧
+      ∀ t, Scheduler.AtD L g sd t → guardHolds t ins.guard = .ok true := by
+  have mk : ∀ ins, kernel.code[Ref.refPcs.schedPc sd.site]? = some ins → ins.op.isLocal = false →
+      ∃ ins, kernel.code[Ref.refPcs.schedPc sd.site]? = some ins ∧ ins.op.isLocal = false ∧
+        ∀ t, Scheduler.AtD L g sd t → guardHolds t ins.guard = .ok true :=
+    fun ins hc hl => ⟨ins, hc, hl, fun _ ht => Scheduler.guardOk ht hc⟩
+  obtain ⟨s, ap, cp, resp, x⟩ := sd
+  cases s with
+  | elect => exact mk _ Cert.Shard2.code_elect_2 rfl
+  | ackWait => exact mk _ Cert.Shard2.code_mbarWait_13 rfl
+  | tryCancel => exact mk _ Cert.Shard2.code_clc_2 rfl
+  | arriveTx => exact mk _ Cert.Shard2.code_mbarArrive_9 rfl
+  | clcWait => exact mk _ Cert.Shard2.code_mbarWait_14 rfl
+  | clcLoad => exact mk _ Cert.Shard2.code_load_1 rfl
+  | clcStatus => exact mk _ Cert.Shard2.code_clc_3 rfl
+  | clcFirst => exact mk _ Cert.Shard2.code_clc_4 rfl
+  | clcFence => exact mk _ Cert.Shard2.code_fence_3 rfl
+  | ack => exact mk _ Cert.Shard2.code_mbarArrive_10 rfl
+  | exitArrive => exact mk _ Cert.Shard4.code_bar_20 rfl
+  | exitWait => exact mk _ Cert.Shard4.code_bar_21 rfl
+  | exit => exact mk _ Cert.Shard4.code_exit_0 rfl
 
-/-- The conclusion of a role's step lemma. -/
-abbrev RoleStep {D : Type} (next : D → Event → Option (Option D)) (facts : D → List (Nat × Value))
-    (pc : D → Nat) (Inv : D → Prop) (L : Launch) (g : Nat) (d : D) (e : Event) (u : TState) : Prop
-      :=
-  next d e = some none ∨ ∃ d' t', next d e = some (some d') ∧
-    Relation.ReflTransGen (Tau kernel Prod L g) u t' ∧ At t' (pc d') (facts d') ∧ Inv d'
+/-! ### Register-anchor bridges between Prologue handoffs and role `AtD` predicates -/
 
-abbrev ThreadStep (L : Launch) (g : Nat) (d : ThreadD) (e : Event) (u : TState) : Prop :=
-  (code L g).next d e = some none ∨ ∃ d' t', (code L g).next d e = some (some d') ∧
-    Relation.ReflTransGen (Tau kernel Prod L g) u t' ∧ (code L g).Good (some d') t'
+private theorem reg_cons_tid : Prologue.regTid = Consumer.rTid := by decide +kernel
+private theorem reg_cons_warp : Prologue.regWarp = Consumer.rWarp := by decide +kernel
+private theorem reg_cons_param2 : Prologue.regParam2 = Consumer.rParam2 := by decide +kernel
 
-theorem of_loader {L : Launch} {g : Nat} {l : Loader.D} {e : Event} {u : TState}
-    (hal : Loader.ArriveLead L g l) (h : RoleStep (Loader.next L g) (Loader.facts L g) (·.site.pc)
-      Loader.Inv L g l e u ∨
-      (Loader.next L g l e = none ∧ Machine.Dead (K := kernel) (A := Prod) (L := L) (g := g) u)) :
-    ThreadStep L g (.inr (.loader l)) e u ∨
-      ((code L g).next (.inr (.loader l)) e = none ∧
-        Machine.Dead (K := kernel) (A := Prod) (L := L) (g := g) u) := by
-  rcases h with (hn | ⟨d', t', hn, hr, ha, hi⟩) | ⟨hn, hd⟩
-  · exact .inl (.inl (by simp [code, hn]))
-  · exact .inl (.inr ⟨.inr (.loader d'), t', by simp [code, hn], hr, ha, hi,
-      Loader.next_arriveLead hal hn⟩)
-  · exact .inr ⟨by simp [code, hn], hd⟩
+private theorem reg_sched_warp : Prologue.regWarp = Scheduler.rWarp := by decide +kernel
+private theorem reg_sched_mask : Prologue.regSchedElectMask = Scheduler.rElectMask := by
+  decide +kernel
+private theorem reg_sched_flag : Prologue.regSchedElectFlag = Scheduler.rElectFlag := by
+  decide +kernel
 
-theorem of_mma {L : Launch} {g : Nat} {m : Mma.D} {e : Event} {u : TState} (hq : Mma.QReset m)
-    (hl : Mma.Lead L g m)
-    (h : RoleStep (Mma.next L g) (Mma.facts L g) (·.site.pc) Mma.Inv L g m e u ∨
-      (Mma.next L g m e = none ∧ Machine.Dead (K := kernel) (A := Prod) (L := L) (g := g) u)) :
-    ThreadStep L g (.inr (.mma m)) e u ∨
-      ((code L g).next (.inr (.mma m)) e = none ∧
-        Machine.Dead (K := kernel) (A := Prod) (L := L) (g := g) u) := by
-  rcases h with (hn | ⟨d', t', hn, hr, ha, hi⟩) | ⟨hn, hd⟩
-  · exact .inl (.inl (by simp [code, hn]))
-  · exact .inl (.inr ⟨.inr (.mma d'), t', by simp [code, hn], hr, ha, hi, Mma.next_qReset hq hn,
-      Mma.next_lead hl hn⟩)
-  · exact .inr ⟨by simp [code, hn], hd⟩
+private theorem reg_mma_w : Prologue.regWarp = Mma.rW := by decide +kernel
+private theorem reg_mma_mask : Prologue.regMmaElectMask = Mma.rElectMask := by decide +kernel
+private theorem reg_mma_flag : Prologue.regMmaElectFlag = Mma.rElectFlag := by decide +kernel
+private theorem reg_mma_exit : Prologue.regExitNonZeroWarp = Mma.rExitPred := by decide +kernel
 
-theorem of_sched {L : Launch} {g : Nat} {s : Scheduler.D} {e : Event} {u : TState}
-    (hl : Scheduler.Lead L g s) (h : RoleStep (Scheduler.next L g) (Scheduler.facts L g) (·.site.pc)
-      Scheduler.Inv L g s e u ∨
-      (Scheduler.next L g s e = none ∧ Machine.Dead (K := kernel) (A := Prod) (L := L) (g :=
-        g) u)) :
-    ThreadStep L g (.inr (.sched s)) e u ∨
-      ((code L g).next (.inr (.sched s)) e = none ∧
-        Machine.Dead (K := kernel) (A := Prod) (L := L) (g := g) u) := by
-  rcases h with (hn | ⟨d', t', hn, hr, ha, hi⟩) | ⟨hn, hd⟩
-  · exact .inl (.inl (by simp [code, hn]))
-  · exact .inl (.inr ⟨.inr (.sched d'), t', by simp [code, hn], hr, ha, hi,
-      Scheduler.next_lead hl hn⟩)
-  · exact .inr ⟨by simp [code, hn], hd⟩
+private theorem reg_loader_warp : Prologue.regWarp = Loader.rWarp := by decide +kernel
+private theorem reg_loader_p0 : Prologue.regParam0 = Loader.rParamA := by decide +kernel
+private theorem reg_loader_p1 : Prologue.regParam1 = Loader.rParamB := by decide +kernel
+private theorem reg_loader_full0 : Prologue.regLoaderFull0 = Loader.rFullPtr 0 := by decide +kernel
+private theorem reg_loader_cp : Prologue.regLoaderCp = Loader.rCp := by decide +kernel
+private theorem reg_loader_row0 : Prologue.regLoaderRowA0 = Loader.rRow0 := by decide +kernel
+private theorem reg_loader_row1 : Prologue.regLoaderRowA1 = Loader.rRow1 := by decide +kernel
+private theorem reg_loader_colB : Prologue.regLoaderColB = Loader.rColB := by decide +kernel
+private theorem reg_loader_q : Prologue.regLoaderQ = Loader.rQ := by decide +kernel
+private theorem reg_loader_smem : Prologue.regLoaderSmem = Loader.rShared 0 := by decide +kernel
+private theorem reg_loader_waddr : Prologue.regLoaderWait0Addr = Loader.rWaitAddr 0 := by
+  decide +kernel
+private theorem reg_loader_wpar : Prologue.regLoaderWait0Par = Loader.rWaitPar 0 := by
+  decide +kernel
+private theorem reg_loader_exit : Prologue.regExitNonZeroWarp = Loader.rExitPred := by
+  decide +kernel
 
-/-- Only a store's element writes lead to a later element of a store. -/
-theorem Consumer.next_sub {L : Launch} {g : Nat} {d d' : Consumer.D} {e : Event}
-    (hs : ∀ k i el, d.site ≠ .store k i el) (hn : Consumer.next L g d e = some (some d')) :
-    d'.site.sub = 0 := by
-  obtain ⟨s, m, n, m', n', cp, ap, resp, x, acc, base⟩ := d
-  unfold Consumer.next at hn
-  simp only at hn hs
-  split at hn
-  all_goals (repeat' (first | split_ifs at hn | split at hn))
-  all_goals (try simp only [Option.some.injEq, reduceCtorEq] at hn)
-  all_goals (try subst hn)
-  all_goals (try (simp only [Option.map_eq_some_iff, Option.some.injEq] at hn; obtain ⟨_, -, rfl⟩ :=
-    hn))
-  all_goals simp_all [Consumer.Site.sub]
+/-! ### Prologue step (intra-prologue + 4 role handoffs) -/
 
-/-- A consumer step in the form of `step_store`. -/
-private theorem of_consS {L : Launch} {g : Nat} {c : Consumer.D} {e : Event} {u : TState}
-    (ht : Consumer.tidOf L g < 256)
-    (h : Consumer.next L g c e = some none ∨ ∃ d' t', Consumer.next L g c e = some (some d') ∧
-      Relation.ReflTransGen (Tau kernel Prod L g) u t' ∧ Consumer.AtS L g t' d' ∧ Consumer.Inv d') :
-    ThreadStep L g (.inr (.cons c)) e u := by
-  rcases h with hn | ⟨d', t', hn, hr, ⟨h1, h2, h3, h4, h5⟩, hi⟩
-  · exact .inl (by simp [code, hn])
-  · exact .inr ⟨.inr (.cons d'), t', by simp [code, hn], hr, ⟨h1, h2, h3, h4, h5⟩, hi, ht,
-      Consumer.next_ackFirst hn⟩
+private theorem step_prologue {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {p : Prologue.D}
+    {t u : TState} {e : Event} {ins : Instr}
+    (hpre : Pre P L mem0) (hg : g < L.threads) (hat : Prologue.AtD L g p t) (hi : Prologue.Inv p)
+    (hc : kernel.code[Ref.refPcs.proPc p.site]? = some ins)
+    (hf : Fires (Ref.refPcs.proPc p.site) (eventTmpl Prod L g t ins.op) e (some u)) :
+    (Prologue.next L g p e = some none ∨
+      ∃ d' t', Prologue.next L g p e = some (some d') ∧
+        Relation.ReflTransGen (Tau kernel Prod L g) u t' ∧ (code L g).Good (some d') t') := by
+  cases hn : Prologue.next L g p e with
+  | none =>
+    exfalso
+    obtain ⟨s, w⟩ := p
+    cases s with
+    | alloc =>
+      obtain ⟨he, -⟩ := Prologue.event_alloc hpre rfl hat hc hf
+      rw [he] at hn; simp [Prologue.next] at hn; split_ifs at hn
+    | roleElect =>
+      obtain ⟨inst, leader, he, -⟩ := Prologue.event_roleElect rfl hat hc hf
+      rw [he] at hn; simp [Prologue.next] at hn; split_ifs at hn
+    | shfl =>
+      obtain ⟨recv, ok, he, -⟩ := Prologue.event_shfl hpre rfl hat hc hf
+      rw [he] at hn; cases recv <;> simp [Prologue.next] at hn; split_ifs at hn
+    | elect | init _ | allocWrite | warpBar | fence | fenceInit | arrive | wait | setMaxReg =>
+      simp [Prologue.next] at hn; repeat' split_ifs at hn
+  | some opt =>
+    cases opt with
+    | none => exact .inl rfl
+    | some d' =>
+      rcases d' with p' | r
+      · obtain ⟨t', hrt, hat', hi'⟩ := Prologue.step_pro hpre hg hi hat hc hf hn
+        exact .inr ⟨.inl p', t', rfl, hrt, hat', hi'⟩
+      · obtain ⟨s, w⟩ := p
+        cases s with
+        | wait =>
+          simp only [Prologue.next] at hn
+          split_ifs at hn with h1 h2
+          · cases hn
+          · obtain rfl := Sum.inr.inj (Option.some.inj (Option.some.inj hn))
+            obtain ⟨hw8, hwt⟩ := h2
+            obtain ⟨t', hrt, hpc, hsub, hacc, hflt, htid, hw, hp2, -, -⟩ :=
+              Prologue.handoff_cons hw8 hwt hat hc hf
+            have htid256 : Consumer.tidOf L g < 256 := by omega
+            refine .inr ⟨.inr (.cons Prologue.consStart), t', rfl, hrt,
+              ⟨hpc, hsub, hacc, hflt, ?_, trivial⟩, ?_, htid256, ?_⟩
+            · exact ⟨reg_cons_tid ▸ htid, reg_cons_warp ▸ hw, reg_cons_param2 ▸ hp2⟩
+            · exact ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+            · intro h; simp [Prologue.consStart] at h
+          · cases hn
+        | setMaxReg =>
+          simp only [Prologue.next] at hn
+          split_ifs at hn with h11 h10 h89
+          · cases hn
+          · obtain rfl := Sum.inr.inj (Option.some.inj (Option.some.inj hn))
+            subst h10
+            obtain ⟨t', hrt, hpc, hsub, hacc, hflt, hmask, hflag, hw, -⟩ :=
+              Prologue.handoff_sched hat hc hf
+            refine .inr ⟨.inr (.sched Prologue.schedStart), t', rfl, hrt,
+              ⟨hpc, hsub, hacc, hflt, reg_sched_warp ▸ hw, reg_sched_mask ▸ hmask,
+                reg_sched_flag ▸ hflag⟩, ⟨by decide, by decide, by decide⟩, ?_⟩
+            intro h; simp [Prologue.schedStart] at h
+          · obtain rfl := Sum.inr.inj (Option.some.inj (Option.some.inj hn))
+            obtain ⟨hlead, hnon⟩ := Prologue.handoff_mma hpre h89 hat hc hf
+            cases hl : Loader.leader L g
+            · obtain ⟨t', hrt, hpc, hsub, hacc, hflt, hexit, -⟩ := hnon hl
+              refine .inr ⟨.inr (.mma (Prologue.mmaStart L g w)), t', rfl, hrt, ?_, ?_⟩
+              · simp only [Prologue.mmaStart, hl, Bool.false_eq_true, ↓reduceIte]
+                exact ⟨hpc, hsub, hacc, hflt, by
+                  simp only [Mma.SiteRegs]; rw [← reg_mma_exit]; exact hexit⟩
+              · refine ⟨?_, ?_, ?_⟩
+                · refine ⟨h89, by simp [Prologue.mmaStart], by simp [Prologue.mmaStart],
+                    by simp [Prologue.mmaStart], by simp [Prologue.mmaStart],
+                    by simp [Prologue.mmaStart], by simp [Prologue.mmaStart]⟩
+                · intro h; simp [Prologue.mmaStart, hl] at h
+                · simp [Mma.Lead, Prologue.mmaStart, hl]
+            · obtain ⟨t', hrt, hpc, hsub, hacc, hflt, hmask, hflag, hw, -⟩ := hlead hl
+              refine .inr ⟨.inr (.mma (Prologue.mmaStart L g w)), t', rfl, hrt, ?_, ?_⟩
+              · simp only [Prologue.mmaStart, hl, ↓reduceIte]
+                exact ⟨hpc, hsub, hacc, hflt, by
+                  simp only [Mma.SiteRegs]
+                  exact ⟨by rw [← reg_mma_w]; exact hw, by rw [← reg_mma_flag]; exact hflag,
+                    by rw [← reg_mma_mask]; exact hmask⟩⟩
+              · refine ⟨?_, ?_, ?_⟩
+                · refine ⟨h89, by simp [Prologue.mmaStart], by simp [Prologue.mmaStart],
+                    by simp [Prologue.mmaStart], by simp [Prologue.mmaStart],
+                    by simp [Prologue.mmaStart], by simp [Prologue.mmaStart]⟩
+                · intro h; simp [Prologue.mmaStart, hl] at h
+                · simp only [Mma.Lead, Prologue.mmaStart, hl, ↓reduceIte]
+                  exact .inr (.inr (.inr (by simpa [Loader.leader] using hl)))
+          · cases hn
+        | roleElect =>
+          obtain ⟨inst, leader, he, -⟩ := Prologue.event_roleElect rfl hat hc hf
+          rw [he] at hn
+          simp only [Prologue.next] at hn
+          split_ifs at hn with hw11 hlane
+          · obtain rfl := Sum.inr.inj (Option.some.inj (Option.some.inj hn))
+            subst hw11
+            obtain ⟨_, leader', he', heq, -⟩ := Prologue.handoff_loader hpre hg hat hc hf
+            have hld : leader' = leader := by
+              rw [he] at he'
+              exact (Kind.elect.inj (Event.mk.inj he').2).2.2.symm
+            subst hld
+            obtain ⟨t', hrt, hpc, hsub, hacc, hflt, hwaddr, hwpar, -, hfull0, -, -, hrow0,
+              hrow1, hcolB, hq, hcp, hsmem, hp0, hp1, -, hw⟩ := heq hlane
+            have hm : Loader.claimM (g / L.block) < 16 := by
+              simp only [Loader.claimM]; split_ifs <;> omega
+            have hn' : Loader.claimN (g / L.block) < 32 := by
+              simp only [Loader.claimN]; split_ifs <;> omega
+            refine .inr ⟨.inr (.loader (Prologue.loaderStart L g)), t', rfl, hrt, ?_, ?_, ?_⟩
+            · refine ⟨hpc, hsub, hacc, hflt, ⟨⟨reg_loader_warp ▸ hw, reg_loader_p0 ▸ hp0,
+                reg_loader_p1 ▸ hp1, reg_loader_full0 ▸ hfull0, reg_loader_cp ▸ hcp⟩,
+                reg_loader_row0 ▸ hrow0, reg_loader_row1 ▸ hrow1, reg_loader_colB ▸ hcolB,
+                reg_loader_q ▸ hq⟩, reg_loader_smem ▸ hsmem, reg_loader_waddr ▸ hwaddr,
+                reg_loader_wpar ▸ hwpar, fun h => by omega, fun h => by omega,
+                fun h => by omega, fun h => by omega,
+                ⟨fun h => by omega, fun h => by omega, fun h => by omega⟩⟩
+            · have hcl : g / L.block < 1024 := hpre.grid ▸ cta_lt hpre hg
+              exact ⟨hm, hn', by simp [Prologue.loaderStart], by simp [Prologue.loaderStart],
+                by simp [Prologue.loaderStart], by simp [Prologue.loaderStart]; omega⟩
+            · intro b h; simp [Prologue.loaderStart] at h
+          · obtain rfl := Sum.inr.inj (Option.some.inj (Option.some.inj hn))
+            subst hw11
+            obtain ⟨_, leader', he', -, hne⟩ := Prologue.handoff_loader hpre hg hat hc hf
+            have hld : leader' = leader := by
+              rw [he] at he'
+              exact (Kind.elect.inj (Event.mk.inj he').2).2.2.symm
+            subst hld
+            obtain ⟨t', hrt, hpc, hsub, hacc, hflt, hexit, -⟩ := hne hlane
+            refine .inr ⟨.inr (.loader Prologue.loaderIdle), t', rfl, hrt, ?_, ?_, ?_⟩
+            · simp only [Prologue.loaderIdle]
+              exact ⟨hpc, hsub, hacc, hflt, reg_loader_exit ▸ hexit⟩
+            · exact ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
+            · intro b h; simp [Prologue.loaderIdle] at h
+          · cases hn
+        | shfl =>
+          obtain ⟨recv, ok, he, -⟩ := Prologue.event_shfl hpre rfl hat hc hf
+          rw [he] at hn; cases recv <;> simp [Prologue.next] at hn; split_ifs at hn <;> cases hn
+        | alloc =>
+          obtain ⟨he, -⟩ := Prologue.event_alloc hpre rfl hat hc hf
+          rw [he] at hn; simp [Prologue.next] at hn; split_ifs at hn <;> cases hn
+        | elect | init _ | allocWrite | warpBar | fence | fenceInit | arrive =>
+          simp [Prologue.next] at hn; repeat' (split_ifs at hn <;> try cases hn)
 
-/-- A consumer step at a site other than a store. -/
-theorem of_cons {L : Launch} {g : Nat} {c : Consumer.D} {e : Event} {u : TState}
-    (hs : ∀ k i el, c.site ≠ .store k i el)
-    (ht : Consumer.tidOf L g < 256)
-    (h : RoleStep (Consumer.next L g) (Consumer.facts L g) (·.site.pc) Consumer.Inv L g c e u) :
-    ThreadStep L g (.inr (.cons c)) e u := by
-  apply of_consS ht
-  rcases h with hn | ⟨d', t', hn, hr, ⟨h1, h2, h3, h4, h5⟩, hi⟩
-  · exact .inl hn
-  · exact .inr ⟨d', t', hn, hr, ⟨h1, by rw [h2, Consumer.next_sub hs hn], h3, h4, h5⟩, hi⟩
-
-/-- A consumer step at a site other than a store that may lead to a dead state. -/
-theorem of_consD {L : Launch} {g : Nat} {c : Consumer.D} {e : Event} {u : TState}
-    (hs : ∀ k i el, c.site ≠ .store k i el) (ht : Consumer.tidOf L g < 256)
-    (h : RoleStep (Consumer.next L g) (Consumer.facts L g) (·.site.pc) Consumer.Inv L g c e u ∨
-      (Consumer.next L g c e = none ∧ Machine.Dead (K := kernel) (A := Prod) (L := L) (g := g) u)) :
-    ThreadStep L g (.inr (.cons c)) e u ∨
-      ((code L g).next (.inr (.cons c)) e = none ∧
-        Machine.Dead (K := kernel) (A := Prod) (L := L) (g := g) u) := by
-  rcases h with h | ⟨hn, hd⟩
-  · exact .inl (of_cons hs ht h)
-  · exact .inr ⟨by simp [code, hn], hd⟩
-
-private theorem of_prologue {L : Launch} {g : Nat} {p : Prologue.D} {e : Event} {u : TState}
-    (h : Prologue.Step L g p u e) : ThreadStep L g (.inl p) e u := by
-  rcases h with hn | ⟨d', t', hn, hr, hg⟩
-  · exact .inl hn
-  · refine .inr ⟨d', t', hn, hr, ?_⟩
-    rcases d' with p' | (l | m | s | c)
-    · exact hg
-    · exact hg
-    · exact ⟨hg.1, hg.2.1, hg.2.2.1, hg.2.2.2⟩
-    · refine ⟨hg.1, hg.2, fun hs => ?_⟩
-      rw [Prologue.next_sched hn] at hs
-      simp [Prologue.schedStart] at hs
-    · refine ⟨hg.1, hg.2.1, hg.2.2, fun hs => ?_⟩
-      rw [Prologue.next_cons hn] at hs
-      simp [Prologue.consStart] at hs
-
-theorem at_of_atD {L : Launch} {g : Nat} {p : Prologue.D} {t : TState}
-    (hs : p.site ≠ .allocWrite) (h : (code L g).AtD (.inl p) t) :
-    At t p.site.pc (Prologue.facts L g p) := by
-  obtain ⟨h1, h2, h3, h4, h5⟩ := h
-  refine ⟨h1, ?_, ?_, h4, h5⟩
-  · simpa [code, Prologue.sub, hs] using h2
-  · simpa [code] using h3
-
-private theorem Mma.slotPred_eq : ∀ s : Fin 4, Mma.fullPred s = Mma.slotPred s := by decide
+/-! ### Top-level code-machine soundness -/
 
 /-- Every thread of a launch satisfying the precondition is simulated by its code machine. -/
 theorem sound {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
     (hg : g < L.threads) : (code L g).Sound where
-  start := by
-    obtain ⟨t, hr, ht⟩ := Prologue.start (g := g) hpre
-    exact ⟨t, hr, ht, ⟨by decide⟩⟩
+  start := Prologue.start_atD (g := g) hpre
   steps := by
     intro d
     constructor
     · intro _
       rcases d with p | (l | m | s | c)
-      · obtain ⟨ins, hc, hl, hgd⟩ := Prologue.site_ok p.site
-        exact ⟨ins, hc, hl, by simp [hgd, Code.GuardTrue]⟩
-      · exact Loader.site_ok l
-      · exact Mma.site_ok m
-      · exact Scheduler.site_ok s
-      · exact Consumer.site_ok c
-    · intro t e u ins h hi hc hf
+      · exact prologue_site_ok L g p
+      · exact ⟨Loader.siteInstr l.site, Loader.code_site l.site,
+          Loader.siteInstr_isLocal_false l.site, fun _ h => Loader.guardOk h⟩
+      · exact mma_site_ok L g m
+      · exact sched_site_ok L g s
+      · exact Consumer.site_guardOk L g c
+    · intro t e u ins hat hi hc hf
       rcases d with p | (l | m | s | c)
-      · refine .inl ?_
-        have hc : kernel.code[p.site.pc]? = some ins := hc
-        have hf : Fires p.site.pc (eventTmpl Prod L g t ins.op) e (some u) := hf
-        have hi : Prologue.Inv p := hi
-        apply of_prologue
-        obtain ⟨s, w⟩ := p
-        cases s with
-        | shfl => exact Prologue.step_shfl hpre hg rfl (at_of_atD (by simp) h) hc hf
-        | elect => exact Prologue.step_elect hpre hg rfl hi (at_of_atD (by simp) h) hc hf
-        | init i => exact Prologue.step_init hpre hg i rfl hi (at_of_atD (by simp) h) hc hf
-        | alloc => exact Prologue.step_alloc rfl hi (at_of_atD (by simp) h) hc hf
-        | allocWrite => exact Prologue.step_allocWrite rfl hi h hc hf
-        | warpBar => exact Prologue.step_warpBar rfl hi (at_of_atD (by simp) h) hc hf
-        | fence => exact Prologue.step_fence rfl hi (at_of_atD (by simp) h) hc hf
-        | fenceInit => exact Prologue.step_fenceInit rfl hi (at_of_atD (by simp) h) hc hf
-        | arrive => exact Prologue.step_arrive rfl hi (at_of_atD (by simp) h) hc hf
-        | wait => exact Prologue.step_wait hpre rfl hi (at_of_atD (by simp) h) hc hf
-        | setMaxReg => exact Prologue.step_setMaxReg hpre rfl hi (at_of_atD (by simp) h) hc hf
-        | roleElect => exact Prologue.step_roleElect hpre hg rfl (at_of_atD (by simp) h) hc hf
-      · have hc : kernel.code[l.site.pc]? = some ins := hc
-        have hf : Fires l.site.pc (eventTmpl Prod L g t ins.op) e (some u) := hf
-        obtain ⟨hi, hal⟩ : Loader.Inv l ∧ Loader.ArriveLead L g l := hi
-        apply of_loader hal
-        have h' : At t l.site.pc (Loader.facts L g l) := h
-        obtain ⟨s, m, n, q, cp, r, x⟩ := l
-        cases s with
-        | wait b =>
-          obtain ⟨base, par, hc'⟩ := Loader.code_wait b
-          rw [hc'] at hc
-          cases hc
-          exact .inl (.inr (Loader.step_wait hpre b hi h' hf))
-        | load b j =>
-          by_cases hj : j.val + 1 < 3
-          · exact .inl (.inr (Loader.step_load hpre b j hj hi h' hc hf))
-          · have h2 : j = 2 := Fin.ext (by show j.val = 2; omega)
-            subst h2
-            exact .inl (.inr (Loader.step_lastLoad hpre b hi h' hc hf))
-        | arrive b => exact .inl (.inr (Loader.step_arrive hpre b hi h' hc hf))
-        | clcWait =>
-          obtain ⟨base, par, hc'⟩ := Loader.code_taskWait .clcWait (.inl rfl)
-          rw [hc'] at hc
-          cases hc
-          exact .inl (.inr (Loader.step_taskWait hpre (.inl rfl) hi h' hf))
-        | drain i =>
-          obtain ⟨base, par, hc'⟩ := Loader.code_taskWait (.drain i) (.inr ⟨i, rfl⟩)
-          rw [hc'] at hc
-          cases hc
-          exact .inl (.inr (Loader.step_taskWait hpre (.inr ⟨i, rfl⟩) hi h' hf))
-        | clcLoad =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_loadAcquire_0)
-          exact Loader.step_clcLoad hpre rfl hi h' hf
-        | clcStatus =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_0)
-          exact .inl (.inr (Loader.step_clcStatus hpre rfl hi h' hf))
-        | clcFirst =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_1)
-          exact .inl (.inr (Loader.step_clcFirst hpre rfl hi h' hf))
-        | clcFence =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceProxy_1)
-          exact .inl (.inr (Loader.step_clcFence hpre hg rfl hi h' hf))
-        | ack =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarArrive_8)
-          exact .inl (.inr (Loader.step_ack hpre rfl hi h' (by exact trivial) hf))
-        | exitArrive => exact .inl (.inr (Loader.step_exitArrive rfl hi h' hc hf))
-        | exitWait => exact .inl (.inr (Loader.step_exitWait hpre rfl hi h' hc hf))
-        | exit =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_exit_0)
-          simp [eventTmpl, Fires] at hf
-      · have hc : kernel.code[m.site.pc]? = some ins := hc
-        have hf : Fires m.site.pc (eventTmpl Prod L g t ins.op) e (some u) := hf
-        obtain ⟨hi, hq, hl⟩ : Mma.Inv m ∧ Mma.QReset m ∧ Mma.Lead L g m := hi
-        apply of_mma hq hl
-        have h' : At t m.site.pc (Mma.facts L g m) := h
-        obtain ⟨s, w, q, fp, ap, cp, r, x⟩ := m
-        cases s with
-        | elect => exact .inl (Mma.step_elect hpre rfl hi h' hc hf)
-        | clcWait =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_15)
-          exact .inl (Mma.step_clcWait hpre rfl hi h' hf)
-        | clcLoad =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_loadAcquire_2)
-          exact Mma.step_clcLoad hpre rfl hi h' hf
-        | clcStatus =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_4)
-          exact .inl (Mma.step_clcStatus hpre rfl hi h' hf)
-        | clcFirst =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_5)
-          exact .inl (Mma.step_clcFirst hpre rfl hi h' hf)
-        | clcFence =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceProxy_3)
-          exact .inl (Mma.step_clcFence hpre hg rfl hi h' hf)
-        | ack =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarArrive_11)
-          exact .inl (Mma.step_ack hpre rfl hi h' (by exact trivial) hf)
-        | accWait =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_16)
-          exact .inl (Mma.step_accWait hpre rfl hi (hq (.inr rfl)) h' hf)
-        | full s =>
-          rw [Mma.code_full_ops s, Mma.slotPred_eq s] at hc
-          cases hc
-          exact .inl (Mma.step_full hpre s rfl hi h' hf)
-        | mma s j => exact .inl (Mma.step_mma hpre s j rfl hi h' hc hf)
-        | commit s => exact .inl (Mma.step_commit hpre s rfl hi h' hc hf)
-        | accCommit =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tcCommit_4)
-          exact .inl (Mma.step_accCommit hpre rfl hi h' hf)
-        | exitArrive => exact .inl (Mma.step_exitArrive rfl hi h' hc hf)
-        | exitWait => exact .inl (Mma.step_exitWait hpre rfl hi h' hc hf)
-        | exit =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_exit_0)
-          simp [eventTmpl, Fires] at hf
-      · have hc : kernel.code[s.site.pc]? = some ins := hc
-        have hf : Fires s.site.pc (eventTmpl Prod L g t ins.op) e (some u) := hf
-        obtain ⟨hi, hl⟩ : Scheduler.Inv s ∧ Scheduler.Lead L g s := hi
-        apply of_sched hl
-        have h' : At t s.site.pc (Scheduler.facts L g s) := h
-        obtain ⟨site, ap, cp, r, x⟩ := s
-        cases site with
-        | elect => exact .inl (Scheduler.step_elect hpre rfl hi h' hc hf)
-        | ackWait => exact .inl (Scheduler.step_ackWait hpre rfl hi h' hc hf)
-        | tryCancel => exact .inl (Scheduler.step_tryCancel hpre rfl hi h' hc hf)
-        | arriveTx => exact .inl (Scheduler.step_arriveTx hpre rfl hi h' hc hf)
-        | clcWait => exact .inl (Scheduler.step_clcWait hpre rfl hi h' hc hf)
-        | clcLoad =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_loadAcquire_1)
-          exact Scheduler.step_clcLoad hpre rfl hi h' hf
-        | clcStatus =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_2)
-          exact .inl (Scheduler.step_clcStatus hpre rfl hi h' hf)
-        | clcFirst =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_3)
-          exact .inl (Scheduler.step_clcFirst hpre rfl hi h' hf)
-        | clcFence =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceProxy_2)
-          exact .inl (Scheduler.step_clcFence hpre hg rfl hi h' hf)
-        | ack => exact .inl (Scheduler.step_ack hpre rfl hi h' hc hf)
-        | exitArrive => exact .inl (Scheduler.step_exitArrive rfl hi h' hc hf)
-        | exitWait => exact .inl (Scheduler.step_exitWait hpre rfl hi h' hc hf)
-        | exit =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_exit_0)
-          simp [eventTmpl, Fires] at hf
-      · have hc : kernel.code[c.site.pc]? = some ins := hc
-        have hf : Fires c.site.pc (eventTmpl Prod L g t ins.op) e (some u) := hf
-        obtain ⟨hi, hw, -⟩ : Consumer.Inv c ∧ Consumer.tidOf L g < 256 ∧
-          Consumer.AckFirst L g c := hi
-        obtain ⟨hpc, hsub, hacc, hflt, hreg⟩ := h
-        obtain ⟨s, m, n, m', n', cp, ap, resp, x, acc, base⟩ := c
-        cases s with
-        | store k i el =>
-          exact .inl (of_consS hw
-            (Consumer.step_store rfl hi ⟨hpc, hsub, hacc, hflt, hreg⟩ hc hf))
-        | exit =>
-          obtain rfl := Option.some.inj (hc.symm.trans Flow.code_exit_0)
-          simp [eventTmpl, Fires] at hf
-        | _ =>
-          have h' := And.intro hpc (And.intro hsub (And.intro hacc (And.intro hflt hreg)))
-          refine of_consD (by intro _ _ _ h; cases h) hw ?_
-          first
-            | exact Consumer.step_clcLoad hpre rfl hi h' hc hf
-            | exact Consumer.step_ldBase hpre rfl hi h' hc hf
-            | exact Consumer.step_loadWait hpre hg hw _ rfl hi h' hc hf
-            | refine .inl ?_
-              first
-                | exact Consumer.step_setMaxReg hpre hg hw rfl hi h' hc hf
-                | exact Consumer.step_clcWait hpre rfl hi h' hc hf
-                | exact Consumer.step_clcStatus hpre rfl hi h' hc hf
-                | exact Consumer.step_clcFirst hpre rfl hi h' hc hf
-                | exact Consumer.step_clcFence hpre rfl hi h' hc hf
-                | exact Consumer.step_clcBar hpre hg rfl hi h' hc hf
-                | exact Consumer.step_ack hpre rfl hi h' hc hf
-                | exact Consumer.step_accWait hpre rfl hi h' hc hf
-                | exact Consumer.step_load _ rfl hi h' hc hf
-                | exact Consumer.step_accArrive hpre rfl hi h' hc hf
-                | exact Consumer.step_drain rfl hi h' hc hf
-                | exact Consumer.step_barA rfl hi h' hc hf
-                | exact Consumer.step_barB hpre rfl hi h' hc hf
-                | exact Consumer.step_fence hpre hw rfl hi h' hc hf
-                | exact Consumer.step_tma hpre rfl hi h' hc hf
-                | exact Consumer.step_commit hpre rfl hi h' hc hf
-                | exact Consumer.step_finalDrain hpre hw rfl hi h' hc hf
-                | exact Consumer.step_exitArrive rfl hi h' hc hf
-                | exact Consumer.step_exitWait rfl hi h' hc hf
-                | exact Consumer.step_relinquish hpre rfl hi h' hc hf
-                | exact Consumer.step_dealloc rfl hi h' hc hf
+      · exact .inl (step_prologue hpre hg hat hi hc hf)
+      · rcases Loader.step_loader hpre hg hi hat hc hf with
+          (hn | ⟨d', t', hn, hr, hat', hi', hal'⟩) | ⟨hn, hdead⟩
+        · exact .inl (.inl (by simp [code, hn]))
+        · exact .inl (.inr ⟨.inr (.loader d'), t', by simp [code, hn], hr, hat', hi', hal'⟩)
+        · exact .inr ⟨by simp [code, hn], hdead⟩
+      · obtain ⟨hm, hq, hl⟩ := hi
+        rcases Mma.step_mma hpre hg hm hq hl hat hc hf with
+          (hn | ⟨d', t', hn, hr, hat', hi', hq', hl'⟩) | ⟨hn, hdead⟩
+        · exact .inl (.inl (by simp [code, hn]))
+        · exact .inl (.inr ⟨.inr (.mma d'), t', by simp [code, hn], hr, hat', hi', hq', hl'⟩)
+        · exact .inr ⟨by simp [code, hn], hdead⟩
+      · rcases Scheduler.step_sched hpre hg hi hat hc hf with
+          (hn | ⟨d', t', hn, hr, hat', hi'⟩) | ⟨hn, hdead⟩
+        · exact .inl (.inl (by simp [code, hn]))
+        · exact .inl (.inr ⟨.inr (.sched d'), t', by simp [code, hn], hr, hat', hi'⟩)
+        · exact .inr ⟨by simp [code, hn], hdead⟩
+      · obtain ⟨hcInv, htid, -⟩ := hi
+        rcases Consumer.step_cons rfl hpre hg htid hcInv hat hc hf with
+          (hn | ⟨d', t', hn, hr, hat', hi'⟩) | ⟨hn, hdead⟩
+        · exact .inl (.inl (by simp [code, hn]))
+        · exact .inl (.inr ⟨.inr (.cons d'), t', by simp [code, hn], hr, hat', hi', htid,
+            Consumer.next_ackFirst hn⟩)
+        · exact .inr ⟨by simp [code, hn], hdead⟩
 
 end
 end PTX.Kernels.Fp16Gemm8192.Proof

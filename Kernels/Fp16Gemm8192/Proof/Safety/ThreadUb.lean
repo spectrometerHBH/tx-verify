@@ -3,8 +3,6 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Safety.TcWrites
-public import Lemmas.Flow.RoundTrip
-public import Lemmas.Flow.AllocTmpl
 
 public section
 
@@ -22,7 +20,7 @@ single-precision floats (`ThreadFacts.cons_data_next`, `LoadWords`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
-open PTX
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]
@@ -33,7 +31,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 theorem baseWord_of_value (hbv : BaseValue L X) : BaseWord L X := by
   intro g k pc a bs hrd hloc hsz
   obtain ⟨-, -, col, -, -, -, rfl⟩ := hbv g k pc a bs hrd hloc hsz
-  exact ⟨32, _, Flow.rebuild_b32 col⟩
+  exact ⟨32, _, rebuild_b32 col⟩
 
 /-- **No event is undefined behaviour**, given the protocols' response values, base word and
 loaded words. -/
@@ -54,7 +52,7 @@ theorem no_ub (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X)
       simp only at hk'
       subst hk'
       have hb := hbs epc a bs (by rw [show i - 1 + 1 = i by omega]; exact hei) ⟨hloc, hsz⟩
-      rw [hb, Flow.responseOf_clc] at hr
+      rw [hb, responseOf_clc] at hr
       cases hr
     · obtain ⟨epc, ek⟩ := e
       simp only at hk'

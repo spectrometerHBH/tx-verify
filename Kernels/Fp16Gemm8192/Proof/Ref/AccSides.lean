@@ -8,8 +8,8 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.InputIssues
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerAcc
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoadWords
-public import Lemmas.Kernel.Frame
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoad_Wait
+public import Lemmas.V5.Frame
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Load
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
@@ -28,7 +28,7 @@ Projections of the roles' run invariants at an MMA and at a Tensor Memory load.
   its next event is the load's wait (`cons_load_fact`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -55,6 +55,11 @@ theorem mma_acc_batch_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod 
   rw [hww] at h
   exact ⟨hw.2, hlead, h⟩
 
+private theorem fires_tcWaitLd {A : List Assumption} {L : Launch} {g pc : Nat} {t : TState}
+    {e : Event} {o : Option TState} (hblk : L.block % 32 = 0)
+    (hf : Fires pc (eventTmpl A L g t .tcWaitLd) e o) : e = ⟨pc, .tc .waitLd⟩ := by
+  simp only [eventTmpl, tcTmpl, hblk, ↓reduceIte, Fires] at hf; exact hf.1
+
 /-- **A load holds its consumer's accumulator, and is followed by its wait.** -/
 theorem cons_load_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     (hg : g < L.threads) {k pc a : Nat} {vals : List Value}
@@ -69,7 +74,7 @@ theorem cons_load_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
   have hblk : L.block % 32 = 0 := by rw [hpre.block]
   obtain ⟨c, rfl, hs⟩ := data_role hpre hX hg he hσ rfl
   -- the site is a load: a wait fires a wait event
-  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   change kernel.code[c.site.pc]? = some ins at hc
   change Fires c.site.pc (eventTmpl Prod L g t ins.op) _ o at hfire
   obtain ⟨j, hj⟩ : ∃ j, c.site = .load j := by
@@ -97,7 +102,8 @@ theorem cons_load_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
     simp only at hj
     subst hj
     rfl
-  obtain ⟨t', ins', o', -, -, hc', hfire'⟩ := Frame.fired_site (fun _ => sound hpre) hX he' hσ1
+  obtain ⟨t', ins', o', -, -, hc', hfire'⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he' hσ1 (.inl rfl)
   change kernel.code[(Consumer.Site.loadWait j).pc]? = some ins' at hc'
   change Fires (Consumer.Site.loadWait j).pc (eventTmpl Prod L g t' ins'.op) e' o' at hfire'
   obtain rfl := Option.some.inj (hc'.symm.trans (Consumer.code_wait j))

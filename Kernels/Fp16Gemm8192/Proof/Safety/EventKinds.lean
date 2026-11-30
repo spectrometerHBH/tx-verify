@@ -18,7 +18,7 @@ read-modify-write (`no_rmw`), a bulk prefetch (`no_bulkPrefetch`), a `tcgen05.sh
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
-open PTX
+open PTX PTX.V5
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]
@@ -33,9 +33,9 @@ theorem event_tmpl (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X)
     ∃ pc m o, Fires pc m e o ∧ ((∃ f, m = .ub f) ∨ KindTmpl L g (nextKind d) m ∨
       (∃ grp dst n t, m = .tc (.resource grp (some dst) (.alloc n)) t) ∨
       ∃ dst t, m = .tcAllocStore dst t) := by
-  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site ht.sound hX he hσ
+  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site ht.sound hX he hσ (.inl rfl)
   refine ⟨_, _, o, hf, ?_⟩
-  rcases Flow.eventTmpl_opTmpl (A := Prod) (L := L) (g := g) (t := t) ins.op with hub | hev
+  rcases V5.Domain.eventTmpl_opTmpl (A := Prod) (L := L) (g := g) (t := t) ins.op with hub | hev
   · exact .inl hub
   by_cases ha : ∃ grp b o nc, ins.op = .tcAlloc grp b o nc
   · obtain ⟨grp, b, o, nc, hop⟩ := ha

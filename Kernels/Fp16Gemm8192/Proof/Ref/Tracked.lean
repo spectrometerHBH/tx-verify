@@ -20,7 +20,7 @@ thread is followed by its machine at each of its events (`tracked`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -57,8 +57,9 @@ after the shuffle, and the shuffle returns that index. -/
 theorem Prologue.next_ne {L : Launch} {g : Nat} {p : Prologue.D} {e : Event}
     (hlt : Prologue.warpOf L g < 12) (hw : p.site ≠ .shfl → p.w = Prologue.warpOf L g)
     (hc : Prologue.Canon L g p)
-    (hshfl : p.site = .shfl → ∃ pc, e = ⟨pc, .shfl .idx (b32 (Prologue.warpOf L g)) 0 31
-      (b32 (Prologue.warpOf L g)) true⟩) :
+    (hshfl : p.site = .shfl → ∃ pc, e =
+      ⟨pc, .shfl .idx (PTX.V5.Core.b32 (Prologue.warpOf L g)) 0 31
+        (PTX.V5.Core.b32 (Prologue.warpOf L g)) true⟩) :
     Prologue.next L g p e ≠ some none := by
   obtain ⟨s, w⟩ := p
   obtain ⟨-, -, -, hD, hE⟩ := hc
@@ -69,7 +70,7 @@ theorem Prologue.next_ne {L : Launch} {g : Nat} {p : Prologue.D} {e : Event}
     obtain ⟨pc, rfl⟩ := hshfl rfl
     have hm : (BitVec.ofNat 64 (Prologue.warpOf L g)).toNat = Prologue.warpOf L g := by
       rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by omega)
-    simp [Prologue.next, b32, hm, hlt] at h
+    simp [Prologue.next, PTX.V5.Core.b32, hm, hlt] at h
   | wait =>
     have hw' := hw (by simp)
     subst hw'

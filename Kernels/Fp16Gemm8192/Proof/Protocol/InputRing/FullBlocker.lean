@@ -22,7 +22,7 @@ per phase (`PairTmaRing.issues_le_completions`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow MBarrier AsyncCopy
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain MBarrier AsyncCopy
 
 noncomputable section
 
@@ -32,6 +32,17 @@ variable [CodeParams]
 namespace InputRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- The two poll counts agree. -/
+private theorem okPolls_flow (m : Loc) (es : List Event) :
+    V5.okPolls m es = Flow.okPolls m es := rfl
+
+/-- The two arrival counts agree. -/
+private theorem arrivals_flow (m : Loc) (es : List Event) :
+    V5.arrivals m es = Flow.arrivals m es := rfl
+
+/-- The two issue tests agree. -/
+private theorem issuesTo_flow (m : Loc) : Domain.issuesTo m = Flow.issuesTo m := rfl
 
 /-- The full object of a slot is the slot's full barrier in the leader CTA. -/
 theorem slot_full_eq (L : Launch) (c : Nat) (s : Fin 4) :
@@ -91,7 +102,7 @@ theorem full_blocked (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
           have hsum := PairTmaRing.issues_le_completions hX H hne (fun i ma s' hT hmb => by
             simp only [pslot, hF] at hmb ⊢
             exact hM i ma s' hT hmb)
-          simp only [pslot, hF] at hsum
+          simp only [pslot, hF, ← issuesTo_flow] at hsum
           by_cases hc0 : (X.tr h0).countP (issuesTo (fullLoc L c s)) < 3 * (before.phase + 1)
           · exact Or.inr (Or.inl ⟨h0, hh0, by omega, hh0w, hel0, hc0⟩)
           · exact Or.inr (Or.inl ⟨h1, hh1, by omega, hh1w, hel1, by omega⟩)
@@ -121,7 +132,7 @@ theorem full_blocked (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
     · obtain ⟨h, hh, hhc, hhw, hel⟩ := hE0
       refine Or.inr (Or.inr (Or.inl ⟨h, hh, hhc, hhw, hel, ?_⟩))
       have := PairTmaRing.arrivals_le_units hX H h
-      simp only [pslot, hF] at this
+      simp only [pslot, hF, ← arrivals_flow] at this
       omega
     · obtain ⟨hl0, hd0, hw0⟩ := warp11_lane hpre (d := 2 * c) hc
       refine Or.inr (Or.inr (Or.inr ⟨2 * c * L.block + 32 * 11, hl0, ?_, hw0, ?_⟩))
@@ -138,13 +149,13 @@ count or one more (the ring invariant), and the parities agree (`poll_parity`). 
 theorem phase_eq_polls (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     (ht : ThreadFacts L X) {g : Nat} {m : Mma.D} {s : Fin 4} {pc : Nat} {sc : MbarScope}
     {before : MBarrier.State} (hg : g < L.threads) (hlead : g / L.block % 2 = 0)
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma m))))
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma m))))
     (hlast : (X.tr g).getLast? =
       some ⟨pc, .wait (fullLoc L (g / L.block / 2) s) (m.fp % 2) false true sc⟩)
     (hstate : MBarrier.stateBefore (X.objects (fullLoc L (g / L.block / 2) s))
       (X.objects (fullLoc L (g / L.block / 2) s)).length = some before)
     (hpar : before.phase % 2 = m.fp % 2) :
-    before.phase = Flow.okPolls (fullLoc L (g / L.block / 2) s) (X.tr g) := by
+    before.phase = okPolls (fullLoc L (g / L.block / 2) s) (X.tr g) := by
   have hblock := hpre.block
   obtain ⟨c, hc⟩ : ∃ c, g / L.block / 2 = c := ⟨_, rfl⟩
   rw [hc] at hlast hstate ⊢
@@ -159,12 +170,12 @@ theorem phase_eq_polls (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
   have htake : (X.tr g).take pre.length = pre := by
     rw [hpre_eq]
     exact List.take_left' rfl
-  have hPe : Flow.okPolls (fullLoc L c s) (X.tr g) = Flow.okPolls (fullLoc L c s) pre := by
+  have hPe : okPolls (fullLoc L c s) (X.tr g) = okPolls (fullLoc L c s) pre := by
     rw [hpre_eq]
     apply okPolls_snoc_zero
     simp [okPoll, sourceWaitSuccess]
-  obtain ⟨d, hσk⟩ : ∃ d, Frame.stateAt (code L) X g pre.length = some (some d) := by
-    obtain ⟨d', hσ'⟩ := Frame.event_state ht.sound hX ht.tracked hk nofun
+  obtain ⟨d, hσk⟩ : ∃ d, V5.Frame.stateAt (code L) X g pre.length = some (some d) := by
+    obtain ⟨d', hσ'⟩ := V5.Frame.event_state ht.sound hX ht.tracked hk nofun
     exact ⟨d', hσ'⟩
   -- the failed poll's parity is the parity of the thread's successful polls
   have hpp := ht.poll_parity (b := ⟨.input, s.val, true⟩) (cta := 2 * c) (p := m.fp % 2)
@@ -188,7 +199,7 @@ theorem phase_eq_polls (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
       (X.objects ((slot L c s).full 0)).length = some before := by rw [slot_full_eq]; exact hstate
   obtain ⟨h1, h2⟩ := PairTmaRing.full_final_phase hX (hyp hpre hX ht c s) b hst'
   simp only [pslot] at h1 h2
-  rw [slot_full_eq, ← hN] at h1 h2
+  rw [slot_full_eq, ← okPolls_flow, ← hN] at h1 h2
   omega
 
 /-- **The input ring's blocked MMA thread at a full wait** (the export `InputFullBlocked`). -/

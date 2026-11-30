@@ -37,7 +37,7 @@ is empty while its warp has not allocated. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Tmem.Pair Classical
+open PTX PTX.V5 PTX.Tmem.Pair Classical
 
 noncomputable section
 
@@ -64,7 +64,7 @@ execution. -/
 theorem tmem_ready_steps (hmax : Maximal L kernel Prod mem0 X)
     (hR : (∃ c r, Step.EntryReady L X c r) ∨ ∃ q, Step.PairingReady L X q)
       {o : Descent.Obligation} :
-    Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X o := by
+    V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X o := by
   rcases hR with ⟨c, r, hR⟩ | ⟨q, hR⟩
   · obtain ⟨Y, hY, hle, hsize, -⟩ := Step.entry_counted hmax.1 hR
       (fun a ha => prod_wfFree a ha _)
@@ -89,14 +89,14 @@ earlier in the rank table. -/
 theorem tmem_wait_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
     (hsafe : ¬ Unsafe L kernel Prod mem0 X) (hmax : Maximal L kernel Prod mem0 X) {g : Nat}
     (hw : TmemWait L X g) (hnr : ¬ ReturnReady L X (g, (X.tr g).length - 1)) :
-    Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+    V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
       (rank L) X (.thread g) := by
   have hX := hmax.1
   have hub := noUb_of_safe hsafe
   obtain ⟨pc, group, dst, action, hlast, _⟩ := hw
   have hnc : ¬ Covered L X (g, (X.tr g).length - 1) :=
     fun hc => hnr ⟨hc.performed hX.tmemPair, fun _ => hc⟩
-  have hg : g < L.threads := Frame.lt_of_get hX hlast
+  have hg : g < L.threads := V5.Frame.lt_of_get hX hlast
   rcases pair_dichotomy hpre ht hX hub (noAligned_of_safe hsafe) hg hlast hnc with
     hR | ⟨h, hp, hh0, hle⟩
   · exact tmem_ready_steps hmax hR
@@ -117,13 +117,13 @@ theorem tmem_wait_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
 ready step, or a pending lane of its pair, which ranks below a pending pair. -/
 theorem tmem_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
     (hsafe : ¬ Unsafe L kernel Prod mem0 X) (hmax : Maximal L kernel Prod mem0 X)
-    (ho : Descent.Obl L X .tmem) : Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+    (ho : Descent.Obl L X .tmem) : V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
       (rank L) X .tmem := by
   have hX := hmax.1
   simp only [Descent.Obl, Drained, not_forall] at ho
   obtain ⟨i, pc, group, dst, action, hget, hn⟩ := ho
   rcases pair_dichotomy hpre ht hX (noUb_of_safe hsafe) (noAligned_of_safe hsafe)
-      (Frame.lt_of_get hX hget) hget hn with hR | ⟨h, hp, -, -⟩
+      (V5.Frame.lt_of_get hX hget) hget hn with hR | ⟨h, hp, -, -⟩
   · exact tmem_ready_steps hmax hR
   · exact .inr ⟨X, .thread h, hmax, hp, rank_thread_lt_tmem hp.1⟩
 
@@ -131,16 +131,17 @@ theorem tmem_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
 Tensor Memory operation, and whose last event is released, issues it (an allocation names only
 its column count) or its undefined behaviour: a counted extension. -/
 theorem tmem_next_steps (ht : ThreadFacts L X)
-    (hmax : Maximal L kernel Prod mem0 X) (hub : ¬ HasUb X) {g : Nat} (hp : Frame.Pending L X g)
-    {d : ThreadD} (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hat : d.AtTmem)
-    (hrel : Step.Released L X g) : Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+    (hmax : Maximal L kernel Prod mem0 X) (hub : ¬ HasUb X) {g : Nat} (hp : V5.Frame.Pending L X g)
+    {d : ThreadD} (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d))
+      (hat : d.AtTmem)
+    (hrel : Step.Released L X g) : V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
       (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
-  obtain ⟨t, hrun⟩ := Frame.run_some hX hub hp
+  obtain ⟨t, hrun⟩ := V5.Frame.run_some hX hub hp
   have hne : X.tr g ≠ [] := by
     intro h0
-    have h0' : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inl ⟨.shfl, 0⟩)) := by
+    have h0' : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inl ⟨.shfl, 0⟩)) := by
       rw [h0]
       rfl
     rw [h0'] at hσ
@@ -162,8 +163,8 @@ theorem tmem_next_steps (ht : ThreadFacts L X)
         (o := some u) (pc := t1.pc) (k := .resource .two dst act)
         ⟨_, hout, by simp [Fires]⟩ rfl (hX.tmemPairResult.snoc_not_wr nofun)
         (hX.tcRead_snoc_tc nofun) (hasm _))
-    all_goals simp [Flow.TmemTmpl] at htm
-  all_goals simp [Flow.TmemTmpl] at htm
+    all_goals simp [V5.Domain.TmemTmpl] at htm
+  all_goals simp [V5.Domain.TmemTmpl] at htm
 
 end
 

@@ -3,12 +3,12 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Ref.PrologueIndex
 public import Lemmas.Cluster.ClusterFirstPhase
-public import Lemmas.Flow.NotClc
-import Lemmas.Flow.Alloc
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueV5
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
+public import Lemmas.V5.Cert.StaticSafe
+import Lemmas.V5.NotEvent
 
 public section
 
@@ -26,7 +26,47 @@ says that no prologue event before the arrive is a cluster operation or an exit.
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+private theorem op_of_eventClass {op : Op}
+    (h : PTX.V5.opEventClass op = .exit ∨ PTX.V5.opEventClass op = .cluster) :
+    (op = .ret ∨ op = .exit) ∨ ∃ cop, op = .cluster cop := by
+  cases op <;> simp [PTX.V5.opEventClass] at h ⊢
+  case mem a => cases hk : a.kind <;> simp [hk] at h
+  case warp w =>
+    cases hk : w.kind <;> simp [hk] at h
+    cases ‹VoteMode› <;> simp_all
+  case fence f => cases f <;> simp at h
+
+theorem fires_exit_op {A : List Assumption} {L : Launch} {g pc : Nat}
+    {t : TState} {op : Op} {e : Event} {o : Option TState}
+    (hf : Fires pc (eventTmpl A L g t op) e o) (hk : e.kind = .exit) :
+    op = .ret ∨ op = .exit := by
+  have hc := PTX.V5.fires_eventClass hf
+  rw [hk] at hc
+  have hcls : PTX.V5.opEventClass op = .exit := by
+    cases h : PTX.V5.opEventClass op <;> simp [h, PTX.V5.EventInClass] at hc
+    rfl
+  rcases op_of_eventClass (.inl hcls) with h | ⟨cop, rfl⟩
+  · exact h
+  · cases hcls
+
+theorem fires_cluster_op {A : List Assumption} {L : Launch} {g pc : Nat}
+    {t : TState} {op : Op} {e : Event} {o : Option TState} {cop : ClusterOp}
+    (hf : Fires pc (eventTmpl A L g t op) e o) (hk : e.kind = .cluster cop) :
+    op = .cluster cop := by
+  have hc := PTX.V5.fires_eventClass hf
+  rw [hk] at hc
+  have hcls : PTX.V5.opEventClass op = .cluster := by
+    cases h : PTX.V5.opEventClass op <;> simp [h, PTX.V5.EventInClass] at hc
+    rfl
+  rcases op_of_eventClass (.inr hcls) with (rfl | rfl) | ⟨cop', rfl⟩
+  · cases hcls
+  · cases hcls
+  · change Fires pc (.cluster cop' (PTX.next t)) e o at hf
+    obtain ⟨rfl, -⟩ := hf
+    cases hk
+    rfl
+
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -162,16 +202,8 @@ theorem next_alloc_inl {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   have hτ' : Frame.stateAt (code L) X g k = some τ := hτ
   have hτe : τ = some (.inl p) := Option.some.inj (hτ'.symm.trans hp)
   subst hτe
-  obtain ⟨t, ins, hat, -, hc, hfire⟩ := Code.fired_site (sound hpre hg) hf
-  have hs0 : t.sub = 0 := by
-    rw [hat.2.1]
-    simp [Prologue.sub, ha]
-  have hc' : kernel.code[Flow.tmemAlloc_0]? = some ins := by
-    have h : kernel.code[p.site.pc]? = some ins := hc
-    rw [ha] at h
-    exact h
-  obtain rfl := Option.some.inj (hc'.symm.trans Flow.code_tmemAlloc_0)
-  obtain ⟨dst, n, rfl, -⟩ := fires_tcAlloc hs0 hfire
+  obtain ⟨t, ins, hat, -, hc, hfire⟩ := SiteMachine.fired_site (sound hpre hg) hf (.inl rfl)
+  rw [(Prologue.event_alloc hpre ha hat hc hfire).1]
   obtain ⟨s, w⟩ := p
   simp only at ha
   subst ha
@@ -213,13 +245,13 @@ theorem fired_neither {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat}
     {k : Nat} {e : Event} (he : (X.tr g)[k]? = some e) {p : D}
     (hs : Frame.stateAt (code L) X g k = some (some (.inl p))) {ins : Instr}
-    (hc : kernel.code[p.site.pc]? = some ins) (hcl : clusterOp ins.op = false)
+    (hc : kernel.code[p.site.pc]? = some ins) (hcl : PTX.V5.Cert.Scan.clusterOp ins.op = false)
     (hr : ins.op ≠ .ret) : (∀ op : ClusterOp, e.kind ≠ .cluster op) ∧ e.kind ≠ .exit := by
-  obtain ⟨t, ins', o, -, -, hc', hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hs
+  obtain ⟨t, ins', o, -, -, hc', hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hs (.inl rfl)
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
   refine ⟨fun cop hk => ?_, fun hk => (fires_exit_op hf hk).elim hr (not_exit hc)⟩
   rw [fires_cluster_op hf hk] at hcl
-  simp [clusterOp] at hcl
+  cases hcl
 
 /-- A cluster instruction fires the event of its cluster operation at its position. -/
 theorem fires_cluster_event {L : Launch} {g : Nat} {t : TState} {cop : ClusterOp} {pc : Nat}
@@ -248,22 +280,24 @@ theorem cluster_before {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     obtain ⟨-, hB, -⟩ := hcp
     cases s with
     | shfl => simp [index] at hidx; omega
-    | elect => exact fired_neither hpre hX hev hp Flow.code_elect_0 rfl (by intro h; cases h)
+    | elect =>
+      exact fired_neither hpre hX hev hp Cert.Shard0.code_elect_0 rfl (by intro h; cases h)
     | init i =>
       have hf0 : g % L.block = 0 := (first_iff L g).1 (hB i rfl)
       simp only [index] at hidx
       subst hidx
       rw [init_event hpre hX hg hf0 i hev]
       exact ⟨fun op => by simp, by simp⟩
-    | alloc => exact fired_neither hpre hX hev hp Flow.code_tmemAlloc_0 rfl (by intro h; cases h)
+    | alloc =>
+      exact fired_neither hpre hX hev hp Cert.Shard0.code_tc_0 rfl (by intro h; cases h)
     | allocWrite =>
-      exact fired_neither hpre hX hev hp Flow.code_tmemAlloc_0 rfl (by intro h; cases h)
+      exact fired_neither hpre hX hev hp Cert.Shard0.code_tc_0 rfl (by intro h; cases h)
     | warpBar =>
-      exact fired_neither hpre hX hev hp Flow.code_warpBar_0 rfl (by intro h; cases h)
+      exact fired_neither hpre hX hev hp Cert.Shard0.code_bar_0 rfl (by intro h; cases h)
     | fence =>
-      exact fired_neither hpre hX hev hp Flow.code_fenceProxy_0 rfl (by intro h; cases h)
+      exact fired_neither hpre hX hev hp Cert.Shard0.code_fence_0 rfl (by intro h; cases h)
     | fenceInit =>
-      exact fired_neither hpre hX hev hp Flow.code_fenceMbarInit_0 rfl (by intro h; cases h)
+      exact fired_neither hpre hX hev hp Cert.Shard0.code_fence_1 rfl (by intro h; cases h)
     | arrive => exact (hsites.1 rfl).elim
     | wait => exact (hsites.2.1 rfl).elim
     | setMaxReg => exact (hsites.2.2.1 rfl).elim
@@ -286,11 +320,9 @@ theorem cluster_arrive {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   obtain ⟨s, w⟩ := p
   simp only at hsite
   subst hsite
-  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hp
-  have hc' : kernel.code[Flow.clusterArrive_0]? = some ins := hc
-  obtain rfl := Option.some.inj (hc'.symm.trans Flow.code_clusterArrive_0)
-  obtain ⟨pc, hpc⟩ : ∃ pc, e = ⟨pc, .cluster (.arrive true true)⟩ := ⟨_, fires_cluster_event hf⟩
-  exact ⟨pc, by show (X.tr g)[clusterIndex L g]? = _; rw [he, hpc]⟩
+  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hp (.inl rfl)
+  have hpc := (Prologue.event_arrive (d := ⟨.arrive, w⟩) rfl hc hf).1
+  exact ⟨Ref.refPcs.proPc .arrive, by show (X.tr g)[clusterIndex L g]? = _; rw [he, hpc]⟩
 
 /-- **The cluster wait.** A thread whose trace reaches the index after its arrive performs a
 cluster wait there. -/
@@ -314,11 +346,9 @@ theorem cluster_wait {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     (stateAt_succ_inl he hp).trans rfl
   obtain ⟨e', he'⟩ : ∃ e, (X.tr g)[clusterIndex L g + 1]? = some e :=
     ⟨_, List.getElem?_eq_getElem hlen⟩
-  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he' hs'
-  have hc' : kernel.code[Flow.clusterWait_0]? = some ins := hc
-  obtain rfl := Option.some.inj (hc'.symm.trans Flow.code_clusterWait_0)
-  obtain ⟨pc, hpc⟩ : ∃ pc, e' = ⟨pc, .cluster (.wait true)⟩ := ⟨_, fires_cluster_event hf⟩
-  exact ⟨pc, by show (X.tr g)[clusterIndex L g + 1]? = _; rw [he', hpc]⟩
+  obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he' hs' (.inl rfl)
+  have hpc := (Prologue.event_wait (d := ⟨.wait, w⟩) rfl hc hf).1
+  exact ⟨Ref.refPcs.proPc .wait, by show (X.tr g)[clusterIndex L g + 1]? = _; rw [he', hpc]⟩
 
 /-- **The post-cluster bound.** A role state is reached only after the cluster arrive and its
 wait: its index is past the wait. -/

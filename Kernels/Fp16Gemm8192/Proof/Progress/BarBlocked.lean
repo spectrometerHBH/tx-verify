@@ -23,7 +23,7 @@ CTA are the participants (`bar_part`).
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -35,7 +35,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 /-- The rank table's time of a thread depends only on the thread's traces. -/
 theorem threadTime_congr {Y : Execution} (h : Y.tr = X.tr) (g : Nat) :
     threadTime L Y g = threadTime L X g := by
-  simp only [threadTime, exitBase, baseTime, Frame.stateAt, h]
+  simp only [threadTime, exitBase, baseTime, V5.Frame.stateAt, h]
 
 /-- **Progress at a blocked named barrier wait.** A pending consumer whose last event is its arrival
 on its group's named barrier (CLC barrier or output barrier), not released, extends a maximal
@@ -44,10 +44,11 @@ the same execution with the records of the participant warps that its barrier hi
 appended, which releases the arrival. -/
 theorem bar_wait_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X) (hub : ¬ HasUb X)
     (hmax : Maximal L kernel Prod mem0 X) (hagree : AllResponsesAgree L X)
-    (hexit : ClusterExitAll L X) {g : Nat} (hp : Frame.Pending L X g) {c : Consumer.D}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.cons c)))) {pc id : Nat}
+    (hexit : ClusterExitAll L X) {g : Nat} (hp : V5.Frame.Pending L X g) {c : Consumer.D}
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.cons c))))
+      {pc id : Nat}
     (hlast : X.get (g, (X.tr g).length - 1) = some ⟨pc, .bar id (some 128)⟩)
-    (hnr : ¬ Step.Released L X g) : Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+    (hnr : ¬ Step.Released L X g) : V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
       (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
@@ -60,7 +61,7 @@ theorem bar_wait_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X) (hub : ¬ Ha
   have hne : X.tr g ≠ [] := List.ne_nil_of_length_pos hlen
   have hcta : g / L.block < L.grid := (Nat.div_lt_iff_lt_mul hb).mpr hg
   -- the thread's state before its last event, and the barrier
-  obtain ⟨d0, hd0⟩ := Frame.state_of_noUb ht.sound hX ht.tracked hub hlast
+  obtain ⟨d0, hd0⟩ := V5.Frame.state_of_noUb ht.sound hX ht.tracked hub hlast
   obtain ⟨c0, rfl⟩ := ht.bar_role hg hlast hd0 rfl
   have hout := (ht.cons_out hg hlast hd0).2.2.2.2.1 id (some 128) rfl
   have hwarp := ht.role_warp hg (le_refl _) hσ
@@ -74,7 +75,8 @@ theorem bar_wait_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X) (hub : ¬ Ha
     · exact ⟨true, by simp [barId, hid, hqdef]⟩
     · exact ⟨false, by simp [barId, hid, hqdef, Consumer.outId]⟩
   subst hid
-  have hσ1 : Frame.stateAt (code L) X g ((X.tr g).length - 1 + 1) = some (some (.inr (.cons c))) :=
+  have hσ1 : V5.Frame.stateAt (code L) X g ((X.tr g).length - 1 + 1) = some (some (.inr
+    (.cons c))) :=
     by
     rw [show (X.tr g).length - 1 + 1 = (X.tr g).length by omega]
     exact hσ

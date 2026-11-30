@@ -17,7 +17,7 @@ Each role reaches its response load only from its response wait, by a successful
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -98,7 +98,7 @@ theorem read_poll_fact {X : Execution} (hpre : Pre P L mem0)
       (0 < k ∧ ∃ pc p acq sc, X.get (g, k - 1) =
         some ⟨pc, .wait (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) p true acq sc⟩) := by
   obtain ⟨_, hfo⟩ := (Frame.trace (fun _ => sound hpre) hX hg).fired_at he hσ
-  obtain ⟨t, ins, hat, -, hc, hf⟩ := Code.fired_site (sound hpre hg) hfo
+  obtain ⟨t, ins, hat, -, hc, hf⟩ := SiteMachine.fired_site (sound hpre hg) hfo (.inl rfl)
   have hn := read_kind hc hf hk
   have hd : d.AtClcLoad ∨ a.loc = ⟨.shared, g / L.block, L.sharedBase⟩ := by
     rcases d with p | (l | m | s | c)
@@ -130,7 +130,8 @@ theorem read_poll_fact {X : Execution} (hpre : Pre P L mem0)
   · rw [hσk] at hσ; cases hσ
   rw [hσk] at hσ
   obtain ⟨hw, m0, p, acq, sc, hkw⟩ := clcLoad_prev hσ hd
-  obtain ⟨t0, ins0, o0, hat0, hinv0, hc0, hf0⟩ := Frame.fired_site (fun _ => sound hpre) hX he' hσk
+  obtain ⟨t0, ins0, o0, hat0, hinv0, hc0, hf0⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he' hσk (.inl rfl)
   obtain ⟨ok, acq', sc', rfl⟩ := clc_event hpre hinv0 hw hat0 hc0 hf0
   simp only at hkw
   obtain ⟨-, -, rfl, -, -⟩ := hkw

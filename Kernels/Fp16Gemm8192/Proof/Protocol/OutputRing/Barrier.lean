@@ -26,7 +26,7 @@ agreement by induction on the ordinal can use these lemmas. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow CtaBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain CtaBarrier
 
 noncomputable section
 

@@ -33,7 +33,7 @@ the poll in the barrier's history, and the poll before the loader's exit
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -43,6 +43,10 @@ variable [CodeParams]
 namespace InputRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- The two poll counts agree. -/
+private theorem okPolls_flow (m : Loc) (es : List Event) :
+    V5.okPolls m es = Flow.okPolls m es := rfl
 
 /-- **Distinct entries that are as many as the positions hit every position.** A list without
 repetitions whose entries name distinct positions below `K` of entries of `es` satisfying `p`, at
@@ -109,7 +113,7 @@ theorem commit_before_arrival (hX : Consistent L kernel Prod mem0 X) (ht : Threa
     {ea : Event} (hea : X.get (M, ka) = some ea) (harr : isClArrive ea = true)
     (hka1 : clArrives ((X.tr M).take ka) = 1) {jc pcj : Nat} {spj : TcCommit.Spec}
     (hj : X.get (M, jc) = some ⟨pcj, .tc (.commit spj)⟩) : jc < ka := by
-  obtain ⟨dj, hσj⟩ := Frame.event_state ht.sound hX ht.tracked hj (by simp)
+  obtain ⟨dj, hσj⟩ := V5.Frame.event_state ht.sound hX ht.tracked hj (by simp)
   obtain ⟨mj, rfl, -, hsite⟩ := ht.commit_spec hM hj hσj rfl
   have hph := (ht.cluster hM hj hσj).1
   have h1 : clArrives ((X.tr M).take jc) = 1 := by
@@ -158,7 +162,7 @@ theorem slot_commit_notified (hpre : Pre P L mem0) (hX : Consistent L kernel Pro
   have hb := hpre.block
   have hgr := hpre.grid
   have hM := Frame.lt_of_get hX hec
-  obtain ⟨dc, hσc⟩ := Frame.event_state ht.sound hX ht.tracked hec (by simp)
+  obtain ⟨dc, hσc⟩ := V5.Frame.event_state ht.sound hX ht.tracked hec (by simp)
   obtain ⟨mc, rfl, heven, -⟩ := ht.commit_spec hM hec hσc rfl
   have hwM := ht.role_warp hM (len_of_get hec).le hσc
   simp only [roleWarp] at hwM
@@ -187,7 +191,9 @@ theorem slot_commit_notified (hpre : Pre P L mem0) (hX : Consistent L kernel Pro
     by_contra hlt
     push Not at hlt
     obtain ⟨jm, pcm, pm, acqm, scm, hjm, hwm, hcm'⟩ := MbarRing.Poll.exists_nth (X := X) (g := M)
-      (k := ka) (m := Bar.loc L (M / L.block) ⟨.clc, 0, true⟩) (n := Rl - 1) (by omega)
+      (k := ka) (m := Bar.loc L (M / L.block) ⟨.clc, 0, true⟩) (n := Rl - 1)
+      (by rw [← okPolls_flow]; omega)
+    rw [← okPolls_flow] at hcm'
     obtain ⟨pcr, a', bs', rr', hrd, hsf, hresp, hcl⟩ := hcb jm pcm pm acqm scm hwm (by omega)
     have hbs := hag c gl M jlr jm pclr pcm plr pm pcrl pcr acqlr acqm sclr scm srcl a' bsl bs'
       (by omega) rfl hwlr hwm (by omega) hrlr hsfl hrd hsf
@@ -202,13 +208,14 @@ theorem slot_commit_notified (hpre : Pre P L mem0) (hX : Consistent L kernel Pro
   have hlast := hpolls s
   rw [hEl] at hlast
   obtain ⟨jw, pcw, pw, acqw, scw, hjw, hww, hcw⟩ := MbarRing.Poll.exists_nth (X := X)
-    (g := gl) (k := (X.tr gl).length) (m := E) (n := 32 * Rl) (by rw [List.take_length]; omega)
+    (g := gl) (k := (X.tr gl).length) (m := E) (n := 32 * Rl)
+    (by rw [List.take_length, ← okPolls_flow]; omega)
   have hprod : producerThread L c a gl = true := by
     simp only [producerThread, decide_eq_true_eq]
     exact ⟨by omega, hglw⟩
   have hpos : 0 < 32 * Rl := by omega
   obtain ⟨jr, w, hjr, hwid, -, -, -, hnot⟩ := producer_poll hpre hX ht hprod hww
-    (q := 32 * Rl - 1) (by rw [hcw]; omega)
+    (q := 32 * Rl - 1) (by rw [← okPolls_flow] at hcw; rw [hcw]; omega)
   -- the MMA thread is the slot's MMA thread of its warp
   set b : Fin 2 := ⟨M % L.block / 32 - 8, by omega⟩ with hbdef
   have hcons : consumerThread L c b M = true := by
@@ -237,7 +244,7 @@ theorem slot_commit_notified (hpre : Pre P L mem0) (hX : Consistent L kernel Pro
       ClusterTrace.countP_take_lt (xs := X.tr M) hkc hec hcmb
     obtain ⟨jf, pcf, pf, acqf, scf, -, hf, -⟩ := MbarRing.Poll.exists_nth (X := X) (g := M)
       (k := ka) (m := (slot L c s).full 0) (n := 0)
-      (by have hcs := hcm s; rw [hE0, hF0] at hcs; omega)
+      (by have hcs := hcm s; rw [hE0, hF0] at hcs; rw [← okPolls_flow]; omega)
     exact ⟨jf, pcf, pf, acqf, scf, hf⟩
   obtain ⟨jf, pcf, pf, acqf, scf, hf⟩ := hpoll
   have hMeq := consumerOf_eq hX ht hcons hf

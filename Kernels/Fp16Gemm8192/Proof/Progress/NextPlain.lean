@@ -7,7 +7,6 @@ import Kernels.Fp16Gemm8192.Proof.Progress.NextFire
 import Kernels.Fp16Gemm8192.Proof.Progress.TmemLanes
 import Kernels.Fp16Gemm8192.Proof.Progress.WarpWaitsLane
 public import Lemmas.Order.GuardSnoc
-public import Lemmas.Flow.Alloc
 import Kernels.Fp16Gemm8192.Proof.MemoryFacts
 import Kernels.Fp16Gemm8192.Proof.Safety.EventKinds
 import Lemmas.Step.ReadSource
@@ -17,15 +16,15 @@ public section
 /-! # Progress at a plain event or the exit
 
 A released pending thread whose next event is plain performs it: a fence, a CLC response query
-and a bulk commit use no mbarrier object and no Tensor Core (`Descent.quiet_steps`, in the safe
+and a bulk commit use no mbarrier object and no Tensor Core (`V5.Descent.quiet_steps`, in the safe
 execution); a store without release semantics, the allocation's store of its address
 (at the column of the recorded allocation, 0) and the exit are outside the asynchronous
 instructions (`Step.plain_counted_extension`).
-Undefined behaviour in their place is performed as well (`Descent.ub_steps`). -/
+Undefined behaviour in their place is performed as well (`V5.Descent.ub_steps`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -39,18 +38,15 @@ theorem strongOrdered (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 
     StrongOrdered L X :=
   (Memory.conflicts_ordered hpre hX).strongOrdered
 
-open PTX.EventFrame PTX.Flow in
 /-- A template that is an allocation's address store comes from the allocation instruction. -/
 theorem allocOp_of_store {A : List Assumption} {L : Launch} {g : Nat} {t : TState} {op : Op}
     {dst : Loc} {u : TState} (h : eventTmpl A L g t op = .tcAllocStore dst u) :
     allocOp op = true := by
-  have hop : writeOp op = true := by
-    cases hq : writeOp op
-    · exfalso
-      have := eventTmpl_notWrite (A := A) (L := L) (g := g) (t := t) hq
-      rw [h] at this
-      exact this
-    · rfl
+  have hf : Fires 0 (eventTmpl A L g t op)
+      ⟨0, .wr { loc := dst, size := 4 } (Value.bits 32 (BitVec.ofNat 64 0)).toBytes⟩ (some u) := by
+    rw [h]
+    exact ⟨0, by decide, rfl, rfl⟩
+  have hop := fires_write_op hf rfl
   cases op <;> simp only [writeOp, Bool.false_eq_true] at hop
   case mem a =>
     have hm := memTmpl_isMem (A := A) (L := L) (g := g) (t := t) (a := a)
@@ -59,24 +55,10 @@ theorem allocOp_of_store {A : List Assumption} {L : Launch} {g : Nat} {t : TStat
     exact hm.elim
   case matrix i =>
     exfalso
-    simp only [eventTmpl] at h
-    unfold matrixTmpl at h
-    split at h
-    · split at h
-      · unfold matrixMoveTmpl at h
-        dsimp only at h
-        split at h
-        · split at h
-          · split at h <;> cases h
-          · split at h <;> cases h
-        · split at h
-          · split at h <;> cases h
-          · cases h
-      all_goals first | cases h | (split at h <;> cases h)
-    · cases h
+    simp only [eventTmpl, matrixTmpl, matrixMoveTmpl] at h
+    repeat' (first | split at h | cases h)
   all_goals rfl
 
-open PTX.EventFrame PTX.Flow in
 /-- A pending allocation's address store is at the allocation instruction. -/
 theorem out_tcAllocStore {A : List Assumption} {L : Launch} {g : Nat} {t : TState} {dst : Loc}
     {u : TState} (h : out kernel A L g t = .ev (.tcAllocStore dst u)) :
@@ -108,10 +90,10 @@ theorem no_fence (ht : ThreadFacts L X) (hX : Consistent L kernel Prod mem0 X) :
 /-- **A released pending thread at a plain event steps.** -/
 theorem plain_next_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
     (hsg : SyncGuarded L kernel X) (hsafe : ¬ Unsafe L kernel Prod mem0 X)
-    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g) {d : ThreadD}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hk : nextKind d = .plain)
+    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : V5.Frame.Pending L X g) {d : ThreadD}
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hk : nextKind d = .plain)
     (hrel : Step.Released L X g) {obligation : Descent.Obligation} :
-    Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X obligation := by
+    V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L) (rank L) X obligation := by
   have hX := hmax.1
   have hg := hp.1
   have hne := ne_nil_of_kind hσ (by rw [hk]; decide)
@@ -141,14 +123,14 @@ theorem plain_next_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
     · simp [nextKind, prologueKind, hs] at hk
   rcases hm with ⟨f, rfl⟩ | ⟨fk, fo, u, rfl⟩ | ⟨u, rfl⟩ | ⟨q, r, u, rfl⟩ | ⟨a, bs, u, rfl, hr⟩ |
     ⟨dst, u, rfl⟩ | ⟨u, rfl⟩
-  · exact Descent.ub_steps prod_wfFree hX hg hne hrel hrun hl hout
-  · exact Descent.quiet_steps prod_wfFree hX hsafe (strongOrdered hpre hX) hsg
+  · exact V5.Descent.ub_steps prod_wfFree hX hg hne hrel hrun hl hout
+  · exact V5.Descent.quiet_steps prod_wfFree hX hsafe (strongOrdered hpre hX) hsg
       ht.no_release (rmw_no_release ht hX) (no_fence ht hX) hg (.inl hne) hrel hrun hl hout
       ⟨rfl, rfl⟩ (.inl ⟨_, _, rfl⟩)
-  · exact Descent.quiet_steps prod_wfFree hX hsafe (strongOrdered hpre hX) hsg
+  · exact V5.Descent.quiet_steps prod_wfFree hX hsafe (strongOrdered hpre hX) hsg
       ht.no_release (rmw_no_release ht hX) (no_fence ht hX) hg (.inl hne) hrel hrun hl hout
       ⟨rfl, rfl⟩ (.inr (.inl rfl))
-  · exact Descent.quiet_steps prod_wfFree hX hsafe (strongOrdered hpre hX) hsg
+  · exact V5.Descent.quiet_steps prod_wfFree hX hsafe (strongOrdered hpre hX) hsg
       ht.no_release (rmw_no_release ht hX) (no_fence ht hX) hg (.inl hne) hrel hrun hl hout
       ⟨rfl, rfl⟩
       (.inr (.inr (.inl ⟨q, r, rfl⟩)))
@@ -167,7 +149,8 @@ theorem plain_next_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
   · -- the allocation's address store, of the recorded allocation's column 0
     -- the thread is at the prologue's allocation write: the allocation instruction at a plain site
     obtain ⟨ins, hc, ha⟩ := out_tcAllocStore hout
-    obtain ⟨p, rfl, hsite⟩ := alloc_site (L := L) (g := g) (by rw [← hat.1]; exact hc) ha
+    obtain ⟨p, rfl, hsite⟩ := alloc_site (L := L) (g := g)
+      (by rw [← (code L g).atD_pc hat]; exact hc) ha
     have hsite : p.site = .allocWrite := by
       rcases hsite with h | h
       · simp [nextKind, prologueKind, h] at hk
@@ -184,16 +167,16 @@ theorem plain_next_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
       (e := e) ⟨_, hout, 0, by decide, rfl, rfl⟩ rfl (by simp [e, Kind.isTma])
       (fun _ _ _ _ _ _ h => by cases h) (fun _ _ h => by cases h) (fun _ _ _ h => by cases h) rfl
       hres (prod_wf _))
-  · exact Descent.quiet_steps prod_wfFree hX hsafe (strongOrdered hpre hX) hsg
+  · exact V5.Descent.quiet_steps prod_wfFree hX hsafe (strongOrdered hpre hX) hsg
       ht.no_release (rmw_no_release ht hX) (no_fence ht hX) hg (.inl hne) hrel hrun hl hout
       ⟨rfl, rfl⟩
       (.inr (.inr (.inr rfl)))
 
 /-- **A released pending thread at its exit steps**: it exits. -/
 theorem exit_next_steps (ht : ThreadFacts L X) (hub : ¬ HasUb X)
-    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g) {d : ThreadD}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hk : nextKind d = .exit)
-    (hrel : Step.Released L X g) : Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : V5.Frame.Pending L X g) {d : ThreadD}
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hk : nextKind d = .exit)
+    (hrel : Step.Released L X g) : V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
       (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
@@ -201,7 +184,7 @@ theorem exit_next_steps (ht : ThreadFacts L X) (hub : ¬ HasUb X)
   obtain ⟨t, t1, m, hrun, hl, -, hout, hm⟩ := next_fire ht hX hub hp hσ
   rw [hk] at hm
   rcases hm with ⟨f, rfl⟩ | rfl
-  · exact Descent.ub_steps prod_wfFree hX hg hne hrel hrun hl hout
+  · exact V5.Descent.ub_steps prod_wfFree hX hg hne hrel hrun hl hout
   · exact .inl (Step.plain_counted_extension hX hg (.inl hne) hrel hrun hl (o := none)
       (e := ⟨t1.pc, .exit⟩) ⟨_, hout, rfl, rfl⟩ trivial rfl
       (fun _ _ _ _ _ _ h => by cases h) (fun _ _ h => by cases h) (fun _ _ _ h => by cases h) rfl
@@ -210,9 +193,9 @@ theorem exit_next_steps (ht : ThreadFacts L X) (hub : ¬ HasUb X)
 /-- **A released pending thread at a read steps.** -/
 theorem read_next_steps (ht : ThreadFacts L X) (hsg : SyncGuarded L kernel X)
     (hub : ¬ HasUb X)
-    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g) {d : ThreadD}
-    (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hk : nextKind d = .read)
-    (hrel : Step.Released L X g) : Descent.Steps L kernel Prod mem0 (Descent.Obl L)
+    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : V5.Frame.Pending L X g) {d : ThreadD}
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d)) (hk : nextKind d = .read)
+    (hrel : Step.Released L X g) : V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L)
       (rank L) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
@@ -220,7 +203,7 @@ theorem read_next_steps (ht : ThreadFacts L X) (hsg : SyncGuarded L kernel X)
   obtain ⟨t, t1, m, hrun, hl, -, hout, hm⟩ := next_fire ht hX hub hp hσ
   rw [hk] at hm
   rcases hm with ⟨f, rfl⟩ | ⟨a, k, rfl⟩
-  · exact Descent.ub_steps prod_wfFree hX hg hne hrel hrun hl hout
+  · exact V5.Descent.ub_steps prod_wfFree hX hg hne hrel hrun hl hout
   · exact .inl (Step.read_source_counted_extension hX hg hne hrel hrun hl hout
       (fun _ _ _ => prod_wf _) hsg)
 

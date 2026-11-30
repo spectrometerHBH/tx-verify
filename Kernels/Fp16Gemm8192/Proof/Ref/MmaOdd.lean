@@ -16,7 +16,7 @@ state includes `Mma.Lead`, which every step keeps (`Mma.next_lead`), so its site
 so no event fired from such a state waits on that barrier (`mma_odd_quiet`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -30,7 +30,7 @@ theorem mma_odd_quiet {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     ∀ p ok acq sc, e.kind ≠ .wait (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) p ok acq sc := by
   obtain ⟨m, rfl⟩ := hm
   obtain ⟨_, hfo⟩ := (Frame.trace (fun _ => sound hpre) hX hg).fired_at he hσ
-  obtain ⟨t, ins, hat, hinv, hc, hfire⟩ := Code.fired_site (sound hpre hg) hfo
+  obtain ⟨t, ins, hat, hinv, hc, hfire⟩ := SiteMachine.fired_site (sound hpre hg) hfo (.inl rfl)
   obtain ⟨hi, -, hlead⟩ : Mma.Inv m ∧ Mma.QReset m ∧ Mma.Lead L g m := hinv
   have hsite : m.site = .exitArrive ∨ m.site = .exitWait ∨ m.site = .exit := by
     rcases hlead with h | h | h | h

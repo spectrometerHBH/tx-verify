@@ -11,11 +11,11 @@ public section
 
 Defines `AtD L g d t` directly as semantic register equalities anchored to `Decoded.kernel`
 and `Ref.refPcs` (zero `Ref.Live`, zero `factsFrom`, zero `List (Nat × Value)`, zero
-`Lemmas.Flow.Footprint`, zero raw register tuples), plus `atD_pc`, `atD_sub`, `atD_acc`,
+raw register tuples), plus `atD_pc`, `atD_sub`, `atD_acc`,
 `atD_fault`, and `guardOk` for every `Prologue.Site`. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Prologue
-open PTX PTX.Proof
+open PTX PTX.V5.Core
 
 noncomputable section
 

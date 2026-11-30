@@ -17,7 +17,7 @@ in the exit (`mma_lead`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -42,9 +42,9 @@ theorem mma_lead {L : Launch} {g : Nat} {es : List Event} {m : Mma.D}
   · intro σ es e σ' hq hn m hm
     subst hm
     rcases σ with _ | (p | (l | m0 | s | c))
-    · simp [Code.toMachine] at hn
+    · simp [SiteMachine.toMachine] at hn
     · exact Prologue.next_mma_lead hn
-    all_goals simp only [Code.toMachine, code, Option.map_eq_some_iff] at hn
+    all_goals simp only [SiteMachine.toMachine, code, Option.map_eq_some_iff] at hn
     all_goals obtain ⟨o, ho, h'⟩ := hn
     all_goals cases o <;> simp at h'
     subst h'

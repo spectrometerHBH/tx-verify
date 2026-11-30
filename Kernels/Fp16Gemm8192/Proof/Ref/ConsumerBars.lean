@@ -26,7 +26,7 @@ response read but the latest, which follows a successful poll that is not the la
 response that claims a CTA (`ReadInv`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -79,7 +79,7 @@ theorem cons_claims_fact {X : Execution} (hpre : Pre P L mem0)
     ∀ j pc p acq sc pcr src bs rr, ((X.tr g).take k)[j]? =
         some ⟨pc, .wait (clcResp L g) p true acq sc⟩ →
       ((X.tr g).take k)[j + 1]? = some ⟨pcr, .rd src bs⟩ → src.loc = respLoc L g →
-      src.size = 16 → Flow.responseOf bs = some rr →
+      src.size = 16 → responseOf bs = some rr →
       okPolls (clcResp L g) (((X.tr g).take k).take j) + 1 <
         okPolls (clcResp L g) ((X.tr g).take k) →
       Loader.claims rr := by

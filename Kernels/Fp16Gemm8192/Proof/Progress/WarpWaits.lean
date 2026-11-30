@@ -28,7 +28,7 @@ The class of the shuffle, the elections and the warp barrier (`ThreadD.coll`). A
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Progress
 
-open PTX PTX.Flow Classical
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain Classical
 
 noncomputable section
 
@@ -55,11 +55,12 @@ include hpre ht hX hub
 
 omit hpre in
 /-- A lane at the site of a pending thread is pending and can perform the site's events. -/
-theorem lane_ready {g h : Nat} (hg : g < L.threads) (hp : Frame.Pending L X g) {d : ThreadD}
-    {s : CollSite} (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d))
+theorem lane_ready {g h : Nat} (hg : g < L.threads) (hp : V5.Frame.Pending L X g) {d : ThreadD}
+    {s : CollSite} (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d))
       (hs : d.coll = some s)
     (hw : SameWarp L g h) {dh : ThreadD}
-    (hσh : Frame.stateAt (code L) X h (X.tr h).length = some (some dh)) (hsh : dh.coll = some s) :
+    (hσh : V5.Frame.stateAt (code L) X h (X.tr h).length = some (some dh)) (hsh : dh.coll
+      = some s) :
     ∃ t t1, Run kernel Prod L h {} (X.tr h) (some t) ∧
       Relation.ReflTransGen (Tau kernel Prod L h) t t1 ∧
       ∀ e, s.Fires L h e → ∃ u, EStep kernel Prod L h t1 e (some u) := by
@@ -77,16 +78,16 @@ theorem lane_ready {g h : Nat} (hg : g < L.threads) (hp : Frame.Pending L X g) {
       rintro ⟨-, r, hr⟩
       exact hp.2.1 ⟨g0, r, by rw [← hcl]; exact hr⟩
     · exact not_canceled_of_peer hX hg (coll_ne_nil ht hub hg hσ hs hsh0) hcl
-  obtain ⟨t, hr⟩ := Frame.run_some hX hub ⟨hh, hnc, hnx⟩
+  obtain ⟨t, hr⟩ := V5.Frame.run_some hX hub ⟨hh, hnc, hnx⟩
   obtain ⟨t1, hl, hf⟩ := ht.coll_fire hh hσh hsh hr
   exact ⟨t, t1, hr, hl, hf⟩
 
 /-- **A lane at the site is released.** -/
 theorem lane_released {g h : Nat} (hg : g < L.threads) {d : ThreadD}
-    {s : CollSite} (hσ : Frame.stateAt (code L) X g (X.tr g).length = some (some d))
+    {s : CollSite} (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some d))
     (hs : d.coll = some s)
     (hrel : Step.Released L X g)
-    (hall : ∀ h, SameWarp L g h → ∃ dh, Frame.stateAt (code L) X h (X.tr h).length =
+    (hall : ∀ h, SameWarp L g h → ∃ dh, V5.Frame.stateAt (code L) X h (X.tr h).length =
       some (some dh) ∧
       dh.coll = some s)
     (hw : SameWarp L g h) : Step.Released L X h := by
@@ -98,7 +99,7 @@ theorem lane_released {g h : Nat} (hg : g < L.threads) {d : ThreadD}
   have hreg : (s ≠ .shfl ∧ s ≠ .elect ∧ s ≠ .warpBar) → Step.Released L X h := by
     rintro ⟨h1, h2, h3⟩
     have hb : ∀ x (hx : x < L.threads) (dx : ThreadD),
-        Frame.stateAt (code L) X x (X.tr x).length = some (some dx) → dx.coll = some s →
+        V5.Frame.stateAt (code L) X x (X.tr x).length = some (some dx) → dx.coll = some s →
         0 < (X.tr x).length ∧ ∃ pc inc n inst,
           X.get (x, (X.tr x).length - 1) = some ⟨pc, .setMaxReg inc n inst⟩ := by
       intro x hx dx hσx hsx

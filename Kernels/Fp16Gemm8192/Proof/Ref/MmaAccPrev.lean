@@ -6,7 +6,7 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 import Kernels.Fp16Gemm8192.Proof.Ref.InputIssues
 import Kernels.Fp16Gemm8192.Proof.Ref.TcSpecs
 import Kernels.Fp16Gemm8192.Proof.Ref.WarpPro
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 import Kernels.Fp16Gemm8192.Proof.Ref.InputOps
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
 import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
@@ -25,7 +25,7 @@ which the MMA of K step `j - 1` precedes (`mma_back`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -40,7 +40,8 @@ theorem mma_acc_prev_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod m
     ∃ k' pc' dst' sp' acc' mask', k' < k ∧
       X.get (g, k') = some ⟨pc', .tc (.mma dst' sp' acc' mask')⟩ := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   obtain ⟨m, s, j, rfl, hs⟩ := mma_state (OpPcsFast.mem kernel_mma_pcs hc (fires_tcMma_op hfire hk))
   have hacc : Mma.accumulates m.q s.val j.val = true := by
     rw [Mma.mma_event hpre hg s j hs hat hc hfire] at hk

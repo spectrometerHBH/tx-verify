@@ -32,7 +32,7 @@ of its accumulator's allocation (`mma_released`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
-open PTX Tmem.Pair TcMma
+open PTX PTX.V5 Tmem.Pair TcMma
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]

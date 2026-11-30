@@ -35,7 +35,7 @@ initialization, a tensor store's reads and their completion, a tensor load's wri
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety.Memory
 
-open PTX AsyncCopy
+open PTX PTX.V5 AsyncCopy
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]

@@ -7,7 +7,7 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOutFacts
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerStoreTile
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaLeader
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
@@ -19,7 +19,7 @@ first thread, at the tile of its task (`Consumer.TileRel`), whose box starts at 
 column and the thread's rows (`Consumer.tma_origin`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -38,7 +38,8 @@ theorem store_tile_fact {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L
         else 0) ∧
       Consumer.TileAt L g ((X.tr g).take k) (okPolls (clcResp L g) ((X.tr g).take k) - 1) c.m c.n :=
         by
-  obtain ⟨t, ins, o, hat, hinv, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, hinv, hc, hf⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   obtain ⟨s, hs⟩ := (Consumer.out_site hc hf).2.1 a sp rfl
   have htr := Frame.trace (fun _ => sound hpre) hX hg
   have hti := (consInv hpre hg htr k _ hσ).2.2.2.2.2.2.2.2.2.1

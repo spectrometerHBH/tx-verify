@@ -7,10 +7,8 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOutFacts
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerTc
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleRun
-public import Lemmas.Flow.NotTcData
-public import Lemmas.Kernel.Frame
-import Lemmas.Flow.Scalars
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoad_CvtTable
+public import Lemmas.V5.Frame
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Load
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
@@ -25,7 +23,7 @@ loads returned single-precision floats does not stop after a data event: its sta
 consumer's (`data_live`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -37,7 +35,7 @@ theorem data_role {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L kerne
     (hσ : Frame.stateAt (code L) X g k = some (some d)) (hd : isTcData e = true) :
     ∃ c, d = .inr (.cons c) ∧ ((∃ j, c.site = .load j) ∨ ∃ j, c.site = .loadWait j) := by
   obtain ⟨o, hf⟩ := (Frame.trace (fun _ => sound hpre) hX hg).fired_at he hσ
-  obtain ⟨t, ins, -, -, hc, hfire⟩ := Code.fired_site (sound hpre hg) hf
+  obtain ⟨t, ins, -, -, hc, hfire⟩ := SiteMachine.fired_site (sound hpre hg) hf (.inl rfl)
   have hpc := OpPcsFast.mem kernel_tcData_pcs hc (fires_tcData_op hfire hd)
   rcases d with p | (⟨site, m, n, q, cp, r, x⟩ | ⟨site, w, q, fp, ap, cp, r, x⟩ |
       ⟨site, ap, cp, r, x⟩ | c)
@@ -93,7 +91,7 @@ theorem Consumer.next_loadWait {c c' : Consumer.D} {e : Event} {j : Fin 16}
   all_goals simp_all
 
 /-- A single-precision float, or the zero word, reads as a single-precision float. -/
-theorem f32_word_ok {v : Value} (h : (∃ r, v = .float .f32 r) ∨ v = b32 0) :
+theorem f32_word_ok {v : Value} (h : (∃ r, v = .float .f32 r) ∨ v = PTX.V5.Core.b32 0) :
     (valFloat .f32 v).toBool = true := by
   rcases h with ⟨r, rfl⟩ | rfl
   · simp [valFloat, pure, Except.pure, Except.toBool]
@@ -115,11 +113,13 @@ theorem data_live {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L kerne
     some (some (.inr (.cons c')))
   rcases hs with ⟨j, hj⟩ | ⟨j, hj⟩
   · have htr := Frame.trace (fun _ => sound hpre) hX hg
-    obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+    obtain ⟨t, ins, o, -, -, hc, hfire⟩ :=
+      Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
     change kernel.code[c.site.pc]? = some ins at hc
     change Fires c.site.pc (eventTmpl Prod L g t ins.op) e o at hfire
     rw [hj] at hc hfire
-    obtain rfl := Option.some.inj (hc.symm.trans (Consumer.code_load j))
+    obtain ⟨ds, ta, -, hcl⟩ := Consumer.code_load_spec j
+    obtain rfl := Option.some.inj (hc.symm.trans hcl)
     obtain ⟨_, vals, rfl⟩ := fires_tcLd_data hfire hd
     obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := c
     simp only at hj
@@ -180,11 +180,12 @@ theorem data_live {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L kerne
             | ok r => exact ⟨r, rfl⟩
             | error f => rw [hv] at hb; cases hb
           have hok : Consumer.chunkOk c.acc j = true := by
-            refine List.all_eq_true.mpr fun cv hcv => ?_
-            obtain ⟨ia, ib, h1, h2, h3, h4, ha, hb, -, -⟩ := (Consumer.cvtTable j).src cv hcv
-            obtain ⟨xa, hxa⟩ := hent ia h1 h2
-            obtain ⟨xb, hxb⟩ := hent ib h3 h4
-            simp [Consumer.cvtOk, ha, hb, Flow.cvtPairE_of_valFloat hxa hxb, Except.toBool]
+            unfold Consumer.chunkOk
+            refine List.all_eq_true.mpr fun p _ => ?_
+            have hp := p.isLt
+            obtain ⟨xa, hxa⟩ := hent (16 * j.val + 2 * p.val + 1) (by omega) (by omega)
+            obtain ⟨xb, hxb⟩ := hent (16 * j.val + 2 * p.val) (by omega) (by omega)
+            simp [cvtPairE_of_valFloat hxa hxb, Except.toBool]
           obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := c
           simp only at hj hok
           subst hj

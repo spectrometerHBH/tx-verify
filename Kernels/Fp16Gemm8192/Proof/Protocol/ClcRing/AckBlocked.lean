@@ -23,7 +23,7 @@ response that claims no CTA after a successful response poll, at a count beyond 
 (`noclaim_lt`), so its arrivals would be at least `N`. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow MBarrier AsyncCopy
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain MBarrier AsyncCopy
 
 noncomputable section
 
@@ -53,10 +53,10 @@ theorem arrivals_take_mono (m : Loc) (es : List Event) {j k : Nat} (h : j ≤ k)
 
 /-- Counting one more event of a trace: the successful polls of its prefix grow by the event. -/
 theorem okPolls_take_succ {m : Loc} {es : List Event} {j : Nat} {e : Event} (he : es[j]? = some e) :
-    Flow.okPolls m (es.take (j + 1)) =
-      Flow.okPolls m (es.take j) + (if Flow.okPoll m e = true then 1 else 0) := by
+    okPolls m (es.take (j + 1)) =
+      okPolls m (es.take j) + (if okPoll m e = true then 1 else 0) := by
   rw [List.take_add_one, he]
-  simp [Flow.okPolls, List.countP_append]
+  simp [V5.okPolls, List.countP_append]
 
 /-- The candidate of selector `f` of cluster `c`: a thread of the selector's warp that is elected,
 or the warp's first lane when no lane of the warp has an election event. The warp's first lane
@@ -178,7 +178,7 @@ theorem ack_contra (ht : ThreadFacts L X) (hag : AllResponsesAgree L X) {g b : N
     (hbr : (X.tr b)[j + 1]? = some ⟨pcr, .rd src bs⟩)
     (hbsrc : src.SameFootprint ⟨⟨.shared, b / L.block, L.sharedBase + 144⟩, 16, false, false, .cta,
       0, false⟩)
-    (hrr : Flow.responseOf bs = some rr) (hnc : ¬ Loader.claims rr) : False := by
+    (hrr : responseOf bs = some rr) (hnc : ¬ Loader.claims rr) : False := by
   have hlt := noclaim_lt ht hag hg hcl hσg hsd hgpoll hbw hbr hbsrc hrr hnc
   have hack : okPolls (Bar.loc L (b / L.block) ⟨.clc, 0, true⟩) ((X.tr b).take k) =
       arrivals (clcAck L b) ((X.tr b).take k) + d.clcHeld :=
@@ -187,7 +187,7 @@ theorem ack_contra (ht : ThreadFacts L X) (hag : AllResponsesAgree L X) {g b : N
   have hsucc : okPolls (Bar.loc L (b / L.block) ⟨.clc, 0, true⟩) ((X.tr b).take (j + 1)) =
       okPolls (Bar.loc L (b / L.block) ⟨.clc, 0, true⟩) ((X.tr b).take j) + 1 := by
     rw [okPolls_take_succ hbw]
-    simp [Flow.okPoll, sourceWaitSuccess]
+    simp [okPoll, sourceWaitSuccess]
   have hpolls := okPolls_take_mono (Bar.loc L (b / L.block) ⟨.clc, 0, true⟩) (X.tr b)
     (show j + 1 ≤ k by omega)
   have hmono : arrivals (clcAck L b) ((X.tr b).take k) ≤
@@ -206,7 +206,7 @@ theorem noclaim_of_query (ht : ThreadFacts L X) {b k : Nat} (hb : b < L.threads)
       (X.tr b)[j + 1]? = some ⟨pcr, .rd src bs⟩ ∧
       src.SameFootprint ⟨⟨.shared, b / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
           false⟩ ∧
-      Flow.responseOf bs = some rr ∧ ¬ Loader.claims rr := by
+      responseOf bs = some rr ∧ ¬ Loader.claims rr := by
   obtain ⟨i, e, hi, q, r, hk, hnc⟩ := hq
   have hik : i < k := by
     rcases (List.getElem?_eq_some_iff.mp hi) with ⟨h1, -⟩

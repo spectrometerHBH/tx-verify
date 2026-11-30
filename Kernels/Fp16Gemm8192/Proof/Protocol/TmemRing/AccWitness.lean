@@ -20,7 +20,7 @@ have read that response. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -154,7 +154,7 @@ theorem exit_excluded {L : Launch} {X : Execution}
   have hbs := hagree (g / L.block / 2) h g j jm pc pcm p pm pcr pcr2 acq acqm sc scm src src2 bs bs2
     hsame rfl hwj hjm hordm.symm hrj hsf hrd2 hsf2
   have hrr : rr = rr2 := by
-    have h3 : Flow.responseOf bs2 = some rr := by
+    have h3 : responseOf bs2 = some rr := by
       rw [← hbs]
       exact hresp
     exact Option.some.inj (h3.symm.trans hresp2)
@@ -205,7 +205,7 @@ theorem accEmptyWitness {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   generalize TmemRing.consumerOf L (g / L.block / 2) ⟨mm.w % 2, hj⟩ b = k at hdiv hmod hbarr
   have hdiv' : k / L.block = 2 * (g / L.block / 2) + b.val / 128 := hdiv
   have hmod' : k % L.block = 128 * (mm.w % 2) + b.val % 128 := hmod
-  have hbarr' : Flow.arrivals (Bar.loc L (g / L.block) ⟨.acc, mm.w % 2, false⟩) (X.tr k) =
+  have hbarr' : arrivals (Bar.loc L (g / L.block) ⟨.acc, mm.w % 2, false⟩) (X.tr k) =
       before.phase := hbarr
   have hb1 := b.isLt
   have hgrid : g / L.block < L.grid := by

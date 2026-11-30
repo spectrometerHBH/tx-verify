@@ -24,7 +24,7 @@ either the scheduler's arrival for the phase is still pending (`pending = 1`, it
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.ClcRing
 
-open PTX PTX.Proof PTX.Flow MBarrier AsyncCopy
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain MBarrier AsyncCopy
 
 noncomputable section
 

@@ -46,23 +46,23 @@ theorem event_at_of_along {K : Kernel} {A : List Assumption} {L : Launch} {mem0 
     {Along : (g : Nat) → (C g).D → List Event → Prop}
     {SiteEvent : (g : Nat) → (C g).D → Event → Prop}
     (hC : ∀ g < L.threads, (C g).Sound)
-    (htr : Frame.Tracked C X)
-    (halong : ∀ g < L.threads, ∀ k s, Frame.stateAt C X g k = some (some s) →
+    (htr : PTX.Frame.Tracked C X)
+    (halong : ∀ g < L.threads, ∀ k s, PTX.Frame.stateAt C X g k = some (some s) →
       Along g s ((X.tr g).take k))
     (hshape : ∀ g < L.threads, ∀ {s t ins e o}, (C g).AtD s t → (C g).inv s →
       K.code[(C g).pc s]? = some ins →
       Fires ((C g).pc s) (eventTmpl A L g t ins.op) e o → SiteEvent g s e)
     (hX : Consistent L K A mem0 X) {g k : Nat} {e : Event} (he : X.get (g, k) = some e) :
-    (∃ s, Frame.stateAt C X g k = some (some s) ∧
+    (∃ s, PTX.Frame.stateAt C X g k = some (some s) ∧
       Along g s ((X.tr g).take k) ∧ SiteEvent g s e) ∨
-    (Frame.stateAt C X g k = none ∧ ∃ pc f, e = ⟨pc, .ub f⟩) := by
-  have hg : g < L.threads := Frame.lt_of_get hX he
-  rcases Frame.fired hC hX he with ⟨σ, o, hσ, -⟩ | h
+    (PTX.Frame.stateAt C X g k = none ∧ ∃ pc f, e = ⟨pc, .ub f⟩) := by
+  have hg : g < L.threads := PTX.Frame.lt_of_get hX he
+  rcases PTX.Frame.fired hC hX he with ⟨σ, o, hσ, -⟩ | h
   · cases σ with
     | none => exact absurd hσ (htr g k hg)
     | some s =>
       have hJ := halong g hg k s hσ
-      obtain ⟨t, ins, o, hat, hinv, hc, hf⟩ := Frame.fired_site hC hX he hσ
+      obtain ⟨t, ins, o, hat, hinv, hc, hf⟩ := PTX.Frame.fired_site hC hX he hσ
       exact .inl ⟨s, hσ, hJ, hshape g hg hat hinv hc hf⟩
   · exact .inr h
 
@@ -76,7 +76,7 @@ theorem frag_ok_of_always_tracked {K : Kernel} {A : List Assumption} {L : Launch
       Fires (C.pc d) (eventTmpl A L g t ins.op) e o → Ev d e)
     (hnext : ∀ d e, C.next d e ≠ some none)
     (href_next : ∀ {d e}, C.inv d → Ref d → Expect d e → Ev d e →
-      C.next d e ≠ some none ∧ (C.next d e = none → Ends e) ∧
+      C.next d e ≠ some none ∧ (C.next d e = none → PTX.Flow.Ends e) ∧
         ∀ d', C.next d e = some (some d') → Ref d')
     (href_safe : ∀ {d e}, C.inv d → Ref d → Ev d e → ∀ f, e.kind ≠ .ub f) :
     (Fragment.mk C Ev (fun _ => .any) Ref Expect).Ok := fun d =>
@@ -91,13 +91,13 @@ theorem bound_of_noTma_rank {K : Kernel} {A : List Assumption} {L : Launch} {mem
     {C : (g : Nat) → Code K A L g}
     (hnoTma : K.NoTma)
     (hC : ∀ g < L.threads, (C g).Sound)
-    (ht : ∀ X, Consistent L K A mem0 X → Frame.Tracked C X)
+    (ht : ∀ X, Consistent L K A mem0 X → PTX.Frame.Tracked C X)
     (rank : (g : Nat) → (C g).D → Nat)
     (hdec : ∀ g < L.threads, ∀ d d' e, (C g).next d e = some (some d') →
       rank g d' + (if e.counts then 1 else 0) ≤ rank g d)
     (n : Nat) (hn : ∀ g < L.threads, rank g (C g).init ≤ n) :
     BoundGoal K A L mem0 :=
-  Frame.bound_of_rank hC ht rank hdec n hn
+  PTX.Frame.bound_of_rank hC ht rank hdec n hn
     (fun _ hX _ _ hb => absurd hb (noTma_of_consistent hnoTma hX).not_copy)
 
 /-- Concise `SafeGoal → ProgressGoal` builder for plain barrier-free kernels. -/
@@ -105,14 +105,14 @@ theorem progress_of_plain_simple {K : Kernel} {A : List Assumption} {L : Launch}
     {C : (g : Nat) → Code K A L g}
     (hK : K.NoTma) (hS : K.NoShfl) (hR : K.NoAtomic)
     (hC : ∀ g < L.threads, (C g).Sound)
-    (ht : ∀ X, Consistent L K A mem0 X → Frame.Tracked C X)
+    (ht : ∀ X, Consistent L K A mem0 X → PTX.Frame.Tracked C X)
     (hnb : ∀ X, Consistent L K A mem0 X → ∀ e id count pc, ¬ X.IsBarrier e id count pc)
     (hinit : ∀ g < L.threads, ∀ ins, K.code[(C g).pc (C g).init]? = some ins →
       ins.op.isBar = false)
     (hwf : ∀ X g, Consistent L K A mem0 X → X.ExtWf A L mem0 g)
     (hsafe : SafeGoal K A L mem0) :
     ProgressGoal K A L mem0 :=
-  Descent.progress_of_plain hK hS hR hC hsafe ht hnb hinit hwf
+  PTX.Descent.progress_of_plain hK hS hR hC hsafe ht hnb hinit hwf
 
 private theorem bar_flag_imp_not_isBar (op : Op)
     (h : (match op with | .barSync .. | .barSyncN .. | .barArrive .. => false | _ => true) = true) :
@@ -126,11 +126,11 @@ theorem progress_of_plain_flags {K : Kernel} {A : List Assumption} {L : Launch} 
     (hK : K.NoTma) (hS : K.NoShfl) (hR : K.NoAtomic)
     (hnoBar : (PTX.V5.Cert.scanStaticFlags K.code).noBar = true)
     (hC : ∀ g < L.threads, (C g).Sound)
-    (ht : ∀ X, Consistent L K A mem0 X → Frame.Tracked C X)
+    (ht : ∀ X, Consistent L K A mem0 X → PTX.Frame.Tracked C X)
     (hwf : ∀ X g, Consistent L K A mem0 X → X.ExtWf A L mem0 g)
     (hsafe : SafeGoal K A L mem0) :
     ProgressGoal K A L mem0 :=
-  Descent.progress_of_plain hK hS hR hC hsafe ht
+  PTX.Descent.progress_of_plain hK hS hR hC hsafe ht
     (fun _ hX => noBar_of_flags hX hnoBar)
     (fun _ _ ins hc => by
       have hall := PTX.V5.Cert.scanStaticFlags_mem

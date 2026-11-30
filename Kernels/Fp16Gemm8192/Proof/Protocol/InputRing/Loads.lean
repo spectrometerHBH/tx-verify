@@ -21,7 +21,7 @@ sources are fixed (`tensorSources`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy
 
 noncomputable section
 
@@ -104,7 +104,7 @@ theorem input_no_writer (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem
     swap
     · exact Safety.no_rmw hX ht he
     have hg := Frame.lt_of_get hX he
-    obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he (by simp)
+    obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked he (by simp)
     have := ht.write_shared hg he hσ rfl
     rw [this] at hsp
     cases hsp
@@ -112,7 +112,7 @@ theorem input_no_writer (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem
     | writeStore x y z =>
       obtain ⟨o, addr, b, -, ⟨pc, he⟩, hwl, -, hsz, -⟩ := hw
       have hg := Frame.lt_of_get hX he
-      obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he (by simp)
+      obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked he (by simp)
       obtain ⟨hpar, hmap⟩ := ht.store_map hg he hσ rfl
       rw [hpre.paramD] at hpar
       obtain rfl : addr = P.dMap := (Prod.mk.inj (Option.some.inj hpar)).2.symm
@@ -125,7 +125,7 @@ theorem input_no_writer (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem
     | writeLoad x y z =>
       obtain ⟨o, addr, b, -, ⟨pc, he⟩, hwl, -, -, -⟩ := hw
       have hg := Frame.lt_of_get hX he
-      obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he (by simp)
+      obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked he (by simp)
       obtain ⟨-, -, -, -, -, -, -, hroute, -⟩ := ht.tensor_issue hg he hσ rfl
       have hshared : dst.loc.space = .shared := by
         simp only [TensorCopy.writeLoc, Option.map_eq_some_iff] at hwl
@@ -137,19 +137,19 @@ theorem input_no_writer (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem
     | writeCta c =>
       obtain ⟨s, tg, ⟨pc, he⟩, -, -, -, -, rfl, -⟩ := hw
       have hg := Frame.lt_of_get hX he
-      obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he (by simp)
+      obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked he (by simp)
       obtain ⟨bar, -, -, -, hresp, -⟩ := (ht.ring_event hg he hσ).clc s tg rfl
       rw [hresp] at hsp
       cases hsp
     | writeCopy =>
       obtain ⟨src, ⟨pc, he⟩, -⟩ := hw
       have hg := Frame.lt_of_get hX he
-      obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he (by simp)
+      obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked he (by simp)
       exact (ht.ring_event hg he hσ).copy src rfl
     | writeElem k =>
       obtain ⟨src, ⟨pc, he⟩, -⟩ := hw
       have hg := Frame.lt_of_get hX he
-      obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he (by simp)
+      obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked he (by simp)
       exact (ht.ring_event hg he hσ).copy src rfl
     | _ => exact hw.elim
 
@@ -162,7 +162,7 @@ theorem tensorSources (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 
   obtain ⟨g, k⟩ := i
   obtain ⟨pc, he⟩ := hi
   have hg := Frame.lt_of_get hX he
-  obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he (by simp)
+  obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked he (by simp)
   obtain ⟨-, b, j, -, -, -, ⟨base, cls, origin, hsp, hmap, hpar⟩, hroute, -⟩ :=
     ht.tensor_issue hg he hσ rfl
   have hbase : (base = P.aBase ∧ cls = P.aClass) ∨ (base = P.bBase ∧ cls = P.bClass) := by

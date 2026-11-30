@@ -7,7 +7,7 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 public import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
 import Kernels.Fp16Gemm8192.Proof.Ref.InputIssues
 import Kernels.Fp16Gemm8192.Proof.Ref.RankCounts
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
 import Kernels.Fp16Gemm8192.Proof.Ref.InputOps
 public import Kernels.Fp16Gemm8192.Proof.Contracts
@@ -27,7 +27,7 @@ the task's last MMA by two events, with the block's commit between (`acc_commit_
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -88,7 +88,8 @@ theorem mcount_step (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
       mmaCount L g ((X.tr g).take i) + if ∃ s, m.site = .commit s then 1 else 0 := by
   have he : (X.tr g)[i]? = some (X.tr g)[i] := List.getElem?_eq_getElem hi
   have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨tt, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨tt, ins, o, hat, -, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have ht : (X.tr g).take (i + 1) = (X.tr g).take i ++ [(X.tr g)[i]] := by
     rw [List.take_add_one, he]; rfl
   rw [ht, mmaCount_eq, mmaCount_eq]
@@ -278,7 +279,8 @@ theorem mma_block_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
   simp only [roleWarp] at hw
   simp only [hs, reduceCtorEq, ↓reduceIte, Nat.add_zero, ← mmaCount_eq, hw.1, Mma.accBar,
     Prologue.warpOf] at hR
-  obtain ⟨tt, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨tt, ins, o, hat, -, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hev := Mma.mma_event hpre hg s j hs hat hc hfire
   simp only [Event.mk.injEq, Kind.tc.injEq, TcKind.mma.injEq] at hev
   exact ⟨hcond.1, hcond.2, hrank s, hR, hev.2.2.2.1⟩
@@ -319,7 +321,8 @@ theorem acc_commit_last_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Pro
   obtain ⟨pc, dst, acc, mask, hk2⟩ := mma_site_event hpre hX hg he2 hσ2 hs2
   have hj1 : j2 + 1 < (X.tr g).length := by omega
   have he1' : X.get (g, j2 + 1) = some (X.tr g)[j2 + 1] := List.getElem?_eq_getElem hj1
-  obtain ⟨tt, ins, o1, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he1' hσ1
+  obtain ⟨tt, ins, o1, hat, -, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he1' hσ1 (.inl rfl)
   have hcev := Mma.commit_event hpre hg 3 h1s hat hc hfire
   refine ⟨by omega, ⟨m2, by simpa using hσ2, hs2⟩, ⟨pc, dst, _, acc, mask, by
     simp only [show j2 + 1 + 1 - 2 = j2 by omega]; rw [he2, hk2]⟩, ⟨_, _, by

@@ -26,7 +26,7 @@ MMA's result (`TcMma.CompletedValues`), and allocation and release follow the ac
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier TcMma
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier TcMma
 
 noncomputable section
 
@@ -36,6 +36,10 @@ variable [CodeParams]
 namespace TmemRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- The two poll counts agree. -/
+private theorem okPolls_flow (m : Loc) (es : List Event) :
+    V5.okPolls m es = Flow.okPolls m es := rfl
 
 /-- An MMA of the kernel: an MMA thread's, of the operands `mmaSpec`, at its warp's buffer. -/
 theorem mma_shape (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X) {i : EvId}
@@ -179,7 +183,8 @@ theorem load_source (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
     rw [hcta]
   rw [hfull'] at htile
   obtain ⟨jw, pcw, pw, acqw, scw, -, hew, -⟩ := MbarRing.Poll.exists_nth (X := X) (g := h)
-    (k := k') (m := (slot L c jb).full ((slot L c jb).owner b)) (n := q) (by omega)
+    (k := k') (m := (slot L c jb).full ((slot L c jb).owner b)) (n := q)
+    (by rw [← okPolls_flow]; omega)
   rw [← hb] at hew
   obtain ⟨k0, pc0, d0, s0, a0, m0, he0, hc0⟩ := first_mma hpre hX ht hew
   have hP := producer_thread (X := X) hpre c jb

@@ -22,7 +22,7 @@ cluster's exit (`clusterExitAll`) are proved; the CLC readers' values and agreem
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -43,7 +43,7 @@ theorem clc_wait_facts_of {P : Params} {L : Launch} {mem0 : Mem0} (hpre : Pre P 
     (hack : ∀ Y : Execution, Consistent L kernel Prod mem0 Y → AckBlocked L Y)
     (hrank : ∀ Y, Consistent L kernel Prod mem0 Y → ∀ (b : Nat) (d : ThreadD), b < L.threads →
       (∃ f : Fin 10, ClcRing.consumerSel L (b / L.block / 2) f b = true) →
-      Frame.stateAt (code L) Y b (Y.tr b).length = some (some d) → d.exitOff = none →
+      V5.Frame.stateAt (code L) Y b (Y.tr b).length = some (some d) → d.exitOff = none →
       d.vtime L b (Y.tr b) + 1 <
         blockAt (arrivals (Bar.loc L (2 * (b / L.block / 2)) ⟨.clc, 0, false⟩) (Y.tr b) + 1)) :
     Progress.ClcWaitFacts L mem0 where

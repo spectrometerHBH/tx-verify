@@ -20,7 +20,7 @@ with more collective events has more tiles, again against the response (`no_tc_u
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Safety
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 set_option linter.unusedSectionVars false
 variable [CodeParams]
@@ -108,9 +108,9 @@ theorem kind_eq (ht : ThreadFacts L X) (hbv : BaseValue L X) {g h p kg kh pcg pc
     obtain ⟨pca', pcw', col', hal', h21', -, hbs'⟩ := hbv _ _ _ _ _ hrd' hloc' hsz'
     rw [← hcta, h21] at h21'
     simp only [Option.some.injEq, Event.mk.injEq, Kind.wr.injEq] at h21'
-    have hc : PTX.Proof.b32 col = PTX.Proof.b32 col' := by
+    have hc : PTX.V5.Core.b32 col = PTX.V5.Core.b32 col' := by
       have h0 := congrArg List.head? h21'.2.2
-      simp only [Value.toBytes, Value.bytes, PTX.Proof.b32, List.head?_map,
+      simp only [Value.toBytes, Value.bytes, PTX.V5.Core.b32, List.head?_map,
         show (List.range 4).head? = some 0 from rfl, Option.map_some, Option.some.injEq,
         Value.byteAt, Prod.mk.injEq, and_true] at h0
       exact h0

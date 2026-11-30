@@ -5,8 +5,8 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.ClusterOpsKeep
 import Kernels.Fp16Gemm8192.Proof.Ref.ClusterOps
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -16,7 +16,7 @@ The step of the cluster operation count (`clOp_step`), by role: the prologue's h
 this file and the consumer's in `Thread/ClusterOps.lean`. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -110,20 +110,18 @@ theorem clOp_step {d d' : ThreadD} {t : TState} {ins : Instr} {e : Event} {o : O
     rw [hf.1]
   change Prologue.next L g ⟨site, w⟩ e = some (some d') at hn
   change kernel.code[site.pc]? = some ins at hc
-  change isCluster e = true → (site.pc = Flow.clusterArrive_0 ∨ site.pc = Flow.clusterWait_0 ∨
-    site.pc = Flow.clusterArrive_1 ∨ site.pc = Flow.clusterWait_1) at hA
+  change isCluster e = true → (site.pc = Cert.Shard0.pc_bar_1 ∨ site.pc = Cert.Shard0.pc_bar_2 ∨
+    site.pc = Cert.Shard4.pc_bar_20 ∨ site.pc = Cert.Shard4.pc_bar_21) at hA
   cases ha : isCluster e
   · simp only [Bool.false_eq_true, ↓reduceIte, Nat.add_zero]
     cases site
     case arrive =>
       exfalso
-      code_at hc
-      subst hc
+      obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_bar_1)
       simp [isCluster, hcl _ rfl] at ha
     case wait =>
       exfalso
-      code_at hc
-      subst hc
+      obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_bar_2)
       simp [isCluster, hcl _ rfl] at ha
     all_goals simp only [Prologue.next, Prologue.afterInits, Prologue.afterElect,
       Prologue.schedStart, Prologue.mmaStart, Prologue.loaderStart, Prologue.loaderIdle] at hn

@@ -21,7 +21,7 @@ The polls of the barrier are one thread's, the polling lane of the warp (`mma_un
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow MBarrier AsyncCopy
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain MBarrier AsyncCopy
 
 noncomputable section
 
@@ -31,6 +31,10 @@ variable [CodeParams]
 namespace TmemRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- The two poll counts agree. -/
+private theorem okPolls_flow (m : Loc) (es : List Event) :
+    V5.okPolls m es = Flow.okPolls m es := rfl
 
 /-- **The accumulator-empty blocker.** An MMA thread `g` of warp `8 + j` of the leader CTA,
 stopped at a failed poll of its buffer's empty barrier whose phase is not ready for its parity,
@@ -48,7 +52,7 @@ theorem acc_blocker (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
       (X.objects (Bar.loc L (g / L.block) ⟨.acc, j.val, false⟩)).length = some before)
     (hpar : before.phase % 2 = p % 2) :
     before.phase + 1 = okPolls (Bar.loc L (g / L.block) ⟨.acc, j.val, false⟩) (X.tr g) ∧
-    ∃ b : Fin 256, Flow.arrivals (Bar.loc L (g / L.block) ⟨.acc, j.val, false⟩)
+    ∃ b : Fin 256, arrivals (Bar.loc L (g / L.block) ⟨.acc, j.val, false⟩)
       (X.tr (consumerOf L c j b)) = before.phase := by
   classical
   have hblock := hpre.block
@@ -115,13 +119,14 @@ theorem acc_blocker (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   refine ⟨hT, ?_⟩
   -- every consumer arrived at least `before.phase` times
   have hlo : ∀ b : Fin 256, before.phase ≤
-      Flow.arrivals ((slot L c j).empty 0) (X.tr (consumerOf L c j b)) := by
+      arrivals ((slot L c j).empty 0) (X.tr (consumerOf L c j b)) := by
     intro b
     rcases Nat.eq_zero_or_pos before.phase with h0 | hpos
     · omega
     have hpres : X.RefPresent (.thread ((ring hpre hX ht c j).wE 0 (before.phase - 1 + 1))) := by
       refine (MbarRing.Poll.nth_present (X := X)).mpr ?_
       rw [← hgp]
+      simp only [← okPolls_flow] at *
       omega
     obtain ⟨hy, -⟩ := ((ring hpre hX ht c j).content_empty hX.depAcyclic hpres).2 b
     obtain ⟨pca, rel, sca, he, hcnt⟩ := emptyItems_arrive hX ht hy
@@ -137,7 +142,7 @@ theorem acc_blocker (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   by_contra hne
   push Not at hne
   have hge' : ∀ b : Fin 256, before.phase + 1 ≤
-      Flow.arrivals ((slot L c j).empty 0) (X.tr (consumerOf L c j b)) := fun b => by
+      arrivals ((slot L c j).empty 0) (X.tr (consumerOf L c j b)) := fun b => by
     have := hlo b
     have := hne b
     omega

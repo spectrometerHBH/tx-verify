@@ -4,15 +4,12 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Rings
 public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
 public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
+public import Kernels.Fp16Gemm8192.Proof.Ref.AccessAddr
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.InputIssues
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOutEvents
-public import Lemmas.Flow.WriteSpace
-public import Lemmas.Flow.OpPcsFast
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -24,7 +21,7 @@ stores, through the output map (`store_map_fact`). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -43,7 +40,7 @@ theorem write_shared_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod m
     {g k : Nat} {e : Event} {d : ThreadD} {a : Acc} {bs : List Byte}
     (he : X.get (g, k) = some e) (hσ : Frame.stateAt (code L) X g k = some (some d))
     (hk : e.kind = .wr a bs) : a.loc.space = .shared := by
-  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hall := List.all_eq_true.mp kernel_stores_shared ins (List.mem_of_getElem? hc)
   simp only [Bool.and_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true] at hall
   rcases fires_write_space hfire hk with hsp | hd
@@ -76,7 +73,8 @@ theorem store_map_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
     (hk : e.kind = .tensorStore a sp) :
     L.paramObjects "gemm_kernel_param_2" = some (mapParam "gemm_kernel_param_2", a) ∧
       L.tensorMaps a = some ⟨sp.outer, sp.descriptor⟩ := by
-  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ :=
+    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   obtain ⟨c, s, rfl, hs⟩ :=
     store_state (OpPcsFast.mem kernel_store_pcs hc (fires_tensorStore_op hfire hk))
   obtain ⟨rfl, hdesc, -⟩ := Consumer.tma_event hpre hat hinv.2.1 hc hfire hs a sp hk

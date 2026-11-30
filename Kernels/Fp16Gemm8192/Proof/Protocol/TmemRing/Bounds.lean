@@ -22,7 +22,7 @@ consumer's (`full_phase_le`). Every arrival of a consumer's trace is a counted a
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -32,6 +32,10 @@ variable [CodeParams]
 namespace TmemRing
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- The two poll counts agree. -/
+private theorem okPolls_flow (m : Loc) (es : List Event) :
+    V5.okPolls m es = Flow.okPolls m es := rfl
 
 /-- A counted notification of use `s` follows the producer's `s + 1`-th successful empty
 poll. -/
@@ -66,7 +70,7 @@ theorem fullItems_cons (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
     (by rw [Nat.sub_add_cancel hpos]; exact MbarRing.Round.Slot.present_of_guard hg) b
   have hgM := (ring hpre hX ht c j).guardM 0 (b, x.2 - 1) hy (x.2 - 1) le_rfl
   have := (MbarRing.Poll.nth_present (X := X)).mp (MbarRing.Round.Slot.present_of_guard hgM)
-  simp only at this
+  simp only [← okPolls_flow] at this
   omega
 
 /-- The arrival units of a buffer's barrier, by its fault-free arrivals' positions. -/
