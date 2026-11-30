@@ -42,7 +42,7 @@ RAW_INSTR_LIT_RE = re.compile(r"\{\s*guard\s*:=")
 RAW_AST_DEF_RE = re.compile(r"\b(?:IntInstr|FloatInstr|MoveInstr|CvtInstr|MemAccess)\b")
 STRICT_LIVE_RE = re.compile(r"\b(?:Flow\.factsFrom|seg_fp|Ref\.refLive)\b")
 STRICT_RAW_PC_ARR_RE = re.compile(r"#\[\s*\d+\s*,\s*\d+\s*,\s*\d+")
-STRICT_RAW_REG_TUPLE_RE = re.compile(r"\(\s*\d{2,4}\s*,\s*(?:b32|b64|\.pred|\.ptr)\b")
+STRICT_RAW_REG_TUPLE_RE = re.compile(r"\(\s*\d{2,4}\s*,\s*(?:b32|b64|\.pred|\.ptr|\.old)\b")
 STRICT_CONTRACTS_FACTS_RE = re.compile(r"\bfacts\s*:\s*.*List\s*\(\s*Nat\s*×\s*Value\s*\)")
 STRICT_ALLOWED_CERT_RE = re.compile(r"^(?:Exhaustive|Regs|Shard\d+|Paths\d+)\.lean$")
 STRICT_FORBIDDEN_FLOW_PREFIXES = (
@@ -51,6 +51,8 @@ STRICT_FORBIDDEN_FLOW_PREFIXES = (
     "Lemmas.Flow.Footprint",
     "Lemmas.Flow.Step",
     "Lemmas.Flow.Tmpl",
+    "Lemmas.Flow.Out",
+    "Lemmas.Flow.Typed",
 )
 UPPER_DIRS = {"Protocol", "Progress", "Top", "Math"}
 
@@ -163,11 +165,15 @@ def check_kernel(kernel: str, graph: modcost.Graph, strict: bool = False) -> lis
                     errs.append(
                         f"{kernel}: strict Pure-PCC forbids register-table `facts` in Contracts.lean"
                     )
-                if top == "Ref":
-                    if p.name.startswith("Live"):
-                        errs.append(
-                            f"{kernel}: strict Pure-PCC forbids legacy liveness table {rel}"
-                        )
+                if rel != "Cert.lean" and top != "Cert":
+                    if "Gen" in parts[:-1]:
+                        errs.append(f"{kernel}: strict Pure-PCC forbids hidden Gen/ file {rel}")
+                    if (
+                        p.name.startswith("Live")
+                        or p.name == "SiteCode.lean"
+                        or "GenRules" in p.name
+                    ):
+                        errs.append(f"{kernel}: strict Pure-PCC forbids legacy shim {rel}")
                     if STRICT_LIVE_RE.search(txt):
                         errs.append(
                             f"{kernel}: strict Pure-PCC forbids `seg_fp`/`factsFrom` in {rel}"
