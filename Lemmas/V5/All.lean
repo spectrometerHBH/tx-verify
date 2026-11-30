@@ -6,6 +6,7 @@ public import Lemmas.V5.Phase
 public import Lemmas.V5.SiteStep
 public import Lemmas.V5.SiteStep.Tc
 public import Lemmas.V5.SiteStep.Matrix
+public import Lemmas.V5.SiteMachine
 public import Lemmas.V5.ThreadKit
 public import Lemmas.V5.SafetyKit
 public import Lemmas.V5.Protocol.Arena
