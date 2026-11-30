@@ -163,7 +163,7 @@ end MBarrier
 
 namespace MbarRing
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 variable {L : Launch} {K : Kernel} {A : List Assumption} {mem0 : Mem0} {X : Execution}

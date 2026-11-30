@@ -3,9 +3,7 @@ module
 
 public import Lemmas.Protocol.PairTmaRing
 public import Lemmas.Protocol.PollIndex
-public import Lemmas.Flow.NthEv
-public import Lemmas.Flow.NotTensor
-public import Lemmas.Flow.NotCommit
+public import Lemmas.V5.Domain.Trace
 
 @[expose] public section
 
@@ -37,7 +35,7 @@ empty barrier as its mbarrier, notifying the empty barrier of every rank (`rankO
 
 namespace PTX.PairTmaRing
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 /-- A slot of a pair TMA ring with `nc` consumers. -/

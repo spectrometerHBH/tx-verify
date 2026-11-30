@@ -2,118 +2,36 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
-import Kernels.Fp16Gemm8192.Proof.Ref.RingPolls
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderArrivals
-import Kernels.Fp16Gemm8192.Proof.Ref.RoleActors
-import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderIssues
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaCommits
-import Kernels.Fp16Gemm8192.Proof.Ref.RingCounts
-
-import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
-import Kernels.Fp16Gemm8192.Proof.Ref.WaitAcquire
-import Kernels.Fp16Gemm8192.Proof.Ref.WaitSpins
-import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerCount
-import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerTime
-import Kernels.Fp16Gemm8192.Proof.Ref.ClcMulticast
-import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerLead
-public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerExit
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOutFacts
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerClc
-public import Kernels.Fp16Gemm8192.Proof.Ref.ClusterCount
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderRetry
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaOdd
-import Kernels.Fp16Gemm8192.Proof.Ref.RankCounts
-import Kernels.Fp16Gemm8192.Proof.Ref.NoTcCp
-import Kernels.Fp16Gemm8192.Proof.Ref.NoNc
-import Kernels.Fp16Gemm8192.Proof.Ref.BaseAccess
-public import Kernels.Fp16Gemm8192.Proof.Ref.ReadPoll
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerTileFacts
-import Kernels.Fp16Gemm8192.Proof.Ref.ArrivePhase
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaLead
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaAccPrev
-import Kernels.Fp16Gemm8192.Proof.Ref.ProgressFacts
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderTasks
-import Kernels.Fp16Gemm8192.Proof.Ref.ClusterStart
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaUnelected
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaLeader
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaPoll
-import Kernels.Fp16Gemm8192.Proof.Ref.AccPoll
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderExact
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDrainPoll
-import Kernels.Fp16Gemm8192.Proof.Ref.ElectOnce
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderUnelected
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderFailWait
-import Kernels.Fp16Gemm8192.Proof.Ref.SchedElectedExit
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaExact
-import Kernels.Fp16Gemm8192.Proof.Ref.ClcPoll
-public import Kernels.Fp16Gemm8192.Proof.Ref.ClcCount
-import Kernels.Fp16Gemm8192.Proof.Ref.AccExit
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerInit
-import Kernels.Fp16Gemm8192.Proof.Ref.AccCommitRanks
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaExitAcc
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaElectState
-import Kernels.Fp16Gemm8192.Proof.Ref.AckSites
-import Kernels.Fp16Gemm8192.Proof.Ref.ReaderExitCons
-import Kernels.Fp16Gemm8192.Proof.Ref.PollRead
-import Kernels.Fp16Gemm8192.Proof.Ref.AccessAddr
-import Kernels.Fp16Gemm8192.Proof.Ref.RegFacts
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerBar
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerBars
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerTcFact
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoadWords
-import Kernels.Fp16Gemm8192.Proof.Ref.AccSides
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerBulk
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerStoreFacts
-import Kernels.Fp16Gemm8192.Proof.Ref.TmemFacts
-import Kernels.Fp16Gemm8192.Proof.Ref.TcSpecs
-import Kernels.Fp16Gemm8192.Proof.Ref.UbStopRead
-import Kernels.Fp16Gemm8192.Proof.Ref.TensorBounds
-import Kernels.Fp16Gemm8192.Proof.Ref.BaseValue
-import Kernels.Fp16Gemm8192.Proof.Ref.TmemAt
-import Kernels.Fp16Gemm8192.Proof.Ref.TcColl
-import Kernels.Fp16Gemm8192.Proof.Ref.Fire
-import Kernels.Fp16Gemm8192.Proof.Ref.InputIssues
-import Kernels.Fp16Gemm8192.Proof.Ref.GlobalWrites
-import Kernels.Fp16Gemm8192.Proof.Ref.WarpPeers
-import Kernels.Fp16Gemm8192.Proof.Ref.TensorAligned
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerValFacts
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaPrev
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderOrigin
-import Kernels.Fp16Gemm8192.Proof.Ref.ExitTasks
-import Kernels.Fp16Gemm8192.Proof.Ref.TmemAccess
-import Kernels.Fp16Gemm8192.Proof.Ref.TcSources
-import Kernels.Fp16Gemm8192.Proof.Ref.PrologueOps
-import Kernels.Fp16Gemm8192.Proof.Ref.RingUsers
-import Kernels.Fp16Gemm8192.Proof.Ref.AccTiles
-import Kernels.Fp16Gemm8192.Proof.Ref.ExitSite
-import Kernels.Fp16Gemm8192.Proof.Ref.WarpFire
-import Kernels.Fp16Gemm8192.Proof.Ref.WarpLane
-import Kernels.Fp16Gemm8192.Proof.Ref.UbSite
+import Kernels.Fp16Gemm8192.Proof.Ref.Machine
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueTrace
+import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerTrace
+
+public import Kernels.Fp16Gemm8192.Proof.Ref.ClcTrace
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOut
+public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerTmem
+import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
+public import Kernels.Fp16Gemm8192.Proof.Ref.RingTrace
+import Kernels.Fp16Gemm8192.Proof.Ref.WarpTrace
+import Kernels.Fp16Gemm8192.Proof.Ref.SafetyRef
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Ref.PrologueIndex
-import Kernels.Fp16Gemm8192.Proof.Ref.TmemStep
 
 public section
 
 /-! # The thread facts of an execution
-
 Every execution of the kernel has the per-thread facts the protocol layer uses. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-
 open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
-
 noncomputable section
-
 set_option maxRecDepth 100000
-
 theorem prologue_no_wait {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g k : Nat} {e : Event}
     {p : Prologue.D} (he : X.get (g, k) = some e)
-    (hσ : Frame.stateAt (code L) X g k = some (some (.inl p))) :
+    (hσ : V5.Frame.stateAt (code L) X g k = some (some (.inl p))) :
     ∀ m par ok acq sc, e.kind ≠ .wait m par ok acq sc := by
-  obtain ⟨t, ins, o, -, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
+  obtain ⟨t, ins, o, -, -, hc, hfire⟩ :=
+    V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   intro m par ok acq sc hk
   have hcls := fires_eventClass hfire
   rw [hk] at hcls
@@ -133,10 +51,10 @@ theorem prologue_no_wait {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 theorem clc_wait_event_fact {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g k : Nat} {e : Event}
     {d : ThreadD} (he : X.get (g, k) = some e)
-    (hσ : Frame.stateAt (code L) X g k = some (some d)) (hd : d.AtClcWait) :
+    (hσ : V5.Frame.stateAt (code L) X g k = some (some d)) (hd : d.AtClcWait) :
     ∃ p ok acq sc, e.kind = .wait (clcResp L g) p ok acq sc := by
   obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ :=
-    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
+    V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   obtain ⟨ok, acq, sc, rfl⟩ := clc_event hpre hinv hd hat hc hfire
   exact ⟨_, ok, acq, sc, rfl⟩
 
@@ -200,14 +118,14 @@ theorem threadFacts {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   bar_role hg he hσ hk := bar_role hpre hX he hσ hk
   bulk_role hg he hσ hk := bulk_role hpre hX he hσ hk
   cluster hg he hσ := cluster_facts hpre hX hg he hσ
-  loader_retry hg hσ hs hlast := loader_retry hpre hX hg (Frame.stateAt_end ▸ hσ) hs hlast
+  loader_retry hg hσ hs hlast := loader_retry hpre hX hg (V5.Frame.stateAt_end ▸ hσ) hs hlast
   loader_wait hg hσ hs hlast :=
-    ⟨loader_last_wait hpre hX (Frame.stateAt_end ▸ hσ) hs hlast,
-      loader_wait_parity hpre hX hg (Frame.stateAt_end ▸ hσ) hs⟩
+    ⟨loader_last_wait hpre hX (V5.Frame.stateAt_end ▸ hσ) hs hlast,
+      loader_wait_parity hpre hX hg (V5.Frame.stateAt_end ▸ hσ) hs⟩
   lead_arrive_after_issue hg he hσ hl hk :=
     Scheduler.lead_arrive_after_issue hpre hX hg he hσ hl hk
   query_role {g k pc q rr} hg he := by
-    obtain ⟨d, hσ⟩ := Frame.event_state (fun _ => sound hpre) hX (tracked hpre hX) he nofun
+    obtain ⟨d, hσ⟩ := V5.Frame.event_state (fun _ => sound hpre) hX (tracked hpre hX) he nofun
     obtain ⟨r, rfl⟩ := query_role hpre hX hg he hσ rfl
     exact ⟨r, hσ⟩
   prologue_no_wait _ he hσ := prologue_no_wait hpre hX he hσ
@@ -216,7 +134,7 @@ theorem threadFacts {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   wait_local hg he hσ hk := wait_local hpre hX hg he hσ hk
   ring_initialized hg he hσ hb hcta hcl := ring_initialized hpre hX hg he hσ hb hcta hcl
   loader_rank {g l} hg hσ := by
-    have h := loader_counts hpre hg (Frame.trace (fun _ => sound hpre) hX hg)
+    have h := loader_counts hpre hg (V5.Frame.trace (fun _ => sound hpre) hX hg)
       (k := (X.tr g).length) hσ
     rw [List.take_length] at h
     obtain ⟨h1, h2⟩ := h
@@ -224,59 +142,57 @@ theorem threadFacts {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     rw [hb] at h2
     exact h2
   mma_rank {g m} hg hσ := by
-    have h := mma_counts hpre hg (Frame.trace (fun _ => sound hpre) hX hg)
+    have h := mma_counts hpre hg (V5.Frame.trace (fun _ => sound hpre) hX hg)
       (k := (X.tr g).length) hσ
     rw [List.take_length] at h
     exact h
-  loader_poll hg hσ hs hr ok := loader_poll hpre hg (Frame.stateAt_end ▸ hσ) hs hr ok
-  mma_poll hg hσ hs hrun ok := mma_poll hpre hg (Frame.stateAt_end ▸ hσ) hs hrun ok
-  mma_acc_poll hg hσ hs hrun ok := mma_acc_poll hpre hg (Frame.stateAt_end ▸ hσ) hs hrun ok
-  cons_acc_poll hg hσ hs hrun ok := cons_acc_poll hpre hg (Frame.stateAt_end ▸ hσ) hs hrun ok
-  clc_poll hg hσ hd hrun ok := clc_poll hpre hg (Frame.stateAt_end ▸ hσ) hd hrun ok
-  sched_ack_poll hg hσ hs hrun ok := sched_ack_poll hpre hg (Frame.stateAt_end ▸ hσ) hs hrun ok
-  loader_clc_count hg _hub hσ hs := loader_clc_count_fact hpre hX hg (Frame.stateAt_end ▸ hσ) hs
-  mma_clc_count hg _hub hσ hs := mma_clc_count_fact hpre hX hg (Frame.stateAt_end ▸ hσ) hs
-  mma_task_count hg hσ := mma_task_count_fact hpre hX hg (Frame.stateAt_end ▸ hσ)
+  loader_poll hg hσ hs hr ok := loader_poll hpre hg (V5.Frame.stateAt_end ▸ hσ) hs hr ok
+  mma_poll hg hσ hs hrun ok := mma_poll hpre hg (V5.Frame.stateAt_end ▸ hσ) hs hrun ok
+  mma_acc_poll hg hσ hs hrun ok := mma_acc_poll hpre hg (V5.Frame.stateAt_end ▸ hσ) hs hrun ok
+  cons_acc_poll hg hσ hs hrun ok := cons_acc_poll hpre hg (V5.Frame.stateAt_end ▸ hσ) hs hrun ok
+  clc_poll hg hσ hd hrun ok := clc_poll hpre hg (V5.Frame.stateAt_end ▸ hσ) hd hrun ok
+  sched_ack_poll hg hσ hs hrun ok := sched_ack_poll hpre hg (V5.Frame.stateAt_end ▸ hσ) hs hrun ok
+  loader_clc_count hg _hub hσ hs := loader_clc_count_fact hpre hX hg (V5.Frame.stateAt_end ▸ hσ) hs
+  mma_clc_count hg _hub hσ hs := mma_clc_count_fact hpre hX hg (V5.Frame.stateAt_end ▸ hσ) hs
+  mma_task_count hg hσ := mma_task_count_fact hpre hX hg (V5.Frame.stateAt_end ▸ hσ)
   mma_claims_before hg hσ j pc p acq sc hj hcount :=
-    mma_claims_before_fact hpre hX hg (Frame.stateAt_end ▸ hσ) j pc p acq sc hj hcount
-  sched_ack_count hg _hub hσ hs := Scheduler.sched_ack_count hpre hX hg (Frame.stateAt_end ▸ hσ) hs
-  sched_arrive_clc hg hσ hs := Scheduler.sched_arrive hpre hX hg (Frame.stateAt_end ▸ hσ) hs
+    mma_claims_before_fact hpre hX hg (V5.Frame.stateAt_end ▸ hσ) j pc p acq sc hj hcount
+  sched_ack_count hg _hub hσ hs :=
+    Scheduler.sched_ack_count hpre hX hg (V5.Frame.stateAt_end ▸ hσ) hs
+  sched_arrive_clc hg hσ hs := Scheduler.sched_arrive hpre hX hg (V5.Frame.stateAt_end ▸ hσ) hs
   sched_exit hg hσ hs hk := by
     obtain ⟨j, pc, p, acq, sc, pcr, src, bs, rr, h1, h2, h3, h4, h5, h6, h7⟩ :=
-      Scheduler.sched_exit hpre hX hg (Frame.stateAt_end ▸ hσ) hs hk
+      Scheduler.sched_exit hpre hX hg (V5.Frame.stateAt_end ▸ hσ) hs hk
     exact ⟨j, pc, p, acq, sc, pcr, src, bs, rr, h1, h2, h3, ⟨h4, h5⟩, h6, h7⟩
   sched_fail_wait hg hσ hs j pc p acq sc pcr src bs rr h1 h2 h3 h4 := by
     obtain ⟨ha, hz⟩ := h3
-    exact Scheduler.sched_fail_wait hpre hX hg (Frame.stateAt_end ▸ hσ) hs j pc p acq sc pcr src bs
-      rr
-      h1 h2 ha hz h4
+    exact Scheduler.sched_fail_wait hpre hX hg (V5.Frame.stateAt_end ▸ hσ) hs
+      j pc p acq sc pcr src bs rr h1 h2 ha hz h4
   sched_unelected hg hw hnoel := sched_unelected_thm hpre hX hg hw hnoel
-  sched_arrivals hg hσ := Scheduler.sched_arrivals hpre hX hg (Frame.stateAt_end ▸ hσ)
-  sched_time hg hσ hx hn := Scheduler.sched_time_le hpre hX hg (Frame.stateAt_end ▸ hσ) hx hn
+  sched_arrivals hg hσ := Scheduler.sched_arrivals hpre hX hg (V5.Frame.stateAt_end ▸ hσ)
+  sched_time hg hσ hx hn := Scheduler.sched_time_le hpre hX hg (V5.Frame.stateAt_end ▸ hσ) hx hn
   clc_multicast h ki pc sp tg hget c' hc' hcl :=
     clc_multicast_thm hpre hX h ki pc sp tg hget c' hc' hcl
   mma_fail_wait hg hσ hs j pc p acq sc pcr src bs rr h1 h2 h3 h4 := by
     obtain ⟨ha, hz⟩ := h3
-    exact Mma.fail_wait hpre hX hg (Frame.stateAt_end ▸ hσ) hs j pc p acq sc pcr src bs rr h1 h2 ha
-      hz h4
+    exact Mma.fail_wait hpre hX hg (V5.Frame.stateAt_end ▸ hσ) hs
+      j pc p acq sc pcr src bs rr h1 h2 ha hz h4
   cons_fail_wait hg hσ hs j pc p acq sc pcr src bs rr h1 h2 h3 h4 := by
     obtain ⟨ha, hz⟩ := h3
-    exact Consumer.fail_wait hpre hX hg (Frame.stateAt_end ▸ hσ) hs j pc p acq sc pcr src bs rr h1
-      h2 ha
-      hz h4
+    exact Consumer.fail_wait hpre hX hg (V5.Frame.stateAt_end ▸ hσ) hs
+      j pc p acq sc pcr src bs rr h1 h2 ha hz h4
   poll_read hg he hj := by
     obtain ⟨pcr, a, bs, h1, h2, h3⟩ := poll_read_thm hpre hX hg he hj
     exact ⟨pcr, a, bs, h1, h2, h3⟩
   loader_fail_wait hg hσ hs j pc p acq sc pcr src bs rr h1 h2 h3 h4 := by
-    exact loader_fail_wait_thm hpre hX hg (Frame.stateAt_end ▸ hσ) hs j pc p acq sc pcr src bs rr h1
-      h2
-      h3 h4
+    exact loader_fail_wait_thm hpre hX hg (V5.Frame.stateAt_end ▸ hσ) hs
+      j pc p acq sc pcr src bs rr h1 h2 h3 h4
   elect_once hg h h' := elect_once_thm hpre hX hg h h'
   sched_elected_exit hg hel hσ hx := sched_elected_exit_thm hpre hX hg hel hσ hx
   cons_tiles hg _hub hσ := cons_tiles hpre hX hg hσ
   cons_acc_state := by
     intro g k e p ok acq sc hg hw he hk
-    obtain ⟨d, hσ⟩ := Frame.event_state (fun _ => sound hpre) hX (tracked hpre hX) he
+    obtain ⟨d, hσ⟩ := V5.Frame.event_state (fun _ => sound hpre) hX (tracked hpre hX) he
       (by rintro pc f rfl; cases hk)
     obtain ⟨⟨⟨c, hc⟩, -⟩, -⟩ := (ring_event hpre hX hg he hσ).wait
       ⟨.acc, g % L.block / 32 / 4, true⟩ (g / L.block) p ok acq sc hk
@@ -286,9 +202,9 @@ theorem threadFacts {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   acc_commit_ranks rank hg he hσ hk hm hr := acc_commit_ranks_fact hpre hX hg rank he hσ hk hm hr
   mma_exit_acc hg hw hlast := mma_exit_acc_count hpre hX hg hw hlast
   mma_elect_state hg hl hw hel := mma_elect_state hpre hX hg hl hw hel
-  loader_tasks hg hσ hs := loader_tasks_fact hpre hX hg (Frame.stateAt_end ▸ hσ) hs
-  loader_claims_before hg hσ := loader_claims_before_fact hpre hX hg (Frame.stateAt_end ▸ hσ)
-  loader_drain_poll hg hσ hs hr ok := loader_drain_poll hpre hg (Frame.stateAt_end ▸ hσ) hs hr ok
+  loader_tasks hg hσ hs := loader_tasks_fact hpre hX hg (V5.Frame.stateAt_end ▸ hσ) hs
+  loader_claims_before hg hσ := loader_claims_before_fact hpre hX hg (V5.Frame.stateAt_end ▸ hσ)
+  loader_drain_poll hg hσ hs hr ok := loader_drain_poll hpre hg (V5.Frame.stateAt_end ▸ hσ) hs hr ok
   mma_leader hg hl hw hj := mma_leader_thm hpre hX hg hl hw hj
   mma_unelected hg h1 h2 h3 := mma_unelected_thm hpre hX hg h1 h2 h3
   exited_state hg hl := exited_state_fact hpre hX hg hl
@@ -304,7 +220,7 @@ theorem threadFacts {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   store_tile hg he hσ := store_tile_fact hpre hX hg he hσ
   arrive_phase hg he hσ hk := arrive_phase_fact hpre hX he hσ hk
   loader_site_count {g l} hg hσ := by
-    have h := loader_counts hpre hg (Frame.trace (fun _ => sound hpre) hX hg)
+    have h := loader_counts hpre hg (V5.Frame.trace (fun _ => sound hpre) hX hg)
       (k := (X.tr g).length) hσ
     rw [List.take_length] at h
     exact h.2
@@ -329,15 +245,15 @@ theorem threadFacts {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   ack_exact hg hsel hk hσ := ack_exact_fact hpre hX hg hsel hk hσ
   cl_phase hg hσ := cl_phase_of hpre hX hg hσ
   cl_ops hg hσ := clOps_facts hpre hX hg hσ
-  cluster_fire hg hσ hat hr := cluster_fire hpre hg (Frame.stateAt_end ▸ hσ) hat hr
+  cluster_fire hg hσ hat hr := cluster_fire hpre hg (V5.Frame.stateAt_end ▸ hσ) hat hr
   fire hg hσ hr := fire_fact hpre hg hσ hr
-  bar_fire hg hσ hs hr := cons_bar_fire hpre hg (Frame.stateAt_end ▸ hσ) hs hr
-  bulk_fire hg hσ hs hr := cons_bulk_fire hpre hg (Frame.stateAt_end ▸ hσ) hs hr
+  bar_fire hg hσ hs hr := cons_bar_fire hpre hg (V5.Frame.stateAt_end ▸ hσ) hs hr
+  bulk_fire hg hσ hs hr := cons_bulk_fire hpre hg (V5.Frame.stateAt_end ▸ hσ) hs hr
   cons_exit_read hg hσ hx := cons_exit_read hpre hX hg hσ hx
   cons_acc_count hg hσ := Consumer.cons_acc_count hpre hX hg hσ
   sched_exit_query hg hσ := (Scheduler.run_of hpre hX hg hσ).exitQ
   loader_exit_query hg hσ :=
-    (LoaderTasks.runT hpre hg (Frame.trace (fun _ => sound hpre) hX hg) _ _ hσ).2.2.1
+    (LoaderTasks.runT hpre hg (V5.Frame.trace (fun _ => sound hpre) hX hg) _ _ hσ).2.2.1
   sched_ack_wait_site hg he hσ hk := sched_ack_site_of_wait hpre hX he hσ hk
   sched_ack_claims hg hσ hs := sched_claims_of hpre hX hg hσ hs
   exit_event_state hg he := exit_event_state' hpre hX hg he
@@ -345,7 +261,7 @@ theorem threadFacts {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   reg_ops hg hσ := reg_ops_fact hpre hX hg hσ
   reg_event hg he := reg_event_fact hpre hX hg he
   reg_stage hg hσ := reg_stage_fact hpre hX hg hσ
-  reg_fire hg hσ hat hr := reg_fire_fact hpre hg (Frame.stateAt_end ▸ hσ) hat hr
+  reg_fire hg hσ hat hr := reg_fire_fact hpre hg (V5.Frame.stateAt_end ▸ hσ) hat hr
   reg_prev hg hσ hat := reg_prev_fact hpre hX hg hσ hat
   cons_bars hg hσ := cons_bars_fact hpre hX hg hσ
   cons_claims hg hσ j pc p acq sc pcr src bs rr h1 h2 h3 h4 h5 := by
@@ -366,7 +282,7 @@ theorem threadFacts {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   tmem_stage hg hnu h0 hσ := tmem_stage_fact hpre hX hg hnu h0 hσ
   tmem_exit hg hnu h0 he := tmem_exit_fact hpre hX hg hnu h0 he
   tmem_fire hg hσ hat hr := tmem_fire_fact hpre hg hσ hat hr
-  coll_fire hg hσ hs hr := coll_fire_thm hpre hg (Frame.stateAt_end ▸ hσ) hs hr
+  coll_fire hg hσ hs hr := coll_fire_thm hpre hg (V5.Frame.stateAt_end ▸ hσ) hs hr
   coll_none hg hσ hs he := coll_none_fact hpre hX hg hσ hs _ _ he
   coll_before hg hnu hσ hs := coll_before_fact hpre hX hg hnu hσ hs
   coll_lane hg hσ hs hw hnu := coll_lane_fact hpre hX hg hσ hs hw hnu
@@ -415,9 +331,9 @@ theorem threadFacts {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     have hlen : j < (X.tr g).length := len_of_get hget
     have hwg : g % L.block / 32 = 0 := by omega
     have hfirst := (Prologue.first_iff L g).2 hzero
-    obtain ⟨d, hs⟩ := Frame.event_state (fun _ => sound hpre) hX (tracked hpre hX) hget (by simp)
+    obtain ⟨d, hs⟩ := V5.Frame.event_state (fun _ => sound hpre) hX (tracked hpre hX) hget (by simp)
     obtain ⟨t, ins, o, hat, -, hcode, hfire⟩ :=
-      Frame.fired_site (fun _ => sound hpre) hX hget hs (.inl rfl)
+      V5.Frame.fired_site (fun _ => sound hpre) hX hget hs (.inl rfl)
     have hsite := tmem_site hat hcode hfire
       (e := ⟨pc, .tc (.resource group dst (.alloc count))⟩) rfl
     cases d with
@@ -446,6 +362,5 @@ theorem threadFacts {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
       · cases d; cases hsite; exact hs
       · obtain ⟨col, ha, hw, -⟩ := first_alloc hpre hX hg hzero hstored
         exact ⟨col, ha, hw⟩
-
 end
 end PTX.Kernels.Fp16Gemm8192.Proof

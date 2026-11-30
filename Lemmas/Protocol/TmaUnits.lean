@@ -3,7 +3,7 @@ module
 
 public import Lemmas.Protocol.KindRing
 public import Lemmas.Protocol.SingleTmaRing.Attribution
-public import Lemmas.Flow.NotTensor
+public import Lemmas.V5.Domain.Trace
 
 @[expose] public section
 
@@ -16,7 +16,7 @@ observes holds `n + 1` of them (`Obj.card_phase`). -/
 
 namespace PTX.MbarRing.TmaUnits
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

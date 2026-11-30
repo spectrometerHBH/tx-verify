@@ -21,7 +21,7 @@ items (`fullF_card`); and a poller's polls observe increasing phases (`Poll.obse
 
 namespace PTX.PairTmaRing
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

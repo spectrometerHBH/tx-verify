@@ -354,7 +354,7 @@ def test_v5_3_blackwell_ideal_approx_typed_and_cert_isolation():
     # Compile a live Lean stress test exercising TypedRun ideal/approx/packed + ExecRun non-float
     src = """import Lemmas.V5.Cert.TypedRun
 import Tactics.ExecRun
-open PTX PTX.Proof PTX.V5.Cert PTX.V5.Tactics
+open PTX PTX.Proof PTX.V5.Core PTX.V5.Cert PTX.V5.Tactics
 
 def insPack : Instr :=
   { guard := none,

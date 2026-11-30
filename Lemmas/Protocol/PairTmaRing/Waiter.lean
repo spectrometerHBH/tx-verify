@@ -27,7 +27,7 @@ consumer poll for use `K` needs producer `a`'s copies of that use (`tail_unobser
 
 namespace PTX.PairTmaRing
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

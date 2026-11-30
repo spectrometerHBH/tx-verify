@@ -51,7 +51,7 @@ Results (`H : Stage …`):
 
 namespace PTX.MbarRing.TmaSized
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

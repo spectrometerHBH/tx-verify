@@ -131,7 +131,7 @@ theorem read_counted_extension (hX : Consistent L K A mem0 X) (hg : g < L.thread
       by_cases hhg : h = g
       · subst hhg
         refine ⟨o, ?_⟩
-        rw [snoc_tr, ite_eq_left rfl]; exact hrun.snoc hl he
+        rw [snoc_tr, ite_eq_left rfl]; exact PTX.V5.Core.run_snoc hrun hl he
       · rw [snoc_tr, ite_eq_right hhg]; exact hX.thr h hh
     · intro h hh
       rw [snoc_tr, ite_eq_right (by omega)]; exact hX.outside h hh

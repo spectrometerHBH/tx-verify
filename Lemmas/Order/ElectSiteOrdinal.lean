@@ -2,11 +2,12 @@
 module
 
 public import Lemmas.Order.ElectOrdinal
+public import Lemmas.V5.Domain.Trace
 
 @[expose] public section
 
 namespace PTX.ElectOrd
-open PTX PTX.Flow
+open PTX PTX.V5.Core PTX.V5.Domain
 
 /-- Count only elections whose decoded site belongs to the selected subset. -/
 def atSites (sites : Nat → Bool) (event : Event) : Bool :=
@@ -35,7 +36,7 @@ private theorem siteOrdinal_le {L : Launch} {K : Kernel} {A : List Assumption}
   | succ n ih =>
     intro y x hPeer hn
     obtain ⟨y', hEarlier, event, he, hSelected, hPrev⟩ :=
-      Flow.exists_nth (atSites sites) (X.tr h) (n := n) (k := y) (by
+      exists_nth (atSites sites) (X.tr h) (n := n) (k := y) (by
         change ((X.tr h).take y).countP (atSites sites) = n + 1 at hn
         omega)
     obtain ⟨pc, mask, inst, leader, rfl⟩ :
@@ -53,7 +54,7 @@ private theorem siteOrdinal_le {L : Launch} {K : Kernel} {A : List Assumption}
       exact congrArg Event.pc (Option.some.inj (hEqual.symm.trans he))
     obtain ⟨hPc, _, _, _⟩ := hX.elect.2.1 _ _ _ _ _ _ _ _ _ hp₁ hp₂ hs
     have hAdvance := siteOrdinal_succ sites hp₂ (by rwa [← hPc, hSame])
-    have hMono := Flow.countP_take_mono (atSites sites) (X.tr g)
+    have hMono := countP_take_mono (atSites sites) (X.tr g)
       (show x' + 1 ≤ x by omega)
     change siteOrdinal sites X g (x' + 1) ≤ siteOrdinal sites X g x at hMono
     omega

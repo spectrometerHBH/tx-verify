@@ -1,29 +1,22 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Ref.MmaCommits
-public import Kernels.Fp16Gemm8192.Proof.Ref.RoleRun
 public import Kernels.Fp16Gemm8192.Proof.Contracts
-public import Kernels.Fp16Gemm8192.Proof.Rings
-import Lemmas.V5.Frame
-public import Kernels.Fp16Gemm8192.Proof.Ref.MmaDiscipline
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaV5
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
+public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Lemmas.V5.Frame
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
+import Kernels.Fp16Gemm8192.Proof.Ref.MmaV5
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueTrace
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueV5
 
 public section
 
-/-! # The MMA warps' counting invariant
-
-`Mma.Counts` relates an MMA thread's commits, polls and accumulator counts along its run: commits
-to each slot's empty barrier (with the pending commit) equal its successful full polls, its commits
-go round the four slots, and the CLC response is tracked by `task`, `held`, `polled` and `exitPoll`.
-`Mma.counts_step` keeps it: an event that moves no count is `Mma.Counts.frame`, the others are
-`Mma.Counts.step`. -/
-
+/-! ## MmaCounts -/
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-
 theorem fires_clcQuery_value {A : List Assumption} {L : Launch} {g pc : Nat} {t : TState}
     {q : ClcQuery} {dst src : Nat} {e : Event} {o : Option TState}
     {r0 : ClcResponse} (hr : t.regs src = some (.clc r0))
@@ -35,9 +28,7 @@ theorem fires_clcQuery_value {A : List Assumption} {L : Launch} {g pc : Nat} {t 
   split at hf <;> simp only [ofExec, Fires] at hf <;> rw [hf.1] at hk <;> cases hk
   rfl
 open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
-
 noncomputable section
-
 /-- The MMA thread's commits to the input empty barriers among `es`, summed by slot. -/
 @[expose]
 def mcount (L : Launch) (g : Nat) (es : List Event) : Nat :=
@@ -115,9 +106,7 @@ theorem elect_kind {L : Launch} {g : Nat} {d m' : Mma.D} {e : Event} (hs : d.sit
   cases ek <;> simp [Mma.next] at hn ⊢
 
 namespace Mma
-
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
-
 /-- Accumulator barrier `j` in thread `g`'s CTA (`full` or empty). -/
 abbrev accBar (L : Launch) (g j : Nat) (full : Bool) : Loc :=
   Bar.loc L (g / L.block) ⟨.acc, j, full⟩
@@ -1040,7 +1029,6 @@ theorem counts_step {t : TState} {ins : Instr} {m m' : D} {pre : List Event} {e 
         · exact Or.inr (Or.inl h1)
         · exact Or.inr (Or.inr ⟨e', List.mem_append_left _ he', mask, inst, l, hk, hne⟩))
   | exit => simp [next] at hn
-
 end Mma
 
 /-- The MMA warps' first state after the prologue has its K block at 0, and if it has left the task
@@ -1126,7 +1114,7 @@ theorem mma_clc_count_fact {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X 
       some (some (.inr (.mma m))))
     (hs : m.site = .clcWait) :
     mmaCount L g (X.tr g) = 128 * okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g) := by
-  have htr := Frame.trace (fun _ => sound hpre) hX hg
+  have htr := V5.Frame.trace (fun _ => sound hpre) hX hg
   have hC : Mma.Counts L g m (X.tr g) := by
     have h := threadCounts_run hpre hg htr (X.tr g).length _
       (by rw [List.take_length]; exact hσ)
@@ -1150,7 +1138,7 @@ theorem mma_task_count_fact {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X
       mmaCount L g (X.tr g) / 128 + (if m.site = .elect ∨ m.site = .clcWait ∨
         m.site = .accCommit ∨ m.site = .exitArrive ∨ m.site = .exitWait ∨ m.site = .exit then 0
         else 1) := by
-  have htr := Frame.trace (fun _ => sound hpre) hX hg
+  have htr := V5.Frame.trace (fun _ => sound hpre) hX hg
   have hC : Mma.Counts L g m (X.tr g) := by
     have h := threadCounts_run hpre hg htr (X.tr g).length _
       (by rw [List.take_length]; exact hσ)
@@ -1178,7 +1166,7 @@ theorem mma_claims_before_fact {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
     ∃ pcr a bs rr, (X.tr g)[j + 1]? = some ⟨pcr, .rd a bs⟩ ∧
       a.loc = ⟨.shared, g / L.block, L.sharedBase + 144⟩ ∧ a.size = 16 ∧
       responseOf bs = some rr ∧ Loader.claims rr := by
-  have htr := Frame.trace (fun _ => sound hpre) hX hg
+  have htr := V5.Frame.trace (fun _ => sound hpre) hX hg
   have hC : Mma.Counts L g m (X.tr g) := by
     have h := threadCounts_run hpre hg htr (X.tr g).length _
       (by rw [List.take_length]; exact hσ)
@@ -1200,7 +1188,7 @@ theorem Mma.fail_wait {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Exe
       (X.tr g)[j + 1]? = some ⟨pcr, .rd src bs⟩ → src.loc = respLoc L g → src.size = 16 →
       responseOf bs = some rr → Loader.claims rr := by
   intro j pc p acq sc pcr src bs rr hj hr _ _ hrr
-  have htr := Frame.trace (fun _ => sound hpre) hX hg
+  have htr := V5.Frame.trace (fun _ => sound hpre) hX hg
   have hC : Mma.Counts L g m (X.tr g) := by
     have h := threadCounts_run hpre hg htr (X.tr g).length _
       (by rw [List.take_length]; exact hσ)
@@ -1234,7 +1222,6 @@ theorem Mma.fail_wait {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Exe
     exact hxne
 
 namespace InputRing
-
 /-- At a commit to slot `s`, the earlier commits there are fewer than its full polls. -/
 theorem commit_budget {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat} (hg : g < L.threads)
@@ -1245,9 +1232,9 @@ theorem commit_budget {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     (hm : sp.mbar = emptyAt L g s) :
     ((X.tr g).take k).countP (commitsTo (emptyAt L g s)) + 1 ≤
       okPolls (Mma.fullOf L g s) ((X.tr g).take k) := by
-  have htr := Frame.trace (fun _ => sound hpre) hX hg
+  have htr := V5.Frame.trace (fun _ => sound hpre) hX hg
   obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
-    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
+    V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hC : Mma.Counts L g m ((X.tr g).take k) := threadCounts_run hpre hg htr k _ hσ
   have hcs := commitsTo_iff_site hpre hg hat hc hfire s
   have hcm : commitsTo (emptyAt L g s) e = true := by
@@ -1258,8 +1245,761 @@ theorem commit_budget {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   have hC' := hC.commit s
   simp only [hp, ↓reduceIte] at hC'
   omega
-
 end InputRing
+end
+end PTX.Kernels.Fp16Gemm8192.Proof
 
+/-! ## MmaExact -/
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+noncomputable section
+set_option maxRecDepth 100000
+variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+/-- An MMA thread in state `m` after its whole trace has the counts of `Mma.Counts`. -/
+theorem mma_counts_end (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat}
+    (hg : g < L.threads) {m : Mma.D}
+    (hσ : V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma m)))) :
+    Mma.Counts L g m (X.tr g) := by
+  have h := threadCounts_run hpre hg (V5.Frame.trace (fun _ => sound hpre) hX hg)
+    (X.tr g).length (.inr (.mma m)) hσ
+  rw [List.take_length] at h
+  exact h
+
+/-- At an MMA thread's full wait on slot `s`, its successful polls of the slot's full barrier are
+its
+round-robin share of its commits to the input empty barriers. -/
+theorem mma_full_count_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) :
+    ∀ {g : Nat} {m : Mma.D} {s : Fin 4}, g < L.threads →
+    (∀ k pc f, X.get (g, k) ≠ some ⟨pc, .ub f⟩) →
+    V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma m))) → m.site = .full s →
+    okPolls ⟨.shared, g / L.block, L.sharedBase + 8 + 8 * s.val⟩ (X.tr g) =
+      (mmaCount L g (X.tr g) + 3 - s.val) / 4 := by
+  intro g m s hg _ hσ hs
+  have h := mma_counts_end hpre hX hg hσ
+  have hp : Mma.pendingCommit m s = false := by simp [Mma.pendingCommit, hs]
+  have hc := h.commit s
+  rw [hp] at hc
+  simp only [Bool.false_eq_true, ↓reduceIte, Nat.add_zero] at hc
+  rw [mmaCount_eq]
+  exact hc.symm.trans (h.rank s)
+
+/-- At an MMA thread's state, its accumulator commits (with the accumulator commit it is making) are
+its commits over 128, and its accumulator-empty polls (with that commit) are that count plus its
+holding of an accumulator. -/
+theorem mma_acc_count_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) :
+    ∀ {g : Nat} {m : Mma.D}, g < L.threads →
+    (∀ k pc f, X.get (g, k) ≠ some ⟨pc, .ub f⟩) →
+    V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma m))) →
+    (X.tr g).countP (commitsTo (Bar.loc L (g / L.block) ⟨.acc, m.w % 2, true⟩)) +
+      (if m.site = .accCommit then 1 else 0) = mmaCount L g (X.tr g) / 128 ∧
+    okPolls (Bar.loc L (g / L.block) ⟨.acc, m.w % 2, false⟩) (X.tr g) +
+      (if m.site = .accCommit then 1 else 0) = mmaCount L g (X.tr g) / 128 +
+        (match m.site with | .full _ | .mma _ _ | .commit _ | .accCommit => 1 | _ => 0) := by
+  intro g m hg _ hσ
+  have h := mma_counts_end hpre hX hg hσ
+  have h1 : (X.tr g).countP (commitsTo (Bar.loc L (g / L.block) ⟨.acc, m.w % 2, true⟩)) +
+      (if m.site = .accCommit then 1 else 0) = mcount L g (X.tr g) / 128 := h.accRound
+  have h2 : (X.tr g).countP (commitsTo (Bar.loc L (g / L.block) ⟨.acc, m.w % 2, true⟩)) +
+      (match m.site with | .full _ | .mma _ _ | .commit _ | .accCommit => 1 | _ => 0) =
+      okPolls (Bar.loc L (g / L.block) ⟨.acc, m.w % 2, false⟩) (X.tr g) := by
+    have h0 := h.acc (m.w % 2) (Nat.mod_lt _ (by decide))
+    simp only [↓reduceIte, Mma.holdsAcc] at h0
+    exact h0
+  rw [mmaCount_eq]
+  refine ⟨h1, ?_⟩
+  obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := m
+  cases site <;> simp only [reduceCtorEq, ↓reduceIte] at h1 h2 ⊢ <;> omega
+
+/-- The working MMA leaders' response reads, from the thread facts: at an accumulator-empty wait,
+each
+successful response poll followed by another is followed by a claiming read, and the successful
+polls
+are the task count plus one. -/
+theorem mma_working_claims (ht : ThreadFacts L X) : MmaWorkingClaims L X := by
+  intro g m hg hσ hs
+  refine ⟨fun j pc p acq sc hj hcount => ?_, ?_⟩
+  · obtain ⟨pcr, a, bs, rr, h1, h2, h3, h4, h5⟩ :=
+      ht.mma_claims_before hg hσ j pc p acq sc hj hcount
+    exact ⟨pcr, a, bs, rr, h1, ⟨h2, h3⟩, h4, h5⟩
+  · have h := ht.mma_task_count hg hσ
+    simp [hs] at h
+    exact h
+end
+end PTX.Kernels.Fp16Gemm8192.Proof
+
+/-! ## RankCounts -/
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+noncomputable section
+set_option maxRecDepth 100000
+/-- The loader's successful polls on the four input empty barriers, summed by slot. -/
+@[expose]
+def lcount (L : Launch) (g : Nat) (es : List Event) : Nat :=
+  ∑ s : Fin 4, okPolls (Loader.emptyOf L g s) es
+
+theorem inputEmpty_eq (L : Launch) (g : Nat) (s : Fin 4) :
+    inputEmpty L (g / L.block) s.val = Loader.emptyOf L g s :=
+  (InputRing.emptyLoc_bar L _ s).symm
+
+theorem loaderCount_eq (L : Launch) (g : Nat) (es : List Event) :
+    loaderCount L g es = lcount L g es := by
+  unfold loaderCount lcount
+  exact Finset.sum_congr rfl fun s _ => congrArg (fun m => okPolls m es) (inputEmpty_eq L g s)
+
+theorem lcount_snoc {L : Launch} {g : Nat} {pre : List Event} {e : Event} {r : Fin 4}
+    (h : ∀ s : Fin 4, okPolls (Loader.emptyOf L g s) (pre ++ [e]) =
+      okPolls (Loader.emptyOf L g s) pre + if r = s then 1 else 0) :
+    lcount L g (pre ++ [e]) = lcount L g pre + 1 := by
+  unfold lcount
+  simp only [h, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+
+/-- A successful poll of slot `r`'s empty barrier adds one to the count of slot `r`. -/
+theorem okPolls_snoc_ok {L : Launch} {g : Nat} {pre : List Event} {e : Event} {pc p : Nat}
+    {acq : Bool} {sc : MbarScope} {r : Fin 4}
+    (he : e = ⟨pc, .wait (Loader.emptyOf L g r) p true acq sc⟩) (s : Fin 4) :
+    okPolls (Loader.emptyOf L g s) (pre ++ [e]) =
+      okPolls (Loader.emptyOf L g s) pre + if r = s then 1 else 0 := by
+  rw [okPolls_snoc, Loader.okPoll_wait_empty he]
+  by_cases h : r = s <;> simp [h]
+
+/-- The loader's site against its successful empty polls `N` (so far): the block it is at, and
+at the end of a task, the count's position in the task. -/
+@[expose]
+def LoaderCond (l : Loader.D) (N : Nat) : Prop :=
+  match l.site with
+  | .wait b => N % 128 = l.q + b.val
+  | .load b _ | .arrive b => 0 < N ∧ (N - 1) % 128 = l.q + b.val
+  | .clcWait | .clcLoad | .clcStatus | .clcFirst | .clcFence | .ack => 128 ≤ N ∧ N % 128 = 0
+  | .drain i => 128 ≤ N ∧ N % 128 = i.val
+  | _ => True
+
+/-- Round robin: after `K` commits of the MMA thread in all, slot `s` has had those with index
+≡ `s` mod 4, and the thread's site fixes `K` modulo the task's 128 blocks (`Mma.Counts`). -/
+theorem mma_counts {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
+    (hg : g < L.threads) {es : List Event}
+    (htr : (code L g).toMachine.Trace (some (code L g).init) es)
+    {k : Nat} {m : Mma.D}
+    (hσ : (code L g).toMachine.after (some (code L g).init) (es.take k) =
+      some (some (.inr (.mma m)))) :
+    (∀ s : Fin 4, (es.take k).countP (commitsTo (inputEmpty L (g / L.block) s)) =
+      (mmaCount L g (es.take k) + 3 - s) / 4) ∧
+    (match m.site with
+     | .full s | .mma s _ | .commit s => mmaCount L g (es.take k) % 128 = m.q + s.val ∧ m.q % 4 = 0
+     | .clcWait | .clcLoad | .clcStatus | .clcFirst | .clcFence | .ack | .accWait =>
+         mmaCount L g (es.take k) % 128 = 0
+     | .accCommit => 128 ≤ mmaCount L g (es.take k) ∧ mmaCount L g (es.take k) % 128 = 0
+     | _ => True) := by
+  have hC : Mma.Counts L g m (es.take k) := threadCounts_run hpre hg htr k _ hσ
+  simp only [mmaCount_eq]
+  refine ⟨fun s => ?_, ?_⟩
+  · rw [inputEmpty_emptyAt]
+    exact hC.rank s
+  · obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := m
+    cases site <;> first | exact ⟨hC.cond, hC.q4⟩ | exact hC.cond | trivial
+end
+end PTX.Kernels.Fp16Gemm8192.Proof
+
+/-! ## MmaLeader -/
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+noncomputable section
+/-! ## Elect events of instructions that are not elections -/
+/-- An instruction's own elect event is the only one of its template. -/
+theorem fires_notElect_op {A : List Assumption} {L : Launch} {g : Nat} {t : TState} {op : Op}
+    {pc : Nat} {e : Event} {o : Option TState}
+    (hop : ∀ w : WarpInstr, op = .warp w → w.kind ≠ .elect)
+    (hf : Fires pc (eventTmpl A L g t op) e o) : ∀ mask inst leader, e.kind ≠
+      .elect mask inst leader := by
+  intro mask inst leader hk
+  obtain ⟨ty, d, p, mk, hop', -⟩ := elect_op hf hk
+  exact hop _ hop' rfl
+
+namespace Mma
+open Cert.Shard3 Cert.Shard4
+/-- Every MMA site other than the exit is an instruction that is not the exit. -/
+theorem notExit_site {s : Site} (hs : s ≠ .exit) {ins : Instr}
+    (hc : kernel.code[s.pc]? = some ins) : ins.op ≠ .ret := by
+  intro h
+  cases s with
+  | exit => exact hs rfl
+  | elect => obtain rfl := Option.some.inj (hc.symm.trans code_elect_3); cases h
+  | clcWait => obtain rfl := Option.some.inj (hc.symm.trans code_mbarWait_15); cases h
+  | clcLoad => obtain rfl := Option.some.inj (hc.symm.trans code_load_2); cases h
+  | clcStatus => obtain rfl := Option.some.inj (hc.symm.trans code_clc_5); cases h
+  | clcFirst => obtain rfl := Option.some.inj (hc.symm.trans code_clc_6); cases h
+  | clcFence => obtain rfl := Option.some.inj (hc.symm.trans code_fence_4); cases h
+  | ack => obtain rfl := Option.some.inj (hc.symm.trans code_mbarArrive_11); cases h
+  | accWait => obtain rfl := Option.some.inj (hc.symm.trans code_mbarWait_16); cases h
+  | full s' =>
+    obtain ⟨_, hcs⟩ := code_full_site s'
+    obtain rfl := Option.some.inj (hcs.symm.trans hc)
+    cases h
+  | mma s' j' =>
+    obtain rfl := Option.some.inj ((code_mma_site s' j').symm.trans hc)
+    cases h
+  | commit s' =>
+    obtain rfl := Option.some.inj ((code_commit_site s').symm.trans hc)
+    cases h
+  | accCommit => obtain rfl := Option.some.inj (hc.symm.trans code_tc_5); cases h
+  | exitArrive => obtain rfl := Option.some.inj (hc.symm.trans code_bar_20); cases h
+  | exitWait => obtain rfl := Option.some.inj (hc.symm.trans code_bar_21); cases h
+
+/-- Every MMA site other than the election is an instruction that is not an election. -/
+theorem notElect_site {s : Site} (hs : s ≠ .elect) {ins : Instr}
+    (hc : kernel.code[s.pc]? = some ins) :
+    ∀ w : WarpInstr, ins.op = .warp w → w.kind ≠ .elect := by
+  intro w h
+  cases s with
+  | elect => exact (hs rfl).elim
+  | clcWait => obtain rfl := Option.some.inj (hc.symm.trans code_mbarWait_15); cases h
+  | clcLoad => obtain rfl := Option.some.inj (hc.symm.trans code_load_2); cases h
+  | clcStatus => obtain rfl := Option.some.inj (hc.symm.trans code_clc_5); cases h
+  | clcFirst => obtain rfl := Option.some.inj (hc.symm.trans code_clc_6); cases h
+  | clcFence => obtain rfl := Option.some.inj (hc.symm.trans code_fence_4); cases h
+  | ack => obtain rfl := Option.some.inj (hc.symm.trans code_mbarArrive_11); cases h
+  | accWait => obtain rfl := Option.some.inj (hc.symm.trans code_mbarWait_16); cases h
+  | full s' =>
+    obtain ⟨_, hcs⟩ := code_full_site s'
+    obtain rfl := Option.some.inj (hcs.symm.trans hc)
+    cases h
+  | mma s' j' =>
+    obtain rfl := Option.some.inj ((code_mma_site s' j').symm.trans hc)
+    cases h
+  | commit s' =>
+    obtain rfl := Option.some.inj ((code_commit_site s').symm.trans hc)
+    cases h
+  | accCommit => obtain rfl := Option.some.inj (hc.symm.trans code_tc_5); cases h
+  | exitArrive => obtain rfl := Option.some.inj (hc.symm.trans code_bar_20); cases h
+  | exitWait => obtain rfl := Option.some.inj (hc.symm.trans code_bar_21); cases h
+  | exit => obtain rfl := Option.some.inj (hc.symm.trans code_exit_0); cases h
+end Mma
+
+namespace Prologue
+open Cert.Shard0
+/-- The prologue sites other than the elections are not elections. -/
+theorem notElect_site {s : Site} (hs : s ≠ .elect) (hs' : s ≠ .roleElect) {ins : Instr}
+    (hc : kernel.code[s.pc]? = some ins) :
+    ∀ w : WarpInstr, ins.op = .warp w → w.kind ≠ .elect := by
+  intro w h
+  cases s with
+  | shfl => obtain rfl := Option.some.inj (hc.symm.trans code_shfl_0); cases h; nofun
+  | elect => exact (hs rfl).elim
+  | init i => obtain rfl := Option.some.inj (hc.symm.trans (code_init i)); cases h
+  | alloc => obtain rfl := Option.some.inj (hc.symm.trans code_tc_0); cases h
+  | allocWrite => obtain rfl := Option.some.inj (hc.symm.trans code_tc_0); cases h
+  | warpBar => obtain rfl := Option.some.inj (hc.symm.trans code_bar_0); cases h; nofun
+  | fence => obtain rfl := Option.some.inj (hc.symm.trans code_fence_0); cases h
+  | fenceInit => obtain rfl := Option.some.inj (hc.symm.trans code_fence_1); cases h
+  | arrive => obtain rfl := Option.some.inj (hc.symm.trans code_bar_1); cases h
+  | wait => obtain rfl := Option.some.inj (hc.symm.trans code_bar_2); cases h
+  | setMaxReg => obtain rfl := Option.some.inj (hc.symm.trans code_setMaxReg_0); cases h
+  | roleElect => exact (hs' rfl).elim
+end Prologue
+
+/-! ## The path of a thread: the prologue up to the MMA election -/
+/-- A state's event fired from a prologue state that is not an election is no election. -/
+theorem prologue_not_elect {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+    (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g k : Nat} {e : Event}
+    {p : Prologue.D} (hg : g < L.threads) (he : X.get (g, k) = some e)
+    (hσ : V5.Frame.stateAt (code L) X g k = some (some (.inl p))) (hs : p.site ≠ .elect)
+    (hs' : p.site ≠ .roleElect) : ∀ mask inst leader, e.kind ≠ .elect mask inst leader := by
+  obtain ⟨_, hfo⟩ := (V5.Frame.trace (fun _ => sound hpre) hX hg).fired_at he hσ
+  obtain ⟨t, ins, -, -, hc, hf⟩ := SiteMachine.fired_site (sound hpre hg) hfo (.inl rfl)
+  exact fires_notElect_op (Prologue.notElect_site hs hs' hc) hf
+
+/-- A state's event fired from an MMA state that is not the election is no election. -/
+theorem mma_not_elect {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+    (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g k : Nat} {e : Event}
+    {m : Mma.D} (he : X.get (g, k) = some e)
+    (hσ : V5.Frame.stateAt (code L) X g k = some (some (.inr (.mma m)))) (hs : m.site ≠ .elect) :
+    ∀ mask inst leader, e.kind ≠ .elect mask inst leader := by
+  obtain ⟨t, ins, o, -, -, hc, hf⟩ := V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
+  exact fires_notElect_op (Mma.notElect_site hs hc) hf
+
+/-- A state's event fired from an MMA state that is not the exit is no exit event. -/
+theorem mma_not_exit {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+    (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g k : Nat} {e : Event}
+    {m : Mma.D} (he : X.get (g, k) = some e)
+    (hσ : V5.Frame.stateAt (code L) X g k = some (some (.inr (.mma m)))) (hs : m.site ≠ .exit) :
+    e.kind ≠ .exit := by
+  obtain ⟨t, ins, o, -, -, hc, hf⟩ := V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
+  exact fun hk => (fires_exit_op hf hk).elim (Mma.notExit_site hs hc) (not_exit hc)
+
+/-- The MMA state's successor. -/
+theorem stateAt_mma {L : Launch} {X : Execution} {g k : Nat} {e : Event} {m : Mma.D}
+    (he : (X.tr g)[k]? = some e)
+    (hσ : V5.Frame.stateAt (code L) X g k = some (some (.inr (.mma m)))) :
+    V5.Frame.stateAt (code L) X g (k + 1) = (Mma.next L g m e).map
+      (Option.map fun m' => (Sum.inr (Prologue.Role.mma m') : ThreadD)) := by
+  rw [V5.Frame.stateAt_succ he, hσ]
+  rfl
+
+theorem next_ne_some_none {L : Launch} {g : Nat} (m : Mma.D) (e : Event) :
+    Mma.next L g m e ≠ some none := by
+  obtain ⟨site, w, q, fp, ap, cp, resp, x⟩ := m
+  cases site <;> simp only [Mma.next] <;> (repeat' split) <;> simp
+
+/-- The quiet tail: from index `K` on, no event counts as a successful response poll or as a commit
+to any input empty barrier, so the counts of the whole run are those of its prefix. -/
+theorem countP_full_eq_take {X : Execution} {g K : Nat} {p : Event → Bool}
+    (htail : ∀ i e, K ≤ i → (X.tr g)[i]? = some e → p e = false) :
+    (X.tr g).countP p = ((X.tr g).take K).countP p := by
+  conv_lhs => rw [← List.take_append_drop K (X.tr g)]
+  rw [List.countP_append]
+  have hdrop : (List.drop K (X.tr g)).countP p = 0 := by
+    rw [List.countP_eq_zero]
+    intro x hx
+    obtain ⟨n, hn⟩ := List.mem_iff_getElem?.mp hx
+    rw [List.getElem?_drop] at hn
+    rw [htail (K + n) x (by omega) hn]
+    simp
+  rw [hdrop, Nat.add_zero]
+
+/-- An MMA state whose exit stage is not reached has no exit offset. -/
+theorem exitOff_of_not_done {m : Mma.D} (h : m.site.done = false) : Mma.exitOff m = none := by
+  obtain ⟨s, w, q, fp, ap, cp, r, x⟩ := m
+  cases s <;> simp_all [Mma.exitOff, Mma.Site.done]
+
+/-- The successor of an MMA state is no election state. -/
+theorem next_site_ne_elect {L : Launch} {g : Nat} {m m' : Mma.D} {e : Event}
+    (hn : Mma.next L g m e = some (some m')) : m'.site ≠ .elect := by
+  obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := m
+  obtain ⟨s', w', q', fp', ap', cp', r', x'⟩ := m'
+  cases site <;> simp only [Mma.next, Mma.endOfTrip] at hn <;> (repeat' split at hn) <;>
+    (intro h; subst h; simp_all)
+
+/-- The state after the election: the MMA state after the election event at index 6 is the
+successor of the election state, which is no election state (or it is dead). -/
+theorem stateAt_seven {L : Launch} {X : Execution} {g : Nat} {e6 : Event} {m6 : Mma.D}
+    (hs6 : V5.Frame.stateAt (code L) X g 6 = some (some (.inr (.mma m6)))) (he6 : (X.tr g)[6]? =
+      some e6) :
+    V5.Frame.stateAt (code L) X g 7 = none ∨
+      ∃ m7, V5.Frame.stateAt (code L) X g 7 = some (some (.inr (.mma m7))) ∧ m7.site ≠ .elect := by
+  rw [stateAt_mma he6 hs6]
+  cases hn : Mma.next L g m6 e6 with
+  | none => exact Or.inl rfl
+  | some o =>
+    cases o with
+    | none => exact absurd hn (next_ne_some_none m6 e6)
+    | some m7 => exact Or.inr ⟨m7, by simp, next_site_ne_elect hn⟩
+
+/-- Along the run from the seventh state on, every state is dead or an MMA state that is no
+election: an MMA state moves to an MMA state or to none. -/
+theorem mma_run {L : Launch} {X : Execution} {g : Nat}
+    (base : V5.Frame.stateAt (code L) X g 7 = none ∨
+      ∃ m7, V5.Frame.stateAt (code L) X g 7 = some (some (.inr (.mma m7))) ∧ m7.site ≠ .elect) :
+    ∀ n, 7 + n ≤ (X.tr g).length → V5.Frame.stateAt (code L) X g (7 + n) = none ∨
+      ∃ m, V5.Frame.stateAt (code L) X g (7 + n) = some (some (.inr (.mma m))) ∧ m.site ≠
+        .elect := by
+  intro n
+  induction n with
+  | zero => intro _; exact base
+  | succ n ih =>
+    intro hn
+    obtain ⟨e, he⟩ : ∃ e, (X.tr g)[7 + n]? = some e :=
+      ⟨_, List.getElem?_eq_getElem (by omega)⟩
+    rw [show 7 + (n + 1) = 7 + n + 1 by omega]
+    rcases ih (by omega) with hnone | ⟨m, hσ, hsite⟩
+    · exact Or.inl (by rw [V5.Frame.stateAt_succ he, hnone]; rfl)
+    · have hsucc := stateAt_mma he hσ
+      cases hn' : Mma.next L g m e with
+      | none => exact Or.inl (by rw [hsucc, hn']; rfl)
+      | some o =>
+        cases o with
+        | none => exact absurd hn' (next_ne_some_none m e)
+        | some m' => exact Or.inr ⟨m', by rw [hsucc, hn']; rfl, next_site_ne_elect hn'⟩
+
+/-- The election of an MMA warp of a leader CTA: its elect event is at index 6, the only index
+whose state is an election; before it the prologue, after it no election. -/
+theorem elect_index {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+    (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g j pc mask inst leader : Nat}
+    (hg : g < L.threads) (hw : g % L.block / 32 = 8 ∨ g % L.block / 32 = 9)
+    (hl : g / L.block % 2 = 0) (hj : X.get (g, j) = some ⟨pc, .elect mask inst leader⟩) :
+    j = 6 := by
+  have hW' : Prologue.warpOf L g = 8 ∨ Prologue.warpOf L g = 9 := hw
+  have hleader : Loader.leader L g = true := by simp [Loader.leader, hl]
+  have hjlt : j < (X.tr g).length := (List.getElem?_eq_some_iff.mp hj).1
+  rcases Nat.lt_or_ge j 6 with hj6 | hj6
+  · exfalso
+    interval_cases j
+    · exact prologue_not_elect hpre hX hg hj (stateAt_zero L X g) (by simp) (by simp)
+        mask inst leader rfl
+    · exact prologue_not_elect hpre hX hg hj (mmaPath1 hpre hX hg (by omega) (by omega))
+        (by simp) (by simp) mask inst leader rfl
+    · exact prologue_not_elect hpre hX hg hj (mmaPath2 hpre hX hg (by omega) (by omega))
+        (by simp) (by simp) mask inst leader rfl
+    · exact prologue_not_elect hpre hX hg hj (mmaPath3 hpre hX hg (by omega) (by omega))
+        (by simp) (by simp) mask inst leader rfl
+    · exact prologue_not_elect hpre hX hg hj (mmaPath4 hpre hX hg (by omega) (by omega))
+        (by simp) (by simp) mask inst leader rfl
+    · exact prologue_not_elect hpre hX hg hj (mmaPath5 hpre hX hg (by omega) (by omega) (by omega))
+        (by simp) (by simp) mask inst leader rfl
+  rcases Nat.eq_or_lt_of_le hj6 with h6 | h7
+  · exact h6.symm
+  · exfalso
+    have hs6 := mmaPath6 hpre hX hg hW' (by omega)
+    obtain ⟨e6, he6⟩ : ∃ e, (X.tr g)[6]? = some e :=
+      ⟨_, List.getElem?_eq_getElem (by omega)⟩
+    have hrun := mma_run (stateAt_seven hs6 he6)
+    have hj7 := hrun (j - 7) (by omega)
+    rw [show 7 + (j - 7) = j by omega] at hj7
+    rcases hj7 with hdead | ⟨m, hσ, hsite⟩
+    · rcases V5.Frame.fired (fun _ => sound hpre) hX hj with ⟨τ, -, hτ, -⟩ | ⟨-, pc', f, h⟩
+      · rw [hdead] at hτ
+        cases hτ
+      · cases h
+    · exact mma_not_elect hpre hX hj hσ hsite mask inst leader rfl
+
+/-- An exit stage has started no task: its position and its started flag are zero. -/
+theorem taskPos_of_done {d : Mma.D} (h : d.site.done = true) : Mma.taskPos d = 0 := by
+  obtain ⟨s, w, q, fp, ap, cp, r, x⟩ := d
+  cases s <;> simp_all [Mma.taskPos, Mma.Site.done]
+
+theorem taskStarted_of_done {d : Mma.D} (h : d.site.done = true) : Mma.taskStarted d = 0 := by
+  obtain ⟨s, w, q, fp, ap, cp, r, x⟩ := d
+  cases s <;> simp_all [Mma.taskStarted, Mma.Site.done]
+
+/-- The finished data of the leader, from the counts of its exit stage after the events `take k`:
+each slot commits 32 times per response poll, and the last poll's read claims no CTA. -/
+theorem finished_of {X : Execution} {L : Launch} {g k : Nat} {m : Mma.D}
+    (hk : k ≤ (X.tr g).length) (hC : Mma.Counts L g m ((X.tr g).take k)) (hd : m.site.done = true)
+    (hleader : Loader.leader L g = true)
+    (hE : ∀ e ∈ X.tr g, ∀ mask inst l, e.kind = .elect mask inst l → l = laneOf L g)
+    (htail : ∀ i e, k ≤ i → (X.tr g)[i]? = some e →
+      okPoll (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) e = false ∧
+        ∀ s : Fin 4, commitsTo (emptyAt L g s) e = false) :
+    (∀ s : Fin 4, (X.tr g).countP (commitsTo (inputEmpty L (g / L.block) s)) =
+      32 * okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g)) ∧
+    ∃ j pc p acq sc pcr, ∃ src : Acc, ∃ bs rr,
+      okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take j) + 1 =
+        okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g) ∧
+      X.get (g, j) = some ⟨pc, .wait (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) p true acq sc⟩ ∧
+      X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ ∧
+      src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
+          false⟩ ∧
+      responseOf bs = some rr ∧ ¬ Loader.claims rr := by
+  -- the tail moves neither the commits nor the response polls
+  have hcnt : ∀ s : Fin 4, (X.tr g).countP (commitsTo (emptyAt L g s)) =
+      ((X.tr g).take k).countP (commitsTo (emptyAt L g s)) := fun s =>
+    countP_full_eq_take (fun i e hi he => (htail i e hi he).2 s)
+  have hpol : okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g) =
+      okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take k) :=
+    countP_full_eq_take (p := okPoll (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩))
+      (fun i e hi he => (htail i e hi he).1)
+  -- the exit stage has no task running, and its counts are 128 per response poll
+  have hT : 128 * okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take k) =
+      mcount L g ((X.tr g).take k) := by
+    have h := hC.task
+    rw [taskStarted_of_done hd, taskPos_of_done hd] at h
+    exact h
+  have hpos : 0 < okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take k) := by
+    rcases hC.exitPoll hd with h | h | ⟨e, he, mask, inst, l, hk', hne⟩
+    · exact h
+    · rw [hleader] at h
+      exact absurd h (by simp)
+    · exact absurd (hE e (List.mem_of_mem_take he) mask inst l hk') hne
+  have hnl : m.site ≠ .clcLoad := fun h => by
+    rw [h] at hd
+    simp [Mma.Site.done] at hd
+  obtain ⟨rr, hr, hH, hx, hdx⟩ := hC.held hnl hpos
+  have hfo : Mma.firstOf rr = Loader.none32 := by
+    have h1 := hx (fun h => by rw [h] at hd; simp [Mma.Site.done] at hd)
+      (fun h => by rw [h] at hd; simp [Mma.Site.done] at hd)
+    exact h1.symm.trans (hdx hd)
+  obtain ⟨j, pc, p, acq, sc, pcr, a, bs, h1, h2, ha, hs, hrr, hcc⟩ := hH
+  have hjk : j + 1 < k := by
+    have := (List.getElem?_eq_some_iff.mp h2).1
+    simp only [List.length_take] at this
+    omega
+  have htj : (X.tr g).take j = ((X.tr g).take k).take j := by
+    rw [List.take_take, min_eq_left (by omega)]
+  refine ⟨fun s => ?_, j, pc, p, acq, sc, pcr, a, bs, rr, ?_, ?_, ?_, ⟨ha, hs⟩, hrr,
+    fun hc => hc hfo⟩
+  · have hM : mcount L g ((X.tr g).take k) = 128 * okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩)
+        ((X.tr g).take k) := by
+      omega
+    have hs4 := s.isLt
+    rw [inputEmpty_emptyAt, hcnt s, hpol, hC.rank s, hM]
+    omega
+  · rw [htj, hpol]
+    exact hcc
+  · show (X.tr g)[j]? = _
+    rw [List.getElem?_take_of_lt (by omega)] at h1
+    exact h1
+  · show (X.tr g)[j + 1]? = _
+    rw [List.getElem?_take_of_lt hjk] at h2
+    exact h2
+
+/-- The MMA leader thread: working, finished, or stopped at the end of its trace without an exit. -/
+theorem mma_leader_thm {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+    (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) :
+    ∀ {g j pc mask inst : Nat}, g < L.threads → g / L.block % 2 = 0 →
+    (g % L.block / 32 = 8 ∨ g % L.block / 32 = 9) →
+    X.Elect (g, j) pc mask inst (laneOf L g) →
+    (∃ m, V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.mma m))) ∧
+      Mma.exitOff m =
+      none ∧
+      m.site ≠ .elect) ∨
+    ((∀ s : Fin 4, (X.tr g).countP (commitsTo (inputEmpty L (g / L.block) s)) =
+        32 * okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g)) ∧
+      ∃ j pc p acq sc pcr, ∃ src : Acc, ∃ bs rr,
+        okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) ((X.tr g).take j) + 1 =
+          okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g) ∧
+        X.get (g, j) = some ⟨pc, .wait (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) p true acq sc⟩ ∧
+        X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ ∧
+        src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
+            false⟩ ∧
+        responseOf bs = some rr ∧ ¬ Loader.claims rr) ∨
+    (V5.Frame.stateAt (code L) X g (X.tr g).length = none ∧ ∀ pc, (X.tr g).getLast? ≠
+      some ⟨pc, .exit⟩) := by
+  intro g j pc mask inst hg hl hw hj
+  have hj' : X.get (g, j) = some ⟨pc, .elect mask inst (laneOf L g)⟩ := hj
+  have hleader : Loader.leader L g = true := by simp [Loader.leader, hl]
+  have hW' : Prologue.warpOf L g = 8 ∨ Prologue.warpOf L g = 9 := hw
+  -- the election is the sixth event, and every election of the thread is that one
+  have hj6 : j = 6 := elect_index hpre hX hg hw hl hj'
+  subst hj6
+  have htr := V5.Frame.trace (fun _ => sound hpre) hX hg
+  have he6 : (X.tr g)[6]? = some ⟨pc, .elect mask inst (laneOf L g)⟩ := hj'
+  have hlen6 : 6 < (X.tr g).length := (List.getElem?_eq_some_iff.mp he6).1
+  have hs6 := mmaPath6 hpre hX hg hW' (by omega)
+  have hrun := mma_run (stateAt_seven hs6 he6)
+  have hE : ∀ e ∈ X.tr g, ∀ mask' inst' l, e.kind = .elect mask' inst' l → l = laneOf L g := by
+    intro e he mask' inst' l hk
+    obtain ⟨i, hi, hie⟩ := List.mem_iff_getElem.mp he
+    have hgi : X.get (g, i) = some e := by
+      show (X.tr g)[i]? = some e
+      rw [List.getElem?_eq_getElem hi, hie]
+    have hei : e = ⟨e.pc, .elect mask' inst' l⟩ := by
+      obtain ⟨p, k⟩ := e
+      simp only at hk ⊢
+      rw [hk]
+    rw [hei] at hgi
+    have hi6 : i = 6 := elect_index hpre hX hg hw hl hgi
+    subst hi6
+    have h := Option.some.inj (he6.symm.trans hgi)
+    simp only [Event.mk.injEq, Kind.elect.injEq] at h
+    exact h.2.2.2.symm
+  have hN : 7 + ((X.tr g).length - 7) = (X.tr g).length := by omega
+  have hend := hrun ((X.tr g).length - 7) (by omega)
+  rw [hN] at hend
+  rcases hend with hdead | ⟨m, hσ, hsite⟩
+  · by_cases hexit : ∃ pc', (X.tr g).getLast? = some ⟨pc', .exit⟩
+    · -- the thread exited: its last event leaves the exit stage, which counts the trace
+      obtain ⟨pcx, hlast⟩ := hexit
+      have hget : (X.tr g)[(X.tr g).length - 1]? = some ⟨pcx, .exit⟩ := by
+        rw [← List.getLast?_eq_getElem?]
+        exact hlast
+      have hk1 : 7 ≤ (X.tr g).length - 1 := by
+        by_contra hlt
+        have h6eq : (X.tr g).length - 1 = 6 := by omega
+        rw [h6eq, he6] at hget
+        simp at hget
+      have hk := hrun ((X.tr g).length - 1 - 7) (by omega)
+      rw [show 7 + ((X.tr g).length - 1 - 7) = (X.tr g).length - 1 by omega] at hk
+      rcases hk with hnone | ⟨m', hσ', hsite'⟩
+      · exfalso
+        rcases V5.Frame.fired (fun _ => sound hpre) hX hget with ⟨τ, -, hτ, -⟩ | ⟨-, pc', f, h⟩
+        · rw [hnone] at hτ
+          cases hτ
+        · cases h
+      · have hdone : m'.site.done = true := by
+          by_contra hnd
+          have hnd' : m'.site.done = false := by simpa using hnd
+          have hne : m'.site ≠ .exit := by
+            intro h
+            rw [h] at hnd'
+            simp [Mma.Site.done] at hnd'
+          exact mma_not_exit hpre hX hget hσ' hne rfl
+        have hC' : Mma.Counts L g m' ((X.tr g).take ((X.tr g).length - 1)) :=
+          threadCounts_run hpre hg htr _ _ hσ'
+        have htail : ∀ i e, (X.tr g).length - 1 ≤ i → (X.tr g)[i]? = some e →
+            okPoll (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) e = false ∧
+              ∀ s : Fin 4, commitsTo (emptyAt L g s) e = false := by
+          intro i e hi he
+          rcases Nat.eq_or_lt_of_le hi with h | h
+          · subst h
+            have hee : e = ⟨pcx, .exit⟩ := Option.some.inj (he.symm.trans hget)
+            subst hee
+            exact ⟨okPoll_notWait (fun l p ok acq sc h => by simp at h),
+              fun s => commitsTo_of_notCommit (fun sp h => by simp at h)⟩
+          · exfalso
+            rw [List.getElem?_eq_none (by omega)] at he
+            cases he
+        exact Or.inr (Or.inl (finished_of (by omega) hC' hdone hleader hE htail))
+    · exact Or.inr (Or.inr ⟨hdead, fun pc' h => hexit ⟨pc', h⟩⟩)
+  · by_cases hd : m.site.done = true
+    · have hC : Mma.Counts L g m ((X.tr g).take (X.tr g).length) :=
+        threadCounts_run hpre hg htr _ _ hσ
+      refine Or.inr (Or.inl (finished_of (le_refl _) hC hd hleader hE ?_))
+      intro i e hi he
+      exfalso
+      rw [List.getElem?_eq_none hi] at he
+      cases he
+    · exact Or.inl ⟨m, hσ, exitOff_of_not_done (by simpa using hd), hsite⟩
+end
+end PTX.Kernels.Fp16Gemm8192.Proof
+
+/-! ## ArrivePhase -/
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+noncomputable section
+variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
+/-- The sites of the arrival kind are before the exit stage. -/
+theorem arrive_kind_phase {d : ThreadD} (h : nextKind d = .arrive) : d.clPhase ≤ 1 := by
+  rcases d with p | (l | m | s | c)
+  · cases hs : p.site <;> simp [nextKind, prologueKind, hs] at h
+  · cases hs : l.site <;> simp [nextKind, loaderKind, hs, ThreadD.clPhase] at h ⊢
+  · cases hs : m.site <;> simp [nextKind, mmaKind, hs, ThreadD.clPhase] at h ⊢
+  · cases hs : s.site <;> simp [nextKind, schedKind, hs, ThreadD.clPhase] at h ⊢
+  · cases hs : c.site <;> simp [nextKind, consKind, hs, ThreadD.clPhase] at h ⊢
+
+/-- **An mbarrier arrival is before the thread's exit arrival.** -/
+theorem arrive_phase_fact {X : Execution} (hpre : Pre P L mem0)
+    (hX : Consistent L kernel Prod mem0 X) {k : Nat} {e : Event} {d : ThreadD}
+    (he : X.get (g, k) = some e) (hσ : V5.Frame.stateAt (code L) X g k = some (some d)) {m : Loc}
+    {tx c : Nat} {rel : Bool} {sc : MbarScope} (hk : e.kind = .arrive m tx c rel sc) :
+    d.clPhase ≤ 1 := by
+  obtain ⟨t, ins, o, -, -, hc, hf⟩ :=
+    PTX.V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
+  have hop : arriveOp ins.op = true := by
+    cases h : arriveOp ins.op
+    · exact absurd hk (notArrive_of_arriveOp h hf _ _ _ _ _)
+    · rfl
+  have hk' := site_kindOp d hc
+  apply arrive_kind_phase
+  have hc' : opEventClass ins.op = .arrive := by simpa [arriveOp] using hop
+  cases hop' : ins.op <;> simp [hop', opEventClass] at hc'
+  case mem a => cases hkind : a.kind <;> simp [hkind] at hc'
+  case warp w =>
+    cases hkind : w.kind <;> simp [hkind] at hc'
+    cases ‹VoteMode› <;> simp_all
+  case fence f => cases f <;> simp at hc'
+  case mbarArrive =>
+    rw [hop'] at hk'
+    cases hkind : nextKind d <;> simp [hkind, kindOp] at hk' ⊢
+end
+end PTX.Kernels.Fp16Gemm8192.Proof
+
+/-! ## MmaAcc -/
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+noncomputable section
+set_option maxRecDepth 100000
+namespace Mma
+variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
+/-- The MMA thread polls at its full polls (slot `s`'s full barrier, the trip parity), its
+accumulator poll (its accumulator's empty barrier, `ap`) and its CLC poll. -/
+theorem wait_site (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
+    {o : Option TState} (hi : Inv d) (hat : AtD L g d t)
+    (hc : kernel.code[d.site.pc]? =
+      some ins) (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o)
+    {m : Loc} {p : Nat} {ok acq : Bool} {sc : MbarScope} (hk : e.kind = .wait m p ok acq sc) :
+    (∃ s : Fin 4, d.site = .full s ∧ m = Bar.loc L (g / L.block) ⟨.input, s.val, true⟩ ∧
+      p = d.fp) ∨
+    (d.site = .accWait ∧ m = accBar L g (d.w % 2) false ∧ p = d.ap) ∨
+    (d.site = .clcWait ∧ m.addr = L.sharedBase + 104) := by
+  obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := d
+  cases hp : site.polls with
+  | false => exact (notWait_of_op (code_notPoll site hp hc) hf _ _ _ _ _
+    hk).elim
+  | true =>
+    cases site with
+    | full s =>
+      obtain ⟨ok', acq', sc', rfl⟩ := full_event hpre s rfl hi hat hc hf
+      simp only [Kind.wait.injEq] at hk
+      obtain ⟨rfl, rfl, -⟩ := hk
+      exact .inl ⟨s, rfl, by simp only [Bar.loc, Bar.off, Nat.add_assoc], rfl⟩
+    | accWait =>
+      obtain ⟨ok', acq', sc', rfl⟩ := accWait_event hpre rfl hi hat hc hf
+      simp only [Kind.wait.injEq] at hk
+      obtain ⟨rfl, rfl, -⟩ := hk
+      exact .inr (.inl ⟨rfl, by simp only [Bar.loc, Bar.off, Loc.mk.injEq, true_and]; omega, rfl⟩)
+    | clcWait =>
+      obtain ⟨p', ok', acq', sc', -, rfl⟩ := clcWait_event hpre rfl hat hc hf
+      simp only [Kind.wait.injEq] at hk
+      obtain ⟨rfl, -⟩ := hk
+      exact .inr (.inr ⟨rfl, rfl⟩)
+    | _ => simp [Site.polls] at hp
+
+/-- The MMA thread commits at its slot commits and at its accumulator commit. -/
+theorem commit_site (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState} {ins : Instr}
+    {e : Event} {o : Option TState} (hat : AtD L g d t)
+    (hc : kernel.code[d.site.pc]? =
+      some ins) (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o)
+    {sp : TcCommit.Spec} (hk : e.kind = .tc (.commit sp)) :
+    (∃ s : Fin 4, d.site = .commit s ∧ sp = commitSpec L g s) ∨
+    (d.site = .accCommit ∧ sp = accSpec L g d.w) := by
+  obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := d
+  by_cases hs : site.commits = false
+  · exact (notCommit_fires site hs hc hf sp hk).elim
+  · cases site with
+    | commit s =>
+      obtain rfl := commit_event hpre hg s rfl hat hc hf
+      cases hk
+      exact .inl ⟨s, rfl, rfl⟩
+    | accCommit =>
+      obtain rfl := accCommit_spec hpre hg rfl hat hc hf
+      cases hk
+      exact .inr ⟨rfl, rfl⟩
+    | _ => simp [Site.commits] at hs
+end Mma
+
+/-- An MMA thread's poll of accumulator empty barrier `j` uses the parity after its own successful
+polls on it. -/
+theorem Mma.acc_poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+    (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat} (hg : g < L.threads)
+    {k : Nat} {e : Event} (he : X.get (g, k) = some e) {m : Mma.D}
+    (hσ : (code L g).toMachine.after (some (code L g).init) ((X.tr g).take k) =
+      some (some (.inr (.mma m))))
+    {j p : Nat} {ok acq : Bool} {sc : MbarScope} (hj : j < 2)
+    (hk : e.kind = .wait (Mma.accBar L g j false) p ok acq sc) :
+    p % 2 = (okPolls (Mma.accBar L g j false) ((X.tr g).take k) + 1) % 2 := by
+  have htr := V5.Frame.trace (fun _ => sound hpre) hX hg
+  obtain ⟨t, ins, o, hat, hi, hc, hfire⟩ :=
+    V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
+  have hC : Mma.Counts L g m ((X.tr g).take k) := threadCounts_run hpre hg htr k _ hσ
+  rcases Mma.wait_site hpre hi.1 hat hc hfire hk with ⟨s, -, h, -⟩ | ⟨hs, h, rfl⟩ | ⟨-, h⟩
+  · have := congrArg Loc.addr h
+    simp only [Bar.loc, Bar.off] at this
+    omega
+  · have hjw : j = m.w % 2 := by
+      have := congrArg Loc.addr h
+      simp only [Bar.loc, Bar.off] at this
+      omega
+    subst hjw
+    have hA := hC.accPar (by rw [hs]; decide) (by simp [Mma.Site.done, hs])
+    simp only [Mma.holdsAcc, hs] at hA
+    omega
+  · simp only [Bar.loc, Bar.off] at h
+    omega
+
+/-- An MMA thread's commit to accumulator full barrier `j` follows a successful poll of accumulator
+empty barrier `j` that no earlier commit to it has used. -/
+theorem Mma.acc_commit_budget {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+    (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat} (hg : g < L.threads)
+    {k : Nat} {e : Event} (he : X.get (g, k) = some e) {m : Mma.D}
+    (hσ : (code L g).toMachine.after (some (code L g).init) ((X.tr g).take k) =
+      some (some (.inr (.mma m))))
+    {sp : TcCommit.Spec} {j : Nat} (hj : j < 2) (hk : e.kind = .tc (.commit sp))
+    (hm : sp.mbar = Mma.accBar L g j true) :
+    ((X.tr g).take k).countP (commitsTo sp.mbar) + 1 ≤
+      okPolls (Mma.accBar L g j false) ((X.tr g).take k) := by
+  have htr := V5.Frame.trace (fun _ => sound hpre) hX hg
+  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+    V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
+  have hC : Mma.Counts L g m ((X.tr g).take k) := threadCounts_run hpre hg htr k _ hσ
+  rcases Mma.commit_site hpre hg hat hc hfire hk with ⟨s, -, rfl⟩ | ⟨hs, rfl⟩
+  · have := congrArg Loc.addr hm
+    simp only [commitSpec, Bar.loc, Bar.off] at this
+    omega
+  · have hjw : j = m.w % 2 := by
+      have := congrArg Loc.addr hm
+      simp only [accSpec, Bar.loc, Bar.off] at this
+      omega
+    have hA := hC.acc j hj
+    rw [hm]
+    simp [hjw, Mma.holdsAcc, hs] at hA ⊢
+    omega
 end
 end PTX.Kernels.Fp16Gemm8192.Proof

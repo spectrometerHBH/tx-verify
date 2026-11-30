@@ -10,7 +10,7 @@ import Lemmas.Execution.NoAsync
 import Lemmas.Protocol.CountNth
 import Lemmas.Kernel.Memory
 import Lemmas.Kernel.Frame
-import Lemmas.Flow.Scalars
+import Lemmas.V5.Core.Values
 
 public section
 

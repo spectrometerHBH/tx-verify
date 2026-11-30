@@ -11,7 +11,6 @@ import Kernels.Fp16Gemm8192.Proof.Cert.Regs
 public section
 
 /-! # Pure-PCC v5.3 consumer warp state predicate (`Ref/Consumer.lean`)
-
 Semantic register predicates for the consumer warps (warps 0–7), using zero `Ref.Live`, zero
 `factsFrom`, zero `CvtRuns`, and zero hardcoded register numbers. Every register index is extracted
 semantically from `Decoded.kernel.code` anchored to `Ref.refPcs.consPc`. -/
@@ -19,11 +18,8 @@ semantically from `Decoded.kernel.code` anchored to `Ref.refPcs.consPc`. -/
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Consumer
 open PTX PTX.V5.Core
 open PTX.V5.Domain (cvtPairE cvtPairV)
-
 noncomputable section
-
 /-! ## Semantic chunk conversion check -/
-
 /-- No `cvt.rn.f16x2.f32` conversion after the wait of load `j` faults on the eight pairs of f32
 accumulator values in chunk `j`. -/
 @[expose] def chunkOk (acc : Nat → Value) (j : Fin 16) : Bool :=
@@ -31,7 +27,6 @@ accumulator values in chunk `j`. -/
     (cvtPairE (acc (16 * j.val + 2 * p.val + 1)) (acc (16 * j.val + 2 * p.val))).toBool
 
 /-! ## Semantic register extractors anchored to `Ref.refPcs.consPc` -/
-
 @[expose] def regAt (pc : Nat) (f : Instr → Nat) : Nat :=
   (Decoded.kernel.code[pc]?.map f).getD 0
 
@@ -141,7 +136,6 @@ accumulator values in chunk `j`. -/
   | _ => 0
 
 /-! ## Semantic register aliases for the consumer role -/
-
 @[expose] def rTid : Nat := regAt (Ref.refPcs.consPc .setMaxReg + 12) (srcReg 0)
 @[expose] def rWarp : Nat := regAt (Ref.refPcs.consPc .setMaxReg + 9) (srcReg 0)
 @[expose] def rParam2 : Nat := regAt (Ref.refPcs.consPc (.tma 0) - 2) cvtaSrcReg
@@ -192,7 +186,6 @@ accumulator values in chunk `j`. -/
 @[expose] def rDeallocCols : Nat := regAt (Ref.refPcs.consPc .dealloc) tcDeallocColsReg
 
 /-! ## Modular register-state invariants -/
-
 /-- The three Prologue-initialized registers required at `.setMaxReg` and preserved throughout the
 entire consumer role. -/
 @[expose] def BaseRegs (L : Launch) (g : Nat) (t : TState) : Prop :=
@@ -342,7 +335,6 @@ across every iteration of the consumer task loop. -/
   SiteRegs L g d t
 
 /-! ## Projections and guard satisfaction -/
-
 theorem atD_pc {L : Launch} {g : Nat} {d : D} {t : TState} (h : AtD L g d t) :
     t.pc = Ref.refPcs.consPc d.site := h.1
 
@@ -486,6 +478,5 @@ theorem site_guardOk (L : Launch) (g : Nat) (d : D) :
   | ldBase => exact ⟨_, Cert.Shard4.code_load_4, rfl, fun _ _ => rfl⟩
   | dealloc => exact ⟨_, Cert.Shard4.code_tc_39, rfl, fun _ _ => rfl⟩
   | exit => exact ⟨_, Cert.Shard4.code_exit_0, rfl, fun _ _ => rfl⟩
-
 end
 end PTX.Kernels.Fp16Gemm8192.Proof.Consumer

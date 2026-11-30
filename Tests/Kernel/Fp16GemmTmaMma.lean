@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Support.TmaMma
+public import Kernels.Fp16Gemm8192.Proof.Support
 
 /-! Production FP16 GEMM: concrete TMA box placements and MMA K-step descriptors. -/
 namespace PTX.Tests.Fp16GemmTmaMma

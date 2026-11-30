@@ -6,9 +6,6 @@ import Kernels.RowSum.Proof.Cert
 import Lemmas.V5.Cert.SymExec
 import Lemmas.V5.SiteStep
 import Lemmas.V5.ThreadKit
-import Lemmas.Flow.FloatOp
-import Lemmas.Flow.Scalars
-import Lemmas.Flow.RunInv
 import Tactics.ExecRun
 
 public section
@@ -20,7 +17,25 @@ Steps label/site-anchored paths (`path_entry_0`..`path_entry_4`) and event sites
 zero raw PCs, zero raw PTX register names, zero hand-written `Instr` ASTs. -/
 
 namespace PTX.Kernels.RowSum.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Cert PTX.V5.Tactics
+open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Tactics
+open PTX.V5.Cert hiding At Holds
+
+-- ExecRun quotes these names without importing their definitions.
+open Lean in
+local macro_rules
+  | `(tactic| simp only [$lemmas,*]) => do
+    let resolve : Syntax → Option Syntax
+      | term@(.ident _ _ name []) =>
+        if name.hasMacroScopes &&
+            [`PTX.Proof.b32, `PTX.Proof.b64].contains name.eraseMacroScopes then
+          some (mkIdentFrom term name.eraseMacroScopes)
+        else none
+      | _ => none
+    let args := lemmas.elemsAndSeps
+    unless args.any (fun arg => (arg.find? (resolve · |>.isSome)).isSome) do
+      Macro.throwUnsupported
+    let resolved := ⟨args.map (Syntax.replaceM (m := Id) resolve)⟩
+    `(tactic| simp only [$resolved,*])
 
 noncomputable section
 
@@ -89,6 +104,10 @@ private theorem readEReal_erealValue (r : EReal) :
 
 private theorem erealValue_bytes (r : EReal) : (Assumption.erealValue .f32 r).bytes = 4 := by
   unfold Assumption.erealValue; split_ifs <;> rfl
+
+private theorem valFloat_fl (y : ℝ) : valFloat .f32 (fl y) = .ok y := rfl
+
+private theorem valFloat_z0 : valFloat .f32 (b32 0) = .ok 0 := PTX.V5.Core.valFloat_z0
 
 private def AccOk (a : Value) : Prop :=
   a.bytes = 4 ∧ ∃ r : EReal, Assumption.readEReal .f32 a = some (.ok r)
@@ -188,8 +207,8 @@ private theorem start (hpre : Pre L A B M K x mem0) (hg : g < L.threads) :
       ⟨_, by pcc_run [execLocalA_int, execLocalA_move, execLocalA_mem, execLocalA_addr,
         execLocalA_bra, hpre.param0, hpre.param1, hpre.param2, hpre.param3,
         hs1, hs2, hs3, hmad, hcmpM, hdecM, trunc64_idem], rfl, rfl, rfl, rfl, trivial⟩
-    obtain ⟨t, hrun, hAt⟩ := runPath_at path_entry_0_ok hev hAt
-    exact ⟨t, run_rtg hrun, by simpa [code, hM] using (show At t Site.exit.pc _ from hAt)⟩
+    have hrun := runPath_generic path_entry_0_ok hev
+    exact ⟨t', V5.Core.run_rtg hrun, by simpa [code, hM] using (show At t' Site.exit.pc _ from hAt)⟩
   · have hdecM : decide (M ≤ g) = false := decide_eq_false hM
     by_cases hK0 : K = 0
     · have hdecK : decide (K = 0) = true := decide_eq_true hK0
@@ -209,9 +228,9 @@ private theorem start (hpre : Pre L A B M K x mem0) (hg : g < L.threads) :
           Nat.mod_eq_of_lt (show B < 2 ^ 64 by omega)]; omega
       have hok := checkCodeTable_append (checkCodeTable_append path_entry_0_ok path_entry_1_ok)
         path_entry_4_ok
-      obtain ⟨t, hrun, hAt⟩ := runPath_at hok hev hAt
-      exact ⟨t, run_rtg hrun,
-        by simpa [code, hM, hK0] using (show At t (Site.store 0 (b32 0)).pc _ from hAt)⟩
+      have hrun := runPath_generic hok hev
+      exact ⟨t', V5.Core.run_rtg hrun,
+        by simpa [code, hM, hK0] using (show At t' (Site.store 0 (b32 0)).pc _ from hAt)⟩
     · have hdecK : decide (K = 0) = false := decide_eq_false hK0
       have hrA := hpre.rangeA
       have hrow : K * g < M * K := by
@@ -239,9 +258,9 @@ private theorem start (hpre : Pre L A B M K x mem0) (hg : g < L.threads) :
           rw [this, Nat.mod_eq_of_lt (show 4 * (K * g) < 2 ^ 64 by omega)]
       have hok := checkCodeTable_append (checkCodeTable_append path_entry_0_ok path_entry_1_ok)
         path_entry_2_ok
-      obtain ⟨t, hrun, hAt⟩ := runPath_at hok hev hAt
-      exact ⟨t, run_rtg hrun,
-        by simpa [code, hM, hK0] using (show At t (Site.load 0 (b32 0)).pc _ from hAt)⟩
+      have hrun := runPath_generic hok hev
+      exact ⟨t', V5.Core.run_rtg hrun,
+        by simpa [code, hM, hK0] using (show At t' (Site.load 0 (b32 0)).pc _ from hAt)⟩
 
 private def SiteStep (A B K g : Nat) (t : TState) (e : Event) (o : Option TState) : Site → Prop
   | .load i _ => ∃ bs, e = ⟨pc_load_0, .rd (accA A K g i) bs⟩ ∧
@@ -497,9 +516,9 @@ private theorem sound (hpre : Pre L A B M K x mem0) (hg : g < L.threads) :
                 refine ⟨rfl, BitVec.eq_of_toNat_eq ?_⟩
                 simp only [BitVec.toNat_add, BitVec.toNat_ofNat, h4_64,
                   Nat.mod_eq_of_lt (show A + 4 * (K * g + i) < 2 ^ 64 by omega)]; omega
-              obtain ⟨t', hrun, hAt'⟩ := runPath_at path_entry_3_ok hev hAt'
+              have hrun := runPath_generic path_entry_3_ok hev
               exact .inl (.inr ⟨.load (i + 1) (Assumption.erealValue .f32 r'), t',
-                by simp [code, next, hv, hadd, hlt], run_rtg hrun, hAt', ⟨hacc', hlt, hgM⟩⟩)
+                by simp [code, next, hv, hadd, hlt], V5.Core.run_rtg hrun, hAt', ⟨hacc', hlt, hgM⟩⟩)
             · have hdec : decide (i + 1 < K) = false := decide_eq_false hlt
               have hg32 : g < 2 ^ 32 := by have := hpre.threads32; omega
               have hrB := hpre.rangeB
@@ -519,10 +538,10 @@ private theorem sound (hpre : Pre L A B M K x mem0) (hg : g < L.threads) :
                 refine ⟨rfl, BitVec.eq_of_toNat_eq ?_⟩
                 simp only [BitVec.toNat_add, BitVec.toNat_ofNat, h4_32,
                   Nat.mod_eq_of_lt (show B < 2 ^ 64 by omega)]; omega
-              obtain ⟨t', hrun, hAt'⟩ :=
-                runPath_at (checkCodeTable_append path_entry_3_ok path_entry_4_ok) hev hAt'
+              have hrun :=
+                runPath_generic (checkCodeTable_append path_entry_3_ok path_entry_4_ok) hev
               exact .inl (.inr ⟨.store (i + 1) (Assumption.erealValue .f32 r'), t',
-                by simp [code, next, hv, hadd, hlt], run_rtg hrun, hAt',
+                by simp [code, next, hv, hadd, hlt], V5.Core.run_rtg hrun, hAt',
                 ⟨hacc', by omega, hgM⟩⟩)
       | store i a =>
         obtain ⟨rfl, ho⟩ := hs; cases ho

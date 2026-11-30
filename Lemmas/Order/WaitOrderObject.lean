@@ -5,7 +5,6 @@ public import Lemmas.Order.WaitOrderEnables
 public import Lemmas.Order.WaitOrderWaits
 public import Core.Assembly.WaitOrder
 public import Lemmas.Order.JointWaits
-public import Lemmas.Flow.Hooks
 public import Core.Assembly.Execution
 public import Lemmas.Tensor.TensorDescriptor
 public import Mathlib.Data.Fintype.Card

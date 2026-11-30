@@ -24,7 +24,7 @@ item of a later use (`hle`):
 as a sum over its positions. -/
 
 namespace PTX.MbarRing.TmaSized
-open PTX PTX.Proof PTX.Flow AsyncCopy
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy
 open PTX.MBarrier hiding okPolls
 
 noncomputable section

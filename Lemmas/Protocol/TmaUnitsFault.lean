@@ -17,7 +17,7 @@ stays within one use's bytes (`tx_bounds`), and an arrival finds its phase obser
 (`fault_free`). -/
 
 namespace PTX.MbarRing.TmaUnits
-open PTX PTX.Proof PTX.Flow AsyncCopy
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy
 open PTX.MBarrier hiding okPolls
 
 noncomputable section

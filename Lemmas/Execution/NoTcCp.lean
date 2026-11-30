@@ -1,57 +1,57 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Flow.NotTcCp
+public import Lemmas.V5.NotEvent
 public import Lemmas.Execution.NoTma
 
 @[expose] public section
 
 /-! # A kernel without Tensor Core copy instructions issues no copy
 
-A proof tool. Only a `tcgen05.cp` instruction fires a Tensor Core copy event
-(`Flow.fires_tcCp_op`); the other templates a thread's next step can be (undefined behaviour, a
-skip) fire none. So a kernel whose code has no `tcgen05.cp` (`Kernel.NoTcCp`, decided on the
-code) issues no copy in any consistent execution (`noCp_of_consistent`), which is the premise of
-the obligation cover (`Descent.cover`). -/
+A proof tool. Only a `tcgen05.cp` instruction fires a Tensor Core copy event; the other templates
+a thread's next step can be (undefined behaviour, a skip) fire none. So a kernel whose code has no
+`tcgen05.cp` (`Kernel.NoTcCp`, decided on the code) issues no copy in any consistent execution
+(`noCp_of_consistent`), which is the premise of the obligation cover (`Descent.cover`). -/
 
 namespace PTX
 
 /-- The kernel's code has no Tensor Core copy instruction. -/
-def Kernel.NoTcCp (K : Kernel) : Bool := K.code.all fun ins => !Flow.tcCpOp ins.op
+def Kernel.NoTcCp (K : Kernel) : Bool :=
+  K.code.all fun ins => PTX.V5.opEventClass ins.op != .tcCp
 
 namespace Flow
 
 variable {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat}
 
-/-- A template that fires no Tensor Core copy fires no copy event. -/
-theorem fires_notTcCp {pc : Nat} {m : Tmpl} {e : Event} {o : Option TState} (hm : NotTcCp m)
-    (hf : Fires pc m e o) {spec : TcCopy.Spec} : e.kind ≠ .tc (.cp spec) := by
+private theorem fires_notTcCp_op {pc : Nat} {t : TState} {op : Op} {e : Event}
+    {o : Option TState} (hop : PTX.V5.opEventClass op != .tcCp)
+    (hf : Fires pc (eventTmpl A L g t op) e o) {spec : TcCopy.Spec} :
+    e.kind ≠ .tc (.cp spec) := by
   intro hk
-  obtain ⟨epc, ek⟩ := e
-  simp only at hk
-  subst hk
-  cases m <;> simp only [NotTcCp] at hm <;> simp only [Fires] at hf <;> aesop
+  have hc := PTX.V5.fires_eventClass hf
+  rw [hk] at hc
+  cases h : PTX.V5.opEventClass op <;> simp_all [PTX.V5.EventInClass]
 
-/-- The next template of a thread of a kernel without copy instructions fires no copy. -/
-theorem out_notTcCp (hK : K.NoTcCp = true) {t : TState} {m : Tmpl}
-    (h : out K A L g t = .ev m) : NotTcCp m := by
-  unfold out at h
-  split at h
-  · cases h; trivial
-  · split at h
-    · cases h; trivial
+private theorem estep_notTcCp (hK : K.NoTcCp = true) {t : TState} {e : Event}
+    {o : Option TState} (h : EStep K A L g t e o) {spec : TcCopy.Spec} :
+    e.kind ≠ .tc (.cp spec) := by
+  obtain ⟨m, hm, hf⟩ := h
+  unfold out at hm
+  split at hm
+  · cases hm; intro hk; obtain ⟨rfl, -⟩ := hf; cases hk
+  · split at hm
+    · cases hm; intro hk; obtain ⟨rfl, -⟩ := hf; cases hk
     · rename_i ins hins
-      split at h
-      · cases h; trivial
-      · cases h
-      · split at h
-        · split at h
-          · cases h
-          · cases h; trivial
-        · cases h
-          have := List.all_eq_true.mp hK ins (List.mem_of_getElem? hins)
-          simp only [Bool.not_eq_true'] at this
-          exact eventTmpl_notTcCp this
+      split at hm
+      · cases hm; intro hk; obtain ⟨rfl, -⟩ := hf; cases hk
+      · cases hm
+      · split at hm
+        · split at hm
+          · cases hm
+          · cases hm; intro hk; obtain ⟨rfl, -⟩ := hf; cases hk
+        · cases hm
+          have hop := List.all_eq_true.mp hK ins (List.mem_of_getElem? hins)
+          exact fires_notTcCp_op hop hf
 
 /-- No event of a run of a kernel without copy instructions is a copy. -/
 theorem run_notTcCp (hK : K.NoTcCp = true) {t : TState} {l : List Event} {o : Option TState}
@@ -60,16 +60,14 @@ theorem run_notTcCp (hK : K.NoTcCp = true) {t : TState} {l : List Event} {o : Op
   induction h with
   | nil => simp
   | step _ he _ ih =>
-    obtain ⟨m, hm, hf⟩ := he
     intro e' h'
     rcases List.mem_cons.mp h' with rfl | h'
-    · exact fun _ => fires_notTcCp (out_notTcCp hK hm) hf
+    · exact fun _ => estep_notTcCp hK he
     · exact ih e' h'
   | last _ he =>
-    obtain ⟨m, hm, hf⟩ := he
     intro e' h'
     rcases List.mem_singleton.mp h' with rfl
-    exact fun _ => fires_notTcCp (out_notTcCp hK hm) hf
+    exact fun _ => estep_notTcCp hK he
 
 end Flow
 

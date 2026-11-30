@@ -4,7 +4,6 @@ module
 public import Lemmas.Step.WarpBatch
 public import Lemmas.Step.WarpLanes
 public import Lemmas.Protocol.CountNth
-public import Lemmas.Flow.ElectActor
 public import Lemmas.Step.ExitLast
 
 @[expose] public section
@@ -35,8 +34,19 @@ theorem warpBallot_getLsbD (hb : L.block % 32 = 0) {g h : Nat} (hg : g < L.threa
     (hs : SameWarp L g h) (a : Nat → Bool) : (warpBallot L g a).getLsbD (laneOf L h) = a h := by
   have hl : laneOf L h < 32 := Nat.mod_lt _ (by decide)
   obtain ⟨hw, hla⟩ := sameWarp_lane hb hg hl
-  have heq : g - laneOf L g + laneOf L h = h :=
-    sameWarp_eq_of_lane_eq (sameWarp_trans (sameWarp_symm hw) hs) (by rw [hla])
+  have heq : g - laneOf L g + laneOf L h = h := by
+    have hsw := sameWarp_trans (sameWarp_symm hw) hs
+    have h1 : (g - laneOf L g + laneOf L h) / L.block = h / L.block := hsw.1.2.2
+    have h2 : ((g - laneOf L g + laneOf L h) % L.block) / 32 = (h % L.block) / 32 := hsw.2
+    have h3 : (g - laneOf L g + laneOf L h) % L.block % 32 = h % L.block % 32 := by
+      simpa [laneOf] using hla
+    have hmod : (g - laneOf L g + laneOf L h) % L.block = h % L.block := by omega
+    have hdiv : L.block * ((g - laneOf L g + laneOf L h) / L.block) +
+        (g - laneOf L g + laneOf L h) % L.block = L.block * (h / L.block) + h % L.block := by
+      rw [h1, hmod]
+    have h1' := Nat.div_add_mod (g - laneOf L g + laneOf L h) L.block
+    have h2' := Nat.div_add_mod h L.block
+    omega
   rw [warpBallot, BitVec.getLsbD_setWidth, BitVec.getLsbD_ofBoolListLE]
   simp [hl, heq]
 
@@ -135,7 +145,23 @@ theorem vote_counted_extension (hX : Consistent L K A mem0 X) (hb : L.block % 32
   have hlive : ∀ x, SameWarp L g x → ∀ k pc, X.get (x, k) ≠ some ⟨pc, .exit⟩ := by
     intro x hx k pce hex
     obtain ⟨t, -, -, hr, -⟩ := hrun x hx 0
-    exact hr.no_exit hex
+    have hno : ∀ {s : TState} {es : List Event} {o : Option TState},
+        Run K A L x s es o → o.isSome → ∀ e ∈ es, e.kind ≠ .exit := by
+      intro s es o hrun'
+      induction hrun' with
+      | nil => simp
+      | step _ he _ ih =>
+        intro ho e hm
+        rcases List.mem_cons.mp hm with rfl | hm
+        · obtain ⟨m, -, hf⟩ := he
+          intro hk
+          obtain ⟨epc, ek⟩ := e
+          simp only at hk
+          subst hk
+          cases m <;> simp [Fires] at hf
+        · exact ih ho e hm
+      | last _ _ => intro ho; simp at ho
+    exact hno hr rfl _ (List.mem_of_getElem? hex) rfl
   have hcnt {h : Nat} (hs : SameWarp L g h) : maskCount voteClass X h mask = cnt :=
     (vote_count_eq hX hs hlive hmem).symm
   have hlane (h : Nat) : laneOf L h < 32 := Nat.mod_lt _ (by decide)

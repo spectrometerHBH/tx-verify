@@ -5,13 +5,8 @@ public import Kernels.Fp16Gemm8192.Spec
 public import Kernels.Fp16Gemm8192.Assumptions
 public import Kernels.Fp16Gemm8192.Data.TensorMaps
 public import Kernels.Fp16Gemm8192.Proof.Rings
-public import Kernels.Fp16Gemm8192.Proof.Support.Geometry
-public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Slot
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Stage
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Slot
-public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Slot
+public import Kernels.Fp16Gemm8192.Proof.Support
+public import Kernels.Fp16Gemm8192.Proof.Protocol.Slots
 public import Lemmas.V5.Machine
 public import Lemmas.V5.NotEvent
 public import Lemmas.V5.Core.Exec

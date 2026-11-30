@@ -2,11 +2,10 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Ref.Consumer
-public import Kernels.Fp16Gemm8192.Proof.Ref.ClcExitV5
+import Kernels.Fp16Gemm8192.Proof.Ref.ClcExitV5
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.Pcs
-public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
-public import Kernels.Fp16Gemm8192.Proof.Support.Cluster
+public import Kernels.Fp16Gemm8192.Proof.Support
 public import Lemmas.V5.Cert.SymExec
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 import Kernels.Fp16Gemm8192.Proof.Cert.Paths4

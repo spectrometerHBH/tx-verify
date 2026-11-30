@@ -11,7 +11,7 @@ public import Lemmas.V5.Cert.SymExec
 
 namespace PTX.V5.Step
 
-open PTX PTX.V5.Cert
+open PTX PTX.V5.Core PTX.V5.Cert
 
 variable {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat}
   {mode : SafetyMode} {C : SiteMachine mode K A L g}

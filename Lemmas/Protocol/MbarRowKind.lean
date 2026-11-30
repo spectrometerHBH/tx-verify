@@ -2,13 +2,11 @@
 module
 
 public import Lemmas.Protocol.MbarRow
-import Lemmas.Flow.EventCont
-import Lemmas.Flow.TensorIssue
-import Lemmas.Flow.Next
+import Lemmas.V5.NotEvent
 
 @[expose] public section
 namespace PTX.MbarRow
-open PTX PTX.Flow
+open PTX
 
 /-- The class of event emitted at a checked site if the lane continues. -/
 def Emits : Shape → Event → Prop
@@ -20,27 +18,43 @@ def Emits : Shape → Event → Prop
 
 variable {L : Launch} {A : List Assumption} {g : Nat} {t u : TState} {e : Event} {op : Op}
 
+private theorem fires_some_not_ub {pc : Nat} {m : Tmpl} {e : Event} {u : TState}
+    (hf : Fires pc m e (some u)) {f : Fault} : e.kind ≠ .ub f := by
+  intro hk
+  obtain ⟨epc, k⟩ := e
+  simp only at hk
+  subst hk
+  cases m <;> simp [Fires] at hf
+
 theorem emits_wait {p : Opnd} (hs : (Shape.wait p).ok op)
     (hf : Fires t.pc (eventTmpl A L g t op) e (some u)) : Emits (.wait p) e := by
   cases op <;> try contradiction
-  obtain ⟨l,q,ok,sc,he,_⟩ := fires_wait hf
-  exact ⟨l,q,ok,_,sc,congrArg Event.kind he⟩
+  have hc := PTX.V5.fires_eventClass hf
+  obtain ⟨epc, k⟩ := e
+  cases k with
+  | wait l q ok acq sc => exact ⟨l, q, ok, acq, sc, rfl⟩
+  | ub f => exact (fires_some_not_ub hf rfl).elim
+  | _ => exact hc.elim
 
 theorem emits_arrive {p : Opnd} (hs : (Shape.arrive p).ok op)
     (hf : Fires t.pc (eventTmpl A L g t op) e (some u)) : Emits (.arrive p) e := by
   cases op <;> try contradiction
-  obtain ⟨_,l,tx,c,r,sc,he,_⟩ := fires_arrive_state hf
-  exact ⟨l,tx,c,r,sc,he⟩
+  have hc := PTX.V5.fires_eventClass hf
+  obtain ⟨epc, k⟩ := e
+  cases k with
+  | arrive l tx c rel sc => exact ⟨l, tx, c, rel, sc, rfl⟩
+  | ub f => exact (fires_some_not_ub hf rfl).elim
+  | _ => exact hc.elim
 
 theorem emits_issue {mode : TensorMode} (hs : (Shape.issue mode).ok op)
     (hf : Fires t.pc (eventTmpl A L g t op) e (some u)) : Emits (.issue mode) e := by
   cases op <;> try contradiction
-  case cpTensor _ _ _ _ _ _ _ _ mask _ _ =>
-    cases mask with
-    | some _ => simp [Shape.ok] at hs
-    | none =>
-      obtain ⟨a,s,he,_⟩ := fires_cpTensor_issue hf
-      exact ⟨a,s,congrArg Event.kind he⟩
+  have hc := PTX.V5.fires_eventClass hf
+  obtain ⟨epc, k⟩ := e
+  cases k with
+  | tensorIssue a s => exact ⟨a, s, rfl⟩
+  | ub f => exact (fires_some_not_ub hf rfl).elim
+  | _ => exact hc.elim
 
 theorem emits_commit (hs : Shape.commit.ok op)
     (hf : Fires t.pc (eventTmpl A L g t op) e (some u)) : Emits .commit e := by

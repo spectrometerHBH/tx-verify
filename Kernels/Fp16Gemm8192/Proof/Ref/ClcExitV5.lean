@@ -219,9 +219,10 @@ private theorem exit_path {L : Launch} {g : Nat} {t : TState} (h : ExitAt .wait 
   dsimp only [path_bar_21_branch, path_entry_248]
   apply Exists.intro
   constructor
-  · pcc_unroll_run [Assumptions.idealArith, Assumptions.clusterMbar, Assumptions.pollAgree,
-      Assumption.clusterScopeMbarAt, Assumption.pollAgreeAt, hp', hs, ha, hreg, exitSkipReg, exitPc]
-  · exact ⟨rfl, hs, ha, rfl, fun h => (h rfl).elim⟩
+  · exact execPath_step hp' (execInstr_guarded_take hf'
+      (by simpa [PTX.next, exitSkipReg] using hreg) rfl
+      (by rw [local_core rfl, execLocal_bra]; rfl)) rfl
+  · exact ⟨rfl, hs, ha, hf, fun h => (h rfl).elim⟩
 theorem exit_wait_run {L : Launch} {g : Nat} {t : TState} (h : ExitAt .wait t) :
     ∃ u, Relation.ReflTransGen (Tau kernel Prod L g) (PTX.next t) u ∧ ExitAt .exit u :=
   run_lands path_bar_21_branch_ok (exit_path h)

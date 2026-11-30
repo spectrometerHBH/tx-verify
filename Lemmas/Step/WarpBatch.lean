@@ -208,7 +208,7 @@ theorem appendLanes_consistent_lane (hX : Consistent L K A mem0 X) (hd : ds.Nodu
     rw [appendLanes_tr]
     split_ifs with hm
     · obtain ⟨t, t1, o, hr, hl, he⟩ := hrun h hm
-      exact ⟨o, hr.snoc hl he⟩
+      exact ⟨o, PTX.V5.Core.run_snoc hr hl he⟩
     · exact hX.thr h hh
   · intro h hh
     rw [appendLanes_tr, ite_eq_right (fun hm => by have := hlt h hm; omega)]

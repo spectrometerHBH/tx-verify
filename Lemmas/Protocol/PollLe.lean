@@ -24,14 +24,14 @@ theorem okPolls_le_phase (hX : Consistent L K A mem0 X) {m : Loc} {g δ : Nat} (
     (hpclean : ∀ q ∈ X.objects m, (∃ p ok, q.action = .pollParity p ok) → q.fault = none)
     (hni : NoInval (X.objects m))
     (hpar : ∀ k pc p acq sc, X.get (g, k) = some ⟨pc, .wait m p true acq sc⟩ →
-      p % 2 = (Flow.okPolls m ((X.tr g).take k) + δ) % 2)
+      p % 2 = (V5.okPolls m ((X.tr g).take k) + δ) % 2)
     {before : State} (hst : stateBefore (X.objects m) (X.objects m).length = some before) :
-    Flow.okPolls m (X.tr g) ≤ before.phase + δ := by
+    V5.okPolls m (X.tr g) ≤ before.phase + δ := by
   have hch := X.objects_checked hX m
-  rcases Nat.eq_zero_or_pos (Flow.okPolls m (X.tr g)) with h0 | hpos
+  rcases Nat.eq_zero_or_pos (V5.okPolls m (X.tr g)) with h0 | hpos
   · omega
   obtain ⟨k, w, -, hk, hwid, -, hww, -, hsel⟩ := MbarRing.Poll.record hX hpclean
-    (show Flow.okPolls m (X.tr g) - 1 < Flow.okPolls m (X.tr g) by omega)
+    (show V5.okPolls m (X.tr g) - 1 < V5.okPolls m (X.tr g) by omega)
   have hs : objectThreadSelected g w.id = true := objectThreadSelected_iff.mpr ⟨_, hwid⟩
   obtain ⟨sw, hsw, hge, -⟩ := hch.selected_poll_phase_ge hni _ hδ
     (MbarRing.Poll.alternates hX hpclean hpar) hk hs hww

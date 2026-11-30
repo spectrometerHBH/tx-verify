@@ -2,7 +2,7 @@
 module
 
 public import Kernels.RmsNorm.Proof.Contracts
-import Lemmas.Flow.Scalars
+import Lemmas.V5.Core.Values
 import Mathlib.Tactic.IntervalCases
 
 public section
@@ -21,6 +21,8 @@ namespace PTX.Kernels.RmsNorm.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
+
+private theorem valFloat_fl (y : ℝ) : valFloat .f32 (fl y) = .ok y := rfl
 
 /-- A word of two halves. -/
 @[expose] def hpair (a b : ℝ) : Value := .pair (h16 a) (h16 b)

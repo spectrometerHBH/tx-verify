@@ -5,6 +5,7 @@ public import Lemmas.Protocol.UnitHandoff
 public import Lemmas.Protocol.NamedBarArrive
 public import Lemmas.Protocol.NamedBarMember
 public import Lemmas.Protocol.RegionOrder
+public import Lemmas.V5.Domain.Trace
 
 @[expose] public section
 
@@ -42,7 +43,7 @@ reach a region, and the items of each, a kernel reads off its role table
 
 namespace PTX.Frame
 
-open PTX PTX.Flow
+open PTX PTX.V5 PTX.V5.Domain
 
 variable {L : Launch} {X : Execution}
 

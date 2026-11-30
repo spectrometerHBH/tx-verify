@@ -35,7 +35,7 @@ precedes a producer event of each use (the chains of `TmemReach`'s `stepP`, `ste
 
 namespace PTX.MbarRing.Reach
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

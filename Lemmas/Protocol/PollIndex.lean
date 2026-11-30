@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Flow.Polls
+public import Lemmas.V5.Machine
 public import Lemmas.Protocol.PollPhase
 public import Lemmas.Order.ObjectThreadWaitWindowCount
 public import Lemmas.Order.WaitOrderEnables
@@ -24,7 +24,7 @@ trace, and the completed phases they observe increase (`observed_lt`). -/
 
 namespace PTX.MbarRing.Poll
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5
 open MBarrier hiding okPolls
 
 noncomputable section

@@ -60,7 +60,7 @@ theorem consistent_snoc_history {L : Launch} {X : Execution} {g : Nat} {e : Even
     · subst hhg
       refine ⟨o, ?_⟩
       change Run K A L h {} ((X.snoc h e r).tr h) o
-      rw [snoc_tr, ite_eq_left rfl]; exact hrun.snoc hl he
+      rw [snoc_tr, ite_eq_left rfl]; exact PTX.V5.Core.run_snoc hrun hl he
     · change Produces K A L h ((X.snoc g e r).tr h)
       rw [snoc_tr, ite_eq_right hhg]; exact hX.thr h hh
   · intro h hh

@@ -17,7 +17,7 @@ returns to zero, `n` completions (`fullF_card`), so `n + 1` items; and a poller'
 increasing phases. -/
 
 namespace PTX.SingleTmaRing
-open PTX PTX.Flow AsyncCopy
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy
 open PTX.MBarrier hiding okPolls
 
 noncomputable section

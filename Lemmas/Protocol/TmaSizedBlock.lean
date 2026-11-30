@@ -30,7 +30,7 @@ is zero and whose arrival is in has advanced.
 
 namespace PTX.MbarRing.TmaSized.Obj
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section
@@ -141,7 +141,7 @@ theorem le_cb_sum (hX : Consistent L K A mem0 X) (o : Obj X m y n U cp) (hn : 0 
   obtain ⟨⟨pc, kind⟩, he, hp, hc⟩ := nthEv_spec hq
   cases kind with
   | tensorIssue ma s =>
-    have hmb : s.mbar = m := by simpa [Flow.issuesTo] using hp
+    have hmb : s.mbar = m := by simpa [V5.Domain.issuesTo] using hp
     -- and has completed
     obtain ⟨r, hr, hid⟩ := TmaUnitObject.notified_rec hX hno (y, _) ma s ⟨pc, he⟩ hmb
     obtain ⟨k, hk⟩ := List.mem_iff_getElem?.mp hr
@@ -161,7 +161,7 @@ theorem le_cb_sum (hX : Consistent L K A mem0 X) (o : Obj X m y n U cp) (hn : 0 
       Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
         ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_range.mpr hlen⟩, r, hr, hit,
           hff r hr, fun h => absurd h hx0, fun _ => ⟨b, hb⟩⟩, r, hk, hit⟩, hx0⟩⟩
-  | _ => simp [Flow.issuesTo] at hp
+  | _ => simp [V5.Domain.issuesTo] at hp
 
 /-- **The feeding thread is short** of the final phase's arrival or of one of its copies. -/
 theorem short (hX : Consistent L K A mem0 X) (o : Obj X m y n U cp) (hn : 0 < n) (hU : 0 < U)

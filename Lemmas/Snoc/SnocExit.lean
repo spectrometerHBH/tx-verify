@@ -2,7 +2,6 @@
 module
 
 public import Lemmas.Snoc.SnocSinkFrame
-public import Lemmas.Flow.WaitTmpl
 public import Lemmas.Snoc.SnocResourceWaiting
 
 @[expose] public section
@@ -25,8 +24,24 @@ variable {L : Launch} {K : Kernel} {A : List Assumption} {mem0 : Mem0} {X : Exec
 /-- A thread whose run leaves a state has not exited. -/
 theorem no_exit_of_run {t : TState} (hrun : Run K A L g {} (X.tr g) (some t)) :
     ∀ i pc, X.get (g, i) ≠ some ⟨pc, .exit⟩ := by
+  have hno : ∀ {s : TState} {es : List Event} {o : Option TState},
+      Run K A L g s es o → o.isSome → ∀ e ∈ es, e.kind ≠ .exit := by
+    intro s es o hr
+    induction hr with
+    | nil => simp
+    | step _ he _ ih =>
+      intro ho e hm
+      rcases List.mem_cons.mp hm with rfl | hm
+      · obtain ⟨m, -, hf⟩ := he
+        intro hk
+        obtain ⟨epc, ek⟩ := e
+        simp only at hk
+        subst hk
+        cases m <;> simp [Fires] at hf
+      · exact ih ho e hm
+    | last _ _ => intro ho; simp at ho
   intro i pc h
-  exact Flow.Run.no_end hrun _ (List.mem_of_getElem? h) (.inr rfl)
+  exact hno hrun rfl _ (List.mem_of_getElem? h) rfl
 
 /-- The `n`-th event of class `c` with mask `m` of a thread is followed by no more than the thread's
 count of such events. -/

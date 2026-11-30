@@ -2,7 +2,8 @@
 module
 
 public import Lemmas.Protocol.UnitObject
-public import Lemmas.Flow.NthEv
+public import Lemmas.V5.Core.Exec
+public import Lemmas.V5.Machine
 
 @[expose] public section
 
@@ -19,7 +20,7 @@ observe later phases (`Poll.observed_lt`). -/
 
 namespace PTX.MbarRing.Unit
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core
 open MBarrier hiding okPolls
 
 noncomputable section

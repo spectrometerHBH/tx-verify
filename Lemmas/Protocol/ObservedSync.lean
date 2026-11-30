@@ -27,7 +27,7 @@ the protocols use (`AsyncCopy.WaitObserves`, `MbarRing.Syncs`, `MbarRing.UnitHan
   (`Unit.Reach`), and the unit handoff they give. -/
 
 namespace PTX
-open Flow
+open PTX.V5 PTX.V5.Core PTX.V5.Domain
 noncomputable section
 
 variable {L : Launch} {K : Kernel} {A : List Assumption} {mem0 : Mem0} {X : Execution}
@@ -80,13 +80,13 @@ offset `δ`. -/
 theorem UnitHandoff.of_units (hX : Consistent L K A mem0 X) {m : Loc} {N δ : Nat}
     {prod : Fin N → Nat} {cons : Nat → Prop} (U : ∀ h, cons h → Multi.Units L K A X (Fin N))
     (hw : ∀ h hh j, (U h hh).w j = (h, Poll.nth X m h (j + δ)))
-    (hit : ∀ h hh a t, (U h hh).it a t = .thread (prod a, nthEv X (Flow.arrivesOn m) (prod a) t))
+    (hit : ∀ h hh a t, (U h hh).it a t = .thread (prod a, nthEv X (V5.arrivesOn m) (prod a) t))
     (huse : ∀ h hh a t, (U h hh).use a t = t)
     (hacq : ∀ {h j pc p : Nat} {acq : Bool} {sc : MbarScope}, cons h →
       X.get (h, j) = some ⟨pc, .wait m p true acq sc⟩ → acq = true)
     (hsync : ∀ h hh, ∀ x ∈ (U h hh).S, ∀ {j pc p : Nat} {sc : MbarScope},
       X.get (h, j) = some ⟨pc, .wait m p true true sc⟩ →
-      ∃ rs, MbarRelease X (prod x.1, nthEv X (Flow.arrivesOn m) (prod x.1) x.2) m rs ∧
+      ∃ rs, MbarRelease X (prod x.1, nthEv X (V5.arrivesOn m) (prod x.1) x.2) m rs ∧
         ScopesMeet L rs (prod x.1) sc h) :
     UnitHandoff L X m (fun g => ∃ a, g = prod a) cons δ := by
   intro h j pc p acq sc q hh he hq g ⟨a, hga⟩
@@ -111,7 +111,7 @@ end MbarRing
 
 namespace MbarRing.Unit
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 variable {m : Loc} {N δ : Nat} {prod : Fin N → Nat}
 

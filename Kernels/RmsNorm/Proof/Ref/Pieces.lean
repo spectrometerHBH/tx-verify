@@ -2,13 +2,7 @@
 module
 
 public import Kernels.RmsNorm.Proof.Contracts
-public import Lemmas.Flow.Code
-public import Lemmas.Flow.Facts
-public import Lemmas.Flow.UbStop
-import Lemmas.Flow.Widen
-import Lemmas.Flow.FloatOutcome
-import Lemmas.Flow.FloatRun
-import Lemmas.Flow.Scalars
+public import Lemmas.V5.ThreadKit
 import Lemmas.V5.Cert.SymExec
 
 public section

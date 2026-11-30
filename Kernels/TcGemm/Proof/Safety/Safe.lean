@@ -10,7 +10,7 @@ import Kernels.TcGemm.Proof.Safety.Tmem
 import Kernels.TcGemm.Proof.Safety.Objects
 import Kernels.TcGemm.Proof.Safety.Tc
 import Kernels.TcGemm.Proof.Safety.Bar
-import Lemmas.Flow.WarpUniform
+import Lemmas.V5.Domain.WarpUniform
 
 public section
 

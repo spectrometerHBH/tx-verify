@@ -9,18 +9,14 @@ import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 public section
 
 /-! # Pure-PCC v5.3 loader state predicate (`Ref/Loader.lean`)
-
 Semantic, register-table-free predicate `AtD L g d t` for every `Loader.Site`, anchored strictly to
 the decoded site instructions via `Ref.refPcs` (zero `Ref.Live`, zero `factsFrom`, zero
 `List (Nat × Value)`, zero raw register numbers). -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Loader
 open PTX PTX.V5.Core PTX.V5.Cert
-
 noncomputable section
-
 /-! ## Semantic register extractors anchored to `Decoded.kernel.code` via `Ref.refPcs` -/
-
 abbrev dst0Of (ins : Instr) : Nat :=
   match ins.op with
   | .move m => match m.dsts with | some r :: _ => r | _ => 0
@@ -62,7 +58,6 @@ abbrev siteInstr (s : Site) : Instr :=
   instrAt (Ref.refPcs.loaderPc s)
 
 /-! ## Semantic register aliases -/
-
 abbrev rWarp : Nat := dst0Of (instrAt (Ref.refPcs.proPc .shfl))
 abbrev rCp : Nat :=
   match (siteInstr .clcWait).op with | .mbarWait _ _ _ (.reg r) _ _ => r | _ => 0
@@ -116,7 +111,6 @@ abbrev rDrainPar : Nat :=
 abbrev rExitPred : Nat := dst0Of (instrAt (Ref.refPcs.loaderPc .exitArrive - 1))
 
 /-! ## Semantic value helpers & Pure-PCC `AtD` predicate -/
-
 /-- The row of the box of part `j` of a load of tile `(m, n)` by a loader of CTA rank `r`. -/
 @[expose] def loadRow (m n r j : Nat) : Nat :=
   if j < 2 then outputRow m r j 0 else 256 * n + 128 * r
@@ -224,7 +218,6 @@ abbrev ackPtr (L : Launch) (g : Nat) : Value :=
   | .exit => True
 
 /-! ## Projections, site code lookup, and guard soundness -/
-
 theorem atD_pc {L : Launch} {g : Nat} {d : D} {t : TState} (h : AtD L g d t) :
     t.pc = Ref.refPcs.loaderPc d.site := h.1
 
@@ -399,5 +392,10 @@ theorem site_ok {L : Launch} {g : Nat} {d : D} {t : TState} (h : AtD L g d t) :
       ins.op.isLocal = false ∧ guardHolds t ins.guard = .ok true :=
   ⟨siteInstr d.site, code_site d.site, siteInstr_isLocal_false d.site, guardOk h⟩
 
+/-- The response a state holds at its queries: any response at `clcStatus`, a cancelling one at
+`clcFirst`. -/
+@[expose] def QueryResp (d : D) : Prop :=
+  (d.site = .clcStatus → ∃ r, d.resp = .clc r) ∧
+  (d.site = .clcFirst → ∃ r, d.resp = .clc r ∧ r.firstCta.isSome)
 end
 end PTX.Kernels.Fp16Gemm8192.Proof.Loader

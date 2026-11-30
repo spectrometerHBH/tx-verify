@@ -7,7 +7,7 @@ import Lemmas.Kernel.Memory
 import Lemmas.Execution.NoAsync
 import Lemmas.Order.Order
 import Lemmas.Kernel.Frame
-import Lemmas.Flow.MemTmpl
+import Lemmas.V5.Core.Values
 
 public section
 
@@ -80,7 +80,7 @@ theorem read_value (hpre : Pre L A x mem0) (hX : Consistent L kernel [] mem0 X)
     · rw [List.getElem?_eq_none (by simp [accA] at hlen; omega), List.getElem?_eq_none]
       simp [Value.toBytes, word, Value.bytes]; omega
   rw [hbs]
-  exact Proof.rebuild_scalar (by simp [word, Value.bytes]) rfl
+  exact V5.Core.rebuild_scalar (by simp [word, Value.bytes]) rfl
 
 end
 

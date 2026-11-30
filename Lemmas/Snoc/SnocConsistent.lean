@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.Snoc.Collectives
-public import Lemmas.Flow.Determinism
+public import Lemmas.V5.Core.Exec
 public import Lemmas.CtaBarrier.CtaBarrierExecution
 public import Lemmas.Snoc.SnocPlainWaiting
 public import Lemmas.Snoc.ControlFrame
@@ -52,7 +52,7 @@ private theorem snoc_threads (hX : Consistent L K A mem0 X)
   intro h hh
   by_cases hhg : h = g
   · subst hhg
-    exact ⟨o, by rw [snoc_tr, ite_eq_left rfl]; exact hrun.snoc hl he⟩
+    exact ⟨o, by rw [snoc_tr, ite_eq_left rfl]; exact PTX.V5.Core.run_snoc hrun hl he⟩
   · rw [snoc_tr, ite_eq_right hhg]; exact hX.thr h hh
 
 private theorem snoc_outside (hX : Consistent L K A mem0 X) (hg : g < L.threads) :

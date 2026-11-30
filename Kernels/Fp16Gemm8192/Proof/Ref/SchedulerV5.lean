@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import Kernels.Fp16Gemm8192.Proof.Ref.Scheduler
-public import Kernels.Fp16Gemm8192.Proof.Ref.ClcExitV5
-import Kernels.Fp16Gemm8192.Proof.Support.Cluster
+import Kernels.Fp16Gemm8192.Proof.Ref.ClcExitV5
+import Kernels.Fp16Gemm8192.Proof.Support
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard2
 import Kernels.Fp16Gemm8192.Proof.Cert.Paths2
 import Kernels.Fp16Gemm8192.Proof.Cert.Paths4
@@ -143,13 +143,6 @@ theorem clcFirst_resp_eq {q : ClcQuery} {r r0 : ClcResponse}
     rw [hf.1] at hk; cases hk
   · simp only [hq, ofExec, Fires] at hf
     rw [hf.1] at hk; exact (Kind.clcQuery.inj hk).2.symm
-/-- The response held at a query site is valid for the operation there. -/
-@[expose] def QueryResp (d : D) : Prop :=
-  (d.site = .clcStatus → ∃ r, d.resp = .clc r) ∧
-    (d.site = .clcFirst → ∃ r, d.resp = .clc r ∧ r.firstCta.isSome)
-/-- Includes the restriction of cancellation requests to the cluster leader. -/
-@[expose] def StepInv (L : Launch) (g : Nat) (d : D) : Prop :=
-  Inv d ∧ (d.site = .ackWait ∨ d.site = .tryCancel → Loader.leader L g = true)
 theorem tmpl_ok (hpre : Pre P L mem0) (hg : g < L.threads) (hi : Inv d)
     (hat : AtD L g d t) (hc : CodeAt d.site ins)
     (hq : QueryResp d) (f : Fault) : eventTmpl Prod L g t ins.op ≠ .ub f := by

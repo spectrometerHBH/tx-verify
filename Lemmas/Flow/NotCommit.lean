@@ -3,6 +3,7 @@ module
 
 public import Lemmas.Flow.NotWait
 public import Lemmas.Flow.Polls
+public import Lemmas.V5.Domain.Trace
 
 @[expose] public section
 
@@ -128,10 +129,7 @@ theorem commitOp_ne {op : Op} (h : commitOp op = false) :
 
 
 
-/-- Whether event `e` is a Tensor Core commit that notifies barrier `m`. -/
-def commitsTo (m : Loc) (e : Event) : Bool := match e.kind with
-  | .tc (.commit sp) => decide (sp.mbar = m)
-  | _ => false
+export PTX.V5.Domain (commitsTo)
 
 theorem commitsTo_of_kind {m : Loc} {e : Event} {sp : TcCommit.Spec}
     (hk : e.kind = .tc (.commit sp)) : commitsTo m e = decide (sp.mbar = m) := by

@@ -2,7 +2,6 @@
 module
 
 public import Lemmas.Execution.InstructionProjection
-public import Lemmas.Flow.MemTmpl
 
 @[expose] public section
 

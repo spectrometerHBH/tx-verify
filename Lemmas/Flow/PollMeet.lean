@@ -21,7 +21,7 @@ so it precedes `h`'s event in the execution-dependency order (`PollBefore`):
   same ordinal, `electOrdinal`). -/
 
 namespace PTX.Flow
-open PTX
+open PTX PTX.V5.Core
 
 noncomputable section
 

@@ -30,7 +30,7 @@ events (`Decl.hyp`), by the case analysis over a record's source (`record_source
 
 namespace PTX.SingleTmaRing
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 /-- The commit rank of a single-CTA commit. -/

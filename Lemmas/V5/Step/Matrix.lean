@@ -51,7 +51,7 @@ private theorem stepAt_matrixOfFire {d : C.D} {gd : Option (Nat × Bool)} {instr
   subst ins
   cases hpost ht hi hf with
   | follow hn hex hat hinv =>
-    exact .inl (.inr ⟨_, _, hn, run_rtg (runPath_generic hpath hex),
+    exact .inl (.inr ⟨_, _, hn, PTX.V5.Core.run_rtg (runPath_generic hpath hex),
       SiteMachine.good_of_atD hat hinv⟩)
   | unfollow hn => exact .inl (.inl hn)
   | dead hn hd => exact .inr ⟨hn, hd⟩

@@ -6,6 +6,7 @@ public import Lemmas.Flow.Elect
 public import Lemmas.Order.ElectOrdinal
 public import Lemmas.Step.WarpShfl
 public import Lemmas.Flow.WarpUniform
+public import Lemmas.V5.Core.Exec
 
 @[expose] public section
 
@@ -81,7 +82,7 @@ theorem ShflK.eq_of_ord {X : Execution} {g j a n : Nat} (hj : X.ShflK (g, j) n)
   have mono : ∀ {x y nx ny}, X.ShflK (g, x) nx → X.ShflK (g, y) ny → x < y → nx < ny :=
     fun {x y _ _} hx hy hxy => by
       have h1 := shfl_count_succ hx
-      have h2 := Flow.countP_take_mono Execution.isShfl (X.tr g) (show x + 1 ≤ y by omega)
+      have h2 := V5.Core.countP_take_mono Execution.isShfl (X.tr g) (show x + 1 ≤ y by omega)
       have h3 := hy.2
       simp only at h3
       omega
@@ -123,7 +124,7 @@ theorem shfl_witness {L : Launch} {K : Kernel} {A : List Assumption} {mem0 : Mem
         rw [hs] at hex
         simp at hex
       have h1 := shfl_count_succ hg
-      have h2 := Flow.countP_take_mono Execution.isShfl (X.tr g) (show a + 1 ≤ j by
+      have h2 := V5.Core.countP_take_mono Execution.isShfl (X.tr g) (show a + 1 ≤ j by
         simp only at hal; omega)
       omega
   subst hja

@@ -23,7 +23,7 @@ precedes the producer's later copies (`read_before_copy`). -/
 
 namespace PTX.PairTmaRing
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

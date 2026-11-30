@@ -6,8 +6,7 @@ import Kernels.RowSum.Proof.Top.Values
 import Lemmas.Kernel.Memory
 import Lemmas.Execution.NoAsync
 import Lemmas.Kernel.Frame
-import Lemmas.Flow.Scalars
-import Lemmas.Flow.FloatOp
+import Lemmas.V5.Core.Values
 import Lemmas.Tcgen05.MemFloat
 
 public section
@@ -22,6 +21,10 @@ noncomputable section
 local notation "Prod" => [Assumptions.idealAdd]
 
 variable {L : Launch} {A B M K : Nat} {x : Nat → ℝ} {mem0 : Mem0} {X : Execution}
+
+private theorem valFloat_fl (y : ℝ) : valFloat .f32 (fl y) = .ok y := rfl
+
+private theorem valFloat_z0 : valFloat .f32 (b32 0) = .ok 0 := PTX.V5.Core.valFloat_z0
 
 private theorem written (hpre : Pre L A B M K x mem0) (hX : Consistent L kernel Prod mem0 X)
     (ht : ThreadFacts L A B M K x X) (hc : Complete L X) {j : Nat} (hj : j < L.threads)

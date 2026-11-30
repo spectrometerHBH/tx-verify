@@ -17,7 +17,7 @@ at least `N - 1` of them (`producer_poll`), and there are at most `N - 1`. -/
 
 namespace PTX.PairTmaRing
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

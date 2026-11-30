@@ -1,12 +1,21 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Flow.NotObject
 public import Lemmas.Kernel.Safety.Classes
+public import Lemmas.V5.Domain.Trace
 
 @[expose] public section
 namespace PTX.MbarRow
-open PTX.Flow
+open PTX
+
+/-- Event kinds that can make a record of an mbarrier object. -/
+def ObjectKind : Kind → Prop
+  | .mbInit .. | .mbInval .. | .arrive .. | .wait .. | .tensorIssue .. | .copy _
+  | .asyncArrive .. | .clcIssue .. => True
+  | .tc (.commit _) => True
+  | _ => False
+
+export PTX.V5.Domain (objectOp)
 
 def Wait (e : Event) (l : Loc) (q : Nat) : Prop := ∃ ok, e.kind = .wait l q ok true .cta
 

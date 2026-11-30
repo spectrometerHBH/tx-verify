@@ -4,7 +4,7 @@ module
 public import Kernels.BlockSum.Proof.Contracts
 import Kernels.BlockSum.Proof.Protocol.Events
 import Kernels.BlockSum.Proof.Protocol.Sync
-import Lemmas.Flow.Scalars
+import Lemmas.V5.Core.Values
 import Lemmas.Kernel.Memory
 import Lemmas.Execution.NoAsync
 import Lemmas.Order.Order
@@ -70,7 +70,7 @@ theorem input_read (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0
   by_cases hk : k < 4
   · have hb : (bytesOf (x g))[k]? = some (some (fl (x g), k)) := by
       simp only [bytesOf, List.getElem?_map]
-      exact congrArg _ (PTX.Proof.fl_byte _ hk)
+      exact congrArg _ (PTX.V5.Core.fl_byte _ hk)
     rw [hb]
     refine hX.launch_byte (e := .thread (g, 0)) (a := { loc := gl (A + 4 * g), size := 4 })
       (bs := bs) hr hk ?_
@@ -224,7 +224,7 @@ theorem shared_read (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem
   by_cases hj : j < 4
   · have hb : (bytesOf (x w))[j]? = some (some (fl (x w), j)) := by
       simp only [bytesOf, List.getElem?_map]
-      exact congrArg _ (PTX.Proof.fl_byte _ hj)
+      exact congrArg _ (PTX.V5.Core.fl_byte _ hj)
     rw [hb]
     have hs := hX.rf (.thread (r, k)) _ _ (Or.inl hR) |>.2 j hj
     cases hrk : X.rf (.thread (r, k)) j with
@@ -251,7 +251,7 @@ theorem shared_read (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem
         rw [hwr] at hwr'
         simp only [Option.some.injEq, Event.mk.injEq, Kind.wr.injEq, true_and] at hwr'
         rw [← hwr'.2] at hbyte
-        have hfl : (fl (x w)).toBytes[j]? = some (fl (x w), j) := PTX.Proof.fl_byte _ hj
+        have hfl : (fl (x w)).toBytes[j]? = some (fl (x w), j) := PTX.V5.Core.fl_byte _ hj
         simpa [wbyte, Loc.at, hfl] using hbyte
       · exact absurd hrmw (no_rmw hX ht)
   · rw [List.getElem?_eq_none (by simp only at hlen; omega), List.getElem?_eq_none]

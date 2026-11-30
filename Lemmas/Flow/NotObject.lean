@@ -39,11 +39,7 @@ def NotObject : Tmpl → Prop
   | .tc (.commit _) _ => False
   | _ => True
 
-/-- Instructions whose events can use an mbarrier object. -/
-def objectOp : Op → Bool
-  | .mbarInit .. | .mbarInval .. | .mbarArrive .. | .mbarWait .. | .cpTensor .. | .cpBulk ..
-  | .asyncStore .. | .cpAsync .. | .cpAsyncArrive .. | .tcCommit .. | .clcTryCancel .. => true
-  | _ => false
+export PTX.V5.Domain (objectOp)
 
 theorem ofExec_notObject {r : Exec Tmpl} (h : PTX.EventFrame.AllOk NotObject r) :
     NotObject (ofExec r) := by

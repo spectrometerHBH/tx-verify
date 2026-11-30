@@ -16,7 +16,7 @@ ones (`gateE`). Unlike `KRingOff.reachF`, the event need not be a counted item's
 of an update before its record is known to be fault-free. -/
 
 namespace PTX.MbarRing
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 

@@ -5,6 +5,7 @@ public import Lemmas.Flow.NotWait
 public import Lemmas.Flow.Polls
 public import Lemmas.Flow.Events
 public import Lemmas.Isa.Tmpl
+public import Lemmas.V5.Domain.Trace
 
 @[expose] public section
 
@@ -19,10 +20,7 @@ open PTX
 
 noncomputable section
 
-/-- Whether event `e` is a tensor issue whose completion barrier is `m`. -/
-def issuesTo (m : Loc) (e : Event) : Bool := match e.kind with
-  | .tensorIssue _ s => decide (s.mbar = m)
-  | _ => false
+export PTX.V5.Domain (issuesTo)
 
 theorem issuesTo_tensorIssue {m : Loc} {pc a : Nat} {s : TensorCopy.Spec} :
     issuesTo m ⟨pc, .tensorIssue a s⟩ = decide (s.mbar = m) := rfl

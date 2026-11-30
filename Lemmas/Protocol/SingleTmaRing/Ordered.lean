@@ -28,7 +28,7 @@ eight copies per use as `S.n`.
 -/
 
 namespace PTX.SingleTmaRing
-open PTX PTX.Flow AsyncCopy
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy
 open PTX.MBarrier hiding okPolls
 
 noncomputable section

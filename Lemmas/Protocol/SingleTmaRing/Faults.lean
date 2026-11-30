@@ -19,7 +19,7 @@ it; and the pollers' polls for the earlier uses precede it in the barrier's hist
 found the phases up to its use (`F_found`, `E_found`). -/
 
 namespace PTX.SingleTmaRing
-open PTX PTX.Flow AsyncCopy
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy
 open PTX.MBarrier hiding okPolls
 
 noncomputable section

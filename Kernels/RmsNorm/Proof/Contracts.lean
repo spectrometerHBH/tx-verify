@@ -5,9 +5,7 @@ public import Kernels.RmsNorm.Spec
 public import Kernels.RmsNorm.Assumptions
 public import Kernels.RmsNorm.Proof.Math
 public import Lemmas.Kernel.Goals
-public import Lemmas.Flow.Widen
-public import Lemmas.Flow.FloatOutcome
-public import Lemmas.Flow.Scalars
+public import Lemmas.V5.ThreadKit
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 public import Lemmas.Execution.NoBarArrive
 public import Lemmas.Execution.NoTma

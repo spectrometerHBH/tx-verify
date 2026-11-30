@@ -4,7 +4,7 @@ module
 public import Lemmas.Protocol.CpAsyncPhase
 public import Lemmas.Protocol.MbarCommitObj
 public import Lemmas.Protocol.CountNth
-public import Lemmas.Flow.NotCommit
+public import Lemmas.V5.Domain.Trace
 public import Lemmas.Protocol.PollLe
 public import Lemmas.Protocol.BarTable
 public import Lemmas.Order.WaitOrderEnables
@@ -31,7 +31,7 @@ completed by a consumer's Tensor Core commits alone (lane T1's request for tml-f
 
 namespace PTX.MbarRing
 
-open AsyncCopy MBarrier Flow
+open AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -234,8 +234,8 @@ theorem full_phase_le_commits (hX : Consistent L K A mem0 X) {F E : Loc} {n d c 
     (o : NoIncObject X F n) (hn : 0 < n) (prod : Fin n → Nat) (hinj : Function.Injective prod)
     (hsrc : ∀ i, X.AsyncArrive i F true → ∃ a, i.1 = prod a)
     {stE : State} (hlane : ∀ a, (X.tr (prod a)).countP (arriveOnTo F) ≤
-      Flow.okPolls E (X.tr (prod a)) + d)
-    (hpoll : ∀ a, Flow.okPolls E (X.tr (prod a)) ≤ stE.phase + 1)
+      okPolls E (X.tr (prod a)) + d)
+    (hpoll : ∀ a, okPolls E (X.tr (prod a)) ≤ stE.phase + 1)
     (hE : stE.phase ≤ (X.tr c).countP (commitsTo E))
     {stF : State} (hst : stateBefore (X.objects F) (X.objects F).length = some stF) :
     stF.phase ≤ (X.tr c).countP (commitsTo E) + 1 + d := by

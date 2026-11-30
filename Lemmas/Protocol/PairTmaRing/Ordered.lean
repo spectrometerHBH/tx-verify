@@ -19,7 +19,7 @@ commit of that use, and the kernel supplies its read of the byte in that use (`h
 
 namespace PTX.PairTmaRing
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

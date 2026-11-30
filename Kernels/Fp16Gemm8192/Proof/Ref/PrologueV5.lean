@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import Kernels.Fp16Gemm8192.Proof.Ref.Prologue
-public import Kernels.Fp16Gemm8192.Proof.Ref.ClcExitV5
-import Kernels.Fp16Gemm8192.Proof.Support.Cluster
+import Kernels.Fp16Gemm8192.Proof.Ref.ClcExitV5
+import Kernels.Fp16Gemm8192.Proof.Support
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
 import Kernels.Fp16Gemm8192.Proof.Cert.Paths0
 import Kernels.Fp16Gemm8192.Proof.Cert.Paths1

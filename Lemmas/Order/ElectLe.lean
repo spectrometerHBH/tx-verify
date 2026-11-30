@@ -3,6 +3,7 @@ module
 
 public import Lemmas.Order.ElectOrdinal
 public import Lemmas.Protocol.CountNth
+public import Lemmas.V5.Domain.Trace
 
 @[expose] public section
 
@@ -36,7 +37,7 @@ theorem ElectOrd.elections_le (hX : Consistent L K A mem0 X)
     unfold elections at hlt
     have h2 : ((X.tr c).take k).countP isElectEv ≤ (X.tr c).countP isElectEv := by
       rcases le_or_gt k (X.tr c).length with h | h
-      · have := Flow.countP_take_mono isElectEv (X.tr c) h
+      · have := V5.Core.countP_take_mono isElectEv (X.tr c) h
         rwa [List.take_length] at this
       · rw [List.take_of_length_le (by omega)]
     omega
@@ -55,8 +56,8 @@ theorem ElectOrd.elections_le (hX : Consistent L K A mem0 X)
     obtain ⟨p1, p2, m1, m2, i1, l1, l2, h1, h2⟩ := hpar
     have hord := hord hw h1 h2
     have ha : a < (X.tr g).length := len_of_get h2
-    have hsucc := Flow.countP_take_succ (p := isElectEv) h2 (by simp [isElectEv])
-    have hmono := Flow.countP_take_mono isElectEv (X.tr g)
+    have hsucc := V5.Core.countP_take_succ (p := isElectEv) h2 (by simp [isElectEv])
+    have hmono := V5.Core.countP_take_mono isElectEv (X.tr g)
       (show a + 1 ≤ (X.tr g).length by omega)
     unfold elections at he
     simp only at hord

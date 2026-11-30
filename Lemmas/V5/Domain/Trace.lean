@@ -1175,6 +1175,22 @@ theorem canonicalSpin_of_waitLoop {K : Kernel} {pc p base : Nat} {off : Int} {pa
   obtain ⟨-, -, -, -, -, -, -, -, hb, hpar⟩ := waitLoop_facts hw hc
   exact ⟨ex, hex, p, pollDst_of_code hc hb hpar, hpred⟩
 
+theorem canonicalSpin_of_selfLoop {K : Kernel} {pc p base : Nat} {off : Int}
+    {par : Opnd} {acq : Bool} {sc : MbarScope} {uni : Bool}
+    (h0 : K.code[pc]? = some { op := .mbarWait p base off par acq sc })
+    (h1 : K.code[pc + 1]? = some { guard := some (p, true), op := .bra pc uni })
+    (hbase : base ≠ p) (hpar : par ≠ .reg p) (htg : K.targeted (pc + 1) = false)
+    (hpred : K.SpinPred p) : K.CanonicalSpin pc (pc + 2) := by
+  have hd := pollDst_of_code h0 hbase hpar
+  refine ⟨?_, p, hd, hpred⟩
+  show K.spinExit? pc = some (pc + 2)
+  unfold Kernel.spinExit?
+  rw [hd, h1]
+  show (if (p == p && pc == pc) && !K.targeted (pc + 1) then some (pc + 2) else none) =
+    some (pc + 2)
+  rw [htg]
+  simp
+
 theorem canonicalSpin_of_waitLoops {K : Kernel} (hK : waitLoopsOk K = true)
     (hpred : ∀ pc p, K.pollReg pc = some p → K.SpinPred p)
     {pc p base : Nat} {off : Int} {par : Opnd} {acq : Bool} {sc : MbarScope}
@@ -1386,6 +1402,16 @@ theorem PollOrdered.of_cases {L : Launch} {K : Kernel} {A : List Assumption} {X 
   · exact (hgh (Leads.eq hok hw hl hl')).elim
   · exact hord
 
+/-- Instructions whose events can use an mbarrier object. -/
+def objectOp : Op → Bool
+  | .mbarInit .. | .mbarInval .. | .mbarArrive .. | .mbarWait .. | .cpTensor .. | .cpBulk ..
+  | .asyncStore .. | .cpAsync .. | .cpAsyncArrive .. | .tcCommit .. | .clcTryCancel .. => true
+  | _ => false
+
 end
 
 end PTX.V5.Domain
+
+namespace PTX
+export PTX.V5.Domain (issuesTo)
+end PTX

@@ -6,8 +6,6 @@ import Kernels.CopyLdg.Proof.Cert
 import Tactics.ExecRun
 import Lemmas.V5.SiteStep
 import Lemmas.V5.ThreadKit
-import Lemmas.Flow.Scalars
-import Lemmas.Flow.RunInv
 import Lemmas.Async.NcReadOnly
 
 public section
@@ -15,9 +13,27 @@ public section
 /-! # `copy_ldg`: Pure-PCC v5.2 reflective thread layer -/
 
 namespace PTX.Kernels.CopyLdg.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Cert PTX.V5.Tactics
+open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Tactics
+open PTX.V5.Cert hiding At Holds
 
 local notation "Nc" => [Assumptions.ncInput]
+
+-- ExecRun quotes these names without importing their definitions.
+open Lean in
+local macro_rules
+  | `(tactic| simp only [$lemmas,*]) => do
+    let resolve : Syntax → Option Syntax
+      | term@(.ident _ _ name []) =>
+        if name.hasMacroScopes &&
+            [`PTX.Proof.b32, `PTX.Proof.b64].contains name.eraseMacroScopes then
+          some (mkIdentFrom term name.eraseMacroScopes)
+        else none
+      | _ => none
+    let args := lemmas.elemsAndSeps
+    unless args.any (fun arg => (arg.find? (resolve · |>.isSome)).isSome) do
+      Macro.throwUnsupported
+    let resolved := ⟨args.map (Syntax.replaceM (m := Id) resolve)⟩
+    `(tactic| simp only [$resolved,*])
 
 noncomputable section
 
@@ -77,16 +93,17 @@ private theorem start (hpre : Pre L A B N x mem0) (hg : g < L.threads) :
       · simp only [BitVec.toNat_add, BitVec.toNat_ofNat,
           Nat.mod_eq_of_lt (show A < 2 ^ 64 by omega), h4]; omega
       · simp only [BitVec.toNat_ofNat, h4]; omega
-    obtain ⟨t, hrun, hAt⟩ := runPath_at (checkCodeTable_append path_entry_0_ok path_entry_1_ok)
-      hev hAt
-    exact ⟨t, run_rtg hrun, by simpa [code, hgN] using (show At t Site.load.pc _ from hAt)⟩
+    have hrun := runPath_generic (checkCodeTable_append path_entry_0_ok path_entry_1_ok) hev
+    exact ⟨t', V5.Core.run_rtg hrun,
+      by simpa [code, hgN] using (show At t' Site.load.pc _ from hAt)⟩
   · have hdec : decide (N ≤ g) = true := decide_eq_true (by omega)
     have ⟨t', hev, hAt⟩ : ∃ t', execPath Nc L g path_entry_0 {} = some t' ∧
         At t' pc_exit_0 (facts A B g .exit) :=
       ⟨_, by pcc_run [execLocalA_nc, hpre.param0, hpre.param1, hpre.param2,
         hs1, hs2, hs3, hmad, hcmp, hdec, trunc64_idem], rfl, rfl, rfl, rfl, trivial⟩
-    obtain ⟨t, hrun, hAt⟩ := runPath_at path_entry_0_ok hev hAt
-    exact ⟨t, run_rtg hrun, by simpa [code, hgN] using (show At t Site.exit.pc _ from hAt)⟩
+    have hrun := runPath_generic path_entry_0_ok hev
+    exact ⟨t', V5.Core.run_rtg hrun,
+      by simpa [code, hgN] using (show At t' Site.exit.pc _ from hAt)⟩
 
 private def SiteStep (A B g : Nat) (t : TState) (e : Event) (o : Option TState) : Site → Prop
   | .load => ∃ bs, e = ⟨pc_load_0, .nc (accA A g) bs⟩ ∧ o = some (afterLoad t [reg_load_0_dst] bs)
@@ -168,8 +185,8 @@ private theorem sound (hpre : Pre L A B N x mem0) (hg : g < L.threads) :
                 t.cf, 0, [], none⟩ = some t' ∧ At t' pc_store_0 (facts A B g (.store v)) := by
           refine ⟨_, by pcc_run [execLocalA_nc, hlhs, hrhs, trunc64_idem], rfl, rfl, rfl, rfl, ?_⟩
           simp [facts, Holds, reg_store_0_val, reg_store_0_addr, b64, BitVec.ofNat_add]
-        obtain ⟨t', hrun, hAt'⟩ := runPath_at path_load_0_to_store_0_ok hev hAt'
-        exact .inl (.inr ⟨.store v, t', by simp [code, next, hv], run_rtg hrun, hAt', hinv⟩)
+        have hrun := runPath_generic path_load_0_to_store_0_ok hev
+        exact .inl (.inr ⟨.store v, t', by simp [code, next, hv], V5.Core.run_rtg hrun, hAt', hinv⟩)
     | store v =>
       rcases hs with ⟨w, -, rfl, ho⟩ | ⟨-, -, -, ho⟩
       · cases ho; exact .inl (.inr ⟨.exit, _, by simp [code, next], .refl,

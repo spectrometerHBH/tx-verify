@@ -16,7 +16,7 @@ within one use's `n · bytes` bytes (`full_tx_bounds`). The items of use 0 of a 
 the preloading events, which no poll of `empty` guards (`SF_op`). -/
 
 namespace PTX.SingleTmaRing
-open PTX PTX.Flow AsyncCopy
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy
 open PTX.MBarrier hiding okPolls
 
 noncomputable section
@@ -26,8 +26,8 @@ variable {X : Execution} {S : Slot} {L : Launch} {K : Kernel} {A : List Assumpti
   {sc : MbarScope}
 
 theorem okPolls_take_le (m : Loc) (es : List Event) (k : Nat) :
-    Flow.okPolls m (es.take k) ≤ Flow.okPolls m es := by
-  unfold Flow.okPolls
+    V5.okPolls m (es.take k) ≤ V5.okPolls m es := by
+  unfold V5.okPolls
   exact (List.take_sublist k es).countP_le
 
 /-- A counted item of use `u ≥ 1` follows every consumer's poll for a use below `u`. -/

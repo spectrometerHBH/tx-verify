@@ -5,7 +5,7 @@ public import Lemmas.Step.Issue
 public import Lemmas.Step.Drain
 public import Lemmas.Clc.ClcCompleteConsistentLaunch
 public import Lemmas.Clc.ClcExecution
-public import Lemmas.Flow.Fire
+public import Lemmas.V5.Domain.Trace
 
 @[expose] public section
 
@@ -123,7 +123,7 @@ theorem clc_issue_counted_extension (hX : Consistent L K A mem0 X) (hm : ¬ Mixe
 
 /-- The targets of a request of a thread of the launch are the CTAs it selects. -/
 theorem cancelSpec_targets (hv : L.oneDimLaunch) (hg : g < L.threads) {s : Clc.Spec}
-    {ts : List Nat} (h : Flow.CancelSpec L g s ts) (k : Nat) :
+    {ts : List Nat} (h : PTX.V5.Domain.CancelSpec L g s ts) (k : Nat) :
     ts.Nodup ∧ ∀ c, c ∈ ts ↔ Clc.Target L (g, k) s c := by
   obtain ⟨hrs, hrc, hms, hmc, rfl⟩ := h
   have hcta : g / L.block < L.grid := by

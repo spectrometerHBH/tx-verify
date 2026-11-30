@@ -25,7 +25,7 @@ notification (`empty_item`). -/
 
 namespace PTX.PairTmaRing
 
-open AsyncCopy Flow
+open AsyncCopy Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

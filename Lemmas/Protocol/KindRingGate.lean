@@ -4,7 +4,7 @@ module
 public import Lemmas.Protocol.KindRing
 public import Lemmas.Protocol.GatedFaults
 public import Lemmas.Protocol.NoIncUnits
-import Lemmas.Flow.NthEv
+import Lemmas.V5.Core.Exec
 
 @[expose] public section
 
@@ -19,7 +19,7 @@ record is known to be fault-free: they are the gates of `Unit.Gated` and `Notify
 the no-increment object (`NoInc.fault_free`). -/
 
 namespace PTX.MbarRing
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
 
 noncomputable section
 
@@ -116,7 +116,7 @@ theorem NoInc.fault_free (hX : Consistent L K A mem0 X) {m : Loc} {N δ : Nat} (
     obtain ⟨h1, h2⟩ := Prod.mk.inj hl
     change prod a = prod a' at h1
     obtain rfl := hinj h1
-    have : i = i' := nthEv_unique he (arriveOnTo_of rfl) he' (arriveOnTo_of rfl) h2
+    have : i = i' := PTX.V5.Core.nthEv_unique he (arriveOnTo_of rfl) he' (arriveOnTo_of rfl) h2
     rw [this]
   · intro r hr c tx ha hpos
     obtain ⟨-, -, a, i, pc, hid, he, harr⟩ := hrec r hr c tx ha

@@ -21,7 +21,7 @@ A proof tool. Both objects of a ring of two unit objects (`Unit.Ring`) are gated
 
 namespace PTX.MbarRing.Unit
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

@@ -4,6 +4,7 @@ module
 public import Core.Assembly.Correctness
 public import Assumption.IdealReal
 public import Lemmas.Execution.EventFrameSource
+public import Lemmas.V5.ArithAttr
 public import Mathlib.Logic.Relation
 public import Mathlib.Data.List.Basic
 public import Mathlib.Order.Basic
@@ -21,6 +22,22 @@ namespace PTX.V5.Core
 open PTX
 
 noncomputable section
+
+/-- Reduce local pointer arithmetic without unfolding the generic pointer dispatcher. -/
+@[simp, pcc_arith] theorem offsetPointer_local (w pw : Nat) (generic : Bool) (owner : Nat)
+    (off : BitVec 64) (delta : Int) :
+    offsetPointer w (.ptr pw generic (.local owner) off) delta =
+      if w = pw ∧ (w = 32 ∨ w = 64) then
+        if 0 ≤ (off.toNat : Int) + delta ∧ (off.toNat : Int) + delta < 2 ^ 32 then
+          .ok (.ptr w generic (.local owner) (BitVec.ofInt 64 ((off.toNat : Int) + delta)))
+        else .error .noRule
+      else .error .noRule := by
+  simp only [offsetPointer, true_and]
+  split_ifs <;> rfl
+
+/-- Global addresses represented as integer words use integer arithmetic in `execInt`. -/
+@[simp, pcc_arith] theorem offsetPointer_bits (w pw : Nat) (off : BitVec 64) (delta : Int) :
+    offsetPointer w (.bits pw off) delta = .error .noRule := rfl
 
 /-! ## 1. Determinism, Stopping, and Event Sourcing -/
 
@@ -964,3 +981,8 @@ end NthEv
 end
 
 end PTX.V5.Core
+
+namespace PTX
+export PTX.V5.Core (nthEv nthEv_unique exists_nthEv nthEv_spec nthEv_eq nthEv_lt_iff
+  nthEv_spec_of_get nthEv_lt)
+end PTX

@@ -145,8 +145,9 @@ macro "pcc_local_eval" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
       PTX.Assumption.mulEReal, PTX.Assumption.erealValue, PTX.Assumption.bindRead,
       PTX.MemAccess.regs, PTX.MemExt.extendBits, PTX.DType.width,
       PTX.DType.kind?, Option.getD, PTX.SReg.width, PTX.Value.bytes, PTX.compare,
-      PTX.Proof.b32, PTX.Proof.b64, PTX.V5.Core.b32, PTX.V5.Core.b64, PTX.V5.Core.truncBits_idem,
+      PTX.V5.Core.b32, PTX.V5.Core.b64, PTX.V5.Core.truncBits_idem,
       PTX.readValue, PTX.readBits, PTX.readPred, PTX.readReg,
+      PTX.V5.Core.offsetPointer_local, PTX.V5.Core.offsetPointer_bits,
       List.filterMap_cons, List.filterMap_nil, id_eq,
       PTX.V5.Cert.setReg_mk_toRegs, PTX.V5.Cert.setReg_mk_toRegsOver,
       PTX.setReg, PTX.V5.Cert.update_toRegs, PTX.V5.Cert.update_toRegsOver,
@@ -368,10 +369,11 @@ macro "pcc_assume_dispatch" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =
     (repeat pcc_assume_peel [$ts,*])
     first
       | rw [PTX.V5.Core.execLocalA_nil]
-      | (refine (PTX.V5.Cert.execLocalA_cons_localRule ?_ ?_).trans ?_
-         · simp [$ts,*]; done
-         · simp only [$ts,*]; try rfl
-           done)
+      | (refine' (PTX.V5.Cert.execLocalA_cons_localRule ?_ ?_).trans ?_
+         · intro a ha
+           simp_all [PTX.Assumption.idealReal, PTX.Assumption.approxExact, $ts,*]
+           done
+         · simp [$ts,*] <;> rfl)
       | (refine (PTX.V5.Cert.execLocalA_of_noSeg_noRule ?_ ?_).trans ?_
          · intro _ ha; simp_all [PTX.Assumption.idealReal, PTX.Assumption.approxExact, $ts,*]; done
          · intro _ ha; simp_all [PTX.Assumption.idealReal, PTX.Assumption.approxExact, $ts,*]
@@ -390,8 +392,9 @@ macro "pcc_local_eval_sym" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
       PTX.Assumption.mulEReal, PTX.Assumption.erealValue, PTX.Assumption.bindRead,
       PTX.MemAccess.regs, PTX.MemExt.extendBits, PTX.DType.width,
       PTX.DType.kind?, Option.getD, PTX.SReg.width, PTX.Value.bytes, PTX.compare,
-      PTX.Proof.b32, PTX.Proof.b64, PTX.V5.Core.b32, PTX.V5.Core.b64, PTX.V5.Core.truncBits_idem,
+      PTX.V5.Core.b32, PTX.V5.Core.b64, PTX.V5.Core.truncBits_idem,
       PTX.readValue, PTX.readBits, PTX.readPred, PTX.readReg,
+      PTX.V5.Core.offsetPointer_local, PTX.V5.Core.offsetPointer_bits,
       List.filterMap_cons, List.filterMap_nil, id_eq,
       PTX.V5.Cert.setReg_mk_toRegs, PTX.V5.Cert.setReg_mk_toRegsOver,
       PTX.setReg, PTX.V5.Cert.update_toRegs, PTX.V5.Cert.update_toRegsOver,
@@ -420,8 +423,9 @@ macro "pcc_local_eval_lazy" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =
       PTX.Assumption.mulEReal, PTX.Assumption.erealValue, PTX.Assumption.bindRead,
       PTX.MemAccess.regs, PTX.MemExt.extendBits, PTX.DType.width,
       PTX.DType.kind?, Option.getD, PTX.SReg.width, PTX.Value.bytes, PTX.compare,
-      PTX.Proof.b32, PTX.Proof.b64, PTX.V5.Core.b32, PTX.V5.Core.b64, PTX.V5.Core.truncBits_idem,
+      PTX.V5.Core.b32, PTX.V5.Core.b64, PTX.V5.Core.truncBits_idem,
       PTX.readValue, PTX.readBits, PTX.readPred, PTX.readReg,
+      PTX.V5.Core.offsetPointer_local, PTX.V5.Core.offsetPointer_bits,
       List.filterMap_cons, List.filterMap_nil, id_eq,
       PTX.V5.Tactics.reduceToRegs, PTX.V5.Tactics.reduceToRegsOver,
       PTX.V5.Tactics.reduceToRegsSym, PTX.V5.Tactics.reduceToRegsOverSym,

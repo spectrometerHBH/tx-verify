@@ -24,7 +24,7 @@ once, for every ring and depth. -/
 
 namespace PTX.PairTmaRing
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 /-- **A pair TMA ring as data**: `depth` slots, each with its full barrier, its empty barrier

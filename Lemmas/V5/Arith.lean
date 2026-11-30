@@ -3,7 +3,7 @@ module
 
 public import Core.Thread.Local
 public import Lemmas.Arith.FastDivmod
-public import Lemmas.V5.ArithAttr
+public import Lemmas.V5.Core.Exec
 
 @[expose] public section
 
@@ -313,8 +313,8 @@ theorem compare_unsigned {c : Cmp} {k : IType} (hk : k ≠ .s) (w : Nat) (a b : 
   have hz : BitVec.ofInt 64 ((off : Int) + delta) =
       BitVec.ofNat 64 ((off : Int) + delta).toNat := by
     rw [← BitVec.ofInt_natCast, Int.toNat_of_nonneg h0]
-  simp [offsetPointer, hoff', hw, h0, hz, show (off : Int) + delta < 4294967296 by omega]
-  rfl
+  simp [Core.offsetPointer_local, hoff', hw, h0, hz,
+    show (off : Int) + delta < 4294967296 by omega]
 
 @[pcc_arith] theorem offsetPointer_const_ok {w : Nat} {generic : Bool}
     {off : Nat} {delta : Int} (hw : w = 32 ∨ w = 64) (hoff : off < 2 ^ 64)

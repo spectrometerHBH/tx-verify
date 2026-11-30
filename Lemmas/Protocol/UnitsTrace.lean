@@ -26,7 +26,7 @@ variable {L : Launch} {K : Kernel} {A : List Assumption} {mem0 : Mem0} {X : Exec
 `m`. -/
 theorem unitsOf_eq_arrivals (hX : Consistent L K A mem0 X) {m : Loc}
     (hf : ∀ r ∈ X.objects m, r.fault = none) (g : Nat) :
-    (X.objects m).countP (unitsOf g) = Flow.arrivals m (X.tr g) := by
+    (X.objects m).countP (unitsOf g) = V5.arrivals m (X.tr g) := by
   have hcongr : (X.objects m).countP (unitsOf g) = (X.objects m).countP (threadArrival g) := by
     refine List.countP_congr fun r hr => ?_
     simp only [unitsOf, Bool.and_eq_true, threadArrival_iff, countedArrive_iff, hf r hr,

@@ -2,42 +2,255 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
-public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Records
-import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Joint
+public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Ring
 public import Lemmas.Order.OrderNotAccess
-import Kernels.Fp16Gemm8192.Proof.Support.Cluster
+import Kernels.Fp16Gemm8192.Proof.Support
 
 public section
 
-/-! # The accumulator ring's records, by phase
-
-The records of a buffer's barriers, located by their phase:
-
-* a consumer's successful poll of its full barrier with `n` earlier successful polls observes the
-  barrier's phase `n`, with at least `n + 1` commit notifications before it (`cons_poll`); a
-  notification is of a commit of the buffer's producer (`notify_commit`) and lies in the phase
-  numbered by the notifications before it (`notify_phase`);
-* the producer's successful poll of the empty barrier with `q + 1` earlier successful polls
-  observes the barrier's phase `q`, with at least `q + 1` arrivals of each consumer before it
-  (`prod_poll`); a consumer's arrival lies in the phase numbered by its earlier arrivals
-  (`arrive_phase`). -/
-
+/-! # The accumulator ring's phases and fault freedom -/
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-
 open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
-
 noncomputable section
-
 set_option linter.unusedSectionVars false
 variable [CodeParams]
-
 namespace TmemRing
-
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+/-- The counted arrivals of consumer `b`'s full barrier are the notifications of `SF`. -/
+theorem full_count (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
+    (ht : ThreadFacts L X) {c : Nat} {j k : Fin 2} :
+    ∀ (i : Nat) (r : Record Ref) (n tx : Nat), (X.objects ((slot L c j).full k))[i]? = some r →
+      r.fault = none → r.action = .arrive n tx →
+      n = 1 ∧ ∃ x ∈ (fullItems L X c j k).filter (fun x => x.1 ∈ (Finset.univ : Finset (Fin 1))),
+        r.id = notifyRef L X c j k x.2 := by
+  classical
+  intro i r n tx hi hf ha
+  obtain ⟨rfl, rfl⟩ := acc_unit (cta := 2 * c + k.val) (f := true) hX ht i r n tx hi hf ha
+  obtain ⟨x, hx, hid⟩ := fullItems_of_record hpre hX ht (List.mem_of_getElem? hi) hf ha
+  exact ⟨rfl, x, Finset.mem_filter.mpr ⟨hx, Finset.mem_univ _⟩, hid⟩
 
+/-- The counted arrivals of the empty barrier are the arrivals of `SE`. -/
+theorem empty_count (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
+    (ht : ThreadFacts L X) {c : Nat} {j : Fin 2} :
+    ∀ (i : Nat) (r : Record Ref) (n tx : Nat), (X.objects ((slot L c j).empty 0))[i]? = some r →
+      r.fault = none → r.action = .arrive n tx →
+      n = 1 ∧ ∃ y ∈ emptyItems L X c j, r.id = arriveRef L X c j y.1 y.2 := by
+  intro i r n tx hi hf ha
+  obtain ⟨rfl, rfl⟩ := acc_unit (cta := 2 * c) (f := false) hX ht i r n tx hi hf ha
+  exact ⟨rfl, emptyItems_of_record hpre hX ht (List.mem_of_getElem? hi) hf ha⟩
+
+/-- **A consumer's full poll finds its phase.** Consumer `b`'s successful full poll with `t`
+earlier ones has a fault-free record that found phase `t + 1`. -/
+theorem cons_poll_phase (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
+    (ht : ThreadFacts L X) {c : Nat} {j : Fin 2} {b : Fin 256} {t : Nat}
+    (h : t < okPolls ((slot L c j).full ((slot L c j).owner b)) (X.tr (consumerOf L c j b))) :
+    ∃ k w, (X.objects ((slot L c j).full ((slot L c j).owner b)))[k]? = some w ∧
+      w.id = .thread (consPoll L X c j b t) ∧ w.reply.waited = some true ∧ w.fault = none ∧
+      ∃ st, stateBefore (X.objects ((slot L c j).full ((slot L c j).owner b))) k = some st ∧
+        st.phase = t + 1 := by
+  obtain ⟨k, w, hk, hwid, hww, hwf, hsel⟩ := consPoll_record hpre hX ht h
+  obtain ⟨st, hst, hph⟩ := (ring hpre hX ht c j).full_poll_phase hX (b := b) Finset.univ
+    (by simp) (objects_noInval hX ht _) (objectThreadSelected (consumerOf L c j b)) (δ := 0)
+        (by omega)
+    (cons_alt hpre hX ht c j b) (full_count hpre hX ht)
+    (fun k st hs => by
+      rw [expected_eq (cta := 2 * c + b.val / 128) (f := true) hpre hX ht k st hs]
+      rfl)
+    hk hwid hww (objectThreadSelected_iff.mpr ⟨_, hwid⟩) hsel
+  exact ⟨k, w, hk, hwid, hww, hwf, st, hst, hph⟩
+
+/-- **The producer's empty poll finds its phase.** The producer's successful empty poll with
+`n ≥ 1` earlier ones has a fault-free record that found phase `n`. -/
+theorem prod_poll_phase (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
+    (ht : ThreadFacts L X) {c : Nat} {j : Fin 2} {n : Nat} (hn : 1 ≤ n)
+    (h : n < okPolls ((slot L c j).empty 0) (X.tr (producer L X c j))) :
+    ∃ k w, (X.objects ((slot L c j).empty 0))[k]? = some w ∧
+      w.id = .thread (prodPoll L X c j n) ∧ w.reply.waited = some true ∧ w.fault = none ∧
+      ∃ st, stateBefore (X.objects ((slot L c j).empty 0)) k = some st ∧ st.phase = n := by
+  obtain ⟨k, w, hk, hwid, hww, hwf, hsel⟩ := prodPoll_record hpre hX ht h
+  obtain ⟨st, hst, hph⟩ := (ring hpre hX ht c j).empty_poll_phase hX (by decide)
+      (objects_noInval hX ht _) (a := 0)
+    (objectThreadSelected (producer L X c j)) (δ := 1) le_rfl (prod_alt hpre hX ht c j)
+    (empty_count hpre hX ht) (expected_eq (cta := 2 * c) (f := false) hpre hX ht) hn hk hwid hww
+    (objectThreadSelected_iff.mpr ⟨_, hwid⟩) (by rw [hsel]; omega)
+  exact ⟨k, w, hk, hwid, hww, hwf, st, hst, hph⟩
+
+/-- Consumer `128 k` polls full barrier `k`. -/
+theorem owner_first (c : Nat) (j k : Fin 2) :
+    (slot L c j).owner ⟨128 * k.val, by omega⟩ = k :=
+  Fin.ext (by simp only [slot]; omega)
+
+/-- A poll record that precedes an update in the dependency order is before it in the update's
+history. -/
+theorem poll_before {mem0 : Mem0} (hX : Consistent L kernel Prod mem0 X) {m : Loc} {i k : Nat}
+    {r w : Record Ref} (hi : (X.objects m)[i]? = some r) (ha : r.action = .arrive 1 0)
+    (hk : (X.objects m)[k]? = some w) (hww : w.reply.waited = some true)
+    (hpath : Relation.TransGen (DepStep L kernel X) (w.id, true) (r.id, false)) : k < i := by
+  rcases Nat.lt_trichotomy k i with h | rfl | h
+  · exact h
+  · rw [hi] at hk
+    cases hk
+    obtain ⟨-, p, -, hact, -⟩ := (X.objects_checked hX m).okPoll hi hww
+    rw [ha] at hact
+    cases hact
+  · exact absurd ⟨i, k, r, w, hi, rfl, hk, rfl, h⟩
+      (MbarRing.Round.Slot.not_before_of_reach hX hpath)
+
+/-- **Fault freedom of a full barrier.** A notification on buffer `j`'s full barrier `k`
+neither underflows nor arrives in a phase whose predecessor was not observed. -/
+theorem full_arrive_ok (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
+    (ht : ThreadFacts L X) {c : Nat} {j k : Fin 2} {i : Nat} {r : Record Ref}
+    (hi : (X.objects ((slot L c j).full k))[i]? = some r) (ha : r.action = .arrive 1 0) :
+    r.fault ≠ some .arrivalUnderflow ∧ r.fault ≠ some .precedingPhaseNotObserved := by
+  classical
+  by_cases hf : r.fault = none
+  · rw [hf]; simp
+  have hacyc := hX.depAcyclic
+  have hch := X.objects_checked hX ((slot L c j).full k)
+  have hni := objects_noInval hX ht ((slot L c j).full k)
+  have hr := List.mem_of_getElem? hi
+  obtain ⟨jc, pc, sp, hid, he, hmb, htg, hnot⟩ := notify_record hpre hX ht hr ha
+  have hp : commitsTo ((slot L c j).full 0) ⟨pc, .tc (.commit sp)⟩ = true := by
+    simp [commitsTo, hmb]
+  set s := ((X.tr (producer L X c j)).take jc).countP (commitsTo ((slot L c j).full 0)) with hsdef
+  have hs : commitAt L X c j s = jc := nthEv_eq he hp
+  have hid' : r.id = notifyRef L X c j k s := by rw [hid, notifyRef, hs]
+  have hns : ((0 : Fin 1), s) ∉ fullItems L X c j k := fun h => by
+    obtain ⟨r', hr', hid'', hf'⟩ := fullItems_mem h
+    exact hf (hX.record_eq hr hr' (hid'.trans hid''.symm) ▸ hf')
+  set b : Fin 256 := ⟨128 * k.val, by omega⟩
+  have hown := owner_first (L := L) c j k
+  -- every counted notification is of a use at most `s`
+  have hle : ∀ x ∈ fullItems L X c j k, x.2 ≤ s := by
+    intro x hx
+    by_contra hgt
+    have hg := (ring hpre hX ht c j).guardP k x hx (s + 1) (by omega) (by omega)
+    obtain ⟨hy, -⟩ := (ring hpre hX ht c j).observes_empty hacyc
+      (MbarRing.Round.Slot.present_of_guard hg) b
+    have hgM := (ring hpre hX ht c j).guardM 0 (b, s) hy s le_rfl
+    obtain ⟨hx', -⟩ := (ring hpre hX ht c j).observes_full hacyc
+      (MbarRing.Round.Slot.present_of_guard hgM) 0
+    change ((0 : Fin 1), s) ∈ fullItems L X c j ((slot L c j).owner b) at hx'
+    rw [hown] at hx'
+    exact hns hx'
+  have hguard : ∀ n, 1 ≤ n → n ≤ s →
+      Resumes kernel X ((ring hpre hX ht c j).wE 0 n) (producer L X c j, jc) :=
+    fun n _ hn => commit_guard hpre hX ht he htg (by omega)
+  refine hch.arrive_fault_free hni (s := s) hi ha (fun st hst => ?_) (fun q hq1 hqs => ?_)
+  · rw [expected_eq (cta := 2 * c + k.val) (f := true) hpre hX ht i st hst]
+    have hu := MbarRing.Round.units_le_of_uses hch (fun x : Fin 1 × Nat => notifyRef L X c j k x.2)
+      (fullItems L X c j k) (i := i)
+      (fun k' r' n tx hr' hf' ha' => (full_count hpre hX ht k' r' n tx hr' hf' ha').1)
+      (fun k' _ r' n tx hr' hf' ha' => by
+        obtain ⟨-, x, hx, hid⟩ := full_count hpre hX ht k' r' n tx hr' hf' ha'
+        exact ⟨x, (Finset.mem_filter.mp hx).1, hid⟩)
+    have hc := MbarRing.Round.card_lt_of_uses (fullItems L X c j k) (Q := s + 1)
+      (fun x hx => Nat.lt_succ_of_le (hle x hx)) (z := (0, s)) (by simp) hns
+    simp only [Fintype.card_fin] at hc
+    change unitsBefore _ i < 1 * (s + 1)
+    omega
+  · obtain ⟨hpres, hpath⟩ := (ring hpre hX ht c j).reach_op hacyc hguard b (j := q - 1) (by omega)
+    have hpath' : Relation.TransGen (DepStep L kernel X)
+        (.thread (consPoll L X c j b (q - 1)), true) (r.id, false) :=
+      hpath.tail (by
+        rw [hid]; exact DepStep.issue ⟨_, he⟩ hnot (by simp) (by simp) (by simp) (by simp))
+    obtain ⟨k', w, hk', hwid, hww, -, st, hst, hph⟩ := cons_poll_phase hpre hX ht
+      ((MbarRing.Poll.nth_present (X := X)).mp hpres)
+    rw [hown] at hk' hst
+    rw [← hwid] at hpath'
+    exact ⟨k', w, st, poll_before hX hi ha hk' hww hpath', hk', hww, hst, by omega⟩
+
+/-- **Fault freedom of the empty barrier.** A consumer's arrival on buffer `j`'s empty barrier
+neither underflows nor arrives in a phase whose predecessor was not observed. -/
+theorem empty_arrive_ok (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
+    (ht : ThreadFacts L X) {c : Nat} {j : Fin 2} {i : Nat} {r : Record Ref}
+    (hi : (X.objects ((slot L c j).empty 0))[i]? = some r) (ha : r.action = .arrive 1 0) :
+    r.fault ≠ some .arrivalUnderflow ∧ r.fault ≠ some .precedingPhaseNotObserved := by
+  classical
+  by_cases hf : r.fault = none
+  · rw [hf]; simp
+  have hacyc := hX.depAcyclic
+  have hch := X.objects_checked hX ((slot L c j).empty 0)
+  have hni := objects_noInval hX ht ((slot L c j).empty 0)
+  have hr := List.mem_of_getElem? hi
+  obtain ⟨b, ka, pc, rel, sc, hid, he⟩ := empty_arrival hpre hX ht hr ha
+  have hp : arrivesOn ((slot L c j).empty 0) ⟨pc, .arrive ((slot L c j).empty 0) 0 1 rel sc⟩ =
+      true := by simp [sourceArrive]
+  set t := ((X.tr (consumerOf L c j b)).take ka).countP (arrivesOn ((slot L c j).empty 0))
+    with htdef
+  have hs : arriveAt L X c j b t = ka := nthEv_eq he hp
+  have hid' : r.id = arriveRef L X c j b t := by rw [hid, arriveRef, hs]
+  have hnt : (b, t) ∉ emptyItems L X c j := fun h => by
+    obtain ⟨r', hr', hid'', hf'⟩ := emptyItems_mem h
+    exact hf (hX.record_eq hr hr' (hid'.trans hid''.symm) ▸ hf')
+  -- every counted arrival is of a use at most `t`
+  have hle : ∀ y ∈ emptyItems L X c j, y.2 ≤ t := by
+    intro y hy
+    by_contra hgt
+    have hgM := (ring hpre hX ht c j).guardM 0 y hy (t + 1) (by omega)
+    obtain ⟨hx, -⟩ := (ring hpre hX ht c j).observes_full hacyc
+      (MbarRing.Round.Slot.present_of_guard hgM) 0
+    have hgP := (ring hpre hX ht c j).guardP _ (0, t + 1) hx (t + 1) (by omega) le_rfl
+    exact hnt ((ring hpre hX ht c j).observes_empty hacyc
+      (MbarRing.Round.Slot.present_of_guard hgP) b).1
+  have hguard : ∀ j' ≤ t,
+      Resumes kernel X ((ring hpre hX ht c j).wF b j') (consumerOf L c j b, ka) :=
+    fun j' hj' => arrive_guard hpre hX ht he hj'
+  refine hch.arrive_fault_free hni (s := t) hi ha (fun st hst => ?_) (fun q hq1 hqs => ?_)
+  · rw [expected_eq (cta := 2 * c) (f := false) hpre hX ht i st hst]
+    have hu := MbarRing.Round.units_le_of_uses hch
+      (fun y : Fin 256 × Nat => arriveRef L X c j y.1 y.2) (emptyItems L X c j) (i := i)
+      (fun k' r' n tx hr' hf' ha' => (empty_count hpre hX ht k' r' n tx hr' hf' ha').1)
+      (fun k' _ r' n tx hr' hf' ha' => (empty_count hpre hX ht k' r' n tx hr' hf' ha').2)
+    have hc := MbarRing.Round.card_lt_of_uses (emptyItems L X c j) (Q := t + 1)
+      (fun y hy => Nat.lt_succ_of_le (hle y hy)) (z := (b, t)) (by simp) hnt
+    simp only [Fintype.card_fin] at hc
+    change unitsBefore _ i < 256 * (t + 1)
+    omega
+  · obtain ⟨hpres, hpath⟩ := (ring hpre hX ht c j).reach_consumer_op hacyc 0 hguard hq1 hqs
+    obtain ⟨k', w, hk', hwid, hww, -, st, hst, hph⟩ := prod_poll_phase hpre hX ht hq1
+      ((MbarRing.Poll.nth_present (X := X)).mp hpres)
+    have hpath' : Relation.TransGen (DepStep L kernel X) (w.id, true) (r.id, false) := by
+      rw [hwid, hid]
+      exact hpath
+    exact ⟨k', w, st, poll_before hX hi ha hk' hww hpath', hk', hww, hst, hph⟩
+
+/-- **Fault freedom.** Every record of a buffer's barriers is fault-free. -/
+theorem fault_free (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
+    (ht : ThreadFacts L X) (c : Nat) (j : Fin 2) {m : Loc} (hm : m ∈ (slot L c j).objects) :
+    ∀ r ∈ X.objects m, r.fault = none := by
+  intro r hr
+  obtain ⟨i, hi⟩ := List.mem_iff_getElem?.mp hr
+  rcases (slot L c j).objects_cases hm with ⟨k, rfl⟩ | ⟨a, rfl⟩
+  · exact acc_fault_free (cta := 2 * c + k.val) (f := true) hpre hX ht hi
+      (full_arrive_ok hpre hX ht hi)
+  · obtain rfl : a = 0 := Subsingleton.elim _ _
+    exact acc_fault_free (cta := 2 * c) (f := false) hpre hX ht hi
+      (empty_arrive_ok hpre hX ht hi)
+end TmemRing
+end
+end PTX.Kernels.Fp16Gemm8192.Proof
+
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+open PTX AsyncCopy MBarrier
+/-- The accumulator ring's facts hold in every execution whose threads have the thread facts. -/
+theorem tmemFacts [CodeParams] {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+    (hpre : Pre P L mem0)
+    (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X) : TmemFacts L X :=
+  ⟨fun {i} _ hm => TmemRing.fault_free hpre hX ht i.1 i.2 hm⟩
+end PTX.Kernels.Fp16Gemm8192.Proof
+
+/-! # The accumulator ring's records, by phase -/
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
+noncomputable section
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+namespace TmemRing
+variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 /-- The two poll counts agree. -/
 private theorem okPolls_flow (m : Loc) (es : List Event) :
-    V5.okPolls m es = Flow.okPolls m es := rfl
+    V5.okPolls m es = V5.okPolls m es := rfl
 
 /-- The arrival units of records of an accumulator barrier are its fault-free arrivals. -/
 theorem units_eq_isArrival (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X)
@@ -58,7 +271,6 @@ theorem nth_of_get {g jw pc p : Nat} {m : Loc} {acq : Bool} {sc : MbarScope}
     (he : X.get (g, jw) = some ⟨pc, .wait m p true acq sc⟩) :
     MbarRing.Poll.nth X m g (okPolls m ((X.tr g).take jw)) = jw ∧
       okPolls m ((X.tr g).take jw) < okPolls m (X.tr g) := by
-  simp only [okPolls_flow]
   refine ⟨MbarRing.Poll.nth_eq he, ?_⟩
   have h1 := MbarRing.Poll.okPoll_get he
   have h2 := MbarRing.Poll.okPolls_mono m (X.tr g) (show jw + 1 ≤ (X.tr g).length from
@@ -241,8 +453,8 @@ theorem arrive_record (hX : Consistent L kernel Prod mem0 X)
     | copy hid' => rw [hid] at hid'; cases hid'
     | clc hid' => rw [hid] at hid'; cases hid'
     | notify hid' => rw [hid] at hid'; cases hid'
-  have hg := Frame.lt_of_get hX he
-  obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he (by simp)
+  have hg := V5.Frame.lt_of_get hX he
+  obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked he (by simp)
   obtain ⟨-, hrel⟩ := ht.sync_flags hg he hσ
   obtain ⟨rfl, rfl⟩ := hrel _ _ _ _ _ rfl
   refine ⟨ja, pc, tx, cnt, .cluster, hid, he, rfl, ?_⟩
@@ -456,8 +668,8 @@ theorem mma_observed (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
     omega
   obtain ⟨jw', pcw, pw, acqw, scw, hjw', hew', hcw⟩ := MbarRing.Poll.exists_nth (X := X)
     (g := consumerOf L c j b) (k := jw + 1) (m := F) (n := r) hcount
-  have hgc := Frame.lt_of_get hX hew'
-  obtain ⟨dc, hσc⟩ := Frame.event_state ht.sound hX ht.tracked hew' (by simp)
+  have hgc := V5.Frame.lt_of_get hX hew'
+  obtain ⟨dc, hσc⟩ := V5.Frame.event_state ht.sound hX ht.tracked hew' (by simp)
   obtain ⟨hacqf, -⟩ := ht.sync_flags hgc hew' hσc
   obtain ⟨hacq_t, hsc_t⟩ := hacqf _ _ _ _ _ rfl
   subst hacq_t hsc_t
@@ -476,7 +688,7 @@ theorem mma_observed (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
       (objects_noInval hX ht _) hix hxf hjr' hwf' hww'
     hph hobs'
   rw [hid, hwid'] at hupd
-  have hgp : producer L X c j < L.threads := Frame.lt_of_get hX hcm
+  have hgp : producer L X c j < L.threads := V5.Frame.lt_of_get hX hcm
   have hcl1 : (consumerOf L c j b) / L.block / 2 = c := by
     rw [consumerOf_div (by rw [hpre.block]; decide)]
     have := b.isLt
@@ -492,7 +704,6 @@ theorem mma_observed (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X
   exact ⟨jw', by omega, .cluster, ⟨_, F, ⟨(producer L X c j, jc), sp,
     ⟨((slot L c j).owner b).val, by omega⟩, rfl, ⟨rfl, by omega, hR, sp, ⟨pcc, hcm⟩⟩, ⟨pcc, hcm⟩,
     htg, hnotif⟩, ⟨⟨pcw, pw, hew'⟩, hupd⟩⟩, ⟨⟨hgp, hgc, hclu⟩, ⟨hgc, hgp, hclu.symm⟩⟩⟩
-
 
 /-- **An MMA happens before a later tile's load.** An MMA of buffer `j`'s producer, with fewer
 commits to the buffer's full barrier up to it than consumer `b`'s successful full polls before
@@ -564,14 +775,14 @@ theorem load_before_mma (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem
   have hjal : ja < (X.tr (consumerOf L c j b)).length := len_of_get hea
   have hw := hwait (by omega)
   -- the producer's acquire
-  have hgp := Frame.lt_of_get hX hwl
-  obtain ⟨dw, hσw⟩ := Frame.event_state ht.sound hX ht.tracked hwl (by simp)
+  have hgp := V5.Frame.lt_of_get hX hwl
+  obtain ⟨dw, hσw⟩ := V5.Frame.event_state ht.sound hX ht.tracked hwl (by simp)
   obtain ⟨hacqt, hacqs⟩ := (ht.sync_flags hgp hwl hσw).1 _ _ _ _ _ rfl
   subst hacqt hacqs
   have hupd := MbarRing.Slot.updateBeforeWait_of_phase (hX.tma.2.2.1 _).1
       (objects_noInval hX ht _) hx hxf hjr hwf hww hph hobs
   rw [hid, hwid] at hupd
-  have hgc := Frame.lt_of_get hX hea
+  have hgc := V5.Frame.lt_of_get hX hea
   have hcl1 : (consumerOf L c j b) / L.block / 2 = c := by
     rw [consumerOf_div (by omega)]
     have := b.isLt
@@ -589,9 +800,74 @@ theorem load_before_mma (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem
       ⟨tx, cnt, pca, hea⟩, ⟨⟨pcw, pw, hwl⟩, hupd⟩, ⟨⟨hgc, hgp, hclu⟩, ⟨hgp, hgc, hclu.symm⟩⟩, rfl,
       hjl, hkm, rfl, by simp only; omega⟩
   exact ⟨_, hw, rfl, by simp, .inl (Relation.TransGen.single (Or.inr (Or.inr (Or.inl hms))))⟩
-
-
 end TmemRing
+end
+end PTX.Kernels.Fp16Gemm8192.Proof
 
+/-! # The accumulator ring's order -/
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy MBarrier
+noncomputable section
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+namespace TmemRing
+variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+/-- **The accumulator ring is ordered** (`TmemOrdered`). -/
+theorem tmemOrdered (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
+    (ht : ThreadFacts L X) : TmemOrdered L X := by
+  intro g k h k' d s acc mask a vals sh hmma hld hcl hwj
+  have hblock := hpre.block
+  -- the MMA's side
+  obtain ⟨pcm, hem⟩ := hmma
+  have hg := V5.Frame.lt_of_get hX hem
+  obtain ⟨dm, hσm⟩ := V5.Frame.event_state ht.sound hX ht.tracked hem (by simp)
+  obtain ⟨hw89, hlead, hbatch⟩ := ht.mma_acc_batch hg hem hσm rfl
+  set c := g / L.block / 2 with hc
+  set j : Fin 2 := ⟨g % L.block / 32 % 2, Nat.mod_lt _ (by decide)⟩ with hj
+  have hgc : g / L.block = 2 * c := by omega
+  have hempty : Bar.loc L (g / L.block) ⟨.acc, g % L.block / 32 % 2, false⟩ =
+      (slot L c j).empty 0 := by
+    simp only [slot, hgc, hj]
+  have hfull : Bar.loc L (g / L.block) ⟨.acc, g % L.block / 32 % 2, true⟩ =
+      (slot L c j).full 0 := by
+    simp only [slot, hgc, hj, Fin.val_zero, Nat.add_zero]
+  rw [hempty, hfull] at hbatch
+  have hprod : producerThread L c j g = true := by
+    simp only [producerThread, decide_eq_true_eq, hj]
+    omega
+  obtain ⟨jp, pcp, pp, acqp, scp, -, hep⟩ := exists_okPoll (X := X) (g := g) (k := k)
+    (m := (slot L c j).empty 0) (by omega)
+  have hgp : g = producer L X c j := producer_eq hX ht hprod hep
+  -- the load's side
+  obtain ⟨pcl, hel⟩ := hld
+  have hh := V5.Frame.lt_of_get hX hel
+  obtain rfl := ht.ld_shape hh hel
+  obtain ⟨dl, hσl⟩ := V5.Frame.event_state ht.sound hX ht.tracked hel (by simp)
+  obtain ⟨hw8, htile, hwait⟩ := ht.cons_load hh hel hσl
+  have hcl' : h / L.block / 2 = c := hcl
+  have hwj' : h % L.block / 32 / 4 = j.val := hwj
+  set b : Fin 256 := ⟨(h / L.block - 2 * c) * 128 + h % L.block % 128, by omega⟩ with hbdef
+  have hb : consumerOf L c j b = h := consumerOf_of hcl' hwj'
+  have hfull' : Bar.loc L (h / L.block) ⟨.acc, h % L.block / 32 / 4, true⟩ =
+      (slot L c j).full ((slot L c j).owner b) := by
+    have hcta : 2 * c + b.val / 128 = h / L.block := by simp only [hbdef]; omega
+    show _ = Bar.loc L (2 * c + b.val / 128) ⟨.acc, j.val, true⟩
+    rw [hcta, hwj']
+  have hempty' : Bar.loc L (2 * (h / L.block / 2)) ⟨.acc, h % L.block / 32 / 4, false⟩ =
+      (slot L c j).empty 0 := by
+    simp only [slot, hcl', hwj']
+  rw [hfull', hempty'] at htile
+  rw [hempty', hfull]
+  rw [← hb] at hel htile hwait ⊢
+  rw [hgp] at hem hbatch ⊢
+  have hR : X.TcAsync (producer L X c j, k) := .inl ⟨d, s, acc, mask, pcm, hem⟩
+  have hsucc : ((X.tr (producer L X c j)).take (k + 1)).countP (commitsTo ((slot L c j).full 0)) =
+      ((X.tr (producer L X c j)).take k).countP (commitsTo ((slot L c j).full 0)) := by
+    rw [List.take_add_one, show (X.tr (producer L X c j))[k]? = _ from hem]
+    simp [commitsTo]
+  refine ⟨fun hpq => ?_, fun hqp => ?_⟩
+  · exact mma_before_load hpre hX ht hR (len_of_get hel) (by rw [hsucc, htile]; omega)
+  · exact load_before_mma hpre hX ht hel hwait (len_of_get hem) (by rw [← hbatch]; omega)
+end TmemRing
 end
 end PTX.Kernels.Fp16Gemm8192.Proof

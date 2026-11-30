@@ -17,7 +17,25 @@ Steps label/site-anchored paths (`path_entry_to_load_0`, `path_load_0_to_store_0
 and `ThreadKit` — zero raw PCs, zero raw PTX register names, zero hand-written `Instr` ASTs. -/
 
 namespace PTX.Kernels.AddOne.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Cert PTX.V5.Tactics
+open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Tactics
+open PTX.V5.Cert hiding At Holds
+
+-- ExecRun quotes these names without importing their definitions.
+open Lean in
+local macro_rules
+  | `(tactic| simp only [$lemmas,*]) => do
+    let resolve : Syntax → Option Syntax
+      | term@(.ident _ _ name []) =>
+        if name.hasMacroScopes &&
+            [`PTX.Proof.b32, `PTX.Proof.b64].contains name.eraseMacroScopes then
+          some (mkIdentFrom term name.eraseMacroScopes)
+        else none
+      | _ => none
+    let args := lemmas.elemsAndSeps
+    unless args.any (fun arg => (arg.find? (resolve · |>.isSome)).isSome) do
+      Macro.throwUnsupported
+    let resolved := ⟨args.map (Syntax.replaceM (m := Id) resolve)⟩
+    `(tactic| simp only [$resolved,*])
 
 noncomputable section
 
@@ -106,8 +124,8 @@ private theorem start (hpre : Pre L A x mem0) (hg : g < L.threads) :
       BitVec.toNat_ofNat, h4, Nat.mod_eq_of_lt (show A < 2 ^ 64 by omega),
       Nat.mod_eq_of_lt (show g < 2 ^ 64 by omega),
       Nat.mod_eq_of_lt (show g * 4 < 2 ^ 64 by omega)]; omega
-  obtain ⟨t, hrun, hAt⟩ := runPath_at path_entry_to_load_0_ok hev hAt
-  exact ⟨t, run_rtg hrun, hAt⟩
+  have hrun := runPath_generic path_entry_to_load_0_ok hev
+  exact ⟨t', V5.Core.run_rtg hrun, hAt⟩
 
 private def SiteEvent (A g : Nat) : Site → Event → Prop
   | .load, e => ∃ bs, e = ⟨pc_load_0, .rd (accA A g) bs⟩

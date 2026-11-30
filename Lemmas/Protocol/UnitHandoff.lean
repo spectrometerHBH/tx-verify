@@ -3,7 +3,7 @@ module
 
 public import Lemmas.Protocol.StagingHandoff
 public import Lemmas.Protocol.CountNth
-public import Lemmas.Flow.Polls
+public import Lemmas.V5.Machine
 
 @[expose] public section
 
@@ -25,7 +25,7 @@ happens before whatever the consumer does after its poll with `q + δ` earlier p
 polls (`UnitHandoff.baseCausality_of_counts`). -/
 
 namespace PTX.MbarRing
-open PTX.Flow
+open PTX.V5
 
 variable {L : Launch} {X : Execution}
 

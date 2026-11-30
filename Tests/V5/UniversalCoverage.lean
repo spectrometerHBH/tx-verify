@@ -32,7 +32,8 @@ Real instruction slices of the five other large kernels, read from their `Data/D
 1. `InklingRelDecode` (`.deferred`): the row-minimum butterfly (PTX 2242–2250) by `stepAt_typed`
    on a `Glue.refine` machine with declining `min.f32` (`VTag.floatData`); the softmax exponent
    block (PTX 1849–2233, 304 path entries) with the 16 `swExp2` `segmentRule` instances as
-   `TypedLocalRule`s, accepted by one `decide +kernel`.
+   `TypedLocalRule`s, accepted by one `decide +kernel`. The unrounded subtraction at PTX 1842
+   and the 64 unrounded multiplies at PTX 2262–2325 run through the ideal-real profile.
 2. `FlashMlaSparseDecodeH64` (`.deferred`): `ld.global.nc.v2.s32` (PTX 2429) by
    `stepAt_vecLoad` (sub-step 0, `acc`) and `stepAt_typed` (sub-step 1 and the typed index
    arithmetic to the poll at 2446); `tcgen05.cp` (PTX 1936) by `stepAt_next` +
@@ -42,15 +43,15 @@ Real instruction slices of the five other large kernels, read from their `Data/D
    the `sharedBits` swizzle (PTX 423–425) through the kernel-local `localRule`.
 4. `FlashAttn4Fwd` (`.inline`): the guarded `@%p5355 tcgen05.mma` chain (PTX 657–664) by
    `stepAt_ite`, `tcgen05.st` (PTX 2547) by `stepAt_tcSt`, `bar.arrive` and `ret`
-   (PTX 4895–4896), and the packed `fma.rn.f32x2` block (PTX 1866–1964) by `TypedRun`, whose
-   dead-lane `.dat 4` variant is rejected.
+   (PTX 4895–4896), and the packed `fma.rn.f32x2` block (PTX 1866–1964) by `TypedBlock` for
+   both real scores and dead-lane score words.
 5. `TmlFa4Fwd` (`.deferred`): eight `cp.async` rows (PTX 551 + 8k) as one `UnrollSpec`
    certificate with a symbolic-register trailing `setp` run by `pcc_unroll_run`;
    `cp.async.commit_group` (PTX 673) by `stepAt_advance`; the `.local` spill store (PTX 534) and
    its taken loop back-edge. -/
 
 namespace PTX.Tests.UniversalCoverage
-open PTX PTX.V5 PTX.V5.Cert PTX.V5.Step
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Cert PTX.V5.Step
 
 theorem floatForm_none_of_approx {op : Op} {f : Assumption.ApproxForm}
     (h : Assumption.ApproxForm.ofOp op = some f) : Assumption.FloatForm.ofOp op = none := by
@@ -146,6 +147,78 @@ theorem opRules {L : Launch} {g : Nat} {s : TState} {op : Op} (h : s.pc ∉ emuS
     · simp [idealArith, Assumption.idealReal, hf]
     · simp [approx, Assumption.approxExact, ha]
     · rfl
+
+/-- PTX 1842 subtracts without an explicit rounding modifier. -/
+def unroundedSub : Instr :=
+  ⟨none, .float {
+    op := .sub, ty := ⟨.f32, 1⟩, dsts := [some 1524], srcs := [.reg 1914, .reg 1523] }⟩
+
+noncomputable def unroundedSubBlock (L : Launch) (g : Nat) :
+    TypedBlock K AI L g 1842 1843
+      [(1914, .floatNonzero .f32), (1523, .float .f32)] [(1524, .float .f32)] where
+  path := [(1842, unroundedSub)]
+  writes := [1524]
+  ideal := idealI
+  approx := approxI
+  decline := idealI
+  code := by kernel_rfl
+  start := .inl rfl
+  finish := rfl
+  accept := by decide +kernel
+  ruleSound := by simp
+  opSound := by
+    intro pc ins hm _ t hp
+    have he : pc = 1842 := (List.mem_singleton.mp hm |> congrArg Prod.fst)
+    exact opRules (by rw [hp, he]; decide +kernel)
+
+def unroundedMulPath : List (Nat × Instr) := pathOfPcs K (List.range' 2262 64)
+
+def unroundedMulIn : List (Nat × VTag) :=
+  (507, .floatNonzero .f32) :: (List.range' 1547 64).map (·, .float .f32)
+
+def unroundedMulOut : List (Nat × VTag) :=
+  (List.range' 1612 64).map (·, .float .f32)
+
+theorem unroundedMulCode :
+    unroundedMulPath = (List.range 64).map (fun i => (2262 + i,
+      ⟨none, .float {
+        op := .mul, ty := ⟨.f32, 1⟩, dsts := [some (1612 + i)],
+        srcs := [.reg 507, .reg (1547 + i)] }⟩)) := by
+  kernel_rfl
+
+noncomputable def unroundedMulBlock (L : Launch) (g : Nat) :
+    TypedBlock K AI L g 2262 2326 unroundedMulIn unroundedMulOut where
+  path := unroundedMulPath
+  writes := List.range' 1612 64
+  ideal := idealI
+  approx := approxI
+  decline := idealI
+  code := checkCodeTable_pathOfPcs K _
+  start := .inl (by kernel_rfl)
+  finish := by kernel_rfl
+  accept := by decide +kernel
+  ruleSound := by simp
+  opSound := by
+    intro pc ins hm _ t hp
+    have hpc : pc ∈ unroundedMulPath.map Prod.fst := List.mem_map_of_mem hm
+    have hs : ∀ p ∈ unroundedMulPath.map Prod.fst, p ∉ emuSites := by decide +kernel
+    exact opRules (hp ▸ hs pc hpc)
+
+theorem unrounded_sub_run {L : Launch} {g : Nat} {t : TState}
+    (hpc : t.pc = 1842) (hf : t.fault = none)
+    (ht : EnvTyped [(1914, .floatNonzero .f32), (1523, .float .f32)] t) :
+    ∃ u, run K AI L g 1 t = some u ∧ u.pc = 1843 ∧ u.fault = none ∧
+      EnvTyped [(1524, .float .f32)] u ∧ (∀ r, r ≠ 1524 → u.regs r = t.regs r) := by
+  obtain ⟨u, hr, hp, hfu, hu, hframe⟩ :=
+    (unroundedSubBlock L g).sound hpc hf ht (fun _ _ _ _ => trivial)
+  exact ⟨u, hr, hp, hfu, hu, fun r h => hframe r (fun hm => h (List.mem_singleton.mp hm))⟩
+
+theorem unrounded_mul_run {L : Launch} {g : Nat} {t : TState}
+    (hpc : t.pc = 2262) (hf : t.fault = none) (ht : EnvTyped unroundedMulIn t) :
+    ∃ u, run K AI L g (unroundedMulBlock L g).path.length t = some u ∧ u.pc = 2326 ∧
+      u.fault = none ∧ EnvTyped unroundedMulOut u ∧
+      (∀ r, r ∉ (unroundedMulBlock L g).writes → u.regs r = t.regs r) :=
+  (unroundedMulBlock L g).sound hpc hf ht fun _ _ _ _ => trivial
 
 /-! ### 1a. Row-minimum butterfly (PTX 2242–2250): `stepAt_typed` + `Glue.refine` + decline -/
 
@@ -782,74 +855,21 @@ def swzPath : List (Nat × Instr) :=
 
 theorem swzPath_ok : checkCodeTable K swzPath := by kernel_rfl
 
-theorem ak_noSeg {L : Launch} {g : Nat} {t : TState} :
-    ∀ a ∈ AK, a.segmentRule L g t = none := by
-  intro a hm
-  simp only [AK, List.mem_cons, List.not_mem_nil, or_false] at hm
-  rcases hm with rfl | rfl | rfl | rfl <;> rfl
-
-/-- An integer instruction that `sharedBits` selects runs its rule. -/
-theorem ak_rule {L : Launch} {g : Nat} {t : TState} {op : Op} {r : Exec TState}
-    (hn : narrowOperands op = none) (hf : Assumption.FloatForm.ofOp op = none)
-    (ha : Assumption.ApproxForm.ofOp op = none) (h : sharedBitsRule t op = some r) :
-    execLocalA AK L g t op = r := by
-  rw [execLocalA_noSegment ak_noSeg]
-  simp [execLocalRule, AK, idealArith, Assumption.idealReal, hf, approx, Assumption.approxExact,
-    ha, narrow, hn, sharedBits, h]
-
-/-- Any other integer instruction runs Core's rule. -/
-theorem ak_core {L : Launch} {g : Nat} {t : TState} {op : Op}
-    (hn : narrowOperands op = none) (hf : Assumption.FloatForm.ofOp op = none)
-    (ha : Assumption.ApproxForm.ofOp op = none) (h : sharedBitsRule t op = none) :
-    execLocalA AK L g t op = execLocal L g t op := by
-  rw [execLocalA_noSegment ak_noSeg]
-  apply execLocalRule_of_none
-  intro a hm
-  simp only [AK, List.mem_cons, List.not_mem_nil, or_false] at hm
-  rcases hm with rfl | rfl | rfl | rfl
-  · simp [idealArith, Assumption.idealReal, hf]
-  · simp [approx, Assumption.approxExact, ha]
-  · simp [narrow, hn]
-  · exact h
-
-/-- The kernel-local `sharedBits` rule on PTX 423–425: the shift reads the generic pointer's
-shared-window offset, `and` is Core's, and the `xor` keeps the pointer's shared-space tag. -/
+/-- The kernel-local shift and XOR keep the pointer's shared-space tag through PTX 423–425. -/
 theorem swizzle_run {L : Launch} {g : Nat} {t : TState} {o c : Nat} {off : BitVec 64}
     (hpc : t.pc = 423) (hf : t.fault = none)
     (hp : t.regs 2296 = some (.ptr 64 true (.shared o c) off))
     (hb : (off >>> 3) &&& 16#64 = 0) :
     ∃ t', execPath AK L g swzPath t = some t' ∧ t'.pc = 426 ∧
-      t'.regs 2299 = some (.ptr 64 true (.shared o c) (off ^^^ 0)) := by
-  have e1 : execLocalA AK L g t (intI .shr (.int .u 64) 2297 [.reg 2296, .imm 3]).op =
-      .ok (PTX.next (setReg t 2297 (.bits 64 (off >>> 3)))) :=
-    ak_rule rfl rfl rfl (by simp [intI, sharedBitsRule, swizzleShift, hp]; rfl)
-  have e2 : execLocalA AK L g (PTX.next (setReg t 2297 (.bits 64 (off >>> 3))))
-      (intI .and (.int .b 64) 2298 [.reg 2297, .imm 16]).op =
-      .ok (PTX.next (setReg (PTX.next (setReg t 2297 (.bits 64 (off >>> 3)))) 2298
-        (.bits 64 0#64))) := by
-    rw [ak_core rfl rfl rfl (by simp [intI, sharedBitsRule, swizzleShift, swizzleXor])]
-    simp only [intI]
-    rw [PTX.execLocal_int (by rfl)]
-    simp [ execInt, readBits, readReg, PTX.next, setReg, Arith.truncBits_64, hb, DType.width,
-      bind, Except.bind, pure, Except.pure]
-  have e3 : execLocalA AK L g (PTX.next (setReg (PTX.next (setReg t 2297 (.bits 64 (off >>> 3))))
-      2298 (.bits 64 0#64))) (intI .xor (.int .b 64) 2299 [.reg 2298, .reg 2296]).op =
-      .ok (PTX.next (setReg (PTX.next (setReg (PTX.next (setReg t 2297 (.bits 64 (off >>> 3))))
-        2298 (.bits 64 0#64))) 2299 (.ptr 64 true (.shared o c) (off ^^^ 0)))) :=
-    ak_rule rfl rfl rfl (by
-      simp [intI, sharedBitsRule, swizzleShift, swizzleXor, PTX.next, setReg, hp]
-      rfl)
+      t'.regs 2299 = some (.ptr 64 true (.shared o c) off) := by
   apply Exists.intro
   refine ⟨?_, ?_, ?_⟩
-  · simp only [swzPath, intI] at e1 e2 e3 ⊢
-    rw [execPath_cons_some hpc (execInstr_unguarded hf rfl e1),
-      execPath_cons_some (by simp [PTX.next, setReg, hpc]) (execInstr_unguarded (by
-        simp [PTX.next, setReg, hf]) rfl e2),
-      execPath_cons_some (by simp [PTX.next, setReg, hpc]) (execInstr_unguarded (by
-        simp [PTX.next, setReg, hf]) rfl e3)]
-    rfl
-  · simp [PTX.next, setReg, hpc]
-  · simp [PTX.next, setReg]
+  · simp only [swzPath, intI]
+    pcc_unroll_run [AK, idealArith, approx, narrow, narrowOperands, sharedBits, sharedBitsRule,
+      swizzleShift, swizzleXor, Assumption.FloatForm.ofOp, Assumption.ApproxForm.ofOp,
+      hp, hpc, Arith.truncBits_64, hb]
+  · rfl
+  · rfl
 
 end Kda
 
@@ -1058,12 +1078,34 @@ theorem fma_accept :
       true := by
   decide +kernel
 
-/-- Dead lanes (`FmaDead`): with 4-byte data scores the same block is rejected, since
-`move.pack` takes no `.dat 4` half and the Core fallback covers scalar `.f32` only. -/
-theorem fmaDead_rejected :
-    checkTypedIdealPathWith idealF [] (fmaIn (.dat 4)) fmaPath fmaWrites fmaOut [] idealF =
+/-- A dead score word has a concrete FP32 encoding, and FMA may produce an opaque NaN. -/
+def fmaDeadOut : List (Nat × VTag) := fmaOut.map fun (r, _) => (r, .floatData .f32)
+
+/-- An arbitrary `.dat 4` could be a slice whose pack reconstructs a non-FP32 pair. -/
+theorem fmaDead_dat_rejected :
+    checkTypedIdealPathWith idealF [] (fmaIn (.dat 4)) fmaPath fmaWrites fmaDeadOut [] idealF =
       false := by
   decide +kernel
+
+noncomputable def fmaDeadBlock (L : Launch) (g : Nat) :
+    TypedBlock K AF L g 1866 1965 (fmaIn (.bits 32)) fmaDeadOut where
+  path := fmaPath
+  writes := fmaWrites
+  ideal := idealF
+  decline := idealF
+  code := checkCodeTable_pathOfPcs K _
+  start := .inl (by kernel_rfl)
+  finish := by kernel_rfl
+  accept := by decide +kernel
+  ruleSound := by simp
+  opSound _ _ _ _ _ _ := opRules
+
+theorem fmaDead_run {L : Launch} {g : Nat} {t : TState}
+    (hpc : t.pc = 1866) (hf : t.fault = none) (ht : EnvTyped (fmaIn (.bits 32)) t) :
+    ∃ u, run K AF L g (fmaDeadBlock L g).path.length t = some u ∧ u.pc = 1965 ∧
+      u.fault = none ∧ EnvTyped fmaDeadOut u ∧
+      (∀ r, r ∉ (fmaDeadBlock L g).writes → u.regs r = t.regs r) :=
+  (fmaDeadBlock L g).sound hpc hf ht fun _ _ _ _ => trivial
 
 noncomputable def fmaBlock (L : Launch) (g : Nat) :
     TypedBlock K AF L g 1866 1965 (fmaIn (.float .f32)) fmaOut where
@@ -1256,6 +1298,21 @@ theorem spill_backedge {L : Launch} {g : Nat} {t : TState} (hpc : t.pc = 534)
     rfl
   · rfl
   · exact ⟨_, rfl⟩
+
+/-- PTX 524 preserves the local pointer's owner and advances its offset by four bytes. -/
+theorem local_address_run {L : Launch} {g owner : Nat} {t : TState}
+    (hpc : t.pc = 524) (hf : t.fault = none)
+    (hp : t.regs 7295 = some (.ptr 64 true (.local owner) 64#64))
+    (hd : t.regs 7535 = some (.bits 64 4#64)) :
+    ∃ u, execPath AT L g (spillPath.drop 5) t = some u ∧ u.pc = 525 ∧
+      u.regs 7536 = some (.ptr 64 true (.local owner) 68#64) := by
+  have hsign : toSigned 64 4#64 = 4 := by decide +kernel
+  apply Exists.intro
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [spillPath, intOp, List.drop]
+    pcc_unroll_run [AT, idealArith, approx, hp, hd, hpc, hsign, Arith.truncBits_64]
+  · rfl
+  · rfl
 
 end Tml
 end PTX.Tests.UniversalCoverage

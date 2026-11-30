@@ -55,20 +55,20 @@ theorem blocked {prod : Nat → Prop} (hX : Consistent L K A mem0 X) (o : TmaUni
 units.** -/
 theorem arrivals_le_units {prod : Nat → Prop} (hX : Consistent L K A mem0 X)
     (o : TmaUnitObject X m prod) (hff : ∀ r ∈ X.objects m, r.fault = none) (h : Nat) :
-    Flow.arrivals m (X.tr h) ≤ arrivalUnits (X.objects m) := by
+    V5.arrivals m (X.tr h) ≤ arrivalUnits (X.objects m) := by
   classical
   rw [arrivalUnits_eq_length (fun r hr c' tx _ ha => by
       cases o.source r hr with
       | init h | poll h | tensor _ _ _ h => rw [ha] at h; cases h
       | arrive _ _ _ h => rw [ha] at h; cases h; rfl),
     ← List.countP_eq_length_filter]
-  unfold Flow.arrivals
+  unfold V5.arrivals
   refine countP_le_of_records (fun j => Ref.thread (h, j))
     (fun i j _ _ hf => by simpa using hf) (fun i hi => ?_)
   obtain ⟨⟨pc, kind⟩, he, hp⟩ := (mem_indicesP_iff _ _ i).mp hi
   cases kind with
   | arrive m' tx cnt rel sc =>
-    have hm : m' = m := by simpa [Flow.arrivesOn, sourceArrive] using hp
+    have hm : m' = m := by simpa [V5.arrivesOn, sourceArrive] using hp
     subst hm
     have hget : X.get (h, i) = some ⟨pc, .arrive m' tx cnt rel sc⟩ := he
     have hact : objectAction X X.async m' (Ref.thread (h, i)) = some (.arrive cnt tx) := by
@@ -78,7 +78,7 @@ theorem arrivals_le_units {prod : Nat → Prop} (hX : Consistent L K A mem0 X)
     rw [hid, hact] at hact'
     exact ⟨r, hr, hid, countedArrive_iff.mpr ⟨hff r hr, cnt, tx,
       (Option.some.inj hact').symm⟩⟩
-  | _ => simp [Flow.arrivesOn, sourceArrive] at hp
+  | _ => simp [V5.arrivesOn, sourceArrive] at hp
 
 /-- **With no open tensor-copy obligation, a copy completing on an object has a notification
 record there.** -/
@@ -97,7 +97,7 @@ theorem issues_le_completions {prod : Nat → Prop} (hX : Consistent L K A mem0 
     (hff : ∀ r ∈ X.objects m, r.fault = none) (h : Nat)
     (hM : ∀ i ma s, X.TensorIssue i ma s → s.mbar = m →
       ∃ r ∈ X.objects m, r.id = .async i (.notify .load)) (_o : TmaUnitObject X m prod) :
-    (X.tr h).countP (Flow.issuesTo m) ≤ completedTxCount (X.objects m) := by
+    (X.tr h).countP (V5.Domain.issuesTo m) ≤ completedTxCount (X.objects m) := by
   classical
   unfold completedTxCount
   refine countP_le_of_records (fun k => Ref.async (h, k) (Part.notify .load))
@@ -105,14 +105,14 @@ theorem issues_le_completions {prod : Nat → Prop} (hX : Consistent L K A mem0 
   obtain ⟨⟨pc, kind⟩, he, hp⟩ := (mem_indicesP_iff _ _ i).mp hi
   cases kind with
   | tensorIssue ma s =>
-    have hmb : s.mbar = m := by simpa [Flow.issuesTo] using hp
+    have hmb : s.mbar = m := by simpa [V5.Domain.issuesTo] using hp
     obtain ⟨r, hr, hid⟩ := hM (h, i) ma s ⟨pc, he⟩ hmb
     have hact := ((hX.tma.2.2.1 m).2.1 r hr).1
     rw [hid] at hact
     obtain ⟨n, hn⟩ := PairTmaRing.action_completeTx hact
     refine ⟨r, hr, hid, ?_⟩
     rw [hn, hff r hr]
-  | _ => simp [Flow.issuesTo] at hp
+  | _ => simp [V5.Domain.issuesTo] at hp
 
 /-- **The final phase of a one-CTA TMA unit object is short**: when every arrival expects `n`
 copies of `B` bytes and the completions do not run ahead of the phase, the final phase awaits its

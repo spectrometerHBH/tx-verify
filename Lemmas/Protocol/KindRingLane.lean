@@ -12,7 +12,7 @@ number above the uses of the items (`E_phase_of`, `F_phase_of`), so that another
 step with a producer or consumer can stand for it. -/
 
 namespace PTX.MbarRing
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

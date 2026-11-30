@@ -3,12 +3,6 @@ module
 
 public import Kernels.BlockSum.Proof.Contracts
 import Kernels.BlockSum.Proof.Cert
-import Lemmas.Flow.Code
-import Lemmas.Flow.Facts
-import Lemmas.Flow.RunInv
-import Lemmas.Flow.Scalars
-import Lemmas.Flow.FloatOp
-import Lemmas.Flow.UbStop
 import Lemmas.Kernel.Frame
 import Lemmas.Kernel.Bound
 import Lemmas.Kernel.Descent
@@ -29,7 +23,25 @@ Certifies the opening local run, reduction loop, branches, and all 6 event sites
 `thread_facts : ThreadFacts pcs A B L mem0 X`. -/
 
 namespace PTX.Kernels.BlockSum.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Cert PTX.V5.Tactics
+open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Tactics
+open PTX.V5.Cert hiding At Holds
+
+-- ExecRun quotes these names without importing their definitions.
+open Lean in
+local macro_rules
+  | `(tactic| simp only [$lemmas,*]) => do
+    let resolve : Syntax → Option Syntax
+      | term@(.ident _ _ name []) =>
+        if name.hasMacroScopes &&
+            [`PTX.Proof.b32, `PTX.Proof.b64].contains name.eraseMacroScopes then
+          some (mkIdentFrom term name.eraseMacroScopes)
+        else none
+      | _ => none
+    let args := lemmas.elemsAndSeps
+    unless args.any (fun arg => (arg.find? (resolve · |>.isSome)).isSome) do
+      Macro.throwUnsupported
+    let resolved := ⟨args.map (Syntax.replaceM (m := Id) resolve)⟩
+    `(tactic| simp only [$resolved,*])
 
 noncomputable section
 
@@ -362,8 +374,8 @@ private theorem start (hpre : Pre L A B x mem0) (hg : g < L.threads) :
       Nat.mod_eq_of_lt (show g * 4 < 2 ^ 64 by omega),
       Nat.mod_eq_of_lt (show A + 4 * g < 2 ^ 64 by omega)]
     omega
-  obtain ⟨t, hrun, hAt⟩ := runPath_at path_entry_0_ok hev hAt
-  exact ⟨t, run_rtg hrun, hAt⟩
+  have hrun := runPath_generic path_entry_0_ok hev
+  exact ⟨t', V5.Core.run_rtg hrun, hAt⟩
 
 /-! ### Site soundness & templates -/
 
@@ -454,9 +466,9 @@ private theorem sound (hpre : Pre L A B x mem0) (hg : g < L.threads) : (code A B
             Nat.mod_eq_of_lt (show 4 * (g % 256) < 2 ^ 64 by omega),
             Nat.mod_eq_of_lt (show L.sharedBase + 4 * (g % 256) < 2 ^ 64 by omega)]
           omega
-        obtain ⟨t1, hrun, hAt1⟩ := runPath_at path_load_0_to_store_0_ok hev hAt'
-        exact .inl (.inr ⟨⟨.share, w, i, acc, sm⟩, t1, by simp [code, next, hv, hw4],
-          run_rtg hrun, hAt1, ⟨fun _ => hw4, by simp, by simp⟩⟩)
+        have hrun := runPath_generic path_load_0_to_store_0_ok hev
+        exact .inl (.inr ⟨⟨.share, w, i, acc, sm⟩, t', by simp [code, next, hv, hw4],
+          V5.Core.run_rtg hrun, hAt', ⟨fun _ => hw4, by simp, by simp⟩⟩)
     | share =>
       obtain ⟨hSh, hVal, hBreg, hTid, hCta, -⟩ := h.2.2.2.2
       rcases site_store_shared hc code_store_0 (hsub := h.2.1) (hreg := hSh)
@@ -495,10 +507,11 @@ private theorem sound (hpre : Pre L A B x mem0) (hg : g < L.threads) : (code A B
             trunc32_ofNat_lt (show L.sharedBase < 2 ^ 32 by omega), Nat.mul_zero, Nat.add_zero,
             and_true]
           exact ⟨trivial, trivial, by decide⟩
-        obtain ⟨t1, hrun, hAt1⟩ :=
-          runPath_at (checkCodeTable_append path_bar_0_branch_ok path_entry_3_ok) hev hAt'
-        exact .inl (.inr ⟨⟨.sum, v, 0, b32 0, 0⟩, t1, by simp [code, next, hz], run_rtg hrun,
-          hAt1, ⟨by simp, fun _ => ⟨by simp, readEReal_of_valFloat valFloat_zero⟩, by simp⟩⟩)
+        have hrun :=
+          runPath_generic (checkCodeTable_append path_bar_0_branch_ok path_entry_3_ok) hev
+        exact .inl (.inr ⟨⟨.sum, v, 0, b32 0, 0⟩, t', by simp [code, next, hz],
+          V5.Core.run_rtg hrun, hAt',
+          ⟨by simp, fun _ => ⟨by simp, readEReal_of_valFloat valFloat_zero⟩, by simp⟩⟩)
       · have hne : ((g % 256 : Nat) : Int) ≠ ((0 : Nat) : Int) := by omega
         have hdec : decide (((g % 256 : Nat) : Int) ≠ ((0 : Nat) : Int)) = true :=
           decide_eq_true hne
@@ -508,9 +521,9 @@ private theorem sound (hpre : Pre L A B x mem0) (hg : g < L.threads) : (code A B
           ⟨_, by dsimp only [path_bar_0_branch, path_entry_2]
                  pcc_run [idealAdd_skip_int, idealAdd_skip_bra, hTid, hg_32, h0_32, hdec],
             rfl, rfl, rfl, rfl, trivial⟩
-        obtain ⟨t1, hrun, hAt1⟩ := runPath_at path_bar_0_branch_ok hev hAt'
-        exact .inl (.inr ⟨⟨.exit, v, i, acc, sm⟩, t1, by simp [code, next, hz], run_rtg hrun,
-          hAt1, ⟨by simp, by simp, by simp⟩⟩)
+        have hrun := runPath_generic path_bar_0_branch_ok hev
+        exact .inl (.inr ⟨⟨.exit, v, i, acc, sm⟩, t', by simp [code, next, hz],
+          V5.Core.run_rtg hrun, hAt', ⟨by simp, by simp, by simp⟩⟩)
     | sum =>
       obtain ⟨hi256, haccInv⟩ := hi.sum rfl
       simp only at hi256 haccInv
@@ -610,10 +623,10 @@ private theorem sound (hpre : Pre L A B x mem0) (hg : g < L.threads) : (code A B
                     reg_store_1_val, regIdx, reg_param_1, regCta, hBreg, hCta, b32, accOf,
                     and_self]
                   exact ⟨trivial, rfl, trivial⟩
-                obtain ⟨t1, hrun, hAt1⟩ := runPath_at htail_ok hev hAt'
-                exact .inl (.inr ⟨⟨.sum, v, i + 1, accOf r, r⟩, t1,
+                have hrun := runPath_generic htail_ok hev
+                exact .inl (.inr ⟨⟨.sum, v, i + 1, accOf r, r⟩, t',
                   by simp [code, next, readVal, hv, hb, hr, hlt],
-                  .head hout (run_rtg hrun), hAt1,
+                  .head hout (V5.Core.run_rtg hrun), hAt',
                   ⟨by simp, fun _ => ⟨hlt, readEReal_erealValue r⟩, by simp⟩⟩)
               · have hi256eq : i + 1 = 256 := by omega
                 have h4 : (truncBits 32 (BitVec.ofInt 64 4)).toNat = 4 := by decide
@@ -642,11 +655,10 @@ private theorem sound (hpre : Pre L A B x mem0) (hg : g < L.threads) : (code A B
                     Nat.mod_eq_of_lt (show g / 256 * 4 < 2 ^ 64 by omega),
                     Nat.mod_eq_of_lt (show B + 4 * (g / 256) < 2 ^ 64 by omega)]
                   omega
-                obtain ⟨t1, hrun, hAt1⟩ :=
-                  runPath_at (checkCodeTable_append htail_ok path_entry_5_ok) hev hAt'
-                exact .inl (.inr ⟨⟨.out, v, i + 1, accOf r, r⟩, t1,
+                have hrun := runPath_generic (checkCodeTable_append htail_ok path_entry_5_ok) hev
+                exact .inl (.inr ⟨⟨.out, v, i + 1, accOf r, r⟩, t',
                   by simp [code, next, readVal, hv, hb, hr, hlt],
-                  .head hout (run_rtg hrun), hAt1,
+                  .head hout (V5.Core.run_rtg hrun), hAt',
                   ⟨by simp, by simp, fun _ => ⟨rfl, show i + 1 = 256 by omega⟩⟩⟩)
     | out =>
       obtain ⟨hBaddr, hAcc, -⟩ := h.2.2.2.2

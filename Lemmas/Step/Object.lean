@@ -377,7 +377,7 @@ private theorem object_counted_extension_core {K : Kernel} {A : List Assumption}
       · subst hhg
         refine ⟨o, ?_⟩
         change Run K A L h {} ((X.snoc h e (fun _ => none)).tr h) o
-        rw [snoc_tr, ite_eq_left rfl]; exact hrun.snoc hl he
+        rw [snoc_tr, ite_eq_left rfl]; exact PTX.V5.Core.run_snoc hrun hl he
       · change Produces K A L h ((X.snoc g e (fun _ => none)).tr h)
         rw [snoc_tr, ite_eq_right hhg]; exact hX.thr h hh
     · intro h hh

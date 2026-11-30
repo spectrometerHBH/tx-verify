@@ -11,16 +11,13 @@ import Kernels.Fp16Gemm8192.Proof.Cert.Regs
 public section
 
 /-! # Pure-PCC v5.3 MMA thread state predicate (`Ref/Mma.lean`)
-
 Defines the register-table-free concrete state predicate `AtD` for the MMA warps (warps 8 and 9
 on the cluster's leader CTA) anchored solely to semantic register extractors over the certified
 PTX shards (`Cert.Shard0`, `Cert.Shard3`, `Cert.Shard4`), verified privately against `Cert.Regs`. -/
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Mma
 open PTX PTX.V5.Core
-
 noncomputable section
-
 /-- The fixed upper bits of the SM100 shared-memory MMA matrix descriptor. -/
 abbrev descC : Nat := 4611756662049472512
 
@@ -37,7 +34,6 @@ abbrev descC : Nat := 4611756662049472512
     (BitVec.ofNat 64 (L.sharedBase + 128))
 
 /-! ### Semantic register anchors (extracted from certified shard instructions) -/
-
 @[expose] def opndReg : Opnd → Nat
   | .reg r => r
   | _ => 0
@@ -179,7 +175,6 @@ private theorem anchors_match_cert :
   decide +kernel
 
 /-! ### Concrete state predicate `AtD` -/
-
 /-- Loop-invariant registers initialized once after `elect` and preserved across the task loop. -/
 @[expose] def LoopInv (L : Launch) (d : D) (t : TState) : Prop :=
   t.regs rW = some (b32 d.w) ∧
@@ -343,5 +338,13 @@ theorem guardOk {L : Launch} {g : Nat} {d : D} {t : TState} (h : AtD L g d t) :
   | exitWait => exact ⟨_, Cert.Shard4.code_bar_21, rfl, rfl⟩
   | exit => exact ⟨_, Cert.Shard4.code_exit_0, rfl, rfl⟩
 
+@[expose] def commitSpec (L : Launch) (g : Nat) (s : Fin 4) : TcCommit.Spec :=
+  ⟨.two, ⟨.shared, g / L.block, L.sharedBase + 40 + 8 * s.val⟩, 3, (g / L.block) / 2 * 2, 2⟩
+
+@[expose] def accSpec (L : Launch) (g w : Nat) : TcCommit.Spec :=
+  ⟨.two, ⟨.shared, g / L.block, L.sharedBase + 8 * (w % 2) + 72⟩, 3, (g / L.block) / 2 * 2, 2⟩
+
+@[expose] def QueryResp (d : D) : Prop := (d.site = .clcStatus → ∃ r, d.resp = .clc r) ∧
+  (d.site = .clcFirst → ∃ r, d.resp = .clc r ∧ r.firstCta.isSome)
 end
 end PTX.Kernels.Fp16Gemm8192.Proof.Mma

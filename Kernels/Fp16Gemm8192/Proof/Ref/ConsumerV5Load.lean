@@ -5,8 +5,7 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.Consumer
 public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Entry
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.Pcs
-public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
-public import Kernels.Fp16Gemm8192.Proof.Support.Cluster
+public import Kernels.Fp16Gemm8192.Proof.Support
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 import Kernels.Fp16Gemm8192.Proof.Cert.Paths4
 import Kernels.Fp16Gemm8192.Proof.Cert.Regs

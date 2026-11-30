@@ -2,14 +2,14 @@
 module
 
 public import Lemmas.Step.Issue
-public import Lemmas.Flow.ContinuingEvent
+public import Lemmas.V5.Core.Exec
 import Lemmas.Kernel.ProgressDescent
 import Lemmas.Snoc.SnocPendingVisibility
 
 @[expose] public section
 
 namespace PTX.Step
-open PTX PTX.Flow PTX.AsyncCopy
+open PTX PTX.V5.Core PTX.AsyncCopy
 
 /-- An ordinary asynchronous copy issue, group commit, or no-increment arrive-on. -/
 def CpAsyncIssueEvent (e : Event) : Prop :=
@@ -154,11 +154,26 @@ theorem deferred_transfer_issue_of_maximal {L : Launch} {K : Kernel} {A : List A
     exact hMax.not_grows (deferred_transfer_issue_counted_extension hMax.1 hg hStarted
       (hRelease hEq) hPrefix hn.steps he hKind hasm)
   rw [List.drop_eq_getElem_cons hMore] at hTail
-  obtain ⟨_,hFired,hRest⟩ := hn.continuing_event
-    (by
-      intro h
-      have hFalse := ((hFire ..).mp h).2
-      cases hFalse) hTail
+  have hCont : ∃ t', Fires u.pc tmpl (X.tr g)[pos] (some t') ∧
+      Run K A L g t' ((X.tr g).drop (pos + 1)) ending := by
+    generalize (X.tr g).drop (pos + 1) = rest at hTail ⊢
+    cases hTail with
+    | step hst he' hrest =>
+      obtain ⟨m', hm', hf'⟩ := he'
+      have hu : _ = u := stop_unique hst hn.steps ⟨_, hm'⟩ ⟨_, hn.stop⟩
+      subst hu
+      rw [hn.stop] at hm'
+      cases hm'
+      exact ⟨_, hf', hrest⟩
+    | last hst he' =>
+      obtain ⟨m', hm', hf'⟩ := he'
+      have hu : _ = u := stop_unique hst hn.steps ⟨_, hm'⟩ ⟨_, hn.stop⟩
+      subst hu
+      rw [hn.stop] at hm'
+      cases hm'
+      have hFalse := ((hFire ..).mp hf').2
+      cases hFalse
+  obtain ⟨_,hFired,hRest⟩ := hCont
   obtain ⟨hRead,hEq⟩ := (hFire ..).mp hFired
   obtain rfl := Option.some.inj hEq
   have hGet : X.get (g,pos) = some event := by
@@ -166,7 +181,7 @@ theorem deferred_transfer_issue_of_maximal {L : Launch} {K : Kernel} {A : List A
     rw [List.getElem?_eq_getElem hMore,hRead]
   refine ⟨hGet,?_,hRest⟩
   rw [List.take_succ_eq_append_getElem hMore,hRead]
-  exact hPrefix.snoc hn.steps he
+  exact run_snoc hPrefix hn.steps he
 
 /-- A live maximal cursor records its deferred copy issue and the actual continuation. -/
 theorem deferred_copy_issue_of_maximal {L : Launch} {K : Kernel} {A : List Assumption}

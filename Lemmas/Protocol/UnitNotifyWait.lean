@@ -16,7 +16,7 @@ observes every counted unit of that phase, `Obj.card_of_state`: the phase holds 
 
 namespace PTX.MbarRing.Notify
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

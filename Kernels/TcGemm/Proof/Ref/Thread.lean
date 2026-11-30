@@ -3,12 +3,7 @@ module
 
 public import Kernels.TcGemm.Proof.Contracts
 import Kernels.TcGemm.Proof.Cert
-import Lemmas.Flow.Code
-import Lemmas.Flow.Facts
-import Lemmas.Flow.RunInv
-import Lemmas.Flow.SpinsAtLoop
-import Lemmas.Flow.Scalars
-import Lemmas.Flow.EndSite
+import Lemmas.V5.ThreadKit
 import Lemmas.Kernel.Frame
 import Lemmas.Kernel.Bound
 import Lemmas.V5.Cert.SymExec
@@ -28,7 +23,25 @@ against `Cert.lean`'s semantic register anchors, O(N) site table, and O(N) path 
 `pcs : SitePcs` and `thread_facts : ThreadFacts pcs L A B D X`. -/
 
 namespace PTX.Kernels.TcGemm.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Cert
+open PTX PTX.Proof PTX.Flow PTX.V5
+open PTX.V5.Cert hiding At Holds
+
+-- ExecRun quotes these names without importing their definitions.
+open Lean in
+local macro_rules
+  | `(tactic| simp only [$lemmas,*]) => do
+    let resolve : Syntax → Option Syntax
+      | term@(.ident _ _ name []) =>
+        if name.hasMacroScopes &&
+            [`PTX.Proof.b32, `PTX.Proof.b64].contains name.eraseMacroScopes then
+          some (mkIdentFrom term name.eraseMacroScopes)
+        else none
+      | _ => none
+    let args := lemmas.elemsAndSeps
+    unless args.any (fun arg => (arg.find? (resolve · |>.isSome)).isSome) do
+      Macro.throwUnsupported
+    let resolved := ⟨args.map (Syntax.replaceM (m := Id) resolve)⟩
+    `(tactic| simp only [$resolved,*])
 
 noncomputable section
 
@@ -59,12 +72,12 @@ private abbrev reg_isNonZeroTid : Nat := match path_entry_1[0]? with
 /-! ### Concrete site PCs and static properties anchored to `Cert.lean` -/
 
 private theorem spin0_pf : ∃ exit, kernel.CanonicalSpin pc_mbarWait_0 exit :=
-  ⟨_, Kernel.canonicalSpin_of_selfLoop code_mbarWait_0
+  ⟨_, PTX.V5.Domain.canonicalSpin_of_selfLoop code_mbarWait_0
     (codeTable_at path_entry_4_ok (i := 0) rfl)
     (by decide) (by decide) (by decide +kernel) (by unfold Kernel.SpinPred; decide +kernel)⟩
 
 private theorem spin1_pf : ∃ exit, kernel.CanonicalSpin pc_mbarWait_1 exit :=
-  ⟨_, Kernel.canonicalSpin_of_selfLoop code_mbarWait_1
+  ⟨_, PTX.V5.Domain.canonicalSpin_of_selfLoop code_mbarWait_1
     (codeTable_at path_entry_6_ok (i := 0) rfl)
     (by decide) (by decide) (by decide +kernel) (by unfold Kernel.SpinPred; decide +kernel)⟩
 
@@ -283,13 +296,13 @@ private theorem readBits_wordOf {t : TState} {r w : Nat} {v : Value} {x : BitVec
 
 private theorem decode_descA (hS : L.sharedBase + 4372 ≤ 2 ^ 18) (hA : L.sharedBase % 128 = 0) :
     TcShared.decode (L.sharedBase / 16 + 524288 + 70437463654400) = some (descA L.sharedBase) := by
-  rw [sharedDecode_canon (s := L.sharedBase / 16) (by omega) rfl]
+  rw [V5.Core.sharedDecode_canon (s := L.sharedBase / 16) (by omega) rfl]
   simp only [descA, Option.some.injEq, TcShared.Descriptor.mk.injEq, and_true]; omega
 
 private theorem decode_descB (hS : L.sharedBase + 4372 ≤ 2 ^ 18) (hA : L.sharedBase % 128 = 0) :
     TcShared.decode ((L.sharedBase + 4096) / 16 + 524288 + 70437463654400) =
       some (descB L.sharedBase) := by
-  rw [sharedDecode_canon (s := (L.sharedBase + 4096) / 16) (by omega) rfl]
+  rw [V5.Core.sharedDecode_canon (s := (L.sharedBase + 4096) / 16) (by omega) rfl]
   simp only [descB, Option.some.injEq, TcShared.Descriptor.mk.injEq, and_true]; omega
 
 private theorem state_toRegsOver {t : TState} {pc : Nat}
@@ -400,7 +413,7 @@ private theorem start (hpre : Pre L A B D a b mem0) (hg : g < L.threads) :
           trunc32_ofNat_lt (show L.sharedBase + 4368 < 2 ^ 32 by omega), hne_g]
         exact ⟨trivial, trivial, trivial, trivial, trivial, trivial, by decide, trivial⟩
     obtain ⟨t', hev, hAt⟩ := hev
-    exact ⟨t', run_rtg (runPath_generic path_entry_0_ok hev), hAt,
+    exact ⟨t', V5.Core.run_rtg (runPath_generic path_entry_0_ok hev), hAt,
       ⟨by simp [code, initD, hw, Site.zero], by simp [code, initD, hw], by simp [code, initD, hw],
        by simp [code, initD], by simp [code, initD, hw], by simp [code, initD, hw]⟩⟩
   · have hg0 : g ≠ 0 := by omega
@@ -431,8 +444,8 @@ private theorem start (hpre : Pre L A B D a b mem0) (hg : g < L.threads) :
           trunc32_ofNat_lt (show L.sharedBase + 4368 < 2 ^ 32 by omega),
           hne_g, hne_w, and_self]
     obtain ⟨t', hev, hAt⟩ := hev
-    exact ⟨t', run_rtg (runPath_generic (checkCodeTable_append path_entry_0_ok path_entry_1_ok)
-        hev),
+    exact ⟨t', V5.Core.run_rtg (runPath_generic
+      (checkCodeTable_append path_entry_0_ok path_entry_1_ok) hev),
       hAt, ⟨by simp [code, initD, hw, Site.zero], by simp [code, initD, hw, hg0],
        by simp [code, initD, hw], by simp [code, initD], by simp [code, initD, hw],
        by simp [code, initD, hw]⟩⟩
@@ -686,7 +699,7 @@ private theorem step_head (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
             exact ⟨h11, hp2, hm1, hw, htid, hp1, trivial⟩
         obtain ⟨t', hev, hAt'⟩ := hev
         exact .inl (.inr ⟨⟨.bar0 false, c, vals⟩, t', by simp [code, next, hg0],
-          run_rtg (runPath_generic path_entry_1_ok hev), hAt',
+          V5.Core.run_rtg (runPath_generic path_entry_1_ok hev), hAt',
           inv_plain (hnz := fun _ => hg0) (hc := hi.col)⟩)
     | allocSt =>
       obtain ⟨h11, hp2, hm0, hm1, hw, htid, hp1, -⟩ := h.2.2.2.2
@@ -719,7 +732,8 @@ private theorem step_head (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
           exact ⟨hm0, hm1, trivial, trivial, trivial, trivial, h11, hp2, hw, htid, hp1, trivial⟩
       obtain ⟨t', hev, hAt'⟩ := hev
       exact .inl (.inr ⟨⟨.init0, c, vals⟩, t', rfl,
-        run_rtg (runPath_generic (checkCodeTable_append path_entry_1_ok path_entry_2_ok) hev),
+        V5.Core.run_rtg (runPath_generic
+          (checkCodeTable_append path_entry_1_ok path_entry_2_ok) hev),
         hAt', inv_plain (h0 := fun _ => rfl) (hc := hi.col)⟩)
     | init0 =>
       obtain ⟨hm0, -⟩ := h.2.2.2.2
@@ -843,7 +857,8 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
                 exact ⟨hm1, trivial, hw, htid, hp1, trivial⟩
             obtain ⟨t', hev, hAt'⟩ := hev
             exact .inl (.inr ⟨⟨.wait1, (mask16 x).toNat, vals⟩, t', by simp [code, next, hcol],
-              .head hout (run_rtg (runPath_generic hbra_ok hev)), hAt', inv_plain (hc := hcl)⟩)
+              .head hout (V5.Core.run_rtg (runPath_generic hbra_ok hev)), hAt',
+              inv_plain (hc := hcl)⟩)
           · obtain ⟨-, hp2, hm0, hm1, hsA, hsB, hw, htid, hp1, -⟩ := h.2.2.2.2
             obtain rfl := hi.zero rfl
             have hp2' : t.regs reg_isNonZeroTid = some (.pred false) := by simpa using hp2
@@ -858,7 +873,7 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
                 exact ⟨hm0, hm1, hsA, hsB, trivial, hw, htid, hp1, trivial⟩
             obtain ⟨t', hev, hAt'⟩ := hev
             exact .inl (.inr ⟨⟨.wait0, (mask16 x).toNat, vals⟩, t', by simp [code, next, hcol],
-              .head hout (run_rtg (runPath_generic hbra_ok hev)), hAt',
+              .head hout (V5.Core.run_rtg (runPath_generic hbra_ok hev)), hAt',
               inv_plain (h0 := fun _ => rfl) (hc := hcl)⟩)
     | wait0 =>
       obtain ⟨hm0, hm1, hsA, hsB, hc14, hw, htid, hp1, -⟩ := h.2.2.2.2
@@ -879,7 +894,7 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
             exact ⟨hm0, hm1, hsA, hsB, hc14, hw, htid, hp1, trivial⟩
         obtain ⟨t', hev, hAt'⟩ := hev
         exact .inl (.inr ⟨⟨.wait0, c, vals⟩, t', rfl,
-          run_rtg (runPath_generic path_entry_4_ok hev), hAt',
+          V5.Core.run_rtg (runPath_generic path_entry_4_ok hev), hAt',
           inv_plain (h0 := fun _ => rfl) (hc := hi.col)⟩)
       · have hdA := bv_desc_calc_gen (base := L.sharedBase) (k := 70437463654400)
           (kn := 70437463654400) rfl (by omega) (by omega)
@@ -905,14 +920,15 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
               trivial⟩
         obtain ⟨t', hev, hAt'⟩ := hev
         exact .inl (.inr ⟨⟨.mma, c, vals⟩, t', rfl,
-          run_rtg (runPath_generic (checkCodeTable_append path_entry_4_ok path_entry_5_ok) hev),
+          V5.Core.run_rtg (runPath_generic
+            (checkCodeTable_append path_entry_4_ok path_entry_5_ok) hev),
           hAt', inv_plain (h0 := fun _ => rfl) (hc := hi.col)⟩)
     | mma =>
       obtain ⟨h14, h42, h44, h19, h30, h4, hm1, hw, htid, hp1, -⟩ := h.2.2.2.2
       obtain rfl := hi.zero rfl
       have hcol := hi.col
       have h30b : readBits L 0 t 32 (.reg reg_mma_0_src3) = .ok (BitVec.ofNat 64 0) :=
-        readBits_b32 h30 (by decide)
+        V5.Core.readBits_b32 h30 (by decide)
       obtain ⟨rfl, ho⟩ := site_tc_mma hc code_mma_0 hg h14 (by omega) h42 (by omega) h44 (by omega)
         h19 (by decide) (ms := List.replicate 4 (BitVec.ofNat 64 0))
         (by simp [List.mapM_cons, h30b]; rfl) rfl h4
@@ -947,7 +963,7 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
             exact ⟨hm1, h14, hw, htid, hp1, trivial⟩
         obtain ⟨t', hev, hAt'⟩ := hev
         exact .inl (.inr ⟨⟨.wait1, c, vals⟩, t', rfl,
-          run_rtg (runPath_generic path_entry_6_ok hev), hAt', inv_plain (hc := hi.col)⟩)
+          V5.Core.run_rtg (runPath_generic path_entry_6_ok hev), hAt', inv_plain (hc := hi.col)⟩)
       · have hev : ∃ t', execPath [] L g path_entry_6
             (PTX.next (setReg t reg_mbarWait_1_dst (.pred true))) = some t' ∧
             (code L A B D g).AtD ⟨.fence1, c, vals⟩ t' := by
@@ -958,7 +974,7 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
             exact ⟨h14, hw, htid, hp1, trivial⟩
         obtain ⟨t', hev, hAt'⟩ := hev
         exact .inl (.inr ⟨⟨.fence1, c, vals⟩, t', rfl,
-          run_rtg (runPath_generic path_entry_6_ok hev), hAt', inv_plain (hc := hi.col)⟩)
+          V5.Core.run_rtg (runPath_generic path_entry_6_ok hev), hAt', inv_plain (hc := hi.col)⟩)
     | fence1 =>
       obtain ⟨h14, hw, htid, hp1, -⟩ := h.2.2.2.2
       obtain ⟨rfl, ho⟩ := site_tc_fence_after hc code_tc_2 hf
@@ -978,7 +994,7 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
           exact ⟨trivial, h14, htid, hp1, trivial⟩
       obtain ⟨t', hev, hAt'⟩ := hev
       exact .inl (.inr ⟨⟨.ld, c, vals⟩, t', rfl,
-        run_rtg (runPath_generic path_entry_7_ok hev), hAt', inv_plain (hc := hi.col)⟩)
+        V5.Core.run_rtg (runPath_generic path_entry_7_ok hev), hAt', inv_plain (hc := hi.col)⟩)
     | ld =>
       obtain ⟨h21, h14, htid, hp1, -⟩ := h.2.2.2.2
       have hcol := hi.col
@@ -1026,7 +1042,7 @@ private theorem step_tail (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
           exact ⟨rfl, hw0, hw1, hw2, hw3, hw4, hw5, hw6, hw7, h14, hp1, trivial⟩
       obtain ⟨t', hev, hAt'⟩ := hev
       exact .inl (.inr ⟨⟨.st 0, c, vals⟩, t', rfl,
-        run_rtg (runPath_generic path_entry_8_ok hev), hAt',
+        V5.Core.run_rtg (runPath_generic path_entry_8_ok hev), hAt',
         inv_plain (hc := hi.col) (hst := fun j h => by cases h; decide)
           (hv := fun _ => hi.vals (.inl rfl))⟩)
     | st j =>
@@ -1159,7 +1175,7 @@ private theorem step_tail (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
             exact ⟨h14, trivial⟩
         obtain ⟨t', hev, hAt'⟩ := hev
         exact .inl (.inr ⟨⟨.dealloc, c, vals⟩, t', by simp [code, next, hw],
-          run_rtg (runPath_generic path_entry_9_ok hev), hAt',
+          V5.Core.run_rtg (runPath_generic path_entry_9_ok hev), hAt',
           inv_plain (hw := fun _ => hw) (hc := hi.col)⟩)
       · have hp1' : t.regs reg_isNonZeroWarp = some (.pred true) := by simpa [hw] using hp1
         dsimp only [reg_isNonZeroWarp, path_entry_0, List.getElem?_cons_succ,
@@ -1171,12 +1187,12 @@ private theorem step_tail (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
           · exact ⟨rfl, rfl, rfl, rfl, trivial⟩
         obtain ⟨t', hev, hAt'⟩ := hev
         exact .inl (.inr ⟨⟨.exit, c, vals⟩, t', by simp [code, next, hw],
-          run_rtg (runPath_generic path_entry_9_ok hev), hAt', inv_plain (hc := hi.col)⟩)
+          V5.Core.run_rtg (runPath_generic path_entry_9_ok hev), hAt', inv_plain (hc := hi.col)⟩)
     | dealloc =>
       obtain ⟨h14, -⟩ := h.2.2.2.2
       have hcol := hi.col
       obtain ⟨rfl, ho⟩ := site_tc_dealloc hc code_tc_7 (by rw [hblk])
-        (readBits_b32 h14 (by omega)) (by rfl) (by decide) hf
+        (V5.Core.readBits_b32 h14 (by omega)) (by rfl) (by decide) hf
       cases ho
       exact .inl (.inr ⟨⟨.exit, c, vals⟩, _, rfl, .refl,
         ⟨by simp [PTX.next, h.1, code, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1, trivial⟩,
@@ -1232,8 +1248,8 @@ private theorem site_tmpl (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {d 
     simp only [Code.tmpl, code, pcsVal, SitePcs.pc, kernel, code_mbarArrive_0, instr_mbarArrive_0,
       eventTmpl, widenMbarScope, List.any_nil, Bool.false_eq_true, ↓reduceIte]
     refine ⟨PTX.next t, ?_⟩
-    simpa [bar0, hcta] using tma_arrive (L := L) (g := g) (n := 4352) hat.2.2.2.2.1 (by omega)
-      (by omega) (by decide)
+    simpa [bar0, hcta] using V5.Core.tma_arrive (L := L) (g := g) (n := 4352) hat.2.2.2.2.1
+      (by omega) (by omega) (by decide)
   | bulkA =>
     obtain ⟨hm0, -, hsA, hgA, -⟩ := hat.2.2.2.2
     simp only [Code.tmpl, code, pcsVal, SitePcs.pc, kernel, code_bulkCopy_0]
@@ -1265,12 +1281,13 @@ private theorem site_tmpl (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {d 
     simp only [Code.tmpl, code, pcsVal, SitePcs.pc, kernel, code_mbarWait_0, instr_mbarWait_0,
       eventTmpl, widenMbarScope, List.any_nil, Bool.false_eq_true, ↓reduceIte]
     refine ⟨fun ok => PTX.next (setReg t reg_mbarWait_0_dst (.pred ok)), ?_⟩
-    simpa [bar0, hcta] using tma_tryWait (L := L) (g := g) hat.2.2.2.2.1 (by omega) (by omega)
+    simpa [bar0, hcta] using V5.Core.tma_tryWait (L := L) (g := g) hat.2.2.2.2.1 (by omega)
+      (by omega)
   | mma =>
     obtain ⟨h14, h42, h44, h19, h30, h4, -⟩ := hat.2.2.2.2
     obtain rfl := hi.zero rfl; have hcol := hi.col
     have h30b : readBits L 0 t 32 (.reg reg_mma_0_src3) = .ok (BitVec.ofNat 64 0) :=
-      readBits_b32 h30 (by decide)
+      V5.Core.readBits_b32 h30 (by decide)
     simp only [Code.tmpl, code, pcsVal, SitePcs.pc, kernel, code_mma_0]
     refine ⟨PTX.next t, ?_⟩
     have htm := tmpl_tc_mma (A := []) (L := L) (g := 0) code_mma_0
@@ -1286,7 +1303,8 @@ private theorem site_tmpl (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {d 
     simp only [Code.tmpl, code, pcsVal, SitePcs.pc, kernel, code_mbarWait_1, instr_mbarWait_1,
       eventTmpl, widenMbarScope, List.any_nil, Bool.false_eq_true, ↓reduceIte]
     refine ⟨fun ok => PTX.next (setReg t reg_mbarWait_1_dst (.pred ok)), ?_⟩
-    simpa [bar1, hcta] using tma_tryWait (L := L) (g := g) hat.2.2.2.2.1 (by omega) (by omega)
+    simpa [bar1, hcta] using V5.Core.tma_tryWait (L := L) (g := g) hat.2.2.2.2.1 (by omega)
+      (by omega)
   | fence1 =>
     simp only [Code.tmpl, code, pcsVal, SitePcs.pc, kernel, code_tc_2]
     exact ⟨_, tmpl_tc_fence_after code_tc_2 code_tc_2⟩
@@ -1362,7 +1380,7 @@ private theorem site_tmpl (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {d 
     simp only [Code.tmpl, code, pcsVal, SitePcs.pc, kernel, code_tc_7]
     refine ⟨PTX.next t, ?_⟩
     have htm := tmpl_tc_dealloc (A := []) (L := L) (g := g) code_tc_7 code_tc_7 (by rw [hblk])
-      (readBits_b32 hat.2.2.2.2.1 (by dsimp; omega)) (by rfl) (by decide)
+      (V5.Core.readBits_b32 hat.2.2.2.2.1 (by dsimp; omega)) (by rfl) (by decide)
     have hc64 : (BitVec.ofNat 64 c).toNat = c := by rw [BitVec.toNat_ofNat]; omega
     have h32 : (truncBits 32 (BitVec.ofInt 64 32)).toNat = 32 := by decide
     simpa only [hc64, h32] using htm

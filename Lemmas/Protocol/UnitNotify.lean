@@ -3,7 +3,7 @@ module
 
 public import Lemmas.Protocol.ObservedSync
 public import Lemmas.Protocol.ObjectSource
-public import Lemmas.Flow.NotCommit
+public import Lemmas.V5.Domain.Trace
 
 @[expose] public section
 
@@ -31,7 +31,7 @@ commit's *use*: `g`'s commits to `m0` before it.
 
 namespace PTX.MbarRing.Notify
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

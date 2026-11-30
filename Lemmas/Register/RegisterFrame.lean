@@ -2,7 +2,6 @@
 module
 
 public import Lemmas.Assumption.Facts
-public import Lemmas.Flow.Regs
 public import Lemmas.Isa.Rule
 public import Assumption.TcLdDataflow
 

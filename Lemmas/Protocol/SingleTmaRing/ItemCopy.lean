@@ -13,7 +13,7 @@ slot's full barrier of that use (`item_copy`), and the items of one use are dist
 (`item_inj`). -/
 
 namespace PTX.SingleTmaRing
-open PTX PTX.Flow AsyncCopy
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy
 open PTX.MBarrier hiding okPolls
 
 noncomputable section

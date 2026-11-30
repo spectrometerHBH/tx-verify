@@ -2,8 +2,7 @@
 module
 
 public import Lemmas.Order.WaitOrderEnables
-public import Lemmas.Flow.NthEv
-public import Lemmas.Flow.ElectLead
+public import Lemmas.V5.Core.Exec
 public import Lemmas.Step.WarpLanes
 public import Lemmas.Tcgen05.TcExtend
 
@@ -66,7 +65,7 @@ theorem warpBars_succ {g i m inst : Nat} (h : X.WarpBar (g, i) m inst) :
 /-- A smaller count of warp barriers comes first. -/
 theorem lt_of_warpBars_lt {g i j : Nat} (h : warpBars X g i < warpBars X g j) : i < j := by
   by_contra hle
-  have := Flow.countP_take_mono Execution.isWarpBar (X.tr g) (Nat.le_of_not_lt hle)
+  have := PTX.V5.Core.countP_take_mono Execution.isWarpBar (X.tr g) (Nat.le_of_not_lt hle)
   simp only [warpBars] at h
   omega
 
@@ -127,7 +126,9 @@ theorem mono (hX : Consistent L K A mem0 X) {g h y y' x x' : Nat} (hs : SameWarp
     rw [hpx] at hpx'
     simp only [Option.some.injEq, Event.mk.injEq, Kind.warpBar.injEq] at hpx'
     obtain ⟨-, -, rfl⟩ := hpx'
-    have he := (hX.warpBar.2 _ _ _ _ _ hy hy' (Flow.sameWarp_self (hX.warpBar.1 _ _ _ hy).1)).2 rfl
+    have hg := (hX.warpBar.1 _ _ _ hy).1
+    have hsw : SameWarp L h h := ⟨⟨hg, hg, rfl⟩, rfl⟩
+    have he := (hX.warpBar.2 _ _ _ _ _ hy hy' hsw).2 rfl
     simp only [Prod.mk.injEq] at he
     omega
 
@@ -141,7 +142,7 @@ theorem le_ordinal (hX : Consistent L K A mem0 X) {g h : Nat} (hs : SameWarp L h
   | zero => intros; omega
   | succ n ih =>
     intro y x hp hn
-    obtain ⟨y', hy'y, ev, hev, hq, hcnt⟩ := Flow.exists_nth Execution.isWarpBar (X.tr h)
+    obtain ⟨y', hy'y, ev, hev, hq, hcnt⟩ := PTX.V5.Core.exists_nth Execution.isWarpBar (X.tr h)
       (n := n) (k := y) (by simp only [warpBars] at hn; omega)
     obtain ⟨pc, m, inst, rfl⟩ : ∃ pc m inst, ev = ⟨pc, .warpBar m inst⟩ := by
       obtain ⟨pc, kind⟩ := ev
@@ -152,7 +153,8 @@ theorem le_ordinal (hX : Consistent L K A mem0 X) {g h : Nat} (hs : SameWarp L h
     have hxx := mono hX hs hp' hp hy'y
     obtain ⟨m', inst', -, hx'⟩ := hp'
     have h1 := warpBars_succ hx'
-    have h2 := Flow.countP_take_mono Execution.isWarpBar (X.tr g) (show x' + 1 ≤ x by omega)
+    have h2 := PTX.V5.Core.countP_take_mono Execution.isWarpBar (X.tr g)
+      (show x' + 1 ≤ x by omega)
     simp only [warpBars] at h1 h2 hle ⊢
     omega
 

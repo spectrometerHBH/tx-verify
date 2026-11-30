@@ -37,7 +37,7 @@ through a `.read` bulk-group wait that covers the store.
   (resp. the wait) has a producer use below the consumer use of the issue (resp. the access). -/
 
 namespace PTX.Staging
-open PTX.Flow AsyncCopy
+open PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy
 
 variable {L : Launch} {K : Kernel} {A : List Assumption} {mem0 : Mem0} {X : Execution}
 

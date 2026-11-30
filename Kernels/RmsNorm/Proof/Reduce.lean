@@ -5,7 +5,7 @@ public import Kernels.RmsNorm.Proof.Values
 public import Kernels.RmsNorm.Proof.Protocol.Shfl
 import Kernels.RmsNorm.Proof.Protocol.Pos
 import Kernels.RmsNorm.Proof.Protocol.Sync
-import Lemmas.Flow.Scalars
+import Lemmas.V5.Core.Values
 import Lemmas.Step.WarpShfl
 
 public section
@@ -26,6 +26,10 @@ namespace PTX.Kernels.RmsNorm.Proof
 open PTX PTX.Proof PTX.Flow Finset
 
 noncomputable section
+
+private theorem valFloat_fl (y : ℝ) : valFloat .f32 (fl y) = .ok y := rfl
+
+private theorem valFloat_z0 : valFloat .f32 (b32 0) = .ok 0 := PTX.V5.Core.valFloat_z0
 
 local notation "Prod" => [Assumptions.idealArith, Assumptions.exactApprox]
 

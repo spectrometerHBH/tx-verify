@@ -104,7 +104,7 @@ theorem blocked (hX : Consistent L K A mem0 X) (O : NoIncObject X m N) {prod : F
 
 end NoIncObject
 
-open Flow in
+open PTX.V5 PTX.V5.Core PTX.V5.Domain in
 /-- **With no open arrive-on, a thread's arrive-ons are recorded**, as fault-free arrivals of the
 thread in the object's history. -/
 theorem arr_recorded {L : Launch} {K : Kernel} {A : List Assumption} {mem0 : Mem0}

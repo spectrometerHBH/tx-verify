@@ -5,7 +5,7 @@ public import Lemmas.Snoc.SnocReady
 public import Lemmas.Snoc.SnocPlainWaiting
 public import Lemmas.Snoc.SnocMemory
 public import Lemmas.Snoc.Collectives
-public import Lemmas.Flow.Determinism
+public import Lemmas.V5.Core.Exec
 
 @[expose] public section
 
@@ -131,7 +131,7 @@ theorem consistent_snoc_plain {K : Kernel} {A : List Assumption} {mem0 : Mem0}
     by_cases hhg : h = g
     · subst hhg
       refine ⟨o, ?_⟩
-      rw [snoc_tr, ite_eq_left rfl]; exact hrun.snoc hl he
+      rw [snoc_tr, ite_eq_left rfl]; exact PTX.V5.Core.run_snoc hrun hl he
     · rw [snoc_tr, ite_eq_right hhg]; exact hX.thr h hh
   · intro h hh
     rw [snoc_tr, ite_eq_right (by omega)]; exact hX.outside h hh

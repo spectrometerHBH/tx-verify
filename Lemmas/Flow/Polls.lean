@@ -4,6 +4,7 @@ module
 public import Lemmas.Flow.Code
 public import Lemmas.Flow.NotWait
 public import Lemmas.Order.CausalThreadCount
+public import Lemmas.V5.Machine
 
 @[expose] public section
 
@@ -18,15 +19,11 @@ open PTX
 
 noncomputable section
 
-/-- Whether event `e` is a successful poll on `m`. -/
-abbrev okPoll (m : Loc) (e : Event) : Bool := sourceWaitSuccess m e
-
-/-- The successful polls on `m` among the events `es`. -/
-def okPolls (m : Loc) (es : List Event) : Nat := es.countP (okPoll m)
+export PTX.V5 (okPoll okPolls arrivesOn arrivals)
 
 theorem okPolls_snoc (m : Loc) (es : List Event) (e : Event) :
-    okPolls m (es ++ [e]) = okPolls m es + if okPoll m e then 1 else 0 := by
-  simp only [okPolls, List.countP_append, List.countP_singleton]
+    okPolls m (es ++ [e]) = okPolls m es + if okPoll m e then 1 else 0 :=
+  V5.okPolls_snoc m es e
 
 theorem okPoll_notWait {m : Loc} {e : Event} (h : ∀ l p ok acq sc, e.kind ≠ .wait l p ok acq sc) :
     okPoll m e = false := by
@@ -40,12 +37,6 @@ theorem okPoll_wait {m l : Loc} {e : Event} {pc p : Nat} {ok acq : Bool} {sc : M
   subst he
   cases ok <;> simp [okPoll, sourceWaitSuccess]
 
-
-/-- Whether event `e` is an arrival on `m`. -/
-abbrev arrivesOn (m : Loc) (e : Event) : Bool := sourceArrive m e
-
-/-- The arrivals on `m` among the events `es`. -/
-def arrivals (m : Loc) (es : List Event) : Nat := es.countP (arrivesOn m)
 
 /-- A thread with a successful poll on `m` among its first `k` events has one at some index. -/
 theorem exists_okPoll {X : Execution} {g k : Nat} {m : Loc}
@@ -63,15 +54,15 @@ theorem exists_okPoll {X : Execution} {g k : Nat} {m : Loc}
   cases kind
   case wait target p ok acq sc =>
     cases ok
-    · simp [okPoll, sourceWaitSuccess] at hok
-    · simp only [okPoll, sourceWaitSuccess, decide_eq_true_eq] at hok
+    · simp [sourceWaitSuccess] at hok
+    · simp only [sourceWaitSuccess, decide_eq_true_eq] at hok
       subst hok
       exact ⟨j, pc, p, acq, sc, by omega, hget⟩
-  all_goals simp [okPoll, sourceWaitSuccess] at hok
+  all_goals simp [sourceWaitSuccess] at hok
 
 theorem arrivals_snoc (m : Loc) (es : List Event) (e : Event) :
-    arrivals m (es ++ [e]) = arrivals m es + if arrivesOn m e then 1 else 0 := by
-  simp only [arrivals, List.countP_append, List.countP_singleton]
+    arrivals m (es ++ [e]) = arrivals m es + if arrivesOn m e then 1 else 0 :=
+  V5.arrivals_snoc m es e
 
 theorem arrivesOn_arrive {m l : Loc} {e : Event} {pc tx c : Nat} {rel : Bool} {sc : MbarScope}
     (he : e = ⟨pc, .arrive l tx c rel sc⟩) : arrivesOn m e = decide (l = m) := by

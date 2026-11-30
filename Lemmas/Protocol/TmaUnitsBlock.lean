@@ -16,7 +16,7 @@ thread that feeds a `TmaUnits.Obj` is short of the final phase's arrival or of o
 
 namespace PTX.MbarRing.TmaUnits.Obj
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section
@@ -113,14 +113,14 @@ theorem short (hX : Consistent L K A mem0 X) (o : Obj X m y n bytes) (hn : 0 < n
     obtain ⟨⟨pc, kind⟩, he, hp⟩ := (mem_indicesP_iff _ _ i).mp hi
     cases kind with
     | tensorIssue ma s =>
-      have hmb : s.mbar = m := by simpa [Flow.issuesTo] using hp
+      have hmb : s.mbar = m := by simpa [V5.Domain.issuesTo] using hp
       obtain ⟨r, hr, hid⟩ := TmaUnitObject.notified_rec hX hno (y, i) ma s ⟨pc, he⟩ hmb
       have hact := ((hX.tma.2.2.1 m).2.1 r hr).1
       rw [hid] at hact
       obtain ⟨b, hb⟩ := PairTmaRing.action_completeTx hact
       refine ⟨r, hr, hid, ?_⟩
       rw [hb, hff r hr]
-    | _ => simp [Flow.issuesTo] at hp
+    | _ => simp [V5.Domain.issuesTo] at hp
 
 end
 end PTX.MbarRing.TmaUnits.Obj

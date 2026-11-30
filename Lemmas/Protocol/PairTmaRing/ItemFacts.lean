@@ -19,7 +19,7 @@ parity on their barriers (`F_alt`, `E_alt`) and observe a completed phase (`F_po
 
 namespace PTX.PairTmaRing
 
-open AsyncCopy Flow
+open AsyncCopy Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

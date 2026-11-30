@@ -21,7 +21,7 @@ of its *use* `copyUse` (0 for the preloading copies, else the copy thread's earl
   order, the budget placing the copy's use below its successful polls. -/
 
 namespace PTX.SingleTmaRing
-open PTX PTX.Flow AsyncCopy
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy
 open PTX.MBarrier hiding okPolls
 
 noncomputable section

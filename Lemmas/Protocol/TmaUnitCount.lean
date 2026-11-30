@@ -27,13 +27,13 @@ one thread issues all of them. -/
 theorem completions_le_issues {prod : Nat → Prop} (hX : Consistent L K A mem0 X)
     (o : TmaUnitObject X m prod) {z : Nat}
     (hz : ∀ i pc a sp, X.get i = some ⟨pc, .tensorIssue a sp⟩ → sp.mbar = m → i.1 = z) :
-    completedTxCount (X.objects m) ≤ (X.tr z).countP (Flow.issuesTo m) := by
+    completedTxCount (X.objects m) ≤ (X.tr z).countP (V5.Domain.issuesTo m) := by
   classical
   have hnd : ((X.objects m).map Record.id).Nodup := (hX.tma.2.2.1 m).1.1
   have h := countP_take_le_card hnd
     (fun r => match r.action, r.fault with | .completeTx _, none => true | _, _ => false)
     (i := (X.objects m).length)
-    ((indicesP (Flow.issuesTo m) (X.tr z)).image
+    ((indicesP (V5.Domain.issuesTo m) (X.tr z)).image
       fun k => Ref.async (z, k) (Part.notify .load)) ?_
   · rw [List.take_length] at h
     exact h.trans (Finset.card_image_le.trans (countP_eq_card _ _).ge)
@@ -48,7 +48,7 @@ theorem completions_le_issues {prod : Nat → Prop} (hX : Consistent L K A mem0 
       rw [hid]
       rw [Finset.mem_image]
       refine ⟨j, (mem_indicesP_iff _ _ j).mpr ⟨_, he, ?_⟩, rfl⟩
-      simp [Flow.issuesTo, hm]
+      simp [V5.Domain.issuesTo, hm]
 
 /-- **The phase of a one-CTA TMA unit object** whose arrivals expect `n` copies of `B` bytes: `n`
 completions per phase. -/

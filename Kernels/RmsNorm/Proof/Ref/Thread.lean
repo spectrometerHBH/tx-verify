@@ -19,9 +19,7 @@ import Kernels.RmsNorm.Proof.Protocol.Pos
 import Lemmas.V5.Cert.SymExec
 import Lemmas.V5.SiteStep
 import Lemmas.V5.SafetyKit
-import Lemmas.Flow.RunInv
-import Lemmas.Flow.Vector
-import Lemmas.Flow.Async
+import Lemmas.V5.ThreadKit
 import Lemmas.Kernel.Frame
 import Lemmas.Kernel.Bound
 import Tactics.ExecRun
@@ -36,9 +34,27 @@ O(N) site/path tables and semantic register anchors using `pcc_run`, `SiteStep`,
 and exports `pcs`, `noTma`, `tcGroupUniform`, and `thread_facts : ThreadFacts pcs P L X`. -/
 
 namespace PTX.Kernels.RmsNorm.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Cert
+open PTX PTX.Proof PTX.Flow PTX.V5
+open PTX.V5.Cert hiding At Holds
 open PTX.Kernels.RmsNorm.Proof.Cert
 open PTX.Kernels.RmsNorm.Proof.Ref
+
+-- ExecRun quotes these names without importing their definitions.
+open Lean in
+local macro_rules
+  | `(tactic| simp only [$lemmas,*]) => do
+    let resolve : Syntax → Option Syntax
+      | term@(.ident _ _ name []) =>
+        if name.hasMacroScopes &&
+            [`PTX.Proof.b32, `PTX.Proof.b64].contains name.eraseMacroScopes then
+          some (mkIdentFrom term name.eraseMacroScopes)
+        else none
+      | _ => none
+    let args := lemmas.elemsAndSeps
+    unless args.any (fun arg => (arg.find? (resolve · |>.isSome)).isSome) do
+      Macro.throwUnsupported
+    let resolved := ⟨args.map (Syntax.replaceM (m := Id) resolve)⟩
+    `(tactic| simp only [$resolved,*])
 
 noncomputable section
 
@@ -523,7 +539,7 @@ private theorem site_tmpl_aux (hpre : Pre P L mem0) {d : D} {t : TState} {ins : 
       simp [hB]; rfl⟩
   · simp only [holds_append, Holds] at hF
     exact ⟨_, by simpa [hB] using (tmpl_bar_sync_n (A := Prod) (L := L) (g := g) hc code_bar_0
-      (readBits_b32 hF.1.1 (by decide)) (by decide) (readBits_b32 hF.1.2.1 (by decide))
+      (Ref.readBits_b32 hF.1.1 (by decide)) (by decide) (Ref.readBits_b32 hF.1.2.1 (by decide))
         (by decide))⟩
   · have hsub0 : t.sub = 0 := hsub.trans (hi.sub.2 (by simp [hs, Site.vec]))
     have h8 := hi.ldws hs
@@ -554,7 +570,7 @@ private theorem site_tmpl_aux (hpre : Pre P L mem0) {d : D} {t : TState} {ins : 
       simp [hB]; rfl⟩
   · simp only [holds_append, Holds] at hF
     exact ⟨_, by simpa [hB] using (tmpl_bar_sync_n (A := Prod) (L := L) (g := g) hc code_bar_1
-      (readBits_b32 hF.1.1 (by decide)) (by decide) (readBits_b32 hF.1.2.1 (by decide))
+      (Ref.readBits_b32 hF.1.1 (by decide)) (by decide) (Ref.readBits_b32 hF.1.2.1 (by decide))
         (by decide))⟩
   · have hsub0 : t.sub = 0 := hsub.trans (hi.sub.2 (by simp [hs, Site.vec]))
     simp only [holds_append, Holds] at hF
@@ -666,7 +682,7 @@ private theorem site_tmpl_aux (hpre : Pre P L mem0) {d : D} {t : TState} {ins : 
         simp [vacc, hsub]; rfl⟩
   · simp only [holds_append, Holds] at hF
     exact ⟨_, by simpa [hB] using (tmpl_bar_sync_n (A := Prod) (L := L) (g := g) hc code_bar_2
-      (readBits_b32 hF.1.1 (by decide)) (by decide) (readBits_b32 hF.1.2.1 (by decide))
+      (Ref.readBits_b32 hF.1.1 (by decide)) (by decide) (Ref.readBits_b32 hF.1.2.1 (by decide))
       (by decide))⟩
   · exact tmpl_ret (A := Prod) (L := L) (g := g) hc code_exit_0
 
@@ -769,9 +785,16 @@ private theorem run_fp (L : Launch) (g : Nat) {startPc endPc : Nat} {path : List
       t'.pc = endPc ∧ t'.sub = 0 ∧ t'.acc = [] ∧ t'.fault = none ∧
       t'.regs = toRegsOver out t.regs ∧
       (∀ r, r ∉ out.map Prod.fst → t'.regs r = t.regs r) := by
+  have hinitCert : PTX.V5.Cert.Holds t.regs init := by
+    clear hev
+    induction init with
+    | nil => trivial
+    | cons fact rest ih =>
+      obtain ⟨r, v⟩ := fact
+      exact ⟨hinit.1, ih hinit.2⟩
   obtain ⟨t', hrun, h1, h2, h3, h4, h5, h6⟩ :=
-    runPath_footprint htbl hpc hf hinit (by rw [hsub, hacc]; exact hev)
-  exact ⟨t', run_rtg hrun, h1, h2, h3, h4, h5, h6⟩
+    runPath_footprint htbl hpc hf hinitCert (by rw [hsub, hacc]; exact hev)
+  exact ⟨t', V5.Core.run_rtg hrun, h1, h2, h3, h4, h5, h6⟩
 
 private theorem tid_sreg (hpre : Pre P L mem0) :
     sregValue L g { name := .tid, dim := some .x } = some (g % 256) := by
@@ -833,7 +856,7 @@ private theorem start (hpre : Pre P L mem0) :
       have h4 : g % 256 / 32 < 2 ^ 64 := by omega
       rw [Nat.mod_eq_of_lt h1, Nat.shiftRight_eq_div_pow, Nat.mod_eq_of_lt h4]
   obtain ⟨t', hev, hAt⟩ := hev
-  refine ⟨t', run_rtg (runPath_generic path_entry_0_ok hev), atD_of rfl rfl hAt, ?_⟩
+  refine ⟨t', V5.Core.run_rtg (runPath_generic path_entry_0_ok hev), atD_of rfl rfl hAt, ?_⟩
   show Inv P g { site := .shfl0 }
   exact ⟨⟨by simp [Site.vec], fun _ => rfl⟩, rfl, by simp [Site.inRow], by simp,
     by simp, by simp, by simp, by simp, by simp, by simp, by simp⟩
@@ -1709,7 +1732,7 @@ private theorem step_bfa (hpre : Pre P L mem0) {d : D} {k : Nat} {t u : TState} 
           by_cases h1 : r = reg_pred_lane_nz
           · subst h1; rw [hregs', hpt]; simp only [PTX.V5.Tactics.reduceToRegsOver]
           · by_cases h2 : r = reg_tid
-            · subst h2; rw [hregs', htid]; simp only [PTX.V5.Tactics.reduceToRegsOver]; rfl
+            · subst h2; rw [hregs', htid]; simp only [PTX.V5.Tactics.reduceToRegsOver]
             · exact hfr2 r (by simp only [List.map_cons, List.map_nil, List.mem_cons,
                 List.not_mem_nil, or_false, not_or] at hr ⊢; exact ⟨h1, hr.1, h2, hr.2.1, hr.2.2⟩)
         have hfr3 := frame_trans hfr1 hfr2'
@@ -1770,7 +1793,7 @@ private theorem step_stws (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
   have hfr2 : ∀ r, r ∉ [reg_pred_warp_gt0, reg_bar_0_src0, reg_bar_0_src1] →
       t'.regs r = t.regs r := fun r hr => by
     by_cases h1 : r = reg_tid
-    · subst h1; rw [hregs', htid]; simp only [PTX.V5.Tactics.reduceToRegsOver]; rfl
+    · subst h1; rw [hregs', htid]; simp only [PTX.V5.Tactics.reduceToRegsOver]
     · exact hfr' r (by simp only [List.map_cons, List.map_nil, List.mem_cons,
         List.not_mem_nil, or_false, not_or] at hr ⊢; exact ⟨hr.1, h1, hr.2.1, hr.2.2⟩)
   refine .inl ⟨{ d with site := .bar0 }, t', by simp [next, hs], hrun,
@@ -1807,7 +1830,8 @@ private theorem step_bar0 (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
   obtain ⟨-, -, -, htid, hlane, -⟩ := hB2
   rw [hs] at hc
   rw [tmpl_bar_sync_n (A := Prod) (L := L) (g := g) hc code_bar_0
-    (readBits_b32 hb0 (by decide)) (by decide) (readBits_b32 hb1 (by decide)) (by decide)] at hf
+    (Ref.readBits_b32 hb0 (by decide)) (by decide) (Ref.readBits_b32 hb1 (by decide))
+    (by decide)] at hf
   obtain ⟨rfl, hu⟩ := hf; cases hu
   have hpc : (PTX.next t).pc = 115 := by
     have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_bar_0] at this
@@ -1877,9 +1901,9 @@ private theorem step_bar0 (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
                 trunc32_ofNat_lt (by omega : P.S < 2 ^ 32)])
       have hfr_clean : ∀ r, r ∈ rowBaseRegs → t'.regs r = t.regs r := fun r hr => by
         by_cases h1 : r = reg_tid
-        · subst h1; rw [hregs', htid]; simp only [PTX.V5.Tactics.reduceToRegsOver]; rfl
+        · subst h1; rw [hregs', htid]; simp only [PTX.V5.Tactics.reduceToRegsOver]
         · by_cases h2 : r = reg_lane
-          · subst h2; rw [hregs', hlane]; simp only [PTX.V5.Tactics.reduceToRegsOver]; rfl
+          · subst h2; rw [hregs', hlane]; simp only [PTX.V5.Tactics.reduceToRegsOver]
           · exact hfr' r (by simp only [List.map_cons, List.map_nil, List.mem_cons,
               List.not_mem_nil, or_false, not_or]; revert r hr h1 h2; decide)
       refine .inl ⟨{ d with site := .ldws }, t', by simp [next, hs, hw0, h8], hrun,
@@ -1918,9 +1942,9 @@ private theorem step_bar0 (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
                 trunc32_ofNat_lt (by omega : g % 256 % 32 < 2 ^ 32)])
       have hfr_clean : ∀ r, r ∈ rowBaseRegs → t'.regs r = t.regs r := fun r hr => by
         by_cases h1 : r = reg_tid
-        · subst h1; rw [hregs', htid]; simp only [PTX.V5.Tactics.reduceToRegsOver]; rfl
+        · subst h1; rw [hregs', htid]; simp only [PTX.V5.Tactics.reduceToRegsOver]
         · by_cases h2 : r = reg_lane
-          · subst h2; rw [hregs', hlane]; simp only [PTX.V5.Tactics.reduceToRegsOver]; rfl
+          · subst h2; rw [hregs', hlane]; simp only [PTX.V5.Tactics.reduceToRegsOver]
           · exact hfr' r (by simp only [List.map_cons, List.map_nil, List.mem_cons,
               List.not_mem_nil, or_false, not_or]; revert r hr h1 h2; decide)
       refine .inl ⟨{ d with site := .bfb 0, u := b32 0 }, t', by simp [next, hs, hw0, h8], hrun,
@@ -1990,7 +2014,7 @@ private theorem step_ldws (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
           trunc32_ofNat_lt (by omega : g % 256 % 32 < 2 ^ 32)])
     have hfr_clean : ∀ r, r ∈ rowBaseRegs → t'.regs r = t.regs r := fun r hr => by
       by_cases h1 : r = reg_lane
-      · subst h1; rw [hregs', hlane]; simp only [PTX.V5.Tactics.reduceToRegsOver]; rfl
+      · subst h1; rw [hregs', hlane]; simp only [PTX.V5.Tactics.reduceToRegsOver]
       · exact (hfr' r (by simp only [List.map_cons, List.map_nil, List.mem_cons,
           List.not_mem_nil, or_false, not_or]; revert r hr h1; decide)).trans
           (by simp [setReg, Function.update_of_ne (by revert r hr; decide : r ≠ reg_load_2_dst0)])
@@ -2031,8 +2055,8 @@ private theorem step_ldws (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
         simp [readValue, readReg, hv_reg, pure, Except.pure]
       simp only [out, hflt', hpc', show (129 : Nat) = Shard0.pc_shfl_6 from rfl, kernel,
         code_shfl_6, guardHolds, pure, Except.pure, Op.isLocal, Bool.false_eq_true, ↓reduceIte,
-        eventTmpl, warpTmpl, shflTmpl, WarpInstr.rule, hra, readBits_b32 h16 (by decide),
-        readBits_b32 h31 (by decide), readBits_b32 hm1 (by decide), hb32, hvb,
+        eventTmpl, warpTmpl, shflTmpl, WarpInstr.rule, hra, Ref.readBits_b32 h16 (by decide),
+        Ref.readBits_b32 h31 (by decide), Ref.readBits_b32 hm1 (by decide), hb32, hvb,
         BitVec.toNat_ofNat, show 4294967295 % 2 ^ 64 = 2 ^ 32 - 1 by decide, ↓reduceIte]
       rfl
 
@@ -2342,7 +2366,8 @@ private theorem step_bar1 (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
   obtain ⟨hb0, hb1, har, -⟩ := hF.1; have hbase := hF.2
   rw [hs] at hc
   rw [tmpl_bar_sync_n (A := Prod) (L := L) (g := g) hc code_bar_1
-    (readBits_b32 hb0 (by decide)) (by decide) (readBits_b32 hb1 (by decide)) (by decide)] at hf
+    (Ref.readBits_b32 hb0 (by decide)) (by decide) (Ref.readBits_b32 hb1 (by decide))
+    (by decide)] at hf
   obtain ⟨rfl, hu⟩ := hf; cases hu
   have hpc : (PTX.next t).pc = 150 := by
     have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_bar_1] at this
@@ -2833,7 +2858,9 @@ private theorem step_bar2_loop (hpre : Pre P L mem0) {d : D} {t : TState}
   have hrow1 : t1.regs reg_row = some (b32 (row g (d.i + 1))) := by
     rw [hregs1]; simp only [PTX.V5.Tactics.reduceToRegsOver, b32]
   have helem1 : t1.regs reg_elem = some (b32 (4096 * row g (d.i + 1) + 8 * (g % 256))) := by
-    rw [hregs1]; simp only [PTX.V5.Tactics.reduceToRegsOver, b32]
+    rw [hregs1]; simp only [PTX.V5.Tactics.reduceToRegsOver, b32, hadd_elem,
+      trunc32_ofNat_lt (by unfold row at hrow ⊢; omega :
+        4096 * row g d.i + 8 * (g % 256) < 2 ^ 32)]
   have hBt1 : t1.regs reg_param_3 = some (b32 P.Bt) := (hfr1 _ (by simp)).trans hBtR
   -- PC 292: setp.lt.s32 7, reg_row, reg_param_3
   have s2 : Tau kernel Prod L g t1 (PTX.next (setReg t1 7 (.pred true))) := by
@@ -2991,7 +3018,8 @@ private theorem step_bar2 (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
   obtain ⟨hb0, hb1, -⟩ := hF.1; have hbase := hF.2
   rw [hs] at hc
   rw [tmpl_bar_sync_n (A := Prod) (L := L) (g := g) hc code_bar_2
-    (readBits_b32 hb0 (by decide)) (by decide) (readBits_b32 hb1 (by decide)) (by decide)] at hf
+    (Ref.readBits_b32 hb0 (by decide)) (by decide) (Ref.readBits_b32 hb1 (by decide))
+    (by decide)] at hf
   obtain ⟨rfl, hu⟩ := hf; cases hu
   have hpc : (PTX.next t).pc = 290 := by
     have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard1.pc_bar_2] at this

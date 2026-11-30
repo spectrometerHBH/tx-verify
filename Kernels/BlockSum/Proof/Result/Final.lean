@@ -6,7 +6,7 @@ import Kernels.BlockSum.Proof.Protocol.Events
 import Kernels.BlockSum.Proof.Values
 import Lemmas.Kernel.Memory
 import Lemmas.Execution.NoAsync
-import Lemmas.Flow.Scalars
+import Lemmas.V5.Core.Values
 import Lemmas.Tcgen05.MemFloat
 
 public section
@@ -128,7 +128,7 @@ theorem result (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
         subst ha
         exact congrArg AsyncCopy.Ref.thread (writes_unique hX ht hwT hwr)
       | inr hrmw => obtain ⟨old, hrmw⟩ := hrmw; exact absurd hrmw (no_rmw hX ht)]
-    have hfl : (fl (S x c 256)).toBytes[k]? = some (fl (S x c 256), k) := PTX.Proof.fl_byte _ hk
+    have hfl : (fl (S x c 256)).toBytes[k]? = some (fl (S x c 256), k) := PTX.V5.Core.fl_byte _ hk
     simp only [wbyte, gl, Loc.at, Nat.add_sub_cancel_left, hfl]
   refine ⟨fun c hc => memFloat_float fun k hk => hbyte c hc k hk, fun l hglobal hl => ?_⟩
   apply hfin.unwritten

@@ -27,7 +27,7 @@ fault-free arrival records (`units_eq_card`).
 
 namespace PTX.MbarRing.Notify
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

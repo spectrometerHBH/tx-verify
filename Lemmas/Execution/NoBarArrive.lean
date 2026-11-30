@@ -3,7 +3,6 @@ module
 
 public import Lemmas.Execution.EventFrameBase
 public import Core.Assembly.Execution
-public import Lemmas.Flow.Hooks
 
 @[expose] public section
 
@@ -50,8 +49,18 @@ theorem ite_notBarArrive {c : Prop} [Decidable c] {a b : Tmpl} (ha : a.NotBarArr
   · rwa [ite_eq_right hc]
 
 theorem thenWaitLd_notBarArrive {pc : Nat} {m : Tmpl} (h : m.NotBarArrive) :
-    (m.thenWaitLd pc).NotBarArrive :=
-  Flow.thenWaitLd_of (P := Tmpl.NotBarArrive) (fun _ _ _ _ _ h => h) m pc h
+    (m.thenWaitLd pc).NotBarArrive := by
+  cases m <;> exact h
+
+private theorem tcStTmpl_notBarArrive {t : TState} {ta : Nat} {ss : List Opnd} {sh : TcShape}
+    (h : ∀ u, (tcTmpl L g u (.tcSt ta ss sh)).NotBarArrive) :
+    (tcStTmpl A L g t ta ss sh).NotBarArrive := by
+  unfold tcStTmpl
+  split
+  · split
+    · split <;> trivial
+    · exact h _
+  · exact h _
 
 theorem ofExec_notBarArrive {r : Exec Tmpl} (h : PTX.EventFrame.AllOk Tmpl.NotBarArrive r) :
     (ofExec r).NotBarArrive := by
@@ -64,7 +73,7 @@ theorem eventTmpl_notBarArrive {t : TState} {op : Op} (hop : op.isBarArrive = fa
     (eventTmpl A L g t op).NotBarArrive := by
   cases op <;> simp only [Op.isBarArrive, Bool.true_eq_false] at hop
   all_goals simp only [eventTmpl]
-  all_goals try (refine Flow.tcStTmpl_pres (fun _ => trivial) trivial ?_; intro)
+  all_goals try (refine tcStTmpl_notBarArrive ?_; intro)
   all_goals first
     | (apply widen_notBarArrive
        simp only [tmaTmpl]

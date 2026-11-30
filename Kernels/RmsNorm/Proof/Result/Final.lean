@@ -10,7 +10,7 @@ import Kernels.RmsNorm.Proof.Values
 import Kernels.RmsNorm.Proof.Reduce
 import Lemmas.Execution.NoAsync
 import Lemmas.Kernel.Memory
-import Lemmas.Flow.Scalars
+import Lemmas.V5.Core.Values
 import Lemmas.Tcgen05.MemFloat
 import Mathlib.Tactic.IntervalCases
 

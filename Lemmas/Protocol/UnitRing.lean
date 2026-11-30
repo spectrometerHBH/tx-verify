@@ -20,7 +20,7 @@ unit handoffs of both objects (`full_handoff`, offset 0; `empty_handoff`, offset
 
 namespace PTX.MbarRing.Unit
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

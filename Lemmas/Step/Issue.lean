@@ -12,7 +12,7 @@ public import Lemmas.Snoc.SnocExit
 public import Lemmas.Tcgen05.TcExtend
 public import Lemmas.Tmem.TmemPairExtend
 public import Lemmas.MBarrier.BarExtend
-public import Lemmas.Flow.Machine
+public import Lemmas.V5.Core.Exec
 public import Lemmas.Tcgen05.TcFence
 public import Lemmas.Snoc.Snoc
 public import Lemmas.Snoc.SnocOldCausality
@@ -303,7 +303,7 @@ theorem dead_counted_extension (hX : Consistent L K A mem0 X) (hg : g < L.thread
     (hne : X.tr g ≠ []) (hrel : Released L X g)
     (hasm : ∀ pc f, ∀ a ∈ A, a.wf L mem0 (X.snoc g ⟨pc, .ub f⟩ (fun _ => none)))
     {u : TState} (hrun : Run K A L g {} (X.tr g) (some u))
-    (hd : Flow.Machine.Dead (K := K) (A := A) (L := L) (g := g) u) :
+    (hd : PTX.V5.Core.Machine.Dead (K := K) (A := A) (L := L) (g := g) u) :
     ∃ Y, Consistent L K A mem0 Y ∧ X.le Y ∧ X.size L < Y.size L := by
   obtain ⟨t, f, hl, hf⟩ := hd
   exact plain_counted_extension hX hg (.inl hne) hrel hrun hl (o := none)

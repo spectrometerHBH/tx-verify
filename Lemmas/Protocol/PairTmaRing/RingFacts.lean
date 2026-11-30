@@ -18,7 +18,7 @@ bounded by the pollers' successful polls (`SF_use_le`, `SE_use_lt`). -/
 
 namespace PTX.PairTmaRing
 
-open AsyncCopy Flow
+open AsyncCopy Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section
@@ -27,8 +27,8 @@ variable {L : Launch} {K : Kernel} {A : List Assumption} {mem0 : Mem0} {X : Exec
 variable {nc : Nat} {S : Slot nc}
 
 theorem okPolls_take_le (m : Loc) (es : List Event) (k : Nat) :
-    Flow.okPolls m (es.take k) ≤ Flow.okPolls m es := by
-  unfold Flow.okPolls
+    okPolls m (es.take k) ≤ okPolls m es := by
+  unfold okPolls
   exact (List.take_sublist k es).countP_le
 
 /-- Every non-faulting arrival of the full barrier is a unit arrival of a counted item of kind

@@ -355,11 +355,26 @@ private theorem visit_events_succ {vs : List Visit} {i : Nat} {u : Visit} (hu : 
   rw [List.take_add_one, hu]
   simp [List.filterMap_append, he]
 
+/-- `WarpDivergent` (ERR-NONUNIFORM-GUARD) with the compared records at a position that `U`
+selects. -/
+def WarpDivergentAt (U : Nat → Prop) (L : Launch) (K : Kernel) (A : List Assumption)
+    (X : Execution) : Prop :=
+  ∃ g h, g < L.threads ∧ h < L.threads ∧ g ≠ h ∧
+    ∃ eg eh vg vh, eg <+: X.tr g ∧ eh <+: X.tr h ∧ Walk K A L g {} eg vg ∧
+      Walk K A L h {} eh vh ∧
+      ∃ i j pc vi vj, U pc ∧ vg[i]? = some vi ∧ vh[j]? = some vj ∧ vi.pc = pc ∧ vj.pc = pc ∧
+        SameUniformGroup L (K.uniformScopeAt pc) g h ∧ vi.Disagree vj ∧
+        ¬ VisitBefore L K X g vg i h vh j ∧ ¬ VisitBefore L K X h vh j g vg i ∧
+        ¬ PollAgreeExempt K A pc vg vh i j
+
 /-- **No warp-divergent execution** for a kernel whose guarded uniform instructions are the
-branches of its wait loops, when its polls use warp-uniform objects and polls at the branches no
-assumption selects with `uniPoll` are ordered. -/
-theorem not_warpDivergent_polls {L : Launch} {K : Kernel} {A : List Assumption} {X : Execution}
-    (hK : pollGuardsOk K = true)
+branches of its wait loops or positions selected by `U`. The selected positions must be
+uniform, poll objects must be warp-uniform, and polls without `uniPoll` must be ordered. -/
+theorem not_warpDivergent_polls' {U : Nat → Prop} {L : Launch} {K : Kernel}
+    {A : List Assumption} {X : Execution}
+    (hK : ∀ pc ins, K.code[pc]? = some ins → laneCompared ins = true →
+      pollBranch K pc = true ∨ U pc)
+    (hU : ¬ WarpDivergentAt U L K A X)
     (hloc : ∀ g t op t', execLocalA A L g t op = .ok t' → LocalFrame op t t')
     (hobj : PollObjUniform L X) (hord : PollOrdered L K A X) : ¬ WarpDivergent L K A X := by
   rintro ⟨g, h, hg, hh, hgh, eg, eh, vg, vh, hpg, hph, hwg, hwh, i, j, pc, vi, vj, hvi, hvj,
@@ -369,9 +384,12 @@ theorem not_warpDivergent_polls {L : Launch} {K : Kernel} {A : List Assumption} 
     rcases hdis with ⟨b, -, hb, -, -⟩ | ⟨x, -, hx, -, -⟩
     · exact visit_compared_guard hb
     · exact visit_compared_index hx
-  have hpb := pollGuardsOk_lane hK hins hl
   simp only [visit_pc] at hpi
   subst hpi
+  rcases hK _ _ hins hl with hpb | hu
+  swap
+  · exact hU ⟨g, h, hg, hh, hgh, eg, eh, vg, vh, hpg, hph, hwg, hwh, i, j, s.pc, _, vj,
+      hu, hvi, hvj, rfl, hpj, hgrp, hdis, hng, hnh, hnot⟩
   obtain ⟨h0, -, dst, neg, tgt, base, off, par, acq, sc, hcb, hcw⟩ := pollBranch_spec hpb
   have hw : SameWarp L g h := by
     simpa [Kernel.uniformScopeAt, hcb, Op.uniformScope, SameUniformGroup] using hgrp
@@ -402,5 +420,15 @@ theorem not_warpDivergent_polls {L : Launch} {K : Kernel} {A : List Assumption} 
         by unfold Visit.events at hjh ⊢; omega, hab⟩
     · exact hnh ⟨a, _, by unfold Visit.events at hjh ⊢; omega,
         by unfold Visit.events at hig ⊢; omega, hab⟩
+
+/-- When every lane-compared instruction is a poll branch, no extra positions are needed. -/
+theorem not_warpDivergent_polls {L : Launch} {K : Kernel} {A : List Assumption} {X : Execution}
+    (hK : pollGuardsOk K = true)
+    (hloc : ∀ g t op t', execLocalA A L g t op = .ok t' → LocalFrame op t t')
+    (hobj : PollObjUniform L X) (hord : PollOrdered L K A X) : ¬ WarpDivergent L K A X :=
+  not_warpDivergent_polls' (U := fun _ => False)
+    (fun _ _ hc hl => .inl (pollGuardsOk_lane hK hc hl))
+    (by rintro ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hf, _⟩; exact hf)
+    hloc hobj hord
 
 end PTX.V5.Domain

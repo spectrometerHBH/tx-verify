@@ -2,6 +2,7 @@
 module
 
 public import Lemmas.Order.ElectOrdinal
+public import Lemmas.V5.Domain.Trace
 
 @[expose] public section
 
@@ -35,7 +36,7 @@ theorem electCount_le (hX : Consistent L K A mem0 X)
   set E := (X.tr h).countP isElectEv with hE
   rcases Nat.eq_zero_or_pos E with h0 | hpos
   · rw [h0]; exact Nat.zero_le _
-  obtain ⟨y, -, ev, hev, hq, hcnt⟩ := Flow.exists_nth isElectEv (X.tr h) (n := E - 1)
+  obtain ⟨y, -, ev, hev, hq, hcnt⟩ := V5.Core.exists_nth isElectEv (X.tr h) (n := E - 1)
     (k := (X.tr h).length) (by rw [List.take_length]; omega)
   obtain ⟨pc, mask, inst, l, rfl⟩ : ∃ pc mask inst l, ev = ⟨pc, .elect mask inst l⟩ := by
     obtain ⟨pc, kind⟩ := ev
@@ -51,7 +52,7 @@ theorem electCount_le (hX : Consistent L K A mem0 X)
     (fun j pc mask inst l he => hmem j pc mask inst l he h) hp
   obtain ⟨_, qc, _, nask, _, _, k, _, hx⟩ := hp
   have h1 := ElectOrd.elections_succ hx
-  have h2 := Flow.countP_take_mono isElectEv (X.tr g)
+  have h2 := V5.Core.countP_take_mono isElectEv (X.tr g)
     (show x + 1 ≤ (X.tr g).length from ElectOrd.lt_len hx)
   rw [List.take_length] at h2
   simp only [elections] at h1 heq

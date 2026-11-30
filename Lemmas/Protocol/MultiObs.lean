@@ -27,7 +27,7 @@ one object as its consumer's polls see it; `Obs.toUnits` adds the paths once the
 
 namespace PTX.MbarRing
 
-open Flow
+open PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

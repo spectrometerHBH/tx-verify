@@ -1,36 +1,83 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.Fp16Gemm8192.Proof.Ref.RankCounts
-public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderArrivals
-public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderIssues
-public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
-public import Kernels.Fp16Gemm8192.Proof.Ref.ClcQuery
-public import Kernels.Fp16Gemm8192.Proof.Ref.RoleRun
-public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 public import Kernels.Fp16Gemm8192.Proof.Contracts
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Ring
+public import Kernels.Fp16Gemm8192.Proof.Ref.ClcTrace
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderV5
+public import Kernels.Fp16Gemm8192.Proof.Ref.Loader
+public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
+public import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
+public import Kernels.Fp16Gemm8192.Proof.Ref.Pcs
+public import Kernels.Fp16Gemm8192.Proof.Rings
+public import Kernels.Fp16Gemm8192.Proof.Support
+public import Mathlib.Tactic.FinCases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
+import Kernels.Fp16Gemm8192.Proof.Ref.LoaderV5
+import Kernels.Fp16Gemm8192.Proof.Ref.MmaV5
 import Lemmas.V5.Frame
 
 public section
 
-/-! # The loader's counts along its run
-
-A loader (warp 11, elected lane) runs its tasks one after another: sixteen trips of eight K
-blocks, then the CLC response poll, read, query and acknowledgement. Along its run it keeps one
-invariant, `Counts`: its successful empty polls go round the four slots (`rank`) and fix its
-site (`cond`); its response polls and reads (`resp`, `rel`); the arrivals and tensor issues on
-each full slot are covered by its empty polls (`arrive`, `issue`); and its polls keep the parity
-of its successful polls (`parity`). `run` proves `Counts` by `Code.run_inv`, one step per site. -/
-
+/-! ## LoaderDrainPoll -/
 namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
-
 noncomputable section
-
+set_option maxRecDepth 100000
 namespace Loader
+/-- The drain's instruction is the empty wait with the acquire flag. -/
+theorem drain_op {l : D} {i : Fin 4} {ins : Instr} (hs : l.site = .drain i)
+    (hc : kernel.code[l.site.pc]? = some ins) :
+    ∃ p b off par, ins.op = .mbarWait p b off par true .cta := by
+  have hb := code_drain_ops i
+  rw [hs] at hc
+  obtain rfl := Option.some.inj (hc.symm.trans hb)
+  exact ⟨_, _, _, _, rfl⟩
 
+/-- A failed drain poll leaves the loader at its drain. -/
+theorem drain_next {L : Launch} {g : Nat} {l : D} {i : Fin 4} (hs : l.site = .drain i) {m : Loc}
+    {p : Nat} {acq : Bool} {sc : MbarScope} :
+    (code L g).next (.inr (.loader l)) ⟨l.site.pc, .wait m p false acq sc⟩ =
+      some (some (.inr (.loader l))) := by
+  obtain ⟨s, m', n, q, cp, r, x⟩ := l
+  simp only at hs
+  subst hs
+  simp [code, Loader.next]
+end Loader
+
+/-- A loader at its tail drain of slot `i`, after its whole trace, can poll that slot's empty
+barrier with parity 1, succeeding or failing; after a failed poll it is still at the drain. -/
+theorem loader_drain_poll {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Execution}
+    (hpre : Pre P L mem0) (hg : g < L.threads) {l : Loader.D} {i : Fin 4} {t : TState}
+    (hσ : (code L g).toMachine.after (some (code L g).init) (X.tr g) =
+      some (some (.inr (.loader l))))
+    (hs : l.site = .drain i) (hr : Run kernel Prod L g {} (X.tr g) (some t)) (ok : Bool) :
+    ∃ t1 u sc, Relation.ReflTransGen (Tau kernel Prod L g) t t1 ∧
+      EStep kernel Prod L g t1 ⟨(Loader.Site.drain i).pc,
+        .wait (InputRing.emptyLoc L (g / L.block) i) 1 ok true sc⟩ (some u) ∧
+      (ok = false → (code L g).toMachine.after (some (code L g).init) (X.tr g ++
+        [⟨(Loader.Site.drain i).pc, .wait (InputRing.emptyLoc L (g / L.block) i) 1 false true
+          sc⟩]) = some (some (.inr (.loader l)))) := by
+  have hpc : (code L g).pc (.inr (.loader l)) = (Loader.Site.drain i).pc := by
+    show l.site.pc = _
+    rw [hs]
+  have := poll_gen hpre hg hσ (loc := InputRing.emptyLoc L (g / L.block) i) (ph := 1)
+    (fun hc => Loader.drain_op hs hc)
+    (fun {t ins e o} hinv hat hc hf => by
+      obtain ⟨ok, acq, sc, he⟩ := Loader.drain_event hpre i hs hat hc hf
+      exact ⟨ok, acq, sc, he⟩)
+    (fun {_ _ _ _} => Loader.drain_next hs) hr ok
+  rw [hpc] at this
+  exact this
+end
+end PTX.Kernels.Fp16Gemm8192.Proof
+
+/-! ## LoaderTasks -/
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+noncomputable section
+namespace Loader
 /-- Whether a loader site runs an object instruction: a poll, an arrival or a tensor copy. -/
 @[expose]
 def Site.obj : Site → Bool
@@ -48,7 +95,6 @@ theorem code_objectOp (s : Site) (hs : s.obj = false) {ins : Instr}
   have h := loader_notObj_all s hs
   change kernel.code[Ref.refPcs.loaderPc s]? = some ins at hc
   simpa [hc] using h
-
 end Loader
 
 /-- A loader state that has left its task loop: it drains, or it leaves through the common exit. -/
@@ -64,7 +110,6 @@ def Loader.Site.inTask : Loader.Site → Bool
   | _ => false
 
 namespace LoaderTasks
-
 /-- The loader's latest successful response poll is followed by a read of the response `rr`. -/
 @[expose]
 def HeldRdL (L : Launch) (g : Nat) (es : List Event) (rr : ClcResponse) : Prop :=
@@ -145,7 +190,6 @@ def Rel (L : Launch) (g : Nat) (d : Loader.D) (es : List Event) : Prop :=
   (∀ pc p acq sc, es.getLast? = some ⟨pc, .wait (clcResp L g) p true acq sc⟩ → d.site = .clcLoad)
 
 variable {L : Launch} {g : Nat}
-
 theorem clcResp_ne_empty (s : Fin 4) : clcResp L g ≠ Loader.emptyOf L g s := by
   intro h
   have h' := congrArg Loc.addr h
@@ -1230,13 +1274,10 @@ theorem tile_step {P : Params} {mem0 : Mem0} {pre : List Event} {e : Event} {l l
                   obtain ⟨_, -, rfl⟩ := hn))
   all_goals (try subst hn)
   all_goals simp_all [Loader.Site.inTask]
-
 end LoaderTasks
 
 namespace Loader
-
 variable {L : Launch} {g : Nat}
-
 /-- One loader step keeps the exit facts. -/
 theorem exitQ_step {l l' : D} {es : List Event} {e : Event} (h : ExitQ L g l es)
     (hn : next L g l e = some (some l')) : ExitQ L g l' (es ++ [e]) := by
@@ -1355,13 +1396,10 @@ theorem done_of_next {L : Launch} {g : Nat} {l l' : D} {e : Event} (h : next L g
   cases site <;> simp only [next, endOfTrip] at h
   clc_sweep h
   all_goals first | (simp_all [Site.done]; done) | (left; simp_all [Site.done]; omega)
-
 end Loader
 
 namespace LoaderTasks
-
 variable {L : Launch} {g : Nat}
-
 /-- An exit-stage loader without successful empty polls was left idle by an election of another
 lane. -/
 @[expose]
@@ -1436,7 +1474,6 @@ theorem run {P : Params} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0) (hg : g <
   · exact h
   · exact h.1
   all_goals trivial
-
 end LoaderTasks
 
 /-- Round robin: after `K` successful empty polls of the loader in all, slot `s` has had those
@@ -1562,7 +1599,6 @@ theorem loader_clc_count_fact {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} 
   omega
 
 namespace InputRing
-
 /-- At a loader's arrival on slot `s`'s full barrier, its earlier arrivals there are fewer than
 its successful polls of slot `s`'s empty barrier. -/
 theorem arrival_budget {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
@@ -1600,8 +1636,674 @@ theorem issue_budget {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   have hq : LoaderTasks.Counts L g l ((X.tr g).take k) := LoaderTasks.run hpre hg htr k _ hσ
   have h := hq.issue s
   omega
-
 end InputRing
+end
+end PTX.Kernels.Fp16Gemm8192.Proof
 
+/-! ## LoaderExact -/
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+noncomputable section
+set_option maxRecDepth 100000
+variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+/-- A thread's trace with no `ub` event is `LoaderTasks.NoUb`. -/
+theorem noUb_of_no_ub {g : Nat} (hub : ∀ k pc f, X.get (g, k) ≠ some ⟨pc, .ub f⟩) :
+    LoaderTasks.NoUb (X.tr g) := by
+  intro e he f hf
+  obtain ⟨i, hlt, hi⟩ := List.getElem_of_mem he
+  obtain ⟨pc, k⟩ := e
+  have hk : k = .ub f := hf
+  subst hk
+  exact hub i pc f (by show (X.tr g)[i]? = _; rw [List.getElem?_eq_getElem hlt, hi])
+
+/-- The elected loader's counts are exact on a trace without undefined behaviour, outside its exit
+stage. -/
+theorem loader_exact_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) :
+    ∀ {g : Nat} {l : Loader.D}, g < L.threads →
+    (∀ k pc f, X.get (g, k) ≠ some ⟨pc, .ub f⟩) →
+    V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.loader l))) → l.site.done =
+      false →
+    (∀ s : Fin 4, (X.tr g).countP (issuesTo (Loader.fullOf L g s)) + Loader.remaining l s +
+      3 * Loader.drained l s = 3 * okPolls (Loader.emptyOf L g s) (X.tr g)) ∧
+    (Loader.leader L g = true → ∀ s : Fin 4, arrivals (Loader.fullOf L g s) (X.tr g) +
+      (if Loader.pending l s then 1 else 0) + Loader.drained l s =
+        okPolls (Loader.emptyOf L g s) (X.tr g)) := by
+  intro g l hg hub hσ hd
+  have htr := V5.Frame.trace (fun _ => sound hpre) hX hg
+  have c : LoaderTasks.Counts L g l (X.tr g) := by
+    have h := LoaderTasks.run hpre hg htr (X.tr g).length (.inr (.loader l)) hσ
+    rw [List.take_length] at h
+    exact h
+  obtain ⟨c1, c2⟩ := c.exact hd (noUb_of_no_ub hub)
+  exact ⟨c1, c2⟩
+
+/-- The elected loader's exit-stage counts on a trace without undefined behaviour, once it has
+polled
+the response (`0 < loaderCount`): the drain's polls are the one extra successful poll per slot. -/
+theorem loader_exit_exact_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) :
+    ∀ {g : Nat} {l : Loader.D}, g < L.threads →
+    (∀ k pc f, X.get (g, k) ≠ some ⟨pc, .ub f⟩) →
+    V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.loader l))) → l.site.done =
+      true →
+    0 < loaderCount L g (X.tr g) →
+    (∀ s : Fin 4, (X.tr g).countP (issuesTo (Loader.fullOf L g s)) + 3 =
+      3 * okPolls (Loader.emptyOf L g s) (X.tr g)) ∧
+    (Loader.leader L g = true → ∀ s : Fin 4, arrivals (Loader.fullOf L g s) (X.tr g) + 1 =
+      okPolls (Loader.emptyOf L g s) (X.tr g)) := by
+  intro g l hg hub hσ hd hpos
+  have htr := V5.Frame.trace (fun _ => sound hpre) hX hg
+  have c : LoaderTasks.Counts L g l (X.tr g) := by
+    have h := LoaderTasks.run hpre hg htr (X.tr g).length (.inr (.loader l)) hσ
+    rw [List.take_length] at h
+    exact h
+  rw [loaderCount_eq] at hpos
+  obtain ⟨c1, c2⟩ := c.exitExact hd hpos (noUb_of_no_ub hub)
+  exact ⟨c1, c2⟩
+
+/-- The elected loader's exit-stage empty polls once it has polled the response: 128 per response
+poll,
+plus the drain's four polls. -/
+theorem loader_exit_tasks_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) :
+    ∀ {g : Nat} {l : Loader.D}, g < L.threads →
+    V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.loader l))) → l.site.done =
+      true →
+    0 < loaderCount L g (X.tr g) →
+    loaderCount L g (X.tr g) = 128 * okPolls (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) (X.tr g) +
+      4 := by
+  intro g l hg hσ hd hpos
+  have htr := V5.Frame.trace (fun _ => sound hpre) hX hg
+  have c : LoaderTasks.Counts L g l (X.tr g) := by
+    have h := LoaderTasks.run hpre hg htr (X.tr g).length (.inr (.loader l)) hσ
+    rw [List.take_length] at h
+    exact h
+  rw [loaderCount_eq] at hpos ⊢
+  exact c.exitTasks hd hpos
+
+/-- An elected loader that has left its task loop after a response (`0 < okPolls`): its latest
+successful response poll is followed by a read of a response that names no first CTA. -/
+theorem loader_exit_claim_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) :
+    ∀ {g : Nat} {l : Loader.D}, g < L.threads →
+    V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.loader l))) →
+    ((∃ i : Fin 4, l.site = .drain i) ∨ l.site = .exitArrive ∨ l.site = .exitWait ∨ l.site =
+    .exit) →
+    0 < okPolls (clcResp L g) (X.tr g) →
+    ∃ j pc p acq sc pcr a bs rr, (X.tr g)[j]? = some ⟨pc, .wait (clcResp L g) p true acq sc⟩ ∧
+      (X.tr g)[j + 1]? = some ⟨pcr, .rd a bs⟩ ∧ a.loc = respLoc L g ∧ a.size = 16 ∧
+      responseOf bs = some rr ∧ ¬ Loader.claims rr ∧
+      okPolls (clcResp L g) ((X.tr g).take j) + 1 = okPolls (clcResp L g) (X.tr g) := by
+  intro g l hg hσ hd hpos
+  have hleave : l.site.leaving = true := by
+    rcases hd with ⟨i, hi⟩ | hi | hi | hi <;> simp [hi, Loader.Site.leaving]
+  have htr := V5.Frame.trace (fun _ => sound hpre) hX hg
+  have c : LoaderTasks.Counts L g l (X.tr g) := by
+    have h := LoaderTasks.run hpre hg htr (X.tr g).length (.inr (.loader l)) hσ
+    rw [List.take_length] at h
+    exact h
+  obtain ⟨rr, hrr, hx⟩ := c.heldX (Or.inr (Or.inr hleave)) hpos
+  have hnone := c.leaveX hleave hpos
+  obtain ⟨j, pc, p, acq, sc, pcr, a, bs, h1, h2, ha, hs, hr, hcnt⟩ := hrr
+  refine ⟨j, pc, p, acq, sc, pcr, a, bs, rr, h1, h2, ha, hs, hr, ?_, hcnt⟩
+  intro hcl
+  have hfo : LoaderTasks.firstOfL rr = Loader.none32 := by rw [← hx]; exact hnone
+  unfold LoaderTasks.firstOfL at hfo
+  exact hcl hfo
+
+/-- Every loader state's block count is a multiple of eight. -/
+theorem loader_q8_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) :
+    ∀ {g : Nat} {l : Loader.D}, g < L.threads →
+    V5.Frame.stateAt (code L) X g (X.tr g).length = some (some (.inr (.loader l))) → l.q % 8 =
+      0 := by
+  intro g l hg hσ
+  have htr := V5.Frame.trace (fun _ => sound hpre) hX hg
+  have c : LoaderTasks.Counts L g l (X.tr g) := by
+    have h := LoaderTasks.run hpre hg htr (X.tr g).length (.inr (.loader l)) hσ
+    rw [List.take_length] at h
+    exact h
+  exact c.q8
+end
+end PTX.Kernels.Fp16Gemm8192.Proof
+
+/-! ## LoaderFailWait -/
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+noncomputable section
+set_option maxRecDepth 100000
+variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
+/-- **A loader at its response wait has read no non-claiming response after a successful response
+poll**: each read after a successful poll of its CTA's response barrier names a response that
+claims a CTA. -/
+theorem loader_fail_wait_thm {X : Execution} (hpre : Pre P L mem0)
+    (hX : Consistent L kernel Prod mem0 X) (hg : g < L.threads) {l : Loader.D}
+    (hσ : (code L g).toMachine.after (some (code L g).init) (X.tr g) =
+      some (some (.inr (.loader l))))
+    (hs : l.site = .clcWait) :
+    ∀ j pc p acq sc pcr src bs rr,
+      X.get (g, j) = some ⟨pc, .wait (Bar.loc L (g / L.block) ⟨.clc, 0, true⟩) p true acq sc⟩ →
+      X.get (g, j + 1) = some ⟨pcr, .rd src bs⟩ →
+      src.SameFootprint ⟨⟨.shared, g / L.block, L.sharedBase + 144⟩, 16, false, false, .cta, 0,
+          false⟩ →
+      responseOf bs = some rr → Loader.claims rr := by
+  have htr := V5.Frame.trace (fun _ => sound hpre) hX hg
+  have c : LoaderTasks.Counts L g l (X.tr g) := by
+    have h := LoaderTasks.run hpre hg htr (X.tr g).length (.inr (.loader l))
+      (by rw [List.take_length]; exact hσ)
+    rw [List.take_length] at h
+    exact h
+  have hLive : LoaderTasks.Live l := by
+    unfold LoaderTasks.Live
+    rw [hs]
+    trivial
+  intro j pc p acq sc pcr src bs rr hw hr _hfp hrr
+  have hw' : (X.tr g)[j]? = some ⟨pc, .wait (clcResp L g) p true acq sc⟩ := hw
+  have hr' : (X.tr g)[j + 1]? = some ⟨pcr, .rd src bs⟩ := hr
+  have hj1 : j + 1 < (X.tr g).length := (List.getElem?_eq_some_iff.mp hr').1
+  obtain ⟨pcr', src', bs', rr', hr2, -, -, hrr2, hcl⟩ := c.rel.1 j pc p acq sc hj1 hw' hLive
+  rw [hr'] at hr2
+  obtain ⟨-, rfl, rfl⟩ : pcr = pcr' ∧ src = src' ∧ bs = bs' := by
+    simp only [Option.some.injEq, Event.mk.injEq, Kind.rd.injEq] at hr2
+    exact ⟨hr2.1, hr2.2.1, hr2.2.2⟩
+  rw [hrr] at hrr2
+  cases hrr2
+  exact hcl
+end
+end PTX.Kernels.Fp16Gemm8192.Proof
+
+/-! ## LoaderRetry -/
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+noncomputable section
+variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
+/-- A loader at a slot's empty wait after its whole trace, whose last event is a failed poll, can
+next perform a successful poll of the slot's empty barrier with its parity. -/
+theorem loader_retry {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
+    (hg : g < L.threads) {l : Loader.D} {b : Fin 8}
+    (hσ : (code L g).toMachine.after (some (code L g).init) (X.tr g) =
+      some (some (.inr (.loader l))))
+    (hs : l.site = .wait b) {pc : Nat} {m : Loc} {p : Nat} {acq : Bool} {sc : MbarScope}
+    (hlast : (X.tr g).getLast? = some ⟨pc, .wait m p false acq sc⟩) :
+    ∃ t t1 u sc', Run kernel Prod L g {} (X.tr g) (some t) ∧
+      Relation.ReflTransGen (Tau kernel Prod L g) t t1 ∧
+      EStep kernel Prod L g t1 ⟨(Loader.Site.wait b).pc,
+        .wait (InputRing.emptyLoc L (g / L.block) (InputRing.slotOf b)) (InputRing.producerParity b)
+          true true sc'⟩ (some u) := by
+  obtain ⟨o, hr⟩ := hX.thr g hg
+  cases o with
+  | none => exact absurd hlast (run_last_not_wait hr pc m p false acq sc)
+  | some t =>
+    obtain ⟨t1, hl, hgood⟩ := SiteMachine.end_good (sound hpre hg) hr hσ
+    have hat := hgood.1
+    have hinv := hgood.2
+    have hpc : (code L g).pc (.inr (.loader l)) = (Loader.Site.wait b).pc := by
+      show l.site.pc = _
+      rw [hs]
+    have hout := SiteMachine.out_eq_of (sound hpre hg) hgood
+    have hc : kernel.code[l.site.pc]? = some ⟨none, .mbarWait (Loader.waitPred b)
+        (Loader.waitBase b) 0 (.reg (Loader.waitPar b)) true .cta⟩ := by
+      rw [hs]; exact Loader.code_wait_ops b
+    rw [SiteMachine.tmpl, hpc, Loader.code_wait_ops b] at hout
+    dsimp only at hout
+    have htpc : t1.pc = l.site.pc := hat.1
+    rcases mbarWait_tmpl (A := Prod) (L := L) (g := g) (t := t1) (p' := Loader.waitPred b)
+        (b := Loader.waitBase b) (off := 0) (par := .reg (Loader.waitPar b)) (acq := true)
+        (sc := .cta) with ⟨f, hw⟩ | ⟨m0, q, k, acq', sc', hw⟩
+    · exfalso
+      have hf : Fires l.site.pc (eventTmpl Prod L g t1 (.mbarWait (Loader.waitPred b)
+          (Loader.waitBase b) 0 (.reg (Loader.waitPar b)) true .cta)) ⟨l.site.pc, .ub f⟩ none := by
+        rw [hw]; exact ⟨rfl, rfl⟩
+      obtain ⟨ok, acq0, sc0, he⟩ := Loader.wait_event hpre b hs hat hc hf
+      cases he
+    · have hf : Fires l.site.pc (eventTmpl Prod L g t1 (.mbarWait (Loader.waitPred b)
+          (Loader.waitBase b) 0 (.reg (Loader.waitPar b)) true .cta))
+          ⟨l.site.pc, .wait m0 q true acq' sc'⟩ (some (k true)) := by
+        rw [hw]; exact ⟨true, rfl, rfl⟩
+      obtain ⟨ok, acq0, sc0, he⟩ := Loader.wait_event hpre b hs hat hc hf
+      simp only [Event.mk.injEq, Kind.wait.injEq] at he
+      obtain ⟨-, rfl, rfl, -, -, -⟩ := he
+      obtain ⟨p1, b1, o1, q1, s1, hop, -⟩ := fires_wait_flags hf rfl
+      simp only [Op.mbarWait.injEq] at hop
+      obtain ⟨-, -, -, -, rfl, -⟩ := hop
+      refine ⟨t, t1, k true, sc', hr, hl, ⟨_, hout.trans (by rw [hw]), ?_⟩⟩
+      rw [htpc, hs]
+      exact ⟨true, rfl, rfl⟩
+
+/-- A loader at a slot's empty wait after its whole trace polls with the parity after its own
+successful polls on that barrier. -/
+theorem loader_wait_parity {X : Execution} (hpre : Pre P L mem0)
+    (hX : Consistent L kernel Prod mem0 X) (hg : g < L.threads) {l : Loader.D} {b : Fin 8}
+    (hσ : (code L g).toMachine.after (some (code L g).init) (X.tr g) =
+      some (some (.inr (.loader l))))
+    (hs : l.site = .wait b) :
+    InputRing.producerParity b % 2 =
+      (okPolls (InputRing.emptyLoc L (g / L.block) (InputRing.slotOf b)) (X.tr g) + 1) % 2 := by
+  have htr := PTX.V5.Frame.trace (fun _ => sound hpre) hX hg
+  have hc : LoaderTasks.Counts L g l (X.tr g) := by
+    have h := LoaderTasks.run hpre hg htr (X.tr g).length _ (by rw [List.take_length]; exact hσ)
+    rw [List.take_length] at h
+    exact h
+  obtain ⟨site, m, n, q, cp, r, x⟩ := l
+  simp only at hs
+  subst hs
+  have h1 := hc.parity (by simp [Loader.Site.done]) (InputRing.slotOf b)
+  have h2 : InputRing.producerParity b % 2 =
+      (Loader.polled ⟨.wait b, m, n, q, cp, r, x⟩ (InputRing.slotOf b) + 1) % 2 := by
+    fin_cases b <;> simp [Loader.polled, InputRing.producerParity, InputRing.slotOf]
+  simp only [Loader.emptyOf] at h1
+  omega
+
+/-- A loader at a slot's empty wait after its whole trace, whose last event is a failed poll,
+polled that slot's empty barrier: a failed poll keeps a thread at its wait. -/
+theorem loader_last_wait {X : Execution} (hpre : Pre P L mem0)
+    (hX : Consistent L kernel Prod mem0 X) {l : Loader.D} {b : Fin 8}
+    (hσ : (code L g).toMachine.after (some (code L g).init) (X.tr g) =
+      some (some (.inr (.loader l))))
+    (hs : l.site = .wait b) {pc : Nat} {m : Loc} {p : Nat} {acq : Bool} {sc : MbarScope}
+    (hlast : (X.tr g).getLast? = some ⟨pc, .wait m p false acq sc⟩) :
+    m = InputRing.emptyLoc L (g / L.block) (InputRing.slotOf b) := by
+  obtain ⟨pre, hpe⟩ := List.getLast?_eq_some_iff.mp hlast
+  set e : Event := ⟨pc, .wait m p false acq sc⟩ with he_def
+  rw [hpe] at hσ
+  have hsn := Machine.after_snoc (code L g).toMachine (some (code L g).init) pre e
+  rw [hsn] at hσ
+  cases ha : (code L g).toMachine.after (some (code L g).init) pre with
+  | none => rw [ha] at hσ; cases hσ
+  | some σ' =>
+    rw [ha] at hσ
+    change (code L g).toMachine.next σ' e = _ at hσ
+    have hj : (X.tr g)[pre.length]? = some e := by rw [hpe]; simp
+    have hta : (code L g).toMachine.after (some (code L g).init) ((X.tr g).take pre.length) =
+        some σ' := by rw [hpe, List.take_left' rfl]; exact ha
+    rcases σ' with _ | d'
+    · cases hσ
+    obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+      PTX.V5.Frame.fired_site (fun _ => sound hpre) hX hj hta (.inl rfl)
+    rcases d' with p' | (l' | m' | sd | cs)
+    · exfalso
+      change Prologue.next L g p' e = _ at hσ
+      clear hat hc hfire hta hj hsn ha
+      unfold Prologue.next at hσ
+      repeat' split at hσ
+      all_goals first | (cases hσ; done) | simp_all
+    · obtain ⟨l'', hn, hl⟩ := next_of_loader hσ
+      cases hl
+      change kernel.code[l'.site.pc]? = some ins at hc
+      change Fires l'.site.pc (eventTmpl Prod L g t ins.op) e o at hfire
+      obtain ⟨site, mm, n, q, cp, r, x⟩ := l'
+      cases site
+      case wait b' =>
+        obtain ⟨ok', acq', sc', he'⟩ := Loader.wait_event hpre b' rfl
+          ⟨hat.1, hat.2.1, hat.2.2.1, hat.2.2.2.1, hat.2.2.2.2⟩ hc hfire
+        simp only [he_def, Event.mk.injEq, Kind.wait.injEq] at he'
+        obtain ⟨-, rfl, -, rfl, -⟩ := he'
+        simp only [Loader.next, he_def, Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at hn
+        subst hn
+        simp only [Loader.Site.wait.injEq] at hs
+        rw [hs]
+      case clcWait =>
+        exfalso
+        simp only [Loader.next, he_def, Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at hn
+        subst hn
+        simp at hs
+      case drain i =>
+        exfalso
+        simp only [Loader.next, he_def, Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at hn
+        subst hn
+        simp at hs
+      all_goals exfalso
+      all_goals exact notWait_of_op (Loader.code_notPoll _ rfl hc) hfire _ _ _ _ _ rfl
+    · obtain ⟨_, -, h⟩ := next_of_mma hσ; cases h
+    · obtain ⟨_, -, h⟩ := next_of_sched hσ; cases h
+    · obtain ⟨_, -, h⟩ := next_of_cons hσ; cases h
+end
+end PTX.Kernels.Fp16Gemm8192.Proof
+
+/-! ## MmaPoll -/
+namespace PTX.Kernels.Fp16Gemm8192.Proof.Mma
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+noncomputable section
+/-- The full wait at slot `s` names slot `s`'s full barrier in the thread's CTA, with the parity
+`fp % 2` of the thread's full parity. -/
+theorem full_wait_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
+    {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (s : Fin 4)
+    (hs : d.site = .full s) (h : AtD L g d t)
+    (hc : kernel.code[d.site.pc]? = some ins)
+    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
+    ∃ ok acq sc, e = ⟨d.site.pc, .wait ⟨.shared, g / L.block, L.sharedBase + 8 + 8 * s.val⟩
+      (d.fp % 2) ok acq sc⟩ := by
+  obtain ⟨ok, sc, he⟩ := full_wait_event_v5 hpre s hs h hc hf
+  exact ⟨ok, true, sc, he⟩
+end
+end PTX.Kernels.Fp16Gemm8192.Proof.Mma
+
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+noncomputable section
+/-- An MMA thread at slot `s`'s full wait after its whole trace can poll that slot's full barrier,
+succeeding or failing; after a failed poll it is still at that wait. -/
+theorem mma_poll {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Execution}
+    (hpre : Pre P L mem0) (hg : g < L.threads) {m : Mma.D} {s : Fin 4} {t : TState}
+    (hσ : (code L g).toMachine.after (some (code L g).init) (X.tr g) =
+      some (some (.inr (.mma m))))
+    (hs : m.site = .full s) (hr : Run kernel Prod L g {} (X.tr g) (some t)) (ok : Bool) :
+    ∃ t1 u sc, Relation.ReflTransGen (Tau kernel Prod L g) t t1 ∧
+      EStep kernel Prod L g t1 ⟨m.site.pc,
+        .wait ⟨.shared, g / L.block, L.sharedBase + 8 + 8 * s.val⟩ (m.fp % 2) ok true sc⟩
+        (some u) ∧
+      (ok = false → (code L g).toMachine.after (some (code L g).init) (X.tr g ++
+        [⟨m.site.pc, .wait ⟨.shared, g / L.block, L.sharedBase + 8 + 8 * s.val⟩ (m.fp % 2) false
+          true sc⟩]) = some (some (.inr (.mma m)))) := by
+  obtain ⟨t1, hl, hgood⟩ := SiteMachine.end_good (sound hpre hg) hr hσ
+  have hat : Mma.AtD L g m t1 := hgood.1
+  have hpc : (code L g).pc (.inr (.mma m)) = (Mma.Site.full s).pc := by
+    show m.site.pc = _
+    rw [hs]
+  have hout := SiteMachine.out_eq_of (sound hpre hg) hgood
+  obtain ⟨pred, hcs⟩ := Mma.code_full_site s
+  have hc : kernel.code[m.site.pc]? =
+      some ⟨none, .mbarWait pred (Mma.fullAddr s) 0 (.reg Mma.rFullPar) true .cta⟩ := by
+    rw [hs]; exact hcs
+  change kernel.code[(Mma.Site.full s).pc]? = _ at hcs
+  rw [SiteMachine.tmpl, hpc, hcs] at hout
+  dsimp only at hout
+  have htpc : t1.pc = m.site.pc := Mma.atD_pc hat
+  rcases mbarWait_tmpl (A := Prod) (L := L) (g := g) (t := t1) (p' := pred)
+      (b := Mma.fullAddr s) (off := 0) (par := .reg Mma.rFullPar) (acq := true) (sc := .cta)
+      with ⟨f, hw⟩ | ⟨m0, q, k, acq', sc', hw⟩
+  · exfalso
+    have hf : Fires m.site.pc (eventTmpl Prod L g t1 (.mbarWait pred
+        (Mma.fullAddr s) 0 (.reg Mma.rFullPar) true .cta)) ⟨m.site.pc, .ub f⟩ none := by
+      rw [hw]; exact ⟨rfl, rfl⟩
+    obtain ⟨ok', acq0, sc0, he⟩ := Mma.full_wait_event hpre s hs hat hc hf
+    cases he
+  · have hf : Fires m.site.pc (eventTmpl Prod L g t1 (.mbarWait pred
+        (Mma.fullAddr s) 0 (.reg Mma.rFullPar) true .cta))
+        ⟨m.site.pc, .wait m0 q ok acq' sc'⟩ (some (k ok)) := by
+      rw [hw]; exact ⟨ok, rfl, rfl⟩
+    obtain ⟨ok', acq0, sc0, he⟩ := Mma.full_wait_event hpre s hs hat hc hf
+    simp only [Event.mk.injEq, Kind.wait.injEq] at he
+    obtain ⟨-, rfl, rfl, -, -, -⟩ := he
+    obtain ⟨p1, b1, o1, q1, s1, hop, -⟩ := fires_wait_flags hf rfl
+    simp only [Op.mbarWait.injEq] at hop
+    obtain ⟨-, -, -, -, rfl, -⟩ := hop
+    refine ⟨t1, k ok, sc', hl, ⟨.wait ⟨.shared, g / L.block, L.sharedBase + 8 + 8 * s.val⟩
+      (m.fp % 2) k true sc', hout.trans (by rw [hw]), ?_⟩, ?_⟩
+    · rw [htpc, hs]
+      exact ⟨ok, rfl, rfl⟩
+    · intro hok
+      subst hok
+      have hn : Mma.next L g m ⟨m.site.pc, .wait ⟨.shared, g / L.block, L.sharedBase + 8 + 8 *
+        s.val⟩ (m.fp % 2) false true sc'⟩ = some (some m) := by
+        obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := m
+        simp only at hs
+        subst hs
+        simp [Mma.next]
+      rw [Machine.after_snoc (code L g).toMachine (some (code L g).init) (X.tr g), hσ]
+      simp [SiteMachine.toMachine, code, hn]
+end
+end PTX.Kernels.Fp16Gemm8192.Proof
+
+/-! ## AccPoll -/
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+noncomputable section
+/-- An MMA thread at its accumulator-empty wait can poll its buffer's empty barrier, succeeding
+or failing, with its accumulator parity `ap`; after a failed poll it is still at that wait. -/
+theorem mma_acc_poll {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Execution}
+    (hpre : Pre P L mem0) (hg : g < L.threads) {m : Mma.D} {t : TState}
+    (hσ : (code L g).toMachine.after (some (code L g).init) (X.tr g) =
+      some (some (.inr (.mma m))))
+    (hs : m.site = .accWait) (hr : Run kernel Prod L g {} (X.tr g) (some t)) (ok : Bool) :
+    ∃ t1 u sc, Relation.ReflTransGen (Tau kernel Prod L g) t t1 ∧
+      EStep kernel Prod L g t1 ⟨m.site.pc,
+        .wait ⟨.shared, g / L.block, L.sharedBase + 8 * (m.w % 2) + 88⟩ m.ap ok true sc⟩ (some u) ∧
+      (ok = false → (code L g).toMachine.after (some (code L g).init) (X.tr g ++
+        [⟨m.site.pc, .wait ⟨.shared, g / L.block, L.sharedBase + 8 * (m.w % 2) + 88⟩ m.ap false true
+          sc⟩]) =
+          some (some (.inr (.mma m)))) := by
+  obtain ⟨t1, hl, hgood⟩ := SiteMachine.end_good (sound hpre hg) hr hσ
+  have hat := hgood.1
+  have hout := SiteMachine.out_eq_of (sound hpre hg) hgood
+  have hc : kernel.code[(code L g).pc (.inr (.mma m))]? =
+      some ⟨none, .mbarWait 1005 857 0 (.reg 882)
+      true .cta⟩ := by
+    change kernel.code[m.site.pc]? = _
+    rw [hs]; exact Cert.Shard3.code_mbarWait_16
+  simp only [SiteMachine.tmpl, hc] at hout
+  have htpc : t1.pc = m.site.pc := hat.1
+  rcases mbarWait_tmpl (A := Prod) (L := L) (g := g) (t := t1) (p' := 1005)
+      (b := 857) (off := 0) (par := .reg 882) (acq := true) (sc := .cta)
+      with ⟨f, hw⟩ | ⟨m0, q, k, acq', sc', hw⟩
+  · exfalso
+    have hf : Fires m.site.pc (eventTmpl Prod L g t1 (.mbarWait 1005 857 0
+        (.reg 882) true .cta)) ⟨m.site.pc, .ub f⟩ none := by
+      rw [hw]; exact ⟨rfl, rfl⟩
+    obtain ⟨ok', acq0, sc0, he⟩ := Mma.accWait_event hpre hs hgood.2.1 hat hc hf
+    cases he
+  · have hf : Fires m.site.pc (eventTmpl Prod L g t1 (.mbarWait 1005 857 0
+        (.reg 882) true .cta)) ⟨m.site.pc, .wait m0 q ok acq' sc'⟩ (some (k ok)) := by
+      rw [hw]; exact ⟨ok, rfl, rfl⟩
+    obtain ⟨ok', acq0, sc0, he⟩ := Mma.accWait_event hpre hs hgood.2.1 hat hc hf
+    simp only [Event.mk.injEq, Kind.wait.injEq] at he
+    obtain ⟨-, rfl, rfl, -, -, -⟩ := he
+    obtain ⟨p1, b1, o1, q1, s1, hop, -⟩ := fires_wait_flags hf rfl
+    simp only [Op.mbarWait.injEq] at hop
+    obtain ⟨-, -, -, -, rfl, -⟩ := hop
+    refine ⟨t1, k ok, sc', hl, ⟨.wait ⟨.shared, g / L.block, L.sharedBase + 8 * (m.w % 2) + 88⟩
+      m.ap k true sc', hout.trans (by rw [hw]), ?_⟩, ?_⟩
+    · rw [htpc, hs]
+      exact ⟨ok, rfl, rfl⟩
+    · intro hok
+      subst hok
+      have hn : Mma.next L g m ⟨m.site.pc, .wait ⟨.shared, g / L.block, L.sharedBase + 8 * (m.w %
+        2) + 88⟩
+          m.ap false true sc'⟩ = some (some m) := by
+        obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := m
+        simp only at hs
+        subst hs
+        simp [Mma.next]
+      rw [Machine.after_snoc (code L g).toMachine (some (code L g).init) (X.tr g), hσ]
+      simp [SiteMachine.toMachine, code, hn]
+
+/-- A consumer thread at its accumulator-full wait can poll its CTA's full barrier of its
+accumulator, succeeding or failing, with its phase `ap`; after a failed poll it is still at that
+wait. -/
+theorem cons_acc_poll {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Execution}
+    (hpre : Pre P L mem0) (hg : g < L.threads) {c : Consumer.D} {t : TState}
+    (hσ : (code L g).toMachine.after (some (code L g).init) (X.tr g) =
+      some (some (.inr (.cons c))))
+    (hs : c.site = .accWait) (hr : Run kernel Prod L g {} (X.tr g) (some t)) (ok : Bool) :
+    ∃ t1 u sc, Relation.ReflTransGen (Tau kernel Prod L g) t t1 ∧
+      EStep kernel Prod L g t1 ⟨Consumer.Site.accWait.pc,
+        .wait (Consumer.accFull L g (Consumer.accIdx L g)) c.ap ok true sc⟩ (some u) ∧
+      (ok = false → (code L g).toMachine.after (some (code L g).init) (X.tr g ++
+        [⟨Consumer.Site.accWait.pc,
+          .wait (Consumer.accFull L g (Consumer.accIdx L g)) c.ap false true sc⟩]) =
+          some (some (.inr (.cons c)))) := by
+  obtain ⟨t1, hl, hgood⟩ := SiteMachine.end_good (sound hpre hg) hr hσ
+  have hat := hgood.1
+  have hout := SiteMachine.out_eq_of (sound hpre hg) hgood
+  have hc : kernel.code[(code L g).pc (.inr (.cons c))]? =
+      some ⟨none, .mbarWait 1030 157 0 (.reg 890) true .cta⟩ := by
+    change kernel.code[c.site.pc]? = _
+    rw [hs]; exact Cert.Shard4.code_mbarWait_22
+  simp only [SiteMachine.tmpl, hc] at hout
+  have htpc : t1.pc = c.site.pc := hat.1
+  rcases mbarWait_tmpl (A := Prod) (L := L) (g := g) (t := t1) (p' := 1030)
+      (b := 157) (off := 0) (par := .reg 890) (acq := true) (sc := .cta)
+      with ⟨f, hw⟩ | ⟨m0, q, k, acq', sc', hw⟩
+  · exfalso
+    have hf : Fires c.site.pc (eventTmpl Prod L g t1 (.mbarWait 1030 157 0
+        (.reg 890) true .cta)) ⟨c.site.pc, .ub f⟩ none := by
+      rw [hw]; exact ⟨rfl, rfl⟩
+    obtain ⟨ok', acq0, sc0, he⟩ := Consumer.accWait_event hpre hs hgood.2.1 hat hc hf
+    cases he
+  · have hf : Fires c.site.pc (eventTmpl Prod L g t1 (.mbarWait 1030 157 0
+        (.reg 890) true .cta)) ⟨c.site.pc, .wait m0 q ok acq' sc'⟩ (some (k ok)) := by
+      rw [hw]; exact ⟨ok, rfl, rfl⟩
+    obtain ⟨ok', acq0, sc0, he⟩ := Consumer.accWait_event hpre hs hgood.2.1 hat hc hf
+    simp only [Event.mk.injEq, Kind.wait.injEq] at he
+    obtain ⟨-, rfl, rfl, -, -, -⟩ := he
+    obtain ⟨p1, b1, o1, q1, s1, hop, -⟩ := fires_wait_flags hf rfl
+    simp only [Op.mbarWait.injEq] at hop
+    obtain ⟨-, -, -, -, rfl, -⟩ := hop
+    refine ⟨t1, k ok, sc', hl, ⟨.wait (Consumer.accFull L g (Consumer.accIdx L g)) c.ap
+      k true sc', hout.trans (by rw [hw]), ?_⟩, ?_⟩
+    · rw [htpc, hs]
+      exact ⟨ok, rfl, rfl⟩
+    · intro hok
+      subst hok
+      have hn : Consumer.next L g c ⟨Consumer.Site.accWait.pc,
+          .wait (Consumer.accFull L g (Consumer.accIdx L g)) c.ap false true sc'⟩ = some (some c) :=
+            by
+        obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := c
+        simp only at hs
+        subst hs
+        simp [Consumer.next]
+      rw [Machine.after_snoc (code L g).toMachine (some (code L g).init) (X.tr g), hσ]
+      simp [SiteMachine.toMachine, code, hn]
+end
+end PTX.Kernels.Fp16Gemm8192.Proof
+
+/-! ## RingPolls -/
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+noncomputable section
+set_option maxRecDepth 100000
+namespace Loader
+/-- A loader poll on the empty barrier of slot `s` uses the parity after `polled`. -/
+theorem poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
+    {l : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
+    (hat : AtD L g l t) (hc : kernel.code[l.site.pc]? = some ins)
+    (hfire : Fires l.site.pc (eventTmpl Prod L g t ins.op) e o)
+    {s : Fin 4} {p : Nat} {ok acq : Bool} {sc : MbarScope}
+    (he : e.kind = .wait (emptyOf L g s) p ok acq sc) : p % 2 = (polled l s + 1) % 2 := by
+  obtain ⟨epc, ek⟩ := e
+  simp only at he
+  subst he
+  cases o with
+  | none => exact (fires_none_notWait hfire _ _ _ _ _ rfl).elim
+  | some u =>
+    obtain ⟨site, m, n, q, cp, r, x⟩ := l
+    cases hp : site.polls with
+    | false =>
+      exact (notWait_of_op (code_notPoll site hp hc) hfire _ _ _ _ _ rfl).elim
+    | true =>
+      cases site with
+      | wait b =>
+        obtain ⟨ok', acq', sc', he⟩ := wait_event hpre b rfl hat hc hfire
+        simp only [Event.mk.injEq, Kind.wait.injEq] at he
+        obtain ⟨-, hloc, rfl, -⟩ := he
+        obtain rfl := emptyLoc_eq.mp hloc
+        fin_cases b <;> simp [polled, InputRing.producerParity, InputRing.slotOf]
+      | clcWait =>
+        obtain ⟨p', ok', acq', sc', -, he⟩ := clcWait_event hpre rfl hat hc hfire
+        simp only [Event.mk.injEq, Kind.wait.injEq] at he
+        have := congrArg Loc.addr he.2.1
+        simp only [emptyOf, InputRing.emptyLoc] at this
+        omega
+      | drain i =>
+        obtain ⟨ok', acq', sc', he⟩ := drain_event hpre i rfl hat hc hfire
+        simp only [Event.mk.injEq, Kind.wait.injEq] at he
+        obtain ⟨-, hloc, rfl, -⟩ := he
+        obtain rfl := emptyLoc_eq.mp hloc
+        simp [polled]
+      | _ => simp [Site.polls] at hp
+end Loader
+
+namespace Mma
+/-- An MMA poll on the full barrier of slot `s` uses the parity of `polledFull`. -/
+theorem poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
+    (hg : g < L.threads) {m : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
+    (hi : Inv m) (hat : AtD L g m t) (hc : kernel.code[m.site.pc]? = some ins)
+    (hfire : Fires m.site.pc (eventTmpl Prod L g t ins.op) e o)
+    {s : Fin 4} {p : Nat} {ok acq : Bool} {sc : MbarScope}
+    (he : e.kind = .wait (fullOf L g s) p ok acq sc) : p % 2 = polledFull m s % 2 := by
+  have hF := site_event hpre hg hi hat hc hfire
+  obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := m
+  cases site with
+  | full s0 =>
+    simp only [FiresAt] at hF
+    obtain ⟨_, _, _, hk⟩ := hF
+    rw [hk, Kind.wait.injEq] at he
+    obtain ⟨hl, hp, -⟩ := he
+    obtain rfl := fullOf_eq.mp hl
+    simp [polledFull, past, hp]
+  | accWait =>
+    simp only [FiresAt] at hF
+    obtain ⟨_, _, _, hk⟩ := hF
+    rw [hk, Kind.wait.injEq] at he
+    have := congrArg Loc.addr he.1
+    simp only [accBar, Bar.loc, Bar.off] at this
+    have := s.isLt
+    omega
+  | clcWait =>
+    simp only [FiresAt] at hF
+    obtain ⟨_, _, _, _, hk⟩ := hF
+    rw [hk, Kind.wait.injEq] at he
+    have := congrArg Loc.addr he.1
+    simp only at this
+    have := s.isLt
+    omega
+  | commit s0 =>
+    simp only [FiresAt] at hF
+    rw [hF] at he
+    cases he
+  | accCommit =>
+    simp only [FiresAt] at hF
+    rw [hF] at he
+    cases he
+  | _ =>
+    simp only [FiresAt] at hF
+    exact (hF.1 _ _ _ _ _ he).elim
+end Mma
+
+namespace RingPolls
+/-- A loader thread's poll on the empty barrier of slot `s`, made from a loader state, uses
+the parity after its own successful polls on that barrier. -/
+theorem producer_poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+    (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat} (hg : g < L.threads)
+    {k : Nat} {e : Event} (he : X.get (g, k) = some e) {l : Loader.D}
+    (hσ : (code L g).toMachine.after (some (code L g).init) ((X.tr g).take k) =
+      some (some (.inr (.loader l))))
+    {s : Fin 4} {p : Nat} {ok acq : Bool} {sc : MbarScope}
+    (hk : e.kind = .wait (Loader.emptyOf L g s) p ok acq sc) :
+    p % 2 = (okPolls (Loader.emptyOf L g s) ((X.tr g).take k) + 1) % 2 := by
+  have htr := V5.Frame.trace (fun _ => sound hpre) hX hg
+  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ :=
+    V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
+  have hnd : l.site.done = false := by
+    cases hd : l.site.done
+    · rfl
+    · exfalso
+      have hp : l.site.polls = false := by
+        revert hd; cases l.site <;> simp [Loader.Site.done, Loader.Site.polls]
+      exact notWait_of_op (Loader.code_notPoll _ hp hc) hfire _ _ _ _ _ hk
+  have hcnt : LoaderTasks.Counts L g l ((X.tr g).take k) := LoaderTasks.run hpre hg htr k _ hσ
+  rw [Nat.add_mod, hcnt.parity hnd s, ← Nat.add_mod]
+  exact Loader.poll_parity hpre hat hc hfire hk
+
+/-- An MMA thread's poll on the full barrier of slot `s`, made from an MMA state, uses the parity of
+its successful polls on that barrier (`Mma.Counts`). -/
+theorem consumer_poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+    (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g : Nat} (hg : g < L.threads)
+    {k : Nat} {e : Event} (he : X.get (g, k) = some e) {m : Mma.D}
+    (hσ : (code L g).toMachine.after (some (code L g).init) ((X.tr g).take k) =
+      some (some (.inr (.mma m))))
+    {s : Fin 4} {p : Nat} {ok acq : Bool} {sc : MbarScope}
+    (hk : e.kind = .wait (Mma.fullOf L g s) p ok acq sc) :
+    p % 2 = okPolls (Mma.fullOf L g s) ((X.tr g).take k) % 2 := by
+  have htr := V5.Frame.trace (fun _ => sound hpre) hX hg
+  obtain ⟨t, ins, o, hat, hi, hc, hfire⟩ :=
+    V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
+  have hnd : m.site.done = false := by
+    cases hd : m.site.done
+    · rfl
+    · exfalso
+      have hp : m.site.polls = false := by
+        revert hd; cases m.site <;> simp [Mma.Site.done, Mma.Site.polls]
+      exact notWait_of_op (Mma.code_notPoll _ hp hc) hfire _ _ _ _ _ hk
+  have hC : Mma.Counts L g m ((X.tr g).take k) := threadCounts_run hpre hg htr k _ hσ
+  rw [hC.full hnd s]
+  exact Mma.poll_parity hpre hg hi.1 hat hc hfire hk
+end RingPolls
 end
 end PTX.Kernels.Fp16Gemm8192.Proof

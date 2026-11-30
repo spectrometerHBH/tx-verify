@@ -16,7 +16,7 @@ sharding into dozens of 45-line files, a kernel declares a compact metadata tabl
 across the table. -/
 
 namespace PTX.V5.Cert
-open PTX
+open PTX PTX.V5.Core
 
 /-! ## 1. Finite & List Table Checkers -/
 

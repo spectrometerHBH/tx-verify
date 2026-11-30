@@ -5,20 +5,19 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.Pcs
 public import Kernels.Fp16Gemm8192.Proof.Ref.Loader
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-public import Kernels.Fp16Gemm8192.Proof.Support.TmaMma
+public import Kernels.Fp16Gemm8192.Proof.Support
 import Kernels.Fp16Gemm8192.Proof.Ref.ClcExitV5
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard1
 import Kernels.Fp16Gemm8192.Proof.Cert.Paths1
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 import Kernels.Fp16Gemm8192.Proof.Cert.Paths4
 import Kernels.Fp16Gemm8192.Proof.Cert.Regs
-import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 import Lemmas.V5.Cert.ShardLookup
 import Lemmas.V5.SiteStep.Sync
 import Lemmas.V5.SiteStep.Tma
 import Lemmas.V5.Step.Combinators
 import Tactics.PccClose
-meta import Lean
+import Lean
 
 public section
 
@@ -29,12 +28,6 @@ open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain PTX.V5.Cert PTX.V5.Arith PTX.V5.Step
 
 noncomputable section
 set_option maxRecDepth 4096
-
-/-- The response a state holds at its queries: any response at `clcStatus`, a cancelling one at
-`clcFirst`. -/
-@[expose] def QueryResp (d : D) : Prop :=
-  (d.site = .clcStatus → ∃ r, d.resp = .clc r) ∧
-  (d.site = .clcFirst → ∃ r, d.resp = .clc r ∧ r.firstCta.isSome)
 
 local macro "pcc_prod" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
   `(tactic| pcc_unroll_run [Assumptions.idealArith, Assumptions.clusterMbar, Assumptions.pollAgree,

@@ -3,7 +3,6 @@ module
 
 public import Lemmas.Execution.EventFrameSource
 public import Lemmas.Execution.EventFrame
-public import Lemmas.Flow.Hooks
 public import Core.Assembly.Execution
 
 @[expose] public section
@@ -70,6 +69,29 @@ theorem ite_cpNodup {c : Prop} [Decidable c] {a b : Tmpl} (ha : CpNodup a) (hb :
     CpNodup (if c then a else b) := by
   split <;> assumption
 
+private theorem thenWaitLd_cpNodup {m : Tmpl} {pc : Nat} (h : CpNodup m) :
+    CpNodup (m.thenWaitLd pc) := by
+  cases m <;> exact h
+
+private theorem tcLdTmpl_cpNodup {A : List Assumption} {L : Launch} {g : Nat} {t : TState}
+    {op : Op} (h : CpNodup (tcTmpl L g t op)) : CpNodup (tcLdTmpl A L g t op) := by
+  unfold tcLdTmpl
+  split
+  · split
+    · exact thenWaitLd_cpNodup h
+    · trivial
+  · exact h
+
+private theorem tcStTmpl_cpNodup {A : List Assumption} {L : Launch} {g : Nat} {t : TState}
+    {ta : Nat} {ss : List Opnd} {sh : TcShape}
+    (h : ∀ u, CpNodup (tcTmpl L g u (.tcSt ta ss sh))) : CpNodup (tcStTmpl A L g t ta ss sh) := by
+  unfold tcStTmpl
+  split
+  · split
+    · split <;> trivial
+    · exact h _
+  · exact h _
+
 /-- **Every instruction's template fires copies to distinct CTAs**: only `tcgen05.cp` fires a
 copy, and its CTAs are the issuer's CTA group. -/
 theorem eventTmpl_cpNodup {A : List Assumption} {L : Launch} {g : Nat} {t : TState} {op : Op} :
@@ -79,9 +101,8 @@ theorem eventTmpl_cpNodup {A : List Assumption} {L : Launch} {g : Nat} {t : TSta
   case move m => exact ruleTmpl_cpNodup (op := .move m)
   case cvt c => exact ruleTmpl_cpNodup (op := .cvt c)
   all_goals simp only [eventTmpl]
-  all_goals try
-    (apply Flow.tcLdTmpl_pres (Flow.thenWaitLd_of fun _ _ _ _ _ h => h) fun _ => trivial)
-  all_goals try (refine Flow.tcStTmpl_pres (fun _ => trivial) trivial ?_; intro)
+  all_goals try (apply tcLdTmpl_cpNodup)
+  all_goals try (refine tcStTmpl_cpNodup ?_; intro)
   all_goals first
     | (apply widen_cpNodup
        simp only [tmaTmpl]

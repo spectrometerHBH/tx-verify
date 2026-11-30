@@ -8,7 +8,6 @@ import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
 public section
 
 /-! # Pure-PCC v5.3 prologue state predicate (`Ref/Prologue.lean`)
-
 Defines `AtD L g d t` directly as semantic register equalities anchored to `Decoded.kernel`
 and `Ref.refPcs` (zero `Ref.Live`, zero `factsFrom`, zero `List (Nat × Value)`, zero
 raw register tuples), plus `atD_pc`, `atD_sub`, `atD_acc`,
@@ -16,11 +15,8 @@ raw register tuples), plus `atD_pc`, `atD_sub`, `atD_acc`,
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Prologue
 open PTX PTX.V5.Core
-
 noncomputable section
-
 /-! ### Semantic register anchors extracted from `Decoded.kernel` at `Ref.refPcs` -/
-
 /-- First destination register of the instruction at `pc`. -/
 @[expose] def dstRegAt (pc : Nat) : Nat :=
   match Decoded.kernel.code[pc]? with
@@ -143,7 +139,6 @@ abbrev regLoaderCp : Nat := dstRegAt (Ref.refPcs.loaderPc (.wait 0) - 9)
 abbrev regLoaderSmem : Nat := dstRegAt (Ref.refPcs.loaderPc (.wait 0) - 4)
 
 /-! ### Mbarrier initialization metadata -/
-
 /-- The shared offset of the mbarrier that initialization `i` initializes. -/
 @[expose] def initOff (i : Fin 18) : Nat :=
   match i.val with
@@ -162,7 +157,6 @@ abbrev regLoaderSmem : Nat := dstRegAt (Ref.refPcs.loaderPc (.wait 0) - 4)
   ⟨.shared, g / L.block, L.sharedBase + initOff i⟩
 
 /-! ### Concrete-state predicate `AtD` and basic projections -/
-
 /-- Pure-PCC concrete-state predicate for a prologue abstract state `d`. -/
 @[expose] def AtD (L : Launch) (g : Nat) (d : D) (t : TState) : Prop :=
   t.pc = Ref.refPcs.proPc d.site ∧
@@ -245,6 +239,5 @@ theorem guardOk {L : Launch} {g : Nat} {d : D} {t : TState} {ins : Instr}
   have hg := proPc_guard_none d.site
   rw [hc, Option.all_some, Option.isNone_iff_eq_none] at hg
   rw [hg]; rfl
-
 end
 end PTX.Kernels.Fp16Gemm8192.Proof.Prologue

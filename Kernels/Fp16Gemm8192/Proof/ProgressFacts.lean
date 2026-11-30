@@ -1,33 +1,301 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.Fp16Gemm8192.Proof.Contracts
+public import Kernels.Fp16Gemm8192.Proof.Progress.Clc
+public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
+public import Kernels.Fp16Gemm8192.Proof.Support
+public import Kernels.Fp16Gemm8192.Proof.Progress.Cluster
 public import Kernels.Fp16Gemm8192.Spec
 public import Kernels.Fp16Gemm8192.Assumptions
 public import Lemmas.Kernel.Goals
-import Lemmas.Kernel.Correct
-import Kernels.Fp16Gemm8192.Proof.Progress.Assembly
-import Kernels.Fp16Gemm8192.Proof.MmaFullFacts
-import Kernels.Fp16Gemm8192.Proof.AsyncFacts
-import Kernels.Fp16Gemm8192.Proof.ConsAccBlocked
-import Kernels.Fp16Gemm8192.Proof.ClcBlockedFacts
-import Kernels.Fp16Gemm8192.Proof.AckBlockedFacts
-import Kernels.Fp16Gemm8192.Proof.Region.Accessors
-import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Blocker
-import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Commits
-import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.AccWitness
-import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Values
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaExact
-import Kernels.Fp16Gemm8192.Proof.Ref.PrologueIndex
-import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Sources
-import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.Order
-import Kernels.Fp16Gemm8192.Proof.GuardFacts
+public import Kernels.Fp16Gemm8192.Proof.Progress.Tmem
+public import Kernels.Fp16Gemm8192.Proof.Progress.Input
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Ack
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Observes
+import Kernels.Fp16Gemm8192.Proof.Region
 import Kernels.Fp16Gemm8192.Proof.Ref.Facts
-import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Readers
-import Kernels.Fp16Gemm8192.Proof.Protocol.Exit.ClusterAll
-import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Sources
+import Kernels.Fp16Gemm8192.Proof.SafeFacts
+import Lemmas.Kernel.Correct
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Tasks
+import Kernels.Fp16Gemm8192.Proof.Bound
+import Kernels.Fp16Gemm8192.Proof.Safety.Sync
+import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Blocker
+import Kernels.Fp16Gemm8192.Proof.Protocol.Core
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Cover
+import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Ring
+import Kernels.Fp16Gemm8192.Proof.Progress.Output
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Blocker
+import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Sources
+import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueTrace
+import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Values
 
 public section
 
+section
+/-! # The acknowledgement blocker and the acknowledging threads' rank are instantiated
+
+This file sits at the top of the proof tree, outside the layer order (as `ClcBlockedFacts.lean`
+does): the progress layer sees the acknowledgement wait only through `AckBlocked` and the `ackRank`
+field of `ClcWaitFacts`. The blocker comes from the protocol theorem `ack_blocked_proved`, with the
+thread facts (`threadFacts`), the CLC readers' agreement (`ClcRing.allResponsesAgree`, from the
+region layer's response writers) and the absence of undefined behaviour; the rank from
+`Progress.ack_rank_of`. -/
+
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+
+noncomputable section
+
+/-- **The acknowledgement blocker** (`AckBlocked`), for every consistent execution. -/
+theorem ack_blocked_all {P : Params} {L : Launch} {mem0 : Mem0} (hpre : Pre P L mem0)
+    (hub : ∀ Y : Execution, Consistent L kernel Prod mem0 Y → ¬ HasUb Y) :
+    ∀ Y : Execution, Consistent L kernel Prod mem0 Y → AckBlocked L Y := by
+  intro Y hY
+  have ht := threadFacts hpre hY
+  exact ack_blocked_proved hpre hY ht (fun g k pc f h => hub Y hY ⟨(g, k), pc, f, h⟩)
+    (ClcRing.allResponsesAgree hpre hY ht (Region.responseWriters hpre hY ht))
+
+/-- **The acknowledging threads' rank** (the `ackRank` field of `ClcWaitFacts`), for every
+consistent execution. -/
+theorem ack_rank_all {P : Params} {L : Launch} {mem0 : Mem0} (hpre : Pre P L mem0)
+    (hub : ∀ Y : Execution, Consistent L kernel Prod mem0 Y → ¬ HasUb Y) :
+    ∀ Y, Consistent L kernel Prod mem0 Y → ∀ (b : Nat) (d : ThreadD), b < L.threads →
+      (∃ f : Fin 10, ClcRing.consumerSel L (b / L.block / 2) f b = true) →
+      V5.Frame.stateAt (code L) Y b (Y.tr b).length = some (some d) → d.exitOff = none →
+      d.vtime L b (Y.tr b) + 1 <
+        blockAt (arrivals (Bar.loc L (2 * (b / L.block / 2)) ⟨.clc, 0, false⟩) (Y.tr b) + 1) :=
+  fun Y hY _ _ hb hsel hσ hex =>
+    Progress.ack_rank_of (threadFacts hpre hY) (fun g k pc f h => hub Y hY ⟨(g, k), pc, f, h⟩) hb
+      hsel hσ hex
+
+end
+
+end PTX.Kernels.Fp16Gemm8192.Proof
+end
+
+section
+/-! # The MMA and tensor-load obligations of a maximal execution
+
+This file sits at the top of the proof tree, outside the layer order (as `ProgressFacts.lean` does):
+it supplies the progress layer's `mma_steps` with the input ring's operand sources
+(`InputRing.operandSources`), from the thread facts and the input stages' accessors
+(`Region.inputAccessors`),
+and `tensor_steps` with the tensor loads' fixed global sources (`InputRing.tensorSources`), from the
+thread facts alone. So a maximal execution has no open MMA obligation (`mma_obl`) and no open
+tensor-load obligation (`tensor_obl`): the `mmaObl` and `tensorObl` classes of
+`Progress.ClassFacts`. -/
+
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+
+open PTX PTX.V5 PTX.Proof
+
+noncomputable section
+
+variable {P : Params} {L : Launch} {mem0 : Mem0}
+
+/-- **A maximal execution has completed every MMA.** -/
+theorem mma_obl (hpre : Pre P L mem0) :
+    ∀ X, Maximal L kernel Prod mem0 X → Descent.Obl L X .mma →
+      V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L) (Progress.rank L) X .mma :=
+  fun _ hmax ho => Progress.mma_steps hmax (sync_guarded hpre hmax.1)
+    (InputRing.operandSources hpre hmax.1 (threadFacts hpre hmax.1)
+      (Region.inputAccessors hpre hmax.1 (threadFacts hpre hmax.1))) ho
+
+/-- **A maximal execution has completed every tensor load.** -/
+theorem tensor_obl (hpre : Pre P L mem0) :
+    ∀ X, Maximal L kernel Prod mem0 X → Descent.Obl L X .tensor →
+      V5.Descent.Steps L kernel Prod mem0 (Descent.Obl L) (Progress.rank L) X .tensor :=
+  fun _ hmax ho => Progress.tensor_steps hmax
+    (InputRing.tensorSources hpre hmax.1 (threadFacts hpre hmax.1)) ho
+
+end
+
+end PTX.Kernels.Fp16Gemm8192.Proof
+end
+
+section
+/-! # `BoundGoal`
+
+A thread's counted events are at most `2002 + resetBudget` per successful poll of its CTA's
+response barrier (`Bound.counted_work`), and it polls that barrier successfully at most once per
+request of its cluster, at most `513` times (`ClcRing.polls_le`, from the thread facts and the CLC
+responses `readerValues`). The asynchronous stages and the records each counted event creates are
+bounded by the counted events (`terminates_of_count`; the kernel issues no linear copy, so no copy
+exceeds its size bound), so every consistent execution has bounded size. -/
+
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+noncomputable section
+
+variable {P : Params} {L : Launch} {mem0 : Mem0}
+
+/-- **Every thread's counted events are bounded**, uniformly over consistent executions. -/
+private theorem counted_le {X : Execution} (hpre : Pre P L mem0)
+    (hX : Consistent L kernel Prod mem0 X)
+    {g : Nat} (hg : g < L.threads) :
+    (X.tr g).countP Event.counts ≤ 2002 + Bound.resetBudget * 513 := by
+  have ht := threadFacts hpre hX
+  have hv := ClcRing.readerValues hpre hX ht (Region.responseWriters hpre hX ht)
+  have hw := Bound.counted_work hX ht hg
+  have hp := ClcRing.polls_le hpre hX ht hv g
+  exact hw.trans (Nat.add_le_add_left (Nat.mul_le_mul_left _ hp) _)
+
+/-- **`BoundGoal`**: consistent executions have bounded size. -/
+theorem bound_goal (hpre : Pre P L mem0) : BoundGoal kernel Prod L mem0 :=
+  terminates_of_count (2002 + Bound.resetBudget * 513) (fun _ hX _ hg => counted_le hpre hX hg)
+    fun _ hX _ _ hc => (Safety.no_copy hX (threadFacts hpre hX) hc).elim
+
+end
+end PTX.Kernels.Fp16Gemm8192.Proof
+end
+
+section
+/-! # The CLC response blocker is instantiated
+
+This file sits at the top of the proof tree, outside the layer order (as `MmaFullFacts.lean` does):
+the progress layer sees the CLC response blocker only through `ClcBlocked`, and this file proves it
+from the protocol theorem `ClcRing.clc_blocked_of`. The thread facts (`threadFacts`) and the
+cluster's exit (`clusterExitAll`) are proved; the CLC readers' values and agreement
+(`ClcRing.readerValues`, `ClcRing.allResponsesAgree`) take the region layer's response writers
+(`Region.responseWriters`). -/
+
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+
+noncomputable section
+
+/-- **The CLC response blocker** (`ClcBlocked`), for every consistent execution. -/
+theorem clc_blocked_proved {P : Params} {L : Launch} {mem0 : Mem0} (hpre : Pre P L mem0) :
+    ∀ Y : Execution, Consistent L kernel Prod mem0 Y → ClcBlocked L Y := by
+  intro Y hY g pc p acq sc before dg hg hσg hdg hlast hstate hpar
+  have ht := threadFacts hpre hY
+  have hrw := Region.responseWriters hpre hY ht
+  exact ClcRing.clc_blocked_of hpre hY ht (ClcRing.readerValues hpre hY ht hrw)
+    (ClcRing.allResponsesAgree hpre hY ht hrw) (clusterExitAll hpre hY ht) hg hσg hdg hlast
+    hstate hpar
+
+/-- **The CLC wait facts, with the response blocker proved.** The acknowledgement blocker and the
+acknowledging threads' rank are the remaining premises. -/
+theorem clc_wait_facts_of {P : Params} {L : Launch} {mem0 : Mem0} (hpre : Pre P L mem0)
+    (hub : ∀ Y : Execution, Consistent L kernel Prod mem0 Y → ¬ HasUb Y)
+    (hack : ∀ Y : Execution, Consistent L kernel Prod mem0 Y → AckBlocked L Y)
+    (hrank : ∀ Y, Consistent L kernel Prod mem0 Y → ∀ (b : Nat) (d : ThreadD), b < L.threads →
+      (∃ f : Fin 10, ClcRing.consumerSel L (b / L.block / 2) f b = true) →
+      V5.Frame.stateAt (code L) Y b (Y.tr b).length = some (some d) → d.exitOff = none →
+      d.vtime L b (Y.tr b) + 1 <
+        blockAt (arrivals (Bar.loc L (2 * (b / L.block / 2)) ⟨.clc, 0, false⟩) (Y.tr b) + 1)) :
+    Progress.ClcWaitFacts L mem0 where
+  ub := hub
+  thread := fun _ hY => threadFacts hpre hY
+  clcBlocked := clc_blocked_proved hpre
+  ackBlocked := hack
+  ackRank := hrank
+
+end
+
+end PTX.Kernels.Fp16Gemm8192.Proof
+end
+
+section
+/-! # The consumer's accumulator-full blocker is proved
+
+This file sits at the top of the proof tree, outside the layer order: the conclusion layers see the
+lower layers only through `Interface.lean` (`tests/test_proof_lint.py`), so the protocol export is
+instantiated here, where both the protocol and the progress layer are visible.
+
+`ConsAccBlocked` (`Progress/AccWaits.lean`) follows from the protocol export `ConsAccBlockedX`
+(`Protocol/TmemRing/ConsExport.lean`), whose CLC reader facts (`readerValues`) take the region
+layer's response writers (`Region.responseWriters`). The thread facts and the no-UB premise are the
+same as the accumulator wait classes take. -/
+
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+
+noncomputable section
+
+set_option linter.unusedSectionVars false
+variable [CodeParams]
+
+private theorem cons_acc_blocked_of_export {L : Launch} {mem0 : Mem0}
+    (hub : ∀ Y : Execution, Consistent L kernel Prod mem0 Y → ∀ g k pc f,
+      Y.get (g, k) ≠ some ⟨pc, .ub f⟩)
+    (hE : ∀ Y : Execution, Consistent L kernel Prod mem0 Y →
+      (∀ g k pc f, Y.get (g, k) ≠ some ⟨pc, .ub f⟩) → ConsAccBlockedX L Y) :
+    Progress.ConsAccBlocked L mem0 := by
+  intro Y g c pc sc before hmax hg hσ hs hlast hstate hpar
+  rcases hE Y hmax.1 (hub Y hmax.1) g c pc sc before hg hσ hs hlast hstate hpar with
+    ⟨i, s, r, m, hcom, htg, hnot⟩ |
+    ⟨h, hh, hhc, hhw, htr, hne, d, hd, hx, hbound⟩ |
+    ⟨h, hh, hhc, hhw, htr, hnex, hstopped⟩
+  · refine ⟨.commit, ?_, ?_⟩
+    · show ¬ ∀ i' s' r' m', Y.Commit i' s' → TcCommit.target s' r' = some m' →
+        r' ∈ Y.tcNotified i'
+      exact fun hall => hnot (hall i s r m hcom htg)
+    · show 2 < blockAt (consCount L g (Y.tr g)) + 4200
+      unfold blockAt blockSpan
+      omega
+  · refine ⟨.thread h, ⟨hh, fun hc => htr hc.1, hne⟩, ?_⟩
+    have hT := Progress.threadTime_of hd hx
+    simp only [Progress.rank, hT]
+    split_ifs <;> omega
+  · refine ⟨.thread h, ⟨hh, fun hc => htr hc.1, hstopped⟩, ?_⟩
+    have hT : Progress.threadTime L Y h = 0 := by simp only [Progress.threadTime, hnex]
+    simp only [Progress.rank, hT]
+    split_ifs <;> (unfold blockAt blockSpan; omega)
+
+/-- **The consumer's accumulator-full blocker** (`ConsAccBlocked`). -/
+theorem cons_acc_blocked_proved {P : Params} {L : Launch} {mem0 : Mem0} (hpre : Pre P L mem0)
+    (hF : ∀ Y : Execution, Consistent L kernel Prod mem0 Y → ThreadFacts L Y)
+    (hub : ∀ Y : Execution, Consistent L kernel Prod mem0 Y → ∀ g k pc f,
+      Y.get (g, k) ≠ some ⟨pc, .ub f⟩) :
+    Progress.ConsAccBlocked L mem0 :=
+  cons_acc_blocked_of_export hub fun Y hY hub' =>
+    TmemRing.cons_acc_blocked_x hpre hY (hF Y hY)
+      (ClcRing.readerValues hpre hY (hF Y hY) (Region.responseWriters hpre hY (hF Y hY))) hub'
+
+end
+end PTX.Kernels.Fp16Gemm8192.Proof
+end
+
+section
+/-! # The MMA full blocker's facts are instantiated
+
+This file sits at the top of the proof tree, outside the layer order (as `ConsAccBlocked.lean`
+does): the progress layer sees the protocol exports only through `MmaFullFacts`, and this file
+instantiates it with the proved exports. The thread facts (`threadFacts`), the input-full blocker
+(`InputRing.inputFullBlocked`), the cluster's exit (`clusterExitAll`) are proved; the CLC readers'
+agreement (`ClcRing.allResponsesAgree`) takes the region layer's response writers, and the no-UB
+premise is the safety fact. -/
+
+namespace PTX.Kernels.Fp16Gemm8192.Proof
+
+open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+
+noncomputable section
+
+/-- **The MMA full blocker's per-execution facts, instantiated.** -/
+theorem mma_full_facts_proved {P : Params} {L : Launch} {mem0 : Mem0} (hpre : Pre P L mem0)
+    (hub : ∀ Y : Execution, Consistent L kernel Prod mem0 Y → ¬ HasUb Y) :
+    Progress.MmaFullFacts L mem0 where
+  ub := hub
+  thread := fun _ hY => threadFacts hpre hY
+  inputFull := fun _ hY => InputRing.inputFullBlocked hpre hY (threadFacts hpre hY)
+  agree := fun _ hY => ClcRing.allResponsesAgree hpre hY (threadFacts hpre hY)
+    (Region.responseWriters hpre hY (threadFacts hpre hY))
+  clusterAll := fun _ hY => clusterExitAll hpre hY (threadFacts hpre hY)
+
+end
+
+end PTX.Kernels.Fp16Gemm8192.Proof
+end
+
+section
 /-! # ProgressGoal from the safety goal
 
 This file sits at the top of the proof tree, outside the layer order (as `MmaFullFacts.lean` does):
@@ -170,3 +438,4 @@ theorem progress_goal (hpre : Pre P L mem0)
 end
 
 end PTX.Kernels.Fp16Gemm8192.Proof
+end

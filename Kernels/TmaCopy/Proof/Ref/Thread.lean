@@ -3,11 +3,7 @@ module
 
 public import Kernels.TmaCopy.Proof.Contracts
 import Kernels.TmaCopy.Proof.Cert
-import Lemmas.Flow.Code
-import Lemmas.Flow.Facts
-import Lemmas.Flow.RunInv
-import Lemmas.Flow.SpinsAtLoop
-import Lemmas.Flow.Scalars
+import Lemmas.V5.ThreadKit
 import Lemmas.Kernel.Frame
 import Lemmas.Kernel.Bound
 import Lemmas.V5.Cert.SymExec
@@ -23,7 +19,25 @@ Certifies the opening local runs, wait-loop branch, and all 8 event sites direct
 `pcc_run` and `Lemmas.V5.SiteStep`, and exports `thread_facts : ThreadFacts pcs L A B X`. -/
 
 namespace PTX.Kernels.TmaCopy.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Cert
+open PTX PTX.Proof PTX.Flow PTX.V5
+open PTX.V5.Cert hiding At Holds
+
+-- ExecRun quotes these names without importing their definitions.
+open Lean in
+local macro_rules
+  | `(tactic| simp only [$lemmas,*]) => do
+    let resolve : Syntax → Option Syntax
+      | term@(.ident _ _ name []) =>
+        if name.hasMacroScopes &&
+            [`PTX.Proof.b32, `PTX.Proof.b64].contains name.eraseMacroScopes then
+          some (mkIdentFrom term name.eraseMacroScopes)
+        else none
+      | _ => none
+    let args := lemmas.elemsAndSeps
+    unless args.any (fun arg => (arg.find? (resolve · |>.isSome)).isSome) do
+      Macro.throwUnsupported
+    let resolved := ⟨args.map (Syntax.replaceM (m := Id) resolve)⟩
+    `(tactic| simp only [$resolved,*])
 
 noncomputable section
 
@@ -47,7 +61,8 @@ private theorem pcs_eq : pcs = pcsVal := rfl
 /-- **The kernel's poll is a canonical spin**: it heads a self loop whose branch alone reads its
 predicate. -/
 private theorem spin : ∃ exit, kernel.CanonicalSpin pcsVal.wait exit :=
-  ⟨_, Kernel.canonicalSpin_of_selfLoop code_mbarWait_0 (codeTable_at path_entry_2_ok (i := 0) rfl)
+  ⟨_, PTX.V5.Domain.canonicalSpin_of_selfLoop code_mbarWait_0
+    (codeTable_at path_entry_2_ok (i := 0) rfl)
     (by decide) (by decide) (by decide +kernel) (by unfold Kernel.SpinPred; decide +kernel)⟩
 
 private def facts (L : Launch) (A B : Nat) : Site → List (Nat × Value)
@@ -136,7 +151,7 @@ private theorem start (hpre : Pre L A B x mem0) (hg : g < L.threads) :
         trivial
     obtain ⟨t', hev, hAt⟩ := hev
     have hrun := runPath_generic (checkCodeTable_append path_entry_0_ok path_entry_1_ok) hev
-    exact ⟨t', run_rtg hrun, by simpa [code] using hAt⟩
+    exact ⟨t', V5.Core.run_rtg hrun, by simpa [code] using hAt⟩
   · have hne : toSigned 32 (truncBits 32 (BitVec.ofNat 64 g)) ≠
         toSigned 32 (truncBits 32 (BitVec.ofInt 64 0)) := mt hcmp.mp hg0
     have hev : ∃ t', execPath [] L g path_entry_0 {} = some t' ∧
@@ -154,7 +169,7 @@ private theorem start (hpre : Pre L A B x mem0) (hg : g < L.threads) :
       · exact ⟨rfl, rfl, rfl, rfl, trivial⟩
     obtain ⟨t', hev, hAt⟩ := hev
     have hrun := runPath_generic path_entry_0_ok hev
-    exact ⟨t', run_rtg hrun, by simpa [code, hg0] using hAt⟩
+    exact ⟨t', V5.Core.run_rtg hrun, by simpa [code, hg0] using hAt⟩
 
 private theorem site_ok (s : Site) : ∃ ins, kernel.code[pcsVal.pc s]? = some ins ∧
     ins.op.isLocal = false ∧ Code.GuardTrue (facts L A B s) ins.guard := by
@@ -232,7 +247,7 @@ private theorem sound (hpre : Pre L A B x mem0) (hg : g < L.threads) : (code L A
           · refine ⟨rfl, rfl, rfl, rfl, ?_⟩
             simp only [facts, Holds, PTX.V5.Tactics.reduceToRegsOver, hm, hb, hBreg, and_self]
         obtain ⟨t', hev, hAt'⟩ := hev
-        exact .inl (.inr ⟨.wait, t', rfl, run_rtg (runPath_generic path_entry_2_ok hev),
+        exact .inl (.inr ⟨.wait, t', rfl, V5.Core.run_rtg (runPath_generic path_entry_2_ok hev),
           hAt', trivial⟩)
       · have hev : ∃ t', execPath [] L g path_entry_2
             (PTX.next (setReg t reg_mbarWait_0_dst (.pred true))) = some t' ∧
@@ -244,7 +259,7 @@ private theorem sound (hpre : Pre L A B x mem0) (hg : g < L.threads) : (code L A
           · refine ⟨rfl, rfl, rfl, rfl, ?_⟩
             simp only [facts, Holds, PTX.V5.Tactics.reduceToRegsOver, hb, hBreg, and_self]
         obtain ⟨t', hev, hAt'⟩ := hev
-        exact .inl (.inr ⟨.load, t', rfl, run_rtg (runPath_generic path_entry_2_ok hev),
+        exact .inl (.inr ⟨.load, t', rfl, V5.Core.run_rtg (runPath_generic path_entry_2_ok hev),
           hAt', trivial⟩)
     | load =>
       obtain ⟨hb, hBreg, -⟩ := h.2.2.2.2
@@ -295,7 +310,7 @@ private theorem tmpl_arrive (h : At t (pcsVal.pc .arrive) (facts L A B .arrive))
   have hS := hpre.sharedRange; have hA16 := hpre.sharedAlign
   simp only [Code.tmpl, code, SitePcs.pc, pcsVal, kernel, code_mbarArrive_0, instr_mbarArrive_0,
     eventTmpl, widenMbarScope]
-  exact (tma_arrive (n := 16) h.2.2.2.2.1 (by omega) (by omega) (by decide)).trans
+  exact (V5.Core.tma_arrive (n := 16) h.2.2.2.2.1 (by omega) (by omega) (by decide)).trans
     (by simp [mbar, Nat.zero_div])
 
 private theorem tmpl_bulk (h : At t (pcsVal.pc .bulk) (facts L A B .bulk)) :
@@ -317,7 +332,7 @@ private theorem tmpl_wait (h : At t (pcsVal.pc .wait) (facts L A B .wait)) :
   have hS := hpre.sharedRange; have hA16 := hpre.sharedAlign
   simp only [Code.tmpl, code, SitePcs.pc, pcsVal, kernel, code_mbarWait_0, instr_mbarWait_0,
     eventTmpl, widenMbarScope]
-  rw [tma_tryWait h.2.2.2.2.1 (by omega) (by omega), Nat.zero_div]; rfl
+  rw [V5.Core.tma_tryWait h.2.2.2.2.1 (by omega) (by omega), Nat.zero_div]; rfl
 
 private theorem tmpl_load (h : At t (pcsVal.pc .load) (facts L A B .load)) :
     (code L A B 0).tmpl (some .load) t =

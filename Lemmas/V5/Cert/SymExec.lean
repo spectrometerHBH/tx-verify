@@ -20,7 +20,7 @@ symbolic execution over `Core.Isa.Op` and arbitrary `A : List Assumption`:
 * `SymOutcomeRun` (`PathOutcome`, `execPathOutcome`) for fallible abstract values. -/
 
 namespace PTX.V5.Cert
-open PTX PTX.Proof
+open PTX PTX.Proof PTX.V5.Core
 
 /-! ## 1. Site-Certificate Bridges to Guard Facts -/
 
@@ -392,6 +392,15 @@ theorem setReg_toRegs (t : TState) (m : List (Nat × Value)) (r : Nat) (v : Valu
     setReg ⟨pc, toRegsOver m base, cf, sub, acc, fault⟩ r v =
       ⟨pc, toRegsOver (insReg r v m) base, cf, sub, acc, fault⟩ := by
   simp [setReg]
+
+/-- Register-file satisfaction of an association list of `(reg, value)` facts. -/
+def Holds (regs : Nat → Option Value) : List (Nat × Value) → Prop
+  | [] => True
+  | (r, v) :: rest => regs r = some v ∧ Holds regs rest
+
+/-- Thread state at `pc` with empty sub-step/acc/fault and register facts `F`. -/
+def At (t : TState) (pc : Nat) (F : List (Nat × Value)) : Prop :=
+  t.pc = pc ∧ t.sub = 0 ∧ t.acc = [] ∧ t.fault = none ∧ Holds t.regs F
 
 /-- If `R` already satisfies every `(k, v) ∈ m`, then `toRegsOver m R = R` (footprint entry). -/
 theorem toRegsOver_eq_of_holds {R : Nat → Option Value} {m : List (Nat × Value)}

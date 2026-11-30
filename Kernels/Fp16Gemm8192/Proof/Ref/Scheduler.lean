@@ -11,7 +11,6 @@ import Kernels.Fp16Gemm8192.Proof.Cert.Regs
 public section
 
 /-! # Pure-PCC v5.3 state predicate for the CLC scheduler (`Ref/Scheduler.lean`)
-
 The elected lane of warp 10 runs the task loop of its CTA. On the cluster's leader CTA it
 waits until every consumer of the previous response has released it (the acknowledgement
 barrier) and issues the next cancellation request, multicast to both CTAs. Each CTA's
@@ -23,11 +22,8 @@ Every register assertion in `AtD` uses semantic register anchors derived from `C
 
 namespace PTX.Kernels.Fp16Gemm8192.Proof.Scheduler
 open PTX PTX.V5.Core
-
 noncomputable section
-
 /-! ## Semantic register anchors (matching `Cert.Regs.reg_*` by `rfl`) -/
-
 private def moveDst (ins? : Option Instr) : Nat :=
   match ins? with
   | some ins =>
@@ -96,7 +92,6 @@ private theorem anchors_match_cert :
   decide +kernel
 
 /-! ## Shared-memory addresses and barrier locations -/
-
 /-- The leader CTA's acknowledgement barrier, as `mapa` returns it. -/
 abbrev ackPtr (L : Launch) (g : Nat) : Value :=
   .ptr 32 false (.shared (g / L.block) (2 * ((g / L.block) / 2)))
@@ -117,7 +112,6 @@ abbrev respLoc (L : Launch) (g : Nat) : Loc :=
   ⟨.shared, g / L.block, L.sharedBase + 144⟩
 
 /-! ## Pure-PCC state predicate `AtD` -/
-
 /-- Register predicate for each Scheduler site (no `List (Nat × Value)` or `Ref.Live`). -/
 @[expose] def RegsAt (L : Launch) (g : Nat) (d : D) (t : TState) : Prop :=
   match d.site with
@@ -244,5 +238,13 @@ theorem guardOk {L : Launch} {g : Nat} {d : D} {t : TState} {ins : Instr}
   obtain rfl := Option.some.inj (hc.symm.trans hc')
   exact hg
 
+/-- The response held at a query site is valid for the operation there. -/
+@[expose] def QueryResp (d : D) : Prop :=
+  (d.site = .clcStatus → ∃ r, d.resp = .clc r) ∧
+    (d.site = .clcFirst → ∃ r, d.resp = .clc r ∧ r.firstCta.isSome)
+
+/-- Includes the restriction of cancellation requests to the cluster leader. -/
+@[expose] def StepInv (L : Launch) (g : Nat) (d : D) : Prop :=
+  Inv d ∧ (d.site = .ackWait ∨ d.site = .tryCancel → Loader.leader L g = true)
 end
 end PTX.Kernels.Fp16Gemm8192.Proof.Scheduler

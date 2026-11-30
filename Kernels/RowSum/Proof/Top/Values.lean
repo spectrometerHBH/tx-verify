@@ -5,7 +5,7 @@ public import Kernels.RowSum.Proof.Contracts
 public import Lemmas.Execution.NoTma
 import Lemmas.Kernel.Memory
 import Lemmas.Execution.NoAsync
-import Lemmas.Flow.Scalars
+import Lemmas.V5.Core.Values
 
 public section
 

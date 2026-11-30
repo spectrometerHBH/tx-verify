@@ -3,17 +3,13 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
 public import Kernels.Fp16Gemm8192.Proof.Contracts
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaLeader
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaAcc
-public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerAcc
-public import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerSites
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderEvents
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerClc
+public import Kernels.Fp16Gemm8192.Proof.Ref.ClcTrace
+import Kernels.Fp16Gemm8192.Proof.Ref.Machine
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOut
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Observes
 public import Lemmas.Register.RegisterFrame
 public import Lemmas.V5.Domain.WarpUniform
-public import Kernels.Fp16Gemm8192.Proof.NoBarArrive
+public import Kernels.Fp16Gemm8192.Proof.Support
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
@@ -91,15 +87,15 @@ theorem poll_at {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts L X)
     {x k pc : Nat} {m : Loc} {p : Nat} {ok acq : Bool} {sc : MbarScope} (hx : x < L.threads)
     (he : X.get (x, k) = some ⟨pc, .wait m p ok acq sc⟩) :
-    ∃ r, Frame.stateAt (code L) X x k = some (some (.inr r)) ∧ roleWarp (x % L.block / 32) r ∧
+    ∃ r, V5.Frame.stateAt (code L) X x k = some (some (.inr r)) ∧ roleWarp (x % L.block / 32) r ∧
       PollAt L x pc m r ∧ ∀ c, r = .cons c →
         (c.site = .accWait ∧ pc = Consumer.Site.accWait.pc ∧
           m = Consumer.accFull L x (Consumer.accIdx L x)) ∨
         (c.site = .clcWait ∧ pc = Consumer.Site.clcWait.pc ∧ m = clcLoc L x) := by
-  obtain ⟨d, hσ⟩ := Frame.event_state ht.sound hX ht.tracked he nofun
+  obtain ⟨d, hσ⟩ := V5.Frame.event_state ht.sound hX ht.tracked he nofun
   have hloc := ht.wait_local hx he hσ rfl
   obtain ⟨t, ins, o, hat, hinv, hc, hfire⟩ :=
-    Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
+    V5.Frame.fired_site (fun _ => sound hpre) hX he hσ (.inl rfl)
   have hpc : pc = (code L x).pc d := EventFrame.fires_source_pc hfire
   rcases d with q | r
   · exact absurd rfl (ht.prologue_no_wait hx he hσ m p ok acq sc)
@@ -249,7 +245,7 @@ theorem poll_ordered {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   rw [← hww] at hr'
   -- elected roles: the polling lane leads its warp's full-mask election
   have leads : ∀ {x kx : Nat} {ex : Event} {rx : Prologue.Role} {pc0 : Nat}, x < L.threads →
-      X.get (x, kx) = some ex → Frame.stateAt (code L) X x kx = some (some (.inr rx)) →
+      X.get (x, kx) = some ex → V5.Frame.stateAt (code L) X x kx = some (some (.inr rx)) →
       rx.electPc = some pc0 → ObjectKind ex.kind → Leads L X 4294967295 x := by
     intro x kx ex rx pc0 hx hex hσx h0 hk
     obtain ⟨j, inst, leader, -, hj, hl⟩ := ht.elected hx hex hσx h0 hk

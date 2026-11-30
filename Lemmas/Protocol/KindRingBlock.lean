@@ -19,7 +19,7 @@ next poll the final phase is the thread's polls (`F_phase`), or one less (`E_pha
 
 namespace PTX.MbarRing
 
-open AsyncCopy Flow
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

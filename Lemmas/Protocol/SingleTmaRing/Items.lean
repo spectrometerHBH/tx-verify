@@ -25,7 +25,7 @@ arrival or completion of `full` is a counted item (`full_item`) and each fault-f
 more successful polls of `empty` than its use (`SF_op`). -/
 
 namespace PTX.SingleTmaRing
-open PTX PTX.Flow AsyncCopy
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain AsyncCopy
 open PTX.MBarrier hiding okPolls
 
 noncomputable section

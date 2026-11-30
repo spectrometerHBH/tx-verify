@@ -4,10 +4,9 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Ref.Mma
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Rings
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
+public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Ring
 import Kernels.Fp16Gemm8192.Proof.Ref.ClcExitV5
-import Kernels.Fp16Gemm8192.Proof.Support.Cluster
-import Kernels.Fp16Gemm8192.Proof.Support.TmaMma
+import Kernels.Fp16Gemm8192.Proof.Support
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
 import Kernels.Fp16Gemm8192.Proof.Cert.Paths3
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
@@ -220,12 +219,6 @@ private theorem commitNext_chk : checkList (List.finRange 3) (fun s =>
     loopPreserved.all (freshFrom [fullAddr ⟨s.val + 1, by omega⟩])) = true := by decide +kernel
 
 /-! ## 3. Event specifications & no-UB (`tmpl_ok`) for all 15 MMA sites -/
-@[expose] def commitSpec (L : Launch) (g : Nat) (s : Fin 4) : TcCommit.Spec :=
-  ⟨.two, ⟨.shared, g / L.block, L.sharedBase + 40 + 8 * s.val⟩, 3, (g / L.block) / 2 * 2, 2⟩
-@[expose] def accSpec (L : Launch) (g w : Nat) : TcCommit.Spec :=
-  ⟨.two, ⟨.shared, g / L.block, L.sharedBase + 8 * (w % 2) + 72⟩, 3, (g / L.block) / 2 * 2, 2⟩
-@[expose] def QueryResp (d : D) : Prop := (d.site = .clcStatus → ∃ r, d.resp = .clc r) ∧
-  (d.site = .clcFirst → ∃ r, d.resp = .clc r ∧ r.firstCta.isSome)
 
 section Events
 variable {L : Launch} {g : Nat} {d : D} {t : TState} {o : Option TState} {e : Event} {ins : Instr}
@@ -467,7 +460,7 @@ private theorem mkStep {L : Launch} {g : Nat} {d d' : D} {e : Event} {u : TState
     {path : List (Nat × Instr)} (hn : next L g d e = some (some d'))
     (ht : checkCodeTable kernel path) (hi' : Inv d')
     (h : ∃ t', execPath Prod L g path u = some t' ∧ AtD L g d' t') : MmaStep L g d e u :=
-  let ⟨t', hx, ha⟩ := h; ⟨d', t', hn, run_rtg (runPath_generic ht hx), ha, hi'⟩
+  let ⟨t', hx, ha⟩ := h; ⟨d', t', hn, V5.Core.run_rtg (runPath_generic ht hx), ha, hi'⟩
 private theorem next_lead_inv {L : Launch} {g : Nat} {d d' : D} {e : Event}
     (hl : Lead L g d) (hn : next L g d e = some (some d')) : Lead L g d' := by
   cases d; rcases hl with hs | hs | hs | h0

@@ -37,6 +37,127 @@ open PTX PTX.V5 PTX.V5.Core
 
 noncomputable section
 
+/-! ## Event sources -/
+
+def tcDataOp : Op → Bool
+  | .tcLd .. | .tcWaitLd | .tcSt .. | .tcWaitSt => true
+  | _ => false
+
+def isTcData (e : Event) : Bool :=
+  match e.kind with
+  | .tc (.ld ..) | .tc .waitLd | .tc (.st ..) | .tc .waitSt => true
+  | _ => false
+
+def tensorStoreOp : Op → Bool
+  | .cpTensorStore .. => true
+  | _ => false
+
+def bulkWaitOp : Op → Bool
+  | .bulkWait .. => true
+  | _ => false
+
+private theorem tcDataOp_of_class {op : Op} {k : Kind}
+    (h : EventInClass (opEventClass op) k)
+    (hk : isTcData ⟨0, k⟩ = true) : tcDataOp op = true := by
+  have hc : opEventClass op = .tcLd ∨ opEventClass op = .tcSt ∨
+      opEventClass op = .tcWaitLd ∨ opEventClass op = .tcWaitSt := by
+    cases k <;> simp [isTcData] at hk
+    rename_i k
+    cases k <;> simp at hk
+    all_goals cases hc : opEventClass op <;> simp_all [EventInClass]
+  cases op <;> simp [opEventClass, tcDataOp] at hc ⊢
+  all_goals repeat' (split at hc <;> simp_all)
+
+theorem fires_tcData_op {A : List Assumption} {L : Launch} {g pc : Nat}
+    {t : TState} {op : Op} {e : Event} {o : Option TState}
+    (hf : Fires pc (eventTmpl A L g t op) e o) (hk : isTcData e = true) :
+    tcDataOp op = true := tcDataOp_of_class (fires_eventClass hf) hk
+
+theorem fires_tensorStore_op {A : List Assumption} {L : Launch} {g pc : Nat}
+    {t : TState} {op : Op} {e : Event} {o : Option TState}
+    (hf : Fires pc (eventTmpl A L g t op) e o) {a : Nat} {sp : TensorStore.Spec}
+    (hk : e.kind = .tensorStore a sp) : tensorStoreOp op = true := by
+  have h := hk ▸ fires_eventClass hf
+  have hc : opEventClass op = .tensorStore := by
+    cases he : opEventClass op <;> simp_all [EventInClass]
+  cases op <;> simp [opEventClass, tensorStoreOp] at hc ⊢
+  all_goals repeat' (split at hc <;> simp_all)
+
+theorem fires_bulkWait_op {A : List Assumption} {L : Launch} {g pc : Nat}
+    {t : TState} {op : Op} {e : Event} {o : Option TState}
+    (hf : Fires pc (eventTmpl A L g t op) e o) {m : BulkGroup.WaitMode} {r : Nat}
+    (hk : e.kind = .bulkWait m r) : bulkWaitOp op = true := by
+  have h := hk ▸ fires_eventClass hf
+  have hc : opEventClass op = .bulkWait := by
+    cases he : opEventClass op <;> simp_all [EventInClass]
+  cases op <;> simp [opEventClass, bulkWaitOp] at hc ⊢
+  all_goals repeat' (split at hc <;> simp_all)
+
+theorem fires_exit_op {A : List Assumption} {L : Launch} {g pc : Nat}
+    {t : TState} {op : Op} {e : Event} {o : Option TState}
+    (hf : Fires pc (eventTmpl A L g t op) e o) (hk : e.kind = .exit) :
+    op = .ret ∨ op = .exit := by
+  have h := hk ▸ fires_eventClass hf
+  have hc : opEventClass op = .exit := by
+    cases he : opEventClass op <;> simp_all [EventInClass]
+  cases op <;> simp [opEventClass] at hc ⊢
+  all_goals repeat' (split at hc <;> simp_all)
+
+theorem fires_poll_op {A : List Assumption} {L : Launch} {g pc : Nat}
+    {t : TState} {op : Op} {e : Event} {o : Option TState}
+    (hf : Fires pc (eventTmpl A L g t op) e o)
+    {m : Loc} {p : Nat} {ok acq : Bool} {sc : MbarScope}
+    (hk : e.kind = .wait m p ok acq sc) :
+    ∃ dst base off parity acquire scope, op = .mbarWait dst base off parity acquire scope := by
+  have h := hk ▸ fires_eventClass hf
+  have hc : opEventClass op = .wait := by
+    cases he : opEventClass op <;> simp_all [EventInClass]
+  cases op <;> simp [opEventClass] at hc ⊢
+  all_goals repeat' (split at hc <;> simp_all)
+theorem fires_tcWaitLd {A : List Assumption} {L : Launch} {g pc : Nat}
+    {t : TState} {e : Event} {o : Option TState} (hb : L.block % 32 = 0)
+    (hf : Fires pc (eventTmpl A L g t .tcWaitLd) e o) : e = ⟨pc, .tc .waitLd⟩ := by
+  simp only [eventTmpl, tcTmpl, hb, ofExec, pure, Except.pure, ↓reduceIte] at hf
+  exact hf.1
+
+theorem fires_tcWaitSt {A : List Assumption} {L : Launch} {g pc : Nat}
+    {t u : TState} {e : Event}
+    (hf : Fires pc (eventTmpl A L g t .tcWaitSt) e (some u)) :
+    u = PTX.next t ∧ e = ⟨pc, .tc .waitSt⟩ := by
+  simp only [eventTmpl, tcTmpl] at hf
+  split_ifs at hf
+  · exact ⟨Option.some.inj hf.2, hf.1⟩
+  · simp [ofExec, Fires, throw, throwThe, MonadExceptOf.throw, bind, Except.bind] at hf
+
+/-- A non-packed Tensor Memory load returns one word per destination register. -/
+theorem fires_tcLd_len {A : List Assumption} {L : Launch} {g pc : Nat} {t : TState}
+    {ds : List Nat} {ta : Nat} {sh : TcShape} {red : Option TcLdRed} {e : Event}
+    {o : Option TState} (hsh : ∀ s, sh ≠ .packed16 s)
+    (hf : Fires pc (eventTmpl A L g t (.tcLd ds ta sh red)) e o)
+    {a : Nat} {vals : List Value} {sh' : TcShape}
+    (he : e.kind = .tc (.ld a vals sh')) : vals.length = ds.length := by
+  have plain : tcTmpl L g t (.tcLd ds ta sh red) =
+      ofExec (do
+        unless L.block % 32 = 0 do throw .noRule
+        unless sh.countOk ds.length do throw .noRule
+        let addr ← readBits L g t 32 (.reg ta)
+        unless tcDataAddressOk L g sh addr.toNat do throw .noRule
+        pure (.tcLd addr.toNat ds.length sh fun vs => ldResult (PTX.next t) ds red vs)) := by
+    cases sh <;> first | rfl | exact False.elim (hsh _ rfl)
+  simp only [eventTmpl, tcLdTmpl, plain] at hf
+  split_ifs at hf
+  all_goals
+    cases hr : readBits L g t 32 (.reg ta) <;>
+      (try simp [hr, ofExec, bind, Except.bind, pure, Except.pure,
+        throw, throwThe, MonadExceptOf.throw] at hf)
+  all_goals (try split_ifs at hf); simp only [Tmpl.thenWaitLd, Fires] at hf
+  all_goals first
+    | (obtain ⟨rfl, _⟩ := hf; cases he)
+    | (obtain ⟨vs, hlen, rfl, _⟩ := hf
+       injection he with h
+       injection h with _ hv _
+       exact hv ▸ hlen)
+
 /-! ## 1. ElectActor & ElectMask -/
 
 /-- A CTA, warp position and lane identify exactly one launched thread. -/
@@ -526,6 +647,25 @@ theorem fires_tcAlloc {A : List Assumption} {L : Launch} {g : Nat} {t u : TState
       all_goals first
         | (simp at hf; done)
         | (obtain ⟨rfl, hu⟩ := hf; exact ⟨dst, n.toNat, rfl, by simp_all⟩)
+
+/-- The first allocation sub-step cannot fire a write. -/
+theorem alloc_zero_notWrite {A : List Assumption} {L : Launch} {g pc : Nat} {t : TState}
+    {group : CtaGroup} {base : Nat} {off : Int} {nc : Opnd} {e : Event}
+    {o : Option TState} {a : Acc} {bs : List Byte} (hs : t.sub = 0)
+    (hf : Fires pc (eventTmpl A L g t (.tcAlloc group base off nc)) e o)
+    (hk : e.kind = .wr a bs) : False := by
+  cases o with
+  | some u =>
+    obtain ⟨_, _, rfl, _⟩ := fires_tcAlloc hs hf
+    cases hk
+  | none =>
+    simp only [eventTmpl, tcTmpl, hs, ↓reduceIte] at hf
+    cases hd : effAddr L g t .shared base off <;>
+      cases hn : readBits L g t 32 nc <;>
+      simp [ofExec, hd, hn, bind, Except.bind, pure, Except.pure,
+        throw, throwThe, MonadExceptOf.throw] at hf
+    all_goals split_ifs at hf <;> simp only [Fires] at hf
+    all_goals obtain ⟨rfl, _⟩ := hf; cases hk
 
 /-- On lane 0 the second event stores the address, with its column open; the thread then
 continues at the next instruction. -/
@@ -1609,3 +1749,7 @@ theorem fires_cpTensorStore_origin {A : List Assumption} {L : Launch} {g : Nat} 
 end
 
 end PTX.V5.Domain
+
+namespace PTX
+export PTX.V5.Domain (sameWarp_eq_of_lane_eq selected_elect_thread_unique)
+end PTX
