@@ -8,7 +8,7 @@ import Kernels.TcGemm.Proof.Progress.Rank
 import Kernels.TcGemm.Proof.Progress.Async
 import Kernels.TcGemm.Proof.Progress.Steps
 import Kernels.TcGemm.Proof.Progress.Blocked
-import Lemmas.Kernel.Descent
+import Lemmas.V5.Kernel.Descent
 
 public section
 
@@ -31,7 +31,7 @@ theorem progress_goal {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Na
     {mem0 : Mem0} (hpre : Pre L A B D a b mem0)
     (hT : ∀ X, Consistent L kernel [] mem0 X → ThreadFacts Q L A B D X)
     (hS : SafeGoal kernel [] L mem0) : ProgressGoal kernel [] L mem0 :=
-  Descent.progress_of_steps (Descent.Obl L) (rank)
+  V5.Descent.progress_of_steps (Descent.Obl L) (rank)
     (fun _ _ hn => Descent.cover hn)
     fun X o hmax ho => by
       have ht := hT X hmax.1

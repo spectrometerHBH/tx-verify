@@ -19,7 +19,11 @@ Four orthogonal combinators over `PTX.V5.SiteMachine mode K A L g`, working unif
    return to `P` via `back : (i : ι) → (R i).D → Option P.D` (replaces `Lemmas/Flow/LoopGlue.lean`).
 4. `SiteMachine.refine` (`refine_stepAt`, `refine_sound`): layer `DataAt : C.D → TState → Prop` and
    `DataInv : C.D → Prop` on top of an already-sound control machine `C` requiring only the
-   incremental `DataStep` (replaces `Ctl×Data` overlay files). -/
+   incremental `DataStep` (replaces `Ctl×Data` overlay files).
+5. Per-state loop steps (`loop_stepAt_inl/inr`), strict-step lifts through `branch`/`loop`
+   (`*_stepFor`, `*_stepForQ`), and erasure through them (`Erases.branch`, `Erases.loop`).
+6. `SiteMachine.loop2` (`loop2_steps`, `loop2_sound`): two-level sub-role dispatch whose
+   sub-roles hand back to their role via `SubExit.leave` (extends `Lemmas/Flow/LoopGlue.lean`). -/
 
 namespace PTX.V5
 
@@ -497,9 +501,392 @@ theorem refine_after (σ : Option C.D) (es : List Event) :
 
 end Refine
 
+/-! ## 5. Per-State Loop Steps, Strict-Step Lifts, and Erasure through `branch` / `loop` -/
+
+section Lifts
+
+variable {P : SiteMachine mode K A L g} {ι : Type} {R : ι → SiteMachine mode K A L g}
+  {exit : P.D → Option ι} {back : (i : ι) → (R i).D → Option P.D}
+
+/-- A concrete state of a dispatcher state is a concrete state of its branched state. -/
+theorem atD_enter (hglue : Handoff P R exit) {d : P.D} {t : TState} (ha : P.AtD d t)
+    (hi : P.inv d) :
+    (branch P R exit).AtD (enter P R exit d) t ∧ (branch P R exit).inv (enter P R exit d) := by
+  cases hx : exit d with
+  | none => rw [enter_none hx]; exact ⟨ha, hi, hx⟩
+  | some i => rw [enter_some hx]; exact hglue d i t hx ha hi
+
+/-- A concrete state of a dispatcher state is a concrete state of its looped state. -/
+theorem atD_enter_loop (hglue : Handoff P R exit) (hinit : ∀ i, back i (R i).init = none)
+    {d : P.D} {t : TState} (ha : P.AtD d t) (hi : P.inv d) :
+    (loop P R exit back).AtD (enter P R exit d) t ∧
+      (loop P R exit back).inv (enter P R exit d) := by
+  cases hx : exit d with
+  | none => rw [enter_none hx]; exact ⟨ha, hi, hx⟩
+  | some i =>
+    rw [enter_some hx]
+    obtain ⟨h1, h2⟩ := hglue d i t hx ha hi
+    exact ⟨h1, h2, hinit i⟩
+
+/-- A concrete state of a role state is a concrete state of its looped state. -/
+theorem atD_backEnter (hglue : Handoff P R exit) (hback : Back P R back)
+    (hinit : ∀ i, back i (R i).init = none) {i : ι} {d : (R i).D} {t : TState}
+    (ha : (R i).AtD d t) (hi : (R i).inv d) :
+    (loop P R exit back).AtD (backEnter P R exit back i d) t ∧
+      (loop P R exit back).inv (backEnter P R exit back i d) := by
+  unfold backEnter
+  cases hb : back i d with
+  | none => exact ⟨ha, hi, hb⟩
+  | some p =>
+    obtain ⟨h1, h2⟩ := hback i d p t hb ha hi
+    exact atD_enter_loop hglue hinit h1 h2
+
+/-- The step obligation of a dispatcher state of the looped machine. -/
+theorem loop_stepAt_inl {d : P.D} (hP : exit d = none → P.StepAt d) (hglue : Handoff P R exit)
+    (hinit : ∀ i, back i (R i).init = none) : (loop P R exit back).StepAt (.inl d) := by
+  by_cases hx : exit d = none
+  · have hs := hP hx
+    refine ⟨fun hinv => hs.site hinv.1, ?_⟩
+    intro t e u ins hat hinv hc hf
+    rcases hs.step ins hat hinv.1 hc hf with (hn | ⟨d', t', hn, hl, hg⟩) | ⟨hn, hd⟩
+    · exact .inl (.inl (by show (P.next d e).map _ = _; rw [hn]; rfl))
+    · exact .inl (.inr ⟨enter P R exit d', t', by show (P.next d e).map _ = _; rw [hn]; rfl,
+        hl, good_enter_loop hglue hinit hg⟩)
+    · exact .inr ⟨by show (P.next d e).map _ = _; rw [hn]; rfl, hd⟩
+  · exact ⟨fun hinv => absurd hinv.2 hx, fun _ _ hinv => absurd hinv.2 hx⟩
+
+/-- The step obligation of a role state of the looped machine. -/
+theorem loop_stepAt_inr {i : ι} {d : (R i).D} (hR : back i d = none → (R i).StepAt d)
+    (hglue : Handoff P R exit) (hback : Back P R back) (hinit : ∀ i, back i (R i).init = none) :
+    (loop P R exit back).StepAt (.inr ⟨i, d⟩) := by
+  by_cases hb : back i d = none
+  · have hs := hR hb
+    refine ⟨fun hinv => hs.site hinv.1, ?_⟩
+    intro t e u ins hat hinv hc hf
+    rcases hs.step ins hat hinv.1 hc hf with (hn | ⟨d', t', hn, hl, hg⟩) | ⟨hn, hd⟩
+    · exact .inl (.inl (by show ((R i).next d e).map _ = _; rw [hn]; rfl))
+    · exact .inl (.inr ⟨backEnter P R exit back i d', t',
+        by show ((R i).next d e).map _ = _; rw [hn]; rfl, hl,
+        good_backEnter hglue hback hinit hg⟩)
+    · exact .inr ⟨by show ((R i).next d e).map _ = _; rw [hn]; rfl, hd⟩
+  · exact ⟨fun hinv => absurd hinv.2 hb, fun _ _ hinv => absurd hinv.2 hb⟩
+
+theorem branch_inl_stepFor {d : P.D} {e : Event} (hP : exit d = none → P.StepFor d e)
+    (hglue : Handoff P R exit) : (branch P R exit).StepFor (.inl d) e := by
+  intro t u ins hat hinv hc hf
+  rcases hP hinv.2 ins hat hinv.1 hc hf with (hn | ⟨d', t', hn, hl, ha, hi⟩) | ⟨hn, hd⟩
+  · exact .inl (.inl (by show (P.next d e).map _ = _; rw [hn]; rfl))
+  · exact .inl (.inr ⟨enter P R exit d', t', by show (P.next d e).map _ = _; rw [hn]; rfl, hl,
+      atD_enter hglue ha hi⟩)
+  · exact .inr ⟨by show (P.next d e).map _ = _; rw [hn]; rfl, hd⟩
+
+theorem branch_inr_stepFor {i : ι} {d : (R i).D} {e : Event} (h : (R i).StepFor d e) :
+    (branch P R exit).StepFor (.inr ⟨i, d⟩) e := by
+  intro t u ins hat hinv hc hf
+  rcases h ins hat hinv hc hf with (hn | ⟨d', t', hn, hl, ha, hi⟩) | ⟨hn, hd⟩
+  · exact .inl (.inl (by show ((R i).next d e).map _ = _; rw [hn]; rfl))
+  · exact .inl (.inr ⟨.inr ⟨i, d'⟩, t', by show ((R i).next d e).map _ = _; rw [hn]; rfl, hl,
+      ha, hi⟩)
+  · exact .inr ⟨by show ((R i).next d e).map _ = _; rw [hn]; rfl, hd⟩
+
+theorem branch_inl_stepForQ {Q : TState → Prop} {Wf : Event → Prop} {d : P.D} {e : Event}
+    (hP : exit d = none → P.StepForQ Q Wf d e) (hglue : Handoff P R exit) :
+    (branch P R exit).StepForQ Q Wf (.inl d) e := by
+  intro t u ins hat hinv hc hq hw hf
+  rcases hP hinv.2 ins hat hinv.1 hc hq hw hf with ⟨d', t', hn, hl, ha, hi, hq'⟩ | ⟨hn, hd⟩
+  · obtain ⟨h1, h2⟩ := atD_enter hglue ha hi
+    exact .inl ⟨enter P R exit d', t', by show (P.next d e).map _ = _; rw [hn]; rfl, hl,
+      h1, h2, hq'⟩
+  · exact .inr ⟨by show (P.next d e).map _ = _; rw [hn]; rfl, hd⟩
+
+theorem branch_inr_stepForQ {Q : TState → Prop} {Wf : Event → Prop} {i : ι} {d : (R i).D}
+    {e : Event} (h : (R i).StepForQ Q Wf d e) :
+    (branch P R exit).StepForQ Q Wf (.inr ⟨i, d⟩) e := by
+  intro t u ins hat hinv hc hq hw hf
+  rcases h ins hat hinv hc hq hw hf with ⟨d', t', hn, hl, ha, hi, hq'⟩ | ⟨hn, hd⟩
+  · exact .inl ⟨.inr ⟨i, d'⟩, t', by show ((R i).next d e).map _ = _; rw [hn]; rfl, hl,
+      ha, hi, hq'⟩
+  · exact .inr ⟨by show ((R i).next d e).map _ = _; rw [hn]; rfl, hd⟩
+
+theorem loop_inl_stepFor {d : P.D} {e : Event} (hP : exit d = none → P.StepFor d e)
+    (hglue : Handoff P R exit) (hinit : ∀ i, back i (R i).init = none) :
+    (loop P R exit back).StepFor (.inl d) e := by
+  intro t u ins hat hinv hc hf
+  rcases hP hinv.2 ins hat hinv.1 hc hf with (hn | ⟨d', t', hn, hl, ha, hi⟩) | ⟨hn, hd⟩
+  · exact .inl (.inl (by show (P.next d e).map _ = _; rw [hn]; rfl))
+  · exact .inl (.inr ⟨enter P R exit d', t', by show (P.next d e).map _ = _; rw [hn]; rfl, hl,
+      atD_enter_loop hglue hinit ha hi⟩)
+  · exact .inr ⟨by show (P.next d e).map _ = _; rw [hn]; rfl, hd⟩
+
+theorem loop_inr_stepFor {i : ι} {d : (R i).D} {e : Event}
+    (hR : back i d = none → (R i).StepFor d e) (hglue : Handoff P R exit)
+    (hback : Back P R back) (hinit : ∀ i, back i (R i).init = none) :
+    (loop P R exit back).StepFor (.inr ⟨i, d⟩) e := by
+  intro t u ins hat hinv hc hf
+  rcases hR hinv.2 ins hat hinv.1 hc hf with (hn | ⟨d', t', hn, hl, ha, hi⟩) | ⟨hn, hd⟩
+  · exact .inl (.inl (by show ((R i).next d e).map _ = _; rw [hn]; rfl))
+  · exact .inl (.inr ⟨backEnter P R exit back i d', t',
+      by show ((R i).next d e).map _ = _; rw [hn]; rfl, hl, atD_backEnter hglue hback hinit ha hi⟩)
+  · exact .inr ⟨by show ((R i).next d e).map _ = _; rw [hn]; rfl, hd⟩
+
+theorem loop_inl_stepForQ {Q : TState → Prop} {Wf : Event → Prop} {d : P.D} {e : Event}
+    (hP : exit d = none → P.StepForQ Q Wf d e) (hglue : Handoff P R exit)
+    (hinit : ∀ i, back i (R i).init = none) :
+    (loop P R exit back).StepForQ Q Wf (.inl d) e := by
+  intro t u ins hat hinv hc hq hw hf
+  rcases hP hinv.2 ins hat hinv.1 hc hq hw hf with ⟨d', t', hn, hl, ha, hi, hq'⟩ | ⟨hn, hd⟩
+  · obtain ⟨h1, h2⟩ := atD_enter_loop hglue hinit ha hi
+    exact .inl ⟨enter P R exit d', t', by show (P.next d e).map _ = _; rw [hn]; rfl, hl,
+      h1, h2, hq'⟩
+  · exact .inr ⟨by show (P.next d e).map _ = _; rw [hn]; rfl, hd⟩
+
+theorem loop_inr_stepForQ {Q : TState → Prop} {Wf : Event → Prop} {i : ι} {d : (R i).D}
+    {e : Event} (hR : back i d = none → (R i).StepForQ Q Wf d e) (hglue : Handoff P R exit)
+    (hback : Back P R back) (hinit : ∀ i, back i (R i).init = none) :
+    (loop P R exit back).StepForQ Q Wf (.inr ⟨i, d⟩) e := by
+  intro t u ins hat hinv hc hq hw hf
+  rcases hR hinv.2 ins hat hinv.1 hc hq hw hf with ⟨d', t', hn, hl, ha, hi, hq'⟩ | ⟨hn, hd⟩
+  · obtain ⟨h1, h2⟩ := atD_backEnter hglue hback hinit ha hi
+    exact .inl ⟨backEnter P R exit back i d', t',
+      by show ((R i).next d e).map _ = _; rw [hn]; rfl, hl, h1, h2, hq'⟩
+  · exact .inr ⟨by show ((R i).next d e).map _ = _; rw [hn]; rfl, hd⟩
+
+end Lifts
+
+section EraseGlue
+
+/-- The erasure of a dispatched state: the dispatcher's states stay, a role's state erases. -/
+def eraseSum {P : SiteMachine mode K A L g} {ι : Type} {R' R : ι → SiteMachine mode K A L g}
+    (er : ∀ i, (R' i).D → (R i).D) : P.D ⊕ (Σ i, (R' i).D) → P.D ⊕ (Σ i, (R i).D)
+  | .inl d => .inl d
+  | .inr ⟨i, d⟩ => .inr ⟨i, er i d⟩
+
+variable {P : SiteMachine mode K A L g} {ι : Type} {R' R : ι → SiteMachine mode K A L g}
+  {exit : P.D → Option ι} {er : ∀ i, (R' i).D → (R i).D}
+
+theorem eraseSum_enter (h : ∀ i, Erases (R' i) (R i) (er i)) (d : P.D) :
+    eraseSum er (enter P R' exit d) = enter P R exit d := by
+  unfold enter
+  cases exit d with
+  | none => rfl
+  | some i => simp only [eraseSum, (h i).init]
+
+/-- **The branch keeps erasure**: the same dispatcher and exits, roles that erase. -/
+theorem Erases.branch (h : ∀ i, Erases (R' i) (R i) (er i)) :
+    Erases (SiteMachine.branch P R' exit) (SiteMachine.branch P R exit) (eraseSum er) := by
+  refine ⟨eraseSum_enter h P.init, fun {d e d'} hn => ?_⟩
+  cases d with
+  | inl d =>
+    change (P.next d e).map (Option.map (enter P R' exit)) = _ at hn
+    change (P.next d e).map (Option.map (enter P R exit)) = _
+    rcases hp : P.next d e with _ | _ | b
+    · rw [hp] at hn; cases hn
+    · rw [hp] at hn; cases hn
+    · rw [hp] at hn
+      simp only [Option.map_some, Option.some.injEq] at hn
+      subst hn
+      simp only [Option.map_some, eraseSum_enter h]
+  | inr a =>
+    obtain ⟨i, d⟩ := a
+    change ((R' i).next d e).map
+      (Option.map fun d' => (Sum.inr ⟨i, d'⟩ : P.D ⊕ (Σ i, (R' i).D))) = _ at hn
+    change ((R i).next (er i d) e).map
+      (Option.map fun d' => (Sum.inr ⟨i, d'⟩ : P.D ⊕ (Σ i, (R i).D))) = _
+    rcases hp : (R' i).next d e with _ | _ | b
+    · rw [hp] at hn; cases hn
+    · rw [hp] at hn; cases hn
+    · rw [hp] at hn
+      simp only [Option.map_some, Option.some.injEq] at hn
+      subst hn
+      rw [(h i).next hp]
+      rfl
+
+/-- **The loop keeps erasure**: the same dispatcher and exits, roles that erase, and returns read
+through the erasure. -/
+theorem Erases.loop {back' : (i : ι) → (R' i).D → Option P.D}
+    {back : (i : ι) → (R i).D → Option P.D} (h : ∀ i, Erases (R' i) (R i) (er i))
+    (hb : ∀ i d, back' i d = back i (er i d)) :
+    Erases (SiteMachine.loop P R' exit back') (SiteMachine.loop P R exit back) (eraseSum er) := by
+  have hbe : ∀ i d, eraseSum er (backEnter P R' exit back' i d) =
+      backEnter P R exit back i (er i d) := by
+    intro i d
+    unfold backEnter
+    rw [hb]
+    cases back i (er i d) with
+    | none => rfl
+    | some p => exact eraseSum_enter h p
+  refine ⟨eraseSum_enter h P.init, fun {d e d'} hn => ?_⟩
+  cases d with
+  | inl d =>
+    change (P.next d e).map (Option.map (enter P R' exit)) = _ at hn
+    change (P.next d e).map (Option.map (enter P R exit)) = _
+    rcases hp : P.next d e with _ | _ | b
+    · rw [hp] at hn; cases hn
+    · rw [hp] at hn; cases hn
+    · rw [hp] at hn
+      simp only [Option.map_some, Option.some.injEq] at hn
+      subst hn
+      simp only [Option.map_some, eraseSum_enter h]
+  | inr a =>
+    obtain ⟨i, d⟩ := a
+    change ((R' i).next d e).map (Option.map (backEnter P R' exit back' i)) = _ at hn
+    change ((R i).next (er i d) e).map (Option.map (backEnter P R exit back i)) = _
+    rcases hp : (R' i).next d e with _ | _ | b
+    · rw [hp] at hn; cases hn
+    · rw [hp] at hn; cases hn
+    · rw [hp] at hn
+      simp only [Option.map_some, Option.some.injEq] at hn
+      subst hn
+      rw [(h i).next hp]
+      simp only [Option.map_some, hbe]
+
+end EraseGlue
+
+/-! ## 6. `SiteMachine.loop2` (Two-Level Sub-Role Dispatch with `.leave` Hand-Back)
+
+A dispatcher `P` selects roles `R i` at `exit`; a role `R i` selects sub-roles `S i j` at
+`sexit i`; a sub-role state may `.leave` back to a state of its role (`leave i j`), and a role
+state may return to the dispatcher (`back i`). The machine is two nested `loop`s, so its
+soundness (`loop2_sound`) follows from per-level hand-offs. A role state that selects a sub-role
+is entered as the sub-role (sub-dispatch takes precedence over a return at the same state). -/
+
+/-- What a sub-role state does: `.stay` in the sub-role, or `.leave` to a state of its role. -/
+inductive SubExit (α : Type) where
+  | stay
+  | leave (a : α)
+
+/-- The role state a sub-role state leaves to, if any. -/
+def SubExit.toOption {α : Type} : SubExit α → Option α
+  | .stay => none
+  | .leave a => some a
+
+@[simp] theorem SubExit.toOption_stay {α : Type} : (SubExit.stay : SubExit α).toOption = none :=
+  rfl
+
+@[simp] theorem SubExit.toOption_leave {α : Type} (a : α) : (SubExit.leave a).toOption = some a :=
+  rfl
+
+/-- The return of an inner (role ⊕ sub-role) state to the dispatcher: only role states return. -/
+def roleBack {X Y Z : Type} (b : X → Option Z) : X ⊕ Y → Option Z
+  | .inl d => b d
+  | .inr _ => none
+
+/-- The role level of `loop2`: role `R i` with its sub-roles `S i j`. -/
+@[reducible] def subLoop {ι : Type} (R : ι → SiteMachine mode K A L g) {κ : ι → Type}
+    (S : (i : ι) → κ i → SiteMachine mode K A L g) (sexit : (i : ι) → (R i).D → Option (κ i))
+    (leave : (i : ι) → (j : κ i) → (S i j).D → SubExit (R i).D) (i : ι) :
+    SiteMachine mode K A L g :=
+  loop (R i) (S i) (sexit i) (fun j s => (leave i j s).toOption)
+
+/-- **Two-level dispatch**: dispatcher `P`, roles `R i`, sub-roles `S i j`, `.leave` hand-back
+from sub-roles to roles and returns from roles to `P`. -/
+@[reducible] def loop2 (P : SiteMachine mode K A L g) {ι : Type}
+    (R : ι → SiteMachine mode K A L g) (exit : P.D → Option ι) {κ : ι → Type}
+    (S : (i : ι) → κ i → SiteMachine mode K A L g) (sexit : (i : ι) → (R i).D → Option (κ i))
+    (leave : (i : ι) → (j : κ i) → (S i j).D → SubExit (R i).D)
+    (back : (i : ι) → (R i).D → Option P.D) : SiteMachine mode K A L g :=
+  loop P (subLoop R S sexit leave) exit (fun i => roleBack (back i))
+
+section Loop2
+
+variable {P : SiteMachine mode K A L g} {ι : Type} {R : ι → SiteMachine mode K A L g}
+  {exit : P.D → Option ι} {κ : ι → Type} {S : (i : ι) → κ i → SiteMachine mode K A L g}
+  {sexit : (i : ι) → (R i).D → Option (κ i)}
+  {leave : (i : ι) → (j : κ i) → (S i j).D → SubExit (R i).D}
+  {back : (i : ι) → (R i).D → Option P.D}
+
+/-- Hand-off at `.leave`: a concrete state of a leaving sub-role state is a concrete state of the
+role state it leaves to. -/
+def Leave (R : ι → SiteMachine mode K A L g) (S : (i : ι) → κ i → SiteMachine mode K A L g)
+    (leave : (i : ι) → (j : κ i) → (S i j).D → SubExit (R i).D) : Prop :=
+  ∀ i j s r t, leave i j s = .leave r → (S i j).AtD s t → (S i j).inv s →
+    (R i).AtD r t ∧ (R i).inv r
+
+theorem loop2_handoff (hglue : Handoff P R exit) (hglue2 : ∀ i, Handoff (R i) (S i) (sexit i))
+    (hinit2 : ∀ i j, leave i j (S i j).init = .stay) :
+    Handoff P (subLoop R S sexit leave) exit := by
+  intro d i t hx ha hi
+  obtain ⟨h1, h2⟩ := hglue d i t hx ha hi
+  have := atD_enter_loop (P := R i) (R := S i) (exit := sexit i)
+    (back := fun j s => (leave i j s).toOption) (hglue2 i)
+    (fun j => by simp only [hinit2 i j, SubExit.toOption_stay]) h1 h2
+  exact ⟨this.1, this.2⟩
+
+theorem loop2_back (hback : Back P R back) :
+    Back P (subLoop R S sexit leave) (fun i => roleBack (back i)) := by
+  intro i x p t hb ha hi
+  cases x with
+  | inl d => exact hback i d p t hb ha hi.1
+  | inr s => cases hb
+
+theorem loop2_init (hinit : ∀ i, back i (R i).init = none) (i : ι) :
+    roleBack (back i) (subLoop R S sexit leave i).init = none := by
+  show roleBack (back i) (enter (R i) (S i) (sexit i) (R i).init) = none
+  cases hx : sexit i (R i).init with
+  | none => rw [enter_none hx]; exact hinit i
+  | some j => rw [enter_some hx]; rfl
+
+theorem loop2_leave (hleave : Leave R S leave) (i : ι) :
+    Back (R i) (S i) (fun j s => (leave i j s).toOption) := by
+  intro j s r t hb ha hi
+  change (leave i j s).toOption = some r at hb
+  cases hl : leave i j s with
+  | stay => rw [hl] at hb; cases hb
+  | leave r' =>
+    rw [hl, SubExit.toOption_leave] at hb
+    cases hb
+    exact hleave i j s _ t hl ha hi
+
+/-- Step obligations of the two-level machine. -/
+theorem loop2_steps (hP : ∀ d, exit d = none → P.StepAt d)
+    (hR : ∀ i d, sexit i d = none → back i d = none → (R i).StepAt d)
+    (hS : ∀ i j s, leave i j s = .stay → (S i j).StepAt s)
+    (hglue : Handoff P R exit) (hglue2 : ∀ i, Handoff (R i) (S i) (sexit i))
+    (hback : Back P R back) (hleave : Leave R S leave)
+    (hinit : ∀ i, back i (R i).init = none) (hinit2 : ∀ i j, leave i j (S i j).init = .stay) :
+    ∀ d, (loop2 P R exit S sexit leave back).StepAt d := by
+  have hinit2' : ∀ i j, (leave i j (S i j).init).toOption = none := fun i j => by
+    simp only [hinit2 i j, SubExit.toOption_stay]
+  intro d
+  cases d with
+  | inl d =>
+    exact loop_stepAt_inl (back := fun i => roleBack (back i)) (hP d)
+      (loop2_handoff hglue hglue2 hinit2) (loop2_init hinit)
+  | inr x =>
+    obtain ⟨i, x⟩ := x
+    refine loop_stepAt_inr (back := fun i => roleBack (back i)) (fun hb => ?_)
+      (loop2_handoff hglue hglue2 hinit2)
+      (loop2_back hback) (loop2_init hinit)
+    cases x with
+    | inl d => exact loop_stepAt_inl (fun hx => hR i d hx hb) (hglue2 i) (hinit2' i)
+    | inr y =>
+      obtain ⟨j, s⟩ := y
+      refine loop_stepAt_inr (fun hl => hS i j s ?_) (hglue2 i) (loop2_leave hleave i)
+        (hinit2' i)
+      cases h : leave i j s with
+      | stay => rfl
+      | leave r => rw [h] at hl; cases hl
+
+/-- **Soundness of the two-level machine** (uniform for `.inline` and `.deferred`). -/
+theorem loop2_sound
+    (hstart : ∃ t, Relation.ReflTransGen (Tau K A L g) {} t ∧ P.Good (some P.init) t)
+    (hP : ∀ d, exit d = none → P.StepAt d)
+    (hR : ∀ i d, sexit i d = none → back i d = none → (R i).StepAt d)
+    (hS : ∀ i j s, leave i j s = .stay → (S i j).StepAt s)
+    (hglue : Handoff P R exit) (hglue2 : ∀ i, Handoff (R i) (S i) (sexit i))
+    (hback : Back P R back) (hleave : Leave R S leave)
+    (hinit : ∀ i, back i (R i).init = none) (hinit2 : ∀ i j, leave i j (S i j).init = .stay) :
+    (loop2 P R exit S sexit leave back).Sound where
+  start := by
+    obtain ⟨t, hl, hg⟩ := hstart
+    exact ⟨t, hl, good_enter_loop (loop2_handoff hglue hglue2 hinit2) (loop2_init hinit) hg⟩
+  steps := loop2_steps hP hR hS hglue hglue2 hback hleave hinit hinit2
+
+end Loop2
+
 end SiteMachine
 
-/-! ## 5. `PTX.V5.Glue` Convenience Aliases -/
+/-! ## 7. `PTX.V5.Glue` Convenience Aliases -/
 
 namespace Glue
 
@@ -516,6 +903,9 @@ abbrev loop_sound := @SiteMachine.loop_sound
 abbrev refine := @SiteMachine.refine
 abbrev refine_stepAt := @SiteMachine.refine_stepAt
 abbrev refine_sound := @SiteMachine.refine_sound
+abbrev loop2 := @SiteMachine.loop2
+abbrev loop2_steps := @SiteMachine.loop2_steps
+abbrev loop2_sound := @SiteMachine.loop2_sound
 
 end Glue
 

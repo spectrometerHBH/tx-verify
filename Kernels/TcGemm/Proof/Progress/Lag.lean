@@ -26,7 +26,7 @@ ordinals (`tcK_ld`, `tcK_wld`, `tcK_dealloc`). -/
 
 namespace PTX.Kernels.TcGemm.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -53,7 +53,7 @@ theorem warp_eq (hB : L.block = 128) {g h : Nat} (hs : SameWarp L g h) (hg : g <
 
 /-- **A thread that has not made its exit is pending.** -/
 theorem pending_of {h : Nat} (hh : h < 128) (hm : m h ≤ ldIdx h (P h) + 13) :
-    Frame.Pending L X h := by
+    V5.Frame.Pending L X h := by
   refine ⟨by rw [threads_eq hpre]; exact hh, not_canceled hW hX, fun pc hl => ?_⟩
   have hlen : 0 < (X.tr h).length := by
     rcases hx : X.tr h with _ | ⟨x, xs⟩

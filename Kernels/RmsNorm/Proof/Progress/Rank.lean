@@ -20,7 +20,7 @@ shuffle site, has made less progress (`vt_lt_of_bc0`, `vt_lt_of_bc1`, `vt_lt_of_
 
 namespace PTX.Kernels.RmsNorm.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 

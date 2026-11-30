@@ -17,25 +17,8 @@ event sites (`siteCert_ok`, `code_load_0`, `code_store_0`, `code_exit_0`) from `
 via `pcc_run`, `SiteStep`, and `ThreadKit`. -/
 
 namespace PTX.Kernels.CopyDynamic.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Tactics
-open PTX.V5.Cert hiding At Holds
-
--- ExecRun quotes these names without importing their definitions.
-open Lean in
-local macro_rules
-  | `(tactic| simp only [$lemmas,*]) => do
-    let resolve : Syntax → Option Syntax
-      | term@(.ident _ _ name []) =>
-        if name.hasMacroScopes &&
-            [`PTX.Proof.b32, `PTX.Proof.b64].contains name.eraseMacroScopes then
-          some (mkIdentFrom term name.eraseMacroScopes)
-        else none
-      | _ => none
-    let args := lemmas.elemsAndSeps
-    unless args.any (fun arg => (arg.find? (resolve · |>.isSome)).isSome) do
-      Macro.throwUnsupported
-    let resolved := ⟨args.map (Syntax.replaceM (m := Id) resolve)⟩
-    `(tactic| simp only [$resolved,*])
+open PTX PTX.Proof PTX.V5 PTX.V5.Tactics PTX.V5.Core
+open PTX.V5.Cert
 
 noncomputable section
 
@@ -57,9 +40,19 @@ private def next : Site → Event → Option (Option Site)
   | .store _, e => match e.kind with | .wr .. => some (some .exit) | _ => none
   | .exit, _ => none
 
-private def code (L : Launch) (A B N g : Nat) : Code kernel [] L g where
-  D := Site; init := if g < N then .load else .exit; pc := Site.pc; facts := facts A B g
-  inv := fun s => match s with | .exit => True | _ => g < N; next := next
+private def code (L : Launch) (A B N g : Nat) : SiteMachine .inline kernel [] L g where
+  D := Site
+  init := if g < N then .load else .exit
+  pc := Site.pc
+  AtD d t := t.pc = d.pc ∧
+    t.sub = 0 ∧ t.acc = [] ∧ t.fault = none ∧
+    Holds t.regs (facts A B g d)
+  atD_pc := (·.1)
+  atD_fault := (·.2.2.2.1)
+  guardOk d := SiteGuardTrue (facts A B g d)
+  guardOk_sound h hg := guardHolds_of_facts h.2.2.2.2 hg
+  inv := fun s => match s with | .exit => True | _ => g < N
+  next := next
 
 variable {L : Launch} {A B N : Nat} {x : Nat → Value} {mem0 : Mem0} {g : Nat}
 
@@ -160,7 +153,7 @@ private theorem sound (hpre : Pre L A B N x mem0) (hg : g < L.threads) :
         cases hv : rebuild 3 bs with
         | error f =>
           exact .inr ⟨by simp [code, next, hv],
-            Machine.dead_of_fault (f := f) (by simp [afterLoad, hv])⟩
+            Core.Machine.dead_of_fault (f := f) (by simp [afterLoad, hv])⟩
         | ok v =>
           rw [afterLoad_ok h.2.1 h.2.2.1 hv]
           have hlhs : t.regs reg_store_0_addr_lhs = some (b64 B) := h.2.2.2.2.2.1
@@ -184,7 +177,7 @@ private theorem sound (hpre : Pre L A B N x mem0) (hg : g < L.threads) :
         rcases store_fires hpre h hinv hc hf with ⟨w, -, rfl, ho⟩ | ⟨-, -, -, ho⟩
         · obtain rfl := Option.some.inj ho
           exact .inl (.inr ⟨.exit, _, by simp [code, next], .refl,
-            ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1]; rfl,
+            ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1],
               h.2.2.1, h.2.2.2.1, trivial⟩, trivial⟩)
         · cases ho
       | exit => exact absurd hf (site_ret_succ hc code_exit_0)⟩
@@ -200,9 +193,9 @@ private theorem along {X : Execution} (hpre : Pre L A B N x mem0)
     (hX : Consistent L kernel [] mem0 X) (hg : g < L.threads) :
     ∀ k s, Frame.stateAt (code L A B N) X g k = some (some s) →
       Along A B N g s ((X.tr g).take k) := by
-  refine Code.run_inv (sound hpre hg)
+  refine Domain.SiteMachine.run_inv (sound hpre hg)
     (Frame.trace (C := code L A B N) (fun _ h => sound hpre h) hX hg) (Along A B N g)
-    (by by_cases hgN : g < N <;> simp [code, Along, hgN]) ?_
+    (by by_cases hgN : g < N <;> simp [code, Along, hgN]) ?_ (.inl rfl)
   intro s s' pre e t ins o hJ hat hinv hc hf hn
   cases s with
   | load =>
@@ -223,30 +216,29 @@ private theorem next_ne (s : Site) (e : Event) : next s e ≠ some none := by
 private theorem tracked {X : Execution} : Frame.Tracked (code L A B N) X :=
   Frame.tracked_of_next fun _ s e => next_ne s e
 
-private def frag (L : Launch) (A B N g : Nat) : Fragment kernel [] L g :=
-  ⟨code L A B N g, SiteEvent A B g, fun _ => .any,
-    fun | .store v => v.bytes = 4 | _ => True,
-    fun | .load, e => ∀ a bs, e.kind = .rd a bs → ∃ v, rebuild 3 bs = .ok v ∧ v.bytes = 4
-        | _, _ => True⟩
+private def Ref : Site → Prop | .store v => v.bytes = 4 | _ => True
 
-private theorem frag_ok (hpre : Pre L A B N x mem0) (hg : g < L.threads) : (frag L A B N g).Ok :=
-  frag_ok_of_always_tracked (sound hpre hg) (fun hat hinv hc hf => site_event hpre hat hinv hc hf)
-    next_ne
-    (fun {d e} _ hJ hE hev => by
+private def Expect : Site → Event → Prop
+  | .load, e => ∀ a bs, e.kind = .rd a bs → ∃ v, rebuild 3 bs = .ok v ∧ v.bytes = 4
+  | _, _ => True
+
+private theorem ref_ok :
+    SiteRefinement (code L A B N g) (SiteEvent A B g) Expect Ref :=
+  ⟨(fun {d e} _ hJ hE hev => by
       cases d with
       | load => obtain ⟨bs, rfl⟩ := hev; obtain ⟨v, hv, hb⟩ := hE _ bs rfl
-                simp [code, next, hv, hb]
+                simp [code, next, Ref, hv, hb]
       | store v => rcases hev with ⟨w, -, rfl⟩ | ⟨f, hsv, rfl⟩
-                   · simp [code, next]
+                   · simp [code, next, Ref]
                    · exact absurd hJ (storeValue_error_bytes hsv)
-      | exit => subst hev; simp [code, next, Ends])
+      | exit => subst hev; simp [code, next, EventEnds]),
     (fun {d e} _ hJ hev f => by
       cases d with
       | load => obtain ⟨bs, rfl⟩ := hev; simp
       | store v => rcases hev with ⟨w, -, rfl⟩ | ⟨f, hsv, rfl⟩
                    · simp
                    · exact absurd hJ (storeValue_error_bytes hsv)
-      | exit => subst hev; simp)
+      | exit => subst hev; simp)⟩
 
 private theorem threadFacts {X : Execution} (hpre : Pre L A B N x mem0)
     (hX : Consistent L kernel [] mem0 X) : ThreadFacts L A B N X := by
@@ -283,14 +275,15 @@ private theorem threadFacts {X : Execution} (hpre : Pre L A B N x mem0)
     · simp at hf
   · intro g k pc f he; have hg : g < L.threads := Frame.lt_of_get hX he
     by_contra hno; simp only [not_and, not_exists, not_forall, not_not] at hno
-    refine (Frame.thread_noUb (F := frag L A B N) (fun _ h => sound hpre h)
-      (fun _ h => frag_ok hpre h) hX (by by_cases hgN : g < N <;> simp [frag, code, hgN])
-      (n := k + 1) ?_).1 k (by omega) _ he f rfl
+    refine noUb_of_site_refinement (C := code L A B N)
+      (fun _ h => sound hpre h) hX (site_event hpre)
+      ref_ok (by by_cases hgN : g < N <;> simp [code, Ref, hgN]) he ?_ f rfl
     intro j _ s e hj hσ _
     cases s with
     | load =>
-      obtain ⟨bs, rfl⟩ := (Frame.fired_ev (F := frag L A B N) (fun _ h => sound hpre h)
-        (fun _ h => frag_ok hpre h) hX hj hσ).1
+      obtain ⟨_, _, _, hat, hi, hc, hf⟩ :=
+        Frame.fired_site (fun _ h => sound hpre h) hX hj hσ (.inl rfl)
+      obtain ⟨bs, rfl⟩ := site_event hpre hat hi hc hf
       obtain ⟨hgN, hp⟩ := along hpre hX hg j .load hσ
       obtain ⟨rfl, -⟩ := take_eq (List.getElem?_eq_some_iff.mp hj).1 hp
       intro a bs' hk; simp only [Kind.rd.injEq] at hk; obtain ⟨-, rfl⟩ := hk

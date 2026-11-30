@@ -22,7 +22,7 @@ access is allocated and completes before the release (`no_accessUnsafe`, `access
 its products (`no_instructionUnsafe`). -/
 
 namespace PTX.Kernels.TcGemm.Proof
-open PTX PTX.Proof PTX.Flow Tmem.Pair
+open PTX PTX.Proof Tmem.Pair PTX.V5 PTX.V5.Core
 noncomputable section
 variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
   {X : Execution}

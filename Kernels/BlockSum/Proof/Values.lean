@@ -23,7 +23,7 @@ input (`shared_read`). -/
 
 namespace PTX.Kernels.BlockSum.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -62,7 +62,7 @@ theorem input_read (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0
     (ht : ThreadFacts P A B L mem0 X) {g pc : Nat} {bs : List (Option Byte)}
     (he : X.get (g, 0) = some ⟨pc, .rd { loc := gl (A + 4 * g), size := 4 } bs⟩) :
     bs = bytesOf (x g) := by
-  have hg := Frame.lt_of_get hX he
+  have hg := V5.Frame.lt_of_get hX he
   have hr : X.MemReads (.thread (g, 0)) { loc := gl (A + 4 * g), size := 4 } bs := Or.inl ⟨pc, he⟩
   have hlen := hX.read_length hr
   apply List.ext_getElem?
@@ -79,7 +79,7 @@ theorem input_read (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0
     obtain ⟨w, rfl, hw | ⟨old, hrmw⟩⟩ := Execution.NoTma.memWrites_thread
       ((noTma_of_consistent noTma hX).emptyAsync hX) hw
     · obtain ⟨pcw, hw⟩ := hw
-      have hgw := Frame.lt_of_get hX hw
+      have hgw := V5.Frame.lt_of_get hX hw
       rcases write_cases hX ht hw with ⟨-, rfl, -⟩ | ⟨-, -, rfl, -⟩
       · simp [Acc.Covers, Loc.InRange, sh, gl, Loc.at] at hc
       · have hd := hpre.disjoint
@@ -98,7 +98,7 @@ theorem input_read (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0
 theorem first_event (hX : Consistent L kernel Prod mem0 X)
     (ht : ThreadFacts P A B L mem0 X) {g : Nat} {e : Event} (he : X.get (g, 0) = some e) :
     ∃ bs, e = ⟨P.load0, .rd { loc := gl (A + 4 * g), size := 4 } bs⟩ := by
-  have hg := Frame.lt_of_get hX he
+  have hg := V5.Frame.lt_of_get hX he
   exact ht.event hg he (ht.stateAt_zero g)
 
 /-- **A thread's second event is the store of its input to its shared cell.** -/
@@ -184,8 +184,8 @@ theorem writes_unique (hX : Consistent L kernel Prod mem0 X)
   obtain ⟨⟨g, k⟩, pc⟩ := (⟨e, he.choose⟩ : EvId × Nat)
   obtain ⟨pce, he⟩ := he
   obtain ⟨pcf, hf⟩ := hf
-  have hge := Frame.lt_of_get hX he
-  have hgf := Frame.lt_of_get hX hf
+  have hge := V5.Frame.lt_of_get hX he
+  have hgf := V5.Frame.lt_of_get hX hf
   rcases write_cases hX ht he with ⟨hk, ha, -⟩ | ⟨hz, hk, ha, -⟩ <;>
     rcases write_cases hX ht hf with ⟨hk', hb, -⟩ | ⟨hz', hk', hb, -⟩
   · have hloc := congrArg Acc.loc (ha.symm.trans hb)
@@ -204,7 +204,7 @@ theorem shared_read (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem
     (he : X.get (r, k) = some ⟨pc,
       .rd { loc := sh (r / 256) (L.sharedBase + 4 * i), size := 4 } bs⟩) :
     bs = bytesOf (x (256 * (r / 256) + i)) := by
-  have hr := Frame.lt_of_get hX he
+  have hr := V5.Frame.lt_of_get hX he
   have hc : r / 256 < L.grid := by simp only [Launch.threads, hpre.block] at hr; omega
   set w := 256 * (r / 256) + i with hwdef
   have hw : w < L.threads := by simp only [Launch.threads, hpre.block]; omega

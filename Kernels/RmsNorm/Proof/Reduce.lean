@@ -23,7 +23,7 @@ outcomes of the code (`bsumV`), which on real summands read as the real sums (`b
 
 namespace PTX.Kernels.RmsNorm.Proof
 
-open PTX PTX.Proof PTX.Flow Finset
+open PTX PTX.Proof Finset PTX.V5 PTX.V5.Core
 
 noncomputable section
 

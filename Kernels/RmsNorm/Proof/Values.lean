@@ -9,8 +9,9 @@ import Kernels.RmsNorm.Proof.Protocol.Order
 import Lemmas.Execution.NoAsync
 import Lemmas.Protocol.CountNth
 import Lemmas.Kernel.Memory
-import Lemmas.Kernel.Frame
+import Lemmas.V5.Frame
 import Lemmas.V5.Core.Values
+import Mathlib.Tactic.IntervalCases
 
 public section
 
@@ -26,7 +27,7 @@ staged inputs of their row (`xa_eq`, `xb_eq`, `tile_data`). -/
 
 namespace PTX.Kernels.RmsNorm.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -220,7 +221,7 @@ omit hpre in
 /-- The event of a followed state is not undefined behaviour. -/
 theorem At.not_ub {g k : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e)
     (hA : At Pcs P L X g k d e) : ∀ pc f, e ≠ ⟨pc, .ub f⟩ := by
-  have hg := Frame.lt_of_get hX he
+  have hg := V5.Frame.lt_of_get hX he
   exact not_ub_of_followed ht hg hA.state he
 
 omit hpre in
@@ -593,7 +594,7 @@ theorem ldws_bytes {y k pc : Nat} {a : Acc} {bs : List (Option Byte)} {dy : D}
       dx.site = .stws ∧ dx.i = dy.i ∧ bs = (bsumV (ssqV dx) dx.ra 5).toBytes.map some := by
   have h8 := hA.inv.ldws hs
   have hr : dy.site.inRow = true := by simp [hs, Site.inRow]
-  have hyg := Frame.lt_of_get hX he
+  have hyg := V5.Frame.lt_of_get hX he
   have ha : a = wsAcc (y / 256) (y % 256) P := by
     rcases rd_site hA.event with ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, rfl⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ |
       ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ <;> rw [hs] at h1 <;> try cases h1
@@ -687,7 +688,7 @@ theorem ldts_bytes {y k pc : Nat} {a : Acc} {bs : List (Option Byte)} {dy : D}
         ⟨pcx, .wr (wsAcc (y / 256) 0 P) (bsumV dx.u dx.rb 5).toBytes⟩ ∧
       dx.site = .stts ∧ dx.i = dy.i ∧ bs = (bsumV dx.u dx.rb 5).toBytes.map some := by
   have hr : dy.site.inRow = true := by simp [hs, Site.inRow]
-  have hyg := Frame.lt_of_get hX he
+  have hyg := V5.Frame.lt_of_get hX he
   have ha : a = wsAcc (y / 256) 0 P := by
     rcases rd_site hA.event with ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, rfl⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ |
       ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ <;> rw [hs] at h1 <;> try cases h1

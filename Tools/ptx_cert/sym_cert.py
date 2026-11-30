@@ -40,25 +40,38 @@ import parse_ptx  # noqa: E402
 import ptx_ir  # noqa: E402
 from lean_wrap import wrap_lines  # noqa: E402
 
-VARYING_SREGS = (
-    "%warpid",
-    "%smid",
-    "%clock",
-    "%clock_hi",
-    "%clock64",
-    "%globaltimer",
-    "%globaltimer_lo",
-    "%globaltimer_hi",
-)
+LOAD_SPACES = frozenset(("const", "global", "local", "param", "shared"))
+
+# Report kinds may be finer than the constructors in CodeCert.SiteKind.
+LEAN_SITE_KINDS = {
+    "load_generic": "load",
+    "trap": "other",
+    "activemask": "other",
+    "match": "other",
+    "redux": "other",
+    "mbarInval": "other",
+    "bulkInit": "other",
+    "discard": "other",
+    "unmodeled": "other",
+}
 
 
 def classify_site_kind(opcode: str, operands: list[str] | None = None) -> str:
     if opcode.startswith(("ld.", "ldu.")):
-        return "load"
+        qualifiers = opcode.split(".")[1:]
+        return (
+            "load" if any(q.split("::")[0] in LOAD_SPACES for q in qualifiers) else "load_generic"
+        )
+    if opcode.startswith("st.bulk"):
+        return "bulkInit"
     if opcode.startswith("st."):
         return "store"
     if opcode in ("ret", "exit"):
         return "exit"
+    if opcode in ("brkpt", "trap"):
+        return "trap"
+    if opcode.startswith("discard."):
+        return "discard"
     if opcode.startswith(
         (
             "bar.sync",
@@ -76,9 +89,13 @@ def classify_site_kind(opcode: str, operands: list[str] | None = None) -> str:
         return "mbarArrive"
     if opcode.startswith(("mbarrier.try_wait", "mbarrier.test_wait")):
         return "mbarWait"
+    if opcode.startswith("mbarrier.inval"):
+        return "mbarInval"
+    if opcode.startswith(("bar.", "barrier.", "mbarrier.")):
+        return "unmodeled"
     if opcode.startswith(("fence.", "membar.")):
         return "fence"
-    if opcode.startswith(("cp.async.bulk", "cp.reduce.async.bulk", "cp.async.")):
+    if opcode.startswith(("cp.async.", "cp.reduce.async.bulk.")):
         return "bulkCopy"
     if opcode.startswith(("atom.", "red.")):
         return "rmw"
@@ -88,15 +105,25 @@ def classify_site_kind(opcode: str, operands: list[str] | None = None) -> str:
         return "shfl"
     if opcode.startswith("vote."):
         return "vote"
-    if opcode.startswith("clusterlaunchcontrol."):
+    if opcode.startswith("match."):
+        return "match"
+    if opcode.startswith("redux."):
+        return "redux"
+    if opcode == "activemask" or opcode.startswith("activemask."):
+        return "activemask"
+    if opcode.startswith(("clusterlaunchcontrol.", "clc.")):
         return "clc"
-    if opcode.startswith("setmaxnreg."):
+    if opcode == "setmaxnreg" or opcode.startswith("setmaxnreg."):
         return "setMaxReg"
-    if opcode.startswith(("tcgen05.mma", "mma.", "ldmatrix.", "stmatrix.", "movmatrix.")):
+    if opcode == "movmatrix" or opcode.startswith(
+        ("tcgen05.mma", "mma.", "ldmatrix.", "stmatrix.", "movmatrix.")
+    ):
         return "mma"
     if opcode.startswith("tcgen05."):
         return "tc"
-    if operands and any(any(s in opnd for s in VARYING_SREGS) for opnd in operands):
+    if ptx_ir.is_unmodeled_event(opcode):
+        return "unmodeled"
+    if operands and ptx_ir.reads_varying_sreg(opcode, operands):
         return "sreg"
     return "other"
 
@@ -390,7 +417,7 @@ def analyze_ptx(ptx_path: Path) -> dict:
                 }
             )
         else:
-            if op.startswith("ld.param.") and writes:
+            if ptx_ir.is_param_load(op) and writes:
                 add_sem_reg(f"reg_param_{param_count}", writes[0])
                 param_count += 1
             for wr in writes:
@@ -472,7 +499,8 @@ def render_lean(report: dict, namespace: str) -> str:
             else f"some ({s['guard']['reg']}, {str(s['guard']['neg']).lower()})"
         )
         comma = "," if i + 1 < len(report["sites"]) else ""
-        lines.append(f"  ⟨pc_{s['name']}, .{s['kind']}, {gd}⟩{comma} -- {s['opcode']}")
+        kind = LEAN_SITE_KINDS.get(s["kind"], s["kind"])
+        lines.append(f"  ⟨pc_{s['name']}, .{kind}, {gd}⟩{comma} -- {s['opcode']}")
     lines.append("]")
     lines.append("")
     site_pcs = ", ".join(f"pc_{s['name']}" for s in report["sites"])
@@ -528,7 +556,8 @@ def render_kernel_cert(
             if s["guard"] is None
             else f"some (reg_{s['name']}_guard, {str(s['guard']['neg']).lower()})"
         )
-        cert_entries.append(f"⟨pc_{s['name']}, .{s['kind']}, {gd}⟩")
+        kind = LEAN_SITE_KINDS.get(s["kind"], s["kind"])
+        cert_entries.append(f"⟨pc_{s['name']}, .{kind}, {gd}⟩")
     lines.append(f"def siteCert : List SiteEntry := [{', '.join(cert_entries)}]")
     lines.append("")
     lines.append(f"theorem siteCert_ok : checkSitesLinear {kernel_val} siteCert = true := by")
@@ -735,7 +764,8 @@ def render_sharded_cert(
                     if s["guard"] is None
                     else f"some ({s['guard']['reg']}, {str(s['guard']['neg']).lower()})"
                 )
-                cert_entries.append(f"⟨pc_{s['name']}, .{s['kind']}, {gd}⟩")
+                kind = LEAN_SITE_KINDS.get(s["kind"], s["kind"])
+                cert_entries.append(f"⟨pc_{s['name']}, .{kind}, {gd}⟩")
             slines.append(f"def siteCert : List SiteEntry := [{', '.join(cert_entries)}]")
             slines.append(
                 f"theorem siteCert_ok : checkSitesLinearGo {lo} shardCode siteCert = true := by"

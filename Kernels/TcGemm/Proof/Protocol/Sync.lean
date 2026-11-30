@@ -18,7 +18,7 @@ after its own arrival at the same ordinal, once that thread has passed (`sync0`,
 
 namespace PTX.Kernels.TcGemm.Proof
 
-open PTX PTX.Proof PTX.Flow CtaBarrier
+open PTX PTX.Proof CtaBarrier PTX.V5 PTX.V5.Core
 
 noncomputable section
 

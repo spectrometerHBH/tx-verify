@@ -4,7 +4,7 @@ module
 public import Assumption.IdealReal
 public import Assumption.ApproxExact
 public import Assumption.ClusterScopeMbar
-public import Lemmas.Flow.Hooks
+public import Lemmas.V5.Core.Exec
 public import Lemmas.Isa.Rule
 
 @[expose] public section
@@ -21,6 +21,7 @@ rest of the list; every successful floating MMA evaluation of a `kind::f16` kind
 
 namespace PTX.Assumption
 open PTX
+open PTX.V5.Core (SegFreeAt SegFreePc NoSegments)
 
 variable {name why : String}
 
@@ -102,7 +103,7 @@ theorem approxExact_localRule_none {fs : List ApproxForm} {L : Launch} {g : Nat}
 of the list takes a segment at the state and the ideal rule does not decline the operands. -/
 theorem execLocalA_idealReal {s : IdealScope} {A' : List Assumption} {L : Launch} {g : Nat}
     {t : TState} {op : Op} {f : FloatForm} (hf : FloatForm.ofOp op = some f)
-    (hs : f ∈ s.float) (hA' : SegFreePc A' t.pc := by seg_free) {e : Exec TState}
+    (hs : f ∈ s.float) (hA' : SegFreePc A' t.pc := by v5_seg_free) {e : Exec TState}
     (he : execIdealFloat L g t op = some e) :
     execLocalA (idealReal name s why :: A') L g t op = e := by
   have hA : SegFreeAt (idealReal name s why :: A') L g t := by
@@ -123,7 +124,7 @@ def IdealFor (A : List Assumption) (f : FloatForm) : Prop :=
 /-- A head ideal-real assumption reads every form it names as exact real arithmetic, when no
 assumption of the list takes a segment. -/
 theorem idealFor_head {s : IdealScope} {A' : List Assumption} {f : FloatForm}
-    (hs : f ∈ s.float) (hA' : NoSegments A' := by hooks_off) :
+    (hs : f ∈ s.float) (hA' : NoSegments A' := by v5_hooks_off) :
     IdealFor (idealReal name s why :: A') f :=
   fun _ _ _ _ hf _ he => execLocalA_idealReal hf hs hA'.segFreePc he
 
@@ -139,7 +140,7 @@ theorem IdealFor.at {A : List Assumption} {f : FloatForm} (h : IdealFor A f) {L 
 /-- A head ideal-real assumption reads every form it names as exact real arithmetic at a state
 where no assumption of the list takes a segment. -/
 theorem idealAt_head {s : IdealScope} {A' : List Assumption} {f : FloatForm} {L : Launch}
-    {g : Nat} {t : TState} (hs : f ∈ s.float) (hA' : SegFreePc A' t.pc := by seg_free) :
+    {g : Nat} {t : TState} (hs : f ∈ s.float) (hA' : SegFreePc A' t.pc := by v5_seg_free) :
     IdealAt (idealReal name s why :: A') f L g t :=
   fun _ hf _ he => execLocalA_idealReal hf hs hA' he
 
@@ -153,7 +154,7 @@ def DeclineCore (A : List Assumption) (f : FloatForm) : Prop :=
 of the list takes a segment or names the form. -/
 theorem declineCore_head {s : IdealScope} {A' : List Assumption} {f : FloatForm}
     (hL : ∀ a ∈ A', ∀ L g t op, FloatForm.ofOp op = some f → a.localRule L g t op = none)
-    (hA' : NoSegments A' := by hooks_off) :
+    (hA' : NoSegments A' := by v5_hooks_off) :
     DeclineCore (idealReal name s why :: A') f := by
   intro L g t op hf hn
   have hS : SegFreeAt (idealReal name s why :: A') L g t := by

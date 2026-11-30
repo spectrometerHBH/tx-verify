@@ -14,7 +14,7 @@ batch has one, and keeps the loaded raw values of the four elements. The event o
 read, a write, a shuffle, a barrier or the exit by the site (`site_event`). -/
 
 namespace PTX.Kernels.RmsNorm.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -47,7 +47,7 @@ end
 end PTX.Kernels.RmsNorm.Proof
 
 namespace PTX.Kernels.RmsNorm.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 

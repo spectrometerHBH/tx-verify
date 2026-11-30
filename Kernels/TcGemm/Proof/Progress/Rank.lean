@@ -3,7 +3,7 @@ module
 
 public import Kernels.TcGemm.Proof.Protocol.Wit
 public import Lemmas.Kernel.Obligation
-public import Lemmas.Kernel.Next
+public import Lemmas.V5.Kernel.Next
 import Kernels.TcGemm.Proof.Protocol.Events
 import Kernels.TcGemm.Proof.Protocol.Memory
 import Kernels.TcGemm.Proof.Protocol.Sync
@@ -13,7 +13,7 @@ import Kernels.TcGemm.Proof.Protocol.Mbar
 import Kernels.TcGemm.Proof.Protocol.Intents
 import Kernels.TcGemm.Proof.Values
 import Kernels.TcGemm.Proof.MemoryFacts
-import Lemmas.Kernel.MbarBulk
+import Lemmas.V5.SafetyKit
 
 public section
 
@@ -35,7 +35,7 @@ deallocation past 29 (`cross_9`, …, `cross_29`). -/
 
 namespace PTX.Kernels.TcGemm.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 

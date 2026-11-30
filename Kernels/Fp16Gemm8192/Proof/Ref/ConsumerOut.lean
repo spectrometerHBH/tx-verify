@@ -2785,7 +2785,7 @@ theorem data_role {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L kerne
 theorem fires_tcLd_data {A : List Assumption} {t : TState} {ds : List Nat} {ta : Nat}
     {pc : Nat} {e : Event} {o : Option TState}
     (hf : Fires pc (eventTmpl A L g t (.tcLd ds ta)) e o) (hd : isTcData e = true)
-    (hw : A.any (·.tcLdWait t.pc) = false := by hooks_off) :
+    (hw : A.any (·.tcLdWait t.pc) = false := by v5_hooks_off) :
     ∃ a vals, e = ⟨pc, .tc (.ld a vals .s32x32b)⟩ := by
   rw [eventTmpl_tcLd_noWait hw] at hf
   simp only [tcTmpl] at hf

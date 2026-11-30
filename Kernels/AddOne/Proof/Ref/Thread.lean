@@ -17,25 +17,8 @@ Steps label/site-anchored paths (`path_entry_to_load_0`, `path_load_0_to_store_0
 and `ThreadKit` — zero raw PCs, zero raw PTX register names, zero hand-written `Instr` ASTs. -/
 
 namespace PTX.Kernels.AddOne.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Tactics
-open PTX.V5.Cert hiding At Holds
-
--- ExecRun quotes these names without importing their definitions.
-open Lean in
-local macro_rules
-  | `(tactic| simp only [$lemmas,*]) => do
-    let resolve : Syntax → Option Syntax
-      | term@(.ident _ _ name []) =>
-        if name.hasMacroScopes &&
-            [`PTX.Proof.b32, `PTX.Proof.b64].contains name.eraseMacroScopes then
-          some (mkIdentFrom term name.eraseMacroScopes)
-        else none
-      | _ => none
-    let args := lemmas.elemsAndSeps
-    unless args.any (fun arg => (arg.find? (resolve · |>.isSome)).isSome) do
-      Macro.throwUnsupported
-    let resolved := ⟨args.map (Syntax.replaceM (m := Id) resolve)⟩
-    `(tactic| simp only [$resolved,*])
+open PTX PTX.Proof PTX.V5 PTX.V5.Tactics PTX.V5.Core
+open PTX.V5.Cert
 
 noncomputable section
 
@@ -64,8 +47,18 @@ private def next (L : Launch) (g : Nat) : Site → Event → Option (Option Site
   | .store _, e => match e.kind with | .wr .. => some (some .exit) | _ => none
   | .exit, _ => none
 
-private def code (L : Launch) (A g : Nat) : Code kernel [] L g where
-  D := Site; init := .load; pc := Site.pc; facts := facts A g; inv := fun _ => True
+private def code (L : Launch) (A g : Nat) : SiteMachine .inline kernel [] L g where
+  D := Site
+  init := .load
+  pc := Site.pc
+  AtD d t := t.pc = d.pc ∧
+    t.sub = 0 ∧ t.acc = [] ∧ t.fault = none ∧
+    Holds t.regs (facts A g d)
+  atD_pc := (·.1)
+  atD_fault := (·.2.2.2.1)
+  guardOk d := SiteGuardTrue (facts A g d)
+  guardOk_sound h hg := guardHolds_of_facts h.2.2.2.2 hg
+  inv := fun _ => True
   next := next L g
 
 variable {L : Launch} {A : Nat} {x : Nat → BitVec 32} {mem0 : Mem0} {g : Nat}
@@ -171,12 +164,12 @@ private theorem sound (hpre : Pre L A x mem0) (hg : g < L.threads) : (code L A g
         cases ho; cases hv : rebuild 3 bs with
         | error f =>
           exact .inr ⟨by simp [code, next, hv],
-            Machine.dead_of_fault (f := f) (by simp [afterLoad, hv])⟩
+            Core.Machine.dead_of_fault (f := f) (by simp [afterLoad, hv])⟩
         | ok v =>
           rw [afterLoad_ok h.2.1 h.2.2.1 hv]
           have hadd := exec_add_outcome (L := L) (g := g)
             (t := { setReg t reg_load_0_dst v with pc := t.pc + 1, sub := 0, acc := [] }) (v := v)
-            (by simp [h.1, code, Site.pc]) h.2.2.2.1 (by rw [setReg_over]; simp [toRegsOver])
+            (by simp [h.1, Site.pc]) h.2.2.2.1 (by rw [setReg_over]; simp [toRegsOver])
           cases hw : stepAdd L g v with
           | none =>
             rw [hw] at hadd; obtain ⟨f, hadd⟩ := hadd
@@ -186,14 +179,14 @@ private theorem sound (hpre : Pre L A x mem0) (hg : g < L.threads) : (code L A g
             rw [hw] at hadd
             refine .inl (.inr ⟨.store w, _, by simp [code, next, hv, hw],
               runPathOutcome_sound path_load_0_to_store_0_ok hadd, ?_, trivial⟩)
-            refine ⟨by simp [PTX.next, setReg, h.1, code, Site.pc], rfl, rfl, h.2.2.2.1, ?_⟩
-            rw [setReg_over, setReg_over]; simp [code, facts, Holds, PTX.next, h.2.2.2.2.1]
+            refine ⟨by simp [PTX.next, setReg, h.1, Site.pc], rfl, rfl, h.2.2.2.1, ?_⟩
+            rw [setReg_over, setReg_over]; simp [facts, Holds, PTX.next, h.2.2.2.2.1]
       | store w =>
         rcases site_store_global hc code_store_0 (hsub := h.2.1) (hreg := h.2.2.2.2.2.1)
           (ha := by omega) (hal := by show (A + 4 * g) % 4 = 0; omega) (hv := h.2.2.2.2.1)
           (hf := hf) with ⟨v', -, rfl, ho⟩ | ⟨_, _, _, ho⟩
         · cases ho; exact .inl (.inr ⟨.exit, _, by simp [code, next], .refl,
-            ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1]; rfl,
+            ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1],
               h.2.2.1, h.2.2.2.1, trivial⟩, trivial⟩)
         · cases ho
       | exit => exact absurd hf (site_ret_succ hc code_exit_0)⟩
@@ -209,8 +202,8 @@ private def Along (L : Launch) (A g : Nat) : Site → List Event → Prop
 private theorem along {X : Execution} (hpre : Pre L A x mem0)
     (hX : Consistent L kernel [] mem0 X) (hg : g < L.threads) :
     ∀ k s, Frame.stateAt (code L A) X g k = some (some s) → Along L A g s ((X.tr g).take k) := by
-  refine Code.run_inv (sound hpre hg)
-    (Frame.trace (C := code L A) (fun _ h => sound hpre h) hX hg) (Along L A g) rfl ?_
+  refine Domain.SiteMachine.run_inv (sound hpre hg)
+    (Frame.trace (C := code L A) (fun _ h => sound hpre h) hX hg) (Along L A g) rfl ?_ (.inl rfl)
   intro s s' pre e t ins o hJ hat _ hc hf hn
   have hev := site_event hpre hg hat hc hf
   cases s with
@@ -239,13 +232,9 @@ private def Ref : Site → Prop | .store w => w.bytes = 4 | _ => True
 private def Expect : Site → Event → Prop
   | .load, e => ∀ a bs, e.kind = .rd a bs → ∃ y : BitVec 32, rebuild 3 bs = .ok (word y)
   | _, _ => True
-private def frag (L : Launch) (A g : Nat) : Fragment kernel [] L g :=
-  ⟨code L A g, SiteEvent A g, fun _ => .any, Ref, Expect⟩
-
-private theorem frag_ok (hpre : Pre L A x mem0) (hg : g < L.threads) : (frag L A g).Ok :=
-  frag_ok_of_always_tracked (sound hpre hg) (fun hat _ hc hf => site_event hpre hg hat hc hf)
-    (next_ne (L := L) (g := g))
-    (fun {s e} _ hJ hE hev => by
+private theorem ref_ok :
+    SiteRefinement (code L A g) (SiteEvent A g) Expect Ref :=
+  ⟨(fun {s e} _ hJ hE hev => by
       cases s with
       | load =>
         obtain ⟨bs, rfl⟩ := hev; obtain ⟨y, hv⟩ := hE _ bs rfl
@@ -254,7 +243,7 @@ private theorem frag_ok (hpre : Pre L A x mem0) (hg : g < L.threads) : (frag L A
         rcases hev with ⟨_, -, rfl⟩ | ⟨_, hsv, rfl⟩
         · simp [code, next, Ref]
         · exact absurd hJ (storeValue_error_bytes hsv)
-      | exit => subst hev; simp [code, next, Ends])
+      | exit => subst hev; simp [code, next, EventEnds]),
     (fun {s e} _ hJ hev f => by
       cases s with
       | load => obtain ⟨_, rfl⟩ := hev; simp
@@ -262,7 +251,7 @@ private theorem frag_ok (hpre : Pre L A x mem0) (hg : g < L.threads) : (frag L A
         rcases hev with ⟨_, -, rfl⟩ | ⟨_, hsv, rfl⟩
         · simp
         · exact absurd hJ (storeValue_error_bytes hsv)
-      | exit => subst hev; simp)
+      | exit => subst hev; simp)⟩
 
 private theorem threadFacts {X : Execution} (hpre : Pre L A x mem0)
     (hX : Consistent L kernel [] mem0 X) : ThreadFacts L A X :=
@@ -307,13 +296,15 @@ private theorem threadFacts {X : Execution} (hpre : Pre L A x mem0)
     ub := fun {g k pc f} he => by
       have hg : g < L.threads := Frame.lt_of_get hX he
       by_contra hno; simp only [not_exists, not_and, not_forall, not_not] at hno
-      refine (Frame.thread_noUb (F := frag L A) (fun _ h => sound hpre h)
-        (fun _ h => frag_ok hpre h) hX trivial (n := k + 1) ?_).1 k (by omega) _ he f rfl
+      refine noUb_of_site_refinement (C := code L A)
+        (fun _ h => sound hpre h) hX (fun hat _ hc hf => site_event hpre hg hat hc hf)
+        ref_ok trivial he ?_ f rfl
       intro j _ s e hj hσ _
       cases s with
       | load =>
-        obtain ⟨bs, rfl⟩ := (Frame.fired_ev (F := frag L A) (fun _ h => sound hpre h)
-          (fun _ h => frag_ok hpre h) hX hj hσ).1
+        obtain ⟨_, _, _, hat, _, hc, hf⟩ :=
+          Frame.fired_site (fun _ h => sound hpre h) hX hj hσ (.inl rfl)
+        obtain ⟨bs, rfl⟩ := site_event hpre hg hat hc hf
         obtain ⟨rfl, -⟩ :=
           take_eq (List.getElem?_eq_some_iff.mp hj).1 (along hpre hX hg j .load hσ)
         intro a bs' hk; simp only [Kind.rd.injEq] at hk; obtain ⟨-, rfl⟩ := hk

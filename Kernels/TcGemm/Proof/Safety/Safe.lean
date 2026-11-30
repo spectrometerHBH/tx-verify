@@ -25,7 +25,7 @@ the accesses' lifetimes and the MMA (`Safety/Tc.lean`), and the allocator's reso
 releases and the Tensor Memory conflicts (`Safety/Tmem.lean`). -/
 
 namespace PTX.Kernels.TcGemm.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 noncomputable section
 variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
   {X : Execution}
@@ -38,7 +38,7 @@ theorem not_member_other (hW : Wit Q A B D L.sharedBase X P m u) {c : AlignedCla
   obtain ⟨pc, k⟩ := ev
   have hk := hW.tcBulk _ _ _ he
   cases c <;> simp at hc <;> cases k <;>
-    simp_all [Kind.isTcBulk, AlignedClass.member, isCluster, SetMaxNReg.isRequest, isMatrix]
+    simp_all [V5.Kind.isTcBulk, AlignedClass.member, isCluster, SetMaxNReg.isRequest, isMatrix]
 
 /-- **No aligned instruction diverges or is left by an exit**: the warp-collective `tcgen05`
 events and the barriers by `Safety/Tmem.lean` and `Safety/Bar.lean`, and no other aligned class
@@ -69,7 +69,7 @@ theorem safe (hpre : Pre L A B D a b mem0) (ht : ThreadFacts Q L A B D X)
   exact hW.tcBulk.not_unsafe hX (hW.no_ub fun g hg => u_nil hpre hX hW hg) (no_unalloc hpre hW)
     (fun _ _ _ _ _ hc ha hb _ => conflict_order hpre hX hW hc ha hb) (no_barMismatch hX hW)
     (no_ctaBarFault hX hW) (no_tma_unsafe hpre hX hW) (fun h => h (sourceSafe hpre hX hW))
-    (by simp) (no_alignedMismatch hpre hX hW) (not_warpDivergent (by decide +kernel))
+    (by simp) (no_alignedMismatch hpre hX hW) (V5.not_warpDivergent (by decide +kernel))
     (no_sharedLifetimeUnsafe hpre hX hW) (no_pollShapeUnsafe hW) (no_mbarUninit hpre hX hW)
     (TensorStore.not_copyReduceNoRule_of_none fun _ _ hc r hr => by
       rw [(hW.copy_spec hc).2.1] at hr

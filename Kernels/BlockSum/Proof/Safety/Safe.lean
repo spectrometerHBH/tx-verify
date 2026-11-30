@@ -7,7 +7,7 @@ import Kernels.BlockSum.Proof.Protocol.Sync
 import Kernels.BlockSum.Proof.Values
 import Lemmas.Execution.NoAsync
 import Lemmas.Order.Order
-import Lemmas.Kernel.PlainSafety
+import Lemmas.V5.SafetyKit
 
 public section
 
@@ -23,7 +23,7 @@ third event, and no thread exits before it (`no_barMismatch`). -/
 
 namespace PTX.Kernels.BlockSum.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -45,7 +45,7 @@ theorem addEReal_coe_ne_none (x : EReal) (r : ℝ) : Assumption.addEReal x (r : 
 theorem no_ub (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
     (ht : ThreadFacts P A B L mem0 X) : ¬ HasUb X := by
   rintro ⟨⟨g, k⟩, pc, f, he⟩
-  have hg := Frame.lt_of_get hX he
+  have hg := V5.Frame.lt_of_get hX he
   have hk := len_of_get he
   simp only at hk
   obtain ⟨j, d, e, hj, hσj, hej, hbad⟩ := ht.dead hg hk.le (ht.ub hg he)
@@ -108,12 +108,12 @@ theorem no_unalloc (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0
   · obtain ⟨⟨g, k⟩, rfl, hacc⟩ :=
       Execution.NoTma.memTouches_thread (noTma_of_consistent noTma hX) htouch
     rcases hacc with ⟨bs, pc, hr⟩ | ⟨bs, hnc⟩ | ⟨bs, pc, hw⟩ | ⟨old, new, hrmw⟩
-    · have hg := Frame.lt_of_get hX hr
+    · have hg := V5.Frame.lt_of_get hX hr
       rcases read_cases hX ht hr with ⟨-, -, rfl⟩ | ⟨-, i, hi, -, -, rfl⟩
       · exact input_alloc hpre hg hc hn
       · exact shared_alloc hpre hg hi hc hn
     · exact no_nc hX ht hnc
-    · have hg := Frame.lt_of_get hX hw
+    · have hg := V5.Frame.lt_of_get hX hw
       rcases write_cases hX ht hw with ⟨-, rfl, -⟩ | ⟨-, -, rfl, -⟩
       · exact shared_alloc hpre hg (Nat.mod_lt _ (by decide)) hc hn
       · exact output_alloc hpre hg hc hn
@@ -130,8 +130,8 @@ theorem write_before_read (hpre : Pre L A B x mem0) (hX : Consistent L kernel Pr
   obtain ⟨pr, hr⟩ := hr
   obtain ⟨gw, kw⟩ := w
   obtain ⟨gr, kr⟩ := r
-  have hgw := Frame.lt_of_get hX hw
-  have hgr := Frame.lt_of_get hX hr
+  have hgw := V5.Frame.lt_of_get hX hw
+  have hgr := V5.Frame.lt_of_get hX hr
   rcases write_cases hX ht hw with ⟨hk1, rfl, -⟩ | ⟨-, -, rfl, -⟩ <;>
     rcases read_cases hX ht hr with ⟨-, -, ha⟩ | ⟨-, i, hi, hk, -, ha⟩
   · cases ha
@@ -205,7 +205,7 @@ theorem kinds (hX : Consistent L kernel Prod mem0 X)
     (∃ pc a bs, ev = ⟨pc, .rd a bs⟩) ∨ (∃ pc a bs, ev = ⟨pc, .wr a bs⟩) ∨
       (∃ pc id cnt, ev = ⟨pc, .bar id cnt⟩) ∨ (∃ pc, ev = ⟨pc, .exit⟩) ∨
       (∃ pc f, ev = ⟨pc, .ub f⟩) := by
-  have hg := Frame.lt_of_get hX he
+  have hg := V5.Frame.lt_of_get hX he
   obtain ⟨g, k⟩ := e
   rcases ht.state_cases he with ⟨d, hσ⟩ | ⟨-, pc, f, h⟩
   · have hev := ht.event hg he hσ
@@ -223,7 +223,7 @@ theorem kinds (hX : Consistent L kernel Prod mem0 X)
 theorem bar_mode_sync (hX : Consistent L kernel Prod mem0 X)
     (ht : ThreadFacts P A B L mem0 X) {e : EvId} {pc id : Nat} {cnt : Option Nat} {mode : BarMode}
     (he : X.get e = some ⟨pc, .bar id cnt mode⟩) : mode = .sync := by
-  have hg := Frame.lt_of_get hX he
+  have hg := V5.Frame.lt_of_get hX he
   obtain ⟨g, k⟩ := e
   rcases ht.state_cases he with ⟨d, hσ⟩ | ⟨-, pc', f, h⟩
   · have hev := ht.event hg he hσ
@@ -312,10 +312,10 @@ theorem no_barMismatch (hX : Consistent L kernel Prod mem0 X)
 theorem safe (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
     (ht : ThreadFacts P A B L mem0 X) : ¬ Unsafe L kernel Prod mem0 X := by
   have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
-  refine (noTma_of_consistent noTma hX).not_unsafe hX (no_ub hpre hX ht)
+  refine V5.PlainSafety.not_unsafe (noTma_of_consistent noTma hX) hX (no_ub hpre hX ht)
     (no_unalloc hpre hX ht) (conflicts_ordered hpre hX ht) (no_barMismatch hX ht)
     (not_ctaBarFault hX fun e f id cnt cnt' pc pc' _ h1 h2 => ?_) ?_
-    (no_alignedMismatch hX ht) (not_warpDivergent (K := kernel) (by decide +kernel)) ?_
+    (no_alignedMismatch hX ht) (V5.not_warpDivergent (K := kernel) (by decide +kernel)) ?_
   · obtain ⟨e1, e2⟩ := e
     obtain ⟨f1, f2⟩ := f
     exact (bar_cases hX ht h1).2.2.1.trans (bar_cases hX ht h2).2.2.1.symm

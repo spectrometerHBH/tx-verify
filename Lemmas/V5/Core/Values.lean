@@ -4,6 +4,7 @@ module
 public import Lemmas.V5.Core.Exec
 public import Core.Async.Tensor.TensorThread
 public import Core.Thread.Local
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 
@@ -104,6 +105,109 @@ theorem valFloat_z0 : valFloat .f32 (b32 0) = .ok 0 := by
     (by intro f y hh; cases hh) hc]
   simp [FVal.finite, pure, Except.pure]
 
+/-- A four-byte scalar with no slice and a 32-bit word if represented as bits. -/
+def Clean (v : Value) : Prop :=
+  v.bytes = 4 ∧ (∀ w o n, v ≠ .slice w o n) ∧ (∀ w x, v = .bits w x → x.toNat < 2 ^ 32)
+
+theorem clean_float (r : ℝ) : Clean (f32 r) := by
+  refine ⟨rfl, ?_, ?_⟩
+  · intro _ _ _ h
+    cases h
+  · intro _ _ h
+    cases h
+
+theorem clean_b32 {n : Nat} (hn : n < 2 ^ 32) : Clean (b32 n) := by
+  refine ⟨rfl, ?_, ?_⟩
+  · intro _ _ _ h
+    cases h
+  · intro _ _ h
+    cases h
+    rwa [toNat_ofNat_lt (show n < 2 ^ 64 by omega)]
+
+abbrev negInf32 : Value := b32 0xFF800000
+
+theorem clean_negInf : Clean negInf32 := clean_b32 (by decide)
+
+theorem readEReal_float (r : ℝ) :
+    Assumption.readEReal .f32 (f32 r) = some (.ok (r : EReal)) := by
+  simp [f32, Assumption.readEReal, pure, Except.pure]
+
+theorem readEReal_negInf : Assumption.readEReal .f32 negInf32 = some (.ok ⊥) := by
+  have hc : classify .f32 negInf32 = .ok (.inf true) :=
+    classify_bits (fmt := .f32) (by decide) (by decide)
+  change Assumption.readEReal.ofDatum (classify .f32 negInf32) = _
+  rw [hc]
+  rfl
+
+theorem valFloat_b32 {n : Nat} {q : ℚ} (h : f32Value n = some q) (hn : n < 2 ^ 64) :
+    valFloat .f32 (b32 n) = .ok (q : ℝ) := by
+  rw [show valFloat .f32 (b32 n) = bitsAsFloat .f32 (b32 n) from rfl,
+    bitsAsFloat_eq (by intro f he; cases he)]
+  simp [b32, Value.bitPattern, Value.bytes, FloatFmt.bytes, toNat_ofNat_lt hn,
+    show FloatFmt.f32.decode n = some q from h, pure, Except.pure]
+
+private theorem magnitude_shift (eb mb k field : Nat) :
+    Layout.magnitude eb (mb + k) (field * 2 ^ k) = Layout.magnitude eb mb field := by
+  have hk : 0 < 2 ^ k := Nat.two_pow_pos k
+  have hd : field * 2 ^ k / 2 ^ (mb + k) = field / 2 ^ mb := by
+    rw [Nat.pow_add, Nat.mul_div_mul_right _ _ hk]
+  have hm : field * 2 ^ k % 2 ^ (mb + k) = field % 2 ^ mb * 2 ^ k := by
+    rw [Nat.pow_add, Nat.mul_mod_mul_right]
+  have hz (c : ℤ) : (2 : ℚ) ^ (c - ((mb + k : ℕ) : ℤ)) * 2 ^ k =
+      (2 : ℚ) ^ (c - (mb : ℤ)) := by
+    rw [← zpow_natCast (2 : ℚ) k, ← zpow_add₀ (by norm_num : (2 : ℚ) ≠ 0)]
+    congr 1
+    push_cast
+    ring
+  simp only [Layout.magnitude, hd, hm]
+  split_ifs <;> rw [← hz] <;> push_cast <;> ring
+
+theorem f32_decode_shl16 (n : Nat) :
+    FloatFmt.f32.decode (n * 65536) = FloatFmt.bf16.decode n := by
+  have hmag (field : Nat) :
+      FloatFmt.f32.magnitude (field * 65536) = FloatFmt.bf16.magnitude field :=
+    magnitude_shift 8 7 16 field
+  have h1 : n * 65536 % 2147483648 = n % 32768 * 65536 := by omega
+  have h2 : n % 32768 * 65536 / 8388608 = n % 32768 / 128 := by omega
+  have h3 : n * 65536 / 2147483648 % 2 = n / 32768 % 2 := by omega
+  rw [FloatFmt.decode_eq, FloatFmt.decode_eq]
+  simp only [FloatFmt.expBits, FloatFmt.mantBits, FloatFmt.layout, Nat.reducePow, Nat.reduceAdd,
+    Nat.reduceSub, ne_eq, reduceCtorEq, not_false_eq_true, true_or, and_true, h1, h2, h3, hmag]
+  rfl
+
+/-- Zero-extending the low 16 bits and shifting left places them in the high half of a word. -/
+theorem zext16_shl16_bf16 (x : BitVec 64) :
+    truncBits 32 (truncBits 16 x <<< 16) = BitVec.ofNat 64 (x.toNat % 65536 * 65536) := by
+  simp only [truncBits, BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
+  congr 1
+  omega
+
+/-- A finite bfloat16 pattern in the high half of a word reads as the same real in binary32. -/
+theorem f32OfBits_bf16 {n : Nat} {q : ℚ} (h : FloatFmt.bf16.decode n = some q) :
+    valFloat .f32 (b32 (n % 65536 * 65536)) = .ok (q : ℝ) := by
+  apply valFloat_b32 _ (by omega)
+  rw [f32Value, f32_decode_shl16]
+  simpa only [FloatFmt.decode, Layout.decode,
+    show 2 ^ FloatFmt.bf16.layout.width = 65536 from rfl, Nat.mod_mod] using h
+
+theorem valFloat_shl16_bf16 {x : BitVec 64} {q : ℚ}
+    (h : FloatFmt.bf16.decode x.toNat = some q) :
+    valFloat .f32 (.bits 32 (truncBits 32 (truncBits 16 x <<< 16))) = .ok (q : ℝ) := by
+  rw [zext16_shl16_bf16]
+  exact f32OfBits_bf16 h
+
+theorem cachePolicyRead_some_bits {L : Launch} {g : Nat} {t : TState} {p : Opnd}
+    {bits : BitVec 64} (h : readBits L g t 64 p = .ok bits) :
+    cachePolicyRead L g t (some p) = .ok () := by
+  simp [cachePolicyRead, h, bind, Except.bind, pure, Except.pure]
+
+/-- An opaque policy value cannot be read as a 64-bit cache hint by the current Core rule. -/
+theorem cachePolicyRead_some_policy {L : Launch} {g : Nat} {t : TState} {p : Nat}
+    (h : t.regs p = some .policy) :
+    cachePolicyRead L g t (some (.reg p)) = .error .noRule := by
+  simp [cachePolicyRead, readBits, readReg, h, bind, Except.bind, pure, Except.pure, throw,
+    throwThe, MonadExceptOf.throw]
+
 /-- The bytes of one stored scalar read back give that scalar. -/
 theorem rebuild_scalar {v : Value} (hv : 0 < v.bytes) (hs : v.byteAt 0 = (v, 0)) :
     rebuild 3 (v.toBytes.map some) = .ok v := by
@@ -175,7 +279,8 @@ theorem rebuild_bytes_eq_length : ∀ (f : Nat) (bs : List (Option Byte)) (v : V
     rebuild f bs = .ok v → v.bytes = bs.length
   | 0, bs, v, h => by simp [rebuild] at h
   | f + 1, bs, v, h => by
-    have ih : ∀ (cs : List (Option Byte)) (w : Value), rebuild f cs = .ok w → w.bytes = cs.length :=
+    have ih : ∀ (cs : List (Option Byte)) (w : Value),
+        rebuild f cs = .ok w → w.bytes = cs.length :=
       fun cs w hw => rebuild_bytes_eq_length f cs w hw
     cases bs with
     | nil => simp only [rebuild] at h; exact halves_ok_bytes h ih

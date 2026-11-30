@@ -242,9 +242,224 @@ theorem cvtPairBlock_sound (hA : Assumption.IdealFor A .cvtRnF16x2F32)
     match cvtPairBlockRegs cs t.regs with
     | .ok regs => Relation.ReflTransGen (Tau K A L g) t
         {t with pc := pc + cs.length, regs := regs}
-    | .error f => ∃ u, Relation.ReflTransGen (Tau K A L g) t u ∧ out K A L g u = .ev (.ub f) := by
+    | .error f =>
+      ∃ u, Relation.ReflTransGen (Tau K A L g) t u ∧ out K A L g u = .ev (.ub f) := by
   subst pc
   have h := runPathOutcome_sound hc (cvtPairBlock_outcome (L := L) (g := g) hA hD cs t hf)
   cases hv : cvtPairBlockRegs cs t.regs <;> simpa only [hv] using h
+
+/-! ## BF16 paired conversions -/
+
+/-- The plain `cvt.rn.bf16x2.f32 d, a, b` instruction. -/
+abbrev cvtBf16PairInstr (d a b : Nat) : CvtInstr :=
+  { dst := .packed (.float .bf16) 2, src := .float .f32, rnd := some .rn, d := d,
+    srcs := [.reg a, .reg b] }
+
+/-- No ideal or approximate form names the BF16 pair conversion, so Core decides it. -/
+theorem cvtBf16Pair_noForm (d a b : Nat) :
+    Assumption.FloatForm.ofOp (.cvt (cvtBf16PairInstr d a b)) = none ∧
+      Assumption.ApproxForm.ofOp (.cvt (cvtBf16PairInstr d a b)) = none := ⟨rfl, rfl⟩
+
+/-- Core's value for `cvt.rn.bf16x2.f32`, the second source in the low half. -/
+noncomputable def cvtBf16PairCoreValue (a b : Exec Value) : Exec Value := do
+  let va ← a
+  let xa ← classify .f32 va
+  let vb ← b
+  let xb ← classify .f32 vb
+  let hi ← cvtNum (cvtBf16PairInstr 0 0 0) .bf16 FloatFmt.bf16.layout .rn false 1 xa
+  let lo ← cvtNum (cvtBf16PairInstr 0 0 0) .bf16 FloatFmt.bf16.layout .rn false 1 xb
+  cvtPack .bf16 FloatFmt.bf16.layout lo hi
+
+private theorem execLocal_cvtBf16Pair {t : TState} {d a b : Nat} :
+    execLocal L g t (.cvt (cvtBf16PairInstr d a b)) =
+      (cvtBf16PairCoreValue (readReg t a) (readReg t b)).map (PTX.next ∘ setReg t d) := by
+  have hr : (Op.cvt (cvtBf16PairInstr d a b)).rule = some .threadCvt := by
+    simp [Op.rule, CvtInstr.rule, CvtInstr.exact]
+  have hc : cvtNum (cvtBf16PairInstr d a b) = cvtNum (cvtBf16PairInstr 0 0 0) := rfl
+  simp only [execLocal, hr]
+  change _ = (cvtBf16PairCoreValue (readReg t a) (readReg t b) >>= fun v =>
+    pure (PTX.next (setReg t d v)))
+  simp [execCvt, readCvtFloat, cvtScales, FType.layout?, FType.fmt?, cvtPack,
+    CvtRnd.mode?, hc, cvtBf16PairCoreValue, -bind_pure_comp, bind_assoc]
+
+/-- Build the code table for consecutive BF16 conversions, each listed as `(dst, hi, lo)`. -/
+def cvtBf16PairPath : Nat → List (Nat × Nat × Nat) → List (Nat × Instr)
+  | _, [] => []
+  | pc, (d, a, b) :: rest => (pc, ⟨none, .cvt (cvtBf16PairInstr d a b)⟩) ::
+      cvtBf16PairPath (pc + 1) rest
+
+/-- Evaluate the BF16 block on the register file in program order. -/
+noncomputable def cvtBf16PairBlockRegs : List (Nat × Nat × Nat) → (Nat → Option Value) →
+    Exec (Nat → Option Value)
+  | [], regs => .ok regs
+  | (d, a, b) :: rest, regs => do
+    let v ← cvtBf16PairCoreValue (readReg {regs := regs} a) (readReg {regs := regs} b)
+    cvtBf16PairBlockRegs rest (Function.update regs d (some v))
+
+/-- Registers outside the destination column keep their original values. -/
+theorem cvtBf16PairBlock_frame {cs : List (Nat × Nat × Nat)} {regs regs' : Nat → Option Value}
+    (h : cvtBf16PairBlockRegs cs regs = .ok regs') {r : Nat} (hr : r ∉ cs.map Prod.fst) :
+    regs' r = regs r := by
+  induction cs generalizing regs with
+  | nil =>
+    cases h
+    rfl
+  | cons c cs ih =>
+    obtain ⟨d, a, b⟩ := c
+    simp only [List.map_cons, List.mem_cons, not_or] at hr
+    cases hv : cvtBf16PairCoreValue (readReg {regs := regs} a) (readReg {regs := regs} b) with
+    | error f => simp [cvtBf16PairBlockRegs, hv, bind, Except.bind] at h
+    | ok v =>
+      simp only [cvtBf16PairBlockRegs, hv, bind, Except.bind] at h
+      simpa [Function.update, hr.1] using ih h hr.2
+
+private theorem cvtBf16PairBlock_outcome
+    (hCore : ∀ t d a b, execLocalA A L g t (.cvt (cvtBf16PairInstr d a b)) =
+      execLocal L g t (.cvt (cvtBf16PairInstr d a b)))
+    (cs : List (Nat × Nat × Nat)) (t : TState) (hf : t.fault = none) :
+    execPathOutcome A L g (cvtBf16PairPath t.pc cs) t = some
+      (match cvtBf16PairBlockRegs cs t.regs with
+      | .ok regs => .ok {t with pc := t.pc + cs.length, regs := regs}
+      | .error f => .ub f) := by
+  induction cs generalizing t with
+  | nil =>
+    cases t
+    rfl
+  | cons c cs ih =>
+    obtain ⟨d, a, b⟩ := c
+    have he : execLocalA A L g t (.cvt (cvtBf16PairInstr d a b)) =
+        (cvtBf16PairCoreValue (readReg t a) (readReg t b)).map (PTX.next ∘ setReg t d) :=
+      (hCore t d a b).trans execLocal_cvtBf16Pair
+    have hl : (Op.cvt (cvtBf16PairInstr d a b)).isLocal = true := rfl
+    simp only [cvtBf16PairPath, execPathOutcome, ↓reduceIte, execInstrOutcome, hf,
+      guardHolds, hl, pure, Except.pure, he, cvtBf16PairBlockRegs]
+    have hread (r : Nat) : readReg {regs := t.regs} r = readReg t r := rfl
+    simp only [hread]
+    cases hv : cvtBf16PairCoreValue (readReg t a) (readReg t b) with
+    | error f => rfl
+    | ok v =>
+      have htail := ih (PTX.next (setReg t d v)) hf
+      simpa [PTX.next, setReg, hf, hv, Except.map, Functor.map, bind, Except.bind, Nat.add_assoc,
+        Nat.add_comm 1 cs.length] using htail
+
+/-- **BF16 mirror of `cvtPairBlock_sound`**: a chain of `cvt.rn.bf16x2.f32` runs by Core's rule
+to the exact register file and PC, or reaches its computed fault. `hCore` is the dispatch law
+(no assumption overrides the conversion), e.g. from `execLocalA_eq_execLocal_of_not_mem`. -/
+theorem cvtBf16PairBlock_sound
+    (hCore : ∀ t d a b, execLocalA A L g t (.cvt (cvtBf16PairInstr d a b)) =
+      execLocal L g t (.cvt (cvtBf16PairInstr d a b)))
+    {cs : List (Nat × Nat × Nat)} {pc : Nat} {t : TState}
+    (hc : checkCodeTable K (cvtBf16PairPath pc cs)) (hp : t.pc = pc) (hf : t.fault = none) :
+    match cvtBf16PairBlockRegs cs t.regs with
+    | .ok regs => Relation.ReflTransGen (Tau K A L g) t
+        {t with pc := pc + cs.length, regs := regs}
+    | .error f =>
+      ∃ u, Relation.ReflTransGen (Tau K A L g) t u ∧ out K A L g u = .ev (.ub f) := by
+  subst pc
+  have h := runPathOutcome_sound hc (cvtBf16PairBlock_outcome (L := L) (g := g) hCore cs t hf)
+  cases hv : cvtBf16PairBlockRegs cs t.regs <;> simpa only [hv] using h
+
+/-! ## Dequantization chunks -/
+
+/-- `cvt.rn.bf16x2.e4m3x2 d, a`. -/
+abbrev dequantE4m3Instr (d a : Nat) : CvtInstr :=
+  { dst := .packed (.float .bf16) 2, src := .packed (.float .e4m3) 2, rnd := some .rn, d := d,
+    srcs := [.reg a] }
+
+/-- `cvt.rn.bf16x2.ue8m0x2 d, a`. -/
+abbrev dequantUe8m0Instr (d a : Nat) : CvtInstr :=
+  { dst := .packed (.float .bf16) 2, src := .packed (.float .ue8m0) 2, rnd := some .rn, d := d,
+    srcs := [.reg a] }
+
+/-- `mul.rn.bf16x2 d, a, b`. -/
+abbrev dequantMulInstr (d a b : Nat) : FloatInstr :=
+  { op := .mul, ty := ⟨.bf16, 2⟩, rnd := some .rn, dsts := [some d], srcs := [.reg a, .reg b] }
+
+/-- `prmt.b32 d, a, b, sel` with an immediate selector. -/
+abbrev dequantPrmtInstr (d a b : Nat) (sel : Int) : IntInstr :=
+  { op := .prmt none, ty := .int .b 32, dsts := [some d], srcs := [.reg a, .reg b, .imm sel] }
+
+/-- `mov.b128 d, {r0, r1, r2, r3}`. -/
+abbrev dequantMovInstr (d : Nat) (rs : List Nat) : MoveInstr :=
+  { kind := .pack, ty := .int .b 128, dsts := [some d], srcs := rs.map .reg }
+
+/-- One dequantization step. -/
+inductive DequantStep where
+  | e4m3 (d a : Nat)
+  | ue8m0 (d a : Nat)
+  | mul (d a b : Nat)
+  | prmt (d a b : Nat) (sel : Int)
+  | mov (d : Nat) (rs : List Nat)
+
+/-- The decoded operation of a dequantization step. -/
+def DequantStep.op : DequantStep → Op
+  | .e4m3 d a => .cvt (dequantE4m3Instr d a)
+  | .ue8m0 d a => .cvt (dequantUe8m0Instr d a)
+  | .mul d a b => .float (dequantMulInstr d a b)
+  | .prmt d a b sel => .int (dequantPrmtInstr d a b sel)
+  | .mov d rs => .move (dequantMovInstr d rs)
+
+/-- Every dequantization step is local. -/
+theorem DequantStep.isLocal (s : DequantStep) : s.op.isLocal = true := by
+  cases s with
+  | mov d rs =>
+    have h : (rs.map Opnd.reg).filterMap Opnd.varying? = [] := by
+      simp [Opnd.varying?]
+    simp [DequantStep.op, Op.isLocal, Op.varyingSregs, h]
+  | _ => rfl
+
+/-- No ideal or approximate form names a dequantization step: each runs Core's rule unless a
+segment or local override intervenes. -/
+theorem DequantStep.noForm (s : DequantStep) :
+    Assumption.FloatForm.ofOp s.op = none ∧ Assumption.ApproxForm.ofOp s.op = none := by
+  cases s <;> exact ⟨rfl, rfl⟩
+
+/-- The code table of an unguarded dequantization chunk. -/
+def dequantChunk : Nat → List DequantStep → List (Nat × Instr)
+  | _, [] => []
+  | pc, s :: rest => (pc, ⟨none, s.op⟩) :: dequantChunk (pc + 1) rest
+
+/-- Run a dequantization chunk by Core's rule, short-circuiting on the first fault. -/
+noncomputable def dequantChunkOutcome (L : Launch) (g : Nat) :
+    List DequantStep → TState → PathOutcome
+  | [], t => .ok t
+  | s :: rest, t =>
+    match execLocal L g t s.op with
+    | .ok t1 => dequantChunkOutcome L g rest t1
+    | .error f => .ub f
+
+/-- **Dequantization chunk**: the chunk's Core outcome (`dequantChunkOutcome`) is the path
+outcome, provided Core steps advance the PC by one without setting a fault (`hstep`) and no
+assumption overrides the chunk (`hCore`). -/
+theorem dequantChunk_execPathOutcome
+    (hCore : ∀ t (s : DequantStep), execLocalA A L g t s.op = execLocal L g t s.op)
+    (hstep : ∀ t u (s : DequantStep), t.fault = none → execLocal L g t s.op = .ok u →
+      u.pc = t.pc + 1 ∧ u.fault = none) :
+    ∀ (ss : List DequantStep) (t : TState), t.fault = none →
+      execPathOutcome A L g (dequantChunk t.pc ss) t = some (dequantChunkOutcome L g ss t)
+  | [], t, _ => by simp [dequantChunk, execPathOutcome, dequantChunkOutcome]
+  | s :: rest, t, hf => by
+    simp only [dequantChunk, execPathOutcome, ↓reduceIte, execInstrOutcome, hf,
+      guardHolds, DequantStep.isLocal, hCore, dequantChunkOutcome, pure, Except.pure]
+    cases he : execLocal L g t s.op with
+    | error f => rfl
+    | ok u =>
+      obtain ⟨hp, hfu⟩ := hstep t u s hf he
+      have := dequantChunk_execPathOutcome hCore hstep rest u hfu
+      rw [hp] at this
+      simpa using this
+
+/-- **Soundness of a dequantization chunk**: run to the Core outcome, or reach its fault. -/
+theorem dequantChunk_sound
+    (hCore : ∀ t (s : DequantStep), execLocalA A L g t s.op = execLocal L g t s.op)
+    (hstep : ∀ t u (s : DequantStep), t.fault = none → execLocal L g t s.op = .ok u →
+      u.pc = t.pc + 1 ∧ u.fault = none)
+    {ss : List DequantStep} {pc : Nat} {t : TState}
+    (hc : checkCodeTable K (dequantChunk pc ss)) (hp : t.pc = pc) (hf : t.fault = none) :
+    match dequantChunkOutcome L g ss t with
+    | .ok t' => Relation.ReflTransGen (Tau K A L g) t t'
+    | .ub f => ∃ u, Relation.ReflTransGen (Tau K A L g) t u ∧ out K A L g u = .ev (.ub f) := by
+  subst pc
+  exact runPathOutcome_sound hc (dequantChunk_execPathOutcome hCore hstep ss t hf)
 
 end PTX.V5.Step

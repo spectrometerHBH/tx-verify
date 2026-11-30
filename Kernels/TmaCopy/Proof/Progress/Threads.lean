@@ -3,8 +3,8 @@ module
 
 public import Kernels.TmaCopy.Proof.Contracts
 public import Lemmas.Kernel.Obligation
-public import Lemmas.Kernel.Descent
-public import Lemmas.Kernel.Next
+public import Lemmas.V5.Kernel.Descent
+public import Lemmas.V5.Kernel.Next
 public import Lemmas.Step.BulkDrain
 public import Lemmas.Step.ReadSource
 import Kernels.TmaCopy.Proof.Protocol.Events
@@ -30,7 +30,7 @@ Synchronization is guarded (`syncGuarded`): the poll heads a spinning loop, no w
 record faults. -/
 
 namespace PTX.Kernels.TmaCopy.Proof
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -108,7 +108,7 @@ theorem bulkSources : BulkSources mem0 X := by
 include hpre ht in
 /-- **A pending thread of a maximal execution steps.** -/
 theorem thread_steps (hsafe : ¬ Unsafe L kernel [] mem0 X) (hmax : Maximal L kernel [] mem0 X)
-    {g : Nat} (hp : Frame.Pending L X g) :
+    {g : Nat} (hp : V5.Frame.Pending L X g) :
     Descent.Steps L kernel [] mem0 (Descent.Obl L) oblRank X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
@@ -123,14 +123,14 @@ theorem thread_steps (hsafe : ¬ Unsafe L kernel [] mem0 X) (hmax : Maximal L ke
   have hnf : ∀ e sem s, ¬ X.ThreadFence e sem s := fun _ _ _ => no_threadFence ht hX
   cases hσ : ht.stateAt g (X.tr g).length with
   | none =>
-    obtain ⟨t, hrun⟩ := Frame.run_some hX hub hp
+    obtain ⟨t, hrun⟩ := V5.Frame.run_some hX hub hp
     obtain ⟨hne, t1, f, hl, hout⟩ := ht.end_dead hg hrun hσ
     exact Descent.ub_steps wfFree hX hg hne hrel hrun hl hout
   | some σ =>
     cases σ with
     | none => exact absurd hσ (ht.tracked g _ hg)
     | some s =>
-      obtain ⟨t, hrun⟩ := Frame.run_some hX hub hp
+      obtain ⟨t, hrun⟩ := V5.Frame.run_some hX hub hp
       obtain ⟨t1, m, hl, hpc, hout, hm⟩ := ht.fire hg hσ hrun
       have hJ := ht.along hg le_rfl hσ
       rw [List.take_length] at hJ

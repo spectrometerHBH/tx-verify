@@ -15,7 +15,7 @@ Upstreams the object-history lemmas shared across every Blackwell kernel's `Prot
 arbitrary first-record initialization hypothesis. -/
 
 namespace PTX.V5
-open PTX PTX.Flow PTX.AsyncCopy PTX.MBarrier
+open PTX PTX.AsyncCopy PTX.MBarrier
 
 noncomputable section
 
@@ -101,7 +101,7 @@ theorem poll_alternates_of_init {L : Launch} {K : Kernel} {A : List Assumption}
     (hinit : ∀ r ∈ X.objects m,
       ∃ r0, (X.objects m)[0]? = some r0 ∧ r0.action = .init count ∧ r0.fault = none)
     (hpar : ∀ k pc p acq sc, X.get (g, k) = some ⟨pc, .wait m p true acq sc⟩ →
-      p % 2 = (Flow.okPolls m ((X.tr g).take k) + δ) % 2) :
+      p % 2 = (V5.okPolls m ((X.tr g).take k) + δ) % 2) :
     SelectedAlternates (objectThreadSelected g) (X.objects m) δ :=
   MbarRing.Poll.alternates hX
     (poll_clean_of_init (hX.tma.2.2.1 m).1 hni hinit) hpar

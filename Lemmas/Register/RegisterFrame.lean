@@ -760,7 +760,7 @@ theorem RulesFrame.approxExact {name why : String} {fs : List Assumption.ApproxF
 
 theorem execLocalA_frame {A : List Assumption} (hA : RulesFrame A) {L : Launch} {g : Nat}
     {t t' : TState} {op : Op} (h : execLocalA A L g t op = .ok t')
-    (hS : Assumption.SegFreePc A t.pc := by seg_free) : LocalFrame op t t' := by
+    (hS : PTX.V5.Core.SegFreePc A t.pc := by v5_seg_free) : LocalFrame op t t' := by
   rw [hS.exec rfl] at h
   unfold execLocalRule at h
   cases hf : A.findSome? (fun a => a.localRule L g t op) with

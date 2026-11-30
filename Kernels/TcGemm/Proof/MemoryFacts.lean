@@ -29,7 +29,7 @@ conflict (`no_race`, `no_mixed`). Every shared access and every mbarrier operati
 the CTA of every thread (`intent_local`, `object_local`). -/
 
 namespace PTX.Kernels.TcGemm.Proof
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core
 noncomputable section
 
 /-- Every byte of A's packed storage corresponds to a matrix element. -/

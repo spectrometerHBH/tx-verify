@@ -9,12 +9,12 @@ public section
 
 /-! # Pure-PCC v5.3 fallible local-step combinators (`Ref/Pieces.lean`)
 
-Provides assumption lemmas, `RunD` (reaching `t'` under condition `Q`, or `Machine.Dead` under
-`¬ Q`), single-instruction and composite floating/packed combinators, and bit-arithmetic helpers.
-Zero `Cert` or `Flow.Code`-specific dependencies. -/
+Provides assumption lemmas, `RunD` for fallible local runs, floating-point and packed instruction
+combinators, and bit-arithmetic helpers. -/
 
 namespace PTX.Kernels.RmsNorm.Proof.Ref
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Cert
+open PTX PTX.Proof PTX.V5 PTX.V5.Cert PTX.V5.Core
+open PTX.V5.Domain (cvtPairE cvtPairInstr cvtPairV cvtPairV_of_ok exec_cvtPair)
 open PTX.Kernels.RmsNorm.Proof
 
 noncomputable section
@@ -68,7 +68,7 @@ theorem decline {f : Assumption.FloatForm} : Assumption.DeclineCore Prod f := by
 
 theorem approx {f : Assumption.ApproxForm} (hf : f ∈ [.div .f32, .rsqrt .f32]) :
     ApproxFor Prod f ∧ ApproxDecline Prod f :=
-  approx_of_rules (by hooks_off) fun L g t op hop => by
+  approx_of_rules (by v5_hooks_off) fun L g t op hop => by
     simp only [List.findSome?_cons, List.findSome?_nil, Assumptions.idealArith,
       Assumptions.exactApprox]
     rw [Assumption.idealReal_localRule_none fun f' hf' => by
@@ -178,7 +178,7 @@ theorem setRegs_fault {t : TState} {ds : List Nat} {vs : List Value} :
 /-- Either `t →* t'` when `Q` holds, or `t` is dead (`→* .ub f`) when `¬ Q`. -/
 @[expose] def RunD (L : Launch) (g : Nat) (t t' : TState) (Q : Prop) : Prop :=
   (Q → Relation.ReflTransGen (Tau kernel Prod L g) t t') ∧
-  (¬ Q → Machine.Dead (K := kernel) (A := Prod) (L := L) (g := g) t)
+  (¬ Q → V5.Core.Machine.Dead (K := kernel) (A := Prod) (L := L) (g := g) t)
 
 theorem RunD.refl {t : TState} : RunD L g t t True :=
   ⟨fun _ => .refl, fun h => absurd trivial h⟩
@@ -227,7 +227,7 @@ theorem dead_of_execLocalA {t : TState} {op : Op} {f : Fault}
     (hc : kernel.code[t.pc]? = some (Instr.mk none op))
     (hf : t.fault = none) (hl : op.isLocal = true)
     (he : execLocalA Prod L g t op = .error f) :
-    Machine.Dead (K := kernel) (A := Prod) (L := L) (g := g) t :=
+    V5.Core.Machine.Dead (K := kernel) (A := Prod) (L := L) (g := g) t :=
   ⟨t, f, .refl, by simp only [out, hf, hc, hl, guardHolds, pure, Except.pure, ↓reduceIte, he]⟩
 
 theorem runD_of_except {α : Type} {t : TState} {op : Op} {ex : Except Fault α} {mk : α → TState}
@@ -254,7 +254,7 @@ theorem stepD_unpack32 {t : TState} {lo hi w : Nat} {vw : Value}
     RunD L g t (PTX.next (setReg (setReg t lo (splitValue 32 vw).1) hi (splitValue 32 vw).2))
       ((unpackE 32 vw).toBool = true) :=
   runD_of_except hc hf rfl
-    (exec_unpackE (lo := lo) (hi := hi) coreMoves (by hooks_off) (.inl rfl) hw) fun _ hp => by
+    (exec_unpackE (lo := lo) (hi := hi) coreMoves (by v5_hooks_off) (.inl rfl) hw) fun _ hp => by
     rw [← unpackE_eq hp]
 
 theorem step_unpack64 {t : TState} {lo hi w : Nat} {vw : Value}
@@ -264,7 +264,7 @@ theorem step_unpack64 {t : TState} {lo hi w : Nat} {vw : Value}
     Tau kernel Prod L g t
       (PTX.next (setReg (setReg t lo (splitValue 64 vw).1) hi (splitValue 64 vw).2)) := by
   have h1 := exec_unpackE (A := Prod) (L := L) (g := g) (lo := lo) (hi := hi)
-    coreMoves (by hooks_off) (.inr rfl) hw
+    coreMoves (by v5_hooks_off) (.inr rfl) hw
   cases hx : unpackE 64 vw with
   | error f => rw [hx] at hok; cases hok
   | ok p =>
@@ -303,7 +303,7 @@ theorem step_mov32 {t : TState} {dd s : Nat} {vs : Value}
       (.move ⟨.scalar, .int .b 32, [some dd], [.reg s]⟩)))
     (hf : t.fault = none) (hs : t.regs s = some vs) (hb : vs.bytes = 4) :
     Tau kernel Prod L g t (PTX.next (setReg t dd vs)) := by
-  have h1 := exec_movE (A := Prod) (L := L) (g := g) (d := dd) coreMoves (by hooks_off) hs
+  have h1 := exec_movE (A := Prod) (L := L) (g := g) (d := dd) coreMoves (by v5_hooks_off) hs
   have hok := movE_ok hb
   cases hx : movE vs with
   | error f => rw [hx] at hok; cases hok
@@ -319,7 +319,9 @@ theorem step_mov32_imm {t : TState} {dd : Nat} {imm : Int}
     Tau kernel Prod L g t
       (PTX.next (setReg t dd (.bits 32 (truncBits 32 (BitVec.ofInt 64 imm))))) :=
   tau_of_execLocalA hc hf rfl (by
-    rw [execLocalA_of_noSeg_noRule (by hooks_off) (fun a ha => coreMoves _ L g t a ha)]
+    rw [Core.execLocalA_of_noSeg_noRule
+      ((by v5_hooks_off : Core.NoSegments Prod).segFreeAt)
+      (fun a ha => coreMoves _ L g t a ha)]
     simp [execLocal, Op.rule, MoveInstr.rule, execMove, DType.width, Value.bytes, pure,
       Except.pure, bind, Except.bind, readBits, readValue])
 
@@ -347,7 +349,7 @@ theorem stepD_pack {t : TState} {dd a b : Nat} {va vb : Value}
     (hf : t.fault = none) (ha : t.regs a = some va) (hb : t.regs b = some vb) :
     RunD L g t (PTX.next (setReg t dd (joinValue va vb)))
       ((packE va vb).toBool = true) :=
-  runD_of_except hc hf rfl (exec_packE (d := dd) coreMoves (by hooks_off) ha hb) fun _ hv => by
+  runD_of_except hc hf rfl (exec_packE (d := dd) coreMoves (by v5_hooks_off) ha hb) fun _ hv => by
     rw [packE_eq hv]
 
 theorem step_pack_ok {t : TState} {dd a b : Nat} {va vb : Value}
@@ -356,7 +358,7 @@ theorem step_pack_ok {t : TState} {dd a b : Nat} {va vb : Value}
     (hf : t.fault = none) (ha : t.regs a = some va) (hb : t.regs b = some vb)
     (hva : va.bytes = 4) (hvb : vb.bytes = 4) :
     Tau kernel Prod L g t (PTX.next (setReg t dd (joinValue va vb))) := by
-  have he := exec_packE (A := Prod) (L := L) (g := g) (d := dd) coreMoves (by hooks_off) ha hb
+  have he := exec_packE (A := Prod) (L := L) (g := g) (d := dd) coreMoves (by v5_hooks_off) ha hb
   have hok := packE_ok hva hvb
   cases hx : packE va vb with
   | error f => rw [hx] at hok; cases hok

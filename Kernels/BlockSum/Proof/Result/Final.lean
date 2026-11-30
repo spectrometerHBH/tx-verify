@@ -20,7 +20,7 @@ memory outside `B` (`result`). -/
 
 namespace PTX.Kernels.BlockSum.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -135,7 +135,7 @@ theorem result (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X)
   intro w a bs hw hcov
   obtain ⟨⟨g, k⟩, rfl, hwT | ⟨old, hrmw⟩⟩ := Execution.NoTma.memWrites_thread (hn.emptyAsync hX) hw
   · obtain ⟨pcw, hwT⟩ := hwT
-    have hg := Frame.lt_of_get hX hwT
+    have hg := V5.Frame.lt_of_get hX hwT
     rcases write_cases hX ht hwT with ⟨-, rfl, -⟩ | ⟨-, -, rfl, -⟩
     · have hh := hcov.1; rw [hglobal] at hh; cases hh
     · have hcg : g / 256 < L.grid := by simp only [Launch.threads, hpre.block] at hg; omega

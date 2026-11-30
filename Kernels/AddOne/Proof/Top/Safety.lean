@@ -4,7 +4,7 @@ module
 public import Kernels.AddOne.Proof.Contracts
 import Kernels.AddOne.Proof.Top.Values
 import Lemmas.V5.SafetyKit
-import Lemmas.Kernel.Frame
+import Lemmas.V5.Frame
 
 public section
 
@@ -40,7 +40,7 @@ private theorem no_unalloc (hpre : Pre L A x mem0) (hX : Consistent L kernel [] 
     obtain ⟨l1, l2, l3⟩ := l
     have hacc : ∀ {pc kd}, X.get i = some ⟨pc, kd⟩ → a = accA A i.1 → False := by
       intro pc kd hget ha; subst ha
-      have hgB := lt_block hpre (Frame.lt_of_get hX hget)
+      have hgB := lt_block hpre (V5.Frame.lt_of_get hX hget)
       simp only [Acc.Covers, Loc.InRange, accA] at hc
       obtain ⟨rfl, rfl, h1, h2⟩ := hc
       have := hpre.input i.1 hgB (l3 - (A + 4 * i.1)) (by omega)

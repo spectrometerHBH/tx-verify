@@ -152,13 +152,17 @@ theorem fires_st {m : MemAccess} {pc : Nat} {e : Event} {u : TState} (hk : m.kin
         exact absurd hf.2 (by simp)
       · rw [hl] at hf
         exact ⟨r, bs, hf.1, Option.some.inj hf.2⟩
-    · rcases accessTmpl_store_cases (A := A) (L := L) (g := g) (t := t) hk with ⟨f, h⟩ | ⟨r, bs, h⟩
+    · rcases accessTmpl_store_cases (A := A) (L := L) (g := g) (t := t) hk with
+      ⟨f, h⟩ | ⟨r, bs, h⟩
       · rw [h] at hf; simp only [Fires] at hf; exact absurd hf.2 (by simp)
       · rw [h] at hf; simp only [Fires] at hf; exact ⟨r, bs, hf.1, Option.some.inj hf.2⟩
-  · have hab : atomTmpl A L g t m = .ub .noRule := by simp only [atomTmpl, hk, MemKind.atomOp?]; rfl
+  · have hab : atomTmpl A L g t m = .ub .noRule := by
+      simp only [atomTmpl, hk, MemKind.atomOp?]
+      rfl
     rw [hab] at hf; simp only [Fires] at hf; exact absurd hf.2 (by simp)
   · split at hf
-    · rcases accessTmpl_store_cases (A := A) (L := L) (g := g) (t := t) hk with ⟨f, h⟩ | ⟨r, bs, h⟩
+    · rcases accessTmpl_store_cases (A := A) (L := L) (g := g) (t := t) hk with
+      ⟨f, h⟩ | ⟨r, bs, h⟩
       · rw [h] at hf; simp only [Fires] at hf; exact absurd hf.2 (by simp)
       · rw [h] at hf; simp only [Fires] at hf; exact ⟨r, bs, hf.1, Option.some.inj hf.2⟩
     · simp only [Fires] at hf; exact absurd hf.2 (by simp)
@@ -207,7 +211,8 @@ theorem tma_mbarInit {r a n : Nat} (h : t.regs r = some (b32 a)) (ha : a < 2 ^ 3
 
 theorem tma_arrive {r a n : Nat} (h : t.regs r = some (b32 a)) (ha : a < 2 ^ 32)
     (hal : a % 8 = 0) (hn' : n < 2 ^ 32) :
-    tmaTmpl L g t (.mbarArrive r 0 (.imm n)) = .arrive ⟨.shared, g / L.block, a⟩ n (next t) := by
+    tmaTmpl L g t (.mbarArrive r 0 (.imm n)) =
+      .arrive ⟨.shared, g / L.block, a⟩ n (next t) := by
   simp only [tmaTmpl, mbarLoc_b32 h ha hal, readBits_imm (show n < 2 ^ 32 by omega), bind,
     Except.bind, toNat_ofNat_lt (show n < 2 ^ 64 by omega)]
   rfl
@@ -264,6 +269,54 @@ end Sync
 section TmaAsync
 variable {A : List Assumption} {L : Launch} {g : Nat} {t : TState}
 
+theorem tensorMapAddress_param_reg {r addr : Nat} {name : String} {decl : ParamObjectDecl}
+    (hr : t.regs r = some (.ptr 64 true (.param name) 0))
+    (hp : L.paramObjects name = some (decl, addr))
+    (hv : decl.name = name ∧ 128 ≤ decl.bytes ∧ 0 < decl.alignment ∧
+      addr % decl.alignment = 0 ∧ addr + decl.bytes ≤ 2 ^ 64) :
+    tensorMapAddress L g t (.reg r) = .ok addr := by
+  simp [tensorMapAddress, readValue, readReg, hr, hp, hv, bind, Except.bind, pure, Except.pure]
+  exact hv.2.2.2.2
+
+theorem tensorMapAddress_paramSym {name : String} :
+    tensorMapAddress L g t (.paramSym name) = .error .badValue := by
+  simp [tensorMapAddress, readValue, bind, Except.bind, pure, Except.pure, throw, throwThe,
+    MonadExceptOf.throw]
+
+theorem tensorMap_of_address {map : Opnd} {cs : List Opnd} {mode : TensorMode} {a outer : Nat}
+    {desc : TensorDescriptor.Descriptor outer}
+    (ha : tensorMapAddress L g t map = .ok a) (hal : a % 64 = 0)
+    (hm : L.tensorMaps a = some ⟨outer, desc⟩) (hn : cs.length = mode.coordinates outer)
+    (hv : TensorDescriptor.Valid desc)
+    (hmode : mode = .tile ∨ (outer = 1 ∧ desc.box.size 1 = 1)) :
+    tensorMap L g t map cs mode = .ok (a, ⟨outer, desc⟩) := by
+  simp only [tensorMap, ha, hal, hm, hn, hv, hmode, bind, Except.bind, pure, Except.pure,
+    ↓reduceIte]
+
+/-- A unicast tensor load with either CTA group and either transfer mode. -/
+theorem cpTensor_tmpl_gen {cluster groupTwo : Bool} {dst mb : Nat} {off moff : Int}
+    {map : Opnd} {cs : List Opnd} {mode : TensorMode} {policy : Option Opnd} {a outer : Nat}
+    {desc : TensorDescriptor.Descriptor outer} {dl ml : Loc} {vs : List (BitVec 64)}
+    (hm : tensorMap L g t map cs mode = .ok (a, ⟨outer, desc⟩))
+    (hd : sharedEffAddr L g t cluster dst off = .ok dl) (h128 : dl.addr % 128 = 0)
+    (hmb : (if cluster then mbarClusterLoc L g t mb moff else mbarLoc L g t mb moff) =
+      .ok ml) (hvs : cs.mapM (readBits L g t 32) = .ok vs)
+    (hbox : TensorDescriptor.BoxAligned (mode.transfer desc)
+      (fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt))
+    (hr : TensorRoute L (g / L.block) cluster (if groupTwo then .two else .one) dl ml)
+    (hp : cachePolicyRead L g t policy = .ok ()) :
+    eventTmpl A L g t (.cpTensor cluster groupTwo dst off map cs mb moff none mode policy) =
+      .tensorIssue a ⟨⟨outer, mode.transfer desc,
+        fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt, dl,
+        mode.rowCoordinates (fun j => (BitVec.ofNat 32 (vs.getD (j.val + 1) 0).toNat).toInt)⟩,
+        ml, cluster, if groupTwo then .two else .one⟩ (next t) := by
+  have hbox' : requireBoxAligned (mode.transfer desc)
+      (fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt) = .ok () :=
+    (requireBoxAligned_eq_ok _ _).2 hbox
+  cases cluster <;> simp only [Bool.false_eq_true, ↓reduceIte] at hmb <;>
+    simp only [eventTmpl, tensorTmpl, tensorLoadCopy, ofExec, bind, Except.bind, pure, Except.pure,
+      hp, hm, hd, hmb, hvs, hbox', h128, Bool.false_eq_true, hr, ↓reduceIte]
+
 theorem cpTensor_tmpl {dst mb : Nat} {map : Opnd} {cs : List Opnd} {a outer : Nat}
     {desc : TensorDescriptor.Descriptor outer} {dl ml : Loc} {vs : List (BitVec 64)}
     (hm : tensorMap L g t map cs .tile = .ok (a, ⟨outer, desc⟩))
@@ -273,18 +326,33 @@ theorem cpTensor_tmpl {dst mb : Nat} {map : Opnd} {cs : List Opnd} {a outer : Na
       (fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt))
     (hr : TensorRoute L (g / L.block) true .two dl ml) :
     eventTmpl A L g t (.cpTensor true true dst 0 map cs mb 0 none .tile) =
-      .tensorIssue a ⟨⟨outer, desc, fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt,
-        dl, none⟩, ml, true, .two⟩ (next t) := by
-  have hbox' : requireBoxAligned desc
-      (fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt) = .ok () :=
-    (requireBoxAligned_eq_ok desc _).2 hbox
-  have hcopy : tensorLoadCopy L g t true true dst 0 map cs mb 0 .tile =
-      .ok (a, ⟨⟨outer, desc, fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt,
-        dl, none⟩, ml, true, .two⟩) := by
-    simp only [tensorLoadCopy, bind, Except.bind, pure, Except.pure, hm, hd, hmb, hvs, hbox', h128,
-      TensorMode.transfer, TensorMode.rowCoordinates, ↓reduceIte]
-  simp only [eventTmpl, tensorTmpl, cachePolicyRead, ofExec, bind, Except.bind, pure, Except.pure,
-    hcopy, hr, ↓reduceIte]
+      .tensorIssue a ⟨⟨outer, desc,
+        fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt, dl, none⟩,
+        ml, true, .two⟩ (next t) :=
+  cpTensor_tmpl_gen hm hd h128 hmb hvs hbox hr rfl
+
+theorem cpTensorStore_tmpl {map : Opnd} {cs : List Opnd} {src : Nat} {off : Int}
+    {mode : TensorMode} {policy : Option Opnd} {reduce : Option AtomOp} {a outer : Nat}
+    {desc : TensorDescriptor.Descriptor outer} {sl : Loc} {vs : List (BitVec 64)}
+    (hm : tensorMap L g t map cs mode = .ok (a, ⟨outer, desc⟩))
+    (hr : reduce.all (fun op => decide (mode = .tile) &&
+      TensorStore.ReduceSupported op desc.format) = true)
+    (hd : sharedEffAddr L g t false src off = .ok sl) (h128 : sl.addr % 128 = 0)
+    (hvs : cs.mapM (readBits L g t 32) = .ok vs) (hp : cachePolicyRead L g t policy = .ok ())
+    (hOrigin : ∀ axis : Fin (outer + 1), 0 ≤ (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt)
+    (hRows : mode = .tile ∨
+      ∀ j : Fin 4, 0 ≤ (BitVec.ofNat 32 (vs.getD (j.val + 1) 0).toNat).toInt)
+    (hbox : TensorDescriptor.BoxAligned (mode.transfer desc)
+      (fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt)) :
+    eventTmpl A L g t (.cpTensorStore map cs src off policy mode reduce) =
+      .tensorStore a ⟨⟨outer, mode.transfer desc,
+        fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt, sl,
+        mode.rowCoordinates (fun j => (BitVec.ofNat 32 (vs.getD (j.val + 1) 0).toNat).toInt)⟩,
+        reduce⟩ (next t) := by
+  have hbox' := (requireBoxAligned_eq_ok _ _).2 hbox
+  simp only [eventTmpl, tensorStoreTmpl, tensorStoreSpec, ofExec, bind, Except.bind, pure,
+    Except.pure, hm, hr, hd, h128, hvs, hOrigin, hp, hRows, hbox', ↓reduceIte]
+  simp
 
 theorem tma_cpBulk {rd rs rm d s m n : Nat} (hd : t.regs rd = some (b32 d))
     (hda : d < 2 ^ 32) (hs : t.regs rs = some (b64 s)) (hsa : s < 2 ^ 64)
@@ -410,6 +478,14 @@ theorem tc_commit {group : CtaGroup} {r a : Nat} {s : TcCommit.Spec}
   simp only [tcCommitTmpl, mbarClusterLoc_b32 h ha hal, bind, Except.bind, ofExec, hg, hs,
     ↓reduceIte, pure, Except.pure]
 
+theorem tc_commit_mc {group : CtaGroup} {base : Nat} {off : Int} {maskOp : Opnd}
+    {m : Loc} {bits : BitVec 64} {s : TcCommit.Spec} (hg : g < L.threads)
+    (hm : mbarClusterLoc L g t base off = .ok m) (hbits : readBits L g t 16 maskOp = .ok bits)
+    (hs : TcCommit.resolve L group (g / L.block) m (BitVec.ofNat 16 bits.toNat) = some s) :
+    tcCommitTmpl L g t (.tcCommit group base off (some maskOp)) = .tc (.commit s) (next t) := by
+  simp only [tcCommitTmpl, ofExec, bind, Except.bind, pure, Except.pure, hg, hm, hbits, hs,
+    ↓reduceIte]
+
 theorem tc_waitLd (hb : L.block % 32 = 0) : tcTmpl L g t .tcWaitLd = .tc .waitLd (next t) := by
   simp [tcTmpl, ofExec, hb, pure, Except.pure]
 
@@ -429,6 +505,62 @@ theorem tc_ld_supported {r : Nat} {ds : List Nat} {a : Nat} {sh : TcShape}
   simp only [ofExec, readBits_b32 h ha, bind, Except.bind,
     toNat_ofNat_lt (show a < 2 ^ 64 by omega)]
   simp [hb, hn, hc, pure, Except.pure]
+
+theorem tc_ld_load_tmpl {ds : List Nat} {ta : Nat} {sh : TcShape} {red : Option TcLdRed}
+    (hw : A.any (·.tcLdWait t.pc) = true) (hs : t.sub = 0) :
+    eventTmpl A L g t (.tcLd ds ta sh red) =
+      (tcTmpl L g t (.tcLd ds ta sh red)).thenWaitLd t.pc := by
+  simp only [eventTmpl, tcLdTmpl, hw, hs, ↓reduceIte]
+
+theorem tc_ld_wait_tmpl {ds : List Nat} {ta : Nat} {sh : TcShape} {red : Option TcLdRed}
+    (hw : A.any (·.tcLdWait t.pc) = true) (hs : t.sub ≠ 0) :
+    eventTmpl A L g t (.tcLd ds ta sh red) = .tc .waitLd { next t with sub := 0 } := by
+  simp only [eventTmpl, tcLdTmpl, hw, hs, ↓reduceIte]
+
+theorem fires_tcLd_load {ds : List Nat} {ta a : Nat} {sh : TcShape} {pc : Nat}
+    {e : Event} {u : TState} (hsh : ∀ s, sh ≠ .packed16 s)
+    (hw : A.any (·.tcLdWait t.pc) = true)
+    (hs : t.sub = 0) (hr : t.regs ta = some (b32 a)) (ha : a < 2 ^ 32)
+    (hf : Fires pc (eventTmpl A L g t (.tcLd ds ta sh)) e (some u)) :
+    ∃ vals, vals.length = ds.length ∧ e = ⟨pc, .tc (.ld a vals sh)⟩ ∧
+      u = { setRegs (next t) ds vals with pc := t.pc, sub := 1 } := by
+  rw [tc_ld_load_tmpl hw hs, tcTmpl_tcLd_none hsh] at hf
+  simp only [ofExec, readBits_b32 hr ha, bind, Except.bind, pure, Except.pure, throw, throwThe,
+    MonadExceptOf.throw, toNat_ofNat_lt (show a < 2 ^ 64 by omega)] at hf
+  split_ifs at hf <;> simp only [Tmpl.thenWaitLd, Fires, reduceCtorEq, and_false] at hf
+  obtain ⟨vals, hl, rfl, hu⟩ := hf
+  exact ⟨vals, hl, rfl, Option.some.inj hu⟩
+
+theorem fires_tcLd_wait {ds : List Nat} {ta : Nat} {sh : TcShape} {red : Option TcLdRed}
+    {pc : Nat} {e : Event} {u : TState}
+    (hw : A.any (·.tcLdWait t.pc) = true) (hs : t.sub ≠ 0)
+    (hf : Fires pc (eventTmpl A L g t (.tcLd ds ta sh red)) e (some u)) :
+    e = ⟨pc, .tc .waitLd⟩ ∧ u = { next t with sub := 0 } := by
+  rw [tc_ld_wait_tmpl hw hs] at hf
+  exact ⟨hf.1, Option.some.inj hf.2⟩
+
+theorem tc_st_afterWait_tmpl {ta : Nat} {ss : List Opnd} {sh : TcShape}
+    (hw : A.any (·.tcStWaitLd t.pc) = true) (hs : t.sub = 1) :
+    eventTmpl A L g t (.tcSt ta ss sh) = tcTmpl L g { t with sub := 0 } (.tcSt ta ss sh) :=
+  eventTmpl_tcSt_afterWait hw (by omega)
+
+theorem tc_st_afterWait {ta a : Nat} {ss : List Opnd} {sh : TcShape} {vals : List Value}
+    (hw : A.any (·.tcStWaitLd t.pc) = true) (hs : t.sub = 1)
+    (hsh : ∀ s, sh ≠ .packed16 s) (hb : L.block % 32 = 0) (hn : sh.countOk ss.length = true)
+    (hr : t.regs ta = some (b32 a)) (ha : a < 2 ^ 32)
+    (haddr : tcDataAddressOk L g sh a = true)
+    (hvals : ss.mapM (readValue L g t 32) = .ok vals) (h4 : vals.all (·.bytes = 4) = true) :
+    eventTmpl A L g t (.tcSt ta ss sh) = .tc (.st a vals sh) { next t with sub := 0 } := by
+  have hvals' : ss.mapM (readValue L g { t with sub := 0 } 32) = .ok vals := by
+    have he (o : Opnd) : readValue L g { t with sub := 0 } 32 o = readValue L g t 32 o := by
+      cases o <;> rfl
+    rw [funext he]
+    exact hvals
+  rw [tc_st_afterWait_tmpl hw hs, tcTmpl_tcSt_plain hsh]
+  have hr' : ({ t with sub := 0 } : TState).regs ta = some (b32 a) := hr
+  simp only [ofExec, readBits_b32 hr' ha, toNat_ofNat_lt (show a < 2 ^ 64 by omega),
+    hb, hn, haddr, hvals', h4, ↓reduceIte, bind, Except.bind, pure, Except.pure]
+  rfl
 
 theorem fires_tcLd {ds : List Nat} {ta : Nat} {sh : TcShape} {pc : Nat} {e : Event} {u : TState}
     (hsh : ∀ s, sh ≠ .packed16 s)
@@ -474,11 +606,12 @@ theorem fires_tcCp {grp : CtaGroup} {sh : TcCpShape} {ta : Nat} {sdesc : Opnd}
     hf
   exact ⟨spec, hm.1, Option.some.inj hm.2⟩
 
-/-- A shared memory descriptor: start `16 * s`, leading byte offset 128, stride byte offset 256,
-version 1, no swizzle. -/
-theorem sharedDecode_canon {s x : Nat} (hs : s < 16384) (hx : s + 524288 + 70437463654400 = x) :
-    TcShared.decode x = some ⟨s * 16, 128, 256, 0, false, false, .none⟩ := by
-  have h0 : x / 2305843009213693952 % 8 = 0 := by omega
+/-- A version-1 shared descriptor with a documented swizzle code in bits 61 to 63. -/
+theorem sharedDecode_swizzle {s x code : Nat} {sw : TcShared.Swizzle}
+    (hs : s < 16384) (hc : code < 8) (hSw : TcShared.decodeSwizzle code = some sw)
+    (hx : s + 524288 + 70437463654400 + code * 2 ^ 61 = x) :
+    TcShared.decode x = some ⟨s * 16, 128, 256, 0, false, false, sw⟩ := by
+  have h0 : x / 2305843009213693952 % 8 = code := by omega
   have h1 : x < 18446744073709551616 := by omega
   have h2 : x / 32768 % 2 = 0 := by omega
   have h3 : x / 2147483648 % 2 = 0 := by omega
@@ -490,9 +623,103 @@ theorem sharedDecode_canon {s x : Nat} (hs : s < 16384) (hx : s + 524288 + 70437
   have h9 : x / 562949953421312 % 8 = 0 := by omega
   have h10 : x / 4503599627370496 % 2 = 0 := by omega
   have h11 : x / 9007199254740992 % 2 = 0 := by omega
-  simp only [TcShared.decode, Nat.reducePow, h0, TcShared.decodeSwizzle, h1, h2, h3, h4, h5, h6,
+  simp only [TcShared.decode, Nat.reducePow, h0, hSw, h1, h2, h3, h4, h5, h6,
     h7, h8, h9, h10, h11, and_self, ↓reduceIte, Nat.reduceMul]
   simp
+
+/-- A shared memory descriptor: start `16 * s`, leading byte offset 128, stride byte offset 256,
+version 1, no swizzle. -/
+theorem sharedDecode_canon {s x : Nat} (hs : s < 16384) (hx : s + 524288 + 70437463654400 = x) :
+    TcShared.decode x = some ⟨s * 16, 128, 256, 0, false, false, .none⟩ := by
+  exact sharedDecode_swizzle (code := 0) hs (by decide) rfl (by simpa using hx)
+
+@[simp] theorem mmaEnable_imm_zero : mmaEnable t (.imm 0) = .ok false := rfl
+
+@[simp] theorem mmaEnable_imm_one : mmaEnable t (.imm 1) = .ok true := rfl
+
+theorem mmaEnable_reg {p : Nat} {accumulate : Bool} (hp : t.regs p = some (.pred accumulate)) :
+    mmaEnable t (.reg p) = .ok accumulate := by
+  simp [mmaEnable, readReg, hp, bind, Except.bind, pure, Except.pure]
+
+/-- A constant offset that keeps the column field below `2^16` adds to the address. -/
+theorem tmemOffset_of {a off : Nat} (h : a % 2 ^ 16 + off < 2 ^ 16) :
+    tmemOffset a (off : Int) = .ok (a + off) := by
+  have hc : (0 : Int) ≤ (a : Int) % 2 ^ 16 + (off : Int) ∧
+      (a : Int) % 2 ^ 16 + (off : Int) < 2 ^ 16 := by omega
+  simp only [tmemOffset, hc, and_self, ↓reduceIte, pure, Except.pure]
+  congr 1
+  omega
+
+/-- A `tcgen05.mma` with A in Tensor Memory whose registers hold decodable descriptors issues
+its MMA event. -/
+theorem tc_mma_tmem {group : CtaGroup} {kind : MmaKind} {d ta rB rI : Nat} {aoff : Int}
+    {mask : List Opnd} {enableD : Opnd} {c a a' b i : Nat} {ms : List (BitVec 64)}
+    {accumulate : Bool}
+    (hg : g < L.threads) (hd : t.regs d = some (b32 c)) (hc : c < 2 ^ 32)
+    (hA : t.regs ta = some (b32 a)) (ha : a < 2 ^ 32) (ho : tmemOffset a aoff = .ok a')
+    (hB : t.regs rB = some (b64 b)) (hb' : b < 2 ^ 64) (hI : t.regs rI = some (b32 i))
+    (hi : i < 2 ^ 32) (hm : mask.mapM (readBits L g t 32) = .ok ms)
+    (hn : mask.length = 4 * group.size) (he : mmaEnable t enableD = .ok accumulate)
+    {db : TcShared.Descriptor} {desc : TcMma.Descriptor} {spec : TcMma.OperandSpec}
+    (hdb : TcShared.decode b = some db)
+    (hdi : TcMma.decode group false kind i = some desc) (ht : desc.transposeA = false)
+    (hs : TcMma.makeOperands L (g / L.block) desc db db = some spec) :
+    tcTmpl L g t (.tcMma (.dense group false kind d (.tmem ta aoff) (.reg rB) (.reg rI)
+        mask enableD)) =
+      .tc (.mma c { spec with aTmem := some a', collector := {} } accumulate
+        (ms.map BitVec.toNat)) (next t) := by
+  have hr : (TcMmaInstr.dense group false kind d (.tmem ta aoff) (.reg rB) (.reg rI)
+      mask enableD).rule = some .threadTc := by
+    simp only [TcMmaInstr.dense, TcMmaInstr.rule]
+    cases kind with
+    | i8 | f16 | tf32 | f8f6f4 => rfl
+    | mxf4 | mxf4nvf4 | mxf8f6f4 | ti16 => simp [TcMma.decode, TcMma.decodeKind] at hdi
+  have hmt : mmaTmpl L g t (.dense group false kind d (.tmem ta aoff) (.reg rB) (.reg rI)
+      mask enableD) =
+      mmaTmemTmpl L g t group false kind d ta aoff (.reg rB) (.reg rI) mask enableD none {} := by
+    simp only [mmaTmpl, hr]
+    rfl
+  rw [tcTmpl, hmt]
+  simp only [mmaTmemTmpl, readBits_b32 hd hc, readBits_b32 hA ha, readBits_b64 hB hb',
+    readBits_b32 hI hi, bind, Except.bind, he, ho,
+    toNat_ofNat_lt (show c < 2 ^ 64 by omega),
+    toNat_ofNat_lt (show a < 2 ^ 64 by omega),
+    toNat_ofNat_lt hb', toNat_ofNat_lt (show i < 2 ^ 64 by omega)]
+  simp [ofExec, hg, hn, hdb, hdi, ht, hs, zeroColumnMaskOk, hm, pure, Except.pure]
+
+/-- `tc_mma` with any `enable-input-d` operand. -/
+theorem tc_mma_en {group : CtaGroup} {kind : MmaKind} {d rA rB rI : Nat} {mask : List Opnd}
+    {enableD : Opnd} {c a b i : Nat} {ms : List (BitVec 64)} {accumulate : Bool}
+    (hg : g < L.threads) (hd : t.regs d = some (b32 c)) (hc : c < 2 ^ 32)
+    (hA : t.regs rA = some (b64 a)) (ha : a < 2 ^ 64)
+    (hB : t.regs rB = some (b64 b)) (hb' : b < 2 ^ 64) (hI : t.regs rI = some (b32 i))
+    (hi : i < 2 ^ 32) (hm : mask.mapM (readBits L g t 32) = .ok ms)
+    (hn : mask.length = 4 * group.size) (he : mmaEnable t enableD = .ok accumulate)
+    {da db : TcShared.Descriptor} {desc : TcMma.Descriptor} {spec : TcMma.OperandSpec}
+    (hda : TcShared.decode a = some da) (hdb : TcShared.decode b = some db)
+    (hdi : TcMma.decode group false kind i = some desc)
+    (hs : TcMma.makeOperands L (g / L.block) desc da db = some spec) :
+    tcTmpl L g t (.tcMma (.dense group false kind d (.smem (.reg rA)) (.reg rB) (.reg rI)
+        mask enableD)) =
+      .tc (.mma c { spec with collector := {} } accumulate (ms.map BitVec.toNat)) (next t) := by
+  have hr : (TcMmaInstr.dense group false kind d (.smem (.reg rA)) (.reg rB) (.reg rI)
+      mask enableD).rule = some .threadTc := by
+    simp only [TcMmaInstr.dense, TcMmaInstr.rule]
+    cases kind with
+    | i8 | f16 | tf32 | f8f6f4 => rfl
+    | mxf4 | mxf4nvf4 | mxf8f6f4 | ti16 => simp [TcMma.decode, TcMma.decodeKind] at hdi
+  have hmt : mmaTmpl L g t (.dense group false kind d (.smem (.reg rA)) (.reg rB) (.reg rI)
+      mask enableD) =
+      mmaSmemTmpl L g t group false kind d (.reg rA) (.reg rB) (.reg rI) mask enableD none {} := by
+    simp only [mmaTmpl, hr]
+    rfl
+  rw [tcTmpl, hmt]
+  simp only [mmaSmemTmpl, readBits_b32 hd hc, readBits_b64 hA ha, readBits_b64 hB hb',
+    readBits_b32 hI hi, bind, Except.bind, he,
+    toNat_ofNat_lt (show c < 2 ^ 64 by omega), toNat_ofNat_lt ha,
+    toNat_ofNat_lt hb',
+    toNat_ofNat_lt (show i < 2 ^ 64 by omega)]
+  simp [ofExec, hg, hn, hda, hdb, hdi, hs, zeroColumnMaskOk, hm, pure, Except.pure]
 
 theorem tc_mma {group : CtaGroup} {kind : MmaKind} {d rA rB rI p : Nat} {mask : List Opnd}
     {c a b i : Nat} {ms : List (BitVec 64)} {accumulate : Bool}
@@ -509,23 +736,7 @@ theorem tc_mma {group : CtaGroup} {kind : MmaKind} {d rA rB rI p : Nat} {mask : 
     tcTmpl L g t (.tcMma (.dense group false kind d (.smem (.reg rA)) (.reg rB) (.reg rI) mask
         (.reg p))) =
       .tc (.mma c { spec with collector := {} } accumulate (ms.map BitVec.toNat)) (next t) := by
-  have hr : (TcMmaInstr.dense group false kind d (.smem (.reg rA)) (.reg rB) (.reg rI) mask
-      (.reg p)).rule = some .threadTc := by
-    simp only [TcMmaInstr.dense, TcMmaInstr.rule]
-    cases kind with
-    | i8 | f16 | tf32 | f8f6f4 => rfl
-    | mxf4 | mxf4nvf4 | mxf8f6f4 | ti16 => simp [TcMma.decode, TcMma.decodeKind] at hdi
-  have hmt : mmaTmpl L g t (.dense group false kind d (.smem (.reg rA)) (.reg rB) (.reg rI) mask
-      (.reg p)) =
-      mmaSmemTmpl L g t group false kind d (.reg rA) (.reg rB) (.reg rI) mask (.reg p) none {} := by
-    simp only [mmaTmpl, hr]
-    rfl
-  rw [tcTmpl, hmt]
-  simp only [mmaSmemTmpl, readBits_b32 hd hc, readBits_b64 hA ha,
-    readBits_b64 hB hb', readBits_b32 hI hi, bind, Except.bind, mmaEnable, readReg, hp,
-    toNat_ofNat_lt (show c < 2 ^ 64 by omega), toNat_ofNat_lt ha, toNat_ofNat_lt hb',
-    toNat_ofNat_lt (show i < 2 ^ 64 by omega)]
-  simp [ofExec, hg, hn, hda, hdb, hdi, hs, zeroColumnMaskOk, hm, pure, Except.pure]
+  exact tc_mma_en hg hd hc hA ha hB hb' hI hi hm hn (mmaEnable_reg hp) hda hdb hdi hs
 
 end Tcgen05
 

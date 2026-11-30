@@ -5,7 +5,7 @@ public import Kernels.RowSum.Proof.Contracts
 import Kernels.RowSum.Proof.Top.Values
 import Lemmas.Kernel.Memory
 import Lemmas.Execution.NoAsync
-import Lemmas.Kernel.Frame
+import Lemmas.V5.Frame
 import Lemmas.V5.Core.Values
 import Lemmas.Tcgen05.MemFloat
 
@@ -14,7 +14,7 @@ public section
 /-! # `row_sum`: result goal (state-free upper layer) -/
 
 namespace PTX.Kernels.RowSum.Proof
-open PTX PTX.Proof
+open PTX PTX.Proof PTX.V5.Core
 
 noncomputable section
 
@@ -85,7 +85,7 @@ theorem result_goal (hpre : Pre L A B M K x mem0)
     intro w a bs hw' hcov
     obtain ⟨w, rfl, ⟨pcw, hwThread⟩ | ⟨old, hrmw⟩⟩ := Execution.NoTma.memWrites_thread
       ((noTma_of_consistent noTma hX).emptyAsync hX) hw'
-    · have hwT : w.1 < L.threads := Frame.lt_of_get hX hwThread
+    · have hwT : w.1 < L.threads := V5.Frame.lt_of_get hX hwThread
       obtain ⟨hwM, -, rfl, -⟩ := ht.writes hwThread
       apply hl; simp only [Acc.Covers, Loc.InRange, accB] at hcov
       obtain ⟨c1, c2, c3, c4⟩ := hcov

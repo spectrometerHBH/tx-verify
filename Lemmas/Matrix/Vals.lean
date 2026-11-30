@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.Matrix.Mma
-public import Lemmas.Flow.Matrix
+public import Lemmas.V5.Step.Matrix
 public import Lemmas.Snoc.MatrixAppend
 
 @[expose] public section
@@ -12,9 +12,9 @@ public import Lemmas.Snoc.MatrixAppend
 A proof tool, generic over the kernel. `Lemmas/Matrix/{Move,Mma}.lean` say what a lane *receives*
 from an instance of a matrix instruction and how Core's thread rule (`afterMatrix`) writes it to
 the registers. A site machine that keeps data registers as opaque values does not use
-`afterMatrix`: it records the values that the received bytes rebuild into (`Flow.matrixVals`) and
-it describes what a lane *contributes* by `Flow.ownBytes` of the values of its source registers.
-This file restates the closed forms for those two functions:
+`afterMatrix`: it records the values that the received bytes rebuild into (`V5.Step.matrixVals`)
+and it describes what a lane *contributes* by `V5.Step.ownBytes` of the values of its source
+registers. This file restates the closed forms for those two functions:
 
 * `ownBytes_eq`, `ownBytes_mma`, `ownBytes_bf16`, `ownBytes_bf16_one`: the contribution of a lane
   whose registers hold the operands of a multiply-accumulate (`mmaParts`), four packed pairs of
@@ -29,7 +29,7 @@ This file restates the closed forms for those two functions:
 -/
 
 namespace PTX.WarpMatrix
-open PTX.Flow
+open PTX.V5.Step (ownBytes matrixVals matrixVals_x4 matrixVals_x1)
 
 variable {K : Kernel} {A : List Assumption} {L : Launch} {mem0 : Mem0} {X : Execution}
 

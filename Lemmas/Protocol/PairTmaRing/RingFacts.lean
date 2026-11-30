@@ -18,7 +18,7 @@ bounded by the pollers' successful polls (`SF_use_le`, `SE_use_lt`). -/
 
 namespace PTX.PairTmaRing
 
-open AsyncCopy Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

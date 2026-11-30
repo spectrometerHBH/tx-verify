@@ -12,7 +12,8 @@ write-set frames `∀ r, r ∉ ws → t'.regs r = t.regs r`, plus `holds_frame` 
 register tables in one `by decide` check without building deep `setReg` terms. -/
 
 namespace PTX.Kernels.RmsNorm.Proof.Ref
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5.Core PTX.V5.Cert
+open PTX.V5.Domain (cvtPairE cvtPairInstr cvtPairV)
 open PTX.Kernels.RmsNorm.Proof
 
 noncomputable section

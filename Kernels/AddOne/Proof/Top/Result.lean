@@ -5,7 +5,7 @@ public import Kernels.AddOne.Proof.Contracts
 import Kernels.AddOne.Proof.Top.Values
 import Lemmas.Kernel.Memory
 import Lemmas.Execution.NoAsync
-import Lemmas.Kernel.Frame
+import Lemmas.V5.Frame
 
 public section
 
@@ -54,7 +54,7 @@ theorem result_goal (hpre : Pre L A x mem0)
     intro w a bs hw hcov
     obtain ⟨g, rfl, rfl⟩ := write_A hX ht hw
     rcases hw with ⟨pc, hget⟩ | ⟨old, hrmw⟩
-    · have hgT : g < L.threads := Frame.lt_of_get hX hget
+    · have hgT : g < L.threads := V5.Frame.lt_of_get hX hget
       apply hl; simp only [Acc.Covers, Loc.InRange, accA] at hcov
       obtain ⟨c1, c2, c3, c4⟩ := hcov; exact ⟨c1, c2, by omega, by omega⟩
     · exact absurd hrmw (no_rmw ht)

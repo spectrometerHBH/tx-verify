@@ -106,7 +106,7 @@ and once CTA 0 has exited, a thread instruction finished before its thread's exi
 copy's write and notification before thread 0's exit (`notify_finished`). -/
 theorem no_sharedLifetimeUnsafe : ¬ SharedLifetimeUnsafe L kernel [] X := by
   have hn := mbarBulk ht hX
-  have bad : ∀ {v pc k}, X.get v = some ⟨pc, k⟩ → k.isMbarBulk = false → False :=
+  have bad : ∀ {v pc k}, X.get v = some ⟨pc, k⟩ → V5.Kind.isMbarBulk k = false → False :=
     fun he hk => by rw [hn _ _ _ he] at hk; cases hk
   rintro ⟨e, owner, hu, hbad⟩
   suffices h : owner = e.issuer.1 / L.block ∧
@@ -217,7 +217,7 @@ theorem safe : ¬ Unsafe L kernel [] mem0 X :=
       · exact hX.not_barArriveMismatch Fact.out h)
     (not_ctaBarFault hX fun _ _ _ _ _ _ _ _ h _ => (no_barrier ht hX h).elim)
     (no_tma_unsafe ht hX) (by simp) (no_alignedMismatch ht hX)
-    (not_warpDivergent (by decide +kernel)) (no_sharedLifetimeUnsafe hpre ht hX)
+    (V5.not_warpDivergent (by decide +kernel)) (no_sharedLifetimeUnsafe hpre ht hX)
     (no_pollShapeUnsafe ht hX) (no_mbarUninit ht hX)
     (TensorStore.not_copyReduceNoRule_of_none fun i s hb r => by
       obtain ⟨-, rfl⟩ := bulk_cases ht hX hb

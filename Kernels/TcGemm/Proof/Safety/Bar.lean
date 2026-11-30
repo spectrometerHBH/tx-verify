@@ -18,7 +18,7 @@ one source instruction, and a thread that exited made both arrivals (`trace_full
 (`no_barMismatch`); every arrival has the same count, so none faults (`no_ctaBarFault`). -/
 
 namespace PTX.Kernels.TcGemm.Proof
-open PTX PTX.Proof PTX.Flow CtaBarrier
+open PTX PTX.Proof CtaBarrier PTX.V5 PTX.V5.Core
 noncomputable section
 variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
   {X : Execution}

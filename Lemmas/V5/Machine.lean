@@ -21,7 +21,11 @@ parameterized by `SafetyMode` (`inline` vs `deferred`) and zero `Lemmas.Flow` im
   (`Core.Machine.Trace.count_le`, `count_le_resets_at`).
 * Unified `Polls` (`okPoll`, `okPolls`, `arrivesOn`, `arrivals`, `PollOn`, `okPollAt`, `pollRound`,
   `PollBefore`, `PollSynced`, `PollRoundsMet`, `PollSynced.of_rounds`).
-* Unified ghost-ledger `Counted` (`SiteMachine.counted`, `counted_sound`, `ledger`, `ringUses`). -/
+* Unified ghost-ledger `Counted` (`SiteMachine.counted`, `counted_sound`, `ledger`, `ringUses`).
+* Strict steps inside UB-tolerant machines (`StepFor`, `StepForQ`, `strict_window`,
+  `strict_first`, `strictQ_from(Pc)`, `strictQ_window(Pc)`, `counted_stepFor(Q)`).
+* Value machines over control machines (`Erases`, `Erases.after`, `Erases.counted`, `Over`,
+  `Over.DataStep`, `Over.stepAt`, `Over.stepAt_strict`, `Over.sound`). -/
 
 namespace PTX.V5
 
@@ -856,6 +860,510 @@ theorem ledger (I : C.D → (κ → Nat) → Prop) (h0 : I C.init fun _ => 0)
     obtain ⟨hn', h2⟩ := counted_next_some (C := C) (d := dn.1) (n := dn.2) hn
     rw [h2]
     exact hs dn.1 dn.2 e o dn'.1 ((counted_fired (cls := cls)).mp hf) hn' (ih dn rfl)
+
+end SiteMachine
+
+/-! ## 5. Strict Steps (`StepFor`, `StepForQ`) and the Strict Chain
+
+A `.deferred` machine is sound only through final undefined behaviour, but a state may still prove
+its step strictly for one event (`StepFor`): the successor is then reached at a concrete state
+(`AtD ∧ inv`), not at the UB alternative of `Good`. All statements are uniform in `mode`. -/
+
+namespace SiteMachine
+
+variable {mode : SafetyMode} {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat}
+  {C : SiteMachine mode K A L g}
+
+/-- The strict step obligation of one state for one event. -/
+def StepFor (C : SiteMachine mode K A L g) (d : C.D) (e : Event) : Prop :=
+  ∀ {t u : TState} (ins : Instr), C.AtD d t → C.inv d → K.code[C.pc d]? = some ins →
+    Fires (C.pc d) (eventTmpl A L g t ins.op) e (some u) →
+    (C.next d e = some none ∨
+      ∃ d' t', C.next d e = some (some d') ∧ Relation.ReflTransGen (Tau K A L g) u t' ∧
+        C.AtD d' t' ∧ C.inv d') ∨
+    (C.next d e = none ∧ Core.Machine.Dead (K := K) (A := A) (L := L) (g := g) u)
+
+/-- Every step obligation of an `.inline` machine is strict. -/
+theorem StepAt.stepFor {C : SiteMachine .inline K A L g} {d : C.D} (h : C.StepAt d)
+    (e : Event) : C.StepFor d e :=
+  fun ins ha hi hc hf => h.step ins ha hi hc hf
+
+/-- A followed state that fires a continuing event is at a concrete state of its site. -/
+theorem atD_of_fires {d : C.D} {t u : TState} {e : Event} (h : C.Good (some d) t)
+    (he : EStep K A L g t e (some u)) : C.AtD d t ∧ C.inv d := by
+  cases mode with
+  | inline => exact h
+  | deferred =>
+    rcases h with h | ⟨f, hf⟩
+    · exact h
+    · obtain ⟨m, hm, hfire⟩ := he
+      rw [hf] at hm
+      cases hm
+      simp [Fires] at hfire
+
+/-- A followed state that fires an event that is not undefined behaviour is at a concrete state of
+its site. -/
+theorem atD_of_estep {d : C.D} {t : TState} {e : Event} {o : Option TState}
+    (h : C.Good (some d) t) (he : EStep K A L g t e o) (hub : ∀ f, e.kind ≠ .ub f) :
+    C.AtD d t ∧ C.inv d := by
+  cases mode with
+  | inline => exact h
+  | deferred =>
+    rcases h with h | ⟨f, hf⟩
+    · exact h
+    · obtain ⟨m, hm, hfire⟩ := he
+      rw [hf] at hm
+      cases hm
+      simp only [Fires] at hfire
+      exact absurd (by rw [hfire.1]) (hub f)
+
+theorem stops_of_atD (hS : ∀ d, C.StepAt d) {d : C.D} {t : TState} (ha : C.AtD d t)
+    (hi : C.inv d) : Stops K A L g t := by
+  obtain ⟨ins, -, ho⟩ := site_out_steps hS ha hi
+  exact ⟨_, ho⟩
+
+/-- The event fired at a concrete state of a site is its instruction's event. -/
+theorem fired_of_atD (hS : ∀ d, C.StepAt d) {d : C.D} {t : TState} (ha : C.AtD d t)
+    (hi : C.inv d) {e : Event} {o : Option TState} (he : EStep K A L g t e o) :
+    ∃ ins, K.code[C.pc d]? = some ins ∧ Fires (C.pc d) (eventTmpl A L g t ins.op) e o := by
+  obtain ⟨ins, hc, ho⟩ := site_out_steps hS ha hi
+  obtain ⟨m, hm, hf⟩ := he
+  rw [ho] at hm
+  cases hm
+  rw [← C.atD_pc ha]
+  exact ⟨ins, by rw [C.atD_pc ha]; exact hc, hf⟩
+
+/-- The machine's reach of its first state, from the launch state. -/
+theorem reach_init (hC : C.Sound) : C.toMachine.Reach (some C.init) {} := by
+  obtain ⟨t, hl, hg⟩ := hC.start
+  exact hC.machine.reach_of hl hg
+
+/-- **The strict window**: if the step of the state `dk` before event `k` is strict for it and
+reaches `d'`, the state that fires event `k + 1` is a concrete state of `d'`. -/
+theorem strict_window (hC : C.Sound) {u : TState} {es : List Event} {o : Option TState}
+    (hr : Run K A L g u es o) :
+    ∀ {k : Nat} {d dk d' : C.D} {ek e' : Event},
+      C.toMachine.Reach (some d) u → es[k]? = some ek → es[k + 1]? = some e' →
+      C.toMachine.after (some d) (es.take k) = some (some dk) →
+      C.next dk ek = some (some d') → C.StepFor dk ek →
+      ∃ t o', C.AtD d' t ∧ C.inv d' ∧ EStep K A L g t e' o' := by
+  induction hr with
+  | nil t => intro k d dk d' ek e' _ h; simp at h
+  | @step t t1 t2 e0 rest o hl he hrest ih =>
+    intro k d dk d' ek e' hreach hek he' hafter hnext hfor
+    have hg := hreach t1 hl (stops_of_estep he)
+    cases k with
+    | zero =>
+      obtain ⟨ha, hi⟩ := atD_of_fires hg he
+      rw [List.take_zero] at hafter
+      change some (some _) = some (some _) at hafter
+      obtain rfl := Option.some.inj (Option.some.inj hafter)
+      simp only [List.getElem?_cons_zero, Option.some.injEq] at hek
+      subst hek
+      obtain ⟨ins, hc, hf⟩ := fired_of_atD hC.steps ha hi he
+      rcases hfor ins ha hi hc hf with (hn | ⟨d'', t', hn, hl', ha', hi'⟩) | ⟨hn, -⟩
+      · rw [hnext] at hn; cases hn
+      · rw [hnext] at hn
+        cases hn
+        cases hrest with
+        | nil => simp at he'
+        | step hl2 he2 _ =>
+          simp only [List.getElem?_cons_succ, List.getElem?_cons_zero, Option.some.injEq] at he'
+          subst he'
+          obtain rfl := stop_unique hl2 hl' (stops_of_estep he2) (stops_of_atD hC.steps ha' hi')
+          exact ⟨_, _, ha', hi', he2⟩
+        | last hl2 he2 =>
+          simp only [List.getElem?_cons_succ, List.getElem?_cons_zero, Option.some.injEq] at he'
+          subst he'
+          obtain rfl := stop_unique hl2 hl' (stops_of_estep he2) (stops_of_atD hC.steps ha' hi')
+          exact ⟨_, _, ha', hi', he2⟩
+      · rw [hnext] at hn; cases hn
+    | succ k =>
+      simp only [List.take_succ_cons] at hafter
+      change (C.next d e0).bind _ = _ at hafter
+      obtain ⟨m, hm, hf⟩ := he
+      rw [hC.machine.out_eq hg] at hm
+      cases hm
+      rcases hC.machine.step hg hf with ⟨σ', hn, hreach'⟩ | ⟨hn, -⟩
+      · change C.next d e0 = some σ' at hn
+        rw [hn] at hafter
+        change C.toMachine.after σ' _ = _ at hafter
+        cases σ' with
+        | none => rw [after_none] at hafter; cases hafter
+        | some d1 =>
+          rw [List.getElem?_cons_succ] at hek he'
+          exact ih hreach' hek he' hafter hnext hfor
+      · change C.next d e0 = none at hn
+        rw [hn] at hafter; cases hafter
+  | last hl he => intro k d dk d' ek e' _ hek he'; cases k <;> simp at he'
+
+/-- **The first event** fires from a concrete state of the first state, given a strict start. -/
+theorem strict_first (hC : C.Sound)
+    (hstart : ∃ t, Relation.ReflTransGen (Tau K A L g) {} t ∧ C.AtD C.init t ∧ C.inv C.init)
+    {es : List Event} {o : Option TState} (hr : Run K A L g {} es o) {e0 : Event}
+    {rest : List Event} (h : es = e0 :: rest) :
+    ∃ t o', C.AtD C.init t ∧ C.inv C.init ∧ EStep K A L g t e0 o' := by
+  obtain ⟨t0, hl0, ha, hi⟩ := hstart
+  subst h
+  cases hr with
+  | step hl he _ =>
+    obtain rfl := stop_unique hl hl0 (stops_of_estep he) (stops_of_atD hC.steps ha hi)
+    exact ⟨_, _, ha, hi, he⟩
+  | last hl he =>
+    obtain rfl := stop_unique hl hl0 (stops_of_estep he) (stops_of_atD hC.steps ha hi)
+    exact ⟨_, _, ha, hi, he⟩
+
+/-- The strict step obligation of one state for one event under an invariant `Q` of the concrete
+state and a well-formedness condition `Wf` of the event (no `some none` successor). -/
+def StepForQ (C : SiteMachine mode K A L g) (Q : TState → Prop) (Wf : Event → Prop) (d : C.D)
+    (e : Event) : Prop :=
+  ∀ {t u : TState} (ins : Instr), C.AtD d t → C.inv d → K.code[C.pc d]? = some ins → Q t →
+    Wf e → Fires (C.pc d) (eventTmpl A L g t ins.op) e (some u) →
+    (∃ d' t', C.next d e = some (some d') ∧ Relation.ReflTransGen (Tau K A L g) u t' ∧
+        C.AtD d' t' ∧ C.inv d' ∧ Q t') ∨
+      (C.next d e = none ∧ Core.Machine.Dead (K := K) (A := A) (L := L) (g := g) u)
+
+/-- A strict step whose landing states satisfy the invariant by themselves. -/
+theorem StepFor.toQ {Q : TState → Prop} {Wf : Event → Prop} {d : C.D} {e : Event}
+    (h : C.StepFor d e) (hn : C.next d e ≠ some none)
+    (hq : ∀ d' t', C.next d e = some (some d') → C.AtD d' t' → C.inv d' → Q t') :
+    C.StepForQ Q Wf d e := by
+  intro t u ins hat hinv hc _ _ hf
+  rcases h ins hat hinv hc hf with (h1 | ⟨d', t', h1, h2, h3, h4⟩) | h5
+  · exact absurd h1 hn
+  · exact .inl ⟨d', t', h1, h2, h3, h4, hq d' t' h1 h3 h4⟩
+  · exact .inr h5
+
+/-- **The strict chain** (with the event's position known to `Ok`): from a concrete state of `d`
+satisfying `Q`, the state before every event `n` of the run is a concrete state satisfying `Q`. -/
+theorem strictQ_fromPc (hC : C.Sound) {Q : TState → Prop} {Wf : Event → Prop}
+    {Ok : C.D → Prop} (hS : ∀ d e, Ok d → C.StepForQ Q Wf d e)
+    (hOk : ∀ d e d', Ok d → Wf e → e.pc = C.pc d → C.next d e = some (some d') → Ok d')
+    {t : TState} {es : List Event} {o : Option TState} (hr : Run K A L g t es o) :
+    ∀ {n : Nat} {d dn : C.D} {e' : Event}, Ok d →
+      (∃ t1, Relation.ReflTransGen (Tau K A L g) t t1 ∧ C.AtD d t1 ∧ C.inv d ∧ Q t1) →
+      (∀ e ∈ es.take n, Wf e) → C.toMachine.after (some d) (es.take n) = some (some dn) →
+      es[n]? = some e' →
+      Ok dn ∧ ∃ t1 o', C.AtD dn t1 ∧ C.inv dn ∧ Q t1 ∧ EStep K A L g t1 e' o' := by
+  induction hr with
+  | nil t => intro n d dn e' _ _ _ _ h; simp at h
+  | @step t t1 t2 e0 rest o hl he hrest ih =>
+    intro n d dn e' hOkd hland hW hafter hn
+    obtain ⟨s1, hl1, ha1, hi1, hq1⟩ := hland
+    obtain rfl := stop_unique hl hl1 (stops_of_estep he) (stops_of_atD hC.steps ha1 hi1)
+    cases n with
+    | zero =>
+      rw [List.take_zero] at hafter
+      change some (some _) = some (some _) at hafter
+      obtain rfl := Option.some.inj (Option.some.inj hafter)
+      simp only [List.getElem?_cons_zero, Option.some.injEq] at hn
+      subst hn
+      exact ⟨hOkd, _, _, ha1, hi1, hq1, he⟩
+    | succ n =>
+      simp only [List.take_succ_cons, List.mem_cons, forall_eq_or_imp] at hW hafter
+      simp only [List.getElem?_cons_succ] at hn
+      obtain ⟨hW0, hW⟩ := hW
+      obtain ⟨ins, hc, hf⟩ := fired_of_atD hC.steps ha1 hi1 he
+      rcases hS d e0 hOkd ins ha1 hi1 hc hq1 hW0 hf with
+        ⟨d1, t', hn1, hl', ha', hi', hq'⟩ | ⟨hn1, -⟩
+      · have hafter' : C.toMachine.after (some d1) (rest.take n) = some (some dn) := by
+          change (C.next d e0).bind _ = _ at hafter
+          rw [hn1] at hafter
+          exact hafter
+        exact ih (hOk d e0 d1 hOkd hW0 (PTX.Proof.fires_event_pc hf) hn1)
+          ⟨t', hl', ha', hi', hq'⟩ hW hafter' hn
+      · change (C.next d e0).bind _ = _ at hafter
+        rw [hn1] at hafter
+        cases hafter
+  | @last t t1 e hl he =>
+    intro n d dn e' hOkd hland hW hafter hn
+    obtain ⟨s1, hl1, ha1, hi1, hq1⟩ := hland
+    obtain rfl := stop_unique hl hl1 (stops_of_estep he) (stops_of_atD hC.steps ha1 hi1)
+    cases n with
+    | zero =>
+      rw [List.take_zero] at hafter
+      change some (some _) = some (some _) at hafter
+      obtain rfl := Option.some.inj (Option.some.inj hafter)
+      simp only [List.getElem?_cons_zero, Option.some.injEq] at hn
+      subst hn
+      exact ⟨hOkd, _, _, ha1, hi1, hq1, he⟩
+    | succ n => simp at hn
+
+/-- **The strict chain** from a concrete state satisfying `Q`. -/
+theorem strictQ_from (hC : C.Sound) {Q : TState → Prop} {Wf : Event → Prop} {Ok : C.D → Prop}
+    (hS : ∀ d e, Ok d → C.StepForQ Q Wf d e)
+    (hOk : ∀ d e d', Ok d → Wf e → C.next d e = some (some d') → Ok d')
+    {t : TState} {es : List Event} {o : Option TState} (hr : Run K A L g t es o) :
+    ∀ {n : Nat} {d dn : C.D} {e' : Event}, Ok d →
+      (∃ t1, Relation.ReflTransGen (Tau K A L g) t t1 ∧ C.AtD d t1 ∧ C.inv d ∧ Q t1) →
+      (∀ e ∈ es.take n, Wf e) → C.toMachine.after (some d) (es.take n) = some (some dn) →
+      es[n]? = some e' →
+      Ok dn ∧ ∃ t1 o', C.AtD dn t1 ∧ C.inv dn ∧ Q t1 ∧ EStep K A L g t1 e' o' :=
+  strictQ_fromPc hC hS (fun d e d' h1 h2 _ h3 => hOk d e d' h1 h2 h3) hr
+
+/-- **The strict chain after a UB-tolerant prefix** (with the event's position known to `Ok`).
+The machine follows the run from `u` to the state `dk0` before event `k0`, where `Q` holds by the
+state alone (`hQ0`); from there the steps are strict up to event `k0 + m + 1`. -/
+theorem strictQ_windowPc (hC : C.Sound) {Q : TState → Prop} {Wf : Event → Prop}
+    {Ok : C.D → Prop} (hS : ∀ d e, Ok d → C.StepForQ Q Wf d e)
+    (hOk : ∀ d e d', Ok d → Wf e → e.pc = C.pc d → C.next d e = some (some d') → Ok d')
+    {u : TState} {es : List Event} {o : Option TState} (hr : Run K A L g u es o) :
+    ∀ {k0 m : Nat} {d dk0 dn : C.D} {e' : Event}, C.toMachine.Reach (some d) u →
+      C.toMachine.after (some d) (es.take k0) = some (some dk0) → Ok dk0 →
+      (∀ t, C.AtD dk0 t → C.inv dk0 → Q t) → (∀ e ∈ (es.drop k0).take (m + 1), Wf e) →
+      C.toMachine.after (some dk0) ((es.drop k0).take (m + 1)) = some (some dn) →
+      es[k0 + (m + 1)]? = some e' →
+      Ok dn ∧ ∃ t1 o', C.AtD dn t1 ∧ C.inv dn ∧ Q t1 ∧ EStep K A L g t1 e' o' := by
+  induction hr with
+  | nil t => intro k0 m d dk0 dn e' _ _ _ _ _ _ h; simp at h
+  | @step t t1 t2 e0 rest o hl he hrest ih =>
+    intro k0 m d dk0 dn e' hreach hafter hOkd hQ0 hW hafter2 hn
+    have hg := hreach t1 hl (stops_of_estep he)
+    obtain ⟨ha, hi⟩ := atD_of_fires hg he
+    cases k0 with
+    | zero =>
+      rw [List.take_zero] at hafter
+      change some (some _) = some (some _) at hafter
+      obtain rfl := Option.some.inj (Option.some.inj hafter)
+      simp only [List.drop_zero, Nat.zero_add] at hW hafter2 hn
+      exact strictQ_fromPc hC hS hOk (Run.step hl he hrest) hOkd ⟨t1, hl, ha, hi, hQ0 t1 ha hi⟩
+        hW hafter2 hn
+    | succ k =>
+      simp only [List.take_succ_cons] at hafter
+      change (C.next d e0).bind _ = _ at hafter
+      obtain ⟨mm, hm, hf⟩ := he
+      rw [hC.machine.out_eq hg] at hm
+      cases hm
+      rcases hC.machine.step hg hf with ⟨σ', hn', hreach'⟩ | ⟨hn', -⟩
+      · change C.next d e0 = some σ' at hn'
+        rw [hn'] at hafter
+        change C.toMachine.after σ' _ = _ at hafter
+        cases σ' with
+        | none => rw [after_none] at hafter; cases hafter
+        | some d1 =>
+          simp only [List.drop_succ_cons] at hW hafter2
+          rw [Nat.succ_add] at hn
+          simp only [List.getElem?_cons_succ] at hn
+          exact ih hreach' hafter hOkd hQ0 hW hafter2 hn
+      · change C.next d e0 = none at hn'
+        rw [hn'] at hafter; cases hafter
+  | @last t t1 e hl he =>
+    intro k0 m d dk0 dn e' hreach hafter hOkd hQ0 hW hafter2 hn
+    cases k0 with
+    | zero => simp at hn
+    | succ k => rw [Nat.succ_add] at hn; simp at hn
+
+/-- **The strict chain after a UB-tolerant prefix.** -/
+theorem strictQ_window (hC : C.Sound) {Q : TState → Prop} {Wf : Event → Prop} {Ok : C.D → Prop}
+    (hS : ∀ d e, Ok d → C.StepForQ Q Wf d e)
+    (hOk : ∀ d e d', Ok d → Wf e → C.next d e = some (some d') → Ok d')
+    {u : TState} {es : List Event} {o : Option TState} (hr : Run K A L g u es o) :
+    ∀ {k0 m : Nat} {d dk0 dn : C.D} {e' : Event}, C.toMachine.Reach (some d) u →
+      C.toMachine.after (some d) (es.take k0) = some (some dk0) → Ok dk0 →
+      (∀ t, C.AtD dk0 t → C.inv dk0 → Q t) → (∀ e ∈ (es.drop k0).take (m + 1), Wf e) →
+      C.toMachine.after (some dk0) ((es.drop k0).take (m + 1)) = some (some dn) →
+      es[k0 + (m + 1)]? = some e' →
+      Ok dn ∧ ∃ t1 o', C.AtD dn t1 ∧ C.inv dn ∧ Q t1 ∧ EStep K A L g t1 e' o' :=
+  strictQ_windowPc hC hS (fun d e d' h1 h2 _ h3 => hOk d e d' h1 h2 h3) hr
+
+variable {κ : Type} {cls : κ → Event → Bool}
+
+/-- The ledger keeps a strict step. -/
+theorem counted_stepFor {d : C.D} {e : Event} (h : C.StepFor d e) (n : κ → Nat) :
+    (C.counted cls).StepFor (d, n) e := by
+  intro t u ins hat hinv hc hf
+  rcases h ins hat hinv hc hf with (hn | ⟨d', t', hn, hl, ha, hi⟩) | ⟨hn, hd⟩
+  · exact .inl (.inl (by rw [counted_next, hn]; rfl))
+  · exact .inl (.inr ⟨(d', bump cls n e), t', by rw [counted_next, hn]; rfl, hl, ha, hi⟩)
+  · exact .inr ⟨by rw [counted_next, hn]; rfl, hd⟩
+
+/-- The ledger keeps a strict step under an invariant. -/
+theorem counted_stepForQ {Q : TState → Prop} {Wf : Event → Prop} {d : C.D} {e : Event}
+    (h : C.StepForQ Q Wf d e) (n : κ → Nat) : (C.counted cls).StepForQ Q Wf (d, n) e := by
+  intro t u ins hat hinv hc hq hw hf
+  rcases h ins hat hinv hc hq hw hf with ⟨d', t', hn, hl, hg, hi, hq'⟩ | ⟨hn, hd⟩
+  · exact .inl ⟨(d', bump cls n e), t', by rw [counted_next, hn]; rfl, hl, hg, hi, hq'⟩
+  · exact .inr ⟨by rw [counted_next, hn]; rfl, hd⟩
+
+end SiteMachine
+
+/-! ## 6. Value Machines over Control Machines (`Erases`, `Over`, `Over.DataStep`)
+
+A value (data) machine `C'` follows a thread as a control machine `C` does, with more in its
+states. `Erases C' C er`: the erasure maps the first state to the first state and every followed
+step of `C'` to a step of `C` (`C'` may stop following, `some none`, where `C` goes on).
+`Over C' C er DataAt`: moreover `C'`'s sites, invariants and guards are `C`'s, its concrete states
+are `C`'s plus the data predicate `DataAt`, and it is dead only where `C` is. Then `C'` obeys its
+step obligations from `C`'s and an incremental data step (`Over.stepAt`). -/
+
+namespace SiteMachine
+
+variable {mode mode' : SafetyMode} {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat}
+
+/-- `C'` erases to `C` by `er`. -/
+structure Erases (C' : SiteMachine mode' K A L g) (C : SiteMachine mode K A L g)
+    (er : C'.D → C.D) : Prop where
+  init : er C'.init = C.init
+  next : ∀ {d e d'}, C'.next d e = some (some d') → C.next (er d) e = some (some (er d'))
+
+/-- A machine erases to itself. -/
+theorem Erases.rfl' (C : SiteMachine mode K A L g) : Erases C C id := ⟨rfl, fun h => h⟩
+
+/-- Erasures compose. -/
+theorem Erases.trans {mode'' : SafetyMode} {C'' : SiteMachine mode'' K A L g}
+    {C' : SiteMachine mode' K A L g} {C : SiteMachine mode K A L g} {er' : C''.D → C'.D}
+    {er : C'.D → C.D} (h' : Erases C'' C' er') (h : Erases C' C er) :
+    Erases C'' C (er ∘ er') :=
+  ⟨by simp only [Function.comp, h'.init, h.init], fun hn => h.next (h'.next hn)⟩
+
+/-- Along a list of events, a followed state erases to a followed state. -/
+theorem Erases.after {C' : SiteMachine mode' K A L g} {C : SiteMachine mode K A L g}
+    {er : C'.D → C.D} (h : Erases C' C er) :
+    ∀ (es : List Event) (a : C'.D) {s : C'.D},
+      C'.toMachine.after (some a) es = some (some s) →
+      C.toMachine.after (some (er a)) es = some (some (er s)) := by
+  intro es
+  induction es with
+  | nil => intro a s hs; cases hs; rfl
+  | cons e es ih =>
+    intro a s hs
+    change (C'.next a e).bind _ = _ at hs
+    change (C.next (er a) e).bind _ = _
+    rcases hn : C'.next a e with _ | _ | b
+    · rw [hn] at hs; cases hs
+    · rw [hn] at hs
+      change C'.toMachine.after none es = _ at hs
+      rw [after_none] at hs
+      cases hs
+    · rw [hn] at hs
+      rw [h.next hn]
+      exact ih _ hs
+
+/-- **The ledger keeps erasure.** -/
+theorem Erases.counted {C' : SiteMachine mode' K A L g} {C : SiteMachine mode K A L g}
+    {er : C'.D → C.D} (h : Erases C' C er) {κ : Type} (cls : κ → Event → Bool) :
+    Erases (C'.counted cls) (C.counted cls) (fun d => (er d.1, d.2)) := by
+  refine ⟨by simp only [SiteMachine.counted, h.init], fun {d e d'} hn => ?_⟩
+  change (C'.next d.1 e).map _ = _ at hn
+  change (C.next (er d.1) e).map _ = _
+  rcases hp : C'.next d.1 e with _ | _ | b
+  · rw [hp] at hn; cases hn
+  · rw [hp] at hn; cases hn
+  · rw [hp] at hn
+    simp only [Option.map_some, Option.some.injEq] at hn
+    subst hn
+    rw [h.next hp]
+    rfl
+
+/-- `C'` lies over `C`: erasure `er`, data predicate `DataAt`. -/
+structure Over (C' C : SiteMachine mode K A L g) (er : C'.D → C.D)
+    (DataAt : C'.D → TState → Prop) : Prop where
+  pc : ∀ d, C'.pc d = C.pc (er d)
+  inv : ∀ d, C'.inv d ↔ C.inv (er d)
+  atD : ∀ d t, C'.AtD d t ↔ C.AtD (er d) t ∧ DataAt d t
+  guard : ∀ d gd, C.guardOk (er d) gd → C'.guardOk d gd
+  next : ∀ {d e d'}, C'.next d e = some (some d') → C.next (er d) e = some (some (er d'))
+  stop : ∀ {d e}, C'.next d e = none → C.next (er d) e = none
+
+/-- A value machine over a control machine erases to it. -/
+theorem Over.erases {C' C : SiteMachine mode K A L g} {er : C'.D → C.D}
+    {DataAt : C'.D → TState → Prop} (h : Over C' C er DataAt) (hi : er C'.init = C.init) :
+    Erases C' C er :=
+  ⟨hi, h.next⟩
+
+/-- **The data step of a value state**: after a followed event, the successor's data predicate at
+the first state that performs an event, or a dead thread. -/
+def Over.DataStep (C' : SiteMachine mode K A L g) (DataAt : C'.D → TState → Prop) (d : C'.D) :
+    Prop :=
+  ∀ {t e u d'} ins, C'.AtD d t → C'.inv d → K.code[C'.pc d]? = some ins →
+    Fires (C'.pc d) (eventTmpl A L g t ins.op) e (some u) → C'.next d e = some (some d') →
+    (∀ t', Relation.ReflTransGen (Tau K A L g) u t' → Stops K A L g t' → DataAt d' t') ∨
+      Core.Machine.Dead (K := K) (A := A) (L := L) (g := g) u
+
+/-- The data step with no dead alternative (for `.inline` value machines). -/
+def Over.DataStepStrict (C' : SiteMachine mode K A L g) (DataAt : C'.D → TState → Prop)
+    (d : C'.D) : Prop :=
+  ∀ {t e u d'} ins, C'.AtD d t → C'.inv d → K.code[C'.pc d]? = some ins →
+    Fires (C'.pc d) (eventTmpl A L g t ins.op) e (some u) → C'.next d e = some (some d') →
+    ∀ t', Relation.ReflTransGen (Tau K A L g) u t' → Stops K A L g t' → DataAt d' t'
+
+/-- The data predicate at one state that performs an event is at every such state after the same
+local steps: it is the first (`stop_unique`). -/
+theorem Over.DataStep.of_run {u t2 : TState} {P : TState → Prop}
+    (h : Relation.ReflTransGen (Tau K A L g) u t2) (hs : Stops K A L g t2) (hP : P t2) :
+    ∀ t', Relation.ReflTransGen (Tau K A L g) u t' → Stops K A L g t' → P t' :=
+  fun _ h' hs' => stop_unique h h' hs hs' ▸ hP
+
+section OverStep
+
+variable {C' C : SiteMachine mode K A L g} {er : C'.D → C.D} {DataAt : C'.D → TState → Prop}
+
+theorem Over.good (hO : Over C' C er DataAt) {d : C'.D} {t : TState}
+    (hg : C.Good (some (er d)) t) (hD : DataAt d t) : C'.Good (some d) t := by
+  cases mode with
+  | inline => exact ⟨(hO.atD d t).mpr ⟨hg.1, hD⟩, (hO.inv d).mpr hg.2⟩
+  | deferred =>
+    rcases hg with ⟨ha, hi⟩ | hub
+    · exact .inl ⟨(hO.atD d t).mpr ⟨ha, hD⟩, (hO.inv d).mpr hi⟩
+    · exact .inr hub
+
+private theorem Over.stepAt_aux (hO : Over C' C er DataAt) (hS : ∀ c, C.StepAt c) {d : C'.D}
+    (hD : ∀ {t e u d'} ins, C'.AtD d t → C'.inv d → K.code[C'.pc d]? = some ins →
+      Fires (C'.pc d) (eventTmpl A L g t ins.op) e (some u) → C'.next d e = some (some d') →
+      (∀ t', Relation.ReflTransGen (Tau K A L g) u t' → Stops K A L g t' → DataAt d' t') ∨
+        (mode = .deferred ∧ Core.Machine.Dead (K := K) (A := A) (L := L) (g := g) u)) :
+    C'.StepAt d where
+  site := by
+    intro hi
+    obtain ⟨ins, hc, hl, hg⟩ := (hS (er d)).site ((hO.inv d).mp hi)
+    exact ⟨ins, by rw [hO.pc]; exact hc, hl, hO.guard d _ hg⟩
+  step := by
+    intro t e u ins ht hi hc0 hf0
+    have htc : C.AtD (er d) t := ((hO.atD d t).mp ht).1
+    have hic := (hO.inv d).mp hi
+    have hc : K.code[C.pc (er d)]? = some ins := by rw [← hO.pc]; exact hc0
+    have hf : Fires (C.pc (er d)) (eventTmpl A L g t ins.op) e (some u) := by
+      rw [← hO.pc]; exact hf0
+    rcases hn : C'.next d e with _ | _ | d'
+    · rcases (hS (er d)).step ins htc hic hc hf with (hx | ⟨_, _, hx, -⟩) | ⟨-, hd⟩
+      · rw [hO.stop hn] at hx; cases hx
+      · rw [hO.stop hn] at hx; cases hx
+      · exact .inr ⟨rfl, hd⟩
+    · exact .inl (.inl rfl)
+    · have hx := hO.next hn
+      rcases (hS (er d)).step ins htc hic hc hf with (hy | ⟨c', t', hy, hl, hg⟩) | ⟨hy, -⟩
+      · rw [hx] at hy; cases hy
+      · rw [hx] at hy
+        cases hy
+        rcases hD ins ht hi hc0 hf0 hn with hF2 | ⟨hmode, s, f, hs, hub⟩
+        · have hs1 : Stops K A L g t' := ⟨_, out_eq_steps hS hg⟩
+          exact .inl (.inr ⟨d', t', rfl, hl, hO.good hg (hF2 t' hl hs1)⟩)
+        · subst hmode
+          exact .inl (.inr ⟨d', s, rfl, hs, .inr ⟨f, hub⟩⟩)
+      · rw [hx] at hy; cases hy
+
+/-- **A `.deferred` value state obeys its obligations** from the control machine's and its data
+step. -/
+theorem Over.stepAt {C' C : SiteMachine .deferred K A L g} {er : C'.D → C.D}
+    {DataAt : C'.D → TState → Prop} (hO : Over C' C er DataAt) (hS : ∀ c, C.StepAt c)
+    {d : C'.D} (hD : Over.DataStep C' DataAt d) : C'.StepAt d :=
+  hO.stepAt_aux hS fun ins ht hi hc hf hn =>
+    (hD ins ht hi hc hf hn).imp id fun hd => ⟨rfl, hd⟩
+
+/-- **A value state obeys its obligations** (any mode) from the control machine's and a strict
+data step. -/
+theorem Over.stepAt_strict (hO : Over C' C er DataAt) (hS : ∀ c, C.StepAt c) {d : C'.D}
+    (hD : Over.DataStepStrict C' DataAt d) : C'.StepAt d :=
+  hO.stepAt_aux hS fun ins ht hi hc hf hn => .inl (hD ins ht hi hc hf hn)
+
+/-- **A value machine over a sound control machine is sound**, given a start and data steps. -/
+theorem Over.sound {C' C : SiteMachine .deferred K A L g} {er : C'.D → C.D}
+    {DataAt : C'.D → TState → Prop} (hO : Over C' C er DataAt) (hC : C.Sound)
+    (hstart : ∃ t, Relation.ReflTransGen (Tau K A L g) {} t ∧ C'.Good (some C'.init) t)
+    (hD : ∀ d, Over.DataStep C' DataAt d) : C'.Sound :=
+  ⟨hstart, fun d => hO.stepAt hC.steps (hD d)⟩
+
+end OverStep
 
 end SiteMachine
 

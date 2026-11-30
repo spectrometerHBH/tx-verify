@@ -2,7 +2,7 @@
 module
 
 public import Kernels.TcGemm.Proof.Protocol.Wit
-public import Lemmas.Kernel.MbarBulk
+public import Lemmas.V5.SafetyKit
 
 public section
 
@@ -19,7 +19,7 @@ initializations and the arrival, the linear copies and the exits; and the kinds 
 
 namespace PTX.Kernels.TcGemm.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -628,7 +628,7 @@ theorem Wit.no_shfl {g j pc : Nat} {md : ShflMode} {v r : Value} {b' c' : Nat} {
 
 
 /-- Every event is of the Tensor Core/mbarrier/bulk class. -/
-theorem Wit.tcBulk : X.TcBulk := by
+theorem Wit.tcBulk : V5.Execution.TcBulk X := by
   rintro ⟨g, j⟩ pc kind h
   obtain ⟨_, ⟨_, hc⟩ | ⟨_, pc', f, hev, _⟩⟩ := hW.cases h
   · rcases hc with (c | c | c | c | c | c | c | c | c | c | c | c | c | c | c | c | c | c | c | c |

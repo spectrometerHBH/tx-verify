@@ -31,7 +31,7 @@ behaviour (`u_nil`). -/
 
 namespace PTX.Kernels.TcGemm.Proof
 open TcMma (byteInt s32)
-open PTX PTX.Proof PTX.Flow AsyncCopy Tmem.Pair
+open PTX PTX.Proof AsyncCopy Tmem.Pair PTX.V5
 noncomputable section
 
 /-- An `.i8` operand element is the byte at `row * 32 + k`. -/

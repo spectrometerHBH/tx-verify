@@ -3,7 +3,8 @@ module
 
 public import Kernels.BlockSum.Spec
 public import Kernels.BlockSum.Assumptions
-public import Lemmas.Kernel.Descent
+public import Lemmas.V5.Kernel.Descent
+public import Lemmas.V5.Core.Values
 public import Lemmas.Kernel.Goals
 public import Lemmas.Execution.NoBarArrive
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -52,11 +53,11 @@ def SitePcs.pc (P : SitePcs) : Site → Nat
 structure D where
   site : Site
   /-- The loaded input. -/
-  v : Value := PTX.Proof.b32 0
+  v : Value := PTX.V5.Core.b32 0
   /-- The loop index: the shared cells read so far. -/
   i : Nat := 0
   /-- The accumulator register. -/
-  acc : Value := PTX.Proof.b32 0
+  acc : Value := PTX.V5.Core.b32 0
   /-- The sum the accumulator holds, as the ideal rule reads it. -/
   s : EReal := 0
 
@@ -152,7 +153,7 @@ structure ThreadFacts (P : SitePcs) (A B : Nat) (L : Launch) (mem0 : Mem0) (X : 
   /-- Every thread performs at most 263 counted events. -/
   count_le : ∀ g < L.threads, (X.tr g).countP Event.counts ≤ 263
   /-- A pending thread whose last event is not an unready barrier extends the execution. -/
-  plain_extends : ¬ HasUb X → ∀ {g : Nat}, Frame.Pending L X g →
+  plain_extends : ¬ HasUb X → ∀ {g : Nat}, V5.Frame.Pending L X g →
     (∀ id count pc, X.IsBarrier (g, (X.tr g).length - 1) id count pc →
       Ready L X (g, (X.tr g).length - 1)) →
     ∃ Y, Consistent L kernel [Assumptions.idealAdd] mem0 Y ∧ X.le Y ∧ X.size L < Y.size L

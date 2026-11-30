@@ -22,7 +22,7 @@ Tensor Memory accesses are this MMA's writes and the threads' loads, inside the 
 allocation, which is published to them (`mma_access`, `access_allocated`). -/
 
 namespace PTX.Kernels.TcGemm.Proof
-open PTX PTX.Proof PTX.Flow Tmem.Pair
+open PTX PTX.Proof Tmem.Pair PTX.V5 PTX.V5.Core
 
 noncomputable section
 

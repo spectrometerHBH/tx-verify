@@ -6,7 +6,7 @@ public import Lemmas.Execution.NoTma
 import Lemmas.Kernel.Memory
 import Lemmas.Execution.NoAsync
 import Lemmas.Order.Order
-import Lemmas.Kernel.Frame
+import Lemmas.V5.Frame
 import Lemmas.V5.Core.Values
 
 public section
@@ -55,7 +55,7 @@ theorem read_before_write {g pc0 pc1 : Nat} {rb : List (Option Byte)} {a : Acc} 
 theorem read_value (hpre : Pre L A x mem0) (hX : Consistent L kernel [] mem0 X)
     (ht : ThreadFacts L A X) {g pc0 : Nat} {rb : List (Option Byte)}
     (h0 : X.get (g, 0) = some ⟨pc0, .rd (accA A g) rb⟩) : rebuild 3 rb = .ok (word (x g)) := by
-  have hgB : g < L.block := lt_block hpre (Frame.lt_of_get hX h0)
+  have hgB : g < L.block := lt_block hpre (V5.Frame.lt_of_get hX h0)
   have hr : X.MemReads (.thread (g, 0)) (accA A g) rb := Or.inl ⟨pc0, h0⟩
   have hlen := hX.read_length hr
   have hbs : rb = (word (x g)).toBytes.map some := by

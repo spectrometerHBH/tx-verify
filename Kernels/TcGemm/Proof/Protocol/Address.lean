@@ -18,7 +18,7 @@ read returns its bytes (`rd_val`): a word whose low 16 bits are the allocated co
 
 namespace PTX.Kernels.TcGemm.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 

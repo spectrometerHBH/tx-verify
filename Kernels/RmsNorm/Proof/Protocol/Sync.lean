@@ -3,7 +3,7 @@ module
 
 public import Kernels.RmsNorm.Proof.Protocol.Pos
 public import Lemmas.Step.CtaBarNamed
-import Lemmas.Kernel.Frame
+import Lemmas.V5.Frame
 import Mathlib.Tactic.IntervalCases
 
 public section
@@ -21,7 +21,7 @@ happens before what any thread of the CTA does after passing the arrival of the 
 
 namespace PTX.Kernels.RmsNorm.Proof
 
-open PTX PTX.Proof PTX.Flow CtaBarrier
+open PTX PTX.Proof CtaBarrier PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -83,7 +83,7 @@ theorem released {h j id pc : Nat} (hf : X.IsBarrier (h, j) id none pc)
     Released L.block (X.barriers (h / L.block)) id
       (((X.tr h).take j).countP (Execution.isBarId id)) := by
   have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
-  have hge := Frame.lt_of_get hX hf
+  have hge := V5.Frame.lt_of_get hX hf
   have hk := NamedBar.passed_key hX (n := 8) (by decide) (target_none hpre) hf hpassed
     (prefixFor hpre hX ht hge id) (Finset.card_range 8) (warps_bound hpre)
   obtain ⟨key, hkey, hdone⟩ := ctaBarDone_of_returned hX hf hpassed
@@ -115,7 +115,7 @@ theorem arrival_before {w k i b : Nat} {e : Event} (hx : X.get (w, k) = some e)
   have hjl : rowBase w i + barPos w b < (X.tr w).length := by
     have := len_of_get hx; simp only at this; omega
   obtain ⟨d', e', he', hA'⟩ := earlier_facts hX ht hx hub hlt.le hjl
-  have hwg := Frame.lt_of_get hX hx
+  have hwg := V5.Frame.lt_of_get hX hx
   have hin : d'.site.inRow = true := by
     have hix := hA'.index
     cases hs : d'.site <;> simp only [Site.inRow]
@@ -213,7 +213,7 @@ theorem bar_baseCausality {r w i id pc : Nat} (hr : X.IsBarrier (r, i) id none p
         baseCausality L X (w, before) (r, after) := by
   have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
   have hB := hpre.hyp.block
-  have hrg := Frame.lt_of_get hX hr
+  have hrg := V5.Frame.lt_of_get hX hr
   have hd := released hpre hX ht hr hpassed
   have hcw : w / L.block = r / L.block := by rw [hB]; exact hwc
   obtain ⟨j, pc', hbw, hord⟩ := arrival_exists hpre hX ht hd hw hcw hr rfl rfl

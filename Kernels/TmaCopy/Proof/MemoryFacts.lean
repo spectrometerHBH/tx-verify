@@ -2,7 +2,7 @@
 module
 
 public import Kernels.TmaCopy.Proof.Contracts
-public import Lemmas.Kernel.MbarBulk
+public import Lemmas.V5.SafetyKit
 import Kernels.TmaCopy.Proof.Protocol.Events
 import Kernels.TmaCopy.Proof.Protocol.Mbar
 import Kernels.TmaCopy.Proof.Values

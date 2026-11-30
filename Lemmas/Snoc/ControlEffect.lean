@@ -211,7 +211,7 @@ theorem NoControlRule.approxExact {name why : String} {fs : List Assumption.Appr
 
 theorem execLocalA_noOverride {A : List Assumption} {L : Launch} {g : Nat} {t : TState}
     {op : Op} (h : ∀ a ∈ A, a.localRule L g t op = none)
-    (hS : Assumption.SegFreePc A t.pc := by seg_free) :
+    (hS : PTX.V5.Core.SegFreePc A t.pc := by v5_seg_free) :
     execLocalA A L g t op = execLocal L g t op := by
   rw [(hS.at rfl).exec, execLocalRule_of_none h]
 
@@ -237,7 +237,7 @@ theorem execInt_intEffect {L : Launch} {g : Nat} {t : TState} {i : IntInstr}
 
 theorem exec_controlEffect {A : List Assumption} (hA : NoControlRule A) {L : Launch} {g : Nat}
     {t : TState} {op : Op} (hc : controlOp op = true)
-    (hS : Assumption.SegFreePc A t.pc := by seg_free) :
+    (hS : PTX.V5.Core.SegFreePc A t.pc := by v5_seg_free) :
     execLocalA A L g t op =
       (controlEffect L g t op).map (fun dv => next (setReg t dv.1 dv.2)) := by
   rw [execLocalA_noOverride (fun a ha => hA a ha L g t op hc)]

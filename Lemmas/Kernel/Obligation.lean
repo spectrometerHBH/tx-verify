@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 
 @[expose] public section
 
@@ -27,7 +27,7 @@ inductive Obligation where
 
 /-- Whether an obligation is open in an execution. -/
 def Obl (L : Launch) (X : Execution) : Obligation → Prop
-  | .thread g => Frame.Pending L X g
+  | .thread g => V5.Frame.Pending L X g
   | .bulk => ¬ ∀ i s, X.Copy i s → match s.completion with
       | .mbarrier _ => (X.async.copies i).notified = true
       | _ => (X.async.copies i).writeBytes.isSome
@@ -50,7 +50,7 @@ theorem cover {L : Launch} {X : Execution} (h : ¬ Complete L X) : ∃ o, Obl L 
   apply h
   refine ⟨fun g hg => ?_, (asyncDrained_iff X).mpr ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
   · have := hno (.thread g)
-    simp only [Obl, Frame.Pending, not_and, not_forall, not_not] at this
+    simp only [Obl, V5.Frame.Pending, not_and, not_forall, not_not] at this
     by_cases hc : ClcCanceled L X g
     · exact .inl hc
     · obtain ⟨pc, hpc⟩ := this hg hc

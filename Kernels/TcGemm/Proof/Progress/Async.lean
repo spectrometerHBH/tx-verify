@@ -30,7 +30,7 @@ made the arrival on `bar0`, or of a thread after the commit, find their phase co
 
 namespace PTX.Kernels.TcGemm.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core
 
 noncomputable section
 

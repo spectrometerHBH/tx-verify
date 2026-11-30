@@ -17,7 +17,7 @@ behaviour `u g` (`Wit`, `wit`). -/
 
 namespace PTX.Kernels.TcGemm.Proof
 
-open PTX PTX.Proof
+open PTX PTX.Proof PTX.V5.Core
 
 noncomputable section
 

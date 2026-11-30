@@ -8,6 +8,8 @@ public import Lemmas.V5.SiteStep.Sync
 public import Lemmas.V5.SiteStep.Tc
 public import Lemmas.V5.Glue
 public import Lemmas.V5.NotEvent
+public import Lemmas.V5.Arith
+public import Lemmas.V5.Domain.LocalMem
 public import Tactics.PccClose
 public import Tactics.KernelRfl
 public import Kernels.InklingRelDecode.Data.Decoded
@@ -1315,4 +1317,206 @@ theorem local_address_run {L : Launch} {g owner : Nat} {t : TState}
   · rfl
 
 end Tml
+
+/-! ## 6. Stage 2.1 Base-Layer Regressions -/
+
+namespace Stage21
+
+/-! ### 6a. `VTag.floatOrNegInf`: `-∞`-aware `selp.f32`/`add.rn.f32`/`max.f32` (no decline) -/
+
+def negInfIdeal : List Assumption.FloatForm := [.add .f32, .max .f32]
+
+noncomputable abbrev ANegInf : List Assumption :=
+  [Assumption.idealReal "negInfIdeal" { float := negInfIdeal } "regression"]
+
+def negInfCode : List Instr :=
+  [⟨none, .int {
+      op := .selp, ty := .float .f32, dsts := [some 2],
+      srcs := [.reg 1, .f32imm 0xFF800000, .reg 0] }⟩,
+    ⟨none, .float {
+      op := .add, ty := ⟨.f32, 1⟩, rnd := some .rn, dsts := [some 3],
+      srcs := [.reg 2, .reg 1] }⟩,
+    ⟨none, .float {
+      op := .max, ty := ⟨.f32, 1⟩, dsts := [some 4],
+      srcs := [.reg 3, .reg 1] }⟩]
+
+def negInfK : Kernel := { name := "negInf", params := [], code := negInfCode }
+
+def negInfPath : List (Nat × Instr) :=
+  (List.range 3).map fun i => (i, negInfCode.getD i ⟨none, .trap⟩)
+
+def negInfIn : List (Nat × VTag) := [(0, .pred), (1, .float .f32)]
+def negInfOut : List (Nat × VTag) := [(2, .floatOrNegInf), (3, .floatOrNegInf), (4, .floatOrNegInf)]
+
+/-- `decline := []` certifies that `-∞`-aware `add.f32` and `max.f32` never decline. -/
+theorem negInf_accept :
+    checkTypedIdealPathWith negInfIdeal [] negInfIn negInfPath [2, 3, 4] negInfOut [] [] =
+      true := by
+  decide +kernel
+
+noncomputable def negInfBlock (L : Launch) (g : Nat) :
+    TypedBlock negInfK ANegInf L g 0 3 negInfIn negInfOut where
+  path := negInfPath
+  writes := [2, 3, 4]
+  ideal := negInfIdeal
+  code := by kernel_rfl
+  start := .inl rfl
+  finish := rfl
+  accept := negInf_accept
+  ruleSound := by simp
+  opSound _ _ _ _ s _ :=
+    { idealAt := fun f hf op' hof e he => by
+        rw [execLocalA_noSegment (fun a ha => by
+          rcases List.mem_singleton.mp ha with rfl; rfl)]
+        have h1 : (Assumption.idealReal "negInfIdeal" { float := negInfIdeal }
+            "regression").localRule L g s op' = some e := by
+          rw [Assumption.idealReal_localRule_of hof hf, he]
+        simp [ANegInf, execLocalRule, h1]
+      approxAt := fun _ hf => by simp at hf
+      declineAt := fun _ hf => by simp at hf
+      core := fun hf _ => by
+        rw [execLocalA_noSegment (fun a ha => by
+          rcases List.mem_singleton.mp ha with rfl; rfl)]
+        apply execLocalRule_of_none
+        intro a ha
+        rcases List.mem_singleton.mp ha with rfl
+        simp [Assumption.idealReal, hf] }
+
+theorem negInf_run {L : Launch} {g : Nat} {t : TState} (hpc : t.pc = 0) (hf : t.fault = none)
+    (ht : EnvTyped negInfIn t) :
+    ∃ u, run negInfK ANegInf L g 3 t = some u ∧ u.pc = 3 ∧ u.fault = none ∧
+      EnvTyped negInfOut u ∧ (∀ r, r ∉ [2, 3, 4] → u.regs r = t.regs r) :=
+  (negInfBlock L g).sound hpc hf ht fun _ _ _ _ => trivial
+
+/-! ### 6b. `TypedRun` extensions: `prmt`, `popc`, `localSym`, `mov.b128` pack, sink unpack,
+`griddepcontrol` -/
+
+def extCode : List Instr :=
+  [⟨none, .int {
+      op := .prmt none, ty := .int .b 32, dsts := [some 10],
+      srcs := [.reg 1, .reg 2, .reg 3] }⟩,
+    ⟨none, .int { op := .popc, ty := .int .b 32, dsts := [some 11], srcs := [.reg 10] }⟩,
+    ⟨none, .move {
+      kind := .scalar, ty := .int .b 64, dsts := [some 12],
+      srcs := [.localSym 0] }⟩,
+    ⟨none, .move {
+      kind := .pack, ty := .int .b 128, dsts := [some 13],
+      srcs := [.reg 4, .reg 12] }⟩,
+    ⟨none, .move {
+      kind := .unpack, ty := .int .b 64, dsts := [some 14, none],
+      srcs := [.reg 4] }⟩,
+    ⟨none, .misc (.gridDep true)⟩]
+
+def extK : Kernel := { name := "ext", params := [], code := extCode }
+
+def extPath : List (Nat × Instr) :=
+  (List.range 6).map fun i => (i, extCode.getD i ⟨none, .trap⟩)
+
+def extIn : List (Nat × VTag) :=
+  [(1, .bits 32), (2, .bits 32), (3, .bits 32), (4, .bits 64)]
+
+def extOut : List (Nat × VTag) :=
+  [(10, .bits 32), (11, .bits 32), (12, .bits 64), (13, .dat 16), (14, .bits 32)]
+
+theorem ext_accept :
+    checkTypedIdealPathWith [] [] extIn extPath [10, 11, 12, 13, 14] extOut = true := by
+  decide +kernel
+
+noncomputable def extBlock (L : Launch) (g : Nat) :
+    TypedBlock extK [] L g 0 6 extIn extOut where
+  path := extPath
+  writes := [10, 11, 12, 13, 14]
+  code := by kernel_rfl
+  start := .inl rfl
+  finish := rfl
+  accept := ext_accept
+  ruleSound := by simp
+  opSound _ _ _ _ _ _ :=
+    ⟨by simp, by simp, by simp, fun hf _ => execLocalA_eq_execLocal_of_plainNonFloat hf⟩
+
+theorem ext_run {L : Launch} {g : Nat} {t : TState} (hpc : t.pc = 0) (hf : t.fault = none)
+    (ht : EnvTyped extIn t) :
+    ∃ u, run extK [] L g 6 t = some u ∧ u.pc = 6 ∧ u.fault = none ∧
+      EnvTyped extOut u ∧ (∀ r, r ∉ [10, 11, 12, 13, 14] → u.regs r = t.regs r) :=
+  (extBlock L g).sound hpc hf ht fun _ _ _ _ => trivial
+
+/-! ### 6c. 2D/3D grid SReg lemmas & signed `div.s32` in `Lemmas.V5.Arith` -/
+
+theorem grid_sreg_3d_2d {L : Launch} (g : Nat)
+    (h1d : L.ntid.y = 1 ∧ L.ntid.z = 1) (hb : L.ntid.prod = L.block)
+    (hs : L.clusterSize.val = 1) (hd : L.clusterNctaid = ⟨1, 1, 1⟩)
+    (hp : L.clusterPlaces = ClusterPlace.uniform L.nctaid L.clusterNctaid)
+    (hz : L.nctaid.z = 1) :
+    sregValue L g ⟨.tid, some .x⟩ = some (g % L.block) ∧
+    sregValue L g ⟨.ctaid, some .x⟩ = some (g / L.block / L.nctaid.y) ∧
+    sregValue L g ⟨.ctaid, some .y⟩ = some (g / L.block % L.nctaid.y) ∧
+    sregValue L g ⟨.ctaid, some .z⟩ = some (g / L.block % L.nctaid.z) :=
+  ⟨Arith.sreg_tid_x_1d g h1d hb,
+    Arith.sreg_ctaid_x_2d g hs hd hp hz,
+    Arith.sreg_ctaid_y_2d g hs hd hp hz,
+    Arith.sreg_ctaid_z_3d g hs hd hp⟩
+
+theorem div_s32_smoke {a b : Nat} (ha : a < 2 ^ 31) (hb0 : 0 < b) (hb : b < 2 ^ 31) :
+    intDiv .s 32 (BitVec.ofNat 64 a) (BitVec.ofNat 64 b) = .ok ((a / b : Nat) : Int) :=
+  Arith.intDiv_s32 ha hb0 hb
+
+/-! ### 6d. `PlainNonFloatOffSeg` and `step_pairEvenAt` in `Lemmas.V5.Core.Exec` -/
+
+def peInstr (d a : Nat) : Instr :=
+  ⟨none, .int ⟨.and, .int .b 32, false, [some d], [.reg a, .imm Assumption.peerBitMask]⟩⟩
+
+noncomputable abbrev peAssumps (K : Kernel) : List Assumption :=
+  [Assumption.idealReal "id" { float := [.add .f32] } "test",
+    Assumption.approxExact "ap" [.ex2 .f32] "test",
+    Assumption.pairEvenAt K "pe" [10] "test"]
+
+theorem offSeg_plain_dispatch {K : Kernel} {L : Launch} {g : Nat} {t : TState}
+    (hpc : t.pc = 5) :
+    execLocalA (peAssumps K) L g t
+      (.int ⟨.add, .int .u 32, false, [some 1], [.reg 2, .imm 1]⟩) =
+      execLocal L g t (.int ⟨.add, .int .u 32, false, [some 1], [.reg 2, .imm 1]⟩) :=
+  Core.execLocalA_eq_execLocal_of_not_mem (A := peAssumps K) (hpc := by simp [hpc])
+
+theorem pairEven_tau_smoke {K : Kernel} {L : Launch} {g d a w even : Nat} {t : TState}
+    {x : BitVec 64} (hf : t.fault = none) (hpc : t.pc = 10) (hsub : t.sub = 0)
+    (hc : K.code[10]? = some (peInstr d a)) (hr : t.regs a = some (.bits w x))
+    (hoff : (truncBits 32 x).toNat < 2 ^ 24)
+    (hcl : L.clusterSizeOf (g / L.block) % 2 = 0)
+    (hp : L.peerCta (g / L.block) (L.rankOfCta (g / L.block) / 2 * 2) = some even) :
+    Tau K (peAssumps K) L g t
+      (PTX.next (setReg t d (.ptr 32 false (.shared (g / L.block) even)
+        (BitVec.ofNat 64 (truncBits 32 x).toNat)))) := by
+  have h1 : Core.SegFreeAt
+      [Assumption.idealReal "id" { float := [.add .f32] } "test",
+        Assumption.approxExact "ap" [.ex2 .f32] "test"] L g t := by
+    intro b hb
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
+    rcases hb with rfl | rfl <;> rfl
+  exact Core.step_pairEvenAt (A₁ := [Assumption.idealReal "id" { float := [.add .f32] } "test",
+    Assumption.approxExact "ap" [.ex2 .f32] "test"]) (A₂ := [])
+    hf h1 (by simp [hpc]) hsub (by simpa [hpc, peInstr] using hc) hr hoff hcl hp
+
+/-! ### 6e. `LocalMem.local_write_owner` and `local_read_from_lastStore` smoke check -/
+
+theorem local_write_owner_smoke {K : Kernel} {A : List Assumption} {L : Launch}
+    {mem0 : Mem0} {X : Execution} (hX : Consistent L K A mem0 X)
+    {w : AsyncCopy.Ref} {a : Acc} {bs : List Byte} {l : Loc}
+    (hw : X.MemWrites w a bs) (hl : l.space = .local) (hc : a.Covers l) :
+    ∃ j, w = .thread (l.cta, j) ∧ X.Access (l.cta, j) a true :=
+  Domain.local_write_owner hX hw hl hc
+
+theorem local_read_lastStore_smoke {K : Kernel} {A : List Assumption} {L : Launch}
+    {mem0 : Mem0} {X : Execution} (hX : Consistent L K A mem0 X)
+    {g base k0 k1 : Nat} {v : BitVec 64} {bs : List (Option Byte)} {dst a : Acc}
+    (hwe : k0 < k1)
+    (hdst : dst.loc = ⟨.local, g, base⟩ ∧ dst.size = 4)
+    (ha : a.loc = ⟨.local, g, base⟩ ∧ a.size = 4)
+    (hw : X.Writes (g, k0) dst (Value.bits 32 v).toBytes)
+    (hr : X.Reads (g, k1) a bs)
+    (hno : ∀ j d, k0 < j → j < k1 → X.Access (g, j) d true →
+      ∀ k < 4, ¬ d.Covers ⟨.local, g, base + k⟩) :
+    rebuild 3 bs = .ok (.bits 32 v) :=
+  Domain.local_read_from_lastStore hX hwe hdst ha hw hr hno
+
+end Stage21
 end PTX.Tests.UniversalCoverage

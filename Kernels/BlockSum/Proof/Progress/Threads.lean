@@ -2,7 +2,7 @@
 module
 
 public import Kernels.BlockSum.Proof.Contracts
-public import Lemmas.Kernel.Descent
+public import Lemmas.V5.Kernel.Descent
 import Kernels.BlockSum.Proof.Protocol.Events
 import Kernels.BlockSum.Proof.Protocol.Sync
 import Kernels.BlockSum.Proof.Values
@@ -27,7 +27,7 @@ barrier of CTA `c`:
 
 namespace PTX.Kernels.BlockSum.Proof
 
-open PTX PTX.Proof PTX.Flow CtaBarrier
+open PTX PTX.Proof CtaBarrier PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -56,8 +56,8 @@ abbrev LastReleased (L : Launch) (X : Execution) (g : Nat) : Prop :=
 /-- **The descent step of a pending thread.** -/
 theorem thread_steps (hpre : Pre L A B x mem0) (hsafe : SafeGoal kernel Prod L mem0)
     (hT : ∀ X, Consistent L kernel Prod mem0 X → ThreadFacts P A B L mem0 X)
-    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g) :
-    Descent.Steps L kernel Prod mem0 (Frame.Pending L) rankOf X g := by
+    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : V5.Frame.Pending L X g) :
+    Descent.Steps L kernel Prod mem0 (V5.Frame.Pending L) rankOf X g := by
   have hX := hmax.1
   have ht := hT X hX
   have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
@@ -118,7 +118,7 @@ theorem thread_steps (hpre : Pre L A B x mem0) (hsafe : SafeGoal kernel Prod L m
       have := Nat.mod_lt e1 hb
       simp only
       omega
-    · have hy := Frame.lt_of_get hX hx
+    · have hy := V5.Frame.lt_of_get hX hx
       have hj := exit_index hX ht hx
       have hl := len_of_get hx
       simp only at hl
@@ -138,7 +138,7 @@ theorem thread_steps (hpre : Pre L A B x mem0) (hsafe : SafeGoal kernel Prod L m
     (by rw [Finset.mem_range]; have := Nat.mod_lt g hb; omega)
   rw [hgc] at hkey
   have hYX : ∀ h, Y.tr h = X.tr h := fun h => congrFun htr h
-  have hpY : Frame.Pending L Y g :=
+  have hpY : V5.Frame.Pending L Y g :=
     ⟨hg, not_canceled hmaxY.1, by rw [hYX]; exact hp.2.2⟩
   have hblY : LastReleased L Y g := by
     intro id' count' pc' _ _

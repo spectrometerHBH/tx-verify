@@ -6,7 +6,7 @@ public import Lemmas.Async.AsyncOrder
 public import Lemmas.Async.AsyncOrigins
 public import Lemmas.Order.OrderNotAccess
 public import Lemmas.Order.OrderWaits
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 
 @[expose] public section
 
@@ -158,7 +158,7 @@ theorem scopes_meet (hX : Consistent L K A mem0 X) {g h j pc p : Nat} {m : Loc} 
     {sc : MbarScope} (hg : g < L.threads) (hw : X.get (h, j) = some ⟨pc, .wait m p true acq sc⟩)
     (hsc : sc = .cluster) (hc : L.clusterOfCta (g / L.block) = L.clusterOfCta (h / L.block)) :
     ScopesMeet L .cluster g sc h := by
-  have hh := Frame.lt_of_get hX hw
+  have hh := V5.Frame.lt_of_get hX hw
   subst hsc
   exact ⟨⟨hg, hh, hc⟩, ⟨hh, hg, hc.symm⟩⟩
 
@@ -222,7 +222,7 @@ theorem copy_before_read (hX : Consistent L K A mem0 X) (H : Hyp L K A X S) {b :
     Relation.TransGen.single (Or.inl (po_of_source_not_access rfl hj hkm (by simp [hew,
       Event.acc])))
   have hsm : ScopesMeet L .cluster gl sc (S.cons b) := by
-    have hgl := Frame.lt_of_get hX hel
+    have hgl := V5.Frame.lt_of_get hX hel
     obtain ⟨a, rfl, -⟩ := issue_producer H hel hml
     exact scopes_meet hX hgl hew (H.full_acq hew).2 (H.cluster a b)
   exact ⟨hca, hcb, Or.inl ⟨_, .inr ⟨sc, hTO, hsm⟩, hbo⟩⟩
@@ -421,9 +421,9 @@ theorem read_before_copy (hX : Consistent L K A mem0 X) (H : Hyp L K A X S) {a :
     obtain ⟨nw, mw, -, ⟨pcw, pw, hget⟩, -⟩ := hom
     have hct : S.cons b < L.threads := by
       rcases hR with ⟨d, sp, ac, mk, pc', hmi⟩ | ⟨c, pc', hci⟩ | ⟨s, pc', hsi⟩
-      · exact Frame.lt_of_get hX hmi
-      · exact Frame.lt_of_get hX hci
-      · exact Frame.lt_of_get hX hsi
+      · exact V5.Frame.lt_of_get hX hmi
+      · exact V5.Frame.lt_of_get hX hci
+      · exact V5.Frame.lt_of_get hX hsi
     exact scopes_meet hX hct hget rfl (H.cluster a b).symm
   exact ⟨⟨hca, hcb, Or.inl ⟨_, .inr ⟨.cluster, hom, hsm⟩, hbo⟩⟩, _, _, hom⟩
 

@@ -19,7 +19,7 @@ column lane 0 stores (`alloc_base`, OBJ-TMEM-ALLOC-RESULT) that leaves room for 
 allocation then the release (`history_shape`). -/
 
 namespace PTX.Kernels.TcGemm.Proof
-open PTX PTX.Proof PTX.Flow Tmem.Pair
+open PTX PTX.Proof Tmem.Pair PTX.V5 PTX.V5.Core
 
 noncomputable section
 

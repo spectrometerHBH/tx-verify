@@ -28,6 +28,44 @@ variable {K : Kernel} {A : List Assumption} {L : Launch} {g pc : Nat}
 
 /-! ## Mbarrier init, invalidate, arrive, and try_wait sites -/
 
+/-- An aligned cluster mbarrier reached by a symbolic shared pointer. -/
+theorem mbarAt_clusterPtr {base cta : Nat} {ptrOff : BitVec 64} {off : Int}
+    (hr : t.regs base = some (.ptr 32 false (.shared (g / L.block) cta) ptrOff))
+    (hg : g < L.threads) (hcta : cta < L.grid)
+    (hcl : L.clusterOfCta cta = L.clusterOfCta (g / L.block)) (hp : ptrOff.toNat < 2 ^ 32)
+    (hal : wrapAddr 32 ptrOff off % 8 = 0) :
+    mbarClusterLoc L g t base off = .ok ⟨.shared, cta, wrapAddr 32 ptrOff off⟩ := by
+  have hptr : readSharedAddress L g t 32 false true (.reg base) =
+      .ok ⟨.shared, cta, ptrOff.toNat⟩ := by
+    have hp' : ptrOff.toNat < 4294967296 := hp
+    simp [readSharedAddress, readValue, readReg, hr, hg, hcta, hcl, hp', bind, Except.bind,
+      pure, Except.pure]
+  have hal' : (truncBits 32 (ptrOff + BitVec.ofInt 64 off)).toNat % 8 = 0 := hal
+  simp [mbarClusterLoc, sharedEffAddr, readReg, hr, hptr, wrapAddr, hal', bind, Except.bind,
+    pure, Except.pure]
+
+/-- Exact template for `mbarrier.init` with a signed offset and an arbitrary count operand. -/
+theorem tmpl_mbar_init_gen {gd : Option (Nat × Bool)} {r : Nat} {off : Int} {cnt : Opnd}
+    {m : Loc} {n : BitVec 64} (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .mbarInit r off cnt })
+    (hm : mbarLoc L g t r off = .ok m) (hn : readBits L g t 32 cnt = .ok n)
+    (hn0 : 0 < n.toNat) (hn20 : n.toNat < 2 ^ 20) :
+    eventTmpl A L g t ins.op = .mbInit m n.toNat (PTX.next t) := by
+  obtain rfl := Option.some.inj (hc.symm.trans hcode)
+  simp only [eventTmpl, tmaTmpl, hm, hn, hn0, hn20, and_self, ↓reduceIte,
+    bind, Except.bind, pure, Except.pure, ofExec]
+  unfold widenMbarScope
+  split <;> rfl
+
+theorem site_mbar_init_gen {gd : Option (Nat × Bool)} {r : Nat} {off : Int} {cnt : Opnd}
+    {m : Loc} {n : BitVec 64} (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .mbarInit r off cnt })
+    (hm : mbarLoc L g t r off = .ok m) (hn : readBits L g t 32 cnt = .ok n)
+    (hn0 : 0 < n.toNat) (hn20 : n.toNat < 2 ^ 20)
+    (hf : Fires pc (eventTmpl A L g t ins.op) e o) :
+    e = ⟨pc, .mbInit m n.toNat⟩ ∧ o = some (PTX.next t) := by
+  rwa [tmpl_mbar_init_gen hc hcode hm hn hn0 hn20] at hf
+
 /-- Exact template for `mbarrier.init` with an immediate count at a CTA-shared address. -/
 theorem tmpl_mbar_init {gd : Option (Nat × Bool)} {r a n : Nat}
     (hc : K.code[pc]? = some ins)
@@ -246,6 +284,100 @@ theorem site_cp_bulk_g2s {gd : Option (Nat × Bool)} {rd rs rm d s m n : Nat}
   rw [tmpl_cp_bulk_g2s hc hcode hd hda hs hsa hm hma hmal hn hn' hn16 hd16 hs16 hr] at hf
   exact hf
 
+theorem tmpl_cp_tensor_gen {gd : Option (Nat × Bool)} {cluster groupTwo : Bool}
+    {dst mb : Nat} {off moff : Int}
+    {map : Opnd} {cs : List Opnd} {mode : TensorMode} {policy : Option Opnd} {a outer : Nat}
+    {desc : TensorDescriptor.Descriptor outer} {dl ml : Loc} {vs : List (BitVec 64)}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some
+      { guard := gd, op := .cpTensor cluster groupTwo dst off map cs mb moff none mode policy })
+    (hm : tensorMap L g t map cs mode = .ok (a, ⟨outer, desc⟩))
+    (hd : sharedEffAddr L g t cluster dst off = .ok dl) (h128 : dl.addr % 128 = 0)
+    (hmb : (if cluster then mbarClusterLoc L g t mb moff else mbarLoc L g t mb moff) =
+      .ok ml) (hvs : cs.mapM (readBits L g t 32) = .ok vs)
+    (hbox : TensorDescriptor.BoxAligned (mode.transfer desc)
+      (fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt))
+    (hr : TensorRoute L (g / L.block) cluster (if groupTwo then .two else .one) dl ml)
+    (hp : cachePolicyRead L g t policy = .ok ()) :
+    eventTmpl A L g t ins.op =
+      .tensorIssue a ⟨⟨outer, mode.transfer desc,
+        fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt, dl,
+        mode.rowCoordinates (fun j => (BitVec.ofNat 32 (vs.getD (j.val + 1) 0).toNat).toInt)⟩,
+        ml, cluster, if groupTwo then .two else .one⟩ (next t) := by
+  obtain rfl := Option.some.inj (hc.symm.trans hcode)
+  exact cpTensor_tmpl_gen hm hd h128 hmb hvs hbox hr hp
+
+theorem site_cp_tensor_gen {gd : Option (Nat × Bool)} {cluster groupTwo : Bool}
+    {dst mb : Nat} {off moff : Int}
+    {map : Opnd} {cs : List Opnd} {mode : TensorMode} {policy : Option Opnd} {a outer : Nat}
+    {desc : TensorDescriptor.Descriptor outer} {dl ml : Loc} {vs : List (BitVec 64)}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some
+      { guard := gd, op := .cpTensor cluster groupTwo dst off map cs mb moff none mode policy })
+    (hm : tensorMap L g t map cs mode = .ok (a, ⟨outer, desc⟩))
+    (hd : sharedEffAddr L g t cluster dst off = .ok dl) (h128 : dl.addr % 128 = 0)
+    (hmb : (if cluster then mbarClusterLoc L g t mb moff else mbarLoc L g t mb moff) =
+      .ok ml) (hvs : cs.mapM (readBits L g t 32) = .ok vs)
+    (hbox : TensorDescriptor.BoxAligned (mode.transfer desc)
+      (fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt))
+    (hr : TensorRoute L (g / L.block) cluster (if groupTwo then .two else .one) dl ml)
+    (hp : cachePolicyRead L g t policy = .ok ())
+    (hf : Fires pc (eventTmpl A L g t ins.op) e o) :
+    e = ⟨pc, .tensorIssue a ⟨⟨outer, mode.transfer desc,
+        fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt, dl,
+        mode.rowCoordinates (fun j => (BitVec.ofNat 32 (vs.getD (j.val + 1) 0).toNat).toInt)⟩,
+        ml, cluster, if groupTwo then .two else .one⟩⟩ ∧ o = some (PTX.next t) := by
+  rwa [tmpl_cp_tensor_gen hc hcode hm hd h128 hmb hvs hbox hr hp] at hf
+
+theorem tmpl_cp_tensor_store_gen {gd : Option (Nat × Bool)} {map : Opnd} {cs : List Opnd}
+    {src : Nat} {off : Int}
+    {mode : TensorMode} {policy : Option Opnd} {reduce : Option AtomOp} {a outer : Nat}
+    {desc : TensorDescriptor.Descriptor outer} {sl : Loc} {vs : List (BitVec 64)}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some
+      { guard := gd, op := .cpTensorStore map cs src off policy mode reduce })
+    (hm : tensorMap L g t map cs mode = .ok (a, ⟨outer, desc⟩))
+    (hr : reduce.all (fun op => decide (mode = .tile) &&
+      TensorStore.ReduceSupported op desc.format) = true)
+    (hd : sharedEffAddr L g t false src off = .ok sl) (h128 : sl.addr % 128 = 0)
+    (hvs : cs.mapM (readBits L g t 32) = .ok vs) (hp : cachePolicyRead L g t policy = .ok ())
+    (hOrigin : ∀ axis : Fin (outer + 1), 0 ≤ (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt)
+    (hRows : mode = .tile ∨
+      ∀ j : Fin 4, 0 ≤ (BitVec.ofNat 32 (vs.getD (j.val + 1) 0).toNat).toInt)
+    (hbox : TensorDescriptor.BoxAligned (mode.transfer desc)
+      (fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt)) :
+    eventTmpl A L g t ins.op =
+      .tensorStore a ⟨⟨outer, mode.transfer desc,
+        fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt, sl,
+        mode.rowCoordinates (fun j => (BitVec.ofNat 32 (vs.getD (j.val + 1) 0).toNat).toInt)⟩,
+        reduce⟩ (next t) := by
+  obtain rfl := Option.some.inj (hc.symm.trans hcode)
+  exact cpTensorStore_tmpl hm hr hd h128 hvs hp hOrigin hRows hbox
+
+theorem site_cp_tensor_store_gen {gd : Option (Nat × Bool)} {map : Opnd} {cs : List Opnd}
+    {src : Nat} {off : Int}
+    {mode : TensorMode} {policy : Option Opnd} {reduce : Option AtomOp} {a outer : Nat}
+    {desc : TensorDescriptor.Descriptor outer} {sl : Loc} {vs : List (BitVec 64)}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some
+      { guard := gd, op := .cpTensorStore map cs src off policy mode reduce })
+    (hm : tensorMap L g t map cs mode = .ok (a, ⟨outer, desc⟩))
+    (hr : reduce.all (fun op => decide (mode = .tile) &&
+      TensorStore.ReduceSupported op desc.format) = true)
+    (hd : sharedEffAddr L g t false src off = .ok sl) (h128 : sl.addr % 128 = 0)
+    (hvs : cs.mapM (readBits L g t 32) = .ok vs) (hp : cachePolicyRead L g t policy = .ok ())
+    (hOrigin : ∀ axis : Fin (outer + 1), 0 ≤ (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt)
+    (hRows : mode = .tile ∨
+      ∀ j : Fin 4, 0 ≤ (BitVec.ofNat 32 (vs.getD (j.val + 1) 0).toNat).toInt)
+    (hbox : TensorDescriptor.BoxAligned (mode.transfer desc)
+      (fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt))
+    (hf : Fires pc (eventTmpl A L g t ins.op) e o) :
+    e = ⟨pc, .tensorStore a ⟨⟨outer, mode.transfer desc,
+        fun axis => (BitVec.ofNat 32 (vs.getD axis.val 0).toNat).toInt, sl,
+        mode.rowCoordinates (fun j => (BitVec.ofNat 32 (vs.getD (j.val + 1) 0).toNat).toInt)⟩,
+        reduce⟩⟩ ∧ o = some (PTX.next t) := by
+  rwa [tmpl_cp_tensor_store_gen hc hcode hm hr hd h128 hvs hp hOrigin hRows hbox] at hf
+
 /-- Exact template for a non-multicast `cp.async.bulk.tensor` load. -/
 theorem tmpl_cp_tensor {gd : Option (Nat × Bool)} {cluster groupTwo : Bool}
     {dst mb : Nat} {off moff : Int} {map : Opnd} {cs : List Opnd}
@@ -332,6 +464,27 @@ theorem site_bulk_wait {gd : Option (Nat × Bool)} {mode : BulkGroup.WaitMode} {
     e = ⟨pc, .bulkWait mode n⟩ ∧ o = some (PTX.next t) := by
   rw [tmpl_bulk_wait hc hcode] at hf
   exact hf
+
+theorem tmpl_cp_bulk_commit_group {gd : Option (Nat × Bool)} (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .bulkCommit }) :
+    eventTmpl A L g t ins.op = .bulkCommit (PTX.next t) :=
+  tmpl_bulk_commit hc hcode
+theorem site_cp_bulk_commit_group {gd : Option (Nat × Bool)} (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .bulkCommit })
+    (hf : Fires pc (eventTmpl A L g t ins.op) e o) :
+    e = ⟨pc, .bulkCommit⟩ ∧ o = some (PTX.next t) :=
+  site_bulk_commit hc hcode hf
+theorem tmpl_cp_bulk_wait_group {gd : Option (Nat × Bool)} {mode : BulkGroup.WaitMode} {n : Nat}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .bulkWait mode n }) :
+    eventTmpl A L g t ins.op = .bulkWait mode n (PTX.next t) :=
+  tmpl_bulk_wait hc hcode
+theorem site_cp_bulk_wait_group {gd : Option (Nat × Bool)} {mode : BulkGroup.WaitMode} {n : Nat}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .bulkWait mode n })
+    (hf : Fires pc (eventTmpl A L g t ins.op) e o) :
+    e = ⟨pc, .bulkWait mode n⟩ ∧ o = some (PTX.next t) :=
+  site_bulk_wait hc hcode hf
 
 end
 end PTX.V5

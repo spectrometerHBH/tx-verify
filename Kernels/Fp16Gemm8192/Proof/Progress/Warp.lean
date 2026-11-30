@@ -411,7 +411,7 @@ theorem warp_batch {g : Nat} (hp : V5.Frame.Pending L X g) {d : ThreadD}
         ∃ Y, Consistent L kernel Prod mem0 Y ∧ X'.le Y ∧ X'.size L < Y.size L := by
       intro X' hX' htr hl
       refine Step.shfl_counted_extension hX' hb (pc := CollSite.shfl.pc) (m := .idx)
-        (fun h => Proof.b32 (h % L.block / 32)) (fun _ => 0) (fun _ => 31) hg
+        (fun h => V5.Core.b32 (h % L.block / 32)) (fun _ => 0) (fun _ => 31) hg
           (fun h hw => .inr (hl h hw))
         (fun h hw => released_nil (by rw [htr]; exact hlanes0 h hw)) ?_ (fun _ _ => prod_wf _)
       intro h hw recv ok

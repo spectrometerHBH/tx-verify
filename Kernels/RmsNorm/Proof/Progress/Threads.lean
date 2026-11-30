@@ -36,7 +36,7 @@ A pending thread blocked at a barrier arrival of number `n` (`thread_steps`):
 
 namespace PTX.Kernels.RmsNorm.Proof
 
-open PTX PTX.Proof PTX.Flow CtaBarrier
+open PTX PTX.Proof CtaBarrier PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -68,9 +68,9 @@ theorem siteTmpl_plain {g : Nat} {d : D} {m : Tmpl} (hm : SiteTmpl P g d m) :
 /-- **A released pending thread steps.** -/
 theorem released_steps (hpre : Pre P L mem0) (hsafe : SafeGoal kernel Prod L mem0)
     (hT : ∀ X, Consistent L kernel Prod mem0 X → ThreadFacts Pcs P L X)
-    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g)
+    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : V5.Frame.Pending L X g)
     (hrel : LastReleased L X g) :
-    Descent.Steps L kernel Prod mem0 (Frame.Pending L) (rankOf P L) X g := by
+    Descent.Steps L kernel Prod mem0 (V5.Frame.Pending L) (rankOf P L) X g := by
   have hX := hmax.1
   have ht := hT X hX
   have hub : ¬ HasUb X := fun h => hsafe.2 X hX (.inl h)
@@ -86,7 +86,7 @@ theorem released_steps (hpre : Pre P L mem0) (hsafe : SafeGoal kernel Prod L mem
     · push Not at hlow
       exact .inl (shfl_batch hpre hX ht hub hp hσ hs hrel hlow)
   | false =>
-    obtain ⟨t, hrun⟩ := Frame.run_some hX hub hp
+    obtain ⟨t, hrun⟩ := V5.Frame.run_some hX hub hp
     obtain ⟨t1, m, hl, -, hout, hm⟩ := ht.fire hp.1 hrun hσ
     refine .inl (hn.next_extends hX hp.1 hrun hl hout (out_noTma ht.noTma hout)
       (siteTmpl_not_shfl hs hm) (siteTmpl_plain hm).1 (siteTmpl_plain hm).2 ?_
@@ -129,8 +129,8 @@ theorem lag_vt {g h : Nat} {dg dh : D} (hig : Inv P g dg) (hih : Inv P h dh)
 /-- **The descent step of a pending thread.** -/
 theorem thread_steps (hpre : Pre P L mem0) (hsafe : SafeGoal kernel Prod L mem0)
     (hT : ∀ X, Consistent L kernel Prod mem0 X → ThreadFacts Pcs P L X)
-    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : Frame.Pending L X g) :
-    Descent.Steps L kernel Prod mem0 (Frame.Pending L) (rankOf P L) X g := by
+    (hmax : Maximal L kernel Prod mem0 X) {g : Nat} (hp : V5.Frame.Pending L X g) :
+    Descent.Steps L kernel Prod mem0 (V5.Frame.Pending L) (rankOf P L) X g := by
   have hX := hmax.1
   have ht := hT X hX
   have hub : ¬ HasUb X := fun h => hsafe.2 X hX (.inl h)
@@ -178,7 +178,7 @@ theorem thread_steps (hpre : Pre P L mem0) (hsafe : SafeGoal kernel Prod L mem0)
       have := hrows R hR
       rcases (by omega : id = 0 ∨ id = 1) with rfl | rfl <;>
         simp only [↓reduceIte, Nat.one_ne_zero] at this <;> omega
-    have hph : Frame.Pending L X h := ⟨hh, not_canceled hX ht, hex⟩
+    have hph : V5.Frame.Pending L X h := ⟨hh, not_canceled hX ht, hex⟩
     obtain ⟨dh, hσh⟩ := pending_state hpre hX ht hph
     have hih := ht.inv hh hσh
     obtain ⟨eh0, eh1, -⟩ := end_counts ht hh hσh
@@ -276,7 +276,7 @@ theorem thread_steps (hpre : Pre P L mem0) (hsafe : SafeGoal kernel Prod L mem0)
       have := Nat.mod_lt e1 hb0
       rw [hB] at this ⊢
       omega
-    · have hy := Frame.lt_of_get hX hx
+    · have hy := V5.Frame.lt_of_get hX hx
       have hyc' : y / 256 = g / 256 := by rw [← hB]; exact hyc
       obtain ⟨pcj, hbj, -⟩ := hlast y hyc' hy
       have := Execution.exit_last hX hy hx
@@ -292,7 +292,7 @@ theorem thread_steps (hpre : Pre P L mem0) (hsafe : SafeGoal kernel Prod L mem0)
   have hkey := hkeys (g % L.block) (Nat.mod_lt _ hb0)
     (by rw [Finset.mem_range]; have := Nat.mod_lt g hb0; rw [hB] at this ⊢; omega)
   rw [hgc] at hkey
-  have hpY : Frame.Pending L Y g :=
+  have hpY : V5.Frame.Pending L Y g :=
     ⟨hg, not_canceled hmaxY.1 (hT Y hmaxY.1), by rw [hYX]; exact hp.2.2⟩
   have hrelY : LastReleased L Y g := by
     intro _ _ _ _ _

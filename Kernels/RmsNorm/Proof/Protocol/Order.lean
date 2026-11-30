@@ -4,7 +4,7 @@ module
 public import Kernels.RmsNorm.Proof.Protocol.Events
 import Kernels.RmsNorm.Proof.Protocol.Sync
 import Lemmas.Protocol.CountNth
-import Lemmas.Kernel.Frame
+import Lemmas.V5.Frame
 
 public section
 
@@ -18,7 +18,7 @@ event happens before an event of its CTA whose state has passed more arrivals on
 
 namespace PTX.Kernels.RmsNorm.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -49,7 +49,7 @@ theorem bar_order {x y kx ky id n : Nat} {ex : Event} (hx : X.get (x, kx) = some
     (hcx : ((X.tr x).take kx).countP (Execution.isBarId id) ≤ n) (hy : ky < (X.tr y).length)
     (hcy : n < ((X.tr y).take ky).countP (Execution.isBarId id)) (hc : x / 256 = y / 256) :
     baseCausality L X (x, kx) (y, ky) := by
-  have hxg := Frame.lt_of_get hX hx
+  have hxg := V5.Frame.lt_of_get hX hx
   obtain ⟨iy, ev, hget, hbar, hcnt⟩ :=
     MbarRing.Slot.exists_nth_countP (Execution.isBarId id) (c := n) hcy
   have hiy : iy < ky := by

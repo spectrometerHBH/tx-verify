@@ -234,6 +234,55 @@ theorem site_elect {gd : Option (Nat × Bool)} {ty : Option DType} {dst : Option
   rw [tmpl_elect hc hcode hm hmem] at hf
   exact hf
 
+/-- Exact template for full-mask `shfl.sync.b32`. -/
+theorem tmpl_shfl {gd : Option (Nat × Bool)} {mode : ShflMode} {d : Nat} {p : Option Nat}
+    {a b c mask : Opnd}
+    {mv bv cv : BitVec 64} {av : Value}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some
+      { guard := gd,
+        op := .warp { kind := .shfl mode, ty := some (.int .b 32),
+                      dsts := some d :: (p.map some).toList,
+                      srcs := [a, b, c], mask := some mask } })
+    (hm : readBits L g t 32 mask = .ok mv) (hfull : mv.toNat = 2 ^ 32 - 1)
+    (hb32 : L.block % 32 = 0)
+    (ha : readValue L g t 32 a = .ok av) (hbytes : av.bytes = 4)
+    (hb : readBits L g t 32 b = .ok bv) (hcv : readBits L g t 32 c = .ok cv) :
+    eventTmpl A L g t ins.op =
+      .shfl mode av bv.toNat cv.toNat (fun recv ok =>
+        let t1 := setReg t d recv
+        PTX.next (match p with | some pr => setReg t1 pr (.pred ok) | none => t1)) := by
+  obtain rfl := Option.some.inj (hc.symm.trans hcode)
+  let w : WarpInstr :=
+    { kind := .shfl mode, ty := some (.int .b 32), dsts := some d :: (p.map some).toList,
+      srcs := [a, b, c], mask := some mask }
+  have hrule : w.rule = some .threadShfl := by cases p <;> rfl
+  change eventTmpl A L g t (.warp w) = _
+  simp only [eventTmpl, warpTmpl, hrule]
+  cases p <;> simp only [w, shflTmpl, hm, ha, hb, hcv, hfull, hb32, hbytes, and_self, ↓reduceIte,
+    Option.map, Option.toList, List.head?, Option.join] <;> rfl
+
+/-- Full-mask `shfl.sync.b32` site. -/
+theorem site_shfl {gd : Option (Nat × Bool)} {mode : ShflMode} {d : Nat} {p : Option Nat}
+    {a b c mask : Opnd}
+    {mv bv cv : BitVec 64} {av : Value}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some
+      { guard := gd,
+        op := .warp { kind := .shfl mode, ty := some (.int .b 32),
+                      dsts := some d :: (p.map some).toList,
+                      srcs := [a, b, c], mask := some mask } })
+    (hm : readBits L g t 32 mask = .ok mv) (hfull : mv.toNat = 2 ^ 32 - 1)
+    (hb32 : L.block % 32 = 0)
+    (ha : readValue L g t 32 a = .ok av) (hbytes : av.bytes = 4)
+    (hb : readBits L g t 32 b = .ok bv) (hcv : readBits L g t 32 c = .ok cv)
+    (hf : Fires pc (eventTmpl A L g t ins.op) e o) :
+    ∃ recv ok, e = ⟨pc, .shfl mode av bv.toNat cv.toNat recv ok⟩ ∧
+      o = some (let t1 := setReg t d recv
+        PTX.next (match p with | some pr => setReg t1 pr (.pred ok) | none => t1)) := by
+  rw [tmpl_shfl hc hcode hm hfull hb32 ha hbytes hb hcv] at hf
+  exact hf
+
 /-- Exact template for full-mask `shfl.sync.idx.b32`. -/
 theorem tmpl_shfl_idx {gd : Option (Nat × Bool)} {d : Nat} {p : Option Nat} {a b c mask : Opnd}
     {mv bv cv : BitVec 64} {av : Value}
@@ -250,16 +299,8 @@ theorem tmpl_shfl_idx {gd : Option (Nat × Bool)} {d : Nat} {p : Option Nat} {a 
     eventTmpl A L g t ins.op =
       .shfl .idx av bv.toNat cv.toNat (fun recv ok =>
         let t1 := setReg t d recv
-        PTX.next (match p with | some pr => setReg t1 pr (.pred ok) | none => t1)) := by
-  obtain rfl := Option.some.inj (hc.symm.trans hcode)
-  let w : WarpInstr :=
-    { kind := .shfl .idx, ty := some (.int .b 32), dsts := some d :: (p.map some).toList,
-      srcs := [a, b, c], mask := some mask }
-  have hrule : w.rule = some .threadShfl := by cases p <;> rfl
-  change eventTmpl A L g t (.warp w) = _
-  simp only [eventTmpl, warpTmpl, hrule]
-  cases p <;> simp only [w, shflTmpl, hm, ha, hb, hcv, hfull, hb32, hbytes, and_self, ↓reduceIte,
-    Option.map, Option.toList, List.head?, Option.join] <;> rfl
+        PTX.next (match p with | some pr => setReg t1 pr (.pred ok) | none => t1)) :=
+  tmpl_shfl hc hcode hm hfull hb32 ha hbytes hb hcv
 
 /-- Full-mask `shfl.sync.idx.b32` site. -/
 theorem site_shfl_idx {gd : Option (Nat × Bool)} {d : Nat} {p : Option Nat} {a b c mask : Opnd}
@@ -277,9 +318,8 @@ theorem site_shfl_idx {gd : Option (Nat × Bool)} {d : Nat} {p : Option Nat} {a 
     (hf : Fires pc (eventTmpl A L g t ins.op) e o) :
     ∃ recv ok, e = ⟨pc, .shfl .idx av bv.toNat cv.toNat recv ok⟩ ∧
       o = some (let t1 := setReg t d recv
-        PTX.next (match p with | some pr => setReg t1 pr (.pred ok) | none => t1)) := by
-  rw [tmpl_shfl_idx hc hcode hm hfull hb32 ha hbytes hb hcv] at hf
-  exact hf
+        PTX.next (match p with | some pr => setReg t1 pr (.pred ok) | none => t1)) :=
+  site_shfl hc hcode hm hfull hb32 ha hbytes hb hcv hf
 
 /-- Exact template for full-mask `vote.sync.ballot.b32`. -/
 theorem tmpl_vote {gd : Option (Nat × Bool)} {d a : Nat} {neg pv : Bool} {mask : Opnd}
@@ -397,6 +437,95 @@ theorem site_clc_query {gd : Option (Nat × Bool)} {q : ClcQuery} {dst : Nat} {s
     e = ⟨pc, .clcQuery q r⟩ ∧ o = some (PTX.next (setReg t dst v)) := by
   rw [tmpl_clc_query hc hcode hr hv] at hf
   exact hf
+
+/-- A warp barrier preserves the mask and advances after the collective event. -/
+theorem tmpl_warp_bar {gd : Option (Nat × Bool)} {mask : Opnd} {bits : BitVec 64}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some
+      { guard := gd, op := .warp ⟨.barWarp, none, [], [], some mask⟩ })
+    (hm : readBits L g t 32 mask = .ok bits)
+    (hmem : electMember bits.toNat (laneOf L g)) :
+    eventTmpl A L g t ins.op = .warpBar bits.toNat (PTX.next t) := by
+  obtain rfl := Option.some.inj (hc.symm.trans hcode)
+  change warpBarTmpl L g t mask = _
+  simp [warpBarTmpl, hm, hmem]
+
+theorem site_warp_bar {gd : Option (Nat × Bool)} {mask : Opnd} {bits : BitVec 64}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some
+      { guard := gd, op := .warp ⟨.barWarp, none, [], [], some mask⟩ })
+    (hm : readBits L g t 32 mask = .ok bits)
+    (hmem : electMember bits.toNat (laneOf L g))
+    (hf : Fires pc (eventTmpl A L g t ins.op) e o) :
+    ∃ inst, e = ⟨pc, .warpBar bits.toNat inst⟩ ∧ o = some (PTX.next t) := by
+  rwa [tmpl_warp_bar hc hcode hm hmem] at hf
+
+/-- Predicate vote with any valid member mask. -/
+theorem tmpl_vote_any {gd : Option (Nat × Bool)} {d a : Nat} {neg pv : Bool}
+    {mask : Opnd} {bits : BitVec 64} (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some
+      { guard := gd, op := .warp ⟨.vote .any neg, some .pred, [some d], [.reg a], some mask⟩ })
+    (hm : readBits L g t 32 mask = .ok bits) (hp : readPred L g t (.reg a) = .ok pv)
+    (hmem : electMember bits.toNat (laneOf L g)) (hw : maskInWarp L g bits.toNat) :
+    eventTmpl A L g t ins.op =
+      .voteMode .any bits.toNat (pv != neg) (fun result =>
+        PTX.next (setReg t d (.pred result))) := by
+  obtain rfl := Option.some.inj (hc.symm.trans hcode)
+  change voteModeTmpl L g t .any d a neg mask = _
+  simp [voteModeTmpl, hm, hp, hmem, hw]
+
+theorem site_vote_any {gd : Option (Nat × Bool)} {d a : Nat} {neg pv : Bool}
+    {mask : Opnd} {bits : BitVec 64} (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some
+      { guard := gd, op := .warp ⟨.vote .any neg, some .pred, [some d], [.reg a], some mask⟩ })
+    (hm : readBits L g t 32 mask = .ok bits) (hp : readPred L g t (.reg a) = .ok pv)
+    (hmem : electMember bits.toNat (laneOf L g)) (hw : maskInWarp L g bits.toNat)
+    (hf : Fires pc (eventTmpl A L g t ins.op) e o) :
+    ∃ result, e = ⟨pc, .voteMode .any bits.toNat (pv != neg) result⟩ ∧
+      o = some (PTX.next (setReg t d (.pred result))) := by
+  rwa [tmpl_vote_any hc hcode hm hp hmem hw] at hf
+
+theorem tmpl_set_max_reg {gd : Option (Nat × Bool)} {inc : Bool} {n : Nat}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .setMaxReg inc n })
+    (hv : SetMaxNReg.validCount n = true) :
+    eventTmpl A L g t ins.op = .setMaxReg inc n (PTX.next t) := by
+  obtain rfl := Option.some.inj (hc.symm.trans hcode)
+  exact setMaxReg_tmpl hv
+
+theorem site_set_max_reg {gd : Option (Nat × Bool)} {inc : Bool} {n : Nat}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .setMaxReg inc n })
+    (hv : SetMaxNReg.validCount n = true)
+    (hf : Fires pc (eventTmpl A L g t ins.op) e o) :
+    ∃ inst, e = ⟨pc, .setMaxReg inc n inst⟩ ∧ o = some (PTX.next t) := by
+  rwa [tmpl_set_max_reg hc hcode hv] at hf
+
+/-- Both grid dependency control actions are local steps in the single-grid model. -/
+theorem tmpl_griddepcontrol {wait : Bool} :
+    execLocal L g t (.misc (.gridDep wait)) = .ok (PTX.next t) := rfl
+
+theorem site_griddepcontrol {gd : Option (Nat × Bool)} {wait : Bool}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .misc (.gridDep wait) })
+    (hsegment : ∀ a ∈ A, a.segmentRule L g t = none)
+    (hlocal : ∀ a ∈ A, a.localRule L g t ins.op = none) :
+    execLocalA A L g t ins.op = .ok (PTX.next t) := by
+  obtain rfl := Option.some.inj (hc.symm.trans hcode)
+  rw [execLocalA_noSegment hsegment, execLocalRule_of_none hlocal]
+  exact tmpl_griddepcontrol
+
+theorem tmpl_trap {gd : Option (Nat × Bool)} (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .trap }) :
+    eventTmpl A L g t ins.op = .ub .trap := by
+  obtain rfl := Option.some.inj (hc.symm.trans hcode)
+  rfl
+
+theorem site_trap {gd : Option (Nat × Bool)} (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .trap })
+    (hf : Fires pc (eventTmpl A L g t ins.op) e o) :
+    e = ⟨pc, .ub .trap⟩ ∧ o = none := by
+  rwa [tmpl_trap hc hcode] at hf
 
 end
 end PTX.V5

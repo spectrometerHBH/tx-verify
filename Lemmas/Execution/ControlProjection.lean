@@ -64,8 +64,8 @@ theorem local_result {A : List Assumption} (hF : RulesFrame A) (hC : NoControlRu
     {L : Launch} {g : Nat} {op : Op} {t' u' : TState}
     (h : ControlAgree S t u) (hc : localProjection S op = true)
     (ht : execLocalA A L g t op = .ok t')
-    (hu : execLocalA A L g u op = .ok u') (hS : Assumption.SegFreePc A t.pc := by seg_free)
-    (hSu : Assumption.SegFreePc A u.pc := by seg_free) :
+    (hu : execLocalA A L g u op = .ok u') (hS : PTX.V5.Core.SegFreePc A t.pc := by v5_seg_free)
+    (hSu : PTX.V5.Core.SegFreePc A u.pc := by v5_seg_free) :
     ControlAgree S t' u' := by
   simp only [localProjection, Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at hc
   rcases hc with ⟨hdata, hbrx⟩ | ⟨hop, hargs⟩

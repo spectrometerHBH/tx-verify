@@ -2,7 +2,7 @@
 module
 
 public import Kernels.RmsNorm.Proof.Progress.Rank
-public import Lemmas.Kernel.Descent
+public import Lemmas.V5.Kernel.Descent
 import Kernels.RmsNorm.Proof.Protocol.Sync
 import Kernels.RmsNorm.Proof.Protocol.Shfl
 import Kernels.RmsNorm.Proof.Accesses
@@ -25,7 +25,7 @@ shuffle site is at the same site of the same row, or pending with less progress 
 
 namespace PTX.Kernels.RmsNorm.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -76,7 +76,7 @@ variable (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) (ht : Thre
 include hpre hX ht
 
 /-- **A pending thread is at a state of its machine.** -/
-theorem pending_state {g : Nat} (hp : Frame.Pending L X g) :
+theorem pending_state {g : Nat} (hp : V5.Frame.Pending L X g) :
     ∃ d, stateAt P X g (X.tr g).length = some (some d) := by
   have hg := hp.1
   cases hσ : stateAt P X g (X.tr g).length with
@@ -113,7 +113,7 @@ theorem exit_counts {x kx pc : Nat} (hx : X.get (x, kx) = some ⟨pc, .exit⟩) 
     ∃ R, P.Bt ≤ x / 256 + 152 * R ∧ (X.tr x).countP (Execution.isBarId 0) = 2 * R ∧
       (X.tr x).countP (Execution.isBarId 1) = R ∧
       (X.tr x).countP Execution.isShfl = 1 + 5 * (1 + w0 x) * R := by
-  have hg := Frame.lt_of_get hX hx
+  have hg := V5.Frame.lt_of_get hX hx
   obtain ⟨-, dx, hA⟩ := event_facts hX ht hx (by intro _ _ h; cases h)
   have hxs := exit_site hA.event
   have hl := Execution.exit_last hX hg hx
@@ -137,7 +137,7 @@ theorem not_canceled {g : Nat} : ¬ ClcCanceled L X g := by
 
 omit hpre ht in
 /-- **No lane of a warp has made more shuffles than a pending lane.** -/
-theorem lane_count_le {g h : Nat} (hp : Frame.Pending L X g) (hw : SameWarp L g h) :
+theorem lane_count_le {g h : Nat} (hp : V5.Frame.Pending L X g) (hw : SameWarp L g h) :
     (X.tr h).countP Execution.isShfl ≤ (X.tr g).countP Execution.isShfl := by
   by_contra hlt
   obtain ⟨j, hj⟩ := Step.exists_shflK (X := X) (g := h) (c := (X.tr g).countP Execution.isShfl)
@@ -173,12 +173,12 @@ theorem shfl_lt_rows {g R : Nat} {d : D} (hi : Inv P g d) (hs : d.site.isShfl = 
 
 /-- **A lane of the warp of a thread at a shuffle site** is at that site of its row, or pending
 with less progress. -/
-theorem lane_lower {g h : Nat} {dg : D} (hp : Frame.Pending L X g)
+theorem lane_lower {g h : Nat} {dg : D} (hp : V5.Frame.Pending L X g)
     (hσ : stateAt P X g (X.tr g).length = some (some dg)) (hs : dg.site.isShfl = true)
     (hw : SameWarp L g h)
     (hne : ¬ ∃ dh, stateAt P X h (X.tr h).length = some (some dh) ∧ dh.site = dg.site ∧
       (dg.site ≠ .shfl0 → dh.i = dg.i)) :
-    Frame.Pending L X h ∧ rankOf P L X h < rankOf P L X g := by
+    V5.Frame.Pending L X h ∧ rankOf P L X h < rankOf P L X g := by
   have hB := hpre.hyp.block
   have hg := hp.1
   have hh := hw.1.2.1
@@ -197,7 +197,7 @@ theorem lane_lower {g h : Nat} {dg : D} (hp : Frame.Pending L X g)
     have := shfl_lt_rows hig hs hR
     rw [hw0] at hsc
     omega
-  have hph : Frame.Pending L X h := ⟨hh, not_canceled hX ht, hex⟩
+  have hph : V5.Frame.Pending L X h := ⟨hh, not_canceled hX ht, hex⟩
   refine ⟨hph, ?_⟩
   obtain ⟨dh, hσh⟩ := pending_state hpre hX ht hph
   have hih := ht.inv hh hσh
@@ -364,7 +364,7 @@ theorem ready_of_lastReleased {g : Nat} (hrel : LastReleased L X g) {id pc : Nat
   exact NamedBar.ready_of_released hX.ctaBar hbar hk hd
 
 /-- **Every lane of the warp at the shuffle: the warp performs it**, a counted extension. -/
-theorem shfl_batch (hub : ¬ HasUb X) {g : Nat} {dg : D} (hp : Frame.Pending L X g)
+theorem shfl_batch (hub : ¬ HasUb X) {g : Nat} {dg : D} (hp : V5.Frame.Pending L X g)
     (hσ : stateAt P X g (X.tr g).length = some (some dg)) (hs : dg.site.isShfl = true)
     (hrel : LastReleased L X g)
     (hall : ∀ h, SameWarp L g h → ∃ dh, stateAt P X h (X.tr h).length = some (some dh) ∧
@@ -379,7 +379,7 @@ theorem shfl_batch (hub : ¬ HasUb X) {g : Nat} {dg : D} (hp : Frame.Pending L X
   have hstOf : ∀ h dh, stateAt P X h (X.tr h).length = some (some dh) → stOf h = dh := by
     intro h dh hσh
     simp only [stOf, hσh]
-  have hpend : ∀ h, SameWarp L g h → Frame.Pending L X h := by
+  have hpend : ∀ h, SameWarp L g h → V5.Frame.Pending L X h := by
     intro h hw
     obtain ⟨dh, hσh, -, -⟩ := hall h hw
     refine ⟨hw.1.2.1, not_canceled hX ht, fun pc hlast => ?_⟩
@@ -414,7 +414,7 @@ theorem shfl_batch (hub : ¬ HasUb X) {g : Nat} {dg : D} (hp : Frame.Pending L X
   · intro h hw recv ok
     obtain ⟨dh, hσh, hsite, -⟩ := hall h hw
     have hh := hw.1.2.1
-    obtain ⟨t, hrun⟩ := Frame.run_some hX hub (hpend h hw)
+    obtain ⟨t, hrun⟩ := V5.Frame.run_some hX hub (hpend h hw)
     obtain ⟨t1, m, hl, hpc, hout, hm⟩ := ht.fire hh hrun hσh
     have hsh : dh.site.isShfl = true := by rw [hsite]; exact hs
     obtain ⟨o, hf⟩ := fires_shfl (Pcs := Pcs) (P := P) (g := h) (d := dh) hsh hm recv ok

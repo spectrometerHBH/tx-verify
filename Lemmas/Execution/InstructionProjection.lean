@@ -139,8 +139,8 @@ theorem guard {p : Option (Nat × Bool)} (h : ControlAgree S t u)
 theorem out {A : List Assumption} (hF : RulesFrame A) (hC : NoControlRule A) {K : Kernel}
     (h : ControlAgree S t u)
     (hK : ∀ ins ∈ K.code, instructionProjection S ins = true)
-    (hS : Assumption.SegFreePc A t.pc := by seg_free)
-    (hSu : Assumption.SegFreePc A u.pc := by seg_free) :
+    (hS : PTX.V5.Core.SegFreePc A t.pc := by v5_seg_free)
+    (hSu : PTX.V5.Core.SegFreePc A u.pc := by v5_seg_free) :
     OutRelated S (PTX.out K A L g t)
       (PTX.out K A L g u) := by
   unfold PTX.out

@@ -18,7 +18,8 @@ multiply-adds is the real sum of squares (`fmaRun_fin`), a butterfly's running s
 the conditions of the machine fails on such values (`xOk_fin`, `ttOk_fin`, `tileOk_fin`). -/
 
 namespace PTX.Kernels.RmsNorm.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
+open PTX.V5.Domain (cvtPairE cvtPairE_of_valFloat cvtPairV_of_valFloat)
 
 noncomputable section
 

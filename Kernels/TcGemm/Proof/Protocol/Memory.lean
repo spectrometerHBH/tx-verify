@@ -14,7 +14,7 @@ The writes are thread 0's store of the address to `tslot`, the threads' stores o
 write reaches the inputs `A` and `B` (`no_write_inputA`, `no_write_inputB`). -/
 
 namespace PTX.Kernels.TcGemm.Proof
-open PTX PTX.Proof AsyncCopy
+open PTX PTX.Proof AsyncCopy PTX.V5.Core
 noncomputable section
 variable {Q : SitePcs} {L : Launch} {A B D S : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
   {X : Execution}

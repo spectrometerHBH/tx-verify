@@ -15,7 +15,7 @@ CTA; an exit follows the barrier. -/
 
 namespace PTX.Kernels.BlockSum.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -37,7 +37,7 @@ theorem event_facts (hX : Consistent L kernel Prod mem0 X)
     (hub : ∀ pc f, e ≠ ⟨pc, .ub f⟩) :
     g < L.threads ∧ ∃ d, ht.stateAt g k = some (some d) ∧ SiteEvent P A B L g d e ∧
       k = d.idx g ∧ Inv d := by
-  have hg := Frame.lt_of_get hX he
+  have hg := V5.Frame.lt_of_get hX he
   obtain ⟨d, hσ⟩ := state_of_get ht he hub
   exact ⟨hg, d, hσ, ht.event hg he hσ, ht.index hg (len_of_get he).le hσ, ht.inv hg hσ⟩
 
@@ -162,7 +162,7 @@ theorem followed_before (hX : Consistent L kernel Prod mem0 X)
     (ht : ThreadFacts P A B L mem0 X) {g j k : Nat} {e : Event} (he : X.get (g, k) = some e)
     (hub : ∀ pc f, e ≠ ⟨pc, .ub f⟩) (hjk : j ≤ k) :
     ∃ d, ht.stateAt g j = some (some d) := by
-  have hg := Frame.lt_of_get hX he
+  have hg := V5.Frame.lt_of_get hX he
   obtain ⟨d, hσ⟩ := state_of_get ht he hub
   cases hj : ht.stateAt g j with
   | none => rw [ht.stateAt_none_le hjk hj] at hσ; cases hσ
@@ -185,7 +185,7 @@ theorem bar_of_later (hX : Consistent L kernel Prod mem0 X)
     (ht : ThreadFacts P A B L mem0 X) {g k : Nat} {e : Event} (he : X.get (g, k) = some e)
     (hub : ∀ pc f, e ≠ ⟨pc, .ub f⟩) (hk : 2 ≤ k) :
     X.IsBarrier (g, 2) 0 none P.bar0 := by
-  have hg := Frame.lt_of_get hX he
+  have hg := V5.Frame.lt_of_get hX he
   obtain ⟨d, hσ⟩ := followed_before hX ht he hub hk
   obtain ⟨e2, he2⟩ : ∃ e, X.get (g, 2) = some e :=
     ⟨_, List.getElem?_eq_getElem (show 2 < (X.tr g).length by

@@ -2,7 +2,7 @@
 module
 
 public import Kernels.RmsNorm.Proof.Protocol.Events
-import Lemmas.Kernel.Frame
+import Lemmas.V5.Frame
 
 public section
 
@@ -15,7 +15,7 @@ the state of that position. -/
 
 namespace PTX.Kernels.RmsNorm.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -183,7 +183,7 @@ omit hpre in
 theorem followed_before {j k : Nat} {e : Event} (he : X.get (g, k) = some e)
     (hub : ∀ pc f, e ≠ ⟨pc, .ub f⟩) (hjk : j ≤ k) :
     ∃ d, stateAt P X g j = some (some d) := by
-  have hg := Frame.lt_of_get hX he
+  have hg := V5.Frame.lt_of_get hX he
   obtain ⟨d, hσ⟩ := state_of_get ht he hub
   exact stateAt_live (ht := ht.tracked) hg hσ hjk
 
@@ -203,7 +203,7 @@ theorem earlier_facts {j k : Nat} {e : Event} (he : X.get (g, k) = some e)
     ∃ d e', X.get (g, j) = some e' ∧ At Pcs P L X g j d e' := by
   obtain ⟨d, hσ⟩ := followed_before hX ht he hub hjk
   obtain ⟨e', he'⟩ : ∃ e', X.get (g, j) = some e' := ⟨_, List.getElem?_eq_getElem hjl⟩
-  have hg := Frame.lt_of_get hX he
+  have hg := V5.Frame.lt_of_get hX he
   obtain ⟨-, d', hA⟩ := event_facts hX ht he' (not_ub_of_followed ht hg hσ he')
   exact ⟨d', e', he', hA⟩
 
@@ -219,7 +219,7 @@ theorem row_state {i q k : Nat} {e : Event} (he : X.get (g, k) = some e)
   have hl : rowBase g i + q < (X.tr g).length := by
     have := len_of_get he; simp only at this; omega
   obtain ⟨d, e', he', hA⟩ := earlier_facts hX ht he hub hle hl
-  have hg := Frame.lt_of_get hX he
+  have hg := V5.Frame.lt_of_get hX he
   have hin : d.site.inRow = true := by
     have hix := hA.index
     cases hs : d.site <;> simp only [Site.inRow]

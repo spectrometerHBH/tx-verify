@@ -161,7 +161,7 @@ theorem tmpl_ok (hpre : Pre P L mem0) {d : D} {ins : Instr}
     | setMaxReg => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_setMaxReg_0); rfl
     | roleElect => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_elect_1); rfl
   have hout : out kernel Prod L g t = .ev (.ub f) := by
-    rw [PTX.Proof.out_event (Prologue.atD_fault hat) (by rw [Prologue.atD_pc hat]; exact hc)
+    rw [PTX.V5.Core.out_event (Prologue.atD_fault hat) (by rw [Prologue.atD_pc hat]; exact hc)
       (Prologue.guardOk hat hc) hnl, hub]
   exact Prologue.no_ub hpre hat f hout
 end Prologue
@@ -1886,7 +1886,7 @@ theorem data_loop_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
       obtain ⟨ds, ta, hlen_ds, hcl⟩ := Consumer.code_load_spec j
       obtain rfl := Option.some.inj (hc.symm.trans hcl)
       rcases o with _ | u
-      · rw [eventTmpl_tcLd_noWait (by hooks_off)] at hfire
+      · rw [eventTmpl_tcLd_noWait (by v5_hooks_off)] at hfire
         simp only [tcTmpl, Fires] at hfire
         revert hfire
         cases readBits L g t 32 (.reg ta) <;>

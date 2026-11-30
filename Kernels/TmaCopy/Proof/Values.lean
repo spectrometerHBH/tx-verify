@@ -156,7 +156,7 @@ theorem written_bytes {e : EvId} {a : Acc} {bs : List Byte}
   obtain ⟨_, _, raw, v, hr, hv, _, rfl⟩ := writes_cases ht hX hw
   have hraw := read_bytes hpre ht hX (show X.Reads (0, e.2 - 1) _ raw from ⟨P.load, hr⟩)
   have hrebuild : rebuild 3 (x.toBytes.map some) = .ok x :=
-    rebuild_scalar (by have := hpre.atom.1; omega) (hpre.atom.2 0 (by decide))
+    V5.Core.rebuild_scalar (by have := hpre.atom.1; omega) (hpre.atom.2 0 (by decide))
   rw [hraw, hrebuild] at hv
   cases hv
   rfl
@@ -171,7 +171,7 @@ theorem no_local_ub : ¬ HasUb X := by
   all_goals try (simp [rdE, wrE, exE] at heq)
   have hraw := read_bytes hpre ht hX (show X.Reads (0, e.2 - 1) _ bs from ⟨P.load, hr⟩)
   rw [hraw] at hbad
-  exact hbad x (rebuild_scalar (by have := hpre.atom.1; omega)
+  exact hbad x (V5.Core.rebuild_scalar (by have := hpre.atom.1; omega)
     (hpre.atom.2 0 (by decide))) hpre.atom.1
 
 end

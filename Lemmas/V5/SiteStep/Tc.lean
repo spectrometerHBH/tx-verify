@@ -181,6 +181,61 @@ theorem site_tc_mma {gd : Option (Nat × Bool)} {group : CtaGroup} {kind : MmaKi
   rw [tmpl_tc_mma hc hcode hg hd hcd hA ha hB hb hI hi hm hn hp hda hdb hdi hs] at hf
   exact hf
 
+/-- Exact template for dense `tcgen05.mma` with A in Tensor Memory. -/
+theorem tmpl_tc_mma_tmem {gd : Option (Nat × Bool)} {group : CtaGroup} {kind : MmaKind}
+    {d ta rB rI : Nat} {aoff : Int} {mask : List Opnd} {enableD : Opnd}
+    {c a a' b i : Nat} {ms : List (BitVec 64)}
+    {accumulate : Bool} {db : TcShared.Descriptor} {desc : TcMma.Descriptor}
+    {spec : TcMma.OperandSpec}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some
+      { guard := gd,
+        op := .tcMma (.dense group false kind d (.tmem ta aoff) (.reg rB) (.reg rI) mask
+          enableD) })
+    (hg : g < L.threads) (hd : t.regs d = some (b32 c)) (hcd : c < 2 ^ 32)
+    (hA : t.regs ta = some (b32 a)) (ha : a < 2 ^ 32) (ho : tmemOffset a aoff = .ok a')
+    (hB : t.regs rB = some (b64 b)) (hb : b < 2 ^ 64)
+    (hI : t.regs rI = some (b32 i)) (hi : i < 2 ^ 32)
+    (hm : mask.mapM (readBits L g t 32) = .ok ms) (hn : mask.length = 4 * group.size)
+    (he : mmaEnable t enableD = .ok accumulate)
+    (hdb : TcShared.decode b = some db)
+    (hdi : TcMma.decode group false kind i = some desc)
+    (ht : desc.transposeA = false)
+    (hs : TcMma.makeOperands L (g / L.block) desc db db = some spec) :
+    eventTmpl A L g t ins.op =
+      .tc (.mma c { spec with aTmem := some a', collector := {} } accumulate
+        (ms.map BitVec.toNat)) (PTX.next t) := by
+  obtain rfl := Option.some.inj (hc.symm.trans hcode)
+  exact tc_mma_tmem hg hd hcd hA ha ho hB hb hI hi hm hn he hdb hdi ht hs
+
+/-- Dense `tcgen05.mma` with A in Tensor Memory. -/
+theorem site_tc_mma_tmem {gd : Option (Nat × Bool)} {group : CtaGroup} {kind : MmaKind}
+    {d ta rB rI : Nat} {aoff : Int} {mask : List Opnd} {enableD : Opnd}
+    {c a a' b i : Nat} {ms : List (BitVec 64)}
+    {accumulate : Bool} {db : TcShared.Descriptor} {desc : TcMma.Descriptor}
+    {spec : TcMma.OperandSpec}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some
+      { guard := gd,
+        op := .tcMma (.dense group false kind d (.tmem ta aoff) (.reg rB) (.reg rI) mask
+          enableD) })
+    (hg : g < L.threads) (hd : t.regs d = some (b32 c)) (hcd : c < 2 ^ 32)
+    (hA : t.regs ta = some (b32 a)) (ha : a < 2 ^ 32) (ho : tmemOffset a aoff = .ok a')
+    (hB : t.regs rB = some (b64 b)) (hb : b < 2 ^ 64)
+    (hI : t.regs rI = some (b32 i)) (hi : i < 2 ^ 32)
+    (hm : mask.mapM (readBits L g t 32) = .ok ms) (hn : mask.length = 4 * group.size)
+    (he : mmaEnable t enableD = .ok accumulate)
+    (hdb : TcShared.decode b = some db)
+    (hdi : TcMma.decode group false kind i = some desc)
+    (ht : desc.transposeA = false)
+    (hs : TcMma.makeOperands L (g / L.block) desc db db = some spec)
+    (hf : Fires pc (eventTmpl A L g t ins.op) e o) :
+    e = ⟨pc, .tc (.mma c { spec with aTmem := some a', collector := {} } accumulate
+      (ms.map BitVec.toNat))⟩ ∧
+      o = some (PTX.next t) := by
+  rw [tmpl_tc_mma_tmem hc hcode hg hd hcd hA ha ho hB hb hI hi hm hn he hdb hdi ht hs] at hf
+  exact hf
+
 /-- Exact template for non-packed `tcgen05.ld` (without `tcLdWait` hook). -/
 theorem tmpl_tc_ld {gd : Option (Nat × Bool)} {ds : List Nat} {ta a : Nat} {sh : TcShape}
     (hc : K.code[pc]? = some ins)
@@ -208,6 +263,74 @@ theorem site_tc_ld {gd : Option (Nat × Bool)} {ds : List Nat} {ta a : Nat} {sh 
       o = some (setRegs (PTX.next t) ds vals) := by
   rw [tmpl_tc_ld hc hcode hw hsh hb hr ha hn haddr] at hf
   exact hf
+
+/-- A hooked load produces values and stays at the instruction for the following wait. -/
+theorem tmpl_tc_ld_wait0 {gd : Option (Nat × Bool)} {ds : List Nat} {ta a : Nat} {sh : TcShape}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .tcLd ds ta sh none })
+    (hw : A.any (·.tcLdWait t.pc) = true) (hsub : t.sub = 0)
+    (hsh : ∀ s, sh ≠ .packed16 s) (hb : L.block % 32 = 0)
+    (hr : t.regs ta = some (b32 a)) (ha : a < 2 ^ 32)
+    (hn : sh.countOk ds.length = true) (haddr : tcDataAddressOk L g sh a = true) :
+    eventTmpl A L g t ins.op = .tcLd a ds.length sh
+      (fun vals => { setRegs (PTX.next t) ds vals with pc := t.pc, sub := 1 }) := by
+  obtain rfl := Option.some.inj (hc.symm.trans hcode)
+  rw [tc_ld_load_tmpl hw hsub, tc_ld_supported hsh hb hr ha hn haddr]
+  rfl
+
+theorem site_tc_ld_wait0 {gd : Option (Nat × Bool)} {ds : List Nat} {ta a : Nat} {sh : TcShape}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .tcLd ds ta sh none })
+    (hw : A.any (·.tcLdWait t.pc) = true) (hsub : t.sub = 0)
+    (hsh : ∀ s, sh ≠ .packed16 s) (hb : L.block % 32 = 0)
+    (hr : t.regs ta = some (b32 a)) (ha : a < 2 ^ 32)
+    (hn : sh.countOk ds.length = true) (haddr : tcDataAddressOk L g sh a = true)
+    (hf : Fires pc (eventTmpl A L g t ins.op) e o) :
+    ∃ vals, vals.length = ds.length ∧ e = ⟨pc, .tc (.ld a vals sh)⟩ ∧
+      o = some { setRegs (PTX.next t) ds vals with pc := t.pc, sub := 1 } := by
+  rwa [tmpl_tc_ld_wait0 hc hcode hw hsub hsh hb hr ha hn haddr] at hf
+
+/-- The wait sub-step of a hooked load advances and resets the sub-step. -/
+theorem tmpl_tc_ld_wait1 {gd : Option (Nat × Bool)} {ds : List Nat} {ta : Nat} {sh : TcShape}
+    {red : Option TcLdRed} (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .tcLd ds ta sh red })
+    (hw : A.any (·.tcLdWait t.pc) = true) (hsub : t.sub = 1) :
+    eventTmpl A L g t ins.op = .tc .waitLd { PTX.next t with sub := 0 } := by
+  obtain rfl := Option.some.inj (hc.symm.trans hcode)
+  exact tc_ld_wait_tmpl hw (by omega)
+
+theorem site_tc_ld_wait1 {gd : Option (Nat × Bool)} {ds : List Nat} {ta : Nat} {sh : TcShape}
+    {red : Option TcLdRed} (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .tcLd ds ta sh red })
+    (hw : A.any (·.tcLdWait t.pc) = true) (hsub : t.sub = 1)
+    (hf : Fires pc (eventTmpl A L g t ins.op) e o) :
+    e = ⟨pc, .tc .waitLd⟩ ∧ o = some { PTX.next t with sub := 0 } := by
+  rwa [tmpl_tc_ld_wait1 hc hcode hw hsub] at hf
+
+/-- A hooked store writes at sub-step 1, after its load wait. -/
+theorem tmpl_tc_st_afterWait {gd : Option (Nat × Bool)} {ta a : Nat} {ss : List Opnd}
+    {sh : TcShape} {vals : List Value} (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .tcSt ta ss sh })
+    (hw : A.any (·.tcStWaitLd t.pc) = true) (hsub : t.sub = 1)
+    (hsh : ∀ s, sh ≠ .packed16 s) (hb : L.block % 32 = 0) (hn : sh.countOk ss.length = true)
+    (hr : t.regs ta = some (b32 a)) (ha : a < 2 ^ 32)
+    (haddr : tcDataAddressOk L g sh a = true)
+    (hvals : ss.mapM (readValue L g t 32) = .ok vals) (h4 : vals.all (·.bytes = 4) = true) :
+    eventTmpl A L g t ins.op = .tc (.st a vals sh) { PTX.next t with sub := 0 } := by
+  obtain rfl := Option.some.inj (hc.symm.trans hcode)
+  exact tc_st_afterWait hw hsub hsh hb hn hr ha haddr hvals h4
+
+theorem site_tc_st_afterWait {gd : Option (Nat × Bool)} {ta a : Nat} {ss : List Opnd}
+    {sh : TcShape} {vals : List Value} (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .tcSt ta ss sh })
+    (hw : A.any (·.tcStWaitLd t.pc) = true) (hsub : t.sub = 1)
+    (hsh : ∀ s, sh ≠ .packed16 s) (hb : L.block % 32 = 0) (hn : sh.countOk ss.length = true)
+    (hr : t.regs ta = some (b32 a)) (ha : a < 2 ^ 32)
+    (haddr : tcDataAddressOk L g sh a = true)
+    (hvals : ss.mapM (readValue L g t 32) = .ok vals) (h4 : vals.all (·.bytes = 4) = true)
+    (hf : Fires pc (eventTmpl A L g t ins.op) e o) :
+    e = ⟨pc, .tc (.st a vals sh)⟩ ∧ o = some { PTX.next t with sub := 0 } := by
+  rwa [tmpl_tc_st_afterWait hc hcode hw hsub hsh hb hn hr ha haddr hvals h4] at hf
 
 /-- Exact template for non-packed `tcgen05.st` (without `tcStWaitLd` hook). -/
 theorem tmpl_tc_st {gd : Option (Nat × Bool)} {ta a : Nat} {ss : List Opnd} {sh : TcShape}
@@ -316,8 +439,7 @@ theorem tmpl_tc_commit_mask {gd : Option (Nat × Bool)} {group : CtaGroup} {base
     (hs : TcCommit.resolve L group (g / L.block) m (BitVec.ofNat 16 k.toNat) = some s) :
     eventTmpl A L g t ins.op = .tc (.commit s) (PTX.next t) := by
   obtain rfl := Option.some.inj (hc.symm.trans hcode)
-  simp only [eventTmpl, tcCommitTmpl, hg, hm, hk, hs, ↓reduceIte, bind, Except.bind, pure,
-    Except.pure, ofExec]
+  exact tc_commit_mc hg hm hk hs
 
 /-- `tcgen05.commit` site with a 16-bit multicast mask. -/
 theorem site_tc_commit_mask {gd : Option (Nat × Bool)} {group : CtaGroup} {base : Nat} {off : Int}
@@ -395,6 +517,36 @@ theorem site_tc_fence_after {gd : Option (Nat × Bool)} (hc : K.code[pc]? = some
     e = ⟨pc, .tc .fenceAfter⟩ ∧ o = some (PTX.next t) := by
   rw [tmpl_tc_fence_after hc hcode] at hf
   exact hf
+
+/-- Exact template for either thread-sync fence. -/
+theorem tmpl_tc_fence {gd : Option (Nat × Bool)} {before : Bool}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some
+      { guard := gd, op := if before then .tcFenceBefore else .tcFenceAfter }) :
+    eventTmpl A L g t ins.op =
+      .tc (if before then .fenceBefore else .fenceAfter) (PTX.next t) := by
+  obtain rfl := Option.some.inj (hc.symm.trans hcode)
+  cases before <;> rfl
+
+theorem tmpl_tc_commit_mc {gd : Option (Nat × Bool)} {group : CtaGroup} {base : Nat} {off : Int}
+    {mk : Opnd} {m : Loc} {k : BitVec 64} {s : TcCommit.Spec}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .tcCommit group base off (some mk) })
+    (hg : g < L.threads) (hm : mbarClusterLoc L g t base off = .ok m)
+    (hk : readBits L g t 16 mk = .ok k)
+    (hs : TcCommit.resolve L group (g / L.block) m (BitVec.ofNat 16 k.toNat) = some s) :
+    eventTmpl A L g t ins.op = .tc (.commit s) (PTX.next t) :=
+  tmpl_tc_commit_mask hc hcode hg hm hk hs
+theorem site_tc_commit_mc {gd : Option (Nat × Bool)} {group : CtaGroup} {base : Nat} {off : Int}
+    {mk : Opnd} {m : Loc} {k : BitVec 64} {s : TcCommit.Spec}
+    (hc : K.code[pc]? = some ins)
+    (hcode : K.code[pc]? = some { guard := gd, op := .tcCommit group base off (some mk) })
+    (hg : g < L.threads) (hm : mbarClusterLoc L g t base off = .ok m)
+    (hk : readBits L g t 16 mk = .ok k)
+    (hs : TcCommit.resolve L group (g / L.block) m (BitVec.ofNat 16 k.toNat) = some s)
+    (hf : Fires pc (eventTmpl A L g t ins.op) e o) :
+    e = ⟨pc, .tc (.commit s)⟩ ∧ o = some (PTX.next t) :=
+  site_tc_commit_mask hc hcode hg hm hk hs hf
 
 end
 end PTX.V5

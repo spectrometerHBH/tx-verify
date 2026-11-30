@@ -851,7 +851,7 @@ end PTX.Kernels.Fp16Gemm8192.Proof
 
 /-! ## Machine -/
 namespace PTX.Kernels.Fp16Gemm8192.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof
 noncomputable section
 /-! ### Per-role `site` obligations (instruction lookup, non-local, guard holds under `AtD`) -/
 private theorem prologue_site_ok (L : Launch) (g : Nat) (p : Prologue.D) :

@@ -33,7 +33,7 @@ polls of `bar0` and `bar1` (`exit0_of_exited`), which observe the copies' notifi
 every thread instruction precedes its thread's exit (`no_sharedLifetimeUnsafe`). -/
 
 namespace PTX.Kernels.TcGemm.Proof
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core
 noncomputable section
 
 variable {Q : SitePcs} {L : Launch} {A B D : Nat} {a b : Nat → Nat → Int} {mem0 : Mem0}
@@ -234,7 +234,7 @@ writes and notifications, the MMA's operand reads and completion and the commit'
 before thread 0's exit. -/
 theorem no_sharedLifetimeUnsafe : ¬ SharedLifetimeUnsafe L kernel [] X := by
   have hT := threads_eq hpre
-  have bad : ∀ {v pc k}, X.get v = some ⟨pc, k⟩ → k.isTcBulk = false → False :=
+  have bad : ∀ {v pc k}, X.get v = some ⟨pc, k⟩ → V5.Kind.isTcBulk k = false → False :=
     fun he hk => by rw [hW.tcBulk _ _ _ he] at hk; cases hk
   rintro ⟨e, owner, hu, hbad⟩
   suffices h : owner = e.issuer.1 / L.block ∧

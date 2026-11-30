@@ -100,6 +100,36 @@ dsimproc [simp] reduceInsReg (PTX.V5.Cert.insReg _ _ _) := fun e => do
   | some m' => return .done m'
   | none => return .continue
 
+/-! ## Register clearing (`mbarStateDest`) and plain dispatch off the segment sites -/
+
+/-- A register cleared by `Function.update … none` (the `mbarrier.arrive` state destination,
+`mbarStateDest`) reads `none`; every other register is unchanged. -/
+theorem update_none_apply (f : Nat → Option PTX.Value) (d x : Nat) :
+    Function.update f d none x = if x == d then none else f x := by
+  by_cases h : x = d
+  · subst h; simp
+  · simp [h]
+
+/-- The registers after `mbarStateDest t (some d)`, read at `x`. -/
+theorem mbarStateDest_some_regs_apply (t : PTX.TState) (d x : Nat) :
+    (PTX.mbarStateDest t (some d)).regs x = if x == d then none else t.regs x :=
+  update_none_apply _ _ _
+
+/-- The registers after `mbarStateDest t none`, read at `x`. -/
+theorem mbarStateDest_none_regs_apply (t : PTX.TState) (x : Nat) :
+    (PTX.mbarStateDest t none).regs x = t.regs x := rfl
+
+/-- Reduce `execLocalA A L g t op` to Core's `execLocal` through a `PlainNonFloatOffSeg A S`
+instance: `t.pc ∉ S` by evaluation and the operation's `FloatForm` / `ApproxForm` by `rfl`.
+Fails (without side goals) when no instance exists, `t.pc` is a segment site or the operation
+is a floating or approximate form. -/
+macro "pcc_plain_off_seg" : tactic =>
+  `(tactic| (
+    refine (PTX.V5.Core.execLocalA_of_plainOffSeg ?_ ?_ ?_).trans ?_
+    · first | decide | (simp; done) | (simp_all; done) | omega
+    · rfl
+    · rfl))
+
 /-- Dispatch `execLocal` directly to the exact matching Core rule among all 10 local rules,
 falling back to `dsimp only [PTX.execLocal]` for any future/unrecognized form. -/
 macro "pcc_dispatch_local" : tactic =>
@@ -136,6 +166,7 @@ macro "pcc_local_eval" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
          rw [PTX.V5.Core.execLocalA_nil])
       | (rw [PTX.V5.Cert.execLocalA_of_noSeg_noRule
           (fun _ ha => by simp_all [$ts,*]) (fun _ ha => by simp_all [$ts,*])])
+      | pcc_plain_off_seg
       | skip)
     (try pcc_dispatch_local)
     simp only [PTX.execMove, PTX.execInt, PTX.execCvta, PTX.execCvt, PTX.execFloat,
@@ -159,6 +190,21 @@ macro "pcc_local_eval" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
       Nat.reduceAdd, Nat.reduceMul, Nat.reduceDiv, Nat.reduceLT, Nat.reduceBEq,
       Bool.false_eq_true, Bool.not_true, Bool.not_false, beq_self_eq_true, ↓reduceIte, $ts,*]
     (try rfl)))
+
+/-- `pcc_local_eval` with the opt-in rules for parameter loads (`loadParamObject`, given a
+`ParamSupplied` hypothesis among the user lemmas), the shared-address reads of `cvta` / `mapa`
+(`readSharedAddress`, `Launch.mapShared`) and the `mbarrier.arrive` state destination
+(`mbarStateDest`). They change the normal form of `truncBits 64` and `Int.toNat` terms, so the
+default `pcc_*` simp sets leave them out. -/
+macro "pcc_local_eval_ext" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
+  `(tactic| pcc_local_eval [PTX.V5.Core.loadParamObject_one, PTX.V5.Core.loadParamObject_two,
+      PTX.V5.Core.loadParamObject_eq, PTX.V5.Core.loadParamRegs_nil,
+      PTX.V5.Core.loadParamRegs_cons, PTX.paramElem, Functor.map, Except.map,
+      Int.toNat_zero, Int.toNat_natCast,
+      PTX.readSharedAddress, PTX.Launch.mapShared, PTX.V5.Core.exec_truncBits_64,
+      PTX.V5.Core.mbarStateDest_none, PTX.V5.Core.mbarStateDest_some,
+      PTX.V5.Tactics.update_none_apply, PTX.V5.Tactics.mbarStateDest_some_regs_apply,
+      PTX.V5.Tactics.mbarStateDest_none_regs_apply, $ts,*])
 
 /-- Advance one instruction in `execPath A L g ((pc, ins) :: rest) t = some _` with optional
 user simplification lemmas `[t₁, t₂, ...]` (handles unguarded, skipped-guard, and taken-guard
@@ -354,6 +400,12 @@ macro "pcc_read_eval" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
       beq_self_eq_true, ↓reduceIte, $ts,*]
     (try (first | rfl | decide))))
 
+/-- `pcc_read_eval` with the `mbarStateDest` register lookups (`Function.update … none`). -/
+macro "pcc_read_eval_ext" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
+  `(tactic| pcc_read_eval [PTX.V5.Tactics.update_none_apply,
+      PTX.V5.Tactics.mbarStateDest_some_regs_apply, PTX.V5.Tactics.mbarStateDest_none_regs_apply,
+      PTX.V5.Core.mbarStateDest_none, PTX.V5.Core.mbarStateDest_some, $ts,*])
+
 /-- Peel one head assumption that claims neither a segment nor a local rule at this state. -/
 macro "pcc_assume_peel" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
   `(tactic| (
@@ -378,6 +430,7 @@ macro "pcc_assume_dispatch" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =
          · intro _ ha; simp_all [PTX.Assumption.idealReal, PTX.Assumption.approxExact, $ts,*]; done
          · intro _ ha; simp_all [PTX.Assumption.idealReal, PTX.Assumption.approxExact, $ts,*]
            done)
+      | pcc_plain_off_seg
       | skip))
 
 /-- Like `pcc_local_eval`, plus symbolic register IDs and custom `Assumption` rules from `ts`. -/
@@ -496,3 +549,51 @@ macro "pcc_unroll_run" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
 macro "pcc_unroll_run" : tactic => `(tactic| pcc_unroll_run [])
 
 end PTX.V5.Tactics
+
+namespace PTX.V5.Cert
+open PTX
+
+/-! ## The `pairEvenAt` peer-bit step on certified paths -/
+
+/-- `and.b32 d, a, -16777217` at a `pairEvenAt` site, as one certified-path step: the even CTA's
+`.shared::cluster` pointer to the byte `a` names. -/
+theorem execInstr_pairEvenAt {A₁ A₂ : List Assumption} {K : Kernel} {name why : String}
+    {sites : List Nat} {L : Launch} {g : Nat} {t : TState} {d a w : Nat} {x : BitVec 64}
+    {even : Nat} (hf : t.fault = none) (h₁ : PTX.V5.Core.SegFreeAt A₁ L g t)
+    (hs : t.pc ∈ sites) (hsub : t.sub = 0)
+    (hc : K.code[t.pc]? = some ⟨none, .int ⟨.and, .int .b 32, false, [some d],
+      [.reg a, .imm Assumption.peerBitMask]⟩⟩)
+    (hr : t.regs a = some (.bits w x)) (hoff : (truncBits 32 x).toNat < 2 ^ 24)
+    (hcl : L.clusterSizeOf (g / L.block) % 2 = 0)
+    (hp : L.peerCta (g / L.block) (L.rankOfCta (g / L.block) / 2 * 2) = some even) :
+    execInstr (A₁ ++ Assumption.pairEvenAt K name sites why :: A₂) L g
+        ⟨none, .int ⟨.and, .int .b 32, false, [some d], [.reg a, .imm Assumption.peerBitMask]⟩⟩
+        t =
+      some (next (setReg t d (.ptr 32 false (.shared (g / L.block) even)
+        (BitVec.ofNat 64 (truncBits 32 x).toNat)))) := by
+  have hl : (Op.int ⟨.and, .int .b 32, false, [some d],
+      [.reg a, .imm Assumption.peerBitMask]⟩).isLocal = true := rfl
+  simp only [execInstr, hf, guardHolds, pure, Except.pure, hl, ↓reduceIte,
+    PTX.V5.Core.execLocalA_pairEvenAt h₁ hs hsub hc hr hoff hcl hp]
+
+/-- `execInstr_pairEvenAt` for the fallible outcome runner (`execInstrOutcome`). -/
+theorem execInstrOutcome_pairEvenAt {A₁ A₂ : List Assumption} {K : Kernel} {name why : String}
+    {sites : List Nat} {L : Launch} {g : Nat} {t : TState} {d a w : Nat} {x : BitVec 64}
+    {even : Nat} (hf : t.fault = none) (h₁ : PTX.V5.Core.SegFreeAt A₁ L g t)
+    (hs : t.pc ∈ sites) (hsub : t.sub = 0)
+    (hc : K.code[t.pc]? = some ⟨none, .int ⟨.and, .int .b 32, false, [some d],
+      [.reg a, .imm Assumption.peerBitMask]⟩⟩)
+    (hr : t.regs a = some (.bits w x)) (hoff : (truncBits 32 x).toNat < 2 ^ 24)
+    (hcl : L.clusterSizeOf (g / L.block) % 2 = 0)
+    (hp : L.peerCta (g / L.block) (L.rankOfCta (g / L.block) / 2 * 2) = some even) :
+    execInstrOutcome (A₁ ++ Assumption.pairEvenAt K name sites why :: A₂) L g
+        ⟨none, .int ⟨.and, .int .b 32, false, [some d], [.reg a, .imm Assumption.peerBitMask]⟩⟩
+        t =
+      some (.ok (next (setReg t d (.ptr 32 false (.shared (g / L.block) even)
+        (BitVec.ofNat 64 (truncBits 32 x).toNat))))) := by
+  have hl : (Op.int ⟨.and, .int .b 32, false, [some d],
+      [.reg a, .imm Assumption.peerBitMask]⟩).isLocal = true := rfl
+  simp only [execInstrOutcome, hf, guardHolds, pure, Except.pure, hl, ↓reduceIte,
+    PTX.V5.Core.execLocalA_pairEvenAt h₁ hs hsub hc hr hoff hcl hp]
+
+end PTX.V5.Cert

@@ -1,13 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Kernel.Frame
+public import Lemmas.V5.Frame
 
 @[expose] public section
 
 /-! # Three-axis sequential phase algebra for unified thread machines
 
-Every thread of a kernel runs on a single generated site machine `C g : Flow.Code K A L g`.
+Every thread of a kernel runs on a single generated site machine `C g : SiteMachine mode K A L g`.
 Its execution is factored along two orthogonal axes:
 
 1. **Longitudinal (`Phase`, `Phase.seq`)**: sequential phases of a thread's run (e.g. Startup,
@@ -22,16 +22,18 @@ Its execution is factored along two orthogonal axes:
 namespace PTX.V5
 open PTX
 
-variable {K : Kernel} {A : List Assumption} {L : Launch} {C : (g : Nat) → Flow.Code K A L g}
+variable {mode : SafetyMode} {K : Kernel} {A : List Assumption} {L : Launch}
+  {C : (g : Nat) → SiteMachine mode K A L g}
   {X : Execution} {g : Nat}
 
 /-- Thread `g`'s machine follows the thread and is at state `s` before event `k`. -/
-abbrev At (C : (g : Nat) → Flow.Code K A L g) (X : Execution) (g k : Nat) (s : (C g).D) : Prop :=
+abbrev At (C : (g : Nat) → SiteMachine mode K A L g) (X : Execution) (g k : Nat)
+    (s : (C g).D) : Prop :=
   Frame.stateAt C X g k = some (some s)
 
 /-- A phase of thread `g`'s run: entry condition, invariant (indexed by entry position), and exit
 condition. -/
-structure Phase (C : (g : Nat) → Flow.Code K A L g) (g : Nat) where
+structure Phase (C : (g : Nat) → SiteMachine mode K A L g) (g : Nat) where
   In : Nat → (C g).D → Prop
   Inv : Nat → Nat → (C g).D → Prop
   Out : Nat → Nat → (C g).D → Prop
@@ -89,9 +91,8 @@ theorem Phase.Traces.mono {Φ Ψ : Phase C g} (h : Φ.Traces X)
   · exact .inl (hinv _ _ _ h1)
   · exact .inr ⟨j, s1, h1, h2, h3, hout _ _ _ h3 h4⟩
 
-theorem at_zero : At C X g 0 (C g).init := by
-  simp only [At, Frame.stateAt, List.take_zero]
-  rfl
+theorem at_zero : At C X g 0 (C g).init :=
+  Frame.stateAt_zero
 
 theorem Phase.Traces.run {Φ : Phase C g} (h : Φ.Traces X) (hin : Φ.In 0 (C g).init) {k : Nat}
     {s : (C g).D} (hk : k < (X.tr g).length) (hs : At C X g k s) :

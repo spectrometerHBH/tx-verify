@@ -20,7 +20,7 @@ accesses are therefore ordered (`conflicts_ordered`). -/
 
 namespace PTX.Kernels.RmsNorm.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 

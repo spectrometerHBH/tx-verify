@@ -3,8 +3,18 @@ module
 
 public import Core.Assembly.Correctness
 public import Assumption.IdealReal
-public import Lemmas.Execution.EventFrameSource
+public import Assumption.ApproxExact
+public import Assumption.SegmentExact
+public import Assumption.PairEven
+public import Assumption.CommitOrder
+public import Assumption.PollAgree
+public import Assumption.TcLdDataflow
+public import Assumption.NcReadOnly
+public import Assumption.SetMaxNRegSync
+public import Lemmas.Execution.EventFrameBase
+public import Lemmas.Isa.Rule
 public import Lemmas.V5.ArithAttr
+public meta import Lean
 public import Mathlib.Logic.Relation
 public import Mathlib.Data.List.Basic
 public import Mathlib.Order.Basic
@@ -15,8 +25,16 @@ public import Mathlib.Order.Basic
 
 Consolidates thread determinism, local runs, undefined-behaviour stopping, extensible assumption
 dispatch (`PlainNonFloat`, `noSeg_of_pc_not_mem`, `execLocalA_cons_skip`, `step_segmentRule`),
-the generic trace-producing abstract machine (`Machine`, `Trace`, `Trace.prefix_induction`), and
-per-thread event ordinals (`nthEv`) directly on top of `Core/` with zero `Lemmas.Flow` imports. -/
+the segment-free API of `Lemmas.Flow.SegFree` / `Lemmas.Flow.Hooks` (`SegFreeAt`, `SegFreePc`,
+`SegSites`, `NoSegments`, `NoCommitOrder` and the `v5_seg_free` / `v5_hooks_off` tactics),
+`PlainNonFloatOffSeg` (plain dispatch at every `pc` off the segment sites,
+`execLocalA_eq_execLocal_of_not_mem`), the `pairEvenAt` peer-bit step (`step_pairEvenAt`),
+local execution of by-value parameter loads (`paramNat`, `ParamSupplied`, `loadParamObject_eq`),
+symbol moves, `cvta`, `mapa`, `prefetch.tensormap`, generic shared pointer `add`, Swizzle<1,4,3>
+/ SW128 address arithmetic and `mbarStateDest`, the generic trace-producing abstract machine
+(`Machine`, `Trace`, `Trace.prefix_induction`), and per-thread event ordinals (`nthEv`) directly on
+top of `Core/` with zero `Lemmas.Flow` imports. It does not import `Lemmas.Assumption.Facts`
+(which imports this module) or anything above it, such as `Lemmas.Register.RegisterFrame`. -/
 
 namespace PTX.V5.Core
 open PTX
@@ -40,6 +58,11 @@ noncomputable section
     offsetPointer w (.bits pw off) delta = .error .noRule := rfl
 
 /-! ## 1. Determinism, Stopping, and Event Sourcing -/
+
+/-- The event a template fires is at the template's position. -/
+private theorem fires_pc_src {pc : Nat} {m : Tmpl} {e : Event} {o : Option TState}
+    (hf : Fires pc m e o) : e.pc = pc := by
+  cases m <;> simp only [Fires] at hf <;> aesop
 
 section Determinism
 variable {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat}
@@ -311,7 +334,7 @@ theorem event_source {es : List Event} (hp : Produces K A L g es) {e : Event} (h
         Fires e.pc (eventTmpl A L g t ins.op) e o := by
   obtain ⟨o, hr⟩ := hp
   obtain ⟨t, o', m, hm, hf⟩ := run_estep hr he
-  have hpc := PTX.EventFrame.fires_source_pc hf
+  have hpc := fires_pc_src hf
   rcases out_ev hm with ⟨f, rfl⟩ | ⟨ins, hc, rfl⟩
   · obtain ⟨rfl, -⟩ := hf
     exact .inl ⟨f, rfl⟩
@@ -521,7 +544,888 @@ theorem execLocalA_eq_execLocal_of_plainNonFloat {A : List Assumption} [hA : Pla
   execLocalA_of_noSeg_noRule (fun a ha => hA.noSeg a ha L g t)
     (fun a ha => hA.noNonFloatLocal a ha L g t op hnf)
 
+/-! ### Segment-free positions (the `Lemmas.Flow.SegFree` / `Lemmas.Flow.Hooks` API, Flow-free) -/
+
+/-- Every segment an assumption of `A` takes starts at a pc of `S`. -/
+def SegSites (A : List Assumption) (S : List Nat) : Prop :=
+  ∀ a ∈ A, ∀ L g (t : TState), t.pc ∉ S → a.segmentRule L g t = none
+
+/-- No assumption of `A` takes a straight-line segment as one step (`segmentRule`). -/
+def NoSegments (A : List Assumption) : Prop := ∀ a ∈ A, ∀ L g t, a.segmentRule L g t = none
+
+/-- No assumption of `A` orders commit arrive-ons (`commitInOrder`). -/
+def NoCommitOrder (A : List Assumption) : Prop := ∀ a ∈ A, ∀ pc, a.commitInOrder pc = false
+
+section SegFreeApi
+variable {A : List Assumption} {L : Launch} {g : Nat} {t : TState}
+
+/-- Without a segment at the state, the local step is the local rule. -/
+theorem SegFreeAt.exec (h : SegFreeAt A L g t) {op : Op} :
+    execLocalA A L g t op = execLocalRule A L g t op :=
+  execLocalA_noSegment h
+
+theorem SegFreeAt.tail {a : Assumption} (h : SegFreeAt (a :: A) L g t) : SegFreeAt A L g t :=
+  fun b hb => h b (List.mem_cons_of_mem _ hb)
+
+/-- `SegFreePc.at` with the position first, so that a tactic finds it before the list. -/
+theorem SegFreeAt.of_pc {pc : Nat} (hpc : t.pc = pc) (h : SegFreePc A pc) : SegFreeAt A L g t :=
+  h.at hpc
+
+/-- Without a segment at `pc`, the local step of a state at `pc` is the local rule. -/
+theorem SegFreePc.exec {pc : Nat} (h : SegFreePc A pc) {op : Op} (hpc : t.pc = pc) :
+    execLocalA A L g t op = execLocalRule A L g t op :=
+  (h.at hpc).exec
+
+theorem SegFreePc.of_eq {pc pc' : Nat} (hpc : pc = pc') (h : SegFreePc A pc') :
+    SegFreePc A pc :=
+  hpc ▸ h
+
+theorem SegFreePc.nil {pc : Nat} : SegFreePc [] pc := nofun
+
+theorem SegFreePc.cons {a : Assumption} {pc : Nat}
+    (ha : ∀ L g (t : TState), t.pc = pc → a.segmentRule L g t = none) (h : SegFreePc A pc) :
+    SegFreePc (a :: A) pc := by
+  intro b hb
+  rcases List.mem_cons.mp hb with rfl | hb
+  · exact ha
+  · exact h b hb
+
+theorem SegFreePc.tail {a : Assumption} {pc : Nat} (h : SegFreePc (a :: A) pc) :
+    SegFreePc A pc := fun b hb => h b (List.mem_cons_of_mem _ hb)
+
+theorem SegSites.nil {S : List Nat} : SegSites [] S := nofun
+
+theorem SegSites.cons {a : Assumption} {S : List Nat}
+    (ha : ∀ L g (t : TState), t.pc ∉ S → a.segmentRule L g t = none) (h : SegSites A S) :
+    SegSites (a :: A) S := by
+  intro b hb
+  rcases List.mem_cons.mp hb with rfl | hb
+  · exact ha
+  · exact h b hb
+
+/-- Off the sites, no segment. -/
+theorem SegSites.pc {S : List Nat} {pc : Nat} (h : SegSites A S) (hpc : pc ∉ S) :
+    SegFreePc A pc :=
+  fun a ha L g t ht => h a ha L g t (ht ▸ hpc)
+
+theorem noSegments_nil : NoSegments [] := nofun
+
+theorem NoSegments.cons {a : Assumption} (ha : ∀ L g t, a.segmentRule L g t = none)
+    (hA : NoSegments A) : NoSegments (a :: A) := by
+  intro b hb
+  rcases List.mem_cons.mp hb with rfl | hb
+  · exact ha
+  · exact hA b hb
+
+theorem NoSegments.tail {a : Assumption} (h : NoSegments (a :: A)) : NoSegments A :=
+  fun b hb => h b (List.mem_cons_of_mem _ hb)
+
+/-- Without segments, no segment at any state. -/
+theorem NoSegments.segFreeAt (hA : NoSegments A) : SegFreeAt A L g t :=
+  fun a ha => hA a ha L g t
+
+/-- Without segments, no segment at any position. -/
+theorem NoSegments.segFreePc (hA : NoSegments A) {pc : Nat} : SegFreePc A pc :=
+  fun a ha L g t _ => hA a ha L g t
+
+/-- Without segments, no segment off any site list. -/
+theorem NoSegments.segSites (hA : NoSegments A) {S : List Nat} : SegSites A S :=
+  fun a ha L g t _ => hA a ha L g t
+
+/-- Without segments, the local step is the local rule. -/
+theorem NoSegments.exec (hA : NoSegments A) {op : Op} :
+    execLocalA A L g t op = execLocalRule A L g t op :=
+  execLocalA_noSegment fun a ha => hA a ha L g t
+
+end SegFreeApi
+
+/-- A `segmentExact` takes no segment at a `pc` outside its sites. -/
+theorem segmentExact_segFreePc {σ : Type} [DecidableEq σ] {K : Kernel} {name : String}
+    {T : Assumption.SegTemplate σ} {sites : List Nat} {why : String} {pc : Nat}
+    (h : sites.contains pc = false) :
+    ∀ L g (t : TState), t.pc = pc →
+      (Assumption.segmentExact K name T sites why).segmentRule L g t = none := by
+  intro L g t ht
+  have h' : pc ∉ sites := by simpa using h
+  simp [Assumption.segmentExact, ht, h']
+
+/-- A `pairEvenAt` takes no segment at a `pc` outside its sites. -/
+theorem pairEvenAt_segFreePc {K : Kernel} {name : String} {sites : List Nat} {why : String}
+    {pc : Nat} (h : sites.contains pc = false) :
+    ∀ L g (t : TState), t.pc = pc →
+      (Assumption.pairEvenAt K name sites why).segmentRule L g t = none := by
+  intro L g t ht
+  have h' : pc ∉ sites := by simpa using h
+  simp [Assumption.pairEvenAt, ht, h']
+
+/-- The segments of a `segmentExact` start at its sites. -/
+theorem segmentExact_segSites {σ : Type} [DecidableEq σ] {K : Kernel} {name : String}
+    {T : Assumption.SegTemplate σ} {sites S : List Nat} {why : String}
+    (h : ∀ s ∈ sites, s ∈ S) :
+    ∀ L g (t : TState), t.pc ∉ S →
+      (Assumption.segmentExact K name T sites why).segmentRule L g t = none := by
+  intro L g t ht
+  have : t.pc ∉ sites := fun hm => ht (h _ hm)
+  simp [Assumption.segmentExact, this]
+
+/-- The segments of a `pairEvenAt` start at its sites. -/
+theorem pairEvenAt_segSites {K : Kernel} {name : String} {sites S : List Nat} {why : String}
+    (h : ∀ s ∈ sites, s ∈ S) :
+    ∀ L g (t : TState), t.pc ∉ S →
+      (Assumption.pairEvenAt K name sites why).segmentRule L g t = none := by
+  intro L g t ht
+  have : t.pc ∉ sites := fun hm => ht (h _ hm)
+  simp [Assumption.pairEvenAt, this]
+
+/-! ### `PlainNonFloatOffSeg`: plain dispatch away from the segment sites -/
+
+/-- An operation no ideal-real or approximate-as-exact form names. -/
+def PlainOp (op : Op) : Prop :=
+  Assumption.FloatForm.ofOp op = none ∧ Assumption.ApproxForm.ofOp op = none
+
+/-- `PlainNonFloat` generalized to assumption lists with segments: every segment starts at a pc
+of `segPcs` (an `outParam`, computed from the list by instance search: the site lists of its
+`segmentExact` and `pairEvenAt` assumptions, concatenated), and no assumption has a local rule
+for an operation no floating (`FloatForm`) or approximate (`ApproxForm`) form names. Then
+`execLocalA_eq_execLocal_of_not_mem` reduces the local step to Core's `execLocal` at every
+`t.pc ∉ segPcs`. -/
+class PlainNonFloatOffSeg (A : List Assumption) (segPcs : outParam (List Nat)) : Prop where
+  noSeg : ∀ a ∈ A, ∀ L g (t : TState), t.pc ∉ segPcs → a.segmentRule L g t = none
+  noPlainLocal : ∀ a ∈ A, ∀ L g t op, PlainOp op → a.localRule L g t op = none
+
+namespace PlainNonFloatOffSeg
+
+theorem segSites {A : List Assumption} {S : List Nat} (h : PlainNonFloatOffSeg A S) :
+    SegSites A S := h.noSeg
+
+/-- Prepend an assumption without segments and without local rules on plain operations. -/
+theorem cons_of {a : Assumption} {A : List Assumption} {S : List Nat}
+    (hs : ∀ L g t, a.segmentRule L g t = none)
+    (hl : ∀ L g t op, PlainOp op → a.localRule L g t op = none)
+    (h : PlainNonFloatOffSeg A S) : PlainNonFloatOffSeg (a :: A) S where
+  noSeg b hb L g t hpc := by
+    rcases List.mem_cons.mp hb with rfl | hb
+    · exact hs L g t
+    · exact h.noSeg b hb L g t hpc
+  noPlainLocal b hb L g t op hp := by
+    rcases List.mem_cons.mp hb with rfl | hb
+    · exact hl L g t op hp
+    · exact h.noPlainLocal b hb L g t op hp
+
+/-- Prepend an assumption whose segments start at `sites` and without local rules. -/
+theorem cons_sites {a : Assumption} {A : List Assumption} {sites S : List Nat}
+    (hs : ∀ L g (t : TState), t.pc ∉ sites → a.segmentRule L g t = none)
+    (hl : ∀ L g t op, a.localRule L g t op = none)
+    (h : PlainNonFloatOffSeg A S) : PlainNonFloatOffSeg (a :: A) (sites ++ S) where
+  noSeg b hb L g t hpc := by
+    have h1 : t.pc ∉ sites := fun hm => hpc (List.mem_append_left _ hm)
+    have h2 : t.pc ∉ S := fun hm => hpc (List.mem_append_right _ hm)
+    rcases List.mem_cons.mp hb with rfl | hb
+    · exact hs L g t h1
+    · exact h.noSeg b hb L g t h2
+  noPlainLocal b hb L g t op hp := by
+    rcases List.mem_cons.mp hb with rfl | hb
+    · exact hl L g t op
+    · exact h.noPlainLocal b hb L g t op hp
+
+/-- A larger site list also bounds the segments. -/
+theorem mono {A : List Assumption} {S S' : List Nat} (h : PlainNonFloatOffSeg A S)
+    (hS : ∀ s ∈ S, s ∈ S') : PlainNonFloatOffSeg A S' where
+  noSeg a ha L g t hpc := h.noSeg a ha L g t fun hm => hpc (hS _ hm)
+  noPlainLocal := h.noPlainLocal
+
+end PlainNonFloatOffSeg
+
+section PlainNonFloatOffSegInstances
+variable {name why : String} {rest : List Assumption} {S : List Nat}
+
+instance plainNonFloatOffSeg_nil : PlainNonFloatOffSeg [] [] where
+  noSeg _ h := nomatch h
+  noPlainLocal _ h := nomatch h
+
+instance plainNonFloatOffSeg_idealReal {s : Assumption.IdealScope}
+    [h : PlainNonFloatOffSeg rest S] :
+    PlainNonFloatOffSeg (Assumption.idealReal name s why :: rest) S :=
+  .cons_of (fun _ _ _ => rfl) (fun _ _ _ _ hp => by simp [Assumption.idealReal, hp.1]) h
+
+instance plainNonFloatOffSeg_approxExact {fs : List Assumption.ApproxForm}
+    [h : PlainNonFloatOffSeg rest S] :
+    PlainNonFloatOffSeg (Assumption.approxExact name fs why :: rest) S :=
+  .cons_of (fun _ _ _ => rfl) (fun _ _ _ _ hp => by simp [Assumption.approxExact, hp.2]) h
+
+instance plainNonFloatOffSeg_clusterScopeMbarAt {sites : List Nat}
+    [h : PlainNonFloatOffSeg rest S] :
+    PlainNonFloatOffSeg (Assumption.clusterScopeMbarAt name sites why :: rest) S :=
+  .cons_of (fun _ _ _ => rfl) (fun _ _ _ _ _ => rfl) h
+
+instance plainNonFloatOffSeg_pollAgreeAt {sites : List Nat} [h : PlainNonFloatOffSeg rest S] :
+    PlainNonFloatOffSeg (Assumption.pollAgreeAt name sites why :: rest) S :=
+  .cons_of (fun _ _ _ => rfl) (fun _ _ _ _ _ => rfl) h
+
+instance plainNonFloatOffSeg_tcLdDataflowAt {K : Kernel} {sites : List Nat}
+    [h : PlainNonFloatOffSeg rest S] :
+    PlainNonFloatOffSeg (Assumption.tcLdDataflowAt K name sites why :: rest) S :=
+  .cons_of (fun _ _ _ => rfl) (fun _ _ _ _ _ => rfl) h
+
+instance plainNonFloatOffSeg_commitOrderAt {sites : List Nat} [h : PlainNonFloatOffSeg rest S] :
+    PlainNonFloatOffSeg (Assumption.commitOrderAt name sites why :: rest) S :=
+  .cons_of (fun _ _ _ => rfl) (fun _ _ _ _ _ => rfl) h
+
+instance plainNonFloatOffSeg_ncReadOnly {sites : List Nat} [h : PlainNonFloatOffSeg rest S] :
+    PlainNonFloatOffSeg (Assumption.ncReadOnly name sites why :: rest) S :=
+  .cons_of (fun _ _ _ => rfl) (fun _ _ _ _ _ => rfl) h
+
+instance plainNonFloatOffSeg_setMaxNRegSyncAt {sites : List Nat}
+    [h : PlainNonFloatOffSeg rest S] :
+    PlainNonFloatOffSeg (Assumption.setMaxNRegSyncAt name sites why :: rest) S :=
+  .cons_of (fun _ _ _ => rfl) (fun _ _ _ _ _ => rfl) h
+
+instance plainNonFloatOffSeg_segmentExact {σ : Type} [DecidableEq σ] {K : Kernel}
+    {T : Assumption.SegTemplate σ} {sites : List Nat} [h : PlainNonFloatOffSeg rest S] :
+    PlainNonFloatOffSeg (Assumption.segmentExact K name T sites why :: rest) (sites ++ S) :=
+  .cons_sites (segmentExact_segSites fun _ hs => hs) (fun _ _ _ _ => rfl) h
+
+instance plainNonFloatOffSeg_pairEvenAt {K : Kernel} {sites : List Nat}
+    [h : PlainNonFloatOffSeg rest S] :
+    PlainNonFloatOffSeg (Assumption.pairEvenAt K name sites why :: rest) (sites ++ S) :=
+  .cons_sites (pairEvenAt_segSites fun _ hs => hs) (fun _ _ _ _ => rfl) h
+
+end PlainNonFloatOffSegInstances
+
+/-- **The local step away from the segment sites is Core's rule**: for an assumption list with
+a `PlainNonFloatOffSeg` instance, at a state whose `pc` is no segment site and an operation no
+floating or approximate form names. -/
+theorem execLocalA_eq_execLocal_of_not_mem {A : List Assumption} {segPcs : List Nat}
+    [hA : PlainNonFloatOffSeg A segPcs] {L : Launch} {g : Nat} {t : TState} {op : Op}
+    (hnf : Assumption.FloatForm.ofOp op = none := by rfl)
+    (hna : Assumption.ApproxForm.ofOp op = none := by rfl)
+    (hpc : t.pc ∉ segPcs := by first | decide | simp_all | omega) :
+    execLocalA A L g t op = execLocal L g t op :=
+  execLocalA_of_noSeg_noRule (fun a ha => hA.noSeg a ha L g t hpc)
+    (fun a ha => hA.noPlainLocal a ha L g t op ⟨hnf, hna⟩)
+
+/-- `execLocalA_eq_execLocal_of_not_mem` with the side conditions first, for `simp`. -/
+theorem execLocalA_of_plainOffSeg {A : List Assumption} {segPcs : List Nat}
+    [hA : PlainNonFloatOffSeg A segPcs] {L : Launch} {g : Nat} {t : TState} {op : Op}
+    (hpc : t.pc ∉ segPcs) (hnf : Assumption.FloatForm.ofOp op = none)
+    (hna : Assumption.ApproxForm.ofOp op = none) :
+    execLocalA A L g t op = execLocal L g t op :=
+  execLocalA_eq_execLocal_of_not_mem hnf hna hpc
+
+/-! ### The `pairEvenAt` peer-bit step -/
+
+/-- The first assumption that selects a segment gives the local step. -/
+theorem execLocalA_select {A₁ A₂ : List Assumption} {a : Assumption} {L : Launch} {g : Nat}
+    {t : TState} {r : Exec TState} (h₁ : SegFreeAt A₁ L g t) (ha : a.segmentRule L g t = some r)
+    {op : Op} : execLocalA (A₁ ++ a :: A₂) L g t op = r := by
+  unfold execLocalA
+  rw [List.findSome?_append, List.findSome?_eq_none_iff.mpr h₁, Option.none_or,
+    List.findSome?_cons, ha]
+
+/-- At one of its sites, between instructions, at `and.b32 d, a, -16777217`, a `pairEvenAt`
+takes the peer-bit step. -/
+theorem pairEvenAt_select {K : Kernel} {name : String} {sites : List Nat} {why : String}
+    {L : Launch} {g : Nat} {t : TState} {d a : Nat} (hs : t.pc ∈ sites) (hsub : t.sub = 0)
+    (hc : K.code[t.pc]? = some ⟨none, .int ⟨.and, .int .b 32, false, [some d],
+      [.reg a, .imm Assumption.peerBitMask]⟩⟩) :
+    (Assumption.pairEvenAt K name sites why).segmentRule L g t =
+      some (Assumption.execPairEven L g t d a) := by
+  simp [Assumption.pairEvenAt, hs, hsub, hc]
+
+/-- The peer-bit step of a register holding a `.shared::cta` window address below `2 ^ 24`, in
+a launch whose cluster of the executing CTA has even size: the even CTA's byte. -/
+theorem execPairEven_ok {L : Launch} {g : Nat} {t : TState} {d a w : Nat} {x : BitVec 64}
+    {even : Nat} (hr : t.regs a = some (.bits w x)) (hoff : (truncBits 32 x).toNat < 2 ^ 24)
+    (hcl : L.clusterSizeOf (g / L.block) % 2 = 0)
+    (hp : L.peerCta (g / L.block) (L.rankOfCta (g / L.block) / 2 * 2) = some even) :
+    Assumption.execPairEven L g t d a = .ok (next (setReg t d
+      (.ptr 32 false (.shared (g / L.block) even)
+        (BitVec.ofNat 64 (truncBits 32 x).toNat)))) := by
+  have hoff' : (truncBits 32 x).toNat < 16777216 := hoff
+  simp [Assumption.execPairEven, readReg, hr, hoff', hcl, hp, bind, Except.bind, pure,
+    Except.pure]
+
+/-- **The `pairEvenAt` local step** (`and.b32 d, a, -16777217` at a selected site): the assumptions
+before the `pairEvenAt` take no segment, and the step gives the even CTA's `.shared::cluster`
+pointer to the same byte. -/
+theorem execLocalA_pairEvenAt {A₁ A₂ : List Assumption} {K : Kernel} {name why : String}
+    {sites : List Nat} {L : Launch} {g : Nat} {t : TState} {d a w : Nat} {x : BitVec 64}
+    {even : Nat} {op : Op} (h₁ : SegFreeAt A₁ L g t) (hs : t.pc ∈ sites) (hsub : t.sub = 0)
+    (hc : K.code[t.pc]? = some ⟨none, .int ⟨.and, .int .b 32, false, [some d],
+      [.reg a, .imm Assumption.peerBitMask]⟩⟩)
+    (hr : t.regs a = some (.bits w x)) (hoff : (truncBits 32 x).toNat < 2 ^ 24)
+    (hcl : L.clusterSizeOf (g / L.block) % 2 = 0)
+    (hp : L.peerCta (g / L.block) (L.rankOfCta (g / L.block) / 2 * 2) = some even) :
+    execLocalA (A₁ ++ Assumption.pairEvenAt K name sites why :: A₂) L g t op =
+      .ok (next (setReg t d (.ptr 32 false (.shared (g / L.block) even)
+        (BitVec.ofNat 64 (truncBits 32 x).toNat)))) := by
+  rw [execLocalA_select h₁ (pairEvenAt_select hs hsub hc), execPairEven_ok hr hoff hcl hp]
+
+/-- **The `pairEvenAt` step as one `Tau` step** of thread `g` of `K`. -/
+theorem step_pairEvenAt {A₁ A₂ : List Assumption} {K : Kernel} {name why : String}
+    {sites : List Nat} {L : Launch} {g : Nat} {t : TState} {d a w : Nat} {x : BitVec 64}
+    {even : Nat} (hf : t.fault = none) (h₁ : SegFreeAt A₁ L g t) (hs : t.pc ∈ sites)
+    (hsub : t.sub = 0)
+    (hc : K.code[t.pc]? = some ⟨none, .int ⟨.and, .int .b 32, false, [some d],
+      [.reg a, .imm Assumption.peerBitMask]⟩⟩)
+    (hr : t.regs a = some (.bits w x)) (hoff : (truncBits 32 x).toNat < 2 ^ 24)
+    (hcl : L.clusterSizeOf (g / L.block) % 2 = 0)
+    (hp : L.peerCta (g / L.block) (L.rankOfCta (g / L.block) / 2 * 2) = some even) :
+    Tau K (A₁ ++ Assumption.pairEvenAt K name sites why :: A₂) L g t
+      (next (setReg t d (.ptr 32 false (.shared (g / L.block) even)
+        (BitVec.ofNat 64 (truncBits 32 x).toNat)))) :=
+  out_tau hf hc rfl rfl (execLocalA_pairEvenAt h₁ hs hsub hc hr hoff hcl hp)
+
 end AssumptionDispatch
+
+/-! ## 4b. Local Execution of Parameter, Address and Pointer Instructions -/
+
+section LocalExec
+variable {L : Launch} {g : Nat} {t : TState}
+
+/-- Truncating a 64-bit vector to 64 bits keeps it. -/
+theorem exec_truncBits_64 (x : BitVec 64) : truncBits 64 x = x := by
+  apply BitVec.eq_of_toNat_eq
+  simp [truncBits, Nat.mod_eq_of_lt x.isLt]
+
+private theorem exec_toNat_ofNat {n : Nat} (h : n < 2 ^ 64) : (BitVec.ofNat 64 n).toNat = n := by
+  rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt h
+
+private theorem exec_truncBits_ofNat {w n : Nat} (hn : n < 2 ^ w) (hw : w ≤ 64) :
+    truncBits w (BitVec.ofNat 64 n) = BitVec.ofNat 64 n := by
+  have h64 : n < 2 ^ 64 := lt_of_lt_of_le hn (Nat.pow_le_pow_right (by decide) hw)
+  apply BitVec.eq_of_toNat_eq
+  simp only [truncBits, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h64, Nat.mod_eq_of_lt hn]
+
+/-! ### By-value parameter objects (`ld.param`) -/
+
+/-- The little-endian number in the `n` bytes of parameter object `name` from byte `off`; a
+byte the launch does not supply counts as zero. -/
+def paramNat (L : Launch) (name : String) (off : Nat) : Nat → Nat
+  | 0 => 0
+  | n + 1 => ((L.paramBytes name off).getD 0).toNat + 256 * paramNat L name (off + 1) n
+
+/-- The launch supplies the `n` bytes of parameter object `name` from byte `off`. -/
+def ParamSupplied (L : Launch) (name : String) (off n : Nat) : Prop :=
+  ∀ k < n, ∃ b, L.paramBytes name (off + k) = some b
+
+theorem ParamSupplied.mono {name : String} {off n m : Nat} (h : ParamSupplied L name off n)
+    (hm : m ≤ n) : ParamSupplied L name off m :=
+  fun k hk => h k (by omega)
+
+theorem ParamSupplied.shift {name : String} {off n k : Nat} (h : ParamSupplied L name off n)
+    (hk : k ≤ n) : ParamSupplied L name (off + k) (n - k) := fun j hj => by
+  obtain ⟨b, hb⟩ := h (k + j) (by omega)
+  exact ⟨b, by rw [Nat.add_assoc]; exact hb⟩
+
+theorem paramObjectBits_eq {name : String} :
+    ∀ {off n : Nat}, ParamSupplied L name off n →
+      paramObjectBits L name off n = .ok (paramNat L name off n)
+  | _, 0, _ => rfl
+  | off, n + 1, h => by
+    obtain ⟨b, hb⟩ := h 0 (Nat.succ_pos n)
+    have hr : ParamSupplied L name (off + 1) n := fun k hk => by
+      obtain ⟨b', hb'⟩ := h (k + 1) (by omega)
+      exact ⟨b', by rw [show off + 1 + k = off + (k + 1) by omega]; exact hb'⟩
+    rw [Nat.add_zero] at hb
+    simp only [paramObjectBits, paramNat, hb, paramObjectBits_eq hr, Option.getD_some, bind,
+      Except.bind, pure, Except.pure]
+
+/-- The registers after loading consecutive `w`-bit elements from byte `off` into `ds`. -/
+def loadParamRegs (L : Launch) (w dw : Nat) (p : String) (t : TState) : Nat → List Nat → TState
+  | _, [] => t
+  | off, d :: ds =>
+    loadParamRegs L w dw p (setReg t d (paramElem w dw (paramNat L p off (w / 8))))
+      (off + w / 8) ds
+
+@[simp] theorem loadParamRegs_nil {w dw : Nat} {p : String} {off : Nat} :
+    loadParamRegs L w dw p t off [] = t := rfl
+
+@[simp] theorem loadParamRegs_cons {w dw : Nat} {p : String} {off d : Nat} {ds : List Nat} :
+    loadParamRegs L w dw p t off (d :: ds) =
+      loadParamRegs L w dw p (setReg t d (paramElem w dw (paramNat L p off (w / 8))))
+        (off + w / 8) ds := rfl
+
+theorem loadParamObject_eq {w dw : Nat} {p : String} :
+    ∀ {t : TState} {off : Nat} {ds : List Nat}, ParamSupplied L p off (w / 8 * ds.length) →
+      loadParamObject L w dw p t off ds = .ok (loadParamRegs L w dw p t off ds)
+  | _, _, [], _ => rfl
+  | t, off, d :: ds, h => by
+    have h1 : ParamSupplied L p off (w / 8) := fun k hk =>
+      h k (by simp only [List.length_cons]; rw [Nat.mul_succ]; omega)
+    have h2 : ParamSupplied L p (off + w / 8) (w / 8 * ds.length) := fun k hk => by
+      obtain ⟨b, hb⟩ := h (w / 8 + k) (by simp only [List.length_cons]; rw [Nat.mul_succ]; omega)
+      exact ⟨b, by rw [show off + w / 8 + k = off + (w / 8 + k) by omega]; exact hb⟩
+    simp only [loadParamObject, loadParamRegs, paramObjectBits_eq h1, bind, Except.bind]
+    exact loadParamObject_eq h2
+
+/-- One destination register. -/
+theorem loadParamObject_one {w dw : Nat} {p : String} {off d : Nat}
+    (h : ParamSupplied L p off (w / 8)) :
+    loadParamObject L w dw p t off [d] =
+      .ok (setReg t d (paramElem w dw (paramNat L p off (w / 8)))) :=
+  loadParamObject_eq (by simpa using h)
+
+/-- Two destination registers (`.v2`). -/
+theorem loadParamObject_two {w dw : Nat} {p : String} {off d₀ d₁ : Nat}
+    (h : ParamSupplied L p off (w / 8 * 2)) :
+    loadParamObject L w dw p t off [d₀, d₁] =
+      .ok (setReg (setReg t d₀ (paramElem w dw (paramNat L p off (w / 8)))) d₁
+        (paramElem w dw (paramNat L p (off + w / 8) (w / 8)))) :=
+  loadParamObject_eq (by simpa using h)
+
+private theorem exec_filterMap_map_some (ds : List Nat) : (ds.map some).filterMap id = ds := by
+  induction ds <;> simp_all
+
+/-- **`ld.param` of a by-value parameter object** `[p + off]` whose bytes the launch supplies:
+register `j` of `ds` receives element `j` (`w` bits, in a `dw`-bit register: the same width or
+zero-extended). `hr` is the rule premise, by `rfl` for a concrete access. -/
+theorem execLocal_ldParamObject {w dw off : Nat} {ds : List Nat} {p : String} {ty : DType}
+    {ext : MemExt} (hext : ext = .same ∧ dw = w ∨ ext = .zero dw)
+    (h : ParamSupplied L p off (w / 8 * ds.length)) (hw : ty.width = w)
+    (hr : MemAccess.rule
+      { kind := .load, space := some .param, sem := .weak, elem := ty, vec := ds.length,
+        ext := ext, addr := ⟨.param p true, (off : Int)⟩, dsts := ds.map some } =
+        some .threadMove) :
+    execLocal L g t (.mem
+      { kind := .load, space := some .param, sem := .weak, elem := ty, vec := ds.length,
+        ext := ext, addr := ⟨.param p true, (off : Int)⟩, dsts := ds.map some }) =
+      .ok (next (loadParamRegs L w dw p t off ds)) := by
+  subst hw
+  rw [execLocal_mem hr]
+  rcases hext with ⟨rfl, rfl⟩ | rfl <;>
+    simp only [execMove, MemAccess.regs, exec_filterMap_map_some, Int.toNat_natCast,
+      loadParamObject_eq h, Functor.map, Except.map]
+
+/-- **`ld.param` through a register pointer** `[%r + off]` to a by-value parameter object: the
+register holds the parameter-space pointer to object `p` (offset 0), the access lies in the
+object and is aligned to its size, and the launch supplies the bytes. -/
+theorem execLocal_ldParamReg {r rw pw w dw off : Nat} {ds : List Nat} {p : String} {ty : DType}
+    {ext : MemExt} {decl : ParamObjectDecl} {base : Nat}
+    (hext : ext = .same ∧ dw = w ∨ ext = .zero dw) (hw : ty.width = w)
+    (hreg : t.regs r = some (.ptr pw false (.param p) 0))
+    (hobj : L.paramObjects p = some (decl, base))
+    (hin : off + w / 8 * ds.length ≤ decl.bytes)
+    (hal : 0 < w / 8 * ds.length ∧ off % (w / 8 * ds.length) = 0 ∧
+      decl.alignment % (w / 8 * ds.length) = 0)
+    (h : ParamSupplied L p off (w / 8 * ds.length))
+    (hr : MemAccess.rule
+      { kind := .load, space := some .param, sem := .weak, elem := ty, vec := ds.length,
+        ext := ext, addr := ⟨.reg r rw, (off : Int)⟩, dsts := ds.map some } =
+        some .threadMove) :
+    execLocal L g t (.mem
+      { kind := .load, space := some .param, sem := .weak, elem := ty, vec := ds.length,
+        ext := ext, addr := ⟨.reg r rw, (off : Int)⟩, dsts := ds.map some }) =
+      .ok (next (loadParamRegs L w dw p t off ds)) := by
+  subst hw
+  rw [execLocal_mem hr]
+  have hpo : paramObjectOf L t r (off : Int) (ty.width / 8 * ds.length) = .ok p := by
+    simp [paramObjectOf, readReg, hreg, hobj, hin, hal, bind, Except.bind, pure, Except.pure]
+  rcases hext with ⟨rfl, rfl⟩ | rfl <;>
+    simp only [execMove, MemAccess.regs, exec_filterMap_map_some, Int.toNat_natCast, hpo,
+      loadParamObject_eq h, Functor.map, Except.map, bind, Except.bind]
+
+/-- `ld.param.b32 d, [p + off]`. -/
+theorem execLocal_ldParam_b32 {p : String} {off d : Nat} (h : ParamSupplied L p off 4) :
+    execLocal L g t (.mem
+      { kind := .load, space := some .param, sem := .weak, elem := .int .b 32,
+        addr := ⟨.param p true, (off : Int)⟩, dsts := [some d] }) =
+      .ok (next (setReg t d (.bits 32 (BitVec.ofNat 64 (paramNat L p off 4))))) := by
+  have := execLocal_ldParamObject (L := L) (g := g) (t := t) (ds := [d]) (ty := .int .b 32)
+    (dw := 32) (Or.inl ⟨rfl, rfl⟩) (by simpa using h) rfl rfl
+  simpa [loadParamRegs, paramElem] using this
+
+/-- `ld.param.b64 d, [p + off]`. -/
+theorem execLocal_ldParam_b64 {p : String} {off d : Nat} (h : ParamSupplied L p off 8) :
+    execLocal L g t (.mem
+      { kind := .load, space := some .param, sem := .weak, elem := .int .b 64,
+        addr := ⟨.param p true, (off : Int)⟩, dsts := [some d] }) =
+      .ok (next (setReg t d (.bits 64 (BitVec.ofNat 64 (paramNat L p off 8))))) := by
+  have := execLocal_ldParamObject (L := L) (g := g) (t := t) (ds := [d]) (ty := .int .b 64)
+    (dw := 64) (Or.inl ⟨rfl, rfl⟩) (by simpa using h) rfl rfl
+  simpa [loadParamRegs, paramElem] using this
+
+/-- `ld.param.v2.b32 {d₀, d₁}, [p + off]`. -/
+theorem execLocal_ldParam_v2_b32 {p : String} {off d₀ d₁ : Nat} (h : ParamSupplied L p off 8) :
+    execLocal L g t (.mem
+      { kind := .load, space := some .param, sem := .weak, elem := .int .b 32, vec := 2,
+        addr := ⟨.param p true, (off : Int)⟩, dsts := [some d₀, some d₁] }) =
+      .ok (next (setReg (setReg t d₀ (.bits 32 (BitVec.ofNat 64 (paramNat L p off 4)))) d₁
+        (.bits 32 (BitVec.ofNat 64 (paramNat L p (off + 4) 4))))) := by
+  have := execLocal_ldParamObject (L := L) (g := g) (t := t) (ds := [d₀, d₁])
+    (ty := .int .b 32) (dw := 32) (Or.inl ⟨rfl, rfl⟩) (by simpa using h) rfl rfl
+  simpa [loadParamRegs, paramElem] using this
+
+/-- `ld.param.v2.b8 {d₀, d₁}, [p + off]` into `.b16` registers (zero-extended). -/
+theorem execLocal_ldParam_v2_b8_zext16 {p : String} {off d₀ d₁ : Nat}
+    (h : ParamSupplied L p off 2) :
+    execLocal L g t (.mem
+      { kind := .load, space := some .param, sem := .weak, elem := .int .b 8, vec := 2,
+        ext := .zero 16, addr := ⟨.param p true, (off : Int)⟩, dsts := [some d₀, some d₁] }) =
+      .ok (next (setReg (setReg t d₀ (.bits 16 (BitVec.ofNat 64 (paramNat L p off 1)))) d₁
+        (.bits 16 (BitVec.ofNat 64 (paramNat L p (off + 1) 1))))) := by
+  have := execLocal_ldParamObject (L := L) (g := g) (t := t) (ds := [d₀, d₁])
+    (ty := .int .b 8) (dw := 16) (Or.inr rfl) (by simpa [DType.width] using h) rfl rfl
+  simpa [loadParamRegs, paramElem, DType.width] using this
+
+/-- `ld.param.b32 d, [%r + off]` through a register pointer to a by-value parameter object. -/
+theorem execLocal_ldParamReg_b32 {r rw pw off d base : Nat} {p : String}
+    {decl : ParamObjectDecl} (hreg : t.regs r = some (.ptr pw false (.param p) 0))
+    (hobj : L.paramObjects p = some (decl, base)) (hin : off + 4 ≤ decl.bytes)
+    (hoff : off % 4 = 0) (halign : decl.alignment % 4 = 0) (h : ParamSupplied L p off 4)
+    (hrw : rw = 32 ∨ rw = 64) :
+    execLocal L g t (.mem
+      { kind := .load, space := some .param, sem := .weak, elem := .int .b 32,
+        addr := ⟨.reg r rw, (off : Int)⟩, dsts := [some d] }) =
+      .ok (next (setReg t d (.bits 32 (BitVec.ofNat 64 (paramNat L p off 4))))) := by
+  have := execLocal_ldParamReg (L := L) (g := g) (t := t) (ds := [d]) (ty := .int .b 32)
+    (dw := 32) (rw := rw) (Or.inl ⟨rfl, rfl⟩) rfl hreg hobj (by simpa using hin)
+    (by simpa using ⟨hoff, halign⟩) (by simpa using h)
+    (by rcases hrw with rfl | rfl <;> rfl)
+  simpa [loadParamRegs, paramElem] using this
+
+/-- `ld.param.b64 d, [%r + off]` through a register pointer to a by-value parameter object. -/
+theorem execLocal_ldParamReg_b64 {r rw pw off d base : Nat} {p : String}
+    {decl : ParamObjectDecl} (hreg : t.regs r = some (.ptr pw false (.param p) 0))
+    (hobj : L.paramObjects p = some (decl, base)) (hin : off + 8 ≤ decl.bytes)
+    (hoff : off % 8 = 0) (halign : decl.alignment % 8 = 0) (h : ParamSupplied L p off 8)
+    (hrw : rw = 32 ∨ rw = 64) :
+    execLocal L g t (.mem
+      { kind := .load, space := some .param, sem := .weak, elem := .int .b 64,
+        addr := ⟨.reg r rw, (off : Int)⟩, dsts := [some d] }) =
+      .ok (next (setReg t d (.bits 64 (BitVec.ofNat 64 (paramNat L p off 8))))) := by
+  have := execLocal_ldParamReg (L := L) (g := g) (t := t) (ds := [d]) (ty := .int .b 64)
+    (dw := 64) (rw := rw) (Or.inl ⟨rfl, rfl⟩) rfl hreg hobj (by simpa using hin)
+    (by simpa using ⟨hoff, halign⟩) (by simpa using h)
+    (by rcases hrw with rfl | rfl <;> rfl)
+  simpa [loadParamRegs, paramElem] using this
+
+/-! ### Symbol moves -/
+
+/-- `mov.b64 d, param` (or `.b32`): the parameter-space pointer to the parameter object. -/
+theorem execLocal_mov_paramSym {k : IType} {w d : Nat} {name : String} (hw : w = 32 ∨ w = 64) :
+    execLocal L g t (.move ⟨.scalar, .int k w, [some d], [.paramSym name]⟩) =
+      .ok (next (setReg t d (.ptr w false (.param name) 0))) := by
+  rcases hw with rfl | rfl <;>
+    simp [execLocal_move, MoveInstr.rule, execMove, readValue, DType.width, Value.bytes, bind,
+      Except.bind, pure, Except.pure]
+
+/-- `mov.b32 d, smem` (or `.b64`): the window address of a `.shared` variable, as a number. -/
+theorem execLocal_mov_sharedSym {k : IType} {w d off : Nat} (hw : w = 32 ∨ w = 64) :
+    execLocal L g t (.move ⟨.scalar, .int k w, [some d], [.sharedSym off]⟩) =
+      .ok (next (setReg t d (.bits w (truncBits w (BitVec.ofNat 64 (L.sharedBase + off)))))) := by
+  rcases hw with rfl | rfl <;>
+    simp [execLocal_move, MoveInstr.rule, execMove, readValue, readBits, DType.width,
+      Value.bytes, bind, Except.bind, pure, Except.pure]
+
+/-! ### `cvta` -/
+
+/-- `cvta.param.u64 d, %r`: a parameter-space pointer becomes a generic one. -/
+theorem execLocal_cvta_param_reg {d r : Nat} {name : String} {off : BitVec 64}
+    (hr : t.regs r = some (.ptr 64 false (.param name) off)) :
+    execLocal L g t (.addr (.cvta false .param 64 d (.reg r))) =
+      .ok (next (setReg t d (.ptr 64 true (.param name) off))) := by
+  rw [execLocal_cvta rfl]
+  simp [execCvta, readValue, readReg, hr, bind, Except.bind, pure, Except.pure]
+
+/-- `cvta.param.u64 d, param`: the generic pointer to the parameter object. -/
+theorem execLocal_cvta_param_sym {d : Nat} {name : String} :
+    execLocal L g t (.addr (.cvta false .param 64 d (.paramSym name))) =
+      .ok (next (setReg t d (.ptr 64 true (.param name) 0))) := by
+  rw [execLocal_cvta rfl]
+  simp [execCvta, readValue, bind, Except.bind, pure, Except.pure]
+
+/-- `cvta.to.global.u64 d, %r` (and `cvta.global.u64`): the 64-bit number. -/
+theorem execLocal_cvta_global {toG : Bool} {d r w : Nat} {x : BitVec 64}
+    (hr : t.regs r = some (.bits w x)) :
+    execLocal L g t (.addr (.cvta toG .global 64 d (.reg r))) =
+      .ok (next (setReg t d (.bits 64 x))) := by
+  rw [execLocal_cvta (by cases toG <;> rfl), execCvta_global]
+  simp [readBits, readReg, hr, exec_truncBits_64, bind, Except.bind, pure, Except.pure]
+
+/-- `cvta.shared.u64 d, %r` of a `.shared::cta` window address `n < 2 ^ 32`: the generic pointer
+to byte `n` of the executing CTA. -/
+theorem execLocal_cvta_shared {d r w n : Nat} (hr : t.regs r = some (.bits w (BitVec.ofNat 64 n)))
+    (hn : n < 2 ^ 32) (hg : g < L.threads) (hc : g / L.block < L.grid) :
+    execLocal L g t (.addr (.cvta false (.shared .cta) 64 d (.reg r))) =
+      .ok (next (setReg t d
+        (.ptr 64 true (.shared (g / L.block) (g / L.block)) (BitVec.ofNat 64 n)))) := by
+  have hn64 : n < 2 ^ 64 := by omega
+  have hn' : n < 4294967296 := hn
+  rw [execLocal_cvta rfl, execCvta_shared]
+  simp [readSharedAddress, readValue, readReg, hr, exec_truncBits_64, exec_toNat_ofNat hn64, hg,
+    hc, hn', bind, Except.bind, pure, Except.pure]
+
+/-- `cvta.to.shared::cluster.u64 d, %r` of a generic shared pointer of the executing CTA's making:
+the `.shared::cluster` pointer to the same byte. -/
+theorem execLocal_cvta_to_sharedCluster {d r cta : Nat} {off : BitVec 64}
+    (hr : t.regs r = some (.ptr 64 true (.shared (g / L.block) cta) off))
+    (hg : g < L.threads) (hcta : cta < L.grid)
+    (hcl : L.clusterOfCta cta = L.clusterOfCta (g / L.block)) (hoff : off.toNat < 2 ^ 32) :
+    execLocal L g t (.addr (.cvta true (.shared .cluster) 64 d (.reg r))) =
+      .ok (next (setReg t d
+        (.ptr 64 false (.shared (g / L.block) cta) (BitVec.ofNat 64 off.toNat)))) := by
+  have hoff' : off.toNat < 4294967296 := hoff
+  rw [execLocal_cvta rfl, execCvta_shared]
+  simp [readSharedAddress, readValue, readReg, hr, hg, hcta, hcl, hoff', bind, Except.bind,
+    pure, Except.pure]
+
+/-! ### `mapa` -/
+
+/-- `mapa.shared::cluster.u32 d, %a, rank` of a `.shared::cta` window address `n < 2 ^ 32`: the
+`.shared::cluster` pointer to byte `n` of the CTA of that rank in the executing CTA's cluster. -/
+theorem execLocal_mapa_cluster {d ra w n peer : Nat} {rank : Opnd} {rb : BitVec 64}
+    (hr : t.regs ra = some (.bits w (BitVec.ofNat 64 n))) (hn : n < 2 ^ 32)
+    (hg : g < L.threads) (hc : g / L.block < L.grid)
+    (hrank : readBits L g t 32 rank = .ok rb)
+    (hpeer : L.peerCta (g / L.block) rb.toNat = some peer) :
+    execLocal L g t (.addr (.mapa false 32 d (.reg ra) rank)) =
+      .ok (next (setReg t d (.ptr 32 false (.shared (g / L.block) peer) (BitVec.ofNat 64 n)))) := by
+  have hn64 : n < 2 ^ 64 := by omega
+  have hn' : n < 4294967296 := hn
+  have hloc : readSharedAddress L g t 32 false true (.reg ra) = .ok ⟨.shared, g / L.block, n⟩ := by
+    simp [readSharedAddress, readValue, readReg, hr, exec_truncBits_ofNat hn (by decide),
+      exec_toNat_ofNat hn64, hg, hc, hn', bind, Except.bind, pure, Except.pure]
+  rw [execLocal_shared rfl]
+  simp [execSharedAddress, hloc, hrank, Launch.mapShared, hc, hpeer, bind, Except.bind, pure,
+    Except.pure]
+
+/-- Rank 0 of a cluster that starts at the CTA itself (e.g. a unit cluster) is the CTA. -/
+theorem peerCta_self_zero {L : Launch} {cta : Nat} (hc : cta < L.grid)
+    (hstart : L.clusterStart (L.clusterOfCta cta) = cta) (hsz : 0 < L.clusterSizeOf cta) :
+    L.peerCta cta 0 = some cta := by
+  simp [Launch.peerCta, hstart, hc, hsz]
+
+/-- `mapa.shared::cluster.u32 d, %a, 0` in a cluster starting at the executing CTA (a unit
+cluster): the `.shared::cluster` pointer to the CTA's own byte `n`. -/
+theorem execLocal_mapa_cluster_self {d ra w n : Nat}
+    (hr : t.regs ra = some (.bits w (BitVec.ofNat 64 n))) (hn : n < 2 ^ 32)
+    (hg : g < L.threads) (hc : g / L.block < L.grid)
+    (hstart : L.clusterStart (L.clusterOfCta (g / L.block)) = g / L.block)
+    (hsz : 0 < L.clusterSizeOf (g / L.block)) :
+    execLocal L g t (.addr (.mapa false 32 d (.reg ra) (.imm 0))) =
+      .ok (next (setReg t d
+        (.ptr 32 false (.shared (g / L.block) (g / L.block)) (BitVec.ofNat 64 n)))) :=
+  execLocal_mapa_cluster (rb := truncBits 32 (BitVec.ofInt 64 0)) hr hn hg hc rfl
+    (by rw [show (truncBits 32 (BitVec.ofInt 64 0)).toNat = 0 by decide]
+        exact peerCta_self_zero hc hstart hsz)
+
+/-! ### `prefetch.tensormap` -/
+
+/-- `prefetch.tensormap [a]` of a parameter-space pointer to a valid tensor-map parameter
+object: the next instruction. -/
+theorem execLocal_prefetchTensorMap {gen : Bool} {w base : Nat} {src : Opnd} {name : String}
+    {decl : ParamObjectDecl} (hv : readValue L g t w src = .ok (.ptr w gen (.param name) 0))
+    (hw : w = 32 ∨ w = 64) (hobj : L.paramObjects name = some (decl, base))
+    (hdecl : decl.name = name) (hb : 0 < decl.bytes) (ha : 0 < decl.alignment)
+    (hal : base % decl.alignment = 0) (hfit : base + decl.bytes ≤ 2 ^ w) :
+    execLocal L g t (.prefetchTensorMap gen w src) = .ok (next t) := by
+  show execTensorMapPrefetch L g t (.prefetchTensorMap gen w src) = _
+  simp [execTensorMapPrefetch, hv, hw, hobj, hdecl, hb, ha, hal, hfit, bind, Except.bind, pure,
+    Except.pure]
+
+/-- `prefetch.tensormap [param]` of a by-value tensor-map parameter. -/
+theorem execLocal_prefetchTensorMap_sym {w base : Nat} {name : String} {decl : ParamObjectDecl}
+    (hw : w = 32 ∨ w = 64) (hobj : L.paramObjects name = some (decl, base))
+    (hdecl : decl.name = name) (hb : 0 < decl.bytes) (ha : 0 < decl.alignment)
+    (hal : base % decl.alignment = 0) (hfit : base + decl.bytes ≤ 2 ^ w) :
+    execLocal L g t (.prefetchTensorMap false w (.paramSym name)) = .ok (next t) :=
+  execLocal_prefetchTensorMap (by simp [readValue, hw, pure, Except.pure]) hw hobj hdecl hb ha
+    hal hfit
+
+/-- `prefetch.tensormap [%r]` of a register holding the pointer to a tensor-map parameter. -/
+theorem execLocal_prefetchTensorMap_reg {gen : Bool} {w base r : Nat} {name : String}
+    {decl : ParamObjectDecl} (hr : t.regs r = some (.ptr w gen (.param name) 0))
+    (hw : w = 32 ∨ w = 64) (hobj : L.paramObjects name = some (decl, base))
+    (hdecl : decl.name = name) (hb : 0 < decl.bytes) (ha : 0 < decl.alignment)
+    (hal : base % decl.alignment = 0) (hfit : base + decl.bytes ≤ 2 ^ w) :
+    execLocal L g t (.prefetchTensorMap gen w (.reg r)) = .ok (next t) :=
+  execLocal_prefetchTensorMap (by simp [readValue, readReg, hr, pure, Except.pure]) hw hobj hdecl
+    hb ha hal hfit
+
+/-! ### Generic shared pointer arithmetic (`add.s64`) -/
+
+/-- A generic shared pointer moved by `delta` bytes inside the window. -/
+theorem offsetPointer_genericShared {o c : Nat} {off : BitVec 64} {delta : Int}
+    (hoff : off.toNat < 2 ^ 32) (hlo : 0 ≤ (off.toNat : Int) + delta)
+    (hhi : (off.toNat : Int) + delta < 2 ^ 32) :
+    offsetPointer 64 (.ptr 64 true (.shared o c) off) delta =
+      .ok (.ptr 64 true (.shared o c) (BitVec.ofInt 64 ((off.toNat : Int) + delta))) := by
+  have hoff' : off.toNat < 4294967296 := hoff
+  have hhi' : (off.toNat : Int) + delta < 4294967296 := hhi
+  simp [offsetPointer, hoff', hlo, hhi', pure, Except.pure]
+
+private theorem exec_toSigned_imm {w k : Nat} (hw : w = 32 ∨ w = 64) (hk : k < 2 ^ (w - 1)) :
+    toSigned w (truncBits w (BitVec.ofInt 64 (k : Int))) = k := by
+  rcases hw with rfl | rfl <;> (
+    unfold toSigned
+    simp only [BitVec.toNat_ofNat, truncBits, BitVec.toNat_ofInt]
+    split_ifs <;> simp_all <;> omega)
+
+/-- `add.s64 d, %r, k` of a generic shared pointer to byte `a`: the pointer to byte `a + k`. -/
+theorem execLocal_add_genericSharedPtr {ik : IType} {d r o c a k : Nat}
+    (hr : t.regs r = some (.ptr 64 true (.shared o c) (BitVec.ofNat 64 a)))
+    (ha : a + k < 2 ^ 32) (hk : k < 2 ^ 63) (hik : ik ≠ .b := by decide) :
+    execLocal L g t (.int ⟨.add, .int ik 64, false, [some d], [.reg r, .imm k]⟩) =
+      .ok (next (setReg t d (.ptr 64 true (.shared o c) (BitVec.ofNat 64 (a + k))))) := by
+  have hka : (BitVec.ofNat 64 a).toNat = a := exec_toNat_ofNat (by omega)
+  have hs := exec_toSigned_imm (w := 64) (Or.inr rfl) hk
+  have hv : BitVec.ofInt 64 ((a : Int) + k) = BitVec.ofNat 64 (a + k) := by
+    apply BitVec.eq_of_toNat_eq
+    simp only [BitVec.toNat_ofInt, BitVec.toNat_ofNat]
+    omega
+  rw [execLocal_int (by cases ik <;> first | rfl | exact absurd rfl hik)]
+  have hp : a < 4294967296 := by omega
+  have hlo : (0 : Int) ≤ (a : Int) + k := by omega
+  have hhi : (a : Int) + k < 2 ^ 32 := by omega
+  simp only [execInt, DType.width, readValue, readReg, hr, bind, Except.bind, pure, Except.pure]
+  simp only [readBits, offsetPointer, hka, hs, hv, hlo, hhi, bind, Except.bind, pure,
+    Except.pure]
+  simp [hp]
+
+/-- `add.s64 d, %r, %s` of a generic shared pointer to byte `a` and a register holding `k`. -/
+theorem execLocal_add_genericSharedPtr_reg {ik : IType} {d r s o c a k : Nat}
+    (hr : t.regs r = some (.ptr 64 true (.shared o c) (BitVec.ofNat 64 a)))
+    (hs : t.regs s = some (.bits 64 (BitVec.ofNat 64 k)))
+    (ha : a + k < 2 ^ 32) (hk : k < 2 ^ 63) (hik : ik ≠ .b := by decide) :
+    execLocal L g t (.int ⟨.add, .int ik 64, false, [some d], [.reg r, .reg s]⟩) =
+      .ok (next (setReg t d (.ptr 64 true (.shared o c) (BitVec.ofNat 64 (a + k))))) := by
+  have hka : (BitVec.ofNat 64 a).toNat = a := exec_toNat_ofNat (by omega)
+  have hsg : toSigned 64 (truncBits 64 (BitVec.ofNat 64 k)) = k := by
+    unfold toSigned
+    simp only [BitVec.toNat_ofNat, truncBits]
+    split_ifs <;> simp_all <;> omega
+  have hv : BitVec.ofInt 64 ((a : Int) + k) = BitVec.ofNat 64 (a + k) := by
+    apply BitVec.eq_of_toNat_eq
+    simp only [BitVec.toNat_ofInt, BitVec.toNat_ofNat]
+    omega
+  rw [execLocal_int (by cases ik <;> first | rfl | exact absurd rfl hik)]
+  have hp : a < 4294967296 := by omega
+  have hlo : (0 : Int) ≤ (a : Int) + k := by omega
+  have hhi : (a : Int) + k < 2 ^ 32 := by omega
+  simp only [execInt, DType.width, readValue, readReg, hr, hs, bind, Except.bind, pure,
+    Except.pure]
+  simp only [readBits, readReg, hs, offsetPointer, hka, hsg, hv, hlo, hhi, bind, Except.bind,
+    pure, Except.pure]
+  simp [hp]
+
+/-! ### Swizzle<1,4,3> and SW128 (Swizzle<3,4,3>) address arithmetic
+
+`shr.u64 s, a, 3; and.b64 m, s, M; xor.b64 a', m, a` swizzles a byte address: `M = 16` is
+Swizzle<1,4,3> (bit 7 flips bit 4), `M = 112` is SW128 (bits 7–9 flip bits 4–6). On integer
+addresses the steps compute the swizzle (`execLocal_shr_u64`, `execLocal_and_b64`,
+`execLocal_xor_b64`), which stays in the address's 128-byte row (`swizzle143_div`,
+`swizzleSW128_div`). On a generic shared pointer the integer steps have no Core rule (a symbolic
+pointer has no bit pattern: `execLocal_shr_u64_ptr`, `execLocal_xor_b64_ptr_left/right`). -/
+
+/-- Swizzle<1,4,3> of a byte address. -/
+def swizzle143 (x : Nat) : Nat := x ^^^ ((x >>> 3) &&& 16)
+
+/-- SW128 (Swizzle<3,4,3>) of a byte address. -/
+def swizzleSW128 (x : Nat) : Nat := x ^^^ ((x >>> 3) &&& 112)
+
+/-- Xor with a number below `2 ^ n` keeps the quotient by `2 ^ n`. -/
+theorem xor_div_two_pow_of_lt {x m n : Nat} (h : m < 2 ^ n) : (x ^^^ m) / 2 ^ n = x / 2 ^ n := by
+  rw [Nat.xor_div_two_pow, Nat.div_eq_of_lt h, Nat.xor_zero]
+
+/-- Swizzle<1,4,3> keeps the 128-byte row. -/
+theorem swizzle143_div (x : Nat) : swizzle143 x / 128 = x / 128 :=
+  xor_div_two_pow_of_lt (n := 7) (lt_of_le_of_lt Nat.and_le_right (by decide))
+
+/-- SW128 keeps the 128-byte row. -/
+theorem swizzleSW128_div (x : Nat) : swizzleSW128 x / 128 = x / 128 :=
+  xor_div_two_pow_of_lt (n := 7) (lt_of_le_of_lt Nat.and_le_right (by decide))
+
+/-- `shr.u64 d, %r, s` of a 64-bit integer. -/
+theorem execLocal_shr_u64 {d r w s : Nat} {x : BitVec 64} (hr : t.regs r = some (.bits w x))
+    (hs : s < 64) :
+    execLocal L g t (.int ⟨.shr, .int .u 64, false, [some d], [.reg r, .imm s]⟩) =
+      .ok (next (setReg t d (.bits 64 (x >>> s)))) := by
+  have hs' : (truncBits 32 (BitVec.ofNat 64 s)).toNat = s := by
+    simp [truncBits, BitVec.toNat_ofNat]
+    omega
+  have hs2 : ¬ 64 ≤ s := by omega
+  rw [execLocal_int rfl]
+  simp [execInt, DType.width, DType.kind?, readBits, readReg, hr, exec_truncBits_64, hs', hs2,
+    bind, Except.bind, pure, Except.pure]
+
+/-- `and.b64 d, %r, m` of a 64-bit integer. -/
+theorem execLocal_and_b64 {d r w m : Nat} {x : BitVec 64} (hr : t.regs r = some (.bits w x)) :
+    execLocal L g t (.int ⟨.and, .int .b 64, false, [some d], [.reg r, .imm m]⟩) =
+      .ok (next (setReg t d (.bits 64 (x &&& BitVec.ofNat 64 m)))) := by
+  rw [execLocal_int rfl]
+  simp [execInt, DType.width, readBits, readReg, hr, exec_truncBits_64, bind, Except.bind, pure,
+    Except.pure]
+
+/-- `xor.b64 d, %a, %b` of two 64-bit integers. -/
+theorem execLocal_xor_b64 {d a b wa wb : Nat} {x y : BitVec 64}
+    (ha : t.regs a = some (.bits wa x)) (hb : t.regs b = some (.bits wb y)) :
+    execLocal L g t (.int ⟨.xor, .int .b 64, false, [some d], [.reg a, .reg b]⟩) =
+      .ok (next (setReg t d (.bits 64 (x ^^^ y)))) := by
+  rw [execLocal_int rfl]
+  simp [execInt, DType.width, readBits, readReg, ha, hb, exec_truncBits_64, bind, Except.bind, pure,
+    Except.pure]
+
+/-- `shr.u64` of a generic (symbolic) shared pointer has no Core rule. -/
+theorem execLocal_shr_u64_ptr {d r o c s : Nat} {gen : Bool} {pw : Nat} {off : BitVec 64}
+    (hr : t.regs r = some (.ptr pw gen (.shared o c) off)) :
+    execLocal L g t (.int ⟨.shr, .int .u 64, false, [some d], [.reg r, .imm s]⟩) =
+      .error .noRule := by
+  rw [execLocal_int rfl]
+  simp [execInt, readBits, readReg, hr, bind, Except.bind, throw, throwThe,
+    MonadExceptOf.throw, pure, Except.pure]
+
+/-- `xor.b64` with a generic (symbolic) shared pointer first has no Core rule. -/
+theorem execLocal_xor_b64_ptr_left {d a b o c : Nat} {gen : Bool} {pw : Nat} {off : BitVec 64}
+    (ha : t.regs a = some (.ptr pw gen (.shared o c) off)) :
+    execLocal L g t (.int ⟨.xor, .int .b 64, false, [some d], [.reg a, .reg b]⟩) =
+      .error .noRule := by
+  rw [execLocal_int rfl]
+  simp [execInt, DType.width, readBits, readReg, ha, bind, Except.bind, throw, throwThe,
+    MonadExceptOf.throw, pure, Except.pure]
+
+/-- `xor.b64` with a generic (symbolic) shared pointer second has no Core rule. -/
+theorem execLocal_xor_b64_ptr_right {d a b wa o c : Nat} {gen : Bool} {pw : Nat}
+    {x off : BitVec 64} (ha : t.regs a = some (.bits wa x))
+    (hb : t.regs b = some (.ptr pw gen (.shared o c) off)) :
+    execLocal L g t (.int ⟨.xor, .int .b 64, false, [some d], [.reg a, .reg b]⟩) =
+      .error .noRule := by
+  rw [execLocal_int rfl]
+  simp [execInt, DType.width, readBits, readReg, ha, hb, bind, Except.bind, throw, throwThe,
+    MonadExceptOf.throw, pure, Except.pure]
+
+/-! ### `mbarrier.arrive` state destination -/
+
+@[simp] theorem mbarStateDest_none : mbarStateDest t none = t := rfl
+
+theorem mbarStateDest_some {d : Nat} :
+    mbarStateDest t (some d) = { t with regs := Function.update t.regs d none } := rfl
+
+@[simp] theorem mbarStateDest_pc {o : Option Nat} : (mbarStateDest t o).pc = t.pc := by
+  cases o <;> rfl
+
+@[simp] theorem mbarStateDest_fault {o : Option Nat} : (mbarStateDest t o).fault = t.fault := by
+  cases o <;> rfl
+
+@[simp] theorem mbarStateDest_sub {o : Option Nat} : (mbarStateDest t o).sub = t.sub := by
+  cases o <;> rfl
+
+@[simp] theorem mbarStateDest_acc {o : Option Nat} : (mbarStateDest t o).acc = t.acc := by
+  cases o <;> rfl
+
+@[simp] theorem mbarStateDest_regs_self {d : Nat} : (mbarStateDest t (some d)).regs d = none := by
+  simp [mbarStateDest_some]
+
+/-- The state destination clears only its own register. -/
+theorem mbarStateDest_regs_ne {o : Option Nat} {r : Nat} (h : o ≠ some r) :
+    (mbarStateDest t o).regs r = t.regs r := by
+  cases o with
+  | none => rfl
+  | some d =>
+    have hd : r ≠ d := fun e => h (e ▸ rfl)
+    simp [mbarStateDest_some, Function.update_of_ne hd]
+
+end LocalExec
 
 /-! ## 5. Generic Trace-Producing Abstract Machine & Trace Induction -/
 
@@ -986,3 +1890,98 @@ namespace PTX
 export PTX.V5.Core (nthEv nthEv_unique exists_nthEv nthEv_spec nthEv_eq nthEv_lt_iff
   nthEv_spec_of_get nthEv_lt)
 end PTX
+
+/-! ## 9. Segment-Free Tactics (Flow-free `hooks_off` / `seg_free` family)
+
+`v5_hooks_off` proves `NoSegments A` / `NoCommitOrder A` for a written-out list element by
+element by `rfl`; `v5_seg_free_elem` proves that one assumption takes no segment at a literal `pc`
+(or off a literal site list): a `segmentExact` or `pairEvenAt` by evaluating its site list, any
+other assumption by `rfl`; `v5_no_segments`, `v5_seg_free_pc`, `v5_seg_sites` and `v5_seg_free`
+lift it to lists (`NoSegments`, `SegFreePc`, `SegSites`, and `SegFreePc A t.pc` from `t.pc = n`
+or `At t n F`). They prove the `PTX.V5.Core` predicates; the `PTX.Assumption` ones of
+`Lemmas.Flow.SegFree` are definitionally equal, so a hypothesis of either closes either goal. -/
+
+/-- Proves that an assumption list written out in the goal selects no site of a hook: each
+element by `rfl`. -/
+macro "v5_hooks_off" : tactic => `(tactic| first
+  | assumption
+  | rfl
+  | (simp only [PTX.V5.Core.NoSegments, PTX.V5.Core.NoCommitOrder, List.forall_mem_cons,
+      List.not_mem_nil, IsEmpty.forall_iff, implies_true, and_true]
+     repeat' constructor
+     all_goals (intros; rfl)))
+
+open Lean Meta Elab Tactic in
+/-- Proves that one assumption `a` takes no segment: `∀ L g t, t.pc = pc → a.segmentRule L g t =
+none` for a literal `pc`, `∀ L g t, t.pc ∉ S → …` for a literal list `S`, or `∀ L g t, …`. -/
+elab "v5_seg_free_elem" : tactic => withMainContext do
+  let ty ← whnfR (← instantiateMVars (← getMainTarget))
+  let a? ← forallTelescope ty fun _ body => do
+    let some (_, lhs, _) := (← whnfR body).eq? | return none
+    unless lhs.isAppOf ``PTX.Assumption.segmentRule do return none
+    return lhs.getAppArgs[0]?
+  let some a := a? |
+    throwError "v5_seg_free_elem: expected ∀ L g t, t.pc = pc → a.segmentRule … = none"
+  let mut e := a
+  let mut kind := 0
+  for _ in [0:8] do
+    if e.isAppOf ``PTX.Assumption.segmentExact then kind := 1; break
+    if e.isAppOf ``PTX.Assumption.pairEvenAt then kind := 2; break
+    match ← delta? e with
+    | some e' => e := e'.headBeta
+    | none => break
+  match kind with
+  | 1 => evalTactic (← `(tactic| first
+    | (refine PTX.V5.Core.segmentExact_segFreePc ?_; decide)
+    | (refine PTX.V5.Core.segmentExact_segSites ?_; decide)))
+  | 2 => evalTactic (← `(tactic| first
+    | (refine PTX.V5.Core.pairEvenAt_segFreePc ?_; decide)
+    | (refine PTX.V5.Core.pairEvenAt_segSites ?_; decide)))
+  | _ => evalTactic (← `(tactic| (intros; rfl)))
+
+/-- Proves `NoSegments A` for an assumption list written out in the goal (or a constant that
+unfolds to one), element by element (`v5_seg_free_elem`). -/
+macro "v5_no_segments" : tactic => `(tactic| first
+  | assumption
+  | (repeat' (first
+      | exact PTX.V5.Core.noSegments_nil
+      | refine PTX.V5.Core.NoSegments.cons ?_ ?_)
+     all_goals v5_seg_free_elem))
+
+/-- Proves `SegFreePc A pc` for a literal `pc`: from `NoSegments A`, or element by element. -/
+macro "v5_seg_free_pc" : tactic => `(tactic| first
+  | assumption
+  | (refine PTX.V5.Core.NoSegments.segFreePc ?_; v5_no_segments)
+  | (repeat' (first
+      | exact PTX.V5.Core.SegFreePc.nil
+      | refine PTX.V5.Core.SegFreePc.cons ?_ ?_)
+     all_goals v5_seg_free_elem))
+
+/-- Proves `SegSites A S` for a literal list `S`, element by element. -/
+macro "v5_seg_sites" : tactic => `(tactic| first
+  | assumption
+  | (refine PTX.V5.Core.NoSegments.segSites ?_; v5_no_segments)
+  | (repeat' (first
+      | exact PTX.V5.Core.SegSites.nil
+      | refine PTX.V5.Core.SegSites.cons ?_ ?_)
+     all_goals v5_seg_free_elem))
+
+/-- Proves `SegFreePc A pc` where `pc` need not be a literal (typically `t.pc`): by
+`v5_seg_free_pc`, or at the position read from a hypothesis `pc = n` or `At t n F`. -/
+macro "v5_seg_free" : tactic => `(tactic| first
+  | v5_seg_free_pc
+  | (refine PTX.V5.Core.SegFreePc.of_eq (by assumption) ?_; v5_seg_free_pc)
+  | (refine PTX.V5.Core.SegFreePc.of_eq (And.left (by assumption)) ?_; v5_seg_free_pc))
+
+/-! `PTX.Proof` was reached before through `Lemmas.Register.RegisterFrame`, which now sits above
+this module (it imports `Lemmas.Assumption.Facts`, which imports this one). Declaring the
+template-position lemma there keeps `open PTX.Proof` valid in the modules that import only this
+one. -/
+namespace PTX.Proof
+
+/-- The event a template fires is at the template's position. -/
+theorem fires_event_pc {pc : Nat} {m : Tmpl} {e : Event} {o : Option TState}
+    (hf : Fires pc m e o) : e.pc = pc := by
+  cases m <;> simp only [Fires] at hf <;> aesop
+
+end PTX.Proof

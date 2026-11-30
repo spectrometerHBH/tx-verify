@@ -5,7 +5,7 @@ public import Kernels.RmsNorm.Spec
 public import Kernels.RmsNorm.Assumptions
 public import Kernels.RmsNorm.Proof.Math
 public import Lemmas.Kernel.Goals
-public import Lemmas.V5.ThreadKit
+public import Kernels.RmsNorm.Proof.Ref.FloatOutcome
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 public import Lemmas.Execution.NoBarArrive
 public import Lemmas.Execution.NoTma
@@ -19,7 +19,8 @@ and all upper layers (`Protocol/`, `Progress/`, `Safety/`, `Result/`, `Accesses`
 `Bound`, `NoStop`, `Readings`, `Reduce`, `Values`). -/
 
 namespace PTX.Kernels.RmsNorm.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
+open PTX.V5.Domain (cvtPairE cvtPairV cvtPairV_bytes)
 
 noncomputable section
 
@@ -303,14 +304,14 @@ theorem f32Value_4096 : f32Value 1166016512 = some 4096 := by
 theorem c4096_eq : c4096 = 4096 := by norm_num [c4096, f32Value_4096]
 
 theorem valFloat_4096 : valFloat .f32 (b32 1166016512) = .ok c4096 := by
-  rw [valFloat_b32 (by norm_num) f32Value_4096, c4096_eq]; norm_num
+  rw [valFloat_b32 f32Value_4096 (by norm_num), c4096_eq]; norm_num
 
 theorem f32Value_eps : f32Value 897988541 = some ((f32Value 897988541).getD 0) := by
   simp [f32Value, FloatFmt.decode, FloatFmt.layout, Layout.decode, Layout.fieldVal,
     Layout.magnitude, Layout.bias, Layout.width, FVal.num]
 
 theorem valFloat_eps : valFloat .f32 (.bits 32 (BitVec.ofNat 64 897988541)) = .ok eps :=
-  valFloat_b32 (by norm_num) f32Value_eps
+  valFloat_b32 f32Value_eps (by norm_num)
 
 /-! ### Abstract transitions and invariant -/
 

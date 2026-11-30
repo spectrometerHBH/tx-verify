@@ -18,6 +18,61 @@ def _lean_env() -> dict[str, str]:
     return os.environ.copy()
 
 
+def test_sym_cert_nonlocal_ptx_events(tmp_path):
+    sys.path.insert(0, str(ROOT))
+    sym_cert = importlib.import_module("Tools.ptx_cert.sym_cert")
+    ptx = tmp_path / "events.ptx"
+    ptx.write_text("""\
+.version 8.7
+.target sm_100a
+.address_size 64
+.visible .entry events(.param .u64 ptr) {
+    .reg .b32 %r<8>;
+    .reg .b64 %rd<2>;
+    ld.param.u64 %rd0, [ptr];
+    ld.b32 %r0, [%rd0];
+    ld.v4.b32 {%r0, %r1, %r2, %r3}, [%rd0];
+    ldu.global.b32 %r4, [%rd0];
+    mov.u32 %r5, %clock_hi;
+    cvt.u64.u32 %rd1, %smid;
+    add.u32 %r6, %r5, %warpid;
+    mov.u32 %r7, %laneid;
+    activemask.b32 %r7;
+    brkpt;
+    trap;
+    exit;
+}
+""")
+    report = sym_cert.analyze_ptx(ptx)
+    assert [(s["pc"], s["kind"]) for s in report["sites"]] == [
+        (1, "load_generic"),
+        (2, "load_generic"),
+        (3, "load"),
+        (4, "sreg"),
+        (5, "sreg"),
+        (6, "sreg"),
+        (8, "activemask"),
+        (9, "trap"),
+        (10, "trap"),
+        (11, "exit"),
+    ]
+    aliases = {r["alias"]: r["id"] for r in report["semantic_registers"]}
+    assert aliases["reg_load_generic_0_addr"] == aliases["reg_param_0"]
+    assert aliases["reg_load_generic_0_dst"] == 0
+    assert aliases["reg_sreg_0_dst"] == 5
+    lean = sym_cert.render_lean(report, "TestEvents")
+    assert "⟨pc_load_generic_0, .load, none⟩" in lean
+    assert "⟨pc_trap_0, .other, none⟩" in lean
+
+    is_event = sym_cert.ptx_ir.is_event
+    assert not is_event("mov.u32", ["%r5", "%clock_scratch"])
+    assert not is_event("add.f32", ["%r0", "%clock", "%r1"])
+    assert not is_event("prefetch.tensormap")
+    assert not is_event("griddepcontrol.launch_dependents")
+    assert not is_event("clusterlaunchcontrol.query_cancel.get_first_ctaid.v4.b32.b128")
+    assert is_event("cp.async.bulk.prefetch.L2.global")
+
+
 def test_sym_cert_all_14_kernels_and_unrolls():
     sys.path.insert(0, str(ROOT))
     sym_cert = importlib.import_module("Tools.ptx_cert.sym_cert")
@@ -161,7 +216,7 @@ open PTX
     check_lean = f"""import Lemmas.V5.Cert.SymExec
 import Tactics.ExecRun
 import Tactics.KernelRfl
-open PTX PTX.Proof PTX.Flow PTX.V5.Cert PTX.V5.Tactics
+open PTX PTX.Proof PTX.V5.Core PTX.V5.Cert PTX.V5.Tactics
 
 def mutCode : List Instr :=
 {code_lit}

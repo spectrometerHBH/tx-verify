@@ -14,7 +14,7 @@ event, the numbers of barrier arrivals and shuffles before it, and the data of i
 by the event's kind, and a transition that sets a datum sets it from the event it fires on. -/
 
 namespace PTX.Kernels.RmsNorm.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -97,7 +97,7 @@ end
 end PTX.Kernels.RmsNorm.Proof
 
 namespace PTX.Kernels.RmsNorm.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 

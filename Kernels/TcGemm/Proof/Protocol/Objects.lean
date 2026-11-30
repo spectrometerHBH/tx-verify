@@ -145,14 +145,14 @@ theorem object_action_cases {mb : Loc} {id : Ref} {act : Action}
       | some ev =>
         obtain ⟨pc,kind⟩ := ev
         have hk := hW.tcBulk _ _ _ he
-        cases kind <;> simp_all [Kind.isTcBulk]
+        cases kind <;> simp_all [V5.Kind.isTcBulk]
     case notifyCta =>
       cases he : X.get (g,j) with
       | none => simp [he] at ha
       | some ev =>
         obtain ⟨pc,kind⟩ := ev
         have hk := hW.tcBulk _ _ _ he
-        cases kind <;> simp_all [Kind.isTcBulk]
+        cases kind <;> simp_all [V5.Kind.isTcBulk]
 
 end
 section

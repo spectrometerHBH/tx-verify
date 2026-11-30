@@ -117,7 +117,8 @@ theorem trunc32_ofNat_lt {n : Nat} (h : n < 2 ^ 32) :
     Int.emod_emod_of_dvd _ hd]
 
 /-- A negative immediate `-n` (`.imm (-1)`, `.imm (-128)`) at width `w`. -/
-@[pcc_arith] theorem truncBits_ofInt_neg {w n : Nat} (hw : w ≤ 64) (h0 : 0 < n) (hn : n ≤ 2 ^ w) :
+@[pcc_arith] theorem truncBits_ofInt_neg {w n : Nat} (hw : w ≤ 64) (h0 : 0 < n)
+    (hn : n ≤ 2 ^ w) :
     truncBits w (BitVec.ofInt 64 (-(n : Int))) = BitVec.ofNat 64 (2 ^ w - n) := by
   have hp : 0 < 2 ^ w := Nat.two_pow_pos w
   rw [truncBits_ofInt hw]
@@ -220,6 +221,20 @@ theorem mulWide_u32 {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
         Nat.mul_lt_mul_of_lt_of_le ha (Nat.le_of_lt hb) (by decide)
     _ = 2 ^ 64 := by decide
 
+/-- The unsigned 16-bit product fits in its 32-bit destination. -/
+theorem mulWide_u16 {a b : Nat} (ha : a < 2 ^ 16) (hb : b < 2 ^ 16) :
+    a * b < 2 ^ 32 := by
+  calc a * b < 2 ^ 16 * 2 ^ 16 :=
+        Nat.mul_lt_mul_of_lt_of_le ha (Nat.le_of_lt hb) (by decide)
+    _ = 2 ^ 32 := by decide
+
+@[pcc_arith] theorem mulWide_u16_bits (a b : Nat) :
+    BitVec.ofNat 64 ((truncBits 16 (BitVec.ofNat 64 a)).toNat *
+      (truncBits 16 (BitVec.ofNat 64 b)).toNat) =
+      BitVec.ofNat 64 (a % 2 ^ 16 * (b % 2 ^ 16)) := by
+  rw [truncBits_ofNat (by decide), truncBits_ofNat (by decide),
+    toNat_ofNat_of_lt (by omega), toNat_ofNat_of_lt (by omega)]
+
 /-- Bridge to `FastDivmod`'s 32-bit word operations. -/
 theorem truncBits_add_eq_add32 (a b : Nat) :
     truncBits 32 (BitVec.ofNat 64 a + BitVec.ofNat 64 b) =
@@ -283,6 +298,44 @@ theorem compare_unsigned {c : Cmp} {k : IType} (hk : k ≠ .s) (w : Nat) (a b : 
   have h3 : 2 ^ w ≤ 2 ^ 64 := Nat.pow_le_pow_right (by decide) hw
   simp only [toSigned, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : n < 2 ^ 64),
     Nat.mod_eq_of_lt h2, show ¬n < 2 ^ (w - 1) by omega, ↓reduceIte]
+
+@[pcc_arith] theorem intDiv_s32 {a b : Nat} (ha : a < 2 ^ 31) (hb0 : 0 < b)
+    (hb : b < 2 ^ 31) :
+    intDiv .s 32 (BitVec.ofNat 64 a) (BitVec.ofNat 64 b) = .ok ((a / b : Nat) : Int) := by
+  have hq := Nat.div_le_self a b
+  have hlt : ¬ 2 ^ (32 - 1) ≤ ((a / b : Nat) : Int) := by omega
+  have hsign : ¬ ((a : Int) < 0) := by omega
+  have hsign' : ¬ ((b : Int) < 0) := by omega
+  simp only [intDiv, intOf, ↓reduceIte, toSigned_ofNat_of_lt (w := 32) (by decide) ha,
+    toSigned_ofNat_of_lt (w := 32) (by decide) hb, show (b : Int) ≠ 0 by omega,
+    hsign, hsign', ne_eq, not_true_eq_false, and_false, ← Int.ofNat_tdiv,
+    hlt, pure, Except.pure]
+
+/-- Arithmetic right shift of a nonnegative signed word, including saturated shift counts. -/
+@[pcc_arith] theorem shr_s32 {a : Nat} (ha : a < 2 ^ 31) (s : Nat) :
+    truncBits 32 (BitVec.ofInt 64 (toSigned 32 (BitVec.ofNat 64 a) / 2 ^ min s 32)) =
+      BitVec.ofNat 64 (a / 2 ^ s) := by
+  rw [toSigned_ofNat_of_lt (by decide) ha]
+  change truncBits 32 (BitVec.ofInt 64 ((a : Int) / ((2 : Nat) : Int) ^ min s 32)) = _
+  rw [← Int.natCast_pow, ← Int.natCast_ediv,
+    BitVec.ofInt_natCast, trunc32_ofNat_lt (lt_of_le_of_lt (Nat.div_le_self ..) (by omega))]
+  by_cases hs : s ≤ 32
+  · rw [min_eq_left hs]
+  · rw [min_eq_right (by omega), Nat.div_eq_of_lt (by omega : a < 2 ^ 32),
+      Nat.div_eq_of_lt (lt_of_lt_of_le ha (Nat.pow_le_pow_right (by decide) (by omega)))]
+
+@[pcc_arith] theorem max_s32 (a b : BitVec 64) :
+    (if compare .gt .s 32 a b then a else b) =
+      (if toSigned 32 b < toSigned 32 a then a else b) := by
+  by_cases h : toSigned 32 b < toSigned 32 a <;> simp [compare_s, cmpInt, h]
+
+@[pcc_arith high] theorem max_s32_of_lt {a b : Nat} (ha : a < 2 ^ 31) (hb : b < 2 ^ 31) :
+    (if compare .gt .s 32 (BitVec.ofNat 64 a) (BitVec.ofNat 64 b)
+      then BitVec.ofNat 64 a else BitVec.ofNat 64 b) = BitVec.ofNat 64 (max a b) := by
+  rw [max_s32, toSigned_ofNat_of_lt (by decide) hb, toSigned_ofNat_of_lt (by decide) ha]
+  by_cases h : b < a
+  · simp [h, max_eq_left h.le]
+  · simp [h, max_eq_right (Nat.le_of_not_gt h)]
 
 @[pcc_arith] theorem decide_cmpNat_eq_true {c : Cmp} {x y : Nat} :
     (decide (cmpNat c x y) = true) = cmpNat c x y := by simp
@@ -378,6 +431,76 @@ include h
   (sregValue_oneDim h g).2.2.2.2.2.2.2.2.2.1
 
 end SReg
+
+/-- A one-dimensional CTA has a linear thread ID regardless of grid layout. -/
+@[pcc_arith] theorem sreg_tid_x_1d {L : Launch} (g : Nat)
+    (h : L.ntid.y = 1 ∧ L.ntid.z = 1) (hb : L.ntid.prod = L.block) :
+    sregValue L g ⟨.tid, some .x⟩ = some (g % L.block) := by
+  have hx : L.ntid.x = L.block := by simpa [Dim3.prod, h.1, h.2] using hb
+  simp [sregValue, Launch.tidOf, Dim3.coord, Dim3.get, hx]
+
+private theorem locate_unit {L : Launch} (hs : L.clusterSize.val = 1)
+    (hp : ∀ k, (L.clusterPlaces k).shape = ⟨1, 1, 1⟩) (cta : Nat) :
+    L.locate L.nclusters 0 cta = (cta, 0) := by
+  have hprod (k : Nat) : (L.clusterPlaces k).shape.prod = L.clusterSize.val := by
+    simp [hp k, hs, Dim3.prod]
+  simp [Launch.locate_regular hprod, hs, Nat.mod_one]
+
+/-- The rank is zero when both placed and fallback clusters consist of one CTA. -/
+@[pcc_arith] theorem sreg_clusterCtarank_unit {L : Launch} (g : Nat)
+    (hs : L.clusterSize.val = 1) (hp : ∀ k, (L.clusterPlaces k).shape = ⟨1, 1, 1⟩) :
+    sregValue L g ⟨.clusterCtarank, none⟩ = some 0 := by
+  simp [sregValue, Launch.rankOfCta, locate_unit hs hp]
+
+@[pcc_arith] theorem sreg_clusterCtaid_unit {L : Launch} (g : Nat) (d : Dim)
+    (hs : L.clusterSize.val = 1) (hp : ∀ k, (L.clusterPlaces k).shape = ⟨1, 1, 1⟩) :
+    sregValue L g ⟨.clusterCtaid, some d⟩ = some 0 := by
+  have hr : L.rankOfCta (g / L.block) = 0 := by
+    simp [Launch.rankOfCta, locate_unit hs hp]
+  cases d <;> simp [sregValue, Launch.clusterCtaidOf, Launch.placeOf, hp, hr, Dim3.coord, Dim3.get]
+
+section UnitGrid
+
+variable {L : Launch} (g : Nat) (hs : L.clusterSize.val = 1)
+  (hd : L.clusterNctaid = ⟨1, 1, 1⟩)
+  (hp : L.clusterPlaces = ClusterPlace.uniform L.nctaid L.clusterNctaid)
+
+include hs hd hp
+
+-- Cluster numbering is z-fastest, even when each cluster consists of just one CTA.
+private theorem ctaidOf_unit_grid :
+    L.ctaidOf (g / L.block) =
+      ⟨g / L.block / (L.nctaid.y * L.nctaid.z),
+        g / L.block / L.nctaid.z % L.nctaid.y, g / L.block % L.nctaid.z⟩ := by
+  have hshape (k : Nat) : (L.clusterPlaces k).shape = ⟨1, 1, 1⟩ := by
+    rw [hp, hd]
+    rfl
+  have hl := locate_unit hs hshape (g / L.block)
+  simp [Launch.ctaidOf, Launch.clusterCtaidOf, Launch.placeOf, Launch.clusterOfCta,
+    Launch.rankOfCta, hl, hp, hd, ClusterPlace.uniform, Dim3.coord]
+
+@[pcc_arith] theorem sreg_ctaid_x_3d :
+    sregValue L g ⟨.ctaid, some .x⟩ =
+      some (g / L.block / (L.nctaid.y * L.nctaid.z)) := by
+  simp [sregValue, ctaidOf_unit_grid g hs hd hp, Dim3.get]
+
+@[pcc_arith] theorem sreg_ctaid_y_3d :
+    sregValue L g ⟨.ctaid, some .y⟩ = some (g / L.block / L.nctaid.z % L.nctaid.y) := by
+  simp [sregValue, ctaidOf_unit_grid g hs hd hp, Dim3.get]
+
+@[pcc_arith] theorem sreg_ctaid_z_3d :
+    sregValue L g ⟨.ctaid, some .z⟩ = some (g / L.block % L.nctaid.z) := by
+  simp [sregValue, ctaidOf_unit_grid g hs hd hp, Dim3.get]
+
+@[pcc_arith high] theorem sreg_ctaid_x_2d (hz : L.nctaid.z = 1) :
+    sregValue L g ⟨.ctaid, some .x⟩ = some (g / L.block / L.nctaid.y) := by
+  simpa [hz] using sreg_ctaid_x_3d g hs hd hp
+
+@[pcc_arith high] theorem sreg_ctaid_y_2d (hz : L.nctaid.z = 1) :
+    sregValue L g ⟨.ctaid, some .y⟩ = some (g / L.block % L.nctaid.y) := by
+  simpa [hz] using sreg_ctaid_y_3d g hs hd hp
+
+end UnitGrid
 
 @[pcc_arith] theorem sreg_laneid (L : Launch) (g : Nat) :
     sregValue L g ⟨.laneid, none⟩ = some (g % L.block % 32) := rfl

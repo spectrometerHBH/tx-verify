@@ -19,7 +19,7 @@ write of `B` (`gB_unique`), so the final memory holds `x` there (`IsFinal.unique
 touches global memory outside `B` (`IsFinal.unwritten`): `Post` holds (`result`). -/
 
 namespace PTX.Kernels.TmaCopy.Proof
-open PTX PTX.Proof AsyncCopy
+open PTX PTX.Proof AsyncCopy PTX.V5.Core
 noncomputable section
 variable {P : SitePcs} {L : Launch} {A B : Nat} {x : Value} {mem0 : Mem0} {X : Execution}
 

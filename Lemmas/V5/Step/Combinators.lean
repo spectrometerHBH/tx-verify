@@ -404,7 +404,158 @@ theorem stepAt_tcStWait {gd : Option (Nat × Bool)} {ta : Nat} {ss : List Opnd} 
       obtain ⟨hn, hl⟩ := hstep ha hi hs hf
       exact .lands hn htbl hl
 
+/-! ## Tensor memory sub-steps -/
+
+/-- A hooked load writes the registers and leaves the thread at sub-step 1 of the same pc. -/
+theorem stepAt_tcLdLoad {gd : Option (Nat × Bool)} {ds : List Nat} {ta : Nat} {sh : TcShape}
+    (hcode : K.code[C.pc d]? = some ⟨gd, .tcLd ds ta sh none⟩) (hguard : C.guardOk d gd)
+    (hsh : ∀ s, sh ≠ .packed16 s)
+    (hload : ∀ {t}, C.AtD d t → C.inv d →
+      A.any (·.tcLdWait t.pc) = true ∧ t.sub = 0 ∧
+      ∃ a, t.regs ta = some (b32 a) ∧ a < 2 ^ 32)
+    (hstep : ∀ {t a vals}, C.AtD d t → C.inv d → t.regs ta = some (b32 a) →
+      vals.length = ds.length → Post C d ⟨C.pc d, .tc (.ld a vals sh)⟩
+        { setRegs (PTX.next t) ds vals with pc := t.pc, sub := 1 }) :
+    C.StepAt d :=
+  stepAt_of_post (ins := ⟨gd, .tcLd ds ta sh none⟩) hcode rfl hguard fun ha hi hf => by
+    obtain ⟨hw, hsub, a, hr, haddr⟩ := hload ha hi
+    obtain ⟨vals, hlen, rfl, rfl⟩ := fires_tcLd_load hsh hw hsub hr haddr hf
+    exact hstep ha hi hr hlen
+
+/-- The wait of a hooked load advances and clears the sub-step. -/
+theorem stepAt_tcLdWait {gd : Option (Nat × Bool)} {ds : List Nat} {ta : Nat} {sh : TcShape}
+    {red : Option TcLdRed} (hcode : K.code[C.pc d]? = some ⟨gd, .tcLd ds ta sh red⟩)
+    (hguard : C.guardOk d gd)
+    (hwait : ∀ {t}, C.AtD d t → C.inv d → A.any (·.tcLdWait t.pc) = true ∧ t.sub ≠ 0)
+    (hstep : ∀ {t}, C.AtD d t → C.inv d →
+      Post C d ⟨C.pc d, .tc .waitLd⟩ { PTX.next t with sub := 0 }) :
+    C.StepAt d :=
+  stepAt_of_post (ins := ⟨gd, .tcLd ds ta sh red⟩) hcode rfl hguard fun ha hi hf => by
+    obtain ⟨hw, hsub⟩ := hwait ha hi
+    obtain ⟨rfl, rfl⟩ := fires_tcLd_wait hw hsub hf
+    exact hstep ha hi
+
+/-- The store of a hooked `tcgen05.st` advances and clears the sub-step. -/
+theorem stepAt_tcStStore {gd : Option (Nat × Bool)} {ta : Nat} {ss : List Opnd} {sh : TcShape}
+    (hcode : K.code[C.pc d]? = some ⟨gd, .tcSt ta ss sh⟩) (hguard : C.guardOk d gd)
+    (hstore : ∀ {t}, C.AtD d t → C.inv d → A.any (·.tcStWaitLd t.pc) = true ∧ t.sub ≠ 0)
+    (hstep : ∀ {t a vals}, C.AtD d t → C.inv d →
+      Fires (C.pc d) (eventTmpl A L g t (.tcSt ta ss sh)) ⟨C.pc d, .tc (.st a vals sh)⟩
+        (some { PTX.next t with sub := 0 }) →
+      Post C d ⟨C.pc d, .tc (.st a vals sh)⟩ { PTX.next t with sub := 0 }) :
+    C.StepAt d :=
+  stepAt_of_post (ins := ⟨gd, .tcSt ta ss sh⟩) hcode rfl hguard fun {t e u} ha hi hf => by
+    obtain ⟨hw, hsub⟩ := hstore ha hi
+    have hf' : Fires (C.pc d) (eventTmpl [] L g { t with sub := 0 } (.tcSt ta ss sh)) e
+        (some u) := by
+      rwa [eventTmpl_tcSt_noWait rfl, ← eventTmpl_tcSt_afterWait hw hsub]
+    obtain ⟨_, _, rfl, rfl⟩ := fires_tcSt hf' rfl
+    exact hstep (t := t) ha hi hf
+
+/-- Allocation request. Lane zero stays at the instruction to publish the allocated column. -/
+theorem stepAt_tcAlloc {gd : Option (Nat × Bool)} {group : CtaGroup} {base : Nat} {off : Int}
+    {nc : Opnd} (hcode : K.code[C.pc d]? = some ⟨gd, .tcAlloc group base off nc⟩)
+    (hguard : C.guardOk d gd)
+    (htmpl : ∀ {t}, C.AtD d t → C.inv d → ∃ dst cols,
+      eventTmpl A L g t (.tcAlloc group base off nc) =
+        .tc (.resource group (some dst) (.alloc cols))
+          (if laneOf L g = 0 then { t with sub := 1 } else PTX.next t))
+    (hstep : ∀ {t dst cols}, C.AtD d t → C.inv d →
+      Fires (C.pc d) (eventTmpl A L g t (.tcAlloc group base off nc))
+        ⟨C.pc d, .tc (.resource group (some dst) (.alloc cols))⟩
+        (some (if laneOf L g = 0 then { t with sub := 1 } else PTX.next t)) →
+      Post C d ⟨C.pc d, .tc (.resource group (some dst) (.alloc cols))⟩
+        (if laneOf L g = 0 then { t with sub := 1 } else PTX.next t)) :
+    C.StepAt d :=
+  stepAt_of_post (ins := ⟨gd, .tcAlloc group base off nc⟩) hcode rfl hguard fun ha hi hf => by
+    obtain ⟨dst, cols, ht⟩ := htmpl ha hi
+    have hf' := ht ▸ hf
+    obtain ⟨rfl, hu⟩ := hf'
+    cases Option.some.inj hu
+    exact hstep ha hi hf
+
+/-- The allocation result is published as a shared write of a 16-bit column in a 32-bit slot. -/
+theorem stepAt_tcAllocStore {gd : Option (Nat × Bool)} {group : CtaGroup} {base : Nat} {off : Int}
+    {nc : Opnd} (hcode : K.code[C.pc d]? = some ⟨gd, .tcAlloc group base off nc⟩)
+    (hguard : C.guardOk d gd)
+    (htmpl : ∀ {t}, C.AtD d t → C.inv d → ∃ dst,
+      eventTmpl A L g t (.tcAlloc group base off nc) =
+        .tcAllocStore dst { PTX.next t with sub := 0 })
+    (hstep : ∀ {t dst col}, C.AtD d t → C.inv d → col < 2 ^ 16 →
+      Fires (C.pc d) (eventTmpl A L g t (.tcAlloc group base off nc))
+        ⟨C.pc d, .wr { loc := dst, size := 4 } (b32 col).toBytes⟩
+        (some { PTX.next t with sub := 0 }) →
+      Post C d ⟨C.pc d, .wr { loc := dst, size := 4 } (b32 col).toBytes⟩
+        { PTX.next t with sub := 0 }) :
+    C.StepAt d :=
+  stepAt_of_post (ins := ⟨gd, .tcAlloc group base off nc⟩) hcode rfl hguard fun ha hi hf => by
+    obtain ⟨dst, ht⟩ := htmpl ha hi
+    have hf' := ht ▸ hf
+    obtain ⟨col, hcol, rfl, hu⟩ := hf'
+    cases Option.some.inj hu
+    exact hstep ha hi hcol hf
+
+/-- Election exposes both its dynamic instance and the elected lane to the postcondition. -/
+theorem stepAt_elect_leader {post : TState → Nat → TState}
+    (hcode : K.code[C.pc d]? = some ins) (hloc : ins.op.isLocal = false)
+    (hguard : C.guardOk d ins.guard)
+    (htmpl : ∀ {t}, C.AtD d t → C.inv d →
+      ∃ mask, eventTmpl A L g t ins.op = .elect mask (post t))
+    (hstep : ∀ {t mask inst leader}, C.AtD d t → C.inv d →
+      Fires (C.pc d) (eventTmpl A L g t ins.op) ⟨C.pc d, .elect mask inst leader⟩
+        (some (post t leader)) →
+      Post C d ⟨C.pc d, .elect mask inst leader⟩ (post t leader)) :
+    C.StepAt d :=
+  stepAt_of_post hcode hloc hguard fun ha hi hf => by
+    obtain ⟨mask, ht⟩ := htmpl ha hi
+    have hf' := ht ▸ hf
+    obtain ⟨inst, leader, rfl, hu⟩ := hf'
+    cases Option.some.inj hu
+    exact hstep ha hi hf
+
 /-! ## 9. Multi-substep vector loads (`ld.global[.nc].vN`) -/
+
+/-- A vector access load accumulates extended values and handles reconstruction faults. -/
+theorem stepAt_vecAccessLoad {ext : MemExt} {w : Nat} {ds : List Nat} {dMid : C.D}
+    (hcode : K.code[C.pc d]? = some ins)
+    (hloc : ins.op.isLocal = false) (hguard : C.guardOk d ins.guard)
+    (htbl : checkCodeTable K path)
+    (htmpl : ∀ {t}, C.AtD d t → C.inv d → ∃ a,
+      eventTmpl A L g t ins.op = .read a (afterAccessLoad t ext w ds) ∨
+      eventTmpl A L g t ins.op = .readNC a (afterAccessLoad t ext w ds))
+    (hbad : ∀ {t e f}, C.AtD d t → C.inv d →
+      Fires (C.pc d) (eventTmpl A L g t ins.op) e (some { t with fault := some f }) →
+      Post C d e { t with fault := some f })
+    (hmid : ∀ {t e v}, C.AtD d t → C.inv d → t.sub + 1 < ds.length →
+      Fires (C.pc d) (eventTmpl A L g t ins.op) e
+        (some { t with sub := t.sub + 1, acc := t.acc ++ [v] }) →
+      C.next d e = some (some dMid) ∧
+        C.AtD dMid { t with sub := t.sub + 1, acc := t.acc ++ [v] } ∧ C.inv dMid)
+    (hlast : ∀ {t e v}, C.AtD d t → C.inv d → ¬ t.sub + 1 < ds.length →
+      Fires (C.pc d) (eventTmpl A L g t ins.op) e
+        (some { setRegs t ds (t.acc ++ [v]) with pc := t.pc + 1, sub := 0, acc := [] }) →
+      C.next d e = some (some d') ∧
+        Lands C path d' { setRegs t ds (t.acc ++ [v]) with pc := t.pc + 1, sub := 0, acc := [] }) :
+    C.StepAt d :=
+  stepAt_of_post hcode hloc hguard fun {t e u} ha hi hf => by
+    have hu : ∃ bs : List (Option Byte), u = afterAccessLoad t ext w ds bs := by
+      obtain ⟨a, htm | htm⟩ := htmpl ha hi <;> rw [htm] at hf <;>
+        obtain ⟨bs, -, -, hu⟩ := hf <;> exact ⟨bs, Option.some.inj hu⟩
+    obtain ⟨bs, rfl⟩ := hu
+    unfold afterAccessLoad at hf ⊢
+    split <;> rename_i v hv
+    · exact hbad ha hi (by simpa [hv] using hf)
+    · split <;> rename_i hs
+      · obtain ⟨hn, ha', hi'⟩ := hmid ha hi hs (by simpa [hv, hs] using hf)
+        exact .here hn ha' hi'
+      · obtain ⟨hn, hl⟩ := hlast ha hi hs (by simpa [hv, hs] using hf)
+        exact .lands hn htbl hl
+
+private theorem afterAccessLoad_same (t : TState) (w : Nat) (ds : List Nat) :
+    afterAccessLoad t .same w ds = afterLoad t ds := by
+  funext bs
+  unfold afterAccessLoad afterLoad
+  cases rebuild 3 bs <;> rfl
 
 /-- **Vector load site**: the template reads element `t.sub` into `afterLoad t ds`. A middle
 element resumes at `dMid` (same pc, `sub + 1`, `acc ++ [v]`); the last one writes all of `ds`,
@@ -430,19 +581,27 @@ theorem stepAt_vecLoad {ds : List Nat} {dMid : C.D} (hcode : K.code[C.pc d]? = s
       C.next d e = some (some d') ∧
         Lands C path d' { setRegs t ds (t.acc ++ [v]) with pc := t.pc + 1, sub := 0, acc := [] }) :
     C.StepAt d :=
-  stepAt_of_post hcode hloc hguard fun {t e u} ha hi hf => by
-    have hu : ∃ bs : List (Option Byte), u = afterLoad t ds bs := by
-      obtain ⟨a, htm | htm⟩ := htmpl ha hi <;> rw [htm] at hf <;>
-        obtain ⟨bs, -, -, hu⟩ := hf <;> exact ⟨bs, Option.some.inj hu⟩
-    obtain ⟨bs, rfl⟩ := hu
-    unfold afterLoad at hf ⊢
-    split <;> rename_i v hv
-    · exact hbad ha hi (by simpa [hv] using hf)
-    · split <;> rename_i hs
-      · obtain ⟨hn, ha', hi'⟩ := hmid ha hi hs (by simpa [hv, hs] using hf)
-        exact .here hn ha' hi'
-      · obtain ⟨hn, hl⟩ := hlast ha hi hs (by simpa [hv, hs] using hf)
-        exact .lands hn htbl hl
+  stepAt_vecAccessLoad (ext := .same) (w := 0) hcode hloc hguard htbl
+    (fun ha hi => by simpa only [afterAccessLoad_same] using htmpl ha hi) hbad hmid hlast
+
+/-- A scalar access load handles byte reconstruction and extension before the trailing path. -/
+theorem stepAt_accessLoad {ext : MemExt} {w r : Nat} (hcode : K.code[C.pc d]? = some ins)
+    (hloc : ins.op.isLocal = false) (hguard : C.guardOk d ins.guard)
+    (htbl : checkCodeTable K path)
+    (htmpl : ∀ {t}, C.AtD d t → C.inv d → ∃ a,
+      eventTmpl A L g t ins.op = .read a (afterAccessLoad t ext w [r]) ∨
+      eventTmpl A L g t ins.op = .readNC a (afterAccessLoad t ext w [r]))
+    (hbad : ∀ {t e f}, C.AtD d t → C.inv d →
+      Fires (C.pc d) (eventTmpl A L g t ins.op) e (some { t with fault := some f }) →
+      Post C d e { t with fault := some f })
+    (hstep : ∀ {t e v}, C.AtD d t → C.inv d →
+      Fires (C.pc d) (eventTmpl A L g t ins.op) e
+        (some { setRegs t [r] (t.acc ++ [v]) with pc := t.pc + 1, sub := 0, acc := [] }) →
+      C.next d e = some (some d') ∧
+        Lands C path d' { setRegs t [r] (t.acc ++ [v]) with pc := t.pc + 1, sub := 0, acc := [] }) :
+    C.StepAt d :=
+  stepAt_vecAccessLoad (dMid := d) hcode hloc hguard htbl htmpl hbad
+    (fun _ _ hs => absurd hs (by simp at hs)) fun ha hi _ hf => hstep ha hi hf
 
 /-! ## 10. Exit sites -/
 
@@ -459,6 +618,13 @@ theorem stepAt_exit (hcode : K.code[C.pc d]? = some ins) (hop : ins.op = .ret �
     (hguard : C.guardOk d ins.guard) : C.StepAt d :=
   stepAt_noCont hcode (by rcases hop with h | h <;> rw [h] <;> rfl) hguard fun _ _ hf => by
     rcases hop with h | h <;> rw [h] at hf <;> exact absurd hf.2 (by simp)
+
+/-- A trap yields the terminal trap fault. -/
+theorem stepAt_trap (hcode : K.code[C.pc d]? = some ins) (hop : ins.op = .trap)
+    (hguard : C.guardOk d ins.guard) : C.StepAt d :=
+  stepAt_noCont hcode (by rw [hop]; rfl) hguard fun _ _ hf => by
+    rw [hop] at hf
+    exact absurd hf.2 (by simp)
 
 end
 

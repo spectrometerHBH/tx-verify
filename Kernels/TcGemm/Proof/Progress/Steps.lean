@@ -39,7 +39,7 @@ extension of the safe maximal execution (`released_steps`):
 
 namespace PTX.Kernels.TcGemm.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -141,7 +141,7 @@ include hpre ht hsafe hmax hW
 
 /-- **A released pending thread of a safe maximal execution steps.** -/
 theorem released_steps {g : Nat}
-    (hp : Frame.Pending L X g) (hrel : Step.Released L X g) :
+    (hp : V5.Frame.Pending L X g) (hrel : Step.Released L X g) :
     Descent.Steps L kernel [] mem0 (Descent.Obl L) (rank) X (.thread g) := by
   have hX := hmax.1
   have hg := hp.1
@@ -162,14 +162,14 @@ theorem released_steps {g : Nat}
   have hlen := len_eq hpre hX hW hg128
   cases hσ : stateAt X g (X.tr g).length with
   | none =>
-    obtain ⟨t, hrun⟩ := Frame.run_some hX hub hp
+    obtain ⟨t, hrun⟩ := V5.Frame.run_some hX hub hp
     obtain ⟨hne, t1, f, hl, hout⟩ := ht.end_dead hg hrun hσ
     exact Descent.ub_steps wfFree hX hg hne hrel hrun hl hout
   | some σ =>
     cases σ with
     | none => exact absurd hσ (stateAt_ne_some_none X g _)
     | some d =>
-      obtain ⟨t, hrun⟩ := Frame.run_some hX hub hp
+      obtain ⟨t, hrun⟩ := V5.Frame.run_some hX hub hp
       obtain ⟨t1, m', hl, hpc, -, hout, hm⟩ := ht.fire hg hσ hrun
       have hJ := ht.along hg le_rfl hσ
       rw [List.take_length] at hJ

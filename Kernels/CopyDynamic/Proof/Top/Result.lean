@@ -5,7 +5,7 @@ public import Kernels.CopyDynamic.Proof.Contracts
 import Kernels.CopyDynamic.Proof.Top.Values
 import Lemmas.Kernel.Memory
 import Lemmas.Execution.NoAsync
-import Lemmas.Kernel.Frame
+import Lemmas.V5.Frame
 
 public section
 
@@ -58,7 +58,7 @@ theorem result_goal (hpre : Pre L A B N x mem0)
     intro w a bs hw hcov
     obtain ⟨g, rfl, hgN, rfl⟩ := write_B hX ht hw
     rcases hw with ⟨pc, hget⟩ | ⟨old, hrmw⟩
-    · have hgT : g < L.threads := Frame.lt_of_get hX hget
+    · have hgT : g < L.threads := V5.Frame.lt_of_get hX hget
       apply hl; simp only [Acc.Covers, Loc.InRange, accB] at hcov
       obtain ⟨c1, c2, c3, c4⟩ := hcov
       have := Nat.le_min.mpr ⟨Nat.succ_le_of_lt hgN, Nat.succ_le_of_lt hgT⟩

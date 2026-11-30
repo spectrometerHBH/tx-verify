@@ -18,7 +18,7 @@ the thread's arrivals on its barrier (`bar_key`). -/
 
 namespace PTX.Kernels.RmsNorm.Proof
 
-open PTX PTX.Proof PTX.Flow CtaBarrier
+open PTX PTX.Proof CtaBarrier PTX.V5 PTX.V5.Core
 
 noncomputable section
 

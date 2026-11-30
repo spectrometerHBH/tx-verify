@@ -2,7 +2,7 @@
 module
 
 public import Kernels.RmsNorm.Proof.Contracts
-import Lemmas.Kernel.Frame
+import Lemmas.V5.Frame
 
 public section
 
@@ -15,7 +15,7 @@ state gives (`event_facts`). The event of a state's site is: a read of the site'
 
 namespace PTX.Kernels.RmsNorm.Proof
 
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -45,7 +45,7 @@ theorem state_of_get (ht : ThreadFacts Pcs P L X) {k : Nat} {e : Event}
 theorem event_facts (hX : Consistent L kernel Prod mem0 X) (ht : ThreadFacts Pcs P L X)
     {k : Nat} {e : Event} (he : X.get (g, k) = some e) (hub : ∀ pc f, e ≠ ⟨pc, .ub f⟩) :
     g < L.threads ∧ ∃ d, At Pcs P L X g k d e := by
-  have hg : g < L.threads := Frame.lt_of_get hX he
+  have hg : g < L.threads := V5.Frame.lt_of_get hX he
   obtain ⟨d, hσ⟩ := ht.state_of_get he hub
   obtain ⟨h0, h1, h2⟩ := ht.counts hg hσ
   have hk : k < (X.tr g).length := (List.getElem?_eq_some_iff.mp he).1

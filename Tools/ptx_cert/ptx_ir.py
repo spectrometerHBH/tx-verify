@@ -8,11 +8,11 @@ Used by `Tools/ptx_cert/sym_cert.py` with zero dependency on legacy `flow_gen.py
 import re
 
 EVENT_PREFIXES = (
-    "ld.global",
-    "ld.local",
-    "ld.shared",
-    "ld.acquire",
+    "ld.",
+    "ldu.",
     "st.",
+    "atom.",
+    "red.",
     "ldmatrix.",
     "stmatrix.",
     "movmatrix.",
@@ -21,16 +21,102 @@ EVENT_PREFIXES = (
     "barrier.",
     "shfl.",
     "vote.",
-    "ret",
-    "cp.async",
-    "cp.reduce",
+    "activemask.",
+    "match.",
+    "redux.",
+    "cp.async.",
+    "cp.reduce.async.bulk.",
     "mbarrier.",
     "fence.",
+    "membar.",
+    "discard.",
     "tcgen05.",
     "clusterlaunchcontrol.",
+    "clc.",
     "setmaxnreg.",
     "elect.",
 )
+EVENT_OPCODES = frozenset(
+    ("ret", "exit", "trap", "brkpt", "activemask", "setmaxnreg", "movmatrix", "mma.sp")
+)
+LOCAL_PREFIXES = (
+    "mbarrier.pending_count.",
+    "clusterlaunchcontrol.query_cancel.get_first_ctaid.v4.",
+)
+
+# These recognized forms fall through to Op.unmodeled with an event effect.
+UNMODELED_EVENT_PREFIXES = (
+    "applypriority.async.bulk.",
+    "fabric.",
+    "multimem.",
+    "tensormap.cp_fenceproxy.",
+    "tensormap.replace.",
+)
+
+VARYING_SREGS = frozenset(
+    (
+        "%warpid",
+        "%smid",
+        "%clock",
+        "%clock_hi",
+        "%clock64",
+        "%globaltimer",
+        "%globaltimer_lo",
+        "%globaltimer_hi",
+    )
+)
+
+INT_OPCODES = frozenset(
+    (
+        "addc",
+        "and",
+        "bfe",
+        "bfi",
+        "bfind",
+        "bmsk",
+        "brev",
+        "clmad",
+        "clz",
+        "cnot",
+        "dp2a",
+        "dp4a",
+        "fns",
+        "lop3",
+        "mad24",
+        "madc",
+        "mul24",
+        "not",
+        "or",
+        "popc",
+        "prmt",
+        "rem",
+        "sad",
+        "selp",
+        "shf",
+        "shl",
+        "shr",
+        "slct",
+        "subc",
+        "szext",
+        "xor",
+    )
+)
+INT_OR_FLOAT_OPCODES = frozenset(
+    (
+        "abs",
+        "add",
+        "div",
+        "mad",
+        "max",
+        "min",
+        "mul",
+        "neg",
+        "set",
+        "setp",
+        "sub",
+    )
+)
+INT_TYPE = re.compile(r"[bsu]\d+(?:x\d+)?")
 
 SPECIAL = re.compile(
     r"^%(tid|ntid|ctaid|nctaid|clusterid|nclusterid|cluster_ctaid|"
@@ -38,12 +124,39 @@ SPECIAL = re.compile(
 )
 
 
-def is_event(opcode: str) -> bool:
-    if opcode.startswith("ld.param"):
+def is_param_load(opcode: str) -> bool:
+    return opcode.startswith("ld.") and not {"param", "param::entry"}.isdisjoint(opcode.split("."))
+
+
+def is_unmodeled_event(opcode: str) -> bool:
+    if opcode.startswith("prefetch.") and opcode.endswith(".tensormap"):
+        return opcode not in ("prefetch.tensormap", "prefetch.param.tensormap")
+    return opcode.startswith(UNMODELED_EVENT_PREFIXES)
+
+
+def reads_varying_sreg(opcode: str, operands: list[str]) -> bool:
+    # Sources can be scalars or register groups, with the destination in operand zero.
+    if not any(
+        reg in VARYING_SREGS for operand in operands[1:] for reg in operand.strip("{}").split(",")
+    ):
         return False
-    if opcode.startswith("cp.async.bulk.prefetch"):
+    base, _, qualifiers = opcode.partition(".")
+    if base in ("mov", "cvt") or base in INT_OPCODES:
+        return True
+    # For shared integer and floating mnemonics, the last type is the source type.
+    return base in INT_OR_FLOAT_OPCODES and bool(INT_TYPE.fullmatch(qualifiers.split(".")[-1]))
+
+
+def is_event(opcode: str, operands: list[str] | None = None) -> bool:
+    """Recognize PTX instructions whose decoded Op.isLocal is false."""
+    if is_param_load(opcode) or opcode.startswith(LOCAL_PREFIXES):
         return False
-    return opcode.startswith(EVENT_PREFIXES)
+    return (
+        opcode in EVENT_OPCODES
+        or opcode.startswith(EVENT_PREFIXES)
+        or is_unmodeled_event(opcode)
+        or (operands is not None and reads_varying_sreg(opcode, operands))
+    )
 
 
 def operand_text(o) -> str:
@@ -65,7 +178,7 @@ def operand_text(o) -> str:
 
 def registers(o) -> list[str]:
     if o.kind == "register":
-        return [] if SPECIAL.match(o.text) else [o.text]
+        return [] if o.text in VARYING_SREGS or SPECIAL.match(o.text) else [o.text]
     if o.kind == "symbol":
         return [o.text]
     return [r for c in o.children for r in registers(c)]
@@ -175,41 +288,51 @@ def flatten(function) -> list[dict]:
     out = []
     for pc, (s, env, renv) in enumerate(instrs):
         target = None
-        if s.opcode.split(".")[0] == "bra":
+        base = s.opcode.partition(".")[0]
+        if base == "bra":
             name = s.operands[0].text
             target = next(scope[name] for scope in env if name in scope)
         table = None
-        if s.opcode.split(".")[0] == "brx":
+        if base == "brx":
             table = tables[s.operands[1].text]
         guard = None
         if s.predicate:
             guard = {"register": resolve(s.predicate, renv), "negated": s.negated}
         writes, reads = [], []
         ops = s.operands
+        operands = [operand_text(o) for o in ops]
+        event = is_event(s.opcode, operands)
         if table is not None:
             reads = registers(ops[0])
-        elif ops and not is_event(s.opcode) and s.opcode.split(".")[0] not in ("bra", "prefetch"):
+        elif ops and not event and base not in ("bra", "prefetch", "prefetchu", "applypriority"):
             writes = registers(ops[0])
             reads = [r for o in ops[1:] for r in registers(o)]
         elif ops:
             reads = [r for o in ops for r in registers(o)]
-            if (
+            if ops[0].kind != "address" and (
                 s.opcode.startswith(
                     (
                         "mbarrier.try_wait",
+                        "mbarrier.test_wait",
                         "ld.",
+                        "ldu.",
+                        "atom.",
                         "tcgen05.ld",
                         "elect",
                         "shfl",
                         "vote",
+                        "match.",
+                        "redux.",
+                        "activemask",
                         "mbarrier.arrive",
                         "clusterlaunchcontrol.query",
+                        "clc.query",
                         "ldmatrix.",
-                        "movmatrix.",
+                        "movmatrix",
                         "mma.",
                     )
                 )
-                and ops[0].kind != "address"
+                or reads_varying_sreg(s.opcode, operands)
             ):
                 writes = registers(ops[0])
                 reads = [r for o in ops[1:] for r in registers(o)]
@@ -219,9 +342,9 @@ def flatten(function) -> list[dict]:
             {
                 "pc": pc,
                 "opcode": s.opcode,
-                "operands": [operand_text(o) for o in ops],
+                "operands": operands,
                 "guard": guard,
-                "event": is_event(s.opcode),
+                "event": event,
                 "target": target,
                 "table": table,
                 "writes": writes,

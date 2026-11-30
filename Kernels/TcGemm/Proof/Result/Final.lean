@@ -24,7 +24,7 @@ global byte its launch content (`IsFinal.unwritten`): `Post` holds (`result`). -
 
 namespace PTX.Kernels.TcGemm.Proof
 open TcMma (byteInt s32)
-open PTX PTX.Proof PTX.Flow AsyncCopy
+open PTX PTX.Proof AsyncCopy
 
 noncomputable section
 

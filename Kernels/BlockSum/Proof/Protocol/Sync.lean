@@ -18,7 +18,7 @@ it did before its arrival happens before what any thread of the CTA does after p
 
 namespace PTX.Kernels.BlockSum.Proof
 
-open PTX PTX.Proof PTX.Flow CtaBarrier
+open PTX PTX.Proof CtaBarrier PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -88,7 +88,7 @@ theorem released (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem0 X
     (ht : ThreadFacts P A B L mem0 X) {h pc : Nat} (hf : X.IsBarrier (h, 2) 0 none pc)
     (hpassed : 3 < (X.tr h).length) : Released L.block (X.barriers (h / L.block)) 0 0 := by
   have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
-  have hge := Frame.lt_of_get hX hf
+  have hge := V5.Frame.lt_of_get hX hf
   have hk := NamedBar.passed_key hX (n := 8) (by decide) (target_none hpre) hf
     (by simp only; omega) (prefixFor hpre hX ht hge) (Finset.card_range 8) (warps_bound hpre)
   obtain ⟨key, hkey, hdone⟩ := ctaBarDone_of_returned hX hf (by simp only; omega)
@@ -103,7 +103,7 @@ theorem key_of_released (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod
     (hd : Released L.block (X.barriers (g / L.block)) 0 0) :
     CtaBarK L X (g, 2) 0 ∧ CtaBarDone L X (g / L.block) 0 := by
   have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
-  have hge := Frame.lt_of_get hX he
+  have hge := V5.Frame.lt_of_get hX he
   have hw : (g % L.block) / 32 ∈ Finset.range 8 := by
     rw [hpre.block, Finset.mem_range]; omega
   have hk := NamedBar.reached_key_of_release hX (n := 8) (by decide) (target_none hpre)
@@ -124,7 +124,7 @@ theorem shared_sync (hpre : Pre L A B x mem0) (hX : Consistent L kernel Prod mem
     (ht : ThreadFacts P A B L mem0 X) : SharedSync L X := by
   have : Fact kernel.NoBarArrive := ⟨ht.noBarArrive⟩
   intro r w k pc a bs hw hwc he hk
-  have hr := Frame.lt_of_get hX he
+  have hr := V5.Frame.lt_of_get hX he
   have hlen := len_of_get he
   simp only at hlen
   have hB := hpre.block

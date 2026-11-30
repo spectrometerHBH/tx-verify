@@ -2,8 +2,8 @@
 module
 
 public import Kernels.TmaCopy.Proof.Contracts
-public import Lemmas.Kernel.MbarBulk
-import Lemmas.Kernel.Frame
+public import Lemmas.V5.SafetyKit
+import Lemmas.V5.Frame
 
 public section
 
@@ -65,7 +65,7 @@ theorem read_at {g k : Nat} {bs : List (Option Byte)}
     (he : X.get (g, k) = some (rdE P L.sharedBase bs)) :
     g = 0 ∧ ∃ n, k = 4 + n + 1 ∧ (X.tr g).take k = issue P A L.sharedBase ++
       List.replicate n (waitE P L.sharedBase false) ++ [waitE P L.sharedBase true] := by
-  have hg := Frame.lt_of_get hX he
+  have hg := V5.Frame.lt_of_get hX he
   rcases ht.state_cases he with ⟨s, hσ⟩ | hσ
   · have hev := ht.event hg he hσ
     have hJ := ht.along hg (get_lt he).le hσ
@@ -103,7 +103,7 @@ theorem event_cases {e : EvId} {ev : Event} (h : X.get e = some ev) :
            (∃ pc f, ev = ⟨pc, .ub f⟩ ∧ ∃ bs, X.get (0, e.2 - 1) = some (rdE P L.sharedBase bs) ∧
               ∀ v, rebuild 3 bs = .ok v → v.bytes ≠ 4))))) := by
   obtain ⟨g, k⟩ := e
-  have hg := Frame.lt_of_get hX h
+  have hg := V5.Frame.lt_of_get hX h
   refine ⟨hg, ?_⟩
   simp only
   have hk := get_lt h
@@ -216,7 +216,7 @@ theorem event_cases {e : EvId} {ev : Event} (h : X.get e = some ev) :
         .inr (.inr (.inr ⟨pc, f, rfl, bs, hrd, hbad⟩))⟩⟩))))
 
 /-- Every event is of the mbarrier/bulk class. -/
-theorem mbarBulk : X.MbarBulk := by
+theorem mbarBulk : V5.Execution.MbarBulk X := by
   intro e pc kind hp
   rcases (event_cases ht hX hp).2 with ⟨-, he⟩ | ⟨-, -, he⟩ | ⟨-, -, he⟩ | ⟨-, -, he⟩ |
     ⟨-, -, he⟩ | ⟨-, -, -, ⟨ok, he⟩ | ⟨i, -, -, -, hc⟩⟩
@@ -226,7 +226,7 @@ theorem mbarBulk : X.MbarBulk := by
 
 /-- No event is of a kind outside the mbarrier/bulk class. -/
 theorem not_class {v : EvId} {pc : Nat} {k : Kind} (hp : X.get v = some ⟨pc, k⟩)
-    (hk : k.isMbarBulk = false) : False := by
+    (hk : V5.Kind.isMbarBulk k = false) : False := by
   rw [mbarBulk ht hX v pc k hp] at hk
   cases hk
 

@@ -44,7 +44,7 @@ An uncovered allocator operation is its thread's last event, a pending thread ra
 
 namespace PTX.Kernels.TcGemm.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy Tmem.Pair CtaBarrier
+open PTX PTX.Proof AsyncCopy Tmem.Pair CtaBarrier PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -296,7 +296,7 @@ theorem coll_lag {g k : Nat} (hg : g < 128) (hnd : ¬ TcWarpDone L X g k)
 `pos g`, its last event; every thread's arrival of that ordinal is at `pos h`. -/
 theorem bar_blocked
     (hT : ∀ Y, Consistent L kernel [] mem0 Y → ThreadFacts Q L A B D Y)
-    (hS : SafeGoal kernel [] L mem0) {g : Nat} (hg : g < 128) (hp : Frame.Pending L X g)
+    (hS : SafeGoal kernel [] L mem0) {g : Nat} (hg : g < 128) (hp : V5.Frame.Pending L X g)
     (hnr : ¬ Step.Released L X g) (pos : Nat → Nat) (o : Nat)
     (hlast : (X.tr g).length = pos g + 1)
     (hbar : ∀ h < 128, pos h < m h →
@@ -379,7 +379,7 @@ theorem bar_blocked
     (fun _ _ ha => by cases ha)
   have htY := hT Y hmaxY.1
   obtain ⟨P', m', u', hW'⟩ := wit hpre htY hmaxY.1
-  have hpY : Frame.Pending L Y g := ⟨hp.1, not_canceled hW' hmaxY.1, by rw [htr]; exact hp.2.2⟩
+  have hpY : V5.Frame.Pending L Y g := ⟨hp.1, not_canceled hW' hmaxY.1, by rw [htr]; exact hp.2.2⟩
   have hrelY : Step.Released L Y g := hrel_of Y htr hmaxY.1 htY fun id count pc _ _ => by
     refine ⟨0 + 16 * o, ?_, by rw [cta_zero hpre hg]; exact hdone⟩
     have := hkeys g (by omega) (by rw [Finset.mem_range]; omega)
@@ -483,7 +483,7 @@ private theorem covered_alloc_owner {g : Nat}
 /-- **A pending thread that its last event blocks steps.** -/
 theorem blocked_steps
     (hT : ∀ Y, Consistent L kernel [] mem0 Y → ThreadFacts Q L A B D Y)
-    (hS : SafeGoal kernel [] L mem0) {g : Nat} (hp : Frame.Pending L X g)
+    (hS : SafeGoal kernel [] L mem0) {g : Nat} (hp : V5.Frame.Pending L X g)
     (hnr : ¬ Step.Released L X g) :
     Descent.Steps L kernel [] mem0 (Descent.Obl L) (rank) X (.thread g) := by
   have hX := hmax.1
@@ -601,7 +601,7 @@ theorem blocked_steps
             intro h hh
             obtain ⟨hlt, hw⟩ := (mem_warpLanes_iff hpre (g := 0) (by decide)).1 hh
             exact hdn _ ((mem_warpLanes_iff hpre hg128).2 ⟨hlt, hw.trans h32.symm⟩)
-          have hp0 : Frame.Pending L X 0 := by
+          have hp0 : V5.Frame.Pending L X 0 := by
             refine ⟨by omega, not_canceled hW hX, fun pc hlast => ?_⟩
             rw [List.getLast?_eq_getElem?] at hlast
             change X.get (0, (X.tr 0).length - 1) = _ at hlast
@@ -708,7 +708,7 @@ theorem tmem_steps (ho : Descent.Obl L X .tmem) :
   have hlast := Step.pending_is_last hX hmw hnc
   simp only at hlast
   have hle := timeOf_le (X := X) g
-  refine .inr ⟨X, .thread g, hmax, ⟨Frame.lt_of_get hX hget, not_canceled hW hX,
+  refine .inr ⟨X, .thread g, hmax, ⟨V5.Frame.lt_of_get hX hget, not_canceled hW hX,
     fun pc' hl => ?_⟩, by simp only [rank]; omega⟩
   have hx : X.get (g, (X.tr g).length - 1) = some ⟨pc', .exit⟩ := by
     change (X.tr g)[_]? = _

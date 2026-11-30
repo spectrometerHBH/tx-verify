@@ -21,7 +21,7 @@ the dependency order), where they found the phases up to its use (`F_found`, `E_
 
 namespace PTX.PairTmaRing
 
-open AsyncCopy Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 open MBarrier hiding okPolls
 
 noncomputable section

@@ -8,8 +8,8 @@ import Kernels.RmsNorm.Proof.Accesses
 import Kernels.RmsNorm.Proof.NoStop
 import Kernels.RmsNorm.Proof.Arrivals
 import Lemmas.Execution.NoAsync
-import Lemmas.Kernel.PlainSafety
-import Lemmas.Kernel.Frame
+import Lemmas.V5.SafetyKit
+import Lemmas.V5.Frame
 import Lemmas.MBarrier.BarrierOrdinal
 
 public section
@@ -28,7 +28,7 @@ its CTA. -/
 
 namespace PTX.Kernels.RmsNorm.Proof
 
-open PTX PTX.Proof PTX.Flow CtaBarrier
+open PTX PTX.Proof CtaBarrier PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -156,7 +156,7 @@ theorem no_alignedMismatch : ¬ AlignedMismatch L kernel X := by
 /-- **No undefined behaviour.** -/
 theorem no_ub : ¬ HasUb X := by
   rintro ⟨⟨g, k⟩, pc, f, he⟩
-  have hg := Frame.lt_of_get hX he
+  have hg := V5.Frame.lt_of_get hX he
   have hk := len_of_get he
   simp only at hk
   obtain ⟨j, d, e, hj, hσj, hej, hnext⟩ := ht.dead hg hk.le (ht.ub hg he)
@@ -260,9 +260,10 @@ theorem tcGroupUniform : kernel.TcGroupUniform := by
 
 /-- **No consistent execution is unsafe.** -/
 theorem safe : ¬ Unsafe L kernel Prod mem0 X := by
-  refine (noTma_of_consistent ht.noTma hX).not_unsafe hX (no_ub hpre hX ht) (no_unalloc hpre hX ht)
+  refine V5.PlainSafety.not_unsafe (noTma_of_consistent ht.noTma hX) hX
+    (no_ub hpre hX ht) (no_unalloc hpre hX ht)
     (conflicts_ordered hpre hX ht) (no_barMismatch hX ht) (no_ctaBarFault hX ht) ?_
-    (no_alignedMismatch hpre hX ht) (not_warpDivergent (by decide +kernel)) ?_
+    (no_alignedMismatch hpre hX ht) (V5.not_warpDivergent (by decide +kernel)) ?_
   · rintro ⟨a, ha, hu⟩
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl <;> exact hu

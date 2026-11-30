@@ -22,7 +22,7 @@ operand is positive (`ttOk_fin`). -/
 
 namespace PTX.Kernels.RmsNorm.Proof
 
-open PTX PTX.Proof PTX.Flow Finset
+open PTX PTX.Proof Finset PTX.V5 PTX.V5.Core
 
 noncomputable section
 
@@ -181,7 +181,7 @@ theorem next_ne_none {g j : Nat} {d : D} {e : Event} (he : X.get (g, j) = some e
     obtain ⟨kx, dx, pcx, hex, hAx, hsx, -, hbs⟩ := ldws_bytes hpre hX ht he hA hs
     rw [warp_sum hpre hX ht hex hAx hsx] at hbs
     simp only [next, hs, hbs, rebuild_fl]
-    simp [fl, Value.bytes, FloatFmt.bytes]
+    simp [show ∀ x : ℝ, (fl x).bytes = 4 from fun _ => rfl]
   · -- a round of warp 0's butterfly
     obtain ⟨pc, m, a, b, c, recv, ok, rfl⟩ := hsh
     obtain ⟨y, hy⟩ := recv_ok hpre hX ht he hA (by rw [hs]; simp)

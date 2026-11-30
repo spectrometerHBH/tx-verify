@@ -2,6 +2,7 @@
 module
 
 public import Lemmas.Flow.Run
+public import Lemmas.Flow.Hooks
 public import Lemmas.Assumption.Facts
 
 @[expose] public section

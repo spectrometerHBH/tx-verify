@@ -3,7 +3,6 @@ module
 
 public import Lemmas.Tmem.PairProtocol
 public import Lemmas.Tmem.TmemRun
-public import Lemmas.Kernel.Frame
 
 @[expose] public section
 
@@ -28,7 +27,7 @@ exits after its three operations. On a role table these are per-shape facts
 -/
 
 namespace PTX.Tmem.One
-open PTX PTX.Proof Tmem.Pair
+open PTX Tmem.Pair
 
 noncomputable section
 
