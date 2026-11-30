@@ -37,12 +37,14 @@ theorem ldvFor {d : C.D} {dok : Value → C.D} {a : MemAccess} {live : List Nat}
     (hnew : ∀ v, ∀ r ∈ live', r ∈ a.regs → (r, val' v r) ∈ a.regs.zip (C.acc d ++ [v]))
     (last : ¬ C.sub d + 1 < a.regs.length → ∀ v, C.sub (dok v) = 0 ∧ C.acc (dok v) = [] ∧
       C.inv (dok v) ∧ ∃ n, Seg K A L g n (C.pc d + 1) (factsFrom live' (val' v))
-        (C.pc (dok v)) (C.facts (dok v))) :
+        (C.pc (dok v)) (C.facts (dok v)))
+    (hAt : IsFactsCode C := by rfl) :
     C.StepFor d e := by
   intro t u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf he
-  obtain ⟨hP, hS0, hA, hFl, hR⟩ := h
+  have h' := h; rw [hAt] at h'
+  obtain ⟨hP, hS0, hA, hFl, hR⟩ := h'
   obtain ⟨v, hv⟩ := hrb x bs rfl
   by_cases hm : C.sub d + 1 < a.regs.length
   · obtain ⟨hpc, hs, ha, hF', hinv⟩ := mid hm v
@@ -50,7 +52,9 @@ theorem ldvFor {d : C.D} {dok : Value → C.D} {a : MemAccess} {live : List Nat}
     have hu : afterLoad t a.regs bs = { t with sub := t.sub + 1, acc := t.acc ++ [v] } := by
       simp [afterLoad, hv, hm']
     rw [hu]
-    refine .inl (.inr ⟨dok v, _, hok x bs v hv, .refl, ⟨?_, ?_, ?_, hFl, ?_⟩, hinv⟩)
+    refine .inl (.inr ⟨dok v, _, hok x bs v hv, .refl, ?_, hinv⟩)
+    rw [hAt]
+    refine ⟨?_, ?_, ?_, hFl, ?_⟩
     · exact hP.trans hpc.symm
     · show t.sub + 1 = C.sub (dok v)
       rw [hS0, hs]
@@ -85,7 +89,8 @@ theorem ldvFor {d : C.D} {dok : Value → C.D} {a : MemAccess} {live : List Nat}
         rw [setRegs_other _ _ _ _ hin]
         exact holds_mem hreg (mem_factsFrom hl)
     obtain ⟨t', hr, ht⟩ := seg _ hat
-    exact .inl (.inr ⟨dok v, t', hok x bs v hv, run_rtg hr,
-      ⟨ht.1, ht.2.1.trans hs0.symm, ht.2.2.1.trans ha0.symm, ht.2.2.2.1, ht.2.2.2.2⟩, hinv⟩)
+    refine .inl (.inr ⟨dok v, t', hok x bs v hv, run_rtg hr, ?_, hinv⟩)
+    rw [hAt]
+    exact ⟨ht.1, ht.2.1.trans hs0.symm, ht.2.2.1.trans ha0.symm, ht.2.2.2.1, ht.2.2.2.2⟩
 
 end PTX.Flow.Code

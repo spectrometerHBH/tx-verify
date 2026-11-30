@@ -118,7 +118,7 @@ theorem coord_stepFor (hp : Pre P L m) (k : Fin 16) (d : D)
       (fun _ _ => ⟨rfl, rfl, rfl, rfl, trivial⟩)
       rfl hnd (live' := []) (val' := fun _ _ => .pred false) (fun _ hr => nomatch hr)
       (fun _ _ hr => nomatch hr) (fun _ _ hr => nomatch hr)
-      (fun hm => absurd (by simp [Site.sub, hlen]) hm) ins ha hi hc' hf
+      (fun hm => absurd (by simp [Site.sub, hlen]) hm) (hAt := rfl) ins ha hi hc' hf
   · exact Code.ldvFor (C := code P L g) (d := ⟨.coord1 k, l0, l1, neg, cnt, buf, slot, pf, pr, ac,
       cp, cq⟩) (dok := fun v => ⟨.coord2 k, l0, l1, neg, cnt, buf, slot,
       pf, pr, { ac with w1 := v }, cp, cq⟩)
@@ -126,7 +126,7 @@ theorem coord_stepFor (hp : Pre P L m) (k : Fin 16) (d : D)
       (fun _ _ => ⟨rfl, rfl, rfl, rfl, trivial⟩)
       rfl hnd (live' := []) (val' := fun _ _ => .pred false) (fun _ hr => nomatch hr)
       (fun _ _ hr => nomatch hr) (fun _ _ hr => nomatch hr)
-      (fun hm => absurd (by simp [Site.sub, hlen]) hm) ins ha hi hc' hf
+      (fun hm => absurd (by simp [Site.sub, hlen]) hm) (hAt := rfl) ins ha hi hc' hf
   · exact Code.ldvFor (C := code P L g) (d := ⟨.coord2 k, l0, l1, neg, cnt, buf, slot, pf, pr, ac,
       cp, cq⟩) (dok := fun v => ⟨.coord3 k, l0, l1, neg, cnt, buf, slot,
       pf, pr, { ac with w2 := v }, cp, cq⟩)
@@ -134,7 +134,7 @@ theorem coord_stepFor (hp : Pre P L m) (k : Fin 16) (d : D)
       (fun _ _ => ⟨rfl, rfl, rfl, rfl, trivial⟩)
       rfl hnd (live' := []) (val' := fun _ _ => .pred false) (fun _ hr => nomatch hr)
       (fun _ _ hr => nomatch hr) (fun _ _ hr => nomatch hr)
-      (fun hm => absurd (by simp [Site.sub, hlen]) hm) ins ha hi hc' hf
+      (fun hm => absurd (by simp [Site.sub, hlen]) hm) (hAt := rfl) ins ha hi hc' hf
   · have hn : ∀ x : D, x.site = afterCoord k → x.site.sub = 0 ∧ accOf x = [] := by
       intro x hx; rw [accOf, hx]; unfold afterCoord; split <;> exact ⟨rfl, rfl⟩
     refine Code.ldvFor (C := code P L g) (d := ⟨.coord3 k, l0, l1, neg, cnt, buf, slot, pf, pr, ac,
@@ -147,7 +147,7 @@ theorem coord_stepFor (hp : Pre P L m) (k : Fin 16) (d : D)
         (afterQuad ⟨.coord3 k, l0, l1, neg, cnt, buf, slot, pf, pr, ac, cp, cq⟩ k v))
       ?_ ?_ ?_ (fun _ v => ⟨(hn _ rfl).1, (hn _ rfl).2, trivial,
         coord_segF hp k ⟨.coord3 k, l0, l1, neg, cnt, buf, slot, pf, pr, ac, cp, cq⟩ rfl v⟩)
-      ins ha hi hc' hf
+      (hAt := rfl) ins ha hi hc' hf
     · rw [hreg]; exact live_regs k
     · intro v r hr hn
       rw [hreg] at hn

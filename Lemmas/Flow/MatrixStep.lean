@@ -83,7 +83,8 @@ theorem step_afterMatrix {d : C.D} {nv : List Value → Option (Option C.D)} {in
         C.next d ⟨C.pc d, .matrix op own recv⟩ = some none)
     (hnn : ∀ vs, vs.length = ds.length → nv vs ≠ none)
     (hl : ∀ vs d', vs.length = ds.length → nv vs = some (some d') →
-      C.Lands d (C.pc d + 1) (vecFacts ds vs (C.facts d)) d') : C.StepOk d := by
+      C.Lands d (C.pc d + 1) (vecFacts ds vs (C.facts d)) d')
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
@@ -101,7 +102,8 @@ theorem step_afterMatrix {d : C.D} {nv : List Value → Option (Option C.D)} {in
     rcases hnv : nv vs with _ | _ | d'
     · exact absurd hnv (hnn vs hlen)
     · exact .inl (.inl (hn.trans hnv))
-    · exact (hl vs d' hlen hnv).cont hi (hn.trans hnv)
+    · rw [hAt] at h
+      exact (hl vs d' hlen hnv).cont (hAt := hAt) hi (hn.trans hnv)
         (at_afterMatrix h.1 h.2.2.2.1 h.2.2.2.2 hnd)
 
 /-- A matrix instruction with one event (`mma.sync`, `movmatrix`), whose machine's successor is a
@@ -121,8 +123,9 @@ theorem step_matrix_sel {d : C.D} {nv : List Value → Option (Option C.D)}
         C.next d ⟨C.pc d, .matrix i.op own recv⟩ = some none)
     (hnn : ∀ vs, vs.length = i.dsts.length → nv vs ≠ none)
     (hl : ∀ vs d', vs.length = i.dsts.length → nv vs = some (some d') →
-      C.Lands d (C.pc d + 1) (vecFacts i.dsts vs (C.facts d)) d') : C.StepOk d :=
-  step_afterMatrix hc0 (fun _ hf => hw ▸ fires_matrix_recv hop hf) hnd hok herr hnn hl
+      C.Lands d (C.pc d + 1) (vecFacts i.dsts vs (C.facts d)) d')
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d :=
+  step_afterMatrix hc0 (fun _ hf => hw ▸ fires_matrix_recv hop hf) hnd hok herr hnn hl hAt
 
 /-- `ldmatrix`, first sub-step of a lane that supplies a row: the read of its 16-byte row. With
 all bytes known the machine moves to `nv bs`, a state at the same instruction with `sub = 1`,
@@ -139,10 +142,12 @@ theorem step_ldmatrix_rd {d : C.D} {nv : List (Option Byte) → Option (Option C
     (hnn : ∀ bs, bs.length = 16 → bs.all Option.isSome = true → nv bs ≠ none)
     (hmid : ∀ bs d', bs.length = 16 → bs.all Option.isSome = true → nv bs = some (some d') →
       C.pc d' = C.pc d ∧ C.sub d' = 1 ∧ C.acc d' = rowVals bs ∧ C.facts d' = C.facts d ∧
-        (C.inv d → C.inv d')) : C.StepOk d := by
+        (C.inv d → C.inv d'))
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
+  rw [hAt] at h
   obtain ⟨loc, bs, -, hlen, rfl, rfl⟩ := fires_ldmatrix_rd hop hst hsup (h.2.1.trans hs) hf
   cases hall : bs.all Option.isSome with
   | false =>
@@ -155,7 +160,9 @@ theorem step_ldmatrix_rd {d : C.D} {nv : List (Option Byte) → Option (Option C
     · exact absurd hnv (hnn bs hlen hall)
     · exact .inl (.inl (hn.trans hnv))
     · obtain ⟨hpc, hsub, hacc, hF, hinv⟩ := hmid bs d' hlen hall hnv
-      refine .inl (.inr ⟨d', _, hn.trans hnv, .refl, ⟨?_, ?_, ?_, ?_, ?_⟩, hinv hi⟩)
+      refine .inl (.inr ⟨d', _, hn.trans hnv, .refl, ?_, hinv hi⟩)
+      rw [hAt]
+      refine ⟨?_, ?_, ?_, ?_, ?_⟩
       · simpa using h.1.trans hpc.symm
       · simpa using hsub.symm
       · simpa using hacc.symm
@@ -177,11 +184,13 @@ theorem step_ldmatrix_mx {d : C.D} {nv : List Value → Option (Option C.D)}
         C.next d ⟨C.pc d, .matrix (.move m) own recv⟩ = some none)
     (hnn : ∀ vs, vs.length = i.dsts.length → nv vs ≠ none)
     (hl : ∀ vs d', vs.length = i.dsts.length → nv vs = some (some d') →
-      C.Lands d (C.pc d + 1) (vecFacts i.dsts vs (C.facts d)) d') : C.StepOk d :=
+      C.Lands d (C.pc d + 1) (vecFacts i.dsts vs (C.facts d)) d')
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d :=
   step_afterMatrix hc0 (fun {t} _ _ h hf => by
+    rw [hAt] at h
     obtain ⟨recv, he, hu⟩ := fires_ldmatrix_mx hop hst
       (fun hc => hsub (h.2.1.symm.trans hc.2)) hf
-    exact ⟨_, recv, he, hu⟩) hnd hok herr hnn hl
+    exact ⟨_, recv, he, hu⟩) hnd hok herr hnn hl hAt
 
 /-- `stmatrix`, first sub-step of a lane that supplies a row: the matrix event. With 16 known
 bytes received the machine moves to `nv recv`, a state at the same instruction with `sub = 1`,
@@ -200,10 +209,12 @@ theorem step_stmatrix_mx {d : C.D} {nv : List (Option Byte) → Option (Option C
     (hmid : ∀ recv d', recv.length = 16 → recv.all Option.isSome = true →
       nv recv = some (some d') →
       C.pc d' = C.pc d ∧ C.sub d' = 1 ∧ C.acc d' = rowVals recv ∧ C.facts d' = C.facts d ∧
-        (C.inv d → C.inv d')) : C.StepOk d := by
+        (C.inv d → C.inv d'))
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
+  rw [hAt] at h
   obtain ⟨own, recv, -, rfl, rfl⟩ := fires_stmatrix_mx hop hst (h.2.1.trans hs) hf
   rw [ite_eq_left hsup]
   by_cases hr : recv.length = 16 ∧ recv.all Option.isSome = true
@@ -213,7 +224,9 @@ theorem step_stmatrix_mx {d : C.D} {nv : List (Option Byte) → Option (Option C
     · exact absurd hnv (hnn recv hr.1 hr.2)
     · exact .inl (.inl (hn.trans hnv))
     · obtain ⟨hpc, hsub, hacc, hF, hinv⟩ := hmid recv d' hr.1 hr.2 hnv
-      refine .inl (.inr ⟨d', _, hn.trans hnv, .refl, ⟨?_, ?_, ?_, ?_, ?_⟩, hinv hi⟩)
+      refine .inl (.inr ⟨d', _, hn.trans hnv, .refl, ?_, hinv hi⟩)
+      rw [hAt]
+      refine ⟨?_, ?_, ?_, ?_, ?_⟩
       · exact h.1.trans hpc.symm
       · exact hsub.symm
       · exact hacc.symm
@@ -231,12 +244,14 @@ theorem step_stmatrix_wr {d dn : C.D} {gd : Option (Nat × Bool)} {i : MatrixIns
     {m : MatrixMove} (hc0 : K.code[C.pc d]? = some ⟨gd, .matrix i⟩) (hop : i.op = .move m)
     (hst : m.store = true) (hsub : C.sub d ≠ 0)
     (hn : ∀ x bs, C.next d ⟨C.pc d, .wr x bs⟩ = some (some dn))
-    (hl : C.Lands d (C.pc d + 1) (C.facts d) dn) : C.StepOk d := by
+    (hl : C.Lands d (C.pc d + 1) (C.facts d) dn)
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
+  rw [hAt] at h
   obtain ⟨loc, -, rfl, rfl⟩ := fires_stmatrix_wr hop hst (fun hc => hsub (h.2.1.symm.trans hc)) hf
-  exact hl.cont hi (hn _ _) ⟨by simp [PTX.next, h.1], rfl, rfl, h.2.2.2.1, h.2.2.2.2⟩
+  exact hl.cont (hAt := hAt) hi (hn _ _) ⟨by simp [PTX.next, h.1], rfl, rfl, h.2.2.2.1, h.2.2.2.2⟩
 
 end
 end PTX.Flow.Code

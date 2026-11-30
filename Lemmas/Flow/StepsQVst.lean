@@ -24,18 +24,21 @@ theorem vstQW {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d dn : C.D} {
     (hex : ∀ t, C.AtD d t → Typed ex t)
     (hq : afterWrites qt (C.pc d) [] ex = true)
     (last : ¬ C.sub d + 1 < a.srcs.length → C.sub dn = 0 ∧ C.acc dn = [] ∧ C.inv dn ∧
-      SegQ K A L g (QT qt) (C.pc d + 1) (C.facts d) (C.pc dn) (C.facts dn)) (e : Event) :
+      SegQ K A L g (QT qt) (C.pc d + 1) (C.facts d) (C.pc dn) (C.facts dn)) (e : Event)
+    (hAt : IsFactsCode C := by rfl) :
     C.StepForQ (QT qt) Wf d e := by
   intro t u ins h _ hins hQ _ hf
   have hexT := hex t h
   obtain rfl := Option.some.inj (hins.symm.trans hc)
   obtain ⟨_, _, rfl, rfl⟩ := fires_st hst hf
-  obtain ⟨hP, hS0, hA, hFl, hR⟩ := h
+  have h' := h; rw [hAt] at h'
+  obtain ⟨hP, hS0, hA, hFl, hR⟩ := h'
   by_cases hm : C.sub d + 1 < a.srcs.length
   · obtain ⟨hpc, hs, ha, hF, hinv⟩ := mid hm
     rw [afterStore_mid (by rw [hS0]; exact hm)]
-    refine .inl ⟨dn, _, hn _, .refl, ⟨⟨hP.trans hpc.symm, ?_, hA.trans (hacc.trans ha.symm), hFl,
-      hF _ hR⟩, hinv⟩, QT.same hQ rfl rfl⟩
+    refine .inl ⟨dn, _, hn _, .refl, ⟨?_, hinv⟩, QT.same hQ rfl rfl⟩
+    rw [hAt]
+    refine ⟨hP.trans hpc.symm, ?_, hA.trans (hacc.trans ha.symm), hFl, hF _ hR⟩
     show t.sub + 1 = C.sub dn
     rw [hS0, hs]
   · obtain ⟨hs0, ha0, hinv, seg⟩ := last hm
@@ -44,7 +47,7 @@ theorem vstQW {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d dn : C.D} {
       QT.after hQ hexT hP (by show t.pc + 1 = C.pc d + 1; rw [hP]) (fun r tg hl => by simp at hl)
         (fun r _ => rfl) hq
     obtain ⟨t', hr, hg, hq'⟩ := landQ (u := { t with pc := t.pc + 1, sub := 0 })
-      ⟨congrArg (· + 1) hP, rfl, hA.trans hacc, hFl, hR⟩ hQ' seg hinv hs0 ha0
+      ⟨congrArg (· + 1) hP, rfl, hA.trans hacc, hFl, hR⟩ hQ' seg hinv hs0 ha0 hAt
     exact .inl ⟨dn, t', hn _, hr, hg, hq'⟩
 
 end PTX.Flow.Code

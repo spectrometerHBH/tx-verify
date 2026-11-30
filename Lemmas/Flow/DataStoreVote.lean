@@ -34,12 +34,15 @@ theorem DataStep.storeE {C' : Code K A L g} {dF : C'.D → List (Nat × Value)} 
       C'.next d e = some (some d') → C'.AtD d t →
       (∀ t', Relation.ReflTransGen (Tau K A L g) { t with pc := t.pc + 1, sub := 0 } t' →
         Stops K A L g t' → Holds t'.regs (dF d')) ∨
-        Machine.Dead (K := K) (A := A) (L := L) (g := g) { t with pc := t.pc + 1, sub := 0 }) :
+        Machine.Dead (K := K) (A := A) (L := L) (g := g) { t with pc := t.pc + 1, sub := 0 })
+    (hAt' : C'.AtD = fun d t => t.pc = C'.pc d ∧ t.sub = C'.sub d ∧ t.acc = C'.acc d ∧
+      t.fault = none ∧ Holds t.regs (C'.facts d) := by rfl) :
     DataStep C' dF d := by
   intro t e u d' ins hat hi hc' hf hn
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
   obtain ⟨_, _, rfl, rfl⟩ := fires_st hk hf
-  obtain ⟨hp, hsb, hac, hft, hF⟩ := hat
+  have hat' := hat; rw [hAt'] at hat'
+  obtain ⟨hp, hsb, hac, hft, hF⟩ := hat'
   by_cases hm : C'.sub d + 1 < a.srcs.length
   · have hm' : t.sub + 1 < a.srcs.length := by rw [hsb]; exact hm
     rw [afterStore_mid hm']
@@ -47,7 +50,7 @@ theorem DataStep.storeE {C' : Code K A L g} {dF : C'.D → List (Nat × Value)} 
       (by rw [show t.pc = C'.pc d from hp]; exact hc) rfl hl⟩ rfl (hmid hm _ d' hn _ hF))
   · have hm' : ¬ t.sub + 1 < a.srcs.length := by rw [hsb]; exact hm
     rw [afterStore_last hm']
-    exact hrun hi hm _ d' t hn ⟨hp, hsb, hac, hft, hF⟩
+    exact hrun hi hm _ d' t hn hat
 
 /-- **The data step of a `vote.any`**: from the state after the event with its result set. -/
 theorem DataStep.voteAny {C' : Code K A L g} {dF : C'.D → List (Nat × Value)} {d : C'.D}

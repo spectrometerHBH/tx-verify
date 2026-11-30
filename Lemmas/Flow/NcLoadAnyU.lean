@@ -24,14 +24,15 @@ theorem step_loadNcAnyU {d d' : C.D} {a : MemAccess} {r base w : Nat} {sp : Spac
     (hs : C.sub d = 0) (ha : C.acc d = []) (hs' : C.sub d' = 0) (ha' : C.acc d' = [])
     (hn : ∀ x bs, C.next d ⟨C.pc d, .nc x bs⟩ = some (some d')) (hi : C.inv d')
     (hoff : ∀ p ∈ C.facts d, p.1 ≠ r)
-    (seg : SegU K A L g (C.pc d + 1) (C.facts d) (C.pc d') (C.facts d')) : C.StepAtU d where
-  site := fun _ => ⟨_, hc, hl, trivial⟩
+    (seg : SegU K A L g (C.pc d + 1) (C.facts d) (C.pc d') (C.facts d'))
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) : C.StepAtU d where
+  site := fun _ => ⟨_, hc, hl, hGd⟩
   step := by
     intro t e u ins hat _ hc' hf
     obtain rfl := Option.some.inj (hc'.symm.trans hc)
     obtain ⟨x, bs, rfl, rfl⟩ := fires_loadNc hru hloc hb hk hsem hnc hf
     rw [hr]
-    have ht := at_of_atD hat hs ha
+    have ht := at_of_atD hat hs ha hAt
     cases hv : rebuild 3 bs with
     | error e =>
       obtain ⟨s, h1, h2⟩ := goodU_of_dead d'
@@ -44,7 +45,7 @@ theorem step_loadNcAnyU {d d' : C.D} {a : MemAccess} {r base w : Nat} {sp : Spac
       obtain ⟨hP, hS0, hA, hFl, hR⟩ := ht
       obtain ⟨s, hl', hs''⟩ := landsU (C := C) (d := d') (F := C.facts d)
         (u := { setReg t r v with pc := t.pc + 1, sub := 0, acc := [] })
-        ⟨by show t.pc + 1 = _; rw [hP], rfl, rfl, hFl, holds_update hR hoff⟩ seg hi hs' ha'
+        ⟨by show t.pc + 1 = _; rw [hP], rfl, rfl, hFl, holds_update hR hoff⟩ seg hi hs' ha' hAt
       exact .inl (.inr ⟨d', s, hn x bs, hl', hs''⟩)
 
 end PTX.Flow.Code

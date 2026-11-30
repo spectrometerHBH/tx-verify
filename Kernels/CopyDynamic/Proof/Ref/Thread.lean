@@ -165,7 +165,7 @@ private theorem sound (hpre : Pre L A B N x mem0) (hg : g < L.threads) :
         rcases store_fires hpre h hinv hc hf with ⟨w, -, rfl, ho⟩ | ⟨-, -, -, ho⟩
         · obtain rfl := Option.some.inj ho
           exact .inl (.inr ⟨.exit, _, by simp [code, next], .refl,
-            ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1]; rfl,
+            ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1],
               h.2.2.1, h.2.2.2.1, trivial⟩, trivial⟩)
         · cases ho
       | exit => exact absurd hf (site_ret_succ hc code_exit_0)⟩

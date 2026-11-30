@@ -68,7 +68,9 @@ theorem handoff_gatedAt {enterOf : P.D → Option E}
     (hstub : ∀ d r, enterOf d = some r → P.inv d →
       P.pc d = pcOf r ∧ P.sub d = 0 ∧ P.acc d = [] ∧ StubSite K (pcOf r) = true)
     (hrole : ∀ d r i t, enterOf d = some r → sel r d = some i → P.AtD d t → P.inv d →
-      (R i).AtD (R i).init t ∧ (R i).inv (R i).init) :
+      (R i).AtD (R i).init t ∧ (R i).inv (R i).init)
+    (hAtP : P.AtD = fun d t => t.pc = P.pc d ∧ t.sub = P.sub d ∧ t.acc = P.acc d ∧
+      t.fault = none ∧ Holds t.regs (P.facts d) := by rfl) :
     Handoff P (withStubsAt R pcOf) (gatedExit enterOf sel) := by
   intro d j t hx hat hinv
   cases he : enterOf d with
@@ -84,6 +86,7 @@ theorem handoff_gatedAt {enterOf : P.D → Option E}
       rw [hs] at hx
       subst hx
       obtain ⟨hpc, hsub, hacc, hsite⟩ := hstub d r he hinv
+      rw [hAtP] at hat
       obtain ⟨h1, h2, h3, h4, -⟩ := hat
       exact ⟨⟨h1.trans hpc, h2.trans hsub, h3.trans hacc, h4, trivial⟩, hsite⟩
 
@@ -96,12 +99,14 @@ theorem roleLoop_stepsU {enterOf : P.D → Option E}
     (hrole : ∀ d r i t, enterOf d = some r → sel r d = some i → P.AtD d t → P.inv d →
       (R i).AtD (R i).init t ∧ (R i).inv (R i).init)
     (hback : ∀ i d p t, back i d = some p → (R i).AtD d t → (R i).inv d → P.AtD p t ∧ P.inv p)
-    (hinit : ∀ i, back i (R i).init = none) :
+    (hinit : ∀ i, back i (R i).init = none)
+    (hAtP : P.AtD = fun d t => t.pc = P.pc d ∧ t.sub = P.sub d ∧ t.acc = P.acc d ∧
+      t.fault = none ∧ Holds t.regs (P.facts d) := by rfl) :
     ∀ d, (roleLoop P R pcOf enterOf sel back).StepAtU d := by
   refine loopGlue_stepsU (fun d hx => hP d (gatedExit_none.mp hx))
     (fun j => match j with
       | .inl i => fun d hb => hR i d hb
-      | .inr _ => fun d _ => (stopAt_steps d).toStepAtU) (handoff_gatedAt hstub hrole) ?_ ?_
+      | .inr _ => fun d _ => (stopAt_steps d).toStepAtU) (handoff_gatedAt hstub hrole hAtP) ?_ ?_
   · rintro (i | r) d p t hb hat hinv
     · exact hback i d p t hb hat hinv
     · cases hb

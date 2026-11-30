@@ -9,8 +9,7 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.Prologue
 public import Kernels.Fp16Gemm8192.Proof.Ref.Mma
 public import Lemmas.Flow.TcTmpl
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.MmaV5
 
 public section
 
@@ -30,8 +29,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-
-set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
@@ -138,16 +135,9 @@ theorem mma_unelected_thm (hpre : Pre P L mem0) (hX : Consistent L kernel Prod m
     obtain ⟨m0, hm0s, hm0⟩ : ∃ m0 : Mma.D, m0.site = .elect ∧
         Frame.stateAt (code L) X g 6 = some (some (.inr (.mma m0))) :=
       ⟨Prologue.mmaStart L g (Prologue.warpOf L g), by simp [Prologue.mmaStart, hleader], hs6⟩
-    obtain ⟨s, _, _, _, _, _, _, _⟩ := m0
-    simp only at hm0s
-    subst hm0s
     obtain ⟨t, ins, _, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he6 hm0
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_3)
-    have hmask : readBits L g t 32 (.reg 836) = .ok (BitVec.ofNat 64 4294967295) :=
-      readBits_b32 (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom
-        (show 836 ∈ Ref.refLive Mma.Site.elect.pc by table_decide))) (by decide)
-    obtain ⟨inst, leader, rfl⟩ := fires_elect_full hmask (by decide) hfire
-    exact hnoel 6 _ 4294967295 inst leader he6
+    obtain ⟨inst, leader, rfl⟩ := Mma.elect_event hm0s hat hc hfire
+    exact hnoel 6 _ (2 ^ 32 - 1) inst leader he6
   rcases (show (X.tr g).length = 0 ∨ (X.tr g).length = 1 ∨ (X.tr g).length = 2 ∨
       (X.tr g).length = 3 ∨ (X.tr g).length = 4 ∨ (X.tr g).length = 5 ∨
       (X.tr g).length = 6 by omega) with h | h | h | h | h | h | h

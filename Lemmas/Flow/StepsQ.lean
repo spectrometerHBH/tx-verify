@@ -64,11 +64,13 @@ theorem QT.same {qt : Nat → Env} {t u : TState} (ht : QT qt t) (hpc : u.pc = t
 /-- A state reached by a segment from the state after an event is strictly good. -/
 theorem landQ {Q : TState → Prop} {d : C.D} {u : TState} {a : Nat} {F : List (Nat × Value)}
     (hu : At u a F) (hq : Q u) (hl : SegQ K A L g Q a F (C.pc d) (C.facts d)) (hi : C.inv d)
-    (hs : C.sub d = 0) (ha : C.acc d = []) :
+    (hs : C.sub d = 0) (ha : C.acc d = [])
+    (hAt : IsFactsCode C := by rfl) :
     ∃ t', Relation.ReflTransGen (Tau K A L g) u t' ∧ C.Good (some d) t' ∧ Q t' := by
   obtain ⟨s, hr, hA, hQ⟩ := hl u hu hq
-  exact ⟨s, hr, ⟨⟨hA.1, hA.2.1.trans hs.symm, hA.2.2.1.trans ha.symm, hA.2.2.2.1, hA.2.2.2.2⟩,
-    hi⟩, hQ⟩
+  refine ⟨s, hr, ⟨?_, hi⟩, hQ⟩
+  rw [hAt]
+  exact ⟨hA.1, hA.2.1.trans hs.symm, hA.2.2.1.trans ha.symm, hA.2.2.2.1, hA.2.2.2.2⟩
 
 theorem lookup2_none {r r0 r1 : Nat} {a b : Tag} (h : [(r0, a), (r1, b)].lookup r = none) :
     ¬ r = r0 ∧ ¬ r = r1 := by
@@ -87,17 +89,19 @@ theorem waitQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D} {dst
     (hex : ∀ t, C.AtD d t → Typed ex t)
     (hq : afterWrites qt (C.pc d) [(r, .pred)] ex = true)
     (seg : ∀ ok, SegQ K A L g (QT qt) (C.pc d + 1) ((r, .pred ok) :: C.facts d)
-      (C.pc (dst ok)) (C.facts (dst ok))) (e : Event) : C.StepForQ (QT qt) Wf d e := by
+      (C.pc (dst ok)) (C.facts (dst ok))) (e : Event)
+    (hAt : IsFactsCode C := by rfl) : C.StepForQ (QT qt) Wf d e := by
   intro t u ins h _ hins hQ _ hf
   have hexT := hex t h
   obtain rfl := Option.some.inj (hins.symm.trans hc)
-  rw [← h.1] at hf
+  have hpc := C.atD_pc h
+  rw [← hpc] at hf
   obtain ⟨m, q, ok, s, rfl, rfl⟩ := fires_wait hf
-  rw [h.1]
-  have ht := At.set (r := r) (v := .pred ok) (at_of_atD h hs ha)
+  rw [hpc]
+  have ht := At.set (r := r) (v := .pred ok) (at_of_atD h hs ha hAt)
     (fun q hq he => hoff (he ▸ List.mem_map_of_mem hq))
   have hQ' : QT qt (PTX.next (setReg t r (.pred ok))) :=
-    QT.after hQ hexT h.1 (by show t.pc + 1 = C.pc d + 1; rw [h.1]) (fun r' tg hl => by
+    QT.after hQ hexT hpc (by show t.pc + 1 = C.pc d + 1; rw [hpc]) (fun r' tg hl => by
       by_cases hr : r' = r
       · subst hr
         simp only [List.lookup, beq_self_eq_true, Option.some.injEq] at hl
@@ -108,7 +112,7 @@ theorem waitQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D} {dst
       (fun r' hl => by
         have : ¬ r' = r := fun h' => by simp [List.lookup, h'] at hl
         simp [PTX.next, setReg, Function.update_of_ne this]) hq
-  obtain ⟨t', hr, hg, hq'⟩ := landQ ht hQ' (seg ok) (hi ok) (hs' ok) (ha' ok)
+  obtain ⟨t', hr, hg, hq'⟩ := landQ ht hQ' (seg ok) (hi ok) (hs' ok) (ha' ok) hAt
   exact .inl ⟨dst ok, t', hn m q ok s, hr, hg, hq'⟩
 
 /-- **An element of a pair of `.nc` loads** into registers `r0 r1` the facts do not name; the
@@ -131,12 +135,14 @@ theorem ldvNcQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D}
     (hq : afterWrites qt (C.pc d) [(r0, .bits 32), (r1, .bits 32)] ex = true)
     (last : ¬ C.sub d + 1 < 2 → ∀ v, C.sub (dok v) = 0 ∧ C.acc (dok v) = [] ∧
       C.inv (dok v) ∧ SegQ K A L g (QT qt) (C.pc d + 1) (C.facts d) (C.pc (dok v))
-        (C.facts (dok v))) (e : Event) : C.StepForQ (QT qt) Wf d e := by
+        (C.facts (dok v))) (e : Event)
+    (hAt : IsFactsCode C := by rfl) : C.StepForQ (QT qt) Wf d e := by
   intro t u ins h hi hc hQ hWe hf
   have hexT := hex t h
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_loadNc hru hloc hb hk hsem hnc hf
-  obtain ⟨hP, hS0, hA, hFl, hR⟩ := h
+  have h' := h; rw [hAt] at h'
+  obtain ⟨hP, hS0, hA, hFl, hR⟩ := h'
   obtain ⟨y, hy⟩ := hW _ hWe x bs rfl
   have hlen : a.regs.length = 2 := by rw [hregs]; rfl
   by_cases hm : C.sub d + 1 < 2
@@ -146,8 +152,10 @@ theorem ldvNcQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D}
         { t with sub := t.sub + 1, acc := t.acc ++ [.bits 32 y] } := by
       simp [afterLoad, hy, hm']
     rw [hu]
-    refine .inl ⟨dok (.bits 32 y), _, hok x bs _ hy, .refl, ⟨⟨?_, ?_, ?_, hFl, ?_⟩, hinv⟩,
+    refine .inl ⟨dok (.bits 32 y), _, hok x bs _ hy, .refl, ⟨?_, hinv⟩,
       QT.same hQ rfl rfl⟩
+    rw [hAt]
+    refine ⟨?_, ?_, ?_, hFl, ?_⟩
     · exact hP.trans hpc.symm
     · show t.sub + 1 = C.sub (dok _)
       rw [hS0, hs]
@@ -164,7 +172,7 @@ theorem ldvNcQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D}
       have hm2 : ¬ t.sub = 0 := by omega
       rw [hu0]; simp [afterLoad, hy, hm2, hacc, hregs]
     obtain ⟨-, -, -, hskF⟩ := setRegs_skel t [r0, r1] [.bits 32 y0, .bits 32 y]
-    have hAt : At u0 (C.pc d + 1) (C.facts d) := by
+    have hAt0 : At u0 (C.pc d + 1) (C.facts d) := by
       have hreg := hR
       rw [hF] at hreg
       have hoff' : ∀ r ∈ live, r ∉ [r0, r1] := by rw [← hregs]; exact hoff
@@ -191,7 +199,7 @@ theorem ldvNcQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D}
             simp [List.lookup, e1, e2] at hl
       · obtain ⟨h0, h1⟩ := lookup2_none hl
         simp [setRegs, setReg, Function.update_of_ne h1, Function.update_of_ne h0]
-    obtain ⟨t', hr, hg, hq'⟩ := landQ hAt hQ' seg hinv hs0 ha0
+    obtain ⟨t', hr, hg, hq'⟩ := landQ hAt0 hQ' seg hinv hs0 ha0 hAt
     rw [← hu0]
     exact .inl ⟨dok (.bits 32 y), t', hok x bs _ hy, hr, hg, hq'⟩
 
@@ -209,12 +217,13 @@ theorem shflAnyQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d dn : C.D
     (hex : ∀ t, C.AtD d t → Typed ex t)
     (hq : afterWrites qt (C.pc d) [(r, .bits 32), (p, .pred)] ex = true)
     (seg : ∀ recv ok, SegQ K A L g (QT qt) (C.pc d + 1)
-      ((p, .pred ok) :: (r, recv) :: C.facts d) (C.pc dn) (C.facts dn)) (e : Event) :
+      ((p, .pred ok) :: (r, recv) :: C.facts d) (C.pc dn) (C.facts dn)) (e : Event)
+    (hAt : IsFactsCode C := by rfl) :
     C.StepForQ (QT qt) Wf d e := by
   intro t u ins h _ hc hQ hWe hf
   have hexT := hex t h
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD h hs ha hAt
   obtain ⟨av, bv, cv, recv, ok, rfl, rfl⟩ := fires_shfl (p := some p) hf
   obtain ⟨y, rfl⟩ := hW _ hWe _ av bv cv recv ok rfl
   have hat1 : At (setReg t r (.bits 32 y)) (C.pc d) ((r, .bits 32 y) :: C.facts d) :=
@@ -225,8 +234,9 @@ theorem shflAnyQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d dn : C.D
     · exact hrp
     · exact hp q hq
   have hu := At.set (v := .pred ok) hat1 hp'
+  have hpc := C.atD_pc h
   have hQ' : QT qt (PTX.next (setReg (setReg t r (.bits 32 y)) p (.pred ok))) := by
-    refine QT.after hQ hexT h.1 (by show t.pc + 1 = C.pc d + 1; rw [h.1]) (fun r' tg hl => ?_)
+    refine QT.after hQ hexT hpc (by show t.pc + 1 = C.pc d + 1; rw [hpc]) (fun r' tg hl => ?_)
       (fun r' hl => ?_) hq
     · by_cases h1 : r' = p
       · subst h1
@@ -244,7 +254,7 @@ theorem shflAnyQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d dn : C.D
           simp [List.lookup, e1, e2] at hl
     · obtain ⟨h0, h1⟩ := lookup2_none hl
       simp [PTX.next, setReg, Function.update_of_ne h0, Function.update_of_ne h1]
-  obtain ⟨t', hr', hg, hq'⟩ := landQ hu hQ' (seg _ ok) hi hs' ha'
+  obtain ⟨t', hr', hg, hq'⟩ := landQ hu hQ' (seg _ ok) hi hs' ha' hAt
   exact .inl ⟨dn, t', hn _, hr', hg, hq'⟩
 
 /-- **A continuing event under the tag invariant**: it advances to the next instruction and
@@ -256,16 +266,18 @@ theorem advanceQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d dn : C.D
     (hs' : C.sub dn = 0) (hacc' : C.acc dn = []) (hi : C.inv dn)
     (hex : ∀ t, C.AtD d t → Typed ex t)
     (hq : afterWrites qt (C.pc d) [] ex = true)
-    (seg : SegQ K A L g (QT qt) (C.pc d + 1) (C.facts d) (C.pc dn) (C.facts dn)) (e : Event) :
+    (seg : SegQ K A L g (QT qt) (C.pc d + 1) (C.facts d) (C.pc dn) (C.facts dn)) (e : Event)
+    (hAt : IsFactsCode C := by rfl) :
     C.StepForQ (QT qt) Wf d e := by
   intro t u ins h _ hins hQ _ hf
   have hexT := hex t h
   obtain rfl := Option.some.inj (hins.symm.trans hc)
   obtain rfl := ha hf
+  have hpc := C.atD_pc h
   have hQ' : QT qt (PTX.next t) :=
-    QT.after hQ hexT h.1 (by show t.pc + 1 = C.pc d + 1; rw [h.1]) (fun r tg hl => by simp at hl)
+    QT.after hQ hexT hpc (by show t.pc + 1 = C.pc d + 1; rw [hpc]) (fun r tg hl => by simp at hl)
       (fun r _ => rfl) hq
-  obtain ⟨t', hr, hg, hq'⟩ := landQ (At.next (at_of_atD h hs hacc)) hQ' seg hi hs' hacc'
+  obtain ⟨t', hr, hg, hq'⟩ := landQ (At.next (at_of_atD h hs hacc hAt)) hQ' seg hi hs' hacc' hAt
   exact .inl ⟨dn, t', hn e, hr, hg, hq'⟩
 
 /-- **A scalar store under the tag invariant**. -/
@@ -275,18 +287,20 @@ theorem scalarStoreQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d dn :
     (ha : C.acc d = []) (hs' : C.sub dn = 0) (ha' : C.acc dn = []) (hi : C.inv dn)
     (hex : ∀ t, C.AtD d t → Typed ex t)
     (hq : afterWrites qt (C.pc d) [] ex = true)
-    (seg : SegQ K A L g (QT qt) (C.pc d + 1) (C.facts d) (C.pc dn) (C.facts dn)) (e : Event) :
+    (seg : SegQ K A L g (QT qt) (C.pc d + 1) (C.facts d) (C.pc dn) (C.facts dn)) (e : Event)
+    (hAt : IsFactsCode C := by rfl) :
     C.StepForQ (QT qt) Wf d e := by
   intro t u ins h _ hins hQ _ hf
   have hexT := hex t h
   obtain rfl := Option.some.inj (hins.symm.trans hc)
   obtain ⟨_, _, rfl, rfl⟩ := fires_st hst hf
-  rw [afterStore_last (by rw [h.2.1, hs, hlen]; decide)]
+  have h' := h; rw [hAt] at h'
+  rw [afterStore_last (by rw [h'.2.1, hs, hlen]; decide)]
   have hQ' : QT qt { t with pc := t.pc + 1, sub := 0 } :=
-    QT.after hQ hexT h.1 (by show t.pc + 1 = C.pc d + 1; rw [h.1]) (fun r tg hl => by simp at hl)
+    QT.after hQ hexT h'.1 (by show t.pc + 1 = C.pc d + 1; rw [h'.1]) (fun r tg hl => by simp at hl)
       (fun r _ => rfl) hq
   obtain ⟨t', hr, hg, hq'⟩ := landQ (u := {t with pc := t.pc + 1, sub := 0})
-    ⟨congrArg (· + 1) h.1, rfl, h.2.2.1.trans ha, h.2.2.2.1, h.2.2.2.2⟩ hQ' seg hi hs' ha'
+    ⟨congrArg (· + 1) h'.1, rfl, h'.2.2.1.trans ha, h'.2.2.2.1, h'.2.2.2.2⟩ hQ' seg hi hs' ha' hAt
   exact .inl ⟨dn, t', hn _, hr, hg, hq'⟩
 
 /-- **An element of a vector store under the tag invariant** (two elements): before the last the
@@ -299,18 +313,21 @@ theorem vstQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d dn : C.D} {a
     (hex : ∀ t, C.AtD d t → Typed ex t)
     (hq : afterWrites qt (C.pc d) [] ex = true)
     (last : ¬ C.sub d + 1 < a.srcs.length → C.sub dn = 0 ∧ C.acc dn = [] ∧ C.inv dn ∧
-      SegQ K A L g (QT qt) (C.pc d + 1) (C.facts d) (C.pc dn) (C.facts dn)) (e : Event) :
+      SegQ K A L g (QT qt) (C.pc d + 1) (C.facts d) (C.pc dn) (C.facts dn)) (e : Event)
+    (hAt : IsFactsCode C := by rfl) :
     C.StepForQ (QT qt) Wf d e := by
   intro t u ins h _ hins hQ _ hf
   have hexT := hex t h
   obtain rfl := Option.some.inj (hins.symm.trans hc)
   obtain ⟨_, _, rfl, rfl⟩ := fires_st hst hf
-  obtain ⟨hP, hS0, hA, hFl, hR⟩ := h
+  have h' := h; rw [hAt] at h'
+  obtain ⟨hP, hS0, hA, hFl, hR⟩ := h'
   by_cases hm : C.sub d + 1 < a.srcs.length
   · obtain ⟨hpc, hs, ha, hF, hinv⟩ := mid hm
     rw [afterStore_mid (by rw [hS0]; exact hm)]
-    refine .inl ⟨dn, _, hn _, .refl, ⟨⟨hP.trans hpc.symm, ?_, hA.trans (hacc.trans ha.symm), hFl,
-      hF ▸ hR⟩, hinv⟩, QT.same hQ rfl rfl⟩
+    refine .inl ⟨dn, _, hn _, .refl, ⟨?_, hinv⟩, QT.same hQ rfl rfl⟩
+    rw [hAt]
+    refine ⟨hP.trans hpc.symm, ?_, hA.trans (hacc.trans ha.symm), hFl, hF ▸ hR⟩
     show t.sub + 1 = C.sub dn
     rw [hS0, hs]
   · obtain ⟨hs0, ha0, hinv, seg⟩ := last hm
@@ -319,7 +336,7 @@ theorem vstQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d dn : C.D} {a
       QT.after hQ hexT hP (by show t.pc + 1 = C.pc d + 1; rw [hP]) (fun r tg hl => by simp at hl)
         (fun r _ => rfl) hq
     obtain ⟨t', hr, hg, hq'⟩ := landQ (u := { t with pc := t.pc + 1, sub := 0 })
-      ⟨congrArg (· + 1) hP, rfl, hA.trans hacc, hFl, hR⟩ hQ' seg hinv hs0 ha0
+      ⟨congrArg (· + 1) hP, rfl, hA.trans hacc, hFl, hR⟩ hQ' seg hinv hs0 ha0 hAt
     exact .inl ⟨dn, t', hn _, hr, hg, hq'⟩
 
 end PTX.Flow.Code

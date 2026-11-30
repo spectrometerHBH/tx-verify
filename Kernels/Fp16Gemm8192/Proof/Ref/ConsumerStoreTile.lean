@@ -8,8 +8,6 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOutEvents
 import Lemmas.Flow.TcTmpl
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -24,7 +22,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-set_option maxRecDepth 100000
 
 /-- A 32-bit value below `2 ^ 31` reads back as itself. -/
 theorem toInt_ofNat_small {v : Nat} (h : v < 2 ^ 31) : (BitVec.ofNat 32 v).toInt = v := by
@@ -81,6 +78,27 @@ namespace Consumer
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
+private theorem code_tma_coords : ∀ k : Fin 8,
+    (kernel.code[Ref.refPcs.consPc (.tma k)]?).any (fun ins =>
+      match ins.op with
+      | .cpTensorStore _ [.reg c0, .reg c1] _ _ _ .tile none =>
+        decide (c0 = rTmaC1 k) && decide (c1 = rTmaC2 k)
+      | _ => false) = true := by
+  decide +kernel
+
+private theorem code_tma_coords_shape {k : Fin 8} {ins : Instr}
+    (hc : kernel.code[Ref.refPcs.consPc (.tma k)]? = some ins) :
+    ∃ map src off pol, ins.op =
+      .cpTensorStore map [.reg (rTmaC1 k), .reg (rTmaC2 k)] src off pol .tile none := by
+  have h := code_tma_coords k
+  rw [hc, Option.any_some] at h
+  split at h
+  · rename_i map c0 c1 src off pol hmatch
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact ⟨map, src, off, pol, hmatch⟩
+  · cases h
+
 /-- **The origin of slice `k`'s TMA store**: column `256 n + 32 k`, row `512 m + 128 q + 256 r`. -/
 theorem tma_origin {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
     (hat : (code L g).AtD (.inr (.cons d)) t) (hi : Inv d) (htid : tidOf L g < 256)
@@ -93,24 +111,19 @@ theorem tma_origin {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TS
         else 0 := by
   have hm := hi.m
   have hn := hi.n
+  have hk32 := k.isLt
   have hq : tidOf L g / 32 / 4 < 2 := by omega
   have hr : g / L.block % 2 < 2 := Nat.mod_lt _ (by norm_num)
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   simp only at hs hc hf hat hm hn ⊢
   subst hs
   intro a s hk
-  obtain ⟨kv, hkv⟩ : ∃ kv, kv = k.val := ⟨_, rfl⟩
-  have hk32 : kv < 8 := hkv ▸ k.isLt
-  rw [← hkv]
-  fin_cases k <;> code_at hc <;> subst hc <;>
-    obtain ⟨hrow, hred, ho⟩ := fires_store_origin (v0 := 256 * n + 32 * kv)
-      (v1 := 512 * mm + 128 * (tidOf L g / 32 / 4) + 256 * (g / L.block % 2)) hf
-      ((holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by cons_values; simp [hkv])))
-      ((holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by cons_values)))
-      (by omega) (by omega) a s hk <;>
-    exact ⟨hrow rfl, hred, ho⟩
+  obtain ⟨map, src, off, pol, hop⟩ := code_tma_coords_shape hc
+  rw [hop] at hf
+  obtain ⟨-, hc1, hc2, -⟩ := hat.2.2.2.2.2.2.2.2
+  dsimp only at hc1 hc2
+  obtain ⟨hrow, hred, ho⟩ := fires_store_origin hf hc1 hc2 (by omega) (by omega) a s hk
+  exact ⟨hrow rfl, hred, ho⟩
 
 end Consumer
 

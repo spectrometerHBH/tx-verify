@@ -15,8 +15,7 @@ import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaLeader
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
 
 public section
 
@@ -40,8 +39,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow Prologue
 
 noncomputable section
-
-set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : Nat}
 
@@ -78,10 +75,12 @@ theorem elect_event (hg : g < L.threads) (hw : warpOf L g = 0) (h1 : 1 < (X.tr g
   simp only [hw, ↓reduceIte] at hσ
   obtain ⟨t, ins, o, hat, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
   change kernel.code[Prologue.Site.elect.pc]? = some ins at hc
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_0)
-  have hm : readBits L g t 32 (.reg 57) = .ok (BitVec.ofNat 64 4294967295) :=
-    readBits_b32 (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom
-      (show 57 ∈ Ref.refLive Prologue.Site.elect.pc by table_decide))) (by decide)
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_elect_0)
+  have hm : readBits L g t 32 (.reg 57) = .ok (BitVec.ofNat 64 4294967295) := by
+    have hreg : Prologue.regElectMask = 57 := by decide +kernel
+    have h57 : t.regs 57 = some (b32 4294967295) := by
+      rw [← hreg]; exact hat.2.2.2.2.2.2.2.2.2.2
+    exact readBits_b32 h57 (by decide)
   obtain ⟨inst, leader, rfl⟩ := fires_elect_full hm (by decide) hf
   exact ⟨inst, leader, he⟩
 
@@ -115,7 +114,7 @@ theorem warpBar_event (hg : g < L.threads) (hw : warpOf L g = 0)
   subst hd
   obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hτ
   change kernel.code[Prologue.Site.warpBar.pc]? = some ins at hc
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_warpBar_0)
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_bar_0)
   obtain ⟨inst, rfl⟩ := fires_warpBar_full hf
   exact ⟨inst, he⟩
 

@@ -41,16 +41,17 @@ theorem ballotU {d : C.D} {dst : BitVec 32 → C.D} {ty dv pr neg mask}
     (hs : C.sub d = 0) (ha : C.acc d = []) (hs' : ∀ b, C.sub (dst b) = 0)
     (ha' : ∀ b, C.acc (dst b) = []) (hi : ∀ b, C.inv (dst b))
     (seg : ∀ b, SegU K A L g (C.pc d+1)
-      ((dv,.bits 32 (BitVec.ofNat 64 b.toNat)) :: C.facts d) (C.pc (dst b)) (C.facts (dst b))) :
+      ((dv,.bits 32 (BitVec.ofNat 64 b.toNat)) :: C.facts d) (C.pc (dst b)) (C.facts (dst b)))
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) :
     C.StepAtU d where
-  site := fun _ => ⟨_, hc, rfl, trivial⟩
+  site := fun _ => ⟨_, hc, rfl, hGd⟩
   step := by
     intro t e u ins hat _ hc' hf
     obtain rfl := Option.some.inj (hc'.symm.trans hc)
     obtain ⟨p, b, rfl, rfl⟩ := fires_ballotU hf
-    have ht := At.set (r := dv) (v := .bits 32 (BitVec.ofNat 64 b.toNat)) (at_of_atD hat hs ha)
+    have ht := At.set (r := dv) (v := .bits 32 (BitVec.ofNat 64 b.toNat)) (at_of_atD hat hs ha hAt)
       (fun q hq he => hoff (he ▸ List.mem_map_of_mem hq))
-    obtain ⟨u, ht, hu⟩ := landsU ht (seg b) (hi b) (hs' b) (ha' b)
+    obtain ⟨u, ht, hu⟩ := landsU ht (seg b) (hi b) (hs' b) (ha' b) hAt
     exact .inl (.inr ⟨dst b, u, hn p b, ht, hu⟩)
 
 end Code

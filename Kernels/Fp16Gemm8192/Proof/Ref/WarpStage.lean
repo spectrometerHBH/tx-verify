@@ -10,8 +10,6 @@ import Kernels.Fp16Gemm8192.Proof.Ref.TmemFacts
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
 public import Lemmas.Flow.Alloc
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -31,8 +29,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-
-set_option maxRecDepth 100000
 
 /-! ## Warp barrier events of instructions that are not warp barriers -/
 
@@ -114,27 +110,23 @@ theorem fires_notWarpBar_op {A : List Assumption} {L : Launch} {g : Nat} {t : TS
     (hf : Fires pc (eventTmpl A L g t op) e o) : ∀ mask inst, e.kind ≠ .warpBar mask inst :=
   fires_notWarpBar (eventTmpl_notWarpBar hop) hf
 
+private def isBarWarpOp : Op → Bool
+  | .warp w => decide (w.kind = .barWarp)
+  | _ => false
+
+private theorem pro_notWarpBar_all : ∀ s : Prologue.Site,
+    s ≠ .warpBar →
+      (kernel.code[Ref.refPcs.proPc s]?).all (fun ins => !isBarWarpOp ins.op) = true := by
+  decide +kernel
+
 /-- The prologue sites other than the warp barrier are not warp barriers. -/
 theorem Prologue.notWarpBar_site {s : Prologue.Site} (hs : s ≠ .warpBar) {ins : Instr}
     (hc : kernel.code[s.pc]? = some ins) :
     ∀ w : WarpInstr, ins.op = .warp w → w.kind ≠ .barWarp := by
-  intro w h
-  cases s with
-  | shfl => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_shfl_0); cases h; nofun
-  | elect => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_0); cases h; nofun
-  | init i =>
-    rw [code_init_op i] at hc
-    obtain rfl := Option.some.inj hc
-    cases h
-  | alloc => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemAlloc_0); cases h
-  | allocWrite => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemAlloc_0); cases h
-  | warpBar => exact (hs rfl).elim
-  | fence => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceProxy_0); cases h
-  | fenceInit => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceMbarInit_0); cases h
-  | arrive => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_0); cases h
-  | wait => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterWait_0); cases h
-  | setMaxReg => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_setMaxReg_0); cases h
-  | roleElect => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_1); cases h; nofun
+  intro w h hkind
+  have hall := pro_notWarpBar_all s hs
+  change kernel.code[Ref.refPcs.proPc s]? = some ins at hc
+  simp [hc, h, isBarWarpOp, hkind] at hall
 
 /-- The warp barrier fires a full-mask warp barrier event. -/
 theorem fires_warpBar_full {A : List Assumption} {L : Launch} {g : Nat} {t : TState} {pc : Nat}

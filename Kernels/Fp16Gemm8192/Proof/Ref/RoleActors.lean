@@ -9,10 +9,12 @@ import Kernels.Fp16Gemm8192.Proof.Ref.RoleRun
 public import Lemmas.Flow.TcTmpl
 public import Lemmas.Flow.NotObject
 import Lemmas.Kernel.Frame
-import Kernels.Fp16Gemm8192.Proof.Ref.PrologueSteps
+import Lemmas.Flow.Next
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueV5
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard2
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -118,17 +120,11 @@ theorem actorInv {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P
       obtain ⟨s, w⟩ := p
       simp only at hrole
       subst hrole
-      obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_1)
-      have hmask : readBits L g t 32 (.reg 649) = .ok (BitVec.ofNat 64 4294967295) :=
-        readBits_b32 (Prologue.reg_val (at_of_atD (by simp) hat)
-          (show 649 ∈ Ref.refLive Prologue.Site.roleElect.pc by table_decide) (by pro_values))
-          (by decide)
+      obtain ⟨inst, leader, rfl, -⟩ := Prologue.event_roleElect rfl hat hc hf
       obtain ⟨-, mk, inst', leader', hk, hl⟩ := Prologue.next_loaderLoop hn hd
-      rcases fires_elect_mask hmask hf with ⟨inst, leader, rfl⟩ | ⟨f, rfl⟩
-      · simp only [Kind.elect.injEq] at hk
-        obtain ⟨-, -, rfl⟩ := hk
-        exact ElectedIn.last hl
-      · cases hk
+      simp only [Kind.elect.injEq] at hk
+      obtain ⟨-, -, rfl⟩ := hk
+      exact ElectedIn.last hl
     · intro hd
       rcases Prologue.next_mma hn with h | h <;>
         simp [Prologue.Role.engaged, h, Mma.Site.done] at hd
@@ -154,10 +150,9 @@ theorem actorInv {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P
       obtain ⟨s, w, q, fp, ap, cp, r, x⟩ := m
       simp only at he
       subst he
-      obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_3)
+      obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard3.code_elect_3)
       have hmask : readBits L g t 32 (.reg 836) = .ok (BitVec.ofNat 64 4294967295) :=
-        readBits_b32 (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom
-          (show 836 ∈ Ref.refLive Mma.Site.elect.pc by table_decide))) (by decide)
+        readBits_b32 hat.2.2.2.2.2.2 (by decide)
       rcases fires_elect_mask hmask hf with ⟨inst, leader, rfl⟩ | ⟨f, rfl⟩
       · simp only [Mma.next] at hm
         split_ifs at hm with hl
@@ -184,10 +179,9 @@ theorem actorInv {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P
       obtain ⟨s, ap, cp, r, x⟩ := sd
       simp only at he
       subst he
-      obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_2)
+      obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard2.code_elect_2)
       have hmask : readBits L g t 32 (.reg 630) = .ok (BitVec.ofNat 64 4294967295) :=
-        readBits_b32 (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom
-          (show 630 ∈ Ref.refLive Scheduler.Site.elect.pc by table_decide))) (by decide)
+        readBits_b32 hat.2.2.2.2.2.1 (by decide)
       rcases fires_elect_mask hmask hf with ⟨inst, leader, rfl⟩ | ⟨f, rfl⟩
       · simp only [Scheduler.next] at hs
         split_ifs at hs with hl
@@ -226,10 +220,46 @@ theorem role_elected {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     · rfl
   have hen : r.engaged = true := by
     rcases r with ⟨s, _, _, _, _, _, _⟩ | ⟨s, _, _, _, _, _, _, _⟩ | ⟨s, _, _, _, _⟩ | c
-    all_goals try simp [Prologue.Role.electPc] at hpc
-    all_goals (cases s <;> first
-      | rfl
-      | (code_at hc; subst hc; simp [objectOp] at hop))
+    · cases s
+      case exitArrive =>
+        obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bar_20)
+        cases hop
+      case exitWait =>
+        obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bar_21)
+        cases hop
+      case exit =>
+        obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_exit_0)
+        cases hop
+      all_goals rfl
+    · cases s
+      case elect =>
+        obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard3.code_elect_3)
+        cases hop
+      case exitArrive =>
+        obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bar_20)
+        cases hop
+      case exitWait =>
+        obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bar_21)
+        cases hop
+      case exit =>
+        obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_exit_0)
+        cases hop
+      all_goals rfl
+    · cases s
+      case elect =>
+        obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard2.code_elect_2)
+        cases hop
+      case exitArrive =>
+        obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bar_20)
+        cases hop
+      case exitWait =>
+        obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bar_21)
+        cases hop
+      case exit =>
+        obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_exit_0)
+        cases hop
+      all_goals rfl
+    · simp [Prologue.Role.electPc] at hpc
   obtain ⟨j, inst, leader, hj, hl⟩ := actorInv hpre hg htr k _ hσ hen pc hpc
   have hjk : j < k := by
     have := (List.getElem?_eq_some_iff.mp hj).1

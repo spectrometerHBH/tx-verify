@@ -30,16 +30,17 @@ theorem step_loadNc {d : C.D} {f : BitVec 64 → C.D} {a : MemAccess} {r base w 
     (hs : C.sub d = 0) (ha : C.acc d = [])
     (hn : ∀ x bs, C.next d ⟨C.pc d, .nc x bs⟩ = ncNext f bs)
     (hoff : ∀ p ∈ C.facts d, p.1 ≠ r)
-    (hok : ∀ x, C.Lands d (C.pc d + 1) ((r, .bits 32 x) :: C.facts d) (f x)) :
+    (hok : ∀ x, C.Lands d (C.pc d + 1) ((r, .bits 32 x) :: C.facts d) (f x))
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) :
     C.StepAt d where
-  site := fun _ => ⟨_, hc, hl, trivial⟩
+  site := fun _ => ⟨_, hc, hl, hGd⟩
   step := by
     intro t e u ins hat hi hc' hf
     obtain rfl := Option.some.inj (hc'.symm.trans hc)
     obtain ⟨x, bs, rfl, rfl⟩ := fires_loadNc hru hloc hb hk hsem hnc hf
     rw [hr]
     have hnx := hn x bs
-    have ht := at_of_atD hat hs ha
+    have ht := at_of_atD hat hs ha hAt
     cases hv : rebuild 3 bs with
     | error e =>
       exact .inr ⟨by rw [hnx]; simp only [ncNext, hv],
@@ -57,7 +58,7 @@ theorem step_loadNc {d : C.D} {f : BitVec 64 → C.D} {a : MemAccess} {r base w 
             cases t
             simp_all [PTX.next, setReg]
           rw [hst]
-          exact (hok y).cont hi (by rw [hnx]; simp only [ncNext, hv]) (At.set ht hoff)
+          exact (hok y).cont hi (by rw [hnx]; simp only [ncNext, hv]) (At.set ht hoff) hAt
         · exact .inl (.inl (by rw [hnx]; simp only [ncNext, hv]; split <;> simp_all))
       | _ => exact .inl (.inl (by rw [hnx]; simp only [ncNext, hv]))
 

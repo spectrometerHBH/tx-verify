@@ -46,7 +46,9 @@ private theorem facts_erase (a : Softmax.D) :
 private theorem good_erase {a : Softmax.D} {t : TState} (h : (Softmax.code p L g).Good (some a) t) :
     (code p L g).Good (some (erase a)) t := by
   obtain ⟨⟨hpc, hsub, hacc, hfault, hr⟩, hi⟩ := h
-  refine ⟨⟨hpc,hsub,hacc,hfault,facts_erase a ▸ hr⟩, ?_⟩
+  refine ⟨⟨hpc,hsub,hacc,hfault, by
+    change Proof.Holds t.regs ((code p L g).facts (erase a))
+    rw [facts_erase a]; exact hr⟩, ?_⟩
   obtain ⟨s,v,k,acc⟩ := a
   cases s with
   | bld b c =>

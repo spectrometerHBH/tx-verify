@@ -21,8 +21,8 @@ public import Lemmas.Flow.OpPcsFast
 public import Lemmas.Flow.RunInv
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaUnelected
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard1
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -108,35 +108,35 @@ theorem notElect_site (s : Site) {ins : Instr} (hc : kernel.code[s.pc]? = some i
     obtain rfl := Option.some.inj hc
     cases h
   | clcWait =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_8)
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard1.code_mbarWait_8)
     cases h
   | clcLoad =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_loadAcquire_0)
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard1.code_load_0)
     cases h
   | clcStatus =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_0)
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard1.code_clc_0)
     cases h
   | clcFirst =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_1)
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard1.code_clc_1)
     cases h
   | clcFence =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceProxy_1)
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard1.code_fence_2)
     cases h
   | ack =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarArrive_8)
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard1.code_mbarArrive_8)
     cases h
   | drain i =>
     rw [code_drain_ops i] at hc
     obtain rfl := Option.some.inj hc
     cases h
   | exitArrive =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_1)
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bar_20)
     cases h
   | exitWait =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterWait_1)
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bar_21)
     cases h
   | exit =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_exit_0)
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_exit_0)
     cases h
 
 end Loader

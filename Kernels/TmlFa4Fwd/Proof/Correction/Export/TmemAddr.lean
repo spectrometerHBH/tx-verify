@@ -120,7 +120,7 @@ theorem rld_tc {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TState}
     (hf : Fires (Site.rld st c).pc (eventTmpl Assumptions.all L g t ins.op) e o)
     {a : Nat} {vals : List Value} {sh : TcShape} (hk : e.kind = .tc (.ld a vals sh)) :
     sh = .s32x32b ∧ a % 65536 + vals.length ≤ 512 := by
-  fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hat hc hf ⊢ <;>
+  fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hc hf ⊢ <;>
     corr_ld_case
 
 theorem rldw_tc {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TState} {ins : Instr}
@@ -129,7 +129,7 @@ theorem rldw_tc {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TState
     (hf : Fires (Site.rldw st c).pc (eventTmpl Assumptions.all L g t ins.op) e o)
     {a : Nat} {vals : List Value} {sh : TcShape} (hk : e.kind = .tc (.ld a vals sh)) :
     sh = .s32x32b ∧ a % 65536 + vals.length ≤ 512 := by
-  fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hat hc hf ⊢ <;>
+  fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hc hf ⊢ <;>
     corr_ld_case
 
 theorem rst_tc {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TState} {ins : Instr}
@@ -138,7 +138,7 @@ theorem rst_tc {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TState}
     (hf : Fires (Site.rst st c).pc (eventTmpl Assumptions.all L g t ins.op) e o)
     {a : Nat} {vals : List Value} {sh : TcShape} (hk : e.kind = .tc (.st a vals sh)) :
     sh = .s32x32b ∧ a % 65536 + vals.length ≤ 512 := by
-  fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hat hc hf ⊢ <;>
+  fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hc hf ⊢ <;>
     corr_st_case
 
 theorem fld_tc {st : Fin 2} {j : Fin 16} {v : Control.V} {k : Fin 4} {t : TState} {ins : Instr}
@@ -147,7 +147,7 @@ theorem fld_tc {st : Fin 2} {j : Fin 16} {v : Control.V} {k : Fin 4} {t : TState
     (hf : Fires (Site.fld st j).pc (eventTmpl Assumptions.all L g t ins.op) e o)
     {a : Nat} {vals : List Value} {sh : TcShape} (hk : e.kind = .tc (.ld a vals sh)) :
     sh = .s32x32b ∧ a % 65536 + vals.length ≤ 512 := by
-  fin_cases st <;> fin_cases j <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hat hc hf ⊢ <;>
+  fin_cases st <;> fin_cases j <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hc hf ⊢ <;>
     corr_ld_case
 
 set_option linter.unreachableTactic false in

@@ -41,13 +41,19 @@ theorem Over.stepForE {C' C : Code K A L g} {er : C'.D → C.D} {dF : C'.D → L
     (hO : Over C' C er dF) (hSite : ∀ c, C.inv c → ∃ ins, K.code[C.pc c]? = some ins ∧
       ins.op.isLocal = false ∧ GuardTrue (C.facts c) ins.guard)
     {d : C'.D} (hS : C.inv (er d) → C.StepAt (er d))
-    (e : Event) (hD : DataStepE C' dF d e) : C'.StepFor d e := by
+    (e : Event) (hD : DataStepE C' dF d e)
+    (hAt' : C'.AtD = fun d t => t.pc = C'.pc d ∧ t.sub = C'.sub d ∧ t.acc = C'.acc d ∧
+      t.fault = none ∧ Holds t.regs (C'.facts d) := by rfl)
+    (hAt : C.AtD = fun d t => t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧
+      t.fault = none ∧ Holds t.regs (C.facts d) := by rfl) : C'.StepFor d e := by
   intro t u ins hat hi hc hf
-  have hF := hat.2.2.2.2
+  have hat0 := hat; rw [hAt'] at hat0
+  have hF := hat0.2.2.2.2
   rw [hO.facts, holds_append] at hF
-  have htc : C.AtD (er d) t :=
-    ⟨hat.1.trans (hO.pc d), hat.2.1.trans (hO.sub d), hat.2.2.1.trans (hO.acc d), hat.2.2.2.1,
-      hF.1⟩
+  have htc : C.AtD (er d) t := by
+    rw [hAt]
+    exact ⟨hat0.1.trans (hO.pc d), hat0.2.1.trans (hO.sub d), hat0.2.2.1.trans (hO.acc d),
+      hat0.2.2.2.1, hF.1⟩
   have hic := (hO.inv d).mp hi
   have hc' := hc
   have hf' := hf
@@ -65,8 +71,11 @@ theorem Over.stepForE {C' C : Code K A L g} {er : C'.D → C.D} {dF : C'.D → L
       obtain rfl := Option.some.inj (Option.some.inj hy)
       refine .inl (.inr ⟨d', t', rfl, hl, ?_⟩)
       obtain ⟨hat', hinv'⟩ := hg
-      refine ⟨⟨hat'.1.trans (hO.pc d').symm, hat'.2.1.trans (hO.sub d').symm,
-        hat'.2.2.1.trans (hO.acc d').symm, hat'.2.2.2.1, ?_⟩, (hO.inv d').mpr hinv'⟩
+      rw [hAt] at hat'
+      refine ⟨?_, (hO.inv d').mpr hinv'⟩
+      rw [hAt']
+      refine ⟨hat'.1.trans (hO.pc d').symm, hat'.2.1.trans (hO.sub d').symm,
+        hat'.2.2.1.trans (hO.acc d').symm, hat'.2.2.2.1, ?_⟩
       rw [hO.facts, holds_append]
       obtain ⟨ins', hc2, hl2, hg2⟩ := hSite (er d') hinv'
       exact ⟨hat'.2.2.2.2, hD ins hat hi hc' hf' hn t' hl

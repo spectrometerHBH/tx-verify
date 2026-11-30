@@ -7,8 +7,7 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.ClusterOps
 public import Kernels.Fp16Gemm8192.Proof.Ref.ClcCount
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -36,13 +35,11 @@ macro "cl_ops_keep " nextOf:ident " [" fl:Lean.Parser.Tactic.simpLemma,* "]" : t
   cases site
   case exitArrive =>
     exfalso
-    code_at hc
-    subst hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bar_20)
     simp [isCluster, hcl _ rfl] at ha
   case exitWait =>
     exfalso
-    code_at hc
-    subst hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bar_21)
     simp [isCluster, hcl _ rfl] at ha
   all_goals simp only [$fl,*] at hn'
   all_goals clear hc hf hcl

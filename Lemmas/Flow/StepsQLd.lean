@@ -31,13 +31,14 @@ theorem ldNcQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D} {f :
     (hq : afterWrites qt (C.pc d) [(r, .bits 32)] ex = true)
     (hok : ∀ y, C.sub (f y) = 0 ∧ C.acc (f y) = [] ∧ C.inv (f y) ∧
       SegQ K A L g (QT qt) (C.pc d + 1) ((r, .bits 32 y) :: C.facts d) (C.pc (f y))
-        (C.facts (f y))) (e : Event) : C.StepForQ (QT qt) Wf d e := by
+        (C.facts (f y))) (e : Event)
+    (hAt : IsFactsCode C := by rfl) : C.StepForQ (QT qt) Wf d e := by
   intro t u ins h _ hc' hQ hWe hf
   have hexT := hex t h
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_loadNc hru hloc hb hk hsem hnc hf
   obtain ⟨y, hy⟩ := hW _ hWe x bs rfl
-  have ht := at_of_atD h hs ha
+  have ht := at_of_atD h hs ha hAt
   rw [hr, afterLoad_ok ht.2.1 ht.2.2.1 hy]
   obtain ⟨hs', ha', hi, seg⟩ := hok y
   obtain ⟨hP, hS0, hA, hFl, hR⟩ := ht
@@ -57,7 +58,7 @@ theorem ldNcQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D} {f :
       · simp at hl
     · have : ¬ r' = r := fun h' => by simp [List.lookup, h'] at hl
       simp [setReg, Function.update_of_ne this]
-  obtain ⟨t', hr', hg, hq'⟩ := landQ hu hQ' seg hi hs' ha'
+  obtain ⟨t', hr', hg, hq'⟩ := landQ hu hQ' seg hi hs' ha' hAt
   exact .inl ⟨f y, t', hn x bs y hy, hr', hg, hq'⟩
 
 end PTX.Flow.Code

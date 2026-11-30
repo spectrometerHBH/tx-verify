@@ -39,7 +39,10 @@ theorem topk_read (hp : Pre P L m) {x : Nat} (hx : P.topkLenBase = some x)
     ∃ bs, ReadsLaunchWord e (x + 4 * ctaidY L g) bs := by
   obtain ⟨-, hal, hrange⟩ := hp.topkLenAddressable x hx
   obtain ⟨hpc, hsub, -, -, hF⟩ := hat
-  have hpd : (code P L g w).pc d = 168 := by simp [hs, Site.pc]
+  dsimp only at hpc
+  have hpd : d.site.pc = 168 := by simp [hs, Site.pc]
+  change kernel.code[d.site.pc]? = some ins at hc
+  change Fires d.site.pc (eventTmpl Assumptions.all L g t ins.op) e o at hf
   rw [hpd] at hpc hc hf
   have hreg := regs_of_factsFrom hF (r := 3140) (by rw [hs]; decide +kernel)
   simp only [valueOf, values, valuesLen, valuesLoop, valuesConst, valuesSetup, hx,
@@ -55,7 +58,10 @@ theorem extra_read (hp : Pre P L m) {x : Nat} (hx : P.extraTopkLenBase = some x)
     ∃ bs, ReadsLaunchWord e (x + 4 * ctaidY L g) bs := by
   obtain ⟨-, hal, hrange⟩ := hp.extraTopkLenAddressable x hx
   obtain ⟨hpc, hsub, -, -, hF⟩ := hat
-  have hpd : (code P L g w).pc d = 181 := by simp [hs, Site.pc]
+  dsimp only at hpc
+  have hpd : d.site.pc = 181 := by simp [hs, Site.pc]
+  change kernel.code[d.site.pc]? = some ins at hc
+  change Fires d.site.pc (eventTmpl Assumptions.all L g t ins.op) e o at hf
   rw [hpd] at hpc hc hf
   have hreg := regs_of_factsFrom hF (r := 3142) (by rw [hs]; decide +kernel)
   simp only [valueOf, values, valuesLen, valuesLoop, valuesConst, valuesSetup, hx,
@@ -72,7 +78,10 @@ theorem sink_read (hp : Pre P L m) {x : Nat} (hx : P.sinkBase = some x)
     ∃ bs, ReadsLaunchWord e (x + 4 * (tidOf L g % 64)) bs := by
   obtain ⟨-, hal, hrange⟩ := hp.sinkAddressable x hx
   obtain ⟨hpc, hsub, -, -, hF⟩ := hat
-  have hpd : (code P L g w).pc d = 156 := by simp [hs, Site.pc]
+  dsimp only at hpc
+  have hpd : d.site.pc = 156 := by simp [hs, Site.pc]
+  change kernel.code[d.site.pc]? = some ins at hc
+  change Fires d.site.pc (eventTmpl Assumptions.all L g t ins.op) e o at hf
   rw [hpd] at hpc hc hf
   have hreg := regs_of_factsFrom hF (r := 3138) (by rw [hs]; decide +kernel)
   simp only [valueOf, values, valuesLen, valuesLoop, valuesConst, valuesSetup, hx,

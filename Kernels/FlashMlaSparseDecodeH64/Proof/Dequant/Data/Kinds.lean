@@ -124,7 +124,7 @@ theorem at_after {t : TState} {d : D} {s : Site} {ds : List Nat} {vs : List Valu
   obtain ⟨-, -, -, hskF⟩ := setRegs_skel t ds vs
   refine ⟨?_, rfl, rfl, hskF.trans hf, (holds_append _ _ _).mpr
     ⟨holds_setRegs_zip t ds vs hnd, holds_setRegs_off hF hoff⟩⟩
-  show t.pc + 1 = _; rw [hp, pc_eq hs]
+  show t.pc + 1 = _; rw [hp]; exact congrArg (· + 1) (pc_eq (P := P) (L := L) (g := g) (w := w) hs)
 
 /-- **The last element of a scale load.** -/
 theorem ds_scale {d : D} {r : Fin 4} {a : MemAccess} (hs : d.c.site = .scale r)
@@ -140,7 +140,7 @@ theorem ds_scale {d : D} {r : Fin 4} {a : MemAccess} (hs : d.c.site = .scale r)
   refine @DataStep.load _ _ _ _ _ _ _ _ (fun v d' => ∃ w0 w1 w2 w3, w0 < 2 ^ 32 ∧ w1 < 2 ^ 32 ∧
       w2 < 2 ^ 32 ∧ w3 < 2 ^ 32 ∧ d.c.acc ++ [v] = words [w0, w1, w2, w3] ∧
       dF L g d' = scaleFacts (scBase r) (scWord w0 w1 w2 w3))
-    (by rw [pc_eq (P := P) (L := L) (g := g) (w := w) hs]; exact hc) hk hnc he ?_ ?_ ?_
+    (by rw [pc_eq (P := P) (L := L) (g := g) (w := w) hs]; exact hc) hk hnc he ?_ ?_ ?_ rfl
   · intro hm e d' hn
     obtain ⟨c', hc', hd⟩ := next_ctl hn
     rw [hlen] at hm
@@ -197,7 +197,7 @@ theorem ds_rawG {d : D} {r : Fin 4} {s : Fin 8} {a : MemAccess} (hs : d.c.site =
   refine @DataStep.load _ _ _ _ _ _ _ _ (fun v d' => ∃ x : {x // WordOk x},
       v = .bits 64 (BitVec.ofNat 64 x.1) ∧ d' = ⟨{ d.c with site := Control.rawNext r s }, d.sc,
         Function.update d.ws s.val x.1, d.scOk, update_ok d.wsOk s.val x⟩)
-    (by rw [pc_eq (P := P) (L := L) (g := g) (w := w) hs]; exact hc) hk hnc he ?_ ?_ ?_
+    (by rw [pc_eq (P := P) (L := L) (g := g) (w := w) hs]; exact hc) hk hnc he ?_ ?_ ?_ rfl
   · intro hm; rw [hr] at hm; exact absurd hm (by simp)
   · intro _ x bs d' hn
     obtain ⟨c', hc', hd⟩ := next_ctl hn
@@ -274,7 +274,8 @@ theorem ds_storeG {d : D} {r : Fin 4} {s : Fin 8} {a : MemAccess} (hs : d.c.site
     have ha := acc_nil (t := t) hat hi (by rw [hs]; rfl)
     obtain ⟨hp, -, -, hf, hF⟩ := hat
     refine hR _ ⟨?_, rfl, ha, hf, hF⟩
-    show t.pc + 1 = _; rw [hp, pc_eq hs]
+    show t.pc + 1 = _
+    rw [hp]; exact congrArg (· + 1) (pc_eq (P := P) (L := L) (g := g) (w := w) hs)
 
 /-- **Store `s ≤ 5` of a row**: the halfwords of the next word. -/
 theorem ds_store {d : D} {r : Fin 4} {s s2 : Fin 8} {a : MemAccess} (hs : d.c.site = .store r s)

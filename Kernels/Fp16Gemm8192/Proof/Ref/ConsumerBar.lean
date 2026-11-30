@@ -8,8 +8,7 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOut
 public import Lemmas.Flow.EndSite
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -22,11 +21,24 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-set_option maxRecDepth 100000
 
 namespace Consumer
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
+
+private theorem code_barA : ∀ k : Fin 8,
+    kernel.code[(Site.barA k).pc]? = some Cert.Shard4.instr_bar_4
+  | 0 => Cert.Shard4.code_bar_4 | 1 => Cert.Shard4.code_bar_6
+  | 2 => Cert.Shard4.code_bar_8 | 3 => Cert.Shard4.code_bar_10
+  | 4 => Cert.Shard4.code_bar_12 | 5 => Cert.Shard4.code_bar_14
+  | 6 => Cert.Shard4.code_bar_16 | 7 => Cert.Shard4.code_bar_18
+
+private theorem code_barB : ∀ k : Fin 8,
+    kernel.code[(Site.barB k).pc]? = some Cert.Shard4.instr_bar_4
+  | 0 => Cert.Shard4.code_bar_5 | 1 => Cert.Shard4.code_bar_7
+  | 2 => Cert.Shard4.code_bar_9 | 3 => Cert.Shard4.code_bar_11
+  | 4 => Cert.Shard4.code_bar_13 | 5 => Cert.Shard4.code_bar_15
+  | 6 => Cert.Shard4.code_bar_17 | 7 => Cert.Shard4.code_bar_19
 
 /-- At a named barrier site the arrival's template is the arrival on the site's barrier. -/
 theorem bar_tmpl (hpre : Pre P L mem0) {d : D} {t : TState}
@@ -39,33 +51,27 @@ theorem bar_tmpl (hpre : Pre P L mem0) {d : D} {t : TState}
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   simp only at hs hat ⊢
   rcases hs with rfl | ⟨k, rfl⟩ | ⟨k, rfl⟩
-  · obtain ⟨t', ht'⟩ := tmpl_barN (A := Prod) (L := L) (g := g) (t := t) (r := 145)
-      (id := tidOf L g / 32 / 4 + 1) (n := 128)
-      ((holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by cons_values))) (by omega) (by decide) (by decide) (by decide) (by omega)
-    exact ⟨_, _, t', Flow.code_bar_0, ht'⟩
-  all_goals fin_cases k
-  all_goals
+  · have h145 : t.regs 145 = some (b32 (tidOf L g / 32 / 4 + 1)) := by
+      have hreg : rClcBarId = 145 := by decide +kernel
+      rw [← hreg]; exact hat.2.2.2.2.2.1.2.1
+    obtain ⟨t', ht'⟩ := tmpl_barN (A := Prod) (L := L) (g := g) (t := t) (r := 145)
+      (id := tidOf L g / 32 / 4 + 1) (n := 128) h145 (by omega) (by decide) (by decide)
+      (by decide) (by omega)
+    exact ⟨_, _, t', Cert.Shard4.code_bar_3, ht'⟩
+  · have h435 : t.regs 435 = some (b32 (tidOf L g / 32 / 4 + 10)) := by
+      have hreg : rOutBarId = 435 := by decide +kernel
+      rw [← hreg]; exact hat.2.2.2.2.2.1.2.2.1
     obtain ⟨t', ht'⟩ := tmpl_barN (A := Prod) (L := L) (g := g) (t := t) (r := 435)
-      (id := tidOf L g / 32 / 4 + 10) (n := 128)
-      ((holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by cons_values))) (by omega) (by decide) (by decide) (by decide) (by omega)
-  · exact ⟨_, _, t', Flow.code_bar_1, ht'⟩
-  · exact ⟨_, _, t', Flow.code_bar_3, ht'⟩
-  · exact ⟨_, _, t', Flow.code_bar_5, ht'⟩
-  · exact ⟨_, _, t', Flow.code_bar_7, ht'⟩
-  · exact ⟨_, _, t', Flow.code_bar_9, ht'⟩
-  · exact ⟨_, _, t', Flow.code_bar_11, ht'⟩
-  · exact ⟨_, _, t', Flow.code_bar_13, ht'⟩
-  · exact ⟨_, _, t', Flow.code_bar_15, ht'⟩
-  · exact ⟨_, _, t', Flow.code_bar_2, ht'⟩
-  · exact ⟨_, _, t', Flow.code_bar_4, ht'⟩
-  · exact ⟨_, _, t', Flow.code_bar_6, ht'⟩
-  · exact ⟨_, _, t', Flow.code_bar_8, ht'⟩
-  · exact ⟨_, _, t', Flow.code_bar_10, ht'⟩
-  · exact ⟨_, _, t', Flow.code_bar_12, ht'⟩
-  · exact ⟨_, _, t', Flow.code_bar_14, ht'⟩
-  · exact ⟨_, _, t', Flow.code_bar_16, ht'⟩
+      (id := tidOf L g / 32 / 4 + 10) (n := 128) h435 (by omega) (by decide) (by decide)
+      (by decide) (by omega)
+    exact ⟨_, _, t', code_barA k, ht'⟩
+  · have h435 : t.regs 435 = some (b32 (tidOf L g / 32 / 4 + 10)) := by
+      have hreg : rOutBarId = 435 := by decide +kernel
+      rw [← hreg]; exact hat.2.2.2.2.2.1.2.2.1
+    obtain ⟨t', ht'⟩ := tmpl_barN (A := Prod) (L := L) (g := g) (t := t) (r := 435)
+      (id := tidOf L g / 32 / 4 + 10) (n := 128) h435 (by omega) (by decide) (by decide)
+      (by decide) (by omega)
+    exact ⟨_, _, t', code_barB k, ht'⟩
 
 end Consumer
 

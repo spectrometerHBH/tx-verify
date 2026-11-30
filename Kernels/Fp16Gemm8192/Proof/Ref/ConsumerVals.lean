@@ -4,7 +4,7 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOutEvents
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerStoreBytes
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerTc
-public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoad_Base
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Load
 public import Lemmas.Flow.TcLdTmpl
 public import Kernels.Fp16Gemm8192.Proof.Ref.ClcCount
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOut
@@ -25,7 +25,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-set_option maxRecDepth 100000
 
 namespace Consumer
 
@@ -52,19 +51,6 @@ def ValRel (L : Launch) (g : Nat) (d : D) (es : List Event) : Prop :=
   ((∀ e ∈ es, ∀ f, e.kind ≠ .ub f) → ∀ k n, d.storePos = some (k, n) → n ≤ es.length ∧
     ∀ m, m < n → ∃ pc a bs, es[es.length - n + m]? = some ⟨pc, .wr a bs⟩ ∧
       bs = (storeWord d.acc k (m / 4) (m % 4)).toBytes)
-
-/-- The address register of load `j` holds the warp group's accumulator column of chunk `j`. -/
-theorem ld_addr {c : D} {t : TState} {j : Fin 16} (hat : (code L g).AtD (.inr (.cons c)) t)
-    (hs : c.site = .load j) :
-    t.regs (ldAddr j) = some (b32 (256 * (tidOf L g / 32 / 4) + 16 * j.val)) := by
-  obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := c
-  simp only at hs hat
-  subst hs
-  fin_cases j
-  all_goals
-    simp only [ldAddr, ldAddrN]
-    exact (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-      (congrArg some (by cons_values))
 
 /-- A step that is not a load keeps the accumulator; the loaded chunks shrink or stay, and while
 some are held the epilogue flag stays, except at the release. -/
@@ -118,17 +104,16 @@ theorem valRel_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : T
       · rename_i vals sh hk
         simp only [Option.some.injEq] at hn
         subst hn
-        have hcode := code_load j
-        change kernel.code[(Site.load j).pc]? = some ins at hc
-        obtain rfl := Option.some.inj (hc.symm.trans hcode)
+        obtain ⟨kfn, htmpl⟩ := tmpl_load j hpre htid rfl hat hc
+        rw [htmpl] at hf
+        obtain ⟨vals', hlv', he', -⟩ := hf
         have hlv : vals.length = 16 := by
-          rw [fires_tcLd_len (fun _ h => by cases h) hf hk]; exact ldRegs_len j
-        have hreg := ld_addr hat (j := j) rfl
-        have hd : isTcData e = true := by obtain ⟨pc, kd⟩ := e; simp only at hk; subst hk; rfl
-        obtain ⟨vals', he'⟩ := fires_tcLd_addr hreg (by have := htid; omega) hf hd
-        have hA := arrivals_frame hpre hg hat (show kernel.code[(Site.load j).pc]? =
-          some _ from hcode)
-          hf (by simp) pre
+          rw [he'] at hk
+          simp only [Kind.tc.injEq, TcKind.ld.injEq] at hk
+          obtain ⟨-, rfl, -⟩ := hk
+          exact hlv'
+        have hA := arrivals_frame hpre hg hat hc (by rw [htmpl]; exact ⟨vals', hlv', he', rfl⟩)
+          (by simp) pre
         simp only [D.loaded] at hch
         rcases Nat.lt_or_ge ch j.val with hlt | hge
         · obtain ⟨kl, pc, vs, hkl, h1, h2, h3⟩ := hL ch (by simpa [D.loaded] using hlt)
@@ -171,7 +156,7 @@ theorem valRel_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : T
           subst hn
           simp [D.inEpi] at hepi) pre]
         exact h3
-      · obtain ⟨rel, sc, rfl⟩ := accArrive_event hpre hg hacs hat.2.2.2.2 hc hf
+      · obtain ⟨rel, sc, rfl⟩ := accArrive_event hpre hg hacs hat hc hf
         obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
         simp only at hacs h3 hn
         subst hacs

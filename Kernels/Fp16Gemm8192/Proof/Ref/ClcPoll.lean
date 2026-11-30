@@ -9,8 +9,12 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Lemmas.Flow.EndSite
 public import Lemmas.Flow.Retry
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard1
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard2
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
+import Lemmas.Flow.Events
+import Lemmas.Flow.Pointer
 
 public section
 
@@ -26,28 +30,20 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 
-set_option maxRecDepth 100000
-
 namespace Loader
 
 /-- The loader's CLC poll names the CTA's response barrier, with the exact phase of its state. -/
 theorem clcWait_exact {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {l : D} {t : TState}
     {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : l.site = .clcWait)
-    (hi : Inv l) (h : At t l.site.pc (facts L g l)) (hc : kernel.code[l.site.pc]? = some ins)
+    (hi : Inv l) (h : AtD L g l t) (hc : kernel.code[l.site.pc]? = some ins)
     (hf : Fires l.site.pc (eventTmpl Prod L g t ins.op) e o) :
     ∃ ok acq sc, e = ⟨l.site.pc, .wait (clcResp L g) l.cp ok acq sc⟩ := by
   obtain ⟨s, m, n, q, cp, r, x⟩ := l
   simp only at hs h hc hf hi ⊢
   subst hs
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_8)
-  have hb : t.regs 812 = some (b32 (L.sharedBase + 104)) :=
-    (show valueOf L g ⟨.clcWait, m, n, q, cp, r, x⟩ 812 = b32 (L.sharedBase + 104) by
-      loader_values) ▸ holds_mem h.2.2.2.2
-        (Flow.mem_factsFrom (show 812 ∈ Ref.refLive Site.clcWait.pc by table_decide))
-  have hp : t.regs 876 = some (b32 cp) :=
-    (show valueOf L g ⟨.clcWait, m, n, q, cp, r, x⟩ 876 = b32 cp by loader_values) ▸
-      holds_mem h.2.2.2.2
-        (Flow.mem_factsFrom (show 876 ∈ Ref.refLive Site.clcWait.pc by table_decide))
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard1.code_mbarWait_8)
+  have hb : t.regs 812 = some (b32 (L.sharedBase + 104)) := h.2.2.2.2.2.2
+  have hp : t.regs 876 = some (b32 cp) := h.2.2.2.2.1.2.2.2.2
   obtain ⟨ok, acq, sc, he⟩ := clcWait_fire hpre hb hp hf
   exact ⟨ok, acq, sc, by rw [he, truncBits_phase hi.cp]⟩
 
@@ -57,7 +53,7 @@ theorem clcWait_op {l : D} {ins : Instr} (hs : l.site = .clcWait)
     ∃ p b off par, ins.op = .mbarWait p b off par true .cta := by
   have h8 : kernel.code[l.site.pc]? = some ⟨none, .mbarWait 986 812 0
       (.reg 876) true .cta⟩ := by
-    rw [hs]; exact Flow.code_mbarWait_8
+    rw [hs]; exact Cert.Shard1.code_mbarWait_8
   obtain rfl := Option.some.inj (hc.symm.trans h8)
   exact ⟨_, _, _, _, rfl⟩
 
@@ -79,21 +75,15 @@ namespace Mma
 -/
 theorem clcWait_exact {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t : TState}
     {o : Option TState} {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hs : d.site = .clcWait)
-    (hi : Inv d) (h : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
+    (hi : Inv d) (h : AtD L g d t) (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     ∃ ok acq sc, e = ⟨d.site.pc, .wait (clcResp L g) d.cp ok acq sc⟩ := by
   obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := d
   simp only at hs h hc hf hi ⊢
   subst hs
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_15)
-  have hb : t.regs 849 = some (b32 (L.sharedBase + 104)) :=
-    (show valueOf L g ⟨.clcWait, w, q, fp, ap, cp, r, x⟩ 849 = b32 (L.sharedBase + 104) by
-      mma_values) ▸ holds_mem h.2.2.2.2
-        (Flow.mem_factsFrom (show 849 ∈ Ref.refLive Site.clcWait.pc by table_decide))
-  have hp : t.regs 883 = some (b32 cp) :=
-    (show valueOf L g ⟨.clcWait, w, q, fp, ap, cp, r, x⟩ 883 = b32 cp by mma_values) ▸
-      holds_mem h.2.2.2.2
-        (Flow.mem_factsFrom (show 883 ∈ Ref.refLive Site.clcWait.pc by table_decide))
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard3.code_mbarWait_15)
+  have hb : t.regs 849 = some (b32 (L.sharedBase + 104)) := h.2.2.2.2.2.2
+  have hp : t.regs 883 = some (b32 cp) := h.2.2.2.2.1.2.2.2.2.2.1
   obtain ⟨ok, acq, sc, he⟩ := clcWait_fire hpre hb hp hf
   exact ⟨ok, acq, sc, by rw [he, truncBits_phase hi.cp]⟩
 
@@ -102,7 +92,7 @@ theorem clcWait_op {d : D} {ins : Instr} (hs : d.site = .clcWait)
     ∃ p b off par, ins.op = .mbarWait p b off par true .cta := by
   have h15 : kernel.code[d.site.pc]? = some ⟨none, .mbarWait 1001 849 0
       (.reg 883) true .cta⟩ := by
-    rw [hs]; exact Flow.code_mbarWait_15
+    rw [hs]; exact Cert.Shard3.code_mbarWait_15
   obtain rfl := Option.some.inj (hc.symm.trans h15)
   exact ⟨_, _, _, _, rfl⟩
 
@@ -121,19 +111,20 @@ namespace Consumer
 
 /-- A consumer's CLC poll names the CTA's response barrier, with the exact phase of its state. -/
 theorem clcWait_exact (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} (hs : d.site = .clcWait) (hi : Inv d) (h : Holds t.regs (facts L g d))
+    {o : Option TState} (hs : d.site = .clcWait) (hi : Inv d) (h : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     ∃ ok acq sc, e = ⟨d.site.pc, .wait (clcResp L g) d.cp ok acq sc⟩ := by
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   simp only at hs h hc hf hi ⊢
   subst hs
-  code_at hc
-  subst hc
-  have hb : t.regs 140 = some (b32 (L.sharedBase + 104)) :=
-    (holds_mem h (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by cons_values))
-  have hp : t.regs 889 = some (b32 cp) :=
-    (holds_mem h (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by cons_values))
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_mbarWait_21)
+  have hb : t.regs 140 = some (b32 (L.sharedBase + 104)) := by
+    have hreg : rClcWaitAddr = 140 := by decide +kernel
+    rw [← hreg]; exact h.2.2.2.2.2.2.2.1
+  have hp : t.regs 889 = some (b32 cp) := by
+    have hreg : rCp = 889 := by decide +kernel
+    rw [← hreg]; exact h.2.2.2.2.2.2.1.2.2.1
   obtain ⟨ok, acq, sc, he⟩ := clcWait_fire hpre hb hp hf
   exact ⟨ok, acq, sc, by rw [he, truncBits_phase hi.cp]⟩
 
@@ -143,7 +134,7 @@ theorem clcWait_op {d : D} {ins : Instr} (hs : d.site = .clcWait)
     ∃ p b off par, ins.op = .mbarWait p b off par true .cta := by
   have h21 : kernel.code[d.site.pc]? = some ⟨none, .mbarWait 1026 140 0
       (.reg 889) true .cta⟩ := by
-    rw [hs]; exact Flow.code_mbarWait_21
+    rw [hs]; exact Cert.Shard4.code_mbarWait_21
   obtain rfl := Option.some.inj (hc.symm.trans h21)
   exact ⟨_, _, _, _, rfl⟩
 
@@ -167,7 +158,7 @@ theorem clcWait_op {d : D} {ins : Instr} (hs : d.site = .clcWait)
     ∃ p b off par, ins.op = .mbarWait p b off par true .cta := by
   have h14 : kernel.code[d.site.pc]? = some ⟨none, .mbarWait 996 637 0
       (.reg 880) true .cta⟩ := by
-    rw [hs]; exact Flow.code_mbarWait_14
+    rw [hs]; exact Cert.Shard2.code_mbarWait_14
   obtain rfl := Option.some.inj (hc.symm.trans h14)
   exact ⟨_, _, _, _, rfl⟩
 
@@ -178,7 +169,7 @@ theorem ackWait_op {d : D} {ins : Instr} (hs : d.site = .ackWait)
     ∃ p b off par, ins.op = .mbarWait p b off par true .cta := by
   have h13 : kernel.code[d.site.pc]? = some ⟨none, .mbarWait 995 632 0
       (.reg 881) true .cta⟩ := by
-    rw [hs]; exact Flow.code_mbarWait_13
+    rw [hs]; exact Cert.Shard2.code_mbarWait_13
   obtain rfl := Option.some.inj (hc.symm.trans h13)
   exact ⟨_, _, _, _, rfl⟩
 
@@ -228,7 +219,7 @@ theorem clc_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : ThreadD
   · exact Loader.clcWait_exact hpre hd hinv.1 hat hc hf
   · exact Mma.clcWait_exact hpre hd hinv.1 hat hc hf
   · exact Scheduler.clcWait_event hpre hinv.1 hd hat hc hf
-  · exact Consumer.clcWait_exact hpre hd hinv.1 hat.2.2.2.2 hc hf
+  · exact Consumer.clcWait_exact hpre hd hinv.1 hat hc hf
 
 /-- A thread state at its CLC poll site stays there after a failed poll. -/
 theorem clc_next {L : Launch} {g : Nat} {d : ThreadD} (hd : d.AtClcWait) {m : Loc} {p : Nat}
@@ -286,7 +277,7 @@ theorem poll_gen {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Executio
     rw [hop'] at hop1
     simp only [Op.mbarWait.injEq] at hop1
     obtain ⟨-, -, -, -, rfl, -⟩ := hop1
-    have htpc : t1.pc = (code L g).pc d := hgood.1.1
+    have htpc : t1.pc = (code L g).pc d := (code L g).atD_pc hgood.1
     have hf' : Fires t1.pc (eventTmpl Prod L g t1 ins.op)
         ⟨(code L g).pc d, .wait loc ph ok true sc'⟩ (some (k ok)) := by
       rw [htpc]; exact hf

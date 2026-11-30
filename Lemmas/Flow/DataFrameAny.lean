@@ -49,9 +49,12 @@ theorem DataStep.frameAny {C' : Code K A L g} {dF : C'.D → List (Nat × Value)
     (hev : ∀ ins, K.code[C'.pc d]? = some ins → ∀ e d', C'.next d e = some (some d') →
       ((dF d').map Prod.fst).all (fun r => !(eventWrites ins.op).contains r) = true)
     (hB : ∀ e d', C'.next d e = some (some d') → frameSetG K S ((dF d').map Prod.fst) = true)
-    (hsub : ∀ e d', C'.next d e = some (some d') → ∀ x ∈ dF d', x ∈ dF d) :
+    (hsub : ∀ e d', C'.next d e = some (some d') → ∀ x ∈ dF d', x ∈ dF d)
+    (hAt' : C'.AtD = fun d t => t.pc = C'.pc d ∧ t.sub = C'.sub d ∧ t.acc = C'.acc d ∧
+      t.fault = none ∧ Holds t.regs (C'.facts d) := by rfl) :
     DataStep C' dF d := by
   intro t e u d' ins hat hi hc' hf hn
+  rw [hAt'] at hat
   obtain ⟨hpc, -, -, -, hreg⟩ := hat
   have hloc : ∀ op u, execLocalA A L g t op = .ok u → LocalFrame op t u := fun op u h =>
     execLocalA_frame hA h (hpc ▸ hs0)

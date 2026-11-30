@@ -155,7 +155,7 @@ theorem step_issueAt {d dn : C.D} {ins0 : Instr} (hc0 : K.code[C.pc d]? = some i
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  obtain rfl := hadv h.1 hf
+  obtain rfl := hadv (C.atD_pc h) hf
   exact hl.cont (hAt := hAt) hi (hn e) (At.next (at_of_atD (hAt := hAt) h hs ha))
 
 /-- A `tcgen05.ld` (no `.pack::16b`, no reduction) at a site no assumption selects with
@@ -177,7 +177,7 @@ theorem step_tcLd {d : C.D} {nv : List Value → Option (Option C.D)} {gd : Opti
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   have h0 := at_of_atD (hAt := hAt) h hs ha
-  obtain ⟨a, vals, hlen, rfl, rfl⟩ := fires_tcLd hsh hf (by rw [h.1]; exact hw)
+  obtain ⟨a, vals, hlen, rfl, rfl⟩ := fires_tcLd hsh hf (by rw [C.atD_pc h]; exact hw)
   have hnv := hn a vals
   rcases hv : nv vals with _ | _ | d'
   · exact absurd hv (hnn vals)
@@ -213,7 +213,7 @@ theorem step_tcLdLoad {d : C.D} {nv : List Value → Option (Option C.D)}
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   have h0 := at_of_atD (hAt := hAt) h hs ha
   obtain ⟨vals, hlen, rfl, rfl⟩ :=
-    fires_tcLd_load hsh (by rw [h.1]; exact hw) h0.2.1 (holds_mem h0.2.2.2.2 hta) ha0 hf
+    fires_tcLd_load hsh (by rw [C.atD_pc h]; exact hw) h0.2.1 (holds_mem h0.2.2.2.2 hta) ha0 hf
   have hnv := hn a0 vals
   rcases hv : nv vals with _ | _ | d'
   · exact absurd hv (hnn vals)
@@ -221,7 +221,9 @@ theorem step_tcLdLoad {d : C.D} {nv : List Value → Option (Option C.D)}
   · obtain ⟨hpc, hsub, hacc, hinv, hF⟩ := hd' vals d' hv
     have hsk := setRegs_skel (PTX.next t) ds vals
     have hreg := setRegs_next_regs t ds vals
-    refine .inl (.inr ⟨d', _, hnv.trans hv, .refl, ⟨?_, ?_, ?_, ?_, ?_⟩, hinv hi⟩)
+    refine .inl (.inr ⟨d', _, hnv.trans hv, .refl, ?_, hinv hi⟩)
+    rw [hAt]
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · show t.pc = C.pc d'
       rw [hpc, h0.1]
     · show 1 = C.sub d'
@@ -244,8 +246,10 @@ theorem step_tcLdWait {d dn : C.D} {gd : Option (Nat × Bool)} {ds : List Nat} {
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
+  rw [hAt] at h
   obtain ⟨rfl, rfl⟩ := fires_tcLd_wait (by rw [h.1]; exact hw) (by rw [h.2.1, hs]; decide) hf
-  refine hl.cont (hAt := hAt) hi (hn _) ⟨by simp [PTX.next, h.1], rfl, h.2.2.1.trans ha, h.2.2.2.1, ?_⟩
+  refine hl.cont (hAt := hAt) hi (hn _)
+    ⟨by simp [PTX.next, h.1], rfl, h.2.2.1.trans ha, h.2.2.2.1, ?_⟩
   exact h.2.2.2.2
 
 /-- The implicit wait of a `tcgen05.st` that an assumption selects with `tcStWaitLd`, at
@@ -256,18 +260,22 @@ theorem step_tcStWait {d dn : C.D} {gd : Option (Nat × Bool)} {ta : Nat} {ss : 
     {sh : TcShape} (hc0 : K.code[C.pc d]? = some ⟨gd, .tcSt ta ss sh⟩)
     (hw : A.any (·.tcStWaitLd (C.pc d)) = true) (hs : C.sub d = 0)
     (hn : ∀ e, C.next d e = some (some dn)) (hpc : C.pc dn = C.pc d) (hs' : C.sub dn = 1)
-    (ha : C.acc dn = C.acc d) (hF : C.facts dn = C.facts d) (hinv : C.inv d → C.inv dn) :
+    (ha : C.acc dn = C.acc d) (hF : C.facts dn = C.facts d) (hinv : C.inv d → C.inv dn)
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
+  rw [hAt] at h
   have hw' : A.any (·.tcStWaitLd t.pc) = true := by rw [h.1]; exact hw
   have ht : t.sub = 0 := h.2.1.trans hs
   simp only [eventTmpl, tcStTmpl, hw', ht, ↓reduceIte] at hf
   split at hf
   · obtain ⟨-, hu⟩ := hf
     cases hu
-    refine .inl (.inr ⟨dn, _, hn e, .refl, ⟨?_, ?_, ?_, h.2.2.2.1, ?_⟩, hinv hi⟩)
+    refine .inl (.inr ⟨dn, _, hn e, .refl, ?_, hinv hi⟩)
+    rw [hAt]
+    refine ⟨?_, ?_, ?_, h.2.2.2.1, ?_⟩
     · exact h.1.trans hpc.symm
     · exact hs'.symm
     · exact h.2.2.1.trans ha.symm
@@ -285,6 +293,7 @@ theorem step_tcStStore {d dn : C.D} {gd : Option (Nat × Bool)} {ta : Nat} {ss :
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
+  rw [hAt] at h
   have hw' : A.any (·.tcStWaitLd t.pc) = true := by rw [h.1]; exact hw
   have ht : t.sub = 1 := h.2.1.trans hs
   simp only [eventTmpl, tcStTmpl, hw', ht, ↓reduceIte, Nat.one_ne_zero] at hf

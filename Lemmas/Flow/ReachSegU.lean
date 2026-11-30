@@ -79,7 +79,9 @@ theorem DataStep.loadNc {C' : Code K A L g} {dF : C'.D → List (Nat × Value)} 
       (∀ t', Relation.ReflTransGen (Tau K A L g)
         { setReg t r v with pc := t.pc + 1, sub := 0, acc := [] } t' → Stops K A L g t' →
         Holds t'.regs (dF d')) ∨ Machine.Dead (K := K) (A := A) (L := L) (g := g)
-        { setReg t r v with pc := t.pc + 1, sub := 0, acc := [] }) :
+        { setReg t r v with pc := t.pc + 1, sub := 0, acc := [] })
+    (hAt' : C'.AtD = fun d t => t.pc = C'.pc d ∧ t.sub = C'.sub d ∧ t.acc = C'.acc d ∧
+      t.fault = none ∧ Holds t.regs (C'.facts d) := by rfl) :
     DataStep C' dF d := by
   intro t e u d' ins hat hi hc' hf hn
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
@@ -90,7 +92,8 @@ theorem DataStep.loadNc {C' : Code K A L g} {dF : C'.D → List (Nat × Value)} 
     exact .inr (Machine.dead_of_fault (K := K) (A := A) (L := L) (g := g) (f := f)
       (u := afterLoad t [r] bs) (by simp only [afterLoad, hv]))
   | ok v =>
-    rw [afterLoad_ok (hat.2.1.trans (hs hi)) (hat.2.2.1.trans (ha hi)) hv]
+    have hat' := hat; rw [hAt'] at hat'
+    rw [afterLoad_ok (hat'.2.1.trans (hs hi)) (hat'.2.2.1.trans (ha hi)) hv]
     exact hrun hi x bs v d' t hn hat
 
 /-- **The data step of an `mbarrier` wait**: from the state with the wait's predicate. -/
@@ -105,9 +108,10 @@ theorem DataStep.wait {C' : Code K A L g} {dF : C'.D → List (Nat × Value)} {d
     DataStep C' dF d := by
   intro t e u d' ins hat hi hc' hf hn
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
-  rw [← hat.1] at hf
+  have hpc := C'.atD_pc hat
+  rw [← hpc] at hf
   obtain ⟨m, q, ok, s, rfl, rfl⟩ := fires_wait hf
-  rw [hat.1] at hn
+  rw [hpc] at hn
   exact hrun hi m q ok s d' t hn hat
 
 end

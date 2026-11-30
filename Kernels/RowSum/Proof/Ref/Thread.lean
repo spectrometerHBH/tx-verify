@@ -527,7 +527,7 @@ private theorem sound (hpre : Pre L A B M K x mem0) (hg : g < L.threads) :
       | store i a =>
         obtain ⟨rfl, ho⟩ := hs; cases ho
         exact .inl (.inr ⟨.exit, _, by simp [code, next], .refl,
-          ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1]; rfl,
+          ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1],
             h.2.2.1, h.2.2.2.1, trivial⟩, trivial⟩)
       | exit => exact absurd hf (site_ret_succ hc code_exit_0)⟩
 

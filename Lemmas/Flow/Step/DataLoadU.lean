@@ -22,9 +22,9 @@ theorem dataLoadU {d : C.D} {dn : List (Option Byte) → C.D} {a : MemAccess} {r
     (free : r ∉ (C.facts d).map Prod.fst)
     (seg : ∀ bs v, rebuild 3 bs = .ok v →
       SegU K A L g (C.pc d + 1) ((r,v) :: C.facts d) (C.pc (dn bs)) (C.facts (dn bs)))
-    (hAt : IsFactsCode C := by rfl) :
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) :
     C.StepAtU d where
-  site := fun _ => ⟨_,fetch,nonlocal,trivial⟩
+  site := fun _ => ⟨_,fetch,nonlocal,hGd⟩
   step := by
     intro t e u ins atD _ hi fire
     obtain rfl := Option.some.inj (hi.symm.trans fetch)
@@ -40,7 +40,7 @@ theorem dataLoadU {d : C.D} {dn : List (Option Byte) → C.D} {a : MemAccess} {r
       | ok v =>
         have ⟨pc,sub,accum,fault,regs⟩ := hat
         rw [afterLoad_ok sub accum h]
-        apply landsU _ (seg bs v h) (inv bs) (scalar' bs) (acc' bs)
+        apply landsU _ (seg bs v h) (inv bs) (scalar' bs) (acc' bs) hAt
         exact ⟨congrArg (·+1) pc,rfl,rfl,fault,by simp [setReg],
           holds_update regs fun p hp eq => free (eq ▸ List.mem_map_of_mem hp)⟩
     obtain ⟨s,ht,hs⟩ := hu

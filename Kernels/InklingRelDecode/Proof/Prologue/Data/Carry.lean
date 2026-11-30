@@ -184,6 +184,6 @@ theorem carry_step {Q : Params} {L : Launch} {g : Nat} {w : Value} (d : D)
       (hi := 574)
       Lib.rulesFrame hcode (fun R hR => ((holds_append _ _ _).mp hR).2) hB
       hS (Nat.succ_le_of_lt (Nat.blt_eq.mp hlt)) hev' (fun _ _ h => carry_sub hs (by exact h))
-      ins' hat hi' hc' hf hn
+      (hAt' := rfl) ins' hat hi' hc' hf hn
 
 end PTX.Kernels.InklingRelDecode.Proof.Prologue.Data

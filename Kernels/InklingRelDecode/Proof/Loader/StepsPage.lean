@@ -27,8 +27,9 @@ private theorem recordPage {C : Flow.Code kernel Assumptions.all L g} (d : C.D)
     (hsub : ∀ v, C.sub (dn v) = 0) (hacc : ∀ v, C.acc (dn v) = [])
     (hinv : ∀ v, C.inv (dn v))
     (span : ∀ v, SegU kernel Assumptions.all L g (C.pc d + 1) ((r, v) :: C.facts d)
-      (C.pc (dn v)) (C.facts (dn v))) : C.StepAtU d where
-  site := fun _ => ⟨_, hc, loc, trivial⟩
+      (C.pc (dn v)) (C.facts (dn v)))
+    (hAt : Code.IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) : C.StepAtU d where
+  site := fun _ => ⟨_, hc, loc, hGd⟩
   step := by
     intro t e u ins hat _ hc' hf
     obtain rfl := Option.some.inj (hc'.symm.trans hc)
@@ -39,14 +40,14 @@ private theorem recordPage {C : Flow.Code kernel Assumptions.all L g} (d : C.D)
       refine .inr ⟨by rw [hnext, hv]; rfl, Machine.dead_of_fault (f := f) ?_⟩
       simp only [afterLoad, hv]
     | ok v =>
-      have ht := Code.at_of_atD hat hs ha
+      have ht := Code.at_of_atD (hAt := hAt) hat hs ha
       obtain ⟨_, hsub0, hacc0, _, _⟩ := id ht
       rw [afterLoad_ok hsub0 hacc0 hv]
       have heq : {setReg t r v with pc := t.pc + 1, sub := 0, acc := []} =
           PTX.next (setReg t r v) := by cases t; simp_all [PTX.next, setReg]
       rw [heq]
       obtain ⟨u, hrun, hu⟩ := Code.landsU (C := C) (d := dn v)
-        (At.set ht hfree) (span v) (hinv v) (hsub v) (hacc v)
+        (At.set ht hfree) (span v) (hinv v) (hsub v) (hacc v) hAt
       exact .inl (.inr ⟨dn v, u, by rw [hnext, hv]; rfl, hrun, hu⟩)
 
 private theorem freshPair {pc r s : Nat} {v : Value} {val : Nat → Value}

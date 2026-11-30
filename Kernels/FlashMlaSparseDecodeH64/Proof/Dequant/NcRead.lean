@@ -31,7 +31,10 @@ theorem topk_read (hp : Pre P L m) {x : Nat} (hx : P.topkLenBase = some x)
     ∃ bs, ReadsLaunchWord e (x + 4 * ctaidY L g) bs := by
   obtain ⟨-, hal, hrange⟩ := hp.topkLenAddressable x hx
   obtain ⟨hpc, hsub, -, -, hF⟩ := hat
-  have hpd : (code P L g w).pc d = 2620 := by simp [hs, Site.pc]
+  dsimp only at hpc
+  have hpd : d.site.pc = 2620 := by simp [hs, Site.pc]
+  change kernel.code[d.site.pc]? = some ins at hc
+  change Fires d.site.pc (eventTmpl Assumptions.all L g t ins.op) e o at hf
   rw [hpd] at hpc hc hf
   have hreg := regs_of_factsFrom hF (r := 3833) (by rw [hs]; decide)
   simp only [valueOf, values, valuesSetup, valuesLoop, chunkOffs, List.map, List.lookup,
@@ -55,7 +58,10 @@ theorem extra_read (hp : Pre P L m) {x : Nat} (hx : P.extraTopkLenBase = some x)
     ∃ bs, ReadsLaunchWord e (x + 4 * ctaidY L g) bs := by
   obtain ⟨-, hal, hrange⟩ := hp.extraTopkLenAddressable x hx
   obtain ⟨hpc, hsub, -, -, hF⟩ := hat
-  have hpd : (code P L g w).pc d = 2630 := by simp [hs, Site.pc]
+  dsimp only at hpc
+  have hpd : d.site.pc = 2630 := by simp [hs, Site.pc]
+  change kernel.code[d.site.pc]? = some ins at hc
+  change Fires d.site.pc (eventTmpl Assumptions.all L g t ins.op) e o at hf
   rw [hpd] at hpc hc hf
   have hreg := regs_of_factsFrom hF (r := 3835) (by rw [hs]; decide)
   simp only [valueOf, values, valuesSetup, valuesLoop, chunkOffs, List.map, List.lookup,

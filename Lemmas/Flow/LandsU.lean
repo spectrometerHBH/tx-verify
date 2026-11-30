@@ -20,10 +20,11 @@ theorem goodU_of_dead (d : C.D) {u : TState}
 
 theorem landsU {d : C.D} {u : TState} {a : Nat} {F : List (Nat × Value)}
     (hu : At u a F) (hl : SegU K A L g a F (C.pc d) (C.facts d)) (hi : C.inv d)
-    (hs : C.sub d = 0) (ha : C.acc d = []) :
+    (hs : C.sub d = 0) (ha : C.acc d = []) (hAt : IsFactsCode C := by rfl) :
     ∃ s, Relation.ReflTransGen (Tau K A L g) u s ∧ C.GoodU (some d) s := by
   rcases hl u hu with ⟨s, ht, hp, hsub, hacc, hf, hF⟩ | hd
-  · exact ⟨s, ht, Or.inl ⟨⟨hp, hsub.trans hs.symm, hacc.trans ha.symm, hf, hF⟩, hi⟩⟩
+  · refine ⟨s, ht, Or.inl ⟨?_, hi⟩⟩
+    rw [hAt]; exact ⟨hp, hsub.trans hs.symm, hacc.trans ha.symm, hf, hF⟩
   · exact goodU_of_dead d hd
 
 /-- Ignore the destination of a scalar load. Malformed bytes can fault immediately and a
@@ -34,8 +35,10 @@ theorem step_loadU {d d' : C.D} {a : MemAccess} {r : Nat}
     (hs : C.sub d = 0) (ha : C.acc d = []) (hs' : C.sub d' = 0) (ha' : C.acc d' = [])
     (hn : ∀ x bs, C.next d ⟨C.pc d, .rd x bs⟩ = some (some d')) (hi : C.inv d')
     (hoff : r ∉ (C.facts d).map Prod.fst)
-    (hseg : SegU K A L g (C.pc d + 1) (C.facts d) (C.pc d') (C.facts d')) : C.StepAtU d where
-  site := fun _ => ⟨_, hc, hl, trivial⟩
+    (hseg : SegU K A L g (C.pc d + 1) (C.facts d) (C.pc d') (C.facts d'))
+    (hAt : IsFactsCode C := by rfl)
+    (hGd : C.guardOk d none := by trivial) : C.StepAtU d where
+  site := fun _ => ⟨_, hc, hl, hGd⟩
   step := by
     intro t e u ins hat _ hc' hf
     obtain rfl := Option.some.inj (hc'.symm.trans hc)
@@ -51,9 +54,9 @@ theorem step_loadU {d d' : C.D} {a : MemAccess} {r : Nat}
       apply goodU_of_dead
       exact Machine.dead_of_fault (f := f) (by simp only [afterLoad, hv])
     | ok v =>
-      have ht := at_of_atD hat hs ha
+      have ht := at_of_atD hat hs ha hAt
       rw [afterLoad_ok ht.2.1 ht.2.2.1 hv]
-      apply landsU _ hseg hi hs' ha'
+      apply landsU _ hseg hi hs' ha' hAt
       exact ⟨congrArg (· + 1) ht.1, rfl, rfl, ht.2.2.2.1,
         holds_update ht.2.2.2.2 fun p hp he => hoff (he ▸ List.mem_map_of_mem hp)⟩
 

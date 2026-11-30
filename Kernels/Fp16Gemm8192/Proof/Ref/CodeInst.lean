@@ -9,9 +9,7 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.Scheduler
 public import Kernels.Fp16Gemm8192.Proof.Ref.Consumer
 public import Kernels.Fp16Gemm8192.Proof.Ref.Prologue
 public import Mathlib.Tactic.DeriveFintype
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
-import Lemmas.Flow.Alloc
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
 
 public section
 
@@ -202,24 +200,74 @@ theorem ref_alloc_site {d : ThreadD} {ins : Instr}
 theorem ref_allocWrite_no_wr {L : Launch} {g : Nat} {p : Prologue.D} {t : TState}
     {a : Acc} {bs : List Byte} {u : TState}
     (hs : p.site = .allocWrite)
-    (hat : t.pc = Ref.refPcs.proPc p.site ∧ t.sub = Prologue.sub p ∧ t.acc = [] ∧
-      t.fault = none ∧ Holds t.regs (Prologue.facts L g p)) :
+    (hat : Prologue.AtD L g p t) :
     out kernel Prod L g t ≠ .ev (.write a bs u) := by
   intro hout
-  have hpc : t.pc = Flow.tmemAlloc_0 := by rw [hat.1, hs]; rfl
-  have hsub : t.sub ≠ 0 := by simp [hat.2.1, Prologue.sub, hs]
-  rw [PTX.Proof.out_event hat.2.2.2.1 (by rw [hpc]; exact Flow.code_tmemAlloc_0) rfl rfl] at hout
-  rcases Flow.eventTmpl_alloc_store (A := Prod) (L := L) (g := g)
-      (group := .two) (base := 90) (off := 0) (nc := .reg 91) hsub with ⟨f, hf⟩ | ⟨dst', u', hf⟩ <;>
-    rw [hf] at hout <;> cases hout
+  have hpc : t.pc = Cert.Shard0.pc_tc_0 := by
+    rw [Prologue.atD_pc hat, hs]; rfl
+  have hsub : t.sub ≠ 0 := by
+    have hsub' := Prologue.atD_sub hat
+    simp [Prologue.sub, hs] at hsub'
+    omega
+  have hc : kernel.code[t.pc]? = some Cert.Shard0.instr_tc_0 := by
+    rw [hpc]; exact Cert.Shard0.code_tc_0
+  rw [PTX.Proof.out_event (Prologue.atD_fault hat) hc rfl rfl] at hout
+  simp only [Cert.Shard0.instr_tc_0, eventTmpl, tcTmpl, hsub, ↓reduceIte] at hout
+  split_ifs at hout <;>
+    simp only [bind, Except.bind, pure, Except.pure, throw, throwThe, MonadExceptOf.throw,
+      ofExec] at hout
+  · cases h1 : effAddr L g t Space.shared 90 0 <;> simp only [h1] at hout
+    · cases hout
+    · cases h2 : readBits L g t 32 (Opnd.reg 91) <;> simp only [h2] at hout
+      · cases hout
+      · split_ifs at hout <;> cases hout
+  · cases hout
 
 @[expose]
-def refFacts (L : Launch) (g : Nat) : ThreadD → List (Nat × Value)
-  | .inl p => Prologue.facts L g p
-  | .inr (.loader l) => Loader.facts L g l
-  | .inr (.mma m) => Mma.facts L g m
-  | .inr (.sched s) => Scheduler.facts L g s
-  | .inr (.cons c) => Consumer.facts L g c
+def refAtD (L : Launch) (g : Nat) : ThreadD → TState → Prop
+  | .inl p, t => Prologue.AtD L g p t
+  | .inr (.loader l), t => Loader.AtD L g l t
+  | .inr (.mma m), t => Mma.AtD L g m t
+  | .inr (.sched s), t => Scheduler.AtD L g s t
+  | .inr (.cons c), t => Consumer.AtD L g c t
+
+theorem refAtD_pc {L : Launch} {g : Nat} {d : ThreadD} {t : TState} (h : refAtD L g d t) :
+    t.pc = Ref.refPcs.threadPc d := by
+  rcases d with p | (l | m | s | c)
+  · exact Prologue.atD_pc h
+  · exact Loader.atD_pc h
+  · exact Mma.atD_pc h
+  · exact Scheduler.atD_pc h
+  · exact Consumer.atD_pc h
+
+theorem refAtD_sub {L : Launch} {g : Nat} {d : ThreadD} {t : TState} :
+    refAtD L g d t → t.sub = match d with
+      | .inl p => Prologue.sub p | .inr (.cons c) => c.site.sub | .inr _ => 0 := by
+  intro h
+  rcases d with p | (l | m | s | c)
+  · exact Prologue.atD_sub h
+  · exact Loader.atD_sub h
+  · exact Mma.atD_sub h
+  · exact Scheduler.atD_sub h
+  · exact Consumer.atD_sub h
+
+theorem refAtD_acc {L : Launch} {g : Nat} {d : ThreadD} {t : TState} (h : refAtD L g d t) :
+    t.acc = [] := by
+  rcases d with p | (l | m | s | c)
+  · exact Prologue.atD_acc h
+  · exact Loader.atD_acc h
+  · exact Mma.atD_acc h
+  · exact Scheduler.atD_acc h
+  · exact Consumer.atD_acc h
+
+theorem refAtD_fault {L : Launch} {g : Nat} {d : ThreadD} {t : TState} (h : refAtD L g d t) :
+    t.fault = none := by
+  rcases d with p | (l | m | s | c)
+  · exact Prologue.atD_fault h
+  · exact Loader.atD_fault h
+  · exact Mma.atD_fault h
+  · exact Scheduler.atD_fault h
+  · exact Consumer.atD_fault h
 
 @[expose]
 def refInv (L : Launch) (g : Nat) : ThreadD → Prop
@@ -232,7 +280,11 @@ def refInv (L : Launch) (g : Nat) : ThreadD → Prop
 instance refCodeParams : CodeParams where
   pcs := Ref.refPcs
   chunkOk := Consumer.chunkOk
-  facts := refFacts
+  atD := refAtD
+  atD_pc := refAtD_pc
+  atD_sub := refAtD_sub
+  atD_acc := refAtD_acc
+  atD_fault := refAtD_fault
   inv := refInv
   site_kindOp := ref_site_kindOp
   alloc_site := ref_alloc_site

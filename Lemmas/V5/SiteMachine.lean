@@ -2,6 +2,7 @@
 module
 
 public import Lemmas.Flow.Machine
+public import Lemmas.Flow.Determinism
 
 @[expose] public section
 
@@ -143,6 +144,67 @@ theorem trace_from_steps (hS : ∀ d, C.StepAt d) {σ : Option C.D} {t u : TStat
   Machine.trace_from_of (M := C.toMachine) (fun h => out_eq_steps hS h)
     (fun h hf => machine_step hS h hf)
     (Machine.reach_of (M := C.toMachine) (fun h => out_eq_steps hS h) hl hg) hr
+
+theorem fired_site (hC : C.Sound) {d : C.D} {e : Event} {o : Option TState}
+    (hf : C.toMachine.Fired (some d) e o) :
+    ∃ t ins, C.AtD d t ∧ C.inv d ∧ K.code[C.pc d]? = some ins ∧
+      Fires (C.pc d) (eventTmpl A L g t ins.op) e o := by
+  obtain ⟨t, hg, hf⟩ := hf
+  obtain ⟨ins, hc, -, -⟩ := (hC.steps d).site hg.1 hg.2
+  change Fires t.pc (C.tmpl (some d) t) e o at hf
+  simp only [tmpl, hc, C.atD_pc hg.1] at hf
+  exact ⟨t, ins, hg.1, hg.2, hc, hf⟩
+
+theorem after_none (es : List Event) : C.toMachine.after none es = some none := by
+  induction es with
+  | nil => rfl
+  | cons e es ih => exact ih
+
+theorem end_site_from (hC : C.Sound) {es : List Event} {t u : TState} {d : C.D}
+    (hg : ∃ t', Relation.ReflTransGen (Tau K A L g) t t' ∧ C.Good (some d) t')
+    (hr : Run K A L g t es (some u)) {d' : C.D}
+    (ha : C.toMachine.after (some d) es = some (some d')) :
+    ∃ t', Relation.ReflTransGen (Tau K A L g) u t' ∧ C.Good (some d') t' := by
+  generalize ho : some u = o at hr
+  induction hr generalizing d with
+  | nil t =>
+    cases ho
+    simp only [Machine.after] at ha
+    cases ha
+    exact hg
+  | step hl he hrest ih =>
+    obtain ⟨t', ht', hgood⟩ := hg
+    have hs' : Stops K A L g t' := ⟨_, out_eq_of hC hgood⟩
+    have heq := stop_unique hl ht' (stops_of_estep he) hs'
+    subst heq
+    have hat := hgood.1
+    have hinv := hgood.2
+    obtain ⟨m, hm, hf⟩ := he
+    rw [out_eq_of hC hgood] at hm
+    cases hm
+    obtain ⟨ins, hc, -, -⟩ := (hC.steps d).site hat hinv
+    change Fires _ (C.tmpl (some d) _) _ _ at hf
+    simp only [tmpl, hc, C.atD_pc hat] at hf
+    rcases (hC.steps d).step ins hat hinv hc hf with (hn | ⟨d'', t'', hn, hl', hg'⟩) | ⟨hn, -⟩
+    · change (C.next d _).bind (fun σ' => C.toMachine.after σ' _) = _ at ha
+      rw [hn] at ha
+      change C.toMachine.after none _ = _ at ha
+      rw [after_none] at ha
+      cases ha
+    · refine ih ⟨t'', hl', hg'⟩ ?_ ho
+      change (C.next d _).bind (fun σ' => C.toMachine.after σ' _) = _ at ha
+      rw [hn] at ha
+      exact ha
+    · change (C.next d _).bind (fun σ' => C.toMachine.after σ' _) = _ at ha
+      rw [hn] at ha
+      cases ha
+  | last => cases ho
+
+theorem end_site (hC : C.Sound) {es : List Event} {u : TState} {d : C.D}
+    (hr : Run K A L g {} es (some u)) (ha : C.toMachine.after (some C.init) es = some (some d)) :
+    ∃ t', Relation.ReflTransGen (Tau K A L g) u t' ∧ C.Good (some d) t' := by
+  obtain ⟨t, hl, hat, hinv⟩ := hC.start
+  exact end_site_from hC ⟨t, hl, hat, hinv⟩ hr ha
 
 end SiteMachine
 end

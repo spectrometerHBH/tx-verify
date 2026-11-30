@@ -834,7 +834,12 @@ def SitePcs.threadPc (pcs : SitePcs) : ThreadD → Nat
 class CodeParams where
   pcs : SitePcs
   chunkOk : (Nat → Value) → Fin 16 → Bool
-  facts : Launch → Nat → ThreadD → List (Nat × Value)
+  atD : Launch → Nat → ThreadD → TState → Prop
+  atD_pc : ∀ {L g d t}, atD L g d t → t.pc = pcs.threadPc d
+  atD_sub : ∀ {L g d t}, atD L g d t → t.sub = match d with
+    | .inl p => Prologue.sub p | .inr (.cons c) => c.site.sub | .inr _ => 0
+  atD_acc : ∀ {L g d t}, atD L g d t → t.acc = []
+  atD_fault : ∀ {L g d t}, atD L g d t → t.fault = none
   inv : Launch → Nat → ThreadD → Prop
   site_kindOp : ∀ (d : ThreadD) {ins : Instr},
     kernel.code[pcs.threadPc d]? = some ins → kindOp (nextKind d) ins.op = true
@@ -844,8 +849,7 @@ class CodeParams where
   allocWrite_no_wr : ∀ {L : Launch} {g : Nat} {p : Prologue.D} {t : TState}
     {a : Acc} {bs : List Byte} {u : TState},
     p.site = .allocWrite →
-    (t.pc = pcs.proPc p.site ∧ t.sub = Prologue.sub p ∧ t.acc = [] ∧ t.fault = none ∧
-      Holds t.regs (facts L g (.inl p))) →
+    atD L g (.inl p) t →
     out kernel Prod L g t ≠ .ev (.write a bs u)
   inv_loader : ∀ {L : Launch} {g : Nat} {l : Loader.D},
     inv L g (.inr (.loader l)) → Loader.Inv l
@@ -937,14 +941,19 @@ def Consumer.next [cp : CodeParams] (L : Launch) (g : Nat) (d : Consumer.D)
   | _ => none
 
 
-/-- A thread of the kernel as a code machine, parameterized by `CodeParams`. -/
-@[reducible] def code [cp : CodeParams] (L : Launch) (g : Nat) : Flow.Code kernel Prod L g where
+/-- A thread of the kernel as a Pure-PCC site machine, parameterized by `CodeParams`. -/
+@[reducible] def code [cp : CodeParams] (L : Launch) (g : Nat) :
+    Flow.Code kernel Prod L g where
   D := ThreadD
   init := .inl ⟨.shfl, 0⟩
   pc := cp.pcs.threadPc
-  facts := cp.facts L g
   sub := fun | .inl p => Prologue.sub p | .inr (.cons c) => c.site.sub | .inr _ => 0
   acc := fun _ => []
+  AtD := cp.atD L g
+  atD_pc := cp.atD_pc
+  atD_fault := cp.atD_fault
+  guardOk := fun d gd => ∀ t, cp.atD L g d t → guardHolds t gd = .ok true
+  guardOk_sound := fun ha hg => hg _ ha
   inv := cp.inv L g
   next := fun d e => match d with
     | .inl p => Prologue.next L g p e

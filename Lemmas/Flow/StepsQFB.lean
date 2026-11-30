@@ -29,11 +29,12 @@ theorem shflF {qt : Nat → EnvF} {Wf : Event → Prop} {d dn : C.D} {mode : Shf
     (hs' : C.sub dn = 0) (ha' : C.acc dn = []) (hi : C.inv dn)
     (hq : afterF qt (C.pc d) [(r, tr), (p, .old .pred)] = true)
     (seg : ∀ recv ok, SegQ K A L g (QTF qt) (C.pc d + 1)
-      ((p, .pred ok) :: (r, recv) :: C.facts d) (C.pc dn) (C.facts dn)) (e : Event) :
+      ((p, .pred ok) :: (r, recv) :: C.facts d) (C.pc dn) (C.facts dn)) (e : Event)
+    (hAt : IsFactsCode C := by rfl) :
     C.StepForQ (QTF qt) Wf d e := by
   intro t u ins h _ hc hQ hWe hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD h hs ha hAt
   obtain ⟨av, bv, cv, recv, ok, rfl, rfl⟩ := fires_shfl (p := some p) hf
   have hy := hW _ hWe _ av bv cv recv ok rfl
   have hat1 : At (setReg t r recv) (C.pc d) ((r, recv) :: C.facts d) :=
@@ -44,8 +45,9 @@ theorem shflF {qt : Nat → EnvF} {Wf : Event → Prop} {d dn : C.D} {mode : Shf
     · exact hrp
     · exact hp q hq
   have hu := At.set (v := .pred ok) hat1 hp'
+  have hpc := C.atD_pc h
   have hQ' : QTF qt (PTX.next (setReg (setReg t r recv) p (.pred ok))) := by
-    refine QTF.after1 hQ h.1 (by show t.pc + 1 = C.pc d + 1; rw [h.1]) (fun r' hl => ?_)
+    refine QTF.after1 hQ hpc (by show t.pc + 1 = C.pc d + 1; rw [hpc]) (fun r' hl => ?_)
       (fun q hq' => ?_) hq
     · simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false,
         not_or] at hl
@@ -54,7 +56,7 @@ theorem shflF {qt : Nat → EnvF} {Wf : Event → Prop} {d dn : C.D} {mode : Shf
       rcases hq' with rfl | rfl
       · simpa [PTX.next, setReg, Function.update_of_ne hrp] using hy
       · exact ⟨ok, by simp [PTX.next, setReg]⟩
-  obtain ⟨t', hr', hg, hq'⟩ := landQ hu hQ' (seg _ ok) hi hs' ha'
+  obtain ⟨t', hr', hg, hq'⟩ := landQ hu hQ' (seg _ ok) hi hs' ha' hAt
   exact .inl ⟨dn, t', hn _, hr', hg, hq'⟩
 
 /-- A scalar weak load under the float tag invariant. -/
@@ -71,12 +73,14 @@ theorem ldWF {qt : Nat → EnvF} {Wf : Event → Prop} {P : Value → Prop} {d :
     (hq : afterF qt (C.pc d) [(r, tr)] = true)
     (hok : ∀ v, P v → C.sub (f v) = 0 ∧ C.acc (f v) = [] ∧ C.inv (f v) ∧
       SegQ K A L g (QTF qt) (C.pc d + 1) ((r, v) :: C.facts d) (C.pc (f v)) (C.facts (f v)))
-    (e : Event) : C.StepForQ (QTF qt) Wf d e := by
+    (e : Event)
+    (hAt : IsFactsCode C := by rfl) : C.StepForQ (QTF qt) Wf d e := by
   intro t u ins h _ hc' hQ hWe hf
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf hext
-  obtain ⟨v, hy, hPv⟩ := hW _ hWe (by rw [← h.1]) x bs rfl
-  have ht := at_of_atD h hs ha
+  have hpc := C.atD_pc h
+  obtain ⟨v, hy, hPv⟩ := hW _ hWe (by rw [← hpc]) x bs rfl
+  have ht := at_of_atD h hs ha hAt
   rw [hr, afterLoad_ok ht.2.1 ht.2.2.1 hy]
   obtain ⟨hs', ha', hi, seg⟩ := hok v hPv
   obtain ⟨hP, hS0, hA, hFl, hR⟩ := ht
@@ -91,7 +95,7 @@ theorem ldWF {qt : Nat → EnvF} {Wf : Event → Prop} {P : Value → Prop} {d :
         simp only [List.mem_singleton] at hq'
         subst hq'
         simpa [setReg] using hv v hPv) hq
-  obtain ⟨t', hr', hg, hq'⟩ := landQ hu hQ' seg hi hs' ha'
+  obtain ⟨t', hr', hg, hq'⟩ := landQ hu hQ' seg hi hs' ha' hAt
   exact .inl ⟨f v, t', hn x bs v hy hPv, hr', hg, hq'⟩
 
 /-- An element of a pair of `.nc` loads under the float tag invariant: the payload is a 32-bit
@@ -114,11 +118,13 @@ theorem ldvNcF {qt : Nat → EnvF} {Wf : Event → Prop} {d : C.D}
     (hq : afterF qt (C.pc d) [(r0, tr), (r1, tr)] = true)
     (last : ¬ C.sub d + 1 < 2 → ∀ v, C.sub (dok v) = 0 ∧ C.acc (dok v) = [] ∧
       C.inv (dok v) ∧ SegQ K A L g (QTF qt) (C.pc d + 1) (C.facts d) (C.pc (dok v))
-        (C.facts (dok v))) (e : Event) : C.StepForQ (QTF qt) Wf d e := by
+        (C.facts (dok v))) (e : Event)
+    (hAt : IsFactsCode C := by rfl) : C.StepForQ (QTF qt) Wf d e := by
   intro t u ins h hi hc hQ hWe hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_loadNc hru hloc hb hk hsem hnc hf
-  obtain ⟨hP, hS0, hA, hFl, hR⟩ := h
+  have h' := h; rw [hAt] at h'
+  obtain ⟨hP, hS0, hA, hFl, hR⟩ := h'
   obtain ⟨y, hy⟩ := hW _ hWe x bs rfl
   have hlen : a.regs.length = 2 := by rw [hregs]; rfl
   by_cases hm : C.sub d + 1 < 2
@@ -128,8 +134,10 @@ theorem ldvNcF {qt : Nat → EnvF} {Wf : Event → Prop} {d : C.D}
         { t with sub := t.sub + 1, acc := t.acc ++ [.bits 32 y] } := by
       simp [afterLoad, hy, hm']
     rw [hu]
-    refine .inl ⟨dok (.bits 32 y), _, hok x bs _ hy, .refl, ⟨⟨?_, ?_, ?_, hFl, ?_⟩, hinv⟩,
+    refine .inl ⟨dok (.bits 32 y), _, hok x bs _ hy, .refl, ⟨?_, hinv⟩,
       QTF.same hQ rfl rfl⟩
+    rw [hAt]
+    refine ⟨?_, ?_, ?_, hFl, ?_⟩
     · exact hP.trans hpc.symm
     · show t.sub + 1 = C.sub (dok _)
       rw [hS0, hs]
@@ -146,7 +154,7 @@ theorem ldvNcF {qt : Nat → EnvF} {Wf : Event → Prop} {d : C.D}
       have hm2 : ¬ t.sub = 0 := by omega
       rw [hu0]; simp [afterLoad, hy, hm2, hacc, hregs]
     obtain ⟨-, -, -, hskF⟩ := setRegs_skel t [r0, r1] [.bits 32 y0, .bits 32 y]
-    have hAt : At u0 (C.pc d + 1) (C.facts d) := by
+    have hAt0 : At u0 (C.pc d + 1) (C.facts d) := by
       have hreg := hR
       rw [hF] at hreg
       have hoff' : ∀ r ∈ live, r ∉ [r0, r1] := by rw [← hregs]; exact hoff
@@ -168,7 +176,7 @@ theorem ldvNcF {qt : Nat → EnvF} {Wf : Event → Prop} {d : C.D}
           · subst h1; simpa [setRegs, setReg] using htr y
           · simpa [setRegs, setReg, Function.update_of_ne h1] using htr y0
         · simpa [setRegs, setReg] using htr y
-    obtain ⟨t', hr, hg, hq'⟩ := landQ hAt hQ' seg hinv hs0 ha0
+    obtain ⟨t', hr, hg, hq'⟩ := landQ hAt0 hQ' seg hinv hs0 ha0 hAt
     rw [← hu0]
     exact .inl ⟨dok (.bits 32 y), t', hok x bs _ hy, hr, hg, hq'⟩
 

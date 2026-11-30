@@ -6,8 +6,8 @@ import Kernels.Fp16Gemm8192.Proof.Ref.RoleRun
 public import Lemmas.Flow.Resource
 public import Lemmas.Flow.OpPcsFast
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -44,8 +44,8 @@ theorem tmem_tmpl {d : ThreadD} {t : TState} {ins : Instr} (hat : (code L g).AtD
   rcases d with ⟨site, w⟩ | (l | m | s | c)
   · change site = .alloc at h
     subst h
-    change kernel.code[Flow.tmemAlloc_0]? = some ins at hc
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemAlloc_0)
+    change kernel.code[Cert.Shard0.pc_tc_0]? = some ins at hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_tc_0)
     exact tmemTmpl_alloc (by simpa [code, Prologue.sub] using hat.2.1)
   · exact h.elim
   · exact h.elim
@@ -53,11 +53,11 @@ theorem tmem_tmpl {d : ThreadD} {t : TState} {ins : Instr} (hat : (code L g).AtD
   · rcases h with h | h
     · change kernel.code[c.site.pc]? = some ins at hc
       rw [h] at hc
-      obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemRelinquish_0)
+      obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_tc_38)
       exact tmemTmpl_relinquish
     · change kernel.code[c.site.pc]? = some ins at hc
       rw [h] at hc
-      obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemDealloc_0)
+      obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_tc_39)
       exact tmemTmpl_dealloc
 
 /-- A paired Tensor Memory operation fires at a state at one: the allocation, not its write. -/
@@ -77,8 +77,8 @@ theorem tmem_site {d : ThreadD} {t : TState} {ins : Instr} {e : Event} {o : Opti
       case alloc => rfl
       case allocWrite =>
         exfalso
-        change kernel.code[Flow.tmemAlloc_0]? = some ins at hc
-        obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemAlloc_0)
+        change kernel.code[Cert.Shard0.pc_tc_0]? = some ins at hc
+        obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_tc_0)
         have h1 := (fires_tcAlloc_resource hf hk).1
         have h2 : t.sub = 1 := by simpa [code, Prologue.sub] using hat.2.1
         omega
@@ -180,11 +180,11 @@ theorem tmem_step {d d' : ThreadD} {t : TState} {ins : Instr} {e : Event} {o : O
       rcases d with ⟨site, w⟩ | (l | m | s | c)
       · change site = .alloc at hat'
         subst hat'
-        change kernel.code[Flow.tmemAlloc_0]? = some ins at hc
-        obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemAlloc_0)
+        change kernel.code[Cert.Shard0.pc_tc_0]? = some ins at hc
+        obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_tc_0)
         obtain ⟨-, -, n, -, rfl⟩ := fires_tcAlloc_resource hf rfl
         replace hn : Prologue.next L g ⟨.alloc, w⟩
-            ⟨Flow.tmemAlloc_0, .tc (.resource .two dst (.alloc n.toNat))⟩ = some (some d') := hn
+            ⟨Cert.Shard0.pc_tc_0, .tc (.resource .two dst (.alloc n.toNat))⟩ = some (some d') := hn
         simp only [Prologue.next] at hn
         have hw0 : w = 0 := hw (.inl rfl)
         split_ifs at hn

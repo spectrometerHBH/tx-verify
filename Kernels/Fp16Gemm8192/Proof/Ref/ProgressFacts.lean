@@ -8,11 +8,8 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerExit
 import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
 public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Objects
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderEvents
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderLoop
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -91,7 +88,16 @@ theorem loader_poll {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Execu
       simp [Code.toMachine, code, hn]
 
 /-- The kernel's Tensor Core commits are at the commit pcs (decided on the code). -/
-private theorem kernel_tcCommit_pcs : OpPcs kernel.code commitOp Flow.tcCommit.toList = true :=
+private def commitPcs : List Nat :=
+  [Ref.refPcs.mmaPc (.commit 0), Ref.refPcs.mmaPc (.commit 1),
+   Ref.refPcs.mmaPc (.commit 2), Ref.refPcs.mmaPc (.commit 3), Ref.refPcs.mmaPc .accCommit]
+
+private theorem kernel_tcCommit_pcs : OpPcs kernel.code commitOp commitPcs = true :=
+  OpPcsFast.opPcs (by decide +kernel)
+
+private theorem pf_ret_pcs :
+    OpPcs kernel.code (fun op => match op with | .ret | .exit => true | _ => false)
+      [Ref.refPcs.loaderPc .exit] = true :=
   OpPcsFast.opPcs (by decide +kernel)
 
 /-- A Tensor Core commit is fired at an MMA thread's commit site or accumulator commit site. -/
@@ -105,13 +111,13 @@ theorem commit_role {L : Launch} {g : Nat} {d : ThreadD} {t : TState} {ins : Ins
     cases h : commitOp ins.op
     · exact absurd hk (fires_notCommit (eventTmpl_notCommit (commitOp_ne h)) hfire sp)
     · rfl
-  have hp : (code L g).pc d ∈ Flow.tcCommit.toList := OpPcs.mem kernel_tcCommit_pcs hc hcm
+  have hp : (code L g).pc d ∈ commitPcs := OpPcs.mem kernel_tcCommit_pcs hc hcm
   rcases d with p | (l | m | sd | cs)
   · exact absurd hk (Prologue.notCommit_fires p.site hc hfire sp)
   · exfalso
     obtain ⟨site, mm, n, q, cp, r, x⟩ := l
-    change site.pc ∈ _ at hp
-    cases site <;> (exfalso; clear * - hp; revert hp; simp only [Loader.Site.pc]; decide +revert)
+    change Ref.refPcs.loaderPc site ∈ commitPcs at hp
+    cases site <;> (exfalso; clear * - hp; revert hp; decide +revert)
   · obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := m
     by_cases hs : site.commits = false
     · exact absurd hk (Mma.notCommit_fires site hs hc hfire sp)
@@ -122,12 +128,12 @@ theorem commit_role {L : Launch} {g : Nat} {d : ThreadD} {t : TState} {ins : Ins
       | _ => simp [Mma.Site.commits] at hs'
   · exfalso
     obtain ⟨site, ap, cp, r, x⟩ := sd
-    change site.pc ∈ _ at hp
-    cases site <;> (exfalso; clear * - hp; revert hp; simp only [Scheduler.Site.pc]; decide +revert)
+    change Ref.refPcs.schedPc site ∈ commitPcs at hp
+    cases site <;> (exfalso; clear * - hp; revert hp; decide +revert)
   · exfalso
     obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := cs
-    change site.pc ∈ _ at hp
-    cases site <;> (exfalso; clear * - hp; revert hp; simp only [Consumer.Site.pc]; decide +revert)
+    change Ref.refPcs.consPc site ∈ commitPcs at hp
+    cases site <;> (exfalso; clear * - hp; revert hp; decide +revert)
 
 /-- A commit to slot `s`'s input empty barrier by an MMA thread of a leader CTA: its target at
 rank `r < 2` is the same slot's barrier in the cluster's CTA `r`. -/
@@ -174,43 +180,38 @@ theorem commit_ranks_fact {P : Params} {L : Launch} {mem0 : Mem0} {g k : Nat} {X
 
 /-- An exit event fired at a role's exit site leads to no machine state. -/
 theorem exit_role_next {L : Launch} {g : Nat} {d : ThreadD} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} (hat : (code L g).AtD d t) (hc : kernel.code[(code L g).pc d]? = some ins)
+    {o : Option TState} (_hat : (code L g).AtD d t) (hc : kernel.code[(code L g).pc d]? = some ins)
     (hfire : Fires ((code L g).pc d) (eventTmpl Prod L g t ins.op) e o) (hk : e.kind = .exit) :
     (code L g).next d e = none := by
-  have hp := ret_pc hc (fires_exit_op hfire hk)
+  have hp : (code L g).pc d ∈ [Ref.refPcs.loaderPc .exit] :=
+    OpPcs.mem pf_ret_pcs hc (by rcases fires_exit_op hfire hk with h | h <;> simp [h])
   rcases d with p | (l | m | sd | cs)
   · exfalso
     obtain ⟨site, w⟩ := p
-    change site.pc ∈ Flow.exit.toList at hp
-    clear hc hfire hat hk
-    revert hp
-    cases site <;> simp only [Prologue.Site.pc] <;> decide +revert
+    change Ref.refPcs.proPc site ∈ [Ref.refPcs.loaderPc .exit] at hp
+    cases site <;> (clear * - hp; revert hp; decide +revert)
   · obtain ⟨site, mm, n, q, cp, r, x⟩ := l
     have hsite : site = .exit := by
-      change site.pc ∈ Flow.exit.toList at hp
-      cases site <;> first | rfl | (exfalso; clear * - hp;
-                                    revert hp; simp only [Loader.Site.pc]; decide +revert)
+      change Ref.refPcs.loaderPc site ∈ [Ref.refPcs.loaderPc .exit] at hp
+      cases site <;> first | rfl | (exfalso; clear * - hp; revert hp; decide +revert)
     subst hsite
     simp [code, Loader.next]
   · obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := m
     have hsite : site = .exit := by
-      change site.pc ∈ Flow.exit.toList at hp
-      cases site <;> first | rfl | (exfalso; clear * - hp;
-                                    revert hp; simp only [Mma.Site.pc]; decide +revert)
+      change Ref.refPcs.mmaPc site ∈ [Ref.refPcs.loaderPc .exit] at hp
+      cases site <;> first | rfl | (exfalso; clear * - hp; revert hp; decide +revert)
     subst hsite
     simp [code, Mma.next]
   · obtain ⟨site, ap, cp, r, x⟩ := sd
     have hsite : site = .exit := by
-      change site.pc ∈ Flow.exit.toList at hp
-      cases site <;> first | rfl | (exfalso; clear * - hp;
-                                    revert hp; simp only [Scheduler.Site.pc]; decide +revert)
+      change Ref.refPcs.schedPc site ∈ [Ref.refPcs.loaderPc .exit] at hp
+      cases site <;> first | rfl | (exfalso; clear * - hp; revert hp; decide +revert)
     subst hsite
     simp [code, Scheduler.next]
   · obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := cs
     have hsite : site = .exit := by
-      change site.pc ∈ Flow.exit.toList at hp
-      cases site <;> first | rfl | (exfalso; clear * - hp;
-                                    revert hp; simp only [Consumer.Site.pc]; decide +revert)
+      change Ref.refPcs.consPc site ∈ [Ref.refPcs.loaderPc .exit] at hp
+      cases site <;> first | rfl | (exfalso; clear * - hp; revert hp; decide +revert)
     subst hsite
     simp [code, Consumer.next]
 

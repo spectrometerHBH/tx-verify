@@ -158,7 +158,7 @@ private theorem sound (hpre : Pre L A x mem0) (hg : g < L.threads) : (code L A g
           rw [afterLoad_ok h.2.1 h.2.2.1 hv]
           have hadd := exec_add_outcome (L := L) (g := g)
             (t := { setReg t reg_load_0_dst v with pc := t.pc + 1, sub := 0, acc := [] }) (v := v)
-            (by simp [h.1, code, Site.pc]) h.2.2.2.1 (by rw [setReg_over]; simp [toRegsOver])
+            (by simp [h.1, Site.pc]) h.2.2.2.1 (by rw [setReg_over]; simp [toRegsOver])
           cases hw : stepAdd L g v with
           | none =>
             rw [hw] at hadd; obtain ⟨f, hadd⟩ := hadd
@@ -168,14 +168,14 @@ private theorem sound (hpre : Pre L A x mem0) (hg : g < L.threads) : (code L A g
             rw [hw] at hadd
             refine .inl (.inr ⟨.store w, _, by simp [code, next, hv, hw],
               runPathOutcome_sound path_load_0_to_store_0_ok hadd, ?_, trivial⟩)
-            refine ⟨by simp [PTX.next, setReg, h.1, code, Site.pc], rfl, rfl, h.2.2.2.1, ?_⟩
-            rw [setReg_over, setReg_over]; simp [code, facts, Holds, PTX.next, h.2.2.2.2.1]
+            refine ⟨by simp [PTX.next, setReg, h.1, Site.pc], rfl, rfl, h.2.2.2.1, ?_⟩
+            rw [setReg_over, setReg_over]; simp [facts, Holds, PTX.next, h.2.2.2.2.1]
       | store w =>
         rcases site_store_global hc code_store_0 (hsub := h.2.1) (hreg := h.2.2.2.2.2.1)
           (ha := by omega) (hal := by show (A + 4 * g) % 4 = 0; omega) (hv := h.2.2.2.2.1)
           (hf := hf) with ⟨v', -, rfl, ho⟩ | ⟨_, _, _, ho⟩
         · cases ho; exact .inl (.inr ⟨.exit, _, by simp [code, next], .refl,
-            ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1]; rfl,
+            ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1],
               h.2.2.1, h.2.2.2.1, trivial⟩, trivial⟩)
         · cases ho
       | exit => exact absurd hf (site_ret_succ hc code_exit_0)⟩

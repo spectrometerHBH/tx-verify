@@ -173,7 +173,7 @@ private theorem sound (hpre : Pre L A B N x mem0) (hg : g < L.threads) :
     | store v =>
       rcases hs with ⟨w, -, rfl, ho⟩ | ⟨-, -, -, ho⟩
       · cases ho; exact .inl (.inr ⟨.exit, _, by simp [code, next], .refl,
-          ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1]; rfl,
+          ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1],
             h.2.2.1, h.2.2.2.1, trivial⟩, trivial⟩)
       · cases ho
     | exit => cases hs.2⟩

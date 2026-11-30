@@ -34,7 +34,7 @@ theorem DataStep.tcLoad {C' : Code K A L g} {dF : C'.D → List (Nat × Value)} 
     DataStep C' dF d := by
   intro t e u d' ins hat hi hc' hf hn
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
-  have hw' : A.any (·.tcLdWait t.pc) = false := by rw [hat.1]; exact hw
+  have hw' : A.any (·.tcLdWait t.pc) = false := by rw [C'.atD_pc hat]; exact hw
   obtain ⟨a, vals, hl, rfl, rfl⟩ := fires_tcLd hsh hf hw'
   exact hrun hi a vals d' t hn hl hat
 

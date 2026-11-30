@@ -28,11 +28,12 @@ theorem electQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D} {ds
     (hq : afterWrites qt (C.pc d) [(r, .bits 32), (p, .pred)] ex = true)
     (seg : ∀ ld, SegQ K A L g (QT qt) (C.pc d + 1) ((p, .pred (laneOf L g == ld)) ::
       (r, .bits 32 (BitVec.ofNat 64 ld)) :: C.facts d) (C.pc (dst ld)) (C.facts (dst ld)))
-    (e : Event) : C.StepForQ (QT qt) Wf d e := by
+    (e : Event)
+    (hAt : IsFactsCode C := by rfl) : C.StepForQ (QT qt) Wf d e := by
   intro t u ins h _ hc' hQ _ hf
   have hexT := hex t h
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD h hs ha hAt
   obtain ⟨mk, inst, ld, rfl, rfl⟩ := fires_elect hf
   have hA1 : At (setReg t r (.bits 32 (BitVec.ofNat 64 ld))) (C.pc d)
       ((r, .bits 32 (BitVec.ofNat 64 ld)) :: C.facts d) :=
@@ -42,9 +43,10 @@ theorem electQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D} {ds
     rcases List.mem_cons.mp hq with rfl | hq
     · exact hrp he
     · exact hp (he ▸ List.mem_map_of_mem hq))
+  have hpc := C.atD_pc h
   have hQ' : QT qt (PTX.next (setReg (setReg t r (.bits 32 (BitVec.ofNat 64 ld))) p
       (.pred (laneOf L g == ld)))) := by
-    refine QT.after hQ hexT h.1 (by show t.pc + 1 = C.pc d + 1; rw [h.1]) (fun r' tg hl => ?_)
+    refine QT.after hQ hexT hpc (by show t.pc + 1 = C.pc d + 1; rw [hpc]) (fun r' tg hl => ?_)
       (fun r' hl => ?_) hq
     · by_cases h3 : r' = p
       · subst h3
@@ -62,7 +64,7 @@ theorem electQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D} {ds
           simp [List.lookup, e1, e2] at hl
     · obtain ⟨h0, h3⟩ := lookup2_none hl
       simp [PTX.next, setReg, Function.update_of_ne h0, Function.update_of_ne h3]
-  obtain ⟨t', hr', hg, hq'⟩ := landQ hA2 hQ' (seg ld) (hi ld) (hs' ld) (ha' ld)
+  obtain ⟨t', hr', hg, hq'⟩ := landQ hA2 hQ' (seg ld) (hi ld) (hs' ld) (ha' ld) hAt
   exact .inl ⟨dst ld, t', hn mk inst ld, hr', hg, hq'⟩
 
 end PTX.Flow.Code

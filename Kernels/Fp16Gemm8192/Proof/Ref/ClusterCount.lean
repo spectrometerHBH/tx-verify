@@ -10,8 +10,8 @@ public import Lemmas.Flow.EndSite
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.ClusterOps
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -67,14 +67,14 @@ macro "cl_phase_role " nextOf:ident " [" fl:Lean.Parser.Tactic.simpLemma,*
   `(tactic| (
   obtain ⟨d'', hn', rfl⟩ := $nextOf hn
   change kernel.code[site.pc]? = some ins at hc
-  change isClArrive e = true → site.pc = Flow.clusterArrive_0 ∨ site.pc = Flow.clusterArrive_1 at hA
+  change isClArrive e = true →
+    site.pc = Cert.Shard0.pc_bar_1 ∨ site.pc = Cert.Shard4.pc_bar_20 at hA
   cases ha : isClArrive e
   · simp only [Bool.false_eq_true, ↓reduceIte, Nat.add_zero]
     cases site
     case exitArrive =>
       exfalso
-      code_at hc
-      subst hc
+      obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bar_20)
       simp [isClArrive, harr _ rfl] at ha
     all_goals simp only [$fl,*] at hn'
     all_goals clear hc hf harr hA
@@ -83,8 +83,7 @@ macro "cl_phase_role " nextOf:ident " [" fl:Lean.Parser.Tactic.simpLemma,*
   · have hp := hA ha
     cases site
     case exitArrive =>
-      code_at hc
-      subst hc
+      obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bar_20)
       simp only [$tl,*] at hn'
       subst hn'
       simp [ThreadD.clPhase] at hq ⊢
@@ -113,15 +112,14 @@ theorem cluster_step {d d' : ThreadD} {t : TState} {ins : Instr} {e : Event} {o 
       ⟨site, ap, cp, r, x⟩ | ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩)
   · change Prologue.next L g ⟨site, w⟩ e = some (some d') at hn
     change kernel.code[site.pc]? = some ins at hc
-    change isClArrive e = true → site.pc = Flow.clusterArrive_0 ∨ site.pc =
-      Flow.clusterArrive_1 at hA
+    change isClArrive e = true →
+      site.pc = Cert.Shard0.pc_bar_1 ∨ site.pc = Cert.Shard4.pc_bar_20 at hA
     cases ha : isClArrive e
     · simp only [Bool.false_eq_true, ↓reduceIte, Nat.add_zero]
       cases site
       case arrive =>
         exfalso
-        code_at hc
-        subst hc
+        obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_bar_1)
         simp [isClArrive, harr _ rfl] at ha
       all_goals simp only [Prologue.next, Prologue.afterInits, Prologue.afterElect,
         Prologue.consStart, Prologue.schedStart, Prologue.mmaStart, Prologue.loaderStart,
@@ -132,8 +130,7 @@ theorem cluster_step {d d' : ThreadD} {t : TState} {ins : Instr} {e : Event} {o 
     · have hp := hA ha
       cases site
       case arrive =>
-        code_at hc
-        subst hc
+        obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_bar_1)
         simp only [Prologue.next, Option.some.injEq] at hn
         subst hn
         simp [ThreadD.clPhase] at hq ⊢
@@ -165,8 +162,7 @@ macro "wt_role " nextOf:ident " [" fl:Lean.Parser.Tactic.simpLemma,* "]" : tacti
   change kernel.code[site.pc]? = some ins at hc
   cases site
   case exitWait =>
-    code_at hc
-    subst hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bar_21)
     exact hwait _ rfl rfl
   all_goals exfalso
   all_goals clear hc hf hwait hw hq
@@ -219,11 +215,11 @@ theorem arrive_facts {d : ThreadD} {t : TState} {ins : Instr} {e : Event} {o : O
   have hop := fires_cluster_op hf hk
   refine ⟨?_, ?_⟩
   · rcases hp with hp | hp <;> rw [hp] at hc
-    · obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_0)
-      simp only [Op.cluster.injEq, ClusterOp.arrive.injEq] at hop
+    · obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_bar_1)
+      simp only [Cert.Shard0.instr_bar_1, Op.cluster.injEq, ClusterOp.arrive.injEq] at hop
       exact hop.1.symm
-    · obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_1)
-      simp only [Op.cluster.injEq, ClusterOp.arrive.injEq] at hop
+    · obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bar_20)
+      simp only [Cert.Shard4.instr_bar_20, Op.cluster.injEq, ClusterOp.arrive.injEq] at hop
       exact hop.1.symm
   · clear hc hf hk hop
     rcases d with ⟨site, w⟩ | (⟨site, m, n, q, cp, r, x⟩ | ⟨site, w, q, fp, ap, cp, r, x⟩ |
@@ -305,10 +301,10 @@ theorem pc_of_atCluster {d : ThreadD} (h : d.AtCluster) :
 theorem code_clEvent (n : Nat) : ∃ op, clEvent n = ⟨(clEvent n).pc, .cluster op⟩ ∧
     kernel.code[(clEvent n).pc]? = some ⟨none, .cluster op⟩ := by
   rcases n with _ | _ | _ | n
-  · exact ⟨_, rfl, Flow.code_clusterArrive_0⟩
-  · exact ⟨_, rfl, Flow.code_clusterWait_0⟩
-  · exact ⟨_, rfl, Flow.code_clusterArrive_1⟩
-  · exact ⟨_, rfl, Flow.code_clusterWait_1⟩
+  · exact ⟨_, rfl, Cert.Shard0.code_bar_1⟩
+  · exact ⟨_, rfl, Cert.Shard0.code_bar_2⟩
+  · exact ⟨_, rfl, Cert.Shard4.code_bar_20⟩
+  · exact ⟨_, rfl, Cert.Shard4.code_bar_21⟩
 
 /-- **A thread at a cluster operation can perform it.** -/
 theorem cluster_fire (hpre : Pre P L mem0) (hg : g < L.threads) {es : List Event} {d : ThreadD}
@@ -322,7 +318,7 @@ theorem cluster_fire (hpre : Pre P L mem0) (hg : g < L.threads) {es : List Event
   have hpc := pc_of_atCluster (L := L) (g := g) hat
   rw [Code.tmpl, hpc, hc] at hout
   dsimp only at hout
-  have htpc : t1.pc = (clEvent d.clOps).pc := hgood.1.1.trans hpc
+  have htpc : t1.pc = (clEvent d.clOps).pc := ((code L g).atD_pc hgood.1).trans hpc
   refine ⟨t1, next t1, hl, _, hout, ?_⟩
   rw [htpc, hev]
   exact ⟨rfl, rfl⟩

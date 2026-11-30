@@ -8,8 +8,8 @@ public import Kernels.Fp16Gemm8192.Proof.Rings
 import Lemmas.Kernel.Frame
 public import Kernels.Fp16Gemm8192.Proof.Ref.MmaDiscipline
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.MmaV5
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
 
 public section
 
@@ -25,8 +25,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-
-set_option maxRecDepth 100000
 
 /-- The MMA thread's commits to the input empty barriers among `es`, summed by slot. -/
 @[expose]
@@ -156,7 +154,7 @@ theorem others_event {t : TState} {ins : Instr} {e : Event} {o : Option TState} 
 
 /-- The event an MMA state fires is the event of its site (`FiresAt`). -/
 theorem site_event {t : TState} {ins : Instr} {d : D} {e : Event} {o : Option TState}
-    (hpre : Pre P L mem0) (hg : g < L.threads) (hi : Inv d) (hat : At t d.site.pc (facts L g d))
+    (hpre : Pre P L mem0) (hg : g < L.threads) (hi : Inv d) (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? =
       some ins) (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     FiresAt L g d e := by
@@ -270,12 +268,6 @@ theorem HeldRead.of_read {L : Launch} {g : Nat} {es : List Event} {rr : ClcRespo
       List.take_length, okPolls_snoc, okPolls_snoc, okPoll_of_rd (e := ⟨epc, .rd a bs⟩) rfl,
       okPoll_of_wait (e := ⟨pc, _⟩) rfl]
     simp
-
-/-- An MMA state's response register holds its response. -/
-theorem rq8_of_at {L : Launch} {g : Nat} {d : D} {t : TState}
-    (h : At t d.site.pc (facts L g d)) (hlive : 975 ∈ Ref.refLive d.site.pc) :
-    t.regs 975 = some d.resp :=
-  holds_mem h.2.2.2.2 (List.mem_map.mpr ⟨975, hlive, by mma_values⟩)
 
 /-- A response that names no first CTA is answered by `none32`. -/
 theorem firstOf_of_not {rr : ClcResponse} (h : ¬ rr.firstCta.isSome = true) :
@@ -643,7 +635,7 @@ theorem counts_quiet {m : D} {es : List Event} (hQ : Quiet es)
 /-- One step of an MMA run keeps the counting invariant, by cases on the site (`site_event`). -/
 theorem counts_step {t : TState} {ins : Instr} {m m' : D} {pre : List Event} {e : Event}
     {o : Option TState} (hpre : Pre P L mem0) (hg : g < L.threads) (hi : Inv m) (hq : QReset m)
-    (hC : Counts L g m pre) (hat : At t m.site.pc (facts L g m))
+    (hC : Counts L g m pre) (hat : AtD L g m t)
     (hc : kernel.code[m.site.pc]? = some ins)
     (hfire : Fires m.site.pc (eventTmpl Prod L g t ins.op) e o)
     (hn : next L g m e = some (some m')) : Counts L g m' (pre ++ [e]) := by
@@ -705,41 +697,30 @@ theorem counts_step {t : TState} {ins : Instr} {m m' : D} {pre : List Event} {e 
         (hP := fun _ => ⟨e, p, acq, sc, by simp, by rw [he, respBar_eq]⟩)
   | clcLoad =>
     simp only [FiresAt] at hF
-    code_at hc
-    subst hc
-    have hr : t.regs 851 = some (b32 (L.sharedBase + 144)) :=
-      (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by mma_values))
-    rcases fires_ldAcquire_kind hfire with ⟨a, bs, hk⟩ | ⟨f, hk⟩
-    · obtain ⟨ha, hs⟩ := (fires_ldAcquire128 (effAddr_b32 hr (by omega)) hat.2.1 hfire) a bs hk
-      simp only [next] at hn
-      rw [hk] at hn
-      simp only [Option.map_eq_some_iff, Option.some.injEq] at hn
-      obtain ⟨rr, hrr, rfl⟩ := hn
-      obtain ⟨pe, p, acq, sc, hl, hpe⟩ := hC.polled rfl
-      have hS := noCount_of_other hF
-      have h0 : ∀ l : Loc, okPoll l e = false := fun l => (hS l).1
-      have h0' : ∀ l : Loc, commitsTo l e = false := fun l => (hS l).2
-      have hM : mcount L g (pre ++ [e]) = mcount L g pre := mcount_snoc_none fun _ => h0' _
-      refine Counts.step (hCB := claimsBefore_snoc_no hC.claimsBefore (h0 _)) (hAR :=
-        accRound_frame hC (by simp) (by simp) rfl (fun j _ => h0' _) hM) hC (fun s => by
-          simp [pendingCommit, h0, h0'])
-        (fun _ s => by simp [polledFull, past, h0])
-        (fun j _ => by simp [holdsAcc, h0, h0']) (fun _ => by simp [holdsAcc, h0])
-        (fun s => by rw [countP_snoc_none (h0' _), hM]; exact hC.rank s)
-        (by rw [hM]; simpa [MmaCond] using hC.cond) hq4
-        (by rw [okPolls_snoc, h0, hM]; simp only [Bool.false_eq_true, ↓reduceIte, Nat.add_zero]
-            have := hC.task; simp [taskPos, taskStarted] at this ⊢; omega)
-        (fun _ _ => ⟨rr, rfl, HeldRead.of_read hl hpe hk ha hs hrr, fun h _ => absurd rfl h,
-          fun h => absurd h (by simp [Site.done])⟩)
-    · simp only [next] at hn
-      rw [hk] at hn
-      simp at hn
+    obtain ⟨a, bs, hk, ha, hs⟩ := clcLoad_event hpre rfl hat hc hfire
+    simp only [next] at hn
+    rw [hk] at hn
+    simp only [Option.map_eq_some_iff, Option.some.injEq] at hn
+    obtain ⟨rr, hrr, rfl⟩ := hn
+    obtain ⟨pe, p, acq, sc, hl, hpe⟩ := hC.polled rfl
+    have hS := noCount_of_other hF
+    have h0 : ∀ l : Loc, okPoll l e = false := fun l => (hS l).1
+    have h0' : ∀ l : Loc, commitsTo l e = false := fun l => (hS l).2
+    have hM : mcount L g (pre ++ [e]) = mcount L g pre := mcount_snoc_none fun _ => h0' _
+    refine Counts.step (hCB := claimsBefore_snoc_no hC.claimsBefore (h0 _)) (hAR :=
+      accRound_frame hC (by simp) (by simp) rfl (fun j _ => h0' _) hM) hC (fun s => by
+        simp [pendingCommit, h0, h0'])
+      (fun _ s => by simp [polledFull, past, h0])
+      (fun j _ => by simp [holdsAcc, h0, h0']) (fun _ => by simp [holdsAcc, h0])
+      (fun s => by rw [countP_snoc_none (h0' _), hM]; exact hC.rank s)
+      (by rw [hM]; simpa [MmaCond] using hC.cond) hq4
+      (by rw [okPolls_snoc, h0, hM]; simp only [Bool.false_eq_true, ↓reduceIte, Nat.add_zero]
+          have := hC.task; simp [taskPos, taskStarted] at this ⊢; omega)
+      (fun _ _ => ⟨rr, rfl, HeldRead.of_read hl hpe hk ha hs hrr, fun h _ => absurd rfl h,
+        fun h => absurd h (by simp [Site.done])⟩)
   | clcStatus =>
     simp only [FiresAt] at hF
-    code_at hc
-    subst hc
-    have hl8 : 975 ∈ Ref.refLive Site.clcStatus.pc := by table_decide
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard3.code_clc_5)
     obtain ⟨q', r', hk⟩ : ∃ q' r', e.kind = .clcQuery q' r' := by
       cases hk : e.kind with
       | clcQuery q' r' => exact ⟨q', r', rfl⟩
@@ -755,7 +736,7 @@ theorem counts_step {t : TState} {ins : Instr} {m m' : D} {pre : List Event} {e 
       simp only [taskPos, taskStarted] at this
       omega
     obtain ⟨rr, hr0, hH0, hx0, -⟩ := hC.held (by simp) hpos
-    have hr8 : t.regs 975 = some (.clc rr) := (rq8_of_at hat hl8).trans (congrArg some hr0)
+    have hr8 : t.regs rClcResp = some (.clc rr) := hat.2.2.2.2.2.2.trans (congrArg some hr0)
     have hpay : r' = rr := fires_clcQuery_value hr8 hfire q' r' hk
     by_cases hfi : r'.firstCta.isSome = true
     · simp only [hfi, ↓reduceIte]
@@ -787,9 +768,7 @@ theorem counts_step {t : TState} {ins : Instr} {m m' : D} {pre : List Event} {e 
           fun h => absurd h (by simp [Site.done])⟩)
   | clcFirst =>
     simp only [FiresAt] at hF
-    code_at hc
-    subst hc
-    have hl8 : 975 ∈ Ref.refLive Site.clcFirst.pc := by table_decide
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard3.code_clc_6)
     obtain ⟨q', r', hk⟩ : ∃ q' r', e.kind = .clcQuery q' r' := by
       cases hk : e.kind with
       | clcQuery q' r' => exact ⟨q', r', rfl⟩
@@ -805,7 +784,7 @@ theorem counts_step {t : TState} {ins : Instr} {m m' : D} {pre : List Event} {e 
       simp only [taskPos, taskStarted] at this
       omega
     obtain ⟨rr, hr0, hH0, -, -⟩ := hC.held (by simp) hpos
-    have hr8 : t.regs 975 = some (.clc rr) := (rq8_of_at hat hl8).trans (congrArg some hr0)
+    have hr8 : t.regs rClcResp = some (.clc rr) := hat.2.2.2.2.2.2.1.trans (congrArg some hr0)
     have hpay : r' = rr := fires_clcQuery_value hr8 hfire q' r' hk
     refine Counts.step (hCB := claimsBefore_snoc_no hC.claimsBefore
       (okPoll_notWait (fun l p ok acq sc => by rw [hk]; simp))) (hAR :=
@@ -1067,7 +1046,7 @@ theorem prologue_next_mma {L : Launch} {g : Nat} {p : Prologue.D} {e : Event} {m
 /-- Along an MMA thread's event, a commit on `emptyAt s` is its commit to slot `s`. -/
 theorem commitsTo_iff_site {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
     (hpre : Pre P L mem0) (hg : g < L.threads) {m : Mma.D} {t : TState} {ins : Instr}
-    {e : Event} {o : Option TState} (hat : At t m.site.pc (Mma.facts L g m))
+    {e : Event} {o : Option TState} (hat : Mma.AtD L g m t)
     (hc : kernel.code[m.site.pc]? = some ins)
     (hfire : Fires m.site.pc (eventTmpl Prod L g t ins.op) e o) (s : Fin 4) :
     commitsTo (emptyAt L g s) e = decide (m.site = .commit s) := by

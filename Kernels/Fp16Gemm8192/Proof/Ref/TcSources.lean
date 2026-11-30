@@ -10,7 +10,7 @@ import Kernels.Fp16Gemm8192.Proof.Ref.TcSpecs
 import Kernels.Fp16Gemm8192.Proof.Ref.RankCounts
 public import Lemmas.Kernel.Frame
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoadWords
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoad_Wait
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Load
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
 import Kernels.Fp16Gemm8192.Proof.Ref.InputIssues
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
@@ -47,9 +47,10 @@ theorem ld_len_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X)
   have hb : L.block % 32 = 0 := by rw [hpre.block]
   rcases hs with ⟨j, hj⟩ | ⟨j, hj⟩
   · rw [hj] at hc hfire
-    obtain rfl := Option.some.inj (hc.symm.trans (Consumer.code_load j))
+    obtain ⟨ds, ta, hlen, hcl⟩ := Consumer.code_load_spec j
+    obtain rfl := Option.some.inj (hc.symm.trans hcl)
     rw [fires_tcLd_len (fun _ h => by cases h) hfire rfl]
-    exact Consumer.ldRegs_len j
+    exact hlen
   · rw [hj] at hc hfire
     obtain rfl := Option.some.inj (hc.symm.trans (Consumer.code_wait j))
     have := fires_tcWaitLd hb hfire
@@ -70,7 +71,8 @@ theorem ld_shape_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 
   have hb : L.block % 32 = 0 := by rw [hpre.block]
   rcases hs with ⟨j, hj⟩ | ⟨j, hj⟩
   · rw [hj] at hc hfire
-    obtain rfl := Option.some.inj (hc.symm.trans (Consumer.code_load j))
+    obtain ⟨ds, ta, -, hcl⟩ := Consumer.code_load_spec j
+    obtain rfl := Option.some.inj (hc.symm.trans hcl)
     obtain ⟨_, _, he'⟩ := fires_tcLd_data hfire hd
     simp only [Event.mk.injEq, Kind.tc.injEq, TcKind.ld.injEq] at he'
     exact he'.2.2.2

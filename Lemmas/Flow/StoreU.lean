@@ -16,15 +16,17 @@ theorem scalarStoreU {d dn : C.D} {a : MemAccess}
     (hst : a.kind = .store) (hlen : a.srcs.length = 1)
     (hn : ∀ e, C.next d e = some (some dn)) (hs : C.sub d = 0) (ha : C.acc d = [])
     (hs' : C.sub dn = 0) (ha' : C.acc dn = []) (hi : C.inv dn)
-    (seg : SegU K A L g (C.pc d+1) (C.facts d) (C.pc dn) (C.facts dn)) : C.StepAtU d where
-  site := fun _ => ⟨_, hc, hl, trivial⟩
+    (seg : SegU K A L g (C.pc d+1) (C.facts d) (C.pc dn) (C.facts dn))
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) : C.StepAtU d where
+  site := fun _ => ⟨_, hc, hl, hGd⟩
   step := by
     intro t e u ins h _ hins hf
     obtain rfl := Option.some.inj (hins.symm.trans hc)
     obtain ⟨_, _, rfl, rfl⟩ := fires_st hst hf
+    rw [hAt] at h
     rw [afterStore_last (by rw [h.2.1, hs, hlen]; decide)]
     obtain ⟨u, ht, hu⟩ := landsU (u := {t with pc := t.pc+1, sub := 0})
-      ⟨congrArg (·+1) h.1, rfl, h.2.2.1.trans ha, h.2.2.2.1, h.2.2.2.2⟩ seg hi hs' ha'
+      ⟨congrArg (·+1) h.1, rfl, h.2.2.1.trans ha, h.2.2.2.1, h.2.2.2.2⟩ seg hi hs' ha' hAt
     exact .inl (.inr ⟨dn,u,hn _,ht,hu⟩)
 
 end PTX.Flow.Code

@@ -4,11 +4,10 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Ref.PrologueIndex
 public import Lemmas.Cluster.ClusterFirstPhase
 public import Lemmas.Flow.NotClc
-import Lemmas.Flow.Alloc
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueV5
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
 
 public section
 
@@ -163,15 +162,7 @@ theorem next_alloc_inl {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   have hτe : τ = some (.inl p) := Option.some.inj (hτ'.symm.trans hp)
   subst hτe
   obtain ⟨t, ins, hat, -, hc, hfire⟩ := Code.fired_site (sound hpre hg) hf
-  have hs0 : t.sub = 0 := by
-    rw [hat.2.1]
-    simp [Prologue.sub, ha]
-  have hc' : kernel.code[Flow.tmemAlloc_0]? = some ins := by
-    have h : kernel.code[p.site.pc]? = some ins := hc
-    rw [ha] at h
-    exact h
-  obtain rfl := Option.some.inj (hc'.symm.trans Flow.code_tmemAlloc_0)
-  obtain ⟨dst, n, rfl, -⟩ := fires_tcAlloc hs0 hfire
+  rw [(Prologue.event_alloc hpre ha hat hc hfire).1]
   obtain ⟨s, w⟩ := p
   simp only at ha
   subst ha
@@ -248,22 +239,24 @@ theorem cluster_before {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     obtain ⟨-, hB, -⟩ := hcp
     cases s with
     | shfl => simp [index] at hidx; omega
-    | elect => exact fired_neither hpre hX hev hp Flow.code_elect_0 rfl (by intro h; cases h)
+    | elect =>
+      exact fired_neither hpre hX hev hp Cert.Shard0.code_elect_0 rfl (by intro h; cases h)
     | init i =>
       have hf0 : g % L.block = 0 := (first_iff L g).1 (hB i rfl)
       simp only [index] at hidx
       subst hidx
       rw [init_event hpre hX hg hf0 i hev]
       exact ⟨fun op => by simp, by simp⟩
-    | alloc => exact fired_neither hpre hX hev hp Flow.code_tmemAlloc_0 rfl (by intro h; cases h)
+    | alloc =>
+      exact fired_neither hpre hX hev hp Cert.Shard0.code_tc_0 rfl (by intro h; cases h)
     | allocWrite =>
-      exact fired_neither hpre hX hev hp Flow.code_tmemAlloc_0 rfl (by intro h; cases h)
+      exact fired_neither hpre hX hev hp Cert.Shard0.code_tc_0 rfl (by intro h; cases h)
     | warpBar =>
-      exact fired_neither hpre hX hev hp Flow.code_warpBar_0 rfl (by intro h; cases h)
+      exact fired_neither hpre hX hev hp Cert.Shard0.code_bar_0 rfl (by intro h; cases h)
     | fence =>
-      exact fired_neither hpre hX hev hp Flow.code_fenceProxy_0 rfl (by intro h; cases h)
+      exact fired_neither hpre hX hev hp Cert.Shard0.code_fence_0 rfl (by intro h; cases h)
     | fenceInit =>
-      exact fired_neither hpre hX hev hp Flow.code_fenceMbarInit_0 rfl (by intro h; cases h)
+      exact fired_neither hpre hX hev hp Cert.Shard0.code_fence_1 rfl (by intro h; cases h)
     | arrive => exact (hsites.1 rfl).elim
     | wait => exact (hsites.2.1 rfl).elim
     | setMaxReg => exact (hsites.2.2.1 rfl).elim
@@ -287,10 +280,8 @@ theorem cluster_arrive {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   simp only at hsite
   subst hsite
   obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he hp
-  have hc' : kernel.code[Flow.clusterArrive_0]? = some ins := hc
-  obtain rfl := Option.some.inj (hc'.symm.trans Flow.code_clusterArrive_0)
-  obtain ⟨pc, hpc⟩ : ∃ pc, e = ⟨pc, .cluster (.arrive true true)⟩ := ⟨_, fires_cluster_event hf⟩
-  exact ⟨pc, by show (X.tr g)[clusterIndex L g]? = _; rw [he, hpc]⟩
+  have hpc := (Prologue.event_arrive (d := ⟨.arrive, w⟩) rfl hc hf).1
+  exact ⟨Ref.refPcs.proPc .arrive, by show (X.tr g)[clusterIndex L g]? = _; rw [he, hpc]⟩
 
 /-- **The cluster wait.** A thread whose trace reaches the index after its arrive performs a
 cluster wait there. -/
@@ -315,10 +306,8 @@ theorem cluster_wait {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   obtain ⟨e', he'⟩ : ∃ e, (X.tr g)[clusterIndex L g + 1]? = some e :=
     ⟨_, List.getElem?_eq_getElem hlen⟩
   obtain ⟨t, ins, o, -, -, hc, hf⟩ := Frame.fired_site (fun _ => sound hpre) hX he' hs'
-  have hc' : kernel.code[Flow.clusterWait_0]? = some ins := hc
-  obtain rfl := Option.some.inj (hc'.symm.trans Flow.code_clusterWait_0)
-  obtain ⟨pc, hpc⟩ : ∃ pc, e' = ⟨pc, .cluster (.wait true)⟩ := ⟨_, fires_cluster_event hf⟩
-  exact ⟨pc, by show (X.tr g)[clusterIndex L g + 1]? = _; rw [he', hpc]⟩
+  have hpc := (Prologue.event_wait (d := ⟨.wait, w⟩) rfl hc hf).1
+  exact ⟨Ref.refPcs.proPc .wait, by show (X.tr g)[clusterIndex L g + 1]? = _; rw [he', hpc]⟩
 
 /-- **The post-cluster bound.** A role state is reached only after the cluster arrive and its
 wait: its index is past the wait. -/

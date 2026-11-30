@@ -209,7 +209,7 @@ theorem stepQ_lenA (hP : Plain L g) (d : D) (hs : d.site = .lenA) (e : Event) :
     Flow.code_2360 rfl rfl rfl rfl rfl rfl rfl (fun e he => he.nc) (fun x bs y hy => ?_) rfl rfl
     (not_mem_factsFrom (live := ixLive 2360) (by decide +kernel)) (fun _ _ => typed_nil)
     (by show Code.afterWrites ixQt 2360 _ = _; decide +kernel)
-    (fun x => ⟨rfl, rfl, inv_ofC _, qlenA_seg hP c x⟩) e
+    (fun x => ⟨rfl, rfl, inv_ofC _, qlenA_seg hP c x⟩) e (hAt := rfl)
     ins hat hinv hc hq hw hf
   show succ P L g ⟨.lenA, 0, ac, c⟩ ⟨2360, .nc x bs⟩ = _
   simp only [succ, lenNext, Code.ncNext, hy]
@@ -223,7 +223,7 @@ theorem stepQ_lenB (hP : Plain L g) (d : D) (hs : d.site = .lenB) (e : Event) :
     Flow.code_2365 rfl rfl rfl rfl rfl rfl rfl (fun e he => he.nc) (fun x bs y hy => ?_) rfl rfl
     (not_mem_factsFrom (live := ixLive 2365) (by decide +kernel)) (fun _ _ => typed_nil)
     (by show Code.afterWrites ixQt 2365 _ = _; decide +kernel)
-    (fun x => ⟨rfl, rfl, inv_ofC _, qlenB_seg hP c x⟩) e
+    (fun x => ⟨rfl, rfl, inv_ofC _, qlenB_seg hP c x⟩) e (hAt := rfl)
     ins hat hinv hc hq hw hf
   show succ P L g ⟨.lenB, 0, ac, c⟩ ⟨2365, .nc x bs⟩ = _
   simp only [succ, lenNext, Code.ncNext, hy]
@@ -278,7 +278,7 @@ theorem stepQ_sA1 (hP : Plain L g) (d : D) (hs : d.site = .sA1) (e : Event) :
     (fun e he => he.shfl) (fun _ _ _ _ _ _ => rfl) rfl rfl (fun _ => rfl) (fun _ => rfl)
     (fun _ => IxSite.elems_pos _) (fun _ _ => typed_nil)
     (by show Code.afterWrites ixQt 2464 _ = _; decide +kernel)
-    (fun _ _ => by ixq_seg) e ins hat hinv hc hq hw hf
+    (fun _ _ => by ixq_seg) e (hAt := rfl) ins hat hinv hc hq hw hf
 
 theorem stepQ_sA2 (hP : Plain L g) (d : D) (hs : d.site = .sA2) (e : Event) :
     (code P L g).StepForQ (QT ixQt) (IxWf P) d e := by
@@ -292,7 +292,7 @@ theorem stepQ_sA2 (hP : Plain L g) (d : D) (hs : d.site = .sA2) (e : Event) :
     (fun e he => he.shfl) (fun _ _ _ _ _ _ => rfl) rfl rfl (fun _ => rfl) (fun _ => rfl)
     (fun _ => IxSite.elems_pos _) (fun _ _ => typed_nil)
     (by show Code.afterWrites ixQt 2467 _ = _; decide +kernel)
-    (fun _ _ => by ixq_seg) e ins hat hinv hc hq hw hf
+    (fun _ _ => by ixq_seg) e (hAt := rfl) ins hat hinv hc hq hw hf
 
 /-- After the coordinate pair: the validity byte or the arrival, by the lane's test. -/
 theorem qstA_seg (hP : Plain L g) (c : IxCtl) :
@@ -321,7 +321,7 @@ theorem stepQ_bA (hP : Plain L g) (d : D) (hs : d.site = .bA) (e : Event) :
   refine Code.scalarStoreQ (C := code P L g) (qt := ixQt) (ex := []) (Wf := IxWf P)
     (d := ⟨.bA, 0, ac, c⟩) (dn := ⟨.arrA, 0, ac, c⟩) Flow.code_2474 rfl rfl (fun _ => rfl)
     rfl rfl rfl rfl (IxSite.elems_pos _) (fun _ _ => typed_nil)
-    (by show Code.afterWrites ixQt 2474 _ = _; decide +kernel) (by ixq_seg) e
+    (by show Code.afterWrites ixQt 2474 _ = _; decide +kernel) (by ixq_seg) e (hAt := rfl)
     ins hat hinv hc hq hw hf
 
 theorem stepQ_arrA (hP : Plain L g) (d : D) (hs : d.site = .arrA) (e : Event) :
@@ -332,7 +332,7 @@ theorem stepQ_arrA (hP : Plain L g) (d : D) (hs : d.site = .arrA) (e : Event) :
     (d := ⟨.arrA, 0, ac, c⟩) (dn := ofC (mainEnd c)) Flow.code_2476
     (fun hf => Code.fires_arrive_next hf) (fun _ => rfl) rfl rfl rfl rfl
     (IxSite.elems_pos _) (fun _ _ => typed_nil)
-    (by show Code.afterWrites ixQt 2476 _ = _; decide +kernel) (qk_endA hP c) e
+    (by show Code.afterWrites ixQt 2476 _ = _; decide +kernel) (qk_endA hP c) e (hAt := rfl)
     ins hat hinv hc hq hw hf
 
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Index

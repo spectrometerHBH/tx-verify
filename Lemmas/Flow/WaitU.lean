@@ -17,17 +17,18 @@ theorem waitU {d : C.D} {dst : Bool → C.D} {r base off par acq sc}
     (hs : C.sub d = 0) (ha : C.acc d = []) (hs' : ∀ ok, C.sub (dst ok) = 0)
     (ha' : ∀ ok, C.acc (dst ok) = []) (hi : ∀ ok, C.inv (dst ok))
     (seg : ∀ ok, SegU K A L g (C.pc d+1) ((r,.pred ok) :: C.facts d)
-      (C.pc (dst ok)) (C.facts (dst ok))) : C.StepAtU d where
-  site := fun _ => ⟨_, hc, rfl, trivial⟩
+      (C.pc (dst ok)) (C.facts (dst ok)))
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) : C.StepAtU d where
+  site := fun _ => ⟨_, hc, rfl, hGd⟩
   step := by
     intro t e u ins h _ hins hf
     obtain rfl := Option.some.inj (hins.symm.trans hc)
-    rw [← h.1] at hf
+    rw [← C.atD_pc h] at hf
     obtain ⟨m,q,ok,s,rfl,rfl⟩ := fires_wait hf
-    rw [h.1]
-    have ht := At.set (r := r) (v := .pred ok) (at_of_atD h hs ha)
+    rw [C.atD_pc h]
+    have ht := At.set (r := r) (v := .pred ok) (at_of_atD h hs ha hAt)
       (fun q hq he => hoff (he ▸ List.mem_map_of_mem hq))
-    obtain ⟨u, hl, hu⟩ := landsU ht (seg ok) (hi ok) (hs' ok) (ha' ok)
+    obtain ⟨u, hl, hu⟩ := landsU ht (seg ok) (hi ok) (hs' ok) (ha' ok) hAt
     exact .inl (.inr ⟨dst ok, u, hn m q ok s, hl, hu⟩)
 
 end PTX.Flow.Code

@@ -150,7 +150,7 @@ theorem sld_tc {r : Rd} {c : Fin 4} {v : V} {k : Fin 4} {acc : List Value} {t : 
     (hf : Fires (Site.sld r c).pc (eventTmpl Assumptions.all L g t ins.op) e o)
     {a : Nat} {vals : List Value} {sh : TcShape} (hk : e.kind = .tc (.ld a vals sh)) :
     sh = .s32x32b ∧ a % 65536 + vals.length ≤ 512 := by
-  cases r <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hat hc hf ⊢
+  cases r <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hc hf ⊢
   · soft_ld tmS L g
   · soft_ld Mma.ori (tmS L g) 32
   · soft_ld Mma.ori (tmS L g) 64
@@ -171,7 +171,7 @@ theorem sldw_tc {c : Fin 4} {v : V} {acc : List Value} {t : TState}
     (hf : Fires (Site.sldw c).pc (eventTmpl Assumptions.all L g t ins.op) e o)
     {a : Nat} {vals : List Value} {sh : TcShape} (hk : e.kind = .tc (.ld a vals sh)) :
     sh = .s32x32b ∧ a % 65536 + vals.length ≤ 512 := by
-  fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hat hc hf ⊢
+  fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hc hf ⊢
   · soft_ld tmS L g
   · soft_ld Mma.ori (tmS L g) 32
   · soft_ld Mma.ori (tmS L g) 64

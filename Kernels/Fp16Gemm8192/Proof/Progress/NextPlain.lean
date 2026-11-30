@@ -167,7 +167,8 @@ theorem plain_next_steps (hpre : Pre P L mem0) (ht : ThreadFacts L X)
   · -- the allocation's address store, of the recorded allocation's column 0
     -- the thread is at the prologue's allocation write: the allocation instruction at a plain site
     obtain ⟨ins, hc, ha⟩ := out_tcAllocStore hout
-    obtain ⟨p, rfl, hsite⟩ := alloc_site (L := L) (g := g) (by rw [← hat.1]; exact hc) ha
+    obtain ⟨p, rfl, hsite⟩ := alloc_site (L := L) (g := g)
+      (by rw [← (code L g).atD_pc hat]; exact hc) ha
     have hsite : p.site = .allocWrite := by
       rcases hsite with h | h
       · simp [nextKind, prologueKind, h] at hk

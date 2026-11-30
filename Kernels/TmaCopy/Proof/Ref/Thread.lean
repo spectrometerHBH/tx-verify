@@ -199,7 +199,7 @@ private theorem sound (hpre : Pre L A B x mem0) (hg : g < L.threads) : (code L A
         (by simp only [bulkRangeOk, bulkSpaceEnd]; omega) hf
       cases ho
       exact .inl (.inr ⟨.wait, _, rfl, .refl,
-        ⟨by simp [PTX.next, h.1, code, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1,
+        ⟨by simp [PTX.next, h.1, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1,
           hm, hb, hBreg, trivial⟩, trivial⟩)
     | wait =>
       obtain ⟨hm, hb, hBreg, -⟩ := h.2.2.2.2
@@ -258,8 +258,8 @@ private theorem sound (hpre : Pre L A B x mem0) (hg : g < L.threads) : (code L A
       | ok v =>
         rw [afterLoad_ok h.2.1 h.2.2.1 hv]
         refine .inl (.inr ⟨.store v, _, by simp [code, next, hv], .refl, ?_, trivial⟩)
-        refine ⟨by simp [h.1, code, pcsVal, SitePcs.pc], rfl, rfl, h.2.2.2.1, ?_⟩
-        simp [code, facts, Holds, setReg, Function.update, hBreg]
+        refine ⟨by simp [h.1, pcsVal, SitePcs.pc], rfl, rfl, h.2.2.2.1, ?_⟩
+        simp [facts, Holds, setReg, Function.update, hBreg]
     | store v =>
       obtain ⟨hv, hBreg, -⟩ := h.2.2.2.2
       rcases site_store_global hc code_store_0 (hsub := h.2.1) (hreg := hBreg)
@@ -267,7 +267,7 @@ private theorem sound (hpre : Pre L A B x mem0) (hg : g < L.threads) : (code L A
         ⟨v', -, rfl, ho⟩ | ⟨f, -, rfl, ho⟩
       · cases ho
         exact .inl (.inr ⟨.exit, _, by simp [code, next], .refl,
-          ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1]; rfl,
+          ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1],
             h.2.2.1, h.2.2.2.1, trivial⟩, trivial⟩)
       · cases ho
     | exit => exact (site_ret_succ hc code_exit_0 hf).elim⟩

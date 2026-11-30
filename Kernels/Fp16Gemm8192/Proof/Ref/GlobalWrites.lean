@@ -11,8 +11,6 @@ public import Lemmas.Flow.WriteSpace
 public import Lemmas.Flow.OpPcsFast
 public import Lemmas.Kernel.Frame
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 

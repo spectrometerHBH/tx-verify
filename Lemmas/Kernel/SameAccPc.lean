@@ -47,11 +47,13 @@ theorem acc_kind_ne_ub {e : Event} {a : Acc} (h : e.acc = some a) : ∀ f, e.kin
 theorem sameAccess_sub (hC : ∀ g < L.threads, (C g).SoundU) (hX : Consistent L K A mem0 X)
     {e e' : Event} (he : X.get (g, j) = some e) (he' : X.get (g, j + 1) = some e')
     (hs : SameAccess X (g, j) (g, j + 1)) {d' : (C g).D}
-    (hd' : stateAt C X g (j + 1) = some (some d')) : (C g).sub d' ≠ 0 := by
+    (hd' : stateAt C X g (j + 1) = some (some d'))
+    (hsub : ∀ {t}, (C g).AtD d' t → t.sub = (C g).sub d' := by intro t h; exact h.2.1) :
+    (C g).sub d' ≠ 0 := by
   obtain ⟨a, a', hA, hA', hel⟩ := sameAccess_elem he he' hs
   obtain ⟨t, ins, o, hat, -, -, hf⟩ := fired_siteU hC hX he' hd' (acc_kind_ne_ub hA')
   have hel' := fires_elem hf hA'
-  rw [← hat.2.1]
+  rw [← hsub hat]
   omega
 
 /-- **Consecutive elements of one vector access are at one pc**, for a machine whose step to the
@@ -60,14 +62,16 @@ theorem sameAccess_pc (hC : ∀ g < L.threads, (C g).SoundU) (hX : Consistent L 
     {e e' : Event} (he : X.get (g, j) = some e) (he' : X.get (g, j + 1) = some e')
     (hs : SameAccess X (g, j) (g, j + 1)) {d d' : (C g).D}
     (hd : stateAt C X g j = some (some d)) (hd' : stateAt C X g (j + 1) = some (some d'))
-    (hstable : (C g).sub d' ≠ 0 → (C g).pc d' = (C g).pc d) : e.pc = e'.pc := by
+    (hstable : (C g).sub d' ≠ 0 → (C g).pc d' = (C g).pc d)
+    (hsub : ∀ {t}, (C g).AtD d' t → t.sub = (C g).sub d' := by intro t h; exact h.2.1) :
+    e.pc = e'.pc := by
   obtain ⟨a, a', hA, hA', hel⟩ := sameAccess_elem he he' hs
   have hu : ∀ e : Event, ∀ a, e.acc = some a → ∀ f, e.kind ≠ .ub f :=
     fun _ _ h => acc_kind_ne_ub h
   obtain ⟨t, ins, o, hat, -, -, hf⟩ := fired_siteU hC hX he' hd' (hu e' a' hA')
-  have hsub : t.sub = (C g).sub d' := hat.2.1
+  have hsub' : t.sub = (C g).sub d' := hsub hat
   have hel' := fires_elem hf hA'
   have hne : (C g).sub d' ≠ 0 := by
-    rw [← hsub]; omega
+    rw [← hsub']; omega
   rw [event_pcU hC hX he hd (hu e a hA), event_pcU hC hX he' hd' (hu e' a' hA'), hstable hne]
 end PTX.Frame

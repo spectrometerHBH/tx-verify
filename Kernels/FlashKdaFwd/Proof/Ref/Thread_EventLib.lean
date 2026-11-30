@@ -61,15 +61,16 @@ structure Local (C : Code K A L g) (q : Nat) (F : List (Nat × Value))
 
 /-- What `StepAt.step` asks, from the outcome of the local code after the event. -/
 theorem Local.cont {d : C.D} {e : Event} {u : TState} {s : Nat} {F : List (Nat × Value)}
-    {o : Option (Option C.D)} (hl : Local C s F o) (hn : C.next d e = o) (hu : At u s F) :
+    {o : Option (Option C.D)} (hl : Local C s F o) (hn : C.next d e = o) (hu : At u s F)
+    (hAt : IsFactsCode C := by rfl) :
     C.Cont d e u := by
   rcases o with _ | _ | d'
   · exact .inr ⟨hn, hl.dead rfl u hu⟩
   · exact .inl (.inl hn)
   · obtain ⟨⟨n, hseg⟩, hs, ha, hi⟩ := hl.seg d' rfl
     obtain ⟨t', hr, ht⟩ := hseg u hu
-    exact .inl (.inr ⟨d', t', hn, run_rtg hr,
-      ⟨⟨ht.1, ht.2.1.trans hs.symm, ht.2.2.1.trans ha.symm, ht.2.2.2.1, ht.2.2.2.2⟩, hi⟩⟩)
+    refine .inl (.inr ⟨d', t', hn, run_rtg hr, ?_, hi⟩)
+    rw [hAt]; exact ⟨ht.1, ht.2.1.trans hs.symm, ht.2.2.1.trans ha.symm, ht.2.2.2.1, ht.2.2.2.2⟩
 
 /-- The rest of the path is evaluated code up to the site of the successor. -/
 theorem Local.site {q : Nat} {F : List (Nat × Value)} {d' : C.D}
@@ -400,24 +401,24 @@ theorem step_issue_o {d : C.D} {o : Option (Option C.D)} {ins0 : Instr}
     (hc0 : K.code[C.pc d]? = some ins0)
     (hadv : ∀ {t e u}, Fires (C.pc d) (eventTmpl A L g t ins0.op) e (some u) → u = PTX.next t)
     (hn : ∀ e, C.next d e = o) (hs : C.sub d = 0) (ha : C.acc d = [])
-    (hl : Local C (C.pc d + 1) (C.facts d) o) : C.StepOk d := by
+    (hl : Local C (C.pc d + 1) (C.facts d) o) (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain rfl := hadv hf
-  exact hl.cont (hn e) (At.next (at_of_atD h hs ha))
+  exact hl.cont (hn e) (At.next (at_of_atD h hs ha hAt)) hAt
 
 /-- An arrival without a state register (`step_arrive`), with any outcome after it. -/
 theorem step_arrive_o {d : C.D} {o : Option (Option C.D)} {gd : Option (Nat × Bool)}
     {base : Nat} {off : Int} {tx count : Opnd} {cluster release : Bool} {sc : MbarScope}
     (hc0 : K.code[C.pc d]? = some ⟨gd, .mbarArrive base off tx count cluster release sc none⟩)
     (hn : ∀ e, C.next d e = o) (hs : C.sub d = 0) (ha : C.acc d = [])
-    (hl : Local C (C.pc d + 1) (C.facts d) o) : C.StepOk d := by
+    (hl : Local C (C.pc d + 1) (C.facts d) o) (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain rfl := fires_arrive_next hf
-  exact hl.cont (hn e) (At.next (at_of_atD h hs ha))
+  exact hl.cont (hn e) (At.next (at_of_atD h hs ha hAt)) hAt
 
 /-- An mbarrier poll into predicate `p` (`step_wait`): the successor is any function `ov` of
 whether the phase was found complete. -/
@@ -427,15 +428,16 @@ theorem step_wait_o {d : C.D} {ov : Bool → Option (Option C.D)} {gd : Option (
     (hp : ∀ q ∈ C.facts d, q.1 ≠ p)
     (hn : ∀ m q ok a s, C.next d ⟨C.pc d, .wait m q ok a s⟩ = ov ok)
     (hs : C.sub d = 0) (ha : C.acc d = [])
-    (hl : ∀ ok, Local C (C.pc d + 1) ((p, .pred ok) :: C.facts d) (ov ok)) : C.StepOk d := by
+    (hl : ∀ ok, Local C (C.pc d + 1) ((p, .pred ok) :: C.facts d) (ov ok))
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
-  rw [← h.1] at hf
+  have h0 := at_of_atD h hs ha hAt
+  rw [← h0.1] at hf
   obtain ⟨m, q, ok, s, rfl, rfl⟩ := fires_wait hf
-  rw [h.1]
-  exact (hl ok).cont (hn m q ok acq s) (At.set (r := p) (v := .pred ok) h0 hp)
+  rw [h0.1]
+  exact (hl ok).cont (hn m q ok acq s) (At.set (r := p) (v := .pred ok) h0 hp) hAt
 
 /-- An election into predicate `p` and the leader register `r` (`step_elect`): the successor is
 any function `ov` of the elected lane and of whether this lane is it. -/
@@ -446,18 +448,19 @@ theorem step_elect_o {d : C.D} {ov : Nat → Bool → Option (Option C.D)}
     (hn : ∀ mk inst ld, C.next d ⟨C.pc d, .elect mk inst ld⟩ = ov ld (laneOf L g == ld))
     (hs : C.sub d = 0) (ha : C.acc d = [])
     (hl : ∀ ld b, Local C (C.pc d + 1)
-      ((p, .pred b) :: (r, .bits 32 (BitVec.ofNat 64 ld)) :: C.facts d) (ov ld b)) :
+      ((p, .pred b) :: (r, .bits 32 (BitVec.ofNat 64 ld)) :: C.facts d) (ov ld b))
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD h hs ha hAt
   obtain ⟨mk, inst, ld, rfl, rfl⟩ := fires_elect hf
   have h1 : At (setReg t r (.bits 32 (BitVec.ofNat 64 ld))) (C.pc d)
       ((r, .bits 32 (BitVec.ofNat 64 ld)) :: C.facts d) :=
     ⟨h0.1, h0.2.1, h0.2.2.1, h0.2.2.2.1, Function.update_self .., holds_update h0.2.2.2.2 hr⟩
   exact (hl ld (laneOf L g == ld)).cont (hn mk inst ld)
-    (At.set h1 (keys_cons hrp hp))
+    (At.set h1 (keys_cons hrp hp)) hAt
 
 /-- A scalar load into register `r` (`step_load_dead`): the successor is any function `nv` of
 the value read; bytes that do not rebuild fault the thread. -/
@@ -468,11 +471,12 @@ theorem step_load_o {d : C.D} {nv : Value → Option (Option C.D)} {gd : Option 
     (hok : ∀ x bs v, rebuild 3 bs = .ok v → C.next d ⟨C.pc d, .rd x bs⟩ = nv v)
     (herr : ∀ x bs f, rebuild 3 bs = .error f → C.next d ⟨C.pc d, .rd x bs⟩ = none)
     (hs : C.sub d = 0) (ha : C.acc d = [])
-    (hl : ∀ v, Local C (C.pc d + 1) ((r, v) :: C.facts d) (nv v)) : C.StepOk d := by
+    (hl : ∀ v, Local C (C.pc d + 1) ((r, v) :: C.facts d) (nv v))
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD h hs ha hAt
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf he
   rw [hregs]
   cases hv : rebuild 3 bs with
@@ -486,19 +490,21 @@ theorem step_load_o {d : C.D} {nv : Value → Option (Option C.D)} {gd : Option 
       cases t
       simp_all [PTX.next, setReg]
     rw [afterLoad_ok h0.2.1 h0.2.2.1 hv, hst]
-    exact (hl v).cont (hok x bs v hv) (At.set h0 hr)
+    exact (hl v).cont (hok x bs v hv) (At.set h0 hr) hAt
 
 /-- The last element of a store (`step_vec_last`), with any outcome after it. -/
 theorem step_store_o {d : C.D} {o : Option (Option C.D)} {gd : Option (Nat × Bool)}
     {a : MemAccess} (hc0 : K.code[C.pc d]? = some ⟨gd, .mem a⟩) (hk : a.kind = .store)
     (hsub : ¬ C.sub d + 1 < a.srcs.length) (hn : ∀ e, C.next d e = o)
-    (ha : C.acc d = []) (hl : Local C (C.pc d + 1) (C.facts d) o) : C.StepOk d := by
+    (ha : C.acc d = []) (hl : Local C (C.pc d + 1) (C.facts d) o)
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_st hk hf
+  rw [hAt] at h
   rw [afterStore_last (by rw [h.2.1]; exact hsub)]
-  exact hl.cont (hn _) ⟨by simp [h.1], rfl, h.2.2.1.trans ha, h.2.2.2.1, h.2.2.2.2⟩
+  exact hl.cont (hn _) ⟨by simp [h.1], rfl, h.2.2.1.trans ha, h.2.2.2.1, h.2.2.2.2⟩ hAt
 
 /-- An element of a vector load other than the last (`step_ldv_mid`): the machine moves to
 `dok v`, the state at the same instruction one sub-step later that has accumulated `v`. -/
@@ -509,8 +515,8 @@ theorem step_ldv_mid_o {d : C.D} {dok : Value → C.D} {gd : Option (Nat × Bool
     (herr : ∀ x bs f, rebuild 3 bs = .error f → C.next d ⟨C.pc d, .rd x bs⟩ = none)
     (hpc : ∀ v, C.pc (dok v) = C.pc d) (hs : ∀ v, C.sub (dok v) = C.sub d + 1)
     (ha : ∀ v, C.acc (dok v) = C.acc d ++ [v]) (hF : ∀ v, C.facts (dok v) = C.facts d)
-    (hinv : ∀ v, C.inv d → C.inv (dok v)) : C.StepOk d :=
-  step_ldv_mid hc0 hk hnc he hsub hok herr hpc hs ha hF hinv
+    (hinv : ∀ v, C.inv d → C.inv (dok v)) (hAt : IsFactsCode C := by rfl) : C.StepOk d :=
+  step_ldv_mid hc0 hk hnc he hsub hok herr hpc hs ha hF hinv hAt
 
 /-- The last element of a vector load (`step_ldv_last_sel`): the destinations receive the
 accumulated values and the last one, and the successor is any function `nv` of the value read,
@@ -521,12 +527,14 @@ theorem step_ldv_last_o {d : C.D} {nv : Value → Option (Option C.D)}
     (he : a.ext = .same) (hsub : ¬ C.sub d + 1 < a.regs.length) (hnd : a.regs.Nodup)
     (hok : ∀ x bs v, rebuild 3 bs = .ok v → C.next d ⟨C.pc d, .rd x bs⟩ = nv v)
     (herr : ∀ x bs f, rebuild 3 bs = .error f → C.next d ⟨C.pc d, .rd x bs⟩ = none)
-    (hl : ∀ v, Local C (C.pc d + 1) (vecFacts a.regs (C.acc d ++ [v]) (C.facts d)) (nv v)) :
+    (hl : ∀ v, Local C (C.pc d + 1) (vecFacts a.regs (C.acc d ++ [v]) (C.facts d)) (nv v))
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf he
+  rw [hAt] at h
   cases hv : rebuild 3 bs with
   | error f =>
     exact .inr ⟨herr x bs f hv, Machine.dead_of_fault (f := f) (by simp [afterLoad, hv])⟩
@@ -537,7 +545,7 @@ theorem step_ldv_last_o {d : C.D} {nv : Value → Option (Option C.D)}
       simp [afterLoad, hv, hm]
     rw [hu]
     have hsk := setRegs_skel t a.regs (t.acc ++ [v])
-    refine (hl v).cont (hok x bs v hv) ⟨?_, rfl, rfl, ?_, ?_⟩
+    refine (hl v).cont (hok x bs v hv) ⟨?_, rfl, rfl, ?_, ?_⟩ hAt
     · show t.pc + 1 = C.pc d + 1
       rw [h.1]
     · show (setRegs t a.regs (t.acc ++ [v])).fault = none
@@ -554,12 +562,14 @@ theorem step_ldv_last_x {d : C.D} {gd : Option (Nat × Bool)} {a : MemAccess}
     (hok : ∀ x bs v, rebuild 3 bs = .ok v → C.inv d →
       ∀ u, At u (C.pc d + 1) (vecFacts a.regs (C.acc d ++ [v]) (C.facts d)) →
         C.Cont d ⟨C.pc d, .rd x bs⟩ u)
-    (herr : ∀ x bs f, rebuild 3 bs = .error f → C.next d ⟨C.pc d, .rd x bs⟩ = none) :
+    (herr : ∀ x bs f, rebuild 3 bs = .error f → C.next d ⟨C.pc d, .rd x bs⟩ = none)
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf he
+  rw [hAt] at h
   cases hv : rebuild 3 bs with
   | error f =>
     exact .inr ⟨herr x bs f hv, Machine.dead_of_fault (f := f) (by simp [afterLoad, hv])⟩

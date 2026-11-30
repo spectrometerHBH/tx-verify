@@ -32,10 +32,11 @@ theorem step_shflFor {d : C.D} {nv : Value → Bool → Option (Option C.D)} {mo
     (e : Event)
     (hl : ∀ recv ok d', (∃ m av bv cv, e = ⟨C.pc d, .shfl m av bv cv recv ok⟩) →
       nv recv ok = some (some d') →
-      C.Lands d (C.pc d + 1) ((p, .pred ok) :: (r, recv) :: C.facts d) d') : C.StepFor d e := by
+      C.Lands d (C.pc d + 1) ((p, .pred ok) :: (r, recv) :: C.facts d) d')
+    (hAt : IsFactsCode C := by rfl) : C.StepFor d e := by
   intro t u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD h hs ha hAt
   obtain ⟨av, bv, cv, recv, ok, rfl, rfl⟩ := fires_shfl (p := some p) hf
   have h1 : At (setReg t r recv) (C.pc d) ((r, recv) :: C.facts d) :=
     ⟨h0.1, h0.2.1, h0.2.2.1, h0.2.2.2.1, Function.update_self .., holds_update h0.2.2.2.2 hr⟩
@@ -46,6 +47,6 @@ theorem step_shflFor {d : C.D} {nv : Value → Bool → Option (Option C.D)} {mo
     · exact hp q hq
   have hu := At.set (v := .pred ok) h1 hp'
   exact cont_sel hi (hn ..) hu (fun hx => absurd hx (hnn recv ok))
-    (fun d' hd' => hl recv ok d' ⟨_, _, _, _, rfl⟩ hd')
+    (fun d' hd' => hl recv ok d' ⟨_, _, _, _, rfl⟩ hd') hAt
 
 end PTX.Flow.Code

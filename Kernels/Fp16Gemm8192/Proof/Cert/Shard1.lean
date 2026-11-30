@@ -8,789 +8,1506 @@ public import Tactics.KernelRfl
 
 @[expose] public section
 
-namespace PTX.Kernels.Fp16Gemm8192.Proof.Shard1
+namespace PTX.Kernels.Fp16Gemm8192.Proof.Cert.Shard1
 open PTX PTX.V5.Cert
 
-abbrev basePc : Nat := 512
+abbrev basePc : Nat := 100
 
-def shardCode : List Instr := PTX.Kernels.Fp16Gemm8192.Decoded.code16 ++
-    PTX.Kernels.Fp16Gemm8192.Decoded.code17 ++ PTX.Kernels.Fp16Gemm8192.Decoded.code18 ++
-    PTX.Kernels.Fp16Gemm8192.Decoded.code19 ++ PTX.Kernels.Fp16Gemm8192.Decoded.code20 ++
-    PTX.Kernels.Fp16Gemm8192.Decoded.code21 ++ PTX.Kernels.Fp16Gemm8192.Decoded.code22 ++
-    PTX.Kernels.Fp16Gemm8192.Decoded.code23 ++ PTX.Kernels.Fp16Gemm8192.Decoded.code24 ++
-    PTX.Kernels.Fp16Gemm8192.Decoded.code25 ++ PTX.Kernels.Fp16Gemm8192.Decoded.code26 ++
-    PTX.Kernels.Fp16Gemm8192.Decoded.code27 ++ PTX.Kernels.Fp16Gemm8192.Decoded.code28 ++
-    PTX.Kernels.Fp16Gemm8192.Decoded.code29 ++ PTX.Kernels.Fp16Gemm8192.Decoded.code30 ++
-    PTX.Kernels.Fp16Gemm8192.Decoded.code31
+def shardCode : List Instr := [
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 650],
+          srcs := [PTX.Opnd.sreg { name := PTX.SRegName.ctaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 32, sat := false,
+          dsts := [some 651], srcs := [PTX.Opnd.reg 650, PTX.Opnd.imm 4] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 878], srcs := [PTX.Opnd.reg 651, PTX.Opnd.imm 31] } },
+    { guard := none,
+      op := PTX.Op.addr (PTX.AddrInstr.cvta true (PTX.StateSpace.shared (PTX.SharedWindow.cluster))
+          64 925 (PTX.Opnd.reg 926)) },
+    { guard := none,
+      op := PTX.Op.cvt
+        { dst := PTX.DType.int (PTX.IType.u) 32, src := PTX.DType.int (PTX.IType.u) 64, rnd := none,
+          ftz := false, sat := false, relu := false, satfinite := false, pzo := false,
+          scaled := false, pack := false, d := 750, ext := PTX.MemExt.same,
+          srcs := [PTX.Opnd.reg 925] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 32, sat := false,
+          dsts := [some 652], srcs := [PTX.Opnd.reg 650, PTX.Opnd.imm 1] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 653], srcs := [PTX.Opnd.reg 652, PTX.Opnd.imm 7] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 32, sat := false,
+          dsts := [some 654], srcs := [PTX.Opnd.reg 650, PTX.Opnd.imm 6] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 655], srcs := [PTX.Opnd.reg 654, PTX.Opnd.imm 33554424] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.or, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 879], srcs := [PTX.Opnd.reg 655, PTX.Opnd.reg 653] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 876],
+          srcs := [PTX.Opnd.imm 0] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 49], srcs := [PTX.Opnd.reg 879, PTX.Opnd.imm 9] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.or, ty := PTX.DType.int (PTX.IType.b) 32, sat := false, dsts := [some 50],
+          srcs := [PTX.Opnd.reg 49, PTX.Opnd.imm 128] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 51], srcs := [PTX.Opnd.reg 878, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 877],
+          srcs := [PTX.Opnd.imm 0] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 670],
+          srcs := [PTX.Opnd.sharedSym 0] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 656], srcs := [PTX.Opnd.reg 670, PTX.Opnd.imm 40] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 657],
+          srcs := [PTX.Opnd.imm 1] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 658],
+          srcs := [PTX.Opnd.imm 10000000] } },
+    { guard := none, op := PTX.Op.mbarWait 978 656 0 (PTX.Opnd.reg 657) true (PTX.MbarScope.cta) },
+    { guard := some (978, false), op := PTX.Op.bra 122 true },
+    { guard := none, op := PTX.Op.bra 119 true },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 661], srcs := [PTX.Opnd.reg 877, PTX.Opnd.imm 6] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 659],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 671], srcs := [PTX.Opnd.reg 659, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 662], srcs := [PTX.Opnd.reg 49, PTX.Opnd.reg 671] } },
+    { guard := none,
+      op := PTX.Op.addr
+        (PTX.AddrInstr.cvta false (PTX.StateSpace.param) 64 927 (PTX.Opnd.reg 896)) },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 660], srcs := [PTX.Opnd.reg 670, PTX.Opnd.imm 1024] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 660 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 661, PTX.Opnd.reg 662]
+        750 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 663],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 672], srcs := [PTX.Opnd.reg 663, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 665], srcs := [PTX.Opnd.reg 50, PTX.Opnd.reg 672] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 664], srcs := [PTX.Opnd.reg 670, PTX.Opnd.imm 17408] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 664 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 661, PTX.Opnd.reg 665]
+        750 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 666],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 673], srcs := [PTX.Opnd.reg 666, PTX.Opnd.imm 7] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 668], srcs := [PTX.Opnd.reg 51, PTX.Opnd.reg 673] } },
+    { guard := none,
+      op := PTX.Op.addr
+        (PTX.AddrInstr.cvta false (PTX.StateSpace.param) 64 928 (PTX.Opnd.reg 895)) },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 667], srcs := [PTX.Opnd.reg 670, PTX.Opnd.imm 132096] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 667 0 (PTX.Opnd.reg 928) [PTX.Opnd.reg 661, PTX.Opnd.reg 668]
+        750 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 669],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 32,
+          sat := false, dsts := [some 26], srcs := [PTX.Opnd.reg 669, PTX.Opnd.imm 0] } },
+    { guard := some (26, false), op := PTX.Op.bra 145 false },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 674],
+          srcs := [PTX.Opnd.imm 98304] } },
+    { guard := none,
+      op := PTX.Op.mbarArrive 750 0 (PTX.Opnd.reg 674) (PTX.Opnd.imm 1) true true
+        (PTX.MbarScope.cta) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 689],
+          srcs := [PTX.Opnd.sharedSym 0] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 675], srcs := [PTX.Opnd.reg 689, PTX.Opnd.imm 48] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 676],
+          srcs := [PTX.Opnd.imm 1] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 677],
+          srcs := [PTX.Opnd.imm 10000000] } },
+    { guard := none, op := PTX.Op.mbarWait 979 675 0 (PTX.Opnd.reg 676) true (PTX.MbarScope.cta) },
+    { guard := some (979, false), op := PTX.Op.bra 152 true },
+    { guard := none, op := PTX.Op.bra 149 true },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 680], srcs := [PTX.Opnd.reg 661, PTX.Opnd.imm 64] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 678],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 690], srcs := [PTX.Opnd.reg 678, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 681], srcs := [PTX.Opnd.reg 49, PTX.Opnd.reg 690] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 770], srcs := [PTX.Opnd.reg 750, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 679], srcs := [PTX.Opnd.reg 689, PTX.Opnd.imm 33792] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 679 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 680, PTX.Opnd.reg 681]
+        770 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 682],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 691], srcs := [PTX.Opnd.reg 682, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 684], srcs := [PTX.Opnd.reg 50, PTX.Opnd.reg 691] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 683], srcs := [PTX.Opnd.reg 689, PTX.Opnd.imm 50176] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 683 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 680, PTX.Opnd.reg 684]
+        770 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 685],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 692], srcs := [PTX.Opnd.reg 685, PTX.Opnd.imm 7] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 687], srcs := [PTX.Opnd.reg 51, PTX.Opnd.reg 692] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 686], srcs := [PTX.Opnd.reg 689, PTX.Opnd.imm 148480] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 686 0 (PTX.Opnd.reg 928) [PTX.Opnd.reg 680, PTX.Opnd.reg 687]
+        770 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 688],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 32,
+          sat := false, dsts := [some 27], srcs := [PTX.Opnd.reg 688, PTX.Opnd.imm 0] } },
+    { guard := some (27, false), op := PTX.Op.bra 174 false },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 693],
+          srcs := [PTX.Opnd.imm 98304] } },
+    { guard := none,
+      op := PTX.Op.mbarArrive 770 0 (PTX.Opnd.reg 693) (PTX.Opnd.imm 1) true true
+        (PTX.MbarScope.cta) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 708],
+          srcs := [PTX.Opnd.sharedSym 0] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 694], srcs := [PTX.Opnd.reg 708, PTX.Opnd.imm 56] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 695],
+          srcs := [PTX.Opnd.imm 1] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 696],
+          srcs := [PTX.Opnd.imm 10000000] } },
+    { guard := none, op := PTX.Op.mbarWait 980 694 0 (PTX.Opnd.reg 695) true (PTX.MbarScope.cta) },
+    { guard := some (980, false), op := PTX.Op.bra 181 true },
+    { guard := none, op := PTX.Op.bra 178 true },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 699], srcs := [PTX.Opnd.reg 680, PTX.Opnd.imm 64] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 697],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 709], srcs := [PTX.Opnd.reg 697, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 700], srcs := [PTX.Opnd.reg 49, PTX.Opnd.reg 709] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 790], srcs := [PTX.Opnd.reg 750, PTX.Opnd.imm 16] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 698], srcs := [PTX.Opnd.reg 708, PTX.Opnd.imm 66560] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 698 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 699, PTX.Opnd.reg 700]
+        790 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 701],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 710], srcs := [PTX.Opnd.reg 701, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 703], srcs := [PTX.Opnd.reg 50, PTX.Opnd.reg 710] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 702], srcs := [PTX.Opnd.reg 708, PTX.Opnd.imm 82944] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 702 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 699, PTX.Opnd.reg 703]
+        790 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 704],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 711], srcs := [PTX.Opnd.reg 704, PTX.Opnd.imm 7] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 706], srcs := [PTX.Opnd.reg 51, PTX.Opnd.reg 711] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 705], srcs := [PTX.Opnd.reg 708, PTX.Opnd.imm 164864] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 705 0 (PTX.Opnd.reg 928) [PTX.Opnd.reg 699, PTX.Opnd.reg 706]
+        790 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 707],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 32,
+          sat := false, dsts := [some 28], srcs := [PTX.Opnd.reg 707, PTX.Opnd.imm 0] } },
+    { guard := some (28, false), op := PTX.Op.bra 203 false },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 712],
+          srcs := [PTX.Opnd.imm 98304] } },
+    { guard := none,
+      op := PTX.Op.mbarArrive 790 0 (PTX.Opnd.reg 712) (PTX.Opnd.imm 1) true true
+        (PTX.MbarScope.cta) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 727],
+          srcs := [PTX.Opnd.sharedSym 0] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 713], srcs := [PTX.Opnd.reg 727, PTX.Opnd.imm 64] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 714],
+          srcs := [PTX.Opnd.imm 1] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 715],
+          srcs := [PTX.Opnd.imm 10000000] } },
+    { guard := none, op := PTX.Op.mbarWait 981 713 0 (PTX.Opnd.reg 714) true (PTX.MbarScope.cta) },
+    { guard := some (981, false), op := PTX.Op.bra 210 true },
+    { guard := none, op := PTX.Op.bra 207 true },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 718], srcs := [PTX.Opnd.reg 680, PTX.Opnd.imm 128] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 716],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 728], srcs := [PTX.Opnd.reg 716, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 719], srcs := [PTX.Opnd.reg 49, PTX.Opnd.reg 728] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 810], srcs := [PTX.Opnd.reg 750, PTX.Opnd.imm 24] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 717], srcs := [PTX.Opnd.reg 727, PTX.Opnd.imm 99328] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 717 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 718, PTX.Opnd.reg 719]
+        810 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 720],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 729], srcs := [PTX.Opnd.reg 720, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 722], srcs := [PTX.Opnd.reg 50, PTX.Opnd.reg 729] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 721], srcs := [PTX.Opnd.reg 727, PTX.Opnd.imm 115712] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 721 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 718, PTX.Opnd.reg 722]
+        810 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 723],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 730], srcs := [PTX.Opnd.reg 723, PTX.Opnd.imm 7] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 725], srcs := [PTX.Opnd.reg 51, PTX.Opnd.reg 730] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 724], srcs := [PTX.Opnd.reg 727, PTX.Opnd.imm 181248] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 724 0 (PTX.Opnd.reg 928) [PTX.Opnd.reg 718, PTX.Opnd.reg 725]
+        810 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 726],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 32,
+          sat := false, dsts := [some 29], srcs := [PTX.Opnd.reg 726, PTX.Opnd.imm 0] } },
+    { guard := some (29, false), op := PTX.Op.bra 232 false },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 731],
+          srcs := [PTX.Opnd.imm 98304] } },
+    { guard := none,
+      op := PTX.Op.mbarArrive 810 0 (PTX.Opnd.reg 731) (PTX.Opnd.imm 1) true true
+        (PTX.MbarScope.cta) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 746],
+          srcs := [PTX.Opnd.sharedSym 0] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 732], srcs := [PTX.Opnd.reg 746, PTX.Opnd.imm 40] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 733],
+          srcs := [PTX.Opnd.imm 0] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 734],
+          srcs := [PTX.Opnd.imm 10000000] } },
+    { guard := none, op := PTX.Op.mbarWait 982 732 0 (PTX.Opnd.reg 733) true (PTX.MbarScope.cta) },
+    { guard := some (982, false), op := PTX.Op.bra 239 true },
+    { guard := none, op := PTX.Op.bra 236 true },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 737], srcs := [PTX.Opnd.reg 680, PTX.Opnd.imm 192] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 735],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 747], srcs := [PTX.Opnd.reg 735, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 738], srcs := [PTX.Opnd.reg 49, PTX.Opnd.reg 747] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 736], srcs := [PTX.Opnd.reg 746, PTX.Opnd.imm 1024] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 736 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 737, PTX.Opnd.reg 738]
+        750 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 739],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 748], srcs := [PTX.Opnd.reg 739, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 741], srcs := [PTX.Opnd.reg 50, PTX.Opnd.reg 748] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 740], srcs := [PTX.Opnd.reg 746, PTX.Opnd.imm 17408] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 740 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 737, PTX.Opnd.reg 741]
+        750 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 742],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 749], srcs := [PTX.Opnd.reg 742, PTX.Opnd.imm 7] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 744], srcs := [PTX.Opnd.reg 51, PTX.Opnd.reg 749] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 743], srcs := [PTX.Opnd.reg 746, PTX.Opnd.imm 132096] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 743 0 (PTX.Opnd.reg 928) [PTX.Opnd.reg 737, PTX.Opnd.reg 744]
+        750 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 745],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 32,
+          sat := false, dsts := [some 30], srcs := [PTX.Opnd.reg 745, PTX.Opnd.imm 0] } },
+    { guard := some (30, false), op := PTX.Op.bra 260 false },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 751],
+          srcs := [PTX.Opnd.imm 98304] } },
+    { guard := none,
+      op := PTX.Op.mbarArrive 750 0 (PTX.Opnd.reg 751) (PTX.Opnd.imm 1) true true
+        (PTX.MbarScope.cta) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 766],
+          srcs := [PTX.Opnd.sharedSym 0] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 752], srcs := [PTX.Opnd.reg 766, PTX.Opnd.imm 48] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 753],
+          srcs := [PTX.Opnd.imm 0] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 754],
+          srcs := [PTX.Opnd.imm 10000000] } },
+    { guard := none, op := PTX.Op.mbarWait 983 752 0 (PTX.Opnd.reg 753) true (PTX.MbarScope.cta) },
+    { guard := some (983, false), op := PTX.Op.bra 267 true },
+    { guard := none, op := PTX.Op.bra 264 true },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 757], srcs := [PTX.Opnd.reg 680, PTX.Opnd.imm 256] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 755],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 767], srcs := [PTX.Opnd.reg 755, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 758], srcs := [PTX.Opnd.reg 49, PTX.Opnd.reg 767] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 756], srcs := [PTX.Opnd.reg 766, PTX.Opnd.imm 33792] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 756 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 757, PTX.Opnd.reg 758]
+        770 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 759],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 768], srcs := [PTX.Opnd.reg 759, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 761], srcs := [PTX.Opnd.reg 50, PTX.Opnd.reg 768] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 760], srcs := [PTX.Opnd.reg 766, PTX.Opnd.imm 50176] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 760 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 757, PTX.Opnd.reg 761]
+        770 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 762],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 769], srcs := [PTX.Opnd.reg 762, PTX.Opnd.imm 7] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 764], srcs := [PTX.Opnd.reg 51, PTX.Opnd.reg 769] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 763], srcs := [PTX.Opnd.reg 766, PTX.Opnd.imm 148480] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 763 0 (PTX.Opnd.reg 928) [PTX.Opnd.reg 757, PTX.Opnd.reg 764]
+        770 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 765],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 32,
+          sat := false, dsts := [some 31], srcs := [PTX.Opnd.reg 765, PTX.Opnd.imm 0] } },
+    { guard := some (31, false), op := PTX.Op.bra 288 false },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 771],
+          srcs := [PTX.Opnd.imm 98304] } },
+    { guard := none,
+      op := PTX.Op.mbarArrive 770 0 (PTX.Opnd.reg 771) (PTX.Opnd.imm 1) true true
+        (PTX.MbarScope.cta) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 786],
+          srcs := [PTX.Opnd.sharedSym 0] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 772], srcs := [PTX.Opnd.reg 786, PTX.Opnd.imm 56] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 773],
+          srcs := [PTX.Opnd.imm 0] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 774],
+          srcs := [PTX.Opnd.imm 10000000] } },
+    { guard := none, op := PTX.Op.mbarWait 984 772 0 (PTX.Opnd.reg 773) true (PTX.MbarScope.cta) },
+    { guard := some (984, false), op := PTX.Op.bra 295 true },
+    { guard := none, op := PTX.Op.bra 292 true },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 777], srcs := [PTX.Opnd.reg 680, PTX.Opnd.imm 320] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 775],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 787], srcs := [PTX.Opnd.reg 775, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 778], srcs := [PTX.Opnd.reg 49, PTX.Opnd.reg 787] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 776], srcs := [PTX.Opnd.reg 786, PTX.Opnd.imm 66560] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 776 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 777, PTX.Opnd.reg 778]
+        790 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 779],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 788], srcs := [PTX.Opnd.reg 779, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 781], srcs := [PTX.Opnd.reg 50, PTX.Opnd.reg 788] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 780], srcs := [PTX.Opnd.reg 786, PTX.Opnd.imm 82944] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 780 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 777, PTX.Opnd.reg 781]
+        790 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 782],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 789], srcs := [PTX.Opnd.reg 782, PTX.Opnd.imm 7] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 784], srcs := [PTX.Opnd.reg 51, PTX.Opnd.reg 789] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 783], srcs := [PTX.Opnd.reg 786, PTX.Opnd.imm 164864] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 783 0 (PTX.Opnd.reg 928) [PTX.Opnd.reg 777, PTX.Opnd.reg 784]
+        790 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 785],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 32,
+          sat := false, dsts := [some 32], srcs := [PTX.Opnd.reg 785, PTX.Opnd.imm 0] } },
+    { guard := some (32, false), op := PTX.Op.bra 316 false },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 791],
+          srcs := [PTX.Opnd.imm 98304] } },
+    { guard := none,
+      op := PTX.Op.mbarArrive 790 0 (PTX.Opnd.reg 791) (PTX.Opnd.imm 1) true true
+        (PTX.MbarScope.cta) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 806],
+          srcs := [PTX.Opnd.sharedSym 0] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 792], srcs := [PTX.Opnd.reg 806, PTX.Opnd.imm 64] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 793],
+          srcs := [PTX.Opnd.imm 0] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 794],
+          srcs := [PTX.Opnd.imm 10000000] } },
+    { guard := none, op := PTX.Op.mbarWait 985 792 0 (PTX.Opnd.reg 793) true (PTX.MbarScope.cta) },
+    { guard := some (985, false), op := PTX.Op.bra 323 true },
+    { guard := none, op := PTX.Op.bra 320 true },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 797], srcs := [PTX.Opnd.reg 680, PTX.Opnd.imm 384] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 795],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 807], srcs := [PTX.Opnd.reg 795, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 798], srcs := [PTX.Opnd.reg 49, PTX.Opnd.reg 807] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 796], srcs := [PTX.Opnd.reg 806, PTX.Opnd.imm 99328] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 796 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 797, PTX.Opnd.reg 798]
+        810 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 799],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 808], srcs := [PTX.Opnd.reg 799, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 801], srcs := [PTX.Opnd.reg 50, PTX.Opnd.reg 808] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 800], srcs := [PTX.Opnd.reg 806, PTX.Opnd.imm 115712] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 800 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 797, PTX.Opnd.reg 801]
+        810 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 802],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 809], srcs := [PTX.Opnd.reg 802, PTX.Opnd.imm 7] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 804], srcs := [PTX.Opnd.reg 51, PTX.Opnd.reg 809] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 803], srcs := [PTX.Opnd.reg 806, PTX.Opnd.imm 181248] } },
+    { guard := none,
+      op := PTX.Op.cpTensor true true 803 0 (PTX.Opnd.reg 928) [PTX.Opnd.reg 797, PTX.Opnd.reg 804]
+        810 0 none (PTX.TensorMode.tile) none },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.u) 32, dsts := [some 805],
+          srcs :=
+            [PTX.Opnd.sreg { name := PTX.SRegName.clusterCtaid, dim := some (PTX.Dim.x) }] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 32,
+          sat := false, dsts := [some 33], srcs := [PTX.Opnd.reg 805, PTX.Opnd.imm 0] } },
+    { guard := some (33, false), op := PTX.Op.bra 344 false },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 811],
+          srcs := [PTX.Opnd.imm 98304] } },
+    { guard := none,
+      op := PTX.Op.mbarArrive 810 0 (PTX.Opnd.reg 811) (PTX.Opnd.imm 1) true true
+        (PTX.MbarScope.cta) none },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 877], srcs := [PTX.Opnd.reg 877, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 32,
+          sat := false, dsts := [some 34], srcs := [PTX.Opnd.reg 877, PTX.Opnd.imm 128] } },
+    { guard := some (34, false), op := PTX.Op.bra 115 false },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 821],
+          srcs := [PTX.Opnd.sharedSym 0] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 812], srcs := [PTX.Opnd.reg 821, PTX.Opnd.imm 104] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 813],
+          srcs := [PTX.Opnd.imm 10000000] } },
+    { guard := none, op := PTX.Op.mbarWait 986 812 0 (PTX.Opnd.reg 876) true (PTX.MbarScope.cta) },
+    { guard := some (986, false), op := PTX.Op.bra 353 true },
+    { guard := none, op := PTX.Op.bra 350 true },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 814], srcs := [PTX.Opnd.reg 821, PTX.Opnd.imm 144] } },
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.acquire, scope := some (PTX.MbarScope.cta),
+          elem := PTX.DType.int (PTX.IType.b) 128, vec := 1, ext := PTX.MemExt.same, nc := false,
+          noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 814 32, off := 0 }, dsts := [some 972], srcs := [],
+          mmio := false } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.unpack, ty := PTX.DType.int (PTX.IType.b) 128,
+          dsts := [some 929, some 930], srcs := [PTX.Opnd.reg 972] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 973],
+          srcs := [PTX.Opnd.reg 929, PTX.Opnd.reg 930] } },
+    { guard := none, op := PTX.Op.clcQuery (PTX.ClcQuery.isCanceled) 987 (PTX.Opnd.reg 973) },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 816], srcs := [PTX.Opnd.imm 1, PTX.Opnd.imm 0, PTX.Opnd.reg 987] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 815],
+          srcs := [PTX.Opnd.imm (-1)] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 32,
+          sat := false, dsts := [some 988], srcs := [PTX.Opnd.reg 816, PTX.Opnd.imm 0] } },
+    { guard := some (988, false),
+      op := PTX.Op.clcQuery (PTX.ClcQuery.first (PTX.ClcDim.x)) 815 (PTX.Opnd.reg 973) },
+    { guard := none,
+      op := PTX.Op.fence (PTX.FenceInstr.proxy
+          (PTX.ProxyFence.async (some (PTX.StateSpace.shared (PTX.SharedWindow.cta)))) none
+          none) },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 817], srcs := [PTX.Opnd.reg 821, PTX.Opnd.imm 128] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 818],
+          srcs := [PTX.Opnd.imm 0] } },
+    { guard := none,
+      op := PTX.Op.addr (PTX.AddrInstr.mapa false 32 819 (PTX.Opnd.reg 817) (PTX.Opnd.reg 818)) },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 820],
+          srcs := [PTX.Opnd.imm 1] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 32,
+          sat := false, dsts := [some 989], srcs := [PTX.Opnd.reg 820, PTX.Opnd.imm 0] } },
+    { guard := some (989, false),
+      op := PTX.Op.mbarArrive 819 0 (PTX.Opnd.imm 0) (PTX.Opnd.imm 1) true true (PTX.MbarScope.cta)
+        none },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 32,
+          sat := false, dsts := [some 35], srcs := [PTX.Opnd.reg 815, PTX.Opnd.imm (-1)] } },
+    { guard := some (35, false), op := PTX.Op.bra 382 false },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.setp (PTX.Cmp.gt) none, ty := PTX.DType.int (PTX.IType.u) 32,
+          sat := false, dsts := [some 36], srcs := [PTX.Opnd.reg 815, PTX.Opnd.imm 1023] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 878],
+          srcs := [PTX.Opnd.imm 0] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 879],
+          srcs := [PTX.Opnd.reg 878] } }, { guard := some (36, false), op := PTX.Op.bra 382 false },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 32, sat := false,
+          dsts := [some 822], srcs := [PTX.Opnd.reg 815, PTX.Opnd.imm 6] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 823], srcs := [PTX.Opnd.reg 822, PTX.Opnd.imm 8] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 32, sat := false,
+          dsts := [some 824], srcs := [PTX.Opnd.reg 815, PTX.Opnd.imm 1] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 825], srcs := [PTX.Opnd.reg 824, PTX.Opnd.imm 7] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.or, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 879], srcs := [PTX.Opnd.reg 823, PTX.Opnd.reg 825] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 32, sat := false,
+          dsts := [some 826], srcs := [PTX.Opnd.reg 815, PTX.Opnd.imm 4] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 878], srcs := [PTX.Opnd.reg 826, PTX.Opnd.imm 31] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 32,
+          sat := false, dsts := [some 37], srcs := [PTX.Opnd.reg 815, PTX.Opnd.imm (-1)] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.xor, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+          dsts := [some 876], srcs := [PTX.Opnd.reg 876, PTX.Opnd.imm 1] } },
+    { guard := some (37, false), op := PTX.Op.bra 111 false },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 833],
+          srcs := [PTX.Opnd.sharedSym 0] } },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 827], srcs := [PTX.Opnd.reg 833, PTX.Opnd.imm 40] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 828],
+          srcs := [PTX.Opnd.imm 1] } },
+    { guard := none,
+      op := PTX.Op.move
+        { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 829],
+          srcs := [PTX.Opnd.imm 10000000] } },
+    { guard := none, op := PTX.Op.mbarWait 990 827 0 (PTX.Opnd.reg 828) true (PTX.MbarScope.cta) },
+    { guard := some (990, false), op := PTX.Op.bra 392 true },
+    { guard := none, op := PTX.Op.bra 389 true },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 830], srcs := [PTX.Opnd.reg 833, PTX.Opnd.imm 48] } },
+    { guard := none, op := PTX.Op.mbarWait 991 830 0 (PTX.Opnd.reg 828) true (PTX.MbarScope.cta) },
+    { guard := some (991, false), op := PTX.Op.bra 396 true },
+    { guard := none, op := PTX.Op.bra 393 true },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 831], srcs := [PTX.Opnd.reg 833, PTX.Opnd.imm 56] } },
+    { guard := none, op := PTX.Op.mbarWait 992 831 0 (PTX.Opnd.reg 828) true (PTX.MbarScope.cta) },
+    { guard := some (992, false), op := PTX.Op.bra 400 true },
+    { guard := none, op := PTX.Op.bra 397 true },
+    { guard := none,
+      op := PTX.Op.int
+        { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+          dsts := [some 832], srcs := [PTX.Opnd.reg 833, PTX.Opnd.imm 64] } },
+    { guard := none, op := PTX.Op.mbarWait 993 832 0 (PTX.Opnd.reg 828) true (PTX.MbarScope.cta) },
+    { guard := some (993, false), op := PTX.Op.bra 404 true },
+    { guard := none, op := PTX.Op.bra 401 true }, { guard := none, op := PTX.Op.bra 1087 true }]
 
-theorem shardCode_ok : checkCodeSlice PTX.Kernels.Fp16Gemm8192.Decoded.kernel 512 shardCode := by
+theorem shardCode_ok : checkCodeSlice PTX.Kernels.Fp16Gemm8192.Decoded.kernel 100 shardCode := by
     kernel_rfl
 
-abbrev pc_mbarArrive_11 : Nat := 512
-abbrev pc_mbarWait_16 : Nat := 513
-abbrev pc_mbarWait_17 : Nat := 520
-abbrev pc_mma_0 : Nat := 526
-abbrev pc_mma_1 : Nat := 529
-abbrev pc_mma_2 : Nat := 532
-abbrev pc_mma_3 : Nat := 536
-abbrev pc_tc_1 : Nat := 539
-abbrev pc_mbarWait_18 : Nat := 541
-abbrev pc_mma_4 : Nat := 547
-abbrev pc_mma_5 : Nat := 551
-abbrev pc_mma_6 : Nat := 555
-abbrev pc_mma_7 : Nat := 559
-abbrev pc_tc_2 : Nat := 561
-abbrev pc_mbarWait_19 : Nat := 563
-abbrev pc_mma_8 : Nat := 569
-abbrev pc_mma_9 : Nat := 573
-abbrev pc_mma_10 : Nat := 577
-abbrev pc_mma_11 : Nat := 581
-abbrev pc_tc_3 : Nat := 583
-abbrev pc_mbarWait_20 : Nat := 585
-abbrev pc_mma_12 : Nat := 591
-abbrev pc_mma_13 : Nat := 595
-abbrev pc_mma_14 : Nat := 599
-abbrev pc_mma_15 : Nat := 603
-abbrev pc_tc_4 : Nat := 605
-abbrev pc_tc_5 : Nat := 611
-abbrev pc_setMaxReg_1 : Nat := 619
-abbrev pc_mbarWait_21 : Nat := 707
-abbrev pc_load_3 : Nat := 711
-abbrev pc_clc_7 : Nat := 714
-abbrev pc_clc_8 : Nat := 718
-abbrev pc_fence_5 : Nat := 719
-abbrev pc_bar_3 : Nat := 720
-abbrev pc_mbarArrive_12 : Nat := 728
-abbrev pc_mbarWait_22 : Nat := 746
-abbrev pc_tc_6 : Nat := 749
-abbrev pc_tc_7 : Nat := 750
-abbrev pc_tc_8 : Nat := 759
-abbrev pc_tc_9 : Nat := 760
-abbrev pc_tc_10 : Nat := 769
-abbrev pc_tc_11 : Nat := 770
-abbrev pc_tc_12 : Nat := 779
-abbrev pc_tc_13 : Nat := 780
-abbrev pc_tc_14 : Nat := 789
-abbrev pc_tc_15 : Nat := 790
-abbrev pc_tc_16 : Nat := 799
-abbrev pc_tc_17 : Nat := 800
-abbrev pc_tc_18 : Nat := 809
-abbrev pc_tc_19 : Nat := 810
-abbrev pc_tc_20 : Nat := 819
-abbrev pc_tc_21 : Nat := 820
-abbrev pc_tc_22 : Nat := 829
-abbrev pc_tc_23 : Nat := 830
-abbrev pc_tc_24 : Nat := 839
-abbrev pc_tc_25 : Nat := 840
-abbrev pc_tc_26 : Nat := 849
-abbrev pc_tc_27 : Nat := 850
-abbrev pc_tc_28 : Nat := 859
-abbrev pc_tc_29 : Nat := 860
-abbrev pc_tc_30 : Nat := 869
-abbrev pc_tc_31 : Nat := 870
-abbrev pc_tc_32 : Nat := 879
-abbrev pc_tc_33 : Nat := 880
-abbrev pc_tc_34 : Nat := 889
-abbrev pc_tc_35 : Nat := 890
-abbrev pc_tc_36 : Nat := 899
-abbrev pc_tc_37 : Nat := 900
-abbrev pc_mbarArrive_13 : Nat := 913
-abbrev pc_bulkCopy_24 : Nat := 914
-abbrev pc_bar_4 : Nat := 915
-abbrev pc_store_0 : Nat := 916
-abbrev pc_store_1 : Nat := 917
-abbrev pc_store_2 : Nat := 918
-abbrev pc_store_3 : Nat := 919
-abbrev pc_bar_5 : Nat := 920
-abbrev pc_fence_6 : Nat := 922
-abbrev pc_bulkCopy_25 : Nat := 931
-abbrev pc_bulkCopy_26 : Nat := 933
-abbrev pc_bulkCopy_27 : Nat := 934
-abbrev pc_bar_6 : Nat := 935
-abbrev pc_store_4 : Nat := 936
-abbrev pc_store_5 : Nat := 937
-abbrev pc_store_6 : Nat := 938
-abbrev pc_store_7 : Nat := 939
-abbrev pc_bar_7 : Nat := 940
-abbrev pc_fence_7 : Nat := 942
-abbrev pc_bulkCopy_28 : Nat := 952
-abbrev pc_bulkCopy_29 : Nat := 954
-abbrev pc_bulkCopy_30 : Nat := 955
-abbrev pc_bar_8 : Nat := 956
-abbrev pc_store_8 : Nat := 957
-abbrev pc_store_9 : Nat := 958
-abbrev pc_store_10 : Nat := 959
-abbrev pc_store_11 : Nat := 960
-abbrev pc_bar_9 : Nat := 961
-abbrev pc_fence_8 : Nat := 963
-abbrev pc_bulkCopy_31 : Nat := 973
-abbrev pc_bulkCopy_32 : Nat := 975
-abbrev pc_bulkCopy_33 : Nat := 976
-abbrev pc_bar_10 : Nat := 977
-abbrev pc_store_12 : Nat := 978
-abbrev pc_store_13 : Nat := 979
-abbrev pc_store_14 : Nat := 980
-abbrev pc_store_15 : Nat := 981
-abbrev pc_bar_11 : Nat := 982
-abbrev pc_fence_9 : Nat := 984
-abbrev pc_bulkCopy_34 : Nat := 994
-abbrev pc_bulkCopy_35 : Nat := 996
-abbrev pc_bulkCopy_36 : Nat := 997
-abbrev pc_bar_12 : Nat := 998
-abbrev pc_store_16 : Nat := 999
-abbrev pc_store_17 : Nat := 1000
-abbrev pc_store_18 : Nat := 1001
-abbrev pc_store_19 : Nat := 1002
-abbrev pc_bar_13 : Nat := 1003
-abbrev pc_fence_10 : Nat := 1005
-abbrev pc_bulkCopy_37 : Nat := 1015
-abbrev pc_bulkCopy_38 : Nat := 1017
-abbrev pc_bulkCopy_39 : Nat := 1018
-abbrev pc_bar_14 : Nat := 1019
-abbrev pc_store_20 : Nat := 1020
-abbrev pc_store_21 : Nat := 1021
-abbrev pc_store_22 : Nat := 1022
-abbrev pc_store_23 : Nat := 1023
+abbrev pc_mbarWait_0 : Nat := 119
+abbrev pc_bulkCopy_0 : Nat := 128
+abbrev pc_bulkCopy_1 : Nat := 133
+abbrev pc_bulkCopy_2 : Nat := 139
+abbrev pc_mbarArrive_0 : Nat := 144
+abbrev pc_mbarWait_1 : Nat := 149
+abbrev pc_bulkCopy_3 : Nat := 158
+abbrev pc_bulkCopy_4 : Nat := 163
+abbrev pc_bulkCopy_5 : Nat := 168
+abbrev pc_mbarArrive_1 : Nat := 173
+abbrev pc_mbarWait_2 : Nat := 178
+abbrev pc_bulkCopy_6 : Nat := 187
+abbrev pc_bulkCopy_7 : Nat := 192
+abbrev pc_bulkCopy_8 : Nat := 197
+abbrev pc_mbarArrive_2 : Nat := 202
+abbrev pc_mbarWait_3 : Nat := 207
+abbrev pc_bulkCopy_9 : Nat := 216
+abbrev pc_bulkCopy_10 : Nat := 221
+abbrev pc_bulkCopy_11 : Nat := 226
+abbrev pc_mbarArrive_3 : Nat := 231
+abbrev pc_mbarWait_4 : Nat := 236
+abbrev pc_bulkCopy_12 : Nat := 244
+abbrev pc_bulkCopy_13 : Nat := 249
+abbrev pc_bulkCopy_14 : Nat := 254
+abbrev pc_mbarArrive_4 : Nat := 259
+abbrev pc_mbarWait_5 : Nat := 264
+abbrev pc_bulkCopy_15 : Nat := 272
+abbrev pc_bulkCopy_16 : Nat := 277
+abbrev pc_bulkCopy_17 : Nat := 282
+abbrev pc_mbarArrive_5 : Nat := 287
+abbrev pc_mbarWait_6 : Nat := 292
+abbrev pc_bulkCopy_18 : Nat := 300
+abbrev pc_bulkCopy_19 : Nat := 305
+abbrev pc_bulkCopy_20 : Nat := 310
+abbrev pc_mbarArrive_6 : Nat := 315
+abbrev pc_mbarWait_7 : Nat := 320
+abbrev pc_bulkCopy_21 : Nat := 328
+abbrev pc_bulkCopy_22 : Nat := 333
+abbrev pc_bulkCopy_23 : Nat := 338
+abbrev pc_mbarArrive_7 : Nat := 343
+abbrev pc_mbarWait_8 : Nat := 350
+abbrev pc_load_0 : Nat := 354
+abbrev pc_clc_0 : Nat := 357
+abbrev pc_clc_1 : Nat := 361
+abbrev pc_fence_2 : Nat := 362
+abbrev pc_mbarArrive_8 : Nat := 368
+abbrev pc_mbarWait_9 : Nat := 389
+abbrev pc_mbarWait_10 : Nat := 393
+abbrev pc_mbarWait_11 : Nat := 397
+abbrev pc_mbarWait_12 : Nat := 401
 
-def siteCert : List SiteEntry := [⟨pc_mbarArrive_11, .mbarArrive, some (1004, false)⟩, ⟨
-      pc_mbarWait_16, .mbarWait, none⟩, ⟨pc_mbarWait_17, .mbarWait, none⟩, ⟨pc_mma_0, .mma, none⟩,
-    ⟨pc_mma_1, .mma, none⟩, ⟨pc_mma_2, .mma, none⟩, ⟨pc_mma_3, .mma, none⟩, ⟨pc_tc_1, .tc, none⟩,
-    ⟨pc_mbarWait_18, .mbarWait, none⟩, ⟨pc_mma_4, .mma, none⟩, ⟨pc_mma_5, .mma, none⟩, ⟨pc_mma_6,
-      .mma, none⟩, ⟨pc_mma_7, .mma, none⟩, ⟨pc_tc_2, .tc, none⟩, ⟨pc_mbarWait_19, .mbarWait, none⟩,
-    ⟨pc_mma_8, .mma, none⟩, ⟨pc_mma_9, .mma, none⟩, ⟨pc_mma_10, .mma, none⟩, ⟨pc_mma_11, .mma,
-      none⟩, ⟨pc_tc_3, .tc, none⟩, ⟨pc_mbarWait_20, .mbarWait, none⟩, ⟨pc_mma_12, .mma, none⟩, ⟨
-      pc_mma_13, .mma, none⟩, ⟨pc_mma_14, .mma, none⟩, ⟨pc_mma_15, .mma, none⟩, ⟨pc_tc_4, .tc,
-      none⟩, ⟨pc_tc_5, .tc, none⟩, ⟨pc_setMaxReg_1, .setMaxReg, none⟩, ⟨pc_mbarWait_21, .mbarWait,
-      none⟩, ⟨pc_load_3, .load, none⟩, ⟨pc_clc_7, .clc, none⟩, ⟨pc_clc_8, .clc, some (1028, false)⟩,
-    ⟨pc_fence_5, .fence, none⟩, ⟨pc_bar_3, .bar, none⟩, ⟨pc_mbarArrive_12, .mbarArrive, some (1029,
-        false)⟩, ⟨pc_mbarWait_22, .mbarWait, none⟩, ⟨pc_tc_6, .tc, none⟩, ⟨pc_tc_7, .tc, none⟩, ⟨
-      pc_tc_8, .tc, none⟩, ⟨pc_tc_9, .tc, none⟩, ⟨pc_tc_10, .tc, none⟩, ⟨pc_tc_11, .tc, none⟩, ⟨
-      pc_tc_12, .tc, none⟩, ⟨pc_tc_13, .tc, none⟩, ⟨pc_tc_14, .tc, none⟩, ⟨pc_tc_15, .tc, none⟩, ⟨
-      pc_tc_16, .tc, none⟩, ⟨pc_tc_17, .tc, none⟩, ⟨pc_tc_18, .tc, none⟩, ⟨pc_tc_19, .tc, none⟩, ⟨
-      pc_tc_20, .tc, none⟩, ⟨pc_tc_21, .tc, none⟩, ⟨pc_tc_22, .tc, none⟩, ⟨pc_tc_23, .tc, none⟩, ⟨
-      pc_tc_24, .tc, none⟩, ⟨pc_tc_25, .tc, none⟩, ⟨pc_tc_26, .tc, none⟩, ⟨pc_tc_27, .tc, none⟩, ⟨
-      pc_tc_28, .tc, none⟩, ⟨pc_tc_29, .tc, none⟩, ⟨pc_tc_30, .tc, none⟩, ⟨pc_tc_31, .tc, none⟩, ⟨
-      pc_tc_32, .tc, none⟩, ⟨pc_tc_33, .tc, none⟩, ⟨pc_tc_34, .tc, none⟩, ⟨pc_tc_35, .tc, none⟩, ⟨
-      pc_tc_36, .tc, none⟩, ⟨pc_tc_37, .tc, none⟩, ⟨pc_mbarArrive_13, .mbarArrive, some (1031,
-        false)⟩, ⟨pc_bulkCopy_24, .bulkCopy, none⟩, ⟨pc_bar_4, .bar, none⟩, ⟨pc_store_0, .store,
-      none⟩, ⟨pc_store_1, .store, none⟩, ⟨pc_store_2, .store, none⟩, ⟨pc_store_3, .store, none⟩, ⟨
-      pc_bar_5, .bar, none⟩, ⟨pc_fence_6, .fence, none⟩, ⟨pc_bulkCopy_25, .bulkCopy, none⟩, ⟨
-      pc_bulkCopy_26, .bulkCopy, none⟩, ⟨pc_bulkCopy_27, .bulkCopy, none⟩, ⟨pc_bar_6, .bar, none⟩,
-    ⟨pc_store_4, .store, none⟩, ⟨pc_store_5, .store, none⟩, ⟨pc_store_6, .store, none⟩, ⟨pc_store_7,
-      .store, none⟩, ⟨pc_bar_7, .bar, none⟩, ⟨pc_fence_7, .fence, none⟩, ⟨pc_bulkCopy_28, .bulkCopy,
-      none⟩, ⟨pc_bulkCopy_29, .bulkCopy, none⟩, ⟨pc_bulkCopy_30, .bulkCopy, none⟩, ⟨pc_bar_8, .bar,
-      none⟩, ⟨pc_store_8, .store, none⟩, ⟨pc_store_9, .store, none⟩, ⟨pc_store_10, .store, none⟩,
-    ⟨pc_store_11, .store, none⟩, ⟨pc_bar_9, .bar, none⟩, ⟨pc_fence_8, .fence, none⟩, ⟨
-      pc_bulkCopy_31, .bulkCopy, none⟩, ⟨pc_bulkCopy_32, .bulkCopy, none⟩, ⟨pc_bulkCopy_33,
-      .bulkCopy, none⟩, ⟨pc_bar_10, .bar, none⟩, ⟨pc_store_12, .store, none⟩, ⟨pc_store_13, .store,
-      none⟩, ⟨pc_store_14, .store, none⟩, ⟨pc_store_15, .store, none⟩, ⟨pc_bar_11, .bar, none⟩, ⟨
-      pc_fence_9, .fence, none⟩, ⟨pc_bulkCopy_34, .bulkCopy, none⟩, ⟨pc_bulkCopy_35, .bulkCopy,
-      none⟩, ⟨pc_bulkCopy_36, .bulkCopy, none⟩, ⟨pc_bar_12, .bar, none⟩, ⟨pc_store_16, .store,
-      none⟩, ⟨pc_store_17, .store, none⟩, ⟨pc_store_18, .store, none⟩, ⟨pc_store_19, .store, none⟩,
-    ⟨pc_bar_13, .bar, none⟩, ⟨pc_fence_10, .fence, none⟩, ⟨pc_bulkCopy_37, .bulkCopy, none⟩, ⟨
-      pc_bulkCopy_38, .bulkCopy, none⟩, ⟨pc_bulkCopy_39, .bulkCopy, none⟩, ⟨pc_bar_14, .bar, none⟩,
-    ⟨pc_store_20, .store, none⟩, ⟨pc_store_21, .store, none⟩, ⟨pc_store_22, .store, none⟩, ⟨
-      pc_store_23, .store, none⟩]
-theorem siteCert_ok : checkSitesLinearGo 512 shardCode siteCert = true := by
+def siteCert : List SiteEntry := [⟨pc_mbarWait_0, .mbarWait, none⟩, ⟨pc_bulkCopy_0, .bulkCopy,
+      none⟩, ⟨pc_bulkCopy_1, .bulkCopy, none⟩, ⟨pc_bulkCopy_2, .bulkCopy, none⟩, ⟨pc_mbarArrive_0,
+      .mbarArrive, none⟩, ⟨pc_mbarWait_1, .mbarWait, none⟩, ⟨pc_bulkCopy_3, .bulkCopy, none⟩, ⟨
+      pc_bulkCopy_4, .bulkCopy, none⟩, ⟨pc_bulkCopy_5, .bulkCopy, none⟩, ⟨pc_mbarArrive_1,
+      .mbarArrive, none⟩, ⟨pc_mbarWait_2, .mbarWait, none⟩, ⟨pc_bulkCopy_6, .bulkCopy, none⟩, ⟨
+      pc_bulkCopy_7, .bulkCopy, none⟩, ⟨pc_bulkCopy_8, .bulkCopy, none⟩, ⟨pc_mbarArrive_2,
+      .mbarArrive, none⟩, ⟨pc_mbarWait_3, .mbarWait, none⟩, ⟨pc_bulkCopy_9, .bulkCopy, none⟩, ⟨
+      pc_bulkCopy_10, .bulkCopy, none⟩, ⟨pc_bulkCopy_11, .bulkCopy, none⟩, ⟨pc_mbarArrive_3,
+      .mbarArrive, none⟩, ⟨pc_mbarWait_4, .mbarWait, none⟩, ⟨pc_bulkCopy_12, .bulkCopy, none⟩, ⟨
+      pc_bulkCopy_13, .bulkCopy, none⟩, ⟨pc_bulkCopy_14, .bulkCopy, none⟩, ⟨pc_mbarArrive_4,
+      .mbarArrive, none⟩, ⟨pc_mbarWait_5, .mbarWait, none⟩, ⟨pc_bulkCopy_15, .bulkCopy, none⟩, ⟨
+      pc_bulkCopy_16, .bulkCopy, none⟩, ⟨pc_bulkCopy_17, .bulkCopy, none⟩, ⟨pc_mbarArrive_5,
+      .mbarArrive, none⟩, ⟨pc_mbarWait_6, .mbarWait, none⟩, ⟨pc_bulkCopy_18, .bulkCopy, none⟩, ⟨
+      pc_bulkCopy_19, .bulkCopy, none⟩, ⟨pc_bulkCopy_20, .bulkCopy, none⟩, ⟨pc_mbarArrive_6,
+      .mbarArrive, none⟩, ⟨pc_mbarWait_7, .mbarWait, none⟩, ⟨pc_bulkCopy_21, .bulkCopy, none⟩, ⟨
+      pc_bulkCopy_22, .bulkCopy, none⟩, ⟨pc_bulkCopy_23, .bulkCopy, none⟩, ⟨pc_mbarArrive_7,
+      .mbarArrive, none⟩, ⟨pc_mbarWait_8, .mbarWait, none⟩, ⟨pc_load_0, .load, none⟩, ⟨pc_clc_0,
+      .clc, none⟩, ⟨pc_clc_1, .clc, some (988, false)⟩, ⟨pc_fence_2, .fence, none⟩, ⟨
+      pc_mbarArrive_8, .mbarArrive, some (989, false)⟩, ⟨pc_mbarWait_9, .mbarWait, none⟩, ⟨
+      pc_mbarWait_10, .mbarWait, none⟩, ⟨pc_mbarWait_11, .mbarWait, none⟩, ⟨pc_mbarWait_12,
+      .mbarWait, none⟩]
+theorem siteCert_ok : checkSitesLinearGo 100 shardCode siteCert = true := by
   decide +kernel
 
-def siteTable : List (Nat × Instr) := [(pc_mbarArrive_11,
-      { guard := some (1004, false),
-        op := PTX.Op.mbarArrive 855 0 (PTX.Opnd.imm 0) (PTX.Opnd.imm 1) true true
-          (PTX.MbarScope.cta) none }), (pc_mbarWait_16,
-      { guard := none,
-        op := PTX.Op.mbarWait 1005 857 0 (PTX.Opnd.reg 882) true (PTX.MbarScope.cta) }), (
-      pc_mbarWait_17,
-      { guard := none,
-        op := PTX.Op.mbarWait 1006 859 0 (PTX.Opnd.reg 885) true (PTX.MbarScope.cta) }), (pc_mma_0,
-      { guard := none,
-        op := PTX.Op.tcMma
-          { group := PTX.CtaGroup.two, ws := false, kind := PTX.MmaKind.f16, d := 861,
-            a := PTX.TcMmaA.smem (PTX.Opnd.reg 934), bdesc := PTX.Opnd.reg 935,
-            idesc := PTX.Opnd.reg 862,
-            mask := [PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863,
-                PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863],
-            enableD := PTX.Opnd.reg 1007, zeroColumnMask := none,
-            collectorA := PTX.MmaCollector.discard, collectorB := PTX.MmaCollector.discard,
-            bBuffer := 0, ashift := false, sparse := none, scale := none, lut := none } }), (
-      pc_mma_1,
-      { guard := none,
-        op := PTX.Op.tcMma
-          { group := PTX.CtaGroup.two, ws := false, kind := PTX.MmaKind.f16, d := 861,
-            a := PTX.TcMmaA.smem (PTX.Opnd.reg 936), bdesc := PTX.Opnd.reg 937,
-            idesc := PTX.Opnd.reg 862,
-            mask := [PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863,
-                PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863],
-            enableD := PTX.Opnd.reg 1008, zeroColumnMask := none,
-            collectorA := PTX.MmaCollector.discard, collectorB := PTX.MmaCollector.discard,
-            bBuffer := 0, ashift := false, sparse := none, scale := none, lut := none } }), (
-      pc_mma_2,
-      { guard := none,
-        op := PTX.Op.tcMma
-          { group := PTX.CtaGroup.two, ws := false, kind := PTX.MmaKind.f16, d := 861,
-            a := PTX.TcMmaA.smem (PTX.Opnd.reg 938), bdesc := PTX.Opnd.reg 939,
-            idesc := PTX.Opnd.reg 862,
-            mask := [PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863,
-                PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863],
-            enableD := PTX.Opnd.reg 1009, zeroColumnMask := none,
-            collectorA := PTX.MmaCollector.discard, collectorB := PTX.MmaCollector.discard,
-            bBuffer := 0, ashift := false, sparse := none, scale := none, lut := none } }), (
-      pc_mma_3,
-      { guard := none,
-        op := PTX.Op.tcMma
-          { group := PTX.CtaGroup.two, ws := false, kind := PTX.MmaKind.f16, d := 861,
-            a := PTX.TcMmaA.smem (PTX.Opnd.reg 940), bdesc := PTX.Opnd.reg 941,
-            idesc := PTX.Opnd.reg 862,
-            mask := [PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863,
-                PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863],
-            enableD := PTX.Opnd.reg 1010, zeroColumnMask := none,
-            collectorA := PTX.MmaCollector.discard, collectorB := PTX.MmaCollector.discard,
-            bBuffer := 0, ashift := false, sparse := none, scale := none, lut := none } }), (
-      pc_tc_1,
-      { guard := none, op := PTX.Op.tcCommit (PTX.CtaGroup.two) 864 0 (some (PTX.Opnd.reg 44)) }),
-    (pc_mbarWait_18,
-      { guard := none,
-        op := PTX.Op.mbarWait 1011 865 0 (PTX.Opnd.reg 885) true (PTX.MbarScope.cta) }), (pc_mma_4,
-      { guard := none,
-        op := PTX.Op.tcMma
-          { group := PTX.CtaGroup.two, ws := false, kind := PTX.MmaKind.f16, d := 861,
-            a := PTX.TcMmaA.smem (PTX.Opnd.reg 942), bdesc := PTX.Opnd.reg 943,
-            idesc := PTX.Opnd.reg 862,
-            mask := [PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863,
-                PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863],
-            enableD := PTX.Opnd.reg 1012, zeroColumnMask := none,
-            collectorA := PTX.MmaCollector.discard, collectorB := PTX.MmaCollector.discard,
-            bBuffer := 0, ashift := false, sparse := none, scale := none, lut := none } }), (
-      pc_mma_5,
-      { guard := none,
-        op := PTX.Op.tcMma
-          { group := PTX.CtaGroup.two, ws := false, kind := PTX.MmaKind.f16, d := 861,
-            a := PTX.TcMmaA.smem (PTX.Opnd.reg 944), bdesc := PTX.Opnd.reg 945,
-            idesc := PTX.Opnd.reg 862,
-            mask := [PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863,
-                PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863],
-            enableD := PTX.Opnd.reg 1013, zeroColumnMask := none,
-            collectorA := PTX.MmaCollector.discard, collectorB := PTX.MmaCollector.discard,
-            bBuffer := 0, ashift := false, sparse := none, scale := none, lut := none } }), (
-      pc_mma_6,
-      { guard := none,
-        op := PTX.Op.tcMma
-          { group := PTX.CtaGroup.two, ws := false, kind := PTX.MmaKind.f16, d := 861,
-            a := PTX.TcMmaA.smem (PTX.Opnd.reg 946), bdesc := PTX.Opnd.reg 947,
-            idesc := PTX.Opnd.reg 862,
-            mask := [PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863,
-                PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863],
-            enableD := PTX.Opnd.reg 1014, zeroColumnMask := none,
-            collectorA := PTX.MmaCollector.discard, collectorB := PTX.MmaCollector.discard,
-            bBuffer := 0, ashift := false, sparse := none, scale := none, lut := none } }), (
-      pc_mma_7,
-      { guard := none,
-        op := PTX.Op.tcMma
-          { group := PTX.CtaGroup.two, ws := false, kind := PTX.MmaKind.f16, d := 861,
-            a := PTX.TcMmaA.smem (PTX.Opnd.reg 948), bdesc := PTX.Opnd.reg 949,
-            idesc := PTX.Opnd.reg 862,
-            mask := [PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863,
-                PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863],
-            enableD := PTX.Opnd.reg 1015, zeroColumnMask := none,
-            collectorA := PTX.MmaCollector.discard, collectorB := PTX.MmaCollector.discard,
-            bBuffer := 0, ashift := false, sparse := none, scale := none, lut := none } }), (
-      pc_tc_2,
-      { guard := none, op := PTX.Op.tcCommit (PTX.CtaGroup.two) 866 0 (some (PTX.Opnd.reg 44)) }),
-    (pc_mbarWait_19,
-      { guard := none,
-        op := PTX.Op.mbarWait 1016 867 0 (PTX.Opnd.reg 885) true (PTX.MbarScope.cta) }), (pc_mma_8,
-      { guard := none,
-        op := PTX.Op.tcMma
-          { group := PTX.CtaGroup.two, ws := false, kind := PTX.MmaKind.f16, d := 861,
-            a := PTX.TcMmaA.smem (PTX.Opnd.reg 950), bdesc := PTX.Opnd.reg 951,
-            idesc := PTX.Opnd.reg 862,
-            mask := [PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863,
-                PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863],
-            enableD := PTX.Opnd.reg 1017, zeroColumnMask := none,
-            collectorA := PTX.MmaCollector.discard, collectorB := PTX.MmaCollector.discard,
-            bBuffer := 0, ashift := false, sparse := none, scale := none, lut := none } }), (
-      pc_mma_9,
-      { guard := none,
-        op := PTX.Op.tcMma
-          { group := PTX.CtaGroup.two, ws := false, kind := PTX.MmaKind.f16, d := 861,
-            a := PTX.TcMmaA.smem (PTX.Opnd.reg 952), bdesc := PTX.Opnd.reg 953,
-            idesc := PTX.Opnd.reg 862,
-            mask := [PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863,
-                PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863],
-            enableD := PTX.Opnd.reg 1018, zeroColumnMask := none,
-            collectorA := PTX.MmaCollector.discard, collectorB := PTX.MmaCollector.discard,
-            bBuffer := 0, ashift := false, sparse := none, scale := none, lut := none } }), (
-      pc_mma_10,
-      { guard := none,
-        op := PTX.Op.tcMma
-          { group := PTX.CtaGroup.two, ws := false, kind := PTX.MmaKind.f16, d := 861,
-            a := PTX.TcMmaA.smem (PTX.Opnd.reg 954), bdesc := PTX.Opnd.reg 955,
-            idesc := PTX.Opnd.reg 862,
-            mask := [PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863,
-                PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863],
-            enableD := PTX.Opnd.reg 1019, zeroColumnMask := none,
-            collectorA := PTX.MmaCollector.discard, collectorB := PTX.MmaCollector.discard,
-            bBuffer := 0, ashift := false, sparse := none, scale := none, lut := none } }), (
-      pc_mma_11,
-      { guard := none,
-        op := PTX.Op.tcMma
-          { group := PTX.CtaGroup.two, ws := false, kind := PTX.MmaKind.f16, d := 861,
-            a := PTX.TcMmaA.smem (PTX.Opnd.reg 956), bdesc := PTX.Opnd.reg 957,
-            idesc := PTX.Opnd.reg 862,
-            mask := [PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863,
-                PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863],
-            enableD := PTX.Opnd.reg 1020, zeroColumnMask := none,
-            collectorA := PTX.MmaCollector.discard, collectorB := PTX.MmaCollector.discard,
-            bBuffer := 0, ashift := false, sparse := none, scale := none, lut := none } }), (
-      pc_tc_3,
-      { guard := none, op := PTX.Op.tcCommit (PTX.CtaGroup.two) 868 0 (some (PTX.Opnd.reg 44)) }),
-    (pc_mbarWait_20,
-      { guard := none,
-        op := PTX.Op.mbarWait 1021 869 0 (PTX.Opnd.reg 885) true (PTX.MbarScope.cta) }), (pc_mma_12,
-      { guard := none,
-        op := PTX.Op.tcMma
-          { group := PTX.CtaGroup.two, ws := false, kind := PTX.MmaKind.f16, d := 861,
-            a := PTX.TcMmaA.smem (PTX.Opnd.reg 958), bdesc := PTX.Opnd.reg 959,
-            idesc := PTX.Opnd.reg 862,
-            mask := [PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863,
-                PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863],
-            enableD := PTX.Opnd.reg 1022, zeroColumnMask := none,
-            collectorA := PTX.MmaCollector.discard, collectorB := PTX.MmaCollector.discard,
-            bBuffer := 0, ashift := false, sparse := none, scale := none, lut := none } }), (
-      pc_mma_13,
-      { guard := none,
-        op := PTX.Op.tcMma
-          { group := PTX.CtaGroup.two, ws := false, kind := PTX.MmaKind.f16, d := 861,
-            a := PTX.TcMmaA.smem (PTX.Opnd.reg 960), bdesc := PTX.Opnd.reg 961,
-            idesc := PTX.Opnd.reg 862,
-            mask := [PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863,
-                PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863],
-            enableD := PTX.Opnd.reg 1023, zeroColumnMask := none,
-            collectorA := PTX.MmaCollector.discard, collectorB := PTX.MmaCollector.discard,
-            bBuffer := 0, ashift := false, sparse := none, scale := none, lut := none } }), (
-      pc_mma_14,
-      { guard := none,
-        op := PTX.Op.tcMma
-          { group := PTX.CtaGroup.two, ws := false, kind := PTX.MmaKind.f16, d := 861,
-            a := PTX.TcMmaA.smem (PTX.Opnd.reg 962), bdesc := PTX.Opnd.reg 963,
-            idesc := PTX.Opnd.reg 862,
-            mask := [PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863,
-                PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863],
-            enableD := PTX.Opnd.reg 1024, zeroColumnMask := none,
-            collectorA := PTX.MmaCollector.discard, collectorB := PTX.MmaCollector.discard,
-            bBuffer := 0, ashift := false, sparse := none, scale := none, lut := none } }), (
-      pc_mma_15,
-      { guard := none,
-        op := PTX.Op.tcMma
-          { group := PTX.CtaGroup.two, ws := false, kind := PTX.MmaKind.f16, d := 861,
-            a := PTX.TcMmaA.smem (PTX.Opnd.reg 964), bdesc := PTX.Opnd.reg 965,
-            idesc := PTX.Opnd.reg 862,
-            mask := [PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863,
-                PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863, PTX.Opnd.reg 863],
-            enableD := PTX.Opnd.reg 1025, zeroColumnMask := none,
-            collectorA := PTX.MmaCollector.discard, collectorB := PTX.MmaCollector.discard,
-            bBuffer := 0, ashift := false, sparse := none, scale := none, lut := none } }), (
-      pc_tc_4,
-      { guard := none, op := PTX.Op.tcCommit (PTX.CtaGroup.two) 870 0 (some (PTX.Opnd.reg 44)) }),
-    (pc_tc_5,
-      { guard := none, op := PTX.Op.tcCommit (PTX.CtaGroup.two) 872 0 (some (PTX.Opnd.reg 45)) }),
-    (pc_setMaxReg_1, { guard := none, op := PTX.Op.setMaxReg true 224 }), (pc_mbarWait_21,
-      { guard := none,
-        op := PTX.Op.mbarWait 1026 140 0 (PTX.Opnd.reg 889) true (PTX.MbarScope.cta) }), (pc_load_3,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.acquire, scope := some (PTX.MbarScope.cta),
-            elem := PTX.DType.int (PTX.IType.b) 128, vec := 1, ext := PTX.MemExt.same, nc := false,
-            noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 142 32, off := 0 }, dsts := [some 968], srcs := [],
-            mmio := false } }), (pc_clc_7,
-      { guard := none, op := PTX.Op.clcQuery (PTX.ClcQuery.isCanceled) 1027 (PTX.Opnd.reg 969) }),
-    (pc_clc_8,
-      { guard := some (1028, false),
-        op := PTX.Op.clcQuery (PTX.ClcQuery.first (PTX.ClcDim.x)) 143 (PTX.Opnd.reg 969) }), (
-      pc_fence_5,
-      { guard := none,
-        op := PTX.Op.fence (PTX.FenceInstr.proxy
-            (PTX.ProxyFence.async (some (PTX.StateSpace.shared (PTX.SharedWindow.cta)))) none
-            none) }), (pc_bar_3,
-      { guard := none, op := PTX.Op.barSyncN (PTX.Opnd.reg 145) (PTX.Opnd.imm 128) true }), (
-      pc_mbarArrive_12,
-      { guard := some (1029, false),
-        op := PTX.Op.mbarArrive 149 0 (PTX.Opnd.imm 0) (PTX.Opnd.imm 1) true true
-          (PTX.MbarScope.cta) none }), (pc_mbarWait_22,
-      { guard := none,
-        op := PTX.Op.mbarWait 1030 157 0 (PTX.Opnd.reg 890) true (PTX.MbarScope.cta) }), (pc_tc_6,
-      { guard := none,
-        op := PTX.Op.tcLd [161, 160, 163, 162, 165, 164, 167, 166, 169, 168, 171, 170, 173, 172,
-            175, 174] 159 (PTX.TcShape.s32x32b) none }), (pc_tc_7,
-      { guard := none, op := PTX.Op.tcWaitLd }), (pc_tc_8,
-      { guard := none,
-        op := PTX.Op.tcLd [178, 177, 180, 179, 182, 181, 184, 183, 186, 185, 188, 187, 190, 189,
-            192, 191] 176 (PTX.TcShape.s32x32b) none }), (pc_tc_9,
-      { guard := none, op := PTX.Op.tcWaitLd }), (pc_tc_10,
-      { guard := none,
-        op := PTX.Op.tcLd [195, 194, 197, 196, 199, 198, 201, 200, 203, 202, 205, 204, 207, 206,
-            209, 208] 193 (PTX.TcShape.s32x32b) none }), (pc_tc_11,
-      { guard := none, op := PTX.Op.tcWaitLd }), (pc_tc_12,
-      { guard := none,
-        op := PTX.Op.tcLd [212, 211, 214, 213, 216, 215, 218, 217, 220, 219, 222, 221, 224, 223,
-            226, 225] 210 (PTX.TcShape.s32x32b) none }), (pc_tc_13,
-      { guard := none, op := PTX.Op.tcWaitLd }), (pc_tc_14,
-      { guard := none,
-        op := PTX.Op.tcLd [229, 228, 231, 230, 233, 232, 235, 234, 237, 236, 239, 238, 241, 240,
-            243, 242] 227 (PTX.TcShape.s32x32b) none }), (pc_tc_15,
-      { guard := none, op := PTX.Op.tcWaitLd }), (pc_tc_16,
-      { guard := none,
-        op := PTX.Op.tcLd [246, 245, 248, 247, 250, 249, 252, 251, 254, 253, 256, 255, 258, 257,
-            260, 259] 244 (PTX.TcShape.s32x32b) none }), (pc_tc_17,
-      { guard := none, op := PTX.Op.tcWaitLd }), (pc_tc_18,
-      { guard := none,
-        op := PTX.Op.tcLd [263, 262, 265, 264, 267, 266, 269, 268, 271, 270, 273, 272, 275, 274,
-            277, 276] 261 (PTX.TcShape.s32x32b) none }), (pc_tc_19,
-      { guard := none, op := PTX.Op.tcWaitLd }), (pc_tc_20,
-      { guard := none,
-        op := PTX.Op.tcLd [280, 279, 282, 281, 284, 283, 286, 285, 288, 287, 290, 289, 292, 291,
-            294, 293] 278 (PTX.TcShape.s32x32b) none }), (pc_tc_21,
-      { guard := none, op := PTX.Op.tcWaitLd }), (pc_tc_22,
-      { guard := none,
-        op := PTX.Op.tcLd [297, 296, 299, 298, 301, 300, 303, 302, 305, 304, 307, 306, 309, 308,
-            311, 310] 295 (PTX.TcShape.s32x32b) none }), (pc_tc_23,
-      { guard := none, op := PTX.Op.tcWaitLd }), (pc_tc_24,
-      { guard := none,
-        op := PTX.Op.tcLd [314, 313, 316, 315, 318, 317, 320, 319, 322, 321, 324, 323, 326, 325,
-            328, 327] 312 (PTX.TcShape.s32x32b) none }), (pc_tc_25,
-      { guard := none, op := PTX.Op.tcWaitLd }), (pc_tc_26,
-      { guard := none,
-        op := PTX.Op.tcLd [331, 330, 333, 332, 335, 334, 337, 336, 339, 338, 341, 340, 343, 342,
-            345, 344] 329 (PTX.TcShape.s32x32b) none }), (pc_tc_27,
-      { guard := none, op := PTX.Op.tcWaitLd }), (pc_tc_28,
-      { guard := none,
-        op := PTX.Op.tcLd [348, 347, 350, 349, 352, 351, 354, 353, 356, 355, 358, 357, 360, 359,
-            362, 361] 346 (PTX.TcShape.s32x32b) none }), (pc_tc_29,
-      { guard := none, op := PTX.Op.tcWaitLd }), (pc_tc_30,
-      { guard := none,
-        op := PTX.Op.tcLd [365, 364, 367, 366, 369, 368, 371, 370, 373, 372, 375, 374, 377, 376,
-            379, 378] 363 (PTX.TcShape.s32x32b) none }), (pc_tc_31,
-      { guard := none, op := PTX.Op.tcWaitLd }), (pc_tc_32,
-      { guard := none,
-        op := PTX.Op.tcLd [382, 381, 384, 383, 386, 385, 388, 387, 390, 389, 392, 391, 394, 393,
-            396, 395] 380 (PTX.TcShape.s32x32b) none }), (pc_tc_33,
-      { guard := none, op := PTX.Op.tcWaitLd }), (pc_tc_34,
-      { guard := none,
-        op := PTX.Op.tcLd [399, 398, 401, 400, 403, 402, 405, 404, 407, 406, 409, 408, 411, 410,
-            413, 412] 397 (PTX.TcShape.s32x32b) none }), (pc_tc_35,
-      { guard := none, op := PTX.Op.tcWaitLd }), (pc_tc_36,
-      { guard := none,
-        op := PTX.Op.tcLd [416, 415, 418, 417, 420, 419, 422, 421, 424, 423, 426, 425, 428, 427,
-            430, 429] 414 (PTX.TcShape.s32x32b) none }), (pc_tc_37,
-      { guard := none, op := PTX.Op.tcWaitLd }), (pc_mbarArrive_13,
-      { guard := some (1031, false),
-        op := PTX.Op.mbarArrive 433 0 (PTX.Opnd.imm 0) (PTX.Opnd.imm 1) true true
-          (PTX.MbarScope.cta) none }), (pc_bulkCopy_24,
-      { guard := none, op := PTX.Op.bulkWait (PTX.BulkGroup.WaitMode.read) 1 }), (pc_bar_4,
-      { guard := none, op := PTX.Op.barSyncN (PTX.Opnd.reg 435) (PTX.Opnd.imm 128) true }), (
-      pc_store_0,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 573 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 436, PTX.Opnd.reg 437, PTX.Opnd.reg 438, PTX.Opnd.reg 439],
-            mmio := false } }), (pc_store_1,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 578 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 440, PTX.Opnd.reg 441, PTX.Opnd.reg 442, PTX.Opnd.reg 443],
-            mmio := false } }), (pc_store_2,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 583 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 444, PTX.Opnd.reg 445, PTX.Opnd.reg 446, PTX.Opnd.reg 447],
-            mmio := false } }), (pc_store_3,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 588 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 448, PTX.Opnd.reg 449, PTX.Opnd.reg 450, PTX.Opnd.reg 451],
-            mmio := false } }), (pc_bar_5,
-      { guard := none, op := PTX.Op.barSyncN (PTX.Opnd.reg 435) (PTX.Opnd.imm 128) true }), (
-      pc_fence_6,
-      { guard := none,
-        op := PTX.Op.fence (PTX.FenceInstr.proxy
-            (PTX.ProxyFence.async (some (PTX.StateSpace.shared (PTX.SharedWindow.cta)))) none
-            none) }), (pc_bulkCopy_25,
-      { guard := none,
-        op := PTX.Op.cpTensorStore (PTX.Opnd.reg 907) [PTX.Opnd.reg 453, PTX.Opnd.reg 454] 596 0
-          (some (PTX.Opnd.reg 908)) (PTX.TensorMode.tile) none }), (pc_bulkCopy_26,
-      { guard := none, op := PTX.Op.bulkCommit }), (pc_bulkCopy_27,
-      { guard := none, op := PTX.Op.bulkWait (PTX.BulkGroup.WaitMode.read) 1 }), (pc_bar_6,
-      { guard := none, op := PTX.Op.barSyncN (PTX.Opnd.reg 435) (PTX.Opnd.imm 128) true }), (
-      pc_store_4,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 601 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 458, PTX.Opnd.reg 459, PTX.Opnd.reg 460, PTX.Opnd.reg 461],
-            mmio := false } }), (pc_store_5,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 606 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 462, PTX.Opnd.reg 463, PTX.Opnd.reg 464, PTX.Opnd.reg 465],
-            mmio := false } }), (pc_store_6,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 611 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 466, PTX.Opnd.reg 467, PTX.Opnd.reg 468, PTX.Opnd.reg 469],
-            mmio := false } }), (pc_store_7,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 616 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 470, PTX.Opnd.reg 471, PTX.Opnd.reg 472, PTX.Opnd.reg 473],
-            mmio := false } }), (pc_bar_7,
-      { guard := none, op := PTX.Op.barSyncN (PTX.Opnd.reg 435) (PTX.Opnd.imm 128) true }), (
-      pc_fence_7,
-      { guard := none,
-        op := PTX.Op.fence (PTX.FenceInstr.proxy
-            (PTX.ProxyFence.async (some (PTX.StateSpace.shared (PTX.SharedWindow.cta)))) none
-            none) }), (pc_bulkCopy_28,
-      { guard := none,
-        op := PTX.Op.cpTensorStore (PTX.Opnd.reg 909) [PTX.Opnd.reg 475, PTX.Opnd.reg 476] 624 0
-          (some (PTX.Opnd.reg 910)) (PTX.TensorMode.tile) none }), (pc_bulkCopy_29,
-      { guard := none, op := PTX.Op.bulkCommit }), (pc_bulkCopy_30,
-      { guard := none, op := PTX.Op.bulkWait (PTX.BulkGroup.WaitMode.read) 1 }), (pc_bar_8,
-      { guard := none, op := PTX.Op.barSyncN (PTX.Opnd.reg 435) (PTX.Opnd.imm 128) true }), (
-      pc_store_8,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 573 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 481, PTX.Opnd.reg 482, PTX.Opnd.reg 483, PTX.Opnd.reg 484],
-            mmio := false } }), (pc_store_9,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 578 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 485, PTX.Opnd.reg 486, PTX.Opnd.reg 487, PTX.Opnd.reg 488],
-            mmio := false } }), (pc_store_10,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 583 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 489, PTX.Opnd.reg 490, PTX.Opnd.reg 491, PTX.Opnd.reg 492],
-            mmio := false } }), (pc_store_11,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 588 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 493, PTX.Opnd.reg 494, PTX.Opnd.reg 495, PTX.Opnd.reg 496],
-            mmio := false } }), (pc_bar_9,
-      { guard := none, op := PTX.Op.barSyncN (PTX.Opnd.reg 435) (PTX.Opnd.imm 128) true }), (
-      pc_fence_8,
-      { guard := none,
-        op := PTX.Op.fence (PTX.FenceInstr.proxy
-            (PTX.ProxyFence.async (some (PTX.StateSpace.shared (PTX.SharedWindow.cta)))) none
-            none) }), (pc_bulkCopy_31,
-      { guard := none,
-        op := PTX.Op.cpTensorStore (PTX.Opnd.reg 911) [PTX.Opnd.reg 498, PTX.Opnd.reg 499] 596 0
-          (some (PTX.Opnd.reg 912)) (PTX.TensorMode.tile) none }), (pc_bulkCopy_32,
-      { guard := none, op := PTX.Op.bulkCommit }), (pc_bulkCopy_33,
-      { guard := none, op := PTX.Op.bulkWait (PTX.BulkGroup.WaitMode.read) 1 }), (pc_bar_10,
-      { guard := none, op := PTX.Op.barSyncN (PTX.Opnd.reg 435) (PTX.Opnd.imm 128) true }), (
-      pc_store_12,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 601 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 504, PTX.Opnd.reg 505, PTX.Opnd.reg 506, PTX.Opnd.reg 507],
-            mmio := false } }), (pc_store_13,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 606 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 508, PTX.Opnd.reg 509, PTX.Opnd.reg 510, PTX.Opnd.reg 511],
-            mmio := false } }), (pc_store_14,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 611 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 512, PTX.Opnd.reg 513, PTX.Opnd.reg 514, PTX.Opnd.reg 515],
-            mmio := false } }), (pc_store_15,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 616 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 516, PTX.Opnd.reg 517, PTX.Opnd.reg 518, PTX.Opnd.reg 519],
-            mmio := false } }), (pc_bar_11,
-      { guard := none, op := PTX.Op.barSyncN (PTX.Opnd.reg 435) (PTX.Opnd.imm 128) true }), (
-      pc_fence_9,
-      { guard := none,
-        op := PTX.Op.fence (PTX.FenceInstr.proxy
-            (PTX.ProxyFence.async (some (PTX.StateSpace.shared (PTX.SharedWindow.cta)))) none
-            none) }), (pc_bulkCopy_34,
-      { guard := none,
-        op := PTX.Op.cpTensorStore (PTX.Opnd.reg 913) [PTX.Opnd.reg 521, PTX.Opnd.reg 522] 624 0
-          (some (PTX.Opnd.reg 914)) (PTX.TensorMode.tile) none }), (pc_bulkCopy_35,
-      { guard := none, op := PTX.Op.bulkCommit }), (pc_bulkCopy_36,
-      { guard := none, op := PTX.Op.bulkWait (PTX.BulkGroup.WaitMode.read) 1 }), (pc_bar_12,
-      { guard := none, op := PTX.Op.barSyncN (PTX.Opnd.reg 435) (PTX.Opnd.imm 128) true }), (
-      pc_store_16,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 573 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 527, PTX.Opnd.reg 528, PTX.Opnd.reg 529, PTX.Opnd.reg 530],
-            mmio := false } }), (pc_store_17,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 578 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 531, PTX.Opnd.reg 532, PTX.Opnd.reg 533, PTX.Opnd.reg 534],
-            mmio := false } }), (pc_store_18,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 583 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 535, PTX.Opnd.reg 536, PTX.Opnd.reg 537, PTX.Opnd.reg 538],
-            mmio := false } }), (pc_store_19,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 588 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 539, PTX.Opnd.reg 540, PTX.Opnd.reg 541, PTX.Opnd.reg 542],
-            mmio := false } }), (pc_bar_13,
-      { guard := none, op := PTX.Op.barSyncN (PTX.Opnd.reg 435) (PTX.Opnd.imm 128) true }), (
-      pc_fence_10,
-      { guard := none,
-        op := PTX.Op.fence (PTX.FenceInstr.proxy
-            (PTX.ProxyFence.async (some (PTX.StateSpace.shared (PTX.SharedWindow.cta)))) none
-            none) }), (pc_bulkCopy_37,
-      { guard := none,
-        op := PTX.Op.cpTensorStore (PTX.Opnd.reg 915) [PTX.Opnd.reg 544, PTX.Opnd.reg 545] 596 0
-          (some (PTX.Opnd.reg 916)) (PTX.TensorMode.tile) none }), (pc_bulkCopy_38,
-      { guard := none, op := PTX.Op.bulkCommit }), (pc_bulkCopy_39,
-      { guard := none, op := PTX.Op.bulkWait (PTX.BulkGroup.WaitMode.read) 1 }), (pc_bar_14,
-      { guard := none, op := PTX.Op.barSyncN (PTX.Opnd.reg 435) (PTX.Opnd.imm 128) true }), (
-      pc_store_20,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 601 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 550, PTX.Opnd.reg 551, PTX.Opnd.reg 552, PTX.Opnd.reg 553],
-            mmio := false } }), (pc_store_21,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 606 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 554, PTX.Opnd.reg 555, PTX.Opnd.reg 556, PTX.Opnd.reg 557],
-            mmio := false } }), (pc_store_22,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 611 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 558, PTX.Opnd.reg 559, PTX.Opnd.reg 560, PTX.Opnd.reg 561],
-            mmio := false } }), (pc_store_23,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.u) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 616 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 562, PTX.Opnd.reg 563, PTX.Opnd.reg 564, PTX.Opnd.reg 565],
-            mmio := false } })]
-theorem siteTable_ok : checkCodeTable PTX.Kernels.Fp16Gemm8192.Decoded.kernel siteTable :=
-  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [pc_mbarArrive_11, pc_mbarWait_16,
-        pc_mbarWait_17, pc_mma_0, pc_mma_1, pc_mma_2, pc_mma_3, pc_tc_1, pc_mbarWait_18, pc_mma_4,
-        pc_mma_5, pc_mma_6, pc_mma_7, pc_tc_2, pc_mbarWait_19, pc_mma_8, pc_mma_9, pc_mma_10,
-        pc_mma_11, pc_tc_3, pc_mbarWait_20, pc_mma_12, pc_mma_13, pc_mma_14, pc_mma_15, pc_tc_4,
-        pc_tc_5, pc_setMaxReg_1, pc_mbarWait_21, pc_load_3, pc_clc_7, pc_clc_8, pc_fence_5,
-        pc_bar_3, pc_mbarArrive_12, pc_mbarWait_22, pc_tc_6, pc_tc_7, pc_tc_8, pc_tc_9, pc_tc_10,
-        pc_tc_11, pc_tc_12, pc_tc_13, pc_tc_14, pc_tc_15, pc_tc_16, pc_tc_17, pc_tc_18, pc_tc_19,
-        pc_tc_20, pc_tc_21, pc_tc_22, pc_tc_23, pc_tc_24, pc_tc_25, pc_tc_26, pc_tc_27, pc_tc_28,
-        pc_tc_29, pc_tc_30, pc_tc_31, pc_tc_32, pc_tc_33, pc_tc_34, pc_tc_35, pc_tc_36, pc_tc_37,
-        pc_mbarArrive_13, pc_bulkCopy_24, pc_bar_4, pc_store_0, pc_store_1, pc_store_2, pc_store_3,
-        pc_bar_5, pc_fence_6, pc_bulkCopy_25, pc_bulkCopy_26, pc_bulkCopy_27, pc_bar_6, pc_store_4,
-        pc_store_5, pc_store_6, pc_store_7, pc_bar_7, pc_fence_7, pc_bulkCopy_28, pc_bulkCopy_29,
-        pc_bulkCopy_30, pc_bar_8, pc_store_8, pc_store_9, pc_store_10, pc_store_11, pc_bar_9,
-        pc_fence_8, pc_bulkCopy_31, pc_bulkCopy_32, pc_bulkCopy_33, pc_bar_10, pc_store_12,
-        pc_store_13, pc_store_14, pc_store_15, pc_bar_11, pc_fence_9, pc_bulkCopy_34,
-        pc_bulkCopy_35, pc_bulkCopy_36, pc_bar_12, pc_store_16, pc_store_17, pc_store_18,
-        pc_store_19, pc_bar_13, pc_fence_10, pc_bulkCopy_37, pc_bulkCopy_38, pc_bulkCopy_39,
-        pc_bar_14, pc_store_20, pc_store_21, pc_store_22, pc_store_23]) (by kernel_rfl)
+def instr_mbarWait_0 : Instr :=
+    { guard := none, op := PTX.Op.mbarWait 978 656 0 (PTX.Opnd.reg 657) true (PTX.MbarScope.cta) }
+def instr_bulkCopy_0 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 660 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 661, PTX.Opnd.reg 662]
+        750 0 none (PTX.TensorMode.tile) none }
+def instr_bulkCopy_1 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 664 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 661, PTX.Opnd.reg 665]
+        750 0 none (PTX.TensorMode.tile) none }
+def instr_bulkCopy_2 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 667 0 (PTX.Opnd.reg 928) [PTX.Opnd.reg 661, PTX.Opnd.reg 668]
+        750 0 none (PTX.TensorMode.tile) none }
+def instr_mbarArrive_0 : Instr :=
+    { guard := none,
+      op := PTX.Op.mbarArrive 750 0 (PTX.Opnd.reg 674) (PTX.Opnd.imm 1) true true
+        (PTX.MbarScope.cta) none }
+def instr_mbarWait_1 : Instr :=
+    { guard := none, op := PTX.Op.mbarWait 979 675 0 (PTX.Opnd.reg 676) true (PTX.MbarScope.cta) }
+def instr_bulkCopy_3 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 679 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 680, PTX.Opnd.reg 681]
+        770 0 none (PTX.TensorMode.tile) none }
+def instr_bulkCopy_4 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 683 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 680, PTX.Opnd.reg 684]
+        770 0 none (PTX.TensorMode.tile) none }
+def instr_bulkCopy_5 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 686 0 (PTX.Opnd.reg 928) [PTX.Opnd.reg 680, PTX.Opnd.reg 687]
+        770 0 none (PTX.TensorMode.tile) none }
+def instr_mbarArrive_1 : Instr :=
+    { guard := none,
+      op := PTX.Op.mbarArrive 770 0 (PTX.Opnd.reg 693) (PTX.Opnd.imm 1) true true
+        (PTX.MbarScope.cta) none }
+def instr_mbarWait_2 : Instr :=
+    { guard := none, op := PTX.Op.mbarWait 980 694 0 (PTX.Opnd.reg 695) true (PTX.MbarScope.cta) }
+def instr_bulkCopy_6 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 698 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 699, PTX.Opnd.reg 700]
+        790 0 none (PTX.TensorMode.tile) none }
+def instr_bulkCopy_7 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 702 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 699, PTX.Opnd.reg 703]
+        790 0 none (PTX.TensorMode.tile) none }
+def instr_bulkCopy_8 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 705 0 (PTX.Opnd.reg 928) [PTX.Opnd.reg 699, PTX.Opnd.reg 706]
+        790 0 none (PTX.TensorMode.tile) none }
+def instr_mbarArrive_2 : Instr :=
+    { guard := none,
+      op := PTX.Op.mbarArrive 790 0 (PTX.Opnd.reg 712) (PTX.Opnd.imm 1) true true
+        (PTX.MbarScope.cta) none }
+def instr_mbarWait_3 : Instr :=
+    { guard := none, op := PTX.Op.mbarWait 981 713 0 (PTX.Opnd.reg 714) true (PTX.MbarScope.cta) }
+def instr_bulkCopy_9 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 717 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 718, PTX.Opnd.reg 719]
+        810 0 none (PTX.TensorMode.tile) none }
+def instr_bulkCopy_10 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 721 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 718, PTX.Opnd.reg 722]
+        810 0 none (PTX.TensorMode.tile) none }
+def instr_bulkCopy_11 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 724 0 (PTX.Opnd.reg 928) [PTX.Opnd.reg 718, PTX.Opnd.reg 725]
+        810 0 none (PTX.TensorMode.tile) none }
+def instr_mbarArrive_3 : Instr :=
+    { guard := none,
+      op := PTX.Op.mbarArrive 810 0 (PTX.Opnd.reg 731) (PTX.Opnd.imm 1) true true
+        (PTX.MbarScope.cta) none }
+def instr_mbarWait_4 : Instr :=
+    { guard := none, op := PTX.Op.mbarWait 982 732 0 (PTX.Opnd.reg 733) true (PTX.MbarScope.cta) }
+def instr_bulkCopy_12 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 736 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 737, PTX.Opnd.reg 738]
+        750 0 none (PTX.TensorMode.tile) none }
+def instr_bulkCopy_13 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 740 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 737, PTX.Opnd.reg 741]
+        750 0 none (PTX.TensorMode.tile) none }
+def instr_bulkCopy_14 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 743 0 (PTX.Opnd.reg 928) [PTX.Opnd.reg 737, PTX.Opnd.reg 744]
+        750 0 none (PTX.TensorMode.tile) none }
+def instr_mbarArrive_4 : Instr :=
+    { guard := none,
+      op := PTX.Op.mbarArrive 750 0 (PTX.Opnd.reg 751) (PTX.Opnd.imm 1) true true
+        (PTX.MbarScope.cta) none }
+def instr_mbarWait_5 : Instr :=
+    { guard := none, op := PTX.Op.mbarWait 983 752 0 (PTX.Opnd.reg 753) true (PTX.MbarScope.cta) }
+def instr_bulkCopy_15 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 756 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 757, PTX.Opnd.reg 758]
+        770 0 none (PTX.TensorMode.tile) none }
+def instr_bulkCopy_16 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 760 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 757, PTX.Opnd.reg 761]
+        770 0 none (PTX.TensorMode.tile) none }
+def instr_bulkCopy_17 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 763 0 (PTX.Opnd.reg 928) [PTX.Opnd.reg 757, PTX.Opnd.reg 764]
+        770 0 none (PTX.TensorMode.tile) none }
+def instr_mbarArrive_5 : Instr :=
+    { guard := none,
+      op := PTX.Op.mbarArrive 770 0 (PTX.Opnd.reg 771) (PTX.Opnd.imm 1) true true
+        (PTX.MbarScope.cta) none }
+def instr_mbarWait_6 : Instr :=
+    { guard := none, op := PTX.Op.mbarWait 984 772 0 (PTX.Opnd.reg 773) true (PTX.MbarScope.cta) }
+def instr_bulkCopy_18 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 776 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 777, PTX.Opnd.reg 778]
+        790 0 none (PTX.TensorMode.tile) none }
+def instr_bulkCopy_19 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 780 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 777, PTX.Opnd.reg 781]
+        790 0 none (PTX.TensorMode.tile) none }
+def instr_bulkCopy_20 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 783 0 (PTX.Opnd.reg 928) [PTX.Opnd.reg 777, PTX.Opnd.reg 784]
+        790 0 none (PTX.TensorMode.tile) none }
+def instr_mbarArrive_6 : Instr :=
+    { guard := none,
+      op := PTX.Op.mbarArrive 790 0 (PTX.Opnd.reg 791) (PTX.Opnd.imm 1) true true
+        (PTX.MbarScope.cta) none }
+def instr_mbarWait_7 : Instr :=
+    { guard := none, op := PTX.Op.mbarWait 985 792 0 (PTX.Opnd.reg 793) true (PTX.MbarScope.cta) }
+def instr_bulkCopy_21 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 796 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 797, PTX.Opnd.reg 798]
+        810 0 none (PTX.TensorMode.tile) none }
+def instr_bulkCopy_22 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 800 0 (PTX.Opnd.reg 927) [PTX.Opnd.reg 797, PTX.Opnd.reg 801]
+        810 0 none (PTX.TensorMode.tile) none }
+def instr_bulkCopy_23 : Instr :=
+    { guard := none,
+      op := PTX.Op.cpTensor true true 803 0 (PTX.Opnd.reg 928) [PTX.Opnd.reg 797, PTX.Opnd.reg 804]
+        810 0 none (PTX.TensorMode.tile) none }
+def instr_mbarArrive_7 : Instr :=
+    { guard := none,
+      op := PTX.Op.mbarArrive 810 0 (PTX.Opnd.reg 811) (PTX.Opnd.imm 1) true true
+        (PTX.MbarScope.cta) none }
+def instr_mbarWait_8 : Instr :=
+    { guard := none, op := PTX.Op.mbarWait 986 812 0 (PTX.Opnd.reg 876) true (PTX.MbarScope.cta) }
+def instr_load_0 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.acquire, scope := some (PTX.MbarScope.cta),
+          elem := PTX.DType.int (PTX.IType.b) 128, vec := 1, ext := PTX.MemExt.same, nc := false,
+          noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 814 32, off := 0 }, dsts := [some 972], srcs := [],
+          mmio := false } }
+def instr_clc_0 : Instr :=
+    { guard := none, op := PTX.Op.clcQuery (PTX.ClcQuery.isCanceled) 987 (PTX.Opnd.reg 973) }
+def instr_clc_1 : Instr :=
+    { guard := some (988, false),
+      op := PTX.Op.clcQuery (PTX.ClcQuery.first (PTX.ClcDim.x)) 815 (PTX.Opnd.reg 973) }
+def instr_fence_2 : Instr :=
+    { guard := none,
+      op := PTX.Op.fence (PTX.FenceInstr.proxy
+          (PTX.ProxyFence.async (some (PTX.StateSpace.shared (PTX.SharedWindow.cta)))) none none) }
+def instr_mbarArrive_8 : Instr :=
+    { guard := some (989, false),
+      op := PTX.Op.mbarArrive 819 0 (PTX.Opnd.imm 0) (PTX.Opnd.imm 1) true true (PTX.MbarScope.cta)
+        none }
+def instr_mbarWait_9 : Instr :=
+    { guard := none, op := PTX.Op.mbarWait 990 827 0 (PTX.Opnd.reg 828) true (PTX.MbarScope.cta) }
+def instr_mbarWait_10 : Instr :=
+    { guard := none, op := PTX.Op.mbarWait 991 830 0 (PTX.Opnd.reg 828) true (PTX.MbarScope.cta) }
+def instr_mbarWait_11 : Instr :=
+    { guard := none, op := PTX.Op.mbarWait 992 831 0 (PTX.Opnd.reg 828) true (PTX.MbarScope.cta) }
+def instr_mbarWait_12 : Instr :=
+    { guard := none, op := PTX.Op.mbarWait 993 832 0 (PTX.Opnd.reg 828) true (PTX.MbarScope.cta) }
 
-end PTX.Kernels.Fp16Gemm8192.Proof.Shard1
+def siteTable : List (Nat × Instr) := [(pc_mbarWait_0, instr_mbarWait_0), (pc_bulkCopy_0,
+      instr_bulkCopy_0), (pc_bulkCopy_1, instr_bulkCopy_1), (pc_bulkCopy_2, instr_bulkCopy_2), (
+      pc_mbarArrive_0, instr_mbarArrive_0), (pc_mbarWait_1, instr_mbarWait_1), (pc_bulkCopy_3,
+      instr_bulkCopy_3), (pc_bulkCopy_4, instr_bulkCopy_4), (pc_bulkCopy_5, instr_bulkCopy_5), (
+      pc_mbarArrive_1, instr_mbarArrive_1), (pc_mbarWait_2, instr_mbarWait_2), (pc_bulkCopy_6,
+      instr_bulkCopy_6), (pc_bulkCopy_7, instr_bulkCopy_7), (pc_bulkCopy_8, instr_bulkCopy_8), (
+      pc_mbarArrive_2, instr_mbarArrive_2), (pc_mbarWait_3, instr_mbarWait_3), (pc_bulkCopy_9,
+      instr_bulkCopy_9), (pc_bulkCopy_10, instr_bulkCopy_10), (pc_bulkCopy_11, instr_bulkCopy_11),
+    (pc_mbarArrive_3, instr_mbarArrive_3), (pc_mbarWait_4, instr_mbarWait_4), (pc_bulkCopy_12,
+      instr_bulkCopy_12), (pc_bulkCopy_13, instr_bulkCopy_13), (pc_bulkCopy_14, instr_bulkCopy_14),
+    (pc_mbarArrive_4, instr_mbarArrive_4), (pc_mbarWait_5, instr_mbarWait_5), (pc_bulkCopy_15,
+      instr_bulkCopy_15), (pc_bulkCopy_16, instr_bulkCopy_16), (pc_bulkCopy_17, instr_bulkCopy_17),
+    (pc_mbarArrive_5, instr_mbarArrive_5), (pc_mbarWait_6, instr_mbarWait_6), (pc_bulkCopy_18,
+      instr_bulkCopy_18), (pc_bulkCopy_19, instr_bulkCopy_19), (pc_bulkCopy_20, instr_bulkCopy_20),
+    (pc_mbarArrive_6, instr_mbarArrive_6), (pc_mbarWait_7, instr_mbarWait_7), (pc_bulkCopy_21,
+      instr_bulkCopy_21), (pc_bulkCopy_22, instr_bulkCopy_22), (pc_bulkCopy_23, instr_bulkCopy_23),
+    (pc_mbarArrive_7, instr_mbarArrive_7), (pc_mbarWait_8, instr_mbarWait_8), (pc_load_0,
+      instr_load_0), (pc_clc_0, instr_clc_0), (pc_clc_1, instr_clc_1), (pc_fence_2, instr_fence_2),
+    (pc_mbarArrive_8, instr_mbarArrive_8), (pc_mbarWait_9, instr_mbarWait_9), (pc_mbarWait_10,
+      instr_mbarWait_10), (pc_mbarWait_11, instr_mbarWait_11), (pc_mbarWait_12, instr_mbarWait_12)]
+theorem siteTable_ok : checkCodeTable PTX.Kernels.Fp16Gemm8192.Decoded.kernel siteTable :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [pc_mbarWait_0, pc_bulkCopy_0,
+        pc_bulkCopy_1, pc_bulkCopy_2, pc_mbarArrive_0, pc_mbarWait_1, pc_bulkCopy_3, pc_bulkCopy_4,
+        pc_bulkCopy_5, pc_mbarArrive_1, pc_mbarWait_2, pc_bulkCopy_6, pc_bulkCopy_7, pc_bulkCopy_8,
+        pc_mbarArrive_2, pc_mbarWait_3, pc_bulkCopy_9, pc_bulkCopy_10, pc_bulkCopy_11,
+        pc_mbarArrive_3, pc_mbarWait_4, pc_bulkCopy_12, pc_bulkCopy_13, pc_bulkCopy_14,
+        pc_mbarArrive_4, pc_mbarWait_5, pc_bulkCopy_15, pc_bulkCopy_16, pc_bulkCopy_17,
+        pc_mbarArrive_5, pc_mbarWait_6, pc_bulkCopy_18, pc_bulkCopy_19, pc_bulkCopy_20,
+        pc_mbarArrive_6, pc_mbarWait_7, pc_bulkCopy_21, pc_bulkCopy_22, pc_bulkCopy_23,
+        pc_mbarArrive_7, pc_mbarWait_8, pc_load_0, pc_clc_0, pc_clc_1, pc_fence_2, pc_mbarArrive_8,
+        pc_mbarWait_9, pc_mbarWait_10, pc_mbarWait_11, pc_mbarWait_12]) (by kernel_rfl)
+
+theorem code_mbarWait_0 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarWait_0]? = some
+    instr_mbarWait_0 :=
+  codeTable_at siteTable_ok (i := 0) rfl
+theorem code_bulkCopy_0 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_0]? = some
+    instr_bulkCopy_0 :=
+  codeTable_at siteTable_ok (i := 1) rfl
+theorem code_bulkCopy_1 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_1]? = some
+    instr_bulkCopy_1 :=
+  codeTable_at siteTable_ok (i := 2) rfl
+theorem code_bulkCopy_2 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_2]? = some
+    instr_bulkCopy_2 :=
+  codeTable_at siteTable_ok (i := 3) rfl
+theorem code_mbarArrive_0 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarArrive_0]? = some
+    instr_mbarArrive_0 :=
+  codeTable_at siteTable_ok (i := 4) rfl
+theorem code_mbarWait_1 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarWait_1]? = some
+    instr_mbarWait_1 :=
+  codeTable_at siteTable_ok (i := 5) rfl
+theorem code_bulkCopy_3 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_3]? = some
+    instr_bulkCopy_3 :=
+  codeTable_at siteTable_ok (i := 6) rfl
+theorem code_bulkCopy_4 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_4]? = some
+    instr_bulkCopy_4 :=
+  codeTable_at siteTable_ok (i := 7) rfl
+theorem code_bulkCopy_5 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_5]? = some
+    instr_bulkCopy_5 :=
+  codeTable_at siteTable_ok (i := 8) rfl
+theorem code_mbarArrive_1 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarArrive_1]? = some
+    instr_mbarArrive_1 :=
+  codeTable_at siteTable_ok (i := 9) rfl
+theorem code_mbarWait_2 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarWait_2]? = some
+    instr_mbarWait_2 :=
+  codeTable_at siteTable_ok (i := 10) rfl
+theorem code_bulkCopy_6 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_6]? = some
+    instr_bulkCopy_6 :=
+  codeTable_at siteTable_ok (i := 11) rfl
+theorem code_bulkCopy_7 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_7]? = some
+    instr_bulkCopy_7 :=
+  codeTable_at siteTable_ok (i := 12) rfl
+theorem code_bulkCopy_8 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_8]? = some
+    instr_bulkCopy_8 :=
+  codeTable_at siteTable_ok (i := 13) rfl
+theorem code_mbarArrive_2 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarArrive_2]? = some
+    instr_mbarArrive_2 :=
+  codeTable_at siteTable_ok (i := 14) rfl
+theorem code_mbarWait_3 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarWait_3]? = some
+    instr_mbarWait_3 :=
+  codeTable_at siteTable_ok (i := 15) rfl
+theorem code_bulkCopy_9 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_9]? = some
+    instr_bulkCopy_9 :=
+  codeTable_at siteTable_ok (i := 16) rfl
+theorem code_bulkCopy_10 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_10]? = some
+    instr_bulkCopy_10 :=
+  codeTable_at siteTable_ok (i := 17) rfl
+theorem code_bulkCopy_11 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_11]? = some
+    instr_bulkCopy_11 :=
+  codeTable_at siteTable_ok (i := 18) rfl
+theorem code_mbarArrive_3 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarArrive_3]? = some
+    instr_mbarArrive_3 :=
+  codeTable_at siteTable_ok (i := 19) rfl
+theorem code_mbarWait_4 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarWait_4]? = some
+    instr_mbarWait_4 :=
+  codeTable_at siteTable_ok (i := 20) rfl
+theorem code_bulkCopy_12 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_12]? = some
+    instr_bulkCopy_12 :=
+  codeTable_at siteTable_ok (i := 21) rfl
+theorem code_bulkCopy_13 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_13]? = some
+    instr_bulkCopy_13 :=
+  codeTable_at siteTable_ok (i := 22) rfl
+theorem code_bulkCopy_14 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_14]? = some
+    instr_bulkCopy_14 :=
+  codeTable_at siteTable_ok (i := 23) rfl
+theorem code_mbarArrive_4 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarArrive_4]? = some
+    instr_mbarArrive_4 :=
+  codeTable_at siteTable_ok (i := 24) rfl
+theorem code_mbarWait_5 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarWait_5]? = some
+    instr_mbarWait_5 :=
+  codeTable_at siteTable_ok (i := 25) rfl
+theorem code_bulkCopy_15 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_15]? = some
+    instr_bulkCopy_15 :=
+  codeTable_at siteTable_ok (i := 26) rfl
+theorem code_bulkCopy_16 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_16]? = some
+    instr_bulkCopy_16 :=
+  codeTable_at siteTable_ok (i := 27) rfl
+theorem code_bulkCopy_17 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_17]? = some
+    instr_bulkCopy_17 :=
+  codeTable_at siteTable_ok (i := 28) rfl
+theorem code_mbarArrive_5 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarArrive_5]? = some
+    instr_mbarArrive_5 :=
+  codeTable_at siteTable_ok (i := 29) rfl
+theorem code_mbarWait_6 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarWait_6]? = some
+    instr_mbarWait_6 :=
+  codeTable_at siteTable_ok (i := 30) rfl
+theorem code_bulkCopy_18 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_18]? = some
+    instr_bulkCopy_18 :=
+  codeTable_at siteTable_ok (i := 31) rfl
+theorem code_bulkCopy_19 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_19]? = some
+    instr_bulkCopy_19 :=
+  codeTable_at siteTable_ok (i := 32) rfl
+theorem code_bulkCopy_20 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_20]? = some
+    instr_bulkCopy_20 :=
+  codeTable_at siteTable_ok (i := 33) rfl
+theorem code_mbarArrive_6 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarArrive_6]? = some
+    instr_mbarArrive_6 :=
+  codeTable_at siteTable_ok (i := 34) rfl
+theorem code_mbarWait_7 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarWait_7]? = some
+    instr_mbarWait_7 :=
+  codeTable_at siteTable_ok (i := 35) rfl
+theorem code_bulkCopy_21 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_21]? = some
+    instr_bulkCopy_21 :=
+  codeTable_at siteTable_ok (i := 36) rfl
+theorem code_bulkCopy_22 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_22]? = some
+    instr_bulkCopy_22 :=
+  codeTable_at siteTable_ok (i := 37) rfl
+theorem code_bulkCopy_23 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_bulkCopy_23]? = some
+    instr_bulkCopy_23 :=
+  codeTable_at siteTable_ok (i := 38) rfl
+theorem code_mbarArrive_7 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarArrive_7]? = some
+    instr_mbarArrive_7 :=
+  codeTable_at siteTable_ok (i := 39) rfl
+theorem code_mbarWait_8 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarWait_8]? = some
+    instr_mbarWait_8 :=
+  codeTable_at siteTable_ok (i := 40) rfl
+theorem code_load_0 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_load_0]? = some instr_load_0
+    :=
+  codeTable_at siteTable_ok (i := 41) rfl
+theorem code_clc_0 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_clc_0]? = some instr_clc_0 :=
+  codeTable_at siteTable_ok (i := 42) rfl
+theorem code_clc_1 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_clc_1]? = some instr_clc_1 :=
+  codeTable_at siteTable_ok (i := 43) rfl
+theorem code_fence_2 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_fence_2]? = some
+    instr_fence_2 :=
+  codeTable_at siteTable_ok (i := 44) rfl
+theorem code_mbarArrive_8 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarArrive_8]? = some
+    instr_mbarArrive_8 :=
+  codeTable_at siteTable_ok (i := 45) rfl
+theorem code_mbarWait_9 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarWait_9]? = some
+    instr_mbarWait_9 :=
+  codeTable_at siteTable_ok (i := 46) rfl
+theorem code_mbarWait_10 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarWait_10]? = some
+    instr_mbarWait_10 :=
+  codeTable_at siteTable_ok (i := 47) rfl
+theorem code_mbarWait_11 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarWait_11]? = some
+    instr_mbarWait_11 :=
+  codeTable_at siteTable_ok (i := 48) rfl
+theorem code_mbarWait_12 : PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code[pc_mbarWait_12]? = some
+    instr_mbarWait_12 :=
+  codeTable_at siteTable_ok (i := 49) rfl
+
+end PTX.Kernels.Fp16Gemm8192.Proof.Cert.Shard1

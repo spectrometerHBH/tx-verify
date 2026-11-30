@@ -39,12 +39,14 @@ theorem ldvNcDQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D}
     (last : ¬ C.sub d + 1 < 2 → ∀ y, C.sub (dok y) = 0 ∧ C.acc (dok y) = [] ∧
       C.inv (dok y) ∧ SegQ K A L g (QT qt) (C.pc d + 1)
         ((r0, .bits 32 y0) :: (r1, .bits 32 y) :: C.facts d) (C.pc (dok y))
-        (C.facts (dok y))) (e : Event) : C.StepForQ (QT qt) Wf d e := by
+        (C.facts (dok y))) (e : Event)
+    (hAt : IsFactsCode C := by rfl) : C.StepForQ (QT qt) Wf d e := by
   intro t u ins h hi hc hQ hWe hf
   have hexT := hex t h
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_loadNc hru hloc hb hk hsem hnc hf
-  obtain ⟨hP, hS0, hA, hFl, hR⟩ := h
+  have h' := h; rw [hAt] at h'
+  obtain ⟨hP, hS0, hA, hFl, hR⟩ := h'
   obtain ⟨y, hy⟩ := hW _ hWe x bs rfl
   have hlen : a.regs.length = 2 := by rw [hregs]; rfl
   by_cases hm : C.sub d + 1 < 2
@@ -54,8 +56,10 @@ theorem ldvNcDQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D}
         { t with sub := t.sub + 1, acc := t.acc ++ [.bits 32 y] } := by
       simp [afterLoad, hy, hm']
     rw [hu]
-    refine .inl ⟨dok y, _, hok x bs y hy, .refl, ⟨⟨?_, ?_, ?_, hFl, ?_⟩, hinv⟩,
+    refine .inl ⟨dok y, _, hok x bs y hy, .refl, ⟨?_, hinv⟩,
       QT.same hQ rfl rfl⟩
+    rw [hAt]
+    refine ⟨?_, ?_, ?_, hFl, ?_⟩
     · exact hP.trans hpc.symm
     · show t.sub + 1 = C.sub (dok _)
       rw [hS0, hs]
@@ -72,7 +76,7 @@ theorem ldvNcDQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D}
       have hm2 : ¬ t.sub = 0 := by omega
       rw [hu0]; simp [afterLoad, hy, hm2, hacc, hregs]
     obtain ⟨-, -, -, hskF⟩ := setRegs_skel t [r0, r1] [.bits 32 y0, .bits 32 y]
-    have hAt : At u0 (C.pc d + 1) ((r0, .bits 32 y0) :: (r1, .bits 32 y) :: C.facts d) := by
+    have hAt0 : At u0 (C.pc d + 1) ((r0, .bits 32 y0) :: (r1, .bits 32 y) :: C.facts d) := by
       have hreg := hR
       rw [hF] at hreg
       rw [hu]
@@ -104,7 +108,7 @@ theorem ldvNcDQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D}
             simp [List.lookup, e1, e2] at hl
       · obtain ⟨h0, h1⟩ := lookup2_none hl
         simp [setRegs, setReg, Function.update_of_ne h1, Function.update_of_ne h0]
-    obtain ⟨t', hr, hg, hq'⟩ := landQ hAt hQ' seg hinv hs0 ha0
+    obtain ⟨t', hr, hg, hq'⟩ := landQ hAt0 hQ' seg hinv hs0 ha0 hAt
     rw [← hu0]
     exact .inl ⟨dok y, t', hok x bs y hy, hr, hg, hq'⟩
 

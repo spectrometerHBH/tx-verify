@@ -7,8 +7,9 @@ import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 public import Kernels.Fp16Gemm8192.Proof.Rings
 import Lemmas.Kernel.Frame
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
+import Lemmas.Flow.Events
+import Lemmas.Flow.Pointer
 
 public section
 
@@ -26,8 +27,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-
-set_option maxRecDepth 100000
 
 namespace Consumer
 
@@ -55,15 +54,17 @@ def Site.object : Site → Bool
   | .clcWait | .accWait | .ack | .accArrive => true
   | _ => false
 
+private theorem cons_notObj_all : ∀ s : Site,
+    s.object = false →
+      (kernel.code[Ref.refPcs.consPc s]?).all (fun ins => !objectOp ins.op) = true := by
+  decide +kernel
+
 /-- Every other site's instruction uses no mbarrier object. -/
 theorem code_object (s : Site) (hs : s.object = false) {ins : Instr}
     (hc : kernel.code[s.pc]? = some ins) : objectOp ins.op = false := by
-  cases s <;> simp only [Site.object, Bool.true_eq_false] at hs
-  all_goals first
-    | (code_at hc; subst hc; rfl)
-    | (rename_i j; fin_cases j <;> (code_at hc; subst hc; rfl))
-    | (rename_i j i el; fin_cases j <;> fin_cases i <;> fin_cases el <;>
-      (code_at hc; subst hc; rfl))
+  have hall := cons_notObj_all s hs
+  change kernel.code[Ref.refPcs.consPc s]? = some ins at hc
+  simpa [hc] using hall
 
 /-- Whether the thread is inside a tile: from the first load to the last commit. -/
 @[expose]
@@ -80,7 +81,7 @@ def Site.looping : Site → Bool
 
 /-- The accumulator poll names the thread's full barrier and polls with the phase `ap`. -/
 theorem accWait_event (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} (hs : d.site = .accWait) (hi : Inv d) (h : Holds t.regs (facts L g d))
+    {o : Option TState} (hs : d.site = .accWait) (hi : Inv d) (h : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     ∃ ok acq sc, e = ⟨d.site.pc, .wait (accFull L g (accIdx L g)) d.ap ok acq sc⟩ := by
@@ -92,15 +93,16 @@ theorem accWait_event (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   simp only at hs hi h hc hf ⊢
   subst hs
-  code_at hc
-  subst hc
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_mbarWait_22)
   have hap : ap < 2 := hi.ap
+  have hba : t.regs 157 = some (b32 (L.sharedBase + 8 * (tidOf L g / 32 / 4) + 72)) := by
+    have hreg : rAccWaitAddr = 157 := by decide +kernel
+    rw [← hreg]; exact h.2.2.2.2.2.1.2.2.2.1
   have hm := mbarLoc_b32 (L := L) (g := g) (base := 157)
-    (a := L.sharedBase + 8 * (tidOf L g / 32 / 4) + 72)
-    ((holds_mem h (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by cons_values)))
-    (by omega) (by omega)
-  have hp : t.regs 890 = some (b32 ap) :=
-    (holds_mem h (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by cons_values))
+    (a := L.sharedBase + 8 * (tidOf L g / 32 / 4) + 72) hba (by omega) (by omega)
+  have hp : t.regs 890 = some (b32 ap) := by
+    have hreg : rAp = 890 := by decide +kernel
+    rw [← hreg]; exact h.2.2.2.2.2.2.1.2.2.2.1
   obtain ⟨ok, acq, sc, he, -⟩ := fires_wait_at hm
     (show readBits L g t 32 (.reg 890) = .ok (truncBits 32 (BitVec.ofNat 64 ap)) by
       simp [readBits, readReg, hp, b32, bind, Except.bind, pure, Except.pure]) hf
@@ -114,7 +116,7 @@ theorem accWait_event (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {
 /-- The accumulator arrival names the leader CTA's empty barrier of the thread's accumulator. -/
 theorem accArrive_event (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState}
     {ins : Instr} {e : Event} {o : Option TState} (hs : d.site = .accArrive)
-    (h : Holds t.regs (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
+    (h : AtD L g d t) (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     ∃ rel sc, e = ⟨d.site.pc, .arrive (accEmpty L g (accIdx L g)) 0 1 rel sc⟩ := by
   have hbase := hpre.sharedRange
@@ -126,11 +128,13 @@ theorem accArrive_event (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : 
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   simp only at hs h hc hf ⊢
   subst hs
-  code_at hc
-  subst hc
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_mbarArrive_13)
+  have hba : t.regs 433 = some (.ptr 32 false (.shared (g / L.block) (2 * ((g / L.block) / 2)))
+      (BitVec.ofNat 64 (L.sharedBase + 8 * (tidOf L g / 32 / 4) + 88))) := by
+    have hreg : rAccArrAddr = 433 := by decide +kernel
+    rw [← hreg]; exact h.2.2.2.2.2.2.2.2.2.1
   have hm := mbarClusterLoc_ptr (base := 433) (cta := 2 * (g / L.block / 2))
-    (a := L.sharedBase + 8 * (tidOf L g / 32 / 4) + 88)
-    ((holds_mem h (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by cons_values))) hg
+    (a := L.sharedBase + 8 * (tidOf L g / 32 / 4) + 88) hba hg
     (by rw [hpre.grid] at hcta ⊢; omega)
     (by simp only [clusterOfCta_eq hpre]; omega) (by omega) (by omega)
   obtain ⟨rel, sc, he, -⟩ := fires_arrive_at (cluster := true) (by simpa using hm)
@@ -143,7 +147,7 @@ theorem accArrive_event (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : 
 
 /-- The CLC poll names the thread's CTA's CLC response barrier, with the parity of `cp`. -/
 theorem clcWait_event (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} (hs : d.site = .clcWait) (h : Holds t.regs (facts L g d))
+    {o : Option TState} (hs : d.site = .clcWait) (h : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     ∃ p ok acq sc, p % 2 = d.cp % 2 ∧
@@ -151,12 +155,13 @@ theorem clcWait_event (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   simp only at hs h hc hf ⊢
   subst hs
-  code_at hc
-  subst hc
-  have hb : t.regs 140 = some (b32 (L.sharedBase + 104)) :=
-    (holds_mem h (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by cons_values))
-  have hp : t.regs 889 = some (b32 cp) :=
-    (holds_mem h (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by cons_values))
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_mbarWait_21)
+  have hb : t.regs 140 = some (b32 (L.sharedBase + 104)) := by
+    have hreg : rClcWaitAddr = 140 := by decide +kernel
+    rw [← hreg]; exact h.2.2.2.2.2.2.2.1
+  have hp : t.regs 889 = some (b32 cp) := by
+    have hreg : rCp = 889 := by decide +kernel
+    rw [← hreg]; exact h.2.2.2.2.2.2.1.2.2.1
   obtain ⟨ok, acq, sc, he⟩ := clcWait_fire hpre hb hp hf
   rw [clcResp_loc] at he
   refine ⟨_, ok, acq, sc, ?_, he⟩
@@ -165,7 +170,7 @@ theorem clcWait_event (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {
 /-- The consumer thread polls at its CLC poll and at its accumulator poll (its full barrier, with
 the phase `ap`). -/
 theorem wait_site (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} (hi : Inv d) (h : Holds t.regs (facts L g d))
+    {o : Option TState} (hi : Inv d) (h : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o)
     {m : Loc} {p : Nat} {ok acq : Bool} {sc : MbarScope} (hk : e.kind = .wait m p ok acq sc) :
@@ -181,8 +186,7 @@ theorem wait_site (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : 
     obtain ⟨rfl, rfl, -⟩ := hk
     exact .inr ⟨rfl, rfl, hp'⟩
   · -- the acknowledgement arrives
-    code_at hc
-    subst hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_mbarArrive_12)
     rcases fires_mbarArrive_kind hf with ⟨_, _, _, _, _, h'⟩ | ⟨_, h'⟩ <;> rw [hk] at h' <;>
       cases h'
   · -- the accumulator poll
@@ -191,15 +195,14 @@ theorem wait_site (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : 
     obtain ⟨rfl, rfl, -⟩ := hk
     exact .inl ⟨rfl, rfl, rfl⟩
   · -- the accumulator arrival
-    code_at hc
-    subst hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_mbarArrive_13)
     rcases fires_mbarArrive_kind hf with ⟨_, _, _, _, _, h'⟩ | ⟨_, h'⟩ <;> rw [hk] at h' <;>
       cases h'
 
 /-- The consumer thread arrives at its acknowledgement and at its accumulator arrival (the
 leader CTA's empty barrier of its accumulator). -/
 theorem arrive_site (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState} {ins : Instr}
-    {e : Event} {o : Option TState} (h : Holds t.regs (facts L g d))
+    {e : Event} {o : Option TState} (h : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o)
     {m : Loc} {tx c : Nat} {rel : Bool} {sc : MbarScope} (hk : e.kind = .arrive m tx c rel sc) :
@@ -214,21 +217,21 @@ theorem arrive_site (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TSta
   cases hs : site.object
   · exact absurd (by rw [hk]; trivial) (notObject_of_op (code_object site hs hc) hf)
   cases site <;> simp only [Site.object, Bool.false_eq_true] at hs
-  · code_at hc
-    subst hc
+  · obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_mbarWait_21)
     rcases fires_mbarWait_kind hf with ⟨_, _, _, _, _, h'⟩ | ⟨_, h'⟩ <;> rw [hk] at h' <;> cases h'
   · -- the acknowledgement
-    code_at hc
-    subst hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_mbarArrive_12)
+    have hba : t.regs 149 = some (.ptr 32 false (.shared (g / L.block) (2 * ((g / L.block) / 2)))
+        (BitVec.ofNat 64 (L.sharedBase + 128))) := by
+      have hreg : rAckAddr = 149 := by decide +kernel
+      rw [← hreg]; exact h.2.2.2.2.2.2.2.2.1
     have hm := mbarClusterLoc_ptr (base := 149) (cta := 2 * (g / L.block / 2))
-      (a := L.sharedBase + 128)
-      ((holds_mem h (Flow.mem_factsFrom (by lit_mem))).trans (congrArg some (by cons_values))) hg
+      (a := L.sharedBase + 128) hba hg
       (by rw [hpre.grid] at hcta ⊢; omega)
       (by simp only [clusterOfCta_eq hpre]; omega) (by omega) (by omega)
     exact .inr ⟨rfl, by
       rw [fires_arrive_loc (cluster := true) (by simpa using hm) hf _ _ _ _ _ hk]⟩
-  · code_at hc
-    subst hc
+  · obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_mbarWait_22)
     rcases fires_mbarWait_kind hf with ⟨_, _, _, _, _, h'⟩ | ⟨_, h'⟩ <;> rw [hk] at h' <;> cases h'
   · -- the accumulator arrival
     obtain ⟨rel', sc', he⟩ := accArrive_event hpre hg rfl h hc hf
@@ -272,7 +275,7 @@ def ConsRel (L : Launch) (g : Nat) (c : D) (es : List Event) : Prop :=
 /-- One step of a consumer's run keeps the accumulator counts. -/
 theorem consRel_step (hpre : Pre P L mem0) (hg : g < L.threads) {c c' : D} {pre : List Event}
     {e : Event} {t : TState} {ins : Instr} {o : Option TState} (hq : ConsRel L g c pre)
-    (hi : Inv c) (h : Holds t.regs (facts L g c)) (hc : kernel.code[c.site.pc]? = some ins)
+    (hi : Inv c) (h : AtD L g c t) (hc : kernel.code[c.site.pc]? = some ins)
     (hf : Fires c.site.pc (eventTmpl Prod L g t ins.op) e o)
     (hn : next L g c e = some (some c')) : ConsRel L g c' (pre ++ [e]) := by
   obtain ⟨hA, hB, hS⟩ := hq
@@ -402,7 +405,7 @@ theorem accInv (hpre : Pre P L mem0) (hg : g < L.threads) {es : List Event}
   · obtain ⟨m', -, rfl⟩ := next_of_mma hn; trivial
   · obtain ⟨s', -, rfl⟩ := next_of_sched hn; trivial
   · obtain ⟨c', hc', rfl⟩ := next_of_cons hn
-    exact consRel_step hpre hg hq hinv.1 hat.2.2.2.2 hc hf hc'
+    exact consRel_step hpre hg hq hinv.1 hat hc hf hc'
 
 end Consumer
 
@@ -419,7 +422,7 @@ theorem Consumer.acc_poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {X : Ex
   have htr := Frame.trace (fun _ => sound hpre) hX hg
   obtain ⟨t, ins, o, hat, ⟨hi, -⟩, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
   have hap : c.ap < 2 := hi.ap
-  rcases Consumer.wait_site hpre hi hat.2.2.2.2 hc hfire hk with ⟨hs, h, rfl⟩ | ⟨-, h, -⟩
+  rcases Consumer.wait_site hpre hi hat hc hfire hk with ⟨hs, h, rfl⟩ | ⟨-, h, -⟩
   · have hjw : j = Consumer.accIdx L g := by
       have := congrArg Loc.addr h; simp only [Bar.loc, Bar.off] at this; omega
     subst hjw
@@ -442,7 +445,7 @@ theorem Consumer.acc_arrival_budget {P : Params} {L : Launch} {mem0 : Mem0} {X :
       okPolls (Consumer.accFull L g j) ((X.tr g).take k) := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
   obtain ⟨t, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
-  rcases Consumer.arrive_site hpre hg hat.2.2.2.2 hc hfire hk with ⟨hs, h⟩ | ⟨-, h⟩
+  rcases Consumer.arrive_site hpre hg hat hc hfire hk with ⟨hs, h⟩ | ⟨-, h⟩
   · have hjw : j = Consumer.accIdx L g := by
       have := congrArg Loc.addr h; simp only [Bar.loc, Bar.off] at this; omega
     subst hjw

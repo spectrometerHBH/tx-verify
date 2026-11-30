@@ -5,8 +5,8 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOutFacts
 public import Lemmas.Flow.OpPcs
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -75,10 +75,7 @@ theorem clEvent_pc {d : ThreadD}
   all_goals change site.pc = _ ∨ site.pc = _ ∨ site.pc = _ ∨ site.pc = _ at hp
   all_goals (cases site <;> first
     | (exact ⟨rfl, by simp [ThreadD.AtCluster]⟩)
-    | (exfalso; revert hp; decide)
-    | (exfalso
-       simp only [Prologue.Site.pc, Mma.Site.pc, Consumer.Site.pc] at hp
-       exact getD_not_cluster (by decide) hp))
+    | (exfalso; clear * - hp; revert hp; decide +revert))
 
 /-- A cluster barrier operation is the state's count's operation. -/
 theorem clOp_event {d : ThreadD} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
@@ -101,20 +98,20 @@ theorem clOp_event {d : ThreadD} {t : TState} {ins : Instr} {e : Event} {o : Opt
   rw [he]
   generalize d.clOps = n at hc ⊢
   rcases n with _ | _ | _ | n
-  · obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_0)
-    simp only [Op.cluster.injEq] at hop
+  · obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_bar_1)
+    simp only [Cert.Shard0.instr_bar_1, Op.cluster.injEq] at hop
     subst hop
     rfl
-  · obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterWait_0)
-    simp only [Op.cluster.injEq] at hop
+  · obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_bar_2)
+    simp only [Cert.Shard0.instr_bar_2, Op.cluster.injEq] at hop
     subst hop
     rfl
-  · obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_1)
-    simp only [Op.cluster.injEq] at hop
+  · obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bar_20)
+    simp only [Cert.Shard4.instr_bar_20, Op.cluster.injEq] at hop
     subst hop
     rfl
-  · obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterWait_1)
-    simp only [Op.cluster.injEq] at hop
+  · obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bar_21)
+    simp only [Cert.Shard4.instr_bar_21, Op.cluster.injEq] at hop
     subst hop
     rfl
 

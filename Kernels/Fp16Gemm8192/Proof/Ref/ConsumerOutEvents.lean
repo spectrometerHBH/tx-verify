@@ -7,13 +7,11 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOut
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerStart
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Epilogue
 public import Lemmas.Flow.Store
 public import Lemmas.Flow.StoreValid
 public import Kernels.Fp16Gemm8192.Data.TensorMaps
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -27,7 +25,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-set_option maxRecDepth 100000
 namespace Consumer
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
@@ -40,7 +37,8 @@ theorem drain_event {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option T
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   simp only at hs hc hf ⊢
   subst hs
-  fin_cases k <;> code_at hc <;> subst hc <;> exact hf.1
+  rw [tmpl_drain k hc] at hf
+  exact hf.1
 
 /-- The final drain waits for every bulk group to complete. -/
 theorem finalDrain_event {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
@@ -50,8 +48,7 @@ theorem finalDrain_event {d : D} {t : TState} {ins : Instr} {e : Event} {o : Opt
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   simp only at hs hc hf ⊢
   subst hs
-  code_at hc
-  subst hc
+  rw [tmpl_finalDrain hc] at hf
   exact hf.1
 
 /-- The register holding the address of chunk `i` of a slice of parity `b`. -/
@@ -71,33 +68,11 @@ theorem store_event_all (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr}
     ∀ a bs, e.kind = .wr a bs →
       (a.loc = ⟨.shared, g / L.block, L.sharedBase + stagingOff (tidOf L g) (k.val % 2) i el⟩ ∧
         a.size = 4) ∧ bs.length = 4 := by
-  have hbase := hpre.sharedRange
-  unfold sharedBytes at hbase
-  have hst := setup_stageLt (tidOf L g) htid i i.isLt
-  obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
-  simp only at hs hc hf hat ⊢
-  subst hs
-  have hsub : t.sub = el.val := hat.2.1
-  obtain ⟨srcs, hlen4, hop⟩ : ∃ srcs, srcs.length = 4 ∧ ins.op = .mem
-      { kind := .store, space := some (.shared .cta), sem := .weak, elem := .int .u 32,
-        vec := srcs.length, addr := ⟨.reg (storeBase (k.val % 2) i) 32, 0⟩,
-        srcs := srcs } := by
-    fin_cases k <;> fin_cases i <;> code_at hc <;> subst hc <;> exact ⟨[_, _, _, _], rfl, rfl⟩
-  rw [hop] at hf
-  have hreg : t.regs (storeBase (k.val % 2) i) =
-      some (b32 (L.sharedBase + stagingOff (tidOf L g) (k.val % 2) i 0)) := by
-    fin_cases k <;> fin_cases i <;> simp only [storeBase] <;>
-      exact (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by cons_values; simp only [stagingOff]; congr 1; omega))
-  have hlt : L.sharedBase + stagingOff (tidOf L g) (k.val % 2) i 0 < 2 ^ 32 := by
-    simp only [stagingOff]; omega
-  have hn : srcs.length = 1 ∨ srcs.length = 2 ∨ srcs.length = 4 := .inr (.inr hlen4)
-  refine ⟨fires_stv32_kind hreg hlt hn hf, fun a bs hk => ?_⟩
-  obtain ⟨h1, h2⟩ := fires_stv32 hreg hlt hn hf a bs hk
-  refine ⟨⟨?_, h2⟩, fires_stv32_len hreg hlt hn hf a bs hk⟩
-  rw [h1, hsub]
-  simp only [stagingOff, Loc.mk.injEq, true_and]
-  omega
+  rw [tmpl_store k i el hpre htid hs hat hc] at hf
+  obtain ⟨rfl, -⟩ := hf
+  refine ⟨.inl ⟨_, _, rfl⟩, fun a bs hk => ?_⟩
+  cases hk
+  exact ⟨⟨rfl, rfl⟩, by simp [storeWord, Value.toBytes, Flow.cvtPairV_bytes]⟩
 
 theorem store_event (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
     {o : Option TState} (hat : (code L g).AtD (.inr (.cons d)) t) (htid : tidOf L g < 256)
@@ -118,6 +93,28 @@ def tmaSrc (b : Nat) : Nat := if b = 0 then 596 else 624
 def tmaMap (k : Nat) : Nat :=
   [907, 909, 911, 913, 915, 917, 919, 921].getD k 0
 
+private theorem code_tma_check : ∀ k : Fin 8,
+    (kernel.code[Ref.refPcs.consPc (.tma k)]?).any (fun ins =>
+      match ins.op with
+      | .cpTensorStore (.reg m) _ s 0 _ .tile none =>
+        decide (m = rTmaMap k) &&
+        decide (s = rStageBase ⟨k.val % 2, Nat.mod_lt _ (by decide)⟩)
+      | _ => false) = true := by
+  decide +kernel
+
+theorem code_tma_shape {k : Fin 8} {ins : Instr}
+    (hc : kernel.code[Ref.refPcs.consPc (.tma k)]? = some ins) :
+    ∃ cs pol, ins.op = .cpTensorStore (.reg (rTmaMap k)) cs
+      (rStageBase ⟨k.val % 2, Nat.mod_lt _ (by decide)⟩) 0 pol .tile none := by
+  have h := code_tma_check k
+  rw [hc, Option.any_some] at h
+  split at h
+  · rename_i m cs s pol hmatch
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact ⟨cs, pol, hmatch⟩
+  · cases h
+
 /-- A slice's TMA store writes the output through the output tensor map from the staging buffer
 of the slice's parity. -/
 theorem tma_event (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
@@ -135,22 +132,26 @@ theorem tma_event (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : 
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   simp only at hs hc hf hat ⊢
   subst hs
-  obtain ⟨cs, pol, hop⟩ : ∃ cs pol, ins.op = .cpTensorStore (.reg (tmaMap k)) cs
-      (tmaSrc (k.val % 2)) 0 pol .tile none := by
-    fin_cases k <;> code_at hc <;> subst hc <;> exact ⟨_, _, rfl⟩
+  obtain ⟨cs, pol, hop⟩ := code_tma_shape hc
   rw [hop] at hf
-  obtain ⟨hsrc, hmap⟩ : t.regs (tmaSrc (k.val % 2)) =
-        some (b32 (L.sharedBase + stagingBase (tidOf L g) (k.val % 2))) ∧
-      t.regs (tmaMap k) = some (.ptr 64 true (.param "gemm_kernel_param_2") 0) := by
-    fin_cases k <;> simp only [tmaSrc, tmaMap] <;>
-      exact ⟨(holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by cons_values; simp only [stagingBase]; congr 1; omega)),
-        (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by cons_values))⟩
+  have hmap : t.regs (rTmaMap k) = some (.ptr 64 true (.param "gemm_kernel_param_2") 0) :=
+    hat.2.2.2.2.2.2.2.2.1
+  have hsrc : t.regs (rStageBase ⟨k.val % 2, Nat.mod_lt _ (by decide)⟩) =
+      some (b32 (L.sharedBase + stagingBase (tidOf L g) (k.val % 2))) := by
+    have hk2 : k.val % 2 = 0 ∨ k.val % 2 = 1 := by omega
+    rcases hk2 with hk0 | hk1
+    · have h0 : (⟨k.val % 2, Nat.mod_lt _ (by decide)⟩ : Fin 2) = 0 := Fin.ext hk0
+      rw [h0, hk0]
+      simpa [stagingBase, Nat.add_assoc] using hat.2.2.2.2.2.1.2.2.2.2.2.2.1
+    · have h1 : (⟨k.val % 2, Nat.mod_lt _ (by decide)⟩ : Fin 2) = 1 := Fin.ext hk1
+      rw [h1, hk1]
+      have h' : L.sharedBase + 205824 + 16384 * (tidOf L g / 32 / 4) =
+          L.sharedBase + stagingBase (tidOf L g) 1 := by unfold stagingBase; omega
+      simpa [h'] using hat.2.2.2.2.2.1.2.2.2.2.2.2.2.1
   obtain ⟨hma, ⟨dsc, hd, hdesc⟩, hsh⟩ := fires_cpTensorStore_spec hf a s hk
   have hlt : L.sharedBase + stagingBase (tidOf L g) (k.val % 2) < 2 ^ 32 := by
     simp only [stagingBase]; omega
-  have hsh' : sharedEffAddr L g t false (tmaSrc (k.val % 2)) 0 =
+  have hsh' : sharedEffAddr L g t false (rStageBase ⟨k.val % 2, Nat.mod_lt _ (by decide)⟩) 0 =
       .ok ⟨.shared, g / L.block, L.sharedBase + stagingBase (tidOf L g) (k.val % 2)⟩ :=
     effAddr_b32 hsrc hlt
   rw [hsh'] at hsh
@@ -170,7 +171,6 @@ theorem tma_event (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : 
   rw [hdesc]
   exact (Option.some.inj hd).symm
 
-
 /-- A slice's TMA store specification is valid, with no row coordinates and no reduction. -/
 theorem tma_valid {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
     (hc : kernel.code[d.site.pc]? = some ins)
@@ -181,9 +181,7 @@ theorem tma_valid {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TSt
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   simp only at hs hc hf
   subst hs
-  obtain ⟨cs, pol, hop⟩ : ∃ cs pol, ins.op = .cpTensorStore (.reg (tmaMap k)) cs
-      (tmaSrc (k.val % 2)) 0 pol .tile none := by
-    fin_cases k <;> code_at hc <;> subst hc <;> exact ⟨_, _, rfl⟩
+  obtain ⟨cs, pol, hop⟩ := code_tma_shape hc
   rw [hop] at hf
   exact fires_cpTensorStore_form hf a s hk
 
@@ -202,17 +200,9 @@ theorem fenceRel_step {d d' : D} {t : TState} {ins : Instr} {e : Event} {o : Opt
   cases site
   case fence j =>
     simp only at hc hf
-    have h : isFence e = true := by
-      fin_cases j <;> code_at hc <;> subst hc <;> exact fence_fires hf
-    unfold isFence at h
-    have ek : e.kind = .fenceProxy (.async (some (.shared .cta))) none := by
-      split at h
-      · assumption
-      · cases h
-    obtain ⟨epc, ek'⟩ := e
-    simp only at ek
-    subst ek
-    exact ⟨epc, by simp⟩
+    rw [tmpl_fence j hc] at hf
+    obtain ⟨rfl, -⟩ := hf
+    exact ⟨(Site.fence j).pc, by simp⟩
   all_goals exfalso
   all_goals clear hc hf
   all_goals simp only [next] at hn

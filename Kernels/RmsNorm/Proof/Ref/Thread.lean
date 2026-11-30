@@ -731,7 +731,7 @@ private theorem load_last {d : D} {t u : TState} {e : Event} {a : Acc} {ds : Lis
     refine .inr ⟨v, by simp [hn, loadNext, hb, h3], ?_⟩
     have htsub : t.sub = d.sub := h.2.1
     have hlt : ¬ t.sub + 1 < ds.length := by omega
-    rw [afterLoad_last hb hlt, h.2.2.1]; rfl
+    rw [afterLoad_last hb hlt, h.2.2.1]
 
 private theorem step_store_mid {d d' : D} {t u : TState} {e : Event} {a : Acc} {bs : List Byte}
     {srcs : List Opnd} (hvec : d.site.vec = true) (hnv : d.site.vload = false)
@@ -932,7 +932,7 @@ private theorem step_shfl0 (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t
   cases hu
   have hpc : (PTX.next (setReg (setReg t reg_shfl_0_dst0 recv) reg_shfl_0_dst1 (.pred ok))).pc =
       7 := by
-    have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_0] at this
+    have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_0] at this
     simp [PTX.next, setReg, this]
   have hsub : (PTX.next (setReg (setReg t reg_shfl_0_dst0 recv) reg_shfl_0_dst1 (.pred ok))).sub =
       0 := by
@@ -1311,7 +1311,7 @@ private theorem step_stxa0 (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : I
   · refine atD_of rfl (by have := hi.acc; simp [hs, Site.vload] at this; exact this) ?_
     refine ⟨by
       have := h.1
-      simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_store_0, Shard0.pc_store_1] at this ⊢; omega,
+      simp [hs, SitePcs.pc, pcsVal, Shard0.pc_store_0, Shard0.pc_store_1] at this ⊢; omega,
       rfl, by have := h.2.2.1; have ha := hi.acc; simp [hs, Site.vload] at ha; rw [this]; exact ha,
       h.2.2.2.1, ?_⟩
     simp only [siteFacts, holds_append, Holds]
@@ -1341,7 +1341,7 @@ private theorem step_stxa1 (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : I
     (xw_bytes _ _) hf fun _ u' hu' => ?_
   subst hu'
   have hpc : ({ t with pc := t.pc + 1, sub := 0 } : TState).pc = 60 := by
-    have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_store_1] at this ⊢; omega
+    have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_store_1] at this ⊢; omega
   have hacc : ({ t with pc := t.pc + 1, sub := 0 } : TState).acc = [] := by
     have := h.2.2.1; have ha := hi.acc; simp [hs, Site.vload] at ha
     rw [this]; exact ha
@@ -1386,7 +1386,7 @@ private theorem step_stxb0 (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : I
   · refine atD_of rfl (by have := hi.acc; simp [hs, Site.vload] at this; exact this) ?_
     refine ⟨by
       have := h.1
-      simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_store_2, Shard0.pc_store_3] at this ⊢; omega,
+      simp [hs, SitePcs.pc, pcsVal, Shard0.pc_store_2, Shard0.pc_store_3] at this ⊢; omega,
       rfl, by have := h.2.2.1; have ha := hi.acc; simp [hs, Site.vload] at ha; rw [this]; exact ha,
       h.2.2.2.1, ?_⟩
     simp only [siteFacts, holds_append, Holds]
@@ -1415,7 +1415,7 @@ private theorem step_stxb1 (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : I
     (xw_bytes _ _) hf fun _ u' hu' => ?_
   subst hu'
   have hpc : ({ t with pc := t.pc + 1, sub := 0 } : TState).pc = 92 := by
-    have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_store_3] at this ⊢; omega
+    have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_store_3] at this ⊢; omega
   have hacc : ({ t with pc := t.pc + 1, sub := 0 } : TState).acc = [] := by
     have := h.2.2.1; have ha := hi.acc; simp [hs, Site.vload] at ha
     rw [this]; exact ha
@@ -1492,7 +1492,7 @@ private theorem step_bfa (hpre : Pre P L mem0) {d : D} {k : Nat} {t u : TState} 
       run_bf_mid (L := L) (g := g) (t := PTX.next (setReg t reg_shfl_1_dst0 recv)) (va := ssqV d)
         (vb := recv)
         (hpc := by
-          have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_1] at this;
+          have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_1] at this;
           simp [PTX.next, setReg, this])
         (hf := by simp [PTX.next, setReg, h.2.2.2.1])
         (ha := by simp [PTX.next, setReg, hva]) (hb := by simp [PTX.next, setReg])
@@ -1530,7 +1530,7 @@ private theorem step_bfa (hpre : Pre P L mem0) {d : D} {k : Nat} {t u : TState} 
       run_bf_mid (L := L) (g := g) (t := PTX.next (setReg t reg_shfl_2_dst0 recv))
         (va := bsumV (ssqV d) d.ra 1) (vb := recv)
         (hpc := by
-          have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_2] at this;
+          have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_2] at this;
           simp [PTX.next, setReg, this])
         (hf := by simp [PTX.next, setReg, h.2.2.2.1])
         (ha := by simp [PTX.next, setReg, hva]) (hb := by simp [PTX.next, setReg])
@@ -1568,7 +1568,7 @@ private theorem step_bfa (hpre : Pre P L mem0) {d : D} {k : Nat} {t u : TState} 
       run_bf_mid (L := L) (g := g) (t := PTX.next (setReg t reg_shfl_3_dst0 recv))
         (va := bsumV (ssqV d) d.ra 2) (vb := recv)
         (hpc := by
-          have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_3] at this;
+          have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_3] at this;
           simp [PTX.next, setReg, this])
         (hf := by simp [PTX.next, setReg, h.2.2.2.1])
         (ha := by simp [PTX.next, setReg, hva]) (hb := by simp [PTX.next, setReg])
@@ -1606,7 +1606,7 @@ private theorem step_bfa (hpre : Pre P L mem0) {d : D} {k : Nat} {t u : TState} 
       run_bf_mid (L := L) (g := g) (t := PTX.next (setReg t reg_shfl_4_dst0 recv))
         (va := bsumV (ssqV d) d.ra 3) (vb := recv)
         (hpc := by
-          have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_4] at this;
+          have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_4] at this;
           simp [PTX.next, setReg, this])
         (hf := by simp [PTX.next, setReg, h.2.2.2.1])
         (ha := by simp [PTX.next, setReg, hva]) (hb := by simp [PTX.next, setReg])
@@ -1642,7 +1642,7 @@ private theorem step_bfa (hpre : Pre P L mem0) {d : D} {k : Nat} {t u : TState} 
     obtain ⟨recv, ok, rfl, hu⟩ := hf; cases hu
     let u1 := PTX.next (setReg t reg_shfl_5_dst0 recv)
     have hu1pc : u1.pc = 108 := by
-      have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_5] at this;
+      have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_5] at this;
         simp [u1, PTX.next, setReg, this]
     have s0 := stepD_add (L := L) (g := g) (t := u1)
       (va := bsumV (ssqV d) d.ra 4) (vb := recv)
@@ -1761,7 +1761,7 @@ private theorem step_stws (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
     rw [afterStore_last (by simp [h0])]; cases t; simp [PTX.next] at h0 ⊢; exact h0.symm
   rw [hst_eq] at hu; cases hu
   have hpc : (PTX.next t).pc = 111 := by
-    have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_store_4] at this
+    have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_store_4] at this
     simp [PTX.next, this]
   obtain ⟨t', hrun, hpc', hsub', hacc', hflt', hregs', hfr'⟩ :=
     run_fp L g path_entry_13_ok hpc (by simpa [PTX.next] using h0) (by simpa [PTX.next] using ha0)
@@ -1810,7 +1810,7 @@ private theorem step_bar0 (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
     (readBits_b32 hb0 (by decide)) (by decide) (readBits_b32 hb1 (by decide)) (by decide)] at hf
   obtain ⟨rfl, hu⟩ := hf; cases hu
   have hpc : (PTX.next t).pc = 115 := by
-    have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_bar_0] at this
+    have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_bar_0] at this
     simp [PTX.next, this]
   by_cases hw0 : 31 < g % 256
   · have hp4t : t.regs reg_pred_warp_gt0 = some (.pred true) := by simpa [hw0] using hp4
@@ -1978,7 +1978,7 @@ private theorem step_ldws (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
     rw [hu_eq]
     have hpc : ({ setReg t reg_load_2_dst0 v with pc := t.pc + 1, sub := 0, acc := [] } :
         TState).pc = 125 := by
-      have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_load_2] at this ⊢; omega
+      have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_load_2] at this ⊢; omega
     have hflt : ({ setReg t reg_load_2_dst0 v with pc := t.pc + 1, sub := 0, acc := [] } :
         TState).fault = none := by simp [setReg, h.2.2.2.1]
     have hinit : Holds ({ setReg t reg_load_2_dst0 v with pc := t.pc + 1, sub := 0, acc := [] } :
@@ -2057,7 +2057,7 @@ private theorem step_bfb (hpre : Pre P L mem0) {d : D} {k : Nat} {t u : TState} 
     obtain ⟨t', hrun, hpc', hsub', hacc', hflt', hsum, hoff, hfr'⟩ :=
       run_bf_mid (L := L) (g := g) (t := PTX.next (setReg t reg_shfl_6_dst0 recv))
         (va := d.u) (vb := recv)
-        (hpc := by have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_6] at this
+        (hpc := by have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_6] at this
                    simp [PTX.next, setReg, this])
         (hf := by simp [PTX.next, setReg, h.2.2.2.1])
         (ha := by simp [PTX.next, setReg, hva]) (hb := by simp [PTX.next, setReg])
@@ -2094,7 +2094,7 @@ private theorem step_bfb (hpre : Pre P L mem0) {d : D} {k : Nat} {t u : TState} 
     obtain ⟨t', hrun, hpc', hsub', hacc', hflt', hsum, hoff, hfr'⟩ :=
       run_bf_mid (L := L) (g := g) (t := PTX.next (setReg t reg_shfl_7_dst0 recv))
         (va := bsumV d.u d.rb 1) (vb := recv)
-        (hpc := by have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_7] at this
+        (hpc := by have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_7] at this
                    simp [PTX.next, setReg, this])
         (hf := by simp [PTX.next, setReg, h.2.2.2.1])
         (ha := by simp [PTX.next, setReg, hva]) (hb := by simp [PTX.next, setReg])
@@ -2131,7 +2131,7 @@ private theorem step_bfb (hpre : Pre P L mem0) {d : D} {k : Nat} {t u : TState} 
     obtain ⟨t', hrun, hpc', hsub', hacc', hflt', hsum, hoff, hfr'⟩ :=
       run_bf_mid (L := L) (g := g) (t := PTX.next (setReg t reg_shfl_8_dst0 recv))
         (va := bsumV d.u d.rb 2) (vb := recv)
-        (hpc := by have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_8] at this
+        (hpc := by have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_8] at this
                    simp [PTX.next, setReg, this])
         (hf := by simp [PTX.next, setReg, h.2.2.2.1])
         (ha := by simp [PTX.next, setReg, hva]) (hb := by simp [PTX.next, setReg])
@@ -2168,7 +2168,7 @@ private theorem step_bfb (hpre : Pre P L mem0) {d : D} {k : Nat} {t u : TState} 
     obtain ⟨t', hrun, hpc', hsub', hacc', hflt', hsum, hoff, hfr'⟩ :=
       run_bf_mid (L := L) (g := g) (t := PTX.next (setReg t reg_shfl_9_dst0 recv))
         (va := bsumV d.u d.rb 3) (vb := recv)
-        (hpc := by have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_9] at this
+        (hpc := by have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_9] at this
                    simp [PTX.next, setReg, this])
         (hf := by simp [PTX.next, setReg, h.2.2.2.1])
         (ha := by simp [PTX.next, setReg, hva]) (hb := by simp [PTX.next, setReg])
@@ -2204,7 +2204,7 @@ private theorem step_bfb (hpre : Pre P L mem0) {d : D} {k : Nat} {t u : TState} 
     obtain ⟨recv, ok, rfl, hu⟩ := hf; cases hu
     let u1 := PTX.next (setReg t reg_shfl_10_dst0 recv)
     have hu1pc : u1.pc = 142 := by
-      have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_10] at this
+      have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_shfl_10] at this
       simp [u1, PTX.next, setReg, this]
     have s0 := stepD_add (L := L) (g := g) (t := u1)
       (va := bsumV d.u d.rb 4) (vb := recv)
@@ -2308,7 +2308,7 @@ private theorem step_stts (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
     rw [afterStore_last (by simp [h0])]; cases t; simp [PTX.next] at h0 ⊢; exact h0.symm
   rw [hst_eq] at hu; cases hu
   have hpc : (PTX.next t).pc = 147 := by
-    have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_store_5] at this
+    have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_store_5] at this
     simp [PTX.next, this]
   obtain ⟨t', hrun, hpc', hsub', hacc', hflt', hregs', hfr'⟩ :=
     run_fp L g path_entry_24_ok hpc (by simpa [PTX.next] using h0) (by simpa [PTX.next] using ha0)
@@ -2345,7 +2345,7 @@ private theorem step_bar1 (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
     (readBits_b32 hb0 (by decide)) (by decide) (readBits_b32 hb1 (by decide)) (by decide)] at hf
   obtain ⟨rfl, hu⟩ := hf; cases hu
   have hpc : (PTX.next t).pc = 150 := by
-    have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_bar_1] at this
+    have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_bar_1] at this
     simp [PTX.next, this]
   obtain ⟨t', hrun, hpc', hsub', hacc', hflt', hregs', hfr'⟩ :=
     run_fp L g path_entry_25_ok hpc (by simpa [PTX.next] using h0) (by simpa [PTX.next] using ha0)
@@ -2397,7 +2397,7 @@ private theorem step_ldts (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
     rw [hu_eq]
     let t0 : TState := { setReg t reg_load_3_dst0 v with pc := t.pc + 1, sub := 0, acc := [] }
     have hpc0 : t0.pc = 153 := by
-      have := h.1; simp [t0, code, hs, SitePcs.pc, pcsVal, Shard0.pc_load_3] at this ⊢; omega
+      have := h.1; simp [t0, hs, SitePcs.pc, pcsVal, Shard0.pc_load_3] at this ⊢; omega
     have hf0 : t0.fault = none := by simp [t0, setReg, h.2.2.2.1]
     -- PC 153: mov.b32 275, 0f45800000
     have s0 : Tau kernel Prod L g t0 (PTX.next (setReg t0 275 c4096w)) :=
@@ -2503,7 +2503,7 @@ private theorem step_ldwa (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
         simp [setRegs, setReg, Function.update_of_ne, hr.1, hr.2.1, hr.2.2.1, hr.2.2.2]
       refine .inl ⟨{ d with site := .ldsa0, sub := 0, acc := [], raw := d.acc ++ [v] }, _, hn,
         .refl, atD_of rfl rfl ⟨by
-          have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_load_4,
+          have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_load_4,
             Shard0.pc_load_5] at this ⊢
           omega, rfl, rfl, by simp [setRegs_fault, h.2.2.2.1], ?_⟩, ?_⟩
       · simp only [siteFacts, holds_append, Holds]
@@ -2556,7 +2556,7 @@ private theorem step_ldsa0 (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : I
         simp [setRegs, setReg, Function.update_of_ne, hr.1, hr.2.1, hr.2.2.1, hr.2.2.2]
       refine .inl ⟨{ d with site := .ldsa1, sub := 0, acc := [], rs0 := d.acc ++ [v] }, _, hn,
         .refl, atD_of rfl rfl ⟨by
-          have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_load_5,
+          have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_load_5,
             Shard0.pc_load_6] at this ⊢
           omega, rfl, rfl, by simp [setRegs_fault, h.2.2.2.1], ?_⟩, ?_⟩
       · simp only [siteFacts, holds_append, Holds]
@@ -2635,7 +2635,7 @@ private theorem step_stoa (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
       atD_of rfl (by have ha := hi.acc; simp [hs, Site.vload] at ha; exact ha)
         ⟨by
           have := h.1
-          simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_store_6, Shard0.pc_load_7] at this ⊢; omega,
+          simp [hs, SitePcs.pc, pcsVal, Shard0.pc_store_6, Shard0.pc_load_7] at this ⊢; omega,
          rfl, by have ha := hi.acc; simp [hs, Site.vload] at ha; rw [h.2.2.1]; exact ha,
          h.2.2.2.1, ?_⟩, ?_⟩
     · simp only [siteFacts, holds_append, Holds]
@@ -2682,7 +2682,7 @@ private theorem step_ldwb (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
         simp [setRegs, setReg, Function.update_of_ne, hr.1, hr.2.1, hr.2.2.1, hr.2.2.2]
       refine .inl ⟨{ d with site := .ldsb0, sub := 0, acc := [], raw := d.acc ++ [v] }, _, hn,
         .refl, atD_of rfl rfl ⟨by
-          have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_load_7,
+          have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_load_7,
             Shard0.pc_load_8] at this ⊢
           omega, rfl, rfl, by simp [setRegs_fault, h.2.2.2.1], ?_⟩, ?_⟩
       · simp only [siteFacts, holds_append, Holds]
@@ -2735,7 +2735,7 @@ private theorem step_ldsb0 (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : I
         simp [setRegs, setReg, Function.update_of_ne, hr.1, hr.2.1, hr.2.2.1, hr.2.2.2]
       refine .inl ⟨{ d with site := .ldsb1, sub := 0, acc := [], rs0 := d.acc ++ [v] }, _, hn,
         .refl, atD_of rfl rfl ⟨by
-          have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard0.pc_load_8,
+          have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard0.pc_load_8,
             Shard0.pc_load_9] at this ⊢
           omega, rfl, rfl, by simp [setRegs_fault, h.2.2.2.1], ?_⟩, ?_⟩
       · simp only [siteFacts, holds_append, Holds]
@@ -2771,7 +2771,7 @@ private theorem step_stob (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
     (outV_bytes _ _ _ _ _) hf fun _ u' hu' => ?_
   subst hu'
   have hpc : ({ t with pc := t.pc + 1, sub := 0 } : TState).pc = 288 := by
-    have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard1.pc_store_7] at this ⊢; omega
+    have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard1.pc_store_7] at this ⊢; omega
   have hacc : ({ t with pc := t.pc + 1, sub := 0 } : TState).acc = [] := by
     have ha := hi.acc; simp [hs, Site.vload] at ha; rw [h.2.2.1]; exact ha
   obtain ⟨t', hrun, hpc', hsub', hacc', hflt', hregs', hfr'⟩ :=
@@ -2994,7 +2994,7 @@ private theorem step_bar2 (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
     (readBits_b32 hb0 (by decide)) (by decide) (readBits_b32 hb1 (by decide)) (by decide)] at hf
   obtain ⟨rfl, hu⟩ := hf; cases hu
   have hpc : (PTX.next t).pc = 290 := by
-    have := h.1; simp [code, hs, SitePcs.pc, pcsVal, Shard1.pc_bar_2] at this
+    have := h.1; simp [hs, SitePcs.pc, pcsVal, Shard1.pc_bar_2] at this
     simp [PTX.next, this]
   by_cases hlt : row g (d.i + 1) < P.Bt
   · obtain ⟨t', hrun, hat', hi'⟩ := step_bar2_loop hpre hs hi h h0 ha0 hbase hpc hlt
@@ -3045,7 +3045,7 @@ private theorem step_ldxa (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
       let t0 : TState := { setRegs t [reg_load_0_dst0, reg_load_0_dst1, reg_load_0_dst2,
           reg_load_0_dst3] vs with pc := t.pc + 1, sub := 0, acc := [] }
       have hpc0 : t0.pc = 30 := by
-        have := h.1; simp [t0, code, hs, SitePcs.pc, pcsVal, Shard0.pc_load_0] at this ⊢; omega
+        have := h.1; simp [t0, hs, SitePcs.pc, pcsVal, Shard0.pc_load_0] at this ⊢; omega
       have hf0 : t0.fault = none := by simp [t0, setRegs_fault, h.2.2.2.1]
       have hfr0 : ∀ r, r ∉ [reg_load_0_dst0, reg_load_0_dst1, reg_load_0_dst2,
           reg_load_0_dst3] → t0.regs r = t.regs r := fun r hr => by
@@ -3225,7 +3225,7 @@ private theorem step_ldxb (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : In
       let t0 : TState := { setRegs t [reg_load_1_dst0, reg_load_1_dst1, reg_load_1_dst2,
           reg_load_1_dst3] vs with pc := t.pc + 1, sub := 0, acc := [] }
       have hpc0 : t0.pc = 62 := by
-        have := h.1; simp [t0, code, hs, SitePcs.pc, pcsVal, Shard0.pc_load_1] at this ⊢; omega
+        have := h.1; simp [t0, hs, SitePcs.pc, pcsVal, Shard0.pc_load_1] at this ⊢; omega
       have hf0 : t0.fault = none := by simp [t0, setRegs_fault, h.2.2.2.1]
       have hfr0 : ∀ r, r ∉ [reg_load_1_dst0, reg_load_1_dst1, reg_load_1_dst2,
           reg_load_1_dst3] → t0.regs r = t.regs r := fun r hr => by
@@ -3433,7 +3433,7 @@ private theorem step_ldsa1 (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : I
       let t0 : TState := { setRegs t [reg_load_6_dst0, reg_load_6_dst1, reg_load_6_dst2,
           reg_load_6_dst3] vs with pc := t.pc + 1, sub := 0, acc := [] }
       have hpc0 : t0.pc = 161 := by
-        have := h.1; simp [t0, code, hs, SitePcs.pc, pcsVal, Shard0.pc_load_6] at this ⊢; omega
+        have := h.1; simp [t0, hs, SitePcs.pc, pcsVal, Shard0.pc_load_6] at this ⊢; omega
       have hf0 : t0.fault = none := by simp [t0, setRegs_fault, h.2.2.2.1]
       have hfr0 : ∀ r, r ∉ [reg_load_6_dst0, reg_load_6_dst1, reg_load_6_dst2,
           reg_load_6_dst3] → t0.regs r = t.regs r := fun r hr => by
@@ -3720,7 +3720,7 @@ private theorem step_ldsb1 (hpre : Pre P L mem0) {d : D} {t u : TState} {ins : I
       let t0 : TState := { setRegs t [reg_load_9_dst0, reg_load_9_dst1, reg_load_9_dst2,
           reg_load_9_dst3] vs with pc := t.pc + 1, sub := 0, acc := [] }
       have hpc0 : t0.pc = 226 := by
-        have := h.1; simp [t0, code, hs, SitePcs.pc, pcsVal, Shard0.pc_load_9] at this ⊢; omega
+        have := h.1; simp [t0, hs, SitePcs.pc, pcsVal, Shard0.pc_load_9] at this ⊢; omega
       have hf0 : t0.fault = none := by simp [t0, setRegs_fault, h.2.2.2.1]
       have hfr0 : ∀ r, r ∉ [reg_load_9_dst0, reg_load_9_dst1, reg_load_9_dst2,
           reg_load_9_dst3] → t0.regs r = t.regs r := fun r hr => by

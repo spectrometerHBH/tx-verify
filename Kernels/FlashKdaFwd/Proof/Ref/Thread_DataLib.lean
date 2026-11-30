@@ -290,11 +290,11 @@ theorem cont_across {d d' : C.D} {e : Event} {u : TState} {s n : Nat}
     {F : List (Nat × Value)} {P : Prop} (hu : At u s F)
     (hseg : SegD K A L g n s F (C.pc d') (C.facts d') P)
     (hsub : C.sub d' = 0) (hacc : C.acc d' = []) (hinv : C.inv d')
-    (hn : C.next d e = across P d') : C.Cont d e u := by
+    (hn : C.next d e = across P d') (hAt : IsFactsCode C := by rfl) : C.Cont d e u := by
   by_cases hP : P
   · obtain ⟨t', hr, ht⟩ := (hseg u hu).1 hP
-    exact .inl (.inr ⟨d', t', hn.trans (across_pos hP), run_rtg hr,
-      ⟨⟨ht.1, ht.2.1.trans hsub.symm, ht.2.2.1.trans hacc.symm, ht.2.2.2.1, ht.2.2.2.2⟩, hinv⟩⟩)
+    refine .inl (.inr ⟨d', t', hn.trans (across_pos hP), run_rtg hr, ?_, hinv⟩)
+    rw [hAt]; exact ⟨ht.1, ht.2.1.trans hsub.symm, ht.2.2.1.trans hacc.symm, ht.2.2.2.1, ht.2.2.2.2⟩
   · exact .inr ⟨hn.trans (across_neg hP), (hseg u hu).2 hP⟩
 
 /-- The step obligation across an unconditional segment. -/
@@ -302,17 +302,18 @@ theorem cont_seg {d d' : C.D} {e : Event} {u : TState} {s n : Nat}
     {F : List (Nat × Value)} (hu : At u s F)
     (hseg : Seg K A L g n s F (C.pc d') (C.facts d'))
     (hsub : C.sub d' = 0) (hacc : C.acc d' = []) (hinv : C.inv d')
-    (hn : C.next d e = some (some d')) : C.Cont d e u := by
+    (hn : C.next d e = some (some d')) (hAt : IsFactsCode C := by rfl) : C.Cont d e u := by
   obtain ⟨t', hr, ht⟩ := hseg u hu
-  exact .inl (.inr ⟨d', t', hn, run_rtg hr,
-    ⟨⟨ht.1, ht.2.1.trans hsub.symm, ht.2.2.1.trans hacc.symm, ht.2.2.2.1, ht.2.2.2.2⟩, hinv⟩⟩)
+  refine .inl (.inr ⟨d', t', hn, run_rtg hr, ?_, hinv⟩)
+  rw [hAt]; exact ⟨ht.1, ht.2.1.trans hsub.symm, ht.2.2.1.trans hacc.symm, ht.2.2.2.1, ht.2.2.2.2⟩
 
 /-- The step obligation where the thread is already at the successor's site. -/
 theorem cont_at {d d' : C.D} {e : Event} {u : TState}
     (hu : At u (C.pc d') (C.facts d')) (hsub : C.sub d' = 0) (hacc : C.acc d' = [])
-    (hinv : C.inv d') (hn : C.next d e = some (some d')) : C.Cont d e u :=
-  .inl (.inr ⟨d', u, hn, .refl,
-    ⟨⟨hu.1, hu.2.1.trans hsub.symm, hu.2.2.1.trans hacc.symm, hu.2.2.2.1, hu.2.2.2.2⟩, hinv⟩⟩)
+    (hinv : C.inv d') (hn : C.next d e = some (some d'))
+    (hAt : IsFactsCode C := by rfl) : C.Cont d e u := by
+  refine .inl (.inr ⟨d', u, hn, .refl, ?_, hinv⟩)
+  rw [hAt]; exact ⟨hu.1, hu.2.1.trans hsub.symm, hu.2.2.1.trans hacc.symm, hu.2.2.2.1, hu.2.2.2.2⟩
 
 /-- **A generated run from the facts of a value function to the facts of the function with the
 run's end values**, both on live lists: `SegD.cross` without an event, with the carried
@@ -409,12 +410,13 @@ theorem step_load_x {d : C.D} {gd : Option (Nat × Bool)} {a : MemAccess} {r : N
     (hregs : a.regs = [r]) (hs : C.sub d = 0) (ha : C.acc d = [])
     (hok : ∀ x bs v, loadedValue a bs = .ok v → C.inv d →
       ∀ u, At u (C.pc d + 1) (vecFacts [r] [v] (C.facts d)) → C.Cont d ⟨C.pc d, .rd x bs⟩ u)
-    (herr : ∀ x bs f, loadedValue a bs = .error f → C.next d ⟨C.pc d, .rd x bs⟩ = none) :
+    (herr : ∀ x bs f, loadedValue a bs = .error f → C.next d ⟨C.pc d, .rd x bs⟩ = none)
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD (hAt := hAt) h hs ha
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load_any hk hnc hf
   rw [hregs]
   cases hv : loadedValue a bs with
@@ -443,11 +445,12 @@ theorem step_store_x {d : C.D} {gd : Option (Nat × Bool)} {a : MemAccess}
     (hc0 : K.code[C.pc d]? = some ⟨gd, .mem a⟩) (hk : a.kind = .store)
     (hsub : ¬ C.sub d + 1 < a.srcs.length) (ha : C.acc d = [])
     (hok : ∀ x bs, C.inv d → ∀ u, At u (C.pc d + 1) (C.facts d) →
-      C.Cont d ⟨C.pc d, .wr x bs⟩ u) : C.StepOk d := by
+      C.Cont d ⟨C.pc d, .wr x bs⟩ u) (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_st hk hf
+  rw [hAt] at h
   rw [afterStore_last (by rw [h.2.1]; exact hsub)]
   exact hok x bs hi _ ⟨by simp [h.1], rfl, h.2.2.1.trans ha, h.2.2.2.1, h.2.2.2.2⟩
 
@@ -465,7 +468,8 @@ theorem step_afterMatrix_x {d : C.D} {ins0 : Instr} {op : MatrixOp} {w : Nat} {d
       ∀ u, At u (C.pc d + 1) (vecFacts ds vs (C.facts d)) →
         C.Cont d ⟨C.pc d, .matrix op own recv⟩ u)
     (herr : ∀ own recv f, matrixVals w ds.length recv = .error f →
-      C.next d ⟨C.pc d, .matrix op own recv⟩ = none) : C.StepOk d := by
+      C.next d ⟨C.pc d, .matrix op own recv⟩ = none)
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
@@ -476,6 +480,7 @@ theorem step_afterMatrix_x {d : C.D} {ins0 : Instr} {op : MatrixOp} {w : Nat} {d
     exact .inr ⟨herr own recv f hv, Machine.dead_of_fault (f := f) rfl⟩
   | ok vs =>
     rw [afterMatrix_ok hv]
+    rw [hAt] at h
     exact hok own recv vs hv hi _ (at_afterMatrix h.1 h.2.2.2.1 h.2.2.2.2 hnd)
 
 /-- **`mma.sync` and `movmatrix`** (one event), in continuation form: the caller gets the state
@@ -487,8 +492,9 @@ theorem step_matrix_x {d : C.D} {gd : Option (Nat × Bool)} {i : MatrixInstr} {w
       ∀ u, At u (C.pc d + 1) (vecFacts i.dsts vs (C.facts d)) →
         C.Cont d ⟨C.pc d, .matrix i.op own recv⟩ u)
     (herr : ∀ own recv f, matrixVals w i.dsts.length recv = .error f →
-      C.next d ⟨C.pc d, .matrix i.op own recv⟩ = none) : C.StepOk d :=
-  step_afterMatrix_x hc0 (fun _ hf => hw ▸ fires_matrix_recv hop hf) hnd hok herr
+      C.next d ⟨C.pc d, .matrix i.op own recv⟩ = none)
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d :=
+  step_afterMatrix_x hc0 (fun _ hf => hw ▸ fires_matrix_recv hop hf) hnd hok herr hAt
 
 /-- **`ldmatrix`, second sub-step** (the matrix event), in continuation form. -/
 theorem step_ldmatrix_mx_x {d : C.D} {gd : Option (Nat × Bool)} {i : MatrixInstr}
@@ -498,21 +504,24 @@ theorem step_ldmatrix_mx_x {d : C.D} {gd : Option (Nat × Bool)} {i : MatrixInst
       ∀ u, At u (C.pc d + 1) (vecFacts i.dsts vs (C.facts d)) →
         C.Cont d ⟨C.pc d, .matrix (.move m) own recv⟩ u)
     (herr : ∀ own recv f, matrixVals 32 i.dsts.length recv = .error f →
-      C.next d ⟨C.pc d, .matrix (.move m) own recv⟩ = none) : C.StepOk d :=
+      C.next d ⟨C.pc d, .matrix (.move m) own recv⟩ = none)
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d :=
   step_afterMatrix_x hc0 (fun {t} _ _ h hf => by
+    rw [hAt] at h
     obtain ⟨recv, he, hu⟩ := fires_ldmatrix_mx hop hst
       (fun hc => hsub (h.2.1.symm.trans hc.2)) hf
-    exact ⟨_, recv, he, hu⟩) hnd hok herr
+    exact ⟨_, recv, he, hu⟩) hnd hok herr hAt
 
 /-- **`stmatrix`, second sub-step** (the row write), in continuation form. -/
 theorem step_stmatrix_wr_x {d : C.D} {gd : Option (Nat × Bool)} {i : MatrixInstr}
     {m : MatrixMove} (hc0 : K.code[C.pc d]? = some ⟨gd, .matrix i⟩) (hop : i.op = .move m)
     (hst : m.store = true) (hsub : C.sub d ≠ 0)
     (hok : ∀ x bs, C.inv d → ∀ u, At u (C.pc d + 1) (C.facts d) →
-      C.Cont d ⟨C.pc d, .wr x bs⟩ u) : C.StepOk d := by
+      C.Cont d ⟨C.pc d, .wr x bs⟩ u) (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
+  rw [hAt] at h
   obtain ⟨loc, -, rfl, rfl⟩ := fires_stmatrix_wr hop hst (fun hc => hsub (h.2.1.symm.trans hc)) hf
   exact hok _ _ hi _ ⟨by simp [PTX.next, h.1], rfl, rfl, h.2.2.2.1, h.2.2.2.2⟩
 

@@ -26,15 +26,17 @@ theorem advanceFP {qt : Nat → EnvF} {Wf : Event → Prop} {P : TState → Prop
     (hs' : C.sub dn = 0) (hacc' : C.acc dn = []) (hi : C.inv dn)
     (hq : afterF qt (C.pc d) [] = true)
     (seg : SegQ K A L g (fun t => QTF qt t ∧ P t) (C.pc d + 1) (C.facts d) (C.pc dn)
-      (C.facts dn)) (e : Event) : C.StepForQP (QTF qt) P Wf d e := by
+      (C.facts dn)) (e : Event)
+    (hAt : IsFactsCode C := by rfl) : C.StepForQP (QTF qt) P Wf d e := by
   intro t u ins h _ hins hQ _ hf hPu
   obtain rfl := Option.some.inj (hins.symm.trans hc)
   obtain rfl := ha hf
+  have hpc := C.atD_pc h
   have hQ' : QTF qt (PTX.next t) :=
-    QTF.after1 hQ h.1 (by show t.pc + 1 = C.pc d + 1; rw [h.1]) (fun r _ => rfl)
+    QTF.after1 hQ hpc (by show t.pc + 1 = C.pc d + 1; rw [hpc]) (fun r _ => rfl)
       (fun p hp => by simp at hp) hq
   obtain ⟨t', hr, hg, hq'⟩ := landQ (Q := fun t => QTF qt t ∧ P t)
-    (At.next (at_of_atD h hs hacc)) ⟨hQ', hPu⟩ seg hi hs' hacc'
+    (At.next (at_of_atD h hs hacc hAt)) ⟨hQ', hPu⟩ seg hi hs' hacc' hAt
   exact .inl ⟨dn, t', hn e, hr, hg, hq'.1⟩
 
 /-- A data shuffle: the received word has the tag `tr` (`hW`); it goes into `r`, the validity
@@ -50,11 +52,12 @@ theorem shflFP {qt : Nat → EnvF} {Wf : Event → Prop} {P : TState → Prop} {
     (hs' : C.sub dn = 0) (ha' : C.acc dn = []) (hi : C.inv dn)
     (hq : afterF qt (C.pc d) [(r, tr), (p, .old .pred)] = true)
     (seg : ∀ recv ok, SegQ K A L g (fun t => QTF qt t ∧ P t) (C.pc d + 1)
-      ((p, .pred ok) :: (r, recv) :: C.facts d) (C.pc dn) (C.facts dn)) (e : Event) :
+      ((p, .pred ok) :: (r, recv) :: C.facts d) (C.pc dn) (C.facts dn)) (e : Event)
+    (hAt : IsFactsCode C := by rfl) :
     C.StepForQP (QTF qt) P Wf d e := by
   intro t u ins h _ hc hQ hWe hf hPu
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD h hs ha hAt
   obtain ⟨av, bv, cv, recv, ok, rfl, rfl⟩ := fires_shfl (p := some p) hf
   have hy := hW _ hWe _ av bv cv recv ok rfl
   have hat1 : At (setReg t r recv) (C.pc d) ((r, recv) :: C.facts d) :=
@@ -65,8 +68,9 @@ theorem shflFP {qt : Nat → EnvF} {Wf : Event → Prop} {P : TState → Prop} {
     · exact hrp
     · exact hp q hq
   have hu := At.set (v := .pred ok) hat1 hp'
+  have hpc := C.atD_pc h
   have hQ' : QTF qt (PTX.next (setReg (setReg t r recv) p (.pred ok))) := by
-    refine QTF.after1 hQ h.1 (by show t.pc + 1 = C.pc d + 1; rw [h.1]) (fun r' hl => ?_)
+    refine QTF.after1 hQ hpc (by show t.pc + 1 = C.pc d + 1; rw [hpc]) (fun r' hl => ?_)
       (fun q hq' => ?_) hq
     · simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false,
         not_or] at hl
@@ -76,7 +80,7 @@ theorem shflFP {qt : Nat → EnvF} {Wf : Event → Prop} {P : TState → Prop} {
       · simpa [PTX.next, setReg, Function.update_of_ne hrp] using hy
       · exact ⟨ok, by simp [PTX.next, setReg]⟩
   obtain ⟨t', hr', hg, hq'⟩ := landQ (Q := fun t => QTF qt t ∧ P t) hu ⟨hQ', hPu⟩ (seg _ ok)
-    hi hs' ha'
+    hi hs' ha' hAt
   exact .inl ⟨dn, t', hn _, hr', hg, hq'.1⟩
 
 /-- A scalar weak load of a possibly guarded instruction: the event is of an executed
@@ -94,12 +98,14 @@ theorem ldWFP {qt : Nat → EnvF} {Wf : Event → Prop} {P : TState → Prop} {P
     (hq : afterF qt (C.pc d) [(r, tr)] = true)
     (hok : ∀ v, Pv v → C.sub (f v) = 0 ∧ C.acc (f v) = [] ∧ C.inv (f v) ∧
       SegQ K A L g (fun t => QTF qt t ∧ P t) (C.pc d + 1) ((r, v) :: C.facts d) (C.pc (f v))
-        (C.facts (f v))) (e : Event) : C.StepForQP (QTF qt) P Wf d e := by
+        (C.facts (f v))) (e : Event)
+    (hAt : IsFactsCode C := by rfl) : C.StepForQP (QTF qt) P Wf d e := by
   intro t u ins h _ hc' hQ hWe hf hPu
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf hext
-  obtain ⟨v, hy, hPv⟩ := hW _ hWe (by rw [← h.1]) x bs rfl
-  have ht := at_of_atD h hs ha
+  have hpc := C.atD_pc h
+  obtain ⟨v, hy, hPv⟩ := hW _ hWe (by rw [← hpc]) x bs rfl
+  have ht := at_of_atD h hs ha hAt
   rw [hr, afterLoad_ok ht.2.1 ht.2.2.1 hy] at hPu ⊢
   obtain ⟨hs', ha', hi, seg⟩ := hok v hPv
   obtain ⟨hP, hS0, hA, hFl, hR⟩ := ht
@@ -114,7 +120,7 @@ theorem ldWFP {qt : Nat → EnvF} {Wf : Event → Prop} {P : TState → Prop} {P
         simp only [List.mem_singleton] at hq'
         subst hq'
         simpa [setReg] using hv v hPv) hq
-  obtain ⟨t', hr', hg, hq'⟩ := landQ (Q := fun t => QTF qt t ∧ P t) hu ⟨hQ', hPu⟩ seg hi hs' ha'
+  obtain ⟨t', hr', hg, hq'⟩ := landQ (Q := fun t => QTF qt t ∧ P t) hu ⟨hQ', hPu⟩ seg hi hs' ha' hAt
   exact .inl ⟨f v, t', hn x bs v hy hPv, hr', hg, hq'.1⟩
 
 end PTX.Flow.Code

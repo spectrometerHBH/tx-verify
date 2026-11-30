@@ -9,7 +9,7 @@ import Kernels.Fp16Gemm8192.Proof.Ref.InputIssues
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerAcc
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoadWords
 public import Lemmas.Kernel.Frame
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoad_Wait
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Load
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst

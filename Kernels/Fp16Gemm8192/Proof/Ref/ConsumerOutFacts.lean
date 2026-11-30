@@ -9,11 +9,9 @@ public import Lemmas.Flow.OpPcsFast
 public import Kernels.Fp16Gemm8192.Proof.Ref.ReaderExitCons
 public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOut
 public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerExit
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerEpilogue_Base
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Epilogue
 
 public section
 
@@ -28,20 +26,27 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-set_option maxRecDepth 100000
 
 /-- The kernel's stores are its staging stores and the allocation write (decided on the code). -/
 private theorem kernel_write_pcs :
-    OpPcs kernel.code writeOp (Flow.store.toList ++ Flow.tmemAlloc.toList) = true :=
+    OpPcs kernel.code writeOp
+      ((List.finRange 8).flatMap (fun k =>
+        (List.finRange 4).flatMap (fun i =>
+          (List.finRange 4).map (fun el => Ref.refPcs.consPc (.store k i el)))) ++
+        [Ref.refPcs.proPc .alloc]) = true :=
   OpPcsFast.opPcs (by decide +kernel)
 
 /-- The kernel's tensor stores are its slices' TMA stores (decided on the code). -/
 private theorem kernel_tensorStore_pcs :
-    OpPcs kernel.code tensorStoreOp (Flow.tensorCopy.toList.drop 24) = true :=
+    OpPcs kernel.code tensorStoreOp
+      ((List.finRange 8).map (fun k => Ref.refPcs.consPc (.tma k))) = true :=
   OpPcsFast.opPcs (by decide +kernel)
 
 /-- The kernel's bulk waits are its drains (decided on the code). -/
-private theorem kernel_bulkWait_pcs : OpPcs kernel.code bulkWaitOp Flow.bulkWait.toList = true :=
+private theorem kernel_bulkWait_pcs :
+    OpPcs kernel.code bulkWaitOp
+      ((List.finRange 8).map (fun k => Ref.refPcs.consPc (.drain k)) ++
+        [Ref.refPcs.consPc .finalDrain]) = true :=
   OpPcsFast.opPcs (by decide +kernel)
 
 namespace Consumer
@@ -87,9 +92,8 @@ theorem drainRel_step {d d' : D} {t : TState} {ins : Instr} {e : Event} {o : Opt
     cases site
     case commit j =>
       have he : e = ⟨(Site.commit j).pc, .bulkCommit⟩ := by
-        obtain ⟨ins', hc', -⟩ := epi_commit_code j
-        have := hc.symm.trans hc'
-        fin_cases j <;> code_at hc <;> subst hc <;> exact fires_bulkCommit hf
+        rw [tmpl_commit j hc] at hf
+        exact hf.1
       rw [he]
       exact ⟨_, List.getLast?_concat⟩
     all_goals exfalso
@@ -193,10 +197,7 @@ theorem tmaRel_step {d d' : D} {t : TState} {ins : Instr} {e : Event} {o : Optio
     simp only [next, Option.some.injEq] at hn
     subst hn
     refine ⟨fun _ h => by simp at h, fun hnu => ?_⟩
-    obtain ⟨cs, pol, hop⟩ : ∃ cs pol, ins.op = .cpTensorStore (.reg (tmaMap k)) cs
-        (tmaSrc (k.val % 2)) 0 pol .tile none := by
-      simp only at hc
-      fin_cases k <;> code_at hc <;> subst hc <;> exact ⟨_, _, rfl⟩
+    obtain ⟨cs, pol, hop⟩ := code_tma_shape hc
     rw [hop] at hf
     have hst : isTensorStore e = true := by
       rcases fires_cpTensorStore_kind hf with ⟨a, sp, hk⟩ | ⟨f, hk⟩
@@ -207,9 +208,8 @@ theorem tmaRel_step {d d' : D} {t : TState} {ins : Instr} {e : Event} {o : Optio
     simp [hfirst, D.tmaPend]
   case commit k =>
     have he : e = ⟨(Site.commit k).pc, .bulkCommit⟩ := by
-      obtain ⟨ins', hc', -⟩ := epi_commit_code k
-      have := hc.symm.trans hc'
-      fin_cases k <;> code_at hc <;> subst hc <;> exact fires_bulkCommit hf
+      rw [tmpl_commit k hc] at hf
+      exact hf.1
     subst he
     refine ⟨fun k' hk' => ?_, fun hnu => ?_⟩
     · simp only [next] at hn

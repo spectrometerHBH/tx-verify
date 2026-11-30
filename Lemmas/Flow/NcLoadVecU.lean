@@ -32,13 +32,15 @@ theorem ldvNcU {d : C.D} {dok : Value → C.D} {dbad : C.D} {a : MemAccess} {liv
       C.facts (dok v) = C.facts d ∧ C.inv (dok v))
     (hF : C.facts d = factsFrom live val) (hoff : ∀ r ∈ live, r ∉ a.regs)
     (last : ¬ C.sub d + 1 < a.regs.length → ∀ v, C.sub (dok v) = 0 ∧ C.acc (dok v) = [] ∧
-      C.inv (dok v) ∧ SegU K A L g (C.pc d + 1) (C.facts d) (C.pc (dok v)) (C.facts (dok v))) :
+      C.inv (dok v) ∧ SegU K A L g (C.pc d + 1) (C.facts d) (C.pc (dok v)) (C.facts (dok v)))
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) :
     C.StepAtU d where
-  site := fun _ => ⟨_, hc0, hl, trivial⟩
+  site := fun _ => ⟨_, hc0, hl, hGd⟩
   step := by
     intro t e u ins h hi hc hf
     obtain rfl := Option.some.inj (hc.symm.trans hc0)
     obtain ⟨x, bs, rfl, rfl⟩ := fires_loadNc hru hloc hb hk hsem hnc hf
+    rw [hAt] at h
     obtain ⟨hP, hS0, hA, hFl, hR⟩ := h
     cases hv : rebuild 3 bs with
     | error f =>
@@ -54,8 +56,9 @@ theorem ldvNcU {d : C.D} {dok : Value → C.D} {dbad : C.D} {a : MemAccess} {liv
         have hu : afterLoad t a.regs bs = { t with sub := t.sub + 1, acc := t.acc ++ [v] } := by
           simp [afterLoad, hv, hm']
         rw [hu]
-        refine .inl (.inr ⟨dok v, _, hok x bs v hv, .refl,
-          .inl ⟨⟨?_, ?_, ?_, hFl, ?_⟩, hinv⟩⟩)
+        refine .inl (.inr ⟨dok v, _, hok x bs v hv, .refl, .inl ⟨?_, hinv⟩⟩)
+        rw [hAt]
+        refine ⟨?_, ?_, ?_, hFl, ?_⟩
         · exact hP.trans hpc.symm
         · show t.sub + 1 = C.sub (dok v)
           rw [hS0, hs]
@@ -76,7 +79,7 @@ theorem ldvNcU {d : C.D} {dok : Value → C.D} {dbad : C.D} {a : MemAccess} {liv
           ⟨by show t.pc + 1 = _; rw [hP], rfl, rfl,
             by show (setRegs t a.regs (t.acc ++ [v])).fault = none; rw [hskF]; exact hFl,
             by rw [hF]; exact holds_setRegs_frame hreg (fun r hr => ⟨hoff r hr, hr, rfl⟩)⟩
-          seg hinv hs0 ha0
+          seg hinv hs0 ha0 hAt
         exact .inl (.inr ⟨dok v, s, hok x bs v hv, hl', hs'⟩)
 
 end PTX.Flow.Code

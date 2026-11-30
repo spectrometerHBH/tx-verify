@@ -61,7 +61,7 @@ theorem fired_of_good (hC : C.SoundU) {d : C.D} {t : TState} (h : C.Good (some d
   obtain ⟨m, hm, hf⟩ := he
   rw [ho] at hm
   cases hm
-  exact ⟨ins, hc, h.1.1 ▸ hf⟩
+  exact ⟨ins, hc, C.atD_pc h.1 ▸ hf⟩
 
 /-- **The strict window**: along a run whose state before event `k` is `dk`, if the step of `dk`
 for event `k` is strict and reaches `d'`, a state that fires event `k + 1` is strictly good. -/

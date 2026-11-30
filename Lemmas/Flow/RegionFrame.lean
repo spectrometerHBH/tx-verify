@@ -232,23 +232,38 @@ theorem StepAt.lift (hA : RulesFrame A) {C : Code K A L g} {F' : C.D → List (N
     (hlo : lo ≤ C.pc d) (hhi : C.pc d + 1 ≤ hi)
     (hev : ∀ ins, K.code[C.pc d]? = some ins → R.all (fun r => !(eventWrites ins.op).contains r))
     (hland : ∀ e d', C.next d e = some (some d') → ∀ (S T : Nat → Option Value),
-      Holds S (F' d) → Holds T (C.facts d') → (∀ r ∈ R, T r = S r) → Holds T (F' d')) :
-    ({ C with facts := F' } : Code K A L g).StepAt d := by
+      Holds S (F' d) → Holds T (C.facts d') → (∀ r ∈ R, T r = S r) → Holds T (F' d'))
+    (hAt : C.AtD = fun d t => t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧
+      t.fault = none ∧ Holds t.regs (C.facts d) := by rfl)
+    (hGd : C.guardOk = fun d gd => Code.GuardTrue (C.facts d) gd := by rfl) :
+    ({ C with
+      facts := F',
+      AtD := fun d t => t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧
+        t.fault = none ∧ Holds t.regs (F' d),
+      atD_pc := fun h => h.1,
+      atD_fault := fun h => h.2.2.2.1,
+      guardOk := fun d gd => Code.GuardTrue (F' d) gd,
+      guardOk_sound := fun ha hg => Code.guardHolds_of ha.2.2.2.2 hg } :
+        Code K A L g).StepAt d := by
   refine ⟨fun hi => ?_, ?_⟩
   · obtain ⟨ins, hc, hl, hg⟩ := h.site hi
+    rw [hGd] at hg
     refine ⟨ins, hc, hl, ?_⟩
     revert hg
     cases ins.guard with
     | none => exact id
     | some pn => exact hmem _
   · intro t e u ins hat hi hc hfire
-    have hat' : C.AtD d t := ⟨hat.1, hat.2.1, hat.2.2.1, hat.2.2.2.1, hsub _ hat.2.2.2.2⟩
+    have hat' : C.AtD d t := by
+      rw [hAt]; exact ⟨hat.1, hat.2.1, hat.2.2.1, hat.2.2.2.1, hsub _ hat.2.2.2.2⟩
     have hres := h.step ins hat' hi hc hfire
     rcases hres with (hn | hex) | hn
     · exact .inl (.inl hn)
     · obtain ⟨d', t', hn, hr, hgood⟩ := hex
-      refine .inl (.inr ⟨d', t', hn, hr, ⟨hgood.1.1, hgood.1.2.1, hgood.1.2.2.1,
-        hgood.1.2.2.2.1, ?_⟩, hgood.2⟩)
+      have hgood1 := hgood.1
+      rw [hAt] at hgood1
+      refine .inl (.inr ⟨d', t', hn, hr, ⟨hgood1.1, hgood1.2.1, hgood1.2.2.1,
+        hgood1.2.2.2.1, ?_⟩, hgood.2⟩)
       have hpc : t.pc = C.pc d := hat.1
       have hS0 : Assumption.SegFreePc A t.pc := hS _ (by omega) (by omega)
       have hloc : ∀ op u, execLocalA A L g t op = .ok u → LocalFrame op t u :=
@@ -257,7 +272,7 @@ theorem StepAt.lift (hA : RulesFrame A) {C : Code K A L g} {F' : C.D → List (N
       have hup := callbackFrame_fires (eventTmpl_return_frame_at (op := ins.op) hloc) hfire
       have hkept := callbackFrame_fires (eventTmpl_kept_at (op := ins.op) hloc) hfire
       have hfr := region_frame hA hB hS hr (by omega) (by omega)
-      refine hland e d' hn t.regs t'.regs hat.2.2.2.2 hgood.1.2.2.2.2 fun r hr' => ?_
+      refine hland e d' hn t.regs t'.regs hat.2.2.2.2 hgood1.2.2.2.2 fun r hr' => ?_
       rw [hfr r hr', hkept r]
       have := List.all_eq_true.mp (hev ins hc) r hr'
       simpa using this

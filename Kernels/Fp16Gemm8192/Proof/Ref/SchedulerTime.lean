@@ -12,8 +12,7 @@ import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerSites
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaUnelected
 import Kernels.Fp16Gemm8192.Proof.Ref.PrologueIndex
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerV5
 
 public section
 
@@ -142,12 +141,9 @@ theorem sched_unelected_thm (hpre : Pre P L mem0) (hX : Consistent L kernel Prod
     obtain ⟨e6, he6⟩ : ∃ e, (X.tr g)[6]? = some e := ⟨_, List.getElem?_eq_getElem (by omega)⟩
     have hs6 := schedPath6 hpre hX hg hw10 (by omega)
     obtain ⟨t, ins, _, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he6 hs6
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_2)
-    have hmask : readBits L g t 32 (.reg 630) = .ok (BitVec.ofNat 64 4294967295) :=
-      readBits_b32 (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom
-        (show 630 ∈ Ref.refLive Scheduler.Site.elect.pc by table_decide))) (by decide)
-    obtain ⟨inst, leader, rfl⟩ := fires_elect_full hmask (by decide) hfire
-    exact hnoel 6 _ 4294967295 inst leader he6
+    obtain ⟨inst, leader, he, -⟩ := Scheduler.elect_event rfl hat hc hfire
+    rw [he] at he6
+    exact hnoel 6 _ _ inst leader he6
   rcases (show (X.tr g).length = 0 ∨ (X.tr g).length = 1 ∨ (X.tr g).length = 2 ∨
       (X.tr g).length = 3 ∨ (X.tr g).length = 4 ∨ (X.tr g).length = 5 ∨
       (X.tr g).length = 6 by omega) with h | h | h | h | h | h | h

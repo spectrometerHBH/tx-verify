@@ -5,13 +5,11 @@ public import Kernels.Fp16Gemm8192.Proof.Support.AssumptionFacts
 public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerAcc
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOut
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoad_Wait
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Load
 public import Lemmas.Flow.NotTcData
 public import Lemmas.Flow.OpPcsFast
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -26,7 +24,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-set_option maxRecDepth 100000
 
 /-- The kernel's Tensor Memory loads, stores and waits are at its load and wait sites (decided on
 the code, in one pass). -/
@@ -109,15 +106,17 @@ theorem tc_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TStat
   case loadWait j =>
     have ha := hR0 (by simp)
     have hd : isTcData e = true := by
-      obtain rfl := Option.some.inj (hc.symm.trans (code_wait j))
-      simp [isTcData, fires_tcWaitLd hblk hf]
+      have htmpl := tmpl_loadWait (g := g) (t := t) j hpre rfl hc
+      rw [htmpl] at hf
+      obtain ⟨rfl, -⟩ := hf
+      rfl
     simp only [next] at hn
     simp only [hd, ha, ↓reduceIte, Bool.false_eq_true, Nat.add_zero] at hq ⊢
     simp only [D.tcPos] at hq
     split_ifs at hn <;> simp only [Option.some.injEq] at hn <;> subst hn <;>
       simp only [D.tcPos] <;> omega
   case accArrive =>
-    obtain ⟨rel, sc, rfl⟩ := accArrive_event hpre hg rfl hat.2.2.2.2 hc hf
+    obtain ⟨rel, sc, rfl⟩ := accArrive_event hpre hg rfl hat hc hf
     have hd : isTcData ⟨(Site.accArrive).pc, .arrive (accEmpty L g (accIdx L g)) 0 1 rel sc⟩ =
         false := by simp [isTcData]
     simp only [next, Option.some.injEq] at hn

@@ -132,7 +132,8 @@ private theorem sched_facts {p L g} {d : Correction.D} (h : schedulerSite d.site
 
 theorem scheduler_atD {p L g} {d : D} {t} (hs : schedulerSite d.site = true)
     (hat : (code p L g).AtD d t) : (Data.code p L g).AtD d.scheduler t := by
-  have hf := sched_facts (p := p) (L := L) (g := g) (d := d.scheduler) hs
+  have hf : facts p L g (erase d.scheduler) = Correction.facts p L g d.scheduler :=
+    sched_facts (p := p) (L := L) (g := g) (d := d.scheduler) hs
   obtain ⟨pc, sub, acc, fault, regs⟩ := hat
   exact ⟨pc, sub, acc, fault, hf ▸ regs⟩
 
@@ -152,7 +153,8 @@ theorem project_scheduler {p L g} (d : D)
     | uk | nb | free | wend | barEnd | exit => rfl
     | _ => cases hs
   · intro e d' t he hgood
-    have hf' := sched_facts (p := p) (L := L) (g := g) (scheduler_succ (d := d.scheduler) hs hx he)
+    have hf' : facts p L g (erase d') = Correction.facts p L g d' :=
+      sched_facts (p := p) (L := L) (g := g) (scheduler_succ (d := d.scheduler) hs hx he)
     obtain ⟨hat, hi⟩ := hgood
     obtain ⟨hpcAt, hsubAt, haccAt, hfaultAt, hregsAt⟩ := hat
     exact ⟨⟨hpcAt, hsubAt, haccAt, hfaultAt, hf' ▸ hregsAt⟩, hi⟩

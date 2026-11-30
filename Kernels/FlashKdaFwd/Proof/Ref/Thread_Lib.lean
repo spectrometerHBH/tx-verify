@@ -134,11 +134,12 @@ theorem step_elect_rec {d : C.D} {dl ds : Nat → C.D} {gd : Option (Nat × Bool
     (hll : ∀ ld, C.Lands d (C.pc d + 1)
       ((p, .pred true) :: Code.electFacts dst ld (C.facts d)) (dl ld))
     (hls : ∀ ld, C.Lands d (C.pc d + 1)
-      ((p, .pred false) :: Code.electFacts dst ld (C.facts d)) (ds ld)) : C.StepOk d := by
+      ((p, .pred false) :: Code.electFacts dst ld (C.facts d)) (ds ld))
+    (hAt : Code.IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := Code.at_of_atD h hs ha
+  have h0 := Code.at_of_atD (hAt := hAt) h hs ha
   obtain ⟨mk, inst, ld, rfl, rfl⟩ := fires_elect hf
   have h1 : ∃ t1, At t1 (C.pc d) (Code.electFacts dst ld (C.facts d)) ∧
       (dst.elim t fun r => setReg t r (.bits 32 (BitVec.ofNat 64 ld))) = t1 := by
@@ -161,10 +162,10 @@ theorem step_elect_rec {d : C.D} {dl ds : Nat → C.D} {gd : Option (Nat × Bool
   by_cases hld : laneOf L g = ld
   · have hb : (laneOf L g == ld) = true := by simp [hld]
     rw [hb]
-    exact (hll ld).cont hi (hnl mk inst ld hld) (At.set ht1 hp')
+    exact (hll ld).cont (hAt := hAt) hi (hnl mk inst ld hld) (At.set ht1 hp')
   · have hb : (laneOf L g == ld) = false := by simp [hld]
     rw [hb]
-    exact (hls ld).cont hi (hns mk inst ld hld) (At.set ht1 hp')
+    exact (hls ld).cont (hAt := hAt) hi (hns mk inst ld hld) (At.set ht1 hp')
 
 /-- **A successor reached through a cut**: a segment to the checkpoint `q` with the facts `H`,
 then the successor from there. -/

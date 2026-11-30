@@ -4,8 +4,7 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Ref.ClcQuery
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+public import Lemmas.Flow.OpPcsFast
 
 public section
 
@@ -137,8 +136,12 @@ theorem exit_role {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L kerne
   obtain ⟨t, ins, -, -, hc, hfire⟩ := Code.fired_site (sound hpre hg) hf
   rcases d with ⟨site, w⟩ | r
   · exfalso; have hpc := ret_pc hc (fires_exit_op hfire hk)
-    clear hc hfire hf hσ; change site.pc ∈ Flow.exit.toList at hpc; revert hpc
-    cases site <;> simp only [Prologue.Site.pc] <;> decide +revert
+    clear hc hfire hf hσ
+    change Ref.refPcs.proPc site ∈ [Ref.refPcs.loaderPc .exit] at hpc
+    revert hpc
+    cases site with
+    | init i => revert i; decide
+    | _ => decide
   · exact ⟨r, rfl⟩
 
 end

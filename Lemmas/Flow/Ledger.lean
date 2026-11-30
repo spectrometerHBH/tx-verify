@@ -117,14 +117,14 @@ theorem Code.Shape.fired {C : Code K A L g} {Ev : C.D → Event → Prop} (hS : 
   obtain ⟨ins, hc, -, -⟩ := (hC d).site hi
   change Fires t.pc (C.tmpl (some d) t) e o at hf
   simp only [Code.tmpl, hc] at hf
-  rw [hat.1] at hf
+  rw [C.atD_pc hat] at hf
   exact ⟨hS hat hi hc hf, hi⟩
 
 /-- An event fired at a state of a code machine sits at the state's site. -/
 theorem Code.fired_pc {C : Code K A L g} {d : C.D} {e : Event} {o : Option TState}
     (hf : C.toMachine.Fired (some d) e o) : e.pc = C.pc d := by
   obtain ⟨t, ⟨hat, -⟩, hf⟩ := hf
-  rw [fires_pc hf, hat.1]
+  rw [fires_pc hf, C.atD_pc hat]
 
 /-- An event fired at a state of a code machine fires from a concrete state of it, at its site's
 instruction. -/
@@ -136,7 +136,7 @@ theorem Code.fired_tmpl {C : Code K A L g} (hC : ∀ d, C.StepAt d) {d : C.D} {e
   obtain ⟨ins, hc, -, -⟩ := (hC d).site hi
   change Fires t.pc (C.tmpl (some d) t) e o at hf
   simp only [Code.tmpl, hc] at hf
-  rw [hat.1] at hf
+  rw [C.atD_pc hat] at hf
   exact ⟨t, ins, hat, hi, hc, hf⟩
 
 /-- An instruction at a literal site is not an mbarrier operation: it is neither an

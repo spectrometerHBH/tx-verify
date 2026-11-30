@@ -11,11 +11,13 @@ import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
 public import Lemmas.Flow.NotClc
 import Kernels.Fp16Gemm8192.Proof.Support.Cluster
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaDiscipline
-import Kernels.Fp16Gemm8192.Proof.Ref.MmaSteps_Base
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.LoaderV5
+import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerV5
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Entry
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Load
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
 
 public section
 
@@ -33,8 +35,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-
-set_option maxRecDepth 100000
 
 section Generic
 
@@ -83,19 +83,6 @@ theorem ringEvent_wait {b0 : Bar} {c0 pc q : Nat} {m : Loc} {ok acq : Bool} {sc 
                       obtain ⟨rfl, rfl⟩ := Bar.loc_inj hb hb0 hm
                       exact hlead hlo
                     init_site := fun _ _ hk => by cases hk }
-
-/-- A poll whose address evaluates to `m0`, which is barrier `b0` of CTA `c0`. -/
-theorem ringEvent_wait_at {b0 : Bar} {c0 : Nat} {t : TState} {p base : Nat} {off : Int}
-    {par : Opnd} {acq : Bool} {sc : MbarScope} {pc : Nat} {o : Option TState} {m0 : Loc}
-    (hm : mbarLoc L g t base off = .ok m0)
-    (hf : Fires pc (eventTmpl Prod L g t (.mbarWait p base off par acq sc)) e o)
-    (hb0 : b0.Valid) (hm0 : m0 = b0.loc L c0) (hp : b0.pollBy L g d) (hc : c0 = g / L.block)
-    (hlead : b0.leaderOnly = true → c0 % 2 = 0 := by intro h; simp [Bar.leaderOnly] at h) :
-    RingEvent L g k d e := by
-  rcases fires_mbarWait_kind hf with ⟨m, q, ok, acq', sc', hk⟩ | ⟨f, hk⟩
-  · obtain rfl := fires_wait_loc hm hf m q ok acq' sc' hk
-    exact ringEvent_wait (e := e) (by rw [← hk]) hm0 hb0 hp hc hlead
-  · exact ringEvent_of_notObject (by rw [hk]; exact id)
 
 /-- An arrival at `m`, which is barrier `b0` of CTA `c0`, with an arrival count of one. -/
 theorem ringEvent_arrive {b0 : Bar} {c0 pc tx c : Nat} {m : Loc} {rel : Bool} {sc : MbarScope}
@@ -184,11 +171,6 @@ theorem ringEvent_commit {b0 : Bar} {pc a : Nat} {grp : CtaGroup}
     simp only [Bar.loc, ← ht.2]
   · simp only [hr, ↓reduceIte, reduceCtorEq] at ht
 
-/-- A register of a state's facts. -/
-theorem reg_at {t : TState} {live : List Nat} {val : Nat → Value} {r : Nat}
-    (h : Holds t.regs (Flow.factsFrom live val)) (hl : r ∈ live) : t.regs r = some (val r) :=
-  holds_mem h (Flow.mem_factsFrom hl)
-
 end Generic
 
 section Bytes
@@ -247,17 +229,55 @@ theorem ringEvent_ack (hpre : Pre P L mem0) (hg : g < L.threads) {k : Nat} {d : 
 
 end Bytes
 
+private theorem loader_nonobj : ∀ s : Loader.Site,
+    (match s with
+      | .wait _ | .drain _ | .clcWait | .ack | .arrive _ | .load _ _ => true
+      | _ => (kernel.code[Ref.refPcs.loaderPc s]?).all (fun ins => !objectOp ins.op)) = true := by
+  decide +kernel
+
+private theorem mma_nonobj : ∀ s : Mma.Site,
+    (match s with
+      | .full _ | .accWait | .clcWait | .ack | .commit _ | .accCommit => true
+      | _ => (kernel.code[Ref.refPcs.mmaPc s]?).all (fun ins => !objectOp ins.op)) = true := by
+  decide +kernel
+
+private theorem sched_nonobj (s : Scheduler.Site) :
+    (match s with
+      | .ackWait | .clcWait | .ack | .arriveTx | .tryCancel => true
+      | _ => (kernel.code[Ref.refPcs.schedPc s]?).all (fun ins => !objectOp ins.op)) = true := by
+  cases s <;> decide +kernel
+
+private theorem cons_nonobj : ∀ s : Consumer.Site,
+    (match s with
+      | .clcWait | .accWait | .ack | .accArrive => true
+      | _ => (kernel.code[Ref.refPcs.consPc s]?).all (fun ins => !objectOp ins.op)) = true := by
+  decide +kernel
+
+private theorem pro_nonobj : ∀ s : Prologue.Site,
+    (match s with
+      | .init _ => true
+      | _ => (kernel.code[Ref.refPcs.proPc s]?).all (fun ins => !objectOp ins.op)) = true := by
+  decide +kernel
+
 namespace Loader
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g k : Nat} {t u : TState} {e : Event}
   {ins : Instr}
 
+private theorem loadInstr_cp (b : Fin 8) (j : Fin 3) :
+    loadInstr b j = Instr.mk none (.cpTensor true true (rLoadDst b j) 0
+      (.reg (if j.val < 2 then rMapA else rMapB))
+      [.reg (rLoadK b), .reg (rLoadRow b j)]
+      (rFullPtr (InputRing.slotOf b)) 0 none .tile) := by
+  fin_cases b <;> fin_cases j <;> rfl
+
 theorem ringEvent (hpre : Pre P L mem0) (hg : g < L.threads) {l : D} (hal : ArriveLead L g l)
-    (h : At t l.site.pc (facts L g l)) (hc : kernel.code[l.site.pc]? = some ins)
-    (hf : Fires l.site.pc (eventTmpl Prod L g t ins.op) e (some u))
+    (h : AtD L g l t) (hc : kernel.code[Ref.refPcs.loaderPc l.site]? = some ins)
+    (hf : Fires (Ref.refPcs.loaderPc l.site) (eventTmpl Prod L g t ins.op) e (some u))
     (hop : ¬ objectOp ins.op = false) :
     RingEvent L g k (.inr (.loader l)) e := by
   obtain ⟨s, m, n, q, cp, r, x⟩ := l
+  have hno := loader_nonobj s
   cases s with
   | wait b =>
     obtain ⟨ok, acq, sc, he⟩ := wait_event hpre b rfl h hc hf
@@ -272,9 +292,9 @@ theorem ringEvent (hpre : Pre P L mem0) (hg : g < L.threads) {l : D} (hal : Arri
     exact ringEvent_wait (b0 := ⟨.clc, 0, true⟩) (c0 := g / L.block) he
       (by simp only [Bar.loc, Bar.off]) (show (0 : Nat) < 1 by decide) ⟨_, rfl⟩ rfl
   | ack =>
-    code_at hc; subst hc
-    exact ringEvent_ack hpre hg ((reg_at h.2.2.2.2 (by lit_mem)).trans
-      (congrArg some (by loader_values))) hf (.inl ⟨_, rfl⟩)
+    obtain ⟨sc, he, -⟩ := ack_event_step hpre hg rfl h hc hf
+    exact ringEvent_arrive (b0 := ⟨.clc, 0, false⟩) (c0 := 2 * (g / L.block / 2)) he
+      (by simp only [Bar.loc, Bar.off]) (show (0 : Nat) < 1 by decide) (.inl ⟨_, rfl⟩) rfl rfl rfl
   | arrive b =>
     obtain ⟨rel, sc, he⟩ := arrive_event hpre hg b rfl h hc hf
     have hlead : g / L.block % 2 = 0 := by simpa [leader] using hal b rfl
@@ -282,18 +302,30 @@ theorem ringEvent (hpre : Pre P L mem0) (hg : g < L.threads) {l : D} (hal : Arri
       (c0 := 2 * (g / L.block / 2)) he (InputRing.fullLoc_bar L _ _) (InputRing.slotOf b).isLt
       ⟨⟨_, rfl⟩, hlead⟩ rfl rfl rfl
   | load b j =>
+    have hcode : kernel.code[Ref.refPcs.loaderPc (.load b j)]? =
+        some (Instr.mk none (.cpTensor true true (rLoadDst b j) 0
+          (.reg (if j.val < 2 then rMapA else rMapB))
+          [.reg (rLoadK b), .reg (rLoadRow b j)]
+          (rFullPtr (InputRing.slotOf b)) 0 none .tile)) :=
+      (code_load b j).trans (congrArg some (loadInstr_cp b j))
+    have hmap_reg : t.regs (if j.val < 2 then rMapA else rMapB) =
+        some (.ptr 64 true (.param (if j.val < 2 then "gemm_kernel_param_0" else
+          "gemm_kernel_param_1")) 0) := by
+      have hjlt := j.isLt
+      split_ifs with hj2
+      · exact h.2.2.2.2.2.2.1
+      · exact h.2.2.2.2.2.2.2.1 (Or.inr (by omega))
     have hb : ∀ a sp, e.kind = .tensorIssue a sp → TensorTransfer.bytes sp.descriptor = 16384 := by
-      simp only at h hc hf
-      fin_cases b <;> fin_cases j <;>
-      · code_at hc
-        subst hc
-        exact copy_bytes hpre hf ((reg_at h.2.2.2.2 (by lit_mem)).trans
-          (congrArg some (by loader_values; rfl))) (by simp)
+      have h' := Option.some.inj (hc.symm.trans hcode)
+      subst h'
+      exact copy_bytes hpre hf hmap_reg (by split_ifs <;> simp)
     obtain ⟨a, sp, he, hm⟩ := load_event hpre hg b j rfl h hc hf
     exact ringEvent_tensor (b0 := ⟨.input, (InputRing.slotOf b).val, true⟩)
       (c0 := 2 * (g / L.block / 2)) he (hm.trans (InputRing.fullLoc_bar L _ _))
       (InputRing.slotOf b).isLt ⟨_, rfl⟩ rfl (hb a sp (by rw [he]))
-  | _ => code_at hc; subst hc; simp [objectOp] at hop
+  | _ =>
+    exfalso; simp only [hc, Option.all_some, Bool.not_eq_true'] at hno
+    exact hop hno
 
 end Loader
 
@@ -303,11 +335,12 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {g k : Nat} {t u : TState} {e :
   {ins : Instr}
 
 theorem ringEvent (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} (hi : Inv d)
-    (hl : Lead L g d) (h : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e (some u))
+    (hl : Lead L g d) (h : AtD L g d t) (hc : kernel.code[Ref.refPcs.mmaPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.mmaPc d.site) (eventTmpl Prod L g t ins.op) e (some u))
     (hop : ¬ objectOp ins.op = false) :
     RingEvent L g k (.inr (.mma d)) e := by
   obtain ⟨s, w, q, fp, ap, cp, r, x⟩ := d
+  have hno := mma_nonobj s
   cases s with
   | full s =>
     obtain ⟨ok, acq, sc, he⟩ := full_event hpre s rfl hi h hc hf
@@ -326,13 +359,10 @@ theorem ringEvent (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} (hi : Inv d
     obtain ⟨p, ok, acq, sc, -, he⟩ := clcWait_event hpre rfl h hc hf
     exact ringEvent_wait (b0 := ⟨.clc, 0, true⟩) (c0 := g / L.block) he
       (by simp only [Bar.loc, Bar.off]) (show (0 : Nat) < 1 by decide) ⟨_, rfl⟩ rfl
-  | mma s j =>
-    obtain ⟨ad, bd, en, hc'⟩ := code_mma s j; rw [hc'] at hc; cases hc; simp [objectOp] at hop
   | ack =>
-    code_at hc; subst hc
-    exact ringEvent_ack hpre hg ((reg_at h.2.2.2.2 (by lit_mem)).trans
-      (congrArg some (by mma_values))) hf (.inr (.inl ⟨⟨_, rfl⟩, by
-        rcases hl with h | h | h | h <;> first | cases h | exact h⟩))
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard3.code_mbarArrive_11)
+    exact ringEvent_ack hpre hg h.2.2.2.2.2.2.2.1 hf (.inr (.inl ⟨⟨_, rfl⟩, by
+      rcases hl with h | h | h | h <;> first | cases h | exact h⟩))
   | commit s =>
     have hev : g / L.block % 2 = 0 := by rcases hl with h' | h' | h' | h' <;>
       first | cases h' | exact h'
@@ -343,7 +373,9 @@ theorem ringEvent (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} (hi : Inv d
       first | cases h' | exact h'
     exact ringEvent_commit (b0 := ⟨.acc, w % 2, true⟩) (accCommit_spec hpre hg rfl h hc hf) hev
       (Nat.mod_lt _ (by decide)) (by simp only [Bar.off]; omega) ⟨_, rfl, rfl⟩
-  | _ => code_at hc; subst hc; simp [objectOp] at hop
+  | _ =>
+    exfalso; simp only [hc, Option.all_some, Bool.not_eq_true'] at hno
+    exact hop hno
 
 end Mma
 
@@ -352,77 +384,57 @@ namespace Scheduler
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g k : Nat} {t u : TState} {e : Event}
   {ins : Instr}
 
-theorem ringEvent (hpre : Pre P L mem0) (hg : g < L.threads) {d : D}
-    (hl : Lead L g d) (h : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e (some u))
+theorem ringEvent (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} (hi : Inv d)
+    (hl : Lead L g d) (h : AtD L g d t) (hc : kernel.code[Ref.refPcs.schedPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.schedPc d.site) (eventTmpl Prod L g t ins.op) e (some u))
     (hop : ¬ objectOp ins.op = false) :
     RingEvent L g k (.inr (.sched d)) e := by
-  have hbase : L.sharedBase + 230400 ≤ 2 ^ 18 := hpre.sharedRange
-  have hal := hpre.sharedAlignment
   obtain ⟨s, ap, cp, r, x⟩ := d
+  have hno := sched_nonobj s
   cases s with
   | ackWait =>
-    code_at hc; subst hc
-    exact ringEvent_wait_at (b0 := ⟨.clc, 0, false⟩) (c0 := g / L.block)
-      (mbarLoc_b32 (L := L) (g := g) ((reg_at h.2.2.2.2 (by lit_mem)).trans
-        (congrArg some (by sched_values))) (a := L.sharedBase + 128) (by omega) (by omega))
-      hf (show (0 : Nat) < 1 by decide) (by simp only [Bar.loc, Bar.off]) ⟨_, rfl⟩ rfl
+    obtain ⟨ok, sc, he, -⟩ := ackWait_event_v5 hpre hi rfl h hc hf
+    exact ringEvent_wait (b0 := ⟨.clc, 0, false⟩) (c0 := g / L.block) he
+      (by simp only [ackBar, Bar.loc, Bar.off]) (show (0 : Nat) < 1 by decide) ⟨_, rfl⟩ rfl
       (fun _ => by have := hl (.inl rfl); simpa [Loader.leader] using this)
   | clcWait =>
-    code_at hc; subst hc
-    exact ringEvent_wait_at (b0 := ⟨.clc, 0, true⟩) (c0 := g / L.block)
-      (mbarLoc_b32 (a := L.sharedBase + 104)
-        ((reg_at h.2.2.2.2 (by lit_mem)).trans (congrArg some (by sched_values))) (by omega)
-        (by omega)) hf (show (0 : Nat) < 1 by decide)
-      (by simp only [Bar.loc, Bar.off]) ⟨_, rfl⟩ rfl
+    obtain ⟨ok, sc, he, -⟩ := clcWait_event_v5 hpre hi rfl h hc hf
+    exact ringEvent_wait (b0 := ⟨.clc, 0, true⟩) (c0 := g / L.block) he
+      (by simp only [respBar, Bar.loc, Bar.off]) (show (0 : Nat) < 1 by decide) ⟨_, rfl⟩ rfl
   | ack =>
-    code_at hc; subst hc
-    exact ringEvent_ack hpre hg ((reg_at h.2.2.2.2 (by lit_mem)).trans
-      (congrArg some (by sched_values))) hf (.inr (.inr (.inl ⟨_, rfl⟩)))
+    obtain ⟨sc, he, -⟩ := ack_event_v5 hpre hg rfl h hc hf
+    exact ringEvent_arrive (b0 := ⟨.clc, 0, false⟩) (c0 := 2 * (g / L.block / 2)) he
+      (by simp only [leadAck, Bar.loc, Bar.off]) (show (0 : Nat) < 1 by decide)
+      (.inr (.inr (.inl ⟨_, rfl⟩))) rfl rfl rfl
   | arriveTx =>
-    code_at hc; subst hc
-    have hm := mbarLoc_b32 (L := L) (g := g) (base := 637)
-      ((reg_at h.2.2.2.2 (by lit_mem)).trans (congrArg some (by sched_values)))
-      (a := L.sharedBase + 104) (by omega) (by omega)
-    have hn : t.regs 638 = some (b32 16) :=
-      (reg_at h.2.2.2.2 (by lit_mem)).trans (congrArg some (by sched_values))
-    obtain ⟨rel, sc, he, -⟩ := fires_arrive_at (cluster := false) (by simpa using hm)
-      (show readBits L g t 32 (.reg 638) = .ok (truncBits 32 (BitVec.ofNat 64 16)) by
-        simp [readBits, readReg, hn, b32, bind, Except.bind, pure, Except.pure])
-      (show readBits L g t 32 (.imm 1) = .ok 1 by rfl) hf
+    obtain ⟨sc, he, -⟩ := arriveTx_event_v5 hpre rfl h hc hf
     exact ringEvent_arrive (b0 := ⟨.clc, 0, true⟩) (c0 := g / L.block) he
-      (by simp only [Bar.loc, Bar.off]) (show (0 : Nat) < 1 by decide) ⟨_, rfl⟩ rfl rfl rfl
+      (by simp only [respBar, Bar.loc, Bar.off]) (show (0 : Nat) < 1 by decide) ⟨_, rfl⟩ rfl rfl rfl
   | tryCancel =>
-    code_at hc; subst hc
-    have hl := hl (.inr rfl)
-    simp only [Loader.leader, decide_eq_true_eq] at hl
-    have hr : t.regs 635 = some (b32 (L.sharedBase + 104)) :=
-      (reg_at h.2.2.2.2 (by lit_mem)).trans (congrArg some (by sched_values))
-    have hm := mbarLoc_b32 (L := L) (g := g) hr (by omega) (by omega)
-    rcases fires_clcTryCancel_kind hf with ⟨sp, tg, hk⟩ | ⟨f, hk⟩
-    · have hrr : t.regs 634 = some (b32 (L.sharedBase + 144)) :=
-        (reg_at h.2.2.2.2 (by lit_mem)).trans (congrArg some (by sched_values))
-      obtain ⟨hresp, hsp⟩ := fires_clcIssue_spec (effAddr_b32 hrr (by omega)) hm hf sp tg hk
-      have htg := fires_clcIssue_targets hf sp tg hk
-      exact { wait := fun _ _ _ _ _ _ h' _ => by rw [hk] at h'; cases h'
-              arrive := fun _ _ _ _ _ _ h' _ => by rw [hk] at h'; cases h'
-              tensor := fun _ _ _ _ h' _ _ => by rw [hk] at h'; cases h'
-              commit := fun _ _ _ _ h' _ _ => by rw [hk] at h'; cases h'
-              init := fun _ _ _ h' _ => by rw [hk] at h'; cases h'
-              clc := fun sp' tg' h' => by
-                rw [hk] at h'; cases h'
-                refine ⟨⟨.clc, 0, true⟩, Nat.one_pos, ⟨⟨_, rfl⟩, hl⟩,
-                  by rw [hsp]; simp only [Bar.loc, Bar.off], by rw [hresp]; rfl, fun c hc' => ?_⟩
-                simpa [clusterOfCta_eq hpre] using (htg _ hc').2
-              copy := fun _ h' => by rw [hk] at h'; cases h'
-              inval := fun _ h' => by rw [hk] at h'; cases h'
-              loc := fun _ hm' => by
-                rcases hm' with ⟨_, _, _, _, h'⟩ | ⟨_, _, _, _, h'⟩ | ⟨_, _, h', -⟩ <;>
-                  (rw [hk] at h'; cases h')
-              wait_leader := fun _ _ _ _ _ _ h' _ _ => by rw [hk] at h'; cases h'
-              init_site := fun _ _ h' => by rw [hk] at h'; cases h' }
-    · exact ringEvent_of_notObject (by rw [hk]; exact id)
-  | _ => code_at hc; subst hc; simp [objectOp] at hop
+    have hl' := hl (.inr rfl)
+    simp only [Loader.leader, decide_eq_true_eq] at hl'
+    obtain ⟨he, -⟩ := tryCancel_event hpre rfl h hc hf
+    subst he
+    exact { wait := fun _ _ _ _ _ _ h' _ => by cases h'
+            arrive := fun _ _ _ _ _ _ h' _ => by cases h'
+            tensor := fun _ _ _ _ h' _ _ => by cases h'
+            commit := fun _ _ _ _ h' _ _ => by cases h'
+            init := fun _ _ _ h' _ => by cases h'
+            clc := fun sp' tg' h' => by
+              cases h'
+              refine ⟨⟨.clc, 0, true⟩, Nat.one_pos, ⟨⟨_, rfl⟩, hl'⟩,
+                by simp only [respBar, Bar.loc, Bar.off], rfl, fun c hc' => ?_⟩
+              simp only [List.mem_filter, List.mem_range, beq_iff_eq, clusterOfCta_eq hpre] at hc'
+              exact hc'.2
+            copy := fun _ h' => by cases h'
+            inval := fun _ h' => by cases h'
+            loc := fun _ hm' => by
+              rcases hm' with ⟨_, _, _, _, h'⟩ | ⟨_, _, _, _, h'⟩ | ⟨_, _, h', -⟩ <;> cases h'
+            wait_leader := fun _ _ _ _ _ _ h' _ _ => by cases h'
+            init_site := fun _ _ h' => by cases h' }
+  | _ =>
+    exfalso; simp only [hc, Option.all_some, Bool.not_eq_true'] at hno
+    exact hop hno
 
 end Scheduler
 
@@ -431,60 +443,41 @@ namespace Consumer
 variable {P : Params} {L : Launch} {mem0 : Mem0} {g k : Nat} {t u : TState} {e : Event}
   {ins : Instr}
 
-theorem ringEvent (hpre : Pre P L mem0) (hg : g < L.threads) {d : D}
+theorem ringEvent (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} (hi : Inv d)
     (hw : tidOf L g / 32 < 8) (hfirst : d.site = .ack → first L g = true)
-    (h : Holds t.regs (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e (some u))
+    (h : AtD L g d t) (hc : kernel.code[Ref.refPcs.consPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.consPc d.site) (eventTmpl Prod L g t ins.op) e (some u))
     (hop : ¬ objectOp ins.op = false) :
     RingEvent L g k (.inr (.cons d)) e := by
-  have hbase : L.sharedBase + 230400 ≤ 2 ^ 18 := hpre.sharedRange
-  have hal := hpre.sharedAlignment
   have hj : tidOf L g / 32 / 4 < 2 := by omega
+  have htid : tidOf L g < 256 := by omega
   obtain ⟨s, m, n, m', n', cp, ap, resp, x, acc, base⟩ := d
+  have hno := cons_nonobj s
   cases s with
   | clcWait =>
-    code_at hc; subst hc
-    exact ringEvent_wait_at (b0 := ⟨.clc, 0, true⟩) (c0 := g / L.block)
-      (mbarLoc_b32 (a := L.sharedBase + 104)
-        ((reg_at h (by lit_mem)).trans (congrArg some (by cons_values))) (by omega)
-        (by omega)) hf (show (0 : Nat) < 1 by decide)
-      (by simp only [Bar.loc, Bar.off]) ⟨_, rfl⟩ rfl
+    obtain ⟨k', sc, htm⟩ := tmpl_clcWait hpre rfl hi h hc
+    rw [htm] at hf; obtain ⟨ok, he, -⟩ := hf
+    exact ringEvent_wait (b0 := ⟨.clc, 0, true⟩) (c0 := g / L.block) he
+      (by simp only [clcResp, Bar.loc, Bar.off]) (show (0 : Nat) < 1 by decide) ⟨_, rfl⟩ rfl
   | accWait =>
-    code_at hc; subst hc
-    exact ringEvent_wait_at (b0 := ⟨.acc, tidOf L g / 32 / 4, true⟩) (c0 := g / L.block)
-      (mbarLoc_b32 (L := L) (g := g) ((reg_at h (by lit_mem)).trans
-        (congrArg some (by cons_values)))
-        (a := L.sharedBase + 8 * (tidOf L g / 32 / 4) + 72) (by omega) (by omega))
-      hf hj (by simp only [Bar.loc, Bar.off, Loc.mk.injEq, true_and]; omega) ⟨⟨_, rfl⟩, rfl⟩ rfl
+    obtain ⟨k', sc, htm⟩ := tmpl_accWait hpre rfl hi htid h hc
+    rw [htm] at hf; obtain ⟨ok, he, -⟩ := hf
+    exact ringEvent_wait (b0 := ⟨.acc, tidOf L g / 32 / 4, true⟩) (c0 := g / L.block) he
+      rfl hj ⟨⟨_, rfl⟩, rfl⟩ rfl
   | ack =>
-    code_at hc; subst hc
-    exact ringEvent_ack hpre hg ((reg_at h (by lit_mem)).trans
-      (congrArg some (by cons_values))) hf (.inr (.inr (.inr ⟨⟨_, rfl⟩, hfirst rfl⟩)))
+    obtain ⟨sc, htm⟩ := tmpl_ack hpre hg rfl h hc
+    rw [htm] at hf; obtain ⟨he, -⟩ := hf
+    exact ringEvent_arrive (b0 := ⟨.clc, 0, false⟩) (c0 := 2 * (g / L.block / 2)) he
+      (by simp only [clcAck, Bar.loc, Bar.off]) (show (0 : Nat) < 1 by decide)
+      (.inr (.inr (.inr ⟨⟨_, rfl⟩, hfirst rfl⟩))) rfl rfl rfl
   | accArrive =>
-    code_at hc; subst hc
-    have hcta := cta_lt hpre hg
-    have hm := mbarClusterLoc_ptr (base := 433) (cta := 2 * (g / L.block / 2))
-      (a := L.sharedBase + 8 * (tidOf L g / 32 / 4) + 88)
-      ((reg_at h (by lit_mem)).trans (congrArg some (by cons_values))) hg
-      (by rw [hpre.grid] at hcta ⊢; omega)
-      (by simp only [clusterOfCta_eq hpre]; omega) (by omega) (by omega)
-    obtain ⟨rel, sc, he, -⟩ := fires_arrive_at (cluster := true) (by simpa using hm)
-      (show readBits L g t 32 (.imm 0) = .ok 0 by rfl)
-      (show readBits L g t 32 (.imm 1) = .ok 1 by rfl) hf
+    obtain ⟨sc, htm⟩ := tmpl_accArrive hpre hg htid rfl h hc
+    rw [htm] at hf; obtain ⟨he, -⟩ := hf
     exact ringEvent_arrive (b0 := ⟨.acc, tidOf L g / 32 / 4, false⟩)
-      (c0 := 2 * (g / L.block / 2) ) he
-      (by simp only [Bar.loc, Bar.off, Loc.mk.injEq, true_and]; omega) hj
-      ⟨⟨_, rfl⟩, rfl⟩ rfl rfl rfl
-  | load j => fin_cases j <;> (code_at hc; subst hc; simp [objectOp] at hop)
-  | loadWait j => fin_cases j <;> (code_at hc; subst hc; simp [objectOp] at hop)
-  | drain j => fin_cases j <;> (code_at hc; subst hc; simp [objectOp] at hop)
-  | barA j => fin_cases j <;> (code_at hc; subst hc; simp [objectOp] at hop)
-  | barB j => fin_cases j <;> (code_at hc; subst hc; simp [objectOp] at hop)
-  | fence j => fin_cases j <;> (code_at hc; subst hc; simp [objectOp] at hop)
-  | tma j => fin_cases j <;> (code_at hc; subst hc; simp [objectOp] at hop)
-  | commit j => fin_cases j <;> (code_at hc; subst hc; simp [objectOp] at hop)
-  | store j i el => fin_cases j <;> fin_cases i <;> (code_at hc; subst hc; simp [objectOp] at hop)
-  | _ => code_at hc; subst hc; simp [objectOp] at hop
+      (c0 := 2 * (g / L.block / 2)) he rfl hj ⟨⟨_, rfl⟩, rfl⟩ rfl rfl rfl
+  | _ =>
+    exfalso; simp only [hc, Option.all_some, Bool.not_eq_true'] at hno
+    exact hop hno
 
 end Consumer
 
@@ -517,12 +510,13 @@ theorem prologue_ringEvent (hpre : Pre P L mem0) (hX : Consistent L kernel Prod 
     {g k : Nat} {e : Event} {p : Prologue.D} (hg : g < L.threads) (he : X.get (g, k) = some e)
     (hσ : Frame.stateAt (code L) X g k =
       some (some (.inl p))) {t : TState} {ins : Instr} {o : Option TState}
-    (hc : kernel.code[p.site.pc]? = some ins)
-    (hf : Fires p.site.pc (eventTmpl Prod L g t ins.op) e o)
+    (hc : kernel.code[Ref.refPcs.proPc p.site]? = some ins)
+    (_hf : Fires (Ref.refPcs.proPc p.site) (eventTmpl Prod L g t ins.op) e o)
     (hop : ¬ objectOp ins.op = false) : RingEvent L g k (.inl p) e := by
   have hlen : k ≤ (X.tr g).length := (List.getElem?_eq_some_iff.mp he).1.le
   obtain ⟨hidx, -, hcanon⟩ := (onPath_all hpre hX hg k hlen).1 p hσ
   obtain ⟨s, w⟩ := p
+  have hno := pro_nonobj s
   cases s with
   | init i =>
     have hf0 : g % L.block = 0 := (Prologue.first_iff L g).1 (hcanon.2.1 i rfl)
@@ -558,7 +552,9 @@ theorem prologue_ringEvent (hpre : Pre P L mem0) (hX : Consistent L kernel Prod 
             fin_cases i <;> simp only [Prologue.initOff] <;> omega
           · simp only [Prologue.initLoc]
             fin_cases i <;> simp only [Prologue.initOff] <;> omega }
-  | _ => code_at hc; subst hc; simp [objectOp] at hop
+  | _ =>
+    exfalso; simp only [hc, Option.all_some, Bool.not_eq_true'] at hno
+    exact hop hno
 
 /-- Every event of a tracked thread uses the input ring's objects as `RingEvent` says. -/
 theorem ring_event (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g k : Nat}
@@ -574,10 +570,10 @@ theorem ring_event (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) 
     · exact prologue_ringEvent hpre hX hg he hσ hc hfire hop
     · exact Loader.ringEvent hpre hg hinv.2 hat hc hfire hop
     · exact Mma.ringEvent hpre hg hinv.1 hinv.2.2 hat hc hfire hop
-    · exact Scheduler.ringEvent hpre hg hinv.2 hat hc hfire hop
+    · exact Scheduler.ringEvent hpre hg hinv.1 hinv.2 hat hc hfire hop
     · have hw := role_warp hpre hX hg k (List.getElem?_eq_some_iff.mp he).1.le _ hσ
       simp only [roleWarp, Prologue.warpOf] at hw
-      exact Consumer.ringEvent hpre hg hw hinv.2.2 hat.2.2.2.2 hc hfire hop
+      exact Consumer.ringEvent hpre hg hinv.1 hw hinv.2.2 hat hc hfire hop
 
 /-- A poll is on an mbarrier of the polling thread's own CTA. -/
 theorem wait_local (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0 X) {g k : Nat}

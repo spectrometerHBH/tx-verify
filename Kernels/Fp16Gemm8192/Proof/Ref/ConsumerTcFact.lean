@@ -7,7 +7,7 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerCount
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOutFacts
 import Kernels.Fp16Gemm8192.Proof.Ref.AccTiles
 public import Lemmas.Flow.EndSite
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoad_Wait
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Load
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section

@@ -8,8 +8,12 @@ import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
 import Kernels.Fp16Gemm8192.Proof.Ref.PrologueOps
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard1
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard2
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
+import Lemmas.Flow.Events
+import Lemmas.Flow.Pointer
 
 public section
 
@@ -28,8 +32,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-
-set_option maxRecDepth 100000
 
 /-- A thread state at the load of its response, by role. -/
 @[expose]
@@ -72,7 +74,7 @@ theorem fires_ldAcquire128_rd {A : List Assumption} {t : TState}
 namespace Loader
 
 theorem clcLoad_read (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} (hs : d.site = .clcLoad) (hat : At t d.site.pc (facts L g d))
+    {o : Option TState} (hs : d.site = .clcLoad) (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     ∃ a bs, e.kind = .rd a bs ∧ a.loc = respLoc L g ∧ a.size = 16 := by
@@ -82,11 +84,8 @@ theorem clcLoad_read (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e
   obtain ⟨site, m, n, q, cp, resp, x⟩ := d
   simp only at hs
   subst hs
-  code_at hc
-  subst hc
-  have hr : t.regs 814 = some (b32 (L.sharedBase + 144)) :=
-    (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-      (congrArg some (by loader_values))
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard1.code_load_0)
+  have hr : t.regs 814 = some (b32 (L.sharedBase + 144)) := hat.2.2.2.2.2.2
   exact fires_ldAcquire128_rd (effAddr_b32 hr (by omega)) hat.2.1 (by simp only; omega) hf
 
 end Loader
@@ -94,7 +93,7 @@ end Loader
 namespace Mma
 
 theorem clcLoad_read (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} (hs : d.site = .clcLoad) (hat : At t d.site.pc (facts L g d))
+    {o : Option TState} (hs : d.site = .clcLoad) (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     ∃ a bs, e.kind = .rd a bs ∧ a.loc = respLoc L g ∧ a.size = 16 := by
@@ -104,11 +103,8 @@ theorem clcLoad_read (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e
   obtain ⟨site, w, q, fp, ap, cp, resp, x⟩ := d
   simp only at hs
   subst hs
-  code_at hc
-  subst hc
-  have hr : t.regs 851 = some (b32 (L.sharedBase + 144)) :=
-    (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-      (congrArg some (by mma_values))
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard3.code_load_2)
+  have hr : t.regs 851 = some (b32 (L.sharedBase + 144)) := hat.2.2.2.2.2.2
   exact fires_ldAcquire128_rd (effAddr_b32 hr (by omega)) hat.2.1 (by simp only; omega) hf
 
 end Mma
@@ -116,7 +112,7 @@ end Mma
 namespace Scheduler
 
 theorem clcLoad_read (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} (hs : d.site = .clcLoad) (hat : At t d.site.pc (facts L g d))
+    {o : Option TState} (hs : d.site = .clcLoad) (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) :
     ∃ a bs, e.kind = .rd a bs ∧ a.loc = respLoc L g ∧ a.size = 16 := by
@@ -126,11 +122,8 @@ theorem clcLoad_read (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e
   obtain ⟨site, ap, cp, resp, x⟩ := d
   simp only at hs
   subst hs
-  code_at hc
-  subst hc
-  have hr : t.regs 640 = some (b32 (L.sharedBase + 144)) :=
-    (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-      (congrArg some (by sched_values))
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard2.code_load_1)
+  have hr : t.regs 640 = some (b32 (L.sharedBase + 144)) := hat.2.2.2.2.2.2.1
   exact fires_ldAcquire128_rd (effAddr_b32 hr (by omega)) hat.2.1 (by simp only; omega) hf
 
 end Scheduler
@@ -148,11 +141,10 @@ theorem clcLoad_read (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   simp only at hs
   subst hs
-  code_at hc
-  subst hc
-  have hr : t.regs 142 = some (b32 (L.sharedBase + 144)) :=
-    (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-      (congrArg some (by cons_values))
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_load_3)
+  have hr : t.regs 142 = some (b32 (L.sharedBase + 144)) := by
+    have hreg : rClcLoadAddr = 142 := by decide +kernel
+    rw [← hreg]; exact hat.2.2.2.2.2.2.2.1
   exact fires_ldAcquire128_rd (effAddr_b32 hr (by omega)) hat.2.1 (by simp only; omega) hf
 
 end Consumer
@@ -182,7 +174,7 @@ theorem clc_wait_site (hpre : Pre P L mem0) (hg : g < L.threads) {d : ThreadD} {
   · exact ((Loader.clc_sites hpre hg hat hc hf).1 p ok acq sc hk).1
   · exact ((Mma.clc_sites hpre hinv.1 hat hc hf).1 p ok acq sc hk).1
   · exact ((Scheduler.clc_sites hpre hg hinv.1 hat hc hf).1 p ok acq sc hk).1
-  · exact ((Consumer.clc_sites hpre hg hinv.1 hat.2.2.2.2 hc hf).1 p ok acq sc hk).1
+  · exact ((Consumer.clc_sites hpre hg hinv.1 hat hc hf).1 p ok acq sc hk).1
 
 /-- A successful response poll of a thread at its response wait leads to its response load. -/
 theorem clc_ok_next {d : ThreadD} (hd : d.AtClcWait) {m : Loc} {p pc : Nat} {acq : Bool}

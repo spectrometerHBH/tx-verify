@@ -6,11 +6,10 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Slot
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.Warp
+public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaUnelected
 import Kernels.Fp16Gemm8192.Proof.Ref.PrologueIndex
-public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
 
 public section
 
@@ -28,8 +27,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-
-set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
@@ -58,10 +55,12 @@ theorem loader_unelected_thm (hpre : Pre P L mem0) (hX : Consistent L kernel Pro
     obtain ⟨e6, he6⟩ : ∃ e, (X.tr g)[6]? = some e := ⟨_, List.getElem?_eq_getElem (by omega)⟩
     have hm6 := loaderPath6 hpre hX hg hw11 (by omega)
     obtain ⟨t, ins, _, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he6 hm6
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_1)
-    have hmask : readBits L g t 32 (.reg 649) = .ok (BitVec.ofNat 64 4294967295) :=
-      readBits_b32 (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom
-        (show 649 ∈ Ref.refLive Prologue.Site.roleElect.pc by table_decide))) (by decide)
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_elect_1)
+    have hmask : readBits L g t 32 (.reg 649) = .ok (BitVec.ofNat 64 4294967295) := by
+      have hr : Prologue.regRoleElectMask = 649 := by decide +kernel
+      have hreg : t.regs 649 = some (b32 4294967295) := by
+        rw [← hr]; exact hat.2.2.2.2.2.2.2.2.2.2.2
+      exact readBits_b32 hreg (by decide)
     obtain ⟨inst, leader, rfl⟩ := fires_elect_full hmask (by decide) hfire
     exact hnoel 6 _ 4294967295 inst leader he6
   rcases (show (X.tr g).length = 0 ∨ (X.tr g).length = 1 ∨ (X.tr g).length = 2 ∨

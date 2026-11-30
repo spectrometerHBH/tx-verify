@@ -31,7 +31,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 /-- The MMA thread polls at its full polls (slot `s`'s full barrier, the trip parity), its
 accumulator poll (its accumulator's empty barrier, `ap`) and its CLC poll. -/
 theorem wait_site (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} (hi : Inv d) (hat : At t d.site.pc (facts L g d))
+    {o : Option TState} (hi : Inv d) (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? =
       some ins) (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o)
     {m : Loc} {p : Nat} {ok acq : Bool} {sc : MbarScope} (hk : e.kind = .wait m p ok acq sc) :
@@ -64,7 +64,7 @@ theorem wait_site (hpre : Pre P L mem0) {d : D} {t : TState} {ins : Instr} {e : 
 
 /-- The MMA thread commits at its slot commits and at its accumulator commit. -/
 theorem commit_site (hpre : Pre P L mem0) (hg : g < L.threads) {d : D} {t : TState} {ins : Instr}
-    {e : Event} {o : Option TState} (hat : At t d.site.pc (facts L g d))
+    {e : Event} {o : Option TState} (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? =
       some ins) (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o)
     {sp : TcCommit.Spec} (hk : e.kind = .tc (.commit sp)) :
@@ -97,9 +97,9 @@ theorem Mma.acc_poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {X : Executi
     (hk : e.kind = .wait (Mma.accBar L g j false) p ok acq sc) :
     p % 2 = (okPolls (Mma.accBar L g j false) ((X.tr g).take k) + 1) % 2 := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨t, ins, o, hat, ⟨hi, -⟩, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, hi, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
   have hC : Mma.Counts L g m ((X.tr g).take k) := threadCounts_run hpre hg htr k _ hσ
-  rcases Mma.wait_site hpre hi hat hc hfire hk with ⟨s, -, h, -⟩ | ⟨hs, h, rfl⟩ | ⟨-, h⟩
+  rcases Mma.wait_site hpre hi.1 hat hc hfire hk with ⟨s, -, h, -⟩ | ⟨hs, h, rfl⟩ | ⟨-, h⟩
   · have := congrArg Loc.addr h
     simp only [Bar.loc, Bar.off] at this
     omega
@@ -126,7 +126,7 @@ theorem Mma.acc_commit_budget {P : Params} {L : Launch} {mem0 : Mem0} {X : Execu
     ((X.tr g).take k).countP (commitsTo sp.mbar) + 1 ≤
       okPolls (Mma.accBar L g j false) ((X.tr g).take k) := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨t, ins, o, hat, ⟨hi, -⟩, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, -, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
   have hC : Mma.Counts L g m ((X.tr g).take k) := threadCounts_run hpre hg htr k _ hσ
   rcases Mma.commit_site hpre hg hat hc hfire hk with ⟨s, -, rfl⟩ | ⟨hs, rfl⟩
   · have := congrArg Loc.addr hm

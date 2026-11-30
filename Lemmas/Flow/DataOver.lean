@@ -64,12 +64,19 @@ theorem DataStep.of_run {u t2 : TState} {F : List (Nat × Value)}
 
 /-- **A value state obeys its obligations** from the control machine's and its data step. -/
 theorem Over.stepAtU {C' C : Code K A L g} {er : C'.D → C.D} {dF : C'.D → List (Nat × Value)}
-    (hO : Over C' C er dF) (hS : ∀ c, C.StepAtU c) {d : C'.D} (hD : DataStep C' dF d) :
+    (hO : Over C' C er dF) (hS : ∀ c, C.StepAtU c) {d : C'.D} (hD : DataStep C' dF d)
+    (hAt' : C'.AtD = fun d t => t.pc = C'.pc d ∧ t.sub = C'.sub d ∧ t.acc = C'.acc d ∧
+      t.fault = none ∧ Holds t.regs (C'.facts d) := by rfl)
+    (hAt : C.AtD = fun d t => t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧
+      t.fault = none ∧ Holds t.regs (C.facts d) := by rfl)
+    (hGd' : C'.guardOk = fun d gd => GuardTrue (C'.facts d) gd := by rfl)
+    (hGd : C.guardOk = fun d gd => GuardTrue (C.facts d) gd := by rfl) :
     C'.StepAtU d where
   site := by
     intro hi
     obtain ⟨ins, hc, hl, hg⟩ := (hS (er d)).site ((hO.inv d).mp hi)
     refine ⟨ins, by rw [hO.pc]; exact hc, hl, ?_⟩
+    rw [hGd']; rw [hGd] at hg
     rw [hO.facts]
     cases hgd : ins.guard with
     | none => trivial
@@ -78,10 +85,13 @@ theorem Over.stepAtU {C' C : Code K A L g} {er : C'.D → C.D} {dF : C'.D → Li
       exact List.mem_append_left _ hg
   step := by
     intro t e u ins ht hi hc hf
-    have hF := ht.2.2.2.2
+    have ht' := ht; rw [hAt'] at ht'
+    have hF := ht'.2.2.2.2
     rw [hO.facts, holds_append] at hF
-    have htc : C.AtD (er d) t :=
-      ⟨ht.1.trans (hO.pc d), ht.2.1.trans (hO.sub d), ht.2.2.1.trans (hO.acc d), ht.2.2.2.1, hF.1⟩
+    have htc : C.AtD (er d) t := by
+      rw [hAt]
+      exact ⟨ht'.1.trans (hO.pc d), ht'.2.1.trans (hO.sub d), ht'.2.2.1.trans (hO.acc d),
+        ht'.2.2.2.1, hF.1⟩
     have hic := (hO.inv d).mp hi
     rw [hO.pc] at hc hf
     rcases hn : C'.next d e with _ | _ | d'
@@ -107,8 +117,11 @@ theorem Over.stepAtU {C' C : Code K A L g} {er : C'.D → C.D} {dF : C'.D → Li
           have hF2 := hF2 t' hl hs1
           refine .inl (.inr ⟨d', t', rfl, hl, ?_⟩)
           rcases hg with ⟨hat, hinv⟩ | hub
-          · refine .inl ⟨⟨hat.1.trans (hO.pc d').symm, hat.2.1.trans (hO.sub d').symm,
-              hat.2.2.1.trans (hO.acc d').symm, hat.2.2.2.1, ?_⟩, (hO.inv d').mpr hinv⟩
+          · rw [hAt] at hat
+            refine .inl ⟨?_, (hO.inv d').mpr hinv⟩
+            rw [hAt']
+            refine ⟨hat.1.trans (hO.pc d').symm, hat.2.1.trans (hO.sub d').symm,
+              hat.2.2.1.trans (hO.acc d').symm, hat.2.2.2.1, ?_⟩
             rw [hO.facts, holds_append]
             exact ⟨hat.2.2.2.2, hF2⟩
           · exact .inr hub

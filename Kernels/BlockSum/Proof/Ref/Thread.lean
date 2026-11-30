@@ -465,7 +465,7 @@ private theorem sound (hpre : Pre L A B x mem0) (hg : g < L.threads) : (code A B
       · obtain rfl := Option.some.inj ho
         refine .inl (.inr ⟨⟨.bar, v, i, acc, sm⟩, _, by simp [code, next], .refl, ?_,
           ⟨by simp, by simp, by simp⟩⟩)
-        refine ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1]; rfl,
+        refine ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1],
           by simpa [afterStore, h.2.1, code] using h.2.2.1,
           by simpa [afterStore, h.2.1] using h.2.2.2.1, ?_⟩
         have hregs : (afterStore t [.reg reg_store_0_val]).regs = t.regs := by
@@ -655,7 +655,7 @@ private theorem sound (hpre : Pre L A B x mem0) (hg : g < L.threads) : (code A B
         ⟨v', -, rfl, ho⟩ | ⟨f, -, -, ho⟩
       · obtain rfl := Option.some.inj ho
         exact .inl (.inr ⟨⟨.exit, v, i, acc, sm⟩, _, by simp [code, next], .refl,
-          ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1]; rfl,
+          ⟨by simp [afterStore, h.2.1, h.1]; rfl, by simp [afterStore, h.2.1],
             by simpa [afterStore, h.2.1, code] using h.2.2.1,
             by simpa [afterStore, h.2.1] using h.2.2.2.1, trivial⟩,
           ⟨by simp, by simp, by simp⟩⟩)

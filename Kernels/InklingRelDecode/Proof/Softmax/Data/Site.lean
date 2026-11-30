@@ -124,12 +124,12 @@ theorem dstep_site {e : Entry} {L : Launch} {g : Nat} {d : D} {s : Site} {zs : L
     change d.c.site.pc = s.pc
     rw [hs]
   have hB' := frameSetG_of_scan hB
-  apply Code.DataStep.frameAny (C' := code e L g) (dF := dF L) (d := d) (S := pcsOf ivs)
+  refine Code.DataStep.frameAny (C' := code e L g) (dF := dF L) (d := d) (S := pcsOf ivs)
     Lib.rulesFrame
     (fun pc hpc => Kernels.InklingRelDecode.Proof.segFree (by simpa using hS pc hpc))
     (by rw [pc]; exact Kernels.InklingRelDecode.Proof.segFree (by simpa using hs0))
     (by rw [pc, pcsOf_contains]; exact hp0)
-    (by rw [pc, pcsOf_contains]; exact hp1) facts_dF
+    (by rw [pc, pcsOf_contains]; exact hp1) facts_dF ?_ ?_ ?_ rfl
   · intro ins hi ev d' h
     rw [hdF ev d' h, dFS_keys]
     rw [pc] at hi

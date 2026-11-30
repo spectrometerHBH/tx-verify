@@ -32,7 +32,8 @@ theorem step_vload_mid {d : C.D} {dn : Value → C.D} {gd : Option (Nat × Bool)
       C.next d ⟨C.pc d, .rd x bs⟩ = none ∨ C.next d ⟨C.pc d, .rd x bs⟩ = some none)
     (hpc : ∀ v, C.pc (dn v) = C.pc d) (hs : ∀ v, C.sub (dn v) = C.sub d + 1)
     (ha : ∀ v, C.acc (dn v) = C.acc d ++ [v]) (hF : ∀ v, C.facts (dn v) = C.facts d)
-    (hinv : C.inv d → ∀ v, C.inv (dn v)) : C.StepOk d := by
+    (hinv : C.inv d → ∀ v, C.inv (dn v))
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
@@ -43,14 +44,17 @@ theorem step_vload_mid {d : C.D} {dn : Value → C.D} {gd : Option (Nat × Bool)
     · exact .inr ⟨hn, Machine.dead_of_fault (f := f) (by simp [afterLoad, hv])⟩
     · exact .inl (.inl hn)
   | ok v =>
-    rw [afterLoad_mid hv (by rw [h.2.1]; exact hsub)]
-    refine .inl (.inr ⟨dn v, _, hok x bs v hv, .refl, ⟨?_, ?_, ?_, h.2.2.2.1, ?_⟩, hinv hi v⟩)
-    · exact h.1.trans (hpc v).symm
+    have h' := h; rw [hAt] at h'
+    rw [afterLoad_mid hv (by rw [h'.2.1]; exact hsub)]
+    refine .inl (.inr ⟨dn v, _, hok x bs v hv, .refl, ?_, hinv hi v⟩)
+    rw [hAt]
+    refine ⟨?_, ?_, ?_, h'.2.2.2.1, ?_⟩
+    · exact h'.1.trans (hpc v).symm
     · show t.sub + 1 = C.sub (dn v)
-      rw [h.2.1, hs]
+      rw [h'.2.1, hs]
     · show t.acc ++ [v] = C.acc (dn v)
-      rw [h.2.2.1, ha]
-    · rw [hF]; exact h.2.2.2.2
+      rw [h'.2.2.1, ha]
+    · rw [hF]; exact h'.2.2.2.2
 
 /-- The last element of a vector load: the destinations are written from the accumulator and the
 value read; the successor is a function of the value read. -/
@@ -75,13 +79,14 @@ theorem step_vload_last {d : C.D} {nv : Value → Option (Option C.D)} {gd : Opt
     · exact .inr ⟨hn, Machine.dead_of_fault (f := f) (by simp [afterLoad, hv])⟩
     · exact .inl (.inl hn)
   | ok v =>
-    rw [afterLoad_last hv (by rw [h.2.1]; exact hsub)]
+    have h' := h; rw [hAt] at h'
+    rw [afterLoad_last hv (by rw [h'.2.1]; exact hsub)]
     have hn := hok x bs v hv
     rcases hnv : nv v with _ | _ | d'
     · exact absurd hnv (hnn v)
     · exact .inl (.inl (hn.trans hnv))
     · refine (hl v d' hnv).cont (hAt := hAt) hi (hn.trans hnv) ?_
-      obtain ⟨hp, -, ha, hf0, hF⟩ := h
+      obtain ⟨hp, -, ha, hf0, hF⟩ := h'
       obtain ⟨-, -, -, hskF⟩ := setRegs_skel t a.regs (t.acc ++ [v])
       refine ⟨by show t.pc + 1 = _; rw [hp], rfl, rfl, hskF.trans hf0, (holds_append _ _ _).mpr
         ⟨?_, holds_setRegs_off hF hoff⟩⟩
@@ -97,19 +102,23 @@ theorem stepFor_vload_mid {d : C.D} {dn : Value → C.D} {gd : Option (Nat × Bo
     (hok : ∀ x bs v, rebuild 3 bs = .ok v → C.next d ⟨C.pc d, .rd x bs⟩ = some (some (dn v)))
     (hpc : ∀ v, C.pc (dn v) = C.pc d) (hs : ∀ v, C.sub (dn v) = C.sub d + 1)
     (ha : ∀ v, C.acc (dn v) = C.acc d ++ [v]) (hF : ∀ v, C.facts (dn v) = C.facts d)
-    (hinv : C.inv d → ∀ v, C.inv (dn v)) : C.StepFor d e := by
+    (hinv : C.inv d → ∀ v, C.inv (dn v))
+    (hAt : IsFactsCode C := by rfl) : C.StepFor d e := by
   intro t u ins h hi hc hf
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf he
   obtain ⟨v, hv⟩ := hwf x bs rfl
-  rw [afterLoad_mid hv (by rw [h.2.1]; exact hsub)]
-  refine .inl (.inr ⟨dn v, _, hok x bs v hv, .refl, ⟨?_, ?_, ?_, h.2.2.2.1, ?_⟩, hinv hi v⟩)
-  · exact h.1.trans (hpc v).symm
+  have h' := h; rw [hAt] at h'
+  rw [afterLoad_mid hv (by rw [h'.2.1]; exact hsub)]
+  refine .inl (.inr ⟨dn v, _, hok x bs v hv, .refl, ?_, hinv hi v⟩)
+  rw [hAt]
+  refine ⟨?_, ?_, ?_, h'.2.2.2.1, ?_⟩
+  · exact h'.1.trans (hpc v).symm
   · show t.sub + 1 = C.sub (dn v)
-    rw [h.2.1, hs]
+    rw [h'.2.1, hs]
   · show t.acc ++ [v] = C.acc (dn v)
-    rw [h.2.2.1, ha]
-  · rw [hF]; exact h.2.2.2.2
+    rw [h'.2.2.1, ha]
+  · rw [hF]; exact h'.2.2.2.2
 
 end
 end PTX.Flow.Code

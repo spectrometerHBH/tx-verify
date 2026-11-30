@@ -24,13 +24,19 @@ variable {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat}
 
 /-- The machine `C` with the facts `sF d` added at every state. -/
 @[reducible] def withConst (C : Code K A L g) (sF : C.D → List (Nat × Value)) : Code K A L g :=
-  { C with facts := fun d => C.facts d ++ sF d }
+  { C with
+    facts := fun d => C.facts d ++ sF d
+    AtD := fun d t => t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧
+      t.fault = none ∧ Holds t.regs (C.facts d ++ sF d)
+    atD_pc := fun h => h.1 }
 
 theorem DataStep.of_base {C : Code K A L g} {dF sF : C.D → List (Nat × Value)} {d : C.D}
-    (h : DataStep C dF d) : DataStep (C.withConst sF) dF d := by
+    (h : DataStep C dF d)
+    (hAt : C.AtD = fun d t => t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧
+      t.fault = none ∧ Holds t.regs (C.facts d) := by rfl) : DataStep (C.withConst sF) dF d := by
   intro t e u d' ins hat hi hc hf hn
   obtain ⟨a, b, c, f, hh⟩ := hat
-  exact h ins ⟨a, b, c, f, ((holds_append _ _ _).mp hh).1⟩ hi hc hf hn
+  exact h ins (by rw [hAt]; exact ⟨a, b, c, f, ((holds_append _ _ _).mp hh).1⟩) hi hc hf hn
 
 theorem DataStep.and {C : Code K A L g} {f1 f2 : C.D → List (Nat × Value)} {d : C.D}
     (h1 : DataStep C f1 d) (h2 : DataStep C f2 d) : DataStep C (fun d => f1 d ++ f2 d) d := by
@@ -43,9 +49,11 @@ theorem DataStep.and {C : Code K A L g} {f1 f2 : C.D → List (Nat × Value)} {d
 
 /-- **The data step for the old facts followed by constants** that the event keeps. -/
 theorem DataStep.addConst {C : Code K A L g} {dF sF : C.D → List (Nat × Value)} {d : C.D}
-    (h : DataStep C dF d) (hs : DataStep (C.withConst sF) sF d) :
+    (h : DataStep C dF d) (hs : DataStep (C.withConst sF) sF d)
+    (hAt : C.AtD = fun d t => t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧
+      t.fault = none ∧ Holds t.regs (C.facts d) := by rfl) :
     DataStep (C.withConst sF) (fun d => dF d ++ sF d) d :=
-  DataStep.and h.of_base hs
+  DataStep.and (h.of_base hAt) hs
 
 /-- **The data step of an event that keeps constants**: the event writes none of their registers
 and the local code after it stays in a region (with the segments of the hook table) that writes
@@ -59,9 +67,12 @@ theorem DataStep.constAny {C : Code K A L g} {sF : C.D → List (Nat × Value)} 
     (hev : ∀ ins, K.code[C.pc d]? = some ins →
       ((sF d).map Prod.fst).all (fun r => !(eventWrites ins.op).contains r) = true)
     (hB : regionH K tab ivs ((sF d).map Prod.fst) = true)
-    (hsub : ∀ e d', C.next d e = some (some d') → ∀ x ∈ sF d', x ∈ sF d) :
+    (hsub : ∀ e d', C.next d e = some (some d') → ∀ x ∈ sF d', x ∈ sF d)
+    (hAt : C.AtD = fun d t => t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧
+      t.fault = none ∧ Holds t.regs (C.facts d) := by rfl) :
     DataStep C sF d := by
   intro t e u d' ins hat hi' hc' hf hn
+  rw [hAt] at hat
   obtain ⟨hpc, -, -, -, hreg⟩ := hat
   have hloc : ∀ op u, execLocalA A L g t op = .ok u → LocalFrame op t u := fun op u h =>
     execLocalA_frame hA h (hpc ▸ hs0)

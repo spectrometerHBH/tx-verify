@@ -54,7 +54,9 @@ theorem DataStep.load {C' : Code K A L g} {dF : C'.D → List (Nat × Value)} {d
     (hrun : C'.inv d → ∀ v d' t, Q v d' → C'.AtD d t →
       let u := { setRegs t a.regs (t.acc ++ [v]) with pc := t.pc + 1, sub := 0, acc := [] }
       (∀ t', Relation.ReflTransGen (Tau K A L g) u t' → Stops K A L g t' →
-        Holds t'.regs (dF d')) ∨ Machine.Dead (K := K) (A := A) (L := L) (g := g) u) :
+        Holds t'.regs (dF d')) ∨ Machine.Dead (K := K) (A := A) (L := L) (g := g) u)
+    (hAt' : C'.AtD = fun d t => t.pc = C'.pc d ∧ t.sub = C'.sub d ∧ t.acc = C'.acc d ∧
+      t.fault = none ∧ Holds t.regs (C'.facts d) := by rfl) :
     DataStep C' dF d := by
   intro t e u d' ins hat hi hc' hf hn
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
@@ -62,7 +64,8 @@ theorem DataStep.load {C' : Code K A L g} {dF : C'.D → List (Nat × Value)} {d
   by_cases hm : C'.sub d + 1 < a.regs.length
   · exact .inl fun _ _ _ => by rw [hmid hm _ d' hn]; trivial
   · obtain ⟨v, hv, hq⟩ := hN hm x bs d' hn
-    have hm' : ¬ t.sub + 1 < a.regs.length := by rw [hat.2.1]; exact hm
+    have hat' := hat; rw [hAt'] at hat'
+    have hm' : ¬ t.sub + 1 < a.regs.length := by rw [hat'.2.1]; exact hm
     have hu : afterLoad t a.regs bs =
         { setRegs t a.regs (t.acc ++ [v]) with pc := t.pc + 1, sub := 0, acc := [] } := by
       simp [afterLoad, hv, hm']

@@ -2,15 +2,13 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
-import Kernels.Fp16Gemm8192.Proof.Ref.PrologueSteps
 public import Lemmas.Kernel.Frame
 public import Lemmas.Flow.Shuffle
 public import Lemmas.Flow.Polls
 public import Lemmas.Flow.TraceInduction
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueV5
 
 public section
 
@@ -26,9 +24,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 
-set_option maxRecDepth 100000
-
-
 namespace Prologue
 
 /-- The warp index of thread `g`. -/
@@ -43,19 +38,10 @@ theorem warpOf_lt {P : Params} {L : Launch} {mem0 : Mem0} (hpre : Pre P L mem0) 
 /-- The shuffle event: lane 0's operand is the thread's warp index. -/
 theorem shfl_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
     {t : TState} {ins : Instr} {e : Event} {o : Option TState}
-    (h : At t Site.shfl.pc (facts L g ⟨.shfl, 0⟩)) (hc : kernel.code[Site.shfl.pc]? = some ins)
+    (h : AtD L g ⟨.shfl, 0⟩ t) (hc : kernel.code[Site.shfl.pc]? = some ins)
     (hf : Fires Site.shfl.pc (eventTmpl Prod L g t ins.op) e o) :
     ∃ recv ok, e = ⟨Site.shfl.pc, .shfl .idx (b32 (warpOf L g)) 0 31 recv ok⟩ := by
-  obtain rfl := Option.some.inj (hc.symm.trans Flow.code_shfl_0)
-  have hr9 : t.regs 55 = some (b32 (warpOf L g)) :=
-    reg_val h (by table_decide) (by pro_values)
-  have hb : L.block % 32 = 0 := by rw [hpre.block]
-  simp only [eventTmpl, warpTmpl_shfl_idx, shflTmpl, readBits, readValue, readReg, hr9, b32,
-    Value.bytes, hb, pure, Except.pure] at hf
-  rw [ite_eq_left (by decide), ite_eq_left trivial, show (truncBits 32 (BitVec.ofInt 64 0)).toNat =
-    0 by decide,
-    show (truncBits 32 (BitVec.ofInt 64 31)).toNat = 31 by decide] at hf
-  obtain ⟨recv, ok, he, -⟩ := hf
+  obtain ⟨recv, ok, he, -⟩ := event_shfl hpre rfl h hc hf
   exact ⟨recv, ok, he⟩
 
 /-- The first event of thread `g`, fired from the machine's initial state, is the shuffle. -/

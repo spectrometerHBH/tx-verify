@@ -12,8 +12,7 @@ import Kernels.Fp16Gemm8192.Proof.Ref.WarpStage
 import Kernels.Fp16Gemm8192.Proof.Ref.TmemFacts
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
 
 public section
 
@@ -28,8 +27,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow Prologue
 
 noncomputable section
-
-set_option maxRecDepth 100000
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : Nat}
 
@@ -215,7 +212,7 @@ theorem coll_before_fact (hg : g < L.threads) (hnu : ∀ k pc f, X.get (g, k) �
             ⟨_, List.getElem?_eq_getElem (by rw [hl]; simp [Prologue.index, wbIdx, hf])⟩
           obtain ⟨t, ins, o, hat, -, hc1, hf1⟩ := Frame.fired_site (fun _ => sound hpre) hX he1 hd1
           change kernel.code[Prologue.Site.allocWrite.pc]? = some ins at hc1
-          obtain rfl := Option.some.inj (hc1.symm.trans Flow.code_tmemAlloc_0)
+          obtain rfl := Option.some.inj (hc1.symm.trans Cert.Shard0.code_tc_0)
           have hsub : t.sub = 1 := by rw [hat.2.1]; simp [Prologue.sub]
           obtain ⟨a, bs, he⟩ := fires_tcAlloc_wr hsub hf1
             (fun f h => hnu _ _ f (by change (X.tr g)[_]? = _; rw [he1, h]))

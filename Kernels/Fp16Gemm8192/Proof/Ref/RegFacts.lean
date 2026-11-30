@@ -7,8 +7,8 @@ import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.RegStep
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -190,12 +190,13 @@ theorem reg_site_code {d : ThreadD} (hat : d.AtSetMaxReg) :
   rcases d with ⟨site, w⟩ | (l | m | s | c)
   · change site = .setMaxReg at hat
     subst hat
-    exact ⟨rfl, Flow.code_setMaxReg_0⟩
+    exact ⟨rfl, Cert.Shard0.code_setMaxReg_0⟩
   · exact hat.elim
   · exact hat.elim
   · exact hat.elim
   · change c.site = .setMaxReg at hat
-    exact ⟨by show c.site.pc = Flow.setMaxReg_1; rw [hat]; rfl, Flow.code_setMaxReg_1⟩
+    exact ⟨by show c.site.pc = Cert.Shard4.pc_setMaxReg_1; rw [hat]; rfl,
+      Cert.Shard4.code_setMaxReg_1⟩
 
 /-- **A thread at its register request can issue it.** -/
 theorem reg_fire_fact (hpre : Pre P L mem0) (hg : g < L.threads) {es : List Event} {d : ThreadD}
@@ -208,7 +209,7 @@ theorem reg_fire_fact (hpre : Pre P L mem0) (hg : g < L.threads) {es : List Even
   obtain ⟨t1, hl, hgood⟩ := Code.end_site (sound hpre hg) hr hσ
   have hout := Code.site_out (sound hpre hg) hgood
   obtain ⟨hpc, hc⟩ := reg_site_code (L := L) (g := g) hat
-  have htpc : t1.pc = d.regRequest.1 := hgood.1.1.trans hpc
+  have htpc : t1.pc = d.regRequest.1 := ((code L g).atD_pc hgood.1).trans hpc
   rw [Code.tmpl, hpc, hc] at hout
   dsimp only at hout
   refine ⟨t1, next t1, hl, fun inst => ⟨_, hout, ?_⟩⟩
@@ -268,8 +269,8 @@ theorem reg_prev_fact {X : Execution} (hpre : Pre P L mem0)
         obtain ⟨site, w⟩ := p
         change site = .wait at hw
         subst hw
-        change kernel.code[Flow.clusterWait_0]? = some ins at hc
-        obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterWait_0)
+        change kernel.code[Cert.Shard0.pc_bar_2]? = some ins at hc
+        obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_bar_2)
         simp only [eventTmpl, Fires] at hfire
         exact ⟨_, by rw [hget, hfire.1]⟩
       · rw [hσk] at hk1

@@ -38,11 +38,13 @@ theorem SegE.comp {L : Launch} {g s p b : Nat} {F G H : List (Nat × Value)}
 theorem SegE.land {L : Launch} {g s b : Nat} {F G : List (Nat × Value)} (h : SegE L g s F b G)
     {C : Flow.Code kernel Assumptions.all L g} {d : C.D} {u : TState} (hu : At u s F)
     (hi : C.inv d) (hb : b = C.pc d) (hG : G = C.facts d) (hs : C.sub d = 0)
-    (ha : C.acc d = []) :
+    (ha : C.acc d = [])
+    (hAt : C.AtD = fun d t => t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧
+      t.fault = none ∧ Holds t.regs (C.facts d) := by rfl) :
     ∃ s, Relation.ReflTransGen (Tau kernel Assumptions.all L g) u s ∧ C.Good (some d) s := by
   subst hb hG
   obtain ⟨n, h⟩ := h
-  exact Code.landsFor hu h hi hs ha
+  exact Code.landsFor hu h hi hs ha hAt
 
 /-- A one-register integer step that evaluates. -/
 theorem scalarStepS {L : Launch} {g pc : Nat} {ii : IntInstr} {F G : List (Nat × Value)}

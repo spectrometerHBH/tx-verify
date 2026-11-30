@@ -32,11 +32,16 @@ theorem handoffU {p L m g} (hp : Pre p L m) (hg : g < L.threads) :
   cases i with
   | correction =>
     obtain ⟨pc, sub, acc, fault, regs⟩ := h
-    exact ⟨⟨pc, sub, acc, fault, corr_facts_init p L g ▸ regs⟩,
+    exact ⟨⟨pc, sub, acc, fault, by
+      change Holds t.regs
+        ((Correction.Control.code p L g).facts (Correction.Control.code p L g).init)
+      rw [corr_facts_init p L g]; exact regs⟩,
       .inl rfl⟩
   | softmax =>
     obtain ⟨pc, sub, acc, fault, regs⟩ := h
-    exact ⟨⟨pc, sub, acc, fault, soft_facts_init p L g ▸ regs⟩,
+    exact ⟨⟨pc, sub, acc, fault, by
+      change Holds t.regs ((Softmax.Control.code p L g).facts (Softmax.Control.code p L g).init)
+      rw [soft_facts_init p L g]; exact regs⟩,
       .inl ⟨rfl,rfl,rfl⟩,href.2.1⟩
   | _ => exact ⟨h,href⟩
 

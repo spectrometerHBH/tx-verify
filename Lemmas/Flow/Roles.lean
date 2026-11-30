@@ -132,7 +132,9 @@ theorem gatedExit_none {d : P.D} : gatedExit enterOf sel d = none ↔ enterOf d 
 theorem handoff_gated
     (hstub : ∀ d r, enterOf d = some r → P.inv d → P.pc d = pcOf r ∧ P.sub d = 0 ∧ P.acc d = [])
     (hrole : ∀ d r i t, enterOf d = some r → sel r d = some i → P.AtD d t → P.inv d →
-      (R i).AtD (R i).init t ∧ (R i).inv (R i).init) :
+      (R i).AtD (R i).init t ∧ (R i).inv (R i).init)
+    (hAtP : P.AtD = fun d t => t.pc = P.pc d ∧ t.sub = P.sub d ∧ t.acc = P.acc d ∧
+      t.fault = none ∧ Holds t.regs (P.facts d) := by rfl) :
     Handoff P (withStubs R pcOf) (gatedExit enterOf sel) := by
   intro d j t hx hat hinv
   cases he : enterOf d with
@@ -148,6 +150,7 @@ theorem handoff_gated
       rw [hs] at hx
       subst hx
       obtain ⟨hpc, hsub, hacc⟩ := hstub d r he hinv
+      rw [hAtP] at hat
       obtain ⟨h1, h2, h3, h4, -⟩ := hat
       exact ⟨⟨h1.trans hpc, h2.trans hsub, h3.trans hacc, h4, trivial⟩, trivial⟩
 
@@ -158,13 +161,15 @@ theorem roleThread_sound {κ : Type} (cls : κ → Event → Bool)
     (hpcs : ∀ r, StubSite K (pcOf r) = true)
     (hstub : ∀ d r, enterOf d = some r → P.inv d → P.pc d = pcOf r ∧ P.sub d = 0 ∧ P.acc d = [])
     (hrole : ∀ d r i t, enterOf d = some r → sel r d = some i → P.AtD d t → P.inv d →
-      (R i).AtD (R i).init t ∧ (R i).inv (R i).init) :
+      (R i).AtD (R i).init t ∧ (R i).inv (R i).init)
+    (hAtP : P.AtD = fun d t => t.pc = P.pc d ∧ t.sub = P.sub d ∧ t.acc = P.acc d ∧
+      t.fault = none ∧ Holds t.regs (P.facts d) := by rfl) :
     (roleThread P R pcOf enterOf sel cls).Sound :=
   counted_sound (glue_sound hstart (fun d hx => hP d (gatedExit_none.mp hx))
     (fun j d => match j with
       | .inl i => hR i d
       | .inr r => stop_steps (hpcs r) d)
-    (handoff_gated hstub hrole))
+    (handoff_gated hstub hrole hAtP))
 
 /-- A stub stops at its first event: a thread at a stub state is no longer followed after it. -/
 theorem roleThread_stub {κ : Type} {cls : κ → Event → Bool} (r : E) (u : Unit) (n : κ → Nat)
@@ -232,7 +237,9 @@ theorem roleLoop_steps {P : Code K A L g} {ι E : Type} {R : ι → Code K A L g
     (hrole : ∀ d r i t, enterOf d = some r → sel r d = some i → P.AtD d t → P.inv d →
       (R i).AtD (R i).init t ∧ (R i).inv (R i).init)
     (hback : ∀ i d p t, back i d = some p → (R i).AtD d t → (R i).inv d → P.AtD p t ∧ P.inv p)
-    (hinit : ∀ i, back i (R i).init = none) :
+    (hinit : ∀ i, back i (R i).init = none)
+    (hAtP : P.AtD = fun d t => t.pc = P.pc d ∧ t.sub = P.sub d ∧ t.acc = P.acc d ∧
+      t.fault = none ∧ Holds t.regs (P.facts d) := by rfl) :
     ∀ d, (roleLoop P R pcOf enterOf sel back).StepAt d := by
   refine loopGlue_steps (fun d hx => hP d (gatedExit_none.mp hx))
     (fun j => match j with
@@ -252,6 +259,7 @@ theorem roleLoop_steps {P : Code K A L g} {ι E : Type} {R : ι → Code K A L g
         rw [hs] at hx
         subst hx
         obtain ⟨hpc, hsub, hacc, hsite⟩ := hstub d r he hinv
+        rw [hAtP] at hat
         obtain ⟨h1, h2, h3, h4, -⟩ := hat
         exact ⟨⟨h1.trans hpc, h2.trans hsub, h3.trans hacc, h4, trivial⟩, hsite⟩
   · rintro (i | r) d p t hb hat hinv

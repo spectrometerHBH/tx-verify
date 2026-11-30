@@ -10,7 +10,7 @@ import Kernels.Fp16Gemm8192.Proof.Ref.RoleRun
 public import Lemmas.Flow.NotTcData
 public import Lemmas.Kernel.Frame
 import Lemmas.Flow.Scalars
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoad_CvtTable
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Load
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 
 public section
@@ -119,7 +119,8 @@ theorem data_live {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L kerne
     change kernel.code[c.site.pc]? = some ins at hc
     change Fires c.site.pc (eventTmpl Prod L g t ins.op) e o at hfire
     rw [hj] at hc hfire
-    obtain rfl := Option.some.inj (hc.symm.trans (Consumer.code_load j))
+    obtain ⟨ds, ta, -, hcl⟩ := Consumer.code_load_spec j
+    obtain rfl := Option.some.inj (hc.symm.trans hcl)
     obtain ⟨_, vals, rfl⟩ := fires_tcLd_data hfire hd
     obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := c
     simp only at hj
@@ -180,11 +181,12 @@ theorem data_live {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L kerne
             | ok r => exact ⟨r, rfl⟩
             | error f => rw [hv] at hb; cases hb
           have hok : Consumer.chunkOk c.acc j = true := by
-            refine List.all_eq_true.mpr fun cv hcv => ?_
-            obtain ⟨ia, ib, h1, h2, h3, h4, ha, hb, -, -⟩ := (Consumer.cvtTable j).src cv hcv
-            obtain ⟨xa, hxa⟩ := hent ia h1 h2
-            obtain ⟨xb, hxb⟩ := hent ib h3 h4
-            simp [Consumer.cvtOk, ha, hb, Flow.cvtPairE_of_valFloat hxa hxb, Except.toBool]
+            unfold Consumer.chunkOk
+            refine List.all_eq_true.mpr fun p _ => ?_
+            have hp := p.isLt
+            obtain ⟨xa, hxa⟩ := hent (16 * j.val + 2 * p.val + 1) (by omega) (by omega)
+            obtain ⟨xb, hxb⟩ := hent (16 * j.val + 2 * p.val) (by omega) (by omega)
+            simp [Flow.cvtPairE_of_valFloat hxa hxb, Except.toBool]
           obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := c
           simp only at hj hok
           subst hj

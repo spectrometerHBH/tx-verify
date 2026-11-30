@@ -25,11 +25,14 @@ theorem DataStep.advanceF {C' : Code K A L g} {dF : C'.D → List (Nat × Value)
     (hadv : ∀ {t e u}, Fires (C'.pc d) (eventTmpl A L g t ins.op) e (some u) → u = PTX.next t)
     (hs : C'.sub d = 0) (ha : C'.acc d = [])
     (hrun : ∀ e d', C'.next d e = some (some d') →
-      Reach K A L g (C'.pc d + 1) (C'.facts d) (dF d')) :
+      Reach K A L g (C'.pc d + 1) (C'.facts d) (dF d'))
+    (hAt' : C'.AtD = fun d t => t.pc = C'.pc d ∧ t.sub = C'.sub d ∧ t.acc = C'.acc d ∧
+      t.fault = none ∧ Holds t.regs (C'.facts d) := by rfl) :
     DataStep C' dF d := by
   intro t e u d' ins' hat hi hc' hf hn
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
   obtain rfl := hadv hf
+  rw [hAt'] at hat
   obtain ⟨hpc, hsub, hacc, hft, hreg⟩ := hat
   exact hrun e d' hn (PTX.next t) ⟨by simp [PTX.next, hpc], hsub.trans hs, hacc.trans ha, hft,
     hreg⟩

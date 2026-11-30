@@ -34,13 +34,15 @@ theorem ldWQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {P : Value → 
       (qt (C.pc d)).lookup p.1 = some p.2 ∨ ex.lookup p.1 = some p.2)
     (hok : ∀ v, P v → C.sub (f v) = 0 ∧ C.acc (f v) = [] ∧ C.inv (f v) ∧
       SegQ K A L g (QT qt) (C.pc d + 1) ((r, v) :: C.facts d) (C.pc (f v)) (C.facts (f v)))
-    (e : Event) : C.StepForQ (QT qt) Wf d e := by
+    (e : Event)
+    (hAt : IsFactsCode C := by rfl) : C.StepForQ (QT qt) Wf d e := by
   intro t u ins h _ hc' hQ hWe hf
   have hexT := hex t h
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf hext
-  obtain ⟨v, hy, hPv⟩ := hW _ hWe (by rw [← h.1]) x bs rfl
-  have ht := at_of_atD h hs ha
+  have hpc := C.atD_pc h
+  obtain ⟨v, hy, hPv⟩ := hW _ hWe (by rw [← hpc]) x bs rfl
+  have ht := at_of_atD h hs ha hAt
   rw [hr, afterLoad_ok ht.2.1 ht.2.2.1 hy]
   obtain ⟨hs', ha', hi, seg⟩ := hok v hPv
   obtain ⟨hP, hS0, hA, hFl, hR⟩ := ht
@@ -49,7 +51,7 @@ theorem ldWQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {P : Value → 
     ⟨by show t.pc + 1 = _; rw [hP], rfl, rfl, hFl, Function.update_self ..,
       holds_update hR hoff⟩
   have hQ' : QT qt { setReg t r v with pc := t.pc + 1, sub := 0, acc := [] } := by
-    have hQt : Typed (qt (C.pc d)) t := by simpa [QT, h.1] using hQ
+    have hQt : Typed (qt (C.pc d)) t := by simpa [QT, hpc] using hQ
     intro r' tg hl
     have hl' : (qt (C.pc d + 1)).lookup r' = some tg := by
       simpa [hP] using hl
@@ -62,7 +64,7 @@ theorem ldWQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {P : Value → 
       rcases hq _ (lookup_mem hl') hrr with h1 | h1
       · exact hQt r' tg h1
       · exact hexT r' tg h1
-  obtain ⟨t', hr', hg, hq'⟩ := landQ hu hQ' seg hi hs' ha'
+  obtain ⟨t', hr', hg, hq'⟩ := landQ hu hQ' seg hi hs' ha' hAt
   exact .inl ⟨f v, t', hn x bs v hy hPv, hr', hg, hq'⟩
 
 end PTX.Flow.Code

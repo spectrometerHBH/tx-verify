@@ -55,12 +55,13 @@ theorem tcLoadU {d dn : C.D} {ds : List Nat} {ta : Nat} {sh : TcShape} {live : L
     (hn : ∀ a vals, C.next d ⟨C.pc d, .tc (.ld a vals sh)⟩ = some (some dn))
     (hs : C.sub d = 0) (hacc : C.acc d = [])
     (hs' : C.sub dn = 0) (hacc' : C.acc dn = []) (hi : C.inv dn)
-    (seg : SegU K A L g (C.pc d + 1) (C.facts d) (C.pc dn) (C.facts dn)) : C.StepAtU d where
-  site := fun _ => ⟨_, hc, rfl, trivial⟩
+    (seg : SegU K A L g (C.pc d + 1) (C.facts d) (C.pc dn) (C.facts dn))
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) : C.StepAtU d where
+  site := fun _ => ⟨_, hc, rfl, hGd⟩
   step := by
     intro t e u ins h _ hins hf
     obtain rfl := Option.some.inj (hins.symm.trans hc)
-    have ht := at_of_atD h hs hacc
+    have ht := at_of_atD h hs hacc hAt
     obtain ⟨hP, hS0, hA, hFl, hR⟩ := ht
     obtain ⟨a, vals, -, rfl, rfl⟩ := fires_tcLd hsh hf (by rw [hP]; exact hw)
     obtain ⟨hp, hsb, hac, hfl⟩ := setRegs_skel (PTX.next t) ds vals
@@ -68,7 +69,7 @@ theorem tcLoadU {d dn : C.D} {ds : List Nat} {ta : Nat} {sh : TcShape} {live : L
     rw [hF] at hreg
     obtain ⟨u, hl, hu⟩ := landsU (u := setRegs (PTX.next t) ds vals)
       ⟨hp.trans (congrArg (· + 1) hP), hsb.trans hS0, hac.trans hA,
-        hfl.trans hFl, hF ▸ holds_after_tcLd hreg hoff⟩ seg hi hs' hacc'
+        hfl.trans hFl, hF ▸ holds_after_tcLd hreg hoff⟩ seg hi hs' hacc' hAt
     exact .inl (.inr ⟨dn, u, hn _ _, hl, hu⟩)
 
 /-- An element of a vector load into registers the facts do not name: before the last element
@@ -85,13 +86,15 @@ theorem ldvU {d : C.D} {dok : Value → C.D} {dbad : C.D} {a : MemAccess} {live 
       C.facts (dok v) = C.facts d ∧ C.inv (dok v))
     (hF : C.facts d = factsFrom live val) (hoff : ∀ r ∈ live, r ∉ a.regs)
     (last : ¬ C.sub d + 1 < a.regs.length → ∀ v, C.sub (dok v) = 0 ∧ C.acc (dok v) = [] ∧
-      C.inv (dok v) ∧ SegU K A L g (C.pc d + 1) (C.facts d) (C.pc (dok v)) (C.facts (dok v))) :
+      C.inv (dok v) ∧ SegU K A L g (C.pc d + 1) (C.facts d) (C.pc (dok v)) (C.facts (dok v)))
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) :
     C.StepAtU d where
-  site := fun _ => ⟨_, hc0, hl, trivial⟩
+  site := fun _ => ⟨_, hc0, hl, hGd⟩
   step := by
     intro t e u ins h hi hc hf
     obtain rfl := Option.some.inj (hc.symm.trans hc0)
     obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf he
+    rw [hAt] at h
     obtain ⟨hP, hS0, hA, hFl, hR⟩ := h
     cases hv : rebuild 3 bs with
     | error f =>
@@ -107,8 +110,9 @@ theorem ldvU {d : C.D} {dok : Value → C.D} {dbad : C.D} {a : MemAccess} {live 
         have hu : afterLoad t a.regs bs = { t with sub := t.sub + 1, acc := t.acc ++ [v] } := by
           simp [afterLoad, hv, hm']
         rw [hu]
-        refine .inl (.inr ⟨dok v, _, hok x bs v hv, .refl,
-          .inl ⟨⟨?_, ?_, ?_, hFl, ?_⟩, hinv⟩⟩)
+        refine .inl (.inr ⟨dok v, _, hok x bs v hv, .refl, .inl ⟨?_, hinv⟩⟩)
+        rw [hAt]
+        refine ⟨?_, ?_, ?_, hFl, ?_⟩
         · exact hP.trans hpc.symm
         · show t.sub + 1 = C.sub (dok v)
           rw [hS0, hs]
@@ -129,7 +133,7 @@ theorem ldvU {d : C.D} {dok : Value → C.D} {dbad : C.D} {a : MemAccess} {live 
           ⟨by show t.pc + 1 = _; rw [hP], rfl, rfl,
             by show (setRegs t a.regs (t.acc ++ [v])).fault = none; rw [hskF]; exact hFl,
             by rw [hF]; exact holds_setRegs_frame hreg (fun r hr => ⟨hoff r hr, hr, rfl⟩)⟩
-          seg hinv hs0 ha0
+          seg hinv hs0 ha0 hAt
         exact .inl (.inr ⟨dok v, s, hok x bs v hv, hl', hs'⟩)
 
 /-- A successful `vote.any` records the lanes' reduction in its predicate destination. -/
@@ -164,15 +168,16 @@ theorem voteAnyU {d : C.D} {dst : Bool → C.D} {ty dv pr neg mask}
     (hs : C.sub d = 0) (ha : C.acc d = []) (hs' : ∀ r, C.sub (dst r) = 0)
     (ha' : ∀ r, C.acc (dst r) = []) (hi : ∀ r, C.inv (dst r))
     (seg : ∀ r, SegU K A L g (C.pc d + 1) ((dv, .pred r) :: C.facts d) (C.pc (dst r))
-      (C.facts (dst r))) : C.StepAtU d where
-  site := fun _ => ⟨_, hc, rfl, trivial⟩
+      (C.facts (dst r)))
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) : C.StepAtU d where
+  site := fun _ => ⟨_, hc, rfl, hGd⟩
   step := by
     intro t e u ins hat _ hc' hf
     obtain rfl := Option.some.inj (hc'.symm.trans hc)
     obtain ⟨m, p, r, rfl, rfl⟩ := fires_voteAnyU hf
-    have ht := At.set (r := dv) (v := .pred r) (at_of_atD hat hs ha)
+    have ht := At.set (r := dv) (v := .pred r) (at_of_atD hat hs ha hAt)
       (fun q hq he => hoff (he ▸ List.mem_map_of_mem hq))
-    obtain ⟨u, ht, hu⟩ := landsU ht (seg r) (hi r) (hs' r) (ha' r)
+    obtain ⟨u, ht, hu⟩ := landsU ht (seg r) (hi r) (hs' r) (ha' r) hAt
     exact .inl (.inr ⟨dst r, u, hn m p r, ht, hu⟩)
 
 /-- An element of a vector store: before the last element the machine counts it at the same
@@ -183,24 +188,27 @@ theorem vstU {d dn : C.D} {a : MemAccess}
     (mid : C.sub d + 1 < a.srcs.length → C.pc dn = C.pc d ∧ C.sub dn = C.sub d + 1 ∧
       C.acc dn = [] ∧ C.facts dn = C.facts d ∧ C.inv dn)
     (last : ¬ C.sub d + 1 < a.srcs.length → C.sub dn = 0 ∧ C.acc dn = [] ∧ C.inv dn ∧
-      SegU K A L g (C.pc d + 1) (C.facts d) (C.pc dn) (C.facts dn)) : C.StepAtU d where
-  site := fun _ => ⟨_, hc, hl, trivial⟩
+      SegU K A L g (C.pc d + 1) (C.facts d) (C.pc dn) (C.facts dn))
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) : C.StepAtU d where
+  site := fun _ => ⟨_, hc, hl, hGd⟩
   step := by
     intro t e u ins h _ hins hf
     obtain rfl := Option.some.inj (hins.symm.trans hc)
     obtain ⟨_, _, rfl, rfl⟩ := fires_st hst hf
+    rw [hAt] at h
     obtain ⟨hP, hS0, hA, hFl, hR⟩ := h
     by_cases hm : C.sub d + 1 < a.srcs.length
     · obtain ⟨hpc, hs, ha, hF, hinv⟩ := mid hm
       rw [afterStore_mid (by rw [hS0]; exact hm)]
-      refine .inl (.inr ⟨dn, _, hn _, .refl, .inl ⟨⟨hP.trans hpc.symm, ?_,
-        hA.trans (hacc.trans ha.symm), hFl, hF ▸ hR⟩, hinv⟩⟩)
+      refine .inl (.inr ⟨dn, _, hn _, .refl, .inl ⟨?_, hinv⟩⟩)
+      rw [hAt]
+      refine ⟨hP.trans hpc.symm, ?_, hA.trans (hacc.trans ha.symm), hFl, hF ▸ hR⟩
       show t.sub + 1 = C.sub dn
       rw [hS0, hs]
     · obtain ⟨hs0, ha0, hinv, seg⟩ := last hm
       rw [afterStore_last (by rw [hS0]; exact hm)]
       obtain ⟨u, ht, hu⟩ := landsU (u := { t with pc := t.pc + 1, sub := 0 })
-        ⟨congrArg (· + 1) hP, rfl, hA.trans hacc, hFl, hR⟩ seg hinv hs0 ha0
+        ⟨congrArg (· + 1) hP, rfl, hA.trans hacc, hFl, hR⟩ seg hinv hs0 ha0 hAt
       exact .inl (.inr ⟨dn, u, hn _, ht, hu⟩)
 
 /-- The Tensor Memory fences and the load wait continue at the next instruction. -/

@@ -106,7 +106,7 @@ theorem poll_at {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   · -- the loader
     refine ⟨?_, fun c h => by cases h⟩
     obtain ⟨site, m0, n, q, cp, r, x0⟩ := l
-    simp only [code] at hpc hat hc hfire
+    simp only at hpc hat hc hfire
     cases hp : site.polls with
     | false =>
       exact (fires_notWait (eventTmpl_notWait (Loader.code_notPoll _ hp hc)) hfire _ _ _ _ _
@@ -131,7 +131,7 @@ theorem poll_at {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
       | _ => simp [Loader.Site.polls] at hp
   · -- an MMA thread
     refine ⟨?_, fun c h => by cases h⟩
-    simp only [code, SitePcs.threadPc] at hpc hat hc hfire hinv
+    simp only [SitePcs.threadPc] at hpc hat hc hfire hinv
     rcases Mma.wait_site hpre hinv.1 hat hc hfire rfl with ⟨s, hs, hm, -⟩ | ⟨hs, hm, -⟩ |
         ⟨hs, ha⟩
     · exact .inl ⟨s, by rw [hpc, hs]; rfl, hm⟩
@@ -139,13 +139,13 @@ theorem poll_at {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
     · exact .inr (.inr ⟨by rw [hpc, hs]; rfl, clc_loc_of ha hloc⟩)
   · -- the scheduler
     refine ⟨?_, fun c h => by cases h⟩
-    simp only [code, SitePcs.threadPc] at hpc hat hc hfire hinv
+    simp only [SitePcs.threadPc] at hpc hat hc hfire hinv
     rcases Scheduler.wait_site hpre hinv.1 hat hc hfire rfl with ⟨hs, hm, -⟩ | ⟨hs, hm, -⟩
     · exact .inl ⟨by rw [hpc, hs]; rfl, hm⟩
     · exact .inr ⟨by rw [hpc, hs]; rfl, hm⟩
   · -- a consumer thread
-    simp only [code, SitePcs.threadPc] at hpc hat hc hfire hinv
-    rcases Consumer.wait_site hpre hinv.1 hat.2.2.2.2 hc hfire rfl with ⟨hs, hm, -⟩ |
+    simp only [SitePcs.threadPc] at hpc hat hc hfire hinv
+    rcases Consumer.wait_site hpre hinv.1 hat hc hfire rfl with ⟨hs, hm, -⟩ |
         ⟨hs, ha, -⟩
     · exact ⟨.inl ⟨by rw [hpc, hs]; rfl, hm⟩, fun c' h => by
       cases h; exact .inl ⟨hs, by rw [hpc, hs]; rfl, hm⟩⟩

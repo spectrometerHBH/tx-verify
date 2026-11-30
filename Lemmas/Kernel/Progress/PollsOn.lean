@@ -57,7 +57,7 @@ theorem pollsOn_of_shapeAt (hC : ∀ g < L.threads, (C g).Sound) (hg : g < L.thr
   obtain ⟨rfl, hpar⟩ := hev l q true sc' (hS hat hinv hins (hfire true))
   have hq : q = (okPolls l (X.tr g) + δ) % 2 := by omega
   subst hq
-  have hpc : t1.pc = (C g).pc d := hat.1
+  have hpc : t1.pc = (C g).pc d := (C g).atD_pc hat
   refine ⟨t1, k ok, sc', hl, ?_⟩
   refine ⟨eventTmpl A L g t1 (.mbarWait p b off par true sc), hout, ?_⟩
   rw [hpc]

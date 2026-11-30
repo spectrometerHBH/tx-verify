@@ -41,7 +41,7 @@ theorem sync_flags {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
   obtain ⟨_, hfo⟩ := (Frame.trace (fun _ => sound hpre) hX hg).fired_at he hσ
   obtain ⟨t, ins, ht, -, hc, hfire⟩ := Code.fired_site (sound hpre hg) hfo
   have h := List.all_eq_true.mp kernel_sync_flags ins (List.mem_of_getElem? hc)
-  rw [← ht.1] at hc
+  rw [← (code L g).atD_pc ht] at hc
   refine ⟨fun m p ok acq sc hk => ?_, fun m tx c rel sc hk => ?_⟩
   · obtain ⟨p', b, off, par, sc0, hop, hw⟩ := fires_wait_flags hfire hk
     rw [hop] at h

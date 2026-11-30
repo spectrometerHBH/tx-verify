@@ -19,8 +19,9 @@ theorem guardedLoadU {d dn : C.D} {gd : Option (Nat × Bool)} {a : MemAccess} {r
     (go : ∀ x bs, C.next d ⟨C.pc d,.rd x bs⟩ = some (some dn)) (inv : C.inv dn)
     (free : r ∉ (C.facts d).map Prod.fst)
     (seg : SegU K A L g (C.pc d + 1) (C.facts d) (C.pc dn) (C.facts dn))
-    (hAt : IsFactsCode C := by rfl) : C.StepAtU d where
-  site := fun _ => ⟨_,fetch,nonlocal,guardAt⟩
+    (hAt : IsFactsCode C := by rfl)
+    (hGd : C.guardOk d gd = GuardTrue (C.facts d) gd := by rfl) : C.StepAtU d where
+  site := fun _ => ⟨_,fetch,nonlocal,hGd ▸ guardAt⟩
   step := by
     intro t e u ins atD _ hi fire
     obtain rfl := Option.some.inj (hi.symm.trans fetch)
@@ -36,7 +37,7 @@ theorem guardedLoadU {d dn : C.D} {gd : Option (Nat × Bool)} {a : MemAccess} {r
       | ok v =>
         have ⟨pc,sub,accum,fault,regs⟩ := hat
         rw [afterLoad_ok sub accum h]
-        apply landsU _ seg inv scalar' acc'
+        apply landsU _ seg inv scalar' acc' hAt
         exact ⟨congrArg (·+1) pc,rfl,rfl,fault,holds_update regs
           fun p hp eq => free (eq ▸ List.mem_map_of_mem hp)⟩
     obtain ⟨s,ht,hs⟩ := hu

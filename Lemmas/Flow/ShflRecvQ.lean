@@ -33,12 +33,13 @@ theorem shflRecvQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D}
     (hex : ∀ t, C.AtD d t → Typed ex t)
     (hq : afterWrites qt (C.pc d) [(r, .bits 32), (p, .pred)] ex = true)
     (seg : ∀ y ok, SegQ K A L g (QT qt) (C.pc d + 1)
-      ((p, .pred ok) :: (r, .bits 32 y) :: C.facts d) (C.pc (dn y)) (C.facts (dn y))) (e : Event) :
+      ((p, .pred ok) :: (r, .bits 32 y) :: C.facts d) (C.pc (dn y)) (C.facts (dn y))) (e : Event)
+    (hAt : IsFactsCode C := by rfl) :
     C.StepForQ (QT qt) Wf d e := by
   intro t u ins h _ hc hQ hWe hf
   have hexT := hex t h
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD h hs ha hAt
   obtain ⟨av, bv, cv, recv, ok, rfl, rfl⟩ := fires_shfl (p := some p) hf
   obtain ⟨y, rfl⟩ := hW _ hWe _ av bv cv recv ok rfl
   have hat1 : At (setReg t r (.bits 32 y)) (C.pc d) ((r, .bits 32 y) :: C.facts d) :=
@@ -49,8 +50,9 @@ theorem shflRecvQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D}
     · exact hrp
     · exact hp q hq
   have hu := At.set (v := .pred ok) hat1 hp'
+  have hpc := C.atD_pc h
   have hQ' : QT qt (PTX.next (setReg (setReg t r (.bits 32 y)) p (.pred ok))) := by
-    refine QT.after hQ hexT h.1 (by show t.pc + 1 = C.pc d + 1; rw [h.1]) (fun r' tg hl => ?_)
+    refine QT.after hQ hexT hpc (by show t.pc + 1 = C.pc d + 1; rw [hpc]) (fun r' tg hl => ?_)
       (fun r' hl => ?_) hq
     · by_cases h1 : r' = p
       · subst h1
@@ -68,7 +70,7 @@ theorem shflRecvQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D}
           simp [List.lookup, e1, e2] at hl
     · obtain ⟨h0, h1⟩ := lookup2_none hl
       simp [PTX.next, setReg, Function.update_of_ne h0, Function.update_of_ne h1]
-  obtain ⟨t', hr', hg, hq'⟩ := landQ hu hQ' (seg y ok) (hi y) (hs' y) (ha' y)
+  obtain ⟨t', hr', hg, hq'⟩ := landQ hu hQ' (seg y ok) (hi y) (hs' y) (ha' y) hAt
   exact .inl ⟨dn y, t', hn _ av bv cv y ok, hr', hg, hq'⟩
 
 end PTX.Flow.Code

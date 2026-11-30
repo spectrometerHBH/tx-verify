@@ -24,16 +24,17 @@ theorem step_voteAnyS {d : C.D} {nv : Bool → Option (Option C.D)} {ty dv pr ne
     (hnn : ∀ r, nv r ≠ none)
     (hs : C.sub d = 0) (ha : C.acc d = [])
     (hl : ∀ r d', nv r = some (some d') →
-      C.Lands d (C.pc d + 1) ((dv, .pred r) :: C.facts d) d') : C.StepOk d := by
+      C.Lands d (C.pc d + 1) ((dv, .pred r) :: C.facts d) d')
+    (hAt : IsFactsCode C := by rfl) : C.StepOk d := by
   constructor
   intro t e u ins hat hi hc' hf
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
   obtain ⟨m, p, r, rfl, rfl⟩ := fires_voteAnyU hf
-  have ht := At.set (r := dv) (v := .pred r) (at_of_atD hat hs ha)
+  have ht := At.set (r := dv) (v := .pred r) (at_of_atD hat hs ha hAt)
     (fun q hq he => hoff (he ▸ List.mem_map_of_mem hq))
   rcases hnv : nv r with _ | _ | d'
   · exact absurd hnv (hnn r)
   · exact .inl (.inl ((hn m p r).trans hnv))
-  · exact (hl r d' hnv).cont hi ((hn m p r).trans hnv) ht
+  · exact (hl r d' hnv).cont hi ((hn m p r).trans hnv) ht hAt
 
 end PTX.Flow.Code

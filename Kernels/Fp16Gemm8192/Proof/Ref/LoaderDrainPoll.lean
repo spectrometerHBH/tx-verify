@@ -30,7 +30,7 @@ namespace Loader
 theorem drain_op {l : D} {i : Fin 4} {ins : Instr} (hs : l.site = .drain i)
     (hc : kernel.code[l.site.pc]? = some ins) :
     ∃ p b off par, ins.op = .mbarWait p b off par true .cta := by
-  obtain ⟨b, par, hb⟩ := code_drain i
+  have hb := code_drain_ops i
   rw [hs] at hc
   obtain rfl := Option.some.inj (hc.symm.trans hb)
   exact ⟨_, _, _, _, rfl⟩

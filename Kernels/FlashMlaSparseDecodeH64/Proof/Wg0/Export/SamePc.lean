@@ -202,7 +202,6 @@ theorem w0_sameAccess_first (hp : Pre P L m) (hX : Consistent L kernel Assumptio
   obtain ⟨σ0, hσ0, hJ, hi, hev, hpc⟩ := ev_at hp hX hFw he (Frame.acc_kind_ne_ub hA)
   obtain ⟨σ', hσ', -, hi', -, hpc'⟩ := ev_at hp hX hFw he' (Frame.acc_kind_ne_ub hA')
   obtain ⟨d, n, rfl, -, -, -⟩ := wg0_state hJ hi hev hpc hr
-  have hne := Frame.sameAccess_sub (C := thread P L) (fun _ _ => thread_sound hp) hX he he' hs hσ'
   have hstep := Frame.stateAt_succ (C := thread P L) (X := X) (g := g) (k := j) he
   rw [hσ0, hσ'] at hstep
   have hnx : (thread P L g).next (.inr ⟨.inl .wg0, d⟩, n) e = some (some σ') := hstep.symm
@@ -210,6 +209,7 @@ theorem w0_sameAccess_first (hp : Pre P L m) (hX : Consistent L kernel Assumptio
   rcases hq : (frag P L g .wg0).next d e with _ | _ | d1 <;> rw [hq] at hnx <;>
     simp only [Option.map_none, Option.map_some, reduceCtorEq, Option.some.injEq] at hnx
   subst hnx
+  have hne := Frame.sameAccess_sub (C := thread P L) (fun _ _ => thread_sound hp) hX he he' hs hσ'
   have hq' : succ P L g (warpW L g) d e = some (some d1) := hq
   have hne' : d1.el ≠ 0 := hne
   have hsite := succ_el_pos hi hq' hne'

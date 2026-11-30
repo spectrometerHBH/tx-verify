@@ -66,25 +66,29 @@ theorem worker_return (hp : Pre Q L m) :
   | loader n =>
     obtain ⟨s,i,n',a,b⟩ := d
     change (if s = .dispatch then some _ else none) = some p at he
-    split at he <;> simp_all only [Option.some.injEq, reduceCtorEq]
-    subst s
-    subst p
-    obtain ⟨a,b,c,d,h⟩ := hat
-    refine ⟨⟨a,b,c,d,?_⟩, fun he => by cases he⟩
-    change Holds _ (factsFrom keys (Loader.inherited w (Loader.inputs Q L g regs))) at h
-    rw [agreement loader_regs] at h
-    exact h
+    split at he
+    · rename_i hs
+      obtain rfl := Option.some.inj he
+      subst hs
+      obtain ⟨a,b,c,d,h⟩ := hat
+      refine ⟨⟨a,b,c,d,?_⟩, fun he => by cases he⟩
+      change Holds _ (factsFrom keys (Loader.inherited w (Loader.inputs Q L g regs))) at h
+      rw [agreement loader_regs] at h
+      exact h
+    · cases he
   | mma n =>
     obtain ⟨s,i,v⟩ := d
     change (if s = .dispatch then some _ else none) = some p at he
-    split at he <;> simp_all only [Option.some.injEq, reduceCtorEq]
-    subst s
-    subst p
-    obtain ⟨a,b,c,d,h⟩ := hat
-    refine ⟨⟨a,b,c,d,?_⟩, fun he => by cases he⟩
-    change Holds _ (factsFrom keys (Mma.valueOf L regs w ⟨.dispatch,i,v⟩)) at h
-    rw [agreement (mma_regs hp _)] at h
-    exact h
+    split at he
+    · rename_i hs
+      obtain rfl := Option.some.inj he
+      subst hs
+      obtain ⟨a,b,c,d,h⟩ := hat
+      refine ⟨⟨a,b,c,d,?_⟩, fun he => by cases he⟩
+      change Holds _ (factsFrom keys (Mma.valueOf L regs w ⟨.dispatch,i,v⟩)) at h
+      rw [agreement (mma_regs hp _)] at h
+      exact h
+    · cases he
 
 public theorem worker_steps (hp : Pre Q L m) (d : (workerCode Q L g w x).D) :
     (workerCode Q L g w x).StepAtU d := by

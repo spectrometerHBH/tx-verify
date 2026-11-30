@@ -82,7 +82,7 @@ theorem pollQ {d : D} {s : IxSite} {pc r base tgt : Nat} {off : Int} {par : Opnd
     (by change _ ∉ (factsFrom _ _).map Prod.fst; rw [factsFrom_keys, hp]; exact hoff)
     hn he (ha d he) (fun ok => ?_) (fun ok => ?_) (fun ok => ?_) (fun _ _ => typed_nil)
     (by show Code.afterWrites ixQt d.site.pc _ = _; rw [hp]; exact hq) (fun ok => ?_) e
-    ins hat hinv hc' hq' hw hf
+    (hAt := rfl) ins hat hinv hc' hq' hw hf
   · cases ok <;> exact he
   · cases ok
     · exact ha d he
@@ -127,7 +127,7 @@ theorem pairQ {d : D} {nf : BitVec 64 → BitVec 64 → D} {a : MemAccess}
     (fun e he => he.nc) (fun hm => ?_) (fun x bs y hy => ?_) (fun hm y => ?_) rfl
     (by rw [hp]; exact hoff) (fun _ _ => typed_nil)
     (by show Code.afterWrites ixQt d.site.pc _ = _; rw [hp]; exact hq) (fun hm y => ?_) e
-    ins hat hinv hc' hq' hw hf
+    (hAt := rfl) ins hat hinv hc' hq' hw hf
   · have h : ¬ d.el + 1 < 2 := hm
     obtain ⟨k, hk⟩ : ∃ k, d.el = k + 1 := ⟨d.el - 1, by omega⟩
     simp only [D.acc, hk, hld, Bool.cond_true]
@@ -159,7 +159,7 @@ theorem stQ {d n : D} {a : MemAccess} {pc : Nat} (hp : d.site.pc = pc)
     (by show kernel.code[d.site.pc]? = _; rw [hp]; exact hc) hst hn (hacc d hld)
     (fun hm => ?_) (fun _ _ => typed_nil)
     (by show Code.afterWrites ixQt d.site.pc _ = _; rw [hp]; exact hq) (fun hm => ?_) e
-    ins hat hinv hc' hq' hw hf
+    (hAt := rfl) ins hat hinv hc' hq' hw hf
   · have h : d.el + 1 < 2 := by rw [hlen] at hm; exact hm
     have he : stNext d n = { d with el := d.el + 1, ac := [] } := ite_eq_left h
     rw [he]

@@ -11,8 +11,7 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 public import Lemmas.Flow.Final
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderV5
 
 public section
 
@@ -30,8 +29,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 
-set_option maxRecDepth 100000
-
 namespace Loader
 
 /-- Whether a loader site runs an object instruction: a poll, an arrival or a tensor copy. -/
@@ -40,23 +37,17 @@ def Site.obj : Site → Bool
   | .wait _ | .load _ _ | .arrive _ | .clcWait | .drain _ | .ack => true
   | _ => false
 
+private theorem loader_notObj_all : ∀ s : Site,
+    s.obj = false →
+      (kernel.code[Ref.refPcs.loaderPc s]?).all (fun ins => !objectOp ins.op) = true := by
+  decide +kernel
+
 /-- A loader site that runs no object instruction runs an instruction that uses no object. -/
 theorem code_objectOp (s : Site) (hs : s.obj = false) {ins : Instr}
     (hc : kernel.code[s.pc]? = some ins) : objectOp ins.op = false := by
-  cases s with
-  | wait _ => simp [Site.obj] at hs
-  | load _ _ => simp [Site.obj] at hs
-  | arrive _ => simp [Site.obj] at hs
-  | clcWait => simp [Site.obj] at hs
-  | clcLoad => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_loadAcquire_0); rfl
-  | clcStatus => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_0); rfl
-  | clcFirst => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_1); rfl
-  | clcFence => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceProxy_1); rfl
-  | ack => simp [Site.obj] at hs
-  | drain _ => simp [Site.obj] at hs
-  | exitArrive => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_1); rfl
-  | exitWait => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterWait_1); rfl
-  | exit => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_exit_0); rfl
+  have h := loader_notObj_all s hs
+  change kernel.code[Ref.refPcs.loaderPc s]? = some ins at hc
+  simpa [hc] using h
 
 end Loader
 
@@ -765,7 +756,7 @@ theorem resp_step {l : Loader.D} {pre : List Event} {e : Event} {pc p : Nat} {ac
 /-- One step of the loader's run: `Counts` moves with the event the site fires. -/
 theorem step {P : Params} {mem0 : Mem0} {pre : List Event} {e : Event} {l l' : Loader.D}
     {t : TState} {ins : Instr} {o : Option TState} (hpre : Pre P L mem0) (hg : g < L.threads)
-    (hi : Loader.Inv l) (hc : Counts L g l pre) (hat : At t l.site.pc (Loader.facts L g l))
+    (hi : Loader.Inv l) (hc : Counts L g l pre) (hat : Loader.AtD L g l t)
     (hcode : kernel.code[l.site.pc]? = some ins)
     (hfire : Fires l.site.pc (eventTmpl Prod L g t ins.op) e o)
     (hn : Loader.next L g l e = some (some l')) : Counts L g l' (pre ++ [e]) := by
@@ -930,73 +921,70 @@ theorem step {P : Params} {mem0 : Mem0} {pre : List Event} {e : Event} {l l' : L
       subst hn
       exact resp_step hc rfl he
   | clcLoad =>
-    code_at hcode
-    subst hcode
-    have hbase := hpre.sharedRange
-    unfold sharedBytes at hbase
-    have hr : t.regs 814 = some (b32 (L.sharedBase + 144)) :=
-      (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by loader_values))
-    rcases fires_ldAcquire_kind hfire with ⟨a, bs, hk⟩ | ⟨f, hk⟩
-    · obtain ⟨ha, hs⟩ := (fires_ldAcquire128 (effAddr_b32 hr (by omega)) hat.2.1 hfire) a bs hk
-      have hP : ∀ s : Fin 4, okPoll (Loader.emptyOf L g s) e = false := fun s => okPoll_of_rd hk
-      have hR : okPoll (clcResp L g) e = false := okPoll_of_rd hk
-      have hA : ∀ s : Fin 4, arrivesOn (Loader.fullOf L g s) e = false := fun s =>
-        arrivesOn_notArrive (fun _ _ _ _ _ h => by rw [hk] at h; cases h)
-      have hI : ∀ s : Fin 4, issuesTo (Loader.fullOf L g s) e = false := fun s =>
-        issuesTo_notTensor (fun _ _ h => by rw [hk] at h; cases h)
-      have hN : lcount L g (pre ++ [e]) = lcount L g pre := lcount_snoc_zero hP
-      have hC : okPolls (clcResp L g) (pre ++ [e]) = okPolls (clcResp L g) pre :=
-        okPolls_snoc_zero hR
-      obtain ⟨epc, ek⟩ := e
-      simp only at hk
-      subst hk
-      simp only [Loader.next, Option.map_eq_some_iff, Option.some.injEq] at hn
-      obtain ⟨rr, hrr, rfl⟩ := hn
-      obtain ⟨e', p', acq', sc', hl', hpe'⟩ := hc.polledL rfl
-      refine ⟨fun s => ?_, ?_, hq8, ?_, ?_, fun s => ?_, fun s => ?_, fun hd s => ?_,
-        fun hd hnu => ?_, fun hd _ _ => absurd hd (by simp [Loader.Site.done]),
-        fun hd _ => absurd hd (by simp [Loader.Site.done]),
-        fun _ _ => ⟨rr, HeldRdL.of_read hl' hpe' rfl ha hs hrr, rfl⟩,
-        fun h _ => absurd h (by simp [Loader.Site.leaving]),
-        fun h _ => absurd h (by simp [Loader.Site.leaving]), fun h => absurd h (by simp),
-        hc.claimsBefore.snoc_no hR⟩
-      · rw [hN, okPolls_snoc_zero (hP s)]
-        exact hc.rank s
-      · rw [hN]
-        exact hc.cond
-      · rw [hN, hC]
-        exact hc.resp
-      · exact Rel.step hc.rel (fun _ _ _ _ he' => by cases he')
-          (fun _ _ _ _ _ hL => ⟨epc, a, bs, rr, by simp, ha, hs, hrr, hL rr rfl⟩)
-          (fun _ => by simp [Live])
-      · rw [arrivals_snoc, hA s, okPolls_snoc_zero (hP s)]
-        have := hc.arrive s
-        simp only [Loader.pending, Bool.false_eq_true, ↓reduceIte, Nat.add_zero] at this ⊢
+    obtain ⟨bs, rfl, -⟩ := Loader.clcLoad_event hpre rfl hat hcode hfire
+    let a : Acc := ({
+      loc := ⟨.shared, g / L.block, L.sharedBase + 144⟩
+      size := 16, acquire := true, scope := .cta } : Acc)
+    have ha : a.loc = respLoc L g := rfl
+    have hs : a.size = 16 := rfl
+    have hk : (Event.mk (Ref.refPcs.loaderPc .clcLoad) (.rd a bs)).kind = .rd a bs := rfl
+    have hP : ∀ s : Fin 4, okPoll (Loader.emptyOf L g s) ⟨Ref.refPcs.loaderPc .clcLoad, .rd a bs⟩ =
+        false := fun s => okPoll_of_rd hk
+    have hR : okPoll (clcResp L g) ⟨Ref.refPcs.loaderPc .clcLoad, .rd a bs⟩ = false :=
+      okPoll_of_rd hk
+    have hA : ∀ s : Fin 4, arrivesOn (Loader.fullOf L g s)
+        ⟨Ref.refPcs.loaderPc .clcLoad, .rd a bs⟩ = false := fun s =>
+      arrivesOn_notArrive (fun _ _ _ _ _ h => by cases h)
+    have hI : ∀ s : Fin 4, issuesTo (Loader.fullOf L g s)
+        ⟨Ref.refPcs.loaderPc .clcLoad, .rd a bs⟩ = false := fun s =>
+      issuesTo_notTensor (fun _ _ h => by cases h)
+    have hN : lcount L g (pre ++ [⟨Ref.refPcs.loaderPc .clcLoad, .rd a bs⟩]) = lcount L g pre :=
+      lcount_snoc_zero hP
+    have hC : okPolls (clcResp L g) (pre ++ [⟨Ref.refPcs.loaderPc .clcLoad, .rd a bs⟩]) =
+        okPolls (clcResp L g) pre := okPolls_snoc_zero hR
+    simp only [Loader.next, Option.map_eq_some_iff, Option.some.injEq] at hn
+    obtain ⟨rr, hrr, rfl⟩ := hn
+    obtain ⟨e', p', acq', sc', hl', hpe'⟩ := hc.polledL rfl
+    refine ⟨fun s => ?_, ?_, hq8, ?_, ?_, fun s => ?_, fun s => ?_, fun hd s => ?_,
+      fun hd hnu => ?_, fun hd _ _ => absurd hd (by simp [Loader.Site.done]),
+      fun hd _ => absurd hd (by simp [Loader.Site.done]),
+      fun _ _ => ⟨rr, HeldRdL.of_read hl' hpe' rfl ha hs hrr, rfl⟩,
+      fun h _ => absurd h (by simp [Loader.Site.leaving]),
+      fun h _ => absurd h (by simp [Loader.Site.leaving]), fun h => absurd h (by simp),
+      hc.claimsBefore.snoc_no hR⟩
+    · rw [hN, okPolls_snoc_zero (hP s)]
+      exact hc.rank s
+    · rw [hN]
+      exact hc.cond
+    · rw [hN, hC]
+      exact hc.resp
+    · exact Rel.step hc.rel (fun _ _ _ _ he' => by cases he')
+        (fun _ _ _ _ _ hL => ⟨Ref.refPcs.loaderPc .clcLoad, a, bs, rr, by simp [a], ha, hs, hrr,
+          hL rr rfl⟩)
+        (fun _ => by simp [Live])
+    · rw [arrivals_snoc, hA s, okPolls_snoc_zero (hP s)]
+      have := hc.arrive s
+      simp only [Loader.pending, Bool.false_eq_true, ↓reduceIte, Nat.add_zero] at this ⊢
+      omega
+    · rw [issues_snoc, hI s, okPolls_snoc_zero (hP s)]
+      have := hc.issue s
+      simp only [Loader.remaining, Nat.add_zero, Bool.false_eq_true, ↓reduceIte] at this ⊢
+      omega
+    · rw [okPolls_snoc_zero (hP s)]
+      have := hc.parity rfl s
+      simpa [Loader.polled] using this
+    · obtain ⟨c1, c2⟩ := hc.exact (by simp [Loader.Site.done]) (NoUb.of_snoc hnu)
+      refine ⟨fun s => ?_, fun hL s => ?_⟩
+      · have := c1 s
+        rw [issues_snoc, hI s, okPolls_snoc_zero (hP s)]
+        simp only [Loader.remaining, Loader.drained, Nat.add_zero, Bool.false_eq_true,
+          ↓reduceIte] at this ⊢
         omega
-      · rw [issues_snoc, hI s, okPolls_snoc_zero (hP s)]
-        have := hc.issue s
-        simp only [Loader.remaining, Nat.add_zero, Bool.false_eq_true, ↓reduceIte] at this ⊢
+      · have := c2 hL s
+        rw [arrivals_snoc, hA s, okPolls_snoc_zero (hP s)]
+        simp only [Loader.pending, Loader.drained, Bool.false_eq_true, ↓reduceIte,
+          Nat.add_zero] at this ⊢
         omega
-      · rw [okPolls_snoc_zero (hP s)]
-        have := hc.parity rfl s
-        simpa [Loader.polled] using this
-      · obtain ⟨c1, c2⟩ := hc.exact (by simp [Loader.Site.done]) (NoUb.of_snoc hnu)
-        refine ⟨fun s => ?_, fun hL s => ?_⟩
-        · have := c1 s
-          rw [issues_snoc, hI s, okPolls_snoc_zero (hP s)]
-          simp only [Loader.remaining, Loader.drained, Nat.add_zero, Bool.false_eq_true,
-            ↓reduceIte] at this ⊢
-          omega
-        · have := c2 hL s
-          rw [arrivals_snoc, hA s, okPolls_snoc_zero (hP s)]
-          simp only [Loader.pending, Loader.drained, Bool.false_eq_true, ↓reduceIte,
-            Nat.add_zero] at this ⊢
-          omega
-    · obtain ⟨epc, ek⟩ := e
-      simp only at hk
-      subst hk
-      simp [Loader.next] at hn
   | clcStatus =>
     simp only [Loader.next] at hn
     split at hn
@@ -1146,7 +1134,7 @@ def TileRel (L : Launch) (g : Nat) (l : Loader.D) (es : List Event) : Prop :=
 /-- The loader polls its CTA's response barrier only at its CLC poll. -/
 theorem okPoll_resp_site {P : Params} {mem0 : Mem0} (hpre : Pre P L mem0) {l : Loader.D}
     {t : TState} {ins : Instr} {e : Event} {o : Option TState}
-    (hat : At t l.site.pc (Loader.facts L g l)) (hcode : kernel.code[l.site.pc]? = some ins)
+    (hat : Loader.AtD L g l t) (hcode : kernel.code[l.site.pc]? = some ins)
     (hfire : Fires l.site.pc (eventTmpl Prod L g t ins.op) e o)
     (h : okPoll (clcResp L g) e = true) : l.site = .clcWait := by
   cases hp : l.site.polls
@@ -1175,7 +1163,7 @@ tile and the task, and the acknowledgement's step into the next task takes the c
 response it read. -/
 theorem tile_step {P : Params} {mem0 : Mem0} {pre : List Event} {e : Event} {l l' : Loader.D}
     {t : TState} {ins : Instr} {o : Option TState} (hpre : Pre P L mem0)
-    (hc : Counts L g l pre) (ht : TileRel L g l pre) (hat : At t l.site.pc (Loader.facts L g l))
+    (hc : Counts L g l pre) (ht : TileRel L g l pre) (hat : Loader.AtD L g l t)
     (hcode : kernel.code[l.site.pc]? = some ins)
     (hfire : Fires l.site.pc (eventTmpl Prod L g t ins.op) e o)
     (hn : Loader.next L g l e = some (some l')) : TileRel L g l' (pre ++ [e]) := by

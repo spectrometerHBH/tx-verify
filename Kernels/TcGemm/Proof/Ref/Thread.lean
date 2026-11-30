@@ -682,7 +682,7 @@ private theorem step_head (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
           apply Exists.intro; refine ⟨?_, ?_⟩
           · dsimp only [path_entry_1]; pcc_run [hp2']
           · refine ⟨rfl, rfl, rfl, rfl, ?_⟩
-            simp only [code, facts, Holds, PTX.V5.Tactics.reduceToRegsOver]
+            simp only [facts, Holds, PTX.V5.Tactics.reduceToRegsOver]
             exact ⟨h11, hp2, hm1, hw, htid, hp1, trivial⟩
         obtain ⟨t', hev, hAt'⟩ := hev
         exact .inl (.inr ⟨⟨.bar0 false, c, vals⟩, t', by simp [code, next, hg0],
@@ -693,7 +693,7 @@ private theorem step_head (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
       obtain rfl := hi.zero rfl
       obtain ⟨col, -, rfl, ho⟩ := site_tc_alloc_store hc code_tc_0 (by rw [hblk])
         (effAddr_tslot hpre hg h11) (by rfl) (by simp [tslot]; omega) (by decide)
-        (by rw [h.2.1]; simp [code, Site.sub]) hf
+        (by rw [h.2.1]; simp [Site.sub]) hf
       cases ho
       have hst : ({ t with pc := t.pc + 1, sub := 0 } : TState) =
           ⟨pc_path_entry_1, toRegsOver [] t.regs, t.cf, 0, [], none⟩ := by
@@ -711,7 +711,7 @@ private theorem step_head (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
         · dsimp only [path_entry_1, path_entry_2]
           pcc_run [hp2_0, hpre.param0, hpre.param1]
         · refine ⟨rfl, rfl, rfl, rfl, ?_⟩
-          simp only [code, facts, Holds, PTX.V5.Tactics.reduceToRegsOver,
+          simp only [facts, Holds, PTX.V5.Tactics.reduceToRegsOver,
             b32, b64, trunc64_idem,
             trunc32_ofNat_lt (show L.sharedBase < 2 ^ 32 by omega),
             trunc32_ofNat_lt (show L.sharedBase + 4096 < 2 ^ 32 by omega),
@@ -727,7 +727,7 @@ private theorem step_head (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
         (by decide) (by decide) hf
       cases ho
       exact .inl (.inr ⟨⟨.init1, c, vals⟩, _, rfl, .refl,
-        ⟨by simp [PTX.next, h.1, code, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩,
+        ⟨by simp [PTX.next, h.1, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩,
         inv_plain (h0 := fun _ => hi.zero rfl) (hc := hi.col)⟩)
     | init1 =>
       obtain ⟨-, hm1, -⟩ := h.2.2.2.2
@@ -735,13 +735,13 @@ private theorem step_head (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
         (by decide) (by decide) hf
       cases ho
       exact .inl (.inr ⟨⟨.fence, c, vals⟩, _, rfl, .refl,
-        ⟨by simp [PTX.next, h.1, code, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩,
+        ⟨by simp [PTX.next, h.1, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩,
         inv_plain (h0 := fun _ => hi.zero rfl) (hc := hi.col)⟩)
     | fence =>
       obtain ⟨rfl, ho⟩ := site_fence_proxy hc code_fence_0 hf
       cases ho
       exact .inl (.inr ⟨⟨.arrive, c, vals⟩, _, rfl, .refl,
-        ⟨by simp [PTX.next, h.1, code, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩,
+        ⟨by simp [PTX.next, h.1, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩,
         inv_plain (h0 := fun _ => hi.zero rfl) (hc := hi.col)⟩)
     | arrive =>
       obtain ⟨hm0, -⟩ := h.2.2.2.2
@@ -749,7 +749,7 @@ private theorem step_head (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
         (by decide) (by decide) hf
       cases ho
       exact .inl (.inr ⟨⟨.bulkA, c, vals⟩, _, rfl, .refl,
-        ⟨by simp [PTX.next, h.1, code, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩,
+        ⟨by simp [PTX.next, h.1, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩,
         inv_plain (h0 := fun _ => hi.zero rfl) (hc := hi.col)⟩)
     | bulkA =>
       obtain ⟨hm0, hm1, hsA, hgA, hsB, hgB, h11, hp2, hw, htid, hp1, -⟩ := h.2.2.2.2
@@ -758,7 +758,7 @@ private theorem step_head (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
         (by simp only [bulkRangeOk, bulkSpaceEnd]; omega) hf
       cases ho
       exact .inl (.inr ⟨⟨.bulkB, c, vals⟩, _, rfl, .refl,
-        ⟨by simp [PTX.next, h.1, code, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1,
+        ⟨by simp [PTX.next, h.1, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1,
           hm0, hm1, hsA, hsB, hgB, h11, hp2, hw, htid, hp1, trivial⟩,
         inv_plain (h0 := fun _ => hi.zero rfl) (hc := hi.col)⟩)
     | bulkB =>
@@ -768,7 +768,7 @@ private theorem step_head (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
         (by simp only [bulkRangeOk, bulkSpaceEnd]; omega) hf
       cases ho
       exact .inl (.inr ⟨⟨.bar0 true, c, vals⟩, _, rfl, .refl,
-        ⟨by simp [PTX.next, h.1, code, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1,
+        ⟨by simp [PTX.next, h.1, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1,
           h11, hp2, hm0, hm1, hsA, hsB, hw, htid, hp1, trivial⟩,
         inv_plain (h0 := fun _ => hi.zero rfl) (hc := hi.col)⟩)
     | bar0 z =>
@@ -776,10 +776,10 @@ private theorem step_head (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
       cases ho
       cases z
       · exact .inl (.inr ⟨⟨.load false, c, vals⟩, _, rfl, .refl,
-          ⟨by simp [PTX.next, h.1, code, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1,
+          ⟨by simp [PTX.next, h.1, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1,
             h.2.2.2.2⟩, inv_plain (hnz := fun _ => hi.nz (.inl rfl)) (hc := hi.col)⟩)
       · exact .inl (.inr ⟨⟨.load true, c, vals⟩, _, rfl, .refl,
-          ⟨by simp [PTX.next, h.1, code, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1,
+          ⟨by simp [PTX.next, h.1, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1,
             h.2.2.2.2⟩, inv_plain (h0 := fun _ => hi.zero rfl) (hc := hi.col)⟩)
     | _ => simp at hs⟩
 
@@ -805,7 +805,7 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
       | ok v =>
         rw [afterLoad_ok h.2.1 h.2.2.1 hv]
         set t24 : TState := { setReg t reg_load_0_dst v with pc := t.pc + 1, sub := 0, acc := [] }
-        have h24pc : t24.pc = pc_load_0 + 1 := by simp [t24, h.1, code, pcsVal, SitePcs.pc]
+        have h24pc : t24.pc = pc_load_0 + 1 := by simp [t24, h.1, pcsVal, SitePcs.pc]
         have h24r : t24.regs reg_load_0_dst = some v := by simp [t24, setReg]
         cases hx : wordOf v with
         | none =>
@@ -839,7 +839,7 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
               apply Exists.intro; refine ⟨?_, ?_⟩
               · dsimp only [path_entry_3]; pcc_run [hp2']
               · refine ⟨rfl, rfl, rfl, rfl, ?_⟩
-                simp only [code, facts, Holds, PTX.V5.Tactics.reduceToRegsOver, b32]
+                simp only [facts, Holds, PTX.V5.Tactics.reduceToRegsOver, b32]
                 exact ⟨hm1, trivial, hw, htid, hp1, trivial⟩
             obtain ⟨t', hev, hAt'⟩ := hev
             exact .inl (.inr ⟨⟨.wait1, (mask16 x).toNat, vals⟩, t', by simp [code, next, hcol],
@@ -854,7 +854,7 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
               apply Exists.intro; refine ⟨?_, ?_⟩
               · dsimp only [path_entry_3]; pcc_run [hp2']
               · refine ⟨rfl, rfl, rfl, rfl, ?_⟩
-                simp only [code, facts, Holds, PTX.V5.Tactics.reduceToRegsOver, b32]
+                simp only [facts, Holds, PTX.V5.Tactics.reduceToRegsOver, b32]
                 exact ⟨hm0, hm1, hsA, hsB, trivial, hw, htid, hp1, trivial⟩
             obtain ⟨t', hev, hAt'⟩ := hev
             exact .inl (.inr ⟨⟨.wait0, (mask16 x).toNat, vals⟩, t', by simp [code, next, hcol],
@@ -875,7 +875,7 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
           rw [hst]; apply Exists.intro; refine ⟨?_, ?_⟩
           · dsimp only [path_entry_4]; pcc_run
           · refine ⟨rfl, rfl, rfl, rfl, ?_⟩
-            simp only [code, facts, Holds, PTX.V5.Tactics.reduceToRegsOver]
+            simp only [facts, Holds, PTX.V5.Tactics.reduceToRegsOver]
             exact ⟨hm0, hm1, hsA, hsB, hc14, hw, htid, hp1, trivial⟩
         obtain ⟨t', hev, hAt'⟩ := hev
         exact .inl (.inr ⟨⟨.wait0, c, vals⟩, t', rfl,
@@ -899,7 +899,7 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
           rw [hst]; apply Exists.intro; refine ⟨?_, ?_⟩
           · dsimp only [path_entry_4, path_entry_5]; pcc_run [hsA', hsB', htid']
           · refine ⟨rfl, rfl, rfl, rfl, ?_⟩
-            simp only [code, facts, Holds, PTX.V5.Tactics.reduceToRegsOver,
+            simp only [facts, Holds, PTX.V5.Tactics.reduceToRegsOver,
               b32, b64, hu_ne_s, Bool.false_eq_true, ↓reduceIte, hdA, hdB, h134]
             exact ⟨hc14, trivial, trivial, trivial, by decide, by decide, hm1, hw, htid, hp1,
               trivial⟩
@@ -919,7 +919,7 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
         (decode_descA hS hS128) (decode_descB hS hS128) rfl (mma_makeOperands hpre hg) hf
       cases ho
       exact .inl (.inr ⟨⟨.commit, c, vals⟩, _, rfl, .refl,
-        ⟨by simp [PTX.next, h.1, code, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1,
+        ⟨by simp [PTX.next, h.1, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1,
           hm1, h14, hw, htid, hp1, trivial⟩, inv_plain (h0 := fun _ => rfl) (hc := hi.col)⟩)
     | commit =>
       obtain ⟨hm1, -⟩ := h.2.2.2.2
@@ -927,7 +927,7 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
         (commit_resolve hpre hg) hf
       cases ho
       exact .inl (.inr ⟨⟨.wait1, c, vals⟩, _, rfl, .refl,
-        ⟨by simp [PTX.next, h.1, code, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩,
+        ⟨by simp [PTX.next, h.1, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩,
         inv_plain (hc := hi.col)⟩)
     | wait1 =>
       obtain ⟨hm1, h14, hw, htid, hp1, -⟩ := h.2.2.2.2
@@ -943,7 +943,7 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
           rw [hst]; apply Exists.intro; refine ⟨?_, ?_⟩
           · dsimp only [path_entry_6]; pcc_run
           · refine ⟨rfl, rfl, rfl, rfl, ?_⟩
-            simp only [code, facts, Holds, PTX.V5.Tactics.reduceToRegsOver]
+            simp only [facts, Holds, PTX.V5.Tactics.reduceToRegsOver]
             exact ⟨hm1, h14, hw, htid, hp1, trivial⟩
         obtain ⟨t', hev, hAt'⟩ := hev
         exact .inl (.inr ⟨⟨.wait1, c, vals⟩, t', rfl,
@@ -954,7 +954,7 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
           rw [hst]; apply Exists.intro; refine ⟨?_, ?_⟩
           · dsimp only [path_entry_6]; pcc_run
           · refine ⟨rfl, rfl, rfl, rfl, ?_⟩
-            simp only [code, facts, Holds, PTX.V5.Tactics.reduceToRegsOver]
+            simp only [facts, Holds, PTX.V5.Tactics.reduceToRegsOver]
             exact ⟨h14, hw, htid, hp1, trivial⟩
         obtain ⟨t', hev, hAt'⟩ := hev
         exact .inl (.inr ⟨⟨.fence1, c, vals⟩, t', rfl,
@@ -974,7 +974,7 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
         rw [hst]; apply Exists.intro; refine ⟨?_, ?_⟩
         · dsimp only [path_entry_7]; pcc_run [hw', h14']
         · refine ⟨rfl, rfl, rfl, rfl, ?_⟩
-          simp only [code, facts, Holds, PTX.V5.Tactics.reduceToRegsOver, b32, hta]
+          simp only [facts, Holds, PTX.V5.Tactics.reduceToRegsOver, b32, hta]
           exact ⟨trivial, h14, htid, hp1, trivial⟩
       obtain ⟨t', hev, hAt'⟩ := hev
       exact .inl (.inr ⟨⟨.ld, c, vals⟩, t', rfl,
@@ -994,7 +994,7 @@ private theorem step_mid (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s :
           by simp only [setRegs, setReg, PTX.next]; exact h.2.1,
           by simp only [setRegs, setReg, PTX.next]; exact h.2.2.1,
           by simp only [setRegs, setReg, PTX.next]; exact h.2.2.2.1, ?_⟩
-        simp only [code, facts, Holds, setRegs, setReg, PTX.next, Function.update_apply,
+        simp only [facts, Holds, setRegs, setReg, PTX.next, Function.update_apply,
           ↓reduceIte, htid, h14, hp1, word]
         trivial
     | _ => simp at hs⟩
@@ -1022,7 +1022,7 @@ private theorem step_tail (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
         rw [hst]; apply Exists.intro; refine ⟨?_, ?_⟩
         · dsimp only [path_entry_8]; pcc_run [hpre.param2, htid']
         · refine ⟨rfl, rfl, rfl, rfl, ?_⟩
-          simp only [code, facts, b64, hu_ne_s, Bool.false_eq_true, ↓reduceIte, hmul]
+          simp only [facts, b64, hu_ne_s, Bool.false_eq_true, ↓reduceIte, hmul]
           exact ⟨rfl, hw0, hw1, hw2, hw3, hw4, hw5, hw6, hw7, h14, hp1, trivial⟩
       obtain ⟨t', hev, hAt'⟩ := hev
       exact .inl (.inr ⟨⟨.st 0, c, vals⟩, t', rfl,
@@ -1033,7 +1033,7 @@ private theorem step_tail (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
       have hj := hi.st j rfl
       have hsub : t.sub = j % 4 := h.2.1
       by_cases hj4 : j < 4
-      · simp only [Code.AtD, code, facts, hj4, ↓reduceIte] at h
+      · simp only [code, facts, hj4, ↓reduceIte] at h
         obtain ⟨h47, hw0, hw1, hw2, hw3, hw4, hw5, hw6, hw7, h14, hp1, -⟩ := h.2.2.2.2
         have hc' : kernel.code[pc_store_0]? = some ins := by
           simpa [code, pcsVal, SitePcs.pc, hj4] using hc
@@ -1067,7 +1067,7 @@ private theorem step_tail (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
               ?_, inv_plain (hc := hi.col) (hst := fun j' h => by cases h; omega)
                 (hv := fun _ => hi.vals (.inr ⟨j, rfl⟩))⟩)
             refine ⟨?_, ?_, h.2.2.1, h.2.2.2.1, ?_⟩
-            · simp only [code, pcsVal, SitePcs.pc, show j + 1 < 4 by omega, ↓reduceIte]
+            · simp only [pcsVal, SitePcs.pc, show j + 1 < 4 by omega, ↓reduceIte]
               simpa [code, pcsVal, SitePcs.pc, hj4] using h.1
             · show t.sub + 1 = (j + 1) % 4; omega
             · simpa [code, facts, show j + 1 < 4 by omega] using h.2.2.2.2
@@ -1078,10 +1078,10 @@ private theorem step_tail (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
               inv_plain (hc := hi.col) (hst := fun j' h => by cases h; decide)
                 (hv := fun _ => hi.vals (.inr ⟨3, rfl⟩))⟩)
             refine ⟨?_, rfl, h.2.2.1, h.2.2.2.1, h47, hw4, hw5, hw6, hw7, h14, hp1, trivial⟩
-            simp only [code, pcsVal, SitePcs.pc]
+            simp only [pcsVal, SitePcs.pc]
             have h1 : t.pc = pc_store_0 := by simpa [code, pcsVal, SitePcs.pc] using h.1
             rw [h1]; rfl
-      · simp only [Code.AtD, code, facts, hj4, ↓reduceIte] at h
+      · simp only [code, facts, hj4, ↓reduceIte] at h
         obtain ⟨h47, hw4, hw5, hw6, hw7, h14, hp1, -⟩ := h.2.2.2.2
         have hc' : kernel.code[pc_store_1]? = some ins := by
           simpa [code, pcsVal, SitePcs.pc, hj4] using hc
@@ -1115,7 +1115,7 @@ private theorem step_tail (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
               ?_, inv_plain (hc := hi.col) (hst := fun j' h => by cases h; omega)
                 (hv := fun _ => hi.vals (.inr ⟨j, rfl⟩))⟩)
             refine ⟨?_, ?_, h.2.2.1, h.2.2.2.1, ?_⟩
-            · simp only [code, pcsVal, SitePcs.pc, show ¬ j + 1 < 4 by omega, ↓reduceIte]
+            · simp only [pcsVal, SitePcs.pc, show ¬ j + 1 < 4 by omega, ↓reduceIte]
               simpa [code, pcsVal, SitePcs.pc, hj4] using h.1
             · show t.sub + 1 = (j + 1) % 4; omega
             · simpa [code, facts, show ¬ j + 1 < 4 by omega] using h.2.2.2.2
@@ -1125,20 +1125,20 @@ private theorem step_tail (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
             refine .inl (.inr ⟨⟨.fenceB, c, vals⟩, _, by simp [code, next], .refl, ?_,
               inv_plain (hc := hi.col)⟩)
             refine ⟨?_, rfl, h.2.2.1, h.2.2.2.1, h14, hp1, trivial⟩
-            simp only [code, pcsVal, SitePcs.pc]
+            simp only [pcsVal, SitePcs.pc]
             have h1 : t.pc = pc_store_1 := by simpa [code, pcsVal, SitePcs.pc] using h.1
             rw [h1]
     | fenceB =>
       obtain ⟨rfl, ho⟩ := site_tc_fence_before hc code_tc_5 hf
       cases ho
       exact .inl (.inr ⟨⟨.bar1, c, vals⟩, _, rfl, .refl,
-        ⟨by simp [PTX.next, h.1, code, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩,
+        ⟨by simp [PTX.next, h.1, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩,
         inv_plain (hc := hi.col)⟩)
     | bar1 =>
       obtain ⟨rfl, ho⟩ := site_bar_sync hc code_bar_1 (id := 0#64) rfl (by decide) hf
       cases ho
       exact .inl (.inr ⟨⟨.fence2, c, vals⟩, _, rfl, .refl,
-        ⟨by simp [PTX.next, h.1, code, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩,
+        ⟨by simp [PTX.next, h.1, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩,
         inv_plain (hc := hi.col)⟩)
     | fence2 =>
       obtain ⟨h14, hp1, -⟩ := h.2.2.2.2
@@ -1155,7 +1155,7 @@ private theorem step_tail (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
           rw [hst]; apply Exists.intro; refine ⟨?_, ?_⟩
           · dsimp only [path_entry_9]; pcc_run [hp1']
           · refine ⟨rfl, rfl, rfl, rfl, ?_⟩
-            simp only [code, facts, Holds, PTX.V5.Tactics.reduceToRegsOver]
+            simp only [facts, Holds, PTX.V5.Tactics.reduceToRegsOver]
             exact ⟨h14, trivial⟩
         obtain ⟨t', hev, hAt'⟩ := hev
         exact .inl (.inr ⟨⟨.dealloc, c, vals⟩, t', by simp [code, next, hw],
@@ -1179,7 +1179,7 @@ private theorem step_tail (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {s 
         (readBits_b32 h14 (by omega)) (by rfl) (by decide) hf
       cases ho
       exact .inl (.inr ⟨⟨.exit, c, vals⟩, _, rfl, .refl,
-        ⟨by simp [PTX.next, h.1, code, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1, trivial⟩,
+        ⟨by simp [PTX.next, h.1, pcsVal, SitePcs.pc], h.2.1, h.2.2.1, h.2.2.2.1, trivial⟩,
         inv_plain (hc := hi.col)⟩)
     | exit => exact (site_ret_succ hc code_exit_0 hf).elim
     | _ => simp at hs⟩
@@ -1214,7 +1214,7 @@ private theorem site_tmpl (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {d 
     simp only [Code.tmpl, code, pcsVal, SitePcs.pc, kernel, code_tc_0]
     exact ⟨_, tmpl_tc_alloc_store code_tc_0 code_tc_0 (by rw [hblk])
       (effAddr_tslot hpre hg hat.2.2.2.2.1) (by rfl) (by simp [tslot]; omega) (by decide)
-      (by rw [hat.2.1]; simp [code, Site.sub])⟩
+      (by rw [hat.2.1]; simp [Site.sub])⟩
   | init0 =>
     simp only [Code.tmpl, code, pcsVal, SitePcs.pc, kernel, code_mbarInit_0]
     refine ⟨PTX.next t, ?_⟩
@@ -1301,7 +1301,7 @@ private theorem site_tmpl (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {d 
   | st j =>
     have hj := hi.st j rfl; have hsub : t.sub = j % 4 := hat.2.1
     by_cases hj4 : j < 4
-    · simp only [Code.AtD, code, facts, hj4, ↓reduceIte] at hat
+    · simp only [code, facts, hj4, ↓reduceIte] at hat
       obtain ⟨h47, hw0, hw1, hw2, hw3, -⟩ := hat.2.2.2.2
       have hsrc_v : ∃ r,
           ([Opnd.reg reg_store_0_src0, .reg reg_store_0_src1, .reg reg_store_0_src2,
@@ -1324,7 +1324,7 @@ private theorem site_tmpl (hpre : Pre L A B D a b mem0) (hg : g < L.threads) {d 
         simp only [stAcc, stBytes, hv, hsub, Nat.mod_eq_of_lt hj4, Nat.add_zero, DType.width]
       | error f =>
         exact .inr ⟨(fun ⟨_, h'⟩ => by rw [hv] at h'; cases h'), f, by simp only [DType.width, hv]⟩
-    · simp only [Code.AtD, code, facts, hj4, ↓reduceIte] at hat
+    · simp only [code, facts, hj4, ↓reduceIte] at hat
       obtain ⟨h47, hw4, hw5, hw6, hw7, -⟩ := hat.2.2.2.2
       have hsrc_v : ∃ r,
           ([Opnd.reg reg_store_1_src0, .reg reg_store_1_src1, .reg reg_store_1_src2,

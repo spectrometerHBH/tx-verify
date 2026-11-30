@@ -3,10 +3,11 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Ref.ReaderExit
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerAcc
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Entry
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
+import Kernels.Fp16Gemm8192.Proof.Cert.Regs
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -50,21 +51,23 @@ def ReadInv (L : Launch) (g : Nat) (d : D) (es : List Event) : Prop :=
 /-- One step of the consumer's read facts. -/
 theorem read_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TState} {ins : Instr}
     {e : Event} {o : Option TState} {pre : List Event} (hi : Inv d)
-    (hat : (code L g).AtD (.inr (.cons d)) t) (hc : kernel.code[d.site.pc]? = some ins)
-    (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) (hn : next L g d e = some (some d'))
+    (hat : (code L g).AtD (.inr (.cons d)) t)
+    (hc : kernel.code[Ref.refPcs.consPc d.site]? = some ins)
+    (hf : Fires (Ref.refPcs.consPc d.site) (eventTmpl Prod L g t ins.op) e o)
+    (hn : next L g d e = some (some d'))
     (hq : ReadInv L g d pre) : ReadInv L g d' (pre ++ [e]) := by
-  have hbase := hpre.sharedRange
-  unfold sharedBytes at hbase
   have hW : d.site ≠ .clcWait → okPoll (clcResp L g) e = false := fun h1 =>
     Bool.eq_false_iff.mpr fun h => by
       obtain ⟨p, acq, sc, hk⟩ := okPoll_wait_form h
-      exact h1 ((clc_sites hpre hg hi hat.2.2.2.2 hc hf).1 p true acq sc hk).1
+      exact h1 ((clc_sites hpre hg hi hat hc hf).1 p true acq sc hk).1
   unfold ReadInv at hq ⊢
   obtain ⟨hF, hLd, hSt⟩ := hq
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   cases site
   case clcWait =>
-    obtain ⟨p, ok, acq, sc, -, rfl⟩ := clcWait_event hpre rfl hat.2.2.2.2 hc hf
+    obtain ⟨k, sc, htm⟩ := Consumer.tmpl_clcWait hpre rfl hi hat hc
+    rw [htm] at hf
+    obtain ⟨ok, rfl, -⟩ := hf
     simp only [next] at hn
     cases ok
     · simp only [Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at hn
@@ -73,29 +76,17 @@ theorem read_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSt
         simp⟩
     · simp only [↓reduceIte, Option.some.injEq] at hn
       subst hn
-      rw [← clcResp_loc L g]
       refine ⟨FailRel.poll hF (by simp [NcSite]) rfl, fun _ => ?_, by simp⟩
-      exact ⟨Site.clcWait.pc, p, acq, sc, by simp⟩
+      exact ⟨Ref.refPcs.consPc .clcWait, cp, true, sc, by simp⟩
   case clcLoad =>
-    code_at hc
-    subst hc
-    have hr : t.regs 142 = some (b32 (L.sharedBase + 144)) :=
-      (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by cons_values))
-    rcases fires_ldAcquire_kind hf with ⟨a, bs, hk⟩ | ⟨f, hk⟩
-    · obtain ⟨ha, hs⟩ := (fires_ldAcquire128 (effAddr_b32 hr (by omega)) hat.2.1 hf) a bs hk
-      obtain ⟨epc, ek⟩ := e
-      simp only at hk
-      subst hk
-      simp only [next, Option.map_eq_some_iff, Option.some.injEq] at hn
-      obtain ⟨rr, hrr, rfl⟩ := hn
-      obtain ⟨pc, p, acq, sc, hl⟩ := hLd rfl
-      refine ⟨FailRel.read hF (fun h => by simp [NcSite] at h ⊢) (by simp [NcSite]), by simp,
-        fun _ => ⟨rr, rfl, heldRead_of_read hl ha hs hrr⟩⟩
-    · obtain ⟨epc, ek⟩ := e
-      simp only at hk
-      subst hk
-      simp [next] at hn
+    obtain ⟨k, htm⟩ := Consumer.tmpl_clcLoad hpre rfl hat hc
+    rw [htm] at hf
+    obtain ⟨bs, -, rfl, -⟩ := hf
+    simp only [next, Option.map_eq_some_iff, Option.some.injEq] at hn
+    obtain ⟨rr, hrr, rfl⟩ := hn
+    obtain ⟨pc, p, acq, sc, hl⟩ := hLd rfl
+    refine ⟨FailRel.read hF (fun h => by simp [NcSite] at h ⊢) (by simp [NcSite]), by simp,
+      fun _ => ⟨rr, rfl, heldRead_of_read hl rfl rfl hrr⟩⟩
   case clcStatus =>
     obtain ⟨rr0, hres0, hH⟩ := hSt (Or.inl rfl)
     simp only [next] at hn
@@ -103,12 +94,15 @@ theorem read_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSt
     · rename_i q' r hk
       simp only [Option.some.injEq] at hn
       subst hn
-      have hrr := (query_site hat hc hf hk).2 rr0 hres0
-      subst hrr
-      have hq0 : okPoll (clcResp L g) e = false := hW (by simp)
+      obtain ⟨t', htm⟩ := Consumer.tmpl_clcStatus rfl hres0 hat hc
+      rw [htm] at hf
+      obtain ⟨rfl, -⟩ := hf
+      obtain ⟨rfl, rfl⟩ := Kind.clcQuery.inj hk
+      have hq0 : okPoll (clcResp L g) ⟨Ref.refPcs.consPc .clcStatus, .clcQuery .isCanceled rr0⟩ =
+          false := hW (by simp)
       split_ifs with hfc
       · exact ⟨FailRel.step _ hF (by simp) hq0 (fun _ => by simp [NcSite]), by simp,
-          fun _ => ⟨r, hres0, hH.snoc hq0⟩⟩
+          fun _ => ⟨rr0, hres0, hH.snoc hq0⟩⟩
       · exact ⟨FailRel.step _ hF (by simp) hq0 (fun _ => by simp [NcSite]), by simp, by simp⟩
     · cases hn
   case clcFirst =>
@@ -118,7 +112,22 @@ theorem read_step (hpre : Pre P L mem0) (hg : g < L.threads) {d d' : D} {t : TSt
     · rename_i q' r hk
       simp only [Option.some.injEq] at hn
       subst hn
-      have hrr := (query_site hat hc hf hk).2 rr0 hres0
+      have hrr : r = rr0 := by
+        cases hcf : rr0.firstCta with
+        | some c =>
+          obtain ⟨t', htm⟩ := Consumer.tmpl_clcFirst rfl hres0 hcf hat hc
+          rw [htm] at hf; obtain ⟨rfl, -⟩ := hf
+          exact (Kind.clcQuery.inj hk).2.symm
+        | none =>
+          obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_clc_8)
+          have hresp : t.regs Cert.Regs.reg_clc_8_val = some (.clc rr0) := by
+            have hreg : Consumer.rClcResp = Cert.Regs.reg_clc_8_val := by decide +kernel
+            have h := hat.2.2.2.2.2.2.2.1
+            rw [hreg, hres0] at h; exact h
+          simp only [Cert.Shard4.instr_clc_8, eventTmpl, clcTmpl, readValue, readReg,
+            hresp, clcQueryValue, hcf,
+            ofExec, Fires, pure, Except.pure, bind, Except.bind] at hf
+          rw [hf.1] at hk; cases hk
       subst hrr
       have hq0 : okPoll (clcResp L g) e = false := hW (by simp)
       refine ⟨FailRel.step_dep _ hF (by simp) hq0 ?_, by simp, by simp⟩

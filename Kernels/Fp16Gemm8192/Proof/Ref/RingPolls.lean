@@ -34,7 +34,7 @@ namespace Loader
 /-- A loader poll on the empty barrier of slot `s` uses the parity after `polled`. -/
 theorem poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
     {l : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
-    (hat : At t l.site.pc (facts L g l)) (hc : kernel.code[l.site.pc]? = some ins)
+    (hat : AtD L g l t) (hc : kernel.code[l.site.pc]? = some ins)
     (hfire : Fires l.site.pc (eventTmpl Prod L g t ins.op) e o)
     {s : Fin 4} {p : Nat} {ok acq : Bool} {sc : MbarScope}
     (he : e.kind = .wait (emptyOf L g s) p ok acq sc) : p % 2 = (polled l s + 1) % 2 := by
@@ -77,7 +77,7 @@ namespace Mma
 /-- An MMA poll on the full barrier of slot `s` uses the parity of `polledFull`. -/
 theorem poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
     (hg : g < L.threads) {m : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
-    (hi : Inv m) (hat : At t m.site.pc (facts L g m)) (hc : kernel.code[m.site.pc]? = some ins)
+    (hi : Inv m) (hat : AtD L g m t) (hc : kernel.code[m.site.pc]? = some ins)
     (hfire : Fires m.site.pc (eventTmpl Prod L g t ins.op) e o)
     {s : Fin 4} {p : Nat} {ok acq : Bool} {sc : MbarScope}
     (he : e.kind = .wait (fullOf L g s) p ok acq sc) : p % 2 = polledFull m s % 2 := by
@@ -157,7 +157,7 @@ theorem consumer_poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {X : Execut
     (hk : e.kind = .wait (Mma.fullOf L g s) p ok acq sc) :
     p % 2 = okPolls (Mma.fullOf L g s) ((X.tr g).take k) % 2 := by
   have htr := Frame.trace (fun _ => sound hpre) hX hg
-  obtain ⟨t, ins, o, hat, ⟨hi, -⟩, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
+  obtain ⟨t, ins, o, hat, hi, hc, hfire⟩ := Frame.fired_site (fun _ => sound hpre) hX he hσ
   have hnd : m.site.done = false := by
     cases hd : m.site.done
     · rfl
@@ -167,7 +167,7 @@ theorem consumer_poll_parity {P : Params} {L : Launch} {mem0 : Mem0} {X : Execut
       exact fires_notWait (eventTmpl_notWait (Mma.code_notPoll _ hp hc)) hfire _ _ _ _ _ hk
   have hC : Mma.Counts L g m ((X.tr g).take k) := threadCounts_run hpre hg htr k _ hσ
   rw [hC.full hnd s]
-  exact Mma.poll_parity hpre hg hi hat hc hfire hk
+  exact Mma.poll_parity hpre hg hi.1 hat hc hfire hk
 
 end RingPolls
 

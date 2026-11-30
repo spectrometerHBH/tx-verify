@@ -139,7 +139,9 @@ theorem recordFor {C : Flow.Code kernel Assumptions.all L g} (d : C.D) (dn : Val
     (typed : ∀ x bs, e.kind = .rd x bs → ∀ v, rebuild 3 bs = .ok v → ∃ p, v = .bits 32 p)
     (span : ∀ p, Seg kernel Assumptions.all L g (C.pc (dn (.bits 32 p)) - C.pc d - 1)
       (C.pc d + 1) ((r, .bits 32 p) :: C.facts d) (C.pc (dn (.bits 32 p)))
-      (C.facts (dn (.bits 32 p)))) : C.StepFor d e := by
+      (C.facts (dn (.bits 32 p))))
+    (hAt : C.AtD = fun d t => t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧
+      t.fault = none ∧ Holds t.regs (C.facts d) := by rfl) : C.StepFor d e := by
   intro t u ins hat _ hc' hf
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf hext
@@ -150,14 +152,14 @@ theorem recordFor {C : Flow.Code kernel Assumptions.all L g} (d : C.D) (dn : Val
     simp only [afterLoad, hv]
   | ok v =>
     obtain ⟨p, rfl⟩ := typed x bs rfl v hv
-    have ht := Code.at_of_atD hat hs ha
+    have ht := Code.at_of_atD hat hs ha hAt
     obtain ⟨_, hsub0, hacc0, _, _⟩ := id ht
     rw [afterLoad_ok hsub0 hacc0 hv]
     have heq : {setReg t r (.bits 32 p) with pc := t.pc + 1, sub := 0, acc := []} =
         PTX.next (setReg t r (.bits 32 p)) := by cases t; simp_all [PTX.next, setReg]
     rw [heq]
     obtain ⟨u, hrun, hu⟩ := Code.landsFor (C := C) (d := dn (.bits 32 p))
-      (At.set ht hfree) (span p) (hinv _) (hsub _) (hacc _)
+      (At.set ht hfree) (span p) (hinv _) (hsub _) (hacc _) hAt
     exact .inl (.inr ⟨dn (.bits 32 p), u, by rw [hnext, hv]; rfl, hrun, hu⟩)
 
 

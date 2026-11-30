@@ -38,14 +38,16 @@ theorem ldvNcDU {d : C.D} {dok : BitVec 64 → C.D} {a : MemAccess} {live : List
     (hF : C.facts d = factsFrom live val) (hoff : ∀ r ∈ live, r ∉ a.regs)
     (last : ¬ C.sub d + 1 < 2 → ∀ y, C.sub (dok y) = 0 ∧ C.acc (dok y) = [] ∧
       C.inv (dok y) ∧ SegU K A L g (C.pc d + 1)
-        ((r0, .bits 32 y0) :: (r1, .bits 32 y) :: C.facts d) (C.pc (dok y)) (C.facts (dok y))) :
+        ((r0, .bits 32 y0) :: (r1, .bits 32 y) :: C.facts d) (C.pc (dok y)) (C.facts (dok y)))
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) :
     C.StepAtU d where
-  site := fun _ => ⟨_, hc0, hl, trivial⟩
+  site := fun _ => ⟨_, hc0, hl, hGd⟩
   step := by
     intro t e u ins h hi hc hf
     obtain rfl := Option.some.inj (hc.symm.trans hc0)
     obtain ⟨x, bs, rfl, rfl⟩ := fires_loadNc hru hloc hb hk hsem hnc hf
-    obtain ⟨hP, hS0, hA, hFl, hR⟩ := h
+    have h' := h; rw [hAt] at h'
+    obtain ⟨hP, hS0, hA, hFl, hR⟩ := h'
     cases hv : rebuild 3 bs with
     | error f =>
       exact .inr ⟨herr x bs f hv,
@@ -63,7 +65,9 @@ theorem ldvNcDU {d : C.D} {dok : BitVec 64 → C.D} {a : MemAccess} {live : List
             simp [afterLoad, hv, hm']
           rw [hu]
           refine .inl (.inr ⟨dok y, _, hok x bs y hv, .refl,
-            .inl ⟨⟨?_, ?_, ?_, hFl, ?_⟩, hinv⟩⟩)
+            .inl ⟨?_, hinv⟩⟩)
+          rw [hAt]
+          refine ⟨?_, ?_, ?_, hFl, ?_⟩
           · exact hP.trans hpc.symm
           · show t.sub + 1 = C.sub (dok y)
             rw [hS0, hs]
@@ -98,7 +102,7 @@ theorem ldvNcDU {d : C.D} {dok : BitVec 64 → C.D} {a : MemAccess} {live : List
                   simp [setRegs, setReg]
                 · rw [hF]
                   exact holds_setRegs_frame hreg (fun r hr => ⟨hoff' r hr, hr, rfl⟩)⟩
-            seg hinv hs0 ha0
+            seg hinv hs0 ha0 hAt
           exact .inl (.inr ⟨dok y, s, hok x bs y hv, hl', hs'⟩)
       · exact .inl (.inl (hoth x bs v hv fun y hy => hb32 ⟨y, hy⟩))
 

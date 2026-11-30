@@ -8,8 +8,8 @@ import Lemmas.Flow.EndSite
 import Lemmas.Flow.Retry
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -24,8 +24,6 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-
-set_option maxRecDepth 100000
 
 /-- An MMA thread at its accumulator-empty wait can poll its buffer's empty barrier, succeeding
 or failing, with its accumulator parity `ap`; after a failed poll it is still at that wait. -/
@@ -48,7 +46,7 @@ theorem mma_acc_poll {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Exec
       some ⟨none, .mbarWait 1005 857 0 (.reg 882)
       true .cta⟩ := by
     change kernel.code[m.site.pc]? = _
-    rw [hs]; exact Flow.code_mbarWait_16
+    rw [hs]; exact Cert.Shard3.code_mbarWait_16
   simp only [Code.tmpl, hc] at hout
   have htpc : t1.pc = m.site.pc := hat.1
   rcases mbarWait_tmpl (A := Prod) (L := L) (g := g) (t := t1) (p' := 1005)
@@ -106,7 +104,7 @@ theorem cons_acc_poll {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Exe
   have hc : kernel.code[(code L g).pc (.inr (.cons c))]? =
       some ⟨none, .mbarWait 1030 157 0 (.reg 890) true .cta⟩ := by
     change kernel.code[c.site.pc]? = _
-    rw [hs]; exact Flow.code_mbarWait_22
+    rw [hs]; exact Cert.Shard4.code_mbarWait_22
   simp only [Code.tmpl, hc] at hout
   have htpc : t1.pc = c.site.pc := hat.1
   rcases mbarWait_tmpl (A := Prod) (L := L) (g := g) (t := t1) (p' := 1030)
@@ -116,12 +114,12 @@ theorem cons_acc_poll {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {X : Exe
     have hf : Fires c.site.pc (eventTmpl Prod L g t1 (.mbarWait 1030 157 0
         (.reg 890) true .cta)) ⟨c.site.pc, .ub f⟩ none := by
       rw [hw]; exact ⟨rfl, rfl⟩
-    obtain ⟨ok', acq0, sc0, he⟩ := Consumer.accWait_event hpre hs hgood.2.1 hat.2.2.2.2 hc hf
+    obtain ⟨ok', acq0, sc0, he⟩ := Consumer.accWait_event hpre hs hgood.2.1 hat hc hf
     cases he
   · have hf : Fires c.site.pc (eventTmpl Prod L g t1 (.mbarWait 1030 157 0
         (.reg 890) true .cta)) ⟨c.site.pc, .wait m0 q ok acq' sc'⟩ (some (k ok)) := by
       rw [hw]; exact ⟨ok, rfl, rfl⟩
-    obtain ⟨ok', acq0, sc0, he⟩ := Consumer.accWait_event hpre hs hgood.2.1 hat.2.2.2.2 hc hf
+    obtain ⟨ok', acq0, sc0, he⟩ := Consumer.accWait_event hpre hs hgood.2.1 hat hc hf
     simp only [Event.mk.injEq, Kind.wait.injEq] at he
     obtain ⟨-, rfl, rfl, -, -, -⟩ := he
     obtain ⟨p1, b1, o1, q1, s1, hop, -⟩ := fires_wait_flags hf rfl

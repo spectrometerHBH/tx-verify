@@ -35,6 +35,7 @@ theorem step_sMax (d : Data.D) (hs : d.c.site = .sMax) (e : Event) :
       fun h => by change 130 ≤ 34 at h; omega⟩⟩
     (fun _ _ => typed_nil')
     (by change Code.afterWrites proQt 27 [] [] = true; decide +kernel)
-    (dFacts_seg (pre := []) (sMax_span won bcast v)) e ins hat ⟨⟨rfl, rfl, rfl⟩, hpay⟩ hc hq hw hf
+    (dFacts_seg (pre := []) (sMax_span won bcast v)) e (hAt := rfl)
+    ins hat ⟨⟨rfl, rfl, rfl⟩, hpay⟩ hc hq hw hf
 
 end PTX.Kernels.InklingRelDecode.Proof.Prologue.Strict

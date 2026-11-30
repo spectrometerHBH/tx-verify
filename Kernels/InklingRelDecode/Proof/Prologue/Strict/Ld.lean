@@ -58,7 +58,8 @@ theorem step_ld0 (d : Data.D) (hs : d.c.site = .ld 0) (e : Event) :
     (P := fun v => v = b32 (requestWord Q (reqOf L g) 0)) (r := 610)
     (d := ⟨⟨.ld 0, b32 0, b32 0, b32 0, won, bcast⟩, vs⟩)
     (f := fun v => ⟨⟨.ld 1, v, b32 0, b32 0, won, bcast⟩, vs⟩) Flow.code_34 rfl rfl rfl rfl
-    ?_ ?_ rfl rfl ?_ (fun _ _ => typed_nil') ?_ ?_ ?_ e ins hat ⟨⟨rfl, rfl, rfl⟩, hpay⟩ hc hq hw hf
+    ?_ ?_ rfl rfl ?_ (fun _ _ => typed_nil') ?_ ?_ ?_ e (hAt := rfl)
+    ins hat ⟨⟨rfl, rfl, rfl⟩, hpay⟩ hc hq hw hf
   · exact fun e hWf hpc x bs hk => ⟨_, hWf.1 0 hpc x bs hk, rfl⟩
   · ld_hn
   · ld_fr 34 610 (.ld 0)
@@ -94,8 +95,8 @@ theorem step_ld1 (d : Data.D) (hs : d.c.site = .ld 1) (hk : Ok Q L g d) (e : Eve
     (P := fun v => v = b32 (requestWord Q (reqOf L g) 1)) (r := 611)
     (d := ⟨⟨.ld 1, b32 (Q.qStart (reqOf L g)), b32 0, b32 0, won, bcast⟩, vs⟩)
     (f := fun v => ⟨⟨.ld 2, b32 (Q.qStart (reqOf L g)), v, b32 0, won, bcast⟩, vs⟩)
-    Flow.code_37 rfl rfl rfl rfl ?_ ?_ rfl rfl ?_ (fun _ _ => typed_nil') ?_ ?_ ?_ e ins hat
-    ⟨⟨rfl, rfl⟩, hpay⟩ hc hq hw hf
+    Flow.code_37 rfl rfl rfl rfl ?_ ?_ rfl rfl ?_ (fun _ _ => typed_nil') ?_ ?_ ?_ e (hAt := rfl)
+    ins hat ⟨⟨rfl, rfl⟩, hpay⟩ hc hq hw hf
   · exact fun e hWf hpc x bs hk => ⟨_, hWf.1 1 hpc x bs hk, rfl⟩
   · ld_hn
   · ld_fr 37 611 (.ld 1)

@@ -2,15 +2,18 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Ref.ClcCount
-public import Lemmas.Flow.OpPcsFast
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaDiscipline
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerAcc
 import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerSites
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard1
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard2
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
+import Lemmas.Flow.Events
+import Lemmas.Flow.Pointer
 
 public section
 
@@ -27,13 +30,29 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 
-/-- The kernel's queries are at its query sites (decided on the code). -/
-private theorem kernel_query_pcs : OpPcs kernel.code queryOp Flow.clcQuery.toList = true :=
-  OpPcsFast.opPcs (by decide +kernel)
+private theorem loader_notQuery_all : ∀ s : Loader.Site,
+    s ≠ .clcStatus → s ≠ .clcFirst →
+      (kernel.code[Ref.refPcs.loaderPc s]?).all (fun ins => !queryOp ins.op) = true := by
+  decide +kernel
 
-private theorem query_pc {pc : Nat} {ins : Instr} (hc : kernel.code[pc]? = some ins)
-    (hq : queryOp ins.op = true) : pc ∈ Flow.clcQuery.toList :=
-  OpPcs.mem kernel_query_pcs hc hq
+private theorem mma_notQuery_all : ∀ s : Mma.Site,
+    s ≠ .clcStatus → s ≠ .clcFirst →
+      (kernel.code[Ref.refPcs.mmaPc s]?).all (fun ins => !queryOp ins.op) = true := by
+  decide +kernel
+
+private theorem sched_notQuery_all (s : Scheduler.Site) (h1 : s ≠ .clcStatus)
+    (h2 : s ≠ .clcFirst) :
+    (kernel.code[Ref.refPcs.schedPc s]?).all (fun ins => !queryOp ins.op) = true := by
+  cases s <;> first | exact absurd rfl h1 | exact absurd rfl h2 | decide +kernel
+
+private theorem cons_notQuery_all : ∀ s : Consumer.Site,
+    s ≠ .clcStatus → s ≠ .clcFirst →
+      (kernel.code[Ref.refPcs.consPc s]?).all (fun ins => !queryOp ins.op) = true := by
+  decide +kernel
+
+private theorem pro_notQuery_all : ∀ s : Prologue.Site,
+    (kernel.code[Ref.refPcs.proPc s]?).all (fun ins => !queryOp ins.op) = true := by
+  decide +kernel
 
 /-- The response buffer of thread `g`'s CTA. -/
 abbrev respLoc (L : Launch) (g : Nat) : Loc := ⟨.shared, g / L.block, L.sharedBase + 144⟩
@@ -101,7 +120,7 @@ def D.clcStage (d : D) : Nat :=
   match d.site with | .clcLoad => 1 | .clcStatus => 2 | .clcFirst => 3 | _ => 0
 
 theorem query_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} {pre : List Event} (hat : At t d.site.pc (facts L g d))
+    {o : Option TState} {pre : List Event} (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) (hn : next L g d e = some (some d'))
     (hq : QueryRel L g d.clcStage d.resp pre) :
@@ -118,11 +137,8 @@ theorem query_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {
     · exact QueryRel.zero
     · exact QueryRel.poll
   case clcLoad =>
-    code_at hc
-    subst hc
-    have hr : t.regs 814 = some (b32 (L.sharedBase + 144)) :=
-      (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by loader_values))
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard1.code_load_0)
+    have hr : t.regs 814 = some (b32 (L.sharedBase + 144)) := hat.2.2.2.2.2.2
     rcases fires_ldAcquire_kind hf with ⟨a, bs, hk⟩ | ⟨f, hk⟩
     · simp only [next, hk, Option.map_eq_some_iff, Option.some.injEq] at hn
       obtain ⟨rr, hrr, rfl⟩ := hn
@@ -146,34 +162,28 @@ theorem query_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {
 /-- A query is at the clcStatus or clcFirst site, and reports the response in the role's
 response register. -/
 theorem query_site {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
-    (hat : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
+    (hat : AtD L g d t) (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) {q : ClcQuery} {rr : ClcResponse}
     (hk : e.kind = .clcQuery q rr) :
     (d.clcStage = 2 ∨ d.clcStage = 3) ∧ ∀ r0, d.resp = .clc r0 → rr = r0 := by
-  have hpc := query_pc hc (fires_query_op hf hk)
+  have hqop := fires_query_op hf hk
   obtain ⟨site, m, n, q, cp, resp, x⟩ := d
+  have hall := loader_notQuery_all site
   cases site
   case clcStatus =>
-    code_at hc
-    subst hc
-    have hR : t.regs 973 = some resp :=
-      (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by loader_values))
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard1.code_clc_0)
+    have hR : t.regs 973 = some resp := hat.2.2.2.2.2.2
     exact ⟨.inl rfl, fun r0 hres => by
       simp only at hres; subst hres; exact fires_clcQuery_value hR hf _ _ hk⟩
   case clcFirst =>
-    code_at hc
-    subst hc
-    have hR : t.regs 973 = some resp :=
-      (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by loader_values))
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard1.code_clc_1)
+    have hR : t.regs 973 = some resp := hat.2.2.2.2.2.2.1
     exact ⟨.inr rfl, fun r0 hres => by
       simp only at hres; subst hres; exact fires_clcQuery_value hR hf _ _ hk⟩
-  all_goals exfalso
-  all_goals clear hat hc hf hk
-  all_goals revert hpc
-  all_goals simp only [Site.pc]
-  all_goals decide +revert
+  all_goals
+    specialize hall (by simp) (by simp)
+    change kernel.code[Ref.refPcs.loaderPc _]? = some ins at hc
+    simp [hc, hqop] at hall
 
 end Loader
 
@@ -185,7 +195,7 @@ def D.clcStage (d : D) : Nat :=
   match d.site with | .clcLoad => 1 | .clcStatus => 2 | .clcFirst => 3 | _ => 0
 
 theorem query_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} {pre : List Event} (hat : At t d.site.pc (facts L g d))
+    {o : Option TState} {pre : List Event} (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) (hn : next L g d e = some (some d'))
     (hq : QueryRel L g d.clcStage d.resp pre) :
@@ -202,11 +212,8 @@ theorem query_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {
     · exact QueryRel.zero
     · exact QueryRel.poll
   case clcLoad =>
-    code_at hc
-    subst hc
-    have hr : t.regs 851 = some (b32 (L.sharedBase + 144)) :=
-      (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by mma_values))
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard3.code_load_2)
+    have hr : t.regs 851 = some (b32 (L.sharedBase + 144)) := hat.2.2.2.2.2.2
     rcases fires_ldAcquire_kind hf with ⟨a, bs, hk⟩ | ⟨f, hk⟩
     · simp only [next, hk, Option.map_eq_some_iff, Option.some.injEq] at hn
       obtain ⟨rr, hrr, rfl⟩ := hn
@@ -230,34 +237,28 @@ theorem query_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {
 /-- A query is at the clcStatus or clcFirst site, and reports the response in the role's
 response register. -/
 theorem query_site {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
-    (hat : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
+    (hat : AtD L g d t) (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) {q : ClcQuery} {rr : ClcResponse}
     (hk : e.kind = .clcQuery q rr) :
     (d.clcStage = 2 ∨ d.clcStage = 3) ∧ ∀ r0, d.resp = .clc r0 → rr = r0 := by
-  have hpc := query_pc hc (fires_query_op hf hk)
+  have hqop := fires_query_op hf hk
   obtain ⟨site, w, q, fp, ap, cp, resp, x⟩ := d
+  have hall := mma_notQuery_all site
   cases site
   case clcStatus =>
-    code_at hc
-    subst hc
-    have hR : t.regs 975 = some resp :=
-      (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by mma_values))
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard3.code_clc_5)
+    have hR : t.regs 975 = some resp := hat.2.2.2.2.2.2
     exact ⟨.inl rfl, fun r0 hres => by
       simp only at hres; subst hres; exact fires_clcQuery_value hR hf _ _ hk⟩
   case clcFirst =>
-    code_at hc
-    subst hc
-    have hR : t.regs 975 = some resp :=
-      (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by mma_values))
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard3.code_clc_6)
+    have hR : t.regs 975 = some resp := hat.2.2.2.2.2.2.1
     exact ⟨.inr rfl, fun r0 hres => by
       simp only at hres; subst hres; exact fires_clcQuery_value hR hf _ _ hk⟩
-  all_goals exfalso
-  all_goals clear hat hc hf hk
-  all_goals revert hpc
-  all_goals simp only [Site.pc]
-  all_goals decide +revert
+  all_goals
+    specialize hall (by simp) (by simp)
+    change kernel.code[Ref.refPcs.mmaPc _]? = some ins at hc
+    simp [hc, hqop] at hall
 
 end Mma
 
@@ -269,7 +270,7 @@ def D.clcStage (d : D) : Nat :=
   match d.site with | .clcLoad => 1 | .clcStatus => 2 | .clcFirst => 3 | _ => 0
 
 theorem query_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {e : Event}
-    {o : Option TState} {pre : List Event} (hi : Inv d) (hat : At t d.site.pc (facts L g d))
+    {o : Option TState} {pre : List Event} (hi : Inv d) (hat : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) (hn : next L g d e = some (some d'))
     (hq : QueryRel L g d.clcStage d.resp pre) :
@@ -286,11 +287,8 @@ theorem query_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {
     · exact QueryRel.zero
     · exact QueryRel.poll
   case clcLoad =>
-    code_at hc
-    subst hc
-    have hr : t.regs 640 = some (b32 (L.sharedBase + 144)) :=
-      (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by sched_values))
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard2.code_load_1)
+    have hr : t.regs 640 = some (b32 (L.sharedBase + 144)) := hat.2.2.2.2.2.2.1
     rcases fires_ldAcquire_kind hf with ⟨a, bs, hk⟩ | ⟨f, hk⟩
     · simp only [next, hk, Option.map_eq_some_iff, Option.some.injEq] at hn
       obtain ⟨rr, hrr, rfl⟩ := hn
@@ -314,34 +312,28 @@ theorem query_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {
 /-- A query is at the clcStatus or clcFirst site, and reports the response in the role's
 response register. -/
 theorem query_site {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}
-    (hat : At t d.site.pc (facts L g d)) (hc : kernel.code[d.site.pc]? = some ins)
+    (hat : AtD L g d t) (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) {q : ClcQuery} {rr : ClcResponse}
     (hk : e.kind = .clcQuery q rr) :
     (d.clcStage = 2 ∨ d.clcStage = 3) ∧ ∀ r0, d.resp = .clc r0 → rr = r0 := by
-  have hpc := query_pc hc (fires_query_op hf hk)
+  have hqop := fires_query_op hf hk
   obtain ⟨site, ap, cp, resp, x⟩ := d
+  have hall := sched_notQuery_all site
   cases site
   case clcStatus =>
-    code_at hc
-    subst hc
-    have hR : t.regs 971 = some resp :=
-      (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by sched_values))
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard2.code_clc_3)
+    have hR : t.regs 971 = some resp := hat.2.2.2.2.2.2.1
     exact ⟨.inl rfl, fun r0 hres => by
       simp only at hres; subst hres; exact fires_clcQuery_value hR hf _ _ hk⟩
   case clcFirst =>
-    code_at hc
-    subst hc
-    have hR : t.regs 971 = some resp :=
-      (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by sched_values))
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard2.code_clc_4)
+    have hR : t.regs 971 = some resp := hat.2.2.2.2.2.2.1
     exact ⟨.inr rfl, fun r0 hres => by
       simp only at hres; subst hres; exact fires_clcQuery_value hR hf _ _ hk⟩
-  all_goals exfalso
-  all_goals clear hat hc hf hk
-  all_goals revert hpc
-  all_goals simp only [Site.pc]
-  all_goals decide +revert
+  all_goals
+    specialize hall (by simp) (by simp)
+    change kernel.code[Ref.refPcs.schedPc _]? = some ins at hc
+    simp [hc, hqop] at hall
 
 end Scheduler
 
@@ -363,18 +355,17 @@ theorem query_step (hpre : Pre P L mem0) {d d' : D} {t : TState} {ins : Instr} {
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   cases site
   case clcWait =>
-    obtain ⟨p, ok, acq, sc, -, rfl⟩ := clcWait_event hpre rfl hat.2.2.2.2 hc hf
+    obtain ⟨p, ok, acq, sc, -, rfl⟩ := clcWait_event hpre rfl hat hc hf
     simp only [next] at hn
     cases ok <;> simp only [Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at hn <;>
       subst hn <;> simp only [D.clcStage]
     · exact QueryRel.zero
     · exact QueryRel.poll
   case clcLoad =>
-    code_at hc
-    subst hc
-    have hr : t.regs 142 = some (b32 (L.sharedBase + 144)) :=
-      (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by cons_values))
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_load_3)
+    have hr : t.regs 142 = some (b32 (L.sharedBase + 144)) := by
+      have hreg : rClcLoadAddr = 142 := by decide +kernel
+      rw [← hreg]; exact hat.2.2.2.2.2.2.2.1
     rcases fires_ldAcquire_kind hf with ⟨a, bs, hk⟩ | ⟨f, hk⟩
     · simp only [next, hk, Option.map_eq_some_iff, Option.some.injEq] at hn
       obtain ⟨rr, hrr, rfl⟩ := hn
@@ -402,30 +393,28 @@ theorem query_site {d : D} {t : TState} {ins : Instr} {e : Event} {o : Option TS
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e o) {q : ClcQuery} {rr : ClcResponse}
     (hk : e.kind = .clcQuery q rr) :
     (d.clcStage = 2 ∨ d.clcStage = 3) ∧ ∀ r0, d.resp = .clc r0 → rr = r0 := by
-  have hpc := query_pc hc (fires_query_op hf hk)
+  have hqop := fires_query_op hf hk
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
+  have hall := cons_notQuery_all site
   cases site
   case clcStatus =>
-    code_at hc
-    subst hc
-    have hR : t.regs 969 = some resp :=
-      (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by cons_values))
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_clc_7)
+    have hR : t.regs 969 = some resp := by
+      have hreg : rClcResp = 969 := by decide +kernel
+      rw [← hreg]; exact hat.2.2.2.2.2.2.2.1
     exact ⟨.inl rfl, fun r0 hres => by
       simp only at hres; subst hres; exact fires_clcQuery_value hR hf _ _ hk⟩
   case clcFirst =>
-    code_at hc
-    subst hc
-    have hR : t.regs 969 = some resp :=
-      (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by cons_values))
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_clc_8)
+    have hR : t.regs 969 = some resp := by
+      have hreg : rClcResp = 969 := by decide +kernel
+      rw [← hreg]; exact hat.2.2.2.2.2.2.2.1
     exact ⟨.inr rfl, fun r0 hres => by
       simp only at hres; subst hres; exact fires_clcQuery_value hR hf _ _ hk⟩
-  all_goals exfalso
-  all_goals clear hat hc hf hk
-  all_goals revert hpc
-  all_goals simp only [Site.pc]
-  all_goals decide +revert
+  all_goals
+    specialize hall (by simp) (by simp)
+    change kernel.code[Ref.refPcs.consPc _]? = some ins at hc
+    simp [hc, hqop] at hall
 
 end Consumer
 
@@ -529,11 +518,10 @@ theorem query_role {X : Execution} (hpre : Pre P L mem0) (hX : Consistent L kern
   obtain ⟨t, ins, -, -, hc, hfire⟩ := Code.fired_site (sound hpre hg) hf
   rcases d with ⟨site, w⟩ | r
   · exfalso
-    have hpc := query_pc hc (fires_query_op hfire hk)
-    clear hc hfire hf hσ
-    change site.pc ∈ Flow.clcQuery.toList at hpc
-    revert hpc
-    cases site <;> simp only [Prologue.Site.pc] <;> decide +revert
+    have hqop := fires_query_op hfire hk
+    have hall := pro_notQuery_all site
+    change kernel.code[Ref.refPcs.proPc site]? = some ins at hc
+    simp [hc, hqop] at hall
   · exact ⟨r, rfl⟩
 
 end

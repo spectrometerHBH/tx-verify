@@ -8,8 +8,7 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOutEvents
 public import Lemmas.Flow.EndSite
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -22,9 +21,15 @@ namespace PTX.Kernels.Fp16Gemm8192.Proof
 open PTX PTX.Proof PTX.Flow
 
 noncomputable section
-set_option maxRecDepth 100000
 
 namespace Consumer
+
+private theorem code_drain_op : ∀ k : Fin 8,
+    kernel.code[(Site.drain k).pc]? = some Cert.Shard4.instr_bulkCopy_24
+  | 0 => Cert.Shard4.code_bulkCopy_24 | 1 => Cert.Shard4.code_bulkCopy_27
+  | 2 => Cert.Shard4.code_bulkCopy_30 | 3 => Cert.Shard4.code_bulkCopy_33
+  | 4 => Cert.Shard4.code_bulkCopy_36 | 5 => Cert.Shard4.code_bulkCopy_39
+  | 6 => Cert.Shard4.code_bulkCopy_42 | 7 => Cert.Shard4.code_bulkCopy_45
 
 /-- The instruction at a drain site is a bulk-group wait. -/
 theorem bulk_op {d : D} {ins : Instr} (hc : kernel.code[d.site.pc]? = some ins)
@@ -33,9 +38,9 @@ theorem bulk_op {d : D} {ins : Instr} (hc : kernel.code[d.site.pc]? = some ins)
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := d
   simp only at hs hc ⊢
   rcases hs with ⟨k, rfl⟩ | rfl
-  · fin_cases k <;> code_at hc <;> subst hc <;> exact ⟨_, _, rfl⟩
-  · code_at hc
-    subst hc
+  · obtain rfl := Option.some.inj (hc.symm.trans (code_drain_op k))
+    exact ⟨_, _, rfl⟩
+  · obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_bulkCopy_48)
     exact ⟨_, _, rfl⟩
 
 end Consumer

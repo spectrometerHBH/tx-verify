@@ -53,14 +53,15 @@ theorem electU {d : C.D} {dst : Nat → C.D} {ty : Option DType} {r p : Nat} {ma
     (hs : C.sub d = 0) (ha : C.acc d = []) (hs' : ∀ ld, C.sub (dst ld) = 0)
     (ha' : ∀ ld, C.acc (dst ld) = []) (hi : ∀ ld, C.inv (dst ld))
     (seg : ∀ ld, SegU K A L g (C.pc d + 1) ((p, .pred (laneOf L g == ld)) ::
-      (r, .bits 32 (BitVec.ofNat 64 ld)) :: C.facts d) (C.pc (dst ld)) (C.facts (dst ld))) :
+      (r, .bits 32 (BitVec.ofNat 64 ld)) :: C.facts d) (C.pc (dst ld)) (C.facts (dst ld)))
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) :
     C.StepAtU d where
-  site := fun _ => ⟨_, hc, rfl, trivial⟩
+  site := fun _ => ⟨_, hc, rfl, hGd⟩
   step := by
     intro t e u ins hat _ hc' hf
     obtain rfl := Option.some.inj (hc'.symm.trans hc)
     obtain ⟨mk, inst, ld, rfl, rfl⟩ := fires_elect hf
-    have h0 := at_of_atD hat hs ha
+    have h0 := at_of_atD hat hs ha hAt
     have h1 : At (setReg t r (.bits 32 (BitVec.ofNat 64 ld))) (C.pc d)
         ((r, .bits 32 (BitVec.ofNat 64 ld)) :: C.facts d) :=
       ⟨h0.1, h0.2.1, h0.2.2.1, h0.2.2.2.1, Function.update_self ..,
@@ -69,7 +70,7 @@ theorem electU {d : C.D} {dst : Nat → C.D} {ty : Option DType} {r p : Nat} {ma
       rcases List.mem_cons.mp hq with rfl | hq
       · exact hrp he
       · exact hp (he ▸ List.mem_map_of_mem hq))
-    obtain ⟨u, ht, hu⟩ := landsU h2 (seg ld) (hi ld) (hs' ld) (ha' ld)
+    obtain ⟨u, ht, hu⟩ := landsU h2 (seg ld) (hi ld) (hs' ld) (ha' ld) hAt
     exact .inl (.inr ⟨dst ld, u, hn mk inst ld, ht, hu⟩)
 
 end PTX.Flow.Code

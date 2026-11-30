@@ -23,13 +23,19 @@ variable {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat}
 /-- **A value state whose successors have no data facts** takes the control state's strict step. -/
 theorem Over.stepFor_quiet {C' C : Code K A L g} {er : C'.D → C.D} {dF : C'.D → List (Nat × Value)}
     (hO : Over C' C er dF) {d : C'.D} (hS : C.inv (er d) → C.StepAt (er d))
-    (hq : ∀ e d', C'.next d e = some (some d') → dF d' = []) (e : Event) : C'.StepFor d e := by
+    (hq : ∀ e d', C'.next d e = some (some d') → dF d' = []) (e : Event)
+    (hAt' : C'.AtD = fun d t => t.pc = C'.pc d ∧ t.sub = C'.sub d ∧ t.acc = C'.acc d ∧
+      t.fault = none ∧ Holds t.regs (C'.facts d) := by rfl)
+    (hAt : C.AtD = fun d t => t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧
+      t.fault = none ∧ Holds t.regs (C.facts d) := by rfl) : C'.StepFor d e := by
   intro t u ins hat hi hc hf
+  rw [hAt'] at hat
   have hF := hat.2.2.2.2
   rw [hO.facts, holds_append] at hF
-  have htc : C.AtD (er d) t :=
-    ⟨hat.1.trans (hO.pc d), hat.2.1.trans (hO.sub d), hat.2.2.1.trans (hO.acc d), hat.2.2.2.1,
-      hF.1⟩
+  have htc : C.AtD (er d) t := by
+    rw [hAt]
+    exact ⟨hat.1.trans (hO.pc d), hat.2.1.trans (hO.sub d), hat.2.2.1.trans (hO.acc d),
+      hat.2.2.2.1, hF.1⟩
   have hic := (hO.inv d).mp hi
   rw [hO.pc] at hc hf
   rcases (hS hic).step ins htc hic hc hf with (hy | ⟨c', t', hy, hl, hg⟩) | ⟨hy, hd⟩
@@ -45,8 +51,11 @@ theorem Over.stepFor_quiet {C' C : Code K A L g} {er : C'.D → C.D} {dF : C'.D 
       obtain rfl := Option.some.inj (Option.some.inj hy)
       refine .inl (.inr ⟨d', t', rfl, hl, ?_⟩)
       obtain ⟨hat', hinv'⟩ := hg
-      refine ⟨⟨hat'.1.trans (hO.pc d').symm, hat'.2.1.trans (hO.sub d').symm,
-        hat'.2.2.1.trans (hO.acc d').symm, hat'.2.2.2.1, ?_⟩, (hO.inv d').mpr hinv'⟩
+      rw [hAt] at hat'
+      refine ⟨?_, (hO.inv d').mpr hinv'⟩
+      rw [hAt']
+      refine ⟨hat'.1.trans (hO.pc d').symm, hat'.2.1.trans (hO.sub d').symm,
+        hat'.2.2.1.trans (hO.acc d').symm, hat'.2.2.2.1, ?_⟩
       rw [hO.facts, hq e d' hn, holds_append]
       exact ⟨hat'.2.2.2.2, trivial⟩
   · rcases hn : C'.next d e with _ | _ | d'

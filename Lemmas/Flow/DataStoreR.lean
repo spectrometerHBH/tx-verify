@@ -25,10 +25,14 @@ theorem DataStep.storeR {C' : Code K A L g} {dF : C'.D → List (Nat × Value)} 
     (hmid : C'.sub d + 1 < a.srcs.length → ∀ e d', C'.next d e = some (some d') →
       ∀ R, Holds R (C'.facts d) → Holds R (dF d'))
     (hR : ∀ e d', C'.next d e = some (some d') → ¬ C'.sub d + 1 < a.srcs.length →
-      Reach K A L g (C'.pc d + 1) (C'.facts d) (dF d')) :
+      Reach K A L g (C'.pc d + 1) (C'.facts d) (dF d'))
+    (hAt' : C'.AtD = fun d t => t.pc = C'.pc d ∧ t.sub = C'.sub d ∧ t.acc = C'.acc d ∧
+      t.fault = none ∧ Holds t.regs (C'.facts d) := by rfl) :
     DataStep C' dF d :=
-  DataStep.storeE hc hl hk hmid fun _ hm e d' t hn hat =>
-    hR e d' hn hm _ ⟨by simp [hat.1], rfl, hat.2.2.1.trans ha, hat.2.2.2.1, hat.2.2.2.2⟩
+  DataStep.storeE hc hl hk hmid (fun _ hm e d' t hn hat => by
+    rw [hAt'] at hat
+    exact hR e d' hn hm _ ⟨by simp [hat.1], rfl, hat.2.2.1.trans ha, hat.2.2.2.1, hat.2.2.2.2⟩)
+    hAt'
 
 end
 end PTX.Flow.Code

@@ -29,7 +29,7 @@ theorem DataStep.tcSt {C' : Code K A L g} {dF : C'.D → List (Nat × Value)} {d
     DataStep C' dF d := by
   intro t e u d' ins hat hi hc' hf hn
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
-  obtain rfl := fires_tcSt_next (hat.1 ▸ hw) hf
+  obtain rfl := fires_tcSt_next (C'.atD_pc hat ▸ hw) hf
   exact hrun hi e d' t hn hat
 
 end

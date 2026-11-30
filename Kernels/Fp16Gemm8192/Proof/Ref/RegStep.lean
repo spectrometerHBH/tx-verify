@@ -6,8 +6,8 @@ import Kernels.Fp16Gemm8192.Proof.Ref.RoleRun
 public import Lemmas.Flow.NotRegister
 public import Lemmas.Flow.OpPcsFast
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -88,16 +88,16 @@ theorem reg_fire {d : ThreadD} {t : TState} {ins : Instr} {e : Event} {o : Optio
       ⟨site, ap, cp, r, x⟩ | ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩)
   · change site = .setMaxReg at hat
     subst hat
-    change kernel.code[Flow.setMaxReg_0]? = some ins at hc
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_setMaxReg_0)
+    change kernel.code[Cert.Shard0.pc_setMaxReg_0]? = some ins at hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_setMaxReg_0)
     exact fires_of_setMaxReg_op (n := 56) (by decide) hf
   · exact hat.elim
   · exact hat.elim
   · exact hat.elim
   · change site = .setMaxReg at hat
     subst hat
-    change kernel.code[Flow.setMaxReg_1]? = some ins at hc
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_setMaxReg_1)
+    change kernel.code[Cert.Shard4.pc_setMaxReg_1]? = some ins at hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_setMaxReg_1)
     exact fires_of_setMaxReg_op (n := 224) (by decide) hf
 
 /-- **A step keeps the register requests**: the requests of a thread's events count its state's. -/

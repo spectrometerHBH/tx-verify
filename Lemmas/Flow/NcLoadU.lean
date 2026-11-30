@@ -58,15 +58,16 @@ theorem step_loadNcU {d : C.D} {f : BitVec 64 → C.D} {a : MemAccess} {r base w
     (hn : ∀ x bs, C.next d ⟨C.pc d, .nc x bs⟩ = ncNext f bs)
     (hoff : ∀ p ∈ C.facts d, p.1 ≠ r)
     (hok : ∀ x, C.sub (f x) = 0 ∧ C.acc (f x) = [] ∧ C.inv (f x) ∧
-      SegU K A L g (C.pc d + 1) ((r, .bits 32 x) :: C.facts d) (C.pc (f x)) (C.facts (f x))) :
+      SegU K A L g (C.pc d + 1) ((r, .bits 32 x) :: C.facts d) (C.pc (f x)) (C.facts (f x)))
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) :
     C.StepAtU d where
-  site := fun _ => ⟨_, hc, hl, trivial⟩
+  site := fun _ => ⟨_, hc, hl, hGd⟩
   step := by
     intro t e u ins hat _ hc' hf
     obtain rfl := Option.some.inj (hc'.symm.trans hc)
     obtain ⟨x, bs, rfl, rfl⟩ := fires_loadNc hru hloc hb hk hsem hnc hf
     rw [hn, hr]
-    have ht := at_of_atD hat hs ha
+    have ht := at_of_atD hat hs ha hAt
     unfold ncNext
     cases hv : rebuild 3 bs with
     | error e =>
@@ -84,7 +85,7 @@ theorem step_loadNcU {d : C.D} {f : BitVec 64 → C.D} {a : MemAccess} {r base w
             (u := { setReg t r (.bits 32 y) with pc := t.pc + 1, sub := 0, acc := [] })
             ⟨by show t.pc + 1 = _; rw [hP], rfl, rfl, hFl, Function.update_self ..,
               holds_update hR hoff⟩
-            seg hi hs' ha'
+            seg hi hs' ha' hAt
           exact .inl (.inr ⟨f y, s, rfl, hl', hs''⟩)
         · exact .inl (.inl (by split <;> simp_all))
       | _ => exact .inl (.inl (by split <;> simp_all))

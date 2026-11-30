@@ -36,14 +36,16 @@ theorem ldvDU {d : C.D} {dok : Value → C.D} {dbad : C.D} {a : MemAccess} {live
     (hnew : ∀ v, ∀ r ∈ live', r ∈ a.regs → (r, val' v r) ∈ a.regs.zip (C.acc d ++ [v]))
     (last : ¬ C.sub d + 1 < a.regs.length → ∀ v, C.sub (dok v) = 0 ∧ C.acc (dok v) = [] ∧
       C.inv (dok v) ∧ SegU K A L g (C.pc d + 1) (factsFrom live' (val' v))
-        (C.pc (dok v)) (C.facts (dok v))) :
+        (C.pc (dok v)) (C.facts (dok v)))
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) :
     C.StepAtU d where
-  site := fun _ => ⟨_, hc0, hl, trivial⟩
+  site := fun _ => ⟨_, hc0, hl, hGd⟩
   step := by
     intro t e u ins h hi hc hf
     obtain rfl := Option.some.inj (hc.symm.trans hc0)
     obtain ⟨x, bs, rfl, rfl⟩ := fires_load hk hnc hf he
-    obtain ⟨hP, hS0, hA, hFl, hR⟩ := h
+    have h' := h; rw [hAt] at h'
+    obtain ⟨hP, hS0, hA, hFl, hR⟩ := h'
     cases hv : rebuild 3 bs with
     | error f =>
       obtain ⟨s, hs1, hs2⟩ := goodU_of_dead dbad
@@ -59,7 +61,9 @@ theorem ldvDU {d : C.D} {dok : Value → C.D} {dbad : C.D} {a : MemAccess} {live
           simp [afterLoad, hv, hm']
         rw [hu]
         refine .inl (.inr ⟨dok v, _, hok x bs v hv, .refl,
-          .inl ⟨⟨?_, ?_, ?_, hFl, ?_⟩, hinv⟩⟩)
+          .inl ⟨?_, hinv⟩⟩)
+        rw [hAt]
+        refine ⟨?_, ?_, ?_, hFl, ?_⟩
         · exact hP.trans hpc.symm
         · show t.sub + 1 = C.sub (dok v)
           rw [hS0, hs]
@@ -94,7 +98,7 @@ theorem ldvDU {d : C.D} {dok : Value → C.D} {dbad : C.D} {a : MemAccess} {live
                 show (setRegs t a.regs (t.acc ++ [v])).regs r' = _
                 rw [setRegs_other _ _ _ _ hin]
                 exact holds_mem hreg (mem_factsFrom hl)⟩
-          seg hinv hs0 ha0
+          seg hinv hs0 ha0 hAt
         exact .inl (.inr ⟨dok v, s, hok x bs v hv, hl', hs'⟩)
 
 end PTX.Flow.Code

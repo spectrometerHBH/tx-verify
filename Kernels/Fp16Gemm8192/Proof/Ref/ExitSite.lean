@@ -5,8 +5,6 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerExit
 import Kernels.Fp16Gemm8192.Proof.Ref.Tracked
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
 
 public section
 
@@ -31,33 +29,33 @@ theorem exit_stage_of_exit (hpre : Pre P L mem0) (hX : Consistent L kernel Prod 
   rcases d with p | (l | m | sd | cs)
   · exfalso
     obtain ⟨site, w⟩ := p
-    change site.pc ∈ Flow.exit.toList at hp
+    change site.pc ∈ _ at hp
     cases site <;> simp only [Prologue.Site.pc] at hp <;> clear * - hp <;> revert hp <;>
       decide +revert
   · obtain ⟨site, mm, n, q, cp, r, x⟩ := l
     have hsite : site = .exit := by
-      change site.pc ∈ Flow.exit.toList at hp
+      change site.pc ∈ _ at hp
       cases site <;> first | rfl | (exfalso; clear * - hp; revert hp; simp only [Loader.Site.pc];
                                     decide +revert)
     subst hsite
     simp [ThreadD.exitOff, Loader.exitOff]
   · obtain ⟨site, w, q, fp, ap, cp, r, x⟩ := m
     have hsite : site = .exit := by
-      change site.pc ∈ Flow.exit.toList at hp
+      change site.pc ∈ _ at hp
       cases site <;> first | rfl | (exfalso; clear * - hp; revert hp; simp only [Mma.Site.pc];
                                     decide +revert)
     subst hsite
     simp [ThreadD.exitOff, Mma.exitOff]
   · obtain ⟨site, ap, cp, r, x⟩ := sd
     have hsite : site = .exit := by
-      change site.pc ∈ Flow.exit.toList at hp
+      change site.pc ∈ _ at hp
       cases site <;> first | rfl | (exfalso; clear * - hp; revert hp; simp only [Scheduler.Site.pc];
                                     decide +revert)
     subst hsite
     simp [ThreadD.exitOff, Scheduler.exitOff]
   · obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := cs
     have hsite : site = .exit := by
-      change site.pc ∈ Flow.exit.toList at hp
+      change site.pc ∈ _ at hp
       cases site <;> first | rfl | (exfalso; clear * - hp; revert hp; simp only [Consumer.Site.pc];
                                     decide +revert)
     subst hsite

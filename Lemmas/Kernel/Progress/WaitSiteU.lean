@@ -42,7 +42,7 @@ theorem wait_site_stepsU (hA : Assumption.WfStep (fun _ => true) L K mem0 A)
   cases op <;> simp [waitOp] at hop
   rename_i pr b off par acq sc0
   subst hop
-  have hpc : t1.pc = (M.code g).pc d := hat.1
+  have hpc : t1.pc = (M.code g).pc d := (M.code g).atD_pc hat
   rcases eventTmpl_mbarWait_cases (A := A) (L := L) (g := g) (t := t1) (p := pr) (b := b)
     (off := off) (par := par) (acq := true) (sc := sc0) with ⟨f, hf⟩ | ⟨l, q, k, sc, hq2, htm⟩
   · rw [hf] at hout

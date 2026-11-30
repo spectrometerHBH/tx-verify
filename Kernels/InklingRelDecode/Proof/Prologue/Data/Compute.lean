@@ -246,7 +246,7 @@ theorem lb_step_of {Q L g w} (d : D) (b : Fin 3) (h : Fin 2) (hs : d.c.site = .l
       · show t.pc + 1 = _
         rw [hp0]; show d.c.site.pc + 1 = _; rw [hs]
       · exact hf0
-      · exact holds_loaded (w := w) b h v hs hr0) ins' hat hi' hc' hf hn
+      · exact holds_loaded (w := w) b h v hs hr0) (hAt' := rfl) ins' hat hi' hc' hf hn
 
 theorem fresh00 : ∀ r ∈ [494, 684, 495], r ∉ ctlLive 197 ∧
     (∀ τ ∈ tags (.lb 0 0), τ.reg ≠ r) ∧ payReg 0 0 ≠ r := by decide +kernel

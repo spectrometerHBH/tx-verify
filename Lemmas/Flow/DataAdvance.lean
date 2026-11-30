@@ -28,11 +28,14 @@ theorem DataStep.advance {C' : Code K A L g} {dF : C'.D → List (Nat × Value)}
     (hs : C'.sub d = 0) (ha : C'.acc d = [])
     (hF : ∀ R, Holds R (C'.facts d) → Holds R (dF d))
     (hrun : ∀ e d', C'.next d e = some (some d') →
-      Reach K A L g (C'.pc d + 1) (dF d) (dF d')) :
+      Reach K A L g (C'.pc d + 1) (dF d) (dF d'))
+    (hAt' : C'.AtD = fun d t => t.pc = C'.pc d ∧ t.sub = C'.sub d ∧ t.acc = C'.acc d ∧
+      t.fault = none ∧ Holds t.regs (C'.facts d) := by rfl) :
     DataStep C' dF d := by
   intro t e u d' ins' hat hi hc' hf hn
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
   obtain rfl := fires_next hadv hf
+  rw [hAt'] at hat
   obtain ⟨hpc, hsub, hacc, hft, hreg⟩ := hat
   exact hrun e d' hn (PTX.next t) ⟨by simp [PTX.next, hpc], hsub.trans hs, hacc.trans ha, hft,
     hF _ hreg⟩
@@ -45,11 +48,13 @@ theorem DataStep.advance_frame {C' : Code K A L g} {dF : C'.D → List (Nat × V
     (hS : ∀ pc ∈ S, Assumption.SegFreePc A pc) (hp : (S.contains (C'.pc d + 1) ||
       evAtB K (C'.pc d + 1)) = true)
     (hB : ∀ e d', C'.next d e = some (some d') → frameSetG K S ((dF d').map Prod.fst) = true)
-    (hsub : ∀ e d', C'.next d e = some (some d') → ∀ x ∈ dF d', x ∈ dF d) :
+    (hsub : ∀ e d', C'.next d e = some (some d') → ∀ x ∈ dF d', x ∈ dF d)
+    (hAt' : C'.AtD = fun d t => t.pc = C'.pc d ∧ t.sub = C'.sub d ∧ t.acc = C'.acc d ∧
+      t.fault = none ∧ Holds t.regs (C'.facts d) := by rfl) :
     DataStep C' dF d :=
-  DataStep.advance hc hadv hs ha hF fun e d' hn =>
+  DataStep.advance hc hadv hs ha hF (fun e d' hn =>
     reach_frameSetG hA (hB e d' hn) hS hp fun _ hR => holds_of_mem fun _ _ hm =>
-      holds_mem hR (hsub e d' hn _ hm)
+      holds_mem hR (hsub e d' hn _ hm)) hAt'
 
 end
 end PTX.Flow.Code

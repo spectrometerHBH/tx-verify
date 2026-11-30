@@ -62,14 +62,20 @@ def entryVal (L : Launch) (g : Nat) (r : Nat) : Value :=
 
 /-- The register facts of a concrete state of a code machine's state. -/
 theorem atD_holds {K : Kernel} {A : List Assumption} {C : Code K A L g} {d : C.D} {t : TState}
-    (h : C.AtD d t) : Holds t.regs (C.facts d) := by
+    (h : C.AtD d t)
+    (hAt : C.AtD = fun d t => t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧
+      t.fault = none ∧ Holds t.regs (C.facts d) := by rfl) : Holds t.regs (C.facts d) := by
+  rw [hAt] at h
   obtain ⟨-, -, -, -, hF⟩ := h
   exact hF
 
 /-- A concrete state at a code machine's state, at a stub's first state of the same pc. -/
 theorem atD_stop {K : Kernel} {A : List Assumption} {C : Code K A L g} {d : C.D} {t : TState}
-    {pc : Nat} (h : C.AtD d t) (hpc : C.pc d = pc) (hs : C.sub d = 0) (ha : C.acc d = []) :
+    {pc : Nat} (h : C.AtD d t) (hpc : C.pc d = pc) (hs : C.sub d = 0) (ha : C.acc d = [])
+    (hAt : C.AtD = fun d t => t.pc = C.pc d ∧ t.sub = C.sub d ∧ t.acc = C.acc d ∧
+      t.fault = none ∧ Holds t.regs (C.facts d) := by rfl) :
     t.pc = pc ∧ t.sub = 0 ∧ t.acc = [] ∧ t.fault = none := by
+  rw [hAt] at h
   obtain ⟨h1, h2, h3, h4, -⟩ := h
   exact ⟨h1.trans hpc, h2.trans hs, h3.trans ha, h4⟩
 

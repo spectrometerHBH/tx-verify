@@ -16,15 +16,18 @@ theorem tensorStoreU {d dn : C.D} {ta ss sh} (wait : Bool)
     (hw : A.any (·.tcStWaitLd (C.pc d)) = wait) (hs : C.sub d = if wait then 1 else 0)
     (ha : C.acc d = []) (hn : ∀ e, C.next d e = some (some dn))
     (hs' : C.sub dn = 0) (ha' : C.acc dn = []) (hi : C.inv dn)
-    (seg : SegU K A L g (C.pc d+1) (C.facts d) (C.pc dn) (C.facts dn)) : C.StepAtU d where
-  site := fun _ => ⟨_,hc,rfl,trivial⟩
+    (seg : SegU K A L g (C.pc d+1) (C.facts d) (C.pc dn) (C.facts dn))
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) : C.StepAtU d where
+  site := fun _ => ⟨_,hc,rfl,hGd⟩
   step := by
     intro t e u ins h _ hins hf
     obtain rfl := Option.some.inj (hins.symm.trans hc)
+    rw [hAt] at h
     cases wait with
     | false =>
       obtain rfl := fires_tcSt_next (h.1 ▸ hw) hf
-      obtain ⟨u,ht,hu⟩ := landsU (At.next (at_of_atD h hs ha)) seg hi hs' ha'
+      obtain ⟨u,ht,hu⟩ := landsU (At.next ⟨h.1, h.2.1.trans hs, h.2.2.1.trans ha, h.2.2.2.1,
+        h.2.2.2.2⟩) seg hi hs' ha' hAt
       exact .inl (.inr ⟨dn,u,hn _,ht,hu⟩)
     | true =>
       have ht : t.sub = 1 := h.2.1.trans hs
@@ -32,7 +35,7 @@ theorem tensorStoreU {d dn : C.D} {ta ss sh} (wait : Bool)
       simp only [eventTmpl, tcStTmpl, hw', ht, ↓reduceIte, Nat.one_ne_zero] at hf
       obtain rfl := fires_tcStTmpl_next hf
       obtain ⟨u,ht,hu⟩ := landsU (u := PTX.next {t with sub := 0})
-        (At.next ⟨h.1,rfl,h.2.2.1.trans ha,h.2.2.2.1,h.2.2.2.2⟩) seg hi hs' ha'
+        (At.next ⟨h.1,rfl,h.2.2.1.trans ha,h.2.2.2.1,h.2.2.2.2⟩) seg hi hs' ha' hAt
       exact .inl (.inr ⟨dn,u,hn _,ht,hu⟩)
 
 end PTX.Flow.Code

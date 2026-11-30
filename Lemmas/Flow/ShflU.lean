@@ -29,12 +29,13 @@ theorem step_shflU {d : C.D} {nv : Value → Bool → Option (Option C.D)} {mode
     (hs : C.sub d = 0) (ha : C.acc d = []) (hnn : ∀ recv ok, nv recv ok ≠ none)
     (hl : ∀ recv ok d', nv recv ok = some (some d') → C.sub d' = 0 ∧ C.acc d' = [] ∧
       C.inv d' ∧ SegU K A L g (C.pc d + 1) ((p, .pred ok) :: (r, recv) :: C.facts d)
-        (C.pc d') (C.facts d')) : C.StepAtU d where
-  site := fun _ => ⟨_, hc0, rfl, trivial⟩
+        (C.pc d') (C.facts d'))
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) : C.StepAtU d where
+  site := fun _ => ⟨_, hc0, rfl, hGd⟩
   step := by
     intro t e u ins h _ hc hf
     obtain rfl := Option.some.inj (hc.symm.trans hc0)
-    have h0 := at_of_atD h hs ha
+    have h0 := at_of_atD h hs ha hAt
     obtain ⟨av, bv, cv, recv, ok, rfl, rfl⟩ := fires_shfl (p := some p) hf
     have h1 : At (setReg t r recv) (C.pc d) ((r, recv) :: C.facts d) :=
       ⟨h0.1, h0.2.1, h0.2.2.1, h0.2.2.2.1, Function.update_self .., holds_update h0.2.2.2.2 hr⟩
@@ -49,7 +50,7 @@ theorem step_shflU {d : C.D} {nv : Value → Bool → Option (Option C.D)} {mode
     · exact absurd hv (hnn recv ok)
     · exact .inl (.inl rfl)
     · obtain ⟨hs', ha', hi, seg⟩ := hl recv ok d' hv
-      obtain ⟨s, hl', hs''⟩ := landsU hu seg hi hs' ha'
+      obtain ⟨s, hl', hs''⟩ := landsU hu seg hi hs' ha' hAt
       exact .inl (.inr ⟨d', s, rfl, hl', hs''⟩)
 
 /-- A data shuffle: any received word goes on to `dn` by a segment. -/
@@ -61,10 +62,11 @@ theorem shflAnyU {d dn : C.D} {mode : ShflMode} {ty : Option DType} {r p : Nat}
     (hn : ∀ e, C.next d e = some (some dn)) (hs : C.sub d = 0) (ha : C.acc d = [])
     (hs' : C.sub dn = 0) (ha' : C.acc dn = []) (hi : C.inv dn)
     (seg : ∀ recv ok, SegU K A L g (C.pc d + 1) ((p, .pred ok) :: (r, recv) :: C.facts d)
-      (C.pc dn) (C.facts dn)) : C.StepAtU d :=
+      (C.pc dn) (C.facts dn))
+    (hAt : IsFactsCode C := by rfl) (hGd : C.guardOk d none := by trivial) : C.StepAtU d :=
   step_shflU (nv := fun _ _ => some (some dn)) hc0 hr hp hrp (fun _ _ _ _ _ _ => hn _) hs ha
     (fun _ _ => by simp) (fun recv ok d' h => by
       obtain rfl := Option.some.inj (Option.some.inj h)
-      exact ⟨hs', ha', hi, seg recv ok⟩)
+      exact ⟨hs', ha', hi, seg recv ok⟩) hAt hGd
 
 end PTX.Flow.Code

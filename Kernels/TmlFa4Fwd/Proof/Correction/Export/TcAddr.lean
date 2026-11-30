@@ -50,7 +50,7 @@ theorem rld_addr {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TStat
     (hf : Fires (Site.rld st c).pc (eventTmpl Assumptions.all L g t ins.op) e o)
     {a : Nat} {vals : List Value} {sh : TcShape} (hk : e.kind = .tc (.ld a vals sh)) :
     sh = .s32x32b ∧ a = accAddr L g st (16 * c.val) := by
-  fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hat hc hf ⊢ <;>
+  fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hc hf ⊢ <;>
     corr_ld_addr
 
 /-- **A rescale store's address.** -/
@@ -60,7 +60,7 @@ theorem rst_addr {st : Fin 2} {c : Fin 8} {v : Control.V} {k : Fin 4} {t : TStat
     (hf : Fires (Site.rst st c).pc (eventTmpl Assumptions.all L g t ins.op) e o)
     {a : Nat} {vals : List Value} {sh : TcShape} (hk : e.kind = .tc (.st a vals sh)) :
     sh = .s32x32b ∧ a = accAddr L g st (16 * c.val) := by
-  fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hat hc hf ⊢ <;>
+  fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hc hf ⊢ <;>
     corr_st_addr
 
 /-- **A final load's address.** -/
@@ -70,7 +70,7 @@ theorem fld_addr {st : Fin 2} {c : Fin 16} {v : Control.V} {k : Fin 4} {t : TSta
     (hf : Fires (Site.fld st c).pc (eventTmpl Assumptions.all L g t ins.op) e o)
     {a : Nat} {vals : List Value} {sh : TcShape} (hk : e.kind = .tc (.ld a vals sh)) :
     sh = .s32x32b ∧ a = accAddr L g st (8 * c.val) := by
-  fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hat hc hf ⊢ <;>
+  fin_cases st <;> fin_cases c <;> dsimp only [Fin.reduceFinMk, Fin.isValue] at hc hf ⊢ <;>
     corr_ld_addr
 
 end PTX.Kernels.TmlFa4Fwd.Proof.Correction

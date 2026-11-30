@@ -12,8 +12,8 @@ public import Lemmas.Flow.RunInv
 public import Lemmas.Flow.NotClc
 import Kernels.Fp16Gemm8192.Proof.Ref.PrologueOps
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueV5
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
 
 public section
 
@@ -51,20 +51,31 @@ theorem Quiet.snoc {es : List Event} {e : Event} (h : Quiet es)
 
 variable {L : Launch} {g : Nat}
 
-/-- The prologue's `init` instructions are not cancellation requests (decided on the code). -/
+/-- The prologue's `init` instructions are not cancellation requests. -/
 theorem Prologue.init_clcOp : ∀ i : Fin 18,
     (kernel.code[(Prologue.Site.init i).pc]?).map (fun ins => clcOp ins.op) ≠ some true := by
-  table_decide
+  intro i
+  have h := Prologue.code_init i
+  change kernel.code[(Prologue.Site.init i).pc]? = _ at h
+  rw [h]
+  simp [clcOp]
 
 /-- No prologue instruction is a cancellation request. -/
 theorem Prologue.code_clcOp (s : Prologue.Site) {ins : Instr}
     (hc : kernel.code[s.pc]? = some ins) : clcOp ins.op = false := by
   cases s with
-  | init i =>
-    have h := Prologue.init_clcOp i
-    rw [hc] at h
-    simpa using h
-  | _ => code_at hc; subst hc; rfl
+  | shfl => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_shfl_0); rfl
+  | elect => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_elect_0); rfl
+  | init i => obtain rfl := Option.some.inj (hc.symm.trans (Prologue.code_init i)); rfl
+  | alloc => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_tc_0); rfl
+  | allocWrite => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_tc_0); rfl
+  | warpBar => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_bar_0); rfl
+  | fence => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_fence_0); rfl
+  | fenceInit => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_fence_1); rfl
+  | arrive => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_bar_1); rfl
+  | wait => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_bar_2); rfl
+  | setMaxReg => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_setMaxReg_0); rfl
+  | roleElect => obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_elect_1); rfl
 
 /-- The prologue's events touch no object count. -/
 theorem Prologue.fires_quiet {p : Prologue.D} {t : TState} {ins : Instr} {e : Event}

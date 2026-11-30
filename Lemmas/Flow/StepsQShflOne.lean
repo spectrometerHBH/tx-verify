@@ -28,17 +28,19 @@ theorem shflOneQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D} {
     (hex : ∀ t, C.AtD d t → Typed ex t)
     (hq : afterWrites qt (C.pc d) [(r, .bits 32)] ex = true)
     (seg : ∀ y, SegQ K A L g (QT qt) (C.pc d + 1) ((r, .bits 32 y) :: C.facts d)
-      (C.pc (dn (.bits 32 y))) (C.facts (dn (.bits 32 y)))) (e : Event) :
+      (C.pc (dn (.bits 32 y))) (C.facts (dn (.bits 32 y)))) (e : Event)
+    (hAt : IsFactsCode C := by rfl) :
     C.StepForQ (QT qt) Wf d e := by
   intro t u ins h _ hc hQ hWe hf
   have hexT := hex t h
   obtain rfl := Option.some.inj (hc.symm.trans hc0)
-  have h0 := at_of_atD h hs ha
+  have h0 := at_of_atD h hs ha hAt
   obtain ⟨av, bv, cv, recv, ok, rfl, rfl⟩ := fires_shfl (p := none) hf
   obtain ⟨y, rfl⟩ := hW _ hWe rfl _ av bv cv recv ok rfl
   have hu := At.set (v := .bits 32 y) h0 hr
+  have hpc := C.atD_pc h
   have hQ' : QT qt (PTX.next (setReg t r (.bits 32 y))) := by
-    refine QT.after hQ hexT h.1 (by show t.pc + 1 = C.pc d + 1; rw [h.1]) (fun r' tg hl => ?_)
+    refine QT.after hQ hexT hpc (by show t.pc + 1 = C.pc d + 1; rw [hpc]) (fun r' tg hl => ?_)
       (fun r' hl => ?_) hq
     · by_cases h1 : r' = r
       · subst h1
@@ -49,7 +51,7 @@ theorem shflOneQ {qt : Nat → Env} {ex : Env} {Wf : Event → Prop} {d : C.D} {
         simp [List.lookup, e1] at hl
     · have h1 : r' ≠ r := fun h' => by simp [List.lookup, h'] at hl
       simp [PTX.next, setReg, Function.update_of_ne h1]
-  obtain ⟨t', hr', hg, hq'⟩ := landQ hu hQ' (seg y) (hi y) (hs' _) (ha' _)
+  obtain ⟨t', hr', hg, hq'⟩ := landQ hu hQ' (seg y) (hi y) (hs' _) (ha' _) hAt
   exact .inl ⟨dn (.bits 32 y), t', hn _ av bv cv _ ok, hr', hg, hq'⟩
 
 end PTX.Flow.Code

@@ -44,11 +44,14 @@ theorem DataStep.carry {C' : Code K A L g} {dF : C'.D → List (Nat × Value)} {
     (hB : regionB K (C'.pc d) hi ((dF d).map Prod.fst) = true)
     (hS : ∀ pc, C'.pc d ≤ pc → pc ≤ hi → Assumption.SegFreePc A pc) (hh : C'.pc d + 1 ≤ hi)
     (hev : ((dF d).map Prod.fst).all (fun r => !(eventWrites ins.op).contains r) = true)
-    (hsub : ∀ e d', C'.next d e = some (some d') → ∀ x ∈ dF d', x ∈ dF d) :
+    (hsub : ∀ e d', C'.next d e = some (some d') → ∀ x ∈ dF d', x ∈ dF d)
+    (hAt' : C'.AtD = fun d t => t.pc = C'.pc d ∧ t.sub = C'.sub d ∧ t.acc = C'.acc d ∧
+      t.fault = none ∧ Holds t.regs (C'.facts d) := by rfl) :
     DataStep C' dF d := by
   intro t e u d' ins' hat hi' hc' hf hn
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
-  have hpc : t.pc = C'.pc d := hat.1
+  have hat' := hat; rw [hAt'] at hat'
+  have hpc : t.pc = C'.pc d := hat'.1
   have hS0 : Assumption.SegFreePc A t.pc := hS _ (by omega) (by omega)
   have hloc : ∀ op u, execLocalA A L g t op = .ok u → LocalFrame op t u :=
     fun op u h => execLocalA_frame hA h hS0
@@ -61,7 +64,7 @@ theorem DataStep.carry {C' : Code K A L g} {dF : C'.D → List (Nat × Value)} {
   rw [region_frame hA hB hS hr (by omega) (by omega) r hr1, hkept r (by
     have := List.all_eq_true.mp hev r hr1
     simpa using this)]
-  exact holds_mem (hF _ hat.2.2.2.2) hm'
+  exact holds_mem (hF _ hat'.2.2.2.2) hm'
 
 end
 end PTX.Flow.Code

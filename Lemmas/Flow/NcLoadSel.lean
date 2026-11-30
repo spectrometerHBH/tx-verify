@@ -33,14 +33,15 @@ theorem step_loadNcSel {d : C.D} {nv : BitVec 64 → Option (Option C.D)} {a : M
       C.next d ⟨C.pc d, .nc x bs⟩ = none ∨ C.next d ⟨C.pc d, .nc x bs⟩ = some none)
     (hnn : ∀ y, nv y ≠ none) (hoff : ∀ p ∈ C.facts d, p.1 ≠ r)
     (hland : ∀ y d', nv y = some (some d') →
-      C.Lands d (C.pc d + 1) ((r, .bits 32 y) :: C.facts d) d') :
+      C.Lands d (C.pc d + 1) ((r, .bits 32 y) :: C.facts d) d')
+    (hAt : IsFactsCode C := by rfl) :
     C.StepOk d := by
   constructor
   intro t e u ins hat hi hc' hf
   obtain rfl := Option.some.inj (hc'.symm.trans hc)
   obtain ⟨x, bs, rfl, rfl⟩ := fires_loadNc hru hloc hb hk hsem hnc hf
   rw [hr]
-  have ht := at_of_atD hat hs ha
+  have ht := at_of_atD hat hs ha hAt
   cases hv : rebuild 3 bs with
   | error e =>
     rcases herr x bs e hv with hn | hn
@@ -61,7 +62,7 @@ theorem step_loadNcSel {d : C.D} {nv : BitVec 64 → Option (Option C.D)} {a : M
       rcases hnv : nv y with _ | _ | d'
       · exact absurd hnv (hnn y)
       · exact .inl (.inl (hn.trans hnv))
-      · exact (hland y d' hnv).cont hi (hn.trans hnv) (At.set ht hoff)
+      · exact (hland y d' hnv).cont hi (hn.trans hnv) (At.set ht hoff) hAt
     · exact .inl (.inl (hoth x bs v hv fun y hy => h32 ⟨y, hy⟩))
 
 end Code

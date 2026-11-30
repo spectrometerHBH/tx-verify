@@ -33,9 +33,11 @@ theorem roleLoop_inl_stepFor {d : P.D} {e : Event}
       P.pc d = pcOf r ∧ P.sub d = 0 ∧ P.acc d = [] ∧ StubSite K (pcOf r) = true)
     (hrole : ∀ d r i t, enterOf d = some r → sel r d = some i → P.AtD d t → P.inv d →
       (R i).AtD (R i).init t ∧ (R i).inv (R i).init)
-    (hinit : ∀ i, back i (R i).init = none) :
+    (hinit : ∀ i, back i (R i).init = none)
+    (hAtP : P.AtD = fun d t => t.pc = P.pc d ∧ t.sub = P.sub d ∧ t.acc = P.acc d ∧
+      t.fault = none ∧ Holds t.regs (P.facts d) := by rfl) :
     (roleLoop P R pcOf enterOf sel back).StepFor (Sum.inl d) e :=
-  loopGlue_inl_stepFor (fun hx => hP (gatedExit_none.mp hx)) (handoff_gatedAt hstub hrole)
+  loopGlue_inl_stepFor (fun hx => hP (gatedExit_none.mp hx)) (handoff_gatedAt hstub hrole hAtP)
     (fun j => match j with
       | Sum.inl i => hinit i
       | Sum.inr _ => rfl)
@@ -48,9 +50,11 @@ theorem roleLoop_inr_stepFor {i : ι} {d : (R i).D} {e : Event}
     (hrole : ∀ d r i t, enterOf d = some r → sel r d = some i → P.AtD d t → P.inv d →
       (R i).AtD (R i).init t ∧ (R i).inv (R i).init)
     (hback : ∀ i d p t, back i d = some p → (R i).AtD d t → (R i).inv d → P.AtD p t ∧ P.inv p)
-    (hinit : ∀ i, back i (R i).init = none) :
+    (hinit : ∀ i, back i (R i).init = none)
+    (hAtP : P.AtD = fun d t => t.pc = P.pc d ∧ t.sub = P.sub d ∧ t.acc = P.acc d ∧
+      t.fault = none ∧ Holds t.regs (P.facts d) := by rfl) :
     (roleLoop P R pcOf enterOf sel back).StepFor (.inr ⟨Sum.inl i, d⟩) e :=
-  loopGlue_inr_stepFor (i := Sum.inl i) hR (handoff_gatedAt hstub hrole)
+  loopGlue_inr_stepFor (i := Sum.inl i) hR (handoff_gatedAt hstub hrole hAtP)
     (by
       rintro (i | r) d p t hb hat hinv
       · exact hback i d p t hb hat hinv

@@ -3,14 +3,16 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderArrivals
 public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderEvents
-public import Lemmas.Flow.TraceInduction
-public import Lemmas.Flow.NotTensor
-import Kernels.Fp16Gemm8192.Proof.Support.Cluster
-import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+public import Kernels.Fp16Gemm8192.Proof.Ref.LoaderV5
+public import Lemmas.Flow.TraceInduction
+public import Lemmas.Flow.NotTensor
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard1
+import Kernels.Fp16Gemm8192.Proof.Ref.LoaderDiscipline
+import Kernels.Fp16Gemm8192.Proof.Support.Cluster
+import Lemmas.Flow.Events
+import Lemmas.Flow.Pointer
 
 public section
 
@@ -29,9 +31,6 @@ open PTX PTX.Proof PTX.Flow
 
 noncomputable section
 
-set_option maxRecDepth 100000
-
-
 namespace Loader
 
 /-- The loads of block `b` are the tensor copies of the code at `(Site.load b j).pc`; each
@@ -39,40 +38,36 @@ completes on the mbarrier named by block `b`'s register. -/
 theorem code_load_op : ∀ (b : Fin 8) (j : Fin 3), ∃ dst map cs,
     kernel.code[(Site.load b j).pc]? =
       some ⟨none, .cpTensor true true dst 0 map cs (arriveBase b) 0 none .tile⟩
-  | 0, 0 => ⟨_, _, _, Flow.code_tensorCopy_0⟩
-  | 0, 1 => ⟨_, _, _, Flow.code_tensorCopy_1⟩
-  | 0, 2 => ⟨_, _, _, Flow.code_tensorCopy_2⟩
-  | 1, 0 => ⟨_, _, _, Flow.code_tensorCopy_3⟩
-  | 1, 1 => ⟨_, _, _, Flow.code_tensorCopy_4⟩
-  | 1, 2 => ⟨_, _, _, Flow.code_tensorCopy_5⟩
-  | 2, 0 => ⟨_, _, _, Flow.code_tensorCopy_6⟩
-  | 2, 1 => ⟨_, _, _, Flow.code_tensorCopy_7⟩
-  | 2, 2 => ⟨_, _, _, Flow.code_tensorCopy_8⟩
-  | 3, 0 => ⟨_, _, _, Flow.code_tensorCopy_9⟩
-  | 3, 1 => ⟨_, _, _, Flow.code_tensorCopy_10⟩
-  | 3, 2 => ⟨_, _, _, Flow.code_tensorCopy_11⟩
-  | 4, 0 => ⟨_, _, _, Flow.code_tensorCopy_12⟩
-  | 4, 1 => ⟨_, _, _, Flow.code_tensorCopy_13⟩
-  | 4, 2 => ⟨_, _, _, Flow.code_tensorCopy_14⟩
-  | 5, 0 => ⟨_, _, _, Flow.code_tensorCopy_15⟩
-  | 5, 1 => ⟨_, _, _, Flow.code_tensorCopy_16⟩
-  | 5, 2 => ⟨_, _, _, Flow.code_tensorCopy_17⟩
-  | 6, 0 => ⟨_, _, _, Flow.code_tensorCopy_18⟩
-  | 6, 1 => ⟨_, _, _, Flow.code_tensorCopy_19⟩
-  | 6, 2 => ⟨_, _, _, Flow.code_tensorCopy_20⟩
-  | 7, 0 => ⟨_, _, _, Flow.code_tensorCopy_21⟩
-  | 7, 1 => ⟨_, _, _, Flow.code_tensorCopy_22⟩
-  | 7, 2 => ⟨_, _, _, Flow.code_tensorCopy_23⟩
-
-theorem loadBase_live : ∀ (b : Fin 8) (j : Fin 3),
-    arriveBase b ∈ Ref.refLive (Site.load b j).pc := by
-  table_decide
+  | 0, 0 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_0⟩
+  | 0, 1 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_1⟩
+  | 0, 2 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_2⟩
+  | 1, 0 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_3⟩
+  | 1, 1 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_4⟩
+  | 1, 2 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_5⟩
+  | 2, 0 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_6⟩
+  | 2, 1 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_7⟩
+  | 2, 2 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_8⟩
+  | 3, 0 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_9⟩
+  | 3, 1 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_10⟩
+  | 3, 2 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_11⟩
+  | 4, 0 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_12⟩
+  | 4, 1 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_13⟩
+  | 4, 2 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_14⟩
+  | 5, 0 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_15⟩
+  | 5, 1 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_16⟩
+  | 5, 2 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_17⟩
+  | 6, 0 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_18⟩
+  | 6, 1 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_19⟩
+  | 6, 2 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_20⟩
+  | 7, 0 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_21⟩
+  | 7, 1 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_22⟩
+  | 7, 2 => ⟨_, _, _, Cert.Shard1.code_bulkCopy_23⟩
 
 /-- The load at block `b`, part `j`, is a tensor issue whose completion barrier is slot
 `b % 4`'s full barrier in the cluster's leader CTA. -/
 theorem load_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t u : TState}
     {e : Event} {ins : Instr} (hpre : Pre P L mem0) (hg : g < L.threads) (b : Fin 8) (j : Fin 3)
-    (hs : d.site = .load b j) (h : At t d.site.pc (facts L g d))
+    (hs : d.site = .load b j) (h : AtD L g d t)
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl Prod L g t ins.op) e (some u)) :
     ∃ addr spec, e = ⟨d.site.pc, .tensorIssue addr spec⟩ ∧
@@ -84,62 +79,41 @@ theorem load_event {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} {d : D} {t 
   rw [hc'] at hc
   cases hc
   obtain ⟨addr, spec, rfl, hm⟩ := fires_cpTensor_mbar (A := Prod) hf
-  have hbase := hpre.sharedRange
-  unfold sharedBytes at hbase
+  have hbase := hpre.sharedRange; unfold sharedBytes at hbase
   have hal := hpre.sharedAlignment
   have hcta := cta_lt hpre hg
-  have hb := (arriveBase_value L g _ b) ▸
-    holds_mem h.2.2.2.2 (Flow.mem_factsFrom (loadBase_live b j))
+  have hb4 : b.val % 4 < 4 := Nat.mod_lt _ (by decide)
+  have hb : t.regs (arriveBase b) = some (fullPtr L g (b.val % 4)) := by
+    have hfp := h.2.2.2.2.1.1.2.2.2.1
+    have hready := h.2.2.2.2.2.2.2.2.2.2.1
+    change t.regs (rFullPtr (InputRing.slotOf b)) = some (fullPtr L g (b.val % 4))
+    have hslot : (InputRing.slotOf b).val = b.val % 4 := rfl
+    rcases (show b.val % 4 = 0 ∨ b.val % 4 = 1 ∨ b.val % 4 = 2 ∨ b.val % 4 = 3 by omega) with
+      h0 | h1 | h2 | h3
+    · have : InputRing.slotOf b = 0 := Fin.ext (by omega)
+      rw [this, h0]; exact hfp
+    · have : InputRing.slotOf b = 1 := Fin.ext (by omega)
+      rw [this, h1]; exact hready.1 (by omega)
+    · have : InputRing.slotOf b = 2 := Fin.ext (by omega)
+      rw [this, h2]; exact hready.2.1 (by omega)
+    · have : InputRing.slotOf b = 3 := Fin.ext (by omega)
+      rw [this, h3]; exact hready.2.2 (by omega)
   have hmb := mbarClusterLoc_ptr hb hg (by rw [hpre.grid] at hcta ⊢; omega)
     (by simp only [clusterOfCta_eq hpre]; omega) (by omega) (by omega)
   refine ⟨addr, spec, rfl, ?_⟩
   exact Except.ok.inj (hm.symm.trans hmb)
 
-/-- A loader site that is not a load runs an instruction that is not a tensor copy (decided on
-the code). -/
+private theorem loader_notTensor_all : ∀ s : Site,
+    s.isLoad = false →
+      (kernel.code[Ref.refPcs.loaderPc s]?).all (fun ins => !tensorOp ins.op) = true := by
+  decide +kernel
+
+/-- A loader site that is not a load runs an instruction that is not a tensor copy. -/
 theorem code_tensorOp (s : Site) (hs : s.isLoad = false) {ins : Instr}
     (hc : kernel.code[s.pc]? = some ins) : tensorOp ins.op = false := by
-  cases s with
-  | wait b =>
-    rw [code_wait_ops b] at hc
-    cases hc
-    rfl
-  | load b j => simp [Site.isLoad] at hs
-  | arrive b =>
-    rw [code_arrive_ops b] at hc
-    cases hc
-    rfl
-  | clcWait =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarWait_8)
-    rfl
-  | clcLoad =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_loadAcquire_0)
-    rfl
-  | clcStatus =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_0)
-    rfl
-  | clcFirst =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clcQuery_1)
-    rfl
-  | clcFence =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceProxy_1)
-    rfl
-  | ack =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_mbarArrive_8)
-    rfl
-  | drain i =>
-    rw [code_drain_ops i] at hc
-    cases hc
-    rfl
-  | exitArrive =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_1)
-    rfl
-  | exitWait =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterWait_1)
-    rfl
-  | exit =>
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_exit_0)
-    rfl
+  have h := loader_notTensor_all s hs
+  change kernel.code[Ref.refPcs.loaderPc s]? = some ins at hc
+  simpa [hc] using h
 
 /-- A loader event fired at a site that is not a load is not a tensor issue. -/
 theorem issuesTo_nonLoad {L : Launch} {g : Nat} {t : TState} {s : Site} {m : Loc} {e : Event}
@@ -152,7 +126,7 @@ theorem issuesTo_nonLoad {L : Launch} {g : Nat} {t : TState} {s : Site} {m : Loc
 has to issue. -/
 theorem issue_pending {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pre P L mem0)
     (hg : g < L.threads) {l : D} {e : Event} {t : TState} {ins : Instr} {o : Option TState}
-    (hat : At t l.site.pc (facts L g l)) (hc : kernel.code[l.site.pc]? = some ins)
+    (hat : AtD L g l t) (hc : kernel.code[l.site.pc]? = some ins)
     (hfire : Fires l.site.pc (eventTmpl Prod L g t ins.op) e o) {s : Fin 4}
     (hk : issuesTo (fullOf L g s) e = true) : 1 ≤ remaining l s := by
   obtain ⟨site, m, n, q, cp, r, x⟩ := l
@@ -178,30 +152,16 @@ end Loader
 
 namespace Prologue
 
-/-- The prologue's `init` instructions are not tensor copies (decided on the code). -/
-theorem init_tensorOp : ∀ i : Fin 18,
-    (kernel.code[(Site.init i).pc]?).map (fun ins => tensorOp ins.op) ≠ some true := by
-  table_decide
+private theorem prologue_notTensor_all : ∀ s : Site,
+    (kernel.code[Ref.refPcs.proPc s]?).all (fun ins => !tensorOp ins.op) = true := by
+  decide +kernel
 
 /-- No prologue instruction is a tensor copy. -/
 theorem code_tensorOp (s : Site) {ins : Instr} (hc : kernel.code[s.pc]? = some ins) :
     tensorOp ins.op = false := by
-  cases s with
-  | shfl => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_shfl_0); rfl
-  | elect => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_0); rfl
-  | init i =>
-    have h := init_tensorOp i
-    rw [hc] at h
-    simpa using h
-  | alloc => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemAlloc_0); rfl
-  | allocWrite => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemAlloc_0); rfl
-  | warpBar => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_warpBar_0); rfl
-  | fence => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceProxy_0); rfl
-  | fenceInit => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_fenceMbarInit_0); rfl
-  | arrive => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterArrive_0); rfl
-  | wait => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_clusterWait_0); rfl
-  | setMaxReg => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_setMaxReg_0); rfl
-  | roleElect => obtain rfl := Option.some.inj (hc.symm.trans Flow.code_elect_1); rfl
+  have h := prologue_notTensor_all s
+  change kernel.code[Ref.refPcs.proPc s]? = some ins at hc
+  simpa [hc] using h
 
 end Prologue
 

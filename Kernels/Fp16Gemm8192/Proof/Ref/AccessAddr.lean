@@ -7,8 +7,8 @@ import Kernels.Fp16Gemm8192.Proof.Ref.PollRead
 public import Kernels.Fp16Gemm8192.Proof.Ref.Fire
 public import Lemmas.Flow.Region
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Ref.PrologueV5
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 
 public section
 
@@ -34,19 +34,20 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat}
 
 /-- The prologue stores only at the allocation (decided on the code). -/
 theorem prologue_stores : ∀ s : Prologue.Site,
-    (kernel.code[s.pc]?).all (fun ins => !writeOp ins.op || allocOp ins.op) = true := by
+    (kernel.code[Ref.refPcs.proPc s]?).all (fun ins => !writeOp ins.op || allocOp ins.op) =
+      true := by
   decide +kernel
 
 theorem loader_stores : ∀ s : Loader.Site,
-    (kernel.code[s.pc]?).all (fun ins => !writeOp ins.op) = true := by
+    (kernel.code[Ref.refPcs.loaderPc s]?).all (fun ins => !writeOp ins.op) = true := by
   decide +kernel
 
-theorem mma_stores : ∀ s : Mma.Site, (kernel.code[s.pc]?).all (fun ins => !writeOp ins.op) = true :=
-    by
+theorem mma_stores : ∀ s : Mma.Site,
+    (kernel.code[Ref.refPcs.mmaPc s]?).all (fun ins => !writeOp ins.op) = true := by
   decide +kernel
 
 theorem sched_stores (s : Scheduler.Site) :
-    (kernel.code[s.pc]?).all (fun ins => !writeOp ins.op) = true := by
+    (kernel.code[Ref.refPcs.schedPc s]?).all (fun ins => !writeOp ins.op) = true := by
   cases s <;> decide +kernel
 
 /-- **The stores of the kernel are the consumer's and the allocation.** -/
@@ -54,19 +55,19 @@ theorem write_site {d : ThreadD} {ins : Instr} (hc : kernel.code[(code L g).pc d
     (hw : writeOp ins.op = true) : (∃ c, d = .inr (.cons c)) ∨ allocOp ins.op = true := by
   rcases d with p | (l | m | s | c)
   · have h := prologue_stores p.site
-    change kernel.code[p.site.pc]? = some ins at hc
+    change kernel.code[Ref.refPcs.proPc p.site]? = some ins at hc
     simp only [hc, Option.all_some, hw, Bool.not_true, Bool.false_or] at h
     exact .inr h
   all_goals try exact .inl ⟨_, rfl⟩
   all_goals exfalso
   · have h := loader_stores l.site
-    change kernel.code[l.site.pc]? = some ins at hc
+    change kernel.code[Ref.refPcs.loaderPc l.site]? = some ins at hc
     simp [hc, hw] at h
   · have h := mma_stores m.site
-    change kernel.code[m.site.pc]? = some ins at hc
+    change kernel.code[Ref.refPcs.mmaPc m.site]? = some ins at hc
     simp [hc, hw] at h
   · have h := sched_stores s.site
-    change kernel.code[s.site.pc]? = some ins at hc
+    change kernel.code[Ref.refPcs.schedPc s.site]? = some ins at hc
     simp [hc, hw] at h
 
 /-- The allocation's write is of the Tensor Memory base word, at the start of the thread's CTA's
@@ -77,37 +78,27 @@ theorem alloc_write (hpre : Pre P L mem0) {p : Prologue.D} (hs : p.site = .alloc
     (hat : (code L g).AtD (.inl p) t) (hc : kernel.code[(code L g).pc (.inl p)]? = some ins)
     (hf : Fires ((code L g).pc (.inl p)) (eventTmpl Prod L g t ins.op) e o) :
     ∀ a bs, e.kind = .wr a bs → a.loc = ⟨.shared, g / L.block, L.sharedBase⟩ ∧ a.size = 4 := by
-  have hbase := hpre.sharedRange
-  unfold sharedBytes at hbase
-  obtain ⟨site, w⟩ := p
-  have hr : t.regs 90 = some (b32 L.sharedBase) := by
-    rcases hs with hs | hs <;> simp only at hs <;> subst hs <;>
-      exact (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-        (congrArg some (by pro_values))
-  have hpc : (code L g).pc (.inl ⟨site, w⟩) = Flow.tmemAlloc_0 := by
-    rcases hs with hs | hs <;> simp only at hs <;> subst hs <;> rfl
-  rw [hpc] at hc hf
-  code_at hc
-  subst hc
-  exact fires_tcAlloc_wr (effAddr_b32 hr (by omega)) hf
+  rcases hs with hs | hs
+  · obtain ⟨he, -⟩ := Prologue.event_alloc hpre hs hat hc hf
+    intro a bs hk; rw [he] at hk; cases hk
+  · obtain ⟨_, -, he, -⟩ := Prologue.event_allocWrite hpre hs hat hc hf
+    intro a bs hk; rw [he] at hk; cases hk; exact ⟨rfl, rfl⟩
 
 /-- The consumer's load of the Tensor Memory base word reads the four bytes at the start of its
 CTA's shared window. -/
 theorem Consumer.ldBase_read (hpre : Pre P L mem0) {c : Consumer.D} (hs : c.site = .ldBase)
     {t : TState} {ins : Instr} {e : Event} {o : Option TState}
-    (hat : (code L g).AtD (.inr (.cons c)) t) (hc : kernel.code[c.site.pc]? = some ins)
-    (hf : Fires c.site.pc (eventTmpl Prod L g t ins.op) e o) :
+    (hat : (code L g).AtD (.inr (.cons c)) t)
+    (hc : kernel.code[Ref.refPcs.consPc c.site]? = some ins)
+    (hf : Fires (Ref.refPcs.consPc c.site) (eventTmpl Prod L g t ins.op) e o) :
     ∀ a bs, e.kind = .rd a bs → a.loc = ⟨.shared, g / L.block, L.sharedBase⟩ ∧ a.size = 4 := by
   have hbase := hpre.sharedRange
   unfold sharedBytes at hbase
   obtain ⟨site, mm, n, m', n', cp, ap, resp, x, acc, base⟩ := c
   simp only at hs
   subst hs
-  code_at hc
-  subst hc
-  have hr : t.regs 873 = some (b32 L.sharedBase) :=
-    (holds_mem hat.2.2.2.2 (Flow.mem_factsFrom (by lit_mem))).trans
-      (congrArg some (by cons_values))
+  obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard4.code_load_4)
+  have hr : t.regs rBaseAddr = some (b32 L.sharedBase) := hat.2.2.2.2.2
   exact fires_ld_rd (effAddr_b32 hr (by omega)) hat.2.1 hf
 
 /-- A read is fired at a site of the read kind. -/

@@ -13,15 +13,15 @@ import Kernels.Fp16Gemm8192.Proof.Ref.TmemStep
 import Kernels.Fp16Gemm8192.Proof.Ref.TcColl
 public import Lemmas.Kernel.Frame
 public import Lemmas.Flow.NotTcData
+import Lemmas.Flow.Async
 import Kernels.Fp16Gemm8192.Proof.Ref.PrologueIndex
 import Kernels.Fp16Gemm8192.Proof.Ref.PrologueCluster
 import Kernels.Fp16Gemm8192.Proof.Ref.ClusterCount
-import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerLoad_Wait
+import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Load
 import Kernels.Fp16Gemm8192.Proof.Ref.RoleWarp
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
-import Kernels.Fp16Gemm8192.Proof.Cert.Sites
-import Kernels.Fp16Gemm8192.Proof.Cert.SiteAliases
+import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
 
 public section
 
@@ -112,8 +112,8 @@ theorem dealloc_waited_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod
   · exfalso
     change site = .alloc at hsite
     subst hsite
-    change kernel.code[Flow.tmemAlloc_0]? = some ins at hc
-    obtain rfl := Option.some.inj (hc.symm.trans Flow.code_tmemAlloc_0)
+    change kernel.code[Cert.Shard0.pc_tc_0]? = some ins at hc
+    obtain rfl := Option.some.inj (hc.symm.trans Cert.Shard0.code_tc_0)
     obtain ⟨-, -, n', -, hact⟩ := fires_tcAlloc_resource hfire rfl
     cases hact
   · exact hsite.elim
@@ -144,18 +144,19 @@ theorem data_loop_fact (hpre : Pre P L mem0) (hX : Consistent L kernel Prod mem0
     have hb : L.block % 32 = 0 := by rw [hpre.block]
     rcases hs with ⟨j, hj⟩ | ⟨j, hj⟩
     · rw [hj] at hc hfire
-      obtain rfl := Option.some.inj (hc.symm.trans (Consumer.code_load j))
+      obtain ⟨ds, ta, hlen_ds, hcl⟩ := Consumer.code_load_spec j
+      obtain rfl := Option.some.inj (hc.symm.trans hcl)
       rcases o with _ | u
       · rw [eventTmpl_tcLd_noWait (by hooks_off)] at hfire
         simp only [tcTmpl, Fires] at hfire
         revert hfire
-        cases readBits L g t 32 (.reg (Consumer.ldAddr j)) <;>
+        cases readBits L g t 32 (.reg ta) <;>
           simp [ofExec, bind, Except.bind, pure, Except.pure, throw, throwThe,
             MonadExceptOf.throw] <;> split_ifs <;> simp
       · obtain ⟨a', vals', hlen, hev, -⟩ := fires_tcLd (fun _ h => by cases h) hfire
         simp only [Event.mk.injEq, Kind.tc.injEq, TcKind.ld.injEq] at hev
         obtain ⟨-, -, rfl, -⟩ := hev
-        rw [hlen, Consumer.ldRegs_len]
+        rw [hlen, hlen_ds]
     · rw [hj] at hc hfire
       obtain rfl := Option.some.inj (hc.symm.trans (Consumer.code_wait j))
       have hev := fires_tcWaitLd hb hfire

@@ -61,7 +61,8 @@ theorem warpCollRel_of_pairsV
     rw [hF hg hpos]
     exact hSev hg hσ he hc
   · have hpos : CollPos M X AtColl g (X.tr g).length d := ⟨hσ, .inr ⟨rfl, hd⟩⟩
-    obtain ⟨hpc, -, -, hfault, -⟩ := id hAt
+    have hpc := (M.code g).atD_pc hAt
+    have hfault := (M.code g).atD_fault hAt
     rw [show ((X.tr g).countP isWarpColl) = ((X.tr g).take (X.tr g).length).countP isWarpColl by
       rw [List.take_length], hF hg hpos]
     unfold out at hout
