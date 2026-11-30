@@ -7,7 +7,7 @@ public import Lemmas.V5.Cert.CodeCert
 
 @[expose] public section
 
-namespace PTX.Kernels.Fp16Gemm8192.Proof.Exhaustive
+namespace PTX.Kernels.Fp16Gemm8192.Proof.Cert.Exhaustive
 open PTX PTX.V5.Cert
 
 def sitePcs : List Nat := [5, 10, 32, 34, 36, 38, 41, 43, 45, 47, 49, 51, 54, 56, 58, 60, 62, 65,
@@ -31,4 +31,4 @@ theorem siteExhaustive_ok : checkSiteExhaustiveLinear PTX.Kernels.Fp16Gemm8192.D
 
 abbrev staticFlags : StaticFlags := scanStaticFlags PTX.Kernels.Fp16Gemm8192.Decoded.kernel.code
 
-end PTX.Kernels.Fp16Gemm8192.Proof.Exhaustive
+end PTX.Kernels.Fp16Gemm8192.Proof.Cert.Exhaustive
