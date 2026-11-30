@@ -5,7 +5,7 @@ public import Lemmas.V5.Cert.CodeCert
 public import Lemmas.V5.Cert.StaticSafe
 public import Lemmas.V5.Cert.StaticTc
 public import Lemmas.Kernel.PlainSafety
-public import Lemmas.Flow.NotMatrix
+public import Lemmas.V5.NotEvent
 
 @[expose] public section
 
@@ -25,20 +25,20 @@ variable {K : Kernel} {A : List Assumption} {L : Launch} {mem0 : Mem0} {X : Exec
 
 /-! ## Zero-context `Op` predicate equivalences (`cases op <;> rfl`) -/
 
-private theorem not_isTcOp_eq (op : Op) : (!isTcOp op) = (!tcAnyOp op) := by
+private theorem not_isTcOp_eq (op : Op) : (!isTcOp op) = (!Scan.tcAnyOp op) := by
   cases op <;> rfl
 
 private theorem clc_flag_imp (op : Op)
     (h : (match op with | .clcTryCancel .. | .clcQuery .. => false | _ => true) = true) :
-    (!clcOp op) = true := by
-  cases op <;> simp_all [clcOp]
+    (!Scan.clcOp op) = true := by
+  cases op <;> simp_all [Scan.clcOp]
 
 private theorem cluster_flag_eq (op : Op) :
-    (match op with | .cluster .. => false | _ => true) = (!clusterOp op) := by
+    (match op with | .cluster .. => false | _ => true) = (!Scan.clusterOp op) := by
   cases op <;> rfl
 
 private theorem setMaxReg_flag_eq (op : Op) :
-    (match op with | .setMaxReg .. => false | _ => true) = (!setMaxRegOp op) := by
+    (match op with | .setMaxReg .. => false | _ => true) = (!Scan.setMaxRegOp op) := by
   cases op <;> rfl
 
 private theorem bulk_rel_imp_not_bulkOp (op : Op)
@@ -47,29 +47,41 @@ private theorem bulk_rel_imp_not_bulkOp (op : Op)
       | .asyncStore _ => false
       | _ => true) = true)
     (hB : !isBulkOp op = true) :
-    (!bulkOp op) = true := by
+    (!Scan.bulkOp op) = true := by
   cases op with
-  | mem m => cases m.sem <;> simp_all [bulkOp]
+  | mem m => cases m.sem <;> simp_all [Scan.bulkOp]
   | _ => cases hB; try rfl
          all_goals simp_all
 
 private theorem mbarInval_flag_eq (op : Op) :
-    (match op with | .mbarInval .. => false | _ => true) = (!invalOp op) := by
+    (match op with | .mbarInval .. => false | _ => true) = (!Scan.invalOp op) := by
   cases op <;> rfl
 
 private theorem tensorPrefetch_flag_imp (op : Op)
     (h : (match op with | .prefetchTensor .. | .prefetchBulk .. => false | _ => true) = true) :
-    (!tensorPrefetchOp op) = true := by
-  cases op <;> simp_all [tensorPrefetchOp]
+    (!Scan.tensorPrefetchOp op) = true := by
+  cases op <;> simp_all [Scan.tensorPrefetchOp]
 
 private theorem barArrive_flag_eq (op : Op) :
     (match op with | .barArrive .. => false | _ => true) = (!op.isBarArrive) := by
   cases op <;> rfl
 
+private def isBarClass : EventClass → Bool
+  | .barSync | .barArrive => true
+  | _ => false
+
 private theorem bar_flag_eq (op : Op) :
     (match op with | .barSync .. | .barSyncN .. | .barArrive .. => false | _ => true) =
-      (!barOp op) := by
-  cases op <;> rfl
+      (!isBarClass (opEventClass op)) := by
+  cases op with
+  | mem a =>
+    simp only [opEventClass]
+    split <;> rfl
+  | warp w =>
+    simp only [opEventClass]
+    split <;> rfl
+  | fence f => cases f <;> rfl
+  | _ => rfl
 
 private theorem reuseMma_flag_eq (op : Op) :
     (match op with | .tcMma m => !m.collectorA.reuses && !m.collectorB.reuses | _ => true) =
@@ -83,12 +95,21 @@ private theorem packedTcSt_flag_eq (op : Op) :
   | _ => rfl
 
 private theorem not_aligned_imp_not_matrix (op : Op) (h : (!op.aligned) = true) :
-    (!matrixOp op) = true := by
-  cases op <;> simp_all [Op.aligned, matrixOp]
+    (!isMatrixClass (opEventClass op)) = true := by
+  cases op with
+  | mem ma =>
+    simp only [opEventClass]
+    split <;> rfl
+  | warp w =>
+    simp only [opEventClass]
+    split <;> rfl
+  | fence f => cases f <;> rfl
+  | matrix i => simp [Op.aligned] at h
+  | _ => rfl
 
 private theorem not_aligned_imp_not_setMaxReg (op : Op) (h : (!op.aligned) = true) :
-    (!setMaxRegOp op) = true := by
-  cases op <;> simp_all [Op.aligned, setMaxRegOp]
+    (!Scan.setMaxRegOp op) = true := by
+  cases op <;> simp_all [Op.aligned, Scan.setMaxRegOp]
 
 /-! ## Individual flag bridges -/
 
@@ -177,13 +198,13 @@ theorem noBar_of_flags (hX : Consistent L K A mem0 X)
     (p := fun ins => match ins.op with
       | .barSync .. | .barSyncN .. | .barArrive .. => false | _ => true)
     (fun _ _ => rfl) rfl hf
-  have hbar : K.code.all (fun ins => !barOp ins.op) = true :=
+  have hbar : checkSliceExcludes K.code isBarClass = true :=
     List.all_eq_true.mpr fun ⟨_, op⟩ hm => by
       rw [← bar_flag_eq]; exact List.all_eq_true.mp hall _ hm
   intro e id count pc hb
-  exact no_kind_of_code hX barOp (fun k => ∃ id c m, k = .bar id c m)
-    (fun _ ⟨_, _, _, h⟩ => by cases h)
-    (fun hf ⟨_, _, _, hk⟩ => fires_bar_op hf hk) hbar hb ⟨id, count, .sync, rfl⟩
+  exact not_event_of_code hX hbar (pred := (· = .bar id count .sync))
+    (by intro f h; cases h)
+    (by rintro c _ h rfl; cases c <;> first | rfl | cases h) hb rfl
 
 theorem noRmw_of_flags (hX : Consistent L K A mem0 X)
     (hf : (scanStaticFlags K.code).noRmw = true)
@@ -210,8 +231,8 @@ theorem noRmw_of_flags (hX : Consistent L K A mem0 X)
       · simp_all
       · simp_all
       · simp
-    simp [atomicOp, hnr]
-  | _ => simp [atomicOp]
+    simp [Scan.atomicOp, hnr]
+  | _ => simp [Scan.atomicOp]
 
 theorem collectorSafe_of_flags (hX : Consistent L K A mem0 X)
     (hf : (scanStaticFlags K.code).noReuseMma = true) : TcMma.CollectorSafe X := by
@@ -247,17 +268,17 @@ theorem noAlignedMismatch_of_flags (hX : Consistent L K A mem0 X)
   have hallA := scanStaticFlags_mem (proj := StaticFlags.noAligned)
     (p := fun ins => !ins.op.aligned) (fun _ _ => rfl) rfl hal
   have hnoTc := noTc_of_flags hX htc
-  have hnoMat : K.code.all (fun ins => !matrixOp ins.op) = true :=
+  have hnoMat : checkSliceExcludes K.code isMatrixClass = true :=
     List.all_eq_true.mpr fun ⟨_, op⟩ hm =>
       not_aligned_imp_not_matrix op (List.all_eq_true.mp hallA _ hm)
-  have hnoReg : K.code.all (fun ins => !setMaxRegOp ins.op) = true :=
+  have hnoReg : K.code.all (fun ins => !Scan.setMaxRegOp ins.op) = true :=
     List.all_eq_true.mpr fun ⟨_, op⟩ hm =>
       not_aligned_imp_not_setMaxReg op (List.all_eq_true.mp hallA _ hm)
   have hbar_not_al : ∀ {e : EvId} {pc : Nat} {k : Kind},
       X.get e = some ⟨pc, k⟩ → Execution.isBar ⟨pc, k⟩ = true →
       K.alignedAt pc = false := by
     intro e pc k he hbar
-    rcases get_source hX he with ⟨_, hf⟩ | ⟨_, ins, _, _, hc, _⟩
+    rcases Core.get_source hX he with ⟨_, hf⟩ | ⟨_, ins, _, _, hc, _⟩
     · cases hf; simp [Execution.isBar] at hbar
     · have ha := List.all_eq_true.mp hallA ins (List.mem_of_getElem? hc)
       simp only [Kernel.alignedAt, hc]
@@ -265,12 +286,21 @@ theorem noAlignedMismatch_of_flags (hX : Consistent L K A mem0 X)
   have hcl_not_al : ∀ {e : EvId} {pc : Nat} {op : ClusterOp},
       X.get e = some ⟨pc, .cluster op⟩ → op.aligned = false := by
     intro e pc op he
-    rcases get_source hX he with ⟨_, hf⟩ | ⟨_, ins, _, _, hc, hf⟩
+    rcases Core.get_source hX he with ⟨_, hf⟩ | ⟨_, ins, _, _, hc, hf⟩
     · cases hf
-    · have hop := fires_cluster_op hf rfl
+    · have hclass : opEventClass ins.op = .cluster := by
+        have h := fires_eventClass hf
+        generalize opEventClass ins.op = c at h ⊢
+        cases c <;> first | rfl | cases h
       have ha := List.all_eq_true.mp hallA ins (List.mem_of_getElem? hc)
-      rw [hop] at ha
-      simpa [Op.aligned] using ha
+      cases hop : ins.op
+      all_goals simp only [hop, opEventClass] at hclass
+      all_goals try contradiction
+      all_goals try (split at hclass <;> contradiction)
+      case cluster src =>
+        rw [hop, Core.cluster_tmpl] at hf
+        obtain rfl := (Kind.cluster.inj (congrArg Event.kind hf.1)).symm
+        simpa [hop, Op.aligned] using ha
   have hno_ev : ∀ c : AlignedClass, ∀ {e : EvId} {ev : Event},
       X.get e = some ev → c.member ev = true → c.aligned K ev = true → False := by
     intro c e ⟨pc, k⟩ he hm ha
@@ -290,8 +320,11 @@ theorem noAlignedMismatch_of_flags (hX : Consistent L K A mem0 X)
       cases k <;> simp [AlignedClass.member, SetMaxNReg.isRequest] at hm
       exact noRegisterEvent_of_scan hX hnoReg he
     | matrix =>
-      have := no_matrix_of_code hX hnoMat he
-      simp [AlignedClass.member, this] at hm
+      cases k <;> simp [AlignedClass.member, isMatrix] at hm
+      exact not_event_of_code hX hnoMat (pred := fun k => ∃ op a b, k = .matrix op a b)
+        (by rintro f ⟨_, _, _, h⟩; cases h)
+        (by rintro cls _ h ⟨_, _, _, rfl⟩; cases cls <;> simp_all [EventInClass, isMatrixClass])
+        he ⟨_, _, _, rfl⟩
   rintro ⟨c, ⟨e, f, pe, pf, ke, kf, -, he, hf, hme, hmf, -, hal2, -⟩ |
     ⟨e, f, ⟨pe, ke⟩, -, he, hme, hae, -⟩⟩
   · rcases Bool.or_eq_true _ _ |>.mp hal2 with ha | ha

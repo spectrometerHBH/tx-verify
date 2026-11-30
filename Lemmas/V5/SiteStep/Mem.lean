@@ -1,20 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Flow.MemTmpl
-public import Lemmas.Flow.Async
+public import Lemmas.V5.Core.Tmpl
 public import Lemmas.V5.Cert.CodeCert
 
 @[expose] public section
 
 /-! # Template-first memory & `cp.async` event-site combinators (`SiteStep.Mem`)
 
-Imports only `MemTmpl`, `Async`, and `CodeCert` (no TMA or TC dependencies). Every site combinator
-first proves the exact `eventTmpl` equation (`tmpl_<op>`) and then derives the `Fires` corollary
-(`site_<op>`) in 2–4 lines. -/
+Each site combinator proves an `eventTmpl` equation (`tmpl_<op>`) and derives a `Fires`
+corollary (`site_<op>`). -/
 
 namespace PTX.V5
-open PTX PTX.Proof PTX.Flow PTX.V5.Cert
+open PTX PTX.V5.Core PTX.V5.Cert
 
 noncomputable section
 
@@ -71,7 +69,7 @@ theorem tmpl_load_global {gd : Option (Nat × Bool)} {a : MemAccess} {base bw d 
       .read { loc := ⟨.global, 0, addr⟩, size := a.elem.width / 8 } (afterLoad t [d]) := by
   obtain rfl := Option.some.inj (hc.symm.trans hcode)
   simp only [eventTmpl]
-  rw [memTmpl_load hr hs hb hk hsem, hnc, hoff, hd]
+  rw [memTmpl_direct_weakLoad hr hs hb hk hsem, hnc, hoff, hd]
   exact loadTmpl_global hsub hreg ha hw hal
 
 /-- Scalar weak global load at `pc`: produces a `.rd` event at `⟨.global, 0, addr⟩`. -/
@@ -120,7 +118,7 @@ theorem tmpl_load_nc {gd : Option (Nat × Bool)} {a : MemAccess} {base bw d addr
       .readNC { loc := ⟨.global, 0, addr⟩, size := a.elem.width / 8 } (afterLoad t [d]) := by
   obtain rfl := Option.some.inj (hc.symm.trans hcode)
   simp only [eventTmpl]
-  rw [memTmpl_load hr hs hb hk hsem, hnc, hoff, hd]
+  rw [memTmpl_direct_weakLoad hr hs hb hk hsem, hnc, hoff, hd]
   exact loadTmpl_global_nc hsub hreg ha hw hal hA
 
 /-- Scalar weak non-coherent (`ld.global.nc`) load at `pc`: produces a `.nc` event. -/
@@ -170,7 +168,7 @@ theorem tmpl_load_shared {gd : Option (Nat × Bool)} {a : MemAccess} {base bw d 
         (afterLoad t [d]) := by
   obtain rfl := Option.some.inj (hc.symm.trans hcode)
   simp only [eventTmpl]
-  rw [memTmpl_load hr hs hb hk hsem, hnc, hoff, hd]
+  rw [memTmpl_direct_weakLoad hr hs hb hk hsem, hnc, hoff, hd]
   unfold loadTmpl
   have heff := effAddr_shared_off (L := L) (g := g) (off := 0) hreg (by omega)
   simp only [Nat.cast_zero, Nat.add_zero] at heff
@@ -230,7 +228,7 @@ theorem tmpl_store_global {gd : Option (Nat × Bool)} {a : MemAccess} {base bw s
           (afterStore t [.reg src]) := by
   obtain rfl := Option.some.inj (hc.symm.trans hcode)
   simp only [eventTmpl]
-  rw [memTmpl_store hr hs hb hk hsem, hoff, hsrcs]
+  rw [memTmpl_direct_weakStore hr hs hb hk hsem, hoff, hsrcs]
   exact storeTmpl_global hsub hreg ha hw hal hv
 
 /-- Scalar weak global store at `pc`: produces either an `ok` write event or an `error` UB event. -/
@@ -287,7 +285,7 @@ theorem tmpl_store_shared {gd : Option (Nat × Bool)} {a : MemAccess} {base bw s
           (afterStore t [.reg src]) := by
   obtain rfl := Option.some.inj (hc.symm.trans hcode)
   simp only [eventTmpl]
-  rw [memTmpl_store hr hs hb hk hsem, hoff, hsrcs]
+  rw [memTmpl_direct_weakStore hr hs hb hk hsem, hoff, hsrcs]
   unfold storeTmpl
   have heff := effAddr_shared_off (L := L) (g := g) (off := 0) hreg (by omega)
   simp only [Nat.cast_zero, Nat.add_zero] at heff
@@ -351,7 +349,7 @@ theorem tmpl_load_global_vec {gd : Option (Nat × Bool)} {a : MemAccess} {base b
               size := a.elem.width / 8, elem := t.sub } (afterLoad t ds) := by
   obtain rfl := Option.some.inj (hc.symm.trans hcode)
   simp only [eventTmpl]
-  rw [memTmpl_load hr hs hb hk hsem, hnc, hoff, hd]
+  rw [memTmpl_direct_weakLoad hr hs hb hk hsem, hnc, hoff, hd]
   unfold loadTmpl
   rw [effAddr_global_off hreg ha]
   simp only [bind, Except.bind]
@@ -406,7 +404,7 @@ theorem tmpl_load_shared_vec {gd : Option (Nat × Bool)} {a : MemAccess} {base b
               size := a.elem.width / 8, elem := t.sub } (afterLoad t ds) := by
   obtain rfl := Option.some.inj (hc.symm.trans hcode)
   simp only [eventTmpl]
-  rw [memTmpl_load hr hs hb hk hsem, hnc, hoff, hd]
+  rw [memTmpl_direct_weakLoad hr hs hb hk hsem, hnc, hoff, hd]
   unfold loadTmpl
   rw [effAddr_shared_off hreg ha]
   simp only [bind, Except.bind]
@@ -466,7 +464,7 @@ theorem tmpl_store_global_vec {gd : Option (Nat × Bool)} {a : MemAccess}
           (afterStore t srcs) := by
   obtain rfl := Option.some.inj (hc.symm.trans hcode)
   simp only [eventTmpl]
-  rw [memTmpl_store hr hs hb hk hsem, hoff, hsrcs]
+  rw [memTmpl_direct_weakStore hr hs hb hk hsem, hoff, hsrcs]
   unfold storeTmpl
   rw [effAddr_global_off hreg ha]
   simp only [bind, Except.bind]
@@ -530,7 +528,7 @@ theorem tmpl_store_shared_vec {gd : Option (Nat × Bool)} {a : MemAccess}
           (afterStore t srcs) := by
   obtain rfl := Option.some.inj (hc.symm.trans hcode)
   simp only [eventTmpl]
-  rw [memTmpl_store hr hs hb hk hsem, hoff, hsrcs]
+  rw [memTmpl_direct_weakStore hr hs hb hk hsem, hoff, hsrcs]
   unfold storeTmpl
   rw [effAddr_shared_off hreg ha]
   simp only [bind, Except.bind]

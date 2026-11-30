@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Core.Thread.Run
+public import Lemmas.V5.Core.Tmpl
 public import Lemmas.V5.Cert.CodeCert
 
 @[expose] public section

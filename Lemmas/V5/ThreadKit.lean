@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Flow.MemTmpl
+public import Lemmas.V5.Core.Tmpl
 public import Lemmas.Kernel.Frame
 public import Lemmas.Kernel.Fragment
 public import Lemmas.Kernel.Descent

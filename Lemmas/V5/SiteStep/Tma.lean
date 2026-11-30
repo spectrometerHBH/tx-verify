@@ -1,19 +1,25 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Flow.TmaTmpl
+public import Lemmas.V5.Core.Tmpl
 public import Lemmas.V5.Cert.CodeCert
 
 @[expose] public section
 
 /-! # Template-first TMA, mbarrier & bulk-group event-site combinators (`SiteStep.Tma`)
 
-Imports `TmaTmpl` and `CodeCert` (no TC dependencies). Every site combinator first proves the
-exact `eventTmpl` equation (`tmpl_<op>`) and then derives the `Fires` corollary (`site_<op>`)
-in 2–4 lines. -/
+Each site combinator proves an `eventTmpl` equation (`tmpl_<op>`) and derives a `Fires`
+corollary (`site_<op>`). -/
+
+namespace PTX.Proof
+
+-- Preserve the template lemma names used by existing site proofs.
+export PTX.V5.Core (tma_arrive tma_tryWait)
+
+end PTX.Proof
 
 namespace PTX.V5
-open PTX PTX.Proof PTX.Flow PTX.V5.Cert
+open PTX PTX.V5.Core PTX.V5.Cert
 
 noncomputable section
 
@@ -145,7 +151,8 @@ theorem tmpl_mbar_wait_at {gd : Option (Nat × Bool)} {p base : Nat} {off : Int}
     ∃ sc', eventTmpl A L g t ins.op =
       .wait m (q.toNat % 2) (fun ok => PTX.next (setReg t p (.pred ok))) acq sc' := by
   obtain rfl := Option.some.inj (hc.symm.trans hcode)
-  exact eventTmpl_mbarWait_next hm hq
+  simp only [eventTmpl, tmaTmpl, hm, hq, bind, Except.bind, pure, Except.pure, ofExec]
+  cases acq <;> cases sc <;> simp only [widenMbarScope] <;> split_ifs <;> exact ⟨_, rfl⟩
 
 /-- General `mbarrier.try_wait` site (immediate or register parity). -/
 theorem site_mbar_wait_at {gd : Option (Nat × Bool)} {p base : Nat} {off : Int} {par : Opnd}

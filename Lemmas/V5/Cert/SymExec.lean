@@ -3,10 +3,8 @@ module
 
 public import Lemmas.V5.Cert.CodeCert
 public import Lemmas.Assumption.Facts
-public import Lemmas.Flow.Code
-public import Lemmas.Flow.SegChain
-public import Lemmas.Flow.Local
-public import Lemmas.Flow.Scalars
+public import Lemmas.V5.Core.Exec
+public import Lemmas.V5.Core.Values
 
 @[expose] public section
 
@@ -22,27 +20,33 @@ symbolic execution over `Core.Isa.Op` and arbitrary `A : List Assumption`:
 * `SymOutcomeRun` (`PathOutcome`, `execPathOutcome`) for fallible abstract values. -/
 
 namespace PTX.V5.Cert
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof
 
-/-! ## 1. Site-Certificate Bridges to `Flow.Code.GuardTrue` -/
+/-! ## 1. Site-Certificate Bridges to Guard Facts -/
+
+/-- The guard of a site holds under register facts `F` (same body as `Flow.Code.GuardTrue`,
+so results unfold to it definitionally). -/
+def SiteGuardTrue (F : List (Nat × Value)) : Option (Nat × Bool) → Prop
+  | none => True
+  | some (p, neg) => (p, Value.pred (!neg)) ∈ F
 
 theorem checkSites_unguarded_site_ok {K : Kernel} {sites : List SiteEntry}
     (h : checkSites K sites = true) {e : SiteEntry} (he : e ∈ sites) (hg : e.guard = none)
     (F : List (Nat × Value)) :
-    ∃ ins, K.code[e.pc]? = some ins ∧ ins.op.isLocal = false ∧ Code.GuardTrue F ins.guard := by
+    ∃ ins, K.code[e.pc]? = some ins ∧ ins.op.isLocal = false ∧ SiteGuardTrue F ins.guard := by
   obtain ⟨ins, hc, hloc, -, hgd⟩ := checkSites_sound h he
   exact ⟨ins, hc, hloc, by rw [hgd, hg]; trivial⟩
 
 theorem checkSites_unguarded_at {K : Kernel} {sites : List SiteEntry}
     (h : checkSites K sites = true) {i : Nat} {e : SiteEntry}
     (hi : sites[i]? = some e) (hg : e.guard = none) (F : List (Nat × Value)) :
-    ∃ ins, K.code[e.pc]? = some ins ∧ ins.op.isLocal = false ∧ Code.GuardTrue F ins.guard :=
+    ∃ ins, K.code[e.pc]? = some ins ∧ ins.op.isLocal = false ∧ SiteGuardTrue F ins.guard :=
   checkSites_unguarded_site_ok h (List.mem_of_getElem? hi) hg F
 
 theorem checkSitesLinear_unguarded_at {K : Kernel} {sites : List SiteEntry}
     (h : checkSitesLinear K sites = true) {i : Nat} {e : SiteEntry}
     (hi : sites[i]? = some e) (hg : e.guard = none) (F : List (Nat × Value)) :
-    ∃ ins, K.code[e.pc]? = some ins ∧ ins.op.isLocal = false ∧ Code.GuardTrue F ins.guard := by
+    ∃ ins, K.code[e.pc]? = some ins ∧ ins.op.isLocal = false ∧ SiteGuardTrue F ins.guard := by
   obtain ⟨ins, hc, hloc, -, hgd⟩ := checkSitesLinear_sound h (List.mem_of_getElem? hi)
   exact ⟨ins, hc, hloc, by rw [hgd, hg]; trivial⟩
 
@@ -50,7 +54,7 @@ theorem checkSitesLinear_guarded_at {K : Kernel} {sites : List SiteEntry}
     (h : checkSitesLinear K sites = true) {i p : Nat} {neg : Bool} {e : SiteEntry}
     (hi : sites[i]? = some e) (hg : e.guard = some (p, neg)) {F : List (Nat × Value)}
     (hp : (p, Value.pred (!neg)) ∈ F) :
-    ∃ ins, K.code[e.pc]? = some ins ∧ ins.op.isLocal = false ∧ Code.GuardTrue F ins.guard := by
+    ∃ ins, K.code[e.pc]? = some ins ∧ ins.op.isLocal = false ∧ SiteGuardTrue F ins.guard := by
   obtain ⟨ins, hc, hloc, -, hgd⟩ := checkSitesLinear_sound h (List.mem_of_getElem? hi)
   exact ⟨ins, hc, hloc, by rw [hgd, hg]; exact hp⟩
 
@@ -521,14 +525,15 @@ theorem runPath_seg {K : Kernel} {A : List Assumption} {L : Launch} {g startPc e
     {path : List (Nat × Instr)} {F G : List (Nat × Value)}
     (htbl : checkCodeTable K path)
     (heval : ∀ t, At t startPc F → ∃ t', execPath A L g path t = some t' ∧ At t' endPc G) :
-    Seg K A L g path.length startPc F endPc G := by
+    ∀ t, At t startPc F → ∃ t', run K A L g path.length t = some t' ∧ At t' endPc G := by
   intro t hAt; obtain ⟨t', hev, hG⟩ := heval t hAt; exact runPath_at htbl hev hG
 
 theorem runPath_pcs_seg {K : Kernel} {A : List Assumption} {L : Launch} {g startPc endPc : Nat}
     {pcs : List Nat} {F G : List (Nat × Value)}
     (heval : ∀ t, At t startPc F →
       ∃ t', execPath A L g (pathOfPcs K pcs) t = some t' ∧ At t' endPc G) :
-    Seg K A L g (pathOfPcs K pcs).length startPc F endPc G :=
+    ∀ t, At t startPc F →
+      ∃ t', run K A L g (pathOfPcs K pcs).length t = some t' ∧ At t' endPc G :=
   runPath_seg (checkCodeTable_pathOfPcs K pcs) heval
 
 theorem runPath_range_at {K : Kernel} {A : List Assumption} {L : Launch} {g lo n endPc : Nat}

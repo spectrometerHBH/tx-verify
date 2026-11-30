@@ -1,19 +1,25 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Flow.TcTmpl
+public import Lemmas.V5.Core.Tmpl
 public import Lemmas.V5.Cert.CodeCert
 
 @[expose] public section
 
 /-! # Template-first `tcgen05` event-site combinators (`SiteStep.Tc`)
 
-Kept in its own module so non-TC kernels do not import `TcTmpl` or `TcGroup`. Every site combinator
-first proves the exact `eventTmpl` equation (`tmpl_<op>`) and then derives the `Fires` corollary
-(`site_<op>`) in 2–4 lines. -/
+Each site combinator proves an `eventTmpl` equation (`tmpl_<op>`) and derives a `Fires`
+corollary (`site_<op>`). -/
+
+namespace PTX.Proof
+
+-- Preserve the template lemma names used by existing site proofs.
+export PTX.V5.Core (readBits_b32 sharedDecode_canon)
+
+end PTX.Proof
 
 namespace PTX.V5
-open PTX PTX.Proof PTX.Flow PTX.V5.Cert
+open PTX PTX.V5.Core PTX.V5.Cert
 
 noncomputable section
 
@@ -218,7 +224,7 @@ theorem tmpl_tc_st {gd : Option (Nat × Bool)} {ta a : Nat} {ss : List Opnd} {sh
     eventTmpl A L g t ins.op = .tc (.st a vals sh) (PTX.next t) := by
   obtain rfl := Option.some.inj (hc.symm.trans hcode)
   rw [eventTmpl_tcSt_noWait hw, tcTmpl_tcSt_plain hsh]
-  simp only [ofExec, readBits_b32 hr ha, Proof.toNat_ofNat_lt (show a < 2 ^ 64 by omega),
+  simp only [ofExec, readBits_b32 hr ha, Core.toNat_ofNat_lt (show a < 2 ^ 64 by omega),
     hb, hn, haddr, hvals, h4, ↓reduceIte, bind, Except.bind, pure, Except.pure]
 
 /-- Non-packed `tcgen05.st` site (without `tcStWaitLd` hook). -/

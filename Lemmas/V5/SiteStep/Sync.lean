@@ -1,19 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Flow.MemTmpl
+public import Lemmas.V5.Core.Tmpl
 public import Lemmas.V5.Cert.CodeCert
 
 @[expose] public section
 
 /-! # Template-first sync, warp, fence, exit & CLC event-site combinators (`SiteStep.Sync`)
 
-Imports only `MemTmpl` and `CodeCert` (no TMA or TC dependencies). Every site combinator first
-proves the exact `eventTmpl` equation (`tmpl_<op>`) and then derives the `Fires` corollary
-(`site_<op>`) in 2–4 lines. -/
+Each site combinator proves an `eventTmpl` equation (`tmpl_<op>`) and derives a `Fires`
+corollary (`site_<op>`). -/
 
 namespace PTX.V5
-open PTX PTX.Proof PTX.V5.Cert
+open PTX PTX.V5.Core PTX.V5.Cert
 
 noncomputable section
 

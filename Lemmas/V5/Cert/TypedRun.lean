@@ -3,15 +3,15 @@ module
 
 public import Lemmas.V5.Cert.CodeCert
 public import Lemmas.Assumption.Facts
-public import Lemmas.Flow.Run
+public import Lemmas.V5.Core.Exec
 
 @[expose] public section
 
 /-! # Reflective type-tag abstract interpreter directly over `CodeCert` paths
 
-Runs directly over `path : List (Nat × Instr)` with zero `Lemmas.Flow.Code` or `takeCode`
-dependency. Supports common local ops (`int`, `mov`, `cvt`, `selp`) and returns `none` for
-anything unsupported so soundness stays 100% airtight and extensible. -/
+Checks local instructions over a `CodeCert` path, tracks the register tags on both sides
+of a guard, and proves a register frame for the whole run. The ideal checker can also
+use certified local overrides and segments. Unsupported transfers return `none`. -/
 
 namespace PTX.V5.Cert
 open PTX
@@ -24,6 +24,12 @@ inductive VTag where
   | float (fmt : FloatFmt)
   | floatPair (fmt : FloatFmt)
   | dat (bytes : Nat)
+  /-- Unsigned nonzero bits at width `w`. -/
+  | nonzero (w : Nat)
+  /-- A same-width bit pattern or an opaque NaN of this format. -/
+  | floatData (fmt : FloatFmt)
+  /-- A real payload with a nonzero value. -/
+  | floatNonzero (fmt : FloatFmt)
   deriving DecidableEq, Repr
 
 def VTag.sat (v : Value) : VTag → Prop
@@ -32,19 +38,29 @@ def VTag.sat (v : Value) : VTag → Prop
   | .float fmt => ∃ x, v = .float fmt x
   | .floatPair fmt => ∃ x0 x1, v = .pair (.float fmt x0) (.float fmt x1)
   | .dat bytes => v.bytes = bytes ∧ v.bitPattern.isSome = true
+  | .nonzero w => ∃ x, v = .bits w x ∧ intOf .u w (truncBits w x) ≠ 0
+  | .floatData fmt => (v.bytes = fmt.bytes ∧ v.bitPattern.isSome = true) ∨ v = .nan fmt
+  | .floatNonzero fmt => ∃ x, v = .float fmt x ∧ x ≠ 0
 
+/-- Width of a tag that guarantees an available bit pattern. -/
 def VTag.bytes? : VTag → Option Nat
-  | .pred => none
-  | .bits w => some (w / 8)
-  | .float fmt => some fmt.bytes
+  | .pred | .floatData _ => none
+  | .bits w | .nonzero w => some (w / 8)
+  | .float fmt | .floatNonzero fmt => some fmt.bytes
   | .floatPair fmt => some (fmt.bytes + fmt.bytes)
   | .dat b => some b
 
 def VTag.sub (haveTag needTag : VTag) : Bool :=
   if haveTag == needTag then true
   else match haveTag, needTag with
-    | .bits w, .dat b => w / 8 == b
-    | .float fmt, .dat b => fmt.bytes == b
+    | .bits w, .dat b | .nonzero w, .dat b => w / 8 == b
+    | .nonzero w, .bits w' => w == w'
+    | .bits w, .floatData fmt | .nonzero w, .floatData fmt => w / 8 == fmt.bytes
+    | .float fmt, .floatData fmt' | .floatNonzero fmt, .floatData fmt' => fmt.bytes == fmt'.bytes
+    | .floatNonzero fmt, .float fmt' => fmt == fmt'
+    | .floatPair fmt, .floatData fmt' => fmt.bytes + fmt.bytes == fmt'.bytes
+    | .dat b, .floatData fmt => b == fmt.bytes
+    | .float fmt, .dat b | .floatNonzero fmt, .dat b => fmt.bytes == b
     | .floatPair fmt, .dat b => fmt.bytes + fmt.bytes == b
     | _, _ => false
 
@@ -67,6 +83,8 @@ theorem VTag.sat_bytes {v : Value} {tg : VTag} {b : Nat}
   · obtain ⟨_, rfl⟩ := hs; simpa [Value.bytes] using hb
   · obtain ⟨_, _, rfl⟩ := hs; simpa [Value.bytes] using hb
   · subst hb; exact hs.1
+  · obtain ⟨_, rfl, _⟩ := hs; simpa [Value.bytes] using hb
+  · obtain ⟨_, rfl, _⟩ := hs; simpa [Value.bytes] using hb
 
 theorem VTag.sub_sound {v : Value} {t1 t2 : VTag}
     (hsub : VTag.sub t1 t2 = true) (hs : t1.sat v) : t2.sat v := by
@@ -74,9 +92,20 @@ theorem VTag.sub_sound {v : Value} {t1 t2 : VTag}
   · rename_i h; exact beq_iff_eq.mp h ▸ hs
   · cases t1 <;> cases t2 <;> simp only [beq_iff_eq, Bool.false_eq_true] at hsub
     · obtain ⟨_, rfl⟩ := hs; exact ⟨by simpa [Value.bytes] using hsub, rfl⟩
+    · obtain ⟨_, rfl⟩ := hs; exact Or.inl ⟨by simpa [Value.bytes] using hsub, rfl⟩
     · obtain ⟨_, rfl⟩ := hs; exact ⟨by simpa [Value.bytes] using hsub, rfl⟩
+    · obtain ⟨_, rfl⟩ := hs; exact Or.inl ⟨by simpa [Value.bytes] using hsub, rfl⟩
     · obtain ⟨_, _, rfl⟩ := hs
       exact ⟨by simpa [Value.bytes] using hsub, by simp [Value.bitPattern]⟩
+    · obtain ⟨_, _, rfl⟩ := hs
+      exact Or.inl ⟨by simpa [Value.bytes] using hsub, by simp [Value.bitPattern]⟩
+    · exact Or.inl ⟨hs.1.trans hsub, hs.2⟩
+    · obtain ⟨x, rfl, _⟩ := hs; exact ⟨x, by subst hsub; rfl⟩
+    · obtain ⟨_, rfl, _⟩ := hs; exact ⟨by simpa [Value.bytes] using hsub, rfl⟩
+    · obtain ⟨_, rfl, _⟩ := hs; exact Or.inl ⟨by simpa [Value.bytes] using hsub, rfl⟩
+    · obtain ⟨x, rfl, _⟩ := hs; exact ⟨x, by subst hsub; rfl⟩
+    · obtain ⟨_, rfl, _⟩ := hs; exact ⟨by simpa [Value.bytes] using hsub, rfl⟩
+    · obtain ⟨_, rfl, _⟩ := hs; exact Or.inl ⟨by simpa [Value.bytes] using hsub, rfl⟩
 
 theorem VTag.sat_dat_of_bytes {v : Value} {tg : VTag} {b : Nat}
     (hs : tg.sat v) (hb : tg.bytes? = some b) : (VTag.dat b).sat v := by
@@ -86,6 +115,8 @@ theorem VTag.sat_dat_of_bytes {v : Value} {tg : VTag} {b : Nat}
   · obtain ⟨_, _, rfl⟩ := hs
     exact ⟨by simpa [Value.bytes] using hb, by simp [Value.bitPattern]⟩
   · subst hb; exact hs
+  · obtain ⟨_, rfl, _⟩ := hs; exact ⟨by simpa [Value.bytes] using hb, rfl⟩
+  · obtain ⟨_, rfl, _⟩ := hs; exact ⟨by simpa [Value.bytes] using hb, rfl⟩
 
 private theorem lookup_mem {α β : Type} [BEq α] [LawfulBEq α] :
     ∀ {l : List (α × β)} {k : α} {v : β}, l.lookup k = some v → (k, v) ∈ l
@@ -120,7 +151,8 @@ theorem envTyped_next_setReg {env : List (Nat × VTag)} {t : TState} {d : Nat} {
 
 def hasBits (env : List (Nat × VTag)) (w : Nat) : Opnd → Bool
   | .reg r => match env.lookup r with
-    | some (.bits _) | some (.float _) | some (.floatPair _) | some (.dat _) => true
+    | some (.bits _) | some (.float _) | some (.floatPair _) | some (.dat _)
+    | some (.nonzero _) | some (.floatNonzero _) => true
     | _ => false
   | .imm _ | .sharedSym _ => true
   | .f32imm _ => w == 32
@@ -147,6 +179,12 @@ def extWidth : MemExt → Nat → Nat
   | .zero dw, _ | .sign dw, _ => dw
 
 def isPackedTy : DType → Bool | .packed _ _ => true | _ => false
+
+/-- Divisors whose unsigned interpretation is certified to be nonzero at this width. -/
+def hasNonzero (env : List (Nat × VTag)) (w : Nat) : Opnd → Bool
+  | .reg r => env.lookup r == some (.nonzero w)
+  | .imm v => decide (intOf .u w (truncBits w (BitVec.ofInt 64 v)) ≠ 0)
+  | _ => false
 
 def absStepInt (env : List (Nat × VTag)) (i : IntInstr) :
     Option (List (Nat × VTag) × List Nat) :=
@@ -177,7 +215,61 @@ def absStepInt (env : List (Nat × VTag)) (i : IntInstr) :
     else (if hasBits env w a then some ((d, .bits w) :: env, [d]) else none)
   | .setp _ none, [some d], [a, b] =>
     if hasBits env w a && hasBits env w b then some ((d, .pred) :: env, [d]) else none
+  | .mad .wide, [some d], [a, b, c] =>
+    if i.ty.intLanes?.isSome && hasBits env w a && hasBits env w b && hasBits env (2 * w) c then
+      some ((d, .bits (2 * w)) :: env, [d]) else none
+  | .bfe, [some d], [a, b, c] =>
+    if i.ty.intLanes?.isSome && hasBits env w a && hasBits env 32 b && hasBits env 32 c then
+      some ((d, .bits w) :: env, [d]) else none
+  | .div, [some d], [a, b] | .rem, [some d], [a, b] =>
+    if i.ty == .int .u w && hasBits env w a && hasNonzero env w b then
+      some ((d, .bits w) :: env, [d]) else none
   | _, _, _ => none
+
+def hasFloatData (env : List (Nat × VTag)) (fmt : FloatFmt) : Opnd → Bool
+  | .reg r => (env.lookup r).any (·.sub (.floatData fmt))
+  | .f32imm _ => fmt == .f32
+  | _ => false
+
+/-- The scalar Core forms whose floating lanes are total on all operand data. -/
+def coreFloatTag (f : FloatInstr) : Option VTag :=
+  match f.op, f.srcs with
+  | .neg, [_] => some (.floatData .f32)
+  | .min, [_, _] | .max, [_, _] | .max, [_, _, _] =>
+    if !f.xorsign then some (.floatData .f32) else none
+  | .add, [_, _] | .sub, [_, _] | .mul, [_, _] | .fma, [_, _, _] =>
+    if f.rnd.isSome && !f.ftz && !f.sat && !f.relu && !f.oob then some (.floatData .f32)
+    else none
+  | .setp cmp none, [_, _] =>
+    if cmp == .ord .eq || cmp == .ord .ne || cmp == .ord .lt || cmp == .ord .le ||
+      cmp == .ord .gt || cmp == .ord .ge || cmp == .unord .eq || cmp == .unord .ne ||
+      cmp == .unord .lt || cmp == .unord .le || cmp == .unord .gt || cmp == .unord .ge ||
+      cmp == .num || cmp == .nan then some .pred else none
+  | _, _ => none
+
+def absStepFloat (env : List (Nat × VTag)) (f : FloatInstr) :
+    Option (List (Nat × VTag) × List Nat) := do
+  let [some d] := f.dsts | none
+  if f.rule == some .threadFloat && f.ty == ⟨.f32, 1⟩ && f.srcTys.isEmpty &&
+      f.cmpTy.isNone && f.mode == .ieee && f.srcs.all (hasFloatData env .f32) then
+    (coreFloatTag f).map fun tag => ((d, tag) :: env, [d])
+  else none
+
+def bf16Widen (d : Nat) (a : Opnd) : CvtInstr :=
+  { dst := .float .f32, src := .float .bf16, d := d, srcs := [a] }
+
+def absStepCvtFloat (env : List (Nat × VTag)) (c : CvtInstr) :
+    Option (List (Nat × VTag) × List Nat) :=
+  match c.srcs with
+  | [a@(.reg _)] =>
+    if c == bf16Widen c.d a && hasFloatData env .bf16 a then
+      some ((c.d, .floatData .f32) :: env, [c.d]) else none
+  | _ => none
+
+def scalarMoveTag (env : List (Nat × VTag)) (w : Nat) (o : Opnd) : Option VTag :=
+  match opndTag env w o with
+  | some tag => some tag
+  | none => if w == 32 && hasFloatData env .f32 o then some (.floatData .f32) else none
 
 def absStepOp (env : List (Nat × VTag)) : Op → Option (List (Nat × VTag) × List Nat)
   | .int i =>
@@ -197,7 +289,7 @@ def absStepOp (env : List (Nat × VTag)) : Op → Option (List (Nat × VTag) × 
       match m.kind, m.dsts, m.srcs with
       | .scalar, [some d], [a] =>
         if m.ty == .pred then (if hasPred env a then some ((d, .pred) :: env, [d]) else none)
-        else (opndTag env m.ty.width a).map fun tg => ((d, tg) :: env, [d])
+        else (scalarMoveTag env m.ty.width a).map fun tg => ((d, tg) :: env, [d])
       | .pack, [some d], [a, b] =>
         let w := m.ty.width
         match opndTag env (w / 2) a, opndTag env (w / 2) b with
@@ -225,22 +317,53 @@ def absStepOp (env : List (Nat × VTag)) : Op → Option (List (Nat × VTag) × 
       | _, _, _ => none
     else none
   | .cvt c =>
-    if c.rule == some .threadCvt then
+    if c.src == .float .bf16 then absStepCvtFloat env c
+    else if c.rule == some .threadCvt then
       match c.dst, c.src, c.srcs with
       | .int _ dw, .int _ sw, [a] =>
         if hasBits env sw a then some ((c.d, .bits (extWidth c.ext dw)) :: env, [c.d]) else none
       | _, _, _ => none
     else none
+  | .float f => absStepFloat env f
   | _ => none
+
+def checkGuard (env : List (Nat × VTag)) : Option (Nat × Bool) → Bool
+  | none => true
+  | some (p, _) => env.lookup p == some .pred
+
+def commonTag (taken : VTag) (skipped : Option VTag) : Option VTag :=
+  match skipped with
+  | none => none
+  | some other =>
+    if taken.sub other then some other
+    else if other.sub taken then some taken
+    else match taken.bytes? with
+      | none => none
+      | some bytes =>
+        let tag := VTag.dat bytes
+        if taken.sub tag && other.sub tag then some tag else none
+
+/-- A guarded write keeps a common tag for both outcomes. An incompatible or uninitialized
+destination is forgotten. Consult the effective binding so shadowed tags cannot reappear. -/
+def afterGuard (env taken : List (Nat × VTag)) (ws : List Nat)
+    (guard : Option (Nat × Bool)) : List (Nat × VTag) :=
+  if guard.isNone then taken
+  else taken.filterMap fun (r, _) =>
+    match taken.lookup r with
+    | none => none
+    | some tag =>
+      if ws.contains r then (commonTag tag (env.lookup r)).map (r, ·)
+      else some (r, tag)
 
 def checkTypedGo (pc : Nat) (env : List (Nat × VTag)) (writes : List Nat) :
     List (Nat × Instr) → List (Nat × VTag) → Bool
   | [], envOut => envEntails env envOut
   | (p, ins) :: rest, envOut =>
-    if p == pc && ins.guard.isNone && ins.op.isLocal then
+    if p == pc && checkGuard env ins.guard && ins.op.isLocal then
       match absStepOp env ins.op with
       | some (env', ws) =>
-        ws.all (fun r => writes.contains r) && checkTypedGo (pc + 1) env' writes rest envOut
+        ws.all (fun r => writes.contains r) &&
+          checkTypedGo (pc + 1) (afterGuard env env' ws ins.guard) writes rest envOut
       | none => false
     else false
 
@@ -263,7 +386,7 @@ private theorem readBits_of_hasBits {L : Launch} {g w : Nat} {env : List (Nat ×
     | none => simp [hl] at hb
     | some tg =>
       obtain ⟨v, hv, hs⟩ := ht r tg hl; cases tg with
-      | pred => simp [hl] at hb
+      | pred | floatData _ => simp [hl] at hb
       | bits _ =>
         obtain ⟨x, rfl⟩ := hs
         exact ⟨_, by simp [readBits, readReg, hv, bind, Except.bind, pure, Except.pure]; rfl⟩
@@ -272,11 +395,19 @@ private theorem readBits_of_hasBits {L : Launch} {g w : Nat} {env : List (Nat ×
         exact ⟨_, by
           simp [readBits, readReg, hv, Value.bitPattern,
             bind, Except.bind, pure, Except.pure]; rfl⟩
+      | floatNonzero _ =>
+        obtain ⟨x, rfl, _⟩ := hs
+        exact ⟨_, by
+          simp [readBits, readReg, hv, Value.bitPattern,
+            bind, Except.bind, pure, Except.pure]; rfl⟩
       | floatPair _ =>
         obtain ⟨x0, x1, rfl⟩ := hs
         exact ⟨_, by
           simp [readBits, readReg, hv, Value.bitPattern,
             bind, Except.bind, pure, Except.pure]; rfl⟩
+      | nonzero _ =>
+        obtain ⟨x, rfl, _⟩ := hs
+        exact ⟨_, by simp [readBits, readReg, hv, bind, Except.bind, pure, Except.pure]; rfl⟩
       | dat _ =>
         obtain ⟨_, hbp⟩ := hs; cases v with
         | bits _ _ =>
@@ -312,9 +443,10 @@ private theorem readValue_noPtr_of_hasBits {L : Launch} {g w : Nat} {env : List 
       obtain ⟨v, hv, hs⟩ := ht r tg hl
       refine ⟨v, by simp [readValue, readReg, hv, pure, Except.pure], fun _ _ _ _ h => ?_⟩
       subst h; cases tg with
-      | pred => simp [hl] at hb
+      | pred | floatData _ => simp [hl] at hb
       | bits _ | float _ => obtain ⟨_, h⟩ := hs; cases h
       | floatPair _ => obtain ⟨_, _, h⟩ := hs; cases h
+      | nonzero _ | floatNonzero _ => obtain ⟨_, h, _⟩ := hs; cases h
       | dat _ => simp [VTag.sat, Value.bitPattern] at hs
   | imm v => exact ⟨.bits w (truncBits w (BitVec.ofInt 64 v)), rfl, fun _ _ _ _ h => by cases h⟩
   | sharedSym off =>
@@ -426,6 +558,17 @@ private theorem execInt_sub_noPtr {L : Launch} {g d : Nat} {ity : DType} {a b : 
     cases va with
     | ptr _ _ _ _ => exact absurd rfl (hna _ _ _ _)
     | _ => simp [hxa, hxb, pure, Except.pure]
+
+private theorem readBits_of_hasNonzero {L : Launch} {g w : Nat} {env : List (Nat × VTag)}
+    {t : TState} {o : Opnd} (hb : hasNonzero env w o = true) (ht : EnvTyped env t) :
+    ∃ x, readBits L g t w o = .ok x ∧ intOf .u w x ≠ 0 := by
+  cases o with
+  | reg r =>
+    simp only [hasNonzero, beq_iff_eq] at hb
+    obtain ⟨_, hreg, x, rfl, hn⟩ := ht r _ hb
+    exact ⟨_, by simp [readBits, readReg, hreg, bind, Except.bind, pure, Except.pure], hn⟩
+  | imm _ => exact ⟨_, rfl, of_decide_eq_true hb⟩
+  | _ => simp [hasNonzero] at hb
 
 private theorem absStepInt_sound {L : Launch} {g : Nat} {env env' : List (Nat × VTag)}
     {i : IntInstr} {ws : List Nat} {t : TState}
@@ -591,6 +734,54 @@ private theorem absStepInt_sound {L : Launch} {g : Nat} {env env' : List (Nat ×
     obtain ⟨xb, hxb⟩ := readBits_of_hasBits (L := L) (g := g) hc.2 ht
     exact ⟨_, by simp only [execInt, hxa, hxb, bind, Except.bind, pure, Except.pure]; rfl,
       step1_post hf ht ⟨_, rfl⟩⟩
+  · rename_i d a b c; split at hstep; swap; simp at hstep
+    rename_i hc; obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hstep)
+    simp only [Bool.and_eq_true] at hc
+    obtain ⟨⟨⟨hk, ha⟩, hb⟩, hc⟩ := hc
+    obtain ⟨k, hkind⟩ := Option.isSome_iff_exists.mp hk
+    obtain ⟨xa, hxa⟩ := readBits_of_hasBits (L := L) (g := g) ha ht
+    obtain ⟨xb, hxb⟩ := readBits_of_hasBits (L := L) (g := g) hb ht
+    obtain ⟨xc, hxc⟩ := readBits_of_hasBits (L := L) (g := g) hc ht
+    exact ⟨_, by simp [execInt, intResult, hkind, hxa, hxb, hxc, bind, Except.bind,
+      pure, Except.pure]; rfl, step1_post hf ht ⟨_, rfl⟩⟩
+  · rename_i d a b c; split at hstep; swap; simp at hstep
+    rename_i hc; obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hstep)
+    simp only [Bool.and_eq_true] at hc
+    obtain ⟨⟨⟨hk, ha⟩, hb⟩, hc⟩ := hc
+    obtain ⟨k, hkind⟩ := Option.isSome_iff_exists.mp hk
+    obtain ⟨xa, hxa⟩ := readBits_of_hasBits (L := L) (g := g) ha ht
+    obtain ⟨xb, hxb⟩ := readBits_of_hasBits (L := L) (g := g) hb ht
+    obtain ⟨xc, hxc⟩ := readBits_of_hasBits (L := L) (g := g) hc ht
+    exact ⟨_, by simp [execInt, intResult, hkind, hxa, hxb, hxc, bind, Except.bind,
+      pure, Except.pure]; rfl, step1_post hf ht ⟨_, rfl⟩⟩
+  · rename_i d a b; split at hstep; swap; simp at hstep
+    rename_i hc; obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hstep)
+    simp only [Bool.and_eq_true, beq_iff_eq] at hc
+    obtain ⟨⟨hkind, ha⟩, hb⟩ := hc
+    obtain ⟨xa, hxa⟩ := readBits_of_hasBits (L := L) (g := g) ha ht
+    obtain ⟨xb, hxb, hn⟩ := readBits_of_hasNonzero (L := L) (g := g) hb ht
+    have hDiv : intDiv .u ity.width xa xb = .ok
+        ((intOf .u ity.width xa).tdiv (intOf .u ity.width xb)) := by
+      have hxa₀ : 0 ≤ intOf .u ity.width xa := Int.natCast_nonneg _
+      have hxb₀ : 0 ≤ intOf .u ity.width xb := Int.natCast_nonneg _
+      simp [intDiv, hn, not_lt.mpr hxa₀, not_lt.mpr hxb₀, pure, Except.pure]
+    exact ⟨_, by
+      conv_lhs => rw [hkind]
+      simp [execInt, intResult, DType.intLanes?, DType.width, hxa, hxb, hDiv, bind, Except.bind,
+        pure, Except.pure]; rfl, step1_post hf ht ⟨_, rfl⟩⟩
+  · rename_i d a b; split at hstep; swap; simp at hstep
+    rename_i hc; obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hstep)
+    simp only [Bool.and_eq_true, beq_iff_eq] at hc
+    obtain ⟨⟨hkind, ha⟩, hb⟩ := hc
+    obtain ⟨xa, hxa⟩ := readBits_of_hasBits (L := L) (g := g) ha ht
+    obtain ⟨xb, hxb, hn⟩ := readBits_of_hasNonzero (L := L) (g := g) hb ht
+    have hRem : intRem .u ity.width xa xb = .ok
+        ((intOf .u ity.width xa).tmod (intOf .u ity.width xb)) := by
+      simp [intRem, hn, pure, Except.pure]
+    exact ⟨_, by
+      conv_lhs => rw [hkind]
+      simp [execInt, intResult, DType.intLanes?, DType.width, hxa, hxb, hRem, bind, Except.bind,
+        pure, Except.pure]; rfl, step1_post hf ht ⟨_, rfl⟩⟩
   · simp at hstep
 
 private theorem execCvt_int_noPtr {L : Launch} {g dw sw d : Nat} {dk sk : IType}
@@ -609,6 +800,352 @@ private theorem execCvt_int_noPtr {L : Launch} {g dw sw d : Nat} {dk sk : IType}
     split
     · exact ⟨_, rfl, _, rfl⟩
     · exact ⟨_, rfl, by cases ext <;> exact ⟨_, rfl⟩⟩
+
+private theorem floatData_toValue (fmt : FloatFmt) (x : FVal) :
+    (VTag.floatData fmt).sat (x.toValue fmt) := by
+  cases fmt <;> rcases x with (b | q | b | (_ | n))
+  all_goals first
+    | exact Or.inr rfl
+    | cases b <;> exact Or.inl ⟨rfl, rfl⟩
+    | exact Or.inl ⟨rfl, rfl⟩
+
+private theorem classify_floatData {fmt : FloatFmt} {v : Value}
+    (hv : (VTag.floatData fmt).sat v) : ∃ x, classify fmt v = .ok x := by
+  rcases hv with ⟨hb, hpat⟩ | rfl
+  · obtain ⟨n, hn⟩ := Option.isSome_iff_exists.mp hpat
+    have hd : (fmt.layout.decode n).isSome = true := by
+      cases fmt <;> simp [FloatFmt.layout, Layout.decode, apply_ite]
+    obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp hd
+    cases v <;> simp_all [classify, pure, Except.pure, Value.bitPattern]
+  · exact ⟨.nan none, by simp [classify, pure, Except.pure]⟩
+
+private theorem readFloatData {L : Launch} {g : Nat} {env : List (Nat × VTag)} {t : TState}
+    {o : Opnd} {fmt : FloatFmt} (ho : hasFloatData env fmt o = true) (ht : EnvTyped env t) :
+    ∃ v, readValue L g t (8 * fmt.bytes) o = .ok v ∧ (VTag.floatData fmt).sat v := by
+  cases o with
+  | reg r =>
+    unfold hasFloatData at ho
+    cases hr : env.lookup r with
+    | none => simp [hr] at ho
+    | some tag =>
+      obtain ⟨v, hv, hs⟩ := ht r tag hr
+      exact ⟨v, by simp [readValue, readReg, hv, pure, Except.pure],
+        VTag.sub_sound (by simpa [hr] using ho) hs⟩
+  | f32imm n =>
+    have hf : fmt = .f32 := beq_iff_eq.mp ho
+    subst fmt
+    exact ⟨.bits 32 (BitVec.ofNat 64 n), rfl, Or.inl ⟨rfl, rfl⟩⟩
+  | _ => simp [hasFloatData] at ho
+
+private theorem readFloatData_list {L : Launch} {g : Nat} {env : List (Nat × VTag)}
+    {t : TState} {os : List Opnd} (ho : os.all (hasFloatData env .f32) = true)
+    (ht : EnvTyped env t) :
+    ∃ (vs : List Value) (xs : List FVal),
+      ((os.map fun _ => (⟨.f32, 1⟩ : FTy)).zip os).mapM
+        (fun (ty, o) => readValue L g t (8 * ty.fmt.bytes * ty.lanes) o) = .ok vs ∧
+      ((os.map fun _ => (⟨.f32, 1⟩ : FTy)).zip vs).mapM
+        (fun (ty, v) => classify ty.fmt (floatLane ty v 0)) = .ok xs ∧
+      xs.length = os.length := by
+  induction os with
+  | nil => exact ⟨[], [], rfl, rfl, rfl⟩
+  | cons o os ih =>
+    simp only [List.all_cons, Bool.and_eq_true] at ho
+    obtain ⟨v, hv, htag⟩ := readFloatData (L := L) (g := g) ho.1 ht
+    obtain ⟨x, hx⟩ := classify_floatData htag
+    obtain ⟨vs, xs, hvs, hxs, hlen⟩ := ih ho.2
+    refine ⟨v :: vs, x :: xs, ?_, ?_, by simp [hlen]⟩
+    · simp only [List.map_cons, List.zip_cons_cons, List.mapM_cons, Nat.mul_one, hv, hvs,
+        bind, Except.bind, pure, Except.pure]
+    · have hhead : classify .f32 (floatLane ⟨.f32, 1⟩ v 0) = .ok x := hx
+      simp only [List.map_cons, List.zip_cons_cons, List.mapM_cons, hhead, hxs,
+        bind, Except.bind, pure, Except.pure]
+
+private theorem roundVal_f32_total (m : FloatRound) (v : FVal) :
+    ∃ r, FloatFmt.f32.layout.roundVal m.mode false v = some r := by
+  apply Option.isSome_iff_exists.mp
+  cases v with
+  | fin q =>
+    cases m <;>
+      simp [Layout.roundVal, Layout.roundFtz, FloatRound.mode, FloatFmt.layout,
+        Layout.round, RoundMode.applies, RoundMode.away] <;>
+      split_ifs <;> rfl
+  | _ => rfl
+
+private def scalarFloatOut (op : FOp) (out : FOut) : Option Value :=
+  match op, out with
+  | .setp _ none, .pred b => some (.pred b)
+  | .add, .val v | .sub, .val v | .mul, .val v | .fma, .val v | .neg, .val v
+  | .min, .val v | .max, .val v => some (v.toValue .f32)
+  | _, _ => none
+
+private theorem coreFloatTag_lane {f : FloatInstr} {tag : VTag} {xs : List FVal}
+    (htag : coreFloatTag f = some tag) (hlen : xs.length = f.srcs.length)
+    (hty : f.ty = ⟨.f32, 1⟩) (hsrc : f.srcTys = []) (hcmp : f.cmpTy = none)
+    (hmode : f.mode = .ieee) (hrule : f.rule = some .threadFloat) :
+    ∃ o v, f.lane xs = some o ∧ scalarFloatOut f.op o = some v ∧ tag.sat v := by
+  unfold coreFloatTag at htag
+  split at htag
+  all_goals try contradiction
+  all_goals rename_i hop hargs
+  all_goals simp only [hargs, List.length_cons, List.length_nil] at hlen
+  all_goals first
+    | rw [List.eq_getElem_of_length_eq_one xs hlen]
+    | rw [List.eq_getElem_of_length_eq_two xs hlen]
+    | rw [List.eq_getElem_of_length_eq_three xs hlen]
+  · obtain rfl := (Option.some.inj htag).symm
+    have lane : ∀ x, ∃ r, f.lane [x] = some (.val r) := by
+      intro x
+      cases hz : f.ftz
+      · exact ⟨x.negate, by simp [FloatInstr.lane, hrule, hop, hmode, FloatInstr.ieee,
+          FloatInstr.flushIn, hz]⟩
+      · exact ⟨((f.srcFmt 0).layout.flush x).negate, by simp [FloatInstr.lane, hrule, hop,
+          hmode, FloatInstr.ieee, FloatInstr.flushIn, hz]⟩
+    obtain ⟨r, hr⟩ := lane (xs[0]'(by omega))
+    exact ⟨_, r.toValue .f32, hr, by simp [scalarFloatOut, hop], floatData_toValue _ _⟩
+  · split at htag; swap; contradiction
+    rename_i hx
+    obtain rfl := (Option.some.inj htag).symm
+    have lane : ∀ x y, ∃ r, f.lane [x, y] = some (.val r) := by
+      intro x y
+      let vals := f.flushIn [x, y]
+      have hres : (minMaxOp f.ty.fmt.layout false f.nanMod f.absMod false
+          (false && f.ty.lanes == 2) vals).isSome = true := by
+        cases hz : f.ftz <;> simp [vals, FloatInstr.flushIn, hz, minMaxOp]
+      obtain ⟨r, hr⟩ := Option.isSome_iff_exists.mp hres
+      refine ⟨r, ?_⟩
+      simpa [FloatInstr.lane, hrule, hop, hmode, FloatInstr.ieee,
+        show f.xorsign = false by simpa using hx, vals]
+        using hr
+    obtain ⟨r, hr⟩ := lane (xs[0]'(by omega)) (xs[1]'(by omega))
+    exact ⟨_, r.toValue .f32, hr, by simp [scalarFloatOut, hop], floatData_toValue _ _⟩
+  · split at htag; swap; contradiction
+    rename_i hx
+    obtain rfl := (Option.some.inj htag).symm
+    have lane : ∀ x y, ∃ r, f.lane [x, y] = some (.val r) := by
+      intro x y
+      let vals := f.flushIn [x, y]
+      have hres : (minMaxOp f.ty.fmt.layout true f.nanMod f.absMod false
+          (true && f.ty.lanes == 2) vals).isSome = true := by
+        cases hz : f.ftz <;> simp [vals, FloatInstr.flushIn, hz, minMaxOp]
+      obtain ⟨r, hr⟩ := Option.isSome_iff_exists.mp hres
+      refine ⟨r, ?_⟩
+      simpa [FloatInstr.lane, hrule, hop, hmode, FloatInstr.ieee,
+        show f.xorsign = false by simpa using hx, vals]
+        using hr
+    obtain ⟨r, hr⟩ := lane (xs[0]'(by omega)) (xs[1]'(by omega))
+    exact ⟨_, r.toValue .f32, hr, by simp [scalarFloatOut, hop], floatData_toValue _ _⟩
+  · split at htag; swap; contradiction
+    rename_i hx
+    obtain rfl := (Option.some.inj htag).symm
+    have lane : ∀ x y z, ∃ r, f.lane [x, y, z] = some (.val r) := by
+      intro x y z
+      let vals := f.flushIn [x, y, z]
+      have hres : (minMaxOp f.ty.fmt.layout true f.nanMod f.absMod false
+          (true && f.ty.lanes == 2) vals).isSome = true := by
+        cases hz : f.ftz <;> simp [vals, FloatInstr.flushIn, hz, minMaxOp]
+      obtain ⟨r, hr⟩ := Option.isSome_iff_exists.mp hres
+      refine ⟨r, ?_⟩
+      simpa [FloatInstr.lane, hrule, hop, hmode, FloatInstr.ieee,
+        show f.xorsign = false by simpa using hx, vals]
+        using hr
+    obtain ⟨r, hr⟩ := lane (xs[0]'(by omega)) (xs[1]'(by omega)) (xs[2]'(by omega))
+    exact ⟨_, r.toValue .f32, hr, by simp [scalarFloatOut, hop], floatData_toValue _ _⟩
+  · split at htag; swap; contradiction
+    rename_i hc
+    obtain rfl := (Option.some.inj htag).symm
+    simp only [Bool.and_eq_true, Bool.not_eq_true'] at hc
+    obtain ⟨⟨⟨⟨hrnd, hftz⟩, hsat⟩, hrelu⟩, hoob⟩ := hc
+    obtain ⟨m, hm⟩ := Option.isSome_iff_exists.mp hrnd
+    have lane : ∀ x y, ∃ r, f.lane [x, y] = some (.val r) := by
+      intro x y
+      obtain ⟨r, hr⟩ := roundVal_f32_total m (x.add m.mode y)
+      refine ⟨r, ?_⟩
+      simp [FloatInstr.lane, hrule, hop, hmode, FloatInstr.ieee, FloatInstr.arith,
+        FloatInstr.flushIn, hty, hsrc, hm, hftz, hsat, hrelu, hoob, hr, guard]
+    obtain ⟨r, hr⟩ := lane (xs[0]'(by omega)) (xs[1]'(by omega))
+    exact ⟨_, r.toValue .f32, hr, by simp [scalarFloatOut, hop], floatData_toValue _ _⟩
+  · split at htag; swap; contradiction
+    rename_i hc
+    obtain rfl := (Option.some.inj htag).symm
+    simp only [Bool.and_eq_true, Bool.not_eq_true'] at hc
+    obtain ⟨⟨⟨⟨hrnd, hftz⟩, hsat⟩, hrelu⟩, hoob⟩ := hc
+    obtain ⟨m, hm⟩ := Option.isSome_iff_exists.mp hrnd
+    have lane : ∀ x y, ∃ r, f.lane [x, y] = some (.val r) := by
+      intro x y
+      obtain ⟨r, hr⟩ := roundVal_f32_total m (x.add m.mode y.negate)
+      refine ⟨r, ?_⟩
+      simp [FloatInstr.lane, hrule, hop, hmode, FloatInstr.ieee, FloatInstr.arith,
+        FloatInstr.flushIn, hty, hsrc, hm, hftz, hsat, hrelu, hoob, hr, guard]
+    obtain ⟨r, hr⟩ := lane (xs[0]'(by omega)) (xs[1]'(by omega))
+    exact ⟨_, r.toValue .f32, hr, by simp [scalarFloatOut, hop], floatData_toValue _ _⟩
+  · split at htag; swap; contradiction
+    rename_i hc
+    obtain rfl := (Option.some.inj htag).symm
+    simp only [Bool.and_eq_true, Bool.not_eq_true'] at hc
+    obtain ⟨⟨⟨⟨hrnd, hftz⟩, hsat⟩, hrelu⟩, hoob⟩ := hc
+    obtain ⟨m, hm⟩ := Option.isSome_iff_exists.mp hrnd
+    have lane : ∀ x y, ∃ r, f.lane [x, y] = some (.val r) := by
+      intro x y
+      obtain ⟨r, hr⟩ := roundVal_f32_total m (x.mul y)
+      refine ⟨r, ?_⟩
+      simp [FloatInstr.lane, hrule, hop, hmode, FloatInstr.ieee, FloatInstr.arith,
+        FloatInstr.flushIn, hty, hsrc, hm, hftz, hsat, hrelu, hoob, hr, guard]
+    obtain ⟨r, hr⟩ := lane (xs[0]'(by omega)) (xs[1]'(by omega))
+    exact ⟨_, r.toValue .f32, hr, by simp [scalarFloatOut, hop], floatData_toValue _ _⟩
+  · split at htag; swap; contradiction
+    rename_i hc
+    obtain rfl := (Option.some.inj htag).symm
+    simp only [Bool.and_eq_true, Bool.not_eq_true'] at hc
+    obtain ⟨⟨⟨⟨hrnd, hftz⟩, hsat⟩, hrelu⟩, hoob⟩ := hc
+    obtain ⟨m, hm⟩ := Option.isSome_iff_exists.mp hrnd
+    have lane : ∀ x y z, ∃ r, f.lane [x, y, z] = some (.val r) := by
+      intro x y z
+      obtain ⟨r, hr⟩ := roundVal_f32_total m ((x.mul y).add m.mode z)
+      refine ⟨r, ?_⟩
+      simp [FloatInstr.lane, hrule, hop, hmode, FloatInstr.ieee, FloatInstr.arith,
+        FloatInstr.flushIn, hty, hsrc, hm, hftz, hsat, hrelu, hoob, hr, guard]
+    obtain ⟨r, hr⟩ := lane (xs[0]'(by omega)) (xs[1]'(by omega)) (xs[2]'(by omega))
+    exact ⟨_, r.toValue .f32, hr, by simp [scalarFloatOut, hop], floatData_toValue _ _⟩
+  · rename_i cmp _ _
+    split at htag; swap; contradiction
+    rename_i hc
+    obtain rfl := (Option.some.inj htag).symm
+    have htotal : ∀ x y, ∃ b, cmp.eval x y = some b := by
+      intro x y
+      cases cmp with
+      | ord c | unord c =>
+        apply Option.isSome_iff_exists.mp
+        cases c <;> simp_all [FCmp.eval, Cmp.evalF, apply_ite]
+      | num | nan => exact ⟨_, rfl⟩
+    have lane : ∀ x y, ∃ b, f.lane [x, y] = some (.pred b) := by
+      intro x y
+      cases hz : f.ftz
+      · obtain ⟨b, hb⟩ := htotal x y
+        exact ⟨b, by simp [FloatInstr.lane, hrule, hop, FloatInstr.compare,
+          FloatInstr.flushIn, hcmp, hz, hb]⟩
+      · obtain ⟨b, hb⟩ := htotal ((f.srcFmt 0).layout.flush x) ((f.srcFmt 1).layout.flush y)
+        exact ⟨b, by simp [FloatInstr.lane, hrule, hop, FloatInstr.compare,
+          FloatInstr.flushIn, hcmp, hz, hb]⟩
+    obtain ⟨b, hb⟩ := lane (xs[0]'(by omega)) (xs[1]'(by omega))
+    exact ⟨_, .pred b, hb, by simp [scalarFloatOut, hop], ⟨b, rfl⟩⟩
+
+private theorem execFloat_scalar {L : Launch} {g d : Nat} {t : TState} {f : FloatInstr}
+    {vs : List Value} {xs : List FVal} {o : FOut} {v : Value}
+    (hty : f.ty = ⟨.f32, 1⟩) (hsrc : f.srcTys = []) (hcmp : f.cmpTy = none)
+    (hd : f.dsts = [some d])
+    (hvs : ((f.srcs.map fun _ => (⟨.f32, 1⟩ : FTy)).zip f.srcs).mapM
+      (fun (ty, o) => readValue L g t (8 * ty.fmt.bytes * ty.lanes) o) = .ok vs)
+    (hxs : ((f.srcs.map fun _ => (⟨.f32, 1⟩ : FTy)).zip vs).mapM
+      (fun (ty, v) => classify ty.fmt (floatLane ty v 0)) = .ok xs)
+    (hlane : f.lane xs = some o) (hout : scalarFloatOut f.op o = some v) :
+    execFloat L g t f = .ok (PTX.next (setReg t d v)) := by
+  cases ho : f.op <;> cases o <;> simp [scalarFloatOut, ho] at hout
+  all_goals try (rename_i cmp comb _; cases comb <;> simp at hout)
+  all_goals subst v
+  all_goals
+    change (List.mapM (fun (x : FTy × Opnd) =>
+      readValue L g t (8 * x.1.fmt.bytes * x.1.lanes) x.2) _) = _ at hvs
+    change (List.mapM (fun (x : FTy × Value) =>
+      classify x.1.fmt (floatLane x.1 x.2 0)) _) = _ at hxs
+    simp [-List.map_const', execFloat, ho, hcmp, hsrc, hty, hd, boolCombine, hvs, hxs, hlane,
+      List.mapM_cons, bind, Except.bind, pure, Except.pure]
+
+private theorem absStepFloat_sound {L : Launch} {g : Nat} {env env' : List (Nat × VTag)}
+    {f : FloatInstr} {ws : List Nat} {t : TState}
+    (hstep : absStepFloat env f = some (env', ws)) (hf : t.fault = none) (ht : EnvTyped env t) :
+    ∃ t1, execLocal L g t (.float f) = .ok t1 ∧ t1.pc = t.pc + 1 ∧ t1.fault = none ∧
+      EnvTyped env' t1 ∧ (∀ r, r ∉ ws → t1.regs r = t.regs r) := by
+  unfold absStepFloat at hstep
+  split at hstep; swap; contradiction
+  rename_i d hd
+  split at hstep; swap; contradiction
+  rename_i hc
+  simp only [Bool.and_eq_true, beq_iff_eq, List.isEmpty_iff, Option.isNone_iff_eq_none] at hc
+  obtain ⟨⟨⟨⟨⟨hrule, hty⟩, hsrc⟩, hcmp⟩, hmode⟩, hall⟩ := hc
+  cases htag : coreFloatTag f with
+  | none => simp [htag] at hstep
+  | some tag =>
+    simp only [htag, Option.map_some, Option.some.injEq, Prod.mk.injEq] at hstep
+    obtain ⟨rfl, rfl⟩ := hstep
+    obtain ⟨vs, xs, hvs, hxs, hlen⟩ := readFloatData_list (L := L) (g := g) hall ht
+    obtain ⟨o, v, hlane, hout, hv⟩ := coreFloatTag_lane htag hlen hty hsrc hcmp hmode hrule
+    refine ⟨_, ?_, step1_post hf ht hv⟩
+    rw [show execLocal L g t (.float f) = execFloat L g t f by simp [execLocal, Op.rule, hrule]]
+    exact execFloat_scalar hty hsrc hcmp hd hvs hxs hlane hout
+
+private theorem bf16_fin_bound {n : Nat} {q : ℚ}
+    (h : FloatFmt.bf16.layout.decode n = some (.fin q)) :
+    |q| ≤ FloatFmt.f32.layout.maxNorm := by
+  obtain ⟨hv, hfield⟩ := FloatFmt.decode_number .bf16 h (by simp [FVal.num])
+  simp only [FloatFmt.expBits, FloatFmt.mantBits, FloatFmt.layout, Nat.reduceAdd,
+    Nat.reducePow] at hv hfield
+  have hmag : Layout.magnitude 8 7 (n % 32768) ≤ FloatFmt.bf16.layout.maxNorm :=
+    (Layout.magnitude_strictMono 8 7).monotone hfield
+  have hnorm : FloatFmt.bf16.layout.maxNorm ≤ FloatFmt.f32.layout.maxNorm := by decide +kernel
+  have hnn := Layout.magnitude_nonneg 8 7 (n % 32768)
+  unfold Layout.fieldVal at hv
+  split at hv
+  · contradiction
+  · rw [FVal.fin.inj hv]
+    split <;> simpa [abs_neg, abs_of_nonneg hnn] using hmag.trans hnorm
+
+private theorem classify_bf16_bound {v : Value} {q : ℚ} (h : classify .bf16 v = .ok (.fin q)) :
+    |q| ≤ FloatFmt.f32.layout.maxNorm := by
+  cases v <;> simp only [classify] at h
+  all_goals
+    try (split at h <;> simp [pure, Except.pure] at h)
+  all_goals
+    repeat' (first
+      | contradiction
+      | (change Except.ok _ = _ at h; cases h; apply bf16_fin_bound; assumption)
+      | split at h)
+
+private theorem absStepCvtFloat_sound {L : Launch} {g : Nat} {env env' : List (Nat × VTag)}
+    {c : CvtInstr} {ws : List Nat} {t : TState}
+    (hstep : absStepCvtFloat env c = some (env', ws))
+    (hf : t.fault = none) (ht : EnvTyped env t) :
+    ∃ t1, execLocal L g t (.cvt c) = .ok t1 ∧ t1.pc = t.pc + 1 ∧ t1.fault = none ∧
+      EnvTyped env' t1 ∧ (∀ r, r ∉ ws → t1.regs r = t.regs r) := by
+  unfold absStepCvtFloat at hstep
+  split at hstep; swap; contradiction
+  rename_i r hsrc
+  split at hstep; swap; contradiction
+  rename_i hc
+  simp only [Bool.and_eq_true, beq_iff_eq] at hc
+  obtain ⟨he, ha⟩ := hc
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hstep)
+  obtain ⟨v, hv, hval⟩ := readFloatData (L := L) (g := g) ha ht
+  have hreg : t.regs r = some v := by
+    simp only [readValue, readReg] at hv
+    split at hv
+    · rename_i v' hsome
+      obtain rfl := Except.ok.inj hv
+      exact hsome
+    · contradiction
+  obtain ⟨x, hx⟩ := classify_floatData hval
+  have hr : readCvtFloat false t .bf16 (.reg r) = .ok x := by
+    simp [readCvtFloat_false, readReg, hreg, hx, bind, Except.bind, pure, Except.pure]
+  have hw : ∃ y, widenElem (bf16Widen c.d (.reg r)) .f32 FloatFmt.f32.layout false x = .ok y := by
+    cases x with
+    | fin q =>
+      rw [widenElem_fin (classify_bf16_bound hx)]
+      exact ⟨.fin q, rfl⟩
+    | zero neg => exact ⟨.zero neg, rfl⟩
+    | inf neg => exact ⟨.inf neg, rfl⟩
+    | nan p => exact ⟨.nan none, rfl⟩
+  obtain ⟨y, hy⟩ := hw
+  refine ⟨_, ?_, step1_post hf ht (floatData_toValue .f32 y)⟩
+  conv_lhs => rw [he]
+  have hrule : (bf16Widen c.d (.reg r)).rule = some .threadCvt := by
+    rfl
+  rw [show execLocal L g t (.cvt (bf16Widen c.d (.reg r))) =
+      execCvt L g t (bf16Widen c.d (.reg r)) by simp only [execLocal, Op.rule, hrule]]
+  change (do
+    let value ← readCvtFloat false t .bf16 (.reg r)
+    let result ← widenElem (bf16Widen c.d (.reg r)) .f32 FloatFmt.f32.layout false value
+    pure (PTX.next (setReg t c.d (result.toValue .f32)))) = _
+  simp [hr, hy, bind, Except.bind, pure, Except.pure]
+
 
 theorem absStepOp_sound {L : Launch} {g : Nat} {env env' : List (Nat × VTag)} {op : Op}
     {ws : List Nat} {t : TState}
@@ -670,8 +1207,22 @@ theorem absStepOp_sound {L : Launch} {g : Nat} {env env' : List (Nat × VTag)} {
           step1_post hf ht ⟨b, rfl⟩⟩
       · rename_i hty
         have hne : mty ≠ .pred := fun h => hty (beq_iff_eq.mpr h)
+        unfold scalarMoveTag at hstep
         cases htg : opndTag env mty.width a with
-        | none => simp [htg] at hstep
+        | none =>
+          simp only [htg] at hstep
+          split at hstep; swap; simp at hstep
+          rename_i hc
+          simp only [Bool.and_eq_true, beq_iff_eq] at hc
+          obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hstep)
+          obtain ⟨v, hv, hs⟩ := readFloatData (L := L) (g := g) hc.2 ht
+          change readValue L g t 32 a = .ok v at hv
+          have hb : v.bytes = 4 := by
+            rcases hs with ⟨hb, _⟩ | rfl
+            · exact hb
+            · rfl
+          exact ⟨_, by simp [execMove, hne, hc.1, hv, hb, bind, Except.bind, pure, Except.pure],
+            step1_post hf ht hs⟩
         | some tg =>
           simp only [htg, Option.map_some, Option.some.injEq, Prod.mk.injEq] at hstep
           obtain ⟨rfl, rfl⟩ := hstep
@@ -741,21 +1292,116 @@ theorem absStepOp_sound {L : Launch} {g : Nat} {env env' : List (Nat × VTag)} {
           simp [PTX.next, setReg, Function.update, hr.1, hr.2]
     · simp at hstep
   | cvt c =>
-    simp only [absStepOp] at hstep; split at hstep; swap; simp at hstep
-    rename_i hc
-    rw [show execLocal L g t (.cvt c) = execCvt L g t c by
-      simp [execLocal, Op.rule, beq_iff_eq.mp hc]]
-    rcases c with ⟨dst, src, rnd, ftz, sat, relu, satf, pzo, sc, pk, d, ext, srcs⟩
-    dsimp only at hstep; split at hstep; swap; simp at hstep
-    rename_i dk dw sk sw a; split at hstep; swap; simp at hstep
-    rename_i ha; obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hstep)
-    obtain ⟨va, hva, hna⟩ := readValue_noPtr_of_hasBits (L := L) (g := g) ha ht
-    obtain ⟨xa, hxa⟩ := readBits_of_hasBits (L := L) (g := g) ha ht
-    obtain ⟨v, hcv, hv⟩ := execCvt_int_noPtr (dk := dk) (dw := dw) (sk := sk) (rnd := rnd)
-      (ftz := ftz) (sat := sat) (relu := relu) (satf := satf) (pzo := pzo) (sc := sc) (pk := pk)
-      (d := d) (ext := ext) hva hna hxa
-    exact ⟨_, hcv, step1_post hf ht hv⟩
+    simp only [absStepOp] at hstep; split at hstep
+    · exact absStepCvtFloat_sound hstep hf ht
+    · split at hstep; swap; simp at hstep
+      rename_i hc
+      rw [show execLocal L g t (.cvt c) = execCvt L g t c by
+        simp [execLocal, Op.rule, beq_iff_eq.mp hc]]
+      rcases c with ⟨dst, src, rnd, ftz, sat, relu, satf, pzo, sc, pk, d, ext, srcs⟩
+      dsimp only at hstep; split at hstep; swap; simp at hstep
+      rename_i dk dw sk sw a _; split at hstep; swap; simp at hstep
+      rename_i ha; obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hstep)
+      obtain ⟨va, hva, hna⟩ := readValue_noPtr_of_hasBits (L := L) (g := g) ha ht
+      obtain ⟨xa, hxa⟩ := readBits_of_hasBits (L := L) (g := g) ha ht
+      obtain ⟨v, hcv, hv⟩ := execCvt_int_noPtr (dk := dk) (dw := dw) (sk := sk) (rnd := rnd)
+        (ftz := ftz) (sat := sat) (relu := relu) (satf := satf) (pzo := pzo) (sc := sc) (pk := pk)
+        (d := d) (ext := ext) hva hna hxa
+      exact ⟨_, hcv, step1_post hf ht hv⟩
+  | float f => exact absStepFloat_sound hstep hf ht
   | _ => simp [absStepOp] at hstep
+
+private theorem commonTag_sound {taken tag : VTag} {skipped : Option VTag}
+    (h : commonTag taken skipped = some tag) :
+    taken.sub tag = true ∧ ∃ other, skipped = some other ∧ other.sub tag = true := by
+  cases skipped with
+  | none => simp [commonTag] at h
+  | some other =>
+    simp only [commonTag] at h
+    split at h
+    · rename_i he
+      obtain rfl := Option.some.inj h
+      exact ⟨he, other, rfl, by simp [VTag.sub]⟩
+    · split at h
+      · rename_i he
+        obtain rfl := Option.some.inj h
+        exact ⟨by simp [VTag.sub], other, rfl, he⟩
+      · cases hb : taken.bytes? with
+        | none => simp [hb] at h
+        | some bytes =>
+          simp only [hb] at h
+          split at h
+          · rename_i hsub
+            obtain rfl := Option.some.inj h
+            simpa using hsub
+          · simp at h
+
+-- Public run theorems retain `PTX.run` for callers that unfold its equations.
+private theorem guarded_tau {K : Kernel} {A : List Assumption} {L : Launch}
+    {g : Nat} {ins : Instr} {env taken : List (Nat × VTag)} {ws : List Nat}
+    {t u : TState} {target : Nat}
+    (hcode : K.code[t.pc]? = some ins) (hf : t.fault = none)
+    (hguard : checkGuard env ins.guard = true) (hloc : ins.op.isLocal = true)
+    (ht : EnvTyped env t) (hex : execLocalA A L g t ins.op = .ok u)
+    (hu : u.pc = target) (hfu : u.fault = none) (htu : EnvTyped taken u)
+    (hframe : ∀ r, r ∉ ws → u.regs r = t.regs r)
+    (hskip : ins.guard.isSome = true → t.pc + 1 = target) :
+    ∃ v, Core.tauStep K A L g t = some v ∧ v.pc = target ∧ v.fault = none ∧
+      EnvTyped (afterGuard env taken ws ins.guard) v ∧
+      (∀ r, r ∉ ws → v.regs r = t.regs r) := by
+  cases hgd : ins.guard with
+  | none =>
+    exact ⟨u, by simp [Core.tauStep, out, hf, hcode, hgd, guardHolds, hloc, hex]; rfl,
+      hu, hfu, by simpa [afterGuard, hgd] using htu, hframe⟩
+  | some guard =>
+    obtain ⟨p, neg⟩ := guard
+    have hp : env.lookup p = some .pred := by simpa [hgd, checkGuard] using hguard
+    obtain ⟨_, hreg, b, rfl⟩ := ht p .pred hp
+    have hg : guardHolds t ins.guard = .ok (b != neg) := by
+      simp [hgd, guardHolds, readReg, hreg, bind, Except.bind, pure, Except.pure]
+    have htags : ∀ r tag, (afterGuard env taken ws (some (p, neg))).lookup r = some tag →
+        ∃ src, taken.lookup r = some src ∧ src.sub tag = true ∧
+          (r ∈ ws → ∃ old, env.lookup r = some old ∧ old.sub tag = true) := by
+      intro r tag hl
+      have hm := lookup_mem hl
+      simp only [afterGuard, Option.isNone_some, Bool.false_eq_true, ↓reduceIte,
+        List.mem_filterMap] at hm
+      obtain ⟨⟨key, _⟩, _, hk⟩ := hm
+      cases hs : taken.lookup key with
+      | none => simp [hs] at hk
+      | some src =>
+        simp only [hs] at hk
+        split at hk
+        · rename_i hw
+          cases hc : commonTag src (env.lookup key) with
+          | none => simp [hc] at hk
+          | some common =>
+            simp only [hc, Option.map_some, Option.some.injEq, Prod.mk.injEq] at hk
+            obtain ⟨rfl, rfl⟩ := hk
+            exact ⟨src, hs, (commonTag_sound hc).1, fun _ => (commonTag_sound hc).2⟩
+        · rename_i hw
+          obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hk)
+          exact ⟨src, hs, by simp [VTag.sub],
+            fun hm => False.elim (hw (List.contains_iff_mem.mpr hm))⟩
+    cases hb : b != neg with
+    | true =>
+      refine ⟨u, ?_, hu, hfu, ?_, hframe⟩
+      · simp [Core.tauStep, out, hf, hcode, hg, hb, hloc, hex]
+      · intro r tag hl
+        obtain ⟨src, hs, hsub, _⟩ := htags r tag hl
+        obtain ⟨v, hv, hvtag⟩ := htu r src hs
+        exact ⟨v, hv, VTag.sub_sound hsub hvtag⟩
+    | false =>
+      refine ⟨skip t, ?_, hskip (by simp [hgd]), hf, ?_, fun _ _ => rfl⟩
+      · simp [Core.tauStep, out, hf, hcode, hg, hb]
+      · intro r tag hl
+        obtain ⟨src, hs, hsub, hold⟩ := htags r tag hl
+        by_cases hw : r ∈ ws
+        · obtain ⟨old, ho, hosub⟩ := hold hw
+          obtain ⟨v, hv, hvtag⟩ := ht r old ho
+          exact ⟨v, hv, VTag.sub_sound hosub hvtag⟩
+        · obtain ⟨v, hv, hvtag⟩ := htu r src hs
+          exact ⟨v, (hframe r hw) ▸ hv, VTag.sub_sound hsub hvtag⟩
 
 theorem runPath_typedGo_sound {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat}
     {writes : List Nat} {envOut : List (Nat × VTag)} :
@@ -765,7 +1411,7 @@ theorem runPath_typedGo_sound {K : Kernel} {A : List Assumption} {L : Launch} {g
       (∀ p ins, (p, ins) ∈ path → ∀ s, s.pc = p →
         execLocalA A L g s ins.op = execLocal L g s ins.op) →
       t.pc = pc → t.fault = none → EnvTyped env t →
-      ∃ t', run K A L g path.length t = some t' ∧
+      ∃ t', PTX.run K A L g path.length t = some t' ∧
         t'.pc = pc + path.length ∧ t'.fault = none ∧ EnvTyped envOut t' ∧
         (∀ r, r ∉ writes → t'.regs r = t.regs r)
   | pc, env, [], t, _, hchk, _, hpc, hf, ht =>
@@ -785,22 +1431,21 @@ theorem runPath_typedGo_sound {K : Kernel} {A : List Assumption} {L : Launch} {g
       obtain ⟨t1, hex1, hpc1, hf1, ht1, hfr1⟩ := absStepOp_sound hs hf ht
       have hlocA : execLocalA A L g t ins.op = .ok t1 := by
         rw [hA p ins (by simp) t hpc]; exact hex1
-      have hgdNone : ins.guard = none := Option.isNone_iff_eq_none.mp hgd
-      have htau : tauStep K A L g t = some t1 := by
-        simp only [tauStep, out, hf, hpc, hhead, hgdNone, guardHolds, hloc, ↓reduceIte, hlocA]
-        rfl
+      obtain ⟨u, htau, hpu, hfu, htu, hfru⟩ :=
+        guarded_tau (hpc.symm ▸ hhead) hf hgd hloc ht hlocA hpc1 hf1 ht1 hfr1 (fun _ => rfl)
+      change PTX.tauStep K A L g t = some u at htau
       have hA' : ∀ p' ins', (p', ins') ∈ rest → ∀ s, s.pc = p' →
           execLocalA A L g s ins'.op = execLocal L g s ins'.op :=
         fun p' ins' hm => hA p' ins' (List.mem_cons_of_mem _ hm)
       obtain ⟨t', hrun', hpc', hf', ht', hfr'⟩ :=
-        runPath_typedGo_sound hrest hchk' hA' (by omega) hf1 ht1
-      refine ⟨t', by simp [run, htau, hrun'], by simp; omega, hf', ht', fun r hr => ?_⟩
+        runPath_typedGo_sound hrest hchk' hA' (hpu.trans (by omega)) hfu htu
+      refine ⟨t', by simp [PTX.run, htau, hrun'], by simp; omega, hf', ht', fun r hr => ?_⟩
       have hrws : r ∉ ws := fun hmem =>
         hr (List.contains_iff_mem.mp (List.all_eq_true.mp hws r hmem))
-      rw [hfr' r hr, hfr1 r hrws]
+      rw [hfr' r hr, hfru r hrws]
 
 /-- **Soundness of `checkTypedPath`**: one `checkCodeTable K path` + `decide`/`kernel_rfl` on
-`checkTypedPath envIn path writes envOut = true` proves `run K A L g path.length t = some t'`
+`checkTypedPath envIn path writes envOut = true` proves `PTX.run K A L g path.length t = some t'`
 with `EnvTyped envOut t'` and automatic frame preservation outside `writes`. -/
 theorem runPath_typed_sound {K : Kernel} {A : List Assumption} {L : Launch} {g startPc endPc : Nat}
     {envIn envOut : List (Nat × VTag)} {path : List (Nat × Instr)} {writes : List Nat}
@@ -812,7 +1457,7 @@ theorem runPath_typed_sound {K : Kernel} {A : List Assumption} {L : Launch} {g s
     (hstart : path.head?.map Prod.fst = some startPc ∨ path = [])
     (hend : endPc = startPc + path.length)
     (hpc : t.pc = startPc) (hf : t.fault = none) (ht : EnvTyped envIn t) :
-    ∃ t', run K A L g path.length t = some t' ∧
+    ∃ t', PTX.run K A L g path.length t = some t' ∧
       t'.pc = endPc ∧ t'.fault = none ∧ EnvTyped envOut t' ∧
       (∀ r, r ∉ writes → t'.regs r = t.regs r) := by
   cases path with
@@ -837,9 +1482,13 @@ def hasFloatPair (env : List (Nat × VTag)) (fmt : FloatFmt) : Opnd → Bool
   | .reg r => env.lookup r == some (.floatPair fmt)
   | _ => false
 
+def hasFloatNonzero (env : List (Nat × VTag)) (fmt : FloatFmt) : Opnd → Bool
+  | .reg r => env.lookup r == some (.floatNonzero fmt)
+  | _ => false
+
 /-- Abstract step for `idealReal` floating ops (scalar + `.f32x2` packed + `widenF16`/`packF16`
 `cvt`), `approxExact` `ex2`, and all Core integer/move/pack/unpack/selp/int-cvt ops. -/
-def absStepOpIdeal (ideal : List Assumption.FloatForm) (approx : List Assumption.ApproxForm)
+def absStepOpIdealExact (ideal : List Assumption.FloatForm) (approx : List Assumption.ApproxForm)
     (env : List (Nat × VTag)) (op : Op) : Option (List (Nat × VTag) × List Nat) :=
   match Assumption.FloatForm.ofOp op with
   | some ff =>
@@ -912,30 +1561,180 @@ def absStepOpIdeal (ideal : List Assumption.FloatForm) (approx : List Assumption
           match f.op, f.dsts, f.srcs with
           | .ex2, [some d], [a] =>
             if hasFloat env f.ty.fmt a then some ((d, .float f.ty.fmt) :: env, [d]) else none
+          | .rcp, [some d], [a] =>
+            if hasFloatNonzero env f.ty.fmt a then some ((d, .float f.ty.fmt) :: env, [d]) else none
           | _, _, _ => none
         | _ => none
       else none
     | none => absStepOp env op
 
-def checkTypedIdealGo (ideal : List Assumption.FloatForm) (approx : List Assumption.ApproxForm)
-    (pc : Nat) (env : List (Nat × VTag)) (writes : List Nat) :
-    List (Nat × Instr) → List (Nat × VTag) → Bool
-  | [], envOut => envEntails env envOut
-  | (p, ins) :: rest, envOut =>
-    if p == pc && ins.guard.isNone && ins.op.isLocal then
-      match absStepOpIdeal ideal approx env ins.op with
-      | some (env', ws) =>
-        ws.all (fun r => writes.contains r) &&
-          checkTypedIdealGo ideal approx (pc + 1) env' writes rest envOut
-      | none => false
+/-- Prefer exact payload tags, then use the certified Core fallback on opted-in forms. -/
+def absStepOpIdealWith (ideal : List Assumption.FloatForm) (approx : List Assumption.ApproxForm)
+    (env : List (Nat × VTag)) (op : Op) (decline : List Assumption.FloatForm := []) :
+    Option (List (Nat × VTag) × List Nat) :=
+  match absStepOpIdealExact ideal approx env op with
+  | some result => some result
+  | none => match op, Assumption.FloatForm.ofOp op with
+    | .float f, some form =>
+      if ideal.contains form && decline.contains form then absStepFloat env f else none
+    | _, _ => none
+
+def absStepOpIdeal (ideal : List Assumption.FloatForm) (approx : List Assumption.ApproxForm)
+    (env : List (Nat × VTag)) (op : Op) : Option (List (Nat × VTag) × List Nat) :=
+  absStepOpIdealWith ideal approx env op
+
+/-- A checked transfer for a local override. The path lists the starting instruction of a
+segment once, since the segment rule consumes one `run` step. -/
+structure TypedLocalRule where
+  length : Nat
+  needs : List (Nat × VTag)
+  outputs : List (Nat × VTag)
+  clobbers : List Nat := []
+  deriving Repr
+
+def TypedLocalRule.writes (rule : TypedLocalRule) : List Nat :=
+  rule.outputs.map Prod.fst ++ rule.clobbers
+
+def TypedLocalRule.after (rule : TypedLocalRule) (env : List (Nat × VTag)) :
+    List (Nat × VTag) :=
+  rule.outputs ++ env.filter fun (r, _) => !rule.writes.contains r
+
+def checkTypedIdealGoWith (ideal : List Assumption.FloatForm) (approx : List Assumption.ApproxForm)
+    (pc : Nat) (env : List (Nat × VTag)) (writes : List Nat)
+    (path : List (Nat × Instr)) (envOut : List (Nat × VTag))
+    (rules : List (Nat × TypedLocalRule) := [])
+    (decline : List Assumption.FloatForm := []) : Bool :=
+  match path with
+  | [] => envEntails env envOut
+  | (p, ins) :: rest =>
+    if p == pc && checkGuard env ins.guard && ins.op.isLocal then
+      match rules.lookup p with
+      | some rule =>
+        let ws := rule.writes
+        (rule.length > 0) && (ins.guard.isNone || rule.length == 1) &&
+          envEntails env rule.needs && ws.all (fun r => writes.contains r) &&
+          checkTypedIdealGoWith ideal approx (pc + rule.length)
+            (afterGuard env (rule.after env) ws ins.guard) writes rest envOut rules decline
+      | none =>
+        match absStepOpIdealWith ideal approx env ins.op decline with
+        | some (env', ws) =>
+          ws.all (fun r => writes.contains r) &&
+            checkTypedIdealGoWith ideal approx (pc + 1)
+              (afterGuard env env' ws ins.guard) writes rest envOut rules decline
+        | none => false
     else false
+
+def checkTypedIdealPathWith (ideal : List Assumption.FloatForm)
+    (approx : List Assumption.ApproxForm)
+    (envIn : List (Nat × VTag)) (path : List (Nat × Instr))
+    (writes : List Nat) (envOut : List (Nat × VTag))
+    (rules : List (Nat × TypedLocalRule) := [])
+    (decline : List Assumption.FloatForm := []) : Bool :=
+  match path with
+  | [] => envEntails envIn envOut
+  | (pc0, _) :: _ => checkTypedIdealGoWith ideal approx pc0 envIn writes path envOut rules decline
+
+def checkTypedIdealGo (ideal : List Assumption.FloatForm) (approx : List Assumption.ApproxForm)
+    (pc : Nat) (env : List (Nat × VTag)) (writes : List Nat)
+    (path : List (Nat × Instr)) (envOut : List (Nat × VTag)) : Bool :=
+  checkTypedIdealGoWith ideal approx pc env writes path envOut
 
 def checkTypedIdealPath (ideal : List Assumption.FloatForm) (approx : List Assumption.ApproxForm)
     (envIn : List (Nat × VTag)) (path : List (Nat × Instr))
     (writes : List Nat) (envOut : List (Nat × VTag)) : Bool :=
-  match path with
-  | [] => envEntails envIn envOut
-  | (pc0, _) :: _ => checkTypedIdealGo ideal approx pc0 envIn writes path envOut
+  checkTypedIdealPathWith ideal approx envIn path writes envOut
+
+/-- The number of source positions advanced by a path, counting a segment by its span. -/
+def typedPathSpan (rules : List (Nat × TypedLocalRule)) : List (Nat × Instr) → Nat
+  | [] => 0
+  | (pc, _) :: rest => ((rules.lookup pc).map (·.length)).getD 1 + typedPathSpan rules rest
+
+@[simp] theorem typedPathSpan_nilRules (path : List (Nat × Instr)) :
+    typedPathSpan [] path = path.length := by
+  induction path with
+  | nil => rfl
+  | cons head rest ih =>
+    rcases head with ⟨pc, ins⟩
+    simp [typedPathSpan, List.lookup, ih, Nat.add_comm]
+
+/-- The semantic obligation for a registered transfer, including any segment precedence.
+A rule only needs its declared input tags. Registers outside the outputs are framed. -/
+def TypedLocalRule.Sound (A : List Assumption) (L : Launch) (g pc : Nat) (ins : Instr)
+    (rule : TypedLocalRule) (siteInv : TState → Prop := fun _ => True) : Prop :=
+  ∀ t, t.pc = pc → t.fault = none → siteInv t → EnvTyped rule.needs t →
+    ∃ u, execLocalA A L g t ins.op = .ok u ∧ u.pc = pc + rule.length ∧ u.fault = none ∧
+      EnvTyped rule.outputs u ∧ (∀ r, r ∉ rule.writes → u.regs r = t.regs r)
+
+theorem TypedLocalRule.sound_of_segment {A : List Assumption} {L : Launch} {g pc : Nat}
+    {ins : Instr} {rule : TypedLocalRule} {siteInv : TState → Prop}
+    (h : ∀ t, t.pc = pc → t.fault = none → siteInv t → EnvTyped rule.needs t →
+      ∃ u, A.findSome? (fun asm => asm.segmentRule L g t) = some (.ok u) ∧
+        u.pc = pc + rule.length ∧ u.fault = none ∧ EnvTyped rule.outputs u ∧
+        (∀ r, r ∉ rule.writes → u.regs r = t.regs r)) :
+    rule.Sound A L g pc ins siteInv := by
+  intro t hp hf hi ht
+  obtain ⟨u, hseg, hpc, hfu, htags, hframe⟩ := h t hp hf hi ht
+  exact ⟨u, by simp [execLocalA, hseg], hpc, hfu, htags, hframe⟩
+
+/-- A one-instruction override writing one destination. -/
+def TypedLocalRule.write (needs : List (Nat × VTag)) (d : Nat) (tag : VTag) : TypedLocalRule :=
+  { length := 1, needs, outputs := [(d, tag)] }
+
+theorem TypedLocalRule.sound_write {A : List Assumption} {L : Launch} {g pc d : Nat}
+    {ins : Instr} {needs : List (Nat × VTag)} {tag : VTag} {siteInv : TState → Prop}
+    (hexec : ∀ t, t.pc = pc → t.fault = none → siteInv t → EnvTyped needs t →
+      ∃ v, execLocalA A L g t ins.op = .ok (PTX.next (setReg t d v)) ∧ tag.sat v) :
+    (TypedLocalRule.write needs d tag).Sound A L g pc ins siteInv := by
+  intro t ht hf hi htag
+  obtain ⟨v, hv, hval⟩ := hexec t ht hf hi htag
+  have empty : EnvTyped [] t := by simp [EnvTyped]
+  obtain ⟨hpc, hfu, hout, hfr⟩ := step1_post hf empty hval
+  exact ⟨_, hv, hpc.trans (by rw [ht]; rfl), hfu, hout, hfr⟩
+
+/-- The exact logarithm override used at a positive finite `lg2.approx.f32` site. -/
+def TypedLocalRule.lg2 (d a : Nat) : TypedLocalRule :=
+  .write [(a, .float .f32)] d (.float .f32)
+
+def lg2Instr (d a : Nat) (ftz : Bool) : FloatInstr :=
+  { op := .lg2, ty := ⟨.f32, 1⟩, mode := .approx, ftz := ftz,
+    dsts := [some d], srcs := [.reg a] }
+
+theorem TypedLocalRule.sound_lg2 {A : List Assumption} {L : Launch} {g pc d a : Nat}
+    {guard : Option (Nat × Bool)} {siteInv : TState → Prop} {ftz : Bool} {result : ℝ → ℝ}
+    (h : ∀ t x, t.pc = pc → siteInv t → t.regs a = some (.float .f32 x) →
+      execLocalA A L g t (.float (lg2Instr d a ftz)) =
+        .ok (PTX.next (setReg t d (.float .f32 (result x))))) :
+    (TypedLocalRule.lg2 d a).Sound A L g pc
+      ⟨guard, .float (lg2Instr d a ftz)⟩ siteInv := by
+  apply TypedLocalRule.sound_write
+  intro t hp _ hi ht
+  obtain ⟨_, ha, x, rfl⟩ := ht a (.float .f32) (by simp)
+  exact ⟨_, h t x hp hi ha, ⟨_, rfl⟩⟩
+
+/-- Pack two FP32 payloads with an assumption that supplies exact BF16 halves. -/
+def TypedLocalRule.bf16Pack (d a b : Nat) : TypedLocalRule :=
+  .write [(a, .float .f32), (b, .float .f32)] d (.floatPair .bf16)
+
+def bf16PackInstr (d a b : Nat) : CvtInstr :=
+  { dst := .packed (.float .bf16) 2, src := .float .f32, rnd := some .rn,
+    d, srcs := [.reg a, .reg b] }
+
+theorem TypedLocalRule.sound_bf16Pack {A : List Assumption} {L : Launch}
+    {g pc d a b : Nat} {guard : Option (Nat × Bool)} {siteInv : TState → Prop}
+    (h : ∀ t x y, t.pc = pc → siteInv t →
+      t.regs a = some (.float .f32 x) → t.regs b = some (.float .f32 y) →
+      execLocalA A L g t (.cvt (bf16PackInstr d a b)) =
+        .ok (PTX.next (setReg t d (.pair (.float .bf16 y) (.float .bf16 x))))) :
+    (TypedLocalRule.bf16Pack d a b).Sound A L g pc
+      ⟨guard, .cvt (bf16PackInstr d a b)⟩ siteInv := by
+  apply TypedLocalRule.sound_write
+  intro t hp _ hi ht
+  obtain ⟨_, ha, x, rfl⟩ := ht a (.float .f32) (by simp)
+  change EnvTyped [(a, .float .f32), (b, .float .f32)] t at ht
+  obtain ⟨_, hb, y, rfl⟩ := ht b (.float .f32) (by
+    simp only [List.lookup_cons, beq_self_eq_true]
+    split <;> rfl)
+  exact ⟨_, h t x y hp hi ha hb, ⟨_, _, rfl⟩⟩
 
 /-- `A` reads every `ApproxForm` in `approx` via `execApproxExact`. -/
 def ApproxFor (A : List Assumption) (f : Assumption.ApproxForm) : Prop :=
@@ -953,9 +1752,21 @@ private theorem readERealOpnd_of_hasFloat {env : List (Nat × VTag)} {t : TState
       pure, Except.pure]⟩
   | _ => simp [hasFloat] at h
 
+private theorem readFinite_of_hasFloatNonzero {env : List (Nat × VTag)} {t : TState}
+    {fmt : FloatFmt} {o : Opnd} (ho : hasFloatNonzero env fmt o = true) (ht : EnvTyped env t) :
+    ∃ x, Assumption.readFinite t fmt o = some (.ok x) ∧ x ≠ 0 := by
+  cases o with
+  | reg r =>
+    simp only [hasFloatNonzero, beq_iff_eq] at ho
+    obtain ⟨_, hv, x, rfl, hx⟩ := ht r _ ho
+    exact ⟨x, by simp [Assumption.readFinite, Assumption.readERealOpnd, readReg, hv,
+      Assumption.readEReal, Assumption.bindRead, pure, Except.pure], hx⟩
+  | _ => simp [hasFloatNonzero] at ho
+
 private theorem readERealPair_of_hasFloatPair {L : Launch} {g : Nat} {env : List (Nat × VTag)}
     {t : TState} {o : Opnd} (h : hasFloatPair env .f32 o = true) (ht : EnvTyped env t) :
-    ∃ x0 x1 : ℝ, Assumption.readERealPair L g t o = some (.ok ((x0 : EReal), (x1 : EReal))) := by
+    ∃ x0 x1 : ℝ,
+      Assumption.readERealPair L g t o = some (.ok ((x0 : EReal), (x1 : EReal))) := by
   cases o with
   | reg r =>
     simp only [hasFloatPair, beq_iff_eq] at h
@@ -981,10 +1792,12 @@ private theorem mulEReal_coe (x y : ℝ) :
     Assumption.mulEReal (x : EReal) (y : EReal) = some ((x * y : ℝ) : EReal) := by
   simp [Assumption.mulEReal, EReal.coe_ne_top, EReal.coe_ne_bot, EReal.coe_mul]
 
-private theorem maxEReal_coe (x y : ℝ) : max (x : EReal) (y : EReal) = ((max x y : ℝ) : EReal) := by
+private theorem maxEReal_coe (x y : ℝ) :
+    max (x : EReal) (y : EReal) = ((max x y : ℝ) : EReal) := by
   simp only [max_def, EReal.coe_le_coe_iff]; split_ifs <;> rfl
 
-private theorem minEReal_coe (x y : ℝ) : min (x : EReal) (y : EReal) = ((min x y : ℝ) : EReal) := by
+private theorem minEReal_coe (x y : ℝ) :
+    min (x : EReal) (y : EReal) = ((min x y : ℝ) : EReal) := by
   simp only [min_def, EReal.coe_le_coe_iff]; split_ifs <;> rfl
 
 private theorem erealValue_add_coe (fmt : FloatFmt) (x y : ℝ) :
@@ -1007,25 +1820,156 @@ private theorem erealValue_neg_coe (fmt : FloatFmt) (x : ℝ) :
     Assumption.erealValue fmt (-(x : EReal)) = .float fmt (-x) := by
   rw [← EReal.coe_neg, erealValue_coe]
 
-private theorem absStepOpIdeal_sound {A : List Assumption} {L : Launch} {g : Nat}
+private theorem ideal_read_of_classify {v : Value} {fmt : FloatFmt} {x : FVal}
+    (hc : classify fmt v = .ok x) :
+    ∃ r : Option EReal, Assumption.readEReal fmt v = r.map Except.ok := by
+  cases v <;> simp only [Assumption.readEReal]
+  all_goals
+    first
+    | split
+      · exact ⟨some _, rfl⟩
+      · rw [hc]
+        cases x <;> first | exact ⟨none, rfl⟩ | exact ⟨some _, rfl⟩
+    | rw [hc]
+      cases x <;> first | exact ⟨none, rfl⟩ | exact ⟨some _, rfl⟩
+
+private theorem ideal_read_of_hasFloatData {env : List (Nat × VTag)} {t : TState}
+    {o : Opnd} (ho : hasFloatData env .f32 o = true) (ht : EnvTyped env t) :
+    ∃ r : Option EReal, Assumption.readERealOpnd t .f32 o = r.map Except.ok := by
+  cases o with
+  | reg r =>
+    unfold hasFloatData at ho
+    cases hr : env.lookup r with
+    | none => simp [hr] at ho
+    | some tag =>
+      obtain ⟨v, hv, ht⟩ := ht r tag hr
+      obtain ⟨x, hx⟩ := classify_floatData (VTag.sub_sound (by simpa [hr] using ho) ht)
+      obtain ⟨r', hr'⟩ := ideal_read_of_classify hx
+      exact ⟨r', by simp [Assumption.readERealOpnd, readReg, hv, hr', pure, Except.pure]⟩
+  | f32imm b =>
+    obtain ⟨x, hx⟩ := classify_floatData (fmt := .f32) (v := .bits 32 (BitVec.ofNat 64 b))
+      (Or.inl ⟨rfl, rfl⟩)
+    exact ideal_read_of_classify hx
+  | _ => simp [hasFloatData] at ho
+
+private def IdealTagPost (t : TState) (d : Nat) (tag : VTag) (out : Option (Exec TState)) :
+    Prop :=
+  out = none ∨ ∃ v, out = some (.ok (PTX.next (setReg t d v))) ∧ tag.sat v
+
+private theorem idealTagPost_bind {env : List (Nat × VTag)} {t : TState}
+    {d : Nat} {tag : VTag} {o : Opnd} {k : EReal → Option (Exec TState)}
+    (ht : EnvTyped env t) (ho : hasFloatData env .f32 o = true)
+    (hk : ∀ x, IdealTagPost t d tag (k x)) :
+    IdealTagPost t d tag (Assumption.bindRead (Assumption.readERealOpnd t .f32 o) k) := by
+  obtain ⟨r, hr⟩ := ideal_read_of_hasFloatData ho ht
+  cases r with
+  | none => exact Or.inl (by simp [Assumption.bindRead, hr])
+  | some x => simpa [Assumption.bindRead, hr] using hk x
+
+private theorem idealTagPost_ereal {t : TState} {d : Nat} (x : Option EReal) :
+    IdealTagPost t d (.floatData .f32)
+      (x.map fun y => .ok (PTX.next (setReg t d (Assumption.erealValue .f32 y)))) := by
+  cases x with
+  | none => exact Or.inl rfl
+  | some x =>
+    refine Or.inr ⟨_, rfl, ?_⟩
+    unfold Assumption.erealValue
+    split
+    · exact floatData_toValue _ _
+    · split
+      · exact floatData_toValue _ _
+      · exact Or.inl ⟨rfl, rfl⟩
+
+private theorem idealTagPost_float {L : Launch} {g d : Nat} {env : List (Nat × VTag)}
+    {t : TState} {f : FloatInstr} {tag : VTag} (ht : EnvTyped env t)
+    (hform : (Assumption.FloatForm.ofOp (.float f)).isSome = true)
+    (hty : f.ty = ⟨.f32, 1⟩) (hd : f.dsts = [some d])
+    (hall : f.srcs.all (hasFloatData env .f32) = true) (htag : coreFloatTag f = some tag) :
+    IdealTagPost t d tag (Assumption.execIdealFloat L g t (.float f)) := by
+  unfold coreFloatTag at htag
+  split at htag
+  all_goals try contradiction
+  all_goals rename_i hop hargs
+  all_goals simp only [hargs, List.all_cons, Bool.and_eq_true, List.all_nil, and_true] at hall
+  all_goals try (split at htag; swap; contradiction; rename_i hmod)
+  all_goals obtain rfl := (Option.some.inj htag).symm
+  all_goals
+    simp only [Assumption.execIdealFloat, hop, hty, hd, hargs, pure, Except.pure,
+      beq_self_eq_true, beq_iff_eq, reduceCtorEq, ↓reduceIte]
+  case h_9.isTrue =>
+    rename_i cmp _ _
+    cases cmp with
+    | ord _ | unord _ =>
+      apply idealTagPost_bind ht hall.1
+      intro x
+      apply idealTagPost_bind ht hall.2
+      intro y
+      exact Or.inr ⟨_, rfl, ⟨_, rfl⟩⟩
+    | num | nan => simp [Assumption.FloatForm.ofOp, hop] at hform
+  all_goals
+    repeat' (first
+      | (apply idealTagPost_bind ht (by
+          first
+          | exact hall
+          | exact hall.1
+          | exact hall.2
+          | exact hall.2.1
+          | exact hall.2.2)
+         intro)
+      | apply idealTagPost_ereal
+      | exact idealTagPost_ereal (some _))
+
+
+private theorem absStepFloat_ideal_sound {A : List Assumption} {L : Launch} {g : Nat}
+    {env env' : List (Nat × VTag)} {f : FloatInstr} {form : Assumption.FloatForm}
+    {ws : List Nat} {t : TState}
+    (hstep : absStepFloat env f = some (env', ws))
+    (hform : Assumption.FloatForm.ofOp (.float f) = some form)
+    (hI : Assumption.IdealAt A form L g t)
+    (hD : Assumption.execIdealFloat L g t (.float f) = none →
+      execLocalA A L g t (.float f) = execLocal L g t (.float f))
+    (hf : t.fault = none) (ht : EnvTyped env t) :
+    ∃ t1, execLocalA A L g t (.float f) = .ok t1 ∧ t1.pc = t.pc + 1 ∧ t1.fault = none ∧
+      EnvTyped env' t1 ∧ (∀ r, r ∉ ws → t1.regs r = t.regs r) := by
+  have hcore := absStepFloat_sound (L := L) (g := g) hstep hf ht
+  unfold absStepFloat at hstep
+  split at hstep; swap; contradiction
+  rename_i d hd
+  split at hstep; swap; contradiction
+  rename_i hc
+  simp only [Bool.and_eq_true, beq_iff_eq] at hc
+  obtain ⟨⟨⟨⟨⟨_, hty⟩, _⟩, _⟩, _⟩, hall⟩ := hc
+  cases htag : coreFloatTag f with
+  | none => simp [htag] at hstep
+  | some tag =>
+    simp only [htag, Option.map_some, Option.some.injEq, Prod.mk.injEq] at hstep
+    obtain ⟨rfl, rfl⟩ := hstep
+    rcases idealTagPost_float (L := L) (g := g) ht (by simp [hform]) hty hd hall htag with
+      hnone | ⟨v, hex, hval⟩
+    · rw [hD hnone]
+      exact hcore
+    · exact ⟨_, hI _ hform _ hex, step1_post hf ht hval⟩
+
+private theorem absStepOpIdealExact_sound {A : List Assumption} {L : Launch} {g : Nat}
     {ideal : List Assumption.FloatForm} {approx : List Assumption.ApproxForm}
     {env env' : List (Nat × VTag)} {ws : List Nat} {op : Op} {t : TState}
-    (hstep : absStepOpIdeal ideal approx env op = some (env', ws))
-    (hId : ∀ f ∈ ideal, Assumption.IdealFor A f)
-    (hAp : ∀ f ∈ approx, ApproxFor A f)
+    (hstep : absStepOpIdealExact ideal approx env op = some (env', ws))
+    (hId : ∀ f ∈ ideal, Assumption.IdealAt A f L g t)
+    (hAp : ∀ f ∈ approx, Assumption.ApproxForm.ofOp op = some f →
+      ∀ e, Assumption.execApproxExact t op = some e → execLocalA A L g t op = e)
     (hCore : Assumption.FloatForm.ofOp op = none → Assumption.ApproxForm.ofOp op = none →
       execLocalA A L g t op = execLocal L g t op)
     (hf : t.fault = none) (ht : EnvTyped env t) :
     ∃ t1, execLocalA A L g t op = .ok t1 ∧
       t1.pc = t.pc + 1 ∧ t1.fault = none ∧ EnvTyped env' t1 ∧
       (∀ r, r ∉ ws → t1.regs r = t.regs r) := by
-  unfold absStepOpIdeal at hstep
+  unfold absStepOpIdealExact at hstep
   cases hff : Assumption.FloatForm.ofOp op with
   | some ff =>
     simp only [hff] at hstep
     split at hstep; swap; simp at hstep
     rename_i hmem
-    have hId_ff := hId ff (List.contains_iff_mem.mp hmem) L g t op hff
+    have hId_ff := hId ff (List.contains_iff_mem.mp hmem) op hff
     cases op with
     | float f =>
       rcases f with ⟨fop, ⟨fmt, lanes⟩, _, _, _, _, _, _, _, _, _, _, _, fd, fs⟩
@@ -1201,24 +2145,185 @@ private theorem absStepOpIdeal_sound {A : List Assumption} {L : Launch} {g : Nat
       simp only [haf] at hstep
       split at hstep; swap; simp at hstep
       rename_i hmem
-      have hAp_af := hAp af (List.contains_iff_mem.mp hmem) L g t op haf
+      have hAp_af := hAp af (List.contains_iff_mem.mp hmem) haf
       cases op with
       | float f =>
         rcases f with ⟨fop, fty, _, _, _, _, _, _, _, _, _, _, _, fd, fs⟩
         dsimp only at hstep
-        split at hstep; swap; simp at hstep
-        rename_i d a
-        split at hstep; swap; simp at hstep
-        rename_i ha; obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hstep)
-        obtain ⟨x, hx⟩ := readERealOpnd_of_hasFloat ha ht
-        exact ⟨_, hAp_af (pure (PTX.next (setReg t d (.float fty.fmt (Real.rpow 2 x))))) (by
-          simp [Assumption.execApproxExact, Assumption.readFinite, Assumption.bindRead, hx,
-            EReal.coe_ne_top, EReal.coe_ne_bot, pure, Except.pure]), step1_post hf ht ⟨_, rfl⟩⟩
+        split at hstep
+        · rename_i d a
+          split at hstep; swap; simp at hstep
+          rename_i ha; obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hstep)
+          obtain ⟨x, hx⟩ := readERealOpnd_of_hasFloat ha ht
+          exact ⟨_, hAp_af (pure (PTX.next (setReg t d (.float fty.fmt (Real.rpow 2 x))))) (by
+            simp [Assumption.execApproxExact, Assumption.readFinite, Assumption.bindRead, hx,
+              EReal.coe_ne_top, EReal.coe_ne_bot, pure, Except.pure]),
+            step1_post hf ht ⟨_, rfl⟩⟩
+        · rename_i d a
+          split at hstep; swap; simp at hstep
+          rename_i ha; obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hstep)
+          obtain ⟨x, hx, hn⟩ := readFinite_of_hasFloatNonzero ha ht
+          exact ⟨_, hAp_af (pure (PTX.next (setReg t d (.float fty.fmt (1 / x))))) (by
+            simp [Assumption.execApproxExact, Assumption.bindRead, hx, hn, pure, Except.pure]),
+            step1_post hf ht ⟨_, rfl⟩⟩
+        · simp at hstep
       | _ => simp at hstep
     | none =>
       simp only [haf] at hstep
       rw [hCore hff haf]
       exact absStepOp_sound hstep hf ht
+
+private theorem absStepOpIdeal_sound {A : List Assumption} {L : Launch} {g : Nat}
+    {ideal decline : List Assumption.FloatForm} {approx : List Assumption.ApproxForm}
+    {env env' : List (Nat × VTag)} {op : Op} {ws : List Nat} {t : TState}
+    (hstep : absStepOpIdealWith ideal approx env op decline = some (env', ws))
+    (hId : ∀ f ∈ ideal, Assumption.IdealAt A f L g t)
+    (hAp : ∀ f ∈ approx, Assumption.ApproxForm.ofOp op = some f →
+      ∀ e, Assumption.execApproxExact t op = some e → execLocalA A L g t op = e)
+    (hDecline : ∀ f ∈ decline, Assumption.FloatForm.ofOp op = some f →
+      Assumption.execIdealFloat L g t op = none → execLocalA A L g t op = execLocal L g t op)
+    (hCore : Assumption.FloatForm.ofOp op = none → Assumption.ApproxForm.ofOp op = none →
+      execLocalA A L g t op = execLocal L g t op)
+    (hf : t.fault = none) (ht : EnvTyped env t) :
+    ∃ t1, execLocalA A L g t op = .ok t1 ∧ t1.pc = t.pc + 1 ∧ t1.fault = none ∧
+      EnvTyped env' t1 ∧ (∀ r, r ∉ ws → t1.regs r = t.regs r) := by
+  unfold absStepOpIdealWith at hstep
+  split at hstep
+  · rename_i result hresult
+    cases hstep
+    exact absStepOpIdealExact_sound hresult hId hAp hCore hf ht
+  · split at hstep; swap; contradiction
+    rename_i f form hform
+    split at hstep; swap; contradiction
+    rename_i hmem
+    simp only [Bool.and_eq_true, List.contains_iff_mem] at hmem
+    exact absStepFloat_ideal_sound hstep hform (hId _ hmem.1) (hDecline _ hmem.2 hform) hf ht
+
+private theorem lookup_filter_writes (r : Nat) (ws : List Nat)
+    (env : List (Nat × VTag)) :
+    (env.filter fun (key, _) => !ws.contains key).lookup r =
+      if ws.contains r then none else env.lookup r := by
+  induction env with
+  | nil => simp
+  | cons entry env ih =>
+    obtain ⟨key, tag⟩ := entry
+    by_cases he : r = key
+    · subst key
+      cases hw : ws.contains r
+      · simp only [List.filter_cons, hw, Bool.not_false, ↓reduceIte, List.lookup_cons,
+          beq_self_eq_true, Bool.false_eq_true]
+      · simp only [List.filter_cons, hw, Bool.not_true, Bool.false_eq_true, ↓reduceIte, ih]
+    · have hne : (r == key) = false := beq_eq_false_iff_ne.mpr he
+      cases hw : ws.contains key
+      · simp only [List.filter_cons, hw, Bool.not_false, ↓reduceIte, List.lookup_cons, hne, ih]
+      · simp only [List.filter_cons, hw, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
+          List.lookup_cons, hne, ih]
+
+/-- The assumption dispatch laws needed at one ordinary instruction. A registered transfer
+supplies its own dispatch proof. -/
+structure TypedOpRules (A : List Assumption) (L : Launch) (g : Nat) (s : TState)
+    (op : Op) (ideal decline : List Assumption.FloatForm) (approx : List Assumption.ApproxForm) :
+    Prop where
+  idealAt : ∀ f ∈ ideal, Assumption.IdealAt A f L g s
+  approxAt : ∀ f ∈ approx, Assumption.ApproxForm.ofOp op = some f →
+    ∀ e, Assumption.execApproxExact s op = some e → execLocalA A L g s op = e
+  declineAt : ∀ f ∈ decline, Assumption.FloatForm.ofOp op = some f →
+    Assumption.execIdealFloat L g s op = none → execLocalA A L g s op = execLocal L g s op
+  core : Assumption.FloatForm.ofOp op = none → Assumption.ApproxForm.ofOp op = none →
+    execLocalA A L g s op = execLocal L g s op
+
+theorem runPath_typedIdealGo_rules_sound {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat}
+    {ideal decline : List Assumption.FloatForm} {approx : List Assumption.ApproxForm}
+    {rules : List (Nat × TypedLocalRule)} {siteInv : TState → Prop}
+    {writes : List Nat} {envOut : List (Nat × VTag)} :
+    ∀ {pc : Nat} {env : List (Nat × VTag)} {path : List (Nat × Instr)} {t : TState},
+      checkCodeTable K path →
+      checkTypedIdealGoWith ideal approx pc env writes path envOut rules decline = true →
+      (∀ p ins rule, (p, ins) ∈ path → rules.lookup p = some rule →
+        rule.Sound A L g p ins siteInv) →
+      (∀ p ins, (p, ins) ∈ path → rules.lookup p = none →
+        ∀ s, s.pc = p → TypedOpRules A L g s ins.op ideal decline approx) →
+      (∀ n u, n < path.length → PTX.run K A L g n t = some u → siteInv u) →
+      t.pc = pc → t.fault = none → EnvTyped env t →
+      ∃ t', PTX.run K A L g path.length t = some t' ∧
+        t'.pc = pc + typedPathSpan rules path ∧ t'.fault = none ∧ EnvTyped envOut t' ∧
+        (∀ r, r ∉ writes → t'.regs r = t.regs r)
+  | pc, env, [], t, _, hchk, _, _, _, hpc, hf, ht =>
+    ⟨t, rfl, by simpa [typedPathSpan] using hpc, hf, envEntails_sound hchk ht, fun _ _ => rfl⟩
+  | pc, env, (p, ins) :: rest, t, htbl, hchk, hRules, hOps, hReach, hpc, hf, ht => by
+    have hhead : K.code[p]? = some ins := codeTable_getElem? htbl (by simp)
+    have hrest : checkCodeTable K rest := by
+      simp only [checkCodeTable, List.map_cons, List.cons.injEq] at htbl; exact htbl.2
+    unfold checkTypedIdealGoWith at hchk; split at hchk; swap; simp at hchk
+    rename_i hcond; simp only [Bool.and_eq_true, beq_iff_eq] at hcond
+    obtain ⟨⟨rfl, hgd⟩, hloc⟩ := hcond
+    have hOps' : ∀ p' ins', (p', ins') ∈ rest → rules.lookup p' = none →
+        ∀ s, s.pc = p' → TypedOpRules A L g s ins'.op ideal decline approx :=
+      fun p' ins' hm => hOps p' ins' (List.mem_cons_of_mem _ hm)
+    have hRules' : ∀ p' ins' rule, (p', ins') ∈ rest →
+        rules.lookup p' = some rule → rule.Sound A L g p' ins' siteInv :=
+      fun p' ins' rule hm => hRules p' ins' rule (List.mem_cons_of_mem _ hm)
+    cases hrule : rules.lookup p with
+    | some rule =>
+      simp only [hrule, Bool.and_eq_true] at hchk
+      obtain ⟨⟨⟨⟨_, hskip⟩, hneeds⟩, hws⟩, htail⟩ := hchk
+      obtain ⟨t1, hex, hp1, hf1, hout, frame⟩ :=
+        hRules p ins rule (by simp) hrule t hpc hf (hReach 0 t (by simp) rfl)
+          (envEntails_sound hneeds ht)
+      have htags : EnvTyped (rule.after env) t1 := by
+        intro r tag hl
+        simp only [TypedLocalRule.after, List.lookup_append, lookup_filter_writes] at hl
+        cases hr : rule.outputs.lookup r with
+        | some src => exact hout r tag (by simpa [hr] using hl)
+        | none =>
+          cases hw : rule.writes.contains r with
+          | true => simp only [hr, hw, ↓reduceIte, Option.or_none, reduceCtorEq] at hl
+          | false =>
+            have hnot : r ∉ rule.writes := fun hm =>
+              Bool.false_ne_true (hw.symm.trans (List.contains_iff_mem.mpr hm))
+            rw [frame r hnot]
+            exact ht r tag (by simpa only [hr, hw, Bool.false_eq_true, ↓reduceIte,
+              Option.none_or] using hl)
+      obtain ⟨u, htau, hpu, hfu, htu, hfru⟩ :=
+        guarded_tau (hpc.symm ▸ hhead) hf hgd hloc ht hex hp1 hf1 htags frame (by
+          intro hsome
+          cases hgd' : ins.guard with
+          | none => simp [hgd'] at hsome
+          | some _ =>
+            have hlen : rule.length = 1 := by simpa [hgd'] using hskip
+            simp [hpc, hlen])
+      change PTX.tauStep K A L g t = some u at htau
+      obtain ⟨t', hrun', hpc', hf', ht', hfr'⟩ :=
+        runPath_typedIdealGo_rules_sound hrest htail hRules' hOps'
+          (fun n v hn hv => hReach (n + 1) v (by simpa using hn)
+            (by simpa [PTX.run, htau] using hv)) hpu hfu htu
+      refine ⟨t', by simp [PTX.run, htau, hrun'], ?_, hf', ht', fun r hr => ?_⟩
+      · simpa [typedPathSpan, hrule, Nat.add_assoc] using hpc'
+      · have hrws : r ∉ rule.writes := fun hm =>
+          hr (List.contains_iff_mem.mp (List.all_eq_true.mp hws r hm))
+        rw [hfr' r hr, hfru r hrws]
+    | none =>
+      simp only [hrule] at hchk
+      cases hs : absStepOpIdealWith ideal approx env ins.op decline with
+      | none => simp [hs] at hchk
+      | some res =>
+        rcases res with ⟨env', ws⟩
+        simp only [hs, Bool.and_eq_true] at hchk; obtain ⟨hws, hchk'⟩ := hchk
+        have laws := hOps p ins (by simp) hrule t hpc
+        obtain ⟨t1, hex1, hpc1, hf1, ht1, hfr1⟩ :=
+          absStepOpIdeal_sound hs laws.idealAt laws.approxAt laws.declineAt laws.core hf ht
+        obtain ⟨u, htau, hpu, hfu, htu, hfru⟩ :=
+          guarded_tau (hpc.symm ▸ hhead) hf hgd hloc ht hex1 hpc1 hf1 ht1 hfr1 (fun _ => rfl)
+        change PTX.tauStep K A L g t = some u at htau
+        obtain ⟨t', hrun', hpc', hf', ht', hfr'⟩ :=
+          runPath_typedIdealGo_rules_sound hrest hchk' hRules' hOps'
+            (fun n v hn hv => hReach (n + 1) v (by simpa using hn)
+              (by simpa [PTX.run, htau] using hv)) (by simpa [hpc] using hpu) hfu htu
+        refine ⟨t', by simp [PTX.run, htau, hrun'],
+          by simpa [typedPathSpan, hrule, Nat.add_assoc] using hpc', hf', ht', fun r hr => ?_⟩
+        have hrws : r ∉ ws := fun hmem =>
+          hr (List.contains_iff_mem.mp (List.all_eq_true.mp hws r hmem))
+        rw [hfr' r hr, hfru r hrws]
 
 theorem runPath_typedIdealGo_sound {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat}
     {ideal : List Assumption.FloatForm} {approx : List Assumption.ApproxForm}
@@ -1233,45 +2338,20 @@ theorem runPath_typedIdealGo_sound {K : Kernel} {A : List Assumption} {L : Launc
         Assumption.ApproxForm.ofOp ins.op = none →
         ∀ s, s.pc = p → execLocalA A L g s ins.op = execLocal L g s ins.op) →
       t.pc = pc → t.fault = none → EnvTyped env t →
-      ∃ t', run K A L g path.length t = some t' ∧
+      ∃ t', PTX.run K A L g path.length t = some t' ∧
         t'.pc = pc + path.length ∧ t'.fault = none ∧ EnvTyped envOut t' ∧
-        (∀ r, r ∉ writes → t'.regs r = t.regs r)
-  | pc, env, [], t, _, hchk, _, _, _, hpc, hf, ht =>
-    ⟨t, rfl, by omega, hf, envEntails_sound hchk ht, fun _ _ => rfl⟩
-  | pc, env, (p, ins) :: rest, t, htbl, hchk, hId, hAp, hCore, hpc, hf, ht => by
-    have hhead : K.code[p]? = some ins := codeTable_getElem? htbl (by simp)
-    have hrest : checkCodeTable K rest := by
-      simp only [checkCodeTable, List.map_cons, List.cons.injEq] at htbl; exact htbl.2
-    unfold checkTypedIdealGo at hchk; split at hchk; swap; simp at hchk
-    rename_i hcond; simp only [Bool.and_eq_true, beq_iff_eq] at hcond
-    obtain ⟨⟨rfl, hgd⟩, hloc⟩ := hcond
-    cases hs : absStepOpIdeal ideal approx env ins.op with
-    | none => simp [hs] at hchk
-    | some res =>
-      rcases res with ⟨env', ws⟩
-      simp only [hs, Bool.and_eq_true] at hchk; obtain ⟨hws, hchk'⟩ := hchk
-      obtain ⟨t1, hex1, hpc1, hf1, ht1, hfr1⟩ :=
-        absStepOpIdeal_sound hs hId hAp
-          (fun hff haf => hCore p ins (by simp) hff haf t hpc) hf ht
-      have hgdNone : ins.guard = none := Option.isNone_iff_eq_none.mp hgd
-      have htau : tauStep K A L g t = some t1 := by
-        simp only [tauStep, out, hf, hpc, hhead, hgdNone, guardHolds, hloc, ↓reduceIte, hex1]
-        rfl
-      have hCore' : ∀ p' ins', (p', ins') ∈ rest →
-          Assumption.FloatForm.ofOp ins'.op = none →
-          Assumption.ApproxForm.ofOp ins'.op = none →
-          ∀ s, s.pc = p' → execLocalA A L g s ins'.op = execLocal L g s ins'.op :=
-        fun p' ins' hm => hCore p' ins' (List.mem_cons_of_mem _ hm)
-      obtain ⟨t', hrun', hpc', hf', ht', hfr'⟩ :=
-        runPath_typedIdealGo_sound hrest hchk' hId hAp hCore' (by omega) hf1 ht1
-      refine ⟨t', by simp [run, htau, hrun'], by simp; omega, hf', ht', fun r hr => ?_⟩
-      have hrws : r ∉ ws := fun hmem =>
-        hr (List.contains_iff_mem.mp (List.all_eq_true.mp hws r hmem))
-      rw [hfr' r hr, hfr1 r hrws]
+        (∀ r, r ∉ writes → t'.regs r = t.regs r) := by
+  intro pc env path t htbl hchk hId hAp hCore hpc hf ht
+  simpa using runPath_typedIdealGo_rules_sound (siteInv := fun _ => True) htbl hchk
+    (by simp [List.lookup])
+    (fun p ins hm _ s hp =>
+      ⟨fun f h => (hId f h).at, fun f h => hAp f h L g s ins.op,
+        by simp, fun hff haf => hCore p ins hm hff haf s hp⟩)
+    (fun _ _ _ _ => trivial) hpc hf ht
 
-/-- **Soundness of `checkTypedIdealPath`**: one `decide +kernel` check proves `run K A L g` over
-mixed integer, packed `.pack`/`.unpack`, `idealReal` scalar & `.f32x2` float, `widenF16`/`packF16`
-`cvt`, and `approxExact` `ex2` straight-line pipelines with automatic frame preservation. -/
+/-- **Soundness of `checkTypedIdealPath`**: one `decide +kernel` check proves `PTX.run K A L g`
+over mixed integer, packed `.pack`/`.unpack`, `idealReal` scalar and `.f32x2` float,
+`widenF16`/`packF16` `cvt`, and `approxExact` `ex2` pipelines with automatic frame preservation. -/
 theorem runPath_typed_ideal_sound {K : Kernel} {A : List Assumption} {L : Launch}
     {g startPc endPc : Nat} {ideal : List Assumption.FloatForm}
     {approx : List Assumption.ApproxForm} {envIn envOut : List (Nat × VTag)}
@@ -1287,12 +2367,12 @@ theorem runPath_typed_ideal_sound {K : Kernel} {A : List Assumption} {L : Launch
     (hstart : path.head?.map Prod.fst = some startPc ∨ path = [])
     (hend : endPc = startPc + path.length)
     (hpc : t.pc = startPc) (hf : t.fault = none) (ht : EnvTyped envIn t) :
-    ∃ t', run K A L g path.length t = some t' ∧
+    ∃ t', PTX.run K A L g path.length t = some t' ∧
       t'.pc = endPc ∧ t'.fault = none ∧ EnvTyped envOut t' ∧
       (∀ r, r ∉ writes → t'.regs r = t.regs r) := by
   cases path with
   | nil =>
-    simp only [checkTypedIdealPath] at hchk
+    simp only [checkTypedIdealPath, checkTypedIdealPathWith] at hchk
     exact ⟨t, rfl, by simp [hend, hpc], hf, envEntails_sound hchk ht, fun _ _ => rfl⟩
   | cons hd tl =>
     rcases hd with ⟨pc0, ins0⟩
