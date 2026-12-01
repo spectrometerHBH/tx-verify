@@ -1,16 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Spec
-public import Kernels.FlashAttn4Fwd.Assumptions
-import Kernels.FlashAttn4Fwd.Proof.SafeFacts
+import Kernels.FlashAttn4Fwd.Proof.Bound.All
+import Kernels.FlashAttn4Fwd.Proof.Facts
+import Kernels.FlashAttn4Fwd.Proof.Glue
 import Kernels.FlashAttn4Fwd.Proof.ProgressFacts
-import Kernels.FlashAttn4Fwd.Proof.BoundFacts
-import Kernels.FlashAttn4Fwd.Proof.ValuesGlue
-import Kernels.FlashAttn4Fwd.Proof.FactsAllValues
+public import Kernels.FlashAttn4Fwd.Assumptions
+public import Kernels.FlashAttn4Fwd.Spec
 import Lemmas.Kernel.Existence
-import Kernels.FlashAttn4Fwd.Proof.FactsAll
-import Kernels.FlashAttn4Fwd.Proof.FactsAll2
 
 public section
 
@@ -18,11 +15,11 @@ public section
 
 The four conclusions (`safe_goal`, `progress_goal`, `bound_goal`, `result_goal_of_values`) and
 their assembly `PTX.correct_of`, as for the GEMM kernel. The thread layer's exports the goals
-take are assembled in `FactsAll*.lean` from their field theorems, and so are the protocol
-premises (`FactsAllValues.lean`). -/
+take are assembled in `Facts.lean` from their field theorems, and so are the protocol
+premises. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof
+open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

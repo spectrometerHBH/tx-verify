@@ -2,7 +2,6 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Assumptions
-public import Lemmas.Flow.WarpUniform
 
 @[expose] public section
 

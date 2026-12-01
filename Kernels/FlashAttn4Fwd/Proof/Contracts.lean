@@ -2,9 +2,10 @@
 module
 
 public import Kernels.FlashAttn4Fwd.Assumptions
-public import Lemmas.Flow.Footprint
-public import Lemmas.Flow.ParamObject
-public import Lemmas.Flow.ElectMask
+public import Lemmas.V5.Core.Exec
+public import Lemmas.V5.Core.Values
+public import Lemmas.V5.Domain.Ops
+public import Lemmas.V5.Machine
 
 @[expose] public section
 
@@ -22,7 +23,7 @@ thread refinement layer (`Ref/`) and all upper layers (`Interface/`, `Protocol/`
 * The `launch_norm` tactic for one-dimensional launch normalization. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -189,6 +190,15 @@ theorem elect_full {L : Launch} {A : List Assumption} {mem0 : Mem0} {X : Executi
   cases hb
   rw [← hbm]
   rfl
+
+/-! ### Event-shape tables -/
+
+/-- **The event-shape table of a site machine**: every event fired at the site of a state, with
+the state's concrete-state predicate and invariant, has the state's shape. -/
+def Shape {mode : PTX.V5.SafetyMode} {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat}
+    (C : PTX.V5.SiteMachine mode K A L g) (Ev : C.D → Event → Prop) : Prop :=
+  ∀ {d : C.D} {t : TState} {ins : Instr} {e : Event} {o : Option TState}, C.AtD d t → C.inv d →
+    K.code[C.pc d]? = some ins → Fires (C.pc d) (eventTmpl A L g t ins.op) e o → Ev d e
 
 end
 

@@ -8,7 +8,7 @@ public import Tactics.KernelRfl
 
 @[expose] public section
 
-namespace PTX.Kernels.FlashAttn4Fwd.Proof.Shard3
+namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cert.Shard3
 open PTX PTX.V5.Cert
 
 abbrev basePc : Nat := 1536
@@ -32,9 +32,14 @@ def siteCert : List SiteEntry := [⟨pc_bar_5, .bar, none⟩]
 theorem siteCert_ok : checkSitesLinearGo 1536 shardCode siteCert = true := by
   decide +kernel
 
-def siteTable : List (Nat × Instr) := [(pc_bar_5,
-      { guard := none, op := PTX.Op.barArrive (PTX.Opnd.reg 1017) (PTX.Opnd.imm 64) true })]
+def instr_bar_5 : Instr :=
+    { guard := none, op := PTX.Op.barArrive (PTX.Opnd.reg 1017) (PTX.Opnd.imm 64) true }
+
+def siteTable : List (Nat × Instr) := [(pc_bar_5, instr_bar_5)]
 theorem siteTable_ok : checkCodeTable PTX.Kernels.FlashAttn4Fwd.Decoded.kernel siteTable :=
   checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [pc_bar_5]) (by kernel_rfl)
 
-end PTX.Kernels.FlashAttn4Fwd.Proof.Shard3
+theorem code_bar_5 : PTX.Kernels.FlashAttn4Fwd.Decoded.kernel.code[pc_bar_5]? = some instr_bar_5 :=
+  codeTable_at siteTable_ok (i := 0) rfl
+
+end PTX.Kernels.FlashAttn4Fwd.Proof.Cert.Shard3

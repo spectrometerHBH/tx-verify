@@ -8,7 +8,7 @@ public import Tactics.KernelRfl
 
 @[expose] public section
 
-namespace PTX.Kernels.FlashAttn4Fwd.Proof.Shard4
+namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cert.Shard4
 open PTX PTX.V5.Cert
 
 abbrev basePc : Nat := 2048
@@ -38,37 +38,55 @@ def siteCert : List SiteEntry := [⟨pc_tc_19, .tc, none⟩, ⟨pc_tc_20, .tc, n
 theorem siteCert_ok : checkSitesLinearGo 2048 shardCode siteCert = true := by
   decide +kernel
 
-def siteTable : List (Nat × Instr) := [(pc_tc_19,
-      { guard := none,
-        op := PTX.Op.tcSt 1097 [PTX.Opnd.reg 1921, PTX.Opnd.reg 1922, PTX.Opnd.reg 1919,
-            PTX.Opnd.reg 1920, PTX.Opnd.reg 1917, PTX.Opnd.reg 1918, PTX.Opnd.reg 1915, PTX.Opnd.reg
-            1916, PTX.Opnd.reg 1913, PTX.Opnd.reg 1914, PTX.Opnd.reg 1911, PTX.Opnd.reg 1912,
-            PTX.Opnd.reg 1909, PTX.Opnd.reg 1910, PTX.Opnd.reg 1907, PTX.Opnd.reg 1908]
-          (PTX.TcShape.s32x32b) }), (pc_tc_20,
-      { guard := none,
-        op := PTX.Op.tcSt 1099 [PTX.Opnd.reg 1937, PTX.Opnd.reg 1938, PTX.Opnd.reg 1931,
-            PTX.Opnd.reg 1932, PTX.Opnd.reg 1929, PTX.Opnd.reg 1930, PTX.Opnd.reg 1935, PTX.Opnd.reg
-            1936, PTX.Opnd.reg 1923, PTX.Opnd.reg 1924, PTX.Opnd.reg 1933, PTX.Opnd.reg 1934,
-            PTX.Opnd.reg 1927, PTX.Opnd.reg 1928, PTX.Opnd.reg 1925, PTX.Opnd.reg 1926]
-          (PTX.TcShape.s32x32b) }), (pc_tc_21,
-      { guard := none,
-        op := PTX.Op.tcSt 1095 [PTX.Opnd.reg 1953, PTX.Opnd.reg 1954, PTX.Opnd.reg 1947,
-            PTX.Opnd.reg 1948, PTX.Opnd.reg 1945, PTX.Opnd.reg 1946, PTX.Opnd.reg 1951, PTX.Opnd.reg
-            1952, PTX.Opnd.reg 1939, PTX.Opnd.reg 1940, PTX.Opnd.reg 1949, PTX.Opnd.reg 1950,
-            PTX.Opnd.reg 1943, PTX.Opnd.reg 1944, PTX.Opnd.reg 1941, PTX.Opnd.reg 1942]
-          (PTX.TcShape.s32x32b) }), (pc_tc_22, { guard := none, op := PTX.Op.tcWaitSt }), (
-      pc_mbarArrive_10,
-      { guard := none,
-        op := PTX.Op.mbarArrive 405 0 (PTX.Opnd.imm 0) (PTX.Opnd.reg 1955) true true
-          (PTX.MbarScope.cta) none }), (pc_tc_23,
-      { guard := none,
-        op := PTX.Op.tcSt 1098 [PTX.Opnd.reg 1970, PTX.Opnd.reg 1971, PTX.Opnd.reg 1968,
-            PTX.Opnd.reg 1969, PTX.Opnd.reg 1966, PTX.Opnd.reg 1967, PTX.Opnd.reg 1964, PTX.Opnd.reg
-            1965, PTX.Opnd.reg 1962, PTX.Opnd.reg 1963, PTX.Opnd.reg 1960, PTX.Opnd.reg 1961,
-            PTX.Opnd.reg 1958, PTX.Opnd.reg 1959, PTX.Opnd.reg 1956, PTX.Opnd.reg 1957]
-          (PTX.TcShape.s32x32b) })]
+def instr_tc_19 : Instr :=
+    { guard := none,
+      op := PTX.Op.tcSt 1097 [PTX.Opnd.reg 1921, PTX.Opnd.reg 1922, PTX.Opnd.reg 1919, PTX.Opnd.reg
+          1920, PTX.Opnd.reg 1917, PTX.Opnd.reg 1918, PTX.Opnd.reg 1915, PTX.Opnd.reg 1916,
+          PTX.Opnd.reg 1913, PTX.Opnd.reg 1914, PTX.Opnd.reg 1911, PTX.Opnd.reg 1912, PTX.Opnd.reg
+          1909, PTX.Opnd.reg 1910, PTX.Opnd.reg 1907, PTX.Opnd.reg 1908] (PTX.TcShape.s32x32b) }
+def instr_tc_20 : Instr :=
+    { guard := none,
+      op := PTX.Op.tcSt 1099 [PTX.Opnd.reg 1937, PTX.Opnd.reg 1938, PTX.Opnd.reg 1931, PTX.Opnd.reg
+          1932, PTX.Opnd.reg 1929, PTX.Opnd.reg 1930, PTX.Opnd.reg 1935, PTX.Opnd.reg 1936,
+          PTX.Opnd.reg 1923, PTX.Opnd.reg 1924, PTX.Opnd.reg 1933, PTX.Opnd.reg 1934, PTX.Opnd.reg
+          1927, PTX.Opnd.reg 1928, PTX.Opnd.reg 1925, PTX.Opnd.reg 1926] (PTX.TcShape.s32x32b) }
+def instr_tc_21 : Instr :=
+    { guard := none,
+      op := PTX.Op.tcSt 1095 [PTX.Opnd.reg 1953, PTX.Opnd.reg 1954, PTX.Opnd.reg 1947, PTX.Opnd.reg
+          1948, PTX.Opnd.reg 1945, PTX.Opnd.reg 1946, PTX.Opnd.reg 1951, PTX.Opnd.reg 1952,
+          PTX.Opnd.reg 1939, PTX.Opnd.reg 1940, PTX.Opnd.reg 1949, PTX.Opnd.reg 1950, PTX.Opnd.reg
+          1943, PTX.Opnd.reg 1944, PTX.Opnd.reg 1941, PTX.Opnd.reg 1942] (PTX.TcShape.s32x32b) }
+def instr_tc_22 : Instr := { guard := none, op := PTX.Op.tcWaitSt }
+def instr_mbarArrive_10 : Instr :=
+    { guard := none,
+      op := PTX.Op.mbarArrive 405 0 (PTX.Opnd.imm 0) (PTX.Opnd.reg 1955) true true
+        (PTX.MbarScope.cta) none }
+def instr_tc_23 : Instr :=
+    { guard := none,
+      op := PTX.Op.tcSt 1098 [PTX.Opnd.reg 1970, PTX.Opnd.reg 1971, PTX.Opnd.reg 1968, PTX.Opnd.reg
+          1969, PTX.Opnd.reg 1966, PTX.Opnd.reg 1967, PTX.Opnd.reg 1964, PTX.Opnd.reg 1965,
+          PTX.Opnd.reg 1962, PTX.Opnd.reg 1963, PTX.Opnd.reg 1960, PTX.Opnd.reg 1961, PTX.Opnd.reg
+          1958, PTX.Opnd.reg 1959, PTX.Opnd.reg 1956, PTX.Opnd.reg 1957] (PTX.TcShape.s32x32b) }
+
+def siteTable : List (Nat × Instr) := [(pc_tc_19, instr_tc_19), (pc_tc_20, instr_tc_20), (pc_tc_21,
+      instr_tc_21), (pc_tc_22, instr_tc_22), (pc_mbarArrive_10, instr_mbarArrive_10), (pc_tc_23,
+      instr_tc_23)]
 theorem siteTable_ok : checkCodeTable PTX.Kernels.FlashAttn4Fwd.Decoded.kernel siteTable :=
   checkCodeTable_of_slice_extractAt shardCode_ok
       (pcs := [pc_tc_19, pc_tc_20, pc_tc_21, pc_tc_22, pc_mbarArrive_10, pc_tc_23]) (by kernel_rfl)
 
-end PTX.Kernels.FlashAttn4Fwd.Proof.Shard4
+theorem code_tc_19 : PTX.Kernels.FlashAttn4Fwd.Decoded.kernel.code[pc_tc_19]? = some instr_tc_19 :=
+  codeTable_at siteTable_ok (i := 0) rfl
+theorem code_tc_20 : PTX.Kernels.FlashAttn4Fwd.Decoded.kernel.code[pc_tc_20]? = some instr_tc_20 :=
+  codeTable_at siteTable_ok (i := 1) rfl
+theorem code_tc_21 : PTX.Kernels.FlashAttn4Fwd.Decoded.kernel.code[pc_tc_21]? = some instr_tc_21 :=
+  codeTable_at siteTable_ok (i := 2) rfl
+theorem code_tc_22 : PTX.Kernels.FlashAttn4Fwd.Decoded.kernel.code[pc_tc_22]? = some instr_tc_22 :=
+  codeTable_at siteTable_ok (i := 3) rfl
+theorem code_mbarArrive_10 : PTX.Kernels.FlashAttn4Fwd.Decoded.kernel.code[pc_mbarArrive_10]? = some
+    instr_mbarArrive_10 :=
+  codeTable_at siteTable_ok (i := 4) rfl
+theorem code_tc_23 : PTX.Kernels.FlashAttn4Fwd.Decoded.kernel.code[pc_tc_23]? = some instr_tc_23 :=
+  codeTable_at siteTable_ok (i := 5) rfl
+
+end PTX.Kernels.FlashAttn4Fwd.Proof.Cert.Shard4

@@ -1,28 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashAttn4Fwd.Audit.DecodeHeader
-public import Kernels.FlashAttn4Fwd.Audit.DecodeSource0
-public import Kernels.FlashAttn4Fwd.Audit.DecodeSource1
-public import Kernels.FlashAttn4Fwd.Audit.DecodeSource2
-public import Kernels.FlashAttn4Fwd.Audit.DecodeSource3
-public import Kernels.FlashAttn4Fwd.Audit.DecodeCode00
-public import Kernels.FlashAttn4Fwd.Audit.DecodeCode01
-public import Kernels.FlashAttn4Fwd.Audit.DecodeCode02
-public import Kernels.FlashAttn4Fwd.Audit.DecodeCode03
-public import Kernels.FlashAttn4Fwd.Audit.DecodeCode04
-public import Kernels.FlashAttn4Fwd.Audit.DecodeCode05
-public import Kernels.FlashAttn4Fwd.Audit.DecodeCode06
-public import Kernels.FlashAttn4Fwd.Audit.DecodeCode07
-public import Kernels.FlashAttn4Fwd.Audit.DecodeCode08
-public import Kernels.FlashAttn4Fwd.Audit.DecodeCode09
-public import Kernels.FlashAttn4Fwd.Audit.DecodeCode10
-public import Kernels.FlashAttn4Fwd.Audit.DecodeCode11
-public import Kernels.FlashAttn4Fwd.Audit.DecodeCode12
-public import Kernels.FlashAttn4Fwd.Audit.DecodeCode13
-public import Kernels.FlashAttn4Fwd.Audit.DecodeCode14
-public import Kernels.FlashAttn4Fwd.Audit.DecodeCode15
-public import Kernels.FlashAttn4Fwd.Audit.DecodeCode16
+public import Kernels.FlashAttn4Fwd.Audit.DecodeSource
+public import Kernels.FlashAttn4Fwd.Audit.DecodeCodeA
+public import Kernels.FlashAttn4Fwd.Audit.DecodeCodeB
+public import Kernels.FlashAttn4Fwd.Audit.DecodeCodeC
+public import Kernels.FlashAttn4Fwd.Audit.DecodeCodeD
 
 @[expose] public section
 
@@ -30,7 +13,7 @@ public import Kernels.FlashAttn4Fwd.Audit.DecodeCode16
 4897-instruction program `Decoded.kernel`. The Core decoder `Decode.kernelIn` is checked by
 kernel reduction in parts that build in parallel: `header_eq` and `source_*` for what
 `Decode.prepare` computes, and `code_*` for consecutive slices of the instruction list;
-`Lemmas/Kernel/DecodeChunks.lean` assembles them. -/
+the chunk lemmas of `DecodePrep` assemble them. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd
 
