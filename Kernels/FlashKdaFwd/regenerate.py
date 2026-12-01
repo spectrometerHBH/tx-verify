@@ -8,8 +8,8 @@ Everything is made from the frozen PTX (`packed_fp32_sm100a.ptx`), in two parts:
    `Audit/Decode*.lean`. The decoder is a Lean program, so this part builds Lean
    (`Tools/build.sh`).
 2. The scripts in `Scripts/` verify/generate the Pure-PCC v5.3 sharded certificates under
-   `Proof/Cert/` (via `Tools/ptx_cert/sym_cert.py`), `Proof/Ref/Live*.lean`, and
-   `Math/FragmentsTable.lean` (`Scripts/matrix_table.py`).
+   `Proof/Cert/` (via `Tools/ptx_cert/sym_cert.py`) and `Math/FragmentsTable.lean`
+   (`Scripts/matrix_table.py`).
 
     python3 Kernels/FlashKdaFwd/regenerate.py                # write every generated file
     python3 Kernels/FlashKdaFwd/regenerate.py --check        # write nothing; fail if one is stale

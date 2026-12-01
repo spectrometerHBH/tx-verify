@@ -1,14 +1,258 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Top.Static
+public import Kernels.FlashKdaFwd.Assumptions
+public import Kernels.FlashKdaFwd.Spec
+public import Lemmas.Execution.NoBarArrive
+public import Lemmas.Execution.NoTma
+import Lemmas.V5.Cert.StaticSafe
+import Lemmas.V5.Domain.Ops
+import Lemmas.V5.Domain.Trace
+import Lemmas.V5.SafetyKit
 public import Lemmas.CtaBarrier.CtaBarrierFault
 public import Lemmas.Kernel.Goals
-public import Lemmas.Kernel.Safety.Lifetime
-public import Lemmas.Kernel.Safety.Object
-public import Lemmas.Kernel.Safety.Schedule
+public import Lemmas.Kernel.SharedLifetime
+import Lemmas.V5.Protocol.SharedLife
+public import Lemmas.Protocol.PairTmaRing.Hyp
+import Lemmas.Protocol.FirstPublished
+import Kernels.FlashKdaFwd.Proof.Protocol.Layout
+public import Core.Sync.Aligned
 public import Lemmas.Matrix.Mma
 public import Lemmas.Protocol.RegionOrder
+public import Lemmas.Order.Order
+public import Lemmas.Kernel.Memory
+public import Lemmas.Tcgen05.MemFloat
+public import Lemmas.Kernel.Existence
+
+public section
+
+/-! # The safety classes that the decoded program excludes
+
+`Correct.safe` asks that no consistent execution is `Unsafe`, a disjunction of 28 classes of
+undefined behaviour (`Core/Assembly/Execution.lean`). Fourteen of them cannot occur in this
+kernel for a reason that is visible in its 3,836 decoded instructions alone, without following
+any thread. This file proves those fourteen, each from one evaluated scan of the code.
+
+It also provides the scans that the remaining classes use: no `bar.arrive` (`noBarArrive`), no
+mbarrier invalidation (`noMbarInval`), no linear copy (`noCopy`), no tensor prefetch
+(`noTensorPrefetch`), and that the read-only assumption on the packed-offsets array is the only
+assumption of the kernel that declares undefined behaviour (`noAssumptionUb`).
+
+The scans are over `kernel.code` (`Spec.lean`: `kernel` abbreviates the decoded program). -/
+
+namespace PTX.Kernels.FlashKdaFwd.Proof.Top
+open PTX PTX.V5.Cert
+
+variable {L : Launch} {mem0 : Mem0} {A : List Assumption} {X : Execution}
+
+/-! ## No Tensor Core instruction -/
+
+private theorem noTcCode : kernel.code.all (fun ins => !tcAnyOp ins.op) = true := by
+  decide +kernel
+
+/-- **No event of the kernel is a Tensor Core (`tcgen05`) event.** -/
+theorem noTc (hX : Consistent L kernel A mem0 X) : X.NoTc :=
+  noTc_of_scan hX noTcCode
+
+/-- ERR-TMEM-READ-SOURCE: no Tensor Memory read needs a source. -/
+theorem noTmemSource (hX : Consistent L kernel A mem0 X) : ¬ TcMma.SourceUnsafe L A X :=
+  fun h => h (noTc hX).sourceSafe
+
+/-- ERR-TMEM-RESOURCE: the Tensor Memory allocator has no request. -/
+theorem noTmemResource (hX : Consistent L kernel A mem0 X) : ¬ Tmem.Pair.ResourceUnsafe L X :=
+  (noTc hX).not_resourceUnsafe hX.tmemPair
+
+/-- ERR-TMEM-NOT-RELEASED: nothing is allocated, so nothing is left allocated. -/
+theorem noTmemRelease (hX : Consistent L kernel A mem0 X) : ¬ Tmem.Pair.ReleaseUnsafe L X :=
+  (noTc hX).not_releaseUnsafe hX.tmemPair
+
+/-- ERR-TMEM-ACCESS: no Tensor Memory access. -/
+theorem noTmemAccess (hX : Consistent L kernel A mem0 X) : ¬ Tmem.Pair.AccessUnsafe L X :=
+  (noTc hX).not_accessUnsafe
+
+/-- ERR-TC-COMMIT: no `tcgen05.commit`. -/
+theorem noTcCommit (hX : Consistent L kernel A mem0 X) : ¬ TcCommitUnsafe L X :=
+  fun ⟨_, _, hc, _⟩ => (noTc hX).not_commit hc
+
+/-- ERR-TMEM-RACE (writes): no Tensor Memory write. -/
+theorem noTmemWrites (hX : Consistent L kernel A mem0 X) : ¬ TcMma.WritesUnsafe L X :=
+  (noTc hX).not_writesUnsafe
+
+/-- ERR-TC-MMA: no Tensor Core multiply-accumulate and no `tcgen05.cp`. -/
+theorem noTmemInstruction (hX : Consistent L kernel A mem0 X) :
+    ¬ TcMma.InstructionUnsafe L A X :=
+  (noTc hX).not_instructionUnsafe
+
+/-- ERR-TMEM-RACE (reads): no Tensor Memory read. -/
+theorem noTmemReads (hX : Consistent L kernel A mem0 X) : ¬ TcMma.ReadsUnsafe L X :=
+  (noTc hX).not_readsUnsafe
+
+/-! ## No cluster launch control, cluster barrier or register request -/
+
+private theorem noClcCode : kernel.code.all (fun ins => !Scan.clcOp ins.op) = true := by
+  decide +kernel
+
+/-- No cluster-launch-control request is issued. -/
+theorem noClcIssue (hX : Consistent L kernel A mem0 X) {i : EvId} {s : Clc.Spec}
+    {targets : List Nat} (hi : X.ClcIssue i s targets) : False := by
+  obtain ⟨_, he⟩ := hi
+  exact noClcIssue_of_scan hX noClcCode he
+
+/-- ERR-CLC-REQUEST-AFTER-FAILURE: there is no request. -/
+theorem noClcUnsafe (hX : Consistent L kernel A mem0 X) : ¬ ClcUnsafe L X :=
+  noClcUnsafe_of_scan hX noClcCode
+
+private theorem noClusterCode : kernel.code.all (fun ins => !clusterOp ins.op) = true := by
+  decide +kernel
+
+/-- No event is a cluster barrier operation (`barrier.cluster`). -/
+theorem noClusterEvent (hX : Consistent L kernel A mem0 X) {i : EvId} {pc : Nat}
+    {op : ClusterOp} (he : X.get i = some ⟨pc, .cluster op⟩) : False :=
+  noClusterEvent_of_scan hX noClusterCode he
+
+/-- ERR-CLUSTER-BARRIER: no cluster barrier event occurs. -/
+theorem noClusterFault (hX : Consistent L kernel A mem0 X) : ¬ ClusterFault L X :=
+  noClusterFault_of_scan hX noClusterCode
+
+private theorem noRegisterCode : kernel.code.all (fun ins => !setMaxRegOp ins.op) = true := by
+  decide +kernel
+
+/-- No event is a `setmaxnreg` request. -/
+theorem noRegisterEvent (hX : Consistent L kernel A mem0 X) {i : EvId} {pc : Nat} {inc : Bool}
+    {n inst : Nat} (he : X.get i = some ⟨pc, .setMaxReg inc n inst⟩) : False :=
+  noRegisterEvent_of_scan hX noRegisterCode he
+
+/-- ERR-SETMAXNREG: there is no register request. -/
+theorem noRegister (hX : Consistent L kernel A mem0 X) : ¬ SetMaxNReg.UnsafeAt A L X :=
+  noRegisterUnsafe_of_scan hX noRegisterCode
+
+/-! ## Copies, invalidations, prefetches and the form of the tensor stores -/
+
+private theorem noCopyCode : kernel.code.all (fun ins => !bulkOp ins.op) = true := by
+  decide +kernel
+
+/-- **No linear asynchronous copy** (`cp.async`, `cp.async.bulk` without a tensor map) is
+issued: every copy of the kernel goes through a tensor map. -/
+theorem noCopy (hX : Consistent L kernel A mem0 X) (i : EvId) (s : AsyncCopy.Spec) :
+    ¬ X.Copy i s :=
+  noCopy_of_scan hX noCopyCode
+
+private theorem noInvalCode : kernel.code.all (fun ins => !invalOp ins.op) = true := by
+  decide +kernel
+
+/-- **No mbarrier is invalidated**: an initialized mbarrier object lives until its CTA ends. -/
+theorem noMbarInval (hX : Consistent L kernel A mem0 X) (v : EvId) (m : Loc) :
+    ¬ X.MbInval v m :=
+  noMbarInval_of_scan hX noInvalCode
+
+private theorem noPrefetchCode :
+    kernel.code.all (fun ins => !tensorPrefetchOp ins.op) = true := by
+  decide +kernel
+
+/-- **No tensor prefetch** is issued. -/
+theorem noTensorPrefetch (hX : Consistent L kernel A mem0 X) {i : EvId} {address : Nat}
+    {s : TensorPrefetch.Spec} (hi : X.TensorPrefetchIssue i address s) : False :=
+  noTensorPrefetch_of_scan hX noPrefetchCode hi
+
+/-- A tensor store instruction is a plain tile write: no reduction, no gather. -/
+private def plainTileStore : Op → Bool
+  | .cpTensorStore _ _ _ _ _ .tile none => true
+  | op => !V5.Domain.tensorStoreOp op
+
+private theorem plainTileStoreCode : kernel.code.all (fun i => plainTileStore i.op) = true := by
+  decide +kernel
+
+/-- **Every issued tensor store is a valid tile write without a reduction.** The kernel's 32
+tensor stores (16 of an output tile, 16 of the final state) copy bytes; none adds to memory. -/
+theorem tensorStore_form (hX : Consistent L kernel A mem0 X) {i : EvId} {addr : Nat}
+    {s : TensorStore.Spec} (hi : X.TensorStoreIssue i addr s) :
+    TensorStore.Valid (i.1 / L.block) s ∧ s.rows = none ∧ s.reduce = none := by
+  obtain ⟨_, he⟩ := hi
+  rcases get_source hX he with ⟨_, hf⟩ | ⟨_, ins, _, _, hCode, hf⟩
+  · cases hf
+  have hop := V5.Domain.fires_tensorStore_op hf rfl
+  have hs := List.all_eq_true.mp plainTileStoreCode ins (List.mem_of_getElem? hCode)
+  cases hIns : ins.op <;> simp [hIns, V5.Domain.tensorStoreOp] at hop
+  case cpTensorStore map cs r off policy mode reduce =>
+    cases mode <;> cases reduce <;> simp [hIns, plainTileStore, V5.Domain.tensorStoreOp] at hs
+    rw [hIns] at hf
+    exact V5.Domain.fires_cpTensorStore_form hf addr s rfl
+
+/-- ERR-REDUCTION-NO-RULE: no tensor store reduces and there is no linear copy. -/
+theorem noTensorStoreUnsafe (hX : Consistent L kernel A mem0 X) : ¬ TensorStoreUnsafe A X := by
+  rintro (⟨i, o, red, _, _, ho, hRed, _⟩ | hCopy)
+  · obtain ⟨⟨address, hi⟩, _⟩ := hX.store i o ho
+    change o.spec.reduce = some red at hRed
+    rw [(tensorStore_form hX hi).2.2] at hRed
+    cases hRed
+  · exact TensorStore.not_copyReduceNoRule_of_none
+      (fun i s hi => (noCopy hX i s hi).elim) hCopy
+
+/-! ## Guards and polls -/
+
+private theorem noUniformGuards :
+    (kernel.code.all fun ins => !V5.Domain.laneCompared ins) = true := by decide +kernel
+
+/-- ERR-NONUNIFORM-GUARD: no instruction whose guard (or branch index) the lanes of a warp must
+agree on is guarded. Every `elect.sync`, `shfl.sync`, warp matrix instruction, `bar.sync` and
+`bra.uni` of the kernel is unguarded. -/
+theorem noWarpDivergent : ¬ WarpDivergent L kernel A X :=
+  V5.noWarpDivergent_of_flags noUniformGuards
+
+/-- The positions of the ten `mbarrier.try_wait` instructions, read off the code. -/
+private def pollPcs : List Nat :=
+  (kernel.code.zipIdx.filter fun x => V5.Domain.pollOp x.1.op).map (·.2)
+
+private theorem pollPcs_all : V5.Domain.OpPcsFast kernel.code V5.Domain.pollOp pollPcs = true := by
+  decide +kernel
+
+private theorem pollPcs_loops : V5.Domain.waitLoopPcs kernel pollPcs = true := by
+  decide +kernel
+
+/-- **Every poll is a canonical spin**: the event of a `mbarrier.try_wait` is at one of the ten
+poll instructions, each of which heads a wait loop of the CUTLASS shape. -/
+theorem poll_canonical (hX : Consistent L kernel A mem0 X) {i : EvId} {pc q : Nat} {m : Loc}
+    {ok acq : Bool} {sc : MbarScope} (he : X.get i = some ⟨pc, .wait m q ok acq sc⟩) :
+    ∃ exit, kernel.CanonicalSpin pc exit := by
+  rcases get_source hX he with ⟨_, hf⟩ | ⟨t, ins, o, -, hc, hf⟩
+  · cases hf
+  obtain ⟨p, b, off, par, a, s, ho⟩ := V5.Domain.fires_poll_op hf rfl
+  exact V5.Domain.canonicalSpin_of_waitLoopPcs pollPcs_all pollPcs_loops hc ho
+
+/-- ERR-POLL-SHAPE: every poll is a canonical spin. -/
+theorem noPollShapeUnsafe (hX : Consistent L kernel A mem0 X) : ¬ PollShapeUnsafe kernel X := by
+  rintro ⟨i, pc, m, q, ok, acq, sc, he, hn, _⟩
+  exact hn (poll_canonical hX he)
+
+/-! ## Barriers: the form of the instructions -/
+
+/-- The kernel has `bar.sync` only, no `bar.arrive`. -/
+theorem noBarArrive : kernel.NoBarArrive := by
+  unfold Kernel.NoBarArrive
+  decide +kernel
+
+instance : Fact kernel.NoBarArrive := ⟨noBarArrive⟩
+
+/-! ## Assumptions -/
+
+/-- **Only the read-only assumption on the packed-offsets array declares undefined behaviour**
+(a write of a byte of that array). The other five assumptions of `Assumptions.all` have no `ub`
+clause. -/
+theorem noAssumptionUb (hInput : ¬ Assumptions.inputReadOnly.ub L mem0 X) :
+    ¬ ∃ a ∈ Assumptions.all, a.ub L mem0 X := by
+  rintro ⟨a, ha, hu⟩
+  simp only [Assumptions.all, List.mem_cons, List.not_mem_nil, or_false] at ha
+  rcases ha with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact hu
+  · exact hu
+  · exact hu
+  · exact hu
+  · exact hu
+  · exact hInput hu
+
+end PTX.Kernels.FlashKdaFwd.Proof.Top
+
+end
 
 public section
 
@@ -42,13 +286,13 @@ The classes and the premises they use:
 | `HasUb` | (per role) | `computeNoUb`, `loadNoUb`, `storeNoUb` |
 | `Unalloc` | (direct) | the five frames |
 | `Race`, `Mixed` | `ConflictsOrdered.no_race`, `.no_mixed` | `accOrdered`, `bufOrdered`, frames |
-| `BarMismatch` | `Frame.noBarMismatch_of_schedule` | `barShape` |
+| `BarMismatch` | `Protocol.noBarMismatch_of_schedule` | `barShape` |
 | `CtaBarFault` | `not_ctaBarFault` | `barShape` |
-| `AlignedMismatch` | `Frame.noAlignedMismatch_of_schedule` | the four schedule fields |
-| `TmaUnsafe` | `Frame.noTmaUnsafe_of_noCopy` | the three mbarrier history fields, frames |
+| `AlignedMismatch` | `noAlignedMismatch_of_schedule` | the four schedule fields |
+| `TmaUnsafe` | `objectPublished_of_first` | the three mbarrier history fields, frames |
 | `MbarUninit` | (direct) | `mbarInitBefore` |
 | assumption `ub` | (direct) | `writeFrame` |
-| `SharedLifetimeUnsafe` | `noSharedLifetime_of_own` | `sharedOwn`, `asyncFinished` |
+| `SharedLifetimeUnsafe` | `V5.sharedLifetime_of_cta_local_thread` | `sharedOwn`, `asyncFinished` |
 | `TensorUnsafe` | `TensorCopy.CopyOk.writes` | `loadFill` |
 | `TensorAllocationUnsafe` | (direct) | `loadBounds`, `storeBounds` |
 | `MatrixUnsafe` | `WarpMatrix.mma_ne_error` | `mmaOperands` |
@@ -59,7 +303,7 @@ the mbarrier history fields are `mbarInitFirst`, `mbarPublished` and `mbarFaultF
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Top
-open PTX PTX.Flow Recurrence
+open PTX Recurrence
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
 
@@ -394,9 +638,9 @@ theorem cta_lt {g : Nat} (hg : g < L.threads) : g / L.block < L.grid := by
 theorem touches_issuer_lt (hX : Consistent L kernel Assumptions.all mem0 X) {e : AsyncCopy.Ref}
     {a : Acc} (h : X.MemTouches e a) : e.issuer.1 < L.threads := by
   rcases h with ⟨w, hi⟩ | ⟨i, bs, rfl, pc, he⟩
-  · obtain ⟨ev, he, -⟩ := Frame.intent_issuer hi
-    exact Frame.lt_of_get hX (g := e.issuer.1) (k := e.issuer.2) he
-  · exact Frame.lt_of_get hX (g := i.1) (k := i.2) he
+  · obtain ⟨ev, he, -⟩ := Protocol.intent_issuer hi
+    exact V5.Frame.lt_of_get hX (g := e.issuer.1) (k := e.issuer.2) he
+  · exact V5.Frame.lt_of_get hX (g := i.1) (k := i.2) he
 
 /-- **ERR-UNDEFINED-INSTRUCTION**: no thread of any of the three roles makes an
 undefined-behaviour event. -/
@@ -434,8 +678,8 @@ theorem noUnalloc (hp : Pre P L mem0) (hX : Consistent L kernel Assumptions.all 
       · exact written_allocated hp (F.writeFrame e a l hw ⟨hsp, hcta, hlo, hhi⟩ hlg) h0
       · exact (F.globalReadFrame e a l hm hw ⟨hsp, hcta, hlo, hhi⟩ hlg).1 h0
   · obtain ⟨hms, hmc, j, hj, hma⟩ := F.mbarFrame e m hu
-    obtain ⟨ev, hev, -⟩ := Frame.usesMbar_mbarOf hu
-    have hgrid := cta_lt (Frame.lt_of_get hX (g := e.1) (k := e.2) hev)
+    obtain ⟨ev, hev, -⟩ := Protocol.usesMbar_mbarOf hu
+    have hgrid := cta_lt (V5.Frame.lt_of_get hX (g := e.1) (k := e.2) hev)
     obtain ⟨hsp, hcta, hlo, hhi⟩ := hl
     simp only at hsp hcta hlo hhi
     have hbyte : l.addr - P.sharedBase < sharedBytes := by
@@ -492,7 +736,7 @@ theorem bar_sync (hX : Consistent L kernel Assumptions.all mem0 X) {g k pc id : 
 /-- **ERR-BARRIER-MISMATCH**: the lanes of a warp have one barrier schedule. -/
 theorem noBarMismatch (hX : Consistent L kernel Assumptions.all mem0 X)
     (F : SafetyFacts P L mem0 X) : ¬ BarMismatch L X :=
-  Frame.noBarMismatch_of_schedule
+  Protocol.noBarMismatch_of_schedule
     (fun g k => ((barSchedule P L g k).2.1, (barSchedule P L g k).2.2, .sync))
     (fun g k pc id cnt mode _ he => by
       have h := F.barShape g k pc id cnt mode he
@@ -522,6 +766,38 @@ theorem countP_none {p : Event → Bool} {g : Nat}
   obtain ⟨k, hk⟩ := List.getElem?_of_mem he
   simpa using h k e hk
 
+/-- **ERR-ALIGNED-MISMATCH from schedules.** For every class of aligned instructions: the `k`-th
+event of the class of a thread is at the source position and has the operands `P c g k`, the same
+for two lanes of a warp (`hP`, `hW`); and every participant makes `N c g` events of the class's exit
+numbering, the same for two participants, all of them if it exits (`hNp`, `hle`, `hex`). -/
+private theorem noAlignedMismatch_of_schedule {K : Kernel}
+    (P : AlignedClass → Nat → Nat → Nat × Option Kind)
+    (hP : ∀ c g k pe ke, X.get (g, k) = some ⟨pe, ke⟩ → c.member ⟨pe, ke⟩ = true →
+      (pe, c.operands ke) = P c g (((X.tr g).take k).countP c.member))
+    (hW : ∀ c g h, SameWarp L g h → P c g = P c h)
+    (N : AlignedClass → Nat → Nat)
+    (hNp : ∀ c g h, c.Participants L g h → N c g = N c h)
+    (hle : ∀ c g, (X.tr g).countP (c.exitMember K) ≤ N c g)
+    (hex : ∀ c g j pc, X.get (g, j) = some ⟨pc, .exit⟩ →
+      (X.tr g).countP (c.exitMember K) = N c g) :
+    ¬ AlignedMismatch L K X := by
+  rintro ⟨c, ⟨e, f, pe, pf, ke, kf, hs, he, hf, hme, hmf, hk, -, hne⟩ |
+    ⟨e, f, ev, hpar, he, hm, -, ⟨pc, hx⟩, hshort⟩⟩
+  · have e1 := hP c e.1 e.2 pe ke he hme
+    have e2 := hP c f.1 f.2 pf kf hf hmf
+    rw [← hk, ← hW c e.1 f.1 hs, ← e1] at e2
+    simp only [Prod.mk.injEq] at e2
+    rcases hne with h1 | h1
+    · exact h1 e2.1.symm
+    · exact h1 e2.2.symm
+  · have hcount := V5.Core.countP_take_succ (p := c.exitMember K) he hm
+    have h1 := (List.take_sublist (e.2 + 1) (X.tr e.1)).countP_le (p := c.exitMember K)
+    rw [hcount] at h1
+    have h2 := hle c e.1
+    have h3 := hex c f.1 f.2 pc hx
+    have h4 := hNp c e.1 f.1 hpar
+    omega
+
 /-- **ERR-ALIGNED-MISMATCH**. The aligned instructions of the kernel are its `bar.sync` and its
 warp matrix instructions. The lanes of a warp perform them at the same positions (the barrier
 schedule; the 182 matrix instructions in code order), every thread makes the same number of
@@ -547,7 +823,7 @@ theorem noAlignedMismatch (hX : Consistent L kernel Assumptions.all mem0 X)
     · rfl
     · obtain ⟨inc, n, inst, rfl⟩ := isRequest_kind hm
       exact (noRegisterEvent hX he).elim
-  refine Frame.noAlignedMismatch_of_schedule
+  refine noAlignedMismatch_of_schedule
     (P := fun c g k => match c with
       | .bar => ((barSchedule P L g k).1, none)
       | .matrix => match matrixSites[k % 182]? with
@@ -614,15 +890,38 @@ to its other operations, which do not fault; and no memory access touches the by
 mbarrier, because the accesses of shared memory stay in the data part of the window. -/
 theorem noTmaUnsafe (hX : Consistent L kernel Assumptions.all mem0 X)
     (F : SafetyFacts P L mem0 X) : ¬ TmaUnsafe L mem0 X := by
-  refine Frame.noTmaUnsafe_of_noCopy hX (noMbarInval hX) F.mbarInitFirst F.mbarPublished
-    F.mbarFaultFree (fun e a w i m c l hint hi hla hlm => ?_) (noCopy hX)
-  obtain ⟨hms, -, j, -, hma⟩ := F.mbarFrame i m (.of_init hi)
-  obtain ⟨hsp, -, -, hhi⟩ := hla
-  obtain ⟨hsp', -, hlo', -⟩ := hlm
-  simp only at hsp' hlo'
-  have hs : a.loc.space = .shared := by rw [← hsp, hsp', hms]
-  obtain ⟨-, -, hend⟩ := F.sharedFrame e a (.inl ⟨w, hint⟩) hs
-  omega
+  have firstRecord {m : Loc} {r : MBarrier.Record AsyncCopy.Ref} (hr : r ∈ X.objects m) :
+      ∃ c r0, (X.objects m)[0]? = some r0 ∧ r0.action = .init c ∧ r0.fault = none ∧
+        ∀ q ∈ X.objects m, (∃ n, q.action = .init n) → q = r0 := by
+    obtain ⟨c, hc⟩ := F.mbarInitFirst m (List.ne_nil_of_mem hr)
+    exact ⟨c, hc r hr⟩
+  rintro (⟨m, r, hr, hf⟩ | ⟨m, r, hr, hp⟩ |
+    ⟨e, a, w, i, m, c, l, hint, hi, hla, hlm, -⟩ | hov | hmask)
+  · obtain ⟨_, r0, -, -, hf0, hone⟩ := firstRecord hr
+    by_cases hinit : ∃ n, r.action = .init n
+    · simp [fault_of_first hf0 hone hr hinit] at hf
+    · rw [F.mbarFaultFree m r hr fun n h => hinit ⟨n, h⟩] at hf
+      cases hf
+  · obtain ⟨c, r0, h0, ha0, hf0, -⟩ := firstRecord hr
+    cases AsyncCopy.record_source hX.tma.2.2.1 (List.mem_of_getElem? h0) with
+    | @init g j pc c' hid he ha' =>
+      rw [ha0] at ha'
+      cases ha'
+      exact hp (objectPublished_of_first hX h0 hid ha0 hf0 ⟨pc, he⟩ (noMbarInval hX)
+        (fun s hs hnon => F.mbarPublished m (g, j) c ⟨pc, he⟩ s hs hnon) hr)
+    | inval _ _ ha' | arrive _ _ ha' | wait _ _ ha' | tensor _ _ _ ha' | commit _ _ _ ha'
+    | clc _ _ _ _ ha' | increment _ _ ha' | arriveOn _ _ _ _ ha' | bulk _ _ _ _ ha' =>
+      rw [ha0] at ha'
+      cases ha'
+  · obtain ⟨hms, -, j, -, hma⟩ := F.mbarFrame i m (.of_init hi)
+    obtain ⟨hsp, -, -, hhi⟩ := hla
+    obtain ⟨hsp', -, hlo', -⟩ := hlm
+    simp only at hsp' hlo'
+    have hs : a.loc.space = .shared := by rw [← hsp, hsp', hms]
+    obtain ⟨-, -, hend⟩ := F.sharedFrame e a (.inl ⟨w, hint⟩) hs
+    omega
+  · exact not_cpAsyncOverlap_of_none (fun i s h _ => noCopy hX i s h) hov
+  · exact not_maskedRangeUnalloc_of_none (fun i s _ h _ => noCopy hX i s h) hmask
 
 /-- **ERR-MBAR-UNINITIALIZED**: an initialization is published, through the causal order, to
 every other event that names the mbarrier. -/
@@ -642,8 +941,24 @@ theorem noAssumptionUnsafe (hp : Pre P L mem0) (F : SafetyFacts P L mem0 X) :
 /-- **ERR-SHARED-LIFETIME**: every use of shared memory is of the issuer's own CTA, and the
 asynchronous uses finish before the CTA has exited. -/
 theorem noSharedLifetime (hX : Consistent L kernel Assumptions.all mem0 X)
-    (F : SafetyFacts P L mem0 X) : ¬ SharedLifetimeUnsafe L kernel Assumptions.all X :=
-  noSharedLifetime_of_own hX F.sharedOwn F.asyncFinished
+    (F : SafetyFacts P L mem0 X) : ¬ SharedLifetimeUnsafe L kernel Assumptions.all X := by
+  refine V5.sharedLifetime_of_cta_local_thread hX.outside F.sharedOwn ?_
+  intro e owner hu
+  cases e with
+  | async i part => exact .inr (F.asyncFinished i part owner hu)
+  | thread i =>
+    refine .inl ⟨i, ?_⟩
+    rcases hu with ⟨-, ⟨a, wr, ha, -⟩ | ⟨addr, action, ho⟩⟩ | ⟨j, spec, he, ⟨pc, hc⟩, -⟩ |
+      ⟨_, _, _, _, _, _, he, -⟩ | ⟨_, _, _, he, -⟩ | ⟨_, _, he, -⟩
+    · rcases ha with ⟨bs, ⟨pc, he⟩, -⟩ | ⟨bs, ⟨pc, he⟩, -⟩ | ⟨old, new, pc, he⟩
+      all_goals exact ⟨_, rfl, he, fun _ h => by cases h⟩
+    · obtain ⟨ev, he, hne⟩ := objectAction_thread ho
+      exact ⟨ev, rfl, he, hne⟩
+    · cases he
+      exact ⟨_, rfl, hc, fun _ h => by cases h⟩
+    · cases he
+    · cases he
+    · cases he
 
 /-- **ERR-TENSOR-FILL-VALUE**: a tensor load writes copied bytes or the bytes of a bf16 or f32
 zero. -/
@@ -747,3 +1062,231 @@ theorem safe_of_facts (hp : Pre P L mem0)
   ⟨kernel_groupUniform, fun X hX => not_unsafe hp hX (hF X hX)⟩
 
 end PTX.Kernels.FlashKdaFwd.Proof.Top
+
+/-! # The conflicts at the bytes that are read are ordered
+
+A premise of the progress proof (`Progress.lean`, `reads`): it follows from the safety facts,
+which order every conflicting pair of accesses. -/
+
+namespace PTX.Kernels.FlashKdaFwd.Proof.Top
+open PTX
+
+variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- **The conflicts at the bytes that are read are ordered.** -/
+theorem readsOrdered (F : SafetyFacts P L mem0 X) : ReadsOrdered L X :=
+  let h := conflictsOrdered F
+  ReadsOrdered.of_safe h.no_mixed h.no_race h.strongOrdered
+
+end PTX.Kernels.FlashKdaFwd.Proof.Top
+
+end
+
+public section
+
+/-! # The result, from stated premises (top-level skeleton)
+
+`Correct.result` asks that the global memory after every complete consistent execution
+satisfies `Post` (`Spec.lean`): the two bytes of every output element are the bytes of the
+bfloat16 payload of the scaled inner product of the state after its token with the token's
+query, the four bytes of every final-state entry are the bytes of the binary32 payload of the
+state after the last token, and every other global byte is as before the launch. (`Post` is
+stated on bytes, in the form in which `Pre` asks for the initial state; reading the bytes as
+numbers, `memFloat`, is a corollary stated with the kernel's theorem.)
+
+This file derives `Post` from the definition of the final memory (`IsFinal`: the final content
+of a byte is the byte of the write that no other write of the byte follows, and the launch
+content if no write covers it) and from kernel-specific facts about one consistent execution:
+
+* two of the memory frames of the safety proof (`SafetyFacts`, `Top/Safety.lean`): every write
+  to global memory lies in an output byte or a final-state byte (`writeFrame`), and no global
+  byte has two writers (`globalWriteOnce`);
+* the four fields of `ResultFacts`: in a complete execution every output byte and every
+  final-state byte has a performed write (`outputWritten`, `stateWritten`), and a performed
+  write of such a byte writes the byte of the specified number, stored as a floating-point
+  payload (`outputValue`, `stateValue`).
+
+The chain is "final byte, its one writer, the byte it wrote": with one writer per byte, the
+final memory holds that writer's byte (`IsFinal.unique`), which the value premises say is the
+payload byte of the specified number; and a byte no write covers keeps its launch content
+(`IsFinal.unwritten`).
+
+Who writes what, for the proofs of the fields. An output
+element of a full tile (16 live tokens) is written by one byte write of one of the sixteen
+tensor stores that the store warp's elected lane issues for the tile, and an element of the
+partial last tile by a `st.global.b16` of that lane; both copy the output staging buffer, which
+the compute warps filled with `stmatrix`. A final-state element is written by a byte write of
+one of the sixteen tensor stores of the FP32 state buffer, which the compute threads filled
+with their 128 `st.b32` each. -/
+
+namespace PTX.Kernels.FlashKdaFwd.Proof.Top
+open PTX Recurrence
+
+variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+
+/-- **The kernel-specific facts about one consistent execution `X` from which, with two frames
+of `SafetyFacts`, the postcondition follows.** -/
+structure ResultFacts (P : Params) (L : Launch) (mem0 : Mem0) (X : Execution) : Prop where
+  /-- In a complete execution every byte of the output of every token of the batch has a
+  performed write: the tensor stores of the full tiles have written all their bytes, and the
+  store lane has passed the stores of the live rows of the partial last tile. -/
+  outputWritten : Complete L X → ∀ s < P.sequences, ∀ h < P.heads, ∀ t < P.length s,
+    ∀ v : Fin 128, ∀ k < 2, ∃ w a bs, X.MemWrites w a bs ∧ a.Covers ((P.outLoc s h t v).at k)
+  /-- A performed write of a byte of the output of token `t` writes that byte of the bfloat16
+  payload of the specified output `scale * ⟨state after token t, query t⟩`. -/
+  outputValue : ∀ s < P.sequences, ∀ h < P.heads, ∀ t < P.length s, ∀ v : Fin 128, ∀ k < 2,
+    ∀ w a bs, X.MemWrites w a bs → a.Covers ((P.outLoc s h t v).at k) →
+      wbyte a bs ((P.outLoc s h t v).at k) =
+        some ((Value.float .bf16 (P.output s h t v)).byteAt k)
+  /-- In a complete execution every byte of the final state of every sequence and head has a
+  performed write: the sixteen tensor stores of the state buffer have written all their
+  bytes. -/
+  stateWritten : Complete L X → ∀ s < P.sequences, ∀ h < P.heads, ∀ v k : Fin 128, ∀ b < 4,
+    ∃ w a bs, X.MemWrites w a bs ∧ a.Covers ((P.stateLoc s h v k).at b)
+  /-- A performed write of a byte of a final-state entry writes that byte of the binary32
+  payload of the state after the last token of the sequence. -/
+  stateValue : ∀ s < P.sequences, ∀ h < P.heads, ∀ v k : Fin 128, ∀ b < 4,
+    ∀ w a bs, X.MemWrites w a bs → a.Covers ((P.stateLoc s h v k).at b) →
+      wbyte a bs ((P.stateLoc s h v k).at b) =
+        some ((Value.float .f32 (P.state s h v (P.length s) k)).byteAt b)
+
+/-- **The final content of a global byte that has a performed write is that write's byte**: it
+is the byte's only writer. -/
+theorem final_of_write (S : SafetyFacts P L mem0 X) {m : FinalMem} (hf : IsFinal L mem0 X m)
+    {l : Loc} (hl : l.space = .global) {w : AsyncCopy.Ref} {a : Acc} {bs : List Byte}
+    (hw : X.MemWrites w a bs) (hc : a.Covers l) : m l = some (wbyte a bs l) :=
+  hf.unique hw hc fun w' a' _ hw' hc' =>
+    S.globalWriteOnce w' w a' a l hw'.intent hw.intent hc' hc hl
+
+/-- **The postcondition from the premises**: the final memory of a complete execution holds
+the specified outputs and final state, and nothing else in global memory changed. -/
+theorem post_of_facts (S : SafetyFacts P L mem0 X) (R : ResultFacts P L mem0 X)
+    (hd : Complete L X) {m : FinalMem} (hf : IsFinal L mem0 X m) : Post P mem0 m := by
+  refine ⟨fun s hs h hh t ht v => ?_, fun s hs h hh v k => ?_, fun l hl hno hns => ?_⟩
+  · intro k hk
+    obtain ⟨w, a, bs, hw, hc⟩ := R.outputWritten hd s hs h hh t ht v k hk
+    rw [final_of_write S hf rfl hw hc, R.outputValue s hs h hh t ht v k hk w a bs hw hc]
+  · intro b hb
+    obtain ⟨w, a, bs, hw, hc⟩ := R.stateWritten hd s hs h hh v k b hb
+    rw [final_of_write S hf rfl hw hc, R.stateValue s hs h hh v k b hb w a bs hw hc]
+  · refine hf.unwritten fun w a bs hw hc => ?_
+    rcases S.writeFrame w a l hw.intent hc hl with ho | hst
+    · exact hno ho
+    · exact hns hst
+
+end PTX.Kernels.FlashKdaFwd.Proof.Top
+
+/-! # Reading the postcondition as numbers
+
+`Post` states the results byte by byte, as float payloads (the form in which `Pre` asks for the
+initial state). Read as a load and a floating-point instruction read memory (`memFloat`), these
+bytes are the real numbers of the recurrence. -/
+
+namespace PTX.Kernels.FlashKdaFwd
+open PTX
+
+/-- Two bytes that are a bfloat16 payload read as its number. -/
+theorem bf16At.memFloat {m : Mem0} {l : Loc} {x : ℝ} (h : bf16At m l x) :
+    memFloat .bf16 m l = .ok x :=
+  memFloat_float fun k hk => h k hk
+
+/-- Four bytes that are a binary32 payload read as its number. -/
+theorem f32At.memFloat {m : Mem0} {l : Loc} {x : ℝ} (h : f32At m l x) :
+    memFloat .f32 m l = .ok x :=
+  memFloat_float fun k hk => h k hk
+
+/-- **The postcondition, read as numbers**: every output of every token and every entry of the
+final state reads as the real number of the recurrence. -/
+theorem Post.reads {P : Params} {mem0 : Mem0} {m : FinalMem} (h : Post P mem0 m) :
+    (∀ s < P.sequences, ∀ hd < P.heads, ∀ t < P.length s, ∀ v : Fin 128,
+      memFloat .bf16 m (P.outLoc s hd t v) = .ok (P.output s hd t v)) ∧
+    (∀ s < P.sequences, ∀ hd < P.heads, ∀ v k : Fin 128,
+      memFloat .f32 m (P.stateLoc s hd v k) = .ok (P.state s hd v (P.length s) k)) :=
+  ⟨fun s hs hd hh t ht v => (h.1 s hs hd hh t ht v).memFloat,
+    fun s hs hd hh v k => (h.2.1 s hs hd hh v k).memFloat⟩
+
+end PTX.Kernels.FlashKdaFwd
+
+end
+
+public section
+
+/-! # The kernel is correct, from stated premises (top-level skeleton)
+
+`Correct` has four parts: safety (no consistent execution has undefined behaviour or a data
+race), progress (an execution that cannot be extended is complete), termination (a bound on the
+number of counted events) and the result (the final memory satisfies `Post`). This file
+assembles them with `correct_of` from the premises that are still to be proved, collected in
+`Premises`:
+
+* `safety`: the facts of `SafetyFacts` (`Top/Safety.lean`) for every consistent execution;
+* `progress` and `bound`: the two goals themselves, taken as they are (their decomposition is
+  planned separately; progress may use safety);
+* `result`: the facts of `ResultFacts` (`Top/Result.lean`) for every consistent execution.
+
+When every field of `Premises` is a theorem under `Pre`, `correct_of_premises` is the kernel's
+theorem `correct`. Nothing here is assumed about the kernel beyond `Pre` and `Premises`; the
+fourteen safety classes that the decoded program excludes are proved in `Top/Static.lean`. -/
+
+namespace PTX.Kernels.FlashKdaFwd.Proof.Top
+open PTX
+
+variable {P : Params} {L : Launch} {mem0 : Mem0}
+
+/-- **The remaining work of the proof**, for one launch: the safety facts and the result facts
+of every consistent execution, progress given safety, and the termination bound. -/
+structure Premises (P : Params) (L : Launch) (mem0 : Mem0) : Prop where
+  /-- The kernel-specific safety facts hold of every consistent execution. -/
+  safety : ∀ X, Consistent L kernel Assumptions.all mem0 X → SafetyFacts P L mem0 X
+  /-- Given safety, an execution that no consistent execution extends by a counted event is
+  complete: every thread has exited and every asynchronous operation has finished. -/
+  progress : SafeGoal kernel Assumptions.all L mem0 → ProgressGoal kernel Assumptions.all L mem0
+  /-- Some number bounds the size of every consistent execution. -/
+  bound : BoundGoal kernel Assumptions.all L mem0
+  /-- The kernel-specific result facts hold of every consistent execution. -/
+  result : ∀ X, Consistent L kernel Assumptions.all mem0 X → ResultFacts P L mem0 X
+
+/-- **The kernel is correct on every launch that satisfies `Pre` and the premises.** -/
+theorem correct_of_premises (hp : Pre P L mem0) (H : Premises P L mem0) :
+    Correct kernel Assumptions.all L mem0 (Post P mem0) :=
+  correct_of (safe_of_facts hp H.safety) H.progress H.bound fun X _ hX hd hf =>
+    post_of_facts (H.safety X hX) (H.result X hX) hd hf
+
+end PTX.Kernels.FlashKdaFwd.Proof.Top
+
+/-! # A completed execution exists
+
+`Correct` speaks about every consistent execution; that there is one, and one that completes
+with the specified result, follows from it once the assumptions' execution constraints hold of
+the empty execution (it has no election and no read). -/
+
+namespace PTX.Kernels.FlashKdaFwd.Proof.Top
+open PTX
+
+variable {P : Params} {L : Launch} {mem0 : Mem0}
+
+/-- The assumptions' execution constraints hold of the empty execution, which has no event. -/
+theorem assumptions_wf : ∀ a ∈ Assumptions.all, a.wf L mem0 Execution.empty := by
+  intro a ha
+  simp only [Assumptions.all, List.mem_cons, List.not_mem_nil, or_false] at ha
+  rcases ha with rfl | rfl | rfl | rfl | rfl | rfl <;>
+    first
+    | trivial
+    | (intro e pc x y h; simp [Execution.Elect, Execution.get, Execution.empty] at h)
+
+/-- The model admits a completed execution on every launch for which the kernel is correct. -/
+theorem completed_execution_of_correct (hpre : Pre P L mem0)
+    (hc : Correct kernel Assumptions.all L mem0 (Post P mem0)) :
+    ∃ X, Consistent L kernel Assumptions.all mem0 X ∧ Complete L X :=
+  hc.complete_exists hpre.launchValid assumptions_wf
+
+/-- A completed execution with the specified result exists. -/
+theorem realizable_result_of_correct (hpre : Pre P L mem0)
+    (hc : Correct kernel Assumptions.all L mem0 (Post P mem0)) :
+    ∃ X mf, Consistent L kernel Assumptions.all mem0 X ∧ Complete L X ∧
+      IsFinal L mem0 X mf ∧ Post P mem0 mf :=
+  hc.output_exists hpre.launchValid assumptions_wf
+
+end PTX.Kernels.FlashKdaFwd.Proof.Top
+
+end

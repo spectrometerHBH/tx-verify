@@ -1,8 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashKdaFwd.Proof.Top.Wire
-public import Kernels.FlashKdaFwd.Proof.Top.Existence
+public import Kernels.FlashKdaFwd.Proof.Contracts
+public import Kernels.FlashKdaFwd.Proof.Top.Safety
+import Kernels.FlashKdaFwd.Proof.Protocol.UnionClass
 
 public section
 
@@ -73,5 +74,31 @@ theorem realizable_result_of_layers (hp : Pre P L mem0) (H : Layers P L mem0) :
     ∃ X mf, Consistent L kernel Assumptions.all mem0 X ∧ Complete L X ∧
       IsFinal L mem0 X mf ∧ Post P mem0 mf :=
   realizable_result_of_correct hp (correct_of_layers hp H)
+
+end PTX.Kernels.FlashKdaFwd.Proof.Top
+
+namespace PTX.Kernels.FlashKdaFwd.Proof.Top
+open PTX
+
+variable {P : Params} {L : Launch} {mem0 : Mem0}
+
+/-- The six deliverables of the correctness proof follow from the kernel contracts. -/
+theorem layers_of_contracts (hp : Pre P L mem0) (C : KernelContracts P L mem0) :
+    Layers P L mem0 where
+  facts := C.facts
+  union X hX := by
+    obtain ⟨O, U, -⟩ := C.buffers X hX
+    exact ⟨O, U⟩
+  direct := C.direct
+  result X hX := by
+    obtain ⟨O, U, Cv, S, V⟩ := C.buffers X hX
+    exact Protocol.resultFacts_of_contracts hp hX (C.facts X hX) U Cv S V
+  progress := C.progress
+  bound := C.bound
+
+/-- The kernel is correct on every launch satisfying the precondition, given the contracts. -/
+theorem correct_of_contracts (hp : Pre P L mem0) (C : KernelContracts P L mem0) :
+    Correct kernel Assumptions.all L mem0 (Post P mem0) :=
+  correct_of_layers hp (layers_of_contracts hp C)
 
 end PTX.Kernels.FlashKdaFwd.Proof.Top

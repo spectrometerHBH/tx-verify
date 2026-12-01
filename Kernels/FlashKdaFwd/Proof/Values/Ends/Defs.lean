@@ -2,8 +2,11 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Values.Contract
-public import Kernels.FlashKdaFwd.Proof.Values.Ends.Gen.Tables
-public import Kernels.FlashKdaFwd.Proof.Ref.Thread_PtrEval
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_DataLib
+public import Kernels.FlashKdaFwd.Proof.Protocol.UnionClass
+import Lemmas.V5.Core.Values
+
+section
 
 public section
 
@@ -39,8 +42,8 @@ thread (those of the state after the last token). A *payload* is a value `Value.
 of the model: a real number tagged with a format.
 
 **The carries.** A compute thread (index `tid < 128` in its block; warp `tid / 32`, lane
-`tid % 32`) holds 128 entries of the state in registers across the tile loop. Entry `j` of the
-generated table `Gen.carryTable` (the order of the 128 loads before the loop and of the 128
+`tid % 32`) holds 128 entries of the state in registers across the tile loop. Entry `j` of
+`carryTable` (the order of the 128 loads before the loop and of the 128
 stores after it) gives the register (`carryReg j`), the entry (`carryElem j tid`, from the key
 block, value block, half and accumulator register of the table and the fragment maps `cRow`,
 `cCol` of the multiply-accumulate) and the constant its load and store add to the thread's base
@@ -262,9 +265,26 @@ theorem accInitByte_elem (P : Params) (s h : ℕ) {e i : ℕ} (he : e < 16384) (
 
 /-! ## The carries -/
 
+/-- The register, fragment coordinates, and byte offset of one carry in load and store order. -/
+@[expose]
+def carryEntry (j : Nat) : Nat × Nat × Nat × Nat × Nat × Nat :=
+  let r := j % 4
+  let q := j / 4 % 2
+  let b := j / 8 % 2
+  let m := j / 16
+  let reg := if j < 96 then 2213 - j else 2214 + (j - 96)
+  (reg, m, b, q, r, 32768 + 8192 * m + 4096 * (r / 2) + 512 * b + 256 * q + 32 * (r % 2))
+
+/-- The 128 FP32 carries in the order of the loads and stores. -/
+@[expose]
+def carryTable : List (Nat × Nat × Nat × Nat × Nat × Nat) :=
+  (List.range 128).map carryEntry
+
+
 /-- Entry `j` of the table of the carries. -/
 @[expose]
-def carryRow (j : ℕ) : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ := Gen.carryTable.getD j (0, 0, 0, 0, 0, 0)
+def carryRow (j : ℕ) : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ :=
+  if j < 128 then carryEntry j else (0, 0, 0, 0, 0, 0)
 
 /-- The register of the `j`-th carry. -/
 @[expose]
@@ -294,17 +314,25 @@ def carryElem (j tid : ℕ) : ℕ := elemOf (carryChan j tid) (carryKey j tid)
 def laneOff (tid : ℕ) : ℕ := 16 * (tid % 4) + tid % 32 / 4 + 256 * (tid / 32)
 
 /-- Every row of the table is in range, and its constant is that of its entry. -/
-theorem carryTable_ok : Gen.carryTable.all (fun p =>
+theorem carryTable_ok : carryTable.all (fun p =>
     decide (p.2.1 < 8 ∧ p.2.2.1 < 2 ∧ p.2.2.2.1 < 2 ∧ p.2.2.2.2.1 < 4 ∧
       p.2.2.2.2.2 = 32768 + 4 * (2048 * p.2.1 + 1024 * (p.2.2.2.2.1 / 2) + 128 * p.2.2.1 +
         64 * p.2.2.2.1 + 8 * (p.2.2.2.2.1 % 2)) ∧ 2118 ≤ p.1 ∧ p.1 < 2246)) = true := by
   decide +kernel
 
-theorem carryTable_length : Gen.carryTable.length = 128 := by decide +kernel
+theorem carryTable_length : carryTable.length = 128 := by decide +kernel
 
 /-- The carry registers are distinct. -/
 theorem carryReg_inj : ∀ i < 128, ∀ j < 128, carryReg i = carryReg j → i = j := by
-  decide +kernel
+  intro i hi j hj h
+  unfold carryReg carryRow at h
+  rw [ite_eq_left hi, ite_eq_left hj] at h
+  simp only [carryEntry] at h
+  split_ifs at h <;> omega
+
+theorem carryRow_mem {j : ℕ} (hj : j < 128) : carryRow j ∈ carryTable := by
+  rw [carryRow, ite_eq_left hj, carryTable]
+  exact List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩
 
 theorem carryRow_ok {j : ℕ} (hj : j < 128) :
     (carryRow j).2.1 < 8 ∧ (carryRow j).2.2.1 < 2 ∧ (carryRow j).2.2.2.1 < 2 ∧
@@ -312,12 +340,7 @@ theorem carryRow_ok {j : ℕ} (hj : j < 128) :
       carryConst j = 32768 + 4 * (2048 * (carryRow j).2.1 + 1024 * ((carryRow j).2.2.2.2.1 / 2) +
         128 * (carryRow j).2.2.1 + 64 * (carryRow j).2.2.2.1 + 8 * ((carryRow j).2.2.2.2.1 % 2)) ∧
       2118 ≤ carryReg j ∧ carryReg j < 2246 := by
-  have hm : carryRow j ∈ Gen.carryTable := by
-    unfold carryRow
-    rw [List.getD_eq_getElem?_getD,
-      List.getElem?_eq_getElem (by rw [carryTable_length]; exact hj), Option.getD_some]
-    exact List.getElem_mem _
-  simpa [carryConst, carryReg] using List.all_eq_true.mp carryTable_ok _ hm
+  simpa [carryConst, carryReg] using List.all_eq_true.mp carryTable_ok _ (carryRow_mem hj)
 
 theorem carryKey_lt {j tid : ℕ} (hj : j < 128) : carryKey j tid < 128 := by
   obtain ⟨h1, -, -, h4, -⟩ := carryRow_ok hj
@@ -356,3 +379,554 @@ def CarriesHold (S : State) (tid : ℕ) (val : ℕ → Value) : Prop :=
 end
 
 end PTX.Kernels.FlashKdaFwd.Proof.Values.Ends
+
+end
+end
+
+section
+
+public section
+
+/-!
+# What the values at the ends of the tile loop take from the other layers
+
+`Proof/Values/Ends/` proves what the data are in the four stretches of the kernel around the
+tile loop: the conversion loop, the carry loads, the final stores and the element stores of a
+partial last tile. The value of a register is followed on the generated thread machine
+(`Proof/Thread/`: a state `d` has a site `d.site`, control words `d.w` and data slots `d.x`;
+`stateAt (code L) X g k` is the state of thread `g` before position `k` of its trace). This
+file states, as one structure per stretch, exactly what that needs from the reference layer of
+the stretch's phase (`Proof/Ref/<Phase>`): **where the thread is** and **the address of each
+memory event in closed form**. It also states the hypotheses that come from elsewhere.
+
+Words. `g % L.block` is the index `tid` of thread `g` in its thread block and `g / L.block` the
+block; a *compute thread* has `tid < 128`. "Window offset `o`" is the byte `L.sharedBase + o`
+of the block's shared memory. `bar0Before X (g, k)` is the number of `bar.sync 0` events of
+thread `g` before position `k`: three in the conversion loop, five at the carry loads, six in
+the tile loops, seven at the final stores. `swzAddr`, the element index, `carryConst`,
+`laneOff`, `carrySite` are in `Defs.lean`.
+
+## The four contracts
+
+* `ConvRef` (Conversion phase, instructions 388 to 621, all threads): a conversion load reads
+  the four bytes of an element `el` of the FP32 buffer, and the write that follows it is the
+  2-byte write of the same element of `state_acc`; a write with three `bar.sync 0` before it is
+  the event after a conversion load.
+* `CarryRef` (CarryLoad phase, 622 to 1402, compute threads): the `j`-th carry load reads the
+  four bytes at the swizzled address of the thread's base pointer plus the `j`-th constant; a
+  thread at the `j`-th of these sites was at the first one `j` positions earlier.
+* `FinalRef` (Epilogue phase, 3113 to 3835, compute threads): a write with seven `bar.sync 0`
+  before it is at one of the 128 final store sites; the `j`-th of them writes four bytes at
+  the address of the `j`-th carry; a thread at the `j`-th site was at the first one `j`
+  positions earlier.
+* `StoreRef` (Store phase, the store path 2945 to 3112 of the store leader): a write to global
+  memory is the `(4 + i)`-th event after a state at the vector load 3020; at that state, the
+  next twelve events are the four 4-byte reads of one 16-byte chunk of a live row of the
+  output stage and the eight 2-byte stores of its eight outputs to `Params.outLoc`.
+
+A fifth structure, `StoreCtl`, is the control half of the three families of stores of data
+registers ("if the source converts to the store's width, the event is the write of its
+bytes"), which the statements "the event is not undefined behaviour" need (`NoUb.lean`).
+
+All four were tested on the simulator `Gen/simulate.py` (all 192 threads; sequences of 0, 5,
+7, 16, 21, 37, 40 tokens; one to three heads; shared bases with bit 7 clear and set): the
+addresses, the pairing of each load with its store, that the events of a group are consecutive,
+and the numbers of `bar.sync 0`.
+
+Every field speaks about a state the machine follows and an event that exists; none says that
+an event is not undefined behaviour because of a data value, which is this layer's part (for
+the stores, a field speaks about an event that *is* a write).
+
+## The hypotheses from elsewhere
+
+* `InitContent` (startup phase, with the tensor-load library): what the sixteen loads of the
+  initial state write at each byte of the FP32 buffer, in the exact shape of the hypothesis
+  `hic` of `UnionFacts.early_read`, with the content `initBuf`. `earlyRead` turns it and the
+  protocol layer's contracts into `EarlyRead`: what a read of the buffer returns before the
+  tile loop.
+* `LeaderReads` (protocol layer and the value induction of the tile loop): what the store
+  leader reads from the output buffers, with the protocol layer's content function
+  `Protocol.outStage`. It is the premise of the field `elem` of `Protocol.OutContent`
+  (`Proof/Protocol/ResultGlue.lean`) for every position; `StorePath.lean: out_elem` takes that
+  premise itself, the statements of `NoUb.lean` take `LeaderReads`.
+* `FinalCarries` (value induction of the tile loop): at the first final store, the carry
+  registers of a compute thread hold the state after the last token.
+-/
+
+namespace PTX.Kernels.FlashKdaFwd.Proof.Values.Ends
+open PTX PTX.Flow PTX.Kernels.FlashKdaFwd.Frame
+open PTX.Kernels.FlashKdaFwd.Proof.Thread
+open PTX.Kernels.FlashKdaFwd.Protocol (bar0Before Bar loadLeader storeLeader UnionFacts
+  LifeFacts LoadFacts StoreFacts StateFacts InitFacts BarFacts NoEvents Owners blockOf stageOf
+  outByte outStage)
+
+noncomputable section
+
+/-! ## A. The conversion loop -/
+
+/-- **From the reference layer of the Conversion phase.** The loop has ten `ld.b32` sites
+(`load 21` to `load 30`); the `j`-th is followed by `cvt.rn.bf16.f32` and the `j`-th
+`st.shared.b16` (`store 0` to `store 9`). -/
+structure ConvRef (L : Launch) (X : Execution) : Prop where
+  /-- **A conversion load and the store that follows it.** At the `j`-th load site the thread
+  reads, with three `bar.sync 0` before it, the four bytes of the FP32 buffer at the swizzled
+  address of an element `el`; and if its next event is a write, that write is the two bytes of
+  element `el` of `state_acc`. -/
+  load : ∀ g k d e, ∀ j : Fin 10, stateAt (code L) X g k = some (some d) →
+    d.site = .load ⟨21 + j.val, by omega⟩ → X.get (g, k) = some e →
+    ∃ el < 16384, ∃ a bs, e = ⟨d.site.pc, .rd a bs⟩ ∧ a.size = 4 ∧
+      a.loc = ⟨.shared, g / L.block, swzAddr (L.sharedBase + 32768 + 4 * el)⟩ ∧
+      bar0Before X (g, k) = 3 ∧
+      ∀ pc' a' bs', X.get (g, k + 1) = some ⟨pc', .wr a' bs'⟩ →
+        a'.size = 2 ∧ a'.loc = ⟨.shared, g / L.block, L.sharedBase + 2 * el⟩
+  /-- **Where a conversion store is.** A write event with three `bar.sync 0` before it is the
+  event after a state at a conversion load. -/
+  store : ∀ g k pc a bs, X.get (g, k) = some ⟨pc, .wr a bs⟩ → bar0Before X (g, k) = 3 →
+    ∃ k0 d, ∃ j : Fin 10, k = k0 + 1 ∧ stateAt (code L) X g k0 = some (some d) ∧
+      d.site = .load ⟨21 + j.val, by omega⟩
+
+/-! ## B. The carry loads -/
+
+/-- **From the reference layer of the CarryLoad phase.** The 128 loads are the sites
+`carrySite 0` to `carrySite 127` (`load 31` to `load 158`); `carrySite 128` is the proxy fence
+after them. -/
+structure CarryRef (L : Launch) (X : Execution) : Prop where
+  /-- **The `j`-th carry load**: a read, with at most five `bar.sync 0` before it, of the four
+  bytes at the swizzled address of the thread's base pointer (`shared_mem + 4 * laneOff tid`)
+  plus the constant of the instruction. -/
+  load : ∀ g k d e, ∀ j : Fin 128, g % L.block < 128 → stateAt (code L) X g k = some (some d) →
+    d.site = carrySite j.val → X.get (g, k) = some e →
+    ∃ a bs, e = ⟨d.site.pc, .rd a bs⟩ ∧ a.size = 4 ∧
+      a.loc = ⟨.shared, g / L.block,
+        swzAddr (L.sharedBase + 4 * laneOff (g % L.block) + carryConst j.val)⟩ ∧
+      bar0Before X (g, k) ≤ 5
+  /-- **The carry loads are consecutive events.** A compute thread at the `j`-th of these
+  sites (or, for `j = 128`, at the fence after them) before position `k` was at the first load
+  before position `k - j`. -/
+  first : ∀ g k d j, g % L.block < 128 → j ≤ 128 → k ≤ (X.tr g).length →
+    stateAt (code L) X g k = some (some d) → d.site = carrySite j →
+    j ≤ k ∧ ∃ d0, stateAt (code L) X g (k - j) = some (some d0) ∧ d0.site = carrySite 0
+
+/-! ## C. The final stores -/
+
+/-- The site of the `j`-th final store (`store 18` to `store 145`). -/
+@[expose]
+def finalSite (j : Fin 128) : Site := .store ⟨18 + j.val, by omega⟩
+
+/-- **From the reference layer of the Epilogue phase.** -/
+structure FinalRef (L : Launch) (X : Execution) : Prop where
+  /-- **Where a final store is.** A write event with seven `bar.sync 0` before it is an event
+  of a compute thread at one of the 128 final store sites. -/
+  site : ∀ g k pc a bs, X.get (g, k) = some ⟨pc, .wr a bs⟩ → bar0Before X (g, k) = 7 →
+    g % L.block < 128 ∧
+      ∃ d, ∃ j : Fin 128, stateAt (code L) X g k = some (some d) ∧ d.site = finalSite j
+  /-- **The `j`-th final store**: when its event is a write, it writes the four bytes at the
+  address of the `j`-th carry. -/
+  store : ∀ g k d pc a bs, ∀ j : Fin 128, g % L.block < 128 →
+    stateAt (code L) X g k = some (some d) → d.site = finalSite j →
+    X.get (g, k) = some ⟨pc, .wr a bs⟩ →
+    a.size = 4 ∧ a.loc = ⟨.shared, g / L.block,
+      swzAddr (L.sharedBase + 4 * laneOff (g % L.block) + carryConst j.val)⟩
+  /-- **The final stores are consecutive events.** A thread at the `j`-th final store before
+  position `k` was at the first one before position `k - j`. -/
+  first : ∀ g k d, ∀ j : Fin 128, k ≤ (X.tr g).length →
+    stateAt (code L) X g k = some (some d) → d.site = finalSite j →
+    j.val ≤ k ∧ ∃ d0, stateAt (code L) X g (k - j.val) = some (some d0) ∧ d0.site = finalSite 0
+
+/-! ## D. The element stores of a partial tile -/
+
+/-- The "full" mbarrier of the output stage of tile `t` in the thread block of `g`: the
+compute threads arrive on it after their writes of the stage, the store leader polls it. -/
+abbrev storeFullBar (L : Launch) (g t : ℕ) : Loc :=
+  (Bar.storeFull ⟨t % 2, Nat.mod_lt _ (by decide)⟩).loc L (g / L.block)
+
+/-- **From the reference layer of the Store phase**, for the path of a partial last tile: per
+live row, sixteen times the vector load `ld.shared.v4.b32` at instruction 3020 (the site
+`load 177`: four read events of four bytes) and eight `st.global.b16` (`store 10` to
+`store 17`). -/
+structure StoreRef (P : Params) (L : Launch) (X : Execution) : Prop where
+  /-- **Where an element store is.** A write to global memory by a thread is the
+  `(4 + i)`-th event after a state at the vector load. -/
+  elem : ∀ g k pc a bs, X.get (g, k) = some ⟨pc, .wr a bs⟩ → a.loc.space = .global →
+    ∃ k0 d0, ∃ i : Fin 8, k = k0 + 4 + i.val ∧ stateAt (code L) X g k0 = some (some d0) ∧
+      d0.site = .load 177
+  /-- **One chunk of a live row.** At the vector load, the thread is the store leader of its
+  block and there are a tile `t`, a row `row` of it that is a token of the sequence, and a
+  chunk `c` of eight value channels such that: the next four events, where they are reads, are
+  the four 4-byte elements of the 16 bytes at offset `16 row + 256 c` of the output stage of
+  the tile, each after `t / 2 + 1` successful polls of the stage's "full" mbarrier; and the
+  eight events after them, where they are writes, are the 2-byte stores of the outputs of the
+  channels `8 c` to `8 c + 7` of the token. -/
+  chunk : ∀ g k d, stateAt (code L) X g k = some (some d) → d.site = .load 177 →
+    g = storeLeader L (g / L.block) ∧
+    ∃ t row c, row < 16 ∧ c < 16 ∧ 16 * t + row < P.length (seqOf P L g) ∧
+      (∀ m < 4, ∀ pc a bs, X.get (g, k + m) = some ⟨pc, .rd a bs⟩ → a.size = 4 ∧
+        a.loc = ⟨.shared, g / L.block,
+          L.sharedBase + (86912 + 4096 * (t % 2) + (16 * row + 256 * c + 4 * m))⟩ ∧
+        okPolls (storeFullBar L g t) ((X.tr g).take (k + m)) = t / 2 + 1) ∧
+      ∀ i : Fin 8, ∀ pc a bs, X.get (g, k + 4 + i.val) = some ⟨pc, .wr a bs⟩ → a.size = 2 ∧
+        ∃ v : Fin 128, v.val = 8 * c + i.val ∧
+          a.loc = P.outLoc (seqOf P L g) (headOf P L g) (16 * t + row) v
+
+/-! ## The control half of the stores -/
+
+/-- The register that the `j`-th conversion store writes to memory. -/
+@[expose]
+def convReg (j : ℕ) : ℕ := if j < 10 then 96 + j else 0
+
+/-- The register that the `i`-th element store of a partial tile writes to memory. -/
+@[expose]
+def elemReg (i : ℕ) : ℕ :=
+  [112, 113, 110, 111, 108, 109, 106, 107].getD i 0
+
+/-- **From the three phases with stores of data registers: the control half of the stores.**
+A store event is a write of the stored form of its source register, or undefined behaviour;
+the undefined behaviour comes from the address (no address, misaligned) or from the value (it
+does not convert to the store's width). Each field says, for a followed state at a store site
+with an event: *if the source converts, the event is the write of its bytes* (the phase proves
+that the address is one and is aligned; `Lemmas/Flow/Step/ShapeClasses.lean: shape_stM`). For
+the conversion stores and the element stores it also says where the state comes from (the
+state form of `ConvRef.store` and `StoreRef.elem`: these locate write events only, and the
+event here may be the undefined behaviour to exclude). With the value half of this layer (the
+source holds a payload of the store's width), the event is a write: `NoUb.lean`. -/
+structure StoreCtl (L : Launch) (X : Execution) : Prop where
+  /-- A conversion store: its state follows a state at the conversion load of its pair; if
+  the source converts to 16 bits, the event is the write of its bytes. -/
+  conv : ∀ g k d e, ∀ j : Fin 10, stateAt (code L) X g k = some (some d) →
+    d.site = .store ⟨j.val, by omega⟩ → X.get (g, k) = some e →
+    (∃ k0 d0, k = k0 + 1 ∧ stateAt (code L) X g k0 = some (some d0) ∧
+      d0.site = .load ⟨21 + j.val, by omega⟩) ∧
+    ∀ v', storeValue 16 (d.x (convReg j.val)) = .ok v' → ∃ a, e = ⟨d.site.pc, .wr a v'.toBytes⟩
+  /-- A final store: if the source converts to 32 bits, the event is the write of its bytes. -/
+  final : ∀ g k d e, ∀ j : Fin 128, g % L.block < 128 →
+    stateAt (code L) X g k = some (some d) → d.site = finalSite j → X.get (g, k) = some e →
+    ∀ v', storeValue 32 (d.x (carryReg j.val)) = .ok v' → ∃ a, e = ⟨d.site.pc, .wr a v'.toBytes⟩
+  /-- An element store of a partial tile: its state is `4 + i` positions after a state at the
+  vector load; if the source converts to 16 bits, the event is the write of its bytes. -/
+  elem : ∀ g k d e, ∀ i : Fin 8, stateAt (code L) X g k = some (some d) →
+    d.site = .store ⟨10 + i.val, by omega⟩ → X.get (g, k) = some e →
+    (∃ k0 d0, k = k0 + 4 + i.val ∧ stateAt (code L) X g k0 = some (some d0) ∧
+      d0.site = .load 177) ∧
+    ∀ v', storeValue 16 (d.x (elemReg i.val)) = .ok v' → ∃ a, e = ⟨d.site.pc, .wr a v'.toBytes⟩
+
+/-! ## The hypotheses from the other layers -/
+
+/-- **From the startup phase: the content of the sixteen loads of the initial state** of
+block `c`, in the shape of the hypothesis `hic` of `UnionFacts.early_read`: every byte of the
+FP32 buffer has a slot of one of the sixteen loads (the load with `q` earlier ones on the state
+barrier) whose record, once the load has notified its barrier, holds the byte
+`initBuf P L c o'`, which is defined. -/
+@[expose]
+def InitContent (P : Params) (L : Launch) (X : Execution) (c : ℕ) : Prop :=
+  ∀ o', o' < 65536 → ∃ q < 16, ∃ x y z,
+    ∀ i pci al sp, X.get (loadLeader L c, i) = some ⟨pci, .tensorIssue al sp⟩ →
+      sp.mbar = Bar.state.loc L c →
+      ((X.tr (loadLeader L c)).take i).countP (issuesTo (Bar.state.loc L c)) = q →
+      TensorCopy.writeLoc sp x y z = some ⟨.shared, c, L.sharedBase + (32768 + o')⟩ ∧
+        ∀ rec, X.tensor (loadLeader L c, i) = some rec → rec.effects.notified = true →
+          TensorCopy.writeByte rec x y z = initBuf P L c o' ∧ (initBuf P L c o').isSome
+
+/-- **What a read of the FP32 buffer returns before the tile loop**: a read, with at most five
+`bar.sync 0` before it, of bytes at the offset `o` of the buffer returns the content `initBuf`
+of the buffer. This is the conclusion of `UnionFacts.early_read` for the content `initBuf`
+(`earlyRead`). -/
+@[expose]
+def EarlyRead (P : Params) (L : Launch) (X : Execution) : Prop :=
+  ∀ g k pc a bs o, X.get (g, k) = some ⟨pc, .rd a bs⟩ → bar0Before X (g, k) ≤ 5 →
+    a.loc = ⟨.shared, g / L.block, L.sharedBase + (32768 + o)⟩ → o + a.size ≤ 65536 →
+    bs = (List.range a.size).map fun i => initBuf P L (g / L.block) (o + i)
+
+/-- **`EarlyRead` from the protocol layer and the startup phase**: the read-back theorem
+`UnionFacts.early_read`, with the contracts of the protocol layer and `InitContent` for every
+block. -/
+theorem earlyRead {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {T : ℕ → ℕ}
+    {O : Owners} (U : UnionFacts L X T O) (hF : LifeFacts L X T) (hLd : LoadFacts L X)
+    (hSt : StoreFacts L X) (hS : StateFacts L X) (hI : InitFacts L X) (hB : BarFacts L X T)
+    (hN : NoEvents kernel X) (hX : Consistent L kernel Assumptions.all mem0 X)
+    (hb : L.block = 192) (hg : SyncGuarded L kernel X) (hic : ∀ c, InitContent P L X c) :
+    EarlyRead P L X :=
+  fun _ _ _ _ _ o hrd hbar hloc hsz =>
+    U.early_read hF hLd hSt hS hI hB hN hX hb hg hrd hbar o _ hloc hsz (hic _)
+
+/-- **From the protocol layer and the value induction of the tile loop: what the store leader
+reads from the output buffers.** A read event of the store leader of the block of sequence `s`
+and head `h`, at the offset `off` of the output buffer of tile `b`, in rows that are tokens of
+the sequence, after `b / 2 + 1` successful polls of the buffer's "full" mbarrier (it has polled
+for tile `b` and has not released the buffer), returns the specified content
+`Protocol.outStage` of the buffer: the bytes of the bfloat16 payloads of the outputs. This is
+the premise of the field `elem` of `Protocol.OutContent` for every position; the assembly gets
+it from the read-back `UnionFacts.leader_read` and `OutContent.stage`. -/
+@[expose]
+def LeaderReads (P : Params) (L : Launch) (X : Execution) : Prop :=
+  ∀ {s h : ℕ}, s < P.sequences → h < P.heads →
+    ∀ (j pcr : ℕ) (ar : Acc) (br : List (Option Byte)) (b off : ℕ),
+      X.get (storeLeader L (blockOf P s h), j) = some ⟨pcr, .rd ar br⟩ →
+      ar.loc = outByte L (blockOf P s h) (stageOf b).val off → off + ar.size ≤ 4096 →
+      okPolls ((Bar.storeFull (stageOf b)).loc L (blockOf P s h))
+        ((X.tr (storeLeader L (blockOf P s h))).take j) = b / 2 + 1 →
+      (∀ n < ar.size, 16 * b + (off + n) % 256 / 16 < P.length s) →
+        br = (List.range ar.size).map fun n => outStage P s h b (off + n)
+
+/-- **From the value induction of the tile loop: the carries after the last tile.** At the
+first final store, the 128 carry registers of a compute thread hold the binary32 payloads of
+its entries of the state after the last token of the sequence (the initial state for an empty
+sequence). -/
+@[expose]
+def FinalCarries (P : Params) (L : Launch) (X : Execution) : Prop :=
+  ∀ g k d, g % L.block < 128 → stateAt (code L) X g k = some (some d) → d.site = finalSite 0 →
+    CarriesHold (finalState P (g / L.block)) (g % L.block) d.x
+
+end
+
+end PTX.Kernels.FlashKdaFwd.Proof.Values.Ends
+
+end
+end
+
+section
+
+public section
+
+/-!
+# Tools for the values at the ends of the tile loop
+
+What the four stretches share; nothing here names a site.
+
+* **Bytes and values.** Four bytes of one binary32 payload load as that payload (`ldVal_f32`),
+  four bytes of two bfloat16 payloads rebuild as their pair (`rebuild_pair`), and a payload of
+  the store's width is stored as its own bytes (`storeValue_f32`, `storeValue_bf16`).
+* **The bytes of a write event** (`store_bytes_direct` for `st.shared` / `st.global`,
+  `store_bytes_generic` for a store through a generic pointer): at a followed state, a write
+  event of a one-register store writes the bytes of the stored form of the value the machine
+  holds for the source register. The proof reads the instruction's event template (the machine
+  is sound, so the event was fired by it): the template is a write of those bytes or undefined
+  behaviour, and the event is a write.
+* **Along a trace** (`state_before`, `get_of_lt`, `next_some`): the states before a followed
+  state are followed, the positions before an event have events, and a followed successor is
+  the machine's `next`.
+* **Read lists** (`range_map4`): the form in which the read-back theorems give four bytes.
+-/
+
+namespace PTX.Kernels.FlashKdaFwd.Proof.Values.Ends
+open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame
+open PTX.Kernels.FlashKdaFwd.Proof.Thread
+
+noncomputable section
+
+variable {L : Launch} {mem0 : Mem0} {X : Execution} {g : ℕ}
+
+/-! ## Bytes and values -/
+
+/-- A list of four entries given by index. -/
+theorem range_map4 {α : Type} (f : ℕ → α) : (List.range 4).map f = [f 0, f 1, f 2, f 3] := rfl
+
+/-- The four bytes of a binary32 payload, as a load returns them. -/
+@[expose]
+def f32Bytes (x : ℝ) : List (Option Byte) :=
+  (List.range 4).map fun i => some ((Value.float .f32 x).byteAt i)
+
+/-- **Four bytes of one binary32 payload load as the payload** (a 32-bit load without
+extension). -/
+theorem ldVal_f32 (x : ℝ) : ldVal .same 32 (f32Bytes x) = .ok (.float .f32 x) := by
+  have h : f32Bytes x = (Value.float .f32 x).toBytes.map some := by
+    simp [f32Bytes, Value.toBytes, Value.bytes, FloatFmt.bytes, List.range_succ]
+  rw [ldVal, h, V5.Core.rebuild_scalar (by simp [Value.bytes, FloatFmt.bytes]) rfl]
+  rfl
+
+/-- **Four bytes of two bfloat16 payloads rebuild as their pair.** -/
+theorem rebuild_pair (lo hi : ℝ) :
+    rebuild 3 [some ((Value.float .bf16 lo).byteAt 0), some ((Value.float .bf16 lo).byteAt 1),
+      some ((Value.float .bf16 hi).byteAt 0), some ((Value.float .bf16 hi).byteAt 1)] =
+      .ok (WarpMatrix.bf16Pair lo hi) :=
+  WarpMatrix.rebuild_bf16Pair lo hi
+
+/-- A binary32 payload is stored by a 32-bit store as it is. -/
+theorem storeValue_f32 (x : ℝ) : storeValue 32 (.float .f32 x) = .ok (.float .f32 x) :=
+  storeValue_of_bytes rfl
+
+/-- A bfloat16 payload is stored by a 16-bit store as it is. -/
+theorem storeValue_bf16 (x : ℝ) : storeValue 16 (.float .bf16 x) = .ok (.float .bf16 x) :=
+  storeValue_of_bytes rfl
+
+/-- The bytes of a stored binary32 payload. -/
+theorem toBytes_f32 (x : ℝ) : (Value.float .f32 x).toBytes =
+    [(Value.float .f32 x).byteAt 0, (Value.float .f32 x).byteAt 1,
+      (Value.float .f32 x).byteAt 2, (Value.float .f32 x).byteAt 3] := by
+  simp [Value.toBytes, Value.bytes, FloatFmt.bytes, List.range_succ]
+
+/-- The bytes of a stored bfloat16 payload. -/
+theorem toBytes_bf16 (x : ℝ) : (Value.float .bf16 x).toBytes =
+    [(Value.float .bf16 x).byteAt 0, (Value.float .bf16 x).byteAt 1] := by
+  simp [Value.toBytes, Value.bytes, FloatFmt.bytes, List.range_succ]
+
+/-! ## The bytes of a write event -/
+
+/-- A write event fired by the template of a direct store of one register: its bytes are those
+of the stored form of the register's value. -/
+theorem wr_storeTmpl {pc pc' : ℕ} {t : TState} {sp : Space} {w base r : ℕ} {off : Int}
+    {a : Acc} {bs : List Byte} {o : Option TState} {v : Value}
+    (hf : Fires pc (storeTmpl L g t sp w base off [.reg r]) ⟨pc', .wr a bs⟩ o) (hs : t.sub = 0)
+    (hv : t.regs r = some v) : ∃ v', storeValue w v = .ok v' ∧ bs = v'.toBytes := by
+  cases hea : effAddr L g t sp base off with
+  | error f =>
+    simp only [storeTmpl, hea, bind, Except.bind, Fires] at hf
+    cases hf.1
+  | ok loc =>
+    have hrv : readValue L g t w (.reg r) = .ok v := by
+      simp [readValue, readReg, hv, pure, Except.pure]
+    simp only [storeTmpl, hea, hs, elemAcc, bind, Except.bind] at hf
+    split_ifs at hf
+    · simp only [throw, throwThe, MonadExceptOf.throw, Fires] at hf
+      cases hf.1
+    · simp only [pure, Except.pure, List.getElem?_cons_zero, hrv] at hf
+      split at hf
+      · cases hf.1
+      · rename_i v' hval
+        cases hf.1
+        exact ⟨v', hval, rfl⟩
+
+/-- The same for a store through a generic pointer (the access template). -/
+theorem wr_accessTmpl {pc pc' : ℕ} {t : TState} {ma : MemAccess} {r : ℕ} {a : Acc}
+    {bs : List Byte} {o : Option TState} {v : Value}
+    (hf : Fires pc (accessTmpl Assumptions.all L g t ma) ⟨pc', .wr a bs⟩ o)
+    (hk : ma.kind = .store) (hsrcs : ma.srcs = [.reg r]) (hs : t.sub = 0)
+    (hv : t.regs r = some v) :
+    ∃ v', storeValue ma.elem.width v = .ok v' ∧ bs = v'.toBytes := by
+  have hrv : readValue L g t ma.elem.width (.reg r) = .ok v := by
+    simp [readValue, readReg, hv, pure, Except.pure]
+  cases hacc : accessAcc L g t ma with
+  | error f =>
+    simp only [accessTmpl, hk, hacc, Fires] at hf
+    cases hf.1
+  | ok acc =>
+    simp only [accessTmpl, hk, hacc, hsrcs, hs, List.getElem?_cons_zero, hrv, bind,
+      Except.bind] at hf
+    cases hsv : storeValue ma.elem.width v with
+    | error f =>
+      simp only [hsv, Fires] at hf
+      cases hf.1
+    | ok v' =>
+      simp only [hsv, Fires] at hf
+      cases hf.1
+      exact ⟨v', rfl, rfl⟩
+
+/-- **The bytes of a write event at a direct store site** (`st.shared`, `st.global`): the
+stored form of the value the machine holds for the source register. `hT` is the instruction's
+template (`memTmpl_direct_weakStore` on the decoded instruction). -/
+theorem store_bytes_direct (F : Followed L mem0 X) {k pc : ℕ} {a : Acc} {bs : List Byte}
+    {d : D} (he : X.get (g, k) = some ⟨pc, .wr a bs⟩)
+    (hσ : stateAt (code L) X g k = some (some d)) {ins : Instr} {ma : MemAccess} {sp : Space}
+    {w base r : ℕ} {off : Int} (hcode : kernel.code[d.site.pc]? = some ins)
+    (hins : ins.op = .mem ma)
+    (hT : ∀ t : TState, memTmpl Assumptions.all L g t ma = storeTmpl L g t sp w base off [.reg r])
+    (hsub : d.site.sub = 0) (hlive : (Ref.live d.site.pc).contains r = true)
+    (ho : isOpaque r = true) : ∃ v', storeValue w (d.x r) = .ok v' ∧ bs = v'.toBytes := by
+  obtain ⟨t, ins', o, hat, -, hc', hf⟩ := fired_site F.sound F.consistent he hσ
+  have hi : ins' = ins := Option.some.inj (hc'.symm.trans hcode)
+  subst hi
+  rw [hins] at hf
+  have hE : eventTmpl Assumptions.all L g t (.mem ma) = memTmpl Assumptions.all L g t ma := rfl
+  rw [hE, hT] at hf
+  rw [← valueOf_opaque ho]
+  exact wr_storeTmpl hf (hat.2.1.trans hsub)
+    (holds_mem hat.2.2.2.2 (mem_factsFrom (by simpa using hlive)))
+
+/-- **The bytes of a write event at a store through a generic pointer.** `hT` is the
+instruction's template (`rfl` on the decoded instruction: it has no direct location rule). -/
+theorem store_bytes_generic (F : Followed L mem0 X) {k pc : ℕ} {a : Acc} {bs : List Byte}
+    {d : D} (he : X.get (g, k) = some ⟨pc, .wr a bs⟩)
+    (hσ : stateAt (code L) X g k = some (some d)) {ins : Instr} {ma : MemAccess} {r : ℕ}
+    (hcode : kernel.code[d.site.pc]? = some ins) (hins : ins.op = .mem ma)
+    (hT : ∀ t : TState, memTmpl Assumptions.all L g t ma = accessTmpl Assumptions.all L g t ma)
+    (hk : ma.kind = .store) (hsrcs : ma.srcs = [.reg r]) {w : ℕ} (hw : ma.elem.width = w)
+    (hsub : d.site.sub = 0) (hlive : (Ref.live d.site.pc).contains r = true)
+    (ho : isOpaque r = true) : ∃ v', storeValue w (d.x r) = .ok v' ∧ bs = v'.toBytes := by
+  obtain ⟨t, ins', o, hat, -, hc', hf⟩ := fired_site F.sound F.consistent he hσ
+  have hi : ins' = ins := Option.some.inj (hc'.symm.trans hcode)
+  subst hi
+  rw [hins] at hf
+  have hE : eventTmpl Assumptions.all L g t (.mem ma) = memTmpl Assumptions.all L g t ma := rfl
+  rw [hE, hT] at hf
+  rw [← valueOf_opaque ho, ← hw]
+  exact wr_accessTmpl hf hk hsrcs (hat.2.1.trans hsub)
+    (holds_mem hat.2.2.2.2 (mem_factsFrom (by simpa using hlive)))
+
+/-! ## Rewritten slots -/
+
+/-- A read of slots of which one was rewritten. -/
+theorem valueEx_one (x : ℕ → Value) (k : ℕ) (v : Value) (r : ℕ) :
+    valueEx x [(k, v)] r = if r = k then v else x r := by
+  by_cases h : r = k
+  · simp [valueEx, List.lookup, h]
+  · have hb : (r == k) = false := by simpa using h
+    simp [valueEx, List.lookup, h, hb]
+
+/-- A read at another register than the rewritten one. -/
+theorem valueEx_ne {r k : ℕ} (h : r ≠ k) (x : ℕ → Value) (v : Value) :
+    valueEx x [(k, v)] r = x r := by
+  simp only [valueEx_one, h, ↓reduceIte]
+
+/-- A read of slots of which one was rewritten, and then another one that is not read. -/
+theorem valueEx_two {r k' : ℕ} (h : r ≠ k') (x : ℕ → Value) (k : ℕ) (v v' : Value) :
+    valueEx (valueEx x [(k, v)]) [(k', v')] r = if r = k then v else x r := by
+  rw [valueEx_ne h, valueEx_one]
+
+/-! ## Along a trace -/
+
+/-- A position before an event has an event. -/
+theorem get_of_lt {k k' : ℕ} {e : Event} (he : X.get (g, k) = some e) (h : k' < k) :
+    ∃ e', X.get (g, k') = some e' := by
+  have hk : k < (X.tr g).length := (List.getElem?_eq_some_iff.mp he).1
+  have hk' : k' < (X.tr g).length := by omega
+  exact ⟨(X.tr g)[k'], List.getElem?_eq_getElem hk'⟩
+
+/-- A position below the length of the trace has an event. -/
+theorem get_of_lt_length {k : ℕ} (h : k < (X.tr g).length) : ∃ e, X.get (g, k) = some e :=
+  ⟨_, List.getElem?_eq_getElem h⟩
+
+/-- The machine follows the thread before a followed state. -/
+theorem state_before (F : Followed L mem0 X) (hg : g < L.threads) {k k' : ℕ} {d : D}
+    (hσ : stateAt (code L) X g k = some (some d)) (h : k' ≤ k) :
+    ∃ d', stateAt (code L) X g k' = some (some d') :=
+  stateAt_live F.tracked hg hσ h
+
+/-- The state after an event is the machine's successor of the state before it. -/
+theorem stateAt_step {k : ℕ} {e : Event} {d : D} (he : X.get (g, k) = some e)
+    (hσ : stateAt (code L) X g k = some (some d)) :
+    stateAt (code L) X g (k + 1) = Thread.next L g d e := by
+  rw [stateAt_succ (C := code L) he, hσ]
+  rfl
+
+/-- A followed successor is the machine's `next`. -/
+theorem next_some {k : ℕ} {e : Event} {d d' : D} (he : X.get (g, k) = some e)
+    (hσ : stateAt (code L) X g k = some (some d))
+    (hσ' : stateAt (code L) X g (k + 1) = some (some d')) :
+    Thread.next L g d e = some (some d') := by
+  rw [← stateAt_step he hσ, hσ']
+
+/-- A thread with an event is launched. -/
+theorem lt_threads (F : Followed L mem0 X) {k : ℕ} {e : Event} (he : X.get (g, k) = some e) :
+    g < L.threads :=
+  lt_of_get F.consistent he
+
+/-- The state before a write event (it is not undefined behaviour). -/
+theorem state_of_wr (F : Followed L mem0 X) {k pc : ℕ} {a : Acc} {bs : List Byte}
+    (he : X.get (g, k) = some ⟨pc, .wr a bs⟩) : ∃ d, stateAt (code L) X g k = some (some d) :=
+  event_state F.sound F.consistent F.tracked he (by
+    rintro pc' f h
+    cases h)
+
+/-- The number of `bar.sync 0` before a position does not decrease along the trace. -/
+theorem bar0Before_mono {k k' : ℕ} (h : k ≤ k') :
+    Protocol.bar0Before X (g, k) ≤ Protocol.bar0Before X (g, k') := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le h
+  show ((X.tr g).take k).countP _ ≤ ((X.tr g).take (k + n)).countP _
+  rw [List.take_add, List.countP_append]
+  exact Nat.le_add_right _ _
+
+end
+
+end PTX.Kernels.FlashKdaFwd.Proof.Values.Ends
+
+end
+end
