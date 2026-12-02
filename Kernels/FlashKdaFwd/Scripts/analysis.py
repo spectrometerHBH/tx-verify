@@ -13,8 +13,8 @@ A library of the other scripts of this directory (`load` is how each of them rea
 makes no file of the repository, so there is nothing to regenerate or to check. Its two
 commands are reading aids:
 
-    python3 Kernels/FlashKdaFwd/Gen/analysis.py            # summary
-    python3 Kernels/FlashKdaFwd/Gen/analysis.py --json F   # full dump into the file F
+    python3 Kernels/FlashKdaFwd/Scripts/analysis.py            # summary
+    python3 Kernels/FlashKdaFwd/Scripts/analysis.py --json F   # full dump into the file F
 """
 
 import argparse

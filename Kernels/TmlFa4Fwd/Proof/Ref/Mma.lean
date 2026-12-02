@@ -19,7 +19,7 @@ pipeline (`wt`, `sh`, `eq`, `qk`, `ep`, `pv`, `mw`, `ce`, `cm`), the scheduler's
 teardown (`relinq`, `bar2`, `dealloc`, `exit`).
 
 Uses `PTX.V5.SiteMachine .deferred` and `SiteMachine.branch` with semantic register anchors
-extracted from `Decoded.kernel` (zero `Lemmas/Flow`, zero `Cert`, zero `Ref.Live`, zero
+extracted from `Decoded.kernel` (zero `Cert`, zero `Ref.Live`, zero
 `factsFrom`, zero raw numeric register tuples). -/
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Mma

@@ -10,17 +10,17 @@ public import Core.Assembly.Execution
 A proof tool, generic over the kernel: the value ("source") lemmas of `ldmatrix`, `stmatrix`,
 `movmatrix` and `mma.sync`. A thread's own rule leaves the bytes a matrix event receives free;
 Core fixes them with the execution rule `Consistent.matrix : MatrixOk L A X` (DEP-WARP-MATRIX,
-DEP-WARP-MMA). The three files of `Lemmas/Matrix/` turn that rule into closed forms:
+DEP-WARP-MMA). The three files of `Lemmas/Arith/Matrix/` turn that rule into closed forms:
 
-* `Lemmas/Matrix/Instance.lean` (this file): from a consistent execution and the events of the
+* `Lemmas/Arith/Matrix/Instance.lean` (this file): from a consistent execution and the events of the
   32 lanes of a warp at one ordinal, each lane received `matrixRecv` of the instance
   (`recv_of_matrixInstance`, `recv_of_instance`, `recv_of_instance_at`, and one corollary per
   operation: `recv_move`, `recv_transpose`, `recv_mma`). It also relates the ordinal of a matrix
   event (`Execution.MatrixK`) to positions of the thread's trace (`matrixK_iff`,
   `matrixK_of_append`, `matrixK_index_unique`, `exists_matrixK_of_lt_countP`).
-* `Lemmas/Matrix/Move.lean`: the bytes and the 16-bit elements that the `.x4.m8n8.b16` loads and
-  stores and `movmatrix` move.
-* `Lemmas/Matrix/Mma.lean`: the real numbers that
+* `Lemmas/Arith/Matrix/Move.lean`: the bytes and 16-bit elements moved by `.x4.m8n8.b16`
+  loads and stores and by `movmatrix`.
+* `Lemmas/Arith/Matrix/Mma.lean`: the real numbers that
   `mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32` computes under the ideal-real assumption.
 
 ## The instance
@@ -335,7 +335,7 @@ theorem recv_of_instance_at (hX : Consistent L K A mem0 X) (hb : L.block % 32 = 
     (by rw [laneOf_add hb hw hl]; exact hr)⟩
 
 /-- A matrix load or store: the lane received the bytes of `matrixMoveRecv` (closed forms in
-`Lemmas/Matrix/Move.lean`). -/
+`Lemmas/Arith/Matrix/Move.lean`). -/
 theorem recv_move (hX : Consistent L K A mem0 X) (hb : L.block % 32 = 0) {w n pc l i pc' : Nat}
     {m : MatrixMove} {op' : MatrixOp} {parts : Nat → List (Option Byte)}
     {own recv bs : List (Option Byte)} (hw : laneOf L w = 0)

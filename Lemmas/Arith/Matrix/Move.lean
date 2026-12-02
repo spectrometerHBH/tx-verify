@@ -46,14 +46,14 @@ and `2 t + 1` of matrix `r` in register `r`.
 
 **Events.** `ld4_event`, `st4_event`, `mov_event`: the same closed forms for a matrix event of a
 lane in a consistent execution, from the instance of its warp (`WarpInstance`,
-`Lemmas/Matrix/Instance.lean`).
+`Lemmas/Arith/Matrix/Instance.lean`).
 
 **Registers.** `regBytes_regs`: the bytes a thread contributes from its source registers.
 `acc_bytes`: the row bytes a thread keeps between its row access and its matrix event are the
 bytes it read or received. `rebuild_bf16Pair`, `afterMatrix_bf16`, `afterMatrix_bf16_one`: a
 register that receives the four bytes of two bf16 payloads holds the packed pair `.pair lo hi` of
 the two payloads (`bf16Pair`), and `bf16Pair_bytes`, `regPart_bf16` give the bytes such registers
-contribute; an `mma` reads its bf16 elements back from them (`Lemmas/Matrix/Mma.lean`).
+contribute; an `mma` reads its bf16 elements back from them (`Lemmas/Arith/Matrix/Mma.lean`).
 -/
 
 namespace PTX.WarpMatrix

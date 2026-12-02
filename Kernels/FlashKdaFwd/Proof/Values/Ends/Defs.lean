@@ -585,7 +585,7 @@ A store event is a write of the stored form of its source register, or undefined
 the undefined behaviour comes from the address (no address, misaligned) or from the value (it
 does not convert to the store's width). Each field says, for a followed state at a store site
 with an event: *if the source converts, the event is the write of its bytes* (the phase proves
-that the address is one and is aligned; `Lemmas/Flow/Step/ShapeClasses.lean: shape_stM`). For
+that the address is one and is aligned). For
 the conversion stores and the element stores it also says where the state comes from (the
 state form of `ConvRef.store` and `StoreRef.elem`: these locate write events only, and the
 event here may be the undefined behaviour to exclude). With the value half of this layer (the

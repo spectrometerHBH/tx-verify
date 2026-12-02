@@ -8,10 +8,8 @@ public section
 
 /-! # Execution soundness of the FA4 value layer
 
-The soundness theorems of the value primitives of `Ref/ValueOps`, restated over the V5 core
-(`PTX.V5.Core.run`, `Tau`, `Core.Machine.Dead`, `execLocalA`) from the Flow libraries
-(`Lemmas/Flow/{FloatOutcome, MaxCore, SetpCore, ArithCore, FmaPairCore, Ex2Core, MulPairCore,
-SegTwoDead, SegFree, ReadRun, OutRun, SegChain}`) and the old `Ref/SoftmaxStepArithBase`:
+Soundness of the value primitives in `Ref/ValueOps.lean`, expressed using the execution
+rules in `Lemmas/V5/Core/Exec.lean`:
 
 * **Primitive steps** (§1): under an ideal (or approximate-as-exact) reading of its form that
   leaves its declines to the Core rule, one floating instruction writes its outcome

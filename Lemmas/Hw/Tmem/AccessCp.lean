@@ -7,7 +7,7 @@ public import Lemmas.Hw.Tmem.AccessClass
 
 /-! # The Tensor Memory access class for one allocating warp, with copies
 
-The variant of `Lemmas/Tmem/AccessClass.lean` for a kernel that issues `tcgen05.cp`: a copy is an
+The variant of `Lemmas/Hw/Tmem/AccessClass.lean` for a kernel that issues `tcgen05.cp`: a copy is an
 access like an MMA (its cells in its CTA, allocated before it, done by an observed commit before
 every deallocation of its CTA). Every Tensor Memory access is inside a completed allocation of its
 CTA and completes before every release attempt of that allocation (`no_access_unsafe_cp`), when

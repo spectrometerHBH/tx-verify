@@ -9,9 +9,8 @@ public import Lemmas.Exec.Order.CausalThreadCount
 
 /-! # Unified Pure-PCC Site Machine (`SafetyMode`: `inline | deferred`)
 
-Replaces `Lemmas/Flow/Code.lean`, `CodeU.lean`, `EndSite.lean`, `Final.lean`, `Bound.lean`,
-`Polls.lean`, `PollRounds.lean`, and `Counted.lean` with a single register-table-free `SiteMachine`
-parameterized by `SafetyMode` (`inline` vs `deferred`) and zero `Lemmas/Flow` imports:
+A `SiteMachine` models the steps, exits, and event counts of a thread without a register table.
+The `SafetyMode` parameter selects inline or deferred safety checks:
 
 * `SiteMachine mode K A L g`: abstract states `D`, `pc`, optional `sub`/`acc`, arbitrary concrete
   predicate `AtD : D → TState → Prop` (no `facts` register table), `guardOk`, `inv`, and `next`.

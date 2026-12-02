@@ -17,9 +17,9 @@ not part of `Consistent` and no rule of `Unsafe` uses it: Core orders events onl
 (MEM-OBJECT-ORDER-CAUSALITY, DEP-ORDER). A `Waits` path may compose the orders of several objects
 with program order, and such a path can be cyclic in a consistent execution (load buffering through
 two mbarriers, `Tests/Memory/WaitOrderLitmusWitness.lean`). The proofs that use it are rank and
-termination arguments over finite executions (`Lemmas/Order/WaitingClosure.lean`,
+termination arguments over finite executions (`Lemmas/Exec/Order/WaitingClosure.lean`,
 `Lemmas/Kernel/Existence.lean`) and the implications from `WaitAcyclic` to the split predicates
-(`Lemmas/Order/WaitOrderObject.lean`). -/
+(`Lemmas/Exec/Order/WaitOrderObject.lean`). -/
 
 namespace PTX
 

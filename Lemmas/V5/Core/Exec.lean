@@ -34,7 +34,7 @@ local execution of by-value parameter loads (`paramNat`, `ParamSupplied`, `loadP
 symbol moves, `cvta`, `mapa`, `prefetch.tensormap`, generic shared pointer `add`, Swizzle<1,4,3>
 / SW128 address arithmetic and `mbarStateDest`, the generic trace-producing abstract machine
 (`Machine`, `Trace`, `Trace.prefix_induction`), and per-thread event ordinals (`nthEv`) directly on
-top of `Core/` with zero `Lemmas/Flow` imports. It does not import `Lemmas.Exec.Assumption.Facts`
+top of `Core/`. It does not import `Lemmas.Exec.Assumption.Facts`
 (which imports this module) or anything above it, such as `Lemmas.Hw.Register.RegisterFrame`. -/
 
 namespace PTX.V5.Core
@@ -1872,7 +1872,7 @@ export PTX.V5.Core (nthEv nthEv_unique exists_nthEv nthEv_spec nthEv_eq nthEv_lt
   nthEv_spec_of_get nthEv_lt)
 end PTX
 
-/-! ## 9. Segment-Free Tactics (Flow-free `hooks_off` / `seg_free` family)
+/-! ## 9. Segment-Free Tactics (`hooks_off` / `seg_free` family)
 
 `v5_hooks_off` proves `NoSegments A` / `NoCommitOrder A` for a written-out list element by
 element by `rfl`; `v5_seg_free_elem` proves that one assumption takes no segment at a literal `pc`

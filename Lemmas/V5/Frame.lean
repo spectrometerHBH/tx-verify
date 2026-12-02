@@ -9,9 +9,7 @@ public import Core.Assembly.Correctness
 
 /-! # Unified V5 Thread Frame (`PTX.V5.Frame`)
 
-Mirrors `Lemmas/Kernel/Frame.lean` over `C : (g : Nat) → PTX.V5.SiteMachine mode K A L g` with
-zero `Lemmas/Flow` imports and uniform support for both `SafetyMode.inline` and
-`SafetyMode.deferred`:
+Tracks one `PTX.V5.SiteMachine mode K A L g` per thread in both safety modes:
 
 * `stateAt C X g k`: the abstract state before thread `g`'s `k`-th event (`some none` when
   unfollowed, `none` after an event into a dead state).

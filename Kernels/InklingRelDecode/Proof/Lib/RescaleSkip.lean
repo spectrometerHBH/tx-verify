@@ -39,9 +39,9 @@ public section
 
 /-! # The progress facts of the kernel's schedule over V5 site machines
 
-The facts of `Lemmas/Kernel/Progress/{NextEv,WarpCollPair,WarpCls}.lean` and of the quiet
-asynchronous steps (`Lemmas/Quiet/Progress/{Async,AsyncCp,TmemOne}.lean`) that the kernel uses,
-over a V5 time table (`V5.Progress.Timed`) for the epilogue machine.
+The epilogue uses a V5 time table (`V5.Progress.Timed`) to relate its next events to warp
+collectives and quiet asynchronous steps. See `Lemmas/V5/Progress/` and
+`Lemmas/Hw/Step/TensorDrainInOrder.lean`.
 
 * `NextEv`, `timeAt`: a lane's next event and its time after `k` events; `WaitBlk`, `LagN`: the
   blocker shape of a channel at a wait and the hand-off schedule that gives it.

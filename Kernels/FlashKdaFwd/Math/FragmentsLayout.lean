@@ -13,9 +13,9 @@ which real matrices one tile computes. The compiled code keeps each of them spre
 lanes of a warp, and moves it between four layouts:
 
 * the layout of an A operand, a B operand and an accumulator of a multiply-accumulate
-  (`WarpMatrix.aRow/aCol`, `bRow/bCol`, `cRow/cCol`, `Lemmas/Matrix/Mma.lean`);
+  (`WarpMatrix.aRow/aCol`, `bRow/bCol`, `cRow/cCol`, `Lemmas/Arith/Matrix/Mma.lean`);
 * the layout of `ldmatrix`, `stmatrix` and `movmatrix` (`WarpMatrix.toFrag`, `ofFrag`,
-  `toFrag1`, `Lemmas/Matrix/Move.lean`): four 8 × 8 matrices, lane `4 g + t` holding row `g`,
+  `toFrag1`, `Lemmas/Arith/Matrix/Move.lean`): four 8 × 8 matrices, lane `4 g + t` holding row `g`,
   columns `2 t` and `2 t + 1` of matrix `r` in register `r`.
 
 Each lemma below is one passage of the code from one layout to another, in the notation of the

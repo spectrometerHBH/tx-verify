@@ -15,8 +15,8 @@ namespace PTX.Kernels.TmlFa4Fwd.Proof.TraceMma
 open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain PTX.Kernels.TmlFa4Fwd.Proof.Thread
 open PTX.Kernels.TmlFa4Fwd.Proof.Arith32
 
-/-- `shape_destruct h` (copied from `Lemmas/Flow/Step/SiteShape.lean`, which is Flow-dependent):
-split a shape hypothesis into its cases, naming witnesses and substituting equations. -/
+/-- `shape_destruct h` splits a shape hypothesis into its cases, naming witnesses and
+substituting equations. -/
 meta partial def shapeDestructM (g : Lean.MVarId) (h : Lean.FVarId) :
     Lean.MetaM (List Lean.MVarId) := g.withContext do
   let ty ← Lean.Meta.whnfR (← Lean.instantiateMVars (← h.getType))

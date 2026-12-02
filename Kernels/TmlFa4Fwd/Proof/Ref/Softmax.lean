@@ -17,9 +17,8 @@ Warps 0 to 7 (two stages of 128 rows, one row per thread) run from `setmaxnreg` 
 (pc 9205). Defines the control machine `Control.code` and the data machine `Data.code` as
 `PTX.V5.SiteMachine .deferred kernel Assumptions.all L g`, with semantic register anchors extracted
 from `Decoded.kernel` (`AtD`), `SiteMachine.Over` and `SiteMachine.Erases` between `Data.code`
-and `Control.code`, the event-shape table `Ev`, and the ghost ledger `cls` / `MC`. Zero
-`Lemmas/Flow` imports, zero `Cert` imports, zero `factsFrom` / `Ref.Live`, zero raw numeric
-register tuples. -/
+and `Control.code`, the event-shape table `Ev`, and the ghost ledger `cls` / `MC`.
+The definitions obtain register anchors from the decoded program. -/
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax
 open PTX PTX.V5 PTX.V5.Core PTX.Kernels.TmlFa4Fwd.Proof.Arith32

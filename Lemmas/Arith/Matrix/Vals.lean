@@ -9,7 +9,8 @@ public import Lemmas.Exec.Snoc.MatrixAppend
 
 /-! # Warp matrix instructions, on the side of a site machine
 
-A proof tool, generic over the kernel. `Lemmas/Matrix/{Move,Mma}.lean` say what a lane *receives*
+A proof tool, generic over the kernel. `Lemmas/Arith/Matrix/{Move,Mma}.lean` say what a lane
+*receives*
 from an instance of a matrix instruction and how Core's thread rule (`afterMatrix`) writes it to
 the registers. A site machine that keeps data registers as opaque values does not use
 `afterMatrix`: it records the values that the received bytes rebuild into (`V5.Step.matrixVals`)

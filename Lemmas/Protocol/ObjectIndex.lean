@@ -17,7 +17,8 @@ asynchronous operation lies before that operation's update of `m` in `m`'s histo
 (`Consistent.async_index_gt`), so a record whose thread operation happens before the issuer of
 another record precedes it when the pair is one the object order keeps
 (`Consistent.index_lt_of_baseCausality`); one operation has one position
-(`Consistent.object_index_eq`, from `Lemmas/Order/ObjectOrder`). Only `m`'s own history is used. -/
+(`Consistent.object_index_eq`, from `Lemmas/Exec/Order/ObjectOrder.lean`).
+Only `m`'s own history is used. -/
 
 namespace PTX
 open AsyncCopy

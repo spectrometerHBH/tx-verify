@@ -18,7 +18,7 @@ Bridges from a synchronisation edge of the execution layer to the dependency lay
 of a cluster barrier phase (`ClusterCounted`) and the event of a lane of a `bar.warp.sync` instance
 fill a need of the return that waits for them, and so, with `Witness.of_need`, are witnesses of
 that return (`DepStep.of_witness`). The corollaries give the `Witness L X (.thread e) f` form that
-`Lemmas/Order/GuardOrder.lean` needs, and `ctaBarDone_of_returned` reads the release that a
+`Lemmas/Exec/Order/GuardOrder.lean` needs, and `ctaBarDone_of_returned` reads the release that a
 returned `bar.sync` waits for off `DependencyOk.ready`.
 
 Two adjustments to the requested statements:

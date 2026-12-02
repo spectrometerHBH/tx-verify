@@ -10,9 +10,7 @@ public section
 /-! # Flow-free value primitives of the FA4 floating code
 
 The value-level definitions the softmax and correction roles state their conditions and computed
-values with, restated verbatim from the Flow libraries (`Lemmas/Flow/{FloatOutcome, MaxCore,
-SetpCore, ArithCore, FmaPairCore, Ex2Core, Widen, FloatRun, PackMul, SegDead, ReadRun, OutRun}`)
-over Core and `Lemmas.V5` only:
+values with, using the rules of Core and the helpers in `Lemmas/V5/`:
 
 * **Outcomes** of a floating instruction on any source values (`floatE`, `maxE`, `setpE`,
   `mulE`, `subE`, `add2E`, `fma2E`, `ex2E`; the conversion `PTX.V5.Domain.cvtPairE`): the ideal

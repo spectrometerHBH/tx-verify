@@ -4,8 +4,8 @@
 Every generator of this directory computes its outputs as texts and hands them to
 `write_or_check`, so that all of them have the same two commands:
 
-    python3 Kernels/FlashKdaFwd/Gen/<generator>.py            # write the outputs
-    python3 Kernels/FlashKdaFwd/Gen/<generator>.py --check    # write nothing; fail if one is stale
+    python3 Kernels/FlashKdaFwd/Scripts/<generator>.py            # write the outputs
+    python3 Kernels/FlashKdaFwd/Scripts/<generator>.py --check    # write nothing; fail if one is stale
 
 `Kernels/FlashKdaFwd/regenerate.py` runs all of them in dependency order.
 """

@@ -28,8 +28,7 @@ public section
 * `el0`: a site of one element is stepped at element 0 (at any other element the invariant is
   false and the obligation is void).
 * `pollU`, `pld0U`/`pld1U`, `ostU`: the machine's polls, peer reads and P stores; the
-  machine-independent one-step lemmas are in `Lemmas/Flow/CtlStepsU.lean` and
-  `Proof/Lib/CtlSteps.lean`.
+  shared one-step lemmas are in `Lemmas/V5/SiteStep/Sync.lean`.
 * Tactics `w0_site`, `w0_seg`, `w0_adv`, `w0_poll`. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control

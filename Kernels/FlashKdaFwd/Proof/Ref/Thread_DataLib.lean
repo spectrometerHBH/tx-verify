@@ -2492,7 +2492,7 @@ public section
 
 /-! # Generic pieces of the data path that the library does not have
 
-Nothing in this file names the kernel; every lemma is a candidate for `Lemmas/Flow/`.
+The local step and run lemmas in this section work over V5 site machines.
 
 A site machine that keeps loaded data as opaque values has, after most events, a local run that
 continues only under a condition on those values (each floating outcome is no fault) and kills
@@ -2516,7 +2516,7 @@ unconditional segment), with a dead branch only for scalar loads and shuffles. H
   `fires_load_any`, `loadedValue`), `step_store_x`, `step_matrix_x` (`mma.sync`, `movmatrix`),
   `step_ldmatrix_mx_x`, `step_stmatrix_wr_x`.
 * `unpack_piece`: `mov.b<w> {lo, hi}, a` as a one-instruction piece checked against stated
-  values (the run items of `Lemmas/Flow/OutRun.lean` write one register, or are the 64-bit
+  values (the run items write one register, or are the 64-bit
   unpack). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
@@ -3265,7 +3265,7 @@ public section
 
 /-! # Generic thread-layer lemmas and tactics the library does not have
 
-Candidates for `Lemmas/Flow/Step/` (nothing here names the kernel except the last section):
+Local segment lemmas over the V5 execution rules:
 
 * `seg_ldParam`: a scalar `ld.param` as a one-step segment from a launch fact
   `L.params p = some x`. Evaluation cannot read `L.params` of a symbolic launch.
@@ -3958,9 +3958,9 @@ public section
 /-! # Integer forms of the kernel that the library's vocabulary does not have
 
 The transition functions of the thread machine are written in the vocabulary of
-`Lemmas/Flow/Arith32.lean` and `Arith32Wide.lean`: one reducible abbreviation per integer
-instruction form, equal by unfolding to the term Core computes, so that the value equations of
-a segment close by `rfl`. This file adds the forms this kernel uses and those files lack: a
+32-bit and wide integer instructions: one reducible abbreviation per form, equal by
+unfolding to the term Core computes, so the value equations of a segment close by `rfl`.
+This section covers additional forms: a
 64-bit immediate, `cvt.u32.u64` of a word, `max`, `min`, `mul.lo` and `mad.lo` with an immediate,
 `and.b32` of two registers, and the 16-bit instructions of the conversion loop's block count. -/
 
@@ -6162,8 +6162,8 @@ the flow table) and a **register file** with three parts:
 
 The kind of a register is static (`kind`, generated), so the value of a register at a state is
 its kind applied to the file (`valueOf`), and the facts of a state are the registers live at its
-site, each with that value. The transition functions (generated, `After/`) rewrite the file with
-the arithmetic the local instructions perform, in the vocabulary of `Lemmas/Flow/Arith32.lean`,
+site, each with that value. The transition functions rewrite the register file with
+the arithmetic of the local instructions,
 so that the segment equations close by `rfl`. Nothing is derived here: no closed form, no
 invariant. The machine follows every returned value, or says the thread is dead exactly when
 Core faults, with one exception: at the 21 loads of the read-only offsets array it follows a

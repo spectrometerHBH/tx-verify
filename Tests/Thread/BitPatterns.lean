@@ -37,7 +37,7 @@ theorem neg_zero_value : valFloat .f32 (.bits 32 0x80000000) = .ok 0 := by
     FloatFmt.layout, Layout.decode, Layout.width, Layout.fieldVal, FVal.finite, bind, Except.bind,
     pure, Except.pure]
 
-/-- A signed field magnitude encodes as that field (`Lemmas/Tcgen05/FloatBits.lean`). -/
+/-- A signed field magnitude encodes as that field (`Lemmas/Hw/Tcgen05/FloatBits.lean`). -/
 theorem enc {fmt : FloatFmt} {F : Nat} {x : ℝ} (neg : Bool) (hF : F ≤ fmt.maxField)
     (hneg : neg = true → 0 < F)
     (hx : (if neg then -1 else 1) * (fmt.magnitude F : ℝ) = x) :

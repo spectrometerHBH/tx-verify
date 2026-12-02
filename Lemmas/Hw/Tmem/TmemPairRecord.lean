@@ -20,7 +20,7 @@ public import Lemmas.Exec.Snoc.QuietReturnSink
 allocator history: for a cta_group::1 request this completes its operation, whose participants
 already wait for each other as one warp collective, so the record adds no new waiting
 dependency. `Execution.recordPairing` pairs two recorded cta_group::2 requests and completes their
-operation; its waiting edges are handled by the progress tool (`Lemmas/Step/TmemPair.lean`). -/
+operation; its waiting edges are handled by the progress tool (`Lemmas/Hw/Step/TmemPair.lean`). -/
 
 namespace PTX
 noncomputable section

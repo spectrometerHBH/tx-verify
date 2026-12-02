@@ -3848,10 +3848,8 @@ theorem elect_tmplShape {t : TState} {r pr : Nat} {dst : Option Nat} {ty : Optio
   rfl
 
 /-- The template of `shfl.sync.idx` with the immediate lane operand 0, clamp 31 and mask -1
-is undefined behaviour or a shuffle with that static part. (The library's `V5.Progress.warpOp_tmpl`
-says this for every warp instruction with immediate operands, but its file cannot be imported
-next to the thread layer: `Lemmas/Flow/NotWarpColl.lean` and `Lemmas/Flow/WordRead.lean` both
-declare `PTX.PCC.readBits_imm`.) -/
+is undefined behaviour or a shuffle with that static part. This is an instance of the shape
+property expressed more generally by `V5.Progress.warpOp_tmpl`. -/
 theorem shfl_tmplShape {t : TState} {d pr ar : Nat} :
     (∃ f, eventTmpl Assumptions.all L g t (.warp ⟨.shfl .idx, some (.int .b 32),
         [some d, some pr], [.reg ar, .imm 0, .imm 31], some (.imm (-1))⟩) = .ub f) ∨

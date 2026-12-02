@@ -11,10 +11,9 @@ public section
 
 /-! # Flow-free `Not*` wrappers for `FlashAttn4Fwd`
 
-The FA4 upper layers name instruction classifiers and their firing lemmas after the retired
-`Lemmas/Flow/Not*.lean` files. This file keeps those names in `PTX.PCC`, proved over the V5
-event classification (`PTX.V5.opEventClass`, `PTX.V5.fires_eventClass`): an event of a kind fires
-only from an instruction of the kind's class (`ClassEq` relates each classifier to its classes).
+The FA4 upper layers use instruction classifiers and their firing lemmas in `PTX.PCC`.
+This file uses `PTX.V5.opEventClass` and `PTX.V5.fires_eventClass` to relate a fired event
+to its instruction. `ClassEq` relates each classifier to its classes.
 
 Classifiers already in `PTX` (exported by `Lemmas.V5.Cert.StaticSafe` / `StaticTc`) are reused:
 `asyncWaitOp bulkOp invalOp bulkCommitOp clusterOp matrixOp setMaxRegOp rmwOp tcAnyOp tcMmaOp

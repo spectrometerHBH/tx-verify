@@ -20,7 +20,7 @@ public import Lemmas.V5.NotEvent
 
 /-! # V5 PTX Domain Trace & Protocol Helpers (`PTX.V5.Domain`)
 
-Clean, deduplicated, zero-`Lemmas/Flow` trace/protocol helpers over `PTX.V5.SiteMachine` /
+Trace and protocol helpers over `PTX.V5.SiteMachine` /
 `PTX.V5.Frame` / `Core`:
 - `Events`: mbarrier/commit/issue/CLC event predicates & `fires_wait_at` / `fires_arrive_at` /
   `fires_tcCommit_at`.

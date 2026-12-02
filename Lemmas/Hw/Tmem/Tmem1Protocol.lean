@@ -13,7 +13,7 @@ public import Lemmas.Hw.Tmem.TmemRun
 A proof tool, generic over the kernel (promoted from Inkling's `Proof/Protocol/TmemAlloc.lean`;
 tml-fa4's allocation is `cta_group::1` too). One warp `w` of each CTA allocates all 512 columns,
 relinquishes the permit and deallocates, in that order, with every lane. The library's pair
-protocol (`Lemmas/Tmem/PairProtocol.lean`, `Tmem.Pair.no_resource_unsafe`, `no_release_unsafe`)
+protocol (`Lemmas/Hw/Tmem/PairProtocol.lean`, `Tmem.Pair.no_resource_unsafe`, `no_release_unsafe`)
 is the two-CTA `cta_group::2` case; this is its single-CTA version with the same arguments: the
 records of a CTA's history are the operations of warp `w`, in program order (`record_info`,
 `history_before`, `history_ops`); the allocation is the history's first record, so at column 0

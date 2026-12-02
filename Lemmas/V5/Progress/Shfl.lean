@@ -10,7 +10,7 @@ public import Lemmas.Hw.Step.Drain
 
 /-! # Progress at a warp shuffle (V5)
 
-Zero-`Lemmas/Flow` descent steppers over `PTX.V5.SiteMachine mode` for the warp collectives
+Descent steppers over `PTX.V5.SiteMachine mode` for the warp collectives
 whose lanes are appended together, and their instance for `shfl.sync`.
 
 * `site_next`: a pending thread at a followed state reaches, by local steps, either undefined

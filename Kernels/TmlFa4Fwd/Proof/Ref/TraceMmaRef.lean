@@ -38,7 +38,7 @@ open PTX.Kernels.TmlFa4Fwd.Proof.Mma
 
 open Lean Meta Elab Tactic in
 /-- Split a shape hypothesis into its cases, naming witnesses and substituting equations with a
-variable side (copied from `Lemmas/Flow/Step/SiteShape.lean`). -/
+variable side. -/
 meta partial def shapeDestructR (g : MVarId) (h : FVarId) : MetaM (List MVarId) :=
   g.withContext do
   let ty ← whnfR (← instantiateMVars (← h.getType))

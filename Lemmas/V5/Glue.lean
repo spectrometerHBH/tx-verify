@@ -8,22 +8,22 @@ public import Lemmas.V5.Machine
 /-! # Orthogonal V5 Machine Composition Combinators (`Glue`)
 
 Four orthogonal combinators over `PTX.V5.SiteMachine mode K A L g`, working uniformly for both
-`SafetyMode.inline` and `SafetyMode.deferred` with zero `Lemmas/Flow` imports:
+`SafetyMode.inline` and `SafetyMode.deferred`:
 
 1. `SiteMachine.branch` (`branch_steps`, `branch_sound`): prologue `P` handing off at
-   `exit : P.D → Option ι` to role machines `R i` (replaces `Lemmas/Flow/Glue.lean`).
+   `exit : P.D → Option ι` to role machines `R i`.
 2. `SiteMachine.sub` & `SubLens` (`sub_stepAt`, `sub_sound`): embed a reusable parametric
    sub-machine `S` (e.g., CLC work-stealing query or cluster exit) into a parent machine via a lens
    and `FrameInv` preserved across `S`.
 3. `SiteMachine.loop` (`loop_steps`, `loop_sound`): cyclic dispatcher `P` whose roles `R i` may
-   return to `P` via `back : (i : ι) → (R i).D → Option P.D` (replaces `Lemmas/Flow/LoopGlue.lean`).
+   return to `P` via `back : (i : ι) → (R i).D → Option P.D`.
 4. `SiteMachine.refine` (`refine_stepAt`, `refine_sound`): layer `DataAt : C.D → TState → Prop` and
    `DataInv : C.D → Prop` on top of an already-sound control machine `C` requiring only the
    incremental `DataStep` (replaces `Ctl×Data` overlay files).
 5. Per-state loop steps (`loop_stepAt_inl/inr`), strict-step lifts through `branch`/`loop`
    (`*_stepFor`, `*_stepForQ`), and erasure through them (`Erases.branch`, `Erases.loop`).
 6. `SiteMachine.loop2` (`loop2_steps`, `loop2_sound`): two-level sub-role dispatch whose
-   sub-roles hand back to their role via `SubExit.leave` (extends `Lemmas/Flow/LoopGlue.lean`). -/
+   sub-roles hand back to their role via `SubExit.leave`. -/
 
 namespace PTX.V5
 

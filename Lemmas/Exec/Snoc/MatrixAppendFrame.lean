@@ -13,7 +13,7 @@ A proof tool for the warp-level matrix instructions (`ldmatrix`, `stmatrix`, `mo
 only together with the matrix events of the same per-thread ordinal of the 32 lanes of its warp
 (DEP-ORDER, DEP-WARP-MATRIX), so a progress step appends one matrix event to each lane at once
 (`Execution.appendLanes`). This file is the copy, for the matrix kind, of the lemmas that
-`Lemmas/Step/WarpAcyclic.lean` proves for the lane collectives (`Kind.LaneColl`: shuffles,
+`Lemmas/Hw/Step/WarpAcyclic.lean` proves for the lane collectives (`Kind.LaneColl`: shuffles,
 elections, warp barriers and ballots), which do not cover matrix events:
 
 * the return of a thread's last matrix event has no outgoing waiting dependency

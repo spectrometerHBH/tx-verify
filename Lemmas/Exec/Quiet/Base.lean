@@ -19,7 +19,7 @@ consistent execution that adds no read. Two kinds of constraint do not:
 The progress steps of the library append no exit apart from the exit step itself, and every
 extension they build keeps `Execution.initial`. `Assumption.WfQuiet` asks for the constraints only
 on such extensions (`Execution.QuietExt`); an exit step asks for the constraints of its own
-extension (`Lemmas/Quiet/Released.lean`). `WfStep` with a fixed initial choice implies it only
+extension. `WfStep` with a fixed initial choice implies it only
 through `WfQuiet`'s weaker demand: `Assumption.WfStep.wfQuiet`. -/
 
 namespace PTX

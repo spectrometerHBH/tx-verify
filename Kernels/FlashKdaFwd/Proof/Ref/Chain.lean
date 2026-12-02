@@ -452,7 +452,7 @@ the part every phase of the program needs:
   that this block works on (`seqOf`, `headOf`: the grid is `(sequences, heads, 1)`, so block `c`
   has `%ctaid.x = c % sequences` and `%ctaid.y = c / sequences`);
 * the words the special registers read, as words of these numbers (`W n` is the 64-bit word of
-  the number `n`, the normal form of `Lemmas/Flow/Arith32Word.lean`): `tidWord`, `ctaidX`,
+  the number `n`): `tidWord`, `ctaidX`,
   `ctaidY`, `clusterRank`, `sharedWord`;
 * the scalar parameters in the form the machine uses (`paramBits L i`): `paramBits_15`;
 * the comparisons of the thread index that decide the role of a thread, as decided

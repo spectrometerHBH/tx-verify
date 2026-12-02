@@ -24,8 +24,7 @@ public section
 /-! # Pure-PCC v5.3 epilogue thread refinement (`Ref/EpilogueV5.lean`)
 
 Proves `shape` (`Ev` event shapes) and `stepAt` (all Epilogue sites) over `Cert.Shard2`,
-`Cert.Paths2`, `Cert.Shard3`, `Cert.Paths3`, `Cert.Paths5`, `Cert.Shard6`, and `Cert.Regs`,
-with zero `Lemmas/Flow` imports. -/
+`Cert.Paths2`, `Cert.Shard3`, `Cert.Paths3`, `Cert.Paths5`, `Cert.Shard6`, and `Cert.Regs`. -/
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Epilogue
 open PTX PTX.V5 PTX.V5.Core PTX.V5.Cert PTX.V5.Arith PTX.V5.Step

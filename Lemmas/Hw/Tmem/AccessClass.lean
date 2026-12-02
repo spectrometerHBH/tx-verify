@@ -8,7 +8,7 @@ public import Lemmas.Hw.Tmem.Tmem1Protocol
 /-! # The Tensor Memory access class for one allocating warp (`cta_group::1`)
 
 Generic over the kernel and the allocating warp `w` (Inkling's `Protocol/TmemAccess.lean` with the
-warp as a parameter; a candidate for `Lemmas/Tmem/`): every Tensor Memory access is inside a
+warp as a parameter; a candidate for `Lemmas/Hw/Tmem/`): every Tensor Memory access is inside a
 completed allocation of its CTA and completes before every release attempt of that allocation
 (`Tmem.Pair.AccessSafe`), when
 

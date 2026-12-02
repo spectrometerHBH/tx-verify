@@ -13,9 +13,8 @@ public section
 
 Warp 13 runs from its `setmaxnreg` (pc 2769) to its `ret` (pc 9205). Uses
 `PTX.V5.SiteMachine .deferred` with semantic register anchors extracted from `Decoded.kernel`
-(zero `Ref.Live`, zero `factsFrom`, zero raw numeric register tuples, zero `Lemmas/Flow`
-imports). Preserves the exact `D`, `succ`, `Ev`, `Coords`, `readyLoc`, `freeLoc`, and `ret`
-interfaces of the output warp. -/
+and preserves the output warp interfaces `D`, `succ`, `Ev`, `Coords`, `readyLoc`, `freeLoc`,
+and `ret`. -/
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Epilogue
 open PTX PTX.V5 PTX.V5.Core PTX.Kernels.TmlFa4Fwd.Proof.Arith32

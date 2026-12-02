@@ -34,7 +34,7 @@ public section
 /-!
 # A maximal execution has completed every tensor load, under a same-trace premise
 
-Kernel-independent restatement of `Lemmas/Step/TensorDrainInOrder.lean` (a candidate to replace
+Kernel-independent restatement of `Lemmas/Hw/Step/TensorDrainInOrder.lean` (a candidate to replace
 it). The original takes `Assumption.WfStep`, which a kernel with an assumption about elections
 cannot prove (`Wf.lean`), and uses it only for extensions that record one stage of a tensor
 load: its empty observation, one source byte read, one byte written, its notification. Those

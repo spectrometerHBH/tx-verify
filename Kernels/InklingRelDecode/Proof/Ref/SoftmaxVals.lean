@@ -16,13 +16,11 @@ public section
 
 /-! # The softmax value machine: Flow-free definitions (`Ref/SoftmaxVals.lean`)
 
-The words the softmax value machine carries over the control machine (`Ref/Softmax.lean`), with
-no `Lemmas/Flow` import:
+The words the softmax value machine carries over `Ref/Softmax.lean`:
 
 * **Outcomes** (`Ref.Vals`): the outcomes of the floating instructions of the rescale factor on
-  any source values (`maxE`, `setpE`, `subE`, `mulE`, `ex2E`, `floatE`), restated verbatim from
-  the Flow libraries (`Lemmas/Flow/{FloatOutcome, MaxCore, SetpCore, ArithCore, Ex2Core,
-  ReadRun, OutRun, Widen}`); `okVal` takes an outcome's value with a default.
+  any source values (`maxE`, `setpE`, `subE`, `mulE`, `ex2E`, `floatE`).
+  The helper `okVal` takes an outcome's value with a default.
 * **Words** (`Lib`): the scale word, the new maximum, the rescale factor's registers, the running
   maximum and sum after a round, and the round's row sum. The legacy layer proves them equal to
   its run forms (`Lib/Alpha.lean`).

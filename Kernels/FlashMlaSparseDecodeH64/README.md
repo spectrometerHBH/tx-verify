@@ -89,51 +89,41 @@ shared byte that both operations cover. For any supported block count, a complet
 trace orders that read before all 16 bytes of each lane's first block-zero store.
 The Q wait observes all eight TMA tiles. The same source-reuse reading orders the actual
 TMA writer of each of those 16 bytes before the overwrite through the intervening copy read.
-[Query TMA reuse order](Proof/Protocol/Query/LagTma.lean)
-The same proof covers every overlapping dequantization store in the 64 KiB query window.
-The elected MMA lane, unique tile issue and inverse SW128 layout identify the actual TMA
-writer of each reused byte. [Query writer order](Proof/Protocol/Query/Observe.lean)
+[Query and dequantized-buffer reuse](Proof/Protocol/Values/Inputs.lean)
 
 The first 16-byte dequantization write at shared offset 65536 aliases columns zero through seven
 of row zero in the first TMA output tile. The proof orders every byte of this write.
 For earlier blocks, the last block's QK acquire observes the relevant PV operation. For the
-last block, the final PV acquire observes that block's own commit. The proof covers both
-cases for any supported block count. [Output reuse order](Proof/Protocol/Shared/Dequant.lean)
-The same operand handoff orders every slot-one dequantization write before any output
-staging write that covers the same byte. [Staging reuse order](Proof/Protocol/Shared/Dequant.lean)
+last block, the final PV acquire observes that block's own commit. The same operand handoff
+orders a slot-one dequantization write before any output staging write that covers the same byte.
+[Output staging and reuse](Proof/Protocol/Values/Inputs.lean)
 
 The padded main-cache length always contributes at least one block. The epilogue acquires
 the last block's PV notification before the closing CTA barrier. When the preceding PV slot
 has no reuse wait, the commit-order assumption at site 2148 orders that notification before
 the elected MMA thread's next notification. [Commit-order assumption](Assumptions.lean)
 
-[The final-byte theorems](Proof/Top/Result/OutFinal.lean) recover unique actual O and LSE writes
-for a complete tracked execution. `pv_cell_of_observed_issue` derives the final numerator
-from the actual PV inputs and rescale stores. The final row mass and reference determine the
-normalization and LSE for both empty and nonempty rows. `post_of_complete` proves `Post`,
-including untouched bytes, for every consistent, complete execution. Causal induction establishes
-tracking for every consistent prefix. The output load guards use actual PV commit observations
-and the FP32 results of the preceding or final block. In a maximal execution, strict descent
-forces all lanes to reach the closing barrier, after which resource and asynchronous histories
-drain. [PV recurrence](Proof/Top/Result/PvRec.lean) · [Postcondition](Proof/Top/Result/Output.lean) ·
-[Tracking](Proof/Common/Follow.lean) ·
-[Maximal progress](Proof/Top/Assembly.lean) · [Correctness](Proof/Correct.lean)
+The result proof uses `pv_rec` and `pv_elem` to derive the final PV numerator from actual inputs
+and rescale stores. The final row mass and reference determine the normalization and LSE for
+both empty and nonempty rows. The output and frame lemmas establish `Post` for complete
+executions. Causal induction establishes tracking for every consistent prefix. In a maximal
+execution, strict descent forces all lanes to reach the closing barrier, after which resource
+and asynchronous histories drain.
+[Result and progress](Proof/Top/Result.lean) · [Tracking](Proof/Common/Follow.lean)
 
 For a followed trace, the index and raw rings recover the actual coordinate, mask and
 dequantization bytes. The completed QK sequence supplies both FP32 score halves, whose sum
 is the logical dot product for the head and sparse slot. The actual WG0 loads and peer exchange
 recover the corresponding register words.
-[Coordinates](Proof/Protocol/Values/CoordRead.lean) ·
-[Mask](Proof/Protocol/Values/MaskRead.lean) ·
-[Raw gathers](Proof/Protocol/Values/Inputs.lean) ·
-[Score words](Proof/Top/Result/ScoreWord.lean) ·
-[Peer exchange](Proof/Protocol/Values/PeerRead.lean)
+[Coordinates, masks, and raw gathers](Proof/Protocol/Values/Inputs.lean) ·
+[Score operands](Proof/Protocol/Values/Operands.lean) ·
+[Score words and peer exchange](Proof/Protocol/Values/Scores.lean)
 
 The actual QK and PV B operands recover the dequantized KV rows. The same-thread observing
 acquire orders shared operand reads before both later dequantization writes and output staging
 under the Core source-reuse reading. PV A reads select the actual probability writes.
-[KV operands](Proof/Protocol/Values/QkBSlot.lean) ·
-[PV probability sources](Proof/Protocol/Values/Operands.lean)
+[KV operands](Proof/Protocol/Values/Operands.lean) ·
+[PV probability sources](Proof/Protocol/Values/Scores.lean)
 
 ## Modules
 
@@ -148,23 +138,17 @@ under the Core source-reuse reading. PV A reads select the actual probability wr
 - [Proof/Common/Roles.lean](Proof/Common/Roles.lean): the pc partition into roles and the branch
   containment; [Proof/Startup/Machine.lean](Proof/Startup/Machine.lean): the prologue machine;
   [Proof/Mma/Machine.lean](Proof/Mma/Machine.lean), [Tma](Proof/Tma/RefNext.lean),
-  [Index](Proof/Index/StrictWalkC.lean), [Wg1](Proof/Wg1/Machine.lean),
-  [Dequant](Proof/Dequant/Ref.lean), [Wg0](Proof/Wg0/Ref.lean): the role machines,
+  [Index](Proof/Index/StrictWalkC.lean), [Wg1](Proof/Wg1/Core.lean),
+  [Dequant](Proof/Ref/DequantV5.lean), [Wg0](Proof/Wg0/RefNext.lean): the role machines,
   one directory per role; roles import no other role.
 - [Proof/Common/IndexLive.lean](Proof/Common/IndexLive.lean): composed launch soundness of the role
   tables.
-- [Proof/Top/Result/Output.lean](Proof/Top/Result/Output.lean) and
-  [Lse.lean](Proof/Top/Result/Lse.lean): the result layer, from the values the protocol
-  lanes recover.
-- [Proof/Iface/Sync.lean](Proof/Iface/Sync.lean): the synchronization objects.
-- [Proof/Protocol/Coord/Handoff.lean](Proof/Protocol/Coord/Handoff.lean),
-  [Raw](Proof/Protocol/Raw/Handoff.lean), [Query](Proof/Protocol/Query/Handoff.lean),
-  [Dequant](Proof/Protocol/Dequant/Obj.lean) and [Score](Proof/Protocol/Score/Obj.lean): the
-  index, raw, query, dequantization and score handoffs, one directory per channel.
-- [Proof/Top/Result/Frame.lean](Proof/Top/Result/Frame.lean): global writes are inside O or LSE
-  for a followed trace. [Proof/Top/Bound.lean](Proof/Top/Bound.lean) proves the execution size
-  bound.
-- [Proof/Top/Prog/Store.lean](Proof/Top/Prog/Store.lean) proves progress at the output TMA
-  stores.
-- [Proof/Top/Correct.lean](Proof/Top/Correct.lean) states `correct` from `Pre` alone;
-  [Proof/Correct.lean](Proof/Correct.lean) gives the theorem's three statements.
+- [Proof/Iface/Sync.lean](Proof/Iface/Sync.lean) defines the synchronization objects.
+- [Proof/Protocol/Shared/Reads.lean](Proof/Protocol/Shared/Reads.lean) proves the coordinate, raw,
+  and dequantization handoffs. [Proof/Protocol/Life.lean](Proof/Protocol/Life.lean) covers
+  query and score synchronization and completion before exit.
+- [Proof/Top/Prog/Core.lean](Proof/Top/Prog/Core.lean) develops the sources and next-event
+  facts used for progress, including output store publication.
+- [Proof/Top/Result.lean](Proof/Top/Result.lean) proves the arithmetic result, global write frame,
+  execution bound, and `correct` from `Pre`.
+- [Proof/Correct.lean](Proof/Correct.lean) derives the three public theorem statements.

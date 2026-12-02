@@ -63,17 +63,18 @@ to their PTX or are hand-written and checked by `ptxas`.
 | --- | --- |
 | `Core/` | shared PTX semantics, manual readings and the assumption interface |
 | `Assumption/` | reusable constructors selected by individual kernel assumption lists |
-| `Lemmas/` | the generic proof library, checked by Lean |
-| `Kernels/<K>/` | PTX, `Spec.lean`, `Assumptions.lean`, `Theorem.lean`, generated `Flow/`, `Proof/` |
+| `Lemmas/` | the shared proof library: `Arith/`, `Exec/`, `Hw/`, `Kernel/`, `Protocol/`, and `V5/` |
+| `Kernels/<K>/` | PTX, `Spec.lean`, `Assumptions.lean`, `Theorem.lean`, `Proof/` with generated certificates in `Proof/Cert/` |
 | `Tests/`, `tests/` | litmus and sanity tests in Lean; Python checks and the proof-structure lint |
 | `Tools/` | PTX parser and Lean exporter, generators, contract and document checks |
 | `docs/` | the [core reference](docs/core/README.md) |
 
 A proof may be organized in any way that Lean accepts; only the core, the specification and the
-assumptions are trusted. The proofs here share one style: generated flow tables, a thread layer
-with one site machine per warp role, a protocol layer for cross-thread hand-offs, and the four
-conclusions. `tests/test_proof_lint.py` checks that style for the kernels that opt into it
-(`FRAMEWORK_KERNELS`), and checks every kernel for `sorry` and new axioms.
+assumptions are trusted. The V5 proofs use Lean-checked certificates
+from the frozen PTX, site machines for thread traces, and protocol proofs for cross-thread
+handoffs. [The V5 linter](Tools/v5_lint.py) checks the proof structure and certificate
+boundaries. The Lean statement audit checks the public theorems and their axioms.
+[Proof architecture](docs/proof-architecture.md)
 
 ## Scope
 

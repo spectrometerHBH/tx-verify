@@ -25,8 +25,7 @@ writer to the prologue's exit (pc 574), whatever the path:
 * `eventTmpl_kept_at`, `eventTmpl_return_frame_at`: an event writes only its instruction's
   registers and leaves the thread at its position or the next one.
 
-These are the V5 restatements of `Lemmas/Flow/RegionFrame.lean` and `Lemmas/Flow/RegionTable.lean`,
-over the Flow-free register frames of `Lemmas/Register`. -/
+The V5 prologue frames use the register lemmas in `Lemmas/Hw/Register/`. -/
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Ref.PrologueVals
 open PTX PTX.Proof PTX.EventFrame PTX.V5 PTX.V5.Core

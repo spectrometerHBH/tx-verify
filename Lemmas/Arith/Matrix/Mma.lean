@@ -31,7 +31,7 @@ Conversely (`aPos`, `bPos`, `cPos`): `a i k` is in lane `4 (i % 8) + k % 8 / 2`,
 `2 (k / 8) + i / 8`, half `k % 2`; `b k j` in lane `4 j + k % 8 / 2`, register `k / 8`, half
 `k % 2`; `c i j` and `d i j` in lane `4 (i % 8) + j / 2`, register `2 (i / 8) + j % 2`.
 These agree with Core's `MmaSpec.fragA`, `fragB`, `fragCD` (`fragA_eq`, `fragB_eq`, `fragCD_eq`).
-In the fragment layout of `Lemmas/Matrix/Move.lean` the A registers hold the four 8×8 tiles of
+In the fragment layout of `Lemmas/Arith/Matrix/Move.lean` the A registers hold the four 8×8 tiles of
 `a` (`aTiles`, `aFrag_eq`: what a plain `ldmatrix.x4` of the tiles' rows loads) and the B
 registers the transposes of the 8×8 tiles of `b` (`bTiles`, `bFrag_eq`: what `ldmatrix.x4.trans`
 of the tiles' rows loads).

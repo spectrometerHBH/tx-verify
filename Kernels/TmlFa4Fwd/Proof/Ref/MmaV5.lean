@@ -29,8 +29,7 @@ public section
 
 Proves `shape` (`Ev` for all 174 sites of `code`), `stepAt_S` (`Start` machine pcs 1907..1910),
 `handoff` (`Start.enter` -> `code.init`), `stepAt` (all 174 sites of `code`), and `stepAt_M`
-(the glued MMA warp machine `M`) over `Cert.Shard0/1/2/6`, `Cert.Paths1/2`, and `Cert.Regs`,
-with zero `Lemmas/Flow` imports. -/
+(the glued MMA warp machine `M`) over `Cert.Shard0/1/2/6`, `Cert.Paths1/2`, and `Cert.Regs`. -/
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Mma
 open PTX PTX.V5 PTX.V5.Core PTX.V5.Cert PTX.V5.Arith PTX.V5.Step

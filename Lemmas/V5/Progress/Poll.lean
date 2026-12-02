@@ -7,7 +7,7 @@ public import Lemmas.V5.Progress.Rank
 
 /-! # The mbarrier polls: from a blocker in the execution to `MbarAt` (V5)
 
-Zero-`Lemmas/Flow` port of `Lemmas/Kernel/Progress/Poll.lean` over the V5 time tables
+Descent helpers over the V5 time tables
 (`PTX.V5.Progress.Timed`), uniformly in `mode : SafetyMode`.
 
 A released pending thread `g` whose next event polls an object `m` steps when, should the

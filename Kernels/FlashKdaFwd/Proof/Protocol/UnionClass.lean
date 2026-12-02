@@ -2125,8 +2125,8 @@ not visible to the read.
 
 **Hypotheses beyond the contracts**: consistency and `SyncGuarded L K X`. The latter is used
 once, for "visibility at a byte is asymmetric" (`modelCausality_asymm`,
-`Lemmas/Order/GuardObserver.lean`; `GuardOk` and `DepStepAcyclic` follow from consistency). For
-the kernel `Proof/Progress/Kda.lean: syncGuarded` gives it from consistency and safety.
+`Lemmas/Exec/Order/GuardObserver.lean`; `GuardOk` and `DepStepAcyclic` follow from consistency). For
+the kernel, `syncGuarded` in `Proof/Progress/Progress.lean` gives it from consistency and safety.
 
 **Definedness.** A read returns a byte of a *performed* write. For a thread write that is
 `write_defined`; for a load it is the hypothesis `hbyte` (`TensorCopy.writeByte o x y z = some
@@ -3940,10 +3940,11 @@ public section
 /-! # The result facts without a safety hypothesis
 
 The read-back theorems use that visibility at a byte has no cycle, which the library proves
-for executions whose synchronization is *guarded* (`SyncGuarded`, `Lemmas/Order/GuardOrder.lean`:
+for executions whose synchronization is *guarded* (`SyncGuarded`,
+`Lemmas/Exec/Order/GuardOrder.lean`:
 successful polls head canonical spin loops, no memory order comes from a release/acquire pair
 or a thread fence, and no record of an mbarrier history faults before a successful poll).
-`Proof/Progress/Kda.lean: syncGuarded` gives this from consistency and "not unsafe". Here it
+`syncGuarded` in `Proof/Progress/Progress.lean` gives this from consistency and safety. Here it
 follows from the protocol contract instead (`Facts.syncGuarded`): the first two parts are scans
 of the decoded program, and the third is `Facts.mbarFaultFree` with `Facts.mbarInitFirst`.
 

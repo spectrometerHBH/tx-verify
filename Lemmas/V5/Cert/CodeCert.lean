@@ -7,7 +7,7 @@ public import Core.Source.Instr
 
 /-! # Lightweight O(N) reflective code, site, chunk, and static-safety certificates
 
-Depends **only** on `Core.Source.Instr` (zero `Lemmas/Flow.*`, zero Mathlib), so every generated
+Depends **only** on `Core.Source.Instr`, so every generated
 `Cert.lean` / `Cert/<Role>.lean` deserializes ~10× fewer `.olean` modules and compiles in < 1.5s.
 All whole-kernel scans use single-pass linear cursors (`O(N)` kernel reduction on `List Instr`),
 replacing `O(N²)` repeated `K.code[pc]?` lookups. -/
@@ -483,7 +483,7 @@ theorem scanStaticFlags_mem {code : List Instr} {proj : StaticFlags → Bool} {p
   rw [hinit, Bool.true_and] at h0
   exact h0 ▸ hscan
 
-/-! ## 4. Reflective Register Footprint Extractors (Zero `Flow/Sites/*` Needed) -/
+/-! ## 4. Reflective Register Footprint Extractors -/
 
 /-- Register IDs referenced by an operand. -/
 def opndRegs : Opnd → List Nat

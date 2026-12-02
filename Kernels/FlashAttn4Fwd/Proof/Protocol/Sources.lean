@@ -3243,7 +3243,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof.InitFirst
 
 Warp 12 of each CTA of a cluster makes the pair's resource operations: it allocates all 512
 columns, relinquishes its permit and deallocates, in that order (`TmemFacts.event`,
-`warpOps`). From the library's pair protocol (`Lemmas/Tmem/PairProtocol`):
+`warpOps`). From the library's pair protocol (`Lemmas/Hw/Tmem/PairProtocol`):
 
 * **TmemBase0.** Every allocation a CTA's history records is of all 512 columns at column 0
   (`base0`): it is the history's first record, and an empty allocator places 512 columns only

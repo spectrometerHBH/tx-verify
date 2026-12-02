@@ -19,7 +19,7 @@ public import Assumption.NcReadOnly
 
 /-! # The descent step of a thread's next event (V5)
 
-Zero-`Lemmas/Flow` port of `Lemmas/Kernel/Next.lean` over `PTX.V5.SiteMachine mode` and
+This module works over `PTX.V5.SiteMachine mode` and
 `PTX.V5.Frame` / `PTX.V5.Descent`. Each stepper takes the assumptions' constraints as
 `Assumption.WfQuiet` (`_q`) or, for an event that is not quiet (an exit, a read), the constraints
 of its own extension; the `Assumption.WfFree` steppers are their corollaries. Also: exits under a
@@ -51,7 +51,7 @@ variable {ι : Sort _} {Obl : Execution → ι → Prop} {rank : Execution → �
 /-! ## Constraints kept by quiet extensions
 
 The steppers below take `Assumption.WfQuiet sel L K mem0 A` (the constraints hold of every quiet
-extension, `Lemmas/Quiet/Base.lean`) and, for the events that are not quiet, the constraints of
+extension, `Lemmas/Exec/Quiet/Base.lean`) and, for the events that are not quiet, the constraints of
 the extension itself. A kernel whose assumptions constrain no execution has them all
 (`wfQuiet_of_wfFree`); one whose constraints survive every in-order extension that adds no read
 has them through `Assumption.WfStep.wfQuiet`. The conflicts are ordered at the bytes that are

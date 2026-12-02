@@ -586,7 +586,7 @@ public section
 /-! # ERR-TMEM-RESOURCE: Tensor Memory allocations are valid
 
 The safety class of Core's `Unsafe` this file owns (`Tmem.Pair.ResourceUnsafe`), by the library's
-`cta_group::1` protocol (`Lemmas/Tmem/Tmem1Protocol.lean`): warp 0 of each
+`cta_group::1` protocol (`Lemmas/Hw/Tmem/Tmem1Protocol.lean`): warp 0 of each
 CTA makes every paired Tensor Memory operation, in group 1, its `n`-th of shape `n` (allocation
 of 512 columns, relinquishment, deallocation of 512), the deallocation frees column 0, and a lane
 of warp 0 exits after its three (`Safe.tmemOne`). Which operations there are and where is the
@@ -1445,7 +1445,7 @@ public section
 /-! # ERR-TMEM-ACCESS: Tensor Memory accesses are allocated and in the warp's lanes
 
 The safety class of Core's `Unsafe` this file owns (`Tmem.Pair.AccessUnsafe`), by
-`Tmem.AccessCp.no_access_unsafe_cp` (`Lemmas/Tmem/AccessCp.lean`) for the allocating warp 0:
+`Tmem.AccessCp.no_access_unsafe_cp` (`Lemmas/Hw/Tmem/AccessCp.lean`) for the allocating warp 0:
 
 * `Tmem1Facts L X 0`: the `cta_group::1` facts of warp 0 (`Safe.tmemOne`);
 * `AccessInfoCp`: every access is a launched thread's MMA, copy, load or store of a cell of its

@@ -974,9 +974,8 @@ public section
 /-! # The arithmetic of the Compute phase, in closed form
 
 Each lemma states once what a group of integer instructions of the tile loop computes, as an
-equation between the term of the generated thread machine (in the 32-bit vocabulary of
-`Lemmas/Flow/Arith32.lean`) and the word `W n` of a number. The step lemmas of the phase
-(`Steps*.lean`) rewrite with them.
+equation between a term of the site machine and the word `W n` of a number.
+The phase step lemmas rewrite with these equations.
 
 * **Launch words**: the number of tokens of the batch as `ld.param.b32` reads it
   (`totalParam`), the gate offset (`gate_word`, `gateOff_word`: instructions 2117 to 2124 and

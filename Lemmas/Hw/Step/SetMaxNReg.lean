@@ -175,8 +175,8 @@ the warp in that lane has no request matching `e` and no other request with the 
 (`SetMaxNReg.Unsafe` and ERR-ALIGNED-MISMATCH, the mismatch clauses). The exit clause of the
 former `SetMaxNReg.Unsafe` is `AlignedClass.setMaxReg.Exited` now, whose participant count is the
 thread's whole trace; a companion stating that no thread of the lane exits at or before the
-ordinal of `e` needs `Execution.exit_last` and so belongs beside it in `Lemmas/Step/ExitLast.lean`,
-which cannot be imported here. -/
+ordinal of `e` needs `Execution.exit_last` and so belongs beside it in
+`Lemmas/Hw/Step/ExitLast.lean`, which cannot be imported here. -/
 theorem missing_member_lane (hsafe : ¬ Unsafe L K A mem0 X)
     {e : EvId} {pc n inst : Nat} {inc : Bool} (he : SetMaxNReg.Request X e pc inc n inst)
     (hm : ¬ Ready L X e) :

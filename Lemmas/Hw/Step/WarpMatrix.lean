@@ -7,7 +7,7 @@ public import Lemmas.Exec.Snoc.MatrixAppend
 
 /-! # A warp-level matrix instruction performed by a whole warp
 
-A proof tool, the counterpart of `Lemmas/Step/WarpShfl.lean` for the warp-level matrix
+A proof tool, the counterpart of `Lemmas/Hw/Step/WarpShfl.lean` for the warp-level matrix
 instructions (`ldmatrix`, `stmatrix`, `movmatrix`, `mma.sync`). A lane's matrix event
 `.matrix op own recv` is ready only with the matrix events of the same ordinal of the 32 lanes of
 its warp (DEP-ORDER), and receives the bytes `matrixRecv` computes from all lanes' contributions

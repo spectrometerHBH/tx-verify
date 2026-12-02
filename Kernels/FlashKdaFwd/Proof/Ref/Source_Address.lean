@@ -1862,7 +1862,7 @@ The kernel issues two families of tensor loads: the sixteen loads of the initial
   which phase a thread is at an issue; no other phase has a tensor load.
 * `load_input`: every global byte a load of the execution reads is a launch input byte.
 * **`tensorSources`**: the progress premise `TensorSources L mem0 X`
-  (`Lemmas/Step/TensorDrain.lean`): every load is routed to its block, has a valid descriptor
+  (`Lemmas/Hw/Step/TensorDrain.lean`): every load is routed to its block, has a valid descriptor
   and a non-empty box, and every global byte it reads has a launch value that no write of the
   execution covers. The last part uses `WriteFrame P X` (every global write is to an output
   array) and the precondition's separation of the outputs from the inputs.

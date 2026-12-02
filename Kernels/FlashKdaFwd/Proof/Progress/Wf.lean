@@ -11,7 +11,7 @@ public section
 /-!
 # Assumptions whose execution constraints also restrict elections
 
-Kernel-independent definitions (candidates for `Lemmas/Step/WfInOrder.lean`).
+Kernel-independent definitions (candidates for `Lemmas/Hw/Step/WfInOrder.lean`).
 
 A progress proof extends a consistent execution, and each extension must satisfy the execution
 constraint (`Assumption.wf`) of every assumption. The library's interface for this is

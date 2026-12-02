@@ -3983,7 +3983,7 @@ public section
 # The direct safety facts and the sources of the tensor loads, for every consistent execution
 
 This file assembles the fourteen fields of `Top.DirectFacts P L mem0 X` (`Proof/Top/Wire.lean`)
-and the progress premise `TensorSources L mem0 X` (`Lemmas/Step/TensorDrain.lean`) from the
+and the progress premise `TensorSources L mem0 X` (`Lemmas/Hw/Step/TensorDrain.lean`) from the
 per-phase theorems of the reference layer (`Proof/Ref`), by the case principle of the chain
 (`Assembly.Stage`: every followed state of a thread is in one of seven phases, with that
 phase's invariant).

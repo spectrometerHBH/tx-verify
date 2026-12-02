@@ -10,7 +10,7 @@ public import Lemmas.Hw.Step.CtaBarAppendWarp
 /-!
 # The warps' arrivals of a barrier generation with per-warp source ordinals
 
-`NamedBar.warp_step` and `NamedBar.warps_record` (`Lemmas/Step/CtaBarFinishExit.lean`) take one
+`NamedBar.warp_step` and `NamedBar.warps_record` (`Lemmas/Hw/Step/CtaBarFinishExit.lean`) take one
 source ordinal `G` for every participant lane. In the last generation of the kernel's named
 barrier 0 the default warps' arrivals and the workers' have different source ordinals; these are
 the same two lemmas with the ordinal a function `Gw` of the warp.

@@ -22,7 +22,7 @@ import Lemmas.V5.SiteStep.Mem
 Proves `Data.shape` (`Ev`) and `Data.stepAt` for `Correction.Data.code` by layering
 `DataAt` over `Correction.Control.code` (`Control.stepAt`, `Control.shape`) via
 `Data.erases` and `OutRun` (`idealBin`, `idealPair`, `exec_rcp_recipV`, `exec_lg2_nonneg`,
-`execLocal_selp_of`), with zero `Lemmas/Flow` imports. -/
+`execLocal_selp_of`). -/
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Correction.Data
 open PTX PTX.V5 PTX.V5.Core PTX.V5.Cert PTX.V5.Arith PTX.V5.Step

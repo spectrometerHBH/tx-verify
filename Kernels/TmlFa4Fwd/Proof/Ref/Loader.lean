@@ -16,7 +16,7 @@ scheduler, reading request metadata (`q0`, `q1`, `uk`), loading K/V blocks via p
 pointer `.local` spills and unrolled 16-row `cp.async` packets into the 3-slot ring, issuing
 warp 14's 7 TMA groups for Q and Bias, and draining all ring slots. Uses
 `PTX.V5.SiteMachine .deferred` with semantic register anchors extracted from `Decoded.kernel`
-(zero `Lemmas/Flow` imports, zero `Cert` public imports, zero raw numeric register tuples, zero
+(zero `Cert` public imports, zero raw numeric register tuples, zero
 `factsFrom`/`Ref.Live`). -/
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Loader

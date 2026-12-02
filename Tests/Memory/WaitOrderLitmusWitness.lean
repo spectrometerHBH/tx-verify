@@ -931,7 +931,8 @@ theorem lbFull_mbar_ok :
 
 Thread `t` polls the other thread's barrier once, observing the other thread's arrival, then
 arrives on its own barrier and exits. The old joint relation `Waits` (now a proof device,
-`Lemmas/Order/JointWaits.lean`) chains one barrier's history with program order: it has a path from
+`Lemmas/Exec/Order/JointWaits.lean`) chains one barrier's history with program order: it has a path
+from
 each thread's arrival to the other thread's exit (`waits_arrival_exit`), so a lifetime check
 stated over it would accept "thread 0's arrival completed before thread 1 exited" and the
 converse, and its paths close a cycle (`waits_cycle`). The lifetime order has neither path

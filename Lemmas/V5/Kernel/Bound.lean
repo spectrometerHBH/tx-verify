@@ -9,7 +9,7 @@ public import Lemmas.Kernel.Correct
 
 /-! # `BoundGoal` from a rank on V5 site machines
 
-Zero-`Lemmas/Flow` port of `Lemmas/Kernel/Bound.lean` over `PTX.V5.SiteMachine mode` and
+This module works over `PTX.V5.SiteMachine mode` and
 `PTX.V5.Frame`. Works uniformly for both `SafetyMode.inline` and `SafetyMode.deferred`. -/
 
 namespace PTX.V5.Frame

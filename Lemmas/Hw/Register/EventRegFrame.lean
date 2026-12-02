@@ -7,7 +7,7 @@ public import Lemmas.Exec.Execution.EventFrameSource
 
 /-! # Register frames of event steps
 
-`LocalFrame` (`Lemmas/Register/RegisterFrame.lean`) says that a local step writes only the
+`LocalFrame` (`Lemmas/Hw/Register/RegisterFrame.lean`) says that a local step writes only the
 registers of `writesRegs`. This file states the same for an event step (`EStep`): the thread's
 state after the event differs from the state before it at most in the registers the instruction
 writes as its destinations (`eventWrites`). `estep_regsKept` is the statement for a step of a

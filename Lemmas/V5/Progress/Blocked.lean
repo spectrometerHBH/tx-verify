@@ -8,8 +8,8 @@ public import Lemmas.V5.Frame
 
 /-! # The blocking part of a thread's last event (V5)
 
-`Lemmas/Kernel/Progress/Blocked.lean` is already free of `Lemmas/Flow` and of any site machine:
-its wait classes and case splits speak of executions only. This module re-exports them into
+`Lemmas/Kernel/Progress/Blocked.lean` defines wait classes and case splits over executions.
+This module re-exports them into
 `PTX.V5.Progress` (`ClusterWait`, `RegWait`, `TmemWait`, `BarWait`, `TcWait`, `ArriveWait`,
 `BulkWait`, `TmemOpen`, `PublishWait`, `thread_cases`, `tmemWait_cases`, ...) and adds the case
 split of a V5 pending thread (`pending_cases`): its last event is released, or it is blocked by

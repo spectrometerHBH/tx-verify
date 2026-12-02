@@ -94,8 +94,7 @@ The kernel reads its two bfloat16 inputs, the values `v` and the gate logits `be
 `cvt.u32.u16` (zero-extension to 32 bits; outcome function `Rules.zext16E`) and `shl.b32 …, 16`
 (outcome function `Rules.shlKE 16`). The shifted word is then used as an `.f32` operand, which
 Core reads through the word's bit pattern (`valFloat .f32`). This is exact because a bfloat16
-pattern is the upper half of the binary32 pattern of the same number
-(`Lemmas/Flow/Bf16Widen.lean`).
+pattern is the upper half of the binary32 pattern of the same number.
 
 A register that holds such an input has one of two shapes, depending on where its bytes came
 from:

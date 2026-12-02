@@ -115,7 +115,7 @@ section
 /-! # Asynchronous obligations of a maximal execution
 
 The kernel's assumptions constrain no execution (`prod_wfFree`), so every asynchronous stage
-the model allows to complete has completed in a maximal execution (`Lemmas/Step/Drain`). A
+the model allows to complete has completed in a maximal execution (`Lemmas/Hw/Step/Drain`). A
 maximal execution has no open CLC obligation (`clc_steps`), and no open MMA obligation when the
 MMAs' operands have sources (`mma_steps`, `OperandSources`, which the input ring proves), and no
 open tensor-load obligation when the loads' global sources are fixed (`tensor_steps`,

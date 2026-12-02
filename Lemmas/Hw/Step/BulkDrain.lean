@@ -11,7 +11,7 @@ public import Lemmas.Hw.Async.AsyncMBarrier
 
 /-! # A maximal execution has completed every bulk copy whose source is fixed
 
-A proof tool, the bulk-copy counterpart of `Lemmas/Step/TensorDrain`. A bulk copy
+A proof tool, the bulk-copy counterpart of `Lemmas/Hw/Step/TensorDrain`. A bulk copy
 (`cp.async.bulk`, non-tensor, completing through an mbarrier) that has not notified its mbarrier
 completes in one counted step: it reads the launch content of its source, writes it to its
 destination, and its complete-tx is recorded on its mbarrier with the object's checked reply, or its

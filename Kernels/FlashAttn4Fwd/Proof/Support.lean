@@ -18,11 +18,8 @@ public section
 
 /-! # Flow-free proof support for `FlashAttn4Fwd`
 
-The FA4 upper layers use generic helpers of the retired `Lemmas/Flow/*` modules that have no
-drop-in analogue in `Lemmas/V5`. This file keeps them, under their old names, without importing
-`Lemmas/Flow` (`Lemmas/` is read-only): generic lemmas are copied verbatim, the rest re-proved
-over the V5 machine (`PTX.V5.SiteMachine`, `PTX.V5.Core.Machine`). The `Not*` family is in
-`Proof/SupportNot.lean`.
+FA4 trace, event, and access lemmas over `PTX.V5.SiteMachine` and
+`PTX.V5.Core.Machine`. The instruction classifiers are in `Proof/SupportNot.lean`.
 
 Old module -> where the names live now (`PTX.PCC` unless stated; `open PTX.PCC` as before):
 * `Flow.Elect`: `PTX.ElectOk.deterministic`.

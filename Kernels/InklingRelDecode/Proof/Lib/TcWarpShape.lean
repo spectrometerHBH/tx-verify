@@ -18,7 +18,7 @@ public section
 
 /-! # An instruction's warp collective, and its static part (V5)
 
-The facts of `Lemmas/Flow/NotWarpColl.lean` the kernel uses, over the V5 warp collectives
+The kernel's instruction and operand facts for V5 warp collectives
 (`V5.Progress.isWarpColl`, `V5.Progress.CollShape`): a warp collective is fired only by a warp
 instruction (`warp_of_coll`, from `V5.fires_eventClass`), and when the operands of the static part
 are immediates, the static part is a function of the instruction (`opShapeV`, `warpOp_tmplV`). -/

@@ -12,7 +12,7 @@ public import Lemmas.Exec.Execution.NoBarArrive
 
 /-! # `ProgressGoal` by descent over V5 site machines
 
-Zero-`Lemmas/Flow` port of `Lemmas/Kernel/Descent.lean` over `PTX.V5.SiteMachine mode` and
+This module works over `PTX.V5.SiteMachine mode` and
 `PTX.V5.Frame`. Works uniformly for both `SafetyMode.inline` and `SafetyMode.deferred`. -/
 
 namespace PTX.V5.Descent

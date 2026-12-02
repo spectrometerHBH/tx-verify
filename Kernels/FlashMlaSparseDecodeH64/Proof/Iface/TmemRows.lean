@@ -21,7 +21,6 @@ mbarrier rows' (`MbarRow.warp`, `MbarRow.<Role>At`).
   their waits, fences, the deallocation at pc 1840) and the MMA warp (fences, copies, MMAs,
   commits); the others' rows say `False`.
 * **The recorded form.** A row states the event Core RECORDS, read off Core's step templates
-  (`Lemmas/Flow/Resource.lean`, `Lemmas/Flow/TmemOperands.lean`, `Lemmas/Flow/TcAddr.lean`)
   through the roles' shape tables, not the operand text: the allocation records
   `.resource .one (some dst) (.alloc 512)`, the relinquishment `.resource .one none .relinquish`
   (`fires_tcRelinquish_some`), the deallocation `.resource .one none (.dealloc a n)` with `a`, `n`

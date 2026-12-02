@@ -10,7 +10,7 @@ public import Lemmas.Exec.Execution.EventFrame
 
 /-! # Self-contained V5 `eventTmpl` and `Fires` Characterizations
 
-Covers all active `Core.Op` event families with zero `Lemmas/Flow` imports:
+Covers all active `Core.Op` event families:
 - Memory (`ld`, `st`, `.nc`, `.local`, `atom`, `red`)
 - Sync (`barSync`, `barSyncN`, `barArrive`, `mbarInit`, `mbarArrive`, `mbarWait`, `fence`,
   `cluster`)

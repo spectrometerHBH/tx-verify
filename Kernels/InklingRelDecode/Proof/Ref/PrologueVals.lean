@@ -20,9 +20,8 @@ public section
 
 The value states of the prologue (`Prologue.Data.D`): a control state (`Prologue.Control.D`, the
 state of `Ref.Prologue.machine`) with the words its loads returned (`Prologue.Data.Vals`: the
-block-table words of the preload and the query halves). The legacy Flow value machine
-(`Proof/Prologue/Data/Machine.lean`) imports these definitions, so that both machines have one
-state type and one vocabulary of data facts (`Tag`, `Tag.reg`, `tags`).
+block-table words of the preload and the query halves). The refinement in
+`Proof/Ref/PrologueValsV5.lean` uses this state and its data facts (`Tag`, `Tag.reg`, `tags`).
 
 The data facts of a state are registers named by a `Tag` (`tags`) that hold the scale constant,
 the launch strides, the head's row and column offsets, the row and column of each loaded page,

@@ -113,7 +113,7 @@ theorem arrival_no_object_before {X : Execution} (ht : TmaOk X) {i : EvId} {pc i
 
 /-! The witness and waiting cases of a CTA barrier arrival of either form. They are the
 statements of `ctaBar_witness_cases` and `terminal_barrier_waits_cases`
-(`Lemmas/MBarrier/BarrierWaitingSources.lean`) for an arrival of any mode; the proofs use the
+(`Lemmas/Hw/MBarrier/BarrierWaitingSources.lean`) for an arrival of any mode; the proofs use the
 event's kind only to tell it apart from the other kinds. -/
 
 section

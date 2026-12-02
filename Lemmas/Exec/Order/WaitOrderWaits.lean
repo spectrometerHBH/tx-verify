@@ -18,9 +18,9 @@ Tools for the execution-order axioms of `Consistent` (MEM-OBJECT-ORDER-CAUSALITY
 `stageCausality`, `ObjectOrder`, `SyncObserved` and `DepStep` edge is a `Waits` path, and so is
 `baseCausality` between present events (`baseCausality_base_waits`, `baseCausality_waits_present`),
 so a node set that no `Waits` edge leaves is closed under all of them (used by the extension lemmas
-in `Lemmas/Order/WaitingClosure.lean`). `ObjectCoherent` gives one mbarrier's own history the order
-of causality at the pairs of the synchronizing part of that object's order; no other object's order
-is used (`ObjectCoherent.index_lt`, `ObjectCoherent.thread_index_lt`,
+in `Lemmas/Exec/Order/WaitingClosure.lean`). `ObjectCoherent` gives the synchronizing pairs of
+one mbarrier's history the order of causality (`ObjectCoherent.index_lt`,
+`ObjectCoherent.thread_index_lt`,
 `ObjectCoherent.same_thread_index_lt`). -/
 
 namespace PTX

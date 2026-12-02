@@ -8,7 +8,8 @@ public import Core.Sync.MatrixExec
 /-! # The results of a warp-level matrix instance
 
 A proof tool for appending the instance of a warp-level matrix instruction (`ldmatrix`,
-`stmatrix`, `movmatrix`, `mma.sync`) to the 32 lanes of a warp (`Lemmas/Snoc/MatrixAppend.lean`).
+`stmatrix`, `movmatrix`, `mma.sync`) to the 32 lanes of a warp
+(`Lemmas/Exec/Snoc/MatrixAppend.lean`).
 
 `Consistent.matrix` (`MatrixOk`, DEP-WARP-MATRIX) constrains the bytes a lane receives by
 `matrixRecv` of the instance. `MatrixRecvOk` is that clause for one lane and `MatrixResultOk` for

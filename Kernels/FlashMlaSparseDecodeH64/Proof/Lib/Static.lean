@@ -4443,7 +4443,7 @@ After block `τ` the accumulator holds `Σ w · v` and the row sum `Σ w` agains
 exponent `c τ` (the thread's `mi`): the first block writes the terms against `c 0`, each later
 block rescales by `2 ^ (c τ - c (τ + 1))` and adds its terms against `c (τ + 1)`.
 
-Unlike `Lemmas/Real/Softmax.lean`, an invalid slot contributes zero rather than a score with
+Unlike `Lemmas/Arith/Real/Softmax.lean`, an invalid slot contributes zero rather than a score with
 `-inf` weight, so the sums are over a weight function. The reference factors out, the ratio of
 the final accumulator and row sum (plus the sink term) is the sparse softmax average, and the
 final reference plus the log row sum is the natural log of `Σ w`.

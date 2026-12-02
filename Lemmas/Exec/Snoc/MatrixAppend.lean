@@ -28,7 +28,7 @@ instance is appended to its 32 lanes at once.
   batch after local steps of its run, is released, has started or is launched, and has made `n`
   matrix events, the execution with the 32 events appended is consistent, extends `X` and is
   larger. The fields `thr`, `matrix` and `dependency` of `Consistent` are proved here; the others
-  come from the frame lemmas of `Lemmas/Snoc/MatrixAppendFrame.lean` and from the lane-by-lane
+  come from the frame lemmas of `Lemmas/Exec/Snoc/MatrixAppendFrame.lean` and from the lane-by-lane
   appends (`MatrixOpen`, the copy of `Step.WarpOpen` for the matrix kind).
 
 The general lemma for any list of threads is `appendLanes_consistent_matrix`. -/

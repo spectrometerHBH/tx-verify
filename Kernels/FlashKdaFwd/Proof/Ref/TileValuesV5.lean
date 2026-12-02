@@ -3815,10 +3815,9 @@ For each matrix ordinal `n` of a tile (0 to 181): `mstep_n`, the step across the
 lane alive), and `lpts_n`, what holds at each program point of a lane that has made `n` matrix
 events of its tile (`PtLocal`: the step across its next event when that is no matrix event,
 given that a row read returns a row of the tile, and at a matrix point that only its matrix
-event occurs). Each is an application of a lemma of
-`Proof/Values/Induction.lean` to the site's instruction (`Flow.code_<pc>`), its registers, its
-matrices, the machine's transition (`next_<site>`, `after_<site>`) and, where a run of scalar
-instructions follows, its specification (`r<pc>_spec` of `Gen/Runs.lean`). `mops_n` is the
+event occurs). Each uses the decoded instruction, register and matrix facts, and the V5
+transition. Where scalar instructions follow the event, it also uses the corresponding
+run specification. `mops_n` is the
 statement of `DirectFacts.mmaOperands` for the instances of ordinal `n` (`MmaClaim`: real
 operands at an `mma.sync`, no instance at the other matrix instructions). `mstep`, `lpts` and
 `mops` dispatch on the ordinal. -/

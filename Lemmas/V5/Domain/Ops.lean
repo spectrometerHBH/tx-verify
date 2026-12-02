@@ -19,7 +19,7 @@ public import Lemmas.V5.NotEvent
 
 /-! # V5 PTX Domain Operation Helpers (`PTX.V5.Domain`)
 
-Clean, deduplicated, zero-`Lemmas/Flow` operation helpers for V5 kernel proofs:
+Operation helpers for V5 kernel proofs:
 - `ElectActor` & `ElectMask`: warp election leader uniqueness & mask extraction.
 - `Shuffle`: warp-uniform `shfl.sync.idx` value extraction.
 - `Bar`: `bar.sync` / `bulkCommit` firing lemmas.

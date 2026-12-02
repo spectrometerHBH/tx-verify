@@ -786,7 +786,7 @@ public section
 The closed forms of the store phase are numbers; the machine computes on 64-bit words. This
 file has what the step lemmas need to go from one to the other (`W n` is the word of `n`):
 
-* words of the operations the phase uses that `Lemmas/Flow/Arith32Word.lean` does not cover: a
+* word identities for the operations the phase uses: a
   left shift by a literal (`shl_W`), the signed maximum (`max32_W`), the low half of a 64-bit
   word (`low32_W`), the exclusive or of two bits (`xor_bit`), adding `-16` (`addi_neg16`), and
   the 64-bit operations of the output address (`r64_W`, `zext_W`, `sext_W`, `add64_W`,

@@ -9,7 +9,7 @@ public import Lemmas.Hw.Step.Drain
 
 /-! # Progress at a blocked `bar.sync` of a phased named barrier (V5)
 
-Zero-`Lemmas/Flow` descent steppers for a thread whose last event is a `bar.sync` that is not
+Descent steppers for a thread whose last event is a `bar.sync` that is not
 released, on a named barrier whose arrivals follow `NamedBar.PhSources` (a loop group of count
 `cD` and warps `D`, other arrivals without a count). The rank and obligations are the caller's:
 

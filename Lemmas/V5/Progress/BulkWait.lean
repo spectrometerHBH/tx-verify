@@ -8,7 +8,7 @@ public import Lemmas.Hw.Step.BulkWaitReady
 
 /-! # Progress at a bulk-group wait (V5)
 
-Zero-`Lemmas/Flow` descent steppers over `PTX.V5.SiteMachine mode` for
+Descent steppers over `PTX.V5.SiteMachine mode` for
 `cp.async.bulk.wait_group`.
 
 * `bulkWait_steps`: a released thread that has started and reaches a bulk-group wait by local

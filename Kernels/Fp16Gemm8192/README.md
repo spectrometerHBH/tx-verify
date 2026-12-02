@@ -142,7 +142,7 @@ assumptions of this result; their rationale is in the review notes of the same f
 
 The joint wait relation `Waits` and its acyclicity `WaitAcyclic`, which ordered the atomic
 orders of all objects together with program order, are not part of Core; they remain a proof
-device in [Lemmas/Order/JointWaits.lean](../../Lemmas/Order/JointWaits.lean). The shared-memory
+device in [Lemmas/Exec/Order/JointWaits.lean](../../Lemmas/Exec/Order/JointWaits.lean). The shared-memory
 lifetime checks (ERR-SHARED-LIFETIME) order events by base causality or by the enabling relation
 with one object's order, so the exit coverage of the tensor loads, commits, CLC responses, MMA
 reads and tensor-store reads rests on EXT-ENABLES-OBJECT: the observing poll spins, and an exit
@@ -154,9 +154,9 @@ derives the round attribution of one input-ring slot from the enabling rule.
 
 The top level contains the specification, raw PTX AST, public theorems, current PTX
 and this guide. `Data/` contains specification data and source fingerprints;
-`Flow/` contains the generated site and instruction tables (`Tools/flow_gen.py`,
-`Tools/code_table.py`); `Proof/` contains the proof; `Audit/` contains the static decoding and schedule audits; `Scripts/` contains reproduction
-tools; `Validation/` contains the final validation summary.
+`Proof/` contains the proof and its [generated certificates](Proof/Cert/) from
+`Tools/ptx_cert/sym_cert.py`. `Audit/` contains static decoding and schedule audits,
+`Scripts/` contains reproduction tools, and `Validation/` records the validation summary.
 
 ## Verified program
 
@@ -174,10 +174,11 @@ does not rewrite PTX strings.
 ## Proof entry points
 
 - [Proof/SafeFacts](Proof/SafeFacts.lean): `safe_goal`, all Unsafe branches and source UB.
-- [Proof/ProgressFacts](Proof/ProgressFacts.lean): `progress_goal`, strictly growing extensions of unfinished executions and exit of all threads.
-- [Proof/BoundFacts](Proof/BoundFacts.lean): `bound_goal`, a uniform work bound.
-- [Proof/ValueFacts](Proof/ValueFacts.lean): `result_goal`, actual inputs, MMA dot products and complete output.
-- [Proof/Correct](Proof/Correct.lean): the four assembled into `correct`.
+- [Proof/ProgressFacts](Proof/ProgressFacts.lean) proves that unfinished executions can extend
+  and that all threads can exit (`progress_goal`). It also gives a uniform work bound
+  (`bound_goal`).
+- [Proof/Correct](Proof/Correct.lean) proves `result_goal` from actual inputs, MMA dot products,
+  and complete output, then assembles the four conclusions into `correct`.
 
 [Tests/Kernel/Fp16GemmProduction.lean](../../Tests/Kernel/Fp16GemmProduction.lean) checks public
 statements, standard axioms and the exact specification-data whitelist. The
@@ -200,12 +201,11 @@ Run GPU checks in the workspace TIRx environment, preserving the inherited `PYTH
 python Kernels/Fp16Gemm8192/Scripts/validate.py --gpu --device 0 --seeds 0 7 23 101 --launches 8
 ```
 
-[verification.json](Validation/verification.json) is the sole validation summary.
-When it was recorded, a clean full Lean build passed with zero warnings and all 40 Python
-checks then in `tests/` passed.
-B200 configuration, partial-ring, poisoned-output and asynchronous stress checks
-passed. The five-round A/B median regression was approximately 6.323%, accepted
-because correctness takes priority over speed. Runtime checks and the real-number
+[verification.json](Validation/verification.json) records the current Python test run
+and the historical validation snapshot. The recorded B200 configuration, partial-ring,
+poisoned-output and asynchronous stress checks passed. The same snapshot reports a
+five-round A/B median regression of 6.323%, accepted because correctness takes priority
+over speed. Runtime checks and the real-number
 proof are separate evidence. Historical programs, baselines, development records
 and raw logs are not retained in the current tree.
 

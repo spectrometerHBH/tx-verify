@@ -8,7 +8,7 @@ public import Lemmas.V5.Cert.CodeCert
 
 /-! # Exhaustive Parametric Non-Event Engine (`NotEvent`)
 
-Replaces all 30 per-event-class `Lemmas/Flow/Not*` files with one parametric classification:
+One parametric classification supports non-event proofs across event classes:
 1. `EventClass`: finite taxonomy covering every `Core.Kind` constructor;
 2. `opEventClass : Op → EventClass`: total static classifier over all 54 `Core.Op` constructors;
 3. `EventInClass : EventClass → Kind → Prop`: semantic soundness relation (with `.ub _` in every

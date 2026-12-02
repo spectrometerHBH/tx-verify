@@ -17,7 +17,8 @@
   },
   "assumptions": [
     "Assumptions.idealArith",
-    "Assumptions.clusterMbar"
+    "Assumptions.clusterMbar",
+    "Assumptions.pollAgree"
   ],
   "caller_preconditions": "Spec.Pre: launch, input, storage and resource only; no protocol/task/phase/FIFO premises",
   "axiom_audit": {
@@ -45,7 +46,7 @@
     "warnings": 0,
     "source_manifest_sha256": "a670fa2d38216d8a49451fbabb90e39c97b2b1bae12d4fae2b30e89b46225f2b",
     "source_manifest_matches": true,
-    "lakefile_sha256": "0adb129e6ef22ce35d1112c592fd52a9589391e94379712896219bbea1bdeb38",
+    "lakefile_sha256": "bdefb212ca5f87d2b1e969fb6f1d957bb50e6f56515f507411e5aedae9b97b4d",
     "lean_args": [
       "-j1",
       "-s512000"
@@ -61,11 +62,12 @@
   },
   "tests": {
     "python": {
-      "command": "TXVERIFY_BUILD=1 python -m pytest -q tests",
-      "passed": 40,
-      "skipped": 0
+      "command": "env -u PYTHONPATH python3 -m pytest -q -n auto -p no:cacheprovider tests",
+      "passed": 137,
+      "skipped": 28
     },
     "gpu": {
+      "historical_snapshot_commit": "94a1f589ecb9493d69dc632723823d9cfe1b6bb5",
       "status": "passed",
       "existing_configs": 26,
       "partial_ring_configs": 6,
@@ -92,6 +94,7 @@
     }
   },
   "performance": {
+    "historical_snapshot_commit": "94a1f589ecb9493d69dc632723823d9cfe1b6bb5",
     "median_regression_percent": 6.323,
     "threshold_waived_by_user": true,
     "priority": "kernel correctness"

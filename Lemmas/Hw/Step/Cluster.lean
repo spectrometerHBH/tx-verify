@@ -37,7 +37,7 @@ kernel `K` and the assumptions `A`:
   records containing it is at most the phase index.
 
 The caller supplies the lane facts, the acceptance by the run, and the well-formedness of the
-assumptions in the extended execution (`hasm`), as in `Lemmas/Step/Released.lean`. Acceptance is
+assumptions in the extended execution (`hasm`), as in `Lemmas/Hw/Step/Released.lean`. Acceptance is
 the condition `ClusterHistoryOk` already requires of the extended history: an arrival is rejected
 exactly when a lane still has an unwaited earlier arrival, and a wait exactly when its own
 generation is still open. The dependency and happens-before facts are derived here: the appended

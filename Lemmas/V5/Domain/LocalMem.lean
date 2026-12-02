@@ -10,10 +10,9 @@ public import Lemmas.V5.NotEvent
 
 @[expose] public section
 
-/-! # Flow-free `.local` memory ownership and framing (`PTX.V5.Domain`)
+/-! # Thread-private `.local` memory ownership and framing (`PTX.V5.Domain`)
 
-Provides thread-private `.local` memory ownership and last-store read framing with zero
-`Lemmas/Flow.*` imports:
+Provides thread-private `.local` memory ownership and last-store read framing:
 
 * `local_write_owner`: in every consistent execution, any memory write covering a `.local`
   location belongs to that location's owner thread (`l.cta`).
