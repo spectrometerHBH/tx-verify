@@ -1,12 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Ref.SoftRounds
+public import Kernels.TmlFa4Fwd.Proof.Ref.SoftRoundsSchedule
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceScanCorr
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceCorr
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceScanMma
+import Kernels.TmlFa4Fwd.Proof.Ref.TraceMma
 import Kernels.TmlFa4Fwd.Proof.Ref.SoftmaxControlV5
-import Kernels.TmlFa4Fwd.Proof.Ref.Local
+import Kernels.TmlFa4Fwd.Proof.Ref.LocalWords
 import Lemmas.Step.CtaBar
 import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 import Lemmas.Step.WarpLanes

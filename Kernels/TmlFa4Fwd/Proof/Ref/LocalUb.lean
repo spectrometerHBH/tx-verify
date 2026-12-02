@@ -1,6 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.TmlFa4Fwd.Proof.Lib.CodeLookup
+
+public import Kernels.TmlFa4Fwd.Proof.Ref.RoleReads
+
 public import Kernels.TmlFa4Fwd.Proof.Iface.Contract
 public import Kernels.TmlFa4Fwd.Proof.Lib.Static
 public import Kernels.TmlFa4Fwd.Proof.Ref.Trace
@@ -2010,14 +2014,6 @@ noncomputable section
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution}
 
-/-- A 4-byte global word of an input: a cumulative query offset, a used-K length or a page-table
-entry. -/
-@[expose] def InWord (p : Params) (a : Acc) : Prop :=
-  a.size = 4 ∧ ∃ n, a.loc = globalLoc n ∧
-    ((∃ b ≤ p.batch, n = p.cuQBase + 4 * b) ∨ (∃ b < p.batch, n = p.usedKBase + 4 * b) ∨
-      ∃ b < p.batch, ∃ i < (p.kLength b + 15) / 16,
-        n = p.pageTableBase + 4 * (b * p.pageTableStride + i))
-
 private theorem hasValue_alloc {n : Nat} {v : Value} (hv : v.bytes = 4)
     (h : HasValue m (globalLoc n) v) {a : Acc} (ha : a.size = 4) (hl : a.loc = globalLoc n)
     {l : Loc} (hc : a.Covers l) : m l ≠ none := by
@@ -2081,12 +2077,6 @@ theorem epi_read (hp : Pre p L m) {g : Nat} {d : Epilogue.D} {ns nv : Nat}
     rw [hk.1]
     exact cuQ_word hib (by simp only [Epilogue.rdAddr, hs, hi]; exact addrS_toNat4 hp hib)
 
-
-/-- **The global reads of role `r`** are of input words. -/
-@[expose] def RoleReads (p : Params) (L : Launch) (X : Execution) (r : Role) : Prop :=
-  ∀ {g k pc a bs}, g < L.threads → Thread.InRole p L X g k r →
-    X.get (g, k) = some ⟨pc, .rd a bs⟩ → a.loc.space ≠ .shared → a.loc.space ≠ .local →
-    InWord p a
 
 section Roles
 variable {S : CollSched L} (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
@@ -3064,11 +3054,11 @@ noncomputable section
 
 variable {p : Params} {L : Launch} {m : Mem0}
 
-private def sAtR (pc : Nat) : Option Instr := shardInstr Shard6.shardCode Shard6.basePc pc
+private def sAtR (pc : Nat) : Option Instr := CodeLookup.shard6Instr pc
 
 private theorem sAtR_kernel {pc : Nat} {ins : Instr} (h : sAtR pc = some ins) :
     kernel.code[pc]? = some ins :=
-  shard_code Shard6.shardCode_ok h
+  shard_code Shard6.shardCode_ok ((CodeLookup.shard6Instr_eq pc) ▸ h)
 
 private def rldCk (st : Fin 2) (c : Fin 8) : Bool :=
   match sAtR (Site.rld st c).pc with

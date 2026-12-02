@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Ref.TraceScanEpi
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceLoader
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceSoftScan
 import Kernels.TmlFa4Fwd.Proof.Ref.LoaderV5
-import Kernels.TmlFa4Fwd.Proof.Ref.Local
+import Kernels.TmlFa4Fwd.Proof.Ref.LocalWords
 import Kernels.TmlFa4Fwd.Proof.Math.Mask
 import Lemmas.V5.Domain.LocalMem
 

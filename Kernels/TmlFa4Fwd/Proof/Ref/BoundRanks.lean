@@ -2,7 +2,7 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Ref.BoundSites
-public import Kernels.TmlFa4Fwd.Proof.Ref.Local
+public import Kernels.TmlFa4Fwd.Proof.Ref.LocalWords
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceLoader
 public import Kernels.TmlFa4Fwd.Proof.Math.Mask
 public import Kernels.TmlFa4Fwd.Proof.Protocol.RingsLoad

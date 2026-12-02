@@ -3,6 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Ref.Correction
 public import Kernels.TmlFa4Fwd.Proof.Ref.CorrectionControlV5
+import Kernels.TmlFa4Fwd.Proof.Lib.CodeLookup
 import Kernels.TmlFa4Fwd.Proof.Cert.Shard6
 import Kernels.TmlFa4Fwd.Proof.Cert.Paths6
 import Kernels.TmlFa4Fwd.Proof.Cert.Regs
@@ -34,11 +35,11 @@ set_option maxRecDepth 4096
 
 /-! ## 1. Shard lookup, semantic register anchors, and floating-point step helpers -/
 
-private def sAt (pc : Nat) : Option Instr := shardInstr Shard6.shardCode Shard6.basePc pc
+private def sAt (pc : Nat) : Option Instr := CodeLookup.shard6Instr pc
 
 private theorem sAt_kernel {pc : Nat} {ins : Instr} (h : sAt pc = some ins) :
     kernel.code[pc]? = some ins :=
-  shard_code Shard6.shardCode_ok h
+  shard_code Shard6.shardCode_ok ((CodeLookup.shard6Instr_eq pc) ▸ h)
 
 private def dstOfInstr (ins : Instr) : Nat :=
   match ins.op with

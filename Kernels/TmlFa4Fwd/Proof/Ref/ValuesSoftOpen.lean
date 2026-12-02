@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Ref.ValuesSoft
 public import Kernels.TmlFa4Fwd.Proof.Math.Online
-public import Kernels.TmlFa4Fwd.Proof.Ref.LdPins
+public import Kernels.TmlFa4Fwd.Proof.Ref.BiasReads
 import Kernels.TmlFa4Fwd.Proof.Ref.FactsSched
 import Kernels.TmlFa4Fwd.Proof.Cert.Shard4
 import Lemmas.V5.Cert.ShardLookup
