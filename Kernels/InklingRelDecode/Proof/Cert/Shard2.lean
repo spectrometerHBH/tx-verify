@@ -8,7 +8,7 @@ public import Tactics.KernelRfl
 
 @[expose] public section
 
-namespace PTX.Kernels.InklingRelDecode.Proof.Shard2
+namespace PTX.Kernels.InklingRelDecode.Proof.Cert.Shard2
 open PTX PTX.V5.Cert
 
 abbrev basePc : Nat := 1024
@@ -127,533 +127,622 @@ def siteCert : List SiteEntry := [⟨pc_load_138, .load, some (92, false)⟩, �
 theorem siteCert_ok : checkSitesLinearGo 1024 shardCode siteCert = true := by
   decide +kernel
 
-def siteTable : List (Nat × Instr) := [(pc_load_138,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2211 64, off := 0 }, dsts := [some 332], srcs := [],
-            mmio := false } }), (pc_load_139,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2212 64, off := 0 }, dsts := [some 334], srcs := [],
-            mmio := false } }), (pc_load_140,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2213 64, off := 0 }, dsts := [some 335], srcs := [],
-            mmio := false } }), (pc_load_141,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2214 64, off := 0 }, dsts := [some 336], srcs := [],
-            mmio := false } }), (pc_load_142,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2215 64, off := 0 }, dsts := [some 337], srcs := [],
-            mmio := false } }), (pc_load_143,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2216 64, off := 0 }, dsts := [some 338], srcs := [],
-            mmio := false } }), (pc_load_144,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2217 64, off := 0 }, dsts := [some 339], srcs := [],
-            mmio := false } }), (pc_load_145,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2218 64, off := 0 }, dsts := [some 340], srcs := [],
-            mmio := false } }), (pc_load_146,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2219 64, off := 0 }, dsts := [some 341], srcs := [],
-            mmio := false } }), (pc_load_147,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2220 64, off := 0 }, dsts := [some 342], srcs := [],
-            mmio := false } }), (pc_load_148,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2221 64, off := 0 }, dsts := [some 343], srcs := [],
-            mmio := false } }), (pc_load_149,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2222 64, off := 0 }, dsts := [some 344], srcs := [],
-            mmio := false } }), (pc_load_150,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2223 64, off := 0 }, dsts := [some 345], srcs := [],
-            mmio := false } }), (pc_load_151,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2224 64, off := 0 }, dsts := [some 346], srcs := [],
-            mmio := false } }), (pc_load_152,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2225 64, off := 0 }, dsts := [some 347], srcs := [],
-            mmio := false } }), (pc_load_153,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2226 64, off := 0 }, dsts := [some 348], srcs := [],
-            mmio := false } }), (pc_load_154,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2227 64, off := 0 }, dsts := [some 349], srcs := [],
-            mmio := false } }), (pc_load_155,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2228 64, off := 0 }, dsts := [some 350], srcs := [],
-            mmio := false } }), (pc_load_156,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2229 64, off := 0 }, dsts := [some 351], srcs := [],
-            mmio := false } }), (pc_load_157,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2230 64, off := 0 }, dsts := [some 352], srcs := [],
-            mmio := false } }), (pc_load_158,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2231 64, off := 0 }, dsts := [some 353], srcs := [],
-            mmio := false } }), (pc_load_159,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2232 64, off := 0 }, dsts := [some 354], srcs := [],
-            mmio := false } }), (pc_load_160,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2233 64, off := 0 }, dsts := [some 355], srcs := [],
-            mmio := false } }), (pc_load_161,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2234 64, off := 0 }, dsts := [some 356], srcs := [],
-            mmio := false } }), (pc_load_162,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2235 64, off := 0 }, dsts := [some 357], srcs := [],
-            mmio := false } }), (pc_load_163,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2236 64, off := 0 }, dsts := [some 358], srcs := [],
-            mmio := false } }), (pc_load_164,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2237 64, off := 0 }, dsts := [some 359], srcs := [],
-            mmio := false } }), (pc_load_165,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2238 64, off := 0 }, dsts := [some 360], srcs := [],
-            mmio := false } }), (pc_load_166,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2239 64, off := 0 }, dsts := [some 361], srcs := [],
-            mmio := false } }), (pc_load_167,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2240 64, off := 0 }, dsts := [some 362], srcs := [],
-            mmio := false } }), (pc_load_168,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2241 64, off := 0 }, dsts := [some 363], srcs := [],
-            mmio := false } }), (pc_load_169,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2242 64, off := 0 }, dsts := [some 364], srcs := [],
-            mmio := false } }), (pc_load_170,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2243 64, off := 0 }, dsts := [some 365], srcs := [],
-            mmio := false } }), (pc_load_171,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2244 64, off := 0 }, dsts := [some 366], srcs := [],
-            mmio := false } }), (pc_load_172,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2245 64, off := 0 }, dsts := [some 367], srcs := [],
-            mmio := false } }), (pc_load_173,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2246 64, off := 0 }, dsts := [some 368], srcs := [],
-            mmio := false } }), (pc_load_174,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2247 64, off := 0 }, dsts := [some 369], srcs := [],
-            mmio := false } }), (pc_load_175,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2248 64, off := 0 }, dsts := [some 370], srcs := [],
-            mmio := false } }), (pc_load_176,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2249 64, off := 0 }, dsts := [some 371], srcs := [],
-            mmio := false } }), (pc_load_177,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2250 64, off := 0 }, dsts := [some 372], srcs := [],
-            mmio := false } }), (pc_load_178,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2251 64, off := 0 }, dsts := [some 373], srcs := [],
-            mmio := false } }), (pc_load_179,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2252 64, off := 0 }, dsts := [some 374], srcs := [],
-            mmio := false } }), (pc_load_180,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2253 64, off := 0 }, dsts := [some 375], srcs := [],
-            mmio := false } }), (pc_load_181,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2254 64, off := 0 }, dsts := [some 376], srcs := [],
-            mmio := false } }), (pc_load_182,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2255 64, off := 0 }, dsts := [some 377], srcs := [],
-            mmio := false } }), (pc_load_183,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2256 64, off := 0 }, dsts := [some 378], srcs := [],
-            mmio := false } }), (pc_load_184,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2257 64, off := 0 }, dsts := [some 379], srcs := [],
-            mmio := false } }), (pc_load_185,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2258 64, off := 0 }, dsts := [some 380], srcs := [],
-            mmio := false } }), (pc_load_186,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2259 64, off := 0 }, dsts := [some 381], srcs := [],
-            mmio := false } }), (pc_load_187,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2260 64, off := 0 }, dsts := [some 382], srcs := [],
-            mmio := false } }), (pc_load_188,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2261 64, off := 0 }, dsts := [some 383], srcs := [],
-            mmio := false } }), (pc_load_189,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2262 64, off := 0 }, dsts := [some 384], srcs := [],
-            mmio := false } }), (pc_load_190,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2263 64, off := 0 }, dsts := [some 385], srcs := [],
-            mmio := false } }), (pc_load_191,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2264 64, off := 0 }, dsts := [some 386], srcs := [],
-            mmio := false } }), (pc_load_192,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2265 64, off := 0 }, dsts := [some 387], srcs := [],
-            mmio := false } }), (pc_load_193,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2266 64, off := 0 }, dsts := [some 388], srcs := [],
-            mmio := false } }), (pc_load_194,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2267 64, off := 0 }, dsts := [some 389], srcs := [],
-            mmio := false } }), (pc_load_195,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2268 64, off := 0 }, dsts := [some 390], srcs := [],
-            mmio := false } }), (pc_load_196,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2269 64, off := 0 }, dsts := [some 391], srcs := [],
-            mmio := false } }), (pc_load_197,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2270 64, off := 0 }, dsts := [some 392], srcs := [],
-            mmio := false } }), (pc_load_198,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2271 64, off := 0 }, dsts := [some 393], srcs := [],
-            mmio := false } }), (pc_load_199,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2272 64, off := 0 }, dsts := [some 394], srcs := [],
-            mmio := false } }), (pc_load_200,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2273 64, off := 0 }, dsts := [some 395], srcs := [],
-            mmio := false } }), (pc_load_201,
-      { guard := some (92, false),
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
-            nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2274 64, off := 0 }, dsts := [some 396], srcs := [],
-            mmio := false } }), (pc_mbarWait_0,
-      { guard := none,
-        op := PTX.Op.mbarWait 2511 874 0 (PTX.Opnd.reg 875) true (PTX.MbarScope.cta) }), (pc_shfl_4,
-      { guard := none,
-        op := PTX.Op.warp
-          { kind := PTX.WarpKind.shfl (PTX.ShflMode.idx),
-            ty := some (PTX.DType.int (PTX.IType.b) 32), dsts := [some 944],
-            srcs := [PTX.Opnd.reg 464, PTX.Opnd.imm 0, PTX.Opnd.imm 31],
-            mask := some (PTX.Opnd.imm (-1)) } }), (pc_tc_4,
-      { guard := none,
-        op := PTX.Op.tcLd [876, 877, 878, 879, 880, 881, 882, 883, 884, 885, 886, 887, 888, 889,
-            890, 891, 892, 893, 894, 895, 896, 897, 898, 899, 900, 901, 902, 903, 904, 905, 906,
-            907, 908, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923,
-            924, 925, 926, 927, 928, 929, 930, 931, 932, 933, 934, 935, 936, 937, 938, 939] 1676
-          (PTX.TcShape.s16x32bx2 64) none }), (pc_tc_5, { guard := none, op := PTX.Op.tcWaitLd })]
+def instr_load_138 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2211 64, off := 0 }, dsts := [some 332], srcs := [],
+          mmio := false } }
+def instr_load_139 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2212 64, off := 0 }, dsts := [some 334], srcs := [],
+          mmio := false } }
+def instr_load_140 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2213 64, off := 0 }, dsts := [some 335], srcs := [],
+          mmio := false } }
+def instr_load_141 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2214 64, off := 0 }, dsts := [some 336], srcs := [],
+          mmio := false } }
+def instr_load_142 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2215 64, off := 0 }, dsts := [some 337], srcs := [],
+          mmio := false } }
+def instr_load_143 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2216 64, off := 0 }, dsts := [some 338], srcs := [],
+          mmio := false } }
+def instr_load_144 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2217 64, off := 0 }, dsts := [some 339], srcs := [],
+          mmio := false } }
+def instr_load_145 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2218 64, off := 0 }, dsts := [some 340], srcs := [],
+          mmio := false } }
+def instr_load_146 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2219 64, off := 0 }, dsts := [some 341], srcs := [],
+          mmio := false } }
+def instr_load_147 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2220 64, off := 0 }, dsts := [some 342], srcs := [],
+          mmio := false } }
+def instr_load_148 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2221 64, off := 0 }, dsts := [some 343], srcs := [],
+          mmio := false } }
+def instr_load_149 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2222 64, off := 0 }, dsts := [some 344], srcs := [],
+          mmio := false } }
+def instr_load_150 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2223 64, off := 0 }, dsts := [some 345], srcs := [],
+          mmio := false } }
+def instr_load_151 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2224 64, off := 0 }, dsts := [some 346], srcs := [],
+          mmio := false } }
+def instr_load_152 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2225 64, off := 0 }, dsts := [some 347], srcs := [],
+          mmio := false } }
+def instr_load_153 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2226 64, off := 0 }, dsts := [some 348], srcs := [],
+          mmio := false } }
+def instr_load_154 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2227 64, off := 0 }, dsts := [some 349], srcs := [],
+          mmio := false } }
+def instr_load_155 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2228 64, off := 0 }, dsts := [some 350], srcs := [],
+          mmio := false } }
+def instr_load_156 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2229 64, off := 0 }, dsts := [some 351], srcs := [],
+          mmio := false } }
+def instr_load_157 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2230 64, off := 0 }, dsts := [some 352], srcs := [],
+          mmio := false } }
+def instr_load_158 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2231 64, off := 0 }, dsts := [some 353], srcs := [],
+          mmio := false } }
+def instr_load_159 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2232 64, off := 0 }, dsts := [some 354], srcs := [],
+          mmio := false } }
+def instr_load_160 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2233 64, off := 0 }, dsts := [some 355], srcs := [],
+          mmio := false } }
+def instr_load_161 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2234 64, off := 0 }, dsts := [some 356], srcs := [],
+          mmio := false } }
+def instr_load_162 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2235 64, off := 0 }, dsts := [some 357], srcs := [],
+          mmio := false } }
+def instr_load_163 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2236 64, off := 0 }, dsts := [some 358], srcs := [],
+          mmio := false } }
+def instr_load_164 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2237 64, off := 0 }, dsts := [some 359], srcs := [],
+          mmio := false } }
+def instr_load_165 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2238 64, off := 0 }, dsts := [some 360], srcs := [],
+          mmio := false } }
+def instr_load_166 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2239 64, off := 0 }, dsts := [some 361], srcs := [],
+          mmio := false } }
+def instr_load_167 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2240 64, off := 0 }, dsts := [some 362], srcs := [],
+          mmio := false } }
+def instr_load_168 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2241 64, off := 0 }, dsts := [some 363], srcs := [],
+          mmio := false } }
+def instr_load_169 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2242 64, off := 0 }, dsts := [some 364], srcs := [],
+          mmio := false } }
+def instr_load_170 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2243 64, off := 0 }, dsts := [some 365], srcs := [],
+          mmio := false } }
+def instr_load_171 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2244 64, off := 0 }, dsts := [some 366], srcs := [],
+          mmio := false } }
+def instr_load_172 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2245 64, off := 0 }, dsts := [some 367], srcs := [],
+          mmio := false } }
+def instr_load_173 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2246 64, off := 0 }, dsts := [some 368], srcs := [],
+          mmio := false } }
+def instr_load_174 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2247 64, off := 0 }, dsts := [some 369], srcs := [],
+          mmio := false } }
+def instr_load_175 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2248 64, off := 0 }, dsts := [some 370], srcs := [],
+          mmio := false } }
+def instr_load_176 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2249 64, off := 0 }, dsts := [some 371], srcs := [],
+          mmio := false } }
+def instr_load_177 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2250 64, off := 0 }, dsts := [some 372], srcs := [],
+          mmio := false } }
+def instr_load_178 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2251 64, off := 0 }, dsts := [some 373], srcs := [],
+          mmio := false } }
+def instr_load_179 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2252 64, off := 0 }, dsts := [some 374], srcs := [],
+          mmio := false } }
+def instr_load_180 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2253 64, off := 0 }, dsts := [some 375], srcs := [],
+          mmio := false } }
+def instr_load_181 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2254 64, off := 0 }, dsts := [some 376], srcs := [],
+          mmio := false } }
+def instr_load_182 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2255 64, off := 0 }, dsts := [some 377], srcs := [],
+          mmio := false } }
+def instr_load_183 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2256 64, off := 0 }, dsts := [some 378], srcs := [],
+          mmio := false } }
+def instr_load_184 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2257 64, off := 0 }, dsts := [some 379], srcs := [],
+          mmio := false } }
+def instr_load_185 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2258 64, off := 0 }, dsts := [some 380], srcs := [],
+          mmio := false } }
+def instr_load_186 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2259 64, off := 0 }, dsts := [some 381], srcs := [],
+          mmio := false } }
+def instr_load_187 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2260 64, off := 0 }, dsts := [some 382], srcs := [],
+          mmio := false } }
+def instr_load_188 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2261 64, off := 0 }, dsts := [some 383], srcs := [],
+          mmio := false } }
+def instr_load_189 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2262 64, off := 0 }, dsts := [some 384], srcs := [],
+          mmio := false } }
+def instr_load_190 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2263 64, off := 0 }, dsts := [some 385], srcs := [],
+          mmio := false } }
+def instr_load_191 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2264 64, off := 0 }, dsts := [some 386], srcs := [],
+          mmio := false } }
+def instr_load_192 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2265 64, off := 0 }, dsts := [some 387], srcs := [],
+          mmio := false } }
+def instr_load_193 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2266 64, off := 0 }, dsts := [some 388], srcs := [],
+          mmio := false } }
+def instr_load_194 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2267 64, off := 0 }, dsts := [some 389], srcs := [],
+          mmio := false } }
+def instr_load_195 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2268 64, off := 0 }, dsts := [some 390], srcs := [],
+          mmio := false } }
+def instr_load_196 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2269 64, off := 0 }, dsts := [some 391], srcs := [],
+          mmio := false } }
+def instr_load_197 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2270 64, off := 0 }, dsts := [some 392], srcs := [],
+          mmio := false } }
+def instr_load_198 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2271 64, off := 0 }, dsts := [some 393], srcs := [],
+          mmio := false } }
+def instr_load_199 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2272 64, off := 0 }, dsts := [some 394], srcs := [],
+          mmio := false } }
+def instr_load_200 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2273 64, off := 0 }, dsts := [some 395], srcs := [],
+          mmio := false } }
+def instr_load_201 : Instr :=
+    { guard := some (92, false),
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.b) 16, vec := 1, ext := PTX.MemExt.same,
+          nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2274 64, off := 0 }, dsts := [some 396], srcs := [],
+          mmio := false } }
+def instr_mbarWait_0 : Instr :=
+    { guard := none, op := PTX.Op.mbarWait 2511 874 0 (PTX.Opnd.reg 875) true (PTX.MbarScope.cta) }
+def instr_shfl_4 : Instr :=
+    { guard := none,
+      op := PTX.Op.warp
+        { kind := PTX.WarpKind.shfl (PTX.ShflMode.idx), ty := some (PTX.DType.int (PTX.IType.b) 32),
+          dsts := [some 944], srcs := [PTX.Opnd.reg 464, PTX.Opnd.imm 0, PTX.Opnd.imm 31],
+          mask := some (PTX.Opnd.imm (-1)) } }
+def instr_tc_4 : Instr :=
+    { guard := none,
+      op := PTX.Op.tcLd [876, 877, 878, 879, 880, 881, 882, 883, 884, 885, 886, 887, 888, 889, 890,
+          891, 892, 893, 894, 895, 896, 897, 898, 899, 900, 901, 902, 903, 904, 905, 906, 907, 908,
+          909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923, 924, 925, 926,
+          927, 928, 929, 930, 931, 932, 933, 934, 935, 936, 937, 938, 939] 1676
+        (PTX.TcShape.s16x32bx2 64) none }
+def instr_tc_5 : Instr := { guard := none, op := PTX.Op.tcWaitLd }
+
+def siteTable : List (Nat × Instr) := [(pc_load_138, instr_load_138), (pc_load_139, instr_load_139),
+    (pc_load_140, instr_load_140), (pc_load_141, instr_load_141), (pc_load_142, instr_load_142), (
+      pc_load_143, instr_load_143), (pc_load_144, instr_load_144), (pc_load_145, instr_load_145),
+    (pc_load_146, instr_load_146), (pc_load_147, instr_load_147), (pc_load_148, instr_load_148), (
+      pc_load_149, instr_load_149), (pc_load_150, instr_load_150), (pc_load_151, instr_load_151),
+    (pc_load_152, instr_load_152), (pc_load_153, instr_load_153), (pc_load_154, instr_load_154), (
+      pc_load_155, instr_load_155), (pc_load_156, instr_load_156), (pc_load_157, instr_load_157),
+    (pc_load_158, instr_load_158), (pc_load_159, instr_load_159), (pc_load_160, instr_load_160), (
+      pc_load_161, instr_load_161), (pc_load_162, instr_load_162), (pc_load_163, instr_load_163),
+    (pc_load_164, instr_load_164), (pc_load_165, instr_load_165), (pc_load_166, instr_load_166), (
+      pc_load_167, instr_load_167), (pc_load_168, instr_load_168), (pc_load_169, instr_load_169),
+    (pc_load_170, instr_load_170), (pc_load_171, instr_load_171), (pc_load_172, instr_load_172), (
+      pc_load_173, instr_load_173), (pc_load_174, instr_load_174), (pc_load_175, instr_load_175),
+    (pc_load_176, instr_load_176), (pc_load_177, instr_load_177), (pc_load_178, instr_load_178), (
+      pc_load_179, instr_load_179), (pc_load_180, instr_load_180), (pc_load_181, instr_load_181),
+    (pc_load_182, instr_load_182), (pc_load_183, instr_load_183), (pc_load_184, instr_load_184), (
+      pc_load_185, instr_load_185), (pc_load_186, instr_load_186), (pc_load_187, instr_load_187),
+    (pc_load_188, instr_load_188), (pc_load_189, instr_load_189), (pc_load_190, instr_load_190), (
+      pc_load_191, instr_load_191), (pc_load_192, instr_load_192), (pc_load_193, instr_load_193),
+    (pc_load_194, instr_load_194), (pc_load_195, instr_load_195), (pc_load_196, instr_load_196), (
+      pc_load_197, instr_load_197), (pc_load_198, instr_load_198), (pc_load_199, instr_load_199),
+    (pc_load_200, instr_load_200), (pc_load_201, instr_load_201), (pc_mbarWait_0, instr_mbarWait_0),
+    (pc_shfl_4, instr_shfl_4), (pc_tc_4, instr_tc_4), (pc_tc_5, instr_tc_5)]
 theorem siteTable_ok : checkCodeTable PTX.Kernels.InklingRelDecode.Decoded.kernel siteTable :=
   checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [pc_load_138, pc_load_139, pc_load_140,
         pc_load_141, pc_load_142, pc_load_143, pc_load_144, pc_load_145, pc_load_146, pc_load_147,
@@ -667,4 +756,207 @@ theorem siteTable_ok : checkCodeTable PTX.Kernels.InklingRelDecode.Decoded.kerne
         pc_load_197, pc_load_198, pc_load_199, pc_load_200, pc_load_201, pc_mbarWait_0, pc_shfl_4,
         pc_tc_4, pc_tc_5]) (by kernel_rfl)
 
-end PTX.Kernels.InklingRelDecode.Proof.Shard2
+theorem code_load_138 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_138]? = some
+    instr_load_138 :=
+  codeTable_at siteTable_ok (i := 0) rfl
+theorem code_load_139 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_139]? = some
+    instr_load_139 :=
+  codeTable_at siteTable_ok (i := 1) rfl
+theorem code_load_140 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_140]? = some
+    instr_load_140 :=
+  codeTable_at siteTable_ok (i := 2) rfl
+theorem code_load_141 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_141]? = some
+    instr_load_141 :=
+  codeTable_at siteTable_ok (i := 3) rfl
+theorem code_load_142 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_142]? = some
+    instr_load_142 :=
+  codeTable_at siteTable_ok (i := 4) rfl
+theorem code_load_143 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_143]? = some
+    instr_load_143 :=
+  codeTable_at siteTable_ok (i := 5) rfl
+theorem code_load_144 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_144]? = some
+    instr_load_144 :=
+  codeTable_at siteTable_ok (i := 6) rfl
+theorem code_load_145 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_145]? = some
+    instr_load_145 :=
+  codeTable_at siteTable_ok (i := 7) rfl
+theorem code_load_146 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_146]? = some
+    instr_load_146 :=
+  codeTable_at siteTable_ok (i := 8) rfl
+theorem code_load_147 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_147]? = some
+    instr_load_147 :=
+  codeTable_at siteTable_ok (i := 9) rfl
+theorem code_load_148 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_148]? = some
+    instr_load_148 :=
+  codeTable_at siteTable_ok (i := 10) rfl
+theorem code_load_149 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_149]? = some
+    instr_load_149 :=
+  codeTable_at siteTable_ok (i := 11) rfl
+theorem code_load_150 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_150]? = some
+    instr_load_150 :=
+  codeTable_at siteTable_ok (i := 12) rfl
+theorem code_load_151 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_151]? = some
+    instr_load_151 :=
+  codeTable_at siteTable_ok (i := 13) rfl
+theorem code_load_152 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_152]? = some
+    instr_load_152 :=
+  codeTable_at siteTable_ok (i := 14) rfl
+theorem code_load_153 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_153]? = some
+    instr_load_153 :=
+  codeTable_at siteTable_ok (i := 15) rfl
+theorem code_load_154 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_154]? = some
+    instr_load_154 :=
+  codeTable_at siteTable_ok (i := 16) rfl
+theorem code_load_155 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_155]? = some
+    instr_load_155 :=
+  codeTable_at siteTable_ok (i := 17) rfl
+theorem code_load_156 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_156]? = some
+    instr_load_156 :=
+  codeTable_at siteTable_ok (i := 18) rfl
+theorem code_load_157 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_157]? = some
+    instr_load_157 :=
+  codeTable_at siteTable_ok (i := 19) rfl
+theorem code_load_158 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_158]? = some
+    instr_load_158 :=
+  codeTable_at siteTable_ok (i := 20) rfl
+theorem code_load_159 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_159]? = some
+    instr_load_159 :=
+  codeTable_at siteTable_ok (i := 21) rfl
+theorem code_load_160 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_160]? = some
+    instr_load_160 :=
+  codeTable_at siteTable_ok (i := 22) rfl
+theorem code_load_161 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_161]? = some
+    instr_load_161 :=
+  codeTable_at siteTable_ok (i := 23) rfl
+theorem code_load_162 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_162]? = some
+    instr_load_162 :=
+  codeTable_at siteTable_ok (i := 24) rfl
+theorem code_load_163 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_163]? = some
+    instr_load_163 :=
+  codeTable_at siteTable_ok (i := 25) rfl
+theorem code_load_164 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_164]? = some
+    instr_load_164 :=
+  codeTable_at siteTable_ok (i := 26) rfl
+theorem code_load_165 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_165]? = some
+    instr_load_165 :=
+  codeTable_at siteTable_ok (i := 27) rfl
+theorem code_load_166 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_166]? = some
+    instr_load_166 :=
+  codeTable_at siteTable_ok (i := 28) rfl
+theorem code_load_167 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_167]? = some
+    instr_load_167 :=
+  codeTable_at siteTable_ok (i := 29) rfl
+theorem code_load_168 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_168]? = some
+    instr_load_168 :=
+  codeTable_at siteTable_ok (i := 30) rfl
+theorem code_load_169 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_169]? = some
+    instr_load_169 :=
+  codeTable_at siteTable_ok (i := 31) rfl
+theorem code_load_170 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_170]? = some
+    instr_load_170 :=
+  codeTable_at siteTable_ok (i := 32) rfl
+theorem code_load_171 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_171]? = some
+    instr_load_171 :=
+  codeTable_at siteTable_ok (i := 33) rfl
+theorem code_load_172 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_172]? = some
+    instr_load_172 :=
+  codeTable_at siteTable_ok (i := 34) rfl
+theorem code_load_173 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_173]? = some
+    instr_load_173 :=
+  codeTable_at siteTable_ok (i := 35) rfl
+theorem code_load_174 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_174]? = some
+    instr_load_174 :=
+  codeTable_at siteTable_ok (i := 36) rfl
+theorem code_load_175 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_175]? = some
+    instr_load_175 :=
+  codeTable_at siteTable_ok (i := 37) rfl
+theorem code_load_176 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_176]? = some
+    instr_load_176 :=
+  codeTable_at siteTable_ok (i := 38) rfl
+theorem code_load_177 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_177]? = some
+    instr_load_177 :=
+  codeTable_at siteTable_ok (i := 39) rfl
+theorem code_load_178 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_178]? = some
+    instr_load_178 :=
+  codeTable_at siteTable_ok (i := 40) rfl
+theorem code_load_179 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_179]? = some
+    instr_load_179 :=
+  codeTable_at siteTable_ok (i := 41) rfl
+theorem code_load_180 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_180]? = some
+    instr_load_180 :=
+  codeTable_at siteTable_ok (i := 42) rfl
+theorem code_load_181 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_181]? = some
+    instr_load_181 :=
+  codeTable_at siteTable_ok (i := 43) rfl
+theorem code_load_182 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_182]? = some
+    instr_load_182 :=
+  codeTable_at siteTable_ok (i := 44) rfl
+theorem code_load_183 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_183]? = some
+    instr_load_183 :=
+  codeTable_at siteTable_ok (i := 45) rfl
+theorem code_load_184 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_184]? = some
+    instr_load_184 :=
+  codeTable_at siteTable_ok (i := 46) rfl
+theorem code_load_185 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_185]? = some
+    instr_load_185 :=
+  codeTable_at siteTable_ok (i := 47) rfl
+theorem code_load_186 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_186]? = some
+    instr_load_186 :=
+  codeTable_at siteTable_ok (i := 48) rfl
+theorem code_load_187 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_187]? = some
+    instr_load_187 :=
+  codeTable_at siteTable_ok (i := 49) rfl
+theorem code_load_188 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_188]? = some
+    instr_load_188 :=
+  codeTable_at siteTable_ok (i := 50) rfl
+theorem code_load_189 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_189]? = some
+    instr_load_189 :=
+  codeTable_at siteTable_ok (i := 51) rfl
+theorem code_load_190 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_190]? = some
+    instr_load_190 :=
+  codeTable_at siteTable_ok (i := 52) rfl
+theorem code_load_191 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_191]? = some
+    instr_load_191 :=
+  codeTable_at siteTable_ok (i := 53) rfl
+theorem code_load_192 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_192]? = some
+    instr_load_192 :=
+  codeTable_at siteTable_ok (i := 54) rfl
+theorem code_load_193 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_193]? = some
+    instr_load_193 :=
+  codeTable_at siteTable_ok (i := 55) rfl
+theorem code_load_194 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_194]? = some
+    instr_load_194 :=
+  codeTable_at siteTable_ok (i := 56) rfl
+theorem code_load_195 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_195]? = some
+    instr_load_195 :=
+  codeTable_at siteTable_ok (i := 57) rfl
+theorem code_load_196 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_196]? = some
+    instr_load_196 :=
+  codeTable_at siteTable_ok (i := 58) rfl
+theorem code_load_197 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_197]? = some
+    instr_load_197 :=
+  codeTable_at siteTable_ok (i := 59) rfl
+theorem code_load_198 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_198]? = some
+    instr_load_198 :=
+  codeTable_at siteTable_ok (i := 60) rfl
+theorem code_load_199 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_199]? = some
+    instr_load_199 :=
+  codeTable_at siteTable_ok (i := 61) rfl
+theorem code_load_200 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_200]? = some
+    instr_load_200 :=
+  codeTable_at siteTable_ok (i := 62) rfl
+theorem code_load_201 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_load_201]? = some
+    instr_load_201 :=
+  codeTable_at siteTable_ok (i := 63) rfl
+theorem code_mbarWait_0 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_mbarWait_0]? = some
+    instr_mbarWait_0 :=
+  codeTable_at siteTable_ok (i := 64) rfl
+theorem code_shfl_4 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_shfl_4]? = some
+    instr_shfl_4 :=
+  codeTable_at siteTable_ok (i := 65) rfl
+theorem code_tc_4 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_tc_4]? = some instr_tc_4 :=
+  codeTable_at siteTable_ok (i := 66) rfl
+theorem code_tc_5 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_tc_5]? = some instr_tc_5 :=
+  codeTable_at siteTable_ok (i := 67) rfl
+
+end PTX.Kernels.InklingRelDecode.Proof.Cert.Shard2

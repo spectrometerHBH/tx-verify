@@ -3,29 +3,28 @@
 module
 
 public import Kernels.InklingRelDecode.Assumptions
-public import Kernels.InklingRelDecode.Proof.Common.Follow
+public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
-public import Lemmas.Flow.PollRounds
+public import Lemmas.V5.Core.Values
+public import Lemmas.V5.Machine
 public import Lemmas.Order.ElectOrdinal
 import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
-import Kernels.InklingRelDecode.Proof.Lib.BarSync
-import Lemmas.Flow.NotBulk
+import Kernels.InklingRelDecode.Proof.Lib.Frame5
+import Kernels.InklingRelDecode.Proof.Common.Export.V5Ops
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader.Export
-open PTX PTX.Flow PTX.Proof
+open PTX PTX.Proof
 
 private theorem elect_region {L m X g k pc mask inst lane}
     (hX : Consistent L kernel Assumptions.all m X)
     (he : X.get (g,k) = some ⟨pc,.elect mask inst lane⟩) :
     (27<pc ∧ pc<574) ∨ (2344<pc ∧ pc<2557 ∧ pc≠2422) := by
-  have checked : kernel.code.zipIdx.all (fun (i,p) => !electOp i.op ||
+  have checked : kernel.code.zipIdx.all (fun (i,p) => !Export.OpClass.isClass .elect i.op ||
     (27<p && p<574) || (2344<p && p<2557 && p != 2422)) = true := by decide +kernel
-  obtain ⟨_,bad⟩|⟨t,ins,o,_,hc,fire⟩ := get_source hX he
+  obtain ⟨_,bad⟩|⟨t,ins,o,_,hc,fire⟩ := V5.Core.get_source hX he
   · cases bad
   have src := List.all_eq_true.mp checked (ins,pc) (List.mem_zipIdx_iff_getElem?.mpr hc)
-  cases yes : electOp ins.op
-  · exact (fires_notElect (eventTmpl_notElect yes) fire _ _ _ rfl).elim
-  · simpa [yes,and_assoc] using src
+  simpa [Export.OpClass.elect_of fire rfl, and_assoc] using src
 
 private theorem loop_of_elect (s : Site) : Lib.canElect s.pc = true → s.inLoop = true := by
   cases s <;> repeat' (rename_i i; revert i)
@@ -35,7 +34,7 @@ private theorem loop_of_elect (s : Site) : Lib.canElect s.pc = true → s.inLoop
 public theorem election_round {Q L m X g k pc mask inst lane} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (hf : Follow Q L X)
     (warp : g%L.block/32=6) (he : X.get (g,k)=some ⟨pc,.elect mask inst lane⟩) :
-    pollRound 2374 ((X.tr g).take k)=((X.tr g).take k).countP isElectEv/4+1 := by
+    V5.pollRound 2374 ((X.tr g).take k)=((X.tr g).take k).countP isElectEv/4+1 := by
   rcases elect_region hX he with ⟨lo,hi⟩|⟨lo,hi,nentry⟩
   · exact (Common.RoleView.loader_not_prologue hp hX hf warp he (by simp) lo hi).elim
   · obtain ⟨d, t, ins, o, hc, fire, -, bal⟩ :=
@@ -70,3 +69,11 @@ public theorem no_election_of_preloaded {Q L m X g} (hp : Pre Q L m)
     exact (Nat.not_lt_of_ge full) (lo.trans_lt hi)
 
 end PTX.Kernels.InklingRelDecode.Proof.Loader.Export
+
+public section
+namespace PTX.Kernels.InklingRelDecode.Proof
+
+export V5.Core (b32)
+
+end PTX.Kernels.InklingRelDecode.Proof
+end

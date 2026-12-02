@@ -8,7 +8,7 @@ public import Tactics.KernelRfl
 
 @[expose] public section
 
-namespace PTX.Kernels.InklingRelDecode.Proof.Shard3
+namespace PTX.Kernels.InklingRelDecode.Proof.Cert.Shard3
 open PTX PTX.V5.Cert
 
 abbrev basePc : Nat := 1536
@@ -32,14 +32,20 @@ def siteCert : List SiteEntry := [⟨pc_shfl_5, .shfl, none⟩]
 theorem siteCert_ok : checkSitesLinearGo 1536 shardCode siteCert = true := by
   decide +kernel
 
-def siteTable : List (Nat × Instr) := [(pc_shfl_5,
-      { guard := none,
-        op := PTX.Op.warp
-          { kind := PTX.WarpKind.shfl (PTX.ShflMode.bfly),
-            ty := some (PTX.DType.int (PTX.IType.b) 32), dsts := [some 1521],
-            srcs := [PTX.Opnd.reg 1520, PTX.Opnd.imm 16, PTX.Opnd.imm 31],
-            mask := some (PTX.Opnd.imm (-1)) } })]
+def instr_shfl_5 : Instr :=
+    { guard := none,
+      op := PTX.Op.warp
+        { kind := PTX.WarpKind.shfl (PTX.ShflMode.bfly),
+          ty := some (PTX.DType.int (PTX.IType.b) 32), dsts := [some 1521],
+          srcs := [PTX.Opnd.reg 1520, PTX.Opnd.imm 16, PTX.Opnd.imm 31],
+          mask := some (PTX.Opnd.imm (-1)) } }
+
+def siteTable : List (Nat × Instr) := [(pc_shfl_5, instr_shfl_5)]
 theorem siteTable_ok : checkCodeTable PTX.Kernels.InklingRelDecode.Decoded.kernel siteTable :=
   checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [pc_shfl_5]) (by kernel_rfl)
 
-end PTX.Kernels.InklingRelDecode.Proof.Shard3
+theorem code_shfl_5 : PTX.Kernels.InklingRelDecode.Decoded.kernel.code[pc_shfl_5]? = some
+    instr_shfl_5 :=
+  codeTable_at siteTable_ok (i := 0) rfl
+
+end PTX.Kernels.InklingRelDecode.Proof.Cert.Shard3

@@ -2,8 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Assumptions
-public import Lemmas.Flow.WarpUniform
-public import Lemmas.Flow.AccessLocal
+public import Lemmas.V5.Domain.WarpUniform
 
 @[expose] public section
 
@@ -64,7 +63,7 @@ theorem pollAgree_sites :
     (kernel.code.zipIdx.filter (fun p => match p.1.op with
       | .mbarWait .. => true
       | _ => false)).map (fun p => p.2 + 1) = pollAgreeSites ∧
-    pollAgreeSites.all (fun pc => kernel.pollBranch pc) = true := by
+    pollAgreeSites.all (fun pc => V5.Domain.pollBranch kernel pc) = true := by
   refine ⟨?_, ?_⟩ <;> decide +kernel
 
 /-- The program counters at which the instruction is `setmaxnreg.inc 256`. -/
@@ -107,11 +106,19 @@ theorem inputRead_sites :
     inputReadSites.length = 203 := by
   refine ⟨?_, ?_, ?_, rfl⟩ <;> decide +kernel
 
+/-- Ordinary loads and loading matrix moves can read memory. -/
+def readOp : Op → Bool
+  | .mem a => a.kind == .load
+  | .matrix m => match m.op with
+    | .move mv => !mv.store
+    | _ => false
+  | _ => false
+
 /-- **No instruction but the sites may read global memory**: every other load names a space other
 than global memory (shared memory or the parameters), and the program's `movmatrix` loads, if any,
 read shared memory. -/
 theorem inputRead_only : kernel.code.zipIdx.all (fun p =>
-    !Flow.readOp p.1.op || inputReadSites.contains p.2 || match p.1.op with
+    !readOp p.1.op || inputReadSites.contains p.2 || match p.1.op with
       | .mem a => a.space != some .global && a.space != none
       | _ => true) = true := by
   decide +kernel

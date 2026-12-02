@@ -6,7 +6,6 @@ public meta import Core.Source.Decode
 public import Kernels.InklingRelDecode.Ptx
 public meta import Kernels.InklingRelDecode.Ptx
 public import Kernels.InklingRelDecode.Data.Decoded
-public import Lemmas.Kernel.DecodeChunks
 public import Tactics.KernelRfl
 public meta import Lean.ToExpr
 public meta import Lean.Elab.Command
@@ -17,9 +16,9 @@ public meta import Lean.Elab.Command
 InklingRelDecode kernel, as closed terms. `Decode.prepare` computes both from the
 whole function; its kernel reduction resolves every nested scope and costs tens of
 seconds, so the chunks of `decode_eq` decode against these terms instead. The terms
-are written by evaluating `Decode.prepare` at elaboration time, and `DecodeHeader`
-and `DecodeSource*` prove by kernel reduction that they are exactly what
-`Decode.prepare` computes, so the evaluation is not trusted. -/
+are written by evaluating `Decode.prepare` at elaboration time. The header and source checks
+in `Audit/Decode.lean` prove by kernel reduction that they are exactly what `Decode.prepare`
+computes, so the evaluation is not trusted. -/
 
 namespace PTX.Kernels.InklingRelDecode.DecodeAudit
 

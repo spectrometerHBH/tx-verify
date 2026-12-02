@@ -1,68 +1,39 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Common.Export.WarpPairs
-public import Kernels.InklingRelDecode.Proof.Common.Follow
-public import Kernels.InklingRelDecode.Proof.Iface.LateValues
-public import Kernels.InklingRelDecode.Proof.Lib.Block
-public import Kernels.InklingRelDecode.Proof.Mma.Export.CollLast
-public import Kernels.InklingRelDecode.Proof.Top.Prog.Blockers
-public import Lemmas.Quiet.Progress.Async
-public import Lemmas.Quiet.Step.CpDrainVisible
-import Kernels.InklingRelDecode.Proof.Common.Export.BarClock
-import Kernels.InklingRelDecode.Proof.Common.Export.BarEarly
-import Kernels.InklingRelDecode.Proof.Common.Export.BarFinal
-import Kernels.InklingRelDecode.Proof.Common.Export.BarSteps
-import Kernels.InklingRelDecode.Proof.Common.Export.BarZero
-import Kernels.InklingRelDecode.Proof.Common.Export.RegBand
-import Kernels.InklingRelDecode.Proof.Common.Export.TcClock
-import Kernels.InklingRelDecode.Proof.Common.Export.TcCount
-import Kernels.InklingRelDecode.Proof.Common.Export.TcForward
+public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
+public import Lemmas.V5.Kernel.Bound
+import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
+public import Kernels.InklingRelDecode.Proof.Lib.Frame5
+public import Kernels.InklingRelDecode.Proof.Protocol.Shared.FinalWitness
+public import Kernels.InklingRelDecode.Proof.Common.WorkerRefStep
+public import Kernels.InklingRelDecode.Proof.Lib.TcOperands
+public import Kernels.InklingRelDecode.Proof.Protocol.Values.KvByte
+import Lemmas.Tcgen05.MemFloat
+public import Lemmas.V5.Core.Exec
+import Lemmas.V5.Core.Values
+import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
+public import Kernels.InklingRelDecode.Proof.Iface.Objects
+public import Kernels.InklingRelDecode.Proof.Mma.CoverHist
+public import Kernels.InklingRelDecode.Proof.Top.Result.Frame
+public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
+public import Lemmas.Tcgen05.MmaFinishTmemA
+public import Lemmas.Tcgen05.TcReadFinishMma
+import Lemmas.Step.MmaVisible
 import Kernels.InklingRelDecode.Proof.Common.Export.TcLag
-import Kernels.InklingRelDecode.Proof.Common.Export.Tmem
-import Kernels.InklingRelDecode.Proof.Dispatch.Export.CollLast
-import Kernels.InklingRelDecode.Proof.Epilogue.Export.CollLast
-import Kernels.InklingRelDecode.Proof.Lib.LeafMiscB
-import Kernels.InklingRelDecode.Proof.Lib.BarOne
-import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
-import Kernels.InklingRelDecode.Proof.Lib.NoEvents
-import Kernels.InklingRelDecode.Proof.Lib.StaticCode
-import Kernels.InklingRelDecode.Proof.Loader.Export.CollLast
-import Kernels.InklingRelDecode.Proof.Mma.Export.Columns
-import Kernels.InklingRelDecode.Proof.Mma.Export.Count
-import Kernels.InklingRelDecode.Proof.Mma.Export.Operands
-import Kernels.InklingRelDecode.Proof.Prologue.Export.CollLast
-import Kernels.InklingRelDecode.Proof.Protocol.Bar.AlignedLanes
+import Kernels.InklingRelDecode.Proof.Common.LaunchLane
+import Kernels.InklingRelDecode.Proof.Dispatch.Export.Mbar
+import Kernels.InklingRelDecode.Proof.Epilogue.Export.BarCap
+public import Kernels.InklingRelDecode.Proof.Lib.Strict5
+import Kernels.InklingRelDecode.Proof.Loader.Export.BarCap
+import Kernels.InklingRelDecode.Proof.Prologue.ValueHist
 import Kernels.InklingRelDecode.Proof.Protocol.Bar.Groups
-import Kernels.InklingRelDecode.Proof.Protocol.Bar.LoopLag
-import Kernels.InklingRelDecode.Proof.Protocol.Bar.One
-import Kernels.InklingRelDecode.Proof.Protocol.KV.Handoff
-import Kernels.InklingRelDecode.Proof.Protocol.ODone.Credit
-import Kernels.InklingRelDecode.Proof.Protocol.S.Credit
-import Kernels.InklingRelDecode.Proof.Protocol.Shared.BaseZero
-import Kernels.InklingRelDecode.Proof.Protocol.Shared.KvCopyForm
-import Kernels.InklingRelDecode.Proof.Protocol.Shared.QueryOrder
-import Kernels.InklingRelDecode.Proof.Protocol.Shared.ReadValues
-import Kernels.InklingRelDecode.Proof.Protocol.Shared.RescaleInduction
-import Kernels.InklingRelDecode.Proof.Protocol.Tc.Agree
-import Kernels.InklingRelDecode.Proof.Protocol.Tmem.AccessInfo
-import Kernels.InklingRelDecode.Proof.Protocol.Tmem.MmaCells
-import Kernels.InklingRelDecode.Proof.Protocol.Values.QueryTile
-import Kernels.InklingRelDecode.Proof.Softmax.Export.CollLast
-import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleChain
+import Kernels.InklingRelDecode.Proof.Protocol.Shared.GlobalInject
+import Kernels.InklingRelDecode.Proof.Protocol.Tmem.DataStatic
+import Kernels.InklingRelDecode.Proof.Softmax.Export.BarPolls
+import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
 import Kernels.InklingRelDecode.Proof.Startup.Export.AllocSteps
-import Kernels.InklingRelDecode.Proof.Startup.Export.CollLast
-import Kernels.InklingRelDecode.Proof.Top.Inputs
-import Kernels.InklingRelDecode.Proof.Top.Result.Frame
-import Kernels.InklingRelDecode.Proof.Top.Safe.Base
-import Kernels.InklingRelDecode.Proof.Top.Safe.UbWeaken
-import Lemmas.Flow.NotAsyncWait
-import Lemmas.Flow.NotClc
-import Lemmas.Flow.NthEv
-import Lemmas.Kernel.Progress.BarPhasedSteps
-import Lemmas.Kernel.Progress.WarpReady
-import Lemmas.Quiet.Progress.AsyncCp
-import Lemmas.Quiet.Progress.TmemOne
+import Lemmas.V5.NotEvent
 import Lemmas.Snoc.SnocAsync
 import Lemmas.Tcgen05.TcCollectiveOrdinaryWaiting
 import Lemmas.Tcgen05.TcExtend
@@ -71,7 +42,159 @@ import Lemmas.Tmem.AllocResult
 import Lemmas.Tmem.Tmem1Ready
 import Lemmas.Tmem.Tmem1ReadyG
 import Lemmas.Tmem.TmemPairHistory
-public import Kernels.InklingRelDecode.Proof.Iface.Regions
+public import Kernels.InklingRelDecode.Proof.Common.BarPhasedW
+import Kernels.InklingRelDecode.Proof.Common.Time
+import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
+import Kernels.InklingRelDecode.Proof.Common.Export.V5Ops
+import Lemmas.Protocol.ObjectSource
+import Lemmas.Protocol.UnitReachBlocker
+import Lemmas.Step.ReadSource
+public import Kernels.InklingRelDecode.Assumptions
+public import Kernels.InklingRelDecode.Spec
+public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdSrc
+import Kernels.InklingRelDecode.Proof.Softmax.PollStep
+
+/-! ## Top.Bound -/
+
+section
+
+public section
+
+namespace PTX.Kernels.InklingRelDecode.Proof.Top
+open PTX
+
+theorem Bound.terminates {Q L m} (hp : Pre Q L m)
+    (hF : ∀ X, Consistent L kernel Assumptions.all m X → Follow Q L X) :
+    BoundGoal kernel Assumptions.all L m := by
+  obtain ⟨N, bound⟩ := Export.thread_counts hp
+  exact terminates_of_count N
+    (fun X hX => bound X hX (hF X hX) (fun he => Protocol.Shared.role_bytes hp hX he))
+    fun _ hX _ _ ⟨_, he⟩ => (Lib.no_copy hX he).elim
+
+end PTX.Kernels.InklingRelDecode.Proof.Top
+
+end
+end
+
+/-! ## Top.Followed -/
+
+section
+
+public section
+
+namespace PTX.Kernels.InklingRelDecode.Proof.Top
+open PTX
+
+variable {Q : Params} {L : Launch} {m : Mem0}
+
+theorem followed (hp : Pre Q L m) {X : Execution}
+    (hX : Consistent L kernel Assumptions.all m X) : Follow Q L X :=
+  Export.followed hp hX (fun h => Protocol.Shared.role_bytes hp hX h)
+    (fun h site => Protocol.Shared.published_counts hp hX h site)
+
+end PTX.Kernels.InklingRelDecode.Proof.Top
+
+end
+end
+
+/-! ## Top.Result.Lse -/
+
+section
+
+-- domain: complete
+public section
+
+namespace PTX.Kernels.InklingRelDecode.Proof.Top
+open PTX
+
+open Protocol.Values
+
+@[expose] noncomputable def Result.lseWord (Q : Params) (r s tok h : Nat) : Value :=
+  if rowSum Q r s tok h=0 then (FVal.inf true).toValue .f32 else .float .f32 (lsePart Q r s tok h)
+
+@[expose] def Result.Lse.Words (Q : Params) (L : Launch) (m : Mem0) : Prop :=
+  ∀ X, Consistent L kernel Assumptions.all m X → Complete L X → Follow Q L X →
+    ∀ r<Q.b, ∀ s<Q.splits, ∀ tok<Q.qLen r, ∀ h<heads,
+      StoredWord X (lseLoc Q s (Q.qStart r+tok) h) (Result.lseWord Q r s tok h)
+
+theorem Result.lse {Q L m X mf} (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m X)
+    (fin : IsFinal L m X mf) (rest : Result.Lse.Words Q L m) (hc : Complete L X)
+    (hf : Follow Q L X) :
+    (∀ r<Q.b, ∀ s<Q.splits, ∀ tok<Q.qLen r, ∀ h<heads, rowSum Q r s tok h≠0 →
+      memFloat .f32 mf (lseLoc Q s (Q.qStart r+tok) h)=.ok (lsePart Q r s tok h)) ∧
+    (∀ r<Q.b, ∀ s<Q.splits, ∀ tok<Q.qLen r, ∀ h<heads, rowSum Q r s tok h=0 →
+      ∀ j<4, mf ((lseLoc Q s (Q.qStart r+tok) h).at j)=some (some (negInfByte j))) := by
+  constructor
+  · intro r hr s hs tok ht h hh nz
+    apply memFloat_float
+    intro j hj
+    have v := final_word hp hX fin rfl (rest X hX hc hf r hr s hs tok ht h hh) j hj
+    simp only [Result.lseWord,ite_eq_right nz] at v
+    exact v
+  · intro r hr s hs tok ht h hh zero j hj
+    have v := final_word hp hX fin rfl (rest X hX hc hf r hr s hs tok ht h hh) j hj
+    simpa only [Result.lseWord,zero,ite_true,negInfByte] using v
+
+end PTX.Kernels.InklingRelDecode.Proof.Top
+
+end
+end
+
+/-! ## Top.Result.Output -/
+
+section
+
+-- domain: complete
+public section
+
+namespace PTX.Kernels.InklingRelDecode.Proof.Top
+open PTX.V5.Core (b32)
+open PTX
+
+open PTX.Proof Protocol.Values
+
+/-- The zero-block path writes the literal zero word. A nonempty iteration
+range stores the f32 result, also when an individual row has no visible key. -/
+@[expose] noncomputable def Result.outputWord (Q : Params) (r s tok h d : Nat) : Value :=
+  if Q.numIters r s=0 then b32 0 else .float .f32 (oPart Q r s tok h d)
+
+@[expose] def Result.Output.Words (Q : Params) (L : Launch) (m : Mem0) : Prop :=
+  ∀ X, Consistent L kernel Assumptions.all m X → Complete L X → Follow Q L X →
+    ∀ r<Q.b, ∀ s<Q.splits, ∀ tok<Q.qLen r, ∀ h<heads, ∀ d<headDim,
+      StoredWord X (oLoc Q s (Q.qStart r+tok) h d) (Result.outputWord Q r s tok h d)
+
+theorem Result.output {Q L m X mf} (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m X)
+    (fin : IsFinal L m X mf) (rest : Result.Output.Words Q L m) (hc : Complete L X)
+    (hf : Follow Q L X) :
+    ∀ r<Q.b, ∀ s<Q.splits, ∀ tok<Q.qLen r, ∀ h<heads, ∀ d<headDim,
+      memFloat .f32 mf (oLoc Q s (Q.qStart r+tok) h d)=.ok (oPart Q r s tok h d) := by
+  classical
+  intro r hr s hs tok ht h hh d hd
+  have bytes := final_word hp hX fin rfl (rest X hX hc hf r hr s hs tok ht h hh d hd)
+  by_cases empty : Q.numIters r s=0
+  · have none : keys Q r s tok=∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro k member
+      obtain ⟨_,i,hi,_⟩ := (Lib.numIters_spec hp.splitsPos).mp (Finset.mem_filter.mp member).2.1
+      omega
+    have zero : oPart Q r s tok h d=0 := by simp [oPart,rowSum,none]
+    simp only [Result.outputWord,empty,ite_true] at bytes
+    rw [zero,memFloat_of_bytes (fmt := .f32) (v := b32 0) (fun _ => rfl) rfl bytes]
+    exact V5.Core.valFloat_z0
+  · apply memFloat_float
+    intro j hj
+    have v := bytes j hj
+    simp only [Result.outputWord,ite_eq_right empty] at v
+    exact v
+
+end PTX.Kernels.InklingRelDecode.Proof.Top
+
+end
+end
+
+/-! ## Top.Prog.Steps -/
+
+section
 
 public section
 
@@ -80,19 +203,19 @@ public section
 -- === BarSteps ===
 section
 namespace PTX.Kernels.InklingRelDecode.Proof.Top
-open PTX PTX.Flow PTX.Sched Protocol
+open PTX PTX.V5.Progress Protocol
 
 variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution}
 
 /-- **A lane blocked at a rendezvous of a named barrier steps.** -/
 public theorem Prog.bar_steps (hp : Pre Q L m) (hs : SafeGoal kernel Assumptions.all L m)
     (hmax : Maximal L kernel Assumptions.all m X) (hf : Follow Q L X) (words : RoleBytes L X)
-    {g : Nat} (hpd : Frame.Pending L X g) (hrel : ¬ Step.Released L X g)
-    (hw : Sched.BarWait L X g) : Sched.Steps (schedule Q L) m X (.thread g) := by
+    {g : Nat} (hpd : V5.Frame.Pending L X g) (hrel : ¬ Step.Released L X g)
+    (hw : V5.Progress.BarWait L X g) : V5.Progress.Steps (scheduleV Q L) m X (.thread g) := by
   have hX := hmax.1
   have hsafe := hs.2 X hX
   have safe : ¬Race L X := fun h => hsafe (by simp [Unsafe, h])
-  have hu := Sched.safe_noUb hsafe
+  have hu := V5.Progress.safe_noUb hsafe
   have nu : ∀ y, NoUbLane X y := fun y => .of_noUb hu y
   have hb : L.block = 256 := hp.block
   obtain ⟨id, cnt, pc, hlen, hlast, -⟩ := hw
@@ -153,13 +276,13 @@ end
 -- === BlockAny ===
 section
 namespace PTX.Kernels.InklingRelDecode.Proof.Top
-open PTX PTX.Flow PTX.Frame
+open PTX PTX.V5.Frame PTX.Kernels.InklingRelDecode.Proof.Frame5
 
 public theorem Prog.block_any {Q L m X g k e} (hp : Pre Q L m)
     (hX : Consistent L kernel Assumptions.all m X) (hf : Follow Q L X)
     (he : X.get (g, k) = some e) (hu : ∀ f, e.kind ≠ .ub f) (nu : NoUbBefore X g k)
     (hb : e.pc ∈ Lib.blockPcs) :
-    Lib.BlockFacts (schedule Q L).code (CollAt Q L) X g k e := by
+    Lib.BlockFacts (thread Q L) (CollAt Q L) X g k e := by
   by_cases h1 : e.pc < 27
   · exact Startup.Export.block hp hX hf he hu nu h1 hb
   by_cases h2 : e.pc < 574
@@ -184,7 +307,7 @@ end
 -- === CollSteps ===
 section
 namespace PTX.Kernels.InklingRelDecode.Proof.Top
-open PTX PTX.Flow PTX.Sched PTX.Tmem.Pair Protocol Protocol.Shared Protocol.Tc
+open PTX PTX.V5.Progress PTX.Tmem.Pair Protocol Protocol.Shared Protocol.Tc
 
 variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution} {g h : Nat}
 
@@ -202,7 +325,7 @@ private theorem same_pcs (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.
 /-- Two lanes of a warp with as many earlier collective events have the same event counts. -/
 private theorem same_counts (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all m X)
     (hf : Follow Q L X) (safe : ¬Race L X) (sw : SameWarp L g h) {t j c : Nat}
-    (nuh : Frame.NoUbBefore X h t) (nug : Frame.NoUbBefore X g j)
+    (nuh : Frame5.NoUbBefore X h t) (nug : Frame5.NoUbBefore X g j)
     (oh : ((X.tr h).take t).countP isTcColl = c) (og : ((X.tr g).take j).countP isTcColl = c) :
     (∀ P ∈ Lib.dataPcs, ((X.tr h).take t).countP (fun e => e.pc == P) =
       ((X.tr g).take j).countP (fun e => e.pc == P)) ∧
@@ -255,7 +378,7 @@ private theorem no_dissent (hp : Pre Q L m) (hX : Consistent L kernel Assumption
     have pc : pe = 2329 := (same_pcs hp hX hf safe sw c (c - 1) (by omega) gu gc tcu tcc
       (by omega) occ).symm
     subst pc
-    have nub := Frame.noUbBefore_of_get hX gx
+    have nub := Frame5.noUbBefore_of_get hX gx
     have len : j < (X.tr g).length := (List.getElem?_eq_some_iff.mp gx).1
     rcases Nat.lt_or_ge (jc + 1) j with lt1 | ge1
     · obtain ⟨e1, g1⟩ : ∃ e, X.get (g, jc + 1) = some e :=
@@ -274,7 +397,7 @@ private theorem no_dissent (hp : Pre Q L m) (hX : Consistent L kernel Assumption
         have tc2 : isTcColl e2 = true := by
           rw [Lib.tcColl_event hX g2 (nub _ lt2 _ g2), p2]
           simp [Lib.dataPcs]
-        have a1 := countP_take_succ (p := isTcColl) gc tcc
+        have a1 := V5.Core.countP_take_succ (p := isTcColl) gc tcc
         have a2 := count_flat (p := isTcColl) g1 tc1
         have := nthEv_unique (p := isTcColl) gx tcx g2 tc2 (by
           rw [show jc + 2 = jc + 1 + 1 from rfl, a2, a1]
@@ -296,11 +419,11 @@ private theorem lag_gen (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.a
     (sw : SameWarp L g h) (nug : NoUbLane X g) (nuh : NoUbLane X h) {j k t : Nat}
     (hk : X.TcK (g, j) k) (ht : t ≤ (X.tr h).length) (hal : Export.TcAlive Q L X h t)
     (hc : ((X.tr h).take t).countP isTcColl ≤ k) :
-    timeAt (schedule Q L) X h t ≤ timeAt (schedule Q L) X g j ∧
+    timeAt (scheduleV Q L) X h t ≤ timeAt (scheduleV Q L) X g j ∧
     (∀ e, X.get (h, t) = some e → isTcColl e = false →
-      timeAt (schedule Q L) X h t < timeAt (schedule Q L) X g j) ∧
+      timeAt (scheduleV Q L) X h t < timeAt (scheduleV Q L) X g j) ∧
     (((X.tr h).take t).countP isTcColl < k →
-      timeAt (schedule Q L) X h t < timeAt (schedule Q L) X g j) := by
+      timeAt (scheduleV Q L) X h t < timeAt (scheduleV Q L) X g j) := by
   obtain ⟨⟨⟨pc, kd⟩, he, tc⟩, hjk⟩ := hk
   have hjk : ((X.tr g).take j).countP isTcColl = k := hjk
   obtain ⟨jE, eE, hjE, gE, tcE, oE, strict⟩ : ∃ jE eE, jE ≤ j ∧ X.get (g, jE) = some eE ∧
@@ -313,8 +436,8 @@ private theorem lag_gen (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.a
         (k := j) (n := ((X.tr h).take t).countP isTcColl) (by omega)
       exact ⟨jE, eE, hlt.le, gE, tcE, oE, fun _ => hlt⟩
   obtain ⟨vp, vt⟩ := same_counts hp hX hf safe sw (nuh.before t) (nug.before jE) rfl oE
-  have mono : timeAt (schedule Q L) X g jE ≤ timeAt (schedule Q L) X g j ∧
-      (jE < j → timeAt (schedule Q L) X g jE < timeAt (schedule Q L) X g j) := by
+  have mono : timeAt (scheduleV Q L) X g jE ≤ timeAt (scheduleV Q L) X g j ∧
+      (jE < j → timeAt (scheduleV Q L) X g jE < timeAt (scheduleV Q L) X g j) := by
     rcases Nat.lt_or_ge jE j with lt | ge
     · obtain ⟨pE, kE⟩ := eE
       have := Export.tc_time_lt hp hX hf nug hg gE he tcE tc lt
@@ -334,10 +457,10 @@ public theorem Prog.tc_lag (hp : Pre Q L m) (hX : Consistent L kernel Assumption
     (hf : Follow Q L X) (safe : ¬Race L X) (hu : ¬ HasUb X) {g h j k : Nat} (hg : g < L.threads)
     (hh : h < L.threads) (sw : SameWarp L g h) (hk : X.TcK (g, j) k)
     (hle : (X.tr h).countP isTcColl ≤ k) :
-    threadTime (schedule Q L) X h ≤ timeAt (schedule Q L) X g j := by
+    threadTime (scheduleV Q L) X h ≤ timeAt (scheduleV Q L) X g j := by
   have lag := fun {t : Nat} => lag_gen hp hX hf safe hg hh sw (.of_noUb hu g) (.of_noUb hu h) hk
     (t := t)
-  rw [Sched.threadTime_eq_timeAt]
+  rw [threadTime_eq_timeAt]
   rcases Export.tc_time_cases hf hh (X.tr h).length with hal | h0 | ⟨hpos, hal, hteq⟩
   · exact (lag le_rfl hal (by rwa [List.take_length])).1
   · rw [h0]; exact Nat.zero_le _
@@ -347,7 +470,7 @@ public theorem Prog.tc_lag (hp : Pre Q L m) (hX : Consistent L kernel Assumption
       ⟨_, List.getElem?_eq_getElem (show (X.tr h).length - 1 < (X.tr h).length by omega)⟩
     rw [hteq]
     by_cases tcl : isTcColl ev = true
-    · have step := countP_take_succ (p := isTcColl) gev tcl
+    · have step := V5.Core.countP_take_succ (p := isTcColl) gev tcl
       rw [Nat.sub_add_cancel hpos, List.take_length] at step
       have := l3 (by omega)
       omega
@@ -359,12 +482,12 @@ public theorem Prog.tc_lag (hp : Pre Q L m) (hX : Consistent L kernel Assumption
 made it are no later, and its clock rises after it. -/
 public theorem Prog.tc_steps (hp : Pre Q L m) (hs : SafeGoal kernel Assumptions.all L m)
     (hmax : Maximal L kernel Assumptions.all m X) (hf : Follow Q L X) {g : Nat}
-    (hpd : Frame.Pending L X g) (hrel : ¬ Step.Released L X g) (hw : Sched.TcWait L X g) :
-    Sched.Steps (schedule Q L) m X (.thread g) := by
+    (hpd : V5.Frame.Pending L X g) (hrel : ¬ Step.Released L X g) (hw : V5.Progress.TcWait L X g) :
+    V5.Progress.Steps (scheduleV Q L) m X (.thread g) := by
   have hX := hmax.1
   have hsafe := hs.2 X hX
   have safe : ¬Race L X := fun h => hsafe (by simp [Unsafe, h])
-  have hu : ¬ HasUb X := Sched.safe_noUb hsafe
+  have hu : ¬ HasUb X := V5.Progress.safe_noUb hsafe
   refine Export.tc_steps hp hs hmax hf (fun {g h j k} hg hh sw hk hle => ?_)
     (fun {g j k} hg hk => ?_) hpd hrel hw
   · exact Prog.tc_lag hp hX hf safe hu hg hh sw hk hle
@@ -376,7 +499,7 @@ end
 -- === TmemBlocked ===
 section
 namespace PTX.Kernels.InklingRelDecode.Proof.Top
-open PTX PTX.Flow
+open PTX
 
 variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution}
 
@@ -393,13 +516,13 @@ private theorem kind_ne {e : Event} {i : EvId} (hnu : ¬ HasUb X) (he : X.get i 
 at the store, earlier. -/
 public theorem Prog.publish_steps (hp : Pre Q L m) (hs : SafeGoal kernel Assumptions.all L m)
     (hmax : Maximal L kernel Assumptions.all m X) (hFw : Follow Q L X) {g pc n : Nat}
-    {grp : CtaGroup} {dst : Option Loc} (hg : Frame.Pending L X g) (hrel : ¬ Step.Released L X g)
+    {grp : CtaGroup} {dst : Option Loc} (hg : V5.Frame.Pending L X g) (hrel : ¬ Step.Released L X g)
     (he : X.get (g, (X.tr g).length - 1) = some ⟨pc, .tc (.resource grp dst (.alloc n))⟩)
     (hperf : Tmem.Pair.Performed L X (g, (X.tr g).length - 1)) (hl : PTX.laneOf L g ≠ 0)
     (hmiss : ¬ ∃ store out, Tmem.Pair.AllocResult L X store (g, (X.tr g).length - 1) out) :
-    Sched.Steps (schedule Q L) m X (.thread g) := by
+    V5.Progress.Steps (scheduleV Q L) m X (.thread g) := by
   have hX := hmax.1
-  have hnu := Sched.safe_noUb (hs.2 X hX)
+  have hnu := V5.Progress.safe_noUb (hs.2 X hX)
   obtain ⟨cta, r, hr, lane, hlane⟩ := hperf
   have hv := ((hX.tmemPair.1 cta).1 r hr).2.2
   have hlen : 0 < (X.tr g).length := by
@@ -436,14 +559,14 @@ public theorem Prog.publish_steps (hp : Pre Q L m) (hs : SafeGoal kernel Assumpt
       have := Tmem.Pair.WarpRequest.event_sameWarp hv 0 lane
       rwa [hlane] at this
     have hlast : (r.own.event L 0).2 + 1 = (X.tr (r.own.event L 0).1).length := by omega
-    have hph : Frame.Pending L X (r.own.event L 0).1 := by
-      refine ⟨hlt, Sched.not_canceled_of_peer hX hg.1 (List.ne_nil_of_length_pos hlen)
-        (Sched.cluster_of_sameWarp (sameWarp_symm hsw)), fun _ hExit => ?_⟩
-      have h1 := Sched.exit_get hExit
+    have hph : V5.Frame.Pending L X (r.own.event L 0).1 := by
+      refine ⟨hlt, V5.Progress.not_canceled_of_peer hX hg.1 (List.ne_nil_of_length_pos hlen)
+        (V5.Progress.cluster_of_sameWarp (sameWarp_symm hsw)), fun _ hExit => ?_⟩
+      have h1 := V5.Progress.exit_get hExit
       rw [show (X.tr (r.own.event L 0).1).length - 1 = (r.own.event L 0).2 by omega] at h1
       rw [show X.get ((r.own.event L 0).1, (r.own.event L 0).2) = _ from hl0] at h1
       cases h1
-    exact Sched.earlier_steps hmax hrel hph (Startup.Export.alloc_earlier hp hX hFw hl0
+    exact V5.Progress.earlier_steps hmax hrel hph (Startup.Export.alloc_earlier hp hX hFw hl0
       hlast.symm hzero he (by omega) hl)
 
 /-- **A Tensor Memory operation not performed, whose warp's lanes have all made it, is recorded**:
@@ -492,8 +615,8 @@ public theorem Prog.tmem_rel_or_ext (hp : Pre Q L m) (hs : SafeGoal kernel Assum
 /-- **A lane blocked at a Tensor Memory resource operation steps**, by the collective class. -/
 public theorem Prog.tmem_steps (hp : Pre Q L m) (hs : SafeGoal kernel Assumptions.all L m)
     (hmax : Maximal L kernel Assumptions.all m X) (hFw : Follow Q L X)
-    {g : Nat} (hpd : Frame.Pending L X g) (hrel : ¬ Step.Released L X g)
-    (h : Sched.TmemWait L X g) : Sched.Steps (schedule Q L) m X (.thread g) := by
+    {g : Nat} (hpd : V5.Frame.Pending L X g) (hrel : ¬ Step.Released L X g)
+    (h : V5.Progress.TmemWait L X g) : V5.Progress.Steps (scheduleV Q L) m X (.thread g) := by
   have hX := hmax.1
   have hto := Export.tmem_ops hp hX hFw
   obtain ⟨pc, grp, dst, act, he, hnr⟩ := h
@@ -525,23 +648,24 @@ end
 -- === Blocked ===
 section
 namespace PTX.Kernels.InklingRelDecode.Proof.Top
-open PTX PTX.Flow PTX.Sched
+open PTX PTX.V5.Progress
 
-private theorem async_free : kernel.code.all (fun i => !asyncWaitOp i.op) = true := by
+private theorem async_free : V5.checkSliceExcludes kernel.code (· == .asyncWait) = true := by
   decide +kernel
 
-private theorem bulk_free : kernel.code.all (fun i => !bulkWaitOp i.op) = true := by
+private theorem bulk_free : V5.checkSliceExcludes kernel.code (· == .bulkWait) = true := by
   decide +kernel
 
 /-- Only four kinds of recorded last event can block a pending Inkling thread. -/
 public theorem Prog.blocked_kind {Q L m X g} (hp : Pre Q L m)
-    (hX : Consistent L kernel Assumptions.all m X) (pending : Frame.Pending L X g)
+    (hX : Consistent L kernel Assumptions.all m X) (pending : V5.Frame.Pending L X g)
     (blocked : ¬ Step.Released L X g) :
     RegWait L X g ∨ TmemWait L X g ∨ BarWait L X g ∨ TcWait L X g := by
   have hw : ∀ pc n, X.get (g,(X.tr g).length-1) ≠ some ⟨pc,.asyncWait n⟩ := fun _ n he =>
-    no_kind_of_code hX asyncWaitOp (fun k => ∃ n, k = .asyncWait n)
-      (fun _ ⟨_,h⟩ => by cases h) (fun hf ⟨_,hk⟩ => fires_asyncWait_op hf hk)
-      async_free he ⟨n,rfl⟩
+    V5.not_event_of_code hX (pred := fun k => ∃ n, k = .asyncWait n) async_free
+      (fun _ ⟨_,h⟩ => by cases h)
+      (fun c _ hin ⟨_,hk⟩ => by subst hk; cases c <;> first | rfl | exact hin.elim)
+      he ⟨n,rfl⟩
   rcases thread_cases hX pending.1 hw blocked with h | h | h | h | h | h | h
   · obtain ⟨_,_,he,_⟩ := h
     exact (Lib.noClusterEvent hX he).elim
@@ -552,9 +676,10 @@ public theorem Prog.blocked_kind {Q L m X g} (hp : Pre Q L m)
   · obtain ⟨_,_,_,he,_⟩ := h
     cases (Lib.recorded_bar hX hp.block he).1
   · obtain ⟨_,mode,n,he,_⟩ := h
-    exact (no_kind_of_code hX bulkWaitOp (fun k => ∃ mode n, k = .bulkWait mode n)
-      (fun _ ⟨_,_,h⟩ => by cases h) (fun hf ⟨_,_,hk⟩ => fires_bulkWait_op hf hk)
-      bulk_free he ⟨mode,n,rfl⟩).elim
+    exact (V5.not_event_of_code hX (pred := fun k => ∃ mode n, k = .bulkWait mode n) bulk_free
+      (fun _ ⟨_,_,h⟩ => by cases h)
+      (fun c _ hin ⟨_,_,hk⟩ => by subst hk; cases c <;> first | rfl | exact hin.elim)
+      he ⟨mode,n,rfl⟩).elim
 
 /-- **A lane blocked at a register request, a Tensor Memory resource operation, a named barrier
 or a collective `tcgen05` event steps.** -/
@@ -573,7 +698,7 @@ end
 -- === Mate ===
 section
 namespace PTX.Kernels.InklingRelDecode.Proof.Top
-open PTX PTX.Flow
+open PTX
 
 variable {L : Launch} {m : Mem0} {X : Execution} {x y : Nat}
 
@@ -614,7 +739,7 @@ public theorem Prog.mate_bar (hX : Consistent L kernel Assumptions.all m X) (hb 
     have hl : k = (X.tr y).length - 1 := by omega
     rw [hl, hy] at hk
     cases hk
-  have := Sched.bar_ready_lane hX hsw.1.1 hsw hex rdy hy (by simpa using ho.symm) hnx
+  have := bar_ready_lane hX hsw.1.1 hsw hex rdy hy (by simpa using ho.symm) hnx
   exact ⟨fun _ _ hget _ => by rw [hy] at hget; cases hget; exact this⟩
 
 /-- **A released event's lanes**: every lane of its warp has made the event of its ordinal. -/
@@ -633,7 +758,7 @@ end
 -- === WarpRel ===
 section
 namespace PTX.Kernels.InklingRelDecode.Proof.Top
-open PTX PTX.Flow PTX.Frame
+open PTX PTX.V5.Frame PTX.Kernels.InklingRelDecode.Proof.Frame5
 
 variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution}
 
@@ -644,13 +769,14 @@ public theorem Prog.warp_dead (hp : Pre Q L m) (hs : SafeGoal kernel Assumptions
   intro y _ hpd hgone
   by_contra hr
   have hX := hm.1
-  have nu : NoUbLane X y := .of_noUb (Sched.safe_noUb (hs.2 X hX)) y
+  have nu : NoUbLane X y := .of_noUb (V5.Progress.safe_noUb (hs.2 X hX)) y
   have hlen : 0 < (X.tr y).length := by
     by_contra h0
-    exact hr (Sched.released_nil (List.length_eq_zero_iff.mp (by omega)))
+    exact hr (V5.Progress.released_nil (List.length_eq_zero_iff.mp (by omega)))
   obtain ⟨e, he⟩ : ∃ e, X.get (y, (X.tr y).length - 1) = some e :=
     ⟨_, List.getElem?_eq_getElem (show (X.tr y).length - 1 < (X.tr y).length by omega)⟩
-  have hblk : ¬ Sched.Unblocking e.kind := fun hu => hr (Sched.released_of_unblocking he hu)
+  have hblk : ¬ V5.Progress.Unblocking e.kind := fun hu =>
+    hr (V5.Progress.released_of_unblocking he hu)
   have hbpc := Lib.blocked_pc hX he (nu.kind he) hblk
   refine (Prog.block_any hp hX hf he (nu.kind he) (nu.before _) hbpc).2.1 ?_
   unfold Lib.StateGone
@@ -667,7 +793,7 @@ public theorem Prog.warp_rel (hp : Pre Q L m) (hs : SafeGoal kernel Assumptions.
   have hr : ¬ Step.Released L X y := fun h => hno (.inl h)
   have hX := hm.1
   have hsafe := hs.2 X hX
-  have hu0 : ¬ HasUb X := Sched.safe_noUb hsafe
+  have hu0 : ¬ HasUb X := V5.Progress.safe_noUb hsafe
   have safe : ¬ Race L X := fun h => hsafe (by simp [Unsafe, h])
   have nu : ∀ z, NoUbLane X z := fun z => .of_noUb hu0 z
   have words : RoleBytes L X := fun h => Protocol.Shared.role_bytes hp hX h
@@ -675,20 +801,23 @@ public theorem Prog.warp_rel (hp : Pre Q L m) (hs : SafeGoal kernel Assumptions.
   have hxt : x < L.threads := hsw.1.1
   have hlen : 0 < (X.tr y).length := by
     by_contra h0
-    exact hr (Sched.released_nil (List.length_eq_zero_iff.mp (by omega)))
+    exact hr (V5.Progress.released_nil (List.length_eq_zero_iff.mp (by omega)))
   have hk1 : (X.tr y).length - 1 + 1 = (X.tr y).length := Nat.sub_add_cancel hlen
   obtain ⟨e, he⟩ : ∃ e, X.get (y, (X.tr y).length - 1) = some e :=
     ⟨_, List.getElem?_eq_getElem (show (X.tr y).length - 1 < (X.tr y).length by omega)⟩
-  have hblk : ¬ Sched.Unblocking e.kind := fun hu => hr (Sched.released_of_unblocking he hu)
+  have hblk : ¬ V5.Progress.Unblocking e.kind := fun hu =>
+    hr (V5.Progress.released_of_unblocking he hu)
   have hue := (nu y).kind he
   have hbpc := Lib.blocked_pc hX he hue hblk
   obtain ⟨⟨σ0, hσ0, hnc⟩, -, hpair⟩ := Prog.block_any hp hX hf he hue ((nu y).before _) hbpc
   have hpp := hpair _ ⟨σ', by rw [hk1]; exact hσ', hcy, rfl⟩
-  have hlt := hpre _ hk1 hσ0 hnc
-  have clash : Sched.threadTime (schedule Q L) X x ≤
-      Sched.timeAt (schedule Q L) X y ((X.tr y).length - 1) → False := fun h => by
-    rw [Sched.threadTime_of hσ] at h
-    simp only [Sched.timeAt, hσ0] at h
+  have hσ0F : V5.Frame.stateAt (scheduleV Q L).code X y ((X.tr y).length - 1) =
+      some (some σ0) := hσ0
+  have hlt := hpre _ hk1 hσ0F hnc
+  have clash : V5.Progress.threadTime (scheduleV Q L) X x ≤
+      timeAt (scheduleV Q L) X y ((X.tr y).length - 1) → False := fun h => by
+    rw [V5.Progress.threadTime_of hσ] at h
+    simp only [timeAt, hσ0F] at h
     omega
   have rel_of_ready : Ready L X (y, (X.tr y).length - 1) → False := fun rdy =>
     hr ⟨fun _ _ hget _ => by rw [he] at hget; cases hget; exact rdy⟩
@@ -701,7 +830,7 @@ public theorem Prog.warp_rel (hp : Pre Q L m) (hs : SafeGoal kernel Assumptions.
       subst hk
       exact .inr ⟨pc, _, rfl, by simp [isTcColl]⟩
     · obtain ⟨pc, kd⟩ := e
-      cases kd <;> simp [isTcData] at hd
+      cases kd <;> simp [V5.Domain.isTcData] at hd
       case tc tk => exact .inr ⟨pc, tk, rfl, by cases tk <;> simp_all [isTcColl]⟩
   rcases tcInfo with ⟨id, cnt, md, hkind⟩ | ⟨pc, tk, rfl, htc⟩
   · -- a barrier
@@ -717,8 +846,10 @@ public theorem Prog.warp_rel (hp : Pre Q L m) (hs : SafeGoal kernel Assumptions.
       · have full : ∀ q ∈ Lib.pairs, q.1 ∈ BarRow.fullZeroSites → q.1 = 14 ∧ q.2 = 17 := by
           decide +kernel
         obtain ⟨rfl, h17⟩ := full _ hpp hfull
-        have two := Startup.Export.bars_shfl hp hX (nu y) ⟨σ', hσ', h17⟩
-        have step := countP_take_succ (p := Execution.isBarId 0) he (by simp [Execution.isBarId])
+        have two :=
+          Startup.Export.bars_shfl hp hX (nu y) ⟨σ', hσ', h17⟩
+        have step := V5.Core.countP_take_succ (p := Execution.isBarId 0) he
+          (by simp [Execution.isBarId])
         rw [hk1, List.take_length] at step
         exact (Export.bar0_early_lag hp hX hf he
           (show ((X.tr y).take ((X.tr y).length - 1)).countP (Execution.isBarId 0) < 2 by omega)
@@ -749,7 +880,7 @@ public theorem Prog.warp_rel (hp : Pre Q L m) (hs : SafeGoal kernel Assumptions.
       (by cases tkx <;> simp_all [isTcColl, Kind.resume, TcKind.resume]) hrel
     have hall := Prog.tc_all hsw hxj hq hkx rdy
     have data : (∀ grp dst act, tk ≠ .resource grp dst act) → False := fun ht =>
-      rel_of_ready (Sched.tc_ready_of_done (e := (y, (X.tr y).length - 1)) hyt he ht hk hall)
+      rel_of_ready (V5.Progress.tc_ready_of_done (e := (y, (X.tr y).length - 1)) hyt he ht hk hall)
     cases tk with
     | resource grp dst act =>
       have hto := Export.tmem_ops hp hX hf
@@ -822,8 +953,8 @@ theorem Prog.issuerUnique (hp : Pre Q L m) (hX : Consistent L kernel Assumptions
   obtain ⟨w', el', -⟩ := Mma.Export.read_slot hp hX hf words hj
   obtain ⟨e, h, r⟩ := el
   obtain ⟨e', h', r'⟩ := el'
-  have e1 := Protocol.KV.leader_eq hX (Frame.lt_of_get hX hi) ⟨e, List.mem_of_mem_take h, r⟩
-  have e2 := Protocol.KV.leader_eq hX (Frame.lt_of_get hX hj) ⟨e', List.mem_of_mem_take h', r'⟩
+  have e1 := Protocol.KV.leader_eq hX (V5.Frame.lt_of_get hX hi) ⟨e, List.mem_of_mem_take h, r⟩
+  have e2 := Protocol.KV.leader_eq hX (V5.Frame.lt_of_get hX hj) ⟨e', List.mem_of_mem_take h', r'⟩
   simp only at cta warp
   rw [← e1, ← e2, cta, warp]
 
@@ -870,7 +1001,7 @@ theorem Prog.visible (hp : Pre Q L m) (hX : Consistent L kernel Assumptions.all 
 /-- **An open MMA obligation steps** when the operand bytes' writes are visible. -/
 theorem Prog.mma_of_visible (hp : Pre Q L m) (hm : Maximal L kernel Assumptions.all m X)
     (hf : Follow Q L X) (words : RoleBytes L X) (vis : Prog.Visible L X)
-    (ho : Descent.Obl L X .mma) : Sched.Steps (schedule Q L) m X .mma := by
+    (ho : Descent.Obl L X .mma) : V5.Progress.Steps (scheduleV Q L) m X .mma := by
   have hX := hm.1
   have hos : OperandVisible L X := by
     refine ⟨Prog.issuerUnique hp hX hf words, fun i d sp acc mask hi hn =>
@@ -885,7 +1016,7 @@ theorem Prog.mma_of_visible (hp : Pre Q L m) (hm : Maximal L kernel Assumptions.
   have init := initRows_of hp hX hf
   refine (ho fun i hi => ?_).elim
   rcases hi with ⟨_, _, _, _, hmm⟩ | ⟨c, hc⟩ | ⟨s, hs⟩
-  · exact Maximal.mma_all_done_visibleQ Lib.assumptions_step.wfQuiet hm
+  · exact Maximal.mma_all_done_visible Lib.assumptions_step hm
       (Safe.guarded hp hX hf rows init) hos (Prog.aApart hp hX hf base)
       (Prog.layoutInjective hp hX hf base) hmm
   · exact (Lib.no_cp hX i c hc).elim
@@ -901,7 +1032,7 @@ public theorem Prog.mma {Q L m} (hp : Pre Q L m) : Prog.Async Q L m [.mma] := by
     Safe.noAssumptionUb hp hX (Result.output_placed hp hX hf) ⟨_, by simp [Assumptions.all], h⟩
   have words : RoleBytes L X := fun h => Protocol.Shared.role_bytes hp hX h
   exact Prog.mma_of_visible hp hm hf words (Prog.visible hp hX hf (mbarRows_of hp hX hf)
-    (initRows_of hp hX hf) words (.of_noUb (Sched.safe_noUb (hs.2 X hX))) nub
+    (initRows_of hp hX hf) words (.of_noUb (V5.Progress.safe_noUb (hs.2 X hX))) nub
     (Protocol.Shared.kv_copy_form hp hX hf) (Protocol.Values.query_tile hp hX hf words)) ho
 
 end PTX.Kernels.InklingRelDecode.Proof.Top
@@ -917,7 +1048,7 @@ public theorem Prog.tmem {Q L m} (hp : Pre Q L m) : Prog.Async Q L m [.tmem] := 
   intro hs X hm hf o mem hob
   simp only [List.mem_cons,List.not_mem_nil,or_false] at mem
   subst o
-  exact Sched.tmem_one_stepsQ Lib.assumptions_step.wfQuiet hm (Export.tmem_ops hp hm.1 hf)
+  exact tmem_one_stepsV Lib.assumptions_step.wfQuiet hm (Export.tmem_ops hp hm.1 hf)
     hp.launchValid.1 (fun h => hs.2 X hm.1 (by simp [Unsafe,h])) hob
 
 end PTX.Kernels.InklingRelDecode.Proof.Top
@@ -943,14 +1074,14 @@ private theorem targets {Q L m X g j k p q sp sq rank l} (hp : Pre Q L m)
 /-- A pending commit either has its tracked MMA starts, or descends to an open MMA. -/
 public theorem Prog.commit {Q L m X} (hp : Pre Q L m) (hm : Maximal L kernel Assumptions.all m X)
     (hf : Follow Q L X) (openCommit : Descent.Obl L X .commit) :
-    Sched.Steps (schedule Q L) m X .commit := by
+    V5.Progress.Steps (scheduleV Q L) m X .commit := by
   by_cases starts : ∀ x i, AsyncCopy.TracksMma X x i → X.async.mmaStarted x=true
-  · exact Sched.commit_stepsQ Lib.assumptions_step.wfQuiet hm starts
+  · exact commit_stepsV Lib.assumptions_step.wfQuiet hm starts
       (fun _ _ _ _ _ _ _ _ _ he _ he' _ hit => targets hp hm.1 hf he he' hit) openCommit
   · push Not at starts
     obtain ⟨x,_,tracked,missing⟩ := starts
     obtain ⟨_,_,issue,_⟩ := tracked
-    refine .inr ⟨X,.mma,hm,fun drained => ?_,by simp [Sched.rank]⟩
+    refine .inr ⟨X,.mma,hm,fun drained => ?_,by simp [V5.Progress.rank]⟩
     exact missing (hm.1.tma.2.1.2 x (drained x issue))
 
 end PTX.Kernels.InklingRelDecode.Proof.Top
@@ -966,8 +1097,8 @@ in the launch inputs. The read-only safety clause protects those bytes from
 every writer, including a pending asynchronous writer. -/
 public theorem Prog.tensor {Q L m X} (hp : Pre Q L m) (hm : Maximal L kernel Assumptions.all m X)
     (hs : ¬ Unsafe L kernel Assumptions.all m X) (inputs : Protocol.Shared.TensorInputBytes Q X)
-    (o : Descent.Obl L X .tensor) : Sched.Steps (schedule Q L) m X .tensor :=
-  Sched.tensor_stepsQ Lib.assumptions_step.wfQuiet hm
+    (o : Descent.Obl L X .tensor) : V5.Progress.Steps (scheduleV Q L) m X .tensor :=
+  tensor_stepsV Lib.assumptions_step hm
     (Protocol.Shared.tensor_sources hp hm.1 hs inputs) o
 
 end PTX.Kernels.InklingRelDecode.Proof.Top
@@ -1003,18 +1134,18 @@ private theorem data_step {Q L m X g} (hp : Pre Q L m)
       Mbar.InitRows L X → RoleBytes L X → ¬Race L X →
       (∀ l, ∀ r ∈ X.objects l, r.fault=none) → ∀ n, Credit L m X (base.atRound n))
     (hs : SafeGoal kernel Assumptions.all L m) (hm : Maximal L kernel Assumptions.all m X)
-    (hf : Follow Q L X) (hg : Frame.Pending L X g)
+    (hf : Follow Q L X) (hg : V5.Frame.Pending L X g)
     (hr : Step.Released L X g) (failed : FailsAt L m X g base.pc) :
-    Sched.Steps (schedule Q L) m X (.thread g) := by
+    V5.Progress.Steps (scheduleV Q L) m X (.thread g) := by
   obtain ⟨l,q,sc,hn⟩ := failed
-  have hu := Sched.safe_noUb (hs.2 X hm.1)
+  have hu := V5.Progress.safe_noUb (hs.2 X hm.1)
   have rows := fun Y (hY : Consistent L kernel Assumptions.all m Y) =>
     mbarRows_of hp hY (followed Y hY)
   obtain ⟨Y,hY,pre,get⟩ := id hn
   have loc := wait_pc (rows Y hY) hg.1 base get
   simp only [MbarRow.roundAt,pre] at loc
   subst l
-  let r := pollRound base.pc (X.tr g)
+  let r := V5.pollRound base.pc (X.tr g)
   let o := base.atRound r
   have pc : o.pc=base.pc := by cases base <;> rfl
   have cm : (∃ s,o=.score s) ∨ o=.done := by
@@ -1039,9 +1170,9 @@ private theorem data_step {Q L m X g} (hp : Pre Q L m)
 theorem Prog.score {Q L m X g} (hp : Pre Q L m)
     (followed : ∀ Y, Consistent L kernel Assumptions.all m Y → Follow Q L Y)
     (hs : SafeGoal kernel Assumptions.all L m)
-    (hm : Maximal L kernel Assumptions.all m X) (hf : Follow Q L X) (hg : Frame.Pending L X g)
+    (hm : Maximal L kernel Assumptions.all m X) (hf : Follow Q L X) (hg : V5.Frame.Pending L X g)
     (hr : Step.Released L X g) (failed : FailsAt L m X g 1257) :
-    Sched.Steps (schedule Q L) m X (.thread g) :=
+    V5.Progress.Steps (scheduleV Q L) m X (.thread g) :=
   data_step hp followed (.score 0) (.inl ⟨_,rfl⟩)
     (fun rows init words safe free n =>
       S.score_credit hp hm.1 followed rows init words safe free (MbarRow.slot2 n))
@@ -1050,9 +1181,9 @@ theorem Prog.score {Q L m X g} (hp : Pre Q L m)
 theorem Prog.done {Q L m X g} (hp : Pre Q L m)
     (followed : ∀ Y, Consistent L kernel Assumptions.all m Y → Follow Q L Y)
     (hs : SafeGoal kernel Assumptions.all L m)
-    (hm : Maximal L kernel Assumptions.all m X) (hf : Follow Q L X) (hg : Frame.Pending L X g)
+    (hm : Maximal L kernel Assumptions.all m X) (hf : Follow Q L X) (hg : V5.Frame.Pending L X g)
     (hr : Step.Released L X g) (failed : FailsAt L m X g 2239) :
-    Sched.Steps (schedule Q L) m X (.thread g) :=
+    V5.Progress.Steps (scheduleV Q L) m X (.thread g) :=
   data_step hp followed .done (.inr rfl)
     (fun rows init words safe free _ =>
       ODone.done_credit hp hm.1 followed rows init words safe free)
@@ -1071,7 +1202,7 @@ theorem Prog.kvEmpty {Q L m} (hp : Pre Q L m)
     Prog.Poll Q L m 2374 := by
   rintro hs X hmax hf g hg hr ⟨l,q,sc,hn⟩
   have hX := hmax.1
-  have hu := Sched.safe_noUb (hs.2 X hX)
+  have hu := V5.Progress.safe_noUb (hs.2 X hX)
   apply Export.loader_wait_step hp hmax hu hf hg hr hn
   exact KV.empty_blk hp hX hu hf (fun Y hY => mbarRows_of hp hY (followed Y hY))
     (initRows_of hp hX hf)
@@ -1090,7 +1221,7 @@ theorem Prog.kvReady {Q L m} (hp : Pre Q L m)
     Prog.Poll Q L m 2462 := by
   rintro hs X hmax hf g hg hr ⟨l,q,sc,hn⟩
   have hX := hmax.1
-  have hu := Sched.safe_noUb (hs.2 X hX)
+  have hu := V5.Progress.safe_noUb (hs.2 X hX)
   apply Export.mma_wait_step hp hmax hu hf hg hr (.inl rfl) hn
   exact KV.ready_blk hp hX hu followed (fun Y hY => mbarRows_of hp hY (followed Y hY))
     (initRows_of hp hX hf)
@@ -1109,7 +1240,7 @@ theorem Prog.oFinal {Q L m} (hp : Pre Q L m)
     (followed : ∀ Y, Consistent L kernel Assumptions.all m Y → Follow Q L Y) :
     Prog.Poll Q L m 2565 := by
   rintro hs X hm hf g hg hr ⟨l,q,sc,hn⟩
-  have hu := Sched.safe_noUb (hs.2 X hm.1)
+  have hu := V5.Progress.safe_noUb (hs.2 X hm.1)
   apply Export.epilogue_wait_step hp hm hu hf hg hr hn
   exact OFinal.wait_blk hp hm.1 hu followed (fun Y hY => mbarRows_of hp hY (followed Y hY))
     (initRows_of hp hm.1 hf) hn
@@ -1126,7 +1257,7 @@ theorem Prog.pReady {Q L m} (hp : Pre Q L m)
     (followed : ∀ Y, Consistent L kernel Assumptions.all m Y → Follow Q L Y) :
     Prog.Poll Q L m 2510 := by
   rintro hs X hm hf g hg hr ⟨l,q,sc,hn⟩
-  have hu := Sched.safe_noUb (hs.2 X hm.1)
+  have hu := V5.Progress.safe_noUb (hs.2 X hm.1)
   apply Export.mma_wait_step hp hm hu hf hg hr (Or.inr rfl) hn
   apply P.wait_blk hp hm.1 hu followed (fun Y hY => mbarRows_of hp hY (followed Y hY))
     (initRows_of hp hm.1 hf) (fun he => Shared.role_bytes hp hm.1 he) _ hn
@@ -1138,4 +1269,554 @@ theorem Prog.pReady {Q L m} (hp : Pre Q L m)
       (.inr (.inr (.inr (.inr (.inr (.inl (.inl ⟨l,r,hr,by simp [fault]⟩)))))))).elim
 
 end PTX.Kernels.InklingRelDecode.Proof.Top
+end
+
+end
+end
+
+/-! ## Top.Prog.Next -/
+
+section
+
+public section
+
+/-! # Consolidated Inkling `Top/Prog/Next` -/
+
+-- === NextEnv ===
+section
+namespace PTX.Kernels.InklingRelDecode.Proof.Top
+open PTX
+
+variable {Q : Params} {L : Launch} {m : Mem0}
+
+/-- **Every MMA is `kind::f16` with bf16 inputs and an f32 accumulator.** -/
+theorem Prog.mmaKind (hp : Pre Q L m) {X : Execution}
+    (hX : Consistent L kernel Assumptions.all m X) (hf : Follow Q L X) :
+    ∀ i d s acc mask, X.MmaIssue i d s acc mask → s.descriptor.kind = .f16 .bf16 .f32 := by
+  rintro ⟨g, k⟩ d s acc mask ⟨pc, he⟩
+  rcases (Mma.Export.operands hp hX hf he).1 with h | h <;> rw [h] <;> rfl
+
+/-- **The execution facts of a released lane's step**, from safety. -/
+theorem Prog.nextEnv (hp : Pre Q L m) (hs : SafeGoal kernel Assumptions.all L m) {X : Execution}
+    (hmax : Maximal L kernel Assumptions.all m X) (hf : Follow Q L X) :
+    ReleasedEvents.Env L kernel Assumptions.all m X where
+  max := hmax
+  noUb := V5.Progress.safe_noUb (hs.2 X hmax.1)
+  wf := Lib.assumptions_step.wfQuiet
+  reads :=
+    have hu := hs.2 X hmax.1
+    ReadsOrdered.of_safe (fun h => hu (.inr (.inr (.inr (.inl h)))))
+      (fun h => hu (.inr (.inr (.inl h)))) (Lib.strongOrdered hmax.1)
+  guard := Safe.guarded hp hmax.1 hf (mbarRows_of hp hmax.1 hf) (initRows_of hp hmax.1 hf)
+  no_release _ _ _ _ h := Lib.noReleasingStore hmax.1 h
+  no_release_rmw _ _ _ _ _ h := (Lib.noAtomicEvent hmax.1 h).elim
+  no_fence _ _ _ := Lib.noThreadFence hmax.1
+  layout := Prog.layoutInjective hp hmax.1 hf (Protocol.Shared.base_read hp hmax.1 hf)
+  words := Lib.tmem_words hmax.1 (Prog.mmaKind hp hmax.1 hf)
+
+end PTX.Kernels.InklingRelDecode.Proof.Top
+end
+
+-- === PollAt ===
+section
+namespace PTX.Kernels.InklingRelDecode.Proof.Top
+open PTX MBarrier ReleasedEvents
+
+variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
+
+/-- An acquiring `mbarrier.try_wait`. -/
+private def acqWaitOp : Op → Bool
+  | .mbarWait _ _ _ _ acq _ => acq
+  | _ => false
+
+private def waitOk (pc : Nat) (ins : Instr) : Bool :=
+  opKind ins.op != .wait ||
+    (acqWaitOp ins.op && [1257, 2239, 2374, 2462, 2510, 2565].contains pc)
+
+private theorem waitOk_all : kernel.code.zipIdx.all (fun x => waitOk x.2 x.1) = true := by
+  decide +kernel
+
+private theorem wait_at {pc : Nat} {ins : Instr} (h : kernel.code[pc]? = some ins)
+    (hk : opKind ins.op = .wait) :
+    acqWaitOp ins.op = true ∧ Export.pollSite pc := by
+  have := List.all_eq_true.mp waitOk_all (ins, pc) (List.mem_zipIdx_iff_getElem?.mpr h)
+  simp only [waitOk, hk, bne_self_eq_false, Bool.false_or, Bool.and_eq_true,
+    List.contains_eq_any_beq, List.any_eq_true, beq_iff_eq] at this
+  refine ⟨this.1, ?_⟩
+  obtain ⟨x, hx, rfl⟩ := this.2
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+  exact hx
+
+/-- **The final state of an initialized object's history.** -/
+theorem final_exists (hX : Consistent L kernel Assumptions.all m X) (rows : MbarRows Q L X)
+    (init : Protocol.Mbar.InitRows L X) {l : Loc} (hne : X.objects l ≠ []) :
+    ∃ st, stateBefore (X.objects l) (X.objects l).length = some st :=
+  MbarRing.Unit.final_of_init hX (Protocol.Mbar.initFirst hX rows init l)
+    (AsyncCopy.objects_noInval hX.tma.2.2.1 (fun _ _ ⟨_, he⟩ => Lib.no_inval hX he) l) hne
+
+/-- **A released pending lane at a poll steps, or its next event is the failed poll.** -/
+theorem Prog.poll_pend (hp : Pre Q L m) (hs : SafeGoal kernel Assumptions.all L m)
+    (hm : Maximal L kernel Assumptions.all m X) (hf : Follow Q L X) (hpd : V5.Frame.Pending L X g)
+    (hrel : Step.Released L X g) {t1 : TState} {ins : Instr} (h : PendAt L X g t1 ins)
+    (hk : opKind ins.op = .wait) :
+    V5.Progress.Steps (scheduleV Q L) m X (.thread g) ∨ ∃ pc, FailsAt L m X g pc := by
+  have hX := hm.1
+  have hc := Prog.nextEnv hp hs hm hf
+  obtain ⟨t, hrun, hl⟩ := h.run
+  obtain ⟨hw, site⟩ := wait_at h.code hk
+  obtain ⟨gd, op⟩ := ins
+  cases op <;> simp only [acqWaitOp, Bool.false_eq_true] at hw
+  rename_i pr b off par acq sc0
+  subst hw
+  have hlaunch : Step.Launched L X g := fun ⟨_, _, _, ⟨_, hi⟩⟩ => (Lib.no_clc hX hi).elim
+  have hout := h.out
+  have hub := hc.noUb
+  have nu : Frame5.NoUbBefore X g (X.tr g).length := fun j _ e he f hf' =>
+    hub ⟨(g, j), e.pc, f, by obtain ⟨pc, kd⟩ := e; simp only at hf'; subst hf'; exact he⟩
+  rcases Export.V5Ops.eventTmpl_mbarWait_cases (A := Assumptions.all) (L := L) (g := g) (t := t1)
+    (p := pr) (b := b) (off := off) (par := par) (acq := true) (sc := sc0) with
+    ⟨f, hf'⟩ | ⟨l, q, k, sc, hq2, htm⟩
+  · rw [hf'] at hout
+    exact .inl (.inl (Step.plain_counted_extension hX hpd.1 (.inr hlaunch) hrel hrun hl (o := none)
+      ⟨_, hout, rfl, rfl⟩ trivial rfl nofun nofun nofun rfl
+      (hX.tmemPairResult.snoc_not_wr nofun) (hc.snoc_wf rfl)))
+  have hfire : ∀ ok, Fires t1.pc
+      (eventTmpl Assumptions.all L g t1 (.mbarWait pr b off par true sc0))
+      ⟨t1.pc, .wait l q ok true sc⟩ (some (k ok)) := fun ok => by
+    rw [htm]; exact ⟨ok, rfl, rfl⟩
+  have occ : Occurs L X g (X.tr g).length ⟨t1.pc, .wait l q true true sc⟩ :=
+    .inr ⟨hpd.1, rfl, nu, t, t1, _, _, hrun, hl, hout, hfire true⟩
+  obtain ⟨⟨j, hj⟩, after⟩ := Export.poll_site hp hX hf occ (by simpa using (wait_at h.code hk).2)
+  have live := Protocol.Mbar.occ_published hp hX hf occ (fun _ => nofun) after j
+  have rows := mbarRows_of hp hX hf
+  obtain ⟨before, hstate⟩ := final_exists hX rows (initRows_of hp hX hf) (l := l)
+    (by rw [hj]; exact live)
+  have hne : X.tr g ≠ [] := by
+    intro hnil
+    have := Export.after_initialization_occ hp hX hf occ (fun _ => nofun) after
+    rw [hnil] at this
+    simp at this
+  have hasm : ∀ (ok : Bool) {sc' : MbarScope}, ∀ a ∈ Assumptions.all,
+      ∀ {rec : MBarrier.Record AsyncCopy.Ref},
+      rec.id = .thread (g, (X.tr g).length) →
+      a.wf L m (X.snocObject g ⟨t1.pc, .wait l q ok true sc'⟩ (fun _ => none) l rec) :=
+    fun _ _ a ha _ _ => hc.wf.quiet hX (Execution.le_trans le_snoc
+      (Execution.le_appendObject ..)) rfl ((Execution.quietExt_snoc (r := fun _ => none) rfl).trans
+        (Execution.quietExt_of_tr rfl)) a ha
+  have he : ∀ ok, EStep kernel Assumptions.all L g t1 ⟨t1.pc, .wait l q ok true sc⟩ (some (k ok)) :=
+    fun ok => ⟨_, hout, hfire ok⟩
+  by_cases hready : before.phase % 2 ≠ q % 2
+  · exact .inl (.inl (Step.poll_counted_extension hX hpd.1 hne hrel (hasm true) hrun hl (he true)
+      hstate hready))
+  · push Not at hready
+    have hYmax := Step.failed_poll_maximal hm hpd.1 hne hrel (hasm false) hrun hl (he false) hstate
+    refine .inr ⟨t1.pc, l, q, sc, ⟨_, hYmax.1, ?_, ?_⟩⟩
+    · simp [Step.failedPoll, Execution.snocObject, Execution.appendObject, Execution.snoc]
+    · simp [Step.failedPoll, Execution.snocObject, Execution.appendObject, Execution.snoc,
+        Execution.get]
+
+end PTX.Kernels.InklingRelDecode.Proof.Top
+end
+
+-- === ReadStep ===
+section
+namespace PTX.Kernels.InklingRelDecode.Proof.Top
+open PTX
+
+variable {Q : Params} {L : Launch} {m : Mem0}
+
+/-- **A released pending lane whose template is a plain read steps.** -/
+theorem Prog.read_step (hp : Pre Q L m) (hs : SafeGoal kernel Assumptions.all L m) {X : Execution}
+    (hm : Maximal L kernel Assumptions.all m X) (hf : Follow Q L X) {g : Nat}
+    (hpd : V5.Frame.Pending L X g) (hne : X.tr g ≠ []) (hrel : Step.Released L X g)
+    {t t1 : TState} (hrun : Run kernel Assumptions.all L g {} (X.tr g) (some t))
+    (hl : TauTo L g t t1) {a : Acc}
+    {k : List (Option Byte) → TState}
+    (hout : out kernel Assumptions.all L g t1 = .ev (.read a k)) :
+    V5.Progress.Steps (scheduleV Q L) m X (.thread g) := by
+  have hX := hm.1
+  have hub := V5.Progress.safe_noUb (hs.2 X hX)
+  have nub : ¬ Assumptions.inputReadOnly.ub L m X := fun h =>
+    hs.2 X hX (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+      (Or.inl ⟨_, by simp [Assumptions.all], h⟩))))))))
+  have nu : Frame5.NoUbBefore X g (X.tr g).length := fun j _ e he f hf' =>
+    hub ⟨(g, j), e.pc, f, by obtain ⟨pc, kd⟩ := e; simp only at hf'; subst hf'; exact he⟩
+  refine .inl (Step.read_source_counted_extension hX hpd.1 hne hrel hrun hl hout
+    (fun bs r hr => Lib.wf_snoc_read hp hX nub (fun site => ?_) (hr _))
+    (Prog.nextEnv hp hs hm hf).guard)
+  exact Protocol.Shared.occurs_input hp hX hf
+    (.inr ⟨hpd.1, rfl, nu, t, t1, _, _, hrun, hl, hout, bs, (hr ⟨t1.pc, .rd a bs⟩).len, rfl, rfl⟩)
+    (by simpa using site)
+
+end PTX.Kernels.InklingRelDecode.Proof.Top
+end
+
+-- === StepAt ===
+section
+namespace PTX.Kernels.InklingRelDecode.Proof.Top
+open PTX
+
+variable {Q : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
+
+theorem Prog.step_pend_gen (hp : Pre Q L m) (hs : SafeGoal kernel Assumptions.all L m)
+    (hm : Maximal L kernel Assumptions.all m X) (hf : Follow Q L X) (hpd : V5.Frame.Pending L X g)
+    (hrel : Step.Released L X g)
+    (hpairs : ∀ {g h : Nat}, SameWarp L g h →
+      WarpPair m (scheduleV Q L) X (CollAt Q L) (collS Q L) g h) :
+    V5.Progress.Steps (scheduleV Q L) m X (.thread g) ∨ ∃ pc, FailsAt L m X g pc :=
+  pend_step (Prog.nextEnv hp hs hm hf) hpd hrel hp hf
+    (fun hne hrun hl hout => Prog.read_step hp hs hm hf hpd hne hrel hrun hl hout)
+    (fun h hk => Prog.poll_pend hp hs hm hf hpd hrel h hk)
+    (fun hσ hat => warp_steps hp (Prog.nextEnv hp hs hm hf) hf hpairs hpd hrel hσ hat)
+
+end PTX.Kernels.InklingRelDecode.Proof.Top
+end
+
+end
+end
+
+/-! ## Top.Assembly -/
+
+section
+
+public section
+namespace PTX.Kernels.InklingRelDecode.Proof.Top
+open PTX
+
+variable {Q : Params} {L : Launch} {m : Mem0}
+
+private theorem poll_steps (hp : Pre Q L m)
+    (hs : SafeGoal kernel Assumptions.all L m) {X} (hm : Maximal L kernel Assumptions.all m X)
+    (hf : Follow Q L X) {g pc} (hg : V5.Frame.Pending L X g) (hr : Step.Released L X g)
+    (failed : FailsAt L m X g pc) : V5.Progress.Steps (scheduleV Q L) m X (.thread g) := by
+  obtain ⟨_,_,_,Y,hY,_,he⟩ := id failed
+  have sites := (Lib.poll_site hY he).1
+  simp only [Lib.pollSites,List.mem_cons,List.not_mem_nil,or_false] at sites
+  rcases sites with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact Prog.score hp (fun _ hY => followed hp hY) hs hm hf hg hr failed
+  · exact Prog.done hp (fun _ hY => followed hp hY) hs hm hf hg hr failed
+  · exact Prog.kvEmpty hp (fun _ hY => followed hp hY) hs X hm hf hg hr failed
+  · exact Prog.kvReady hp (fun _ hY => followed hp hY) hs X hm hf hg hr failed
+  · exact Prog.pReady hp (fun _ hY => followed hp hY) hs X hm hf hg hr failed
+  · exact Prog.oFinal hp (fun _ hY => followed hp hY) hs X hm hf hg hr failed
+
+theorem progress (hp : Pre Q L m) (hs : SafeGoal kernel Assumptions.all L m) :
+    ProgressGoal kernel Assumptions.all L m := by
+  apply V5.Progress.progress_of_timed (scheduleV Q L)
+  intro X o hm hob
+  have hX := hm.1
+  have hf := followed hp hX
+  have hu := V5.Progress.safe_noUb (hs.2 X hX)
+  have hpairs : ∀ {g h : Nat}, SameWarp L g h →
+      WarpPair m (scheduleV Q L) X (CollAt Q L) (collS Q L) g h := fun hsw =>
+    Export.warp_pairs hp hX hf (fun h => Protocol.Shared.role_bytes hp hX h)
+      (fun y => .of_noUb hu y) (fun _ => Prog.warp_rel hp hs hm hf)
+      (fun _ => Prog.warp_dead hp hs hm hf) hsw
+  cases o with
+  | thread g =>
+    by_cases hr : Step.Released L X g
+    · obtain step | ⟨pc,fail⟩ := Prog.step_pend_gen hp hs hm hf hob hr hpairs
+      · exact step
+      · exact poll_steps hp hs hm hf hob hr fail
+    · exact Prog.named hp hs X hm hf hob hr (Prog.blocked_kind hp hm.1 hob hr)
+  | tensor =>
+    exact Prog.tensor hp hm (hs.2 X hm.1) (Protocol.Shared.tensor_input_bytes hp hm.1 hf) hob
+  | commit => exact Prog.commit hp hm hf hob
+  | mma => exact Prog.mma hp hs X hm hf _ (by simp) hob
+  | tmem => exact Prog.tmem hp hs X hm hf _ (by simp) hob
+  | bulk | arriveOn | clc | store => exact Prog.other hs X hm hf _ (by simp) hob
+
+end PTX.Kernels.InklingRelDecode.Proof.Top
+
+end
+end
+
+/-! ## Top.Safety -/
+
+section
+
+public section
+
+namespace PTX.Kernels.InklingRelDecode.Proof.Top
+open PTX
+
+variable {Q : Params} {L : Launch} {m : Mem0}
+
+theorem safe (hp : Pre Q L m) : SafeGoal kernel Assumptions.all L m := by
+  refine ⟨Lib.tcGroupUniform, fun X hX => ?_⟩
+  have hf := followed hp hX
+  have init := initRows_of hp hX hf
+  have rows := mbarRows_of hp hX hf
+  have words : RoleBytes L X := fun h => Protocol.Shared.role_bytes hp hX h
+  have hu := Safe.noUb hp hX hf
+  have gr := Protocol.Shared.global_reads hp hX hf (Protocol.Shared.tensor_input_bytes hp hX hf)
+  have nub : ¬ Assumptions.inputReadOnly.ub L m X := fun h =>
+    Safe.noAssumptionUb hp hX (Result.output_placed hp hX hf) ⟨_,by simp [Assumptions.all],h⟩
+  have race := Safe.noRace hp hX hf rows init words (.of_noUb hu) gr nub
+  have aligned := Safe.noAligned hp (Protocol.Shared.base_read hp hX hf) hX hf race
+  simp only [Unsafe,
+    Safe.noUb hp hX hf,
+    Safe.noUnalloc hp hX hf rows init gr (Result.output_placed hp hX hf),
+    race,
+    Safe.noMixed hp hX hf rows init words hu gr nub,
+    Safe.noBarMismatch hp hX aligned,
+    Safe.noTma hp hX hf rows init,
+    Safe.noTmemSource hp (Protocol.Shared.base_read hp hX hf) hX hf hu race rows init
+      (Safe.completed hp hX hf hu race rows init nub),
+    Safe.noAssumptionUb hp hX (Result.output_placed hp hX hf),
+    aligned,
+    Safe.noSharedLifetime hp (Protocol.Shared.base_read hp hX hf) hX hf hu rows init,
+    Safe.noClc hX,
+    Safe.noTensor hp hX,
+    Safe.noTensorStore hX,
+    Safe.noTensorAllocation hp hX hf,
+    Safe.noTmemResource hp (Protocol.Shared.base_read hp hX hf) hX hf,
+    Safe.noTmemRelease hp (Protocol.Shared.base_read hp hX hf) hX hf,
+    Safe.noPollShape hX,
+    Safe.noTmemAccess hp (Protocol.Shared.base_read hp hX hf) hX hf hu race rows init,
+    Safe.noTcCommit hp hX,
+    Safe.noTmemWrites hp (Protocol.Shared.base_read hp hX hf) hX hf hu race rows init,
+    Safe.noTmemInstruction hp (Protocol.Shared.base_read hp hX hf)
+      (Safe.completed hp hX hf hu race rows init nub) hX hf,
+    Safe.noTmemReads hp (Protocol.Shared.base_read hp hX hf) hX hf hu race rows init,
+    Safe.noRegister hp hX hf,
+    Safe.noCtaBar hp hX hf words race,
+    Safe.noCluster hX,
+    Safe.noWarpDivergence hp hX hf rows,
+    Safe.noMatrix hX,
+    Safe.noUninit init, or_self, not_false_eq_true]
+
+end PTX.Kernels.InklingRelDecode.Proof.Top
+
+end
+end
+
+/-! ## Top.Result.OutFinal -/
+
+section
+
+-- domain: complete
+public section
+
+/-! # The epilogue's load returns the accumulator of the fold, in a complete execution
+
+The environment of the value inductions as `Top/Safety.lean` builds it, and the accumulator load's
+word by `final_out`. -/
+
+namespace PTX.Kernels.InklingRelDecode.Proof.Top
+open PTX Protocol.Values Lib.SoftRow
+
+variable {Q : Params} {L : Launch} {m : Mem0}
+
+/-- **No thread of a launch without a cluster cancellation is canceled.** -/
+theorem Result.notCanceled {X : Execution} (hX : Consistent L kernel Assumptions.all m X) :
+    ∀ g, ¬ ClcCanceled L X g := by
+  rintro h ⟨-, r, hr⟩
+  obtain ⟨i, s, ts, -, ⟨pc, hi⟩, -⟩ := hX.clc.canceled_has_issue hr
+  exact Lib.no_clc hX hi
+
+/-- **Every score load of the lane is exact**: the score events of every lane. -/
+theorem Result.scoreEv (hp : Pre Q L m) {X : Execution}
+    (hX : Consistent L kernel Assumptions.all m X) (hf : Follow Q L X) :
+    ∀ g, Lib.ScoreEv Q L g X := by
+  have init := initRows_of hp hX hf
+  have rows := mbarRows_of hp hX hf
+  have words : RoleBytes L X := fun h => Protocol.Shared.role_bytes hp hX h
+  have hu := Safe.noUb hp hX hf
+  have hou : NoUbOutside L X := .of_noUb hu
+  have gr := Protocol.Shared.global_reads hp hX hf (Protocol.Shared.tensor_input_bytes hp hX hf)
+  have nub : ¬ Assumptions.inputReadOnly.ub L m X := fun h =>
+    Safe.noAssumptionUb hp hX (Result.output_placed hp hX hf) ⟨_, by simp [Assumptions.all], h⟩
+  have race := Safe.noRace hp hX hf rows init words hou gr nub
+  obtain ⟨base, -, hG, hws, ht, hmd, form⟩ := Safe.valEnv hp hX hf race rows init
+  exact fun g => score_ev hp hX hf hou race base rows init hG hws ht hmd words nub form
+
+/-- **The word of the epilogue's load of a valid row is the `o` of the row's fold.** -/
+theorem Result.finalWord (hp : Pre Q L m) {X : Execution}
+    (hX : Consistent L kernel Assumptions.all m X) (hc : Complete L X) (hf : Follow Q L X)
+    {t k0 a vals sh j} (he : X.get (t, k0) = some ⟨2607, .tc (.ld a vals sh)⟩)
+    (hj : j < vals.length)
+    (valid : Lib.QRowValid Q L (t / L.block) (laneRow (tcDataCell L t sh a j).lane)) :
+    vals[j]? = some (.float .f32 (rowState Q (ctaZ L (t / L.block)) (ctaXc L (t / L.block))
+      (laneRow (tcDataCell L t sh a j).lane / 6)
+      (ctaY L (t / L.block) * 6 + laneRow (tcDataCell L t sh a j).lane % 6)
+      ((tcDataCell L t sh a j).column - 256)).o) := by
+  have init := initRows_of hp hX hf
+  have rows := mbarRows_of hp hX hf
+  have words : RoleBytes L X := fun h => Protocol.Shared.role_bytes hp hX h
+  have hu := Safe.noUb hp hX hf
+  have hou : NoUbOutside L X := .of_noUb hu
+  have gr := Protocol.Shared.global_reads hp hX hf (Protocol.Shared.tensor_input_bytes hp hX hf)
+  have nub : ¬ Assumptions.inputReadOnly.ub L m X := fun h =>
+    Safe.noAssumptionUb hp hX (Result.output_placed hp hX hf) ⟨_, by simp [Assumptions.all], h⟩
+  have race := Safe.noRace hp hX hf rows init words hou gr nub
+  obtain ⟨base, -, hG, hws, ht, hmd, form⟩ := Safe.valEnv hp hX hf race rows init
+  have hov := fun {t j a' ov sh'} (he : X.get (t, j) = some ⟨2260, .tc (.ld a' ov sh')⟩) =>
+    Safe.ldOFloat hp hX hf hou race rows init nub he (.inl rfl)
+  exact final_out hp hX hf hou race hG base rows init hws ht hmd words nub form
+    (Safe.pWords hp hX hf hou race rows init nub)
+    (pwords_soft hp hX hf hou race base rows init hG hws ht hmd words nub form)
+    (fun get => Safe.rescaleFloat hp hX hf hou race rows init nub get)
+    (Softmax.Export.rescale_ld hp hX) (Softmax.Export.ld_before_st hp hX)
+    (rescale_al hp hX hf hou race base rows init hG hws ht hmd words nub form
+      fun t j a' ov sh' he => hov he)
+    (no_rescale_al hp hX hf hou race base rows init hG hws ht hmd words nub form
+      (fun g hg => (hc.1 g hg).resolve_left (Result.notCanceled hX g))
+      fun c => NoUbLane.of_noUb hu _)
+    (rescale_bound hp hX hf) (fold_words Q L) hp.scalePos he hj valid
+
+end PTX.Kernels.InklingRelDecode.Proof.Top
+
+end
+end
+
+/-! ## Top.Result.OutRest -/
+
+section
+
+-- domain: complete
+public section
+
+/-! # The output and LSE words are stored
+
+The coverage and agreement of the stores (`out_rest`, `lse_rest`) with the load's word of
+`Result.finalWord`, given the entry of the epilogue. -/
+
+namespace PTX.Kernels.InklingRelDecode.Proof.Top
+open PTX Protocol.Values
+
+variable {Q : Params} {L : Launch} {m : Mem0}
+
+/-- **The entry of the epilogue** of every complete followed execution. -/
+@[expose] def Result.Entry (Q : Params) (L : Launch) (m : Mem0) : Prop :=
+  ∀ X, Consistent L kernel Assumptions.all m X → Complete L X → Follow Q L X →
+    EpiEntryFacts Q L X
+
+/-- **Every word of `OPart` is stored.** -/
+theorem Result.outputRest (hp : Pre Q L m) (entry : Result.Entry Q L m) :
+    Result.Output.Words Q L m := by
+  intro X hX hc hf r hr s hs tok ht h hh d hd
+  exact out_rest hp hX hf hc (Result.notCanceled hX) (Protocol.Shared.base_read hp hX hf)
+    (fun he hj v => Result.finalWord hp hX hc hf he hj v) hp.scalePos (entry X hX hc hf)
+    r hr s hs tok ht h hh d hd
+
+/-- **Every word of `LsePart` is stored.** -/
+theorem Result.lseRest (hp : Pre Q L m) (entry : Result.Entry Q L m) :
+    Result.Lse.Words Q L m := by
+  intro X hX hc hf r hr s hs tok ht h hh
+  exact lse_rest hp hX hf hc (Result.notCanceled hX) hp.scalePos (entry X hX hc hf)
+    r hr s hs tok ht h hh
+
+end PTX.Kernels.InklingRelDecode.Proof.Top
+
+end
+end
+
+/-! ## Top.Result.Entry -/
+
+section
+
+-- domain: complete
+public section
+
+/-! # The entry of the epilogue, from the softmax's export
+
+The state at pc 2562 of a lane with a block is followed by the epilogue's wait (pc 2565); the
+softmax's `epi_sum_entry` gives its registers. -/
+
+namespace PTX.Kernels.InklingRelDecode.Proof.Top
+open PTX Protocol.Values
+
+variable {Q : Params} {L : Launch} {m : Mem0}
+
+theorem Result.rowK_eq (g d : Nat) : rowK Q L g d = Lib.SoftRow.kState Q
+    ((L.ctaidOf (g / L.block)).get .z) ((L.ctaidOf (g / L.block)).get .x)
+    (Lib.softRow (g % L.block) / 6) (Lib.laneHead L g) d := by
+  have : Lib.softRow (g % L.block) = Lib.rowM (g % L.block) := by
+    unfold Lib.softRow Lib.rowM; omega
+  unfold rowK Lib.laneHead Lib.tokM
+  rw [this]
+
+/-- **The sum, maximum and scale registers at pc 2562** of a lane with a block. -/
+theorem Result.sumEntry (hp : Pre Q L m) {X : Execution}
+    (hX : Consistent L kernel Assumptions.all m X) (hc : Complete L X) (hf : Follow Q L X)
+    {g : Nat} (hg : g < L.threads) (lane : g % L.block < 128)
+    (hv : Lib.QRowValid Q L (g / L.block) (Lib.rowM (g % L.block))) (hn : 0 < cellIters Q L g)
+    {t : TState} (hl : Iface.LaneState L X g t) (hpc : t.pc = 2562) :
+    ∃ l, t.regs 1915 = some (.float .f32 l) ∧ 0 ≤ l ∧
+      (∀ d, l = (rowK Q L g d).l) ∧ (0 < l → ∃ mr, t.regs 1914 = some (.float .f32 mr) ∧
+        (∀ d, mr = (rowK Q L g d).m.toReal) ∧
+        t.regs 498 = some (.float .f32 (Q.scale * log2eF32))) := by
+  obtain ⟨k, t0, hr, hrt⟩ := hl
+  obtain ⟨ev, nxt, h5⟩ := Lib.next_2562 hX hc hg (Result.notCanceled hX g) hr hrt hpc
+  have hu := Safe.noUb hp hX hf
+  have nu : ∀ f, ev.kind ≠ .ub f := fun f h => hu ⟨(g, k), ev.pc, f, by
+    obtain ⟨p, kd⟩ := ev; subst h; exact nxt⟩
+  have hev : ev.pc = 2565 := h5.resolve_right fun ⟨f, h⟩ => nu f h
+  have sr : Lib.softRow (g % L.block) = Lib.rowM (g % L.block) := by
+    unfold Lib.softRow Lib.rowM; omega
+  have hB : ∀ g, Lib.BiasEv Q L g X := fun g => Softmax.Export.bias_ev hp hX hf
+  obtain ⟨l, r1, nn, col, rest⟩ := Softmax.Export.epi_sum_entry hp hX hf hB
+    (Result.scoreEv hp hX hf) lane (by rwa [sr]) hn hr hrt hpc nxt hev nu
+  simp only [Result.rowK_eq]
+  exact ⟨l, r1, nn, col, fun h => by obtain ⟨mr, a, b, c⟩ := rest h; exact ⟨mr, a, b, c⟩⟩
+
+/-- **The sum register at pc 2562 of a lane without a block** holds the zero bits. -/
+theorem Result.emptyEntry (hp : Pre Q L m) {X : Execution}
+    (hX : Consistent L kernel Assumptions.all m X) (hc : Complete L X) (hf : Follow Q L X)
+    {g : Nat} (hg : g < L.threads) (hn : cellIters Q L g = 0) {t : TState}
+    (hl : Iface.LaneState L X g t) (hpc : t.pc = 2562) :
+    t.regs 1915 = some (.bits 32 (BitVec.ofNat 64 0)) := by
+  obtain ⟨k, t0, hr, hrt⟩ := hl
+  obtain ⟨ev, nxt, h5⟩ := Lib.next_2562 hX hc hg (Result.notCanceled hX g) hr hrt hpc
+  have hu := Safe.noUb hp hX hf
+  have nu : ∀ f, ev.kind ≠ .ub f := fun f h => hu ⟨(g, k), ev.pc, f, by
+    obtain ⟨p, kd⟩ := ev; subst h; exact nxt⟩
+  exact Softmax.Export.epi_empty_entry hp hX hf hn hr hrt hpc nxt
+    (h5.resolve_right fun ⟨f, h⟩ => nu f h) nu
+
+/-- **The entry of the epilogue** of every complete followed execution. -/
+theorem Result.entry (hp : Pre Q L m) : Result.Entry Q L m := fun X hX hc hf =>
+  { sum := fun g hg lane hv hn t hl hpc => by
+      obtain ⟨l, r, -, col, -⟩ := Result.sumEntry hp hX hc hf hg lane hv hn hl hpc
+      rwa [← col 0]
+    scale := fun g hg lane hv hn t hl hpc pos => by
+      obtain ⟨l, r, -, col, rest⟩ := Result.sumEntry hp hX hc hf hg lane hv hn hl hpc
+      obtain ⟨mr, a, b, c⟩ := rest (by rwa [← col 0] at pos)
+      exact ⟨by rwa [b 0] at a, c⟩
+    column := fun g hg lane hv hn d => by
+      unfold rowK
+      rw [Lib.SoftRow.kState_eq, Lib.SoftRow.kState_eq]
+      exact (Lib.SoftRow.kSt_ml_d Q _ _ _ _ d 0 _).2
+    empty := fun g hg lane hv hn t hl hpc => Result.emptyEntry hp hX hc hf hg hn hl hpc }
+
+end PTX.Kernels.InklingRelDecode.Proof.Top
+
+end
+end
+
+/-! ## Top.Correct -/
+
+section
+
+-- domain: complete
+public section
+
+namespace PTX.Kernels.InklingRelDecode.Proof.Top
+open PTX
+
+variable {Q : Params} {L : Launch} {m : Mem0}
+
+theorem correct (hp : Pre Q L m) :
+    Correct kernel Assumptions.all L m (Post Q m) := by
+  apply correct_of (safe hp) (progress hp) (Bound.terminates hp fun _ => followed hp)
+  intro X mf hX hc hm
+  have hf := followed hp hX
+  obtain ⟨hn, hz⟩ := Result.lse hp hX hm (Result.lseRest hp (Result.entry hp)) hc hf
+  exact ⟨Result.output hp hX hm (Result.outputRest hp (Result.entry hp)) hc hf, hn, hz,
+    Result.frame hp hX hm (Result.output_placed hp hX hf)⟩
+
+end PTX.Kernels.InklingRelDecode.Proof.Top
+
+end
 end

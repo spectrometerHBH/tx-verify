@@ -1,42 +1,27 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Kernels.InklingRelDecode.Proof.Lib.Word32
 public import Kernels.InklingRelDecode.Proof.Contracts
-
 public import Kernels.InklingRelDecode.Assumptions
-public import Kernels.InklingRelDecode.Proof.Ref.Sites
-public import Lemmas.Flow.CodeU
-public import Lemmas.Flow.Facts
-public import Lemmas.Flow.Arith32
-public import Lemmas.Flow.RegBits
-public import Lemmas.Flow.Scalars
+public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxV5Ev
+public import Lemmas.V5.Core.Values
+import Lemmas.V5.Arith
 
 public section
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader
-open PTX PTX.Flow PTX.Proof
+open PTX PTX.Proof
 
 noncomputable section
 
-/-- Each election controls a pair of copies. Two pairs serve each page. -/
+-- Each election controls a pair of copies. Two pairs serve each page.
+-- The pc of each site is the native machine's (`Ref.Loader.Site.pc`).
+namespace Site
+export Ref.Loader.Site (pc)
+end Site
 
-@[expose] def Site.pc : Site → Nat
-  | .dec => 2344 | .first | .second => 2345 | .beginBar => 2346
-  | .poll => 2374 | .readyBar => 2377 | .arrive => 2378
-  | .page false => 2382 | .page true => 2399
-  | .warpBar p => [2387, 2392, 2401, 2407][p.val]!
-  | .elect p => [2388, 2393, 2403, 2409][p.val]!
-  | .copy p s => [2389, 2394, 2404, 2410][p.val]! + (if s then 2 else 0)
-  | .endBar => 2419 | .inc => 2420 | .dispatch => 2337
-
-structure D where
-  site : Site := .dec
-  counter : Value := b32 0
-  limit : Value := b32 0
-  page0 : Value := b32 0
-  page1 : Value := b32 0
-
-@[expose] def bits (v : Value) : BitVec 64 := truncBits 32 (v.regBits.getD 0)
+@[expose] def bits (v : Value) : BitVec 64 := Ref.Loader.bits v
 
 @[expose] def finishPair (d : D) (p : Fin 4) : D :=
   match p.val with
@@ -81,7 +66,7 @@ the crossing to the predicted site. -/
   | .inc => go .dispatch
   | .dispatch => some none
 
-open Arith32
+open Word32
 
 /-- The quotient of the signed counter by three as computed at 2365–2367. -/
 @[expose] def quotient (i : BitVec 64) : BitVec 64 :=
@@ -91,82 +76,6 @@ open Arith32
 @[expose] def wide (a c : BitVec 64) : BitVec 64 :=
   intBits 64 (intOf .s 32 (r32 a) * 4 + intOf .s 64 (truncBits 64 c))
 
-/-- Registers live across event boundaries. The loop-carried address registers use the
-counter modulo 32 bits. The recorded allocation word at register 463 is carried unchanged. -/
-@[expose] def loopValue (L : Launch) (g : Nat) (w : Value) (inheritReg : Nat → Value) (d : D) :
-    Nat → Value :=
-  let paramW := fun r => bits (inheritReg r)
-  let coord := fun axis => r32 (BitVec.ofNat 64 ((L.ctaidOf (g / L.block)).get axis))
-  let i := bits d.counter
-  let q := quotient i
-  let base := r32 (BitVec.ofNat 64 L.sharedBase)
-  let bar := add32 base (mad32 q (i32 (-24)) (shl i 3))
-  let tile := add32 base (mad32 q (i32 (-98304)) (shl i 15))
-  let row := mul32 (paramW 530) (coord .y)
-  let col := mul32 (paramW 531) (coord .y)
-  let slab := shl (mad32 (paramW 532) i (coord .x)) 7
-  let bt := ((inheritReg 2020).regBits.getD 0)
-  let btReq := wide (mul32 (paramW 528) (coord .z)) bt
-  let addr := wide (shrs slab 6) btReq
-  let values : List (Nat × Value) :=
-    [(463, w),
-     (1905, d.counter),
-     (467, d.limit),
-     (20, .pred (decide (laneOf L g = 0))),
-     (21, .pred true),
-     (22, .pred true),
-     (23, .pred true),
-     (24, .pred true),
-     (1904, .bits 32 (shl i 3)),
-     (1903, .bits 32 (shl i 15)),
-     (1902, .bits 32 slab),
-     (1950, .bits 64 btReq),
-     (470, .bits 32 row),
-     (583, .bits 32 col),
-     (586, .bits 32 (addi col 64)),
-     (588, .bits 32 (addi col 128)),
-     (590, .bits 32 (addi col 192)),
-     (599, .bits 32 q),
-     (602, .bits 32 base),
-     (603, .bits 32 bar),
-     (578, .bits 32 (addi bar 213248)),
-     (580, .bits 32 (addi bar 213216)),
-     (579, .bits 32 (andi (not32 q) 1)),
-     (582, .bits 32 tile),
-     (585, .bits 32 (addi tile 16384)),
-     (587, .bits 32 (addi tile 98304)),
-     (589, .bits 32 (addi tile 114688)),
-     (592, .bits 32 (addi tile 8192)),
-     (594, .bits 32 (addi tile 24576)),
-     (595, .bits 32 (addi tile 106496)),
-     (596, .bits 32 (addi tile 122880)),
-     (584, .bits 32 (mad32 (bits d.page0) (paramW 529) row)),
-     (593, .bits 32 (mad32 (bits d.page1) (paramW 529) row)),
-     (2053, .bits 64 addr),
-     (2054, .bits 64 (truncBits 64 (truncBits 64 addr + 4)))]
-  fun r => (values.lookup r).getD (inheritReg r)
-
-@[expose] def inherited (w : Value) (regs : Nat → Value) (r : Nat) : Value :=
-  if r = 463 then w else regs r
-
-@[expose]
-def valueOf (L : Launch) (g : Nat) (w : Value) (regs : Nat → Value) (d : D) : Nat → Value :=
-  match d.site with
-  | .dec | .first | .second | .dispatch | .inc | .endBar => inherited w regs
-  | .beginBar => fun r =>
-    if r = 1905 then d.counter else if r = 467 then d.limit else inherited w regs r
-  | _ => loopValue L g w regs d
-
-@[expose, reducible] def code (L : Launch) (g : Nat) (w : Value) (inheritReg : Nat → Value) :
-    Flow.Code kernel Assumptions.all L g where
-  D := D
-  init := {}
-  pc := (·.site.pc)
-  facts := fun d => factsFrom (Flow.live d.site.pc) (valueOf L g w inheritReg d)
-  sub := fun d => if d.site = .second then 1 else 0
-  acc := fun d => if d.site = .second then [d.counter] else []
-  inv := fun d => d.site = .arrive → laneOf L g = 0
-  next := next L g
 
 end
 end PTX.Kernels.InklingRelDecode.Proof.Loader
