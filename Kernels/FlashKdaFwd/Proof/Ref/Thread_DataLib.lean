@@ -3644,9 +3644,8 @@ public section
 The decoded code names a kernel parameter by the mangled kernel name followed by `_param_<n>`
 (1,425 characters). The thread machine states parameter pointers and parameter loads with
 these names; a value equation of a segment is closed by `rfl` only when the name in the table
-and the name in the code are the same literal: the elaborator cannot evaluate
-`Decoded.kernel.name ++ "_param_" ++ "0"` (timeout at `whnf`), and the kernel needs about one
-minute for one such equation (`paramName_15`). -/
+and the name in the code are the same literal. To relate the table to the specification,
+`param_name_eq` uses the append theorem on the underlying character lists. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX PTX.Kernels.FlashKdaFwd
@@ -3929,9 +3928,26 @@ def paramName : Nat → String
     1_T2_T3_T4_T5_T6_T7_T8_T9_PSV_iiiPKli_param_15"
   | _ => ""
 
-/-- The literal of parameter 15 is the specification's name (checked by the kernel, about one
-minute: the append of two long strings). -/
-theorem paramName_15 : paramName 15 = param "15" := by kernel_rfl
+open Lean Meta Elab Tactic in
+/-- Check a literal parameter name against the spec via `String.ofList_append`.
+This leaves the kernel a list append to check, avoiding reduction of a long UTF-8 append. -/
+elab "param_name_eq" : tactic => withMainContext do
+  evalTactic (← `(tactic| (
+    unfold param
+    rw [String.append_assoc]
+    simp only [String.reduceAppend])))
+  let goal ← getMainGoal
+  let some (_, _, rhs) := (← goal.getType).eq? | throwError "expected a parameter name equality"
+  let_expr HAppend.hAppend _ _ _ _ stem suffix := rhs |
+    throwError "expected a name and a parameter suffix"
+  let chars (e : Expr) : MetaM Expr := do
+    let .lit (.strVal s) ← whnf e | throwError "expected a string literal at {e}"
+    return toExpr s.toList
+  goal.assign (← mkAppOptM ``String.ofList_append #[← chars stem, ← chars suffix])
+  replaceMainGoal []
+
+/-- The literal of parameter 15 is the specification's name. -/
+theorem paramName_15 : paramName 15 = param "15" := by param_name_eq
 
 end PTX.Kernels.FlashKdaFwd.Proof.Thread
 

@@ -6,7 +6,7 @@ public import Kernels.FlashKdaFwd.Proof.Ref.Thread_DataLib
 public import Kernels.FlashKdaFwd.Spec
 public import Lemmas.Cluster.Unit
 public import Lemmas.V5.Arith
-public import Kernels.FlashKdaFwd.Proof.Ref.Thread_Next
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_Code
 
 /-! # Thread machine and its V5 phase view -/
 
@@ -438,33 +438,6 @@ section
 
 public section
 
-/-! # The literal parameter names are the specification's names
-
-The thread machine names a parameter by the literal the decoded code carries (`paramName i`);
-the specification's precondition names it `param "i"`, the kernel's name followed by
-`_param_i`. Each equation is one kernel evaluation of that string (about a minute; the
-elaborator cannot do it), so they are kept in this file, which nothing but `Start.lean` imports.
-`paramName_15` is in `ParamNames.lean`. -/
-
-namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
-open PTX PTX.Kernels.FlashKdaFwd
-
-theorem paramName_0 : paramName 0 = param "0" := by kernel_rfl
-theorem paramName_10 : paramName 10 = param "10" := by kernel_rfl
-theorem paramName_11 : paramName 11 = param "11" := by kernel_rfl
-theorem paramName_12 : paramName 12 = param "12" := by kernel_rfl
-theorem paramName_13 : paramName 13 = param "13" := by kernel_rfl
-theorem paramName_16 : paramName 16 = param "16" := by kernel_rfl
-
-end PTX.Kernels.FlashKdaFwd.Proof.Thread
-
-end
-end
-
-section
-
-public section
-
 /-! # Index facts of a thread, under the launch part of the precondition
 
 The generated thread machine (`Proof/Thread/`) transliterates the code: its register file holds
@@ -719,135 +692,6 @@ theorem tid_and224 : scmpi .ne .b (andi (W (tid g)) 224) 128 = decide (warp g �
 end
 
 end PTX.Kernels.FlashKdaFwd.Proof.Ref
-
-end
-end
-
-section
-
-public section
-
-namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
-open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
-
-noncomputable section
-
--- A generated transition names the launch, the thread and its lets whether it reads them or not.
-set_option linter.unusedVariables false
-
-/-- The thread machine, from the state `d0` (the generated entry is added with the
-last sites). At the second event of an `ldmatrix` or `stmatrix` the thread is at
-sub-step 1 with the bytes of the first event in its accumulator. -/
-@[expose, reducible]
-def codeFrom (L : Launch) (g : Nat) (d0 : D) :
-    PCC.Code kernel Assumptions.all L g where
-  D := D
-  init := d0
-  pc := (·.site.pc)
-  facts := facts
-  sub := (·.site.sub)
-  acc := (·.site.acc)
-  inv := fun _ => True
-  next := next L g
-
-end
-
-end PTX.Kernels.FlashKdaFwd.Proof.Thread
-
-end
-end
-
-section
-
-public section
-
-namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
-open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
-
-noncomputable section
-
--- A generated transition names the launch, the thread and its lets whether it reads them or not.
-set_option linter.unusedVariables false
-
-/-- The file at a thread's first site, as the code before it computes it, written over
-a file `d` whose content does not matter (every register live at a first site is
-assigned on the way). -/
-@[expose]
-def entry (L : Launch) (g : Nat) (d : D) : D :=
-  -- 11: ld.param.b64 %rd16, [PARAM15]
-  let r2262 : BitVec 64 := (r64 (paramBits L 15))
-  -- 12: cvta.to.global.u64 %rd1, %rd16
-  let r2247 : BitVec 64 := (r64 r2262)
-  -- 13: mov.u32 %r1, %tid.x
-  let r307 : BitVec 64 := (sreg ((L.tidOf g).get .x))
-  -- 14: shr.u32 %r2, %r1, 5
-  let r308 : BitVec 64 := (shru r307 5)
-  -- 15: setp.lt.u32 %p4, %r1, 128
-  let p4 : Bool := (scmpi .lt .u r307 128)
-  -- 16: setp.lt.u32 %p5, %r1, 160
-  let p5 : Bool := (scmpi .lt .u r307 160)
-  -- 17: selp.b32 %r22, 1, 2, %p5
-  let r328 : BitVec 64 := (sel p5 (i32 1) (i32 2))
-  -- 18: selp.b32 %r21, 0, %r22, %p4
-  let r327 : BitVec 64 := (sel p4 (i32 0) r328)
-  -- 19: mov.pred %p84, 0
-  let p84 : Bool := false
-  -- 20: mov.pred %p83, -1
-  let p83 : Bool := true
-  -- 21: setp.eq.b32 %p6, %r21, 0
-  let p6 : Bool := (scmpi .eq .b r327 0)
-  if p6 then
-    -- 42: mov.pred %p86, -1
-    let p86 : Bool := true
-    -- 43: mov.pred %p83, 0
-    let p83 : Bool := false
-    -- 44: mov.pred %p84, %p83
-    let p84 : Bool := p83
-    -- 45: mov.pred %p85, %p83
-    let p85 : Bool := p83
-    -- 46: mov.pred %p87, %p86
-    let p87 : Bool := p86
-    -- 47: mov.pred %p88, %p86
-    let p88 : Bool := p86
-    ⟨.shfl 0, setW [(2247, r2247), (307, r307), (308, r308)] d.w, setP [(86, p86), (83, p83), (84,
-            p84), (85, p85), (87, p87), (88, p88)] d.p, d.x⟩
-  else
-    -- 23: setp.ne.b32 %p7, %r21, 1
-    let p7 : Bool := (scmpi .ne .b r327 1)
-    -- 24: mov.pred %p85, %p83
-    let p85 : Bool := p83
-    -- 25: mov.pred %p86, %p84
-    let p86 : Bool := p84
-    -- 26: mov.pred %p87, %p83
-    let p87 : Bool := p83
-    -- 27: mov.pred %p88, %p83
-    let p88 : Bool := p83
-    if p7 then
-      ⟨.shfl 0, setW [(2247, r2247), (307, r307), (308, r308)] d.w, setP [(84, p84), (83, p83), (85,
-              p85), (86, p86), (87, p87), (88, p88)] d.p, d.x⟩
-    else
-      -- 29: mov.b32 %r25, -1
-      let r331 : BitVec 64 := (i32 (-1))
-      -- 30: mov.b32 %r23, 0
-      let r329 : BitVec 64 := (i32 0)
-      -- 31: mov.b32 %r24, %r23
-      let r330 : BitVec 64 := r329
-      ⟨.elect 0, setW [(2247, r2247), (307, r307), (308, r308), (331, r331), (330, r330)] d.w, d.p,
-          d.x⟩
-
-/-- The state at a thread's first site. -/
-@[expose]
-def init (L : Launch) (g : Nat) : D :=
-  entry L g ⟨.shfl 0, fun _ => 0, fun _ => false, fun _ => .pred false⟩
-
-/-- The thread machine. -/
-@[expose, reducible]
-def code (L : Launch) (g : Nat) : PCC.Code kernel Assumptions.all L g :=
-  codeFrom L g (init L g)
-
-end
-
-end PTX.Kernels.FlashKdaFwd.Proof.Thread
 
 end
 end

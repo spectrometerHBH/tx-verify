@@ -2,8 +2,8 @@
 module
 
 import Kernels.FlashKdaFwd.Proof.Ref.ComputeHeadRunProofsV5
-public import Kernels.FlashKdaFwd.Proof.Ref.Chain
-import Kernels.FlashKdaFwd.Proof.Ref.LocalTailV5
+public import Kernels.FlashKdaFwd.Proof.Ref.Thread_Code
+import Kernels.FlashKdaFwd.Proof.Ref.ReplaySegmentV5
 import Kernels.FlashKdaFwd.Proof.Ref.TransitionEquationsV5
 import Kernels.FlashKdaFwd.Proof.Ref.InstructionLookup
 import Kernels.FlashKdaFwd.Proof.Cert.Shard0

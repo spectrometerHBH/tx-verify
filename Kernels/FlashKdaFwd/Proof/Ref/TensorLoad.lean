@@ -1,6 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashKdaFwd.Proof.Ref.TensorParamNames
+import Kernels.FlashKdaFwd.Proof.Ref.ParamNamesObjects
+import Kernels.FlashKdaFwd.Proof.Ref.ParamNamesLaunch
 public import Kernels.FlashKdaFwd.Proof.Ref.ParamBridge
 public import Lemmas.V5.Core.Values
 public import Lemmas.Tensor.BoxWrite

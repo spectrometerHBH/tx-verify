@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashKdaFwd.Proof.Ref.Thread_Sound
 public import Lemmas.V5.Domain.Ops
 public import Kernels.FlashKdaFwd.Proof.Ref.Thread_DataLib
 public import Kernels.FlashKdaFwd.Spec

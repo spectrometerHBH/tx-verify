@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashKdaFwd.Proof.Ref.TensorParamNames
 public import Kernels.FlashKdaFwd.Proof.Ref.Startup_Inv
 public import Kernels.FlashKdaFwd.Proof.Ref.TensorLoad
 import Kernels.FlashKdaFwd.Proof.Ref.ParamBridge
@@ -62,7 +63,7 @@ closed forms):
 
 The 16 tensor loads of the initial state: the tensor map is register `%rd45` (2291), whose
 static kind is the generic address of parameter object 8 (`RegKind.gparamPtr 8`; `Ref.reg_g`
-reads it, and `Ref/ParamBridge.lean: paramName_8` says that this object is the specification's
+reads it, and `Ref/TensorParamNames.lean: paramName_8` says that this object is the specification's
 `param "8"`); the coordinate and destination registers are in the invariant (`AtPos` at `copy j`:
 `8 j`, `0`, `H * seq + head`, `shared_mem + 32768 + 4096 j`). The event is exactly the issue of
 `stateSpec P L g j`: a load through the map of the initial state (`Pre.map8`) of 8 columns of

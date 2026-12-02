@@ -4,6 +4,7 @@ module
 import Kernels.FlashKdaFwd.Proof.Ref.ComputeTailRunProofsV5
 public import Kernels.FlashKdaFwd.Proof.Ref.Chain
 import Kernels.FlashKdaFwd.Proof.Ref.LocalTailV5
+import Kernels.FlashKdaFwd.Proof.Ref.ReplaySegmentV5
 import Kernels.FlashKdaFwd.Proof.Ref.ProducerV5
 import Kernels.FlashKdaFwd.Proof.Ref.TransitionEquationsV5
 import Kernels.FlashKdaFwd.Proof.Ref.InstructionLookup
