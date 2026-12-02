@@ -6,19 +6,17 @@ public import Kernels.InklingRelDecode.Proof.Epilogue.Sites
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 public import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
-public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
-public import Kernels.InklingRelDecode.Proof.Lib.TcOperands
-import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
-public import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 public import Lemmas.V5.Machine
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.V5.Core.Exec
 import Lemmas.Step.ExitLast
 import Kernels.InklingRelDecode.Proof.Cert.Shard5
 import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
-public import Kernels.InklingRelDecode.Proof.Common.Time
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Proof.Common.Export.V5Ops
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Epilogue
+public import Kernels.InklingRelDecode.Proof.Common.Staged.EpilogueEvent
+public import Kernels.InklingRelDecode.Proof.Common.Time
 
 /-! ## Epilogue.Export.BarCap -/
 

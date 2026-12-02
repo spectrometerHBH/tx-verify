@@ -6,16 +6,12 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Values.Results
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.KvByte
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.BarRound
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.DataStatic
-import Kernels.InklingRelDecode.Proof.Mma.CoverHist
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.FinalWitness
 import Lemmas.Tcgen05.TcFence
 public import Lemmas.V5.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 import Kernels.InklingRelDecode.Proof.Protocol.Bar.Groups
-import Kernels.InklingRelDecode.Proof.Common.Export.EpiEntry
-import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.GlobalInject
-public import Kernels.InklingRelDecode.Proof.Lib.TcOperands
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 import Kernels.InklingRelDecode.Proof.Prologue.ValueHist
 import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
@@ -25,11 +21,12 @@ import Lemmas.Tcgen05.TcMmaRead
 import Lemmas.Tcgen05.TcMmaResultLayout
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
 public import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
-import Kernels.InklingRelDecode.Proof.Softmax.PollStep
-import Kernels.InklingRelDecode.Proof.Softmax.Soft.WinIn
 public import Lemmas.V5.Core.Exec
-public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Lane
 import Kernels.InklingRelDecode.Proof.Epilogue.Export.BarCap
+public import Kernels.InklingRelDecode.Proof.Lib.QkAGeom
+import Kernels.InklingRelDecode.Proof.Mma.Cover
+import Kernels.InklingRelDecode.Proof.Softmax.Data.BiasAt
+import Kernels.InklingRelDecode.Proof.Softmax.PollStep
 
 /-! ## Protocol.Values.LdsSource -/
 

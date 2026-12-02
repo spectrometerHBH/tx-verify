@@ -4,11 +4,8 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Loader.Ref
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
-public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
 public import Lemmas.Order.ElectOrdinal
 public import Lemmas.V5.Machine
-public import Kernels.InklingRelDecode.Proof.Lib.TcOperands
-import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 public import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
@@ -18,12 +15,12 @@ public import Kernels.InklingRelDecode.Spec
 import Lemmas.V5.NotEvent
 import Kernels.InklingRelDecode.Proof.Common.Export.V5Ops
 import Kernels.InklingRelDecode.Proof.Cert.Shard4
-public import Kernels.InklingRelDecode.Proof.Common.LaunchLane
-public import Kernels.InklingRelDecode.Proof.Common.Time
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Mathlib.Tactic.IntervalCases
 import Tactics.KernelRfl
 import Kernels.InklingRelDecode.Proof.Loader.Export.NoElection
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
+public import Kernels.InklingRelDecode.Proof.Common.Time
 
 /-! ## Loader.Export.BarCap -/
 

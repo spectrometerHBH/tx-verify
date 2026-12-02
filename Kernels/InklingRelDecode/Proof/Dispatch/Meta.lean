@@ -6,12 +6,11 @@ public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 public import Lemmas.V5.Core.Values
 import Mathlib.Tactic.FinCases
-public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxStrictV5Regs
 public import Kernels.InklingRelDecode.Assumptions
-import Kernels.InklingRelDecode.Proof.Lib.TcOperands
 import Kernels.InklingRelDecode.Proof.Cert.Shard4
 import Kernels.InklingRelDecode.Proof.Cert.Shard5
 import Tactics.KernelRfl
+import Kernels.InklingRelDecode.Proof.Lib.TcNoUb
 
 /-! ## Dispatch.Meta -/
 

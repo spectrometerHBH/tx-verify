@@ -3,7 +3,6 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
-public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Spec
 public import Kernels.InklingRelDecode.Proof.Common.Export.V5Ops
@@ -12,19 +11,12 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Shared.GlobalInject
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 public import Lemmas.V5.Machine
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.DataStatic
-public import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
-import Kernels.InklingRelDecode.Proof.Common.WorkerRefStep
 import Kernels.InklingRelDecode.Proof.Startup.Export.AllocSteps
 import Kernels.InklingRelDecode.Proof.Prologue.ValueHist
-import Kernels.InklingRelDecode.Proof.Softmax.PollStep
 import Kernels.InklingRelDecode.Proof.Epilogue.Export.BarCap
 import Kernels.InklingRelDecode.Proof.Dispatch.Export.Mbar
 import Kernels.InklingRelDecode.Proof.Loader.Export.BarCap
-import Kernels.InklingRelDecode.Proof.Mma.CoverHist
-public import Kernels.InklingRelDecode.Proof.Common.LaunchLane
-public import Kernels.InklingRelDecode.Proof.Common.Time
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
-public import Kernels.InklingRelDecode.Proof.Lib.TcOperands
 public import Kernels.InklingRelDecode.Proof.Protocol.Bar.Groups
 public import Lemmas.V5.Progress.Blocked
 public import Lemmas.Protocol.NotifyBlocker
@@ -44,13 +36,22 @@ public import Lemmas.Tmem.AccessCp
 public import Lemmas.Tmem.Tmem1Protocol
 import Lemmas.Step.CtaBarNamed
 public import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
-public import Kernels.InklingRelDecode.Proof.Softmax.Sites
-public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Lane
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.Results
-import Kernels.InklingRelDecode.Proof.Lib.Word32
-import Kernels.InklingRelDecode.Proof.Softmax.Soft.WinIn
 import Kernels.InklingRelDecode.Proof.Softmax.Export.BarPolls
 import Lemmas.Tcgen05.ValuesByTcOrder
+import Kernels.InklingRelDecode.Proof.Common.Export.BcastWord
+import Kernels.InklingRelDecode.Proof.Common.Export.RegLedger
+public import Kernels.InklingRelDecode.Proof.Common.Staged.DataNext
+public import Kernels.InklingRelDecode.Proof.Common.Time
+import Kernels.InklingRelDecode.Proof.Common.WorkerNoUb
+public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Lane
+import Kernels.InklingRelDecode.Proof.Mma.Producer
+import Kernels.InklingRelDecode.Proof.Softmax.EpilogueDeclarations
+import Kernels.InklingRelDecode.Proof.Softmax.Export.AlphaDeclaration
+import Kernels.InklingRelDecode.Proof.Softmax.Export.HalfValues
+import Kernels.InklingRelDecode.Proof.Softmax.LateReciprocal
+import Kernels.InklingRelDecode.Proof.Softmax.MbarFrames
+import Kernels.InklingRelDecode.Proof.Softmax.ScaleDeclarations
 
 /-! ## Top.Safe.UbWeaken -/
 

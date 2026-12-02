@@ -1,16 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxVals
 public import Lemmas.V5.Cert.SymExec
 public import Lemmas.V5.Step.OutRun
-import Kernels.InklingRelDecode.Proof.Ref.Softmax
 import Kernels.InklingRelDecode.Proof.Cert.Shard1
 import Kernels.InklingRelDecode.Proof.Cert.Shard2
 import Kernels.InklingRelDecode.Proof.Cert.Shard3
 import Kernels.InklingRelDecode.Proof.Cert.Shard4
 import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
 import Kernels.InklingRelDecode.Proof.Lib.Frame5
+public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxVals
+import Kernels.InklingRelDecode.Proof.Ref.SoftmaxV5Seg
 
 public section
 

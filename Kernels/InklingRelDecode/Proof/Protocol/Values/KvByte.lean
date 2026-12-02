@@ -7,20 +7,13 @@ public import Kernels.InklingRelDecode.Assumptions
 public import Lemmas.Tensor.LoadBoxOnto
 public import Lemmas.Tensor.LoadWritten
 import Lemmas.Tcgen05.MmaBytePair
-public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Lane
-public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
 public import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
-public import Kernels.InklingRelDecode.Proof.Common.WorkerRefStep
 public import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
 public import Lemmas.Tmem.AccessCp
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.DataStatic
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
-public import Kernels.InklingRelDecode.Proof.Common.Export.EpiEntry
-public import Kernels.InklingRelDecode.Proof.Lib.TcOperands
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.FinalWitness
-import Kernels.InklingRelDecode.Proof.Mma.CoverHist
 import Kernels.InklingRelDecode.Proof.Prologue.ValueHist
-public import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 import Mathlib.Tactic.IntervalCases
 import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
@@ -29,7 +22,6 @@ import Lemmas.Tcgen05.TcMmaF16Sum
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.GlobalInject
 public import Kernels.InklingRelDecode.Proof.Protocol.Bar.Groups
 public import Lemmas.V5.Machine
-import Kernels.InklingRelDecode.Proof.Softmax.Soft.WinIn
 import Lemmas.Protocol.PollLe
 import Lemmas.Protocol.NotifyBlocker
 import Lemmas.Protocol.SingleTmaRing.ItemCopy
@@ -43,6 +35,11 @@ public import Lemmas.Tcgen05.TcMmaSource
 public import Lemmas.Tcgen05.TmemLatestSource
 import Lemmas.Tcgen05.TcMmaZeroMask
 import Lemmas.Tcgen05.TcProgramOrder
+public import Kernels.InklingRelDecode.Proof.Common.Export.LdWait
+public import Kernels.InklingRelDecode.Proof.Common.Export.WorkerPoll
+public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Lse
+public import Kernels.InklingRelDecode.Proof.Lib.KvGeom
+import Kernels.InklingRelDecode.Proof.Mma.Cover
 
 /-! ## Protocol.Values.KvByte -/
 

@@ -1,12 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Lib.Word32
 public import Kernels.InklingRelDecode.Proof.Contracts
 public import Kernels.InklingRelDecode.Assumptions
-public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxV5Ev
 public import Lemmas.V5.Core.Values
 import Lemmas.V5.Arith
+public import Kernels.InklingRelDecode.Proof.Lib.Word32
+public import Kernels.InklingRelDecode.Proof.Ref.Loader
 
 public section
 

@@ -3,29 +3,33 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
-public import Kernels.InklingRelDecode.Proof.Common.Time
-public import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
-import Kernels.InklingRelDecode.Proof.Softmax.PollStep
 import Kernels.InklingRelDecode.Proof.Epilogue.Export.BarCap
 import Kernels.InklingRelDecode.Proof.Prologue.ValueHist
 import Kernels.InklingRelDecode.Proof.Loader.Export.BarCap
-import Kernels.InklingRelDecode.Proof.Mma.CoverHist
-public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
-public import Kernels.InklingRelDecode.Proof.Common.BarPhasedW
-import Kernels.InklingRelDecode.Proof.Common.WorkerRefStep
 import Lemmas.Step.CtaBarNamed
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Lemmas.V5.Progress.Blocked
 import Kernels.InklingRelDecode.Proof.Prologue.Export.RegBand
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
 import Kernels.InklingRelDecode.Proof.Startup.Export.AllocSteps
-public import Kernels.InklingRelDecode.Proof.Lib.TcOperands
 import Lemmas.V5.Core.Exec
 public import Lemmas.V5.Progress.BarPhased
-import Kernels.InklingRelDecode.Proof.Common.Export.EpiEntry
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
+public import Kernels.InklingRelDecode.Proof.Common.BarPhasedW
+public import Kernels.InklingRelDecode.Proof.Common.BiasEntry
+import Kernels.InklingRelDecode.Proof.Common.Export.EpiSupport
+import Kernels.InklingRelDecode.Proof.Common.Export.RegLedger
+public import Kernels.InklingRelDecode.Proof.Common.FinalBarrier
+public import Kernels.InklingRelDecode.Proof.Common.LaunchLane
+public import Kernels.InklingRelDecode.Proof.Common.SoftFixed
+public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
+public import Kernels.InklingRelDecode.Proof.Common.Staged.FinalPrefix
+public import Kernels.InklingRelDecode.Proof.Common.TcState
+public import Kernels.InklingRelDecode.Proof.Common.Time
+import Kernels.InklingRelDecode.Proof.Mma.CoverHist
+import Kernels.InklingRelDecode.Proof.Softmax.BarrierCap
 
 /-! ## Common.BarState -/
 

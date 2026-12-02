@@ -2,17 +2,16 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Contracts
-public import Kernels.InklingRelDecode.Proof.Ref.Epilogue
 public import Kernels.InklingRelDecode.Spec
 public import Lemmas.V5.Core.Exec
-public import Kernels.InklingRelDecode.Proof.Lib.Word32
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.V5.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
-public import Kernels.InklingRelDecode.Proof.Lib.TcOperands
 public import Lemmas.Tmem.PairProtocol
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
+public import Kernels.InklingRelDecode.Proof.Ref.Epilogue
+public import Kernels.InklingRelDecode.Proof.Lib.Word32
 
 /-! ## Epilogue.Sites -/
 

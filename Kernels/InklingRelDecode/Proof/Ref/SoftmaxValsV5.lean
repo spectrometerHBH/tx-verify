@@ -1,7 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxVals
 public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxV5
 public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxV5Havoc
 public import Lemmas.V5.Step.OutRun
@@ -10,6 +9,7 @@ public import Lemmas.V5.Core.Tmpl
 import Tactics.KernelRfl
 import Mathlib.Tactic.FinCases
 import Kernels.InklingRelDecode.Proof.Cert.Shard1
+public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxVals
 
 public section
 

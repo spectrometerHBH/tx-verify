@@ -15,6 +15,7 @@ import Lemmas.Execution.NoTma
 import Mathlib.Data.Nat.Find
 import Mathlib.Order.Extension.Linear
 import Lemmas.Order.Order
+import Kernels.InklingRelDecode.Proof.Common.RoleDecls
 import Kernels.InklingRelDecode.Proof.Top.Prog.Steps
 
 public section

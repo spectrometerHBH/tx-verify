@@ -6,16 +6,16 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Data.EReal.Operations
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
-public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxVals
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Proof.Ref.EpiFloatExecV5
 public import Lemmas.V5.Core.Values
 public import Lemmas.V5.Step.OutRun
 import Lemmas.V5.Arith
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.WindowValues
-public import Kernels.InklingRelDecode.Proof.Lib.Word32
 public import Lemmas.V5.Core.Exec
 public import Kernels.InklingRelDecode.Spec
+public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxVals
+public import Kernels.InklingRelDecode.Proof.Lib.Word32
 
 /-! ## Lib.SoftFold -/
 

@@ -1,27 +1,22 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
 public import Lemmas.V5.Kernel.Bound
 import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.FinalWitness
-public import Kernels.InklingRelDecode.Proof.Common.WorkerRefStep
-public import Kernels.InklingRelDecode.Proof.Lib.TcOperands
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.KvByte
 import Lemmas.Tcgen05.MemFloat
 public import Lemmas.V5.Core.Exec
 import Lemmas.V5.Core.Values
 import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
-public import Kernels.InklingRelDecode.Proof.Mma.CoverHist
 public import Kernels.InklingRelDecode.Proof.Top.Result.Frame
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Lemmas.Tcgen05.MmaFinishTmemA
 public import Lemmas.Tcgen05.TcReadFinishMma
 import Lemmas.Step.MmaVisible
 import Kernels.InklingRelDecode.Proof.Common.Export.TcLag
-import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Kernels.InklingRelDecode.Proof.Dispatch.Export.Mbar
 import Kernels.InklingRelDecode.Proof.Epilogue.Export.BarCap
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
@@ -42,8 +37,6 @@ import Lemmas.Tmem.AllocResult
 import Lemmas.Tmem.Tmem1Ready
 import Lemmas.Tmem.Tmem1ReadyG
 import Lemmas.Tmem.TmemPairHistory
-public import Kernels.InklingRelDecode.Proof.Common.BarPhasedW
-import Kernels.InklingRelDecode.Proof.Common.Time
 import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
 import Kernels.InklingRelDecode.Proof.Common.Export.V5Ops
 import Lemmas.Protocol.ObjectSource
@@ -52,7 +45,12 @@ import Lemmas.Step.ReadSource
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Spec
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdSrc
-import Kernels.InklingRelDecode.Proof.Softmax.PollStep
+public import Kernels.InklingRelDecode.Proof.Common.Export.WarpPairs
+public import Kernels.InklingRelDecode.Proof.Common.PendingStep
+import Kernels.InklingRelDecode.Proof.Common.Time
+import Kernels.InklingRelDecode.Proof.Common.WarpStep
+public import Kernels.InklingRelDecode.Proof.Mma.Operands
+import Kernels.InklingRelDecode.Proof.Softmax.Data.BiasAt
 
 /-! ## Top.Bound -/
 

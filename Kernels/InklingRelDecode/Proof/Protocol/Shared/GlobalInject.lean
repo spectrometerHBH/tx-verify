@@ -10,16 +10,9 @@ public import Kernels.InklingRelDecode.Assumptions
 import Lemmas.V5.Core.Exec
 import Lemmas.Protocol.NamedBarSources
 public import Lemmas.V5.Machine
-public import Kernels.InklingRelDecode.Proof.Lib.Word32
 public import Lemmas.Protocol.NamedBarPhaseKeys
-import Kernels.InklingRelDecode.Proof.Common.WorkerRefStep
-public import Kernels.InklingRelDecode.Proof.Common.Export.EpiEntry
-public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
 import Kernels.InklingRelDecode.Proof.Softmax.Export.BarPolls
-import Kernels.InklingRelDecode.Proof.Mma.CoverHist
 public import Lemmas.Protocol.UnitNotify
-public import Kernels.InklingRelDecode.Proof.Lib.TcOperands
-public import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Lemmas.Protocol.NotifyBlocker
 import Lemmas.Protocol.CountNth
 public import Lemmas.V5.Domain.Trace
@@ -33,12 +26,16 @@ import Kernels.InklingRelDecode.Proof.Startup.Export.AllocSteps
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
 import Kernels.InklingRelDecode.Proof.Dispatch.Export.Mbar
 import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
-import Kernels.InklingRelDecode.Proof.Softmax.PollStep
 import Lemmas.Protocol.NamedBarLedger
-public import Kernels.InklingRelDecode.Proof.Softmax.Soft.WinIn
 import Kernels.InklingRelDecode.Proof.Prologue.ValueHist
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Kernels.InklingRelDecode.Proof.Common.Export.TcLag
+import Kernels.InklingRelDecode.Proof.Common.Export.BcastExit
+public import Kernels.InklingRelDecode.Proof.Common.Export.EpiAddresses
+public import Kernels.InklingRelDecode.Proof.Common.Export.EpiSupport
+import Kernels.InklingRelDecode.Proof.Common.Export.WorkerPoll
+import Kernels.InklingRelDecode.Proof.Mma.Cover
+import Kernels.InklingRelDecode.Proof.Softmax.ScratchStores
 
 /-! ## Protocol.KV.Uses -/
 

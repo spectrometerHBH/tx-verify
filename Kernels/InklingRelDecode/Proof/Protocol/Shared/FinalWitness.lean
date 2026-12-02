@@ -4,13 +4,11 @@ module
 
 public import Kernels.InklingRelDecode.Assumptions
 public import Lemmas.Protocol.NamedBarPhaseKeys
-public import Kernels.InklingRelDecode.Proof.Common.WorkerRefStep
 public import Lemmas.Protocol.NamedBarExitCycle
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 import Lemmas.Protocol.NamedBarGenExit
 import Lemmas.Protocol.NamedBarEarly
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
-import Kernels.InklingRelDecode.Proof.Common.Export.EpiEntry
 import Lemmas.Step.ExitLast
 import Lemmas.Order.WaitOrderEnables
 import Mathlib.Tactic.IntervalCases
@@ -20,8 +18,6 @@ import Lemmas.CtaBarrier.CtaBarrierRoundHistory
 import Lemmas.Order.OrderBaseCausality
 public import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
-public import Kernels.InklingRelDecode.Proof.Common.LaunchLane
-public import Kernels.InklingRelDecode.Proof.Lib.TcOperands
 import Lemmas.Order.OrderWaits
 public import Kernels.InklingRelDecode.Spec
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
@@ -35,14 +31,18 @@ public import Lemmas.Step.TensorDrain
 import Lemmas.V5.Domain.Ops
 import Lemmas.Protocol.Region
 import Lemmas.V5.Domain.Trace
-public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
 import Lemmas.Tensor.TensorCompleteConsistentRead
 public import Lemmas.V5.Machine
-import Kernels.InklingRelDecode.Proof.Mma.CoverHist
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Lemmas.Order.Order
-import Kernels.InklingRelDecode.Proof.Softmax.PollStep
-import Kernels.InklingRelDecode.Proof.Softmax.Soft.WinIn
+public import Kernels.InklingRelDecode.Proof.Common.Export.BaseWord
+import Kernels.InklingRelDecode.Proof.Common.Export.EpiSupport
+public import Kernels.InklingRelDecode.Proof.Common.Export.FirstBarrier
+public import Kernels.InklingRelDecode.Proof.Common.Export.PairPhase
+public import Kernels.InklingRelDecode.Proof.Common.Export.WorkerPublication
+import Kernels.InklingRelDecode.Proof.Mma.Operands
+import Kernels.InklingRelDecode.Proof.Softmax.Export.BiasAddress
+import Kernels.InklingRelDecode.Proof.Softmax.ScratchStores
 
 /-! ## Protocol.Shared.FinalWitness -/
 

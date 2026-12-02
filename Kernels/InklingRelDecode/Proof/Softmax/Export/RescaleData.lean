@@ -2,41 +2,27 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Softmax.Sites
-public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 public import Lemmas.V5.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
-import Kernels.InklingRelDecode.Proof.Common.BarPhasedW
-import Kernels.InklingRelDecode.Proof.Common.LaunchLane
-public import Kernels.InklingRelDecode.Proof.Common.Time
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Lemmas.V5.Core.Exec
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Spec
 import Kernels.InklingRelDecode.Proof.Common.Export.V5Ops
 import Lemmas.V5.Domain.Ops
-import Kernels.InklingRelDecode.Proof.Softmax.RescaleChoice
 import Kernels.InklingRelDecode.Proof.Cert.Shard4
-import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Inp
 import Lemmas.Data.CountRank
-public import Kernels.InklingRelDecode.Proof.Lib.TcOperands
-import Kernels.InklingRelDecode.Proof.Softmax.Export.BarPolls
-import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
-import Kernels.InklingRelDecode.Proof.Softmax.PollStep
-public import Kernels.InklingRelDecode.Proof.Softmax.Soft.WinIn
+import Kernels.InklingRelDecode.Proof.Softmax.Export.ExitShuffles
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 import Lemmas.Step.WarpShfl
 import Mathlib.Tactic.IntervalCases
 import Lemmas.Isa.Tmpl
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
-public import Kernels.InklingRelDecode.Proof.Common.Export.EpiEntry
-public import Kernels.InklingRelDecode.Proof.Lib.Word32
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.RescaleState
 import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
 import Lemmas.Step.ExitLast
-public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxVals
 import Kernels.InklingRelDecode.Proof.Cert.Shard3
 public import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
 import Kernels.InklingRelDecode.Proof.Ref.EpiFloatExecV5
@@ -44,6 +30,28 @@ public import Lemmas.V5.Step.OutRun
 import Kernels.InklingRelDecode.Proof.Ref.SoftmaxV5Havoc
 import Kernels.InklingRelDecode.Proof.Cert.Shard1
 import Kernels.InklingRelDecode.Proof.Ref.SoftmaxValsV5
+public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxVals
+public import Kernels.InklingRelDecode.Proof.Common.Export.EpiEntry
+import Kernels.InklingRelDecode.Proof.Common.LaunchLane
+public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
+public import Kernels.InklingRelDecode.Proof.Common.Time
+public import Kernels.InklingRelDecode.Proof.Lib.ExitBack
+public import Kernels.InklingRelDecode.Proof.Lib.TcOperands
+public import Kernels.InklingRelDecode.Proof.Lib.WindowTrace
+import Kernels.InklingRelDecode.Proof.Prologue.Export.ShuffleReceive
+import Kernels.InklingRelDecode.Proof.Softmax.BarrierTrace
+public import Kernels.InklingRelDecode.Proof.Softmax.Data.LaneStops
+public import Kernels.InklingRelDecode.Proof.Softmax.Data.ScoreSnapshot
+import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Inp
+public import Kernels.InklingRelDecode.Proof.Softmax.Export.RoundBarrier
+public import Kernels.InklingRelDecode.Proof.Softmax.Export.SentState
+import Kernels.InklingRelDecode.Proof.Softmax.PollStep
+import Kernels.InklingRelDecode.Proof.Softmax.RescaleChoice
+public import Kernels.InklingRelDecode.Proof.Softmax.Sites
+public import Kernels.InklingRelDecode.Proof.Softmax.Soft.SumExit
+public import Kernels.InklingRelDecode.Proof.Softmax.Soft.SumInvariant
+public import Kernels.InklingRelDecode.Proof.Softmax.Soft.WinIn
+import Kernels.InklingRelDecode.Proof.Softmax.WarpShape
 
 /-! ## Softmax.Export.RegBand -/
 

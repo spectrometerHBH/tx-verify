@@ -5,43 +5,41 @@ module
 public import Kernels.InklingRelDecode.Proof.Prologue.Sites
 import Mathlib.Tactic.FinCases
 public import Lemmas.V5.Core.Exec
-public import Kernels.InklingRelDecode.Proof.Lib.Word32
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Kernels.InklingRelDecode.Spec
-public import Kernels.InklingRelDecode.Proof.Ref.Softmax
-import Kernels.InklingRelDecode.Proof.Ref.PrologueKit
 import Lemmas.V5.Domain.Ops
 import Tactics.KernelRfl
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
-public import Kernels.InklingRelDecode.Proof.Ref.Epilogue
-import Kernels.InklingRelDecode.Proof.Ref.Mma
-import Kernels.InklingRelDecode.Proof.Ref.SoftmaxValsV5Words
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
-public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
-public import Kernels.InklingRelDecode.Proof.Common.BarPhasedW
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
-import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
 import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
 public import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
-public import Kernels.InklingRelDecode.Proof.Lib.TcOperands
 public import Kernels.InklingRelDecode.Assumptions
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 import Kernels.InklingRelDecode.Proof.Cert.Shard0
 import Lemmas.V5.Cert.ShardLookup
 import Lemmas.Step.ExitLast
 import Kernels.InklingRelDecode.Proof.Cert.Shard1
-public import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Lemmas.V5.Core.Values
-import Kernels.InklingRelDecode.Proof.Ref.SoftmaxValsV5Blk
 import Kernels.InklingRelDecode.Proof.Ref.StartupV5
 import Lemmas.Isa.Tmpl
 import Lemmas.V5.Glue
 import Kernels.InklingRelDecode.Proof.Ref.PrologueValsV5
 import Lemmas.V5.SiteStep.Sync
 import Lemmas.Execution.EventFrameSource
-import Kernels.InklingRelDecode.Proof.Common.WorkerRefStep
 import Lemmas.Protocol.NamedBarSources
 import Lemmas.Step.CtaBarNamed
+public import Kernels.InklingRelDecode.Proof.Ref.Epilogue
+import Kernels.InklingRelDecode.Proof.Ref.PrologueKit
+public import Kernels.InklingRelDecode.Proof.Ref.PrologueStrictV5Safe
+import Kernels.InklingRelDecode.Proof.Ref.PrologueStrictV5Step
+import Kernels.InklingRelDecode.Proof.Ref.PrologueValsV5Query
+import Kernels.InklingRelDecode.Proof.Common.Export.FirstBarrier
+public import Kernels.InklingRelDecode.Proof.Common.LaunchLane
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Prologue
+public import Kernels.InklingRelDecode.Proof.Lib.Word32
+import Kernels.InklingRelDecode.Proof.Prologue.Export.ShuffleReceive
+public import Kernels.InklingRelDecode.Proof.Ref.Softmax
 
 /-! ## Prologue.BarrierCrossing -/
 

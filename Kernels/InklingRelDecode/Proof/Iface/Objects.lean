@@ -10,7 +10,7 @@ public import Lemmas.V5.Core.Values
 public import Lemmas.V5.Machine
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 public import Lemmas.V5.Cert.TypedRun
-public import Kernels.InklingRelDecode.Proof.Ref.Softmax
+public import Kernels.InklingRelDecode.Proof.Ref.Prologue
 
 /-! ## Iface.BarRows.Base -/
 

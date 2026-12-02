@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Ref.Softmax
-public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxV5Ev
 import Kernels.InklingRelDecode.Proof.Ref.SoftmaxV5Havoc
+public import Kernels.InklingRelDecode.Proof.Ref.Softmax
+public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxV5Base
 
 public section
 

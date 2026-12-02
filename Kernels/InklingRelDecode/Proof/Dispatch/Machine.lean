@@ -3,7 +3,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Contracts
 public import Kernels.InklingRelDecode.Assumptions
-public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxStrictV5Regs
+public import Kernels.InklingRelDecode.Proof.Ref.Dispatch
 
 public section
 

@@ -7,28 +7,21 @@ public import Lemmas.V5.Kernel.Next
 public import Kernels.InklingRelDecode.Spec
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 public import Lemmas.Tcgen05.TcMmaZeroMask
-public import Kernels.InklingRelDecode.Proof.Softmax.Soft.WinIn
 public import Lemmas.V5.Machine
-public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
 public import Lemmas.Tmem.AccessCp
-import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 import Lemmas.Protocol.CountNth
 public import Lemmas.V5.Protocol.SharedLife
-public import Kernels.InklingRelDecode.Proof.Common.Export.EpiEntry
 import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
-import Kernels.InklingRelDecode.Proof.Common.WorkerRefStep
 import Lemmas.Async.AsyncOrigins
 import Mathlib.Tactic.SplitIfs
 public import Lemmas.V5.Core.Values
 public import Lemmas.Tcgen05.TmemRace
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.DataStatic
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.GlobalInject
-import Kernels.InklingRelDecode.Proof.Mma.CoverHist
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.FinalWitness
 public import Lemmas.Tcgen05.TcMmaIdealEval
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
-public import Kernels.InklingRelDecode.Proof.Lib.TcOperands
 public import Kernels.InklingRelDecode.Proof.Protocol.Bar.Groups
 public import Lemmas.Protocol.ObservedSync
 import Lemmas.Protocol.UnitNotifyWait
@@ -46,12 +39,16 @@ import Kernels.InklingRelDecode.Proof.Prologue.ValueHist
 import Lemmas.Protocol.SingleTmaRing.Order
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
 import Lemmas.Protocol.ReachJoint
-import Kernels.InklingRelDecode.Proof.Softmax.PollStep
 import Lemmas.Protocol.NamedBarPhaseKeys
 public import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
 import Lemmas.Protocol.UnitNotify
-public import Kernels.InklingRelDecode.Proof.Lib.Word32
 import Mathlib.Tactic.IntervalCases
+import Kernels.InklingRelDecode.Proof.Common.Export.LdWait
+import Kernels.InklingRelDecode.Proof.Common.Export.WorkerPoll
+public import Kernels.InklingRelDecode.Proof.Lib.Word32
+import Kernels.InklingRelDecode.Proof.Mma.Operands
+import Kernels.InklingRelDecode.Proof.Softmax.PollStep
+import Kernels.InklingRelDecode.Proof.Softmax.ScratchStores
 
 /-! ## Protocol.Life.Def -/
 

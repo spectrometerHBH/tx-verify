@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Ref.Mma
 public import Kernels.InklingRelDecode.Proof.Ref.PrologueV5
-import Kernels.InklingRelDecode.Proof.Ref.SoftmaxValsV5Words
 import Mathlib.Tactic.FinCases
+public import Kernels.InklingRelDecode.Proof.Ref.PrologueValsV5Pre
+import Kernels.InklingRelDecode.Proof.Ref.PrologueValsV5Query
 
 public section
 

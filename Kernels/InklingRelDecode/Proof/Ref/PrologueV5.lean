@@ -1,11 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Ref.Softmax
 public import Kernels.InklingRelDecode.Proof.Ref.PrologueKit
-import Kernels.InklingRelDecode.Proof.Ref.SoftmaxV5Ev
-import Kernels.InklingRelDecode.Proof.Ref.SoftmaxVals
-import Kernels.InklingRelDecode.Proof.Ref.Mma
+public import Kernels.InklingRelDecode.Proof.Ref.PrologueV5Ld
+import Kernels.InklingRelDecode.Proof.Ref.PrologueV5Preload
+public import Kernels.InklingRelDecode.Proof.Ref.PrologueV5Scan
+import Kernels.InklingRelDecode.Proof.Ref.PrologueV5Store
+import Kernels.InklingRelDecode.Proof.Ref.PrologueV5Init
 
 public section
 

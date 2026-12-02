@@ -3,7 +3,6 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Contracts
 public import Kernels.InklingRelDecode.Assumptions
-public import Kernels.InklingRelDecode.Proof.Ref.Softmax
 public import Kernels.InklingRelDecode.Spec
 public import Lemmas.V5.Core.Values
 import Tactics.KernelRfl
@@ -11,6 +10,7 @@ public import Lemmas.V5.Machine
 public import Lemmas.V5.Domain.Trace
 public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
 public import Lemmas.Tmem.PairProtocol
+public import Kernels.InklingRelDecode.Proof.Ref.Startup
 
 /-! ## Startup.Machine -/
 

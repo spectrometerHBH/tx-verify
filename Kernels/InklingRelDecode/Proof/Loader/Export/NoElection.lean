@@ -3,14 +3,14 @@
 module
 
 public import Kernels.InklingRelDecode.Assumptions
-public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.V5.Core.Values
 public import Lemmas.V5.Machine
 public import Lemmas.Order.ElectOrdinal
-import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
 import Kernels.InklingRelDecode.Proof.Lib.Frame5
 import Kernels.InklingRelDecode.Proof.Common.Export.V5Ops
+import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
+public import Kernels.InklingRelDecode.Proof.Common.Staged.Follow
 
 namespace PTX.Kernels.InklingRelDecode.Proof.Loader.Export
 open PTX PTX.Proof

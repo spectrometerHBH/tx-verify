@@ -18,7 +18,6 @@ import Kernels.InklingRelDecode.Proof.Cert.Shard0
 import Kernels.InklingRelDecode.Proof.Cert.Shard1
 import Kernels.InklingRelDecode.Proof.Cert.Shard4
 public import Lemmas.Execution.EventFrameSource
-import Kernels.InklingRelDecode.Proof.Ref.Epilogue
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.Snoc.PlainAsyncExtend
@@ -26,6 +25,8 @@ public import Lemmas.Order.Order
 import Lemmas.V5.Cert.StaticSafe
 import Lemmas.Step.CommitOrderExtend
 import Kernels.InklingRelDecode.Proof.Cert.Shard5
+import Kernels.InklingRelDecode.Proof.Lib.EventReturnFrame
+public import Kernels.InklingRelDecode.Proof.Lib.CodeLookup
 
 /-! ## Lib.Rounds -/
 
@@ -85,27 +86,6 @@ theorem blocksOf_lt {Q L m g} (hp : Pre Q L m) (hg : g < L.threads) :
 
 end PTX.Kernels.InklingRelDecode.Proof.Lib
 end
-
-end
-
-/-! ## Lib.CodeLookup -/
-
-section
-
-open Lean Lean.Meta Lean.Elab.Term in
-/-- Prove a concrete instruction lookup using its 512-instruction code shard. -/
-elab "code_at% " pc:num : term => do
-  let shard := pc.getNat / 512
-  let cert := mkIdent <| Name.str
-    (Name.str `PTX.Kernels.InklingRelDecode.Proof.Cert s!"Shard{shard}") "shardCode_ok"
-  let chunk := mkIdent <|
-    Name.str `PTX.Kernels.InklingRelDecode.Decoded s!"code{pc.getNat / 32}"
-  let offset := Syntax.mkNumLit (toString (pc.getNat % 32))
-  let instr ← elabTerm (← `($chunk[$offset]'(by decide))) none
-  synthesizeSyntheticMVarsNoPostponing
-  let concrete ← exprToSyntax (← whnf (← instantiateMVars instr))
-  elabTerm (← `(PTX.V5.Cert.shard_code $cert (pc := $pc)
-    (ins := $concrete) (by kernel_rfl))) none
 
 end
 

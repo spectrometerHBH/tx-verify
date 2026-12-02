@@ -2,15 +2,12 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Contracts
-public import Kernels.InklingRelDecode.Proof.Ref.Softmax
 public import Kernels.InklingRelDecode.Spec
 public import Lemmas.V5.Core.Exec
-public import Kernels.InklingRelDecode.Proof.Lib.Word32
 import Mathlib.Tactic.FinCases
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
-import Kernels.InklingRelDecode.Proof.Ref.PrologueKit
 import Lemmas.V5.Core.Tmpl
 import Kernels.InklingRelDecode.Proof.Common.Export.V5Ops
 import Kernels.InklingRelDecode.Proof.Cert.Shard0
@@ -22,6 +19,8 @@ import Lemmas.Tensor.TensorMulticast
 import Lemmas.V5.Core.Values
 public import Lemmas.V5.Domain.Trace
 public import Lemmas.V5.Machine
+import Kernels.InklingRelDecode.Proof.Ref.PrologueKit
+public import Kernels.InklingRelDecode.Proof.Lib.Word32
 
 /-! ## Prologue.Sites -/
 

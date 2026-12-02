@@ -5,25 +5,17 @@ module
 public import Kernels.InklingRelDecode.Proof.Contracts
 public import Kernels.InklingRelDecode.Proof.Common.Export.V5Ops
 public import Lemmas.V5.Machine
-public import Kernels.InklingRelDecode.Proof.Lib.Word32
 public import Lemmas.V5.Core.Values
-public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
-import Kernels.InklingRelDecode.Proof.Common.Export.EpiEntry
-public import Kernels.InklingRelDecode.Proof.Lib.TcOperands
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 public import Lemmas.Tmem.AccessCp
 import Lemmas.Tcgen05.TcDataCell
-public import Kernels.InklingRelDecode.Proof.Common.LaunchLane
-public import Kernels.InklingRelDecode.Proof.Common.Time
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
-import Kernels.InklingRelDecode.Proof.Mma.CoverHist
 public import Lemmas.V5.Core.Exec
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 import Kernels.InklingRelDecode.Proof.Prologue.ValueHist
 import Kernels.InklingRelDecode.Proof.Prologue.Export.RegBand
-import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.GlobalInject
 public import Lemmas.Protocol.UnitObject
 public import Lemmas.Protocol.UnitNotify
@@ -34,7 +26,6 @@ public import Lemmas.V5.Domain.Trace
 public import Lemmas.Protocol.SingleTmaRing.Order
 import Lemmas.Tcgen05.MmaObservedReads
 public import Lemmas.Protocol.NotifyBlocker
-public import Kernels.InklingRelDecode.Proof.Common.WorkerRefStep
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.FinalWitness
 import Lemmas.MBarrier.MBarrierInitOrder
 import Lemmas.V5.Cert.StaticTc
@@ -51,9 +42,14 @@ public import Lemmas.Protocol.RegionByte
 import Kernels.InklingRelDecode.Proof.Startup.Export.AllocSteps
 import Lemmas.Order.Order
 public import Lemmas.Order.ElectOrdinal
-import Kernels.InklingRelDecode.Proof.Softmax.PollStep
 import Mathlib.Tactic.IntervalCases
-import Kernels.InklingRelDecode.Proof.Softmax.Soft.WinIn
+public import Kernels.InklingRelDecode.Proof.Common.Export.BaseStored
+public import Kernels.InklingRelDecode.Proof.Common.Time
+public import Kernels.InklingRelDecode.Proof.Lib.Word32
+import Kernels.InklingRelDecode.Proof.Mma.Cover
+import Kernels.InklingRelDecode.Proof.Mma.Producer
+import Kernels.InklingRelDecode.Proof.Prologue.Export.ShuffleReceive
+import Kernels.InklingRelDecode.Proof.Softmax.ScratchStores
 
 /-! ## Protocol.Mbar.Scalar -/
 

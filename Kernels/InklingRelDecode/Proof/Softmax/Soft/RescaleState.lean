@@ -2,33 +2,36 @@
 -- domain: consistent
 module
 
-public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxVals
 public import Lemmas.V5.Core.Exec
-public import Kernels.InklingRelDecode.Proof.Common.Staged.Early
-public import Kernels.InklingRelDecode.Proof.Softmax.Sites
 public import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
-import Kernels.InklingRelDecode.Proof.Lib.TcOperands
 import Kernels.InklingRelDecode.Proof.Cert.Shard4
 import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
 import Mathlib.Tactic.IntervalCases
-public import Kernels.InklingRelDecode.Proof.Common.BarPhasedW
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
-import Kernels.InklingRelDecode.Proof.Ref.EpiStrictV5Run
-import Kernels.InklingRelDecode.Proof.Ref.SoftmaxStrictV5ShFacts
 import Kernels.InklingRelDecode.Proof.Ref.EpiSafeV5
 import Kernels.InklingRelDecode.Proof.Ref.EpilogueV5
-import Kernels.InklingRelDecode.Proof.Ref.SoftmaxValsV5Blk
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
-import Kernels.InklingRelDecode.Proof.Softmax.PollStep
-import Kernels.InklingRelDecode.Proof.Softmax.Data.W1Inp
 import Kernels.InklingRelDecode.Proof.Cert.Shard1
 import Kernels.InklingRelDecode.Proof.Cert.Shard5
 import Kernels.InklingRelDecode.Proof.Cert.Shard2
-public import Kernels.InklingRelDecode.Proof.Common.LaunchLane
-public import Kernels.InklingRelDecode.Proof.Lib.Word32
-import Kernels.InklingRelDecode.Proof.Ref.SoftmaxV5Ev
+import Kernels.InklingRelDecode.Proof.Ref.EpiStrictV5Run
 import Kernels.InklingRelDecode.Proof.Ref.Epilogue
+import Kernels.InklingRelDecode.Proof.Ref.SoftmaxStrictV5Entry
+import Kernels.InklingRelDecode.Proof.Ref.SoftmaxStrictV5Land
+public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxStrictV5Lane
+import Kernels.InklingRelDecode.Proof.Ref.SoftmaxStrictV5Rules
+public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxVals
+import Kernels.InklingRelDecode.Proof.Ref.SoftmaxValsAlpha
+public import Kernels.InklingRelDecode.Proof.Common.LaunchRounds
+public import Kernels.InklingRelDecode.Proof.Common.Staged.BcastIdx
+public import Kernels.InklingRelDecode.Proof.Common.Staged.LateThread
+public import Kernels.InklingRelDecode.Proof.Common.StartupWords
+import Kernels.InklingRelDecode.Proof.Lib.TcOperands
+import Kernels.InklingRelDecode.Proof.Softmax.ControlCounts
+import Kernels.InklingRelDecode.Proof.Softmax.Data.BiasAt
+public import Kernels.InklingRelDecode.Proof.Softmax.Data.DerivedProof
+import Kernels.InklingRelDecode.Proof.Softmax.PollStep
 
 /-! ## Softmax.Soft.RescaleState -/
 

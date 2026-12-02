@@ -3,11 +3,9 @@
 module
 
 public import Kernels.InklingRelDecode.Proof.Loader.Machine
-public import Kernels.InklingRelDecode.Proof.Lib.Word32
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 import Kernels.InklingRelDecode.Proof.Common.Export.V5Ops
-import Kernels.InklingRelDecode.Proof.Lib.TcOperands
 import Lemmas.V5.Core.Values
 import Kernels.InklingRelDecode.Proof.Cert.Shard4
 import Tactics.KernelRfl
@@ -21,6 +19,8 @@ public import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
 import Lemmas.V5.Arith
 import Lemmas.V5.Core.Tmpl
 import Lemmas.V5.Core.Exec
+import Kernels.InklingRelDecode.Proof.Lib.TcNoUb
+public import Kernels.InklingRelDecode.Proof.Lib.Word32
 
 /-! ## Loader.Ledger -/
 

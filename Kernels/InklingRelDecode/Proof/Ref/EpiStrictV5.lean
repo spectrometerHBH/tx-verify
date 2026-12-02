@@ -1,13 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.InklingRelDecode.Proof.Ref.EpiStrictV5Run
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 import Kernels.InklingRelDecode.Proof.Ref.EpilogueV5
 import Kernels.InklingRelDecode.Proof.Cert.Shard5
 import Lemmas.V5.SiteStep.Sync
 import Lemmas.V5.SiteStep.Tc
 import Lemmas.V5.Step.Combinators
+public import Kernels.InklingRelDecode.Proof.Ref.EpiStrictV5Run
 
 public section
 
