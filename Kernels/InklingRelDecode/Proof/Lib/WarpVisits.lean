@@ -5,7 +5,7 @@ module
 public import Kernels.InklingRelDecode.Spec
 import Lemmas.Hw.Cluster.Unit
 public import Lemmas.V5.Cert.ShardLookup
-public import Tactics.KernelRfl
+import Tactics.KernelRfl
 public meta import Lean
 public import Lemmas.V5.Domain.Ops
 public import Lemmas.V5.Core.Values

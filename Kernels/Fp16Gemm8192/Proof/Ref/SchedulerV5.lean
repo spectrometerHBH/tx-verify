@@ -1,6 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
+import Mathlib.Tactic.IntervalCases
 public import Kernels.Fp16Gemm8192.Proof.Ref.Scheduler
+import Tactics.KernelRfl
 import Kernels.Fp16Gemm8192.Proof.Ref.ClcExitV5
 import Kernels.Fp16Gemm8192.Proof.Support
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard2

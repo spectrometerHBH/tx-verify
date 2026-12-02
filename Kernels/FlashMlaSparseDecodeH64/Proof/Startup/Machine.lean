@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Contracts
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Regs
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Regs
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 public import Lemmas.V5.Machine
 

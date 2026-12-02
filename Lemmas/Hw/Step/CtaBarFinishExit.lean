@@ -3,6 +3,7 @@ module
 
 public import Lemmas.Hw.Step.CtaBarAppendWarp
 public import Lemmas.Hw.Step.CtaBarAllArrived
+public import Lemmas.Exec.Quiet.Base
 
 @[expose] public section
 
@@ -178,7 +179,7 @@ theorem warp_step_of_noLocalFault
 
 /-- **One participant warp's arrival of ordinal `G` gets recorded**, in an extension with the
 same traces that keeps every recorded warp recorded. -/
-theorem warp_step {sel : Nat → Bool} (hA : Assumption.WfStep sel L K mem0 A)
+theorem warp_stepQ {sel : Nat → Bool} (hA : Assumption.WfQuiet sel L K mem0 A)
     (hf : ∀ Y, Consistent L K A mem0 Y → ¬ CtaBarFault L Y) {count : Option Nat}
     {p : Finset Nat} {id c G : Nat} (hG : Shape L count p id) (hc : c < L.grid)
     (hlane : ∀ y, y < L.block → y / 32 ∈ p → ∃ j pc m,
@@ -190,6 +191,18 @@ theorem warp_step {sel : Nat → Bool} (hA : Assumption.WfStep sel L K mem0 A)
       WarpRec L X Z' c w id G := by
   exact warp_step_of_noLocalFault hA.ctaHistory hG hc hlane hZ htr hw
     (fun _ h => hf Z hZ.1 (h.ctaBarFault hc))
+
+theorem warp_step {sel : Nat → Bool} (hA : Assumption.WfStep sel L K mem0 A)
+    (hf : ∀ Y, Consistent L K A mem0 Y → ¬ CtaBarFault L Y) {count : Option Nat}
+    {p : Finset Nat} {id c G : Nat} (hG : Shape L count p id) (hc : c < L.grid)
+    (hlane : ∀ y, y < L.block → y / 32 ∈ p → ∃ j pc m,
+      X.get (c * L.block + y, j) = some ⟨pc, .bar id count m⟩ ∧
+      ((X.tr (c * L.block + y)).take j).countP (Execution.isBarId id) = G)
+    {Z : Execution} (hZ : Maximal L K A mem0 Z) (htr : Z.tr = X.tr) {w : Nat} (hw : w ∈ p) :
+    ∃ Z', Maximal L K A mem0 Z' ∧ Z'.tr = X.tr ∧
+      (∀ w', WarpRec L X Z c w' id G → WarpRec L X Z' c w' id G) ∧
+      WarpRec L X Z' c w id G :=
+  warp_stepQ hA.wfQuiet hf hG hc hlane hZ htr hw
 
 /-- Record the participant warps using a local fault check that can use the write frame. -/
 private theorem warps_record_preserving_objects {base : Execution}
@@ -262,7 +275,7 @@ theorem warps_record_of_noLocalFault
 
 /-- **Every participant warp's arrival of ordinal `G` gets recorded**, in an extension with the
 same traces that keeps every recorded warp recorded. -/
-theorem warps_record {sel : Nat → Bool} (hA : Assumption.WfStep sel L K mem0 A)
+theorem warps_recordQ {sel : Nat → Bool} (hA : Assumption.WfQuiet sel L K mem0 A)
     (hf : ∀ Y, Consistent L K A mem0 Y → ¬ CtaBarFault L Y) {count : Option Nat}
     {p : Finset Nat} {id c G : Nat} (hG : Shape L count p id) (hc : c < L.grid)
     (hlane : ∀ y, y < L.block → y / 32 ∈ p → ∃ j pc m,
@@ -274,6 +287,18 @@ theorem warps_record {sel : Nat → Bool} (hA : Assumption.WfStep sel L K mem0 A
         ∀ w ∈ ws, WarpRec L X Y c w id G := by
   exact warps_record_of_noLocalFault hA.ctaHistory hG hc
     (fun Y hY _ _ _ h => hf Y hY (h.ctaBarFault hc)) hlane
+
+theorem warps_record {sel : Nat → Bool} (hA : Assumption.WfStep sel L K mem0 A)
+    (hf : ∀ Y, Consistent L K A mem0 Y → ¬ CtaBarFault L Y) {count : Option Nat}
+    {p : Finset Nat} {id c G : Nat} (hG : Shape L count p id) (hc : c < L.grid)
+    (hlane : ∀ y, y < L.block → y / 32 ∈ p → ∃ j pc m,
+      X.get (c * L.block + y, j) = some ⟨pc, .bar id count m⟩ ∧
+      ((X.tr (c * L.block + y)).take j).countP (Execution.isBarId id) = G) :
+    ∀ (ws : List Nat), (∀ w ∈ ws, w ∈ p) → ∀ {Z : Execution}, Maximal L K A mem0 Z →
+      Z.tr = X.tr → ∃ Y, Maximal L K A mem0 Y ∧ Y.tr = X.tr ∧
+        (∀ w', WarpRec L X Z c w' id G → WarpRec L X Y c w' id G) ∧
+        ∀ w ∈ ws, WarpRec L X Y c w id G :=
+  warps_recordQ hA.wfQuiet hf hG hc hlane
 
 /-- Release a synchronization generation for all its waiting lanes in a common history.
 The extension preserves traces, memory writes, and object histories. -/
@@ -409,6 +434,19 @@ theorem sync_release_of_wf (hmax : Maximal L K A mem0 X)
   exact ⟨Y, hY, hTr, hRelease⟩
 
 /-- The step well-formedness rule supports releasing all arrival participants. -/
+theorem sync_releaseQ (hmax : Maximal L K A mem0 X) {sel : Nat → Bool}
+    (hA : Assumption.WfQuiet sel L K mem0 A)
+    (hf : ∀ Y, Consistent L K A mem0 Y → ¬ CtaBarFault L Y) {count : Option Nat}
+    {p : Finset Nat} {id : Nat} (hG : Shape L count p id) (hS : Sources L X count p id)
+    {g pc : Nat} (hg : g < L.threads)
+    (hlast : X.IsBarrier (g, (X.tr g).length - 1) id count pc)
+    (hlane : ∀ y, y < L.block → y / 32 ∈ p → ∃ j pc m,
+      X.get (g / L.block * L.block + y, j) = some ⟨pc, .bar id count m⟩ ∧
+      ((X.tr (g / L.block * L.block + y)).take j).countP (Execution.isBarId id) =
+        ((X.tr g).take ((X.tr g).length - 1)).countP (Execution.isBarId id)) :
+    ∃ Y, Maximal L K A mem0 Y ∧ Y.tr = X.tr ∧ Step.Released L Y g :=
+  sync_release_of_wf hmax hA.ctaHistory hf hG hS hg hlast hlane
+
 theorem sync_release (hmax : Maximal L K A mem0 X) {sel : Nat → Bool}
     (hA : Assumption.WfStep sel L K mem0 A)
     (hf : ∀ Y, Consistent L K A mem0 Y → ¬ CtaBarFault L Y) {count : Option Nat}
@@ -420,7 +458,7 @@ theorem sync_release (hmax : Maximal L K A mem0 X) {sel : Nat → Bool}
       ((X.tr (g / L.block * L.block + y)).take j).countP (Execution.isBarId id) =
         ((X.tr g).take ((X.tr g).length - 1)).countP (Execution.isBarId id)) :
     ∃ Y, Maximal L K A mem0 Y ∧ Y.tr = X.tr ∧ Step.Released L Y g :=
-  sync_release_of_wf hmax hA.ctaHistory hf hG hS hg hlast hlane
+  sync_releaseQ hmax hA.wfQuiet hf hG hS hg hlast hlane
 
 end
 

@@ -290,9 +290,7 @@ inductive Bar
   | storeEmpty (o : Fin 2)
   /-- The barrier of the one-shot load of the initial state; polled by every thread. -/
   | state
-@[expose] section
-deriving instance DecidableEq for Bar
-end
+deriving instance @[expose] DecidableEq for Bar
 
 namespace Bar
 

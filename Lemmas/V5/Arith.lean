@@ -4,6 +4,7 @@ module
 public import Core.Thread.Local
 public import Lemmas.Arith.FastDivmod
 public import Lemmas.V5.Core.Exec
+import Lemmas.Hw.Cluster.Unit
 
 @[expose] public section
 
@@ -442,9 +443,7 @@ end SReg
 private theorem locate_unit {L : Launch} (hs : L.clusterSize.val = 1)
     (hp : ∀ k, (L.clusterPlaces k).shape = ⟨1, 1, 1⟩) (cta : Nat) :
     L.locate L.nclusters 0 cta = (cta, 0) := by
-  have hprod (k : Nat) : (L.clusterPlaces k).shape.prod = L.clusterSize.val := by
-    simp [hp k, hs, Dim3.prod]
-  simp [Launch.locate_regular hprod, hs, Nat.mod_one]
+  simpa only [Nat.zero_add] using Launch.locate_singleton hp L.nclusters 0 cta (.inr hs)
 
 /-- The rank is zero when both placed and fallback clusters consist of one CTA. -/
 @[pcc_arith] theorem sreg_clusterCtarank_unit {L : Launch} (g : Nat)

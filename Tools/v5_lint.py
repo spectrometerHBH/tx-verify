@@ -5,7 +5,7 @@ Runs strict Pure-PCC checks on kernels marked by `Proof/Contracts.lean`:
   1. Dependency inversion: `Protocol/`, `Progress/`, `Top/`, `Math/` never import `Ref/` or `Cert/`.
   2. Zero cross-phase rebuild leakage: `modcost.Graph.downstream` of any `Ref/<Phase>` internal
      module contains 0 modules in `Protocol/`, `Progress/`, `Top/`, or any other `Ref/<Phase'>`.
-  3. Module encapsulation: no `@[expose] public section` in proof implementation files
+  3. Module encapsulation: no section-wide `@[expose]` in proof implementation files
      (`Ref/`, `Protocol/`, `Progress/`, `Top/`, `Assembly/`, `Correct.lean`), no `import all`
      outside `Audit/Decode*`.
   4. Zero `maxHeartbeats` raises in `Proof/`.
@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "Tools"))
 import modcost  # noqa: E402
 
-EXPOSE_RE = re.compile(r"@\[expose\]\s+public\s+section")
+EXPOSE_RE = re.compile(r"@\[expose\]\s+(?:noncomputable\s+)?(?:public\s+)?section")
 IMPORT_ALL_RE = re.compile(r"^(?:public\s+)?import\s+all\s+", re.M)
 MAX_HB_RE = re.compile(r"set_option\s+maxHeartbeats\b")
 RAW_PC_ABBREV_RE = re.compile(
@@ -61,7 +61,6 @@ def check_kernel(kernel: str, graph: modcost.Graph) -> list[str]:
     kroot = ROOT / "Kernels" / kernel
     proot = kroot / "Proof"
     prefix = f"Kernels.{kernel}.Proof."
-    cert_prefix = f"Kernels.{kernel}.Cert."
     has_cert = (proot / "Cert.lean").exists() or (proot / "Cert").is_dir()
 
     # 1. Dependency inversion + encapsulation + maxHeartbeats + Criterion 6 invariance
@@ -78,20 +77,36 @@ def check_kernel(kernel: str, graph: modcost.Graph) -> list[str]:
             if imp.module.split(".", 2)[:2] == ["Lemmas", "Flow"]:
                 errs.append(f"{kernel}: strict Pure-PCC forbids `{imp.module}` in {rel}")
 
+        if rel != "Cert.lean" and top != "Cert":
+            for imp in imports:
+                # FlashMLA's public static contracts name these register aliases.
+                if (
+                    kernel == "FlashMlaSparseDecodeH64"
+                    and rel == "Lib/Static.lean"
+                    and imp.module == f"{prefix}Cert.Regs"
+                ):
+                    continue
+                if imp.public and (
+                    imp.module == f"{prefix}Cert" or imp.module.startswith(f"{prefix}Cert.")
+                ):
+                    errs.append(
+                        f"{kernel}: {rel} uses `public import {imp.module}` (import Cert privately)"
+                    )
+
         if top in UPPER_DIRS:
             for imp in graph.imports.get(mod, []):
                 if (
                     imp.module.startswith(f"{prefix}Ref.")
                     or imp.module == f"{prefix}Cert"
                     or imp.module.startswith(f"{prefix}Cert.")
-                    or imp.module.startswith(cert_prefix)
+                    or imp.module.startswith(f"Kernels.{kernel}.Cert.")
                 ):
                     errs.append(f"{kernel}: upper module {rel} imports lower {imp.module}")
 
         if rel not in ("Contracts.lean", "Cert.lean") and top not in ("Data", "Cert"):
             if EXPOSE_RE.search(txt):
                 errs.append(
-                    f"{kernel}: {rel} uses `@[expose] public section` (use `public section`)"
+                    f"{kernel}: {rel} uses section-wide `@[expose]` (expose individual definitions)"
                 )
 
         if IMPORT_ALL_RE.search(txt):
@@ -119,15 +134,6 @@ def check_kernel(kernel: str, graph: modcost.Graph) -> list[str]:
                     )
                 if RAW_INSTR_LIT_RE.search(txt):
                     errs.append(f"{kernel}: {rel} embeds hand-written `Instr` literal")
-                for imp in graph.imports.get(mod, []):
-                    if imp.public and (
-                        imp.module == f"{prefix}Cert" or imp.module.startswith(f"{prefix}Cert.")
-                    ):
-                        errs.append(
-                            f"{kernel}: {rel} uses `public import {imp.module}` "
-                            f"(Ref must import Cert privately)"
-                        )
-
             if rel == "Cert.lean" or top == "Cert":
                 if rel == "Cert/Partition.lean":
                     errs.append(

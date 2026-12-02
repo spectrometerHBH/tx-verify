@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Mathlib.Tactic.FinCases
 public import Lemmas.Hw.TensorStore.TensorStore
 
 namespace PTX.Tests.TensorStore

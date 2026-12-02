@@ -2,6 +2,7 @@
 -- domain: consistent
 module
 
+import Tactics.KernelRfl
 import Kernels.InklingRelDecode.Proof.Cert.Shard5
 public import Kernels.InklingRelDecode.Proof.Lib.WindowTrace
 public import Kernels.InklingRelDecode.Proof.Ref.EpiPack

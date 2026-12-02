@@ -104,7 +104,7 @@ theorem readEReal_float (r : ℝ) :
 
 /-! ## Scalar and packed outcomes with exact readings and Core fallback -/
 
-@[expose] noncomputable section
+noncomputable section
 
 open PTX PTX.Assumption
 variable {A : List Assumption} {L : Launch} {g : Nat}
@@ -117,14 +117,14 @@ abbrev pairRead := V5.Step.readPairV
 abbrev ty1 (fmt : FloatFmt) : FTy := ⟨fmt, 1⟩
 
 /-- The value of an outcome, `dflt` where it faults. -/
-def okVal (dflt : Value) : Exec Value → Value
+@[expose] def okVal (dflt : Value) : Exec Value → Value
   | .ok v => v
   | .error _ => dflt
 
 /-- The value the Core rule (THREAD-FLOAT) writes for a one-destination floating instruction `f`
 that is no comparison, from the values `vs` of its sources: each lane's datum in the destination
 format, the pair of the two lanes' data for a packed form. -/
-def coreFloat (f : FloatInstr) (vs : List Value) : Exec Value := do
+@[expose] def coreFloat (f : FloatInstr) (vs : List Value) : Exec Value := do
   let outs ← (List.range f.ty.lanes).mapM fun j => do
     let xs ← vs.mapM fun v => classify f.ty.fmt (floatLane f.ty v j)
     match f.lane xs with
@@ -264,7 +264,7 @@ theorem execLocal_div_core {t : TState} {fz : Bool} {d : Nat} {a b : Opnd} {va v
 /-- The ideal-real outcome (ASM-IDEAL) of `fma`, `add` and `mul` of one lane and of `mul` of
 `.f32x2` on source values, as `execIdealFloat` computes it for operands that hold them; `none`
 where the rule declines (a NaN, `∞ - ∞`, `0 · ∞`). -/
-def idealVal (f : FloatInstr) (vs : List Value) : Option (Exec Value) :=
+@[expose] def idealVal (f : FloatInstr) (vs : List Value) : Option (Exec Value) :=
   let fmt := f.ty.fmt
   match f.op, f.ty.lanes, vs with
   | .add, 1, [a, b] => bindRead (readEReal fmt a) fun x => bindRead (readEReal fmt b) fun y =>
@@ -280,7 +280,7 @@ def idealVal (f : FloatInstr) (vs : List Value) : Option (Exec Value) :=
 
 /-- **The outcome of a floating instruction** under an ideal-real assumption that leaves its
 declines to the Core rule: the ideal outcome, or the Core rule's where the ideal rule declines. -/
-@[irreducible] def floatE (f : FloatInstr) (vs : List Value) : Exec Value :=
+@[expose, irreducible] def floatE (f : FloatInstr) (vs : List Value) : Exec Value :=
   V5.Step.idealOr (idealVal f vs) (coreFloat f vs)
 
 /-- A finite operand of an approximation as a real; `none` for an infinite or NaN one. -/
@@ -351,14 +351,14 @@ theorem execLocal_setp_core {t : TState} {c : FCmp} {fz : Bool} {p : Nat} {a b :
     | val v => simp [FloatInstr.lane, FloatInstr.rule] at hlane
 
 /-- The comparison operator of an ordered or unordered floating comparison. -/
-def fcmpBase : FCmp → Option Cmp
+@[expose] def fcmpBase : FCmp → Option Cmp
   | .ord c | .unord c => some c
   | _ => none
 
 /-- The ideal-real outcome (ASM-IDEAL) of the comparison `c` on source values, as
 `execIdealFloat` computes it for operands that hold them; `none` where the rule declines (a NaN
 operand). -/
-def idealSetp (c : FCmp) (va vb : Value) : Option (Exec Bool) :=
+@[expose] def idealSetp (c : FCmp) (va vb : Value) : Option (Exec Bool) :=
   match fcmpBase c with
   | some cmp => bindRead (readEReal .f32 va) fun x => bindRead (readEReal .f32 vb) fun y =>
       some (pure (erealCompare cmp x y))
@@ -366,7 +366,7 @@ def idealSetp (c : FCmp) (va vb : Value) : Option (Exec Bool) :=
 
 /-- **The outcome of a comparison** under an ideal-real assumption that leaves its declines to
 the Core rule: the ideal outcome, or the Core rule's where the ideal rule declines. -/
-@[irreducible] def setpE (c : FCmp) (fz : Bool) (va vb : Value) : Exec Bool :=
+@[expose, irreducible] def setpE (c : FCmp) (fz : Bool) (va vb : Value) : Exec Bool :=
   match idealSetp c va vb with
   | some r => r
   | none => coreSetp (setpI c fz) va vb
@@ -447,11 +447,11 @@ abbrev idealMul := V5.Step.idealBin mulEReal
 abbrev idealSub := V5.Step.idealBin (fun x y => addEReal x (-y))
 
 /-- **The outcome of `mul.f32`**: the ideal outcome, or the Core rule's where it declines. -/
-@[irreducible] def mulE (fz : Bool) (va vb : Value) : Exec Value :=
+@[expose, irreducible] def mulE (fz : Bool) (va vb : Value) : Exec Value :=
   V5.Step.idealOr (idealMul va vb) (coreFloat (mulI fz) [va, vb])
 
 /-- **The outcome of `sub.f32`**: the ideal outcome, or the Core rule's where it declines. -/
-@[irreducible] def subE (fz : Bool) (va vb : Value) : Exec Value :=
+@[expose, irreducible] def subE (fz : Bool) (va vb : Value) : Exec Value :=
   V5.Step.idealOr (idealSub va vb) (coreFloat (subI fz) [va, vb])
 
 /-- **The local step of `mul.f32 d, a, b`** writes the outcome's value or faults. -/
@@ -574,7 +574,7 @@ theorem exec_ex2E {t : TState} (hA : V5.Step.ApproxAt A (.ex2 .f32) L g t)
   exact V5.Step.execLocalA_approxOr hf hA hD hI (execLocal_ex2_core ha)
 
 /-- `fma.rn.f32x2 d, a, b, e`: the elementwise product-sum of the pairs `a · b + e`. -/
-def fma2Op (d a b e : Nat) : Op :=
+@[expose] def fma2Op (d a b e : Nat) : Op :=
   .float { op := .fma, ty := ⟨.f32, 2⟩, rnd := some .rn, dsts := [some d],
            srcs := [.reg a, .reg b, .reg e] }
 

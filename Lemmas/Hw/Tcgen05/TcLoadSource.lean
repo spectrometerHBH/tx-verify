@@ -3,7 +3,7 @@ module
 
 public import Lemmas.Hw.Tcgen05.TcMmaRead
 public import Lemmas.Hw.Tcgen05.TcMmaValue
-public import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.ByContra
 
 @[expose] public section
 

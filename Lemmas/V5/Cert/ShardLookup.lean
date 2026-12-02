@@ -3,7 +3,7 @@ module
 
 public import Core.Source.Instr
 public import Lemmas.V5.Cert.CodeCert
-public import Tactics.KernelRfl
+import Tactics.KernelRfl
 
 @[expose] public section
 

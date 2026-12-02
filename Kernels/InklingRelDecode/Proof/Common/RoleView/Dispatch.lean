@@ -2,6 +2,7 @@
 -- domain: consistent
 module
 
+import Tactics.KernelRfl
 public import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
 
 /-! ## Common.RoleView.Dispatch -/

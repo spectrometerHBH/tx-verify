@@ -1,6 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Regs
+
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions

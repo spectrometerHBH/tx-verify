@@ -15,7 +15,7 @@ public import Lemmas.Exec.Order.Order
 public import Lemmas.Protocol.NamedBarMember
 public import Lemmas.Protocol.PairTmaRing.CopyExists
 public import Lemmas.Protocol.RegionOrder
-public import Lemmas.Protocol.RegionRead
+public import Lemmas.Protocol.RegionOrder
 public import Lemmas.Arith.Real.Rescale
 public import Lemmas.Arith.Real.Softmax
 public import Lemmas.Hw.Tcgen05.MmaBytePair

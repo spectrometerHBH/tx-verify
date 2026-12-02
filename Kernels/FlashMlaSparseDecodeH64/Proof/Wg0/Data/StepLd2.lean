@@ -12,7 +12,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.StrictSmr
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CertLookup
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ControlPath
-public import Tactics.KernelRfl
+import Tactics.KernelRfl
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.LocalRules
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.SuccPc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.Wg0SinkV5

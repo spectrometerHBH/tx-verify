@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 

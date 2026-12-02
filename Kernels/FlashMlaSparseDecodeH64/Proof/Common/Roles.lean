@@ -17,7 +17,7 @@ public import Lemmas.Hw.Tmem.PairProtocol
 public import Lemmas.V5.Frame
 public import Lemmas.V5.Glue
 public import Lemmas.V5.ThreadKit
-public import Tactics.KernelRfl
+import Tactics.KernelRfl
 
 public section
 

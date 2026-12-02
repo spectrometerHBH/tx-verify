@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
+import Tactics.ExecRun
 
 import Tactics.KernelRfl
 public import Lemmas.V5.Step.OutRun

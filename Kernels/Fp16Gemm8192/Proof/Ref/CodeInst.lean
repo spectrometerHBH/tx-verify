@@ -7,6 +7,7 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.Mma
 public import Kernels.Fp16Gemm8192.Proof.Ref.Scheduler
 public import Kernels.Fp16Gemm8192.Proof.Ref.Consumer
 public import Kernels.Fp16Gemm8192.Proof.Ref.Prologue
+import Tactics.KernelRfl
 import Lemmas.V5.Cert.ShardLookup
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
 

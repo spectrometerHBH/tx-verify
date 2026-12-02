@@ -20,12 +20,13 @@ import Mathlib.Tactic.Ring
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions.Numerics
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
 import Mathlib.Tactic.IntervalCases
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Regs
-public import Tactics.KernelRfl
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Regs
+import Tactics.KernelRfl
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Coord
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Gather
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CertLookup
 import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard4
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard5
 public import Core.Data.Events
 public import Lemmas.Arith.Kit.CountAt
 public import Lemmas.Exec.Quiet.StoreDrainAppend

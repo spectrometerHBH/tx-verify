@@ -2,6 +2,7 @@
 -- domain: consistent
 module
 
+import Mathlib.Tactic.IntervalCases
 public import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 public import Kernels.InklingRelDecode.Proof.Common.WarpCollective
 

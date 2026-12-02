@@ -551,12 +551,6 @@ theorem stepAt_vecAccessLoad {ext : MemExt} {w : Nat} {ds : List Nat} {dMid : C.
       · obtain ⟨hn, hl⟩ := hlast ha hi hs (by simpa [hv, hs] using hf)
         exact .lands hn htbl hl
 
-private theorem afterAccessLoad_same (t : TState) (w : Nat) (ds : List Nat) :
-    afterAccessLoad t .same w ds = afterLoad t ds := by
-  funext bs
-  unfold afterAccessLoad afterLoad
-  cases rebuild 3 bs <;> rfl
-
 /-- **Vector load site**: the template reads element `t.sub` into `afterLoad t ds`. A middle
 element resumes at `dMid` (same pc, `sub + 1`, `acc ++ [v]`); the last one writes all of `ds`,
 advances, and runs `path` to `d'`; a failed rebuild is a faulted continuation (`hbad`, closed by
@@ -582,7 +576,7 @@ theorem stepAt_vecLoad {ds : List Nat} {dMid : C.D} (hcode : K.code[C.pc d]? = s
         Lands C path d' { setRegs t ds (t.acc ++ [v]) with pc := t.pc + 1, sub := 0, acc := [] }) :
     C.StepAt d :=
   stepAt_vecAccessLoad (ext := .same) (w := 0) hcode hloc hguard htbl
-    (fun ha hi => by simpa only [afterAccessLoad_same] using htmpl ha hi) hbad hmid hlast
+    (fun ha hi => by simpa only [PTX.afterAccessLoad_same] using htmpl ha hi) hbad hmid hlast
 
 /-- A scalar access load handles byte reconstruction and extension before the trailing path. -/
 theorem stepAt_accessLoad {ext : MemExt} {w r : Nat} (hcode : K.code[C.pc d]? = some ins)

@@ -18,7 +18,7 @@ import Kernels.FlashAttn4Fwd.Proof.Ref.PrologueV5
 import Kernels.FlashAttn4Fwd.Proof.Ref.StoreV5
 import Kernels.FlashAttn4Fwd.Proof.Ref.LoaderV5
 import Kernels.FlashAttn4Fwd.Proof.Ref.MmaV5
-public import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.IntervalCases
 
 public section
 

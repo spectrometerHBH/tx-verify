@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linarith
 public import Mathlib.Data.Fintype.Prod
 public import Core.Async.Tensor.TensorTransfer
 public import Lemmas.Hw.Tensor.TensorDescriptor

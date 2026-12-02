@@ -11,7 +11,7 @@ public import Kernels.Fp16Gemm8192.Proof.Rings
 public import Kernels.Fp16Gemm8192.Proof.Support
 public import Lemmas.Hw.Cluster.ClusterFirstPhase
 public import Lemmas.V5.Cert.StaticSafe
-public import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.FinCases
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard0
 import Kernels.Fp16Gemm8192.Proof.Ref.MmaV5
 import Kernels.Fp16Gemm8192.Proof.Ref.PrologueV5

@@ -1367,9 +1367,7 @@ inductive Cls where
   | coll
   /-- The matrix event of a warp matrix instruction: the 32 lanes perform it together. -/
   | matrix
-@[expose] section
-deriving instance DecidableEq for Cls
-end
+deriving instance @[expose] DecidableEq for Cls
 
 /-- The templates of the free events: an exit, a read, a store without release semantics, a
 fence or a bulk commit, an mbarrier initialization, an mbarrier arrival, a bulk-group wait, the

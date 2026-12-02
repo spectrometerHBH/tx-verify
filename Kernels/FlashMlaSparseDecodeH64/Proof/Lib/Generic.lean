@@ -16,7 +16,7 @@ public import Lemmas.Hw.Step.BarArrival
 public import Lemmas.Hw.Step.RegIssue
 public import Lemmas.Hw.Tmem.Tmem1ReadyG
 public import Lemmas.Hw.Step.TmemPair
-public import Lemmas.Exec.Quiet.Step.CtaBarFinishExit
+public import Lemmas.Hw.Step.CtaBarFinishExit
 public import Lemmas.Hw.Step.WarpVote
 public import Lemmas.Kernel.SharedLifetime
 public import Lemmas.Protocol.FirstPublished

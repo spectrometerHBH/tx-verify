@@ -63,9 +63,7 @@ inductive Pos where
   | arrive
   | copy (j : Fin 16)
   | wait
-@[expose] section
-deriving instance DecidableEq for Pos
-end
+deriving instance @[expose] DecidableEq for Pos
 
 /-- The site of a position. -/
 @[expose]
@@ -294,9 +292,7 @@ structure Led where
   polls : Nat
   /-- Shuffles. -/
   shfls : Nat
-@[expose] section
-deriving instance DecidableEq for Led
-end
+deriving instance @[expose] DecidableEq for Led
 
 /-- Whether an event is an mbarrier initialization, an arrival, a tensor load issue, a
 successful poll. -/

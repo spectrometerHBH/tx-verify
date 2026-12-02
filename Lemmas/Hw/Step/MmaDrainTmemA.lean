@@ -11,12 +11,12 @@ public import Lemmas.Hw.Tcgen05.MmaFinishConsistent
 /-! # A maximal execution has completed every MMA, with A possibly in Tensor Memory
 
 A proof tool, for kernels whose MMAs may read operand A from Tensor Memory and whose assumptions
-constrain executions only up to in-order commit delivery and new reads (`Assumption.WfStep`). An
+survive quiet extensions with in-order commit delivery (`Assumption.WfQuiet`). An
 MMA that has not completed is completed by a counted consistent extension: complete the earliest
 unfinished MMA of its thread, whose same-thread predecessors have completed
 (`TcMma.CompletionReady`).
-Completing an MMA performs no commit arrive-on and adds no read, so the assumptions' constraints
-hold of the extension (`Assumption.WfStep.quiet`).
+Completing an MMA is quiet and performs no commit arrive-on, so the extension preserves the
+constraints (`Assumption.WfQuiet.quiet`).
 
 * An MMA that has read its operands only computes (`started_mma_inOrder`).
 * An MMA that has not read them reads each shared byte from a source write
@@ -68,7 +68,7 @@ theorem OperandSourcesT.byteSources (h : OperandSourcesT L X) : OperandByteSourc
     (Or.imp ByteCausality.direct ByteCausality.direct)⟩
 
 /-- An MMA with its operands read and its predecessors complete completes. -/
-theorem started_mma_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+theorem started_mma_inOrderQ (hA : Assumption.WfQuiet sel L K mem0 A)
     (hX : Consistent L K A mem0 X) {i : EvId}
     (hs : X.async.mmaStarted i = true) (hn : X.async.mmaDone i = false)
     (hready : TcMma.CompletionReady L X i) :
@@ -86,7 +86,7 @@ theorem started_mma_inOrder (hA : Assumption.WfStep sel L K mem0 A)
   obtain ⟨hg, hlen⟩ := issuer_thread hX hi
   exact ⟨X.completeMma i,
     consistent_completeMma hX hs hn hready (hA.quiet hX (X.le_completeMma i) rfl
-        (Execution.noNewRead_of_tr rfl)),
+        (Execution.quietExt_of_tr rfl)),
     X.le_completeMma i, completeMma_size hv hg hlen hn⟩
 
 /-- An MMA without its operands, with its predecessors complete, completes: it reads each shared
@@ -152,7 +152,7 @@ theorem unstarted_mma_tmemA_of_byte_sources
   exact ⟨_, hc, hle, finishMma_size hg hlen hn⟩
 
 /-- An unstarted MMA can use sources justified by base-model ordering. -/
-theorem unstarted_mma_tmemA (hA : Assumption.WfStep sel L K mem0 A)
+theorem unstarted_mma_tmemAQ (hA : Assumption.WfQuiet sel L K mem0 A)
     (hX : Consistent L K A mem0 X) (hsg : SyncGuarded L K X) (hos : OperandSourcesT L X)
     (hap : TcMma.ATmemApart X) (hinj : TcMma.LayoutInjective X)
     {i : EvId} {d : Nat} {sp : TcMma.OperandSpec} {acc : Bool} {mask : List Nat}
@@ -160,7 +160,7 @@ theorem unstarted_mma_tmemA (hA : Assumption.WfStep sel L K mem0 A)
     (hready : TcMma.CompletionReady L X i) :
     ∃ Y, Consistent L K A mem0 Y ∧ X.le Y ∧ X.size L < Y.size L :=
   unstarted_mma_tmemA_of_byte_sources (fun _ _ _ _ hle => hA.quiet hX hle rfl
-    (Execution.noNewRead_of_tr rfl))
+    (Execution.quietExt_of_tr rfl))
     hX hsg hos.byteSources hap hinj hi hnone hready
 
 /-- **An unfinished MMA extends the execution.** Complete the earliest unfinished MMA of its
@@ -198,32 +198,32 @@ theorem pending_mma_tmemA_of_byte_sources
       hdone hready
 
 /-- The base-model source condition is sufficient to complete an unfinished MMA. -/
-theorem pending_mma_tmemA (hA : Assumption.WfStep sel L K mem0 A)
+theorem pending_mma_tmemAQ (hA : Assumption.WfQuiet sel L K mem0 A)
     (hX : Consistent L K A mem0 X) (hsg : SyncGuarded L K X) (hos : OperandSourcesT L X)
     (hap : TcMma.ATmemApart X) (hinj : TcMma.LayoutInjective X)
     {i : EvId} {d : Nat} {sp : TcMma.OperandSpec} {acc : Bool} {mask : List Nat}
     (hi : X.MmaIssue i d sp acc mask) (hn : X.async.mmaDone i = false) :
     ∃ Y, Consistent L K A mem0 Y ∧ X.le Y ∧ X.size L < Y.size L :=
   pending_mma_tmemA_of_byte_sources (fun _ _ _ _ hle => hA.quiet hX hle rfl
-    (Execution.noNewRead_of_tr rfl))
-    (fun _ => started_mma_inOrder hA hX) hX hsg hos.byteSources hap hinj hi hn
+    (Execution.quietExt_of_tr rfl))
+    (fun _ => started_mma_inOrderQ hA hX) hX hsg hos.byteSources hap hinj hi hn
 
 /-- **A maximal execution has completed every MMA**, with A in shared or Tensor Memory, when the
 shared operand bytes have sources (`OperandSourcesT`), each MMA's output layout is injective, and
 no MMA's Tensor Memory A cell is written by an MMA with the same accumulator
 (`TcMma.ATmemApart`). -/
-theorem Maximal.mma_all_done_tmemA (hA : Assumption.WfStep sel L K mem0 A)
+theorem Maximal.mma_all_done_tmemAQ (hA : Assumption.WfQuiet sel L K mem0 A)
     (hmax : Maximal L K A mem0 X) (hsg : SyncGuarded L K X) (hos : OperandSourcesT L X)
     (hap : TcMma.ATmemApart X) (hinj : TcMma.LayoutInjective X)
     {i : EvId} {d : Nat} {sp : TcMma.OperandSpec} {acc : Bool} {mask : List Nat}
     (hi : X.MmaIssue i d sp acc mask) : X.async.mmaDone i = true := by
   cases hn : X.async.mmaDone i with
   | true => rfl
-  | false => exact (hmax.not_grows (pending_mma_tmemA hA hmax.1 hsg hos hap hinj hi hn)).elim
+  | false => exact (hmax.not_grows (pending_mma_tmemAQ hA hmax.1 hsg hos hap hinj hi hn)).elim
 
 /-- **A maximal execution has completed every MMA** when the shared operand bytes of each MMA
 that has not read its operands have sources ordered by byte causality (`OperandByteSourcesT`). -/
-theorem Maximal.mma_all_done_tmemA_of_byte_sources (hA : Assumption.WfStep sel L K mem0 A)
+theorem Maximal.mma_all_done_tmemA_of_byte_sourcesQ (hA : Assumption.WfQuiet sel L K mem0 A)
     (hmax : Maximal L K A mem0 X) (hsg : SyncGuarded L K X) (hos : OperandByteSourcesT L X)
     (hap : TcMma.ATmemApart X) (hinj : TcMma.LayoutInjective X)
     {i : EvId} {d : Nat} {sp : TcMma.OperandSpec} {acc : Bool} {mask : List Nat}
@@ -232,8 +232,46 @@ theorem Maximal.mma_all_done_tmemA_of_byte_sources (hA : Assumption.WfStep sel L
   | true => rfl
   | false =>
     exact (hmax.not_grows (pending_mma_tmemA_of_byte_sources
-      (fun _ _ _ _ hle => hA.quiet hmax.1 hle rfl (Execution.noNewRead_of_tr rfl))
-      (fun _ => started_mma_inOrder hA hmax.1) hmax.1 hsg hos hap hinj hi hn)).elim
+      (fun _ _ _ _ hle => hA.quiet hmax.1 hle rfl (Execution.quietExt_of_tr rfl))
+      (fun _ => started_mma_inOrderQ hA hmax.1) hmax.1 hsg hos hap hinj hi hn)).elim
+
+theorem started_mma_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+    (hX : Consistent L K A mem0 X) {i : EvId}
+    (hs : X.async.mmaStarted i = true) (hn : X.async.mmaDone i = false)
+    (hready : TcMma.CompletionReady L X i) :
+    ∃ Y, Consistent L K A mem0 Y ∧ X.le Y ∧ X.size L < Y.size L :=
+  started_mma_inOrderQ hA.wfQuiet hX hs hn hready
+
+theorem unstarted_mma_tmemA (hA : Assumption.WfStep sel L K mem0 A)
+    (hX : Consistent L K A mem0 X) (hsg : SyncGuarded L K X) (hos : OperandSourcesT L X)
+    (hap : TcMma.ATmemApart X) (hinj : TcMma.LayoutInjective X)
+    {i : EvId} {d : Nat} {sp : TcMma.OperandSpec} {acc : Bool} {mask : List Nat}
+    (hi : X.MmaIssue i d sp acc mask) (hnone : X.async.mmaOperands i = none)
+    (hready : TcMma.CompletionReady L X i) :
+    ∃ Y, Consistent L K A mem0 Y ∧ X.le Y ∧ X.size L < Y.size L :=
+  unstarted_mma_tmemAQ hA.wfQuiet hX hsg hos hap hinj hi hnone hready
+
+theorem pending_mma_tmemA (hA : Assumption.WfStep sel L K mem0 A)
+    (hX : Consistent L K A mem0 X) (hsg : SyncGuarded L K X) (hos : OperandSourcesT L X)
+    (hap : TcMma.ATmemApart X) (hinj : TcMma.LayoutInjective X)
+    {i : EvId} {d : Nat} {sp : TcMma.OperandSpec} {acc : Bool} {mask : List Nat}
+    (hi : X.MmaIssue i d sp acc mask) (hn : X.async.mmaDone i = false) :
+    ∃ Y, Consistent L K A mem0 Y ∧ X.le Y ∧ X.size L < Y.size L :=
+  pending_mma_tmemAQ hA.wfQuiet hX hsg hos hap hinj hi hn
+
+theorem Maximal.mma_all_done_tmemA (hA : Assumption.WfStep sel L K mem0 A)
+    (hmax : Maximal L K A mem0 X) (hsg : SyncGuarded L K X) (hos : OperandSourcesT L X)
+    (hap : TcMma.ATmemApart X) (hinj : TcMma.LayoutInjective X)
+    {i : EvId} {d : Nat} {sp : TcMma.OperandSpec} {acc : Bool} {mask : List Nat}
+    (hi : X.MmaIssue i d sp acc mask) : X.async.mmaDone i = true :=
+  Maximal.mma_all_done_tmemAQ hA.wfQuiet hmax hsg hos hap hinj hi
+
+theorem Maximal.mma_all_done_tmemA_of_byte_sources (hA : Assumption.WfStep sel L K mem0 A)
+    (hmax : Maximal L K A mem0 X) (hsg : SyncGuarded L K X) (hos : OperandByteSourcesT L X)
+    (hap : TcMma.ATmemApart X) (hinj : TcMma.LayoutInjective X)
+    {i : EvId} {d : Nat} {sp : TcMma.OperandSpec} {acc : Bool} {mask : List Nat}
+    (hi : X.MmaIssue i d sp acc mask) : X.async.mmaDone i = true :=
+  Maximal.mma_all_done_tmemA_of_byte_sourcesQ hA.wfQuiet hmax hsg hos hap hinj hi
 
 end
 

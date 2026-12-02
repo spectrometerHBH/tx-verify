@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Tactics.KernelRfl
 import Lemmas.Hw.Cluster.Unit
 import Kernels.InklingRelDecode.Proof.Cert.Paths0
 public import Kernels.InklingRelDecode.Proof.Ref.PrologueStrictV5Post

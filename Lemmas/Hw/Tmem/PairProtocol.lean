@@ -5,9 +5,9 @@ public import Lemmas.Hw.Step.TmemReady
 public import Lemmas.Hw.Tmem.TmemRun
 public import Lemmas.Protocol.CountNth
 public import Lemmas.Exec.Order.WaitOrderEnables
-public import Mathlib.Tactic.IntervalCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 

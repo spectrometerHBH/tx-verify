@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Lemmas.Hw.Isa.Tmpl
 public import Lemmas.V5.Core.Exec
 public import Lemmas.V5.Core.Values
 public import Lemmas.Exec.Execution.EventFrame
@@ -765,9 +766,8 @@ theorem fires_clcTryCancel {mc : Bool} {dst mb : Nat} {doff moff : Int}
     exact ⟨s, targets, hm.1, Option.some.inj hm.2⟩
   · repeat' first | (apply allOk_bind; intro _) | split | exact ⟨_, _, rfl⟩
 
-theorem electMember_full {lane : Nat} (h : lane < 32) : electMember 4294967295 lane := by
-  revert lane
-  decide
+theorem electMember_full {lane : Nat} (h : lane < 32) : electMember 4294967295 lane :=
+  electMember_full_of_lt h
 
 theorem elect_ok {dst : Option Nat} {p r : Nat} {ty : Option DType}
     (hr : t.regs r = some (b32 4294967295)) (f : Fault) :

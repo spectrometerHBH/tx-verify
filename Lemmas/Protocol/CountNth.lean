@@ -32,6 +32,22 @@ theorem exists_nth_countP {α : Type} (P : α → Bool) :
       obtain ⟨j, y, hy, hp, hc⟩ := exists_nth_countP P (xs := xs) (c := c) h
       exact ⟨j + 1, y, by simpa using hy, hp, by simp [List.countP_cons_of_neg hx, hc]⟩
 
+/-- The position of the `n`-th element satisfying `q` among those before position `k`. -/
+theorem exists_nth {α : Type} (q : α → Bool) (es : List α) {n k : Nat}
+    (h : n < (es.take k).countP q) :
+    ∃ j < k, ∃ x, es[j]? = some x ∧ q x = true ∧ (es.take j).countP q = n := by
+  obtain ⟨j, x, hx, hq, hc⟩ := exists_nth_countP q (xs := es.take k) h
+  have hj : j < k :=
+    ((List.getElem?_eq_some_iff.mp hx).1.trans_le (by simp))
+  rw [List.getElem?_take_of_lt hj] at hx
+  rw [List.take_take, Nat.min_eq_left hj.le] at hc
+  exact ⟨j, hj, x, hx, hq, hc⟩
+
+/-- Extending a prefix cannot decrease its count of satisfying entries. -/
+theorem countP_take_mono {α : Type} {xs : List α} {p : α → Bool} {m n : Nat} (h : m ≤ n) :
+    (xs.take m).countP p ≤ (xs.take n).countP p :=
+  (List.take_sublist_take_left h).countP_le
+
 /-- A list without repetitions whose elements are each related to an element of a finset, the
 relation being injective on that finset, is no longer than the finset. -/
 theorem length_le_card_of_rel {α β : Type} [DecidableEq α] (xs : List α)

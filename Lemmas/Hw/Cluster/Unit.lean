@@ -18,12 +18,14 @@ noncomputable section
 
 variable {L : Launch}
 
-/-- With one-CTA clusters, the CTA at flat offset `c` after the first `k` clusters is in cluster
-`k + c` with rank zero. -/
-theorem Launch.locate_unit (hs : ∀ k, (L.clusterPlaces k).shape = ⟨1, 1, 1⟩) (n k c : Nat)
-    (hc : c < n) : L.locate n k c = (k + c, 0) := by
+/-- Unit placements have rank zero, including fallback clusters when their size is one. -/
+theorem Launch.locate_singleton (hs : ∀ k, (L.clusterPlaces k).shape = ⟨1, 1, 1⟩)
+    (n k c : Nat) (hc : c < n ∨ L.clusterSize.val = 1) : L.locate n k c = (k + c, 0) := by
   induction n generalizing k c with
-  | zero => exact absurd hc (Nat.not_lt_zero c)
+  | zero =>
+    rcases hc with hc | hsize
+    · omega
+    · simp [Launch.locate, hsize, Nat.mod_one]
   | succ n ih =>
     have hs' : (L.clusterPlaces k).shape.prod = 1 := by simp [hs k, Dim3.prod]
     simp only [Launch.locate, hs']
@@ -33,11 +35,15 @@ theorem Launch.locate_unit (hs : ∀ k, (L.clusterPlaces k).shape = ⟨1, 1, 1�
       subst hc0
       rfl
     · rename_i hge
-      have hc' : c - 1 < n := by omega
+      have hc' : c - 1 < n ∨ L.clusterSize.val = 1 := hc.imp (by omega) id
       rw [ih (k := k + 1) (c := c - 1) hc']
-      have hge1 : 1 ≤ c := by omega
-      have : k + 1 + (c - 1) = k + c := by omega
-      rw [this]
+      have heq : k + 1 + (c - 1) = k + c := by omega
+      rw [heq]
+
+/-- The CTA at flat offset `c` within the placed unit clusters has rank zero. -/
+theorem Launch.locate_unit (hs : ∀ k, (L.clusterPlaces k).shape = ⟨1, 1, 1⟩) (n k c : Nat)
+    (hc : c < n) : L.locate n k c = (k + c, 0) :=
+  Launch.locate_singleton hs n k c (.inl hc)
 
 theorem Launch.clusterSizeAt_unit (hs : ∀ k, (L.clusterPlaces k).shape = ⟨1, 1, 1⟩) (k : Nat) :
     L.clusterSizeAt k = 1 := by simp [Launch.clusterSizeAt, hs k, Dim3.prod]

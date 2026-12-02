@@ -1,6 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Tactics.KernelRfl
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard1
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard2
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard3
+
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.SuccPc
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Loop.StepAt
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static

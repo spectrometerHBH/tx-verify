@@ -119,9 +119,7 @@ structure Led where
   waits : Nat
   /-- Writes of global memory. -/
   gstores : Nat
-@[expose] section
-deriving instance DecidableEq for Led
-end
+deriving instance @[expose] DecidableEq for Led
 
 /-- The ledger of a list of events of thread `g`. -/
 @[expose]

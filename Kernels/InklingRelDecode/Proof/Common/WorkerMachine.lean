@@ -2,6 +2,7 @@
 -- domain: consistent
 module
 
+import Tactics.KernelRfl
 public import Lemmas.V5.Progress.BarPhased
 import Lemmas.Hw.Step.BarArrival
 import Lemmas.Hw.Step.BulkWait

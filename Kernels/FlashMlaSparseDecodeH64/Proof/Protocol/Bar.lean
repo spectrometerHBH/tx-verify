@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Mathlib.Tactic.IntervalCases
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Generic
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantWords
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions

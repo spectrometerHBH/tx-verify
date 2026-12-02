@@ -10,18 +10,24 @@ value: the value read as a `fmt` operand. -/
 namespace PTX
 noncomputable section
 
+/-- The bytes of one stored scalar read back give that scalar. -/
+theorem rebuild_toBytes_of_byteAt_zero {v : Value} (hv : 0 < v.bytes) (hs : v.byteAt 0 = (v, 0)) :
+    rebuild 3 (v.toBytes.map some) = .ok v := by
+  obtain ⟨n, hn⟩ : ∃ n, v.bytes = n + 1 := ⟨v.bytes - 1, by omega⟩
+  have e : v.toBytes.map some =
+      some (v, 0) :: (List.range n).map (fun k => some (v.byteAt (k + 1))) := by
+    simp [Value.toBytes, hn, List.range_succ_eq_map, hs]
+  rw [e]
+  simp only [rebuild]
+  rw [ite_eq_left ⟨by simp [hn], e.symm⟩]
+  rfl
+
 /-- The bytes of a whole scalar value rebuild to it. -/
 theorem rebuild_scalar {v : Value} (hb : ∀ k, v.byteAt k = (v, k)) (hpos : 0 < v.bytes) :
     rebuild 3 ((List.range v.bytes).map fun k => some (v, k)) = .ok v := by
-  obtain ⟨n, hn⟩ : ∃ n, v.bytes = n + 1 := ⟨v.bytes - 1, by omega⟩
-  have he : (List.range v.bytes).map (fun k => some (v, k)) =
-      some (v, 0) :: (List.range n).map (fun k => some (v, k + 1)) := by
-    rw [hn, List.range_succ_eq_map]; simp
-  rw [he]
-  simp only [rebuild]
-  rw [ite_eq_left ⟨by simp [hn], by
-    rw [← he]; simp [Value.toBytes, hb]⟩]
-  rfl
+  have hbyte : v.byteAt = fun k => (v, k) := funext hb
+  simpa [Value.toBytes, hbyte, Function.comp_def]
+    using rebuild_toBytes_of_byteAt_zero hpos (hb 0)
 
 /-- Memory bytes that are the bytes of one stored scalar value of `fmt`'s width read as that
 value's `fmt` number. -/

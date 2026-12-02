@@ -651,10 +651,6 @@ private theorem bind_storeValue_bytes {w : Nat} {r : Exec Value} {v' : Value}
 private theorem semAcc_size (a : MemAccess) (acc : Acc) : (a.semAcc acc).size = acc.size := by
   cases h : a.sem <;> simp [MemAccess.semAcc, h]
 
-private theorem semAcc_release (a : MemAccess) (acc : Acc) (hr : acc.release = false) :
-    (a.semAcc acc).release = true ↔ a.sem = .release ∨ a.sem = .acqRel := by
-  cases h : a.sem <;> simp [MemAccess.semAcc, h, hr]
-
 private theorem accessAcc_info {g : Nat} {t : TState} {a : MemAccess} {acc : Acc}
     (h : accessAcc L g t a = .ok acc) :
     acc.size = a.elem.width / 8 ∧
@@ -675,7 +671,7 @@ private theorem accessAcc_info {g : Nat} {t : TState} {a : MemAccess} {acc : Acc
   · simp only [pure, Except.pure, Except.ok.injEq] at h0
     subst h0
     subst he
-    exact ⟨semAcc_size a _, semAcc_release a _ rfl⟩
+    exact ⟨semAcc_size a _, MemAccess.semAcc_release a _ rfl⟩
 
 private theorem storeTmpl_bytes {g : Nat} {t : TState} {sp : Space} {w : Nat}
     {base : Nat} {off : Int} {srcs : List Opnd} {a : Acc} {bs : List Byte} {u : TState}

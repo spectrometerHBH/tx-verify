@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Tactics.KernelRfl
 public import Kernels.TmlFa4Fwd.Proof.Ref.ValuesSoft
 public import Kernels.TmlFa4Fwd.Proof.Math.Online
 public import Kernels.TmlFa4Fwd.Proof.Ref.BiasReads

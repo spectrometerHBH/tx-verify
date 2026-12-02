@@ -5,7 +5,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Contracts
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Wg0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Seg
-public import Tactics.KernelRfl
+import Tactics.KernelRfl
 
 public section
 

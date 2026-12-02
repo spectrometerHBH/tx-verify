@@ -14,7 +14,7 @@ import Lemmas.V5.Core.Exec
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.OutputChunk
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.LocalRules
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
-public import Tactics.KernelRfl
+import Tactics.KernelRfl
 import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard1
 import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.Wg0V5

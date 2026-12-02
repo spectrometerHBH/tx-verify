@@ -1,6 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Tactics.KernelRfl
+import Mathlib.Tactic.IntervalCases
 public import Kernels.FlashKdaFwd.Proof.Values.Ends.Defs
 import Kernels.FlashKdaFwd.Proof.Ref.TileBoundaryValuesV5
 public import Kernels.FlashKdaFwd.Proof.Protocol.UnionClass

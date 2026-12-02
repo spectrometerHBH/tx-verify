@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Ring
 public import Core.Async.Tensor.TensorMemory
 public import Lemmas.Hw.Tensor.TensorSwizzle
 

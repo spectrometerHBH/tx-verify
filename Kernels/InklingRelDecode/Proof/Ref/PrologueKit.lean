@@ -7,8 +7,8 @@ public import Lemmas.V5.SiteStep.Sync
 public import Lemmas.V5.SiteStep.Tma
 public import Lemmas.V5.SiteStep.Mem
 public import Tactics.PccClose
-public import Tactics.KernelRfl
-public import Mathlib.Tactic.FinCases
+import Tactics.KernelRfl
+import Mathlib.Tactic.FinCases
 import Mathlib.Data.Int.ModEq
 import Mathlib.Tactic.ClearExcept
 public import Kernels.InklingRelDecode.Assumptions

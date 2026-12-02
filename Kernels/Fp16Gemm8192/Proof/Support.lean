@@ -4,12 +4,12 @@ module
 public import Kernels.Fp16Gemm8192.Spec
 public import Lemmas.Exec.Execution.NoBarArrive
 public import Mathlib.Data.Nat.Basic
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Ring
 public import Kernels.Fp16Gemm8192.Data.TensorMaps
 public import Lemmas.Hw.Tensor.TensorMemory
 public import Lemmas.Hw.Tcgen05.TcSharedAddress
 public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.FinCases
 public import Lemmas.Hw.TensorStore.TensorStoreSize
 public import Lemmas.Hw.Tensor.TensorAddress
 public import Kernels.Fp16Gemm8192.Assumptions

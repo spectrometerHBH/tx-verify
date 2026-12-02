@@ -2,6 +2,7 @@
 -- domain: consistent
 module
 
+import Tactics.KernelRfl
 import Kernels.InklingRelDecode.Proof.Common.BiasEntry
 import Kernels.InklingRelDecode.Proof.Common.LaunchRounds
 import Kernels.InklingRelDecode.Proof.Common.SoftmaxEvent

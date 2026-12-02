@@ -6,15 +6,15 @@ import Lemmas.V5.Step.OutRun
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Wg0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.LocalRules
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.MaskWindow
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard1
-public import Tactics.KernelRfl
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard1
+import Tactics.KernelRfl
 import Mathlib.Tactic.FinCases
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ControlPath
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.SuccPc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.Wg0V5
 import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.Wg0SinkV5
 public import Lemmas.V5.Core.Values
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Regs
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Regs
 import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard0
 
 section
@@ -2460,7 +2460,7 @@ noncomputable section
 
 @[expose]
 def pw_op593 : Op :=
-  (Paths1.path_entry_89[7]'(by decide)).2.op
+  (Decoded.code18[17]'(by decide)).op
 @[expose]
 def pw_v586 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (((Wg0.fF (Wg0.negL true) [(.reg 2950)])) [V 2950])

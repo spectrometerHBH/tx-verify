@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Mathlib.Tactic.IntervalCases
 import Kernels.FlashKdaFwd.Proof.Ref.Thread_Sound
 public import Kernels.FlashKdaFwd.Proof.Ref.Startup_Inv
 public import Kernels.FlashKdaFwd.Proof.Ref.Chain
@@ -234,9 +235,7 @@ inductive Pos where
   | ld (j : Fin 10) (u : Nat)
   | st (j : Fin 10) (u : Nat)
   | bar (j : Fin 2)
-@[expose] section
-deriving instance DecidableEq for Pos
-end
+deriving instance @[expose] DecidableEq for Pos
 
 /-- The site of a position. -/
 @[expose]

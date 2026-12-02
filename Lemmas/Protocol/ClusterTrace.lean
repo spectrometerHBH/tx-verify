@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Lemmas.Protocol.CountNth
 public import Lemmas.Protocol.ClusterPhase
 
 @[expose] public section
@@ -55,7 +56,7 @@ theorem countP_take_succ_not {xs : List α} {p : α → Bool} {k : Nat} {r : α}
 
 theorem countP_take_mono {xs : List α} {p : α → Bool} {m n : Nat} (h : m ≤ n) :
     (xs.take m).countP p ≤ (xs.take n).countP p :=
-  (List.take_isPrefix_take.mpr (Or.inl h)).countP_le
+  MbarRing.Slot.countP_take_mono h
 
 /-- A satisfying element at `z < m` adds one to the prefix count before `m`. -/
 theorem countP_take_lt {xs : List α} {p : α → Bool} {z m : Nat} {r : α}
@@ -78,26 +79,8 @@ exactly `n` satisfying elements. -/
 theorem exists_occ (xs : List α) (p : α → Bool) (m n : Nat)
     (h : n < (xs.take m).countP p) :
     ∃ k r, k < m ∧ xs[k]? = some r ∧ p r = true ∧ (xs.take k).countP p = n := by
-  induction m with
-  | zero => simp at h
-  | succ m ih =>
-    cases hx : xs[m]? with
-    | none =>
-      have hs : (xs.take (m + 1)).countP p = (xs.take m).countP p := by
-        rw [List.take_add_one, hx]
-        simp
-      obtain ⟨k, r, hk, hr, hp, hc⟩ := ih (by omega)
-      exact ⟨k, r, by omega, hr, hp, hc⟩
-    | some r =>
-      by_cases hp : p r = true
-      · have hs := countP_take_succ_of hx hp
-        by_cases hlt : n < (xs.take m).countP p
-        · obtain ⟨k, r', hk, hr', hp', hc⟩ := ih hlt
-          exact ⟨k, r', by omega, hr', hp', hc⟩
-        · exact ⟨m, r, by omega, hx, hp, by omega⟩
-      · have hs := countP_take_succ_not hx (by simpa using hp)
-        obtain ⟨k, r', hk, hr', hp', hc⟩ := ih (by omega)
-        exact ⟨k, r', by omega, hr', hp', hc⟩
+  obtain ⟨k, hk, r, hr, hp, hc⟩ := MbarRing.Slot.exists_nth p xs h
+  exact ⟨k, r, hk, hr, hp, hc⟩
 
 theorem exists_idx_of_mem_take {xs : List α} {m : Nat} {r : α} (hr : r ∈ xs.take m) :
     ∃ k, k < m ∧ xs[k]? = some r := by

@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Lemmas.Exec.Execution.EventFrameBase
 public import Lemmas.Exec.Assumption.Facts
 public import Lemmas.Hw.Isa.Rule
 public import Assumption.TcLdDataflow
@@ -168,28 +169,25 @@ private theorem frame_next {op : Op} {t u : TState} (hpc : nextPc op t.pc = t.pc
   exact ⟨.inl (by simp [next, h1, hpc]), h2, h3, h4, h5⟩
 
 
-private def AllOk {α : Type} (P : α → Prop) : Exec α → Prop
-  | .error _ => True
-  | .ok v => P v
-
 private theorem allOk_bind {α β : Type} {P : β → Prop} {r : Exec α} {f : α → Exec β}
-    (h : ∀ a, AllOk P (f a)) : AllOk P (r >>= f) := by
+    (h : ∀ a, PTX.EventFrame.AllOk P (f a)) : PTX.EventFrame.AllOk P (r >>= f) := by
   cases r with
   | error => trivial
   | ok a => exact h a
 
 private theorem allOk_map {α β : Type} {P : α → Prop} {Q : β → Prop} {r : Exec α}
-    {f : α → β} (h : AllOk P r) (hf : ∀ a, P a → Q (f a)) : AllOk Q (f <$> r) := by
+    {f : α → β} (h : PTX.EventFrame.AllOk P r) (hf : ∀ a, P a → Q (f a)) :
+    PTX.EventFrame.AllOk Q (f <$> r) := by
   cases r with
   | error => trivial
   | ok a => exact hf a h
 
 private theorem allOk_get {α : Type} {P : α → Prop} {r : Exec α}
-    (h : AllOk P r) {v : α} (he : r = .ok v) : P v := by rw [he] at h; exact h
+    (h : PTX.EventFrame.AllOk P r) {v : α} (he : r = .ok v) : P v := by rw [he] at h; exact h
 
 /-- Every outcome of an optional rule has the property. -/
 private def AllOkO {α : Type} (P : α → Prop) (o : Option (Exec α)) : Prop :=
-  ∀ e, o = some e → AllOk P e
+  ∀ e, o = some e → PTX.EventFrame.AllOk P e
 
 private theorem allOkO_none {α : Type} {P : α → Prop} : AllOkO P (none : Option (Exec α)) :=
   fun _ he => nomatch he
@@ -198,7 +196,7 @@ private theorem allOkO_get {α : Type} {P : α → Prop} {o : Option (Exec α)}
     (h : AllOkO P o) {v : α} (he : o = some (.ok v)) : P v :=
   allOk_get (h _ he) rfl
 
-private theorem allOkO_some {α : Type} {P : α → Prop} {e : Exec α} (h : AllOk P e) :
+private theorem allOkO_some {α : Type} {P : α → Prop} {e : Exec α} (h : PTX.EventFrame.AllOk P e) :
     AllOkO P (some e) :=
   fun _ he => by cases he; exact h
 
@@ -214,7 +212,8 @@ private theorem allOkO_bindRead {α β : Type} {P : β → Prop} {x : Option (Ex
 
 /-- A list of value reads keeps the frame whatever its outcome. -/
 private theorem allOk_mapM_bind {α β γ : Type} {P : α → Prop} {l : List β} {f : β → Exec γ}
-    {k : List γ → Exec α} (h : ∀ v, AllOk P (k v)) : AllOk P (l.mapM f >>= k) := by
+    {k : List γ → Exec α} (h : ∀ v, PTX.EventFrame.AllOk P (k v)) :
+    PTX.EventFrame.AllOk P (l.mapM f >>= k) := by
   cases hm : l.mapM f with
   | error e => trivial
   | ok v => exact h v
@@ -228,17 +227,12 @@ private theorem frame_next_t {op : Op} {t : TState} (hpc : nextPc op t.pc = t.pc
 private theorem allOk_cvtInt {op : Op} {t : TState} {d dw sw : Nat} {dk sk : IType} {sat : Bool}
     {x : BitVec 64} {ext : MemExt}
     (hpc : nextPc op t.pc = t.pc + 1) (hd : d ∈ writesRegs op) :
-    AllOk (LocalFrame op t)
+    PTX.EventFrame.AllOk (LocalFrame op t)
       (match sat, sk, ext with
        | false, IType.u, MemExt.same => pure (next (setReg t d (.bits dw (truncBits dw x))))
        | sat, sk, ext =>
          pure (next (setReg t d (ext.extendBits dw (cvtIntBits sat dk dw sk sw x))))) := by
   cases sat <;> cases sk <;> cases ext <;> exact frame_set hpc hd
-
-/-- A rule that branches keeps the frame when both outcomes do. -/
-private theorem allOk_ite {α : Type} {P : α → Prop} {c : Prop} [Decidable c] {a b : Exec α}
-    (ha : AllOk P a) (hb : AllOk P b) : AllOk P (if c then a else b) := by
-  split <;> assumption
 
 /-- A rule that writes one destination with a computed value keeps the frame. -/
 private theorem allOkO_mapReg {α : Type} {op : Op} {t : TState} {d : Nat} {o : Option α}
@@ -308,7 +302,7 @@ theorem execFloat_frame {L : Launch} {g : Nat} {t t' : TState} {op : Op}
     LocalFrame op t t' := execFloat_all (.ok t') h
 
 private theorem execInt_all {L : Launch} {g : Nat} {t : TState} {i : IntInstr} :
-    AllOk (LocalFrame (.int i) t) (execInt L g t i) := by
+    PTX.EventFrame.AllOk (LocalFrame (.int i) t) (execInt L g t i) := by
   obtain ⟨op, ty, sat, dsts, srcs⟩ := i
   simp only [execInt]
   split
@@ -328,14 +322,14 @@ theorem execInt_frame {L : Launch} {g : Nat} {t t' : TState} {i : IntInstr}
     (h : execInt L g t i = .ok t') : LocalFrame (.int i) t t' := allOk_get execInt_all h
 
 private theorem execCvt_all {L : Launch} {g : Nat} {t : TState} {c : CvtInstr} :
-    AllOk (LocalFrame (.cvt c) t) (execCvt L g t c) := by
+    PTX.EventFrame.AllOk (LocalFrame (.cvt c) t) (execCvt L g t c) := by
   unfold execCvt
   split
   all_goals repeat first
     | exact True.intro
     | apply frame_set rfl (by simp_all [writesRegs])
     | (apply allOk_bind; intro v)
-    | (refine allOk_ite ?_ ?_)
+    | (refine PTX.EventFrame.allOk_ite ?_ ?_)
     | (refine allOk_cvtInt (hpc := rfl) (hd := by simp_all [writesRegs]))
     | (dsimp only; split)
     | split
@@ -345,7 +339,7 @@ theorem execCvt_frame {L : Launch} {g : Nat} {t t' : TState} {c : CvtInstr}
 
 /-- The core floating rule writes only the instruction's destination registers. -/
 private theorem execFloatCore_all {L : Launch} {g : Nat} {t : TState} {f : FloatInstr} :
-    AllOk (LocalFrame (.float f) t) (execFloat L g t f) := by
+    PTX.EventFrame.AllOk (LocalFrame (.float f) t) (execFloat L g t f) := by
   unfold execFloat
   repeat' first
     | exact True.intro
@@ -356,7 +350,7 @@ private theorem execFloatCore_all {L : Launch} {g : Nat} {t : TState} {f : Float
          | exact writesOnly_refl
          | apply writesOnly_setDst _ (by intro r e; subst e; simp_all [writesRegs]))
     | (apply allOk_bind; intro v)
-    | (refine allOk_ite ?_ ?_)
+    | (refine PTX.EventFrame.allOk_ite ?_ ?_)
     | (dsimp only; split)
     | split
 
@@ -366,7 +360,8 @@ theorem execFloatCore_frame {L : Launch} {g : Nat} {t t' : TState} {f : FloatIns
 
 /-- A parameter-object load changes only its destination registers. -/
 private theorem loadParamObject_all {L : Launch} {w dw : Nat} {p : String} {ds : List Nat} :
-    ∀ {t : TState} {off : Nat}, AllOk (fun u => u.pc = t.pc ∧ u.sub = t.sub ∧ u.acc = t.acc ∧
+    ∀ {t : TState} {off : Nat}, PTX.EventFrame.AllOk
+      (fun u => u.pc = t.pc ∧ u.sub = t.sub ∧ u.acc = t.acc ∧
       u.fault = t.fault ∧ ∀ r, r ∉ ds → u.regs r = t.regs r)
       (loadParamObject L w dw p t off ds) := by
   induction ds with
@@ -414,7 +409,7 @@ private theorem ldParam_frame {a : MemAccess} {t u : TState}
 
 /-- Every extension of an `ld.param` of a parameter object changes only its registers. -/
 private theorem ldParamExt_all {L : Launch} {t : TState} {a : MemAccess} {p : String} {off : Nat} :
-    AllOk (LocalFrame (.mem a) t) (match a.ext with
+    PTX.EventFrame.AllOk (LocalFrame (.mem a) t) (match a.ext with
       | .sign dw => (fun u => next (signExtendRegs a.elem.width dw u a.regs)) <$>
         loadParamObject L a.elem.width a.elem.width p t off a.regs
       | .zero dw => next <$> loadParamObject L a.elem.width dw p t off a.regs
@@ -431,7 +426,7 @@ private theorem ldParamExt_all {L : Launch} {t : TState} {a : MemAccess} {p : St
       ldParam_frame hu
 
 private theorem execMove_all {L : Launch} {g : Nat} {t : TState} {op : Op} :
-    AllOk (LocalFrame op t) (execMove L g t op) := by
+    PTX.EventFrame.AllOk (LocalFrame op t) (execMove L g t op) := by
   cases op
   all_goals simp only [execMove]
   case mem a =>
@@ -466,7 +461,7 @@ theorem execMove_frame {L : Launch} {g : Nat} {t t' : TState} {op : Op}
     (h : execMove L g t op = .ok t') : LocalFrame op t t' := allOk_get execMove_all h
 
 private theorem execSharedAddress_all {L : Launch} {g : Nat} {t : TState} {c : AddrInstr} :
-    AllOk (LocalFrame (.addr c) t) (execSharedAddress L g t c) := by
+    PTX.EventFrame.AllOk (LocalFrame (.addr c) t) (execSharedAddress L g t c) := by
   unfold execSharedAddress
   split
   all_goals repeat first
@@ -481,7 +476,7 @@ theorem execSharedAddress_frame {L : Launch} {g : Nat} {t t' : TState} {c : Addr
 
 /-- A `cvta` or `isspacep` writes only its destination register. -/
 private theorem execCvta_all {L : Launch} {g : Nat} {t : TState} {c : AddrInstr} :
-    AllOk (LocalFrame (.addr c) t) (execCvta L g t c) := by
+    PTX.EventFrame.AllOk (LocalFrame (.addr c) t) (execCvta L g t c) := by
   unfold execCvta
   split
   all_goals repeat first
@@ -496,7 +491,7 @@ theorem execCvta_frame {L : Launch} {g : Nat} {t t' : TState} {c : AddrInstr}
 
 /-- A cache policy, `nanosleep` or `pmevent` writes only the policy's destination register. -/
 private theorem execMisc_all {L : Launch} {g : Nat} {t : TState} {m : MiscInstr} :
-    AllOk (LocalFrame (.misc m) t) (execMisc L g t m) := by
+    PTX.EventFrame.AllOk (LocalFrame (.misc m) t) (execMisc L g t m) := by
   cases m with
   | createPolicy d k =>
     cases k with
@@ -530,7 +525,7 @@ theorem execMisc_frame {L : Launch} {g : Nat} {t t' : TState} {m : MiscInstr}
     (h : execMisc L g t m = .ok t') : LocalFrame (.misc m) t t' := allOk_get execMisc_all h
 
 private theorem execTensorMapPrefetch_all {L : Launch} {g : Nat} {t : TState} {op : Op} :
-    AllOk (LocalFrame op t) (execTensorMapPrefetch L g t op) := by
+    PTX.EventFrame.AllOk (LocalFrame op t) (execTensorMapPrefetch L g t op) := by
   cases op <;> simp only [execTensorMapPrefetch]
   all_goals repeat first
     | exact True.intro
@@ -543,7 +538,7 @@ theorem execTensorMapPrefetch_frame {L : Launch} {g : Nat} {t t' : TState} {op :
   allOk_get execTensorMapPrefetch_all h
 
 private theorem execPrefetch_all {L : Launch} {g : Nat} {t : TState} {c : AddrInstr} :
-    AllOk (LocalFrame (.addr c) t) (execPrefetch L g t c) := by
+    PTX.EventFrame.AllOk (LocalFrame (.addr c) t) (execPrefetch L g t c) := by
   unfold execPrefetch
   have hn : LocalFrame (.addr c) t (next t) := ⟨.inl rfl, rfl, rfl, rfl, fun _ _ => rfl⟩
   split

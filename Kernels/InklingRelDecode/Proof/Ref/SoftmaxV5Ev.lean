@@ -7,7 +7,7 @@ import Tactics.KernelRfl
 public import Lemmas.Exec.Execution.EventFrameBase
 public import Lemmas.Exec.Execution.EventFrameSource
 import Mathlib.Tactic.FinCases
-public import Tactics.PccClose
+import Tactics.PccClose
 public import Lemmas.V5.Cert.ShardLookup
 public import Lemmas.V5.Step.Combinators
 public import Kernels.InklingRelDecode.Assumptions

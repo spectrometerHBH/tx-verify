@@ -19,7 +19,25 @@ namespace PTX
 
 variable {A : List Assumption} {L : Launch} {g : Nat} {t : TState}
 
+/-- Reversing the lanes of a same-warp pair preserves warp membership. -/
+theorem SameWarp.symm {h : Nat} (hw : SameWarp L g h) : SameWarp L h g :=
+  ⟨⟨hw.1.2.1, hw.1.1, hw.1.2.2.symm⟩, hw.2.symm⟩
+
+/-- Every lane below 32 belongs to the full election mask. -/
+theorem electMember_full_of_lt {lane : Nat} (h : lane < 32) :
+    electMember 4294967295 lane := by
+  revert lane
+  decide
+
 section Mem
+
+/-- A register-based explicit local address is owned by the issuing thread. -/
+theorem accessLoc_local_reg {r w : Nat} {a : MemAccess}
+    {v : BitVec 64} (hs : a.space = some .local) (hb : a.addr.base = .reg r w)
+    (hv : readBits L g t w (.reg r) = .ok v) :
+    accessLoc L g t a = .ok ⟨.local, g, wrapAddr w v a.addr.off⟩ := by
+  simp [accessLoc, hs, hb, hv, bind, Except.bind, pure, Except.pure]
+
 
 /-- The shapes of a memory template: a read, a non-coherent read, a write, an atomic
 read-modify-write or undefined behaviour. -/

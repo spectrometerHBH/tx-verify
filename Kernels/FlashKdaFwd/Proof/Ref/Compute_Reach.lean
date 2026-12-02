@@ -1263,9 +1263,7 @@ structure Form where
   k : Nat
   /-- The weights of the seven bits of the thread index. -/
   ws : List Nat
-@[expose] section
-deriving instance DecidableEq for Form
-end
+deriving instance @[expose] DecidableEq for Form
 
 /-- The address of a form, for tile `t` of thread `g`. -/
 @[expose]

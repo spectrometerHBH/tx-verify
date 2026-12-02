@@ -2,6 +2,7 @@
 -- domain: consistent
 module
 
+import Tactics.KernelRfl
 public import Kernels.InklingRelDecode.Proof.Common.ControlRoles
 import Kernels.InklingRelDecode.Proof.Ref.EpilogueV5
 public import Kernels.InklingRelDecode.Proof.Ref.PrologueVals

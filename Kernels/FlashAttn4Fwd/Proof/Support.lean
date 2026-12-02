@@ -12,7 +12,7 @@ public import Core.Sync.Vote
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.List.Nodup
 public import Mathlib.Data.Finset.Lattice.Fold
-public import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linarith
 
 public section
 

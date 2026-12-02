@@ -3,15 +3,15 @@ module
 
 public import Lemmas.Hw.Step.Drain
 public import Lemmas.Hw.Step.WfInOrder
+public import Lemmas.Exec.Quiet.Base
 
 @[expose] public section
 
 /-! # Drained stages under assumptions that keep commit arrive-ons in order
 
-The drain lemmas of `Lemmas/Step/Drain.lean` for kernels whose assumptions constrain executions,
-when the constraints survive every extension that performs its commit arrive-ons in order
-and add no read (`Assumption.WfStep sel`); assumptions without a constraint qualify
-(`WfFree.step`).
+The drain lemmas of `Drain.lean` for kernels whose constraints survive quiet extensions that
+perform commit arrive-ons in order (`Assumption.WfQuiet sel`). The `WfStep` variants use
+`WfStep.wfQuiet`.
 
 * The completion of a CLC request (`Maximal.clc_notified_inOrder`) and of an MMA
   (`Maximal.mma_done_inOrder`, `Maximal.tracked_mma_done_inOrder`) performs no commit arrive-on.
@@ -45,7 +45,7 @@ theorem Assumption.WfStep.quiet (hA : Assumption.WfStep sel L K mem0 A)
 
 /-! ## Cluster launch control -/
 
-theorem clc_resolve_counted_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+theorem clc_resolve_counted_inOrderQ (hA : Assumption.WfQuiet sel L K mem0 A)
     (hX : Consistent L K A mem0 X) {i : EvId} {s : Clc.Spec} {targets : List Nat}
     (hi : X.ClcIssue i s targets) (hn : (X.clc i).resolved = none) :
     ∃ Y, Consistent L K A mem0 Y ∧ X.le Y ∧ X.size L < Y.size L := by
@@ -54,12 +54,12 @@ theorem clc_resolve_counted_inOrder (hA : Assumption.WfStep sel L K mem0 A)
   cases hr : X.clcState.response (Clc.requestId i) with
   | none =>
     have hY := consistent_failClc hX ⟨pc, he⟩ hr (hA.quiet hX (failClc_le hr) rfl
-        (Execution.noNewRead_of_tr rfl))
+        (Execution.quietExt_of_tr rfl))
     have hres : (X.failClc i).clcState.response (Clc.requestId i) = some none :=
       Function.update_self _ _ _
     have hz := consistent_resolveClc_checked hY ⟨pc, he⟩ hn
       (show Clc.Result L i (X.failClc i).clcState (Clc.responseOf L i none) from ⟨none, hres, rfl⟩)
-      (hA.quiet hY (resolveClc_le hn) rfl (Execution.noNewRead_of_tr rfl))
+      (hA.quiet hY (resolveClc_le hn) rfl (Execution.quietExt_of_tr rfl))
     refine ⟨_, hz, Execution.le_trans (failClc_le hr) (resolveClc_le hn), ?_⟩
     have hc := resolveClc_size (X := X.failClc i) (r := Clc.responseOf L i none) hg hidx hn
     have hs : (X.failClc i).size L = X.size L := rfl
@@ -67,27 +67,27 @@ theorem clc_resolve_counted_inOrder (hA : Assumption.WfStep sel L K mem0 A)
   | some answer =>
     have hz := consistent_resolveClc_checked hX ⟨pc, he⟩ hn
       (show Clc.Result L i X.clcState (Clc.responseOf L i answer) from ⟨answer, hr, rfl⟩)
-      (hA.quiet hX (resolveClc_le hn) rfl (Execution.noNewRead_of_tr rfl))
+      (hA.quiet hX (resolveClc_le hn) rfl (Execution.quietExt_of_tr rfl))
     refine ⟨_, hz, resolveClc_le hn, ?_⟩
     have hc := resolveClc_size (X := X) (r := Clc.responseOf L i answer) hg hidx hn
     omega
 
-theorem clc_write_counted_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+theorem clc_write_counted_inOrderQ (hA : Assumption.WfQuiet sel L K mem0 A)
     (hX : Consistent L K A mem0 X) {i : EvId} {s : Clc.Spec} {targets : List Nat}
     (hi : X.ClcIssue i s targets) {c : Nat} (hc : c ∈ targets) (hn : c ∉ (X.clc i).written) :
     ∃ Y, Consistent L K A mem0 Y ∧ X.le Y ∧ X.size L < Y.size L := by
   cases hr : (X.clc i).resolved with
-  | none => exact clc_resolve_counted_inOrder hA hX hi hr
+  | none => exact clc_resolve_counted_inOrderQ hA hX hi hr
   | some response =>
     obtain ⟨pc, he⟩ := hi
     obtain ⟨hg, hidx⟩ := issuer_thread hX he
     have hz := consistent_writeClc_checked hX ⟨pc, he⟩ hr hc hn
-      (hA.quiet hX (writeClc_le X i c) rfl (Execution.noNewRead_of_tr rfl))
+      (hA.quiet hX (writeClc_le X i c) rfl (Execution.quietExt_of_tr rfl))
     refine ⟨_, hz, writeClc_le X i c, ?_⟩
     have hcount := writeClc_size (X := X) hg hidx hn
     omega
 
-theorem clc_notify_counted_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+theorem clc_notify_counted_inOrderQ (hA : Assumption.WfQuiet sel L K mem0 A)
     (hX : Consistent L K A mem0 X) {i : EvId} {s : Clc.Spec} {targets : List Nat}
     (hi : X.ClcIssue i s targets) {c : Nat} (hct : c ∈ targets)
     (hn : c ∉ (X.clc i).notified) :
@@ -104,26 +104,26 @@ theorem clc_notify_counted_inOrder (hA : Assumption.WfStep sel L K mem0 A)
       notifyClcRecord_checked hX.tma.2.2.1 hn mb
     have hac := (notifyClcRecord_sinkFrame (mb := mb) hX hn hid).orderOk hX.orderOk
     have hz := consistent_notifyClcRecord hX ⟨pc, he⟩ hct hw hn rfl hid ha hck hac
-      (hA.quiet hX notifyClcRecord_le rfl (Execution.noNewRead_of_tr rfl))
+      (hA.quiet hX notifyClcRecord_le rfl (Execution.quietExt_of_tr rfl))
     have hcount := markClcNotify_size (X := X) (c := c) hg hidx hn
     have hsame : (X.notifyClcRecord i c mb record).size L = (X.markClcNotify i c).size L := rfl
     refine ⟨X.notifyClcRecord i c mb record, hz, notifyClcRecord_le, ?_⟩
     rw [hsame, hcount]
     omega
-  · exact clc_write_counted_inOrder hA hX hi hct hw
+  · exact clc_write_counted_inOrderQ hA hX hi hct hw
 
 /-- A maximal execution has notified every target of every cancellation request. -/
-theorem Maximal.clc_notified_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+theorem Maximal.clc_notified_inOrderQ (hA : Assumption.WfQuiet sel L K mem0 A)
     (hmax : Maximal L K A mem0 X) {i : EvId} {s : Clc.Spec} {targets : List Nat}
     (hi : X.ClcIssue i s targets) : ∀ c ∈ targets, c ∈ (X.clc i).notified := by
   intro c hc
   by_contra hn
-  exact (hmax.not_grows (clc_notify_counted_inOrder hA hmax.1 hi hc hn)).elim
+  exact (hmax.not_grows (clc_notify_counted_inOrderQ hA hmax.1 hi hc hn)).elim
 
 /-! ## Tensor Core MMA -/
 
 /-- A maximal execution has completed every started MMA whose completion is ready. -/
-theorem Maximal.mma_done_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+theorem Maximal.mma_done_inOrderQ (hA : Assumption.WfQuiet sel L K mem0 A)
     (hm : Maximal L K A mem0 X) {i : EvId} (hs : X.async.mmaStarted i = true)
     (hready : TcMma.CompletionReady L X i) : X.async.mmaDone i = true := by
   classical
@@ -142,14 +142,14 @@ theorem Maximal.mma_done_inOrder (hA : Assumption.WfStep sel L K mem0 A)
       · exact ⟨_, hi⟩
     obtain ⟨hg, hlen⟩ := issuer_thread hm.1 hi
     have hc := consistent_completeMma hm.1 hs hn hready
-      (hA.quiet hm.1 (X.le_completeMma i) rfl (Execution.noNewRead_of_tr rfl))
+      (hA.quiet hm.1 (X.le_completeMma i) rfl (Execution.quietExt_of_tr rfl))
     have hle := hm.2 _ hc (X.le_completeMma i)
     have hlt := completeMma_size hv hg hlen hn
     omega
 
 /-- In a maximal execution every operation a commit tracks has completed, provided each has its
 operand snapshot (as `Maximal.tracked_mma_done`). -/
-theorem Maximal.tracked_mma_done_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+theorem Maximal.tracked_mma_done_inOrderQ (hA : Assumption.WfQuiet sel L K mem0 A)
     (hmax : Maximal L K A mem0 X) {i : EvId} {s : TcCommit.Spec} (hi : X.Commit i s)
     (hs : ∀ x, AsyncCopy.TracksMma X x i → X.async.mmaStarted x = true) :
     ∀ x, AsyncCopy.TracksMma X x i → X.async.mmaDone x = true := by
@@ -160,7 +160,7 @@ theorem Maximal.tracked_mma_done_inOrder (hA : Assumption.WfStep sel L K mem0 A)
     | zero => intro x hlt; exact absurd hlt (by omega)
     | succ n ih =>
       intro x hlt hx
-      refine Maximal.mma_done_inOrder hA hmax (hs x hx) fun p hp => ?_
+      refine Maximal.mma_done_inOrderQ hA hmax (hs x hx) fun p hp => ?_
       obtain ⟨hx1, hx2, -, -⟩ := hx
       obtain ⟨hp1, hp2, -, ⟨d, si, ai, mask, -, -, -, -, hpi, -⟩, -⟩ :=
         TcMma.completionPrecedes_iff.mp hp
@@ -174,7 +174,7 @@ theorem Maximal.tracked_mma_done_inOrder (hA : Assumption.WfStep sel L K mem0 A)
 consistent extension, once every operation the commit tracks has completed (`hd`) and the previous
 commit of its thread, when at a site in `sel`, has performed its arrive-on at that rank
 (`hprev`). -/
-theorem tc_notify_counted_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+theorem tc_notify_counted_inOrderQ (hA : Assumption.WfQuiet sel L K mem0 A)
     (hX : Consistent L K A mem0 X) {i : EvId} {s : TcCommit.Spec} {rank : Fin 16} {m : Loc}
     (hi : X.Commit i s) (ht : TcCommit.target s rank = some m) (hn : rank ∉ X.tcNotified i)
     (hd : ∀ x, AsyncCopy.TracksMma X x i → X.async.mmaDone x = true)
@@ -213,13 +213,13 @@ theorem tc_notify_counted_inOrder (hA : Assumption.WfStep sel L K mem0 A)
     exact hle.2.2.2.2.2.2.2.2.2.2.2.2 _ (hprev j pc sp he hsel hj hb)
   exact ⟨X.notifyTcRecord i rank m rec,
     consistent_notifyTcRecord hX hi ht hn hd hid ha hchecked (hA X _ hX hle hord
-        (Execution.noNewRead_of_tr rfl)),
+        (Execution.quietExt_of_tr rfl)),
     hle, notifyTcRecord_size hg hidx hn⟩
 
 /-- **A maximal execution has performed every commit's arrive-on at every target rank**, provided
 each operation the commit tracks has its operand snapshot, and the previous commit of a thread,
 when at a site in `sel`, targets every rank the later commit targets (`hprev`). -/
-theorem Maximal.commit_notified_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+theorem Maximal.commit_notified_inOrderQ (hA : Assumption.WfQuiet sel L K mem0 A)
     (hmax : Maximal L K A mem0 X)
     (hprev : ∀ (g j j' pc pc' : Nat) (sp sp' : TcCommit.Spec) (rank : Fin 16) (m : Loc),
       X.get (g, j) = some ⟨pc, .tc (.commit sp)⟩ → sel pc = true →
@@ -233,13 +233,70 @@ theorem Maximal.commit_notified_inOrder (hA : Assumption.WfStep sel L K mem0 A)
   induction n using Nat.strong_induction_on generalizing s mb with
   | _ n ih =>
     by_contra hn
-    refine hmax.not_grows (tc_notify_counted_inOrder hA hmax.1 hi ht hn
-      (Maximal.tracked_mma_done_inOrder hA hmax hi hs) ?_)
+    refine hmax.not_grows (tc_notify_counted_inOrderQ hA hmax.1 hi ht hn
+      (Maximal.tracked_mma_done_inOrderQ hA hmax hi hs) ?_)
     intro j pc sp he hsel hj _
     obtain ⟨pci, hei⟩ := hi
     obtain ⟨m', ht'⟩ := hprev g j n pc pci sp s rank mb he hsel hei hj ht
     exact ih j hj (hi := ⟨pc, he⟩) (ht := ht') (hs := fun x hx =>
       hs x ⟨hx.1, Nat.lt_trans hx.2.1 hj, hx.2.2.1, s, pci, hei⟩)
+
+theorem Maximal.mma_done_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+    (hm : Maximal L K A mem0 X) {i : EvId} (hs : X.async.mmaStarted i = true)
+    (hready : TcMma.CompletionReady L X i) : X.async.mmaDone i = true :=
+  Maximal.mma_done_inOrderQ hA.wfQuiet hm hs hready
+
+theorem Maximal.tracked_mma_done_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+    (hmax : Maximal L K A mem0 X) {i : EvId} {s : TcCommit.Spec} (hi : X.Commit i s)
+    (hs : ∀ x, AsyncCopy.TracksMma X x i → X.async.mmaStarted x = true) :
+    ∀ x, AsyncCopy.TracksMma X x i → X.async.mmaDone x = true :=
+  Maximal.tracked_mma_done_inOrderQ hA.wfQuiet hmax hi hs
+
+theorem tc_notify_counted_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+    (hX : Consistent L K A mem0 X) {i : EvId} {s : TcCommit.Spec} {rank : Fin 16} {m : Loc}
+    (hi : X.Commit i s) (ht : TcCommit.target s rank = some m) (hn : rank ∉ X.tcNotified i)
+    (hd : ∀ x, AsyncCopy.TracksMma X x i → X.async.mmaDone x = true)
+    (hprev : ∀ (j pc : Nat) (sp : TcCommit.Spec), X.get (i.1, j) = some ⟨pc, .tc (.commit sp)⟩ →
+      sel pc = true → j < i.2 → (∀ k, j < k → k < i.2 → ¬ ∃ s, X.Commit (i.1, k) s) →
+      rank ∈ X.tcNotified (i.1, j)) :
+    ∃ Y, Consistent L K A mem0 Y ∧ X.le Y ∧ X.size L < Y.size L :=
+  tc_notify_counted_inOrderQ hA.wfQuiet hX hi ht hn hd hprev
+
+theorem Maximal.commit_notified_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+    (hmax : Maximal L K A mem0 X)
+    (hprev : ∀ (g j j' pc pc' : Nat) (sp sp' : TcCommit.Spec) (rank : Fin 16) (m : Loc),
+      X.get (g, j) = some ⟨pc, .tc (.commit sp)⟩ → sel pc = true →
+      X.get (g, j') = some ⟨pc', .tc (.commit sp')⟩ → j < j' →
+      TcCommit.target sp' rank = some m → ∃ m', TcCommit.target sp rank = some m')
+    {i : EvId} {s : TcCommit.Spec} {rank : Fin 16} {mb : Loc}
+    (hi : X.Commit i s) (ht : TcCommit.target s rank = some mb)
+    (hs : ∀ x, AsyncCopy.TracksMma X x i → X.async.mmaStarted x = true) :
+    rank ∈ X.tcNotified i :=
+  Maximal.commit_notified_inOrderQ hA.wfQuiet hmax hprev hi ht hs
+
+theorem clc_resolve_counted_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+    (hX : Consistent L K A mem0 X) {i : EvId} {s : Clc.Spec} {targets : List Nat}
+    (hi : X.ClcIssue i s targets) (hn : (X.clc i).resolved = none) :
+    ∃ Y, Consistent L K A mem0 Y ∧ X.le Y ∧ X.size L < Y.size L :=
+  clc_resolve_counted_inOrderQ hA.wfQuiet hX hi hn
+
+theorem clc_write_counted_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+    (hX : Consistent L K A mem0 X) {i : EvId} {s : Clc.Spec} {targets : List Nat}
+    (hi : X.ClcIssue i s targets) {c : Nat} (hc : c ∈ targets) (hn : c ∉ (X.clc i).written) :
+    ∃ Y, Consistent L K A mem0 Y ∧ X.le Y ∧ X.size L < Y.size L :=
+  clc_write_counted_inOrderQ hA.wfQuiet hX hi hc hn
+
+theorem clc_notify_counted_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+    (hX : Consistent L K A mem0 X) {i : EvId} {s : Clc.Spec} {targets : List Nat}
+    (hi : X.ClcIssue i s targets) {c : Nat} (hct : c ∈ targets)
+    (hn : c ∉ (X.clc i).notified) :
+    ∃ Y, Consistent L K A mem0 Y ∧ X.le Y ∧ X.size L < Y.size L :=
+  clc_notify_counted_inOrderQ hA.wfQuiet hX hi hct hn
+
+theorem Maximal.clc_notified_inOrder (hA : Assumption.WfStep sel L K mem0 A)
+    (hmax : Maximal L K A mem0 X) {i : EvId} {s : Clc.Spec} {targets : List Nat}
+    (hi : X.ClcIssue i s targets) : ∀ c ∈ targets, c ∈ (X.clc i).notified :=
+  Maximal.clc_notified_inOrderQ hA.wfQuiet hmax hi
 
 end
 

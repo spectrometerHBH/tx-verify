@@ -2,7 +2,7 @@
 module
 
 public import Core.Async.Tensor.TensorAddress
-public import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.SplitIfs
 
 @[expose] public section
 

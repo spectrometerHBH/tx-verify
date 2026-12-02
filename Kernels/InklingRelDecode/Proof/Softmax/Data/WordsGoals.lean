@@ -2,6 +2,7 @@
 -- domain: consistent
 module
 
+import Tactics.KernelRfl
 public import Kernels.InklingRelDecode.Proof.Lib.WindowEntry
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.WordsProof
 

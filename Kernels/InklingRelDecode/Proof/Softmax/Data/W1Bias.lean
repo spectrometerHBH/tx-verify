@@ -2,6 +2,7 @@
 -- domain: consistent
 module
 
+import Mathlib.Tactic.IntervalCases
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.ExponentValues
 
 /-! ## Softmax.Data.W1Pair -/

@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Lemmas.Hw.Isa.Tmpl
 public import Lemmas.Exec.Order.ReadLast
 
 @[expose] public section
@@ -8,13 +9,6 @@ public import Lemmas.Exec.Order.ReadLast
 namespace PTX
 
 noncomputable section
-
-/-- A register-based explicit local address is owned by the issuing thread. -/
-theorem accessLoc_local_reg {L : Launch} {g r w : Nat} {t : TState} {a : MemAccess}
-    {v : BitVec 64} (hs : a.space = some .local) (hb : a.addr.base = .reg r w)
-    (hv : readBits L g t w (.reg r) = .ok v) :
-    accessLoc L g t a = .ok ⟨.local, g, wrapAddr w v a.addr.off⟩ := by
-  simp [accessLoc, hs, hb, hv, bind, Except.bind, pure, Except.pure]
 
 /-- Local accesses owned by different threads cannot overlap, even at the same address. -/
 theorem local_access_apart_of_owner {a b : Acc} (h : a.loc.cta ≠ b.loc.cta) :

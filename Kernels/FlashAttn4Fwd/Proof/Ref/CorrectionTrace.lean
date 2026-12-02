@@ -8,7 +8,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Support
 import Kernels.FlashAttn4Fwd.Proof.Cert.Shard7
 import Lemmas.V5.SiteStep.Mem
 import Lemmas.V5.SiteStep.Sync
-public import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.FinCases
 
 public section
 

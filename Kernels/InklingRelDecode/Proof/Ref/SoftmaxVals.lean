@@ -2,7 +2,7 @@
 module
 
 public import Assumption.IdealReal
-public import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.FinCases
 public import Lemmas.V5.Cert.CodeCert
 public import Kernels.InklingRelDecode.Proof.Contracts
 public import Kernels.InklingRelDecode.Spec

@@ -350,7 +350,9 @@ def test_repo_has_no_dead_proof_or_orphan_flow_files():
     """Prevent dead Proof/Flow/Lemmas/Tactics Lean modules and orphan Flow/flow.json directories."""
     import re
 
-    imp_re = re.compile(r"^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([A-Za-z0-9_.]+)", re.M)
+    imp_re = re.compile(
+        r"^(?:(?:public|private)\s+)?(?:meta\s+)?import\s+(?:all\s+)?([A-Za-z0-9_.]+)", re.M
+    )
     all_lean: dict[str, tuple[Path, list[str]]] = {}
     for top in ("Core", "Assumption", "Lemmas", "Tactics", "Tests", "Kernels"):
         for p in sorted((ROOT / top).rglob("*.lean")):
@@ -362,7 +364,6 @@ def test_repo_has_no_dead_proof_or_orphan_flow_files():
         for m in all_lean
         if m.startswith("Tests.")
         or (m.startswith("Kernels.") and (m.endswith(".Theorem") or ".Audit." in m))
-        or m in ("Lemmas.V5.All", "Tactics.ExecRun")
     ]
     visited: set[str] = set()
     stack = list(roots)

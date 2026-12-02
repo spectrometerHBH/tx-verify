@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Mathlib.Tactic.FinCases
 public import Lemmas.Hw.Tmem.TmemPairOrder
 public import Lemmas.Hw.Tmem.TmemPairRecord
 public import Mathlib.Tactic.IntervalCases

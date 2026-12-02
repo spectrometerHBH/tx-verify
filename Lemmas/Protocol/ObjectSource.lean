@@ -3,7 +3,7 @@ module
 
 public import Core.MBarrier.AsyncMBarrier
 public import Lemmas.Hw.MBarrier.MBarrierHistory
-public import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.SplitIfs
 public import Lemmas.Hw.Async.AsyncCopy
 
 @[expose] public section

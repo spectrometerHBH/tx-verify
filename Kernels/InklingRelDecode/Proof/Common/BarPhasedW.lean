@@ -11,7 +11,7 @@ import Lemmas.Hw.Step.BarArrival
 import Lemmas.Hw.Step.BulkWait
 import Lemmas.Hw.Step.Issue
 public import Lemmas.V5.Cert.StaticSafe
-public import Tactics.KernelRfl
+import Tactics.KernelRfl
 public import Lemmas.V5.Glue
 import Mathlib.Tactic.FinCases
 public import Lemmas.V5.Core.Exec

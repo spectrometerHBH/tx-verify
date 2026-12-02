@@ -51,9 +51,7 @@ inductive SiteKind where
   | fenceProxy | store | trap | matrixLoad | warpMma | matrixMove | matrixStore | bulkCommit
   | bulkWait | exit | matrixLoadMx | matrixStoreWr | loadEl1 | loadEl2 | loadEl3
   deriving Repr
-@[expose] section
-deriving instance DecidableEq for SiteKind
-end
+deriving instance @[expose] DecidableEq for SiteKind
 
 /-- **Whether an event of kind `k` can be fired at a site of kind `κ`.** Undefined behaviour
 can be fired at every site; a kind of event that no site of the kernel fires (an atomic
@@ -1100,30 +1098,13 @@ variable {K : Kernel} {A : List Assumption} {L : Launch} {C : (g : Nat) → PCC.
 
 /-- A machine that gave up has given up at every later position. -/
 theorem stateAt_giveUp_mono (h : Frame.stateAt C X g k = some none) (hkn : k ≤ n) :
-    Frame.stateAt C X g n = some none := by
-  induction n with
-  | zero => rwa [show k = 0 by omega] at h
-  | succ n ih =>
-    rcases Nat.eq_or_lt_of_le hkn with heq | hlt
-    · rwa [← heq]
-    have ih' := ih (by omega)
-    by_cases hn : n < (X.tr g).length
-    · obtain ⟨e, he⟩ : ∃ e, (X.tr g)[n]? = some e := ⟨_, List.getElem?_eq_getElem hn⟩
-      rw [Frame.stateAt_succ he, ih']
-      rfl
-    · rw [Frame.stateAt_of_le (by omega)]
-      rwa [Frame.stateAt_of_le (by omega)] at ih'
+    Frame.stateAt C X g n = some none :=
+  V5.Frame.stateAt_giveUp_mono h hkn
 
-/-- **Before a followed state the machine is at a state**: a machine that stopped or gave up
-stays so. No tracking hypothesis. -/
+/-- Before a followed state the machine is at a state. -/
 theorem followed_of_le {d : (C g).D} (hσ : Frame.stateAt C X g n = some (some d))
-    (hk : k ≤ n) : ∃ d', Frame.stateAt C X g k = some (some d') := by
-  cases h : Frame.stateAt C X g k with
-  | none => rw [Frame.stateAt_none_mono h hk] at hσ; cases hσ
-  | some σ =>
-    cases σ with
-    | none => rw [stateAt_giveUp_mono h hk] at hσ; cases hσ
-    | some d' => exact ⟨d', rfl⟩
+    (hk : k ≤ n) : ∃ d', Frame.stateAt C X g k = some (some d') :=
+  V5.Frame.followed_of_le hσ hk
 
 open Classical in
 /-- **The first exit of a phase.** A phase invariant in the form of `phase_inv` (`I` holds, or

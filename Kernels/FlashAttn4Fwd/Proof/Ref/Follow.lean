@@ -18,7 +18,7 @@ import Kernels.FlashAttn4Fwd.Proof.Ref.CorrectionV5
 import Kernels.FlashAttn4Fwd.Proof.Cert.Shard0
 import Kernels.FlashAttn4Fwd.Proof.Cert.Shard1
 import Kernels.FlashAttn4Fwd.Proof.Cert.Shard2
-public import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.FinCases
 
 public section
 

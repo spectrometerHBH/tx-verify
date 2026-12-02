@@ -146,9 +146,7 @@ structure Led where
   ae2 : Nat
   /-- Warp matrix events. -/
   mats : Nat
-@[expose] section
-deriving instance DecidableEq for Led
-end
+deriving instance @[expose] DecidableEq for Led
 
 instance : Add Led := ⟨fun a b =>
   ⟨a.bar0 + b.bar0, a.bar8 + b.bar8, a.pollS + b.pollS, a.pe0 + b.pe0, a.pe1 + b.pe1,
@@ -295,9 +293,7 @@ inductive SK where
   | fence (j : Fin 4)
   /-- An `mbarrier.arrive`. -/
   | arrive (j : Fin 7)
-@[expose] section
-deriving instance DecidableEq for SK
-end
+deriving instance @[expose] DecidableEq for SK
 
 /-- The site `s` of the thread machine is of kind `k`. -/
 @[expose]
@@ -867,9 +863,7 @@ inductive Pos where
   | entry
   /-- Position `n` (below 268) of tile `t`. -/
   | tile (t n : Nat)
-@[expose] section
-deriving instance DecidableEq for Pos
-end
+deriving instance @[expose] DecidableEq for Pos
 
 /-- The site of a state at a position. -/
 @[expose]

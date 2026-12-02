@@ -20,12 +20,8 @@ noncomputable section
 variable {L : Launch} {K : Kernel} {A : List Assumption} {mem0 : Mem0} {X : Execution}
 
 /-- The full member mask names every lane of a thread. -/
-theorem electMember_full (L : Launch) (g : Nat) : electMember 4294967295 (laneOf L g) := by
-  have hl : laneOf L g < 32 := Nat.mod_lt _ (by decide)
-  revert hl
-  generalize laneOf L g = lane
-  revert lane
-  decide
+theorem electMember_full (L : Launch) (g : Nat) : electMember 4294967295 (laneOf L g) :=
+  electMember_full_of_lt (Nat.mod_lt _ (by decide))
 
 /-- **A lane has made at least as many elections as any lane of its warp**, when every
 election names the full member mask. -/

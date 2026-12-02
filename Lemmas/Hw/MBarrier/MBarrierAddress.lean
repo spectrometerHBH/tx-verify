@@ -3,7 +3,7 @@ module
 
 public import Lemmas.Hw.MBarrier.MBarrierPhase
 public import Core.Thread.Run
-public import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.SplitIfs
 
 @[expose] public section
 

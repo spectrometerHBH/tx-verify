@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.Hw.MBarrier.MBarrierHistory
-public import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.SplitIfs
 
 @[expose] public section
 

@@ -211,11 +211,6 @@ private theorem allOk_throw {α : Type} {P : α → Prop} {f : Fault} :
 private theorem allOk_throw_bind {α β : Type} {P : β → Prop} {f : Fault} {k : α → Exec β} :
     EventFrame.AllOk P ((throw f : Exec α) >>= k) := trivial
 
-private theorem allOk_ite {α : Type} {P : α → Prop} {c : Prop} [Decidable c] {a b : Exec α}
-    (ha : EventFrame.AllOk P a) (hb : EventFrame.AllOk P b) :
-    EventFrame.AllOk P (if c then a else b) := by
-  split_ifs <;> assumption
-
 private theorem tmplInClass_widenMbarScope {A : List Assumption} {pc : Nat} {c : EventClass}
     {m : Tmpl} (h : TmplInClass c m) : TmplInClass c (widenMbarScope A pc m) := by
   unfold widenMbarScope
@@ -279,7 +274,7 @@ local macro "close_allOk_class" : tactic =>
       | exact allOk_throw
       | exact True.intro
       | (apply EventFrame.allOk_bind; intro _)
-      | (apply allOk_ite)
+      | (apply EventFrame.allOk_ite)
       | close_leaf_tmpl
       | (dsimp only; split)
       | split))

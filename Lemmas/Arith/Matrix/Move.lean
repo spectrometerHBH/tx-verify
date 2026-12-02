@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public import Lemmas.Hw.Isa.MatrixValues
 public import Lemmas.Arith.Matrix.Instance
 
 @[expose] public section
@@ -491,33 +492,20 @@ they hold the values `vs`, each of four bytes. -/
 theorem regBytes_regs (L : Launch) (g : Nat) (t : TState) {rs : List Nat} {vs : List Value}
     (h : List.Forall₂ (fun r v => t.regs r = some v ∧ v.bytes = 4) rs vs) :
     regBytes L g t 32 (rs.map .reg) = .ok (vs.flatMap fun v => v.toBytes.map some) := by
-  let step : List (Option Byte) → Opnd → Exec (List (Option Byte)) := fun acc o => do
-    let v ← readValue L g t 32 o
-    unless v.bytes = 32 / 8 do throw .typeMismatch
-    pure (acc ++ v.toBytes.map some)
-  have key : ∀ acc : List (Option Byte),
-      (rs.map Opnd.reg).foldlM step acc =
-        .ok (acc ++ vs.flatMap fun v => v.toBytes.map some) := by
+  have hr : List.Forall₂ (fun o v => readValue L g t 32 o = .ok v ∧ v.bytes = 4)
+      (rs.map Opnd.reg) vs := by
     induction h with
-    | nil => intro acc; simp [pure, Except.pure]
-    | @cons r v rs vs hrv _ ih =>
-      intro acc
-      obtain ⟨hr, hv⟩ := hrv
-      have hstep : step acc (.reg r) = .ok (acc ++ v.toBytes.map some) := by
-        simp [step, readValue, readReg, hr, hv, bind, Except.bind, pure, Except.pure]
-      rw [List.map_cons, List.foldlM_cons, hstep]
-      change (rs.map Opnd.reg).foldlM step (acc ++ v.toBytes.map some) = _
-      rw [ih, List.flatMap_cons, List.append_assoc]
-  have h0 := key []
-  rw [List.nil_append] at h0
-  exact h0
+    | nil => exact .nil
+    | cons hrv _ ih =>
+      exact .cons ⟨by simp [readValue, readReg, hrv.1, pure, Except.pure], hrv.2⟩ ih
+  simpa [List.map_flatMap] using MatrixValues.regBytes_ok hr
 
 /-- The byte encoding of a bf16 payload: byte `β` (0 or 1) of the stored value `.float .bf16 x`.
 A memory row written from bf16 payloads holds these bytes. -/
 def bf16Enc (x : ℝ) (β : Nat) : Option Byte := some (.float .bf16 x, β)
 
 /-- The 32-bit register value that holds the bf16 payloads `lo` (low half) and `hi`. -/
-def bf16Pair (lo hi : ℝ) : Value := .pair (.float .bf16 lo) (.float .bf16 hi)
+abbrev bf16Pair := MatrixValues.bf16Pair
 
 /-- The four bytes a register of two bf16 payloads contributes. -/
 theorem bf16Pair_bytes (lo hi : ℝ) :
@@ -529,9 +517,8 @@ theorem bf16Pair_bytes (lo hi : ℝ) :
 a matrix load or `movmatrix` fills from such bytes holds `.pair lo hi` of the two payloads. -/
 theorem rebuild_bf16Pair (lo hi : ℝ) :
     rebuild 3 [bf16Enc lo 0, bf16Enc lo 1, bf16Enc hi 0, bf16Enc hi 1] =
-      .ok (bf16Pair lo hi) := by
-  simp [rebuild, rebuild.halves, bf16Enc, bf16Pair, Value.bytes, FloatFmt.bytes, Value.toBytes,
-    Value.byteAt, intByte, List.range_succ, bind, Except.bind, pure, Except.pure]
+      .ok (bf16Pair lo hi) :=
+  MatrixValues.rebuild_bf16Pair lo hi
 
 /-- The 16 register bytes of fragments of bf16 payloads are the bytes of four packed pairs. -/
 theorem regPart_bf16 (F : Nat → Nat → Nat → ℝ) (l : Nat) :

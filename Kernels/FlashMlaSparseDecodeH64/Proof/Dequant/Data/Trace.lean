@@ -4,9 +4,9 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Numeric.Dequant
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Contracts
 public import Kernels.FlashMlaSparseDecodeH64.Spec
-public import Tactics.KernelRfl
+import Tactics.KernelRfl
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Regs
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Regs
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ControlPath
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CertPath
@@ -15,9 +15,9 @@ public import Lemmas.V5.Machine
 public import Lemmas.V5.ThreadKit
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.SharedAccess
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CertLookup
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard5
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard6
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard7
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard5
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard6
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard7
 import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.DequantV5
 import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.ReturnV5
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Seg

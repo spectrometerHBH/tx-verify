@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Mathlib.Tactic.IntervalCases
 import Kernels.TmlFa4Fwd.Proof.Lib.CodeLookup
 
 public import Kernels.TmlFa4Fwd.Proof.Ref.RoleReads

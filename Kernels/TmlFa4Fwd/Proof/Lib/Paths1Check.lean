@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.TmlFa4Fwd.Proof.Cert.Shard1
+import Kernels.TmlFa4Fwd.Proof.Cert.Shard1
 public import Kernels.TmlFa4Fwd.Proof.Lib.CodeLookup
 
 public section

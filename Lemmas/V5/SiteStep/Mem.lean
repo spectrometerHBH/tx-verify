@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Lemmas.Hw.Isa.Tmpl
 public import Lemmas.V5.Core.Tmpl
 public import Lemmas.V5.Cert.CodeCert
 
@@ -888,8 +889,8 @@ theorem accessLoc_generic_global {a : MemAccess} {base addr : Nat}
 theorem accessLoc_local_reg {a : MemAccess} {base width : Nat} {bits : BitVec 64}
     (hs : a.space = some .local) (hb : a.addr.base = .reg base width)
     (hr : readBits L g t width (.reg base) = .ok bits) :
-    accessLoc L g t a = .ok ⟨.local, g, wrapAddr width bits a.addr.off⟩ := by
-  simp only [accessLoc, hs, hb, hr, bind, Except.bind, pure, Except.pure]
+    accessLoc L g t a = .ok ⟨.local, g, wrapAddr width bits a.addr.off⟩ :=
+  PTX.accessLoc_local_reg hs hb hr
 
 /-- A generic load from a resolved shared pointer, with the access extension preserved. -/
 theorem site_load_generic_shared {gd : Option (Nat × Bool)} {a : MemAccess} {cta addr : Nat}

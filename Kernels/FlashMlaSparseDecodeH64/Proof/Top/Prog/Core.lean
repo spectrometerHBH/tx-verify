@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Mathlib.Tactic.IntervalCases
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Generic
 import Lemmas.Hw.Async.AsyncOrigins
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
@@ -38,11 +39,10 @@ import Lemmas.Protocol.NamedBarSources
 public import Lemmas.Kernel.Goals
 public import Lemmas.Exec.Order.GuardOrder
 public import Lemmas.Hw.Step.TensorDrain
-import Lemmas.Exec.Quiet.Step.TensorDrainInOrder
-import Lemmas.Exec.Quiet.Step.MmaDrainTmemA
+import Lemmas.Hw.Step.TensorDrainInOrder
+import Lemmas.Hw.Step.MmaDrainTmemA
 public import Lemmas.Hw.Tcgen05.MmaSources
 public import Lemmas.Hw.Step.MmaVisible
-import Lemmas.Exec.Quiet.Step.MmaVisible
 import Lemmas.V5.Cert.StaticSafe
 import Lemmas.V5.Cert.StaticTc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Out

@@ -3,9 +3,9 @@ module
 
 public import Mathlib.Data.Fin.VecNotation
 public import Core.Async.Tensor.TensorTile
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.SplitIfs
 public import Lemmas.Hw.Tensor.TensorSwizzle
 
 @[expose] public section

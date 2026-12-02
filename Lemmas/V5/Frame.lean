@@ -85,6 +85,33 @@ theorem stateAt_none_mono (h : stateAt C X g k = none) {n : Nat} (hkn : k ≤ n)
     · rw [stateAt_of_le (by omega)]
       rwa [stateAt_of_le (by omega)] at ih'
 
+/-- A machine that gave up has given up at every later position. -/
+theorem stateAt_giveUp_mono (h : stateAt C X g k = some none) (hkn : k ≤ n) :
+    stateAt C X g n = some none := by
+  induction n with
+  | zero => rwa [show k = 0 by omega] at h
+  | succ n ih =>
+    rcases Nat.eq_or_lt_of_le hkn with heq | hlt
+    · rwa [← heq]
+    have ih' := ih (by omega)
+    by_cases hn : n < (X.tr g).length
+    · obtain ⟨e, he⟩ : ∃ e, (X.tr g)[n]? = some e := ⟨_, List.getElem?_eq_getElem hn⟩
+      rw [stateAt_succ he, ih']
+      rfl
+    · rw [stateAt_of_le (by omega)]
+      rwa [stateAt_of_le (by omega)] at ih'
+
+/-- **Before a followed state the machine is at a state**: a machine that stopped or gave up
+stays so. No tracking hypothesis. -/
+theorem followed_of_le {d : (C g).D} (hσ : stateAt C X g n = some (some d))
+    (hk : k ≤ n) : ∃ d', stateAt C X g k = some (some d') := by
+  cases h : stateAt C X g k with
+  | none => rw [stateAt_none_mono h hk] at hσ; cases hσ
+  | some σ =>
+    cases σ with
+    | none => rw [stateAt_giveUp_mono h hk] at hσ; cases hσ
+    | some d' => exact ⟨d', rfl⟩
+
 /-- **Tracking from the successors**: a machine whose successor along each event of a launched
 thread, from a followed state, is never `some none` follows every thread. -/
 theorem tracked_of

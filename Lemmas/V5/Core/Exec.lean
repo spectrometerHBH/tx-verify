@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Lemmas.Protocol.CountNth
 public import Core.Assembly.Correctness
 public import Assumption.IdealReal
 public import Assumption.ApproxExact
@@ -1743,28 +1744,8 @@ section NthEv
 /-- The position of the `n`-th element satisfying `q` among those before position `k`. -/
 theorem exists_nth {α : Type} (q : α → Bool) (es : List α) {n k : Nat}
     (h : n < (es.take k).countP q) :
-    ∃ j < k, ∃ x, es[j]? = some x ∧ q x = true ∧ (es.take j).countP q = n := by
-  induction k generalizing n with
-  | zero => simp at h
-  | succ k ih =>
-    by_cases hk : k < es.length
-    · have htake : es.take (k + 1) = es.take k ++ [es[k]] := by
-        rw [List.take_add_one, List.getElem?_eq_getElem hk]; rfl
-      rw [htake, List.countP_append, List.countP_singleton] at h
-      by_cases hn : n < (es.take k).countP q
-      · obtain ⟨j, hj, x, hx, hq, hc⟩ := ih hn
-        exact ⟨j, by omega, x, hx, hq, hc⟩
-      · have hqk : q es[k] = true := by
-          by_contra hf
-          simp [hf] at h
-          omega
-        simp only [hqk, ↓reduceIte] at h
-        exact ⟨k, by omega, es[k], List.getElem?_eq_getElem hk, hqk, by omega⟩
-    · have : es.take (k + 1) = es.take k := by
-        rw [List.take_of_length_le (by omega), List.take_of_length_le (by omega)]
-      rw [this] at h
-      obtain ⟨j, hj, x, hx, hq, hc⟩ := ih h
-      exact ⟨j, by omega, x, hx, hq, hc⟩
+    ∃ j < k, ∃ x, es[j]? = some x ∧ q x = true ∧ (es.take j).countP q = n :=
+  MbarRing.Slot.exists_nth q es h
 
 /-- Two `p`-positions with the same count of earlier `p`-elements are equal. -/
 theorem eq_of_count_eq {α : Type} (p : α → Bool) (es : List α) {k k' : Nat} {x x' : α}
@@ -1789,7 +1770,7 @@ theorem eq_of_count_eq {α : Type} (p : α → Bool) (es : List α) {k k' : Nat}
 
 theorem countP_take_mono {α : Type} (p : α → Bool) (es : List α) {i j : Nat} (hij : i ≤ j) :
     (es.take i).countP p ≤ (es.take j).countP p :=
-  (List.take_sublist_take_left hij).countP_le
+  MbarRing.Slot.countP_take_mono hij
 
 theorem countP_take_le_length {α : Type} (p : α → Bool) (es : List α) (j : Nat) :
     (es.take j).countP p ≤ j :=

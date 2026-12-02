@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Mathlib.Tactic.IntervalCases
 import Kernels.FlashKdaFwd.Proof.Ref.InstructionLookup
 import Kernels.FlashKdaFwd.Proof.Cert.Shard0
 import Kernels.FlashKdaFwd.Proof.Cert.Shard1
@@ -12,7 +13,7 @@ import Kernels.FlashKdaFwd.Proof.Cert.Shard6
 import Kernels.FlashKdaFwd.Proof.Cert.Shard7
 public import Kernels.FlashKdaFwd.Proof.Values.Ends.Defs
 public import Kernels.FlashKdaFwd.Proof.Ref.ParamBridge
-public import Tactics.KernelRfl
+import Tactics.KernelRfl
 import Kernels.FlashKdaFwd.Proof.Ref.TransitionEquationsV5
 
 public section

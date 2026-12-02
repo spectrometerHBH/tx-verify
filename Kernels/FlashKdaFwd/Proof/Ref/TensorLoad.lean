@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Mathlib.Tactic.IntervalCases
 import Kernels.FlashKdaFwd.Proof.Ref.TensorParamNames
 import Kernels.FlashKdaFwd.Proof.Ref.ParamNamesObjects
 import Kernels.FlashKdaFwd.Proof.Ref.ParamNamesLaunch
@@ -627,9 +628,7 @@ structure Led where
   i0 : Nat
   i1 : Nat
   i2 : Nat
-@[expose] section
-deriving instance DecidableEq for Led
-end
+deriving instance @[expose] DecidableEq for Led
 
 instance : Add Led := ⟨fun a b =>
   ⟨a.bars + b.bars, a.inits + b.inits, a.arrs + b.arrs, a.issues + b.issues, a.polls + b.polls,
@@ -924,9 +923,7 @@ inductive Pos where
   | load (c : Fin 3) (u : Nat) (i : Fin 70)
   /-- The `j`-th poll of the tail (instructions 2081, 2092, 2103). -/
   | tail (j : Fin 3)
-@[expose] section
-deriving instance DecidableEq for Pos
-end
+deriving instance @[expose] DecidableEq for Pos
 
 /-- The site of a position. -/
 @[expose]

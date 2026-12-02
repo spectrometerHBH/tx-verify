@@ -126,8 +126,6 @@ open PTX.Kernels.TmlFa4Fwd.Proof.SoftOps
 
 noncomputable section
 
-@[expose] section
-
 /-- Value classes beyond `VTag` carried across the softmax code. -/
 inductive XC where
   /-- An FP32 real or the `+0` bits. -/
@@ -146,9 +144,7 @@ inductive XC where
   | pni
   /-- An exact value: `k i` is `kval p i`. -/
   | k (i : Nat)
-  deriving DecidableEq
-
-end
+  deriving @[expose] DecidableEq
 
 /-- An FP32 real or the `+0` bits. -/
 @[expose] def ZF (v : Value) : Prop := (∃ x, v = .float .f32 x) ∨ v = .bits 32 0

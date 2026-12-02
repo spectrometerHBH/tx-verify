@@ -3,14 +3,6 @@ module
 
 public import Lean.Elab.Tactic.Basic
 public meta import Lean.Meta.Reduce
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard0
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard1
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard2
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard3
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard4
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard5
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard6
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard7
 public import Lemmas.V5.Cert.ShardLookup
 
 public section

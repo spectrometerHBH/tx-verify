@@ -652,7 +652,7 @@ def PollRounds (L : Launch) (K : Kernel) (A : List Assumption) (X : Execution) :
     PollBefore L K X (g, k) (h, k')
 
 theorem sameWarp_symm {L : Launch} {g h : Nat} (hw : SameWarp L g h) : SameWarp L h g :=
-  ⟨⟨hw.1.2.1, hw.1.1, hw.1.2.2.symm⟩, hw.2.symm⟩
+  hw.symm
 
 /-- `PollSynced` from per-round object/parity uniformity and `PollRounds`. -/
 theorem pollSynced_of_rounds {L : Launch} {K : Kernel} {A : List Assumption} {X : Execution}

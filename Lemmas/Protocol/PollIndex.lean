@@ -72,14 +72,7 @@ with `n` earlier ones before position `k`. -/
 theorem exists_nth {g k n : Nat} {m : Loc} (h : n + 1 ≤ okPolls m ((X.tr g).take k)) :
     ∃ j pc p acq sc, j < k ∧ X.get (g, j) = some ⟨pc, .wait m p true acq sc⟩ ∧
       okPolls m ((X.tr g).take j) = n := by
-  obtain ⟨j, e, he, ho, hc⟩ := MbarRing.Slot.exists_nth_countP (okPoll m)
-    (xs := (X.tr g).take k) (c := n) h
-  have hj : j < k := by
-    have := (List.getElem?_eq_some_iff.mp he).1
-    simp only [List.length_take] at this
-    omega
-  rw [List.getElem?_take_of_lt hj] at he
-  rw [List.take_take, Nat.min_eq_left hj.le] at hc
+  obtain ⟨j, hj, e, he, ho, hc⟩ := MbarRing.Slot.exists_nth (okPoll m) (X.tr g) h
   obtain ⟨pc, kind⟩ := e
   cases kind with
   | wait mw p okw acq sc =>

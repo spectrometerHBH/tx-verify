@@ -8,7 +8,7 @@ public import Lemmas.V5.Domain.Trace
 import Lemmas.Hw.Step.BarArrival
 import Lemmas.Hw.Step.BulkWait
 public import Lemmas.V5.Cert.StaticSafe
-public import Tactics.KernelRfl
+import Tactics.KernelRfl
 public import Lemmas.V5.Glue
 import Lemmas.V5.Arith
 public import Lemmas.V5.Progress.Warp

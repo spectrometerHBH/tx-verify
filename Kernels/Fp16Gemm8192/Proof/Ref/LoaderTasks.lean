@@ -11,7 +11,7 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
 public import Kernels.Fp16Gemm8192.Proof.Ref.Pcs
 public import Kernels.Fp16Gemm8192.Proof.Rings
 public import Kernels.Fp16Gemm8192.Proof.Support
-public import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.FinCases
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard3
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 import Kernels.Fp16Gemm8192.Proof.Ref.LoaderV5

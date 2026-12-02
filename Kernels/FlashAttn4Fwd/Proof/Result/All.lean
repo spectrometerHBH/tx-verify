@@ -6,7 +6,7 @@ public import Kernels.FlashAttn4Fwd.Spec
 public import Lemmas.Hw.Tensor.TensorAddress
 public import Lemmas.Arith.MixedRadix
 public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.FinCases
 public import Lemmas.Hw.TensorStore.StoreWrite
 public import Lemmas.Exec.Execution.ShapeExecution
 public import Lemmas.Kernel.IdenticalWrites

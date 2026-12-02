@@ -6,7 +6,7 @@ public import Kernels.TmlFa4Fwd.Data.Shard4Code
 
 public import Kernels.TmlFa4Fwd.Data.Decoded
 public import Lemmas.V5.Cert.CodeCert
-public import Tactics.KernelRfl
+import Tactics.KernelRfl
 
 @[expose] public section
 

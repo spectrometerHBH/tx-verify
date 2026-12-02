@@ -6,7 +6,7 @@ public import Lemmas.Hw.MBarrier.MBarrierTransactions
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 

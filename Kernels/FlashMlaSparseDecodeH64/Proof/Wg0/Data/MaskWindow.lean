@@ -4,10 +4,10 @@ module
 public import Lemmas.V5.Cert.CodeCert
 import Lemmas.V5.Step.OutRun
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.LocalRules
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard0
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard0
 import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard1
 import Mathlib.Tactic.FinCases
-public import Tactics.KernelRfl
+import Tactics.KernelRfl
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Wg0
 
 section
@@ -349,311 +349,313 @@ open PTX PTX.Proof PTX.Assumption PTX.V5.Cert
 
 noncomputable section
 
-/-! ## `mask`: pcs 290–393 -/
+/-! ## `mask`: pcs 290–393
+
+The public operations read decoded chunks. The private path certificate checks the windows. -/
 
 @[expose]
 def mask_op290 : Op :=
-  (Paths0.path_entry_66[0]'(by decide)).2.op
+  (Decoded.code9[2]'(by decide)).op
 @[expose]
 def mask_op291 : Op :=
-  (Paths0.path_entry_66[1]'(by decide)).2.op
+  (Decoded.code9[3]'(by decide)).op
 @[expose]
 def mask_op292 : Op :=
-  (Paths0.path_entry_66[2]'(by decide)).2.op
+  (Decoded.code9[4]'(by decide)).op
 @[expose]
 def mask_op294 : Op :=
-  (Paths0.path_entry_66[4]'(by decide)).2.op
+  (Decoded.code9[6]'(by decide)).op
 @[expose]
 def mask_op295 : Op :=
-  (Paths0.path_entry_66[5]'(by decide)).2.op
+  (Decoded.code9[7]'(by decide)).op
 @[expose]
 def mask_op296 : Op :=
-  (Paths0.path_entry_66[6]'(by decide)).2.op
+  (Decoded.code9[8]'(by decide)).op
 @[expose]
 def mask_op298 : Op :=
-  (Paths0.path_entry_66[8]'(by decide)).2.op
+  (Decoded.code9[10]'(by decide)).op
 @[expose]
 def mask_op300 : Op :=
-  (Paths0.path_entry_66[10]'(by decide)).2.op
+  (Decoded.code9[12]'(by decide)).op
 @[expose]
 def mask_op301 : Op :=
-  (Paths0.path_entry_66[11]'(by decide)).2.op
+  (Decoded.code9[13]'(by decide)).op
 @[expose]
 def mask_op302 : Op :=
-  (Paths0.path_entry_66[12]'(by decide)).2.op
+  (Decoded.code9[14]'(by decide)).op
 @[expose]
 def mask_op303 : Op :=
-  (Paths0.path_entry_66[13]'(by decide)).2.op
+  (Decoded.code9[15]'(by decide)).op
 @[expose]
 def mask_op304 : Op :=
-  (Paths0.path_entry_66[14]'(by decide)).2.op
+  (Decoded.code9[16]'(by decide)).op
 @[expose]
 def mask_op305 : Op :=
-  (Paths0.path_entry_66[15]'(by decide)).2.op
+  (Decoded.code9[17]'(by decide)).op
 @[expose]
 def mask_op306 : Op :=
-  (Paths0.path_entry_66[16]'(by decide)).2.op
+  (Decoded.code9[18]'(by decide)).op
 @[expose]
 def mask_op307 : Op :=
-  (Paths0.path_entry_66[17]'(by decide)).2.op
+  (Decoded.code9[19]'(by decide)).op
 @[expose]
 def mask_op308 : Op :=
-  (Paths0.path_entry_66[18]'(by decide)).2.op
+  (Decoded.code9[20]'(by decide)).op
 @[expose]
 def mask_op309 : Op :=
-  (Paths0.path_entry_66[19]'(by decide)).2.op
+  (Decoded.code9[21]'(by decide)).op
 @[expose]
 def mask_op310 : Op :=
-  (Paths0.path_entry_66[20]'(by decide)).2.op
+  (Decoded.code9[22]'(by decide)).op
 @[expose]
 def mask_op311 : Op :=
-  (Paths0.path_entry_66[21]'(by decide)).2.op
+  (Decoded.code9[23]'(by decide)).op
 @[expose]
 def mask_op312 : Op :=
-  (Paths0.path_entry_66[22]'(by decide)).2.op
+  (Decoded.code9[24]'(by decide)).op
 @[expose]
 def mask_op313 : Op :=
-  (Paths0.path_entry_66[23]'(by decide)).2.op
+  (Decoded.code9[25]'(by decide)).op
 @[expose]
 def mask_op314 : Op :=
-  (Paths0.path_entry_66[24]'(by decide)).2.op
+  (Decoded.code9[26]'(by decide)).op
 @[expose]
 def mask_op315 : Op :=
-  (Paths0.path_entry_66[25]'(by decide)).2.op
+  (Decoded.code9[27]'(by decide)).op
 @[expose]
 def mask_op316 : Op :=
-  (Paths0.path_entry_66[26]'(by decide)).2.op
+  (Decoded.code9[28]'(by decide)).op
 @[expose]
 def mask_op317 : Op :=
-  (Paths0.path_entry_66[27]'(by decide)).2.op
+  (Decoded.code9[29]'(by decide)).op
 @[expose]
 def mask_op318 : Op :=
-  (Paths0.path_entry_66[28]'(by decide)).2.op
+  (Decoded.code9[30]'(by decide)).op
 @[expose]
 def mask_op319 : Op :=
-  (Paths0.path_entry_66[29]'(by decide)).2.op
+  (Decoded.code9[31]'(by decide)).op
 @[expose]
 def mask_op320 : Op :=
-  (Paths0.path_entry_66[30]'(by decide)).2.op
+  (Decoded.code10[0]'(by decide)).op
 @[expose]
 def mask_op321 : Op :=
-  (Paths0.path_entry_66[31]'(by decide)).2.op
+  (Decoded.code10[1]'(by decide)).op
 @[expose]
 def mask_op322 : Op :=
-  (Paths0.path_entry_66[32]'(by decide)).2.op
+  (Decoded.code10[2]'(by decide)).op
 @[expose]
 def mask_op323 : Op :=
-  (Paths0.path_entry_66[33]'(by decide)).2.op
+  (Decoded.code10[3]'(by decide)).op
 @[expose]
 def mask_op324 : Op :=
-  (Paths0.path_entry_66[34]'(by decide)).2.op
+  (Decoded.code10[4]'(by decide)).op
 @[expose]
 def mask_op325 : Op :=
-  (Paths0.path_entry_66[35]'(by decide)).2.op
+  (Decoded.code10[5]'(by decide)).op
 @[expose]
 def mask_op326 : Op :=
-  (Paths0.path_entry_66[36]'(by decide)).2.op
+  (Decoded.code10[6]'(by decide)).op
 @[expose]
 def mask_op327 : Op :=
-  (Paths0.path_entry_66[37]'(by decide)).2.op
+  (Decoded.code10[7]'(by decide)).op
 @[expose]
 def mask_op328 : Op :=
-  (Paths0.path_entry_66[38]'(by decide)).2.op
+  (Decoded.code10[8]'(by decide)).op
 @[expose]
 def mask_op329 : Op :=
-  (Paths0.path_entry_66[39]'(by decide)).2.op
+  (Decoded.code10[9]'(by decide)).op
 @[expose]
 def mask_op330 : Op :=
-  (Paths0.path_entry_66[40]'(by decide)).2.op
+  (Decoded.code10[10]'(by decide)).op
 @[expose]
 def mask_op331 : Op :=
-  (Paths0.path_entry_66[41]'(by decide)).2.op
+  (Decoded.code10[11]'(by decide)).op
 @[expose]
 def mask_op332 : Op :=
-  (Paths0.path_entry_66[42]'(by decide)).2.op
+  (Decoded.code10[12]'(by decide)).op
 @[expose]
 def mask_op333 : Op :=
-  (Paths0.path_entry_66[43]'(by decide)).2.op
+  (Decoded.code10[13]'(by decide)).op
 @[expose]
 def mask_op334 : Op :=
-  (Paths0.path_entry_66[44]'(by decide)).2.op
+  (Decoded.code10[14]'(by decide)).op
 @[expose]
 def mask_op335 : Op :=
-  (Paths0.path_entry_66[45]'(by decide)).2.op
+  (Decoded.code10[15]'(by decide)).op
 @[expose]
 def mask_op336 : Op :=
-  (Paths0.path_entry_66[46]'(by decide)).2.op
+  (Decoded.code10[16]'(by decide)).op
 @[expose]
 def mask_op337 : Op :=
-  (Paths0.path_entry_66[47]'(by decide)).2.op
+  (Decoded.code10[17]'(by decide)).op
 @[expose]
 def mask_op338 : Op :=
-  (Paths0.path_entry_66[48]'(by decide)).2.op
+  (Decoded.code10[18]'(by decide)).op
 @[expose]
 def mask_op339 : Op :=
-  (Paths0.path_entry_66[49]'(by decide)).2.op
+  (Decoded.code10[19]'(by decide)).op
 @[expose]
 def mask_op340 : Op :=
-  (Paths0.path_entry_66[50]'(by decide)).2.op
+  (Decoded.code10[20]'(by decide)).op
 @[expose]
 def mask_op341 : Op :=
-  (Paths0.path_entry_66[51]'(by decide)).2.op
+  (Decoded.code10[21]'(by decide)).op
 @[expose]
 def mask_op342 : Op :=
-  (Paths0.path_entry_66[52]'(by decide)).2.op
+  (Decoded.code10[22]'(by decide)).op
 @[expose]
 def mask_op343 : Op :=
-  (Paths0.path_entry_66[53]'(by decide)).2.op
+  (Decoded.code10[23]'(by decide)).op
 @[expose]
 def mask_op344 : Op :=
-  (Paths0.path_entry_66[54]'(by decide)).2.op
+  (Decoded.code10[24]'(by decide)).op
 @[expose]
 def mask_op345 : Op :=
-  (Paths0.path_entry_66[55]'(by decide)).2.op
+  (Decoded.code10[25]'(by decide)).op
 @[expose]
 def mask_op346 : Op :=
-  (Paths0.path_entry_66[56]'(by decide)).2.op
+  (Decoded.code10[26]'(by decide)).op
 @[expose]
 def mask_op347 : Op :=
-  (Paths0.path_entry_66[57]'(by decide)).2.op
+  (Decoded.code10[27]'(by decide)).op
 @[expose]
 def mask_op348 : Op :=
-  (Paths0.path_entry_66[58]'(by decide)).2.op
+  (Decoded.code10[28]'(by decide)).op
 @[expose]
 def mask_op349 : Op :=
-  (Paths0.path_entry_66[59]'(by decide)).2.op
+  (Decoded.code10[29]'(by decide)).op
 @[expose]
 def mask_op350 : Op :=
-  (Paths0.path_entry_66[60]'(by decide)).2.op
+  (Decoded.code10[30]'(by decide)).op
 @[expose]
 def mask_op351 : Op :=
-  (Paths0.path_entry_66[61]'(by decide)).2.op
+  (Decoded.code10[31]'(by decide)).op
 @[expose]
 def mask_op352 : Op :=
-  (Paths0.path_entry_66[62]'(by decide)).2.op
+  (Decoded.code11[0]'(by decide)).op
 @[expose]
 def mask_op353 : Op :=
-  (Paths0.path_entry_66[63]'(by decide)).2.op
+  (Decoded.code11[1]'(by decide)).op
 @[expose]
 def mask_op354 : Op :=
-  (Paths0.path_entry_66[64]'(by decide)).2.op
+  (Decoded.code11[2]'(by decide)).op
 @[expose]
 def mask_op355 : Op :=
-  (Paths0.path_entry_66[65]'(by decide)).2.op
+  (Decoded.code11[3]'(by decide)).op
 @[expose]
 def mask_op356 : Op :=
-  (Paths0.path_entry_66[66]'(by decide)).2.op
+  (Decoded.code11[4]'(by decide)).op
 @[expose]
 def mask_op357 : Op :=
-  (Paths0.path_entry_66[67]'(by decide)).2.op
+  (Decoded.code11[5]'(by decide)).op
 @[expose]
 def mask_op358 : Op :=
-  (Paths0.path_entry_66[68]'(by decide)).2.op
+  (Decoded.code11[6]'(by decide)).op
 @[expose]
 def mask_op359 : Op :=
-  (Paths0.path_entry_66[69]'(by decide)).2.op
+  (Decoded.code11[7]'(by decide)).op
 @[expose]
 def mask_op360 : Op :=
-  (Paths0.path_entry_66[70]'(by decide)).2.op
+  (Decoded.code11[8]'(by decide)).op
 @[expose]
 def mask_op361 : Op :=
-  (Paths0.path_entry_66[71]'(by decide)).2.op
+  (Decoded.code11[9]'(by decide)).op
 @[expose]
 def mask_op362 : Op :=
-  (Paths0.path_entry_66[72]'(by decide)).2.op
+  (Decoded.code11[10]'(by decide)).op
 @[expose]
 def mask_op363 : Op :=
-  (Paths0.path_entry_66[73]'(by decide)).2.op
+  (Decoded.code11[11]'(by decide)).op
 @[expose]
 def mask_op364 : Op :=
-  (Paths0.path_entry_66[74]'(by decide)).2.op
+  (Decoded.code11[12]'(by decide)).op
 @[expose]
 def mask_op365 : Op :=
-  (Paths0.path_entry_66[75]'(by decide)).2.op
+  (Decoded.code11[13]'(by decide)).op
 @[expose]
 def mask_op366 : Op :=
-  (Paths0.path_entry_66[76]'(by decide)).2.op
+  (Decoded.code11[14]'(by decide)).op
 @[expose]
 def mask_op367 : Op :=
-  (Paths0.path_entry_66[77]'(by decide)).2.op
+  (Decoded.code11[15]'(by decide)).op
 @[expose]
 def mask_op368 : Op :=
-  (Paths0.path_entry_66[78]'(by decide)).2.op
+  (Decoded.code11[16]'(by decide)).op
 @[expose]
 def mask_op369 : Op :=
-  (Paths0.path_entry_66[79]'(by decide)).2.op
+  (Decoded.code11[17]'(by decide)).op
 @[expose]
 def mask_op370 : Op :=
-  (Paths0.path_entry_66[80]'(by decide)).2.op
+  (Decoded.code11[18]'(by decide)).op
 @[expose]
 def mask_op371 : Op :=
-  (Paths0.path_entry_66[81]'(by decide)).2.op
+  (Decoded.code11[19]'(by decide)).op
 @[expose]
 def mask_op372 : Op :=
-  (Paths0.path_entry_66[82]'(by decide)).2.op
+  (Decoded.code11[20]'(by decide)).op
 @[expose]
 def mask_op373 : Op :=
-  (Paths0.path_entry_66[83]'(by decide)).2.op
+  (Decoded.code11[21]'(by decide)).op
 @[expose]
 def mask_op374 : Op :=
-  (Paths0.path_entry_66[84]'(by decide)).2.op
+  (Decoded.code11[22]'(by decide)).op
 @[expose]
 def mask_op375 : Op :=
-  (Paths0.path_entry_66[85]'(by decide)).2.op
+  (Decoded.code11[23]'(by decide)).op
 @[expose]
 def mask_op376 : Op :=
-  (Paths0.path_entry_66[86]'(by decide)).2.op
+  (Decoded.code11[24]'(by decide)).op
 @[expose]
 def mask_op377 : Op :=
-  (Paths0.path_entry_66[87]'(by decide)).2.op
+  (Decoded.code11[25]'(by decide)).op
 @[expose]
 def mask_op378 : Op :=
-  (Paths0.path_entry_66[88]'(by decide)).2.op
+  (Decoded.code11[26]'(by decide)).op
 @[expose]
 def mask_op379 : Op :=
-  (Paths0.path_entry_66[89]'(by decide)).2.op
+  (Decoded.code11[27]'(by decide)).op
 @[expose]
 def mask_op380 : Op :=
-  (Paths0.path_entry_66[90]'(by decide)).2.op
+  (Decoded.code11[28]'(by decide)).op
 @[expose]
 def mask_op381 : Op :=
-  (Paths0.path_entry_66[91]'(by decide)).2.op
+  (Decoded.code11[29]'(by decide)).op
 @[expose]
 def mask_op382 : Op :=
-  (Paths0.path_entry_66[92]'(by decide)).2.op
+  (Decoded.code11[30]'(by decide)).op
 @[expose]
 def mask_op383 : Op :=
-  (Paths0.path_entry_66[93]'(by decide)).2.op
+  (Decoded.code11[31]'(by decide)).op
 @[expose]
 def mask_op384 : Op :=
-  (Paths0.path_entry_66[94]'(by decide)).2.op
+  (Decoded.code12[0]'(by decide)).op
 @[expose]
 def mask_op385 : Op :=
-  (Paths0.path_entry_66[95]'(by decide)).2.op
+  (Decoded.code12[1]'(by decide)).op
 @[expose]
 def mask_op386 : Op :=
-  (Paths0.path_entry_66[96]'(by decide)).2.op
+  (Decoded.code12[2]'(by decide)).op
 @[expose]
 def mask_op387 : Op :=
-  (Paths0.path_entry_66[97]'(by decide)).2.op
+  (Decoded.code12[3]'(by decide)).op
 @[expose]
 def mask_op388 : Op :=
-  (Paths0.path_entry_66[98]'(by decide)).2.op
+  (Decoded.code12[4]'(by decide)).op
 @[expose]
 def mask_op389 : Op :=
-  (Paths0.path_entry_66[99]'(by decide)).2.op
+  (Decoded.code12[5]'(by decide)).op
 @[expose]
 def mask_op390 : Op :=
-  (Paths0.path_entry_66[100]'(by decide)).2.op
+  (Decoded.code12[6]'(by decide)).op
 @[expose]
 def mask_op391 : Op :=
-  (Paths0.path_entry_66[101]'(by decide)).2.op
+  (Decoded.code12[7]'(by decide)).op
 @[expose]
 def mask_op392 : Op :=
-  (Paths0.path_entry_66[102]'(by decide)).2.op
+  (Decoded.code12[8]'(by decide)).op
 @[expose]
 def mask_op393 : Op :=
-  (Paths0.path_entry_66[103]'(by decide)).2.op
+  (Decoded.code12[9]'(by decide)).op
 @[expose]
 def mask_v290 (V : Nat → Value) : Value :=
   okVal (.bits 32 0) (coreF mask_op290 [1002] [V 1002])

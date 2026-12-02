@@ -5,7 +5,7 @@ public import Core.Assembly.Correctness
 public import Lemmas.Hw.Async.AsyncExecution
 public import Lemmas.Hw.Step.SetMaxNReg
 public import Lemmas.Hw.Tmem.TmemPairSize
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 

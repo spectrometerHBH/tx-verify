@@ -2,6 +2,7 @@
 -- domain: consistent
 module
 
+import Mathlib.Tactic.IntervalCases
 import Lemmas.V5.Step.Matrix
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent

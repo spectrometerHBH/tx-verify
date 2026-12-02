@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Tactics.KernelRfl
 import Lemmas.V5.Step.OutRun
 import Mathlib.Tactic.IntervalCases
 public import Kernels.InklingRelDecode.Proof.Ref.PrologueStrictV5Div

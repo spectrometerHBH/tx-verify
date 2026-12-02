@@ -8,9 +8,8 @@ public import Lemmas.Hw.Step.Drain
 public import Lemmas.Exec.Order.GuardSnoc
 public import Lemmas.Exec.Quiet.Base
 public import Lemmas.Exec.Quiet.StoreDrain
-public import Lemmas.Exec.Quiet.Step.DrainInOrder
-public import Lemmas.Exec.Quiet.Step.StoreDoneInOrder
 public import Lemmas.Hw.Step.DrainInOrder
+public import Lemmas.Hw.Step.StoreDoneInOrder
 public import Lemmas.Hw.Step.CommitOrderExtend
 public import Lemmas.Hw.Step.WarpElect
 public import Lemmas.Hw.Step.Read

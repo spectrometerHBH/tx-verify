@@ -2,7 +2,7 @@
 module
 
 public import Core.Assembly.Execution
-public import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.ByContra
 
 @[expose] public section
 

@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Mathlib.Tactic.IntervalCases
 public import Kernels.FlashKdaFwd.Proof.Ref.Store_Inv
 public import Kernels.FlashKdaFwd.Proof.Ref.Epilogue_Inv
 public import Kernels.FlashKdaFwd.Proof.Ref.Assembly_DirectData
@@ -295,14 +296,12 @@ theorem carryLoad_mem {j0 k : Nat} {s : D} {e : Event} (he : X.get (g, k) = some
     rw [show e = _ from hev]
     exact .quiet (by direct_quiet)
 
-set_option synthInstance.maxSize 4096 in
-set_option synthInstance.maxHeartbeats 400000 in
 omit hpre hX hg in
 /-- The class of the address of each accessing position of a tile: a row of 16 bytes at a
 register of the bfloat16 state copy, of the input stage or of the output stage; a gate logit
 (2 bytes at `%r1642` plus 36864 or 36880); a decay factor (4 bytes at `%r1708` plus a multiple
 of 4 from 49280 to 49760). -/
-theorem addr_class : ∀ n < 268, (Compute.Proto.addrOf n).2.2 ≠ 0 →
+theorem addr_class : ∀ n : Fin 268, (Compute.Proto.addrOf n).2.2 ≠ 0 →
     ((Compute.Proto.addrOf n).2.1 = 0 ∧ (Compute.Proto.addrOf n).2.2 = 16 ∧
       ((Compute.Proto.addrOf n).1 ∈ Compute.accRegs ∨
         (Compute.Proto.addrOf n).1 ∈ Compute.inRegs ∨
@@ -326,7 +325,9 @@ theorem acc_frame (hc : tid g < 128) {t n : Nat} (hn : n < 268)
         (Compute.Proto.addrOf n).2.2 ≤ P.sharedBase + 95104 := by
   have b3 : t % 3 < 3 := Nat.mod_lt _ (by decide)
   have b2 : t % 2 < 2 := Nat.mod_lt _ (by decide)
-  rcases addr_class n hn ha with ⟨h0, h16, hr | hr | hr⟩ | ⟨h1, hcc, h2⟩ | ⟨h1, h2, h3, h4, h5⟩
+  have hclass := addr_class ⟨n, hn⟩ ha
+  simp only [Fin.val_mk] at hclass
+  rcases hclass with ⟨h0, h16, hr | hr | hr⟩ | ⟨h1, hcc, h2⟩ | ⟨h1, h2, h3, h4, h5⟩
   · have := Compute.acc_addr hpre hc (t := t) hr
     omega
   · have := Compute.in_addr hpre hc (t := t) hr

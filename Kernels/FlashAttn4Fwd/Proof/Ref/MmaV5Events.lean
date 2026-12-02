@@ -17,7 +17,7 @@ public import Lemmas.V5.SiteStep.Tc
 public import Lemmas.V5.SiteStep.Mem
 public import Lemmas.V5.Domain.Trace
 public import Lemmas.Exec.Execution.EventFrameSource
-public import Tactics.PccClose
+import Tactics.PccClose
 public meta import Lean
 public import Kernels.FlashAttn4Fwd.Proof.Ref.MmaV5Common
 

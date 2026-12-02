@@ -3,7 +3,7 @@ module
 
 public import Core.Assembly.Execution
 public import Lemmas.Hw.Tcgen05.TcMmaValue
-public import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.ByContra
 public import Core.Tc.TcMmaOperands
 
 @[expose] public section

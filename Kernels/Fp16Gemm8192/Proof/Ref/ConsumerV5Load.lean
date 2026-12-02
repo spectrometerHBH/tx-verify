@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Tactics.KernelRfl
 public import Kernels.Fp16Gemm8192.Proof.Ref.Consumer
 public import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Entry
 public import Kernels.Fp16Gemm8192.Proof.Contracts

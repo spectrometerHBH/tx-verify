@@ -4,11 +4,11 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.LocalRules
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.ProbabilityWindow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Sites
-public import Tactics.KernelRfl
+import Tactics.KernelRfl
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.MaskWindow
 import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard2
 import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard3
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Regs
+import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Regs
 
 section
 

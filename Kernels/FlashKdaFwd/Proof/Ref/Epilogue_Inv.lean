@@ -309,9 +309,7 @@ inductive Pos where
   | bar9
   /-- `ret` (3835). -/
   | exit
-@[expose] section
-deriving instance DecidableEq for Pos
-end
+deriving instance @[expose] DecidableEq for Pos
 
 /-- The site of a position. -/
 @[expose]

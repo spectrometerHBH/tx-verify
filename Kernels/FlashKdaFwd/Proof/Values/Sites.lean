@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Mathlib.Tactic.IntervalCases
 public import Kernels.FlashKdaFwd.Proof.Ref.Thread_DataLib
 public import Kernels.FlashKdaFwd.Data.Recurrence
 public import Lemmas.V5.Core.Values
@@ -37,9 +38,7 @@ inductive MSite where
   /-- The matrix event of the `j`-th `stmatrix` (its first event). -/
   | store (j : Fin 18)
   deriving Repr
-@[expose] section
-deriving instance DecidableEq for MSite
-end
+deriving instance @[expose] DecidableEq for MSite
 
 /-- The machine is at the matrix site `m`. -/
 @[expose]
@@ -69,9 +68,7 @@ inductive Pt where
   /-- Before the scalar load at the machine's load site `i`. -/
   | ld (i : Fin 178)
   deriving Repr
-@[expose] section
-deriving instance DecidableEq for Pt
-end
+deriving instance @[expose] DecidableEq for Pt
 
 /-- The point at which a lane makes the matrix event of the matrix site `m`. -/
 @[expose]
@@ -416,9 +413,7 @@ inductive Arr where
   | kd
   | qd
   deriving Repr
-@[expose] section
-deriving instance DecidableEq for Arr
-end
+deriving instance @[expose] DecidableEq for Arr
 
 /-- The array of the inputs that `a` names. -/
 @[expose]
@@ -452,9 +447,7 @@ inductive Mat where
   /-- `nextState x (halfBase w bi q) m`: the new state of key block `m`. -/
   | nextState (bi q m : ℕ)
   deriving Repr
-@[expose] section
-deriving instance DecidableEq for Mat
-end
+deriving instance @[expose] DecidableEq for Mat
 
 /-- The matrix that `M` names, for the arrays `x` of the tile and warp `w`. -/
 @[expose]
@@ -513,9 +506,7 @@ inductive Form where
   before its fused multiply-add of the tile. -/
   | carry (m bi q r : ℕ)
   deriving Repr
-@[expose] section
-deriving instance DecidableEq for Form
-end
+deriving instance @[expose] DecidableEq for Form
 
 /-- The real number of the element of `v` at accumulator position `r` of the half `(bi, q)`. -/
 @[expose]
@@ -990,9 +981,7 @@ inductive LoadSrc where
   /-- The block of `v` of value block `bi` (bit patterns). -/
   | values (bi : ℕ)
   deriving Repr
-@[expose] section
-deriving instance DecidableEq for LoadSrc
-end
+deriving instance @[expose] DecidableEq for LoadSrc
 
 /-- The load is the transposing form `ldmatrix … .trans`. -/
 @[expose]
@@ -1218,9 +1207,7 @@ inductive StoreSrc where
   | out (bi : ℕ)
   | state (bi m : ℕ)
   deriving Repr
-@[expose] section
-deriving instance DecidableEq for StoreSrc
-end
+deriving instance @[expose] DecidableEq for StoreSrc
 
 /-- The store is the transposing form `stmatrix … .trans`. -/
 @[expose]
@@ -1310,9 +1297,7 @@ inductive ScalarSrc where
   | logit (e : ℕ)
   | decay (m e : ℕ)
   deriving Repr
-@[expose] section
-deriving instance DecidableEq for ScalarSrc
-end
+deriving instance @[expose] DecidableEq for ScalarSrc
 
 /-- The form of the register the load writes. -/
 @[expose]

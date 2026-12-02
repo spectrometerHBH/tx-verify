@@ -15,14 +15,12 @@ public import Lemmas.Exec.Assumption.Facts
 public import Lemmas.Hw.Isa.Tmpl
 public import Core.Data.Value
 public import Kernels.FlashKdaFwd.Assumptions
-public import Mathlib.Tactic.FinCases
-public meta import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.IntervalCases
-public meta import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.IntervalCases
 public meta import Lean
 public import Kernels.FlashKdaFwd.Spec
-public import Tactics.KernelRfl
-public meta import Tactics.ExecRun
+import Tactics.KernelRfl
+meta import Tactics.ExecRun
 public import Lemmas.Hw.Isa.Rule
 import Kernels.FlashKdaFwd.Proof.Cert.Exhaustive
 public import Kernels.FlashKdaFwd.Proof.Ref.InstructionLookup
@@ -2378,8 +2376,7 @@ elab "rfl_assign" : tactic => withMainContext do
   let some (_, a, b) := ty.eq? | throwError "rfl_assign: expected an equation, got {ty}"
   -- a unification that runs away (through the conditions of a successor) counts as a failure
   let ok ← tryCatchRuntimeEx
-    (withTheReader Core.Context (fun c => { c with maxHeartbeats := 2000000 })
-      (withCurrHeartbeats (withAssignableSyntheticOpaque (isDefEq a b))))
+    (withAssignableSyntheticOpaque (isDefEq a b))
     (fun _ => pure false)
   unless ok do
     throwError "rfl_assign: {a} and {b} do not unify"

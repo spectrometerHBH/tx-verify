@@ -5,7 +5,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Ref.ValueOps
 public import Kernels.FlashAttn4Fwd.Proof.Ref.Defs
 public import Kernels.FlashAttn4Fwd.Proof.Ref.Sites
 public import Kernels.FlashAttn4Fwd.Proof.Contracts
-public import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.FinCases
 
 public section
 

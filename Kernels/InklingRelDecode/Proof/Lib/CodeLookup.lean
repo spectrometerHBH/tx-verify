@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+public meta import Tactics.KernelRfl
 public meta import Lean
 public import Lemmas.V5.Cert.ShardLookup
 

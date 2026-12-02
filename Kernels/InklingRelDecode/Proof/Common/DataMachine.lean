@@ -2,6 +2,7 @@
 -- domain: consistent
 module
 
+import Tactics.KernelRfl
 import Lemmas.Hw.Step.BarArrival
 import Lemmas.Hw.Step.BulkWait
 public import Kernels.InklingRelDecode.Proof.Common.DataMachineDefs

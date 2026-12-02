@@ -7,13 +7,13 @@ public import Kernels.FlashAttn4Fwd.Proof.Support
 public import Kernels.FlashAttn4Fwd.Proof.Ref.TileDef
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Thread
 public import Lemmas.V5.Arith
-public import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.IntervalCases
 import Kernels.FlashAttn4Fwd.Proof.Ref.LoaderV5Events
 import Kernels.FlashAttn4Fwd.Proof.Ref.MmaV5Events
 import Kernels.FlashAttn4Fwd.Proof.Cert.Shard1
 import Kernels.FlashAttn4Fwd.Proof.Cert.Shard2
 public meta import Lean
-public meta import Mathlib.Tactic.FinCases
 
 public section
 

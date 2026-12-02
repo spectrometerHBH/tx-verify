@@ -2,6 +2,7 @@
 -- domain: consistent
 module
 
+import Tactics.KernelRfl
 public import Kernels.InklingRelDecode.Proof.Softmax.Data.SoftFired
 public import Kernels.InklingRelDecode.Proof.Softmax.EventKinds
 import Kernels.InklingRelDecode.Proof.Cert.Shard1

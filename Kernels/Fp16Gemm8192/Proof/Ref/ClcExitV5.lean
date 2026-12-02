@@ -3,12 +3,13 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Lemmas.V5.Step.Combinators
 public import Lemmas.V5.Glue
+import Tactics.KernelRfl
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 import Kernels.Fp16Gemm8192.Proof.Cert.Paths4
 import Lemmas.V5.SiteStep.Mem
 import Lemmas.V5.SiteStep.Sync
 import Lemmas.V5.SiteStep.Tma
-public import Tactics.PccClose
+import Tactics.PccClose
 
 public section
 

@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Lemmas.Hw.Tcgen05.MemFloat
 public import Lemmas.V5.Core.Exec
 public import Core.Async.Tensor.TensorThread
 public import Core.Thread.Local
@@ -210,15 +211,8 @@ theorem cachePolicyRead_some_policy {L : Launch} {g : Nat} {t : TState} {p : Nat
 
 /-- The bytes of one stored scalar read back give that scalar. -/
 theorem rebuild_scalar {v : Value} (hv : 0 < v.bytes) (hs : v.byteAt 0 = (v, 0)) :
-    rebuild 3 (v.toBytes.map some) = .ok v := by
-  obtain ⟨n, hn⟩ : ∃ n, v.bytes = n + 1 := ⟨v.bytes - 1, by omega⟩
-  have e : v.toBytes.map some =
-      some (v, 0) :: (List.range n).map (fun k => some (v.byteAt (k + 1))) := by
-    simp [Value.toBytes, hn, List.range_succ_eq_map, hs]
-  rw [e]
-  simp only [rebuild]
-  rw [ite_eq_left ⟨by simp [hn], e.symm⟩]
-  rfl
+    rebuild 3 (v.toBytes.map some) = .ok v :=
+  rebuild_toBytes_of_byteAt_zero hv hs
 
 /-- The bytes of a 32-bit integer rebuild to it. -/
 theorem rebuild_b32 (x : Nat) : rebuild 3 ((b32 x).toBytes.map some) = .ok (b32 x) :=
@@ -518,16 +512,8 @@ theorem tensorTmpl_cpTensor_unicast {L : Launch} {g : Nat} {t : TState} {ca grp 
     {dst mb : Nat} {off moff : Int} {map : Opnd} {cs : List Opnd} {lm : TensorMode} :
     (∃ f, tensorTmpl L g t (.cpTensor ca grp dst off map cs mb moff none lm) = .ub f) ∨
       ∃ a s, tensorTmpl L g t (.cpTensor ca grp dst off map cs mb moff none lm) =
-        .tensorIssue a s (next t) := by
-  unfold tensorTmpl
-  simp only [cachePolicyRead, ofExec, bind, Except.bind, pure, Except.pure]
-  cases tensorLoadCopy L g t ca grp dst off map cs mb moff lm with
-  | error f => exact .inl ⟨f, rfl⟩
-  | ok pair =>
-    rcases pair with ⟨a, s⟩
-    by_cases hrt : TensorRoute L (g / L.block) s.clusterAddress s.group s.sharedBase s.mbar
-    · exact .inr ⟨a, s, by simp [hrt]⟩
-    · exact .inl ⟨.badValue, by simp [hrt, throw, throwThe, MonadExceptOf.throw]⟩
+        .tensorIssue a s (next t) :=
+  PTX.tensorTmpl_cpTensor_unicast
 
 /-- A unicast `cpTensor` template that produces `.tensorIssue a s (next t)` came from
 `tensorLoadCopy = .ok (a, s)`. -/
@@ -536,19 +522,8 @@ theorem tensorTmpl_unicast_issue {L : Launch} {g : Nat} {t : TState} {ca grp : B
     {a : Nat} {s : TensorCopy.Spec}
     (h : tensorTmpl L g t (.cpTensor ca grp dst off map cs mb moff none lm) =
       .tensorIssue a s (next t)) :
-    tensorLoadCopy L g t ca grp dst off map cs mb moff lm = .ok (a, s) := by
-  unfold tensorTmpl at h
-  simp only [cachePolicyRead, ofExec, bind, Except.bind, pure, Except.pure] at h
-  cases hc : tensorLoadCopy L g t ca grp dst off map cs mb moff lm with
-  | error f => simp [hc] at h
-  | ok pair =>
-    rcases pair with ⟨a', s'⟩
-    simp only [hc] at h
-    by_cases hrt : TensorRoute L (g / L.block) s'.clusterAddress s'.group s'.sharedBase s'.mbar
-    · simp only [hrt, ↓reduceIte] at h
-      cases h
-      rfl
-    · simp [hrt, throw, throwThe, MonadExceptOf.throw] at h
+    tensorLoadCopy L g t ca grp dst off map cs mb moff lm = .ok (a, s) :=
+  (PTX.tensorTmpl_unicast_issue h).1
 
 /-- A unicast two-coordinate tensor load whose coordinate registers hold 32-bit values below
 `2 ^ 31` has those values as its box's origin. -/

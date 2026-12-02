@@ -4,7 +4,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Data.Decoded
 public import Lemmas.V5.Cert.CodeCert
-public import Tactics.KernelRfl
+import Tactics.KernelRfl
 
 @[expose] public section
 

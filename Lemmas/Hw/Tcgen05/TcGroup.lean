@@ -4,7 +4,7 @@ module
 public import Core.Tc.TcDataAddress
 public meta import Lean.Elab.Tactic.Omega
 public import Core.Assembly.Execution
-public import Mathlib.Tactic.Tauto
+import Mathlib.Tactic.Tauto
 public import Core.Assembly.Correctness
 public import Lemmas.Exec.Execution.NoTma
 

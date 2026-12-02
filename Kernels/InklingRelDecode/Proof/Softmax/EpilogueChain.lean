@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- domain: consistent
 module
+import Mathlib.Tactic.IntervalCases
 
 public import Kernels.InklingRelDecode.Proof.Lib.LaneWords
 public import Kernels.InklingRelDecode.Proof.Lib.WindowEntry

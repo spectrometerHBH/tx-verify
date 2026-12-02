@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
+import Mathlib.Tactic.IntervalCases
 import Kernels.FlashKdaFwd.Proof.Ref.Thread_Sound
 public import Kernels.FlashKdaFwd.Proof.Ref.Conversion_Inv
 public import Kernels.FlashKdaFwd.Proof.Ref.Chain
@@ -246,9 +247,7 @@ and the proxy fence. -/
 inductive Pos where
   | ld (j : Fin 128)
   | fence
-@[expose] section
-deriving instance DecidableEq for Pos
-end
+deriving instance @[expose] DecidableEq for Pos
 
 /-- The site of a position. -/
 @[expose]

@@ -29,7 +29,7 @@ theorem snoc_get_of_old {v : EvId} {ev : Event} (h : X.get v = some ev) :
   rw [snoc_get_old (len_of_get h)]; exact h
 
 theorem sameWarp_symm {a b : Nat} (h : SameWarp L a b) : SameWarp L b a :=
-  ⟨⟨h.1.2.1, h.1.1, h.1.2.2.symm⟩, h.2.symm⟩
+  h.symm
 
 /-- Tracking an old commit cannot acquire an MMA appended later in that thread. -/
 theorem tracksMma_snoc_old {x c : EvId} (hc : c.2 < (X.tr c.1).length) :

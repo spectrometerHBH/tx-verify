@@ -2,7 +2,7 @@
 module
 
 public import Core.Assembly.Execution
-public import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.ByContra
 public import Core.Tmem.TmemPairHistory
 
 @[expose] public section

@@ -30,7 +30,7 @@ public import Lemmas.Hw.Step.ExitLast
 public import Lemmas.Hw.Tensor.BoxWrite
 public import Lemmas.Hw.TensorStore.StoreWrite
 public import Lemmas.V5.Progress.Sched
-public import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.FinCases
 
 public section
 
