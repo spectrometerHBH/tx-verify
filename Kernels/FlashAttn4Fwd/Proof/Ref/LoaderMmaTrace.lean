@@ -8,8 +8,8 @@ public import Kernels.FlashAttn4Fwd.Proof.Ref.TileDef
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Thread
 public import Lemmas.V5.Arith
 public import Mathlib.Tactic.FinCases
-import Kernels.FlashAttn4Fwd.Proof.Ref.LoaderV5
-import Kernels.FlashAttn4Fwd.Proof.Ref.MmaV5
+import Kernels.FlashAttn4Fwd.Proof.Ref.LoaderV5Events
+import Kernels.FlashAttn4Fwd.Proof.Ref.MmaV5Events
 import Kernels.FlashAttn4Fwd.Proof.Cert.Shard1
 import Kernels.FlashAttn4Fwd.Proof.Cert.Shard2
 public meta import Lean

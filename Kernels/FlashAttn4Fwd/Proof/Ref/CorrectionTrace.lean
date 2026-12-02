@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Ref.CorrectionDef
 public import Kernels.FlashAttn4Fwd.Proof.Ref.CorrectionV5Ops
-import Kernels.FlashAttn4Fwd.Proof.Ref.CorrectionV5
+import Kernels.FlashAttn4Fwd.Proof.Ref.CorrectionV5Events
 public import Kernels.FlashAttn4Fwd.Proof.Support
 import Kernels.FlashAttn4Fwd.Proof.Cert.Shard7
 import Lemmas.V5.SiteStep.Mem

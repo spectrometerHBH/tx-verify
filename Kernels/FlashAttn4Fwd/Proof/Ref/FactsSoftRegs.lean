@@ -3020,3 +3020,48 @@ theorem gen_time {g st : Nat} {d : Softmax.D} (hn : 0 < Work.n L) (hi : Softmax.
 end Soft
 end
 end PTX.Kernels.FlashAttn4Fwd.Proof.Sched
+
+namespace PTX.Kernels.FlashAttn4Fwd.Proof
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
+
+noncomputable section
+
+variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
+variable (hpre : Pre P L mem0) (hX : Consistent L kernel asms mem0 X)
+  (ht : V5.Frame.Tracked (code L) X)
+include hpre hX ht
+
+omit ht in
+/-- An event at a softmax state is not undefined behaviour. -/
+theorem soft_noUb {g k : Nat} {d : Softmax.D} {e : Event}
+    (hσ : V5.Frame.stateAt (code L) X g k = some (some (.inr (.softmax d))))
+    (he : X.get (g, k) = some e) : ∀ pc f, e ≠ ⟨pc, .ub f⟩ := by
+  have hC : ∀ g < L.threads, (code L g).Sound := fun _ hg => sound hpre hg
+  have hg := V5.Frame.lt_of_get hX he
+  obtain ⟨t, ins, o, hat, hi, hc, hf⟩ := V5.Frame.fired_site hC hX he hσ (.inl rfl)
+  intro pc f hef
+  subst hef
+  exact Softmax.tmpl_ok hpre hg hi hat hc f (fires_ub hf rfl)
+
+/-- **An event at a softmax state is its site's event**, with the state's counts. -/
+theorem soft_ev_at {g k : Nat} {d : Softmax.D} {e : Event}
+    (hσ : V5.Frame.stateAt (code L) X g k = some (some (.inr (.softmax d))))
+    (he : X.get (g, k) = some e) :
+    Softmax.Ev L g d e ∧ Softmax.Counts L g d ((X.tr g).take k) ∧ Softmax.Inv L g d := by
+  have hg := V5.Frame.lt_of_get hX he
+  have hw : warpOf L g < 8 := by
+    have := Cross.role_of_state hpre hX hg hσ
+    simpa [Role.kind, RoleKind.Warp] using this
+  rcases soft_origin hpre hX ht he hw (soft_noUb hpre hX hσ he) with ⟨p, hp, -⟩ |
+    ⟨d', t, ins, o, hσ', hc, hi, -, -, -, hev⟩
+  · rw [hσ] at hp; cases hp
+  · rw [hσ] at hσ'
+    injection hσ' with h1
+    injection h1 with h2
+    injection h2 with h3
+    injection h3 with h4
+    subst h4
+    exact ⟨hev, hc, hi⟩
+
+end
+end PTX.Kernels.FlashAttn4Fwd.Proof
