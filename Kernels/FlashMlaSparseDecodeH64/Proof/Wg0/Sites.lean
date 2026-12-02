@@ -3,8 +3,8 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Contracts
 public import Kernels.FlashMlaSparseDecodeH64.Spec
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.W0Epi
-public import Lemmas.Flow.Roles
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Wg0
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Seg
 public import Tactics.KernelRfl
 
 public section
@@ -33,11 +33,11 @@ return. Its sites are families over the code's repetitions, read from the PTX:
   (`ofpx c`, `obar c`, `oel c`, `otma c`); the bulk commit, the closing named barrier, the
   deallocation and the return.
 
-`sites_pcs`: the sites' pcs are exactly the region's event instructions (`RoleDecl.sites` of the
+`sites_pcs`: the sites' pcs are exactly the region's event instructions (`SiteRegion.sites` of the
 region `Common/Sites.lean` names `wg0`, by evaluation of the decoded program). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0
-open PTX PTX.Flow
+open PTX
 
 @[expose]
 def Site.pc : Site → Nat
@@ -94,10 +94,10 @@ def allSites : List Site :=
 
 /-- The role's region (the region `Common/Sites.lean` names `wg0`). -/
 @[expose]
-def region : RoleDecl := ⟨[(103, 1842), (3611, 3612)], [3611]⟩
+def region : SiteRegion := ⟨[(103, 1842), (3611, 3612)], [3611]⟩
 
 /-- **The sites are the region's event instructions**, in program order. -/
-theorem sites_pcs : allSites.map Site.pc = RoleDecl.sites kernel region := by
+theorem sites_pcs : allSites.map Site.pc = SiteRegion.sites kernel region := by
   kernel_rfl
 
 /-- The site list has no repetition (so `Site.pc` is injective on it). -/

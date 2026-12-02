@@ -292,6 +292,10 @@ theorem execLocalA_pairMul {a b dst x y scale : Nat} (hsite : 2696 ≤ t.pc)
 @[expose]
 def byteAt (word i : Nat) : Nat := word / 256 ^ i % 256
 
+/-- No byte of the raw word is an e4m3 NaN pattern. -/
+@[expose]
+def RawOk (w : Nat) : Prop := ∀ i < 8, byteAt w i ≠ 127 ∧ byteAt w i ≠ 255
+
 theorem byteAt_lt (word i : Nat) : byteAt word i < 256 := Nat.mod_lt _ (by decide)
 
 theorem rawPairBits_eq (word j : Nat) :

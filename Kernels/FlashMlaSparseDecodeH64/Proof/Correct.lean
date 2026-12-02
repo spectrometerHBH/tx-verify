@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Lemmas.Kernel.Goals
-import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Correct
+import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Result
 import Lemmas.Kernel.Existence
 
 public section

@@ -2,23 +2,14 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Index
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.NcApart
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Where
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.IndexLane
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.IndexPair
-import Kernels.FlashMlaSparseDecodeH64.Proof.Index.RefLoop
-import Kernels.FlashMlaSparseDecodeH64.Proof.Index.PairCore
-import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Blocks
-import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Time
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.IndexAddr
-import Kernels.FlashMlaSparseDecodeH64.Proof.Index.PairWord
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.IndexLive
-import Kernels.FlashMlaSparseDecodeH64.Proof.Index.NcRead
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LaunchReads
-import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Nc
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LenAlloc
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowStep
+import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StrictWalkC
+import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Measure
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
 
 public section
 -- Merged from Addr.lean
@@ -41,7 +32,8 @@ words' addresses are the code's registers (`Lib/IndexAddr.lean`, the table's `ap
 the blocks fit the arrays by the lengths' bounds (`Index/Blocks.lean`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32 MbarRow FlashMlaSparseDecodeH64
+open PTX PTX.Proof MbarRow FlashMlaSparseDecodeH64
+open PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Word
 
 noncomputable section
 
@@ -114,7 +106,7 @@ of the lane's index row (`index_mainPairAddr`, `index_extraPairAddr`), which `Pr
 the read records rebuild to a 32-bit word. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
@@ -147,7 +139,7 @@ The index warp's `.nc` reads are its two length loads (pcs 2360 and 2365: the ro
 (`paramTopkLen`, `paramExtraTopkLen`, `idxInput`, `extraIdxInput`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof MbarRow
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
@@ -188,9 +180,9 @@ fires the event from a good concrete state, and is a length load or one of the f
 private theorem index_ncSite (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow P L X) {g k : Nat} {e : Event} (he : X.get (g, k) = some e)
     (hat : MbarRow.IndexAt L g e.pc) {a : Acc} {bs : List (Option Byte)} (hk : e.kind = .nc a bs) :
-    ∃ d : Index.D, ixLenOk P L g d ∧ (∃ t ins o, (Index.code P L g).AtD d t ∧
-      (Index.code P L g).inv d ∧ kernel.code[(Index.code P L g).pc d]? = some ins ∧
-      Fires ((Index.code P L g).pc d) (eventTmpl Assumptions.all L g t ins.op) e o) ∧
+    ∃ d : Index.D, ixLenOk P L g d ∧ (∃ t ins o, (Index.sites P L g).AtD d t ∧
+      (Index.sites P L g).inv d ∧ kernel.code[(Index.sites P L g).pc d]? = some ins ∧
+      Fires ((Index.sites P L g).pc d) (eventTmpl Assumptions.all L g t ins.op) e o) ∧
       e.pc = d.site.pc ∧ (d.site = .lenA ∨ d.site = .lenB ∨ e.pc = 2403 ∨ e.pc = 2429 ∨
         e.pc = 2501 ∨ e.pc = 2517) := by
   have hub : ∀ f, e.kind ≠ .ub f := fun f h => by rw [hk] at h; cases h

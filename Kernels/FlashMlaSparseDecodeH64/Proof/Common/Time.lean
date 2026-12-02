@@ -3,29 +3,29 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Core
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Roles
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Time
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Time
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Time
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Time
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Time
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Time
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Slots
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Ref
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.RefNext
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.NoUbGather
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.Continuations
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.TcOrd
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Measure
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
 
 public section
 
 /-! # The time table of the thread machine
 
-The progress descent ranks a pending thread by the time of its state (`Sched.Timed`,
-`Sched.rank`). The glued table `time` is assembled from the roles' local times: the startup at
+The progress descent ranks a pending thread by the time of its state (`V5.Progress.Timed`,
+`V5.Progress.rank`). The glued table `time` is assembled from the roles' local times: the startup at
 `Startup.time` (below `100`), every warpgroup's state from `roleBase` on; warpgroup 1's head at
 `roleBase + Wg1.time` and its idle code at `idleBase + Wg1.itime`, its barrier 12 at `endSlot`
 (`Lib/Slots.lean`: every role's barrier 12 is there). Every role's slot below (`wg0Time`,
 `dequantTime`, `mmaTime`, `tmaTime`, `indexTime`) holds its lane's time. The name the progress
 layer uses, `timed P L`, is declared opaquely in `Common/Follow.lean` (its body is
-`⟨thread P L, time P L⟩`, `Common/FollowView.lean`). -/
+`⟨threadSite P L, time P L⟩`, `Common/FollowView.lean`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof
 
 noncomputable section
 

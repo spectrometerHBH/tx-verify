@@ -2,7 +2,8 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Seg
-public import Lemmas.Flow.Arith32Norm
+import Lemmas.V5.Arith
+import Lemmas.V5.Core.Values
 
 public section
 
@@ -15,8 +16,91 @@ assumption list leaves to Core (integer and address instructions outside the aud
 parameter-pointer, shared-pointer and peer-score sites) or takes by the kernel's parameter-pointer
 reading (the elected lane's descriptor additions and prefetches, `Assumptions.paramPointers`). -/
 
+namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Word
+open PTX
+
+/-- A 32-bit register word in the Core's bit-vector representation. -/
+abbrev r32 (x : BitVec 64) : BitVec 64 := truncBits 32 x
+
+/-- A literal read at width 32. -/
+abbrev i32 (n : Int) : BitVec 64 := truncBits 32 (BitVec.ofInt 64 n)
+
+abbrev add32 (x y : BitVec 64) : BitVec 64 := truncBits 32 (r32 x + r32 y)
+abbrev addi (x : BitVec 64) (n : Int) : BitVec 64 := truncBits 32 (r32 x + i32 n)
+abbrev sub32 (x y : BitVec 64) : BitVec 64 := truncBits 32 (r32 x - r32 y)
+abbrev mul32 (x y : BitVec 64) : BitVec 64 := truncBits 32 (r32 x * r32 y)
+abbrev mad32 (x y z : BitVec 64) : BitVec 64 := truncBits 32 (r32 x * r32 y + r32 z)
+
+abbrev min32 (x y : BitVec 64) : BitVec 64 :=
+  if compare .lt .s 32 (r32 x) (r32 y) then r32 x else r32 y
+
+abbrev max32 (x y : BitVec 64) : BitVec 64 :=
+  if compare .gt .s 32 (r32 x) (r32 y) then r32 x else r32 y
+
+abbrev neg32 (x : BitVec 64) : BitVec 64 := truncBits 32 (-r32 x)
+abbrev andi (x : BitVec 64) (n : Int) : BitVec 64 := r32 x &&& i32 n
+abbrev or32 (x y : BitVec 64) : BitVec 64 := r32 x ||| r32 y
+abbrev xor32 (x y : BitVec 64) : BitVec 64 := r32 x ^^^ r32 y
+abbrev not32 (x : BitVec 64) : BitVec 64 := truncBits 32 (~~~ r32 x)
+
+abbrev shrs (x : BitVec 64) (n : Int) : BitVec 64 :=
+  truncBits 32 (BitVec.ofInt 64 (toSigned 32 (r32 x) / 2 ^ min (i32 n).toNat 32))
+
+abbrev shru (x : BitVec 64) (n : Int) : BitVec 64 :=
+  if (i32 n).toNat ≥ 32 then 0 else r32 x >>> (i32 n).toNat
+
+abbrev shl (x : BitVec 64) (n : Int) : BitVec 64 :=
+  if (i32 n).toNat ≥ 32 then 0 else truncBits 32 (r32 x <<< (i32 n).toNat)
+
+abbrev shlr (x y : BitVec 64) : BitVec 64 :=
+  if (r32 y).toNat ≥ 32 then 0 else truncBits 32 (r32 x <<< (r32 y).toNat)
+
+abbrev scmp (c : Cmp) (k : IType) (x y : BitVec 64) : Bool := compare c k 32 (r32 x) (r32 y)
+abbrev scmpi (c : Cmp) (k : IType) (x : BitVec 64) (n : Int) : Bool :=
+  compare c k 32 (r32 x) (i32 n)
+
+abbrev sel (c : Bool) (x y : BitVec 64) : BitVec 64 := if c = true then x else y
+
+/-- A signed byte converted to a register word. -/
+abbrev cvts8 (x : BitVec 64) : Value :=
+  MemExt.same.extendBits 32 (cvtIntBits false .s 32 .s 8 (truncBits 8 x))
+
+abbrev r64 (x : BitVec 64) : BitVec 64 := truncBits 64 x
+abbrev add64 (x y : BitVec 64) : BitVec 64 := truncBits 64 (r64 x + r64 y)
+abbrev addi64 (x : BitVec 64) (n : Int) : BitVec 64 :=
+  truncBits 64 (r64 x + truncBits 64 (BitVec.ofInt 64 n))
+
+abbrev shl64 (x : BitVec 64) (n : Int) : BitVec 64 :=
+  if (i32 n).toNat ≥ 64 then 0 else truncBits 64 (r64 x <<< (i32 n).toNat)
+
+abbrev sext (x : BitVec 64) : BitVec 64 := truncBits 64 (cvtIntBits false .s 64 .s 32 (r32 x))
+abbrev zext (x : BitVec 64) : BitVec 64 := truncBits 64 (r32 x)
+
+/-- The upper register word of the signed product used for division by a constant. -/
+abbrev mulhi (x : BitVec 64) (n : Int) : BitVec 64 :=
+  truncBits 32 (BitVec.ofInt 64 ((if (some IType.s == some IType.s) = true then
+    toSigned 32 (r32 x) * toSigned 32 (i32 n) else ↑(r32 x).toNat * ↑(i32 n).toNat) / 2 ^ 32))
+
+abbrev mulWide (k : IType) (x : BitVec 64) (n : Int) : BitVec 64 :=
+  if (some k == some IType.s) = true then
+    truncBits (2 * 32) (BitVec.ofInt 64 (toSigned 32 (r32 x) * toSigned 32 (i32 n)))
+  else BitVec.ofNat 64 ((r32 x).toNat * (i32 n).toNat)
+
+abbrev mulWideR (k : IType) (x y : BitVec 64) : BitVec 64 :=
+  if (some k == some IType.s) = true then
+    truncBits (2 * 32) (BitVec.ofInt 64 (toSigned 32 (r32 x) * toSigned 32 (r32 y)))
+  else BitVec.ofNat 64 ((r32 x).toNat * (r32 y).toNat)
+
+/-- A parity word and its conversion to the width of the poll operand. -/
+abbrev i16 (n : Int) : BitVec 64 := truncBits 16 (BitVec.ofInt 64 n)
+abbrev xor16 (x : BitVec 64) : BitVec 64 := truncBits 16 (truncBits 16 x ^^^ i16 1)
+abbrev zext16 (x : BitVec 64) : BitVec 64 := truncBits 32 (truncBits 16 x)
+abbrev zext16w (x : BitVec 64) : BitVec 64 := truncBits 32 x
+
+end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Word
+
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -53,7 +137,7 @@ def ctaidY (L : Launch) (g : Nat) : Nat := (L.ctaidOf (ctaOf L g)).y % 2 ^ 32
 /-- A shared address `off` bytes above the dynamic shared base, as the kernel's 32-bit
 registers hold it. -/
 @[expose]
-def sb (L : Launch) (off : Nat) : Value := b32 (L.sharedBase + off)
+def sb (L : Launch) (off : Nat) : Value := .bits 32 (BitVec.ofNat 64 (L.sharedBase + off))
 
 /-- The registers read but never written in the program: `%r492` and `%r1257` are packed with
 a written word into a `b64` register and discarded when it is unpacked, so their value is
@@ -101,12 +185,60 @@ theorem shr7_word (a : Nat) (h : a < 2 ^ 32) :
   rw [h7]
   split
   · omega
-  rw [truncBits_ofNat h (by omega)]
+  rw [V5.Core.truncBits_ofNat h (by omega)]
   apply BitVec.eq_of_toNat_eq
   have ha : a < 2 ^ 64 := by omega
   simp only [BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow,
     Nat.mod_eq_of_lt ha]
   rw [Nat.mod_eq_of_lt (by omega)]
+
+theorem addressImmediate (z : Int) :
+    BitVec.ofInt 64 z = BitVec.ofNat 64 (z % 18446744073709551616).toNat := by
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_ofInt, BitVec.toNat_ofNat]
+  omega
+
+theorem addressShiftRight (a s : Nat) :
+    BitVec.ofNat 64 a >>> s = BitVec.ofNat 64 (a % 18446744073709551616 / 2 ^ s) := by
+  have hmod : BitVec.ofNat 64 a = BitVec.ofNat 64 (a % 18446744073709551616) := by
+    apply BitVec.eq_of_toNat_eq
+    simp only [BitVec.toNat_ofNat, Nat.reducePow, Nat.mod_mod]
+  rw [hmod]
+  exact V5.Arith.ofNat_ushiftRight (Nat.mod_lt a (by decide)) s
+
+theorem addressAnd (a b : Nat) :
+    BitVec.ofNat 64 a &&& BitVec.ofNat 64 b =
+      BitVec.ofNat 64 (a % 18446744073709551616 &&& b % 18446744073709551616) := by
+  rw [V5.Arith.ofNat_and]
+  apply BitVec.eq_of_toNat_eq
+  simp only [BitVec.toNat_ofNat, Nat.and_mod_two_pow, Nat.mod_mod]
+
+theorem addressOr (a b : Nat) :
+    BitVec.ofNat 64 a ||| BitVec.ofNat 64 b =
+      BitVec.ofNat 64 (a % 18446744073709551616 ||| b % 18446744073709551616) := by
+  rw [V5.Arith.ofNat_or]
+  apply BitVec.eq_of_toNat_eq
+  simp only [BitVec.toNat_ofNat, Nat.or_mod_two_pow, Nat.mod_mod]
+
+theorem addressMod32 (a : Nat) : a % 18446744073709551616 % 4294967296 = a % 4294967296 :=
+  Nat.mod_mod_of_dvd _ (by decide)
+
+theorem addressMod64 (a : Nat) : a % 4294967296 % 18446744073709551616 = a % 4294967296 :=
+  Nat.mod_eq_of_lt (lt_trans (Nat.mod_lt _ (by decide)) (by decide))
+
+syntax "address_arith" (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+macro_rules
+  | `(tactic| address_arith $[[$extra,*]]?) => do
+    let extra := (extra.map (·.getElems)).getD #[]
+    `(tactic| simp only [BitVec.toNat_ofNat, addressImmediate, BitVec.ofNat_add_ofNat,
+      BitVec.ofNat_mul_ofNat, V5.Arith.ofNat_shiftLeft, addressShiftRight, addressAnd, addressOr,
+      show (0 : BitVec 64) = BitVec.ofNat 64 0 from rfl,
+      show ∀ a : Nat, a &&& 31 = a % 32 from fun a => Nat.and_two_pow_sub_one_eq_mod a 5,
+      addressMod32, addressMod64, Nat.mod_mod,
+      Nat.reducePow, Nat.reduceMod, Nat.reduceMul, Nat.reduceAdd, Nat.reduceSub, Nat.reduceDiv,
+      Nat.reduceLeDiff, Nat.reduceLT, Nat.reduceGT, Nat.reduceEqDiff,
+      Int.reduceMod, Int.reduceToNat, Int.reduceNeg, ge_iff_le, ↓reduceIte, Bool.false_eq_true,
+      $extra,*])
 
 /-- Rewrite the launch data a segment's arithmetic reads: the thread's `%tid.x` of a
 `(384, 1, 1)` CTA, and the two `%ctaid` components. -/
@@ -150,8 +282,9 @@ theorem lane0_warp (hpre : Pre P L mem0) (g : Nat) :
 
 /-- The warp word as the code computes it, `shr.u32 %tid.x, 5`. -/
 theorem shru_tw (hpre : Pre P L mem0) (g : Nat) :
-    Arith32.shru (BitVec.ofNat 64 (tidOf L g)) 5 = warpW L g := by
-  rw [Arith32.shru_int (tidOf_lt hpre g) (by decide) (by decide)]
+    truncBits 32 (BitVec.ofNat 64 (tidOf L g)) >>> (5 : Nat) = warpW L g := by
+  rw [V5.Core.truncBits_ofNat (tidOf_lt hpre g) (by decide),
+    V5.Arith.ofNat_ushiftRight (by have := tidOf_lt hpre g; omega)]
   rfl
 
 end

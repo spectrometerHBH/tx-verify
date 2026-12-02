@@ -11,16 +11,6 @@ public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodeCode01
 public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodeCode02
 public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodeCode03
 public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodeCode04
-public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodeCode05
-public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodeCode06
-public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodeCode07
-public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodeCode08
-public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodeCode09
-public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodeCode10
-public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodeCode11
-public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodeCode12
-public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodeCode13
-public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodeCode14
 
 @[expose] public section
 
@@ -28,7 +18,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodeCode14
 3612-instruction program `Decoded.kernel`. The Core decoder `Decode.kernelIn` is checked by
 kernel reduction in parts that build in parallel: `header_eq` and `source_*` for what
 `Decode.prepare` computes, and `code_*` for consecutive slices of the instruction list;
-`Lemmas/Kernel/DecodeChunks.lean` assembles them. -/
+`Audit/DecodeChunks.lean` assembles them. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64
 
@@ -46,16 +36,6 @@ theorem decode_eq : Decode.kernelIn Generated.FlashMlaSparseDecodeH64.module.glo
       (code_chunk code_1
       (code_chunk code_2
       (code_chunk code_3
-      (code_chunk code_4
-      (code_chunk code_5
-      (code_chunk code_6
-      (code_chunk code_7
-      (code_chunk code_8
-      (code_chunk code_9
-      (code_chunk code_10
-      (code_chunk code_11
-      (code_chunk code_12
-      (code_chunk code_13
-      (code_14)))))))))))))))
+      (code_4)))))
 
 end PTX.Kernels.FlashMlaSparseDecodeH64

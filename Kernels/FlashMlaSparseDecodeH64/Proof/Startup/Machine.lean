@@ -2,11 +2,11 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Contracts
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Entry
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarInit
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.Sites
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Regs
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
-public import Lemmas.Flow.Code
+public import Lemmas.V5.Machine
 
 public section
 
@@ -17,7 +17,7 @@ event) ends at the first shuffle (pc 6). Two full-warp shuffles from lane 0 foll
 warpgroup index `tid >> 7` (`sh 0`, recorded as `x1`) and the warp index `tid >> 5` (`sh 1`,
 recorded as `x2`). On warp 0 (`x2 = 0`) a first election lets one lane prefetch the three
 tensor-map descriptors, a second lets one lane initialize the 23 mbarriers (`init n`, the
-family `initFam n` of `Iface/Objects.lean`) and fence them (`fence`); the warp allocates Tensor
+family `initFam n` of `Iface/Sync.lean`) and fence them (`fence`); the warp allocates Tensor
 Memory (`alloc`; lane 0's store of the address is the instruction's second step, `allocSt`),
 reads the allocated address back (`ld`), traps on a nonzero word (`trap`) and relinquishes the
 allocation permit (`relinq`). Every thread meets the others at the CTA barrier (`bar`), and the
@@ -34,7 +34,8 @@ it). The
 registers are the entry table (`Lib/Entry.lean`) and the startup's own terms (`values`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof
+open PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Word
 
 noncomputable section
 
@@ -162,41 +163,111 @@ def succ (L : Launch) (g : Nat) (d : D) (e : Event) : Option (Option D) :=
 masks and the mbarrier addresses and counts. -/
 @[expose]
 def values (L : Launch) (d : D) : List (Nat × Value) :=
-  [(462, w32 d.x1), (465, w32 d.x2),
-   (521, w32 (i32 0)), (522, w32 (i32 (-1))), (524, w32 (i32 0)), (525, w32 (i32 (-1))),
+  [(Regs.reg_shfl_0_dst, w32 d.x1), (Regs.reg_shfl_1_dst, w32 d.x2),
+   (521, w32 (i32 0)),
+   (Regs.reg_elect_0_val, w32 (i32 (-1))),
+   (524, w32 (i32 0)),
+   (Regs.reg_elect_1_val, w32 (i32 (-1))),
    (526, w32 (i32 128)), (528, w32 (i32 1)), (543, w32 (i32 32)), (545, w32 (i32 129)),
-   (553, sb L 0), (555, w32 (i32 512)), (2880, w32 (BitVec.ofNat 64 4286578688)),
-   (527, sb L 222768), (529, sb L 222776),
-   (530, sb L 222784), (531, sb L 222792),
-   (532, sb L 222808), (533, sb L 222824),
-   (534, sb L 222904), (535, sb L 222920),
-   (536, sb L 222936), (537, sb L 222800),
-   (538, sb L 222816), (539, sb L 222832),
-   (540, sb L 222912), (541, sb L 222928),
-   (542, sb L 222944), (544, sb L 222840),
-   (546, sb L 222872), (547, sb L 222848),
-   (548, sb L 222880), (549, sb L 222856),
-   (550, sb L 222888), (551, sb L 222864),
-   (552, sb L 222896), (554, sb L 222752)]
+   (553, sb L 0), (Regs.reg_tc_0_val, w32 (i32 512)), (2880, w32 (BitVec.ofNat 64 4286578688)),
+   (Regs.reg_mbarInit_0_addr, sb L 222768), (Regs.reg_mbarInit_1_addr, sb L 222776),
+   (Regs.reg_mbarInit_2_addr, sb L 222784), (Regs.reg_mbarInit_3_addr, sb L 222792),
+   (Regs.reg_mbarInit_4_addr, sb L 222808), (Regs.reg_mbarInit_5_addr, sb L 222824),
+   (Regs.reg_mbarInit_6_addr, sb L 222904), (Regs.reg_mbarInit_7_addr, sb L 222920),
+   (Regs.reg_mbarInit_8_addr, sb L 222936), (Regs.reg_mbarInit_9_addr, sb L 222800),
+   (Regs.reg_mbarInit_10_addr, sb L 222816), (Regs.reg_mbarInit_11_addr, sb L 222832),
+   (Regs.reg_mbarInit_12_addr, sb L 222912), (Regs.reg_mbarInit_13_addr, sb L 222928),
+   (Regs.reg_mbarInit_14_addr, sb L 222944), (Regs.reg_mbarInit_15_addr, sb L 222840),
+   (Regs.reg_mbarInit_16_addr, sb L 222872), (Regs.reg_mbarInit_17_addr, sb L 222848),
+   (Regs.reg_mbarInit_18_addr, sb L 222880), (Regs.reg_mbarInit_19_addr, sb L 222856),
+   (Regs.reg_mbarInit_20_addr, sb L 222888), (Regs.reg_mbarInit_21_addr, sb L 222864),
+   (Regs.reg_mbarInit_22_addr, sb L 222896), (Regs.reg_tc_0_addr, sb L 222752)]
 
 /-- The value of register `r` at state `d`: the startup's term, else the entry table's. -/
 @[expose]
 def valueOf (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
   ((values L d).lookup r).getD (entryVal L g r)
 
-/-- The registers live at a site, without the two the program never writes. -/
-abbrev liveAt (pc : Nat) : List Nat := (Flow.live pc).filter (fun r => !skipRegs.contains r)
+/-- Registers set by the ABI prefix and the two warp shuffles. -/
+abbrev warpRegs : List Nat :=
+  [459, 460, 461, Regs.reg_shfl_0_dst, 463, Regs.reg_shfl_1_val, Regs.reg_shfl_1_dst, 466]
 
-abbrev facts (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
-  Flow.factsFrom (liveAt d.site.pc) (valueOf L g d)
+/-- Register operands kept between initialization sites. The shared base in register 553 is
+also carried to the next address setup. -/
+@[expose] def initCarryRegs : Nat → List Nat
+  | 39 => [Regs.reg_mbarInit_0_val, Regs.reg_mbarInit_0_addr, 553]
+  | 42 => [Regs.reg_mbarInit_0_val, Regs.reg_mbarInit_1_val,
+    Regs.reg_mbarInit_1_addr, 553]
+  | 44 => [Regs.reg_mbarInit_0_val, Regs.reg_mbarInit_1_val,
+    Regs.reg_mbarInit_2_addr, 553]
+  | 46 => [Regs.reg_mbarInit_0_val, Regs.reg_mbarInit_1_val,
+    Regs.reg_mbarInit_3_addr, 553]
+  | 48 => [Regs.reg_mbarInit_0_val, Regs.reg_mbarInit_1_val,
+    Regs.reg_mbarInit_4_addr, 553]
+  | 50 => [Regs.reg_mbarInit_0_val, Regs.reg_mbarInit_1_val,
+    Regs.reg_mbarInit_5_addr, 553]
+  | 52 => [Regs.reg_mbarInit_0_val, Regs.reg_mbarInit_1_val,
+    Regs.reg_mbarInit_6_addr, 553]
+  | 54 => [Regs.reg_mbarInit_0_val, Regs.reg_mbarInit_1_val,
+    Regs.reg_mbarInit_7_addr, 553]
+  | 56 => [Regs.reg_mbarInit_0_val, Regs.reg_mbarInit_1_val,
+    Regs.reg_mbarInit_8_addr, 553]
+  | 58 => [Regs.reg_mbarInit_0_val, Regs.reg_mbarInit_1_val,
+    Regs.reg_mbarInit_9_addr, 553]
+  | 60 => [Regs.reg_mbarInit_0_val, Regs.reg_mbarInit_1_val,
+    Regs.reg_mbarInit_10_addr, 553]
+  | 62 => [Regs.reg_mbarInit_0_val, Regs.reg_mbarInit_1_val,
+    Regs.reg_mbarInit_11_addr, 553]
+  | 64 => [Regs.reg_mbarInit_0_val, Regs.reg_mbarInit_1_val,
+    Regs.reg_mbarInit_12_addr, 553]
+  | 66 => [Regs.reg_mbarInit_0_val, Regs.reg_mbarInit_1_val,
+    Regs.reg_mbarInit_13_addr, 553]
+  | 68 => [Regs.reg_mbarInit_14_val, Regs.reg_mbarInit_14_addr, 553]
+  | 71 => [Regs.reg_mbarInit_15_val, Regs.reg_mbarInit_15_addr, 553]
+  | 74 => [Regs.reg_mbarInit_15_val, Regs.reg_mbarInit_16_val,
+    Regs.reg_mbarInit_16_addr, 553]
+  | 76 => [Regs.reg_mbarInit_15_val, Regs.reg_mbarInit_16_val,
+    Regs.reg_mbarInit_17_addr, 553]
+  | 78 => [Regs.reg_mbarInit_15_val, Regs.reg_mbarInit_16_val,
+    Regs.reg_mbarInit_18_addr, 553]
+  | 80 => [Regs.reg_mbarInit_15_val, Regs.reg_mbarInit_16_val,
+    Regs.reg_mbarInit_19_addr, 553]
+  | 82 => [Regs.reg_mbarInit_15_val, Regs.reg_mbarInit_16_val,
+    Regs.reg_mbarInit_20_addr, 553]
+  | 84 => [Regs.reg_mbarInit_15_val, Regs.reg_mbarInit_16_val,
+    Regs.reg_mbarInit_21_addr, 553]
+  | 86 => [Regs.reg_mbarInit_22_val, Regs.reg_mbarInit_22_addr, 553]
+  | _ => []
 
-/-- The startup as a code machine. -/
-@[expose, reducible] def code (L : Launch) (g : Nat) : Flow.Code kernel Assumptions.all L g where
+/-- Register facts at startup sites, local dispatch branches and the three role handoffs. -/
+@[expose] def liveAt (pc : Nat) : List Nat :=
+  if pc = 1842 then [459, 460, 461, Regs.reg_shfl_1_val, 466, 2990, 2991]
+  else if pc = 2606 then [460, 461, 463, 2991]
+  else match pc with
+  | 6 => [459, 460, 461, Regs.reg_shfl_0_val, 2990, 2991]
+  | 9 => [459, 460, 461, Regs.reg_shfl_0_dst, 463, Regs.reg_shfl_1_val, 2990, 2991]
+  | 12 => 4 :: (warpRegs ++ [2990, 2991])
+  | 16 => warpRegs ++ [521, Regs.reg_elect_0_val, 2990, 2991]
+  | 31 => warpRegs ++ [524, Regs.reg_elect_1_val, 2990, 2991]
+  | 91 => warpRegs ++ [Regs.reg_tc_0_addr, Regs.reg_tc_0_val, 2990, 2991]
+  | 99 => 8 :: (warpRegs ++ [2990, 2991])
+  | 102 => [9, 459, 460, 461, 463, Regs.reg_shfl_1_dst, 466, 2880, 2990, 2991]
+  | 103 => [459, 460, 461, 463, Regs.reg_shfl_1_dst, 466, 2880, 2990, 2991]
+  | _ => warpRegs ++ initCarryRegs pc ++ [2990, 2991]
+
+/-- The startup's site predicate and event successor. -/
+@[expose, reducible]
+def siteMachine (L : Launch) (g : Nat) :
+    V5.SiteMachine .inline kernel Assumptions.all L g where
   D := D
   init := ⟨.sh 0, 0, 0⟩
   pc := (·.site.pc)
-  facts := facts L g
   sub := (·.site.sub)
+  AtD d t := t.pc = d.site.pc ∧ t.sub = d.site.sub ∧ t.acc = [] ∧
+    t.fault = none ∧ ∀ r ∈ liveAt d.site.pc, t.regs r = some (valueOf L g d r)
+  atD_pc := fun h => h.1
+  atD_fault := fun h => h.2.2.2.1
+  guardOk_sound := by intro d t gd _ h; cases h; rfl
   inv := fun _ => True
   next := succ L g
 

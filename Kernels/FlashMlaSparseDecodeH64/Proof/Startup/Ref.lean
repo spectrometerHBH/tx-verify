@@ -4,7 +4,12 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Shape
 public import Lemmas.Tmem.PairProtocol
-import Lemmas.Flow.AllocTmpl
+public import Lemmas.Kernel.FullVote
+public import Lemmas.V5.Progress.Warp
+import Lemmas.V5.Arith
+import Lemmas.V5.Core.Values
+
+section
 
 public section
 -- Merged from Ref.lean
@@ -15,7 +20,7 @@ among the thread's events before it. Before the initializations none; before ini
 exactly `n`; at the fence all 23; after the fence path or the path of a lane that lost the
 election, `0` or `23`. Barrier 0 has not been passed before the hand-off, once at it. The `trap`
 (a nonzero allocation word) has the counts of the read-back; that it is not reached is the
-row `AllocRead` (`Iface/AllocRead.lean`), proved from the following theorem. -/
+row `AllocRead` (`Iface/MemRows.lean`), proved from the following theorem. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
 open PTX
@@ -56,7 +61,8 @@ warp 0 (`x2 = 0`) and none in the other warps. `refT_next`: a step keeps it at t
 by its event. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
-open PTX PTX.Flow.Arith32
+open PTX
+open PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Word
 
 /-- **The startup's count of paired Tensor Memory operations.** -/
 @[expose]
@@ -70,7 +76,7 @@ def RefT (d : D) (t : Nat) : Prop :=
 variable {L : Launch} {g : Nat}
 
 /-- The first state has made no operation. -/
-theorem refT_init : RefT (code L g).init 0 := rfl
+theorem refT_init : RefT (siteMachine L g).init 0 := rfl
 
 /-- **The count is kept by every startup step.** -/
 theorem refT_next {d d' : D} {e : Event} {t : Nat} (hT : RefT d t) (hev : Ev L g d e)
@@ -183,7 +189,8 @@ may read any word: a zero word goes on to the relinquishment, any other to the `
 keeps the read-back's counts. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof
+open PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Word
 
 /-- The count of a class after event `e`. -/
 abbrev up (p : Event → Bool) (n : Nat) (e : Event) : Nat := n + if p e then 1 else 0
@@ -193,11 +200,14 @@ variable {P : Params} {L : Launch} {m : Mem0} {g : Nat}
 /-- The warp word is `0` only in warp 0. -/
 theorem warpW_ne (hp : Pre P L m) :
     scmpi .ne .b (warpW L g) 0 = decide (warpOf L g ≠ 0) := by
-  have := warpOf_lt (g := g) hp
-  exact scmpi_ne_b_W (by omega) (by decide) (by decide)
+  have hw := warpOf_lt (g := g) hp
+  change compare .ne .b 32 (truncBits 32 (BitVec.ofNat 64 (warpOf L g))) 0 = _
+  rw [V5.Core.truncBits_ofNat (by omega : warpOf L g < 2 ^ 32) (by decide),
+    V5.Arith.compare_b, V5.Arith.toNat_ofNat_of_lt (by omega)]
+  rfl
 
 /-- **The first state has the reference invariant** (no event before it). -/
-theorem ref_init : Ref (code L g).init 0 0 ∧ RefW L g (code L g).init 0 := by
+theorem ref_init : Ref (siteMachine L g).init 0 0 ∧ RefW L g (siteMachine L g).init 0 := by
   simp [Ref, RefW]
 
 /-- **The reference invariant is kept by every startup step.** -/
@@ -342,4 +352,354 @@ theorem refNext (hp : Pre P L m) {d d' : D} {e : Event} {mi b0 sh : Nat}
   | enter r => simp [succ] at hs
 
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
+end
+
+end
+
+section
+
+public section
+-- Merged from Time.lean
+/-! # The startup's local time
+
+A startup state is at the pc of its site, two above it (`time`): the code runs forward from the
+first shuffle (pc 6) to the CTA barrier (pc 97), so a lane at the barrier is after every lane
+before it, and every startup time is at least `2` (the wait-step's lower bound) and below `100`,
+under the warpgroups' times (`Common/Time.lean`). The allocation is one below: its address store
+(`allocSt`, the same pc) is a later state of lane 0, so a collective's lane is later after it.
+An exit state is never a state of the glued machine. -/
+
+namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
+
+/-- **The startup's time.** -/
+@[expose]
+def time (d : D) : Nat :=
+  match d.site with
+  | .alloc => 92
+  | s => s.pc + 2
+
+theorem time_ge (d : D) : 2 ≤ time d := by
+  unfold time; split <;> omega
+
+/-- Off the allocation a state is two above its pc. -/
+theorem time_of_ne {d : D} (h : d.site ≠ .alloc) : time d = d.site.pc + 2 := by
+  unfold time; split <;> simp_all
+
+theorem time_le (d : D) : time d ≤ d.site.pc + 2 := by
+  unfold time; split <;> simp_all [Site.pc]
+
+/-- Every site but an exit is at or before the CTA barrier. -/
+theorem Site.pc_le (s : Site) (hs : ∀ r, s ≠ .enter r) : s.pc ≤ 97 := by
+  cases s with
+  | enter r => exact absurd rfl (hs r)
+  | init n => fin_cases n <;> decide
+  | sh j => fin_cases j <;> decide
+  | elect j => fin_cases j <;> decide
+  | _ => decide
+
+/-- The only site at pc 97 is the barrier. -/
+theorem Site.eq_bar {s : Site} (hs : ∀ r, s ≠ .enter r) (h : s.pc = 97) : s = .bar := by
+  cases s with
+  | enter r => exact absurd rfl (hs r)
+  | init n => revert h; fin_cases n <;> decide
+  | sh j => revert h; fin_cases j <;> decide
+  | elect j => revert h; fin_cases j <;> decide
+  | bar => rfl
+  | _ => revert h; decide
+
+/-- Every startup state before its exit is before time `100`. -/
+theorem time_lt {d : D} (hx : exitOf d = none) : time d < 100 := by
+  have := Site.pc_le d.site fun r hr => by simp [exitOf, hr] at hx
+  have := time_le d
+  omega
+
+end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
+end
+
+public section
+-- Merged from Measure.lean
+/-! # The startup's termination measure
+
+The startup's sites in program order (`measure`, `0` to `34`): every transition raises it
+(`measure_step`), so a thread makes at most `35` startup events. The glued measure
+(`Common/Measure.lean`) puts the warpgroups' states above it. -/
+
+namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
+open PTX
+
+/-- The rank of a site in program order. -/
+@[expose]
+def Site.rank : Site → Nat
+  | .sh j => j.val
+  | .elect j => 2 + j.val
+  | .init n => 4 + n.val
+  | .fence => 27
+  | .alloc => 28
+  | .allocSt => 29
+  | .ld => 30
+  | .trap => 31
+  | .relinq => 32
+  | .bar => 33
+  | .enter _ => 34
+
+/-- **The startup's measure.** -/
+@[expose]
+def measure (d : D) : Nat := d.site.rank
+
+theorem measure_le (d : D) : measure d ≤ 34 := by
+  obtain ⟨site, x1, x2⟩ := d
+  cases site <;> simp only [measure, Site.rank] <;> omega
+
+/-- **Every startup transition raises the measure.** -/
+theorem measure_step {L : Launch} {g : Nat} {d d' : D} {e : Event}
+    (h : succ L g d e = some (some d')) : measure d < measure d' := by
+  obtain ⟨site, x1, x2⟩ := d
+  cases site with
+  | sh j =>
+    simp only [succ] at h
+    split at h
+    · simp only [word32] at h
+      split at h
+      · rcases j with ⟨_ | _ | _, hj⟩
+        · simp only [Option.some.injEq] at h
+          subst h
+          simp [measure, Site.rank]
+        · simp only [Option.some.injEq] at h
+          split_ifs at h <;> subst h <;> simp [measure, Site.rank]
+        · omega
+      · cases h
+    · cases h
+  | elect j =>
+    simp only [succ] at h
+    split at h
+    · rcases j with ⟨_ | _ | _, hj⟩
+      · simp only [Option.some.injEq] at h
+        subst h
+        simp [measure, Site.rank]
+      · simp only [Option.some.injEq] at h
+        split_ifs at h <;> subst h <;> simp [measure, Site.rank]
+      · omega
+    · cases h
+  | init n =>
+    simp only [succ, Option.some.injEq] at h
+    subst h
+    simp only [measure, initSucc]
+    split
+    · simp [Site.rank]
+    · simp only [Site.rank]
+      omega
+  | ld =>
+    simp only [succ] at h
+    split at h <;> try cases h
+    split at h <;> try cases h
+    simp only [afterLd] at h
+    split at h <;> try cases h
+    split_ifs at h <;> simp only [Option.some.injEq] at h <;> subst h <;>
+      simp [measure, Site.rank]
+  | alloc =>
+    simp only [succ, Option.some.injEq] at h
+    split_ifs at h <;> subst h <;> simp [measure, Site.rank]
+  | bar =>
+    simp only [succ, Option.some.injEq] at h
+    subst h
+    simp only [measure, enterOf]
+    split_ifs <;> simp [Site.rank]
+  | trap => simp [succ] at h
+  | enter r => simp [succ] at h
+  | fence => simp only [succ, Option.some.injEq] at h; subst h; simp [measure, Site.rank]
+  | allocSt => simp only [succ, Option.some.injEq] at h; subst h; simp [measure, Site.rank]
+  | relinq => simp only [succ, Option.some.injEq] at h; subst h; simp [measure, Site.rank]
+
+end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
+end
+
+public section
+-- Merged from TcOrd.lean
+/-! # The startup's warp-collective `tcgen05` events
+
+The startup's collective events are its paired Tensor Memory operations (warp 0's allocation and
+relinquishment), so the ledger's count of those (`RefT`) counts its collectives (`ev_tc`); they
+are fired at the allocation and relinquishment sites (`ev_tmem`, times 92 and 98), and a state
+with fewer of them is no later (`time_refT`). -/
+
+namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
+open PTX
+open PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Word
+
+/-- **A startup event is collective exactly when it is a paired Tensor Memory operation**, and
+it is no vote. -/
+theorem ev_tc {L : Launch} {g : Nat} {d : D} {e : Event} (hx : ∀ r, d.site ≠ .enter r)
+    (hev : Ev L g d e) :
+    isTcColl e = Tmem.Pair.isTmemOp e ∧ Flow.voteWith (2 ^ 32 - 1) e = false := by
+  obtain ⟨site, x1, x2⟩ := d
+  obtain ⟨pc, kd⟩ := e
+  cases site
+  case enter r => exact absurd rfl (hx r)
+  case sh j =>
+    fin_cases j <;> obtain ⟨_, _, h⟩ := hev <;> simp only at h <;> subst h <;> exact ⟨rfl, rfl⟩
+  case elect j => obtain ⟨_, _, -, h⟩ := hev; simp only at h; subst h; exact ⟨rfl, rfl⟩
+  case ld =>
+    rcases hev with ⟨_, _, h, -⟩ | ⟨f, h⟩ <;> simp only at h <;> subst h <;> exact ⟨rfl, rfl⟩
+  case allocSt => obtain ⟨_, -, h⟩ := hev; simp only at h; subst h; exact ⟨rfl, rfl⟩
+  all_goals simp only [Ev] at hev; subst hev
+  all_goals exact ⟨rfl, rfl⟩
+
+/-- **The paired operations are fired at the allocation and the relinquishment.** -/
+theorem ev_tmem {L : Launch} {g : Nat} {d : D} {e : Event} (hx : ∀ r, d.site ≠ .enter r)
+    (hev : Ev L g d e) :
+    Tmem.Pair.isTmemOp e = (decide (d.site = .alloc) || decide (d.site = .relinq)) := by
+  obtain ⟨site, x1, x2⟩ := d
+  obtain ⟨pc, kd⟩ := e
+  cases site
+  case enter r => exact absurd rfl (hx r)
+  case sh j => fin_cases j <;> obtain ⟨_, _, h⟩ := hev <;> simp only at h <;> subst h <;> rfl
+  case elect j => obtain ⟨_, _, -, h⟩ := hev; simp only at h; subst h; rfl
+  case ld => rcases hev with ⟨_, _, h, -⟩ | ⟨f, h⟩ <;> simp only at h <;> subst h <;> rfl
+  case allocSt => obtain ⟨_, -, h⟩ := hev; simp only at h; subst h; rfl
+  all_goals simp only [Ev] at hev; subst hev
+  all_goals rfl
+
+/-- **A startup state with no paired operation is no later than the allocation**, strictly off
+it; with at most one, no later than the relinquishment, strictly off it. -/
+theorem time_refT {d : D} {t : Nat} (hT : RefT d t) (hx : ∀ r, d.site ≠ .enter r)
+    (hw : d.site = .bar → scmpi .ne .b d.x2 0 = false) :
+    (t = 0 → time d + (if d.site = .alloc then 0 else 1) ≤ 92) ∧
+      (t ≤ 1 → time d + (if d.site = .relinq then 0 else 1) ≤ 98) := by
+  obtain ⟨site, x1, x2⟩ := d
+  cases site
+  case enter r => exact absurd rfl (hx r)
+  case init n =>
+    simp only [RefT] at hT
+    fin_cases n <;> simp [time, Site.pc, initPc, hT.1]
+  all_goals simp_all [RefT, time, Site.pc]
+  all_goals (rename_i j; fin_cases j <;> simp)
+
+end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
+end
+
+end
+
+section
+
+public section
+
+/-! # The startup's warp collectives
+
+A startup state has made `ncS` warp collectives: the shuffles at pcs 6 and 9, then, on warp 0 (the
+recorded warp word `x2` is zero), the elections at pcs 16 and 31. A step adds one exactly when its
+event is a collective (`ncS_step`). -/
+
+namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
+open PTX PTX.Proof
+open PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Word
+
+noncomputable section
+
+/-- Whether the recorded warp word is nonzero, as the code's comparison at pc 12 reads it. -/
+@[expose]
+def notWarp0 (x2 : BitVec 64) : Bool := scmpi .ne .b x2 0
+
+/-- **The collectives a startup state has made.** -/
+@[expose]
+def ncS (d : D) : Nat :=
+  match d.site with
+  | .sh j => j.val
+  | .elect j => 2 + j.val
+  | _ => if notWarp0 d.x2 then 2 else 4
+
+/-- Off the shuffles and elections the count is the warp's. -/
+theorem ncS_other {d : D} (hs : ∀ j, d.site ≠ .sh j) (he : ∀ j, d.site ≠ .elect j) :
+    ncS d = if notWarp0 d.x2 then 2 else 4 := by
+  obtain ⟨site, x1, x2⟩ := d
+  cases site <;> simp_all [ncS]
+
+theorem enterOf_x2 (d : D) : (enterOf d).x2 = d.x2 := by
+  unfold enterOf; split_ifs <;> rfl
+
+theorem enterOf_sh (d : D) : ∀ j, (enterOf d).site ≠ .sh j := by
+  unfold enterOf; split_ifs <;> simp
+
+theorem enterOf_elect (d : D) : ∀ j, (enterOf d).site ≠ .elect j := by
+  unfold enterOf; split_ifs <;> simp
+
+variable {L : Launch} {g : Nat}
+
+/-- **A startup step adds one collective exactly when its event is one.** -/
+theorem ncS_step {d d' : D} {e : Event} (hev : Ev L g d e) (hu : ∀ f, e.kind ≠ .ub f)
+    (hw : ∀ j, d.site = .elect j → notWarp0 d.x2 = false)
+    (hs : succ L g d e = some (some d')) :
+    ncS d' = ncS d + if V5.Progress.isWarpColl e = true then 1 else 0 := by
+  obtain ⟨site, x1, x2⟩ := d
+  obtain ⟨pc, kind⟩ := e
+  cases site with
+  | sh j =>
+    fin_cases j
+    · simp only [Ev] at hev
+      obtain ⟨r, ok, rfl⟩ := hev
+      simp only [succ, word32] at hs
+      split at hs
+      · cases hs; simp [ncS, V5.Progress.isWarpColl]
+      · simp at hs
+    · simp only [Ev] at hev
+      obtain ⟨r, ok, rfl⟩ := hev
+      simp only [succ, word32] at hs
+      split at hs
+      · split at hs <;> cases hs <;> simp_all [ncS, V5.Progress.isWarpColl, notWarp0]
+      · simp at hs
+  | elect j =>
+    simp only [Ev] at hev
+    obtain ⟨inst, ld, -, rfl⟩ := hev
+    fin_cases j
+    · simp only [succ] at hs; cases hs; simp [ncS, V5.Progress.isWarpColl]
+    · have h0 := hw 1 rfl
+      simp only [notWarp0] at h0
+      simp only [succ] at hs
+      split at hs <;> cases hs <;> simp [ncS, V5.Progress.isWarpColl, notWarp0, h0]
+  | trap => simp only [succ] at hs; cases hs
+  | enter r => simp only [succ] at hs; cases hs
+  | init n =>
+    simp only [Ev] at hev
+    subst hev
+    simp only [succ] at hs
+    cases hs
+    rw [ncS_other (by simp [initSucc]; split <;> simp) (by simp [initSucc]; split <;> simp),
+      ncS_other (by simp) (by simp)]
+    simp [V5.Progress.isWarpColl]
+  | fence =>
+    simp only [Ev] at hev; subst hev; simp only [succ] at hs; cases hs
+    rw [ncS_other (by simp) (by simp), ncS_other (by simp) (by simp)]; simp [V5.Progress.isWarpColl]
+  | alloc =>
+    simp only [Ev] at hev; subst hev; simp only [succ] at hs
+    split at hs <;> cases hs <;>
+      (rw [ncS_other (by simp) (by simp), ncS_other (by simp) (by simp)]
+       simp [V5.Progress.isWarpColl])
+  | allocSt =>
+    simp only [Ev] at hev
+    obtain ⟨col, -, rfl⟩ := hev
+    simp only [succ] at hs; cases hs
+    rw [ncS_other (by simp) (by simp), ncS_other (by simp) (by simp)]; simp [V5.Progress.isWarpColl]
+  | ld =>
+    simp only [Ev] at hev
+    rcases hev with ⟨a, bs, rfl, -⟩ | ⟨f, hf⟩
+    · simp only [succ] at hs
+      split at hs
+      · simp only [afterLd] at hs
+        split at hs
+        · split at hs <;> cases hs <;>
+            (rw [ncS_other (by simp) (by simp), ncS_other (by simp) (by simp)];
+             simp [V5.Progress.isWarpColl])
+        · cases hs
+      · cases hs
+    · exact absurd hf (hu f)
+  | relinq =>
+    simp only [Ev] at hev; subst hev; simp only [succ] at hs; cases hs
+    rw [ncS_other (by simp) (by simp), ncS_other (by simp) (by simp)]; simp [V5.Progress.isWarpColl]
+  | bar =>
+    simp only [Ev] at hev; subst hev; simp only [succ] at hs; cases hs
+    rw [ncS_other (enterOf_sh _) (enterOf_elect _), ncS_other (by simp) (by simp), enterOf_x2]
+    simp [V5.Progress.isWarpColl]
+
+end
+end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Startup
+
 end

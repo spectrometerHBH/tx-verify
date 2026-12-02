@@ -35,9 +35,9 @@ The public statements and their axiom dependencies are checked by
 ## Regeneration
 
 From the repository root, run `python3 Kernels/FlashMlaSparseDecodeH64/regenerate.py`. This verifies
-the frozen PTX, builds its Lean syntax module and the Core decoder, and regenerates `Ptx.lean`,
-`Data/Decoded.lean`, the chunked decode audit, and the `Flow` site and code tables. Append `--check`
-to compare the generated files byte for byte against the checkout.
+the frozen PTX and checks its Lean syntax and decoded program against the checkout. It regenerates
+the chunked decode audit and V5 shard, path, and register certificates. Append `--check` to compare
+the generated files byte for byte against the checkout.
 
 ## Scope
 
@@ -64,7 +64,7 @@ FlashMLA prepare OK: 3612 instructions, sharedBytes 0, maxThreads (some 384), pa
 
 ## Allocation result visibility
 
-[The allocation audit](Proof/Protocol/Shared/AllocRead.lean) identifies lane 0's actual
+[The allocation audit](Proof/Protocol/Shared/Reads.lean) identifies lane 0's actual
 allocation result and lane 1's actual readback at shared offset 222752. The generic Core
 allocation-result rule orders the accesses at each of the four overlapping bytes, using the
 warp's matching collective instance. The rule follows the blocking allocation and its immediate
@@ -98,9 +98,9 @@ The first 16-byte dequantization write at shared offset 65536 aliases columns ze
 of row zero in the first TMA output tile. The proof orders every byte of this write.
 For earlier blocks, the last block's QK acquire observes the relevant PV operation. For the
 last block, the final PV acquire observes that block's own commit. The proof covers both
-cases for any supported block count. [Output reuse order](Proof/Protocol/Shared/StageStore.lean)
+cases for any supported block count. [Output reuse order](Proof/Protocol/Shared/Dequant.lean)
 The same operand handoff orders every slot-one dequantization write before any output
-staging write that covers the same byte. [Staging reuse order](Proof/Protocol/Shared/StageEpi.lean)
+staging write that covers the same byte. [Staging reuse order](Proof/Protocol/Shared/Dequant.lean)
 
 The padded main-cache length always contributes at least one block. The epilogue acquires
 the last block's PV notification before the closing CTA barrier. When the preceding PV slot
@@ -125,7 +125,7 @@ is the logical dot product for the head and sparse slot. The actual WG0 loads an
 recover the corresponding register words.
 [Coordinates](Proof/Protocol/Values/CoordRead.lean) ·
 [Mask](Proof/Protocol/Values/MaskRead.lean) ·
-[Raw gathers](Proof/Protocol/Values/RawBytes.lean) ·
+[Raw gathers](Proof/Protocol/Values/Inputs.lean) ·
 [Score words](Proof/Top/Result/ScoreWord.lean) ·
 [Peer exchange](Proof/Protocol/Values/PeerRead.lean)
 
@@ -133,7 +133,7 @@ The actual QK and PV B operands recover the dequantized KV rows. The same-thread
 acquire orders shared operand reads before both later dequantization writes and output staging
 under the Core source-reuse reading. PV A reads select the actual probability writes.
 [KV operands](Proof/Protocol/Values/QkBSlot.lean) ·
-[PV probability sources](Proof/Protocol/Values/PvAElem.lean)
+[PV probability sources](Proof/Protocol/Values/Operands.lean)
 
 ## Modules
 
@@ -147,16 +147,16 @@ under the Core source-reuse reading. PV A reads select the actual probability wr
   the kernel's assumptions, each narrowed to its forms or pcs.
 - [Proof/Common/Roles.lean](Proof/Common/Roles.lean): the pc partition into roles and the branch
   containment; [Proof/Startup/Machine.lean](Proof/Startup/Machine.lean): the prologue machine;
-  [Proof/Mma/Machine.lean](Proof/Mma/Machine.lean), [Tma](Proof/Tma/Machine.lean),
-  [Index](Proof/Index/Machine.lean), [Wg1](Proof/Wg1/Machine.lean),
+  [Proof/Mma/Machine.lean](Proof/Mma/Machine.lean), [Tma](Proof/Tma/RefNext.lean),
+  [Index](Proof/Index/StrictWalkC.lean), [Wg1](Proof/Wg1/Machine.lean),
   [Dequant](Proof/Dequant/Ref.lean), [Wg0](Proof/Wg0/Ref.lean): the role machines,
   one directory per role; roles import no other role.
-- [Proof/Common/Sound.lean](Proof/Common/Sound.lean): composed launch soundness of the role
+- [Proof/Common/IndexLive.lean](Proof/Common/IndexLive.lean): composed launch soundness of the role
   tables.
 - [Proof/Top/Result/Output.lean](Proof/Top/Result/Output.lean) and
   [Lse.lean](Proof/Top/Result/Lse.lean): the result layer, from the values the protocol
   lanes recover.
-- [Proof/Iface/Objects.lean](Proof/Iface/Objects.lean): the synchronization objects.
+- [Proof/Iface/Sync.lean](Proof/Iface/Sync.lean): the synchronization objects.
 - [Proof/Protocol/Coord/Handoff.lean](Proof/Protocol/Coord/Handoff.lean),
   [Raw](Proof/Protocol/Raw/Handoff.lean), [Query](Proof/Protocol/Query/Handoff.lean),
   [Dequant](Proof/Protocol/Dequant/Obj.lean) and [Score](Proof/Protocol/Score/Obj.lean): the

@@ -92,297 +92,346 @@ def siteCert : List SiteEntry := [⟨pc_store_49, .store, none⟩, ⟨pc_store_5
 theorem siteCert_ok : checkSitesLinearGo 2560 shardCode siteCert = true := by
   decide +kernel
 
-def siteTable : List (Nat × Instr) := [(pc_store_49,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 32, vec := 2,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 651 32, off := 221728 }, dsts := [],
-            srcs := [PTX.Opnd.reg 638, PTX.Opnd.reg 643], mmio := false } }), (pc_store_50,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 8, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 652 32, off := 221696 }, dsts := [],
-            srcs := [PTX.Opnd.reg 511], mmio := false } }), (pc_mbarArrive_7,
-      { guard := none,
-        op := PTX.Op.mbarArrive 653 0 (PTX.Opnd.imm 0) (PTX.Opnd.imm 1) false true
-          (PTX.MbarScope.cta) none }), (pc_bar_13,
-      { guard := none, op := PTX.Op.barSyncN (PTX.Opnd.reg 659) (PTX.Opnd.reg 660) false }), (
-      pc_load_41,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.s) 32, vec := 1, ext := PTX.MemExt.same,
-            nc := true, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 3106 64, off := 0 }, dsts := [some 921], srcs := [],
-            mmio := false } }), (pc_load_42,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.s) 32, vec := 1, ext := PTX.MemExt.same,
-            nc := true, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 3108 64, off := 0 }, dsts := [some 922], srcs := [],
-            mmio := false } }), (pc_bar_14,
-      { guard := none, op := PTX.Op.barSyncN (PTX.Opnd.reg 923) (PTX.Opnd.reg 924) false }), (
-      pc_setMaxReg_2, { guard := none, op := PTX.Op.setMaxReg true 208 }), (pc_load_43,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.s) 32, vec := 1, ext := PTX.MemExt.same,
-            nc := true, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 3833 64, off := 0 }, dsts := [some 2985], srcs := [],
-            mmio := false } }), (pc_load_44,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
-            scope := none, elem := PTX.DType.int (PTX.IType.s) 32, vec := 1, ext := PTX.MemExt.same,
-            nc := true, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 3835 64, off := 0 }, dsts := [some 2986], srcs := [],
-            mmio := false } }), (pc_mbarWait_13,
-      { guard := none,
-        op := PTX.Op.mbarWait 4124 2434 0 (PTX.Opnd.reg 2435) true (PTX.MbarScope.cta) }), (
-      pc_mbarWait_14,
-      { guard := none,
-        op := PTX.Op.mbarWait 4125 2458 0 (PTX.Opnd.reg 2459) true (PTX.MbarScope.cta) }), (
-      pc_mbarWait_15,
-      { guard := none,
-        op := PTX.Op.mbarWait 4126 2461 0 (PTX.Opnd.reg 2462) true (PTX.MbarScope.cta) }), (
-      pc_load_45,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2796 32, off := 512 },
-            dsts := [some 2797, some 2798, some 2799, some 2800], srcs := [], mmio := false } }),
-    (pc_load_46,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2817 32, off := 0 }, dsts := [some 3837], srcs := [],
-            mmio := false } }), (pc_load_47,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2817 32, off := 64 }, dsts := [some 3841],
-            srcs := [], mmio := false } }), (pc_store_51,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2472 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 4039], mmio := false } }), (pc_load_48,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2817 32, off := 128 }, dsts := [some 3847],
-            srcs := [], mmio := false } }), (pc_store_52,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2482 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 4040], mmio := false } }), (pc_load_49,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2817 32, off := 192 }, dsts := [some 3853],
-            srcs := [], mmio := false } }), (pc_store_53,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2492 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 4041], mmio := false } }), (pc_load_50,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2817 32, off := 256 }, dsts := [some 3859],
-            srcs := [], mmio := false } }), (pc_store_54,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2502 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 4042], mmio := false } }), (pc_load_51,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2817 32, off := 320 }, dsts := [some 3865],
-            srcs := [], mmio := false } }), (pc_store_55,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2512 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 4043], mmio := false } }), (pc_load_52,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2817 32, off := 384 }, dsts := [some 3871],
-            srcs := [], mmio := false } }), (pc_store_56,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2522 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 4044], mmio := false } }), (pc_load_53,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2817 32, off := 448 }, dsts := [some 3877],
-            srcs := [], mmio := false } }), (pc_store_57,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2532 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 4045], mmio := false } }), (pc_store_58,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2542 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 4046], mmio := false } }), (pc_load_54,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 32, vec := 4,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2796 32, off := 9728 },
-            dsts := [some 2818, some 2819, some 2820, some 2821], srcs := [], mmio := false } }),
-    (pc_load_55,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2817 32, off := 9216 }, dsts := [some 3885],
-            srcs := [], mmio := false } }), (pc_load_56,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2817 32, off := 9280 }, dsts := [some 3889],
-            srcs := [], mmio := false } }), (pc_store_59,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2552 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 4047], mmio := false } }), (pc_load_57,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2817 32, off := 9344 }, dsts := [some 3895],
-            srcs := [], mmio := false } }), (pc_store_60,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2562 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 4048], mmio := false } }), (pc_load_58,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2817 32, off := 9408 }, dsts := [some 3901],
-            srcs := [], mmio := false } }), (pc_store_61,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2572 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 4049], mmio := false } }), (pc_load_59,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2817 32, off := 9472 }, dsts := [some 3907],
-            srcs := [], mmio := false } }), (pc_store_62,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2582 32, off := 0 }, dsts := [],
-            srcs := [PTX.Opnd.reg 4050], mmio := false } }), (pc_load_60,
-      { guard := none,
-        op := PTX.Op.mem
-          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
-            sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
-            ext := PTX.MemExt.same, nc := false, noftz := false,
-            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
-            addr := { base := PTX.AddrBase.reg 2817 32, off := 9536 }, dsts := [some 3913],
-            srcs := [], mmio := false } })]
+def instr_store_49 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 32, vec := 2,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 651 32, off := 221728 }, dsts := [],
+          srcs := [PTX.Opnd.reg 638, PTX.Opnd.reg 643], mmio := false } }
+def instr_store_50 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 8, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 652 32, off := 221696 }, dsts := [],
+          srcs := [PTX.Opnd.reg 511], mmio := false } }
+def instr_mbarArrive_7 : Instr :=
+    { guard := none,
+      op := PTX.Op.mbarArrive 653 0 (PTX.Opnd.imm 0) (PTX.Opnd.imm 1) false true (PTX.MbarScope.cta)
+        none }
+def instr_bar_13 : Instr :=
+    { guard := none, op := PTX.Op.barSyncN (PTX.Opnd.reg 659) (PTX.Opnd.reg 660) false }
+def instr_load_41 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.s) 32, vec := 1, ext := PTX.MemExt.same,
+          nc := true, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 3106 64, off := 0 }, dsts := [some 921], srcs := [],
+          mmio := false } }
+def instr_load_42 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.s) 32, vec := 1, ext := PTX.MemExt.same,
+          nc := true, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 3108 64, off := 0 }, dsts := [some 922], srcs := [],
+          mmio := false } }
+def instr_bar_14 : Instr :=
+    { guard := none, op := PTX.Op.barSyncN (PTX.Opnd.reg 923) (PTX.Opnd.reg 924) false }
+def instr_setMaxReg_2 : Instr := { guard := none, op := PTX.Op.setMaxReg true 208 }
+def instr_load_43 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.s) 32, vec := 1, ext := PTX.MemExt.same,
+          nc := true, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 3833 64, off := 0 }, dsts := [some 2985], srcs := [],
+          mmio := false } }
+def instr_load_44 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.global), sem := PTX.Sem.weak,
+          scope := none, elem := PTX.DType.int (PTX.IType.s) 32, vec := 1, ext := PTX.MemExt.same,
+          nc := true, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 3835 64, off := 0 }, dsts := [some 2986], srcs := [],
+          mmio := false } }
+def instr_mbarWait_13 : Instr :=
+    { guard := none,
+      op := PTX.Op.mbarWait 4124 2434 0 (PTX.Opnd.reg 2435) true (PTX.MbarScope.cta) }
+def instr_mbarWait_14 : Instr :=
+    { guard := none,
+      op := PTX.Op.mbarWait 4125 2458 0 (PTX.Opnd.reg 2459) true (PTX.MbarScope.cta) }
+def instr_mbarWait_15 : Instr :=
+    { guard := none,
+      op := PTX.Op.mbarWait 4126 2461 0 (PTX.Opnd.reg 2462) true (PTX.MbarScope.cta) }
+def instr_load_45 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 32, vec := 4,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2796 32, off := 512 },
+          dsts := [some 2797, some 2798, some 2799, some 2800], srcs := [], mmio := false } }
+def instr_load_46 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2817 32, off := 0 }, dsts := [some 3837], srcs := [],
+          mmio := false } }
+def instr_load_47 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2817 32, off := 64 }, dsts := [some 3841], srcs := [],
+          mmio := false } }
+def instr_store_51 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2472 32, off := 0 }, dsts := [],
+          srcs := [PTX.Opnd.reg 4039], mmio := false } }
+def instr_load_48 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2817 32, off := 128 }, dsts := [some 3847], srcs := [],
+          mmio := false } }
+def instr_store_52 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2482 32, off := 0 }, dsts := [],
+          srcs := [PTX.Opnd.reg 4040], mmio := false } }
+def instr_load_49 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2817 32, off := 192 }, dsts := [some 3853], srcs := [],
+          mmio := false } }
+def instr_store_53 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2492 32, off := 0 }, dsts := [],
+          srcs := [PTX.Opnd.reg 4041], mmio := false } }
+def instr_load_50 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2817 32, off := 256 }, dsts := [some 3859], srcs := [],
+          mmio := false } }
+def instr_store_54 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2502 32, off := 0 }, dsts := [],
+          srcs := [PTX.Opnd.reg 4042], mmio := false } }
+def instr_load_51 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2817 32, off := 320 }, dsts := [some 3865], srcs := [],
+          mmio := false } }
+def instr_store_55 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2512 32, off := 0 }, dsts := [],
+          srcs := [PTX.Opnd.reg 4043], mmio := false } }
+def instr_load_52 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2817 32, off := 384 }, dsts := [some 3871], srcs := [],
+          mmio := false } }
+def instr_store_56 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2522 32, off := 0 }, dsts := [],
+          srcs := [PTX.Opnd.reg 4044], mmio := false } }
+def instr_load_53 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2817 32, off := 448 }, dsts := [some 3877], srcs := [],
+          mmio := false } }
+def instr_store_57 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2532 32, off := 0 }, dsts := [],
+          srcs := [PTX.Opnd.reg 4045], mmio := false } }
+def instr_store_58 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2542 32, off := 0 }, dsts := [],
+          srcs := [PTX.Opnd.reg 4046], mmio := false } }
+def instr_load_54 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 32, vec := 4,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2796 32, off := 9728 },
+          dsts := [some 2818, some 2819, some 2820, some 2821], srcs := [], mmio := false } }
+def instr_load_55 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2817 32, off := 9216 }, dsts := [some 3885],
+          srcs := [], mmio := false } }
+def instr_load_56 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2817 32, off := 9280 }, dsts := [some 3889],
+          srcs := [], mmio := false } }
+def instr_store_59 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2552 32, off := 0 }, dsts := [],
+          srcs := [PTX.Opnd.reg 4047], mmio := false } }
+def instr_load_57 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2817 32, off := 9344 }, dsts := [some 3895],
+          srcs := [], mmio := false } }
+def instr_store_60 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2562 32, off := 0 }, dsts := [],
+          srcs := [PTX.Opnd.reg 4048], mmio := false } }
+def instr_load_58 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2817 32, off := 9408 }, dsts := [some 3901],
+          srcs := [], mmio := false } }
+def instr_store_61 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2572 32, off := 0 }, dsts := [],
+          srcs := [PTX.Opnd.reg 4049], mmio := false } }
+def instr_load_59 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2817 32, off := 9472 }, dsts := [some 3907],
+          srcs := [], mmio := false } }
+def instr_store_62 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.store, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 128, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2582 32, off := 0 }, dsts := [],
+          srcs := [PTX.Opnd.reg 4050], mmio := false } }
+def instr_load_60 : Instr :=
+    { guard := none,
+      op := PTX.Op.mem
+        { kind := PTX.MemKind.load, space := some (PTX.StateSpace.shared (PTX.SharedWindow.cta)),
+          sem := PTX.Sem.weak, scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1,
+          ext := PTX.MemExt.same, nc := false, noftz := false,
+          hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+          addr := { base := PTX.AddrBase.reg 2817 32, off := 9536 }, dsts := [some 3913],
+          srcs := [], mmio := false } }
+
+def siteTable : List (Nat × Instr) := [(pc_store_49, instr_store_49), (pc_store_50, instr_store_50),
+    (pc_mbarArrive_7, instr_mbarArrive_7), (pc_bar_13, instr_bar_13), (pc_load_41, instr_load_41),
+    (pc_load_42, instr_load_42), (pc_bar_14, instr_bar_14), (pc_setMaxReg_2, instr_setMaxReg_2), (
+      pc_load_43, instr_load_43), (pc_load_44, instr_load_44), (pc_mbarWait_13, instr_mbarWait_13),
+    (pc_mbarWait_14, instr_mbarWait_14), (pc_mbarWait_15, instr_mbarWait_15), (pc_load_45,
+      instr_load_45), (pc_load_46, instr_load_46), (pc_load_47, instr_load_47), (pc_store_51,
+      instr_store_51), (pc_load_48, instr_load_48), (pc_store_52, instr_store_52), (pc_load_49,
+      instr_load_49), (pc_store_53, instr_store_53), (pc_load_50, instr_load_50), (pc_store_54,
+      instr_store_54), (pc_load_51, instr_load_51), (pc_store_55, instr_store_55), (pc_load_52,
+      instr_load_52), (pc_store_56, instr_store_56), (pc_load_53, instr_load_53), (pc_store_57,
+      instr_store_57), (pc_store_58, instr_store_58), (pc_load_54, instr_load_54), (pc_load_55,
+      instr_load_55), (pc_load_56, instr_load_56), (pc_store_59, instr_store_59), (pc_load_57,
+      instr_load_57), (pc_store_60, instr_store_60), (pc_load_58, instr_load_58), (pc_store_61,
+      instr_store_61), (pc_load_59, instr_load_59), (pc_store_62, instr_store_62), (pc_load_60,
+      instr_load_60)]
 theorem siteTable_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel siteTable
     :=
   checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [pc_store_49, pc_store_50, pc_mbarArrive_7,
@@ -393,4 +442,3109 @@ theorem siteTable_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decode
         pc_load_54, pc_load_55, pc_load_56, pc_store_59, pc_load_57, pc_store_60, pc_load_58,
         pc_store_61, pc_load_59, pc_store_62, pc_load_60]) (by kernel_rfl)
 
+theorem code_store_49 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_store_49]? = some
+    instr_store_49 :=
+  codeTable_at siteTable_ok (i := 0) rfl
+theorem code_store_50 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_store_50]? = some
+    instr_store_50 :=
+  codeTable_at siteTable_ok (i := 1) rfl
+theorem code_mbarArrive_7 :
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_mbarArrive_7]? = some
+    instr_mbarArrive_7 :=
+  codeTable_at siteTable_ok (i := 2) rfl
+theorem code_bar_13 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_bar_13]? = some
+    instr_bar_13 :=
+  codeTable_at siteTable_ok (i := 3) rfl
+theorem code_load_41 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_41]? = some
+    instr_load_41 :=
+  codeTable_at siteTable_ok (i := 4) rfl
+theorem code_load_42 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_42]? = some
+    instr_load_42 :=
+  codeTable_at siteTable_ok (i := 5) rfl
+theorem code_bar_14 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_bar_14]? = some
+    instr_bar_14 :=
+  codeTable_at siteTable_ok (i := 6) rfl
+theorem code_setMaxReg_2 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_setMaxReg_2]?
+    = some instr_setMaxReg_2 :=
+  codeTable_at siteTable_ok (i := 7) rfl
+theorem code_load_43 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_43]? = some
+    instr_load_43 :=
+  codeTable_at siteTable_ok (i := 8) rfl
+theorem code_load_44 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_44]? = some
+    instr_load_44 :=
+  codeTable_at siteTable_ok (i := 9) rfl
+theorem code_mbarWait_13 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_mbarWait_13]?
+    = some instr_mbarWait_13 :=
+  codeTable_at siteTable_ok (i := 10) rfl
+theorem code_mbarWait_14 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_mbarWait_14]?
+    = some instr_mbarWait_14 :=
+  codeTable_at siteTable_ok (i := 11) rfl
+theorem code_mbarWait_15 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_mbarWait_15]?
+    = some instr_mbarWait_15 :=
+  codeTable_at siteTable_ok (i := 12) rfl
+theorem code_load_45 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_45]? = some
+    instr_load_45 :=
+  codeTable_at siteTable_ok (i := 13) rfl
+theorem code_load_46 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_46]? = some
+    instr_load_46 :=
+  codeTable_at siteTable_ok (i := 14) rfl
+theorem code_load_47 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_47]? = some
+    instr_load_47 :=
+  codeTable_at siteTable_ok (i := 15) rfl
+theorem code_store_51 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_store_51]? = some
+    instr_store_51 :=
+  codeTable_at siteTable_ok (i := 16) rfl
+theorem code_load_48 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_48]? = some
+    instr_load_48 :=
+  codeTable_at siteTable_ok (i := 17) rfl
+theorem code_store_52 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_store_52]? = some
+    instr_store_52 :=
+  codeTable_at siteTable_ok (i := 18) rfl
+theorem code_load_49 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_49]? = some
+    instr_load_49 :=
+  codeTable_at siteTable_ok (i := 19) rfl
+theorem code_store_53 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_store_53]? = some
+    instr_store_53 :=
+  codeTable_at siteTable_ok (i := 20) rfl
+theorem code_load_50 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_50]? = some
+    instr_load_50 :=
+  codeTable_at siteTable_ok (i := 21) rfl
+theorem code_store_54 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_store_54]? = some
+    instr_store_54 :=
+  codeTable_at siteTable_ok (i := 22) rfl
+theorem code_load_51 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_51]? = some
+    instr_load_51 :=
+  codeTable_at siteTable_ok (i := 23) rfl
+theorem code_store_55 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_store_55]? = some
+    instr_store_55 :=
+  codeTable_at siteTable_ok (i := 24) rfl
+theorem code_load_52 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_52]? = some
+    instr_load_52 :=
+  codeTable_at siteTable_ok (i := 25) rfl
+theorem code_store_56 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_store_56]? = some
+    instr_store_56 :=
+  codeTable_at siteTable_ok (i := 26) rfl
+theorem code_load_53 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_53]? = some
+    instr_load_53 :=
+  codeTable_at siteTable_ok (i := 27) rfl
+theorem code_store_57 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_store_57]? = some
+    instr_store_57 :=
+  codeTable_at siteTable_ok (i := 28) rfl
+theorem code_store_58 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_store_58]? = some
+    instr_store_58 :=
+  codeTable_at siteTable_ok (i := 29) rfl
+theorem code_load_54 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_54]? = some
+    instr_load_54 :=
+  codeTable_at siteTable_ok (i := 30) rfl
+theorem code_load_55 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_55]? = some
+    instr_load_55 :=
+  codeTable_at siteTable_ok (i := 31) rfl
+theorem code_load_56 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_56]? = some
+    instr_load_56 :=
+  codeTable_at siteTable_ok (i := 32) rfl
+theorem code_store_59 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_store_59]? = some
+    instr_store_59 :=
+  codeTable_at siteTable_ok (i := 33) rfl
+theorem code_load_57 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_57]? = some
+    instr_load_57 :=
+  codeTable_at siteTable_ok (i := 34) rfl
+theorem code_store_60 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_store_60]? = some
+    instr_store_60 :=
+  codeTable_at siteTable_ok (i := 35) rfl
+theorem code_load_58 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_58]? = some
+    instr_load_58 :=
+  codeTable_at siteTable_ok (i := 36) rfl
+theorem code_store_61 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_store_61]? = some
+    instr_store_61 :=
+  codeTable_at siteTable_ok (i := 37) rfl
+theorem code_load_59 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_59]? = some
+    instr_load_59 :=
+  codeTable_at siteTable_ok (i := 38) rfl
+theorem code_store_62 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_store_62]? = some
+    instr_store_62 :=
+  codeTable_at siteTable_ok (i := 39) rfl
+theorem code_load_60 : PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel.code[pc_load_60]? = some
+    instr_load_60 :=
+  codeTable_at siteTable_ok (i := 40) rfl
+
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Shard5
+
+namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Paths5
+open PTX PTX.V5.Cert PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Shard5
+
+abbrev pc_path_entry_299 : Nat := 2561
+def path_entry_299 : List (Nat × Instr) :=
+    [(2561, { guard := some (35, false), op := PTX.Op.bra 2564 false })]
+theorem path_entry_299_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_299 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2561]) (by kernel_rfl)
+abbrev pc_path_store_49_branch : Nat := pc_path_entry_299
+abbrev path_store_49_branch : List (Nat × Instr) := path_entry_299
+abbrev path_store_49_branch_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_store_49_branch := path_entry_299_ok
+
+abbrev pc_path_entry_300 : Nat := 2562
+def path_entry_300 : List (Nat × Instr) := [(2562,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 652], srcs := [PTX.Opnd.reg 510, PTX.Opnd.reg 501] } })]
+theorem path_entry_300_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_300 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2562]) (by kernel_rfl)
+abbrev pc_path_store_49_fall_to_store_50 : Nat := pc_path_entry_300
+abbrev path_store_49_fall_to_store_50 : List (Nat × Instr) := path_entry_300
+abbrev path_store_49_fall_to_store_50_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_store_49_fall_to_store_50 :=
+    path_entry_300_ok
+
+abbrev pc_path_entry_301 : Nat := 2564
+def path_entry_301 : List (Nat × Instr) := [(2564,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 653], srcs := [PTX.Opnd.reg 510, PTX.Opnd.imm 222840] } })]
+theorem path_entry_301_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_301 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2564]) (by kernel_rfl)
+abbrev pc_path_store_50_to_mbarArrive_7 : Nat := pc_path_entry_301
+abbrev path_store_50_to_mbarArrive_7 : List (Nat × Instr) := path_entry_301
+abbrev path_store_50_to_mbarArrive_7_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_store_50_to_mbarArrive_7 :=
+    path_entry_301_ok
+
+abbrev pc_path_entry_302 : Nat := 2566
+def path_entry_302 : List (Nat × Instr) := [(2566,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 32,
+            sat := false, dsts := [some 44], srcs := [PTX.Opnd.reg 2977, PTX.Opnd.imm 3] } }), (
+      2567,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 144], srcs := [PTX.Opnd.imm 1, PTX.Opnd.imm 0, PTX.Opnd.reg 44] } }), (
+      2568,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 145], srcs := [PTX.Opnd.reg 456, PTX.Opnd.imm 255] } }), (2569,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 16,
+            sat := false, dsts := [some 45], srcs := [PTX.Opnd.reg 145, PTX.Opnd.reg 144] } }), (
+      2570,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 456], srcs := [PTX.Opnd.imm 1, PTX.Opnd.imm 0, PTX.Opnd.reg 45] } }), (
+      2571,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 654], srcs := [PTX.Opnd.reg 2977, PTX.Opnd.imm 1] } }), (2572,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 655], srcs := [PTX.Opnd.reg 654, PTX.Opnd.imm 31] } }), (2573,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 32, sat := false,
+            dsts := [some 656], srcs := [PTX.Opnd.reg 655, PTX.Opnd.imm 30] } }), (2574,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 657], srcs := [PTX.Opnd.reg 654, PTX.Opnd.reg 656] } }), (2575,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 658], srcs := [PTX.Opnd.reg 657, PTX.Opnd.imm (-4)] } }), (2576,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.sub, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2977], srcs := [PTX.Opnd.reg 654, PTX.Opnd.reg 658] } }), (2577,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2979], srcs := [PTX.Opnd.reg 2979, PTX.Opnd.imm 64] } }), (2578,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2978], srcs := [PTX.Opnd.reg 2978, PTX.Opnd.imm 1] } }), (2579,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.setp (PTX.Cmp.ne) none, ty := PTX.DType.int (PTX.IType.b) 32,
+            sat := false, dsts := [some 46], srcs := [PTX.Opnd.reg 2978, PTX.Opnd.imm 0] } }), (
+      2580,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 2981],
+            srcs := [PTX.Opnd.reg 2983] } }), (2581,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 2982],
+            srcs := [PTX.Opnd.reg 2984] } }), (2582,
+      { guard := some (46, false), op := PTX.Op.bra 2512 false })]
+theorem path_entry_302_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_302 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2566, 2567, 2568, 2569, 2570, 2571, 2572,
+        2573, 2574, 2575, 2576, 2577, 2578, 2579, 2580, 2581, 2582]) (by kernel_rfl)
+abbrev pc_path_mbarArrive_7_branch : Nat := pc_path_entry_302
+abbrev path_mbarArrive_7_branch : List (Nat × Instr) := path_entry_302
+abbrev path_mbarArrive_7_branch_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_mbarArrive_7_branch := path_entry_302_ok
+
+abbrev pc_path_entry_303 : Nat := 2583
+def path_entry_303 : List (Nat × Instr) := [(2583,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 659],
+            srcs := [PTX.Opnd.imm 12] } }), (2584,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 660],
+            srcs := [PTX.Opnd.imm 384] } })]
+theorem path_entry_303_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_303 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2583, 2584]) (by kernel_rfl)
+abbrev pc_path_mbarArrive_7_fall_to_bar_13 : Nat := pc_path_entry_303
+abbrev path_mbarArrive_7_fall_to_bar_13 : List (Nat × Instr) := path_entry_303
+abbrev path_mbarArrive_7_fall_to_bar_13_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_mbarArrive_7_fall_to_bar_13 :=
+    path_entry_303_ok
+
+abbrev pc_path_entry_304 : Nat := 2586
+def path_entry_304 : List (Nat × Instr) := [(2586, { guard := none, op := PTX.Op.bra 3611 true })]
+theorem path_entry_304_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_304 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2586]) (by kernel_rfl)
+
+abbrev pc_path_entry_305 : Nat := 2587
+def path_entry_305 : List (Nat × Instr) := [(2587,
+      { guard := none,
+        op := PTX.Op.mem
+          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.param), sem := PTX.Sem.weak,
+            scope := none, elem := PTX.DType.int (PTX.IType.b) 32, vec := 1, ext := PTX.MemExt.same,
+            nc := false, noftz := false,
+            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+            addr := { base := PTX.AddrBase.reg 2991 64, off := 0 }, dsts := [some 920], srcs := [],
+            mmio := false } }), (2588,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.setp (PTX.Cmp.ge) none, ty := PTX.DType.int (PTX.IType.s) 32,
+            sat := false, dsts := [some 66], srcs := [PTX.Opnd.reg 460, PTX.Opnd.reg 920] } }), (
+      2589, { guard := some (66, false), op := PTX.Op.bra 3611 false })]
+theorem path_entry_305_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_305 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2587, 2588, 2589]) (by kernel_rfl)
+abbrev pc_path_entry_branch : Nat := pc_path_entry_305
+abbrev path_entry_branch : List (Nat × Instr) := path_entry_305
+abbrev path_entry_branch_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_branch := path_entry_305_ok
+
+abbrev pc_path_entry_306 : Nat := 2590
+def path_entry_306 : List (Nat × Instr) := [(2590,
+      { guard := none,
+        op := PTX.Op.mem
+          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.param), sem := PTX.Sem.weak,
+            scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1, ext := PTX.MemExt.same,
+            nc := false, noftz := false,
+            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+            addr := { base := PTX.AddrBase.reg 2991 64, off := 80 }, dsts := [some 3015],
+            srcs := [], mmio := false } }), (2591,
+      { guard := none,
+        op := PTX.Op.mem
+          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.param), sem := PTX.Sem.weak,
+            scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1, ext := PTX.MemExt.same,
+            nc := false, noftz := false,
+            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+            addr := { base := PTX.AddrBase.reg 2991 64, off := 144 }, dsts := [some 3016],
+            srcs := [], mmio := false } }), (2592,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 64,
+            sat := false, dsts := [some 67], srcs := [PTX.Opnd.reg 3015, PTX.Opnd.imm 0] } }), (
+      2593, { guard := some (67, false), op := PTX.Op.bra 2597 false })]
+theorem path_entry_306_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_306 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2590, 2591, 2592, 2593]) (by kernel_rfl)
+
+abbrev pc_path_entry_307 : Nat := 2594
+def path_entry_307 : List (Nat × Instr) := [(2594,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.wide), ty := PTX.DType.int (PTX.IType.u) 32,
+            sat := false, dsts := [some 3107], srcs := [PTX.Opnd.reg 460, PTX.Opnd.imm 4] } }), (
+      2595,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 64, sat := false,
+            dsts := [some 3106], srcs := [PTX.Opnd.reg 3015, PTX.Opnd.reg 3107] } })]
+theorem path_entry_307_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_307 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2594, 2595]) (by kernel_rfl)
+abbrev pc_path_entry_fall_to_load_41 : Nat := pc_path_entry_307
+abbrev path_entry_fall_to_load_41 : List (Nat × Instr) := path_entry_307
+abbrev path_entry_fall_to_load_41_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_entry_fall_to_load_41 :=
+    path_entry_307_ok
+
+abbrev pc_path_entry_308 : Nat := 2597
+def path_entry_308 : List (Nat × Instr) := [(2597,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 64,
+            sat := false, dsts := [some 68], srcs := [PTX.Opnd.reg 3016, PTX.Opnd.imm 0] } }), (
+      2598, { guard := some (68, false), op := PTX.Op.bra 2602 false })]
+theorem path_entry_308_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_308 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2597, 2598]) (by kernel_rfl)
+abbrev pc_path_load_41_branch : Nat := pc_path_entry_308
+abbrev path_load_41_branch : List (Nat × Instr) := path_entry_308
+abbrev path_load_41_branch_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_load_41_branch := path_entry_308_ok
+
+abbrev pc_path_entry_309 : Nat := 2599
+def path_entry_309 : List (Nat × Instr) := [(2599,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.wide), ty := PTX.DType.int (PTX.IType.u) 32,
+            sat := false, dsts := [some 3109], srcs := [PTX.Opnd.reg 460, PTX.Opnd.imm 4] } }), (
+      2600,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 64, sat := false,
+            dsts := [some 3108], srcs := [PTX.Opnd.reg 3016, PTX.Opnd.reg 3109] } })]
+theorem path_entry_309_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_309 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2599, 2600]) (by kernel_rfl)
+abbrev pc_path_load_41_fall_to_load_42 : Nat := pc_path_entry_309
+abbrev path_load_41_fall_to_load_42 : List (Nat × Instr) := path_entry_309
+abbrev path_load_41_fall_to_load_42_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_41_fall_to_load_42 :=
+    path_entry_309_ok
+
+abbrev pc_path_entry_310 : Nat := 2602
+def path_entry_310 : List (Nat × Instr) := [(2602,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 923],
+            srcs := [PTX.Opnd.imm 12] } }), (2603,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 924],
+            srcs := [PTX.Opnd.imm 384] } })]
+theorem path_entry_310_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_310 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2602, 2603]) (by kernel_rfl)
+abbrev pc_path_load_42_to_bar_14 : Nat := pc_path_entry_310
+abbrev path_load_42_to_bar_14 : List (Nat × Instr) := path_entry_310
+abbrev path_load_42_to_bar_14_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_load_42_to_bar_14 := path_entry_310_ok
+
+abbrev pc_path_entry_311 : Nat := 2605
+def path_entry_311 : List (Nat × Instr) := [(2605, { guard := none, op := PTX.Op.bra 3611 true })]
+theorem path_entry_311_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_311 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2605]) (by kernel_rfl)
+
+abbrev pc_path_entry_312 : Nat := 2607
+def path_entry_312 : List (Nat × Instr) := [(2607,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 32, sat := false,
+            dsts := [some 512], srcs := [PTX.Opnd.reg 463, PTX.Opnd.imm 3] } }), (2608,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 513], srcs := [PTX.Opnd.reg 461, PTX.Opnd.imm 7] } }), (2609,
+      { guard := none,
+        op := PTX.Op.mem
+          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.param), sem := PTX.Sem.weak,
+            scope := none, elem := PTX.DType.int (PTX.IType.b) 32, vec := 1, ext := PTX.MemExt.same,
+            nc := false, noftz := false,
+            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+            addr := { base := PTX.AddrBase.reg 2991 64, off := 0 }, dsts := [some 2429], srcs := [],
+            mmio := false } }), (2610,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.setp (PTX.Cmp.ge) none, ty := PTX.DType.int (PTX.IType.s) 32,
+            sat := false, dsts := [some 130], srcs := [PTX.Opnd.reg 460, PTX.Opnd.reg 2429] } }),
+    (2611, { guard := some (130, false), op := PTX.Op.bra 3611 false })]
+theorem path_entry_312_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_312 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2607, 2608, 2609, 2610, 2611])
+      (by kernel_rfl)
+abbrev pc_path_setMaxReg_2_branch : Nat := pc_path_entry_312
+abbrev path_setMaxReg_2_branch : List (Nat × Instr) := path_entry_312
+abbrev path_setMaxReg_2_branch_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_setMaxReg_2_branch := path_entry_312_ok
+
+abbrev pc_path_entry_313 : Nat := 2612
+def path_entry_313 : List (Nat × Instr) := [(2612,
+      { guard := none,
+        op := PTX.Op.mem
+          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.param), sem := PTX.Sem.weak,
+            scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1, ext := PTX.MemExt.same,
+            nc := false, noftz := false,
+            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+            addr := { base := PTX.AddrBase.reg 2991 64, off := 80 }, dsts := [some 3017],
+            srcs := [], mmio := false } }), (2613,
+      { guard := none,
+        op := PTX.Op.mem
+          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.param), sem := PTX.Sem.weak,
+            scope := none, elem := PTX.DType.int (PTX.IType.b) 32, vec := 1, ext := PTX.MemExt.same,
+            nc := false, noftz := false,
+            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+            addr := { base := PTX.AddrBase.reg 2991 64, off := 40 }, dsts := [some 2985],
+            srcs := [], mmio := false } }), (2614,
+      { guard := none,
+        op := PTX.Op.mem
+          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.param), sem := PTX.Sem.weak,
+            scope := none, elem := PTX.DType.int (PTX.IType.b) 64, vec := 1, ext := PTX.MemExt.same,
+            nc := false, noftz := false,
+            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+            addr := { base := PTX.AddrBase.reg 2991 64, off := 144 }, dsts := [some 3018],
+            srcs := [], mmio := false } }), (2615,
+      { guard := none,
+        op := PTX.Op.mem
+          { kind := PTX.MemKind.load, space := some (PTX.StateSpace.param), sem := PTX.Sem.weak,
+            scope := none, elem := PTX.DType.int (PTX.IType.b) 32, vec := 1, ext := PTX.MemExt.same,
+            nc := false, noftz := false,
+            hints := { cop := none, l1 := none, l2 := none, prefetch := none, policy := none },
+            addr := { base := PTX.AddrBase.reg 2991 64, off := 120 }, dsts := [some 2986],
+            srcs := [], mmio := false } }), (2616,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 64,
+            sat := false, dsts := [some 131], srcs := [PTX.Opnd.reg 3017, PTX.Opnd.imm 0] } }), (
+      2617, { guard := some (131, false), op := PTX.Op.bra 2621 false })]
+theorem path_entry_313_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_313 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2612, 2613, 2614, 2615, 2616, 2617])
+      (by kernel_rfl)
+
+abbrev pc_path_entry_314 : Nat := 2618
+def path_entry_314 : List (Nat × Instr) := [(2618,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.wide), ty := PTX.DType.int (PTX.IType.u) 32,
+            sat := false, dsts := [some 3834], srcs := [PTX.Opnd.reg 460, PTX.Opnd.imm 4] } }), (
+      2619,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 64, sat := false,
+            dsts := [some 3833], srcs := [PTX.Opnd.reg 3017, PTX.Opnd.reg 3834] } })]
+theorem path_entry_314_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_314 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2618, 2619]) (by kernel_rfl)
+abbrev pc_path_entry_fall_to_load_43 : Nat := pc_path_entry_314
+abbrev path_entry_fall_to_load_43 : List (Nat × Instr) := path_entry_314
+abbrev path_entry_fall_to_load_43_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_entry_fall_to_load_43 :=
+    path_entry_314_ok
+
+abbrev pc_path_entry_315 : Nat := 2621
+def path_entry_315 : List (Nat × Instr) := [(2621,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 64,
+            sat := false, dsts := [some 132], srcs := [PTX.Opnd.reg 3018, PTX.Opnd.imm 0] } }), (
+      2622,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2430], srcs := [PTX.Opnd.reg 2985, PTX.Opnd.imm 63] } }), (2623,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2431], srcs := [PTX.Opnd.reg 2430, PTX.Opnd.imm 31] } }), (2624,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 32, sat := false,
+            dsts := [some 2432], srcs := [PTX.Opnd.reg 2431, PTX.Opnd.imm 26] } }), (2625,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2433], srcs := [PTX.Opnd.reg 2430, PTX.Opnd.reg 2432] } }), (2626,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 514], srcs := [PTX.Opnd.reg 2433, PTX.Opnd.imm (-64)] } }), (2627,
+      { guard := some (132, false), op := PTX.Op.bra 2631 false })]
+theorem path_entry_315_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_315 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2621, 2622, 2623, 2624, 2625, 2626, 2627])
+      (by kernel_rfl)
+abbrev pc_path_load_43_branch : Nat := pc_path_entry_315
+abbrev path_load_43_branch : List (Nat × Instr) := path_entry_315
+abbrev path_load_43_branch_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_load_43_branch := path_entry_315_ok
+
+abbrev pc_path_entry_316 : Nat := 2628
+def path_entry_316 : List (Nat × Instr) := [(2628,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.wide), ty := PTX.DType.int (PTX.IType.u) 32,
+            sat := false, dsts := [some 3836], srcs := [PTX.Opnd.reg 460, PTX.Opnd.imm 4] } }), (
+      2629,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 64, sat := false,
+            dsts := [some 3835], srcs := [PTX.Opnd.reg 3018, PTX.Opnd.reg 3836] } })]
+theorem path_entry_316_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_316 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2628, 2629]) (by kernel_rfl)
+abbrev pc_path_load_43_fall_to_load_44 : Nat := pc_path_entry_316
+abbrev path_load_43_fall_to_load_44 : List (Nat × Instr) := path_entry_316
+abbrev path_load_43_fall_to_load_44_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_43_fall_to_load_44 :=
+    path_entry_316_ok
+
+abbrev pc_path_entry_317 : Nat := 2631
+def path_entry_317 : List (Nat × Instr) := [(2631,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2437], srcs := [PTX.Opnd.reg 2986, PTX.Opnd.imm 63] } }), (2632,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2438], srcs := [PTX.Opnd.reg 2437, PTX.Opnd.imm 31] } }), (2633,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 32, sat := false,
+            dsts := [some 2439], srcs := [PTX.Opnd.reg 2438, PTX.Opnd.imm 26] } }), (2634,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2440], srcs := [PTX.Opnd.reg 2437, PTX.Opnd.reg 2439] } }), (2635,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2441], srcs := [PTX.Opnd.reg 2440, PTX.Opnd.imm (-64)] } }), (2636,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.max false, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2442], srcs := [PTX.Opnd.reg 514, PTX.Opnd.imm 64] } }), (2637,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2443], srcs := [PTX.Opnd.reg 2437, PTX.Opnd.reg 2442] } }), (2638,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.sub, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2444], srcs := [PTX.Opnd.reg 2441, PTX.Opnd.reg 2437] } }), (2639,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 515], srcs := [PTX.Opnd.reg 2443, PTX.Opnd.reg 2444] } }), (2640,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 2445],
+            srcs := [PTX.Opnd.sharedSym 0] } }), (2641,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2434], srcs := [PTX.Opnd.reg 2445, PTX.Opnd.imm 222784] } }), (2642,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 2435],
+            srcs := [PTX.Opnd.imm 0] } }), (2643,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 2436],
+            srcs := [PTX.Opnd.imm 10000000] } })]
+theorem path_entry_317_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_317 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok
+      (pcs := [2631, 2632, 2633, 2634, 2635, 2636, 2637, 2638, 2639, 2640, 2641, 2642, 2643])
+      (by kernel_rfl)
+
+abbrev pc_path_entry_318 : Nat := 2645
+def path_entry_318 : List (Nat × Instr) :=
+    [(2645, { guard := some (4124, false), op := PTX.Op.bra 2647 false })]
+theorem path_entry_318_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_318 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2645]) (by kernel_rfl)
+abbrev pc_path_mbarWait_13_branch : Nat := pc_path_entry_318
+abbrev path_mbarWait_13_branch : List (Nat × Instr) := path_entry_318
+abbrev path_mbarWait_13_branch_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_mbarWait_13_branch := path_entry_318_ok
+
+abbrev pc_path_entry_319 : Nat := 2646
+def path_entry_319 : List (Nat × Instr) := [(2646, { guard := none, op := PTX.Op.bra 2644 false })]
+theorem path_entry_319_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_319 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2646]) (by kernel_rfl)
+
+abbrev pc_path_entry_320 : Nat := 2647
+def path_entry_320 : List (Nat × Instr) := [(2647,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.setp (PTX.Cmp.lt) none, ty := PTX.DType.int (PTX.IType.s) 32,
+            sat := false, dsts := [some 133], srcs := [PTX.Opnd.reg 515, PTX.Opnd.imm 64] } }), (
+      2648, { guard := some (133, false), op := PTX.Op.bra 3608 false })]
+theorem path_entry_320_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_320 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2647, 2648]) (by kernel_rfl)
+
+abbrev pc_path_entry_321 : Nat := 2649
+def path_entry_321 : List (Nat × Instr) := [(2649,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2446], srcs := [PTX.Opnd.reg 512, PTX.Opnd.imm 7] } }), (2650,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2447], srcs := [PTX.Opnd.reg 515, PTX.Opnd.imm 31] } }), (2651,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 32, sat := false,
+            dsts := [some 2448], srcs := [PTX.Opnd.reg 2447, PTX.Opnd.imm 26] } }), (2652,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2449], srcs := [PTX.Opnd.reg 515, PTX.Opnd.reg 2448] } }), (2653,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2450], srcs := [PTX.Opnd.reg 2449, PTX.Opnd.imm 6] } }), (2654,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.neg, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2987], srcs := [PTX.Opnd.reg 2450] } }), (2655,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.xor, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2451], srcs := [PTX.Opnd.reg 2446, PTX.Opnd.reg 513] } }), (2656,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2452], srcs := [PTX.Opnd.reg 2451, PTX.Opnd.imm 4] } }), (2657,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2453], srcs := [PTX.Opnd.reg 512, PTX.Opnd.imm 7] } }), (2658,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2454], srcs := [PTX.Opnd.reg 2453, PTX.Opnd.imm 896] } }), (2659,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2455], srcs := [PTX.Opnd.reg 461, PTX.Opnd.imm 4] } }), (2660,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2456], srcs := [PTX.Opnd.reg 2455, PTX.Opnd.imm 1024] } }), (2661,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.or, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2457], srcs := [PTX.Opnd.reg 2454, PTX.Opnd.reg 2456] } }), (2662,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.or, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 516], srcs := [PTX.Opnd.reg 2457, PTX.Opnd.reg 2452] } }), (2663,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 517], srcs := [PTX.Opnd.reg 513, PTX.Opnd.imm 3] } }), (2664,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 32,
+            sat := false, dsts := [some 518], srcs := [PTX.Opnd.reg 512, PTX.Opnd.imm 576] } }), (
+      2665,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 16, dsts := [some 457],
+            srcs := [PTX.Opnd.imm 0] } }), (2666,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 2988],
+            srcs := [PTX.Opnd.imm 0] } })]
+theorem path_entry_321_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_321 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2649, 2650, 2651, 2652, 2653, 2654, 2655,
+        2656, 2657, 2658, 2659, 2660, 2661, 2662, 2663, 2664, 2665, 2666]) (by kernel_rfl)
+
+abbrev pc_path_entry_322 : Nat := 2667
+def path_entry_322 : List (Nat × Instr) := [(2667,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.setp (PTX.Cmp.gt) none, ty := PTX.DType.int (PTX.IType.u) 32,
+            sat := false, dsts := [some 134], srcs := [PTX.Opnd.reg 513, PTX.Opnd.imm 3] } }), (
+      2668,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 351], srcs := [PTX.Opnd.reg 457, PTX.Opnd.imm 255] } }), (2669,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 32, src := PTX.DType.int (PTX.IType.u) 16,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 2785, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 457] } }), (2670,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2459], srcs := [PTX.Opnd.reg 2785, PTX.Opnd.imm 255] } }), (2671,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shl, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2786], srcs := [PTX.Opnd.reg 2988, PTX.Opnd.imm 3] } }), (2672,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 2787],
+            srcs := [PTX.Opnd.sharedSym 0] } }), (2673,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2788], srcs := [PTX.Opnd.reg 2787, PTX.Opnd.reg 2786] } }), (2674,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.not, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2789], srcs := [PTX.Opnd.reg 2988] } }), (2675,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2458], srcs := [PTX.Opnd.reg 2788, PTX.Opnd.imm 222808] } }), (2676,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.scalar, ty := PTX.DType.int (PTX.IType.b) 32, dsts := [some 2460],
+            srcs := [PTX.Opnd.imm 10000000] } })]
+theorem path_entry_322_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_322 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok
+      (pcs := [2667, 2668, 2669, 2670, 2671, 2672, 2673, 2674, 2675, 2676]) (by kernel_rfl)
+
+abbrev pc_path_entry_323 : Nat := 2678
+def path_entry_323 : List (Nat × Instr) :=
+    [(2678, { guard := some (4125, false), op := PTX.Op.bra 2680 false })]
+theorem path_entry_323_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_323 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2678]) (by kernel_rfl)
+abbrev pc_path_mbarWait_14_branch : Nat := pc_path_entry_323
+abbrev path_mbarWait_14_branch : List (Nat × Instr) := path_entry_323
+abbrev path_mbarWait_14_branch_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_mbarWait_14_branch := path_entry_323_ok
+
+abbrev pc_path_entry_324 : Nat := 2679
+def path_entry_324 : List (Nat × Instr) := [(2679, { guard := none, op := PTX.Op.bra 2677 false })]
+theorem path_entry_324_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_324 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2679]) (by kernel_rfl)
+
+abbrev pc_path_entry_325 : Nat := 2680
+def path_entry_325 : List (Nat × Instr) := [(2680,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.xor, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 352], srcs := [PTX.Opnd.reg 457, PTX.Opnd.imm 1] } }), (2681,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 32, src := PTX.DType.int (PTX.IType.u) 16,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 2790, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 352] } }), (2682,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.and, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2462], srcs := [PTX.Opnd.reg 2790, PTX.Opnd.imm 255] } }), (2683,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2461], srcs := [PTX.Opnd.reg 2788, PTX.Opnd.imm 222936] } })]
+theorem path_entry_325_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_325 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2680, 2681, 2682, 2683]) (by kernel_rfl)
+
+abbrev pc_path_entry_326 : Nat := 2685
+def path_entry_326 : List (Nat × Instr) :=
+    [(2685, { guard := some (4126, false), op := PTX.Op.bra 2687 false })]
+theorem path_entry_326_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_326 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2685]) (by kernel_rfl)
+abbrev pc_path_mbarWait_15_branch : Nat := pc_path_entry_326
+abbrev path_mbarWait_15_branch : List (Nat × Instr) := path_entry_326
+abbrev path_mbarWait_15_branch_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_mbarWait_15_branch := path_entry_326_ok
+
+abbrev pc_path_entry_327 : Nat := 2686
+def path_entry_327 : List (Nat × Instr) := [(2686, { guard := none, op := PTX.Op.bra 2684 false })]
+theorem path_entry_327_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_327 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2686]) (by kernel_rfl)
+
+abbrev pc_path_entry_328 : Nat := 2687
+def path_entry_328 : List (Nat × Instr) := [(2687,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.setp (PTX.Cmp.eq) none, ty := PTX.DType.int (PTX.IType.b) 32,
+            sat := false, dsts := [some 135], srcs := [PTX.Opnd.reg 2988, PTX.Opnd.imm 0] } }), (
+      2688,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2791], srcs := [PTX.Opnd.reg 2787, PTX.Opnd.imm 167936] } }), (2689,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2792], srcs := [PTX.Opnd.reg 2787, PTX.Opnd.imm 131072] } }), (2690,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2793],
+            srcs := [PTX.Opnd.reg 2792, PTX.Opnd.reg 2791, PTX.Opnd.reg 135] } }), (2691,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2794], srcs := [PTX.Opnd.reg 2787, PTX.Opnd.imm 65536] } }), (2692,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2795],
+            srcs := [PTX.Opnd.reg 2787, PTX.Opnd.reg 2794, PTX.Opnd.reg 135] } }), (2693,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2472], srcs := [PTX.Opnd.reg 516, PTX.Opnd.reg 2795] } }), (2694,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2796], srcs := [PTX.Opnd.reg 2793, PTX.Opnd.reg 518] } })]
+theorem path_entry_328_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_328 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok
+      (pcs := [2687, 2688, 2689, 2690, 2691, 2692, 2693, 2694]) (by kernel_rfl)
+
+abbrev pc_path_entry_329 : Nat := 2696
+def path_entry_329 : List (Nat × Instr) := [(2696,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2801],
+            srcs := [PTX.Opnd.reg 2800, PTX.Opnd.imm 0, PTX.Opnd.imm 30578] } }), (2697,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 353, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2801] } }), (2698,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2802],
+            srcs := [PTX.Opnd.reg 2800, PTX.Opnd.imm 0, PTX.Opnd.imm 30579] } }), (2699,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 354, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2802] } }), (2700,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2803],
+            srcs := [PTX.Opnd.reg 2800, PTX.Opnd.imm 0, PTX.Opnd.imm 30576] } }), (2701,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 355, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2803] } }), (2702,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2804],
+            srcs := [PTX.Opnd.reg 2800, PTX.Opnd.imm 0, PTX.Opnd.imm 30577] } }), (2703,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 356, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2804] } }), (2704,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2805],
+            srcs := [PTX.Opnd.reg 2799, PTX.Opnd.imm 0, PTX.Opnd.imm 30578] } }), (2705,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 357, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2805] } }), (2706,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2806],
+            srcs := [PTX.Opnd.reg 2799, PTX.Opnd.imm 0, PTX.Opnd.imm 30579] } }), (2707,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 358, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2806] } }), (2708,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2807],
+            srcs := [PTX.Opnd.reg 2799, PTX.Opnd.imm 0, PTX.Opnd.imm 30576] } }), (2709,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 359, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2807] } }), (2710,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2808],
+            srcs := [PTX.Opnd.reg 2799, PTX.Opnd.imm 0, PTX.Opnd.imm 30577] } }), (2711,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 360, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2808] } }), (2712,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2809],
+            srcs := [PTX.Opnd.reg 2798, PTX.Opnd.imm 0, PTX.Opnd.imm 30578] } }), (2713,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 361, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2809] } }), (2714,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2810],
+            srcs := [PTX.Opnd.reg 2798, PTX.Opnd.imm 0, PTX.Opnd.imm 30579] } }), (2715,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 362, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2810] } }), (2716,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2811],
+            srcs := [PTX.Opnd.reg 2798, PTX.Opnd.imm 0, PTX.Opnd.imm 30576] } }), (2717,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 363, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2811] } }), (2718,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2812],
+            srcs := [PTX.Opnd.reg 2798, PTX.Opnd.imm 0, PTX.Opnd.imm 30577] } }), (2719,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 364, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2812] } }), (2720,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2813],
+            srcs := [PTX.Opnd.reg 2797, PTX.Opnd.imm 0, PTX.Opnd.imm 30578] } }), (2721,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 365, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2813] } }), (2722,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2814],
+            srcs := [PTX.Opnd.reg 2797, PTX.Opnd.imm 0, PTX.Opnd.imm 30579] } }), (2723,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 366, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2814] } }), (2724,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2815],
+            srcs := [PTX.Opnd.reg 2797, PTX.Opnd.imm 0, PTX.Opnd.imm 30576] } }), (2725,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 367, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2815] } }), (2726,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2816],
+            srcs := [PTX.Opnd.reg 2797, PTX.Opnd.imm 0, PTX.Opnd.imm 30577] } }), (2727,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 368, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2816] } }), (2728,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2817], srcs := [PTX.Opnd.reg 2796, PTX.Opnd.reg 517] } })]
+theorem path_entry_329_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_329 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2696, 2697, 2698, 2699, 2700, 2701, 2702,
+        2703, 2704, 2705, 2706, 2707, 2708, 2709, 2710, 2711, 2712, 2713, 2714, 2715, 2716, 2717,
+        2718, 2719, 2720, 2721, 2722, 2723, 2724, 2725, 2726, 2727, 2728]) (by kernel_rfl)
+abbrev pc_path_load_45_to_load_46 : Nat := pc_path_entry_329
+abbrev path_load_45_to_load_46 : List (Nat × Instr) := path_entry_329
+abbrev path_load_45_to_load_46_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_45_to_load_46 := path_entry_329_ok
+
+abbrev pc_path_entry_330 : Nat := 2730
+def path_entry_330 : List (Nat × Instr) := [(2730,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 192, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3837] } }), (2731,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3838], srcs := [PTX.Opnd.reg 3837, PTX.Opnd.imm 16] } }), (2732,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 193, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3838] } }), (2733,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3839], srcs := [PTX.Opnd.reg 3837, PTX.Opnd.imm 32] } }), (2734,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 194, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3839] } }), (2735,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3840], srcs := [PTX.Opnd.reg 3837, PTX.Opnd.imm 48] } }), (2736,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 195, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3840] } })]
+theorem path_entry_330_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_330 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2730, 2731, 2732, 2733, 2734, 2735, 2736])
+      (by kernel_rfl)
+abbrev pc_path_load_46_to_load_47 : Nat := pc_path_entry_330
+abbrev path_load_46_to_load_47 : List (Nat × Instr) := path_entry_330
+abbrev path_load_46_to_load_47_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_46_to_load_47 := path_entry_330_ok
+
+abbrev pc_path_entry_331 : Nat := 2738
+def path_entry_331 : List (Nat × Instr) := [(2738,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 369],
+            srcs := [PTX.Opnd.reg 368, PTX.Opnd.reg 367, PTX.Opnd.reg 134] } }), (2739,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16,
+            sat := false, dsts := [some 191], srcs := [PTX.Opnd.reg 369, PTX.Opnd.imm 257] } }), (
+      2740,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.ue8m0)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2465,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 191] } }), (2741,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2464,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 192] } }), (2742,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2463], srcs := [PTX.Opnd.reg 2464, PTX.Opnd.reg 2465] } }), (2743,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2467,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 193] } }), (2744,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2466], srcs := [PTX.Opnd.reg 2467, PTX.Opnd.reg 2465] } }), (2745,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2469,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 194] } }), (2746,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2468], srcs := [PTX.Opnd.reg 2469, PTX.Opnd.reg 2465] } }), (2747,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2471,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 195] } }), (2748,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2470], srcs := [PTX.Opnd.reg 2471, PTX.Opnd.reg 2465] } }), (2749,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3842],
+            srcs := [PTX.Opnd.reg 2468, PTX.Opnd.reg 2470] } }), (2750,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3843],
+            srcs := [PTX.Opnd.reg 2463, PTX.Opnd.reg 2466] } }), (2751,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4039],
+            srcs := [PTX.Opnd.reg 3843, PTX.Opnd.reg 3842] } })]
+theorem path_entry_331_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_331 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok
+      (pcs := [2738, 2739, 2740, 2741, 2742, 2743, 2744, 2745, 2746, 2747, 2748, 2749, 2750, 2751])
+      (by kernel_rfl)
+abbrev pc_path_load_47_to_store_51 : Nat := pc_path_entry_331
+abbrev path_load_47_to_store_51 : List (Nat × Instr) := path_entry_331
+abbrev path_load_47_to_store_51_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_47_to_store_51 := path_entry_331_ok
+
+abbrev pc_path_entry_332 : Nat := 2753
+def path_entry_332 : List (Nat × Instr) := [(2753,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 197, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3841] } }), (2754,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3844], srcs := [PTX.Opnd.reg 3841, PTX.Opnd.imm 16] } }), (2755,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 198, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3844] } }), (2756,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3845], srcs := [PTX.Opnd.reg 3841, PTX.Opnd.imm 32] } }), (2757,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 199, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3845] } }), (2758,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3846], srcs := [PTX.Opnd.reg 3841, PTX.Opnd.imm 48] } }), (2759,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 200, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3846] } })]
+theorem path_entry_332_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_332 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2753, 2754, 2755, 2756, 2757, 2758, 2759])
+      (by kernel_rfl)
+abbrev pc_path_store_51_to_load_48 : Nat := pc_path_entry_332
+abbrev path_store_51_to_load_48 : List (Nat × Instr) := path_entry_332
+abbrev path_store_51_to_load_48_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_store_51_to_load_48 := path_entry_332_ok
+
+abbrev pc_path_entry_333 : Nat := 2761
+def path_entry_333 : List (Nat × Instr) := [(2761,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 370],
+            srcs := [PTX.Opnd.reg 366, PTX.Opnd.reg 365, PTX.Opnd.reg 134] } }), (2762,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16,
+            sat := false, dsts := [some 196], srcs := [PTX.Opnd.reg 370, PTX.Opnd.imm 257] } }), (
+      2763,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.ue8m0)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2475,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 196] } }), (2764,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2474,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 197] } }), (2765,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2473], srcs := [PTX.Opnd.reg 2474, PTX.Opnd.reg 2475] } }), (2766,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2477,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 198] } }), (2767,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2476], srcs := [PTX.Opnd.reg 2477, PTX.Opnd.reg 2475] } }), (2768,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2479,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 199] } }), (2769,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2478], srcs := [PTX.Opnd.reg 2479, PTX.Opnd.reg 2475] } }), (2770,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2481,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 200] } }), (2771,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2480], srcs := [PTX.Opnd.reg 2481, PTX.Opnd.reg 2475] } }), (2772,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3848],
+            srcs := [PTX.Opnd.reg 2478, PTX.Opnd.reg 2480] } }), (2773,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3849],
+            srcs := [PTX.Opnd.reg 2473, PTX.Opnd.reg 2476] } }), (2774,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2482], srcs := [PTX.Opnd.reg 2472, PTX.Opnd.imm 8192] } }), (2775,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4040],
+            srcs := [PTX.Opnd.reg 3849, PTX.Opnd.reg 3848] } })]
+theorem path_entry_333_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_333 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2761, 2762, 2763, 2764, 2765, 2766, 2767,
+        2768, 2769, 2770, 2771, 2772, 2773, 2774, 2775]) (by kernel_rfl)
+abbrev pc_path_load_48_to_store_52 : Nat := pc_path_entry_333
+abbrev path_load_48_to_store_52 : List (Nat × Instr) := path_entry_333
+abbrev path_load_48_to_store_52_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_48_to_store_52 := path_entry_333_ok
+
+abbrev pc_path_entry_334 : Nat := 2777
+def path_entry_334 : List (Nat × Instr) := [(2777,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 202, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3847] } }), (2778,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3850], srcs := [PTX.Opnd.reg 3847, PTX.Opnd.imm 16] } }), (2779,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 203, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3850] } }), (2780,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3851], srcs := [PTX.Opnd.reg 3847, PTX.Opnd.imm 32] } }), (2781,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 204, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3851] } }), (2782,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3852], srcs := [PTX.Opnd.reg 3847, PTX.Opnd.imm 48] } }), (2783,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 205, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3852] } })]
+theorem path_entry_334_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_334 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2777, 2778, 2779, 2780, 2781, 2782, 2783])
+      (by kernel_rfl)
+abbrev pc_path_store_52_to_load_49 : Nat := pc_path_entry_334
+abbrev path_store_52_to_load_49 : List (Nat × Instr) := path_entry_334
+abbrev path_store_52_to_load_49_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_store_52_to_load_49 := path_entry_334_ok
+
+abbrev pc_path_entry_335 : Nat := 2785
+def path_entry_335 : List (Nat × Instr) := [(2785,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 371],
+            srcs := [PTX.Opnd.reg 364, PTX.Opnd.reg 363, PTX.Opnd.reg 134] } }), (2786,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16,
+            sat := false, dsts := [some 201], srcs := [PTX.Opnd.reg 371, PTX.Opnd.imm 257] } }), (
+      2787,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.ue8m0)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2485,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 201] } }), (2788,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2484,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 202] } }), (2789,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2483], srcs := [PTX.Opnd.reg 2484, PTX.Opnd.reg 2485] } }), (2790,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2487,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 203] } }), (2791,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2486], srcs := [PTX.Opnd.reg 2487, PTX.Opnd.reg 2485] } }), (2792,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2489,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 204] } }), (2793,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2488], srcs := [PTX.Opnd.reg 2489, PTX.Opnd.reg 2485] } }), (2794,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2491,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 205] } }), (2795,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2490], srcs := [PTX.Opnd.reg 2491, PTX.Opnd.reg 2485] } }), (2796,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3854],
+            srcs := [PTX.Opnd.reg 2488, PTX.Opnd.reg 2490] } }), (2797,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3855],
+            srcs := [PTX.Opnd.reg 2483, PTX.Opnd.reg 2486] } }), (2798,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2492], srcs := [PTX.Opnd.reg 2472, PTX.Opnd.imm 16384] } }), (2799,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4041],
+            srcs := [PTX.Opnd.reg 3855, PTX.Opnd.reg 3854] } })]
+theorem path_entry_335_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_335 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2785, 2786, 2787, 2788, 2789, 2790, 2791,
+        2792, 2793, 2794, 2795, 2796, 2797, 2798, 2799]) (by kernel_rfl)
+abbrev pc_path_load_49_to_store_53 : Nat := pc_path_entry_335
+abbrev path_load_49_to_store_53 : List (Nat × Instr) := path_entry_335
+abbrev path_load_49_to_store_53_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_49_to_store_53 := path_entry_335_ok
+
+abbrev pc_path_entry_336 : Nat := 2801
+def path_entry_336 : List (Nat × Instr) := [(2801,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 207, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3853] } }), (2802,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3856], srcs := [PTX.Opnd.reg 3853, PTX.Opnd.imm 16] } }), (2803,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 208, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3856] } }), (2804,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3857], srcs := [PTX.Opnd.reg 3853, PTX.Opnd.imm 32] } }), (2805,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 209, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3857] } }), (2806,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3858], srcs := [PTX.Opnd.reg 3853, PTX.Opnd.imm 48] } }), (2807,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 210, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3858] } })]
+theorem path_entry_336_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_336 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2801, 2802, 2803, 2804, 2805, 2806, 2807])
+      (by kernel_rfl)
+abbrev pc_path_store_53_to_load_50 : Nat := pc_path_entry_336
+abbrev path_store_53_to_load_50 : List (Nat × Instr) := path_entry_336
+abbrev path_store_53_to_load_50_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_store_53_to_load_50 := path_entry_336_ok
+
+abbrev pc_path_entry_337 : Nat := 2809
+def path_entry_337 : List (Nat × Instr) := [(2809,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 372],
+            srcs := [PTX.Opnd.reg 362, PTX.Opnd.reg 361, PTX.Opnd.reg 134] } }), (2810,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16,
+            sat := false, dsts := [some 206], srcs := [PTX.Opnd.reg 372, PTX.Opnd.imm 257] } }), (
+      2811,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.ue8m0)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2495,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 206] } }), (2812,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2494,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 207] } }), (2813,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2493], srcs := [PTX.Opnd.reg 2494, PTX.Opnd.reg 2495] } }), (2814,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2497,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 208] } }), (2815,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2496], srcs := [PTX.Opnd.reg 2497, PTX.Opnd.reg 2495] } }), (2816,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2499,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 209] } }), (2817,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2498], srcs := [PTX.Opnd.reg 2499, PTX.Opnd.reg 2495] } }), (2818,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2501,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 210] } }), (2819,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2500], srcs := [PTX.Opnd.reg 2501, PTX.Opnd.reg 2495] } }), (2820,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3860],
+            srcs := [PTX.Opnd.reg 2498, PTX.Opnd.reg 2500] } }), (2821,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3861],
+            srcs := [PTX.Opnd.reg 2493, PTX.Opnd.reg 2496] } }), (2822,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2502], srcs := [PTX.Opnd.reg 2472, PTX.Opnd.imm 24576] } }), (2823,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4042],
+            srcs := [PTX.Opnd.reg 3861, PTX.Opnd.reg 3860] } })]
+theorem path_entry_337_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_337 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2809, 2810, 2811, 2812, 2813, 2814, 2815,
+        2816, 2817, 2818, 2819, 2820, 2821, 2822, 2823]) (by kernel_rfl)
+abbrev pc_path_load_50_to_store_54 : Nat := pc_path_entry_337
+abbrev path_load_50_to_store_54 : List (Nat × Instr) := path_entry_337
+abbrev path_load_50_to_store_54_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_50_to_store_54 := path_entry_337_ok
+
+abbrev pc_path_entry_338 : Nat := 2825
+def path_entry_338 : List (Nat × Instr) := [(2825,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 212, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3859] } }), (2826,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3862], srcs := [PTX.Opnd.reg 3859, PTX.Opnd.imm 16] } }), (2827,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 213, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3862] } }), (2828,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3863], srcs := [PTX.Opnd.reg 3859, PTX.Opnd.imm 32] } }), (2829,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 214, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3863] } }), (2830,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3864], srcs := [PTX.Opnd.reg 3859, PTX.Opnd.imm 48] } }), (2831,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 215, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3864] } })]
+theorem path_entry_338_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_338 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2825, 2826, 2827, 2828, 2829, 2830, 2831])
+      (by kernel_rfl)
+abbrev pc_path_store_54_to_load_51 : Nat := pc_path_entry_338
+abbrev path_store_54_to_load_51 : List (Nat × Instr) := path_entry_338
+abbrev path_store_54_to_load_51_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_store_54_to_load_51 := path_entry_338_ok
+
+abbrev pc_path_entry_339 : Nat := 2833
+def path_entry_339 : List (Nat × Instr) := [(2833,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 373],
+            srcs := [PTX.Opnd.reg 360, PTX.Opnd.reg 359, PTX.Opnd.reg 134] } }), (2834,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16,
+            sat := false, dsts := [some 211], srcs := [PTX.Opnd.reg 373, PTX.Opnd.imm 257] } }), (
+      2835,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.ue8m0)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2505,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 211] } }), (2836,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2504,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 212] } }), (2837,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2503], srcs := [PTX.Opnd.reg 2504, PTX.Opnd.reg 2505] } }), (2838,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2507,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 213] } }), (2839,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2506], srcs := [PTX.Opnd.reg 2507, PTX.Opnd.reg 2505] } }), (2840,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2509,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 214] } }), (2841,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2508], srcs := [PTX.Opnd.reg 2509, PTX.Opnd.reg 2505] } }), (2842,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2511,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 215] } }), (2843,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2510], srcs := [PTX.Opnd.reg 2511, PTX.Opnd.reg 2505] } }), (2844,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3866],
+            srcs := [PTX.Opnd.reg 2508, PTX.Opnd.reg 2510] } }), (2845,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3867],
+            srcs := [PTX.Opnd.reg 2503, PTX.Opnd.reg 2506] } }), (2846,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2512], srcs := [PTX.Opnd.reg 2472, PTX.Opnd.imm 32768] } }), (2847,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4043],
+            srcs := [PTX.Opnd.reg 3867, PTX.Opnd.reg 3866] } })]
+theorem path_entry_339_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_339 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2833, 2834, 2835, 2836, 2837, 2838, 2839,
+        2840, 2841, 2842, 2843, 2844, 2845, 2846, 2847]) (by kernel_rfl)
+abbrev pc_path_load_51_to_store_55 : Nat := pc_path_entry_339
+abbrev path_load_51_to_store_55 : List (Nat × Instr) := path_entry_339
+abbrev path_load_51_to_store_55_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_51_to_store_55 := path_entry_339_ok
+
+abbrev pc_path_entry_340 : Nat := 2849
+def path_entry_340 : List (Nat × Instr) := [(2849,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 217, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3865] } }), (2850,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3868], srcs := [PTX.Opnd.reg 3865, PTX.Opnd.imm 16] } }), (2851,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 218, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3868] } }), (2852,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3869], srcs := [PTX.Opnd.reg 3865, PTX.Opnd.imm 32] } }), (2853,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 219, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3869] } }), (2854,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3870], srcs := [PTX.Opnd.reg 3865, PTX.Opnd.imm 48] } }), (2855,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 220, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3870] } })]
+theorem path_entry_340_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_340 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2849, 2850, 2851, 2852, 2853, 2854, 2855])
+      (by kernel_rfl)
+abbrev pc_path_store_55_to_load_52 : Nat := pc_path_entry_340
+abbrev path_store_55_to_load_52 : List (Nat × Instr) := path_entry_340
+abbrev path_store_55_to_load_52_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_store_55_to_load_52 := path_entry_340_ok
+
+abbrev pc_path_entry_341 : Nat := 2857
+def path_entry_341 : List (Nat × Instr) := [(2857,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 374],
+            srcs := [PTX.Opnd.reg 358, PTX.Opnd.reg 357, PTX.Opnd.reg 134] } }), (2858,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16,
+            sat := false, dsts := [some 216], srcs := [PTX.Opnd.reg 374, PTX.Opnd.imm 257] } }), (
+      2859,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.ue8m0)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2515,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 216] } }), (2860,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2514,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 217] } }), (2861,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2513], srcs := [PTX.Opnd.reg 2514, PTX.Opnd.reg 2515] } }), (2862,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2517,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 218] } }), (2863,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2516], srcs := [PTX.Opnd.reg 2517, PTX.Opnd.reg 2515] } }), (2864,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2519,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 219] } }), (2865,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2518], srcs := [PTX.Opnd.reg 2519, PTX.Opnd.reg 2515] } }), (2866,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2521,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 220] } }), (2867,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2520], srcs := [PTX.Opnd.reg 2521, PTX.Opnd.reg 2515] } }), (2868,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3872],
+            srcs := [PTX.Opnd.reg 2518, PTX.Opnd.reg 2520] } }), (2869,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3873],
+            srcs := [PTX.Opnd.reg 2513, PTX.Opnd.reg 2516] } }), (2870,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2522], srcs := [PTX.Opnd.reg 2472, PTX.Opnd.imm 40960] } }), (2871,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4044],
+            srcs := [PTX.Opnd.reg 3873, PTX.Opnd.reg 3872] } })]
+theorem path_entry_341_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_341 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2857, 2858, 2859, 2860, 2861, 2862, 2863,
+        2864, 2865, 2866, 2867, 2868, 2869, 2870, 2871]) (by kernel_rfl)
+abbrev pc_path_load_52_to_store_56 : Nat := pc_path_entry_341
+abbrev path_load_52_to_store_56 : List (Nat × Instr) := path_entry_341
+abbrev path_load_52_to_store_56_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_52_to_store_56 := path_entry_341_ok
+
+abbrev pc_path_entry_342 : Nat := 2873
+def path_entry_342 : List (Nat × Instr) := [(2873,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 222, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3871] } }), (2874,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3874], srcs := [PTX.Opnd.reg 3871, PTX.Opnd.imm 16] } }), (2875,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 223, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3874] } }), (2876,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3875], srcs := [PTX.Opnd.reg 3871, PTX.Opnd.imm 32] } }), (2877,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 224, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3875] } }), (2878,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3876], srcs := [PTX.Opnd.reg 3871, PTX.Opnd.imm 48] } }), (2879,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 225, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3876] } })]
+theorem path_entry_342_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_342 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2873, 2874, 2875, 2876, 2877, 2878, 2879])
+      (by kernel_rfl)
+abbrev pc_path_store_56_to_load_53 : Nat := pc_path_entry_342
+abbrev path_store_56_to_load_53 : List (Nat × Instr) := path_entry_342
+abbrev path_store_56_to_load_53_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_store_56_to_load_53 := path_entry_342_ok
+
+abbrev pc_path_entry_343 : Nat := 2881
+def path_entry_343 : List (Nat × Instr) := [(2881,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 375],
+            srcs := [PTX.Opnd.reg 356, PTX.Opnd.reg 355, PTX.Opnd.reg 134] } }), (2882,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16,
+            sat := false, dsts := [some 221], srcs := [PTX.Opnd.reg 375, PTX.Opnd.imm 257] } }), (
+      2883,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.ue8m0)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2525,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 221] } }), (2884,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2524,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 222] } }), (2885,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2523], srcs := [PTX.Opnd.reg 2524, PTX.Opnd.reg 2525] } }), (2886,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2527,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 223] } }), (2887,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2526], srcs := [PTX.Opnd.reg 2527, PTX.Opnd.reg 2525] } }), (2888,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2529,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 224] } }), (2889,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2528], srcs := [PTX.Opnd.reg 2529, PTX.Opnd.reg 2525] } }), (2890,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2531,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 225] } }), (2891,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2530], srcs := [PTX.Opnd.reg 2531, PTX.Opnd.reg 2525] } }), (2892,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3878],
+            srcs := [PTX.Opnd.reg 2528, PTX.Opnd.reg 2530] } }), (2893,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3879],
+            srcs := [PTX.Opnd.reg 2523, PTX.Opnd.reg 2526] } }), (2894,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2532], srcs := [PTX.Opnd.reg 2472, PTX.Opnd.imm 49152] } }), (2895,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4045],
+            srcs := [PTX.Opnd.reg 3879, PTX.Opnd.reg 3878] } })]
+theorem path_entry_343_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_343 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2881, 2882, 2883, 2884, 2885, 2886, 2887,
+        2888, 2889, 2890, 2891, 2892, 2893, 2894, 2895]) (by kernel_rfl)
+abbrev pc_path_load_53_to_store_57 : Nat := pc_path_entry_343
+abbrev path_load_53_to_store_57 : List (Nat × Instr) := path_entry_343
+abbrev path_load_53_to_store_57_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_53_to_store_57 := path_entry_343_ok
+
+abbrev pc_path_entry_344 : Nat := 2897
+def path_entry_344 : List (Nat × Instr) := [(2897,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 227, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3877] } }), (2898,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3880], srcs := [PTX.Opnd.reg 3877, PTX.Opnd.imm 16] } }), (2899,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 228, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3880] } }), (2900,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3881], srcs := [PTX.Opnd.reg 3877, PTX.Opnd.imm 32] } }), (2901,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 229, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3881] } }), (2902,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3882], srcs := [PTX.Opnd.reg 3877, PTX.Opnd.imm 48] } }), (2903,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 230, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3882] } }), (2904,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 376],
+            srcs := [PTX.Opnd.reg 354, PTX.Opnd.reg 353, PTX.Opnd.reg 134] } }), (2905,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16,
+            sat := false, dsts := [some 226], srcs := [PTX.Opnd.reg 376, PTX.Opnd.imm 257] } }), (
+      2906,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.ue8m0)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2535,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 226] } }), (2907,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2534,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 227] } }), (2908,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2533], srcs := [PTX.Opnd.reg 2534, PTX.Opnd.reg 2535] } }), (2909,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2537,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 228] } }), (2910,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2536], srcs := [PTX.Opnd.reg 2537, PTX.Opnd.reg 2535] } }), (2911,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2539,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 229] } }), (2912,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2538], srcs := [PTX.Opnd.reg 2539, PTX.Opnd.reg 2535] } }), (2913,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2541,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 230] } }), (2914,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2540], srcs := [PTX.Opnd.reg 2541, PTX.Opnd.reg 2535] } }), (2915,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3883],
+            srcs := [PTX.Opnd.reg 2538, PTX.Opnd.reg 2540] } }), (2916,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3884],
+            srcs := [PTX.Opnd.reg 2533, PTX.Opnd.reg 2536] } }), (2917,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2542], srcs := [PTX.Opnd.reg 2472, PTX.Opnd.imm 57344] } }), (2918,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4046],
+            srcs := [PTX.Opnd.reg 3884, PTX.Opnd.reg 3883] } })]
+theorem path_entry_344_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_344 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2897, 2898, 2899, 2900, 2901, 2902, 2903,
+        2904, 2905, 2906, 2907, 2908, 2909, 2910, 2911, 2912, 2913, 2914, 2915, 2916, 2917, 2918])
+      (by kernel_rfl)
+abbrev pc_path_store_57_to_store_58 : Nat := pc_path_entry_344
+abbrev path_store_57_to_store_58 : List (Nat × Instr) := path_entry_344
+abbrev path_store_57_to_store_58_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_store_57_to_store_58 :=
+    path_entry_344_ok
+
+abbrev pc_path_entry_345 : Nat := 2921
+def path_entry_345 : List (Nat × Instr) := [(2921,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2822],
+            srcs := [PTX.Opnd.reg 2821, PTX.Opnd.imm 0, PTX.Opnd.imm 30578] } }), (2922,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 377, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2822] } }), (2923,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2823],
+            srcs := [PTX.Opnd.reg 2821, PTX.Opnd.imm 0, PTX.Opnd.imm 30579] } }), (2924,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 378, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2823] } }), (2925,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2824],
+            srcs := [PTX.Opnd.reg 2821, PTX.Opnd.imm 0, PTX.Opnd.imm 30576] } }), (2926,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 379, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2824] } }), (2927,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2825],
+            srcs := [PTX.Opnd.reg 2821, PTX.Opnd.imm 0, PTX.Opnd.imm 30577] } }), (2928,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 380, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2825] } }), (2929,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2826],
+            srcs := [PTX.Opnd.reg 2820, PTX.Opnd.imm 0, PTX.Opnd.imm 30578] } }), (2930,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 381, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2826] } }), (2931,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2827],
+            srcs := [PTX.Opnd.reg 2820, PTX.Opnd.imm 0, PTX.Opnd.imm 30579] } }), (2932,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 382, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2827] } }), (2933,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2828],
+            srcs := [PTX.Opnd.reg 2820, PTX.Opnd.imm 0, PTX.Opnd.imm 30576] } }), (2934,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 383, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2828] } }), (2935,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2829],
+            srcs := [PTX.Opnd.reg 2820, PTX.Opnd.imm 0, PTX.Opnd.imm 30577] } }), (2936,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 384, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2829] } }), (2937,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2830],
+            srcs := [PTX.Opnd.reg 2819, PTX.Opnd.imm 0, PTX.Opnd.imm 30578] } }), (2938,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 385, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2830] } }), (2939,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2831],
+            srcs := [PTX.Opnd.reg 2819, PTX.Opnd.imm 0, PTX.Opnd.imm 30579] } }), (2940,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 386, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2831] } }), (2941,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2832],
+            srcs := [PTX.Opnd.reg 2819, PTX.Opnd.imm 0, PTX.Opnd.imm 30576] } }), (2942,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 387, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2832] } }), (2943,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2833],
+            srcs := [PTX.Opnd.reg 2819, PTX.Opnd.imm 0, PTX.Opnd.imm 30577] } }), (2944,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 388, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2833] } }), (2945,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2834],
+            srcs := [PTX.Opnd.reg 2818, PTX.Opnd.imm 0, PTX.Opnd.imm 30578] } }), (2946,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 389, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2834] } }), (2947,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2835],
+            srcs := [PTX.Opnd.reg 2818, PTX.Opnd.imm 0, PTX.Opnd.imm 30579] } }), (2948,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 390, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2835] } }), (2949,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2836],
+            srcs := [PTX.Opnd.reg 2818, PTX.Opnd.imm 0, PTX.Opnd.imm 30576] } }), (2950,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 391, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2836] } }), (2951,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.prmt none, ty := PTX.DType.int (PTX.IType.b) 32, sat := false,
+            dsts := [some 2837],
+            srcs := [PTX.Opnd.reg 2818, PTX.Opnd.imm 0, PTX.Opnd.imm 30577] } }), (2952,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 32,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 392, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 2837] } }), (2953,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2552], srcs := [PTX.Opnd.reg 2472, PTX.Opnd.imm 2048] } })]
+theorem path_entry_345_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_345 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2921, 2922, 2923, 2924, 2925, 2926, 2927,
+        2928, 2929, 2930, 2931, 2932, 2933, 2934, 2935, 2936, 2937, 2938, 2939, 2940, 2941, 2942,
+        2943, 2944, 2945, 2946, 2947, 2948, 2949, 2950, 2951, 2952, 2953]) (by kernel_rfl)
+abbrev pc_path_load_54_to_load_55 : Nat := pc_path_entry_345
+abbrev path_load_54_to_load_55 : List (Nat × Instr) := path_entry_345
+abbrev path_load_54_to_load_55_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_54_to_load_55 := path_entry_345_ok
+
+abbrev pc_path_entry_346 : Nat := 2955
+def path_entry_346 : List (Nat × Instr) := [(2955,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 232, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3885] } }), (2956,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3886], srcs := [PTX.Opnd.reg 3885, PTX.Opnd.imm 16] } }), (2957,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 233, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3886] } }), (2958,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3887], srcs := [PTX.Opnd.reg 3885, PTX.Opnd.imm 32] } }), (2959,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 234, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3887] } }), (2960,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3888], srcs := [PTX.Opnd.reg 3885, PTX.Opnd.imm 48] } }), (2961,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 235, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3888] } })]
+theorem path_entry_346_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_346 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2955, 2956, 2957, 2958, 2959, 2960, 2961])
+      (by kernel_rfl)
+abbrev pc_path_load_55_to_load_56 : Nat := pc_path_entry_346
+abbrev path_load_55_to_load_56 : List (Nat × Instr) := path_entry_346
+abbrev path_load_55_to_load_56_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_55_to_load_56 := path_entry_346_ok
+
+abbrev pc_path_entry_347 : Nat := 2963
+def path_entry_347 : List (Nat × Instr) := [(2963,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 393],
+            srcs := [PTX.Opnd.reg 392, PTX.Opnd.reg 391, PTX.Opnd.reg 134] } }), (2964,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16,
+            sat := false, dsts := [some 231], srcs := [PTX.Opnd.reg 393, PTX.Opnd.imm 257] } }), (
+      2965,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.ue8m0)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2545,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 231] } }), (2966,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2544,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 232] } }), (2967,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2543], srcs := [PTX.Opnd.reg 2544, PTX.Opnd.reg 2545] } }), (2968,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2547,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 233] } }), (2969,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2546], srcs := [PTX.Opnd.reg 2547, PTX.Opnd.reg 2545] } }), (2970,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2549,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 234] } }), (2971,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2548], srcs := [PTX.Opnd.reg 2549, PTX.Opnd.reg 2545] } }), (2972,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2551,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 235] } }), (2973,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2550], srcs := [PTX.Opnd.reg 2551, PTX.Opnd.reg 2545] } }), (2974,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3890],
+            srcs := [PTX.Opnd.reg 2548, PTX.Opnd.reg 2550] } }), (2975,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3891],
+            srcs := [PTX.Opnd.reg 2543, PTX.Opnd.reg 2546] } }), (2976,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4047],
+            srcs := [PTX.Opnd.reg 3891, PTX.Opnd.reg 3890] } })]
+theorem path_entry_347_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_347 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok
+      (pcs := [2963, 2964, 2965, 2966, 2967, 2968, 2969, 2970, 2971, 2972, 2973, 2974, 2975, 2976])
+      (by kernel_rfl)
+abbrev pc_path_load_56_to_store_59 : Nat := pc_path_entry_347
+abbrev path_load_56_to_store_59 : List (Nat × Instr) := path_entry_347
+abbrev path_load_56_to_store_59_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_56_to_store_59 := path_entry_347_ok
+
+abbrev pc_path_entry_348 : Nat := 2978
+def path_entry_348 : List (Nat × Instr) := [(2978,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 237, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3889] } }), (2979,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3892], srcs := [PTX.Opnd.reg 3889, PTX.Opnd.imm 16] } }), (2980,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 238, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3892] } }), (2981,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3893], srcs := [PTX.Opnd.reg 3889, PTX.Opnd.imm 32] } }), (2982,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 239, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3893] } }), (2983,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3894], srcs := [PTX.Opnd.reg 3889, PTX.Opnd.imm 48] } }), (2984,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 240, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3894] } })]
+theorem path_entry_348_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_348 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2978, 2979, 2980, 2981, 2982, 2983, 2984])
+      (by kernel_rfl)
+abbrev pc_path_store_59_to_load_57 : Nat := pc_path_entry_348
+abbrev path_store_59_to_load_57 : List (Nat × Instr) := path_entry_348
+abbrev path_store_59_to_load_57_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_store_59_to_load_57 := path_entry_348_ok
+
+abbrev pc_path_entry_349 : Nat := 2986
+def path_entry_349 : List (Nat × Instr) := [(2986,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 394],
+            srcs := [PTX.Opnd.reg 390, PTX.Opnd.reg 389, PTX.Opnd.reg 134] } }), (2987,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16,
+            sat := false, dsts := [some 236], srcs := [PTX.Opnd.reg 394, PTX.Opnd.imm 257] } }), (
+      2988,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.ue8m0)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2555,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 236] } }), (2989,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2554,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 237] } }), (2990,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2553], srcs := [PTX.Opnd.reg 2554, PTX.Opnd.reg 2555] } }), (2991,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2557,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 238] } }), (2992,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2556], srcs := [PTX.Opnd.reg 2557, PTX.Opnd.reg 2555] } }), (2993,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2559,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 239] } }), (2994,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2558], srcs := [PTX.Opnd.reg 2559, PTX.Opnd.reg 2555] } }), (2995,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2561,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 240] } }), (2996,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2560], srcs := [PTX.Opnd.reg 2561, PTX.Opnd.reg 2555] } }), (2997,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3896],
+            srcs := [PTX.Opnd.reg 2558, PTX.Opnd.reg 2560] } }), (2998,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3897],
+            srcs := [PTX.Opnd.reg 2553, PTX.Opnd.reg 2556] } }), (2999,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2562], srcs := [PTX.Opnd.reg 2472, PTX.Opnd.imm 10240] } }), (3000,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4048],
+            srcs := [PTX.Opnd.reg 3897, PTX.Opnd.reg 3896] } })]
+theorem path_entry_349_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_349 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [2986, 2987, 2988, 2989, 2990, 2991, 2992,
+        2993, 2994, 2995, 2996, 2997, 2998, 2999, 3000]) (by kernel_rfl)
+abbrev pc_path_load_57_to_store_60 : Nat := pc_path_entry_349
+abbrev path_load_57_to_store_60 : List (Nat × Instr) := path_entry_349
+abbrev path_load_57_to_store_60_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_57_to_store_60 := path_entry_349_ok
+
+abbrev pc_path_entry_350 : Nat := 3002
+def path_entry_350 : List (Nat × Instr) := [(3002,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 242, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3895] } }), (3003,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3898], srcs := [PTX.Opnd.reg 3895, PTX.Opnd.imm 16] } }), (3004,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 243, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3898] } }), (3005,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3899], srcs := [PTX.Opnd.reg 3895, PTX.Opnd.imm 32] } }), (3006,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 244, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3899] } }), (3007,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3900], srcs := [PTX.Opnd.reg 3895, PTX.Opnd.imm 48] } }), (3008,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 245, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3900] } })]
+theorem path_entry_350_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_350 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [3002, 3003, 3004, 3005, 3006, 3007, 3008])
+      (by kernel_rfl)
+abbrev pc_path_store_60_to_load_58 : Nat := pc_path_entry_350
+abbrev path_store_60_to_load_58 : List (Nat × Instr) := path_entry_350
+abbrev path_store_60_to_load_58_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_store_60_to_load_58 := path_entry_350_ok
+
+abbrev pc_path_entry_351 : Nat := 3010
+def path_entry_351 : List (Nat × Instr) := [(3010,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 395],
+            srcs := [PTX.Opnd.reg 388, PTX.Opnd.reg 387, PTX.Opnd.reg 134] } }), (3011,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16,
+            sat := false, dsts := [some 241], srcs := [PTX.Opnd.reg 395, PTX.Opnd.imm 257] } }), (
+      3012,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.ue8m0)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2565,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 241] } }), (3013,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2564,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 242] } }), (3014,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2563], srcs := [PTX.Opnd.reg 2564, PTX.Opnd.reg 2565] } }), (3015,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2567,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 243] } }), (3016,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2566], srcs := [PTX.Opnd.reg 2567, PTX.Opnd.reg 2565] } }), (3017,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2569,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 244] } }), (3018,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2568], srcs := [PTX.Opnd.reg 2569, PTX.Opnd.reg 2565] } }), (3019,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2571,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 245] } }), (3020,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2570], srcs := [PTX.Opnd.reg 2571, PTX.Opnd.reg 2565] } }), (3021,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3902],
+            srcs := [PTX.Opnd.reg 2568, PTX.Opnd.reg 2570] } }), (3022,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3903],
+            srcs := [PTX.Opnd.reg 2563, PTX.Opnd.reg 2566] } }), (3023,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2572], srcs := [PTX.Opnd.reg 2472, PTX.Opnd.imm 18432] } }), (3024,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4049],
+            srcs := [PTX.Opnd.reg 3903, PTX.Opnd.reg 3902] } })]
+theorem path_entry_351_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_351 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [3010, 3011, 3012, 3013, 3014, 3015, 3016,
+        3017, 3018, 3019, 3020, 3021, 3022, 3023, 3024]) (by kernel_rfl)
+abbrev pc_path_load_58_to_store_61 : Nat := pc_path_entry_351
+abbrev path_load_58_to_store_61 : List (Nat × Instr) := path_entry_351
+abbrev path_load_58_to_store_61_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_58_to_store_61 := path_entry_351_ok
+
+abbrev pc_path_entry_352 : Nat := 3026
+def path_entry_352 : List (Nat × Instr) := [(3026,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 247, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3901] } }), (3027,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3904], srcs := [PTX.Opnd.reg 3901, PTX.Opnd.imm 16] } }), (3028,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 248, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3904] } }), (3029,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3905], srcs := [PTX.Opnd.reg 3901, PTX.Opnd.imm 32] } }), (3030,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 249, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3905] } }), (3031,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3906], srcs := [PTX.Opnd.reg 3901, PTX.Opnd.imm 48] } }), (3032,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 250, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3906] } })]
+theorem path_entry_352_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_352 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [3026, 3027, 3028, 3029, 3030, 3031, 3032])
+      (by kernel_rfl)
+abbrev pc_path_store_61_to_load_59 : Nat := pc_path_entry_352
+abbrev path_store_61_to_load_59 : List (Nat × Instr) := path_entry_352
+abbrev path_store_61_to_load_59_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_store_61_to_load_59 := path_entry_352_ok
+
+abbrev pc_path_entry_353 : Nat := 3034
+def path_entry_353 : List (Nat × Instr) := [(3034,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 396],
+            srcs := [PTX.Opnd.reg 386, PTX.Opnd.reg 385, PTX.Opnd.reg 134] } }), (3035,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16,
+            sat := false, dsts := [some 246], srcs := [PTX.Opnd.reg 396, PTX.Opnd.imm 257] } }), (
+      3036,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.ue8m0)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2575,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 246] } }), (3037,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2574,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 247] } }), (3038,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2573], srcs := [PTX.Opnd.reg 2574, PTX.Opnd.reg 2575] } }), (3039,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2577,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 248] } }), (3040,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2576], srcs := [PTX.Opnd.reg 2577, PTX.Opnd.reg 2575] } }), (3041,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2579,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 249] } }), (3042,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2578], srcs := [PTX.Opnd.reg 2579, PTX.Opnd.reg 2575] } }), (3043,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2581,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 250] } }), (3044,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2580], srcs := [PTX.Opnd.reg 2581, PTX.Opnd.reg 2575] } }), (3045,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3908],
+            srcs := [PTX.Opnd.reg 2578, PTX.Opnd.reg 2580] } }), (3046,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3909],
+            srcs := [PTX.Opnd.reg 2573, PTX.Opnd.reg 2576] } }), (3047,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2582], srcs := [PTX.Opnd.reg 2472, PTX.Opnd.imm 26624] } }), (3048,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4050],
+            srcs := [PTX.Opnd.reg 3909, PTX.Opnd.reg 3908] } })]
+theorem path_entry_353_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_353 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [3034, 3035, 3036, 3037, 3038, 3039, 3040,
+        3041, 3042, 3043, 3044, 3045, 3046, 3047, 3048]) (by kernel_rfl)
+abbrev pc_path_load_59_to_store_62 : Nat := pc_path_entry_353
+abbrev path_load_59_to_store_62 : List (Nat × Instr) := path_entry_353
+abbrev path_load_59_to_store_62_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_59_to_store_62 := path_entry_353_ok
+
+abbrev pc_path_entry_354 : Nat := 3050
+def path_entry_354 : List (Nat × Instr) := [(3050,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 252, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3907] } }), (3051,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3910], srcs := [PTX.Opnd.reg 3907, PTX.Opnd.imm 16] } }), (3052,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 253, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3910] } }), (3053,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3911], srcs := [PTX.Opnd.reg 3907, PTX.Opnd.imm 32] } }), (3054,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 254, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3911] } }), (3055,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.shr, ty := PTX.DType.int (PTX.IType.u) 64, sat := false,
+            dsts := [some 3912], srcs := [PTX.Opnd.reg 3907, PTX.Opnd.imm 48] } }), (3056,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.int (PTX.IType.u) 16, src := PTX.DType.int (PTX.IType.u) 64,
+            rnd := none, ftz := false, sat := false, relu := false, satfinite := false,
+            pzo := false, scaled := false, pack := false, d := 255, ext := PTX.MemExt.same,
+            srcs := [PTX.Opnd.reg 3912] } })]
+theorem path_entry_354_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_354 :=
+  checkCodeTable_of_slice_extractAt shardCode_ok (pcs := [3050, 3051, 3052, 3053, 3054, 3055, 3056])
+      (by kernel_rfl)
+abbrev pc_path_store_62_to_load_60 : Nat := pc_path_entry_354
+abbrev path_store_62_to_load_60 : List (Nat × Instr) := path_entry_354
+abbrev path_store_62_to_load_60_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_store_62_to_load_60 := path_entry_354_ok
+
+abbrev pc_path_entry_355 : Nat := 3058
+def path_entry_355 : List (Nat × Instr) := [(3058,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.selp, ty := PTX.DType.int (PTX.IType.b) 16, sat := false,
+            dsts := [some 397],
+            srcs := [PTX.Opnd.reg 384, PTX.Opnd.reg 383, PTX.Opnd.reg 134] } }), (3059,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.mul (PTX.MulMode.lo), ty := PTX.DType.int (PTX.IType.s) 16,
+            sat := false, dsts := [some 251], srcs := [PTX.Opnd.reg 397, PTX.Opnd.imm 257] } }), (
+      3060,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.ue8m0)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2585,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 251] } }), (3061,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2584,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 252] } }), (3062,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2583], srcs := [PTX.Opnd.reg 2584, PTX.Opnd.reg 2585] } }), (3063,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2587,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 253] } }), (3064,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2586], srcs := [PTX.Opnd.reg 2587, PTX.Opnd.reg 2585] } }), (3065,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2589,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 254] } }), (3066,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2588], srcs := [PTX.Opnd.reg 2589, PTX.Opnd.reg 2585] } }), (3067,
+      { guard := none,
+        op := PTX.Op.cvt
+          { dst := PTX.DType.packed (PTX.DType.float (PTX.FType.bf16)) 2,
+            src := PTX.DType.packed (PTX.DType.float (PTX.FType.e4m3)) 2,
+            rnd := some (PTX.CvtRnd.rn), ftz := false, sat := false, relu := false,
+            satfinite := false, pzo := false, scaled := false, pack := false, d := 2591,
+            ext := PTX.MemExt.same, srcs := [PTX.Opnd.reg 255] } }), (3068,
+      { guard := none,
+        op := PTX.Op.float
+          { op := PTX.FOp.mul, ty := { fmt := PTX.FloatFmt.bf16, lanes := 2 }, srcTys := [],
+            cmpTy := none, rnd := none, mode := PTX.FMode.ieee, ftz := false, sat := false,
+            relu := false, oob := false, nanMod := false, xorsign := false, absMod := false,
+            dsts := [some 2590], srcs := [PTX.Opnd.reg 2591, PTX.Opnd.reg 2585] } }), (3069,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3914],
+            srcs := [PTX.Opnd.reg 2588, PTX.Opnd.reg 2590] } }), (3070,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 64, dsts := [some 3915],
+            srcs := [PTX.Opnd.reg 2583, PTX.Opnd.reg 2586] } }), (3071,
+      { guard := none,
+        op := PTX.Op.int
+          { op := PTX.IntOp.add, ty := PTX.DType.int (PTX.IType.s) 32, sat := false,
+            dsts := [some 2592], srcs := [PTX.Opnd.reg 2472, PTX.Opnd.imm 34816] } }), (3072,
+      { guard := none,
+        op := PTX.Op.move
+          { kind := PTX.MoveKind.pack, ty := PTX.DType.int (PTX.IType.b) 128, dsts := [some 4051],
+            srcs := [PTX.Opnd.reg 3915, PTX.Opnd.reg 3914] } })]
+theorem path_entry_355_ok : checkCodeTable PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel
+    path_entry_355 :=
+  checkCodeTable_of_extractAt (pcs := [3058, 3059, 3060, 3061, 3062, 3063, 3064, 3065, 3066, 3067,
+        3068, 3069, 3070, 3071, 3072]) (by kernel_rfl)
+abbrev pc_path_load_60_to_store_63 : Nat := pc_path_entry_355
+abbrev path_load_60_to_store_63 : List (Nat × Instr) := path_entry_355
+abbrev path_load_60_to_store_63_ok : checkCodeTable
+    PTX.Kernels.FlashMlaSparseDecodeH64.Decoded.kernel path_load_60_to_store_63 := path_entry_355_ok
+
+end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Paths5

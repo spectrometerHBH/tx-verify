@@ -3,21 +3,20 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Core
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Cnt
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Control.Machine
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Cnt
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Machine
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.Trace
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StrictWalkC
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Cnt
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.RefNext
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Machine
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Machine
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Cnt
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Machine
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Cnt
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.Machine
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Shape
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefNext
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Events
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.SuccPc
 public import Kernels.FlashMlaSparseDecodeH64.Spec
-public import Lemmas.Flow.Roles
 public import Lemmas.Tmem.PairProtocol
+public import Lemmas.V5.Frame
+public import Lemmas.V5.Glue
+public import Lemmas.V5.ThreadKit
 public import Tactics.KernelRfl
 
 public section
@@ -30,11 +29,9 @@ dispatches once more, on the shuffled warp index, to the MMA warp (`mma`, pc 185
 (`tma`, pc 2162), the index warp (`index`, pc 2332) or the idle code (`idle`, pc 2587); its head and
 the idle code are the `Wg1` role. The regions are `Common/Sites.lean`.
 
-**The glue** (`Lemmas/Flow/Roles.lean`). `thread` is `Code.roleThread` of the startup's fragment
-and the three warpgroups' fragments, with the ghost ledger of the classes `Cls`; warpgroup 1's
-fragment is `Code.roleLoop` of its head and its four sub-roles. The entries' gates are `sel` and
-`subSel`: an entry whose gate fails, or whose fragment the startup does not enter, is a stub that
-stops at its first event (`Code.stop`).
+The startup dispatches to one of three warpgroups on V5, with the ghost ledger `Cls`. Warpgroup
+1 loops through its head and its four sub-roles. The entry gates `sel` and `subSel` choose which
+role receives the startup state. On a failed gate, the entry stub stops after its first event.
 
 **The slots.** Each role has one slot below, a fragment that stops at its
 first event: `startupCode` (whose exits `startupEnter` are none, so no thread leaves it),
@@ -59,7 +56,7 @@ Nothing else in this file changes; no file above `Common/` names a slot. -/
 
 The kernel's 3,612 instructions split into a startup that every thread runs and the code of six
 roles. Each fragment has a region of the code (half-open intervals) and the pcs where control may
-leave it (`RoleDecl`); the table is read from the PTX (labels, branches and the warp tests of the
+leave it (`SiteRegion`); the table is read from the PTX (labels, branches and the warp tests of the
 two dispatches):
 
 | fragment | threads | region | exits |
@@ -85,47 +82,47 @@ is an exit of both. `closed` checks every region on the decoded program by evalu
 **Entries are event instructions.** A fragment's first state, and so the pc its dispatch passes
 to (`Entry.pc`, `SubEntry.pc` in `Common/Roles.lean`), is the role's first *event* instruction: a
 code machine has states only at event instructions, and a stub at an entry fires its event
-(`StubSite`). The local prefix before it (warpgroup 1's moves of the election masks at 1850–1852
+(`eventBoundary`). The prefix before it (warpgroup 1's election mask moves at 1850–1852
 and 2162–2164, the idle code's parameter loads and tests at 2587–2595) is walked by the step of the
 previous fragment's last event. The warpgroups' entries 103, 1842 and 2606 are their `setmaxnreg`;
 the MMA and TMA warps' are their elections (1853, 2165); the idle code's is the first of its
 events the launch reaches (`idleFirst`, `Lib/Idle.lean`). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Sites
-open PTX PTX.Flow
+open PTX
 
 @[expose]
-def startup : RoleDecl := ⟨[(0, 104), (1842, 1843), (2606, 2607)], [103, 1842, 2606]⟩
+def startup : SiteRegion := ⟨[(0, 104), (1842, 1843), (2606, 2607)], [103, 1842, 2606]⟩
 
 @[expose]
-def wg0 : RoleDecl := ⟨[(103, 1842), (3611, 3612)], [3611]⟩
+def wg0 : SiteRegion := ⟨[(103, 1842), (3611, 3612)], [3611]⟩
 
 @[expose]
-def wg1Head : RoleDecl :=
+def wg1Head : SiteRegion :=
   ⟨[(1842, 1851), (2162, 2163), (2332, 2333), (2587, 2588)], [1850, 2162, 2332, 2587]⟩
 
 @[expose]
-def mma : RoleDecl :=
+def mma : SiteRegion :=
   ⟨[(1850, 2163), (2332, 2333), (2587, 2588), (3611, 3612)], [2162, 2332, 2587, 3611]⟩
 
 @[expose]
-def tma : RoleDecl := ⟨[(2162, 2333), (2587, 2588), (3611, 3612)], [2332, 2587, 3611]⟩
+def tma : SiteRegion := ⟨[(2162, 2333), (2587, 2588), (3611, 3612)], [2332, 2587, 3611]⟩
 
 @[expose]
-def index : RoleDecl := ⟨[(2332, 2588), (3611, 3612)], [2587, 3611]⟩
+def index : SiteRegion := ⟨[(2332, 2588), (3611, 3612)], [2587, 3611]⟩
 
 @[expose]
-def wg1Idle : RoleDecl := ⟨[(2587, 2606), (3611, 3612)], [3611]⟩
+def wg1Idle : SiteRegion := ⟨[(2587, 2606), (3611, 3612)], [3611]⟩
 
 @[expose]
-def dequant : RoleDecl := ⟨[(2606, 3612)], [3611]⟩
+def dequant : SiteRegion := ⟨[(2606, 3612)], [3611]⟩
 
 /-- All fragments. -/
 @[expose]
-def all : List RoleDecl := [startup, wg0, wg1Head, mma, tma, index, wg1Idle, dequant]
+def all : List SiteRegion := [startup, wg0, wg1Head, mma, tma, index, wg1Idle, dequant]
 
 /-- **Every region is closed up to its exits.** -/
-theorem closed : all.all (RoleDecl.closed kernel) = true := by
+theorem closed : all.all (SiteRegion.closed kernel) = true := by
   kernel_rfl
 
 /-- **The regions cover the code**: every pc of the program lies in a region. -/
@@ -139,7 +136,7 @@ theorem code_length : kernel.code.length = 3612 := kernel_code_length
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Sites
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof
 
 noncomputable section
 
@@ -162,7 +159,7 @@ def RoleName.all : List RoleName := [.startup, .wg1, .index, .tma, .mma, .dequan
 
 /-- The regions of each role's code (`Common/Sites.lean`). -/
 @[expose]
-def RoleName.decls : RoleName → List RoleDecl
+def RoleName.decls : RoleName → List SiteRegion
   | .startup => [Sites.startup]
   | .wg1 => [Sites.wg1Head, Sites.wg1Idle]
   | .index => [Sites.index]
@@ -225,10 +222,42 @@ def SubEntry.pc (P : Params) (L : Launch) (g : Nat) : SubEntry → Nat
 /-! ### The slots: one fragment per role (the startup, warpgroup 1's head and idle code, the MMA
 and TMA warps, the index warp, and warpgroups 0 and 2 are real) -/
 
+/-- The registers used by the trace proofs at each state of a native role. -/
+structure SiteFacts (K : Kernel) (A : List Assumption) (L : Launch) (g : Nat) where
+  machine : V5.SiteMachine .deferred K A L g
+  facts : machine.D → List (Nat × Value)
+
+namespace SiteFacts
+
+variable {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat}
+
+abbrev D (S : SiteFacts K A L g) := S.machine.D
+abbrev init (S : SiteFacts K A L g) := S.machine.init
+abbrev pc (S : SiteFacts K A L g) := S.machine.pc
+abbrev sub (S : SiteFacts K A L g) := S.machine.sub
+abbrev acc (S : SiteFacts K A L g) := S.machine.acc
+abbrev inv (S : SiteFacts K A L g) := S.machine.inv
+abbrev next (S : SiteFacts K A L g) := S.machine.next
+
+/-- The concrete frame at a checkpoint with a known register table. -/
+@[expose]
+def AtD (S : SiteFacts K A L g) (d : S.D) (t : TState) : Prop :=
+  t.pc = S.pc d ∧ t.sub = S.sub d ∧ t.acc = S.acc d ∧ t.fault = none ∧
+    Holds t.regs (S.facts d)
+
+end SiteFacts
+
+/-- Attach the register facts used in local path proofs to a deferred machine. -/
+@[expose, reducible]
+def siteTable {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat}
+    (machine : V5.SiteMachine .deferred K A L g) (facts : machine.D → List (Nat × Value)) :
+    SiteFacts K A L g :=
+  ⟨machine, facts⟩
+
 /-- **Slot `Startup`**: the startup's fragment. -/
 @[expose, reducible] def startupCode (_P : Params) (L : Launch) (g : Nat) :
-    Code kernel Assumptions.all L g :=
-  Startup.code L g
+    SiteFacts kernel Assumptions.all L g :=
+  siteTable (Startup.siteMachine L g).toDeferred (Startup.facts L g)
 
 /-- **Slot `Startup`**: the startup's exit states and the entry each passes to. -/
 @[expose]
@@ -243,19 +272,19 @@ def startupEnter (_P : Params) (L : Launch) (g : Nat) :
 startup's second shuffle recorded, which the gate `sel` checks to be the launch's (`warpW L g`),
 so `frag` passes `warpW L g`: warpgroup 0's control machine (`Wg0/Control/Machine.lean`). -/
 @[expose, reducible] def wg0Code (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
-    Code kernel Assumptions.all L g :=
-  Wg0.Control.code P L g w
+    SiteFacts kernel Assumptions.all L g :=
+  siteTable (Wg0.Control.sites P L g w) (Wg0.Control.facts P L g w)
 
 /-- **Slot `Dequant`**: warpgroup 2's fragment (`Dequant/Control/Machine.lean`), entered with
 the warp word `w` (as `wg0Code`). -/
 @[expose, reducible] def dequantCode (P : Params) (L : Launch) (g : Nat) (w : BitVec 64) :
-    Code kernel Assumptions.all L g :=
-  Dequant.Control.code P L g w
+    SiteFacts kernel Assumptions.all L g :=
+  siteTable (Dequant.Control.sites P L g w) (Dequant.Control.facts P L g)
 
 /-- **Slot `Wg1`**: warpgroup 1's head (the dispatch on the warp index). -/
 @[expose, reducible] def wg1HeadCode (P : Params) (L : Launch) (g : Nat) :
-    Code kernel Assumptions.all L g :=
-  Wg1.code P L g
+    SiteFacts kernel Assumptions.all L g :=
+  siteTable (Wg1.headSiteMachine .deferred P L g) (Wg1.headFacts P L g)
 
 /-- **Slot `Wg1`**: the head's exit states and the sub-entry each passes to. -/
 @[expose]
@@ -269,36 +298,51 @@ def wg1Enter (P : Params) (L : Launch) (g : Nat) :
 
 /-- **Slot `Wg1`**: the idle code. -/
 @[expose, reducible] def idleCode (P : Params) (L : Launch) (g : Nat) :
-    Code kernel Assumptions.all L g :=
-  Wg1.idle P L g
+    SiteFacts kernel Assumptions.all L g :=
+  siteTable (Wg1.idleSite P L g) (idleEnd P L g)
 
 /-- **Slot `Mma`**: the MMA warp's fragment (`Mma/Machine.lean`), from its election at pc 1853:
 the head runs the three moves at 1850–1852 before it. -/
 @[expose, reducible] def mmaCode (P : Params) (L : Launch) (g : Nat) :
-    Code kernel Assumptions.all L g :=
-  Mma.code P L g
+    SiteFacts kernel Assumptions.all L g :=
+  siteTable (Mma.sites P L g) (Mma.facts P L g)
 
-/-- **Slot `Tma`**: the TMA warp's fragment (`Tma/Machine.lean`), from its election at pc 2165:
+/-- **Slot `Tma`**: the TMA warp's fragment, from its election at pc 2165:
 the head runs the three moves at 2162–2164 before it. -/
 @[expose, reducible] def tmaCode (P : Params) (L : Launch) (g : Nat) :
-    Code kernel Assumptions.all L g :=
-  Tma.code P L g
+    SiteFacts kernel Assumptions.all L g :=
+  siteTable (Tma.sites P L g) (Tma.facts P L g)
 
 /-- **Slot `Index`**: the index warp's fragment (`Index/Machine.lean`), from its first event
 `ixFirst`: the head walks the parameter prefix (pcs 2332–2359) before it. -/
 @[expose, reducible] def indexCode (P : Params) (L : Launch) (g : Nat) :
-    Code kernel Assumptions.all L g :=
-  Index.code P L g
+    SiteFacts kernel Assumptions.all L g :=
+  siteTable (Index.sites P L g) (fun d => ixFacts P L g d.c d.site)
 
 /-! ### The glue -/
 
-/-- The sub-roles of warpgroup 1. -/
-@[expose, reducible] def subFrag (P : Params) (L : Launch) (g : Nat) :
-    SubEntry → Code kernel Assumptions.all L g
-  | .mma => mmaCode P L g
-  | .tma => tmaCode P L g
-  | .index => indexCode P L g
-  | .idle => idleCode P L g
+/-- The native machine at each warpgroup 1 sub-role. -/
+@[expose, reducible]
+def subSites (P : Params) (L : Launch) (g : Nat) :
+    SubEntry → V5.SiteMachine .deferred kernel Assumptions.all L g
+  | .mma => Mma.sites P L g
+  | .tma => Tma.sites P L g
+  | .index => Index.sites P L g
+  | .idle => Wg1.idleSite P L g
+
+/-- The facts required by the register-table proofs of warpgroup 1. -/
+@[expose, reducible]
+def subFacts (P : Params) (L : Launch) (g : Nat) :
+    (i : SubEntry) → (subSites P L g i).D → List (Nat × Value)
+  | .mma => Mma.facts P L g
+  | .tma => Tma.facts P L g
+  | .index => (indexCode P L g).facts
+  | .idle => (idleCode P L g).facts
+
+/-- Register-table view of each native warpgroup 1 sub-role. -/
+@[expose, reducible] def subFrag (P : Params) (L : Launch) (g : Nat) (i : SubEntry) :
+    SiteFacts kernel Assumptions.all L g :=
+  siteTable (subSites P L g i) (subFacts P L g i)
 
 /-- The launch's warp for each sub-role: the head's word (the warp index lane 0 sent) is `4` at
 the MMA exit, `5` at the TMA exit and `7` for the index code; the idle exit is reached on any
@@ -332,18 +376,45 @@ def subBack (P : Params) (L : Launch) (g : Nat) :
     | _ => none
   | _ => fun _ => none
 
-/-- **Warpgroup 1**: its head, then the sub-role its exit selects. -/
-@[expose, reducible] def wg1Code (P : Params) (L : Launch) (g : Nat) :
-    Code kernel Assumptions.all L g :=
-  Code.roleLoop (wg1HeadCode P L g) (subFrag P L g) (SubEntry.pc P L g) (wg1Enter P L g)
-    (subSel P L g) (subBack P L g)
+/-- Register facts of a branch or loop state. -/
+@[expose, reducible]
+def dispatchFacts {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat} {ι : Type}
+    (P : SiteFacts K A L g) (R : ι → SiteFacts K A L g) : P.D ⊕ (Σ i, (R i).D) → List (Nat × Value)
+  | .inl d => P.facts d
+  | .inr ⟨i, d⟩ => (R i).facts d
 
-/-- The fragment of each entry of the startup's dispatch. -/
-@[expose, reducible] def frag (P : Params) (L : Launch) (g : Nat) :
-    Entry → Code kernel Assumptions.all L g
-  | .wg0 => wg0Code P L g (warpW L g)
-  | .wg1 => wg1Code P L g
-  | .dequant => dequantCode P L g (warpW L g)
+section DispatchTables
+
+variable {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat} {ι : Type}
+
+abbrev enterTable (P : SiteFacts K A L g) (R : ι → SiteFacts K A L g) :=
+  V5.SiteMachine.enter P.machine (fun i => (R i).machine)
+
+abbrev backEnterTable (P : SiteFacts K A L g) (R : ι → SiteFacts K A L g) :=
+  V5.SiteMachine.backEnter P.machine (fun i => (R i).machine)
+
+variable {P : SiteFacts K A L g} {R : ι → SiteFacts K A L g} {exit : P.D → Option ι}
+
+theorem enterTable_none {d : P.D} (h : exit d = none) : enterTable P R exit d = .inl d :=
+  V5.SiteMachine.enter_none (P := P.machine) (R := fun i => (R i).machine) h
+
+theorem enterTable_some {d : P.D} {i : ι} (h : exit d = some i) :
+    enterTable P R exit d = .inr ⟨i, (R i).init⟩ :=
+  V5.SiteMachine.enter_some (P := P.machine) (R := fun i => (R i).machine) h
+
+end DispatchTables
+
+/-- An exit selects its role when the register gate passes, or its entry stub. -/
+@[expose, reducible]
+def selectRole {D ι E : Type} (enter : D → Option E) (select : E → D → Option ι)
+    (d : D) : Option (ι ⊕ E) :=
+  (enter d).map fun r => match select r d with
+    | some i => .inl i
+    | none => .inr r
+
+theorem selectRole_none {D ι E : Type} {enter : D → Option E} {select : E → D → Option ι} {d : D} :
+    selectRole enter select d = none ↔ enter d = none := by
+  simp [selectRole]
 
 /-- **The gates of the startup's dispatch**: an exit state enters its fragment when the two words
 the startup's shuffles recorded are the launch's (`wgW`, `warpW`); the fragments are entered with
@@ -396,11 +467,262 @@ def cls : Cls → Event → Bool
   | .index c => Index.cls c
   | .wg0 c => Wg0.cls c
 
-/-- **The thread machine**: the startup, then the role its exit selects (or a stub), with the
-ghost ledger. -/
+/-- A stub consumes its entry event and leaves the followed state. -/
+@[expose, reducible]
+def stubSite (L : Launch) (g pc : Nat) (ok : Prop) :
+    V5.SiteMachine .deferred kernel Assumptions.all L g where
+  D := Unit
+  init := ()
+  pc _ := pc
+  AtD _ t := t.pc = pc ∧ t.sub = 0 ∧ t.acc = [] ∧ t.fault = none ∧ True
+  atD_pc h := h.1
+  atD_fault h := h.2.2.2.1
+  guardOk _ := V5.Cert.SiteGuardTrue []
+  guardOk_sound _ hg := V5.guardHolds_of_facts (facts := []) trivial hg
+  inv _ := ok
+  next _ _ := some none
+
+/-- A stub's entry is an unguarded event instruction. -/
+theorem stubSite_step {L : Launch} {g pc : Nat} {ok : Prop}
+    (h : ok → eventBoundary kernel pc = true) (d : Unit) : (stubSite L g pc ok).StepAt d where
+  site := fun hi => by
+    have hs := h hi
+    unfold eventBoundary at hs
+    split at hs
+    · rename_i ins hc
+      simp only [Bool.and_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true,
+        Option.isNone_iff_eq_none] at hs
+      exact ⟨ins, hc, hs.2, by rw [hs.1]; trivial⟩
+    · exact absurd hs Bool.false_ne_true
+  step := fun _ _ _ _ _ => .inl (.inl rfl)
+
+/-- The real sub-role or checked entry stub selected by the warp index. -/
+@[expose, reducible]
+def wg1Parts (P : Params) (L : Launch) (g : Nat) :
+    SubEntry ⊕ SubEntry → V5.SiteMachine .deferred kernel Assumptions.all L g
+  | .inl i => subSites P L g i
+  | .inr r => stubSite L g (SubEntry.pc P L g r) (eventBoundary kernel (SubEntry.pc P L g r) = true)
+
+/-- Register facts of each branch of the native loop. -/
+@[expose, reducible]
+def wg1PartFacts (P : Params) (L : Launch) (g : Nat) :
+    (i : SubEntry ⊕ SubEntry) → (wg1Parts P L g i).D → List (Nat × Value)
+  | .inl i => subFacts P L g i
+  | .inr _ => fun _ => []
+
+@[expose, reducible]
+def wg1PartTable (P : Params) (L : Launch) (g : Nat) (i : SubEntry ⊕ SubEntry) :
+    SiteFacts kernel Assumptions.all L g :=
+  siteTable (wg1Parts P L g i) (wg1PartFacts P L g i)
+
+/-- MMA and TMA lanes that lose their election return to the head's idle handoff. -/
+@[expose, reducible]
+def wg1Return (P : Params) (L : Launch) (g : Nat) :
+    (i : SubEntry ⊕ SubEntry) → (wg1Parts P L g i).D → Option Wg1.Site
+  | .inl i => subBack P L g i
+  | .inr _ => fun _ => none
+
+/-- Warpgroup 1's head, sub-roles and idle handoffs in the V5 dispatcher. -/
+@[expose, reducible]
+def wg1Loop (P : Params) (L : Launch) (g : Nat) :=
+  (Wg1.headSiteMachine .deferred P L g).loop (wg1Parts P L g)
+    (selectRole (wg1Enter P L g) (subSel P L g)) (wg1Return P L g)
+
+/-- The loop's register-table predicates are derived from its native machine. -/
+@[expose, reducible]
+def wg1Code (P : Params) (L : Launch) (g : Nat) : SiteFacts kernel Assumptions.all L g :=
+  siteTable (wg1Loop P L g) (dispatchFacts (wg1HeadCode P L g) (wg1PartTable P L g))
+
+/-- The selected warpgroup's site machine. -/
+@[expose, reducible]
+def warpgroupSite (P : Params) (L : Launch) (g : Nat) :
+    Entry → V5.SiteMachine .deferred kernel Assumptions.all L g
+  | .wg0 => Wg0.Control.sites P L g (warpW L g)
+  | .wg1 => wg1Loop P L g
+  | .dequant => Dequant.Control.sites P L g (warpW L g)
+
+@[expose, reducible]
+def warpgroupFacts (P : Params) (L : Launch) (g : Nat) :
+    (i : Entry) → (warpgroupSite P L g i).D → List (Nat × Value)
+  | .wg0 => Wg0.Control.facts P L g (warpW L g)
+  | .wg1 => (wg1Code P L g).facts
+  | .dequant => Dequant.Control.facts P L g
+
+/-- The register-table view of the selected warpgroup. -/
+@[expose, reducible]
+def frag (P : Params) (L : Launch) (g : Nat) (i : Entry) :
+    SiteFacts kernel Assumptions.all L g :=
+  siteTable (warpgroupSite P L g i) (warpgroupFacts P L g i)
+
+section
+variable {P : Params} {L : Launch} {g : Nat}
+
+theorem wg1Enter_eq (d : Wg1.Site) :
+    V5.SiteMachine.enter (Wg1.headSiteMachine .deferred P L g) (wg1Parts P L g)
+        (selectRole (wg1Enter P L g) (subSel P L g)) d =
+      enterTable (wg1HeadCode P L g)
+        (wg1PartTable P L g)
+        (selectRole (wg1Enter P L g) (subSel P L g)) d := rfl
+
+theorem wg1Next_eq (d : (wg1Code P L g).D) (e : Event) :
+    (wg1Loop P L g).next d e = (wg1Code P L g).next d e := rfl
+
+end
+
+section
+variable {P : Params} {L : Launch} {g : Nat}
+
+theorem wg1At_iff (d : (wg1Code P L g).D) (t : TState) :
+    (wg1Loop P L g).AtD d t ↔ (wg1Code P L g).AtD d t := by
+  rcases d with d | ⟨i, d⟩
+  · rfl
+  · rcases i with i | r
+    · cases i <;> rfl
+    · rfl
+
+theorem wg1Inv_iff (d : (wg1Code P L g).D) :
+    (wg1Loop P L g).inv d ↔ (wg1Code P L g).inv d := by
+  rcases d with d | ⟨i, d⟩
+  · rfl
+  · rcases i with i | r
+    · cases i <;> rfl
+    · rfl
+
+theorem wg1Pc_eq (d : (wg1Code P L g).D) :
+    (wg1Loop P L g).pc d = (wg1Code P L g).pc d := by
+  rcases d with d | ⟨i, d⟩
+  · rfl
+  · rcases i with i | r
+    · cases i <;> rfl
+    · rfl
+
+end
+
+/-- The launched warpgroup's site machine, or a stub at its entry. -/
+@[expose, reducible]
+def threadParts (P : Params) (L : Launch) (g : Nat) :
+    Entry ⊕ Entry → V5.SiteMachine .deferred kernel Assumptions.all L g
+  | .inl i => warpgroupSite P L g i
+  | .inr r => stubSite L g (Entry.pc r) True
+
+/-- The register facts of the selected warpgroup or its entry stub. -/
+@[expose, reducible]
+def threadPartFacts (P : Params) (L : Launch) (g : Nat) :
+    (i : Entry ⊕ Entry) → (threadParts P L g i).D → List (Nat × Value)
+  | .inl i => warpgroupFacts P L g i
+  | .inr _ => fun _ => []
+
+@[expose, reducible]
+def threadPartTable (P : Params) (L : Launch) (g : Nat) (i : Entry ⊕ Entry) :
+    SiteFacts kernel Assumptions.all L g :=
+  siteTable (threadParts P L g i) (threadPartFacts P L g i)
+
+/-- The startup dispatches to its chosen warpgroup. -/
+@[expose, reducible]
+def threadDispatch (P : Params) (L : Launch) (g : Nat) :=
+  (Startup.siteMachine L g).toDeferred.branch (threadParts P L g)
+    (selectRole (startupEnter P L g) (sel P L g))
+
+/-- The startup dispatch and ghost ledger in the deferred site machine. -/
+@[expose, reducible]
+def threadSite (P : Params) (L : Launch) (g : Nat) :
+    V5.SiteMachine .deferred kernel Assumptions.all L g :=
+  (threadDispatch P L g).counted cls
+
+section
+variable {P : Params} {L : Launch} {g : Nat}
+
+theorem wg1Part_next (i : SubEntry ⊕ SubEntry) (d : (wg1Parts P L g i).D) (e : Event) :
+    (wg1Parts P L g i).next d e = (wg1PartTable P L g i).next d e := rfl
+
+theorem wg1Return_inl (i : SubEntry) (d : (subFrag P L g i).D) :
+    wg1Return P L g (.inl i) d = subBack P L g i d := by
+  cases i <;> rfl
+
+theorem threadPart_next (i : Entry ⊕ Entry) (d : (threadParts P L g i).D) (e : Event) :
+    (threadParts P L g i).next d e = (threadPartTable P L g i).next d e := rfl
+
+theorem threadEnter_eq (d : Startup.D) :
+    V5.SiteMachine.enter (Startup.siteMachine L g).toDeferred (threadParts P L g)
+        (selectRole (startupEnter P L g) (sel P L g)) d =
+      enterTable (startupCode P L g) (threadPartTable P L g)
+        (selectRole (startupEnter P L g) (sel P L g)) d := rfl
+
+end
+
+/-- The native machine with the strict interpretation used by concrete-event proofs. -/
 @[expose, reducible] def thread (P : Params) (L : Launch) (g : Nat) :
-    Code kernel Assumptions.all L g :=
-  Code.roleThread (startupCode P L g) (frag P L g) Entry.pc (startupEnter P L g) (sel P L g) cls
+    V5.SiteMachine .inline kernel Assumptions.all L g :=
+  (threadSite P L g).toInline
+
+theorem threadStub_next {P : Params} {L : Launch} {g : Nat} {r : Entry} {u : Unit}
+    {n : Cls → Nat} {e : Event} :
+    (thread P L g).next (.inr ⟨.inr r, u⟩, n) e = some none := rfl
+
+theorem threadSite_next (P : Params) (L : Launch) (g : Nat)
+    (d : (thread P L g).D) (e : Event) :
+    (threadSite P L g).next d e = (thread P L g).next d e := rfl
+
+theorem thread_counted_next_some {P : Params} {L : Launch} {g : Nat}
+    {d d' : (thread P L g).D} {e : Event}
+    (h : (thread P L g).next d e = some (some d')) :
+    (threadDispatch P L g).next d.1 e = some (some d'.1) ∧
+      d'.2 = V5.SiteMachine.bump cls d.2 e :=
+  V5.SiteMachine.counted_next_some (C := threadDispatch P L g) h
+
+theorem thread_counted_next_dead {P : Params} {L : Launch} {g : Nat}
+    {d : (thread P L g).D} {e : Event} :
+    (thread P L g).next d e = none ↔ (threadDispatch P L g).next d.1 e = none :=
+  V5.SiteMachine.counted_next_eq_none_iff (C := threadDispatch P L g)
+
+/-- A step of a selected warpgroup appends the event to the ledger. -/
+theorem thread_next_part {P : Params} {L : Launch} {g : Nat} (i : Entry ⊕ Entry)
+    (d : (threadParts P L g i).D) (n : Cls → Nat) (e : Event) :
+    (thread P L g).toMachine.next (some (.inr ⟨i, d⟩, n)) e =
+      ((threadParts P L g i).next d e).map
+        (Option.map fun a => (.inr ⟨i, a⟩, V5.SiteMachine.bump cls n e)) := by
+  change ((threadDispatch P L g).counted cls).next (.inr ⟨i, d⟩, n) e = _
+  rw [V5.SiteMachine.counted_next]
+  let lift (a : (threadParts P L g i).D) : (threadDispatch P L g).D := .inr ⟨i, a⟩
+  change (((threadParts P L g i).next d e).map (Option.map lift)).map
+      (Option.map fun a => (a, V5.SiteMachine.bump cls n e)) = _
+  rcases (threadParts P L g i).next d e with _ | (_ | a) <;> rfl
+
+/-- The native control state after the first `k` events of the lane. -/
+abbrev threadStateAt (P : Params) (L : Launch) (X : Execution) (g k : Nat) :
+    Option (Option (thread P L g).D) :=
+  V5.Frame.stateAt (threadSite P L) X g k
+
+theorem threadState_zero {P : Params} {L : Launch} {X : Execution} {g : Nat} :
+    threadStateAt P L X g 0 = some (some (thread P L g).init) :=
+  V5.Frame.stateAt_zero
+
+/-- Express the native successor with the existing role tables. -/
+theorem threadState_succ {P : Params} {L : Launch} {X : Execution} {g k : Nat} {e : Event}
+    (he : (X.tr g)[k]? = some e) :
+    threadStateAt P L X g (k + 1) =
+      (threadStateAt P L X g k).bind fun σ => (thread P L g).toMachine.next σ e := by
+  unfold threadStateAt
+  rw [V5.Frame.stateAt_succ (C := threadSite P L) he]
+  congr 1
+  funext σ
+  cases σ <;> rfl
+
+theorem threadState_of_le {P : Params} {L : Launch} {X : Execution} {g k : Nat}
+    (hk : (X.tr g).length ≤ k) :
+    threadStateAt P L X g k = threadStateAt P L X g (X.tr g).length :=
+  V5.Frame.stateAt_of_le (C := threadSite P L) hk
+
+theorem threadState_none_mono {P : Params} {L : Launch} {X : Execution} {g k n : Nat}
+    (h : threadStateAt P L X g k = none) (hkn : k ≤ n) : threadStateAt P L X g n = none :=
+  V5.Frame.stateAt_none_mono h hkn
+
+/-- Only the events of the prefix determine the role machine's state. -/
+theorem trace_state_congr {P : Params} {L : Launch} {X Y : Execution} {g k : Nat}
+    (h : (Y.tr g).take k = (X.tr g).take k) :
+    threadStateAt P L Y g k = threadStateAt P L X g k := by
+  unfold threadStateAt V5.Frame.stateAt
+  rw [h]
 
 end
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof

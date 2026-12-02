@@ -2,18 +2,13 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.BarRows.Wg1
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MbarRows.Wg1
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows.Wg1
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.NcApart
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.NoUbAt
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows.Quiet
-import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView.Wg1
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantWords
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows
+import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Core
-import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Steps
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LenAlloc
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Grid
-import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.LaunchReads
 
 public section
 -- Merged from Bar.lean
@@ -24,7 +19,7 @@ idle code's `bar.sync 12` over the whole CTA (no count), at pc 2604 (`wg1_state`
 `Common/Where.lean`); `barRow_wg1` is the row `BarRow.Wg1`. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof MbarRow
 
 noncomputable section
 
@@ -79,7 +74,7 @@ public section
 (`wg1_state`, `Common/Where.lean`), none of which names an mbarrier. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof MbarRow
 
 noncomputable section
 
@@ -89,26 +84,26 @@ variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 theorem mbarRow_wg1 (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow P L X) : MbarRow.Wg1 P L X := by
   intro g k e l _ he hat hm
-  have no : ∀ kd : Kind, e.kind = kd → (∀ pc, ¬ Frame.MbarOf ⟨pc, kd⟩ l) → False := by
+  have no : ∀ kd : Kind, e.kind = kd → (∀ pc, ¬ MbarRow.Names ⟨pc, kd⟩ l) → False := by
     intro kd hk h
     obtain ⟨pc, kd'⟩ := e
     simp only at hk
     subst hk
     exact h pc hm
-  have hub : ∀ f, e.kind ≠ .ub f := fun f hk => no _ hk (by simp [Frame.MbarOf])
+  have hub : ∀ f, e.kind ≠ .ub f := fun f hk => no _ hk (by simp [MbarRow.Names])
   obtain ⟨-, -, hr⟩ := hat
   rcases RoleView.wg1_at hp hX hFw he hub hr with ⟨s, hs, hev, -⟩ | ⟨s, hne, hev, -⟩
   · rcases hs with rfl | rfl
     · obtain ⟨inst, hk⟩ := hev
-      exact no _ hk (by simp [Frame.MbarOf])
+      exact no _ hk (by simp [MbarRow.Names])
     · obtain ⟨r, ok, hk⟩ := hev
-      exact no _ hk (by simp [Frame.MbarOf])
+      exact no _ hk (by simp [MbarRow.Names])
   · cases s with
     | ldA | ldB =>
       rcases hev with ⟨a, bs, hk⟩ | ⟨f, hk⟩
-      · exact no _ hk (by simp [Frame.MbarOf])
+      · exact no _ hk (by simp [MbarRow.Names])
       · exact hub f hk
-    | bar => exact no _ hev (by simp [Frame.MbarOf])
+    | bar => exact no _ hev (by simp [MbarRow.Names])
     | ret => exact hne rfl
 
 end
@@ -124,7 +119,7 @@ through `wg1_state`): the head's events are its `setmaxnreg` and its shuffle, th
 two length reads, its barrier and its return. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
@@ -160,7 +155,7 @@ The idle code's two `.nc` reads are its length loads (pcs 2596 and 2601), whose 
 (pcs 1842–1849) makes none. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof MbarRow
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 
@@ -208,7 +203,7 @@ words `4`, `5` and the idle code's by `Wg1.stepFor_hsh`), so the event is its si
   return are no undefined behaviour by their shapes. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof
 
 noncomputable section
 
@@ -246,7 +241,7 @@ theorem wg1_noUb (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X)
       refine ⟨fun f hk => (by rw [hr.1] at hk; cases hk), fun hs => ?_⟩
       have h0 := hstop hs
       have hb := rebuild_topk hp hX hrow hx he hr
-      simp only [Wg1.isucc, Wg1.afterNc, hr.1, hb] at h0
+      simp only [Wg1.isucc, Wg1.idleNext, Wg1.afterNc, hr.1, hb] at h0
       cases h0
     | ldB =>
       obtain ⟨x, hx⟩ := len_ptr (hB rfl)
@@ -254,12 +249,12 @@ theorem wg1_noUb (hp : Pre P L m) (hX : Consistent L kernel Assumptions.all m X)
       refine ⟨fun f hk => (by rw [hr.1] at hk; cases hk), fun hs => ?_⟩
       have h0 := hstop hs
       have hb := rebuild_extra hp hX hrow hx he hr
-      simp only [Wg1.isucc, Wg1.afterNc, hr.1, hb] at h0
+      simp only [Wg1.isucc, Wg1.idleNext, Wg1.afterNc, hr.1, hb] at h0
       cases h0
     | bar =>
       refine ⟨fun f hk => (by rw [hev] at hk; cases hk), fun hs => ?_⟩
       have h0 := hstop hs
-      simp [Wg1.isucc] at h0
+      simp [Wg1.isucc, Wg1.idleNext] at h0
     | ret =>
       exact ⟨fun f hk => (by rw [hev] at hk; cases hk), fun _ => hev⟩
 
@@ -274,7 +269,7 @@ public section
 `tmemRow_wg1`: no event of warpgroup 1's head or idle code (`wg1_state`) is a `tcgen05` event. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow MbarRow
+open PTX PTX.Proof MbarRow
 
 variable {P : Params} {L : Launch} {m : Mem0} {X : Execution}
 

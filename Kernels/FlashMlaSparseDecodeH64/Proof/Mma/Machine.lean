@@ -2,14 +2,16 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.Sites
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Regs
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ParamObj
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Arith
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Idle
-public import Lemmas.Flow.Code
-public import Lemmas.Flow.Facts
-public import Lemmas.Flow.Arith32Wide
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Seg
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CertPath
+import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CertLookup
+
+open scoped PTX.Kernels.FlashMlaSparseDecodeH64.Proof.CertLookup
+
+section
 
 public section
 
@@ -43,7 +45,8 @@ loop's negative block counter (`neg`, `%r2501`), block counter (`cnt`, `%r2502`)
 register's entry is the code's term over the launch, the parameters and these fields. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Mma
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof
+open PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Word
 
 noncomputable section
 
@@ -275,14 +278,16 @@ variable (P : Params) (L : Launch) (g : Nat) (d : D)
 @[expose]
 def valuesLaunch : List (Nat × Value) :=
   [(459, w32 (r1W L g)), (460, w32 (r2W L g)),
-   (2990, .ptr 64 false (.param (param "1")) 0), (2991, .ptr 64 false (.param (param "0")) 0)]
+   (Regs.param1Base, .ptr 64 false (.param (param "1")) 0), (Regs.param0Base, .ptr 64 false
+       (.param (param "0")) 0) ]
 
 /-- The registers of the length loads (pcs 1854–1895). -/
 @[expose]
 def valuesLens : List (Nat × Value) :=
   [(793, w32 (i32 0)), (794, w32 (i32 (-1))), (2957, w32 d.l0), (2958, w32 d.l1),
    (3004, b64v (pw8 (P.topkLenBase.getD 0))),
-   (3005, b64v (pw8 (P.extraTopkLenBase.getD 0))), (3006, .ptr 64 true (.param (param "1")) 0),
+   (3005, b64v (pw8 (P.extraTopkLenBase.getD 0))), (Regs.mmaParam1, .ptr 64 true
+       (.param (param "1")) 0),
    (3054, b64v (add64 (pw8 (P.topkLenBase.getD 0)) (mulWide .u (r2W L g) 4))),
    (3056, b64v (add64 (pw8 (P.extraTopkLenBase.getD 0)) (mulWide .u (r2W L g) 4))),
    (3093, b64v (rd104 L)), (484, w32 (pad d.l0)), (485, w32 (r27 d.l0 d.l1))]
@@ -290,9 +295,9 @@ def valuesLens : List (Nat × Value) :=
 /-- The registers of the query's TMA loads and Tensor-Memory copies (pcs 1897–1986). -/
 @[expose]
 def valuesQ : List (Nat × Value) :=
-  [(62, .pred (scmpi .lt .s (r27 d.l0 d.l1) 64)), (485, w32 (r27 d.l0 d.l1)),
+  [(Regs.mmaNoBlock, .pred (scmpi .lt .s (r27 d.l0 d.l1) 64)), (485, w32 (r27 d.l0 d.l1)),
    (810, w32 (sbw L)), (811, w32 (addi (sbw L) 222776)), (812, w32 (i32 0)),
-   (3006, .ptr 64 true (.param (param "1")) 0),
+   (Regs.mmaParam1, .ptr 64 true (.param (param "1")) 0),
    (3058, b64v (BitVec.ofNat 64 (P.param1Base + 128))), (3059, b64v 1364590687093260288),
    (3076, b64v (rd87 L)), (3093, b64v (rd104 L)),
    (813, w32 (addi (sbw L) 8192)), (814, w32 (i32 64)),
@@ -366,7 +371,7 @@ def values : List (Nat × Value) :=
   | .qLoad _ | .qArrive | .qWait | .qFence | .qCopy _ | .qCopyCommit | .qCopyWait
   | .qCopyFence => valuesQ P L d
   | .qk k =>
-    (if k.val = 0 then [(4091, .pred false)] else valuesQk L d k.val) ++
+    (if k.val = 0 then [(Regs.reg_mma_0_src2, .pred false)] else valuesQk L d k.val) ++
       valuesLoop L d
   | .pv k => valuesPv L d k.val ++ valuesLoop L d
   | .outBar => [(918, w32 (i32 12)), (919, w32 (i32 384))]
@@ -380,27 +385,84 @@ def valueOf (P : Params) (L : Launch) (g : Nat) (d : D) (r : Nat) : Value :=
   ((values P L g d).lookup r).getD (((valuesLaunch L g).lookup r).getD (.pred false))
 
 abbrev facts (P : Params) (L : Launch) (g : Nat) (d : D) : List (Nat × Value) :=
-  Flow.factsFrom (Flow.live d.site.pc) (valueOf P L g d)
+  factsFrom (Regs.liveBefore d.site.pc) (valueOf P L g d)
 
 /-- **The hand-back's facts are the idle code's** at each of its events. -/
 theorem facts_leave (P : Params) (L : Launch) (g : Nat) (s : IdleSite)
     (l0 l1 neg cnt pha par : BitVec 64) :
     facts P L g ⟨.leave s, l0, l1, neg, cnt, pha, par⟩ = idleEnd P L g s := by
-  cases s <;> rfl
+  cases s <;> kernel_rfl
 
 /-- The first state: the election. -/
 @[expose]
 def init : D := { site := .elect }
 
-/-- **The MMA warp as a code machine.** -/
-@[expose, reducible] def code (P : Params) (L : Launch) (g : Nat) :
-    Flow.Code kernel Assumptions.all L g where
-  D := D
-  init := init
-  pc := (·.site.pc)
-  facts := facts P L g
-  inv := fun _ => True
-  next := succ P L g
+end
+end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Mma
+
+end
+
+section
+
+public section
+
+/-! # Checked local continuations
+
+The first query load is reached through a parameter pointer addition at pc 1902.
+`land_q0` supplies that step from the launch hypothesis. The other scalar continuations
+use the decoded instruction shards and the role's register table. -/
+
+namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Mma
+open PTX PTX.Proof
+
+/-- The MMA warp's segments, closed by the table's terms. -/
+macro "mma_seg" : tactic => `(tactic| (intro t h; cert_path_frame h))
+
+end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Mma
+
+namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Mma
+open PTX PTX.Proof
+
+noncomputable section
+
+variable {P : Params} {L : Launch} {m : Mem0} {g : Nat}
+
+set_option maxRecDepth 10000 in
+/-- **A segment to pc 1897 with the first Q load's table extends to the load.** -/
+theorem land_q0 (hp : Pre P L m) {s : Nat} {F : List (Nat × Value)}
+    {l0 l1 neg cnt pha par : BitVec 64}
+    (h : ∃ n, Seg kernel Assumptions.all L g n s F 1897
+      (factsFrom (Regs.liveBefore 1897) (valueOf P L g ⟨.qLoad 0, l0, l1, neg, cnt, pha, par⟩))) :
+    ∃ n, Seg kernel Assumptions.all L g n s F 1906
+      (factsFrom (Regs.liveBefore 1906)
+        (valueOf P L g ⟨.qLoad 0, l0, l1, neg, cnt, pha, par⟩)) := by
+  obtain ⟨n1, h1⟩ := h
+  obtain ⟨n2, h2⟩ : ∃ n, Seg kernel Assumptions.all L g n 1897
+      (factsFrom (Regs.liveBefore 1897) (valueOf P L g ⟨.qLoad 0, l0, l1, neg, cnt, pha, par⟩)) 1902
+      (factsFrom (Regs.liveBefore 1902)
+        (valueOf P L g ⟨.qLoad 0, l0, l1, neg, cnt, pha, par⟩)) := by
+    cert_span using (intro t h; cert_path h)
+  have h3 : Seg kernel Assumptions.all L g 1 1902
+      (factsFrom (Regs.liveBefore 1902) (valueOf P L g ⟨.qLoad 0, l0, l1, neg, cnt, pha, par⟩)) 1903
+      ((3058, .bits 64 (BitVec.ofNat 64 (P.param1Base + (128 : Int).toNat))) ::
+        factsFrom (Regs.liveBefore 1902)
+          (valueOf P L g ⟨.qLoad 0, l0, l1, neg, cnt, pha, par⟩)) := by
+    intro t ht
+    exact ⟨_, run_paramAdd (pc := 1902) (k := 128) (mla_code% 1902) ht (by decide)
+      (holds_mem (atHolds ht) (r := 3006) (mem_factsFrom (by decide))) hp.param1Object
+      (by decide), At.set ht (fun q hq => by
+        obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hq
+        exact fun h => by subst h; exact absurd hr (by decide))⟩
+  obtain ⟨n4, h4⟩ : ∃ n, Seg kernel Assumptions.all L g n 1903
+      ((3058, .bits 64 (BitVec.ofNat 64 (P.param1Base + (128 : Int).toNat))) ::
+        factsFrom (Regs.liveBefore 1902)
+          (valueOf P L g ⟨.qLoad 0, l0, l1, neg, cnt, pha, par⟩)) 1906
+      (factsFrom (Regs.liveBefore 1906)
+        (valueOf P L g ⟨.qLoad 0, l0, l1, neg, cnt, pha, par⟩)) := by
+    cert_span using (intro t h; cert_path h)
+  exact ⟨_, (h1.comp h2).comp (h3.comp h4)⟩
 
 end
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Mma
+
+end

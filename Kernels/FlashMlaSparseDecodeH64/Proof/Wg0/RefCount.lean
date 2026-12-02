@@ -1,13 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Ref
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Events
 
 public section
 
 /-! # Warpgroup 0's counts: the steps
 
-The counts after an event (`Code.bump`): an event that is neither an arrival nor a successful
+The counts after an event (`V5.SiteMachine.bump`): an event other than an arrival or a successful
 poll (`isMb`) keeps the mbarrier classes (`bump_plain`), an arrival adds one to its object's
 arrivals (`bump_arrive`), a successful poll one to its object's acquisitions (`bump_acq`). The
 place's counts move by the same one at each mbarrier event of the order (`acq_wv`, `acq_wq`,
@@ -15,7 +15,7 @@ place's counts move by the same one at each mbarrier event of the order (`acq_wv
 counts that agree on the mbarrier classes. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Wg0
-open PTX PTX.Proof PTX.Flow Control
+open PTX PTX.Proof Control
 
 noncomputable section
 
@@ -41,9 +41,10 @@ theorem RefAt.congr {k : Reg} {i : Nat} {w : Words}
   | epi | fin => exact ⟨hJ.1, hc hJ.2⟩
 
 theorem bump_plain (h : isMb e.kind = false) (l : Loc) :
-    Code.bump cls n e (.acq l) = n (.acq l) ∧ Code.bump cls n e (.arrive l) = n (.arrive l) := by
+    V5.SiteMachine.bump cls n e (.acq l) = n (.acq l) ∧
+      V5.SiteMachine.bump cls n e (.arrive l) = n (.arrive l) := by
   obtain ⟨pc, k⟩ := e
-  simp only [Code.bump, cls]
+  simp only [V5.SiteMachine.bump, cls]
   cases k with
   | wait m q ok a sc => cases ok <;> simp_all [kindOf, isMb]
   | tc k => cases k <;> simp_all [kindOf, isMb]
@@ -51,15 +52,15 @@ theorem bump_plain (h : isMb e.kind = false) (l : Loc) :
 
 theorem bump_arrive (hpc : inRole e = true) {m : Loc} {tx c : Nat} {r : Bool} {sc : MbarScope}
     (hk : e.kind = .arrive m tx c r sc) (l : Loc) :
-    Code.bump cls n e (.acq l) = n (.acq l) ∧
-      Code.bump cls n e (.arrive l) = n (.arrive l) + ind (l = m) := by
-  simp [Code.bump, cls, kindOf, hk, hpc, eq_comm]
+    V5.SiteMachine.bump cls n e (.acq l) = n (.acq l) ∧
+      V5.SiteMachine.bump cls n e (.arrive l) = n (.arrive l) + ind (l = m) := by
+  simp [V5.SiteMachine.bump, cls, kindOf, hk, hpc, eq_comm]
 
 theorem bump_acq (hpc : inRole e = true) {m : Loc} {q : Nat} {a : Bool} {sc : MbarScope}
     (hk : e.kind = .wait m q true a sc) (l : Loc) :
-    Code.bump cls n e (.acq l) = n (.acq l) + ind (l = m) ∧
-      Code.bump cls n e (.arrive l) = n (.arrive l) := by
-  simp [Code.bump, cls, kindOf, hk, hpc, eq_comm]
+    V5.SiteMachine.bump cls n e (.acq l) = n (.acq l) + ind (l = m) ∧
+      V5.SiteMachine.bump cls n e (.arrive l) = n (.arrive l) := by
+  simp [V5.SiteMachine.bump, cls, kindOf, hk, hpc, eq_comm]
 
 /-- The counts' unfolding: the objects' indicators stay atoms. -/
 macro "w0_cnt " h:ident : tactic => `(tactic| (simp only [acqCnt, arrCnt, use, ind, $h:ident,

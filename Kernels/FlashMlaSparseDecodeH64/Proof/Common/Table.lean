@@ -3,29 +3,22 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Core
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Roles
-public import Lemmas.Kernel.Safety.Roles
-public import Lemmas.Kernel.Safety.Table
+public import Lemmas.V5.Frame
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Shape
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Ref
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Ref
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Shape
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Shape
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Ref
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Shape
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Ref
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Shape
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Ref
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Shape
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Ref
-public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.TmemAt
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.RefNext
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.Trace
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefNext
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Index.StrictWalkC
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.NoUbMem
+public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Events
 
 public section
 
 /-! # The role table of the thread machine
 
-The reference invariant and the shape table of every state of the thread machine
-(`Common/Roles.lean`), by the library's `Code.roleJ` and `Code.roleEv`: the startup's at its
-states, the selected warpgroup's at the others, none at a stub.
+Each state of the thread machine (`Common/Roles.lean`) has the reference invariant and event
+shape of its startup or warpgroup site. Stubs have no shape.
 
 **The ub guard.** The slots of the roles whose steps are UB-tolerant (or entered by such a step)
 hold while the thread has made no undefined behaviour (the global class `.ub`): a fault during a
@@ -39,7 +32,7 @@ state (head, then sub-role): the warpgroup 1 lane splits them by sub-role, and t
 index lanes fill their sub-role's part. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof
 
 noncomputable section
 
@@ -161,14 +154,28 @@ def fragEv (P : Params) (L : Launch) (g : Nat) : (i : Entry) → (frag P L g i).
   | .wg1 => wg1Ev P L g
   | .dequant => dequantEv P L g
 
-/-- **The role table of the thread machine.** -/
+/-- The invariant and possible events at each state of the V5 dispatch. -/
+structure ThreadTable (P : Params) (L : Launch) where
+  J : ∀ g, (threadSite P L g).D → Prop
+  Ev : ∀ g, (threadSite P L g).D → Event → Prop
+
+/-- The role invariant and event shape at the startup and each dispatched role. -/
 @[expose]
-def table (P : Params) (L : Launch) : Frame.RoleTable (thread P L) where
-  J g := Code.roleJ (P := startupCode P L g) (R := frag P L g) (pcOf := Entry.pc)
-    (enterOf := startupEnter P L g) (sel := sel P L g) (cls := cls) (startupJ P L g) (fragJ P L g)
-  Ev g := Code.roleEv (P := startupCode P L g) (R := frag P L g) (pcOf := Entry.pc)
-    (enterOf := startupEnter P L g) (sel := sel P L g) (cls := cls) (startupEv P L g)
-    (fragEv P L g)
+def table (P : Params) (L : Launch) : ThreadTable P L where
+  J g
+    | (.inl d, n) => startupJ P L g d n
+    | (.inr ⟨.inl i, d⟩, n) => fragJ P L g i d n
+    | (.inr ⟨.inr _, _⟩, _) => False
+  Ev g
+    | (.inl d, _) => startupEv P L g d
+    | (.inr ⟨.inl i, d⟩, _) => fragEv P L g i d
+    | (.inr ⟨.inr _, _⟩, _) => fun _ => False
+
+/-- At any state with its reference invariant, an event has the role's shape. -/
+structure ThreadTable.ShapeOk (T : ThreadTable P L) (S : Nat → Prop) : Prop where
+  shape : ∀ g, S g → ∀ d t ins e o, T.J g d → (thread P L g).AtD d t →
+    (thread P L g).inv d → kernel.code[(thread P L g).pc d]? = some ins →
+    Fires ((thread P L g).pc d) (eventTmpl Assumptions.all L g t ins.op) e o → T.Ev g d e
 
 /-- The shape obligation of warpgroup 1's fragment. -/
 theorem wg1_shape {m : Mem0} (hp : Pre P L m) {g : Nat} (σ : (wg1Code P L g).D) (n : Cls → Nat)
@@ -191,8 +198,8 @@ theorem wg1_shape {m : Mem0} (hp : Pre P L m) {g : Nat} (σ : (wg1Code P L g).D)
 state at the idle code's first event (`leave (idleFirst P L g)`) is one of the head's idle exit. -/
 @[expose]
 def MmaLeave (P : Params) (L : Launch) (g : Nat) : Prop :=
-  ∀ d t, d.site = Mma.Site.leave (idleFirst P L g) → (Mma.code P L g).AtD d t →
-    (Wg1.code P L g).AtD Wg1.Site.idle t
+  ∀ d t, d.site = Mma.Site.leave (idleFirst P L g) → (Mma.sites P L g).AtD d t →
+    (Wg1.headSiteMachine .deferred P L g).AtD Wg1.Site.idle t
 
 /-- **The hand-back holds**: both states sit at the idle code's first event with its table
 (`Mma.facts_leave`). -/
@@ -210,8 +217,8 @@ theorem mmaLeave {g : Nat} : MmaLeave P L g := by
 /-- **The hand-back of a TMA lane that lost its election** (as `MmaLeave`). -/
 @[expose]
 def TmaLeave (P : Params) (L : Launch) (g : Nat) : Prop :=
-  ∀ d t, d.site = Tma.Site.leave (idleFirst P L g) → (Tma.code P L g).AtD d t →
-    (Wg1.code P L g).AtD Wg1.Site.idle t
+  ∀ d t, d.site = Tma.Site.leave (idleFirst P L g) → (Tma.sites P L g).AtD d t →
+    (Wg1.headSiteMachine .deferred P L g).AtD Wg1.Site.idle t
 
 /-- **The TMA hand-back holds** (`Tma.facts_leave`). -/
 theorem tmaLeave {g : Nat} : TmaLeave P L g := by
@@ -228,13 +235,19 @@ theorem tmaLeave {g : Nat} : TmaLeave P L g := by
 
 /-- **Every event fired from a state with the invariant has the state's shape.** -/
 theorem shapeOk {m : Mem0} (hp : Pre P L m) (S : Nat → Prop) : (table P L).ShapeOk S :=
-  ⟨fun g _ => Code.roleThread_shape
-    (fun d _ _ _ _ _ _ hat hi _ hc hf => Startup.shape hp hat hi hc hf)
-    (fun i d n _ _ _ _ hJ hat hi hc hf => by
-      cases i with
-      | wg1 => exact wg1_shape hp d n hJ hat hi hc hf
+  ⟨fun g _ σ t ins e o hJ hat hi hc hf => by
+    obtain ⟨d | ⟨i | r, d⟩, n⟩ := σ
+    · exact Startup.shape hp hat hi.1 hc hf
+    · cases i with
+      | wg1 =>
+        have hpc : (wg1Loop P L g).pc d = (wg1Code P L g).pc d := wg1Pc_eq d
+        change kernel.code[(wg1Loop P L g).pc d]? = some ins at hc
+        change Fires ((wg1Loop P L g).pc d) (eventTmpl Assumptions.all L g t ins.op) e o at hf
+        rw [hpc] at hc hf
+        exact wg1_shape hp d n hJ ((wg1At_iff d t).mp hat) ((wg1Inv_iff d).mp hi) hc hf
       | wg0 => exact Wg0.shape hp hat hi hc hf
-      | dequant => exact Dequant.shape (w := warpW L g) hp hat hi hc hf)⟩
+      | dequant => exact Dequant.shape (w := warpW L g) hp hat hi hc hf
+    · exact hJ.elim⟩
 
 end
 end PTX.Kernels.FlashMlaSparseDecodeH64.Proof

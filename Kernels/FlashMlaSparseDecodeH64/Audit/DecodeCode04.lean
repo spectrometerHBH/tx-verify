@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodePrep
 import all Init.Data.ToString.Extra
 import all Init.Data.Repr
 
-/-! The instructions of `instrs` from index 1024, 256 of them decode to the same slice of
+/-! The instructions of `instrs` from index 3072 to the end decode to the same slice of
 `Decoded.kernel.code`. -/
 
 @[expose] public section
@@ -17,8 +17,7 @@ open PTX PTX.Decode
 
 set_option maxRecDepth 100000
 
-theorem code_4 : code env 1024 ((instrs.drop 1024).take 256) =
-    .ok ((Decoded.kernel.code.drop 1024).take 256) := by
+theorem code_4 : code env 3072 (instrs.drop 3072) = .ok (Decoded.kernel.code.drop 3072) := by
   kernel_rfl
 
 end PTX.Kernels.FlashMlaSparseDecodeH64.DecodeAudit
