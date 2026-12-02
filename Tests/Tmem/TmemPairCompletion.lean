@@ -8,7 +8,6 @@ public import Mathlib.Tactic.IntervalCases
 namespace PTX.Tests.TmemPairCompletion
 open Tmem.Pair
 noncomputable section
-set_option maxHeartbeats 0
 
 private def L : Launch := {grid := 2,block := 32,clusterSize := 2,params := fun _=>none}
 private def action : Nat → Tmem.Action

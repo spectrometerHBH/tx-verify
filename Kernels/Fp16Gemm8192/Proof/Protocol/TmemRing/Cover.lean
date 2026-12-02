@@ -110,7 +110,7 @@ theorem acc_commit_notified (hpre : Pre P L mem0) (hX : Consistent L kernel Prod
   -- the consumer's last full poll
   have hRh1 : 1 ≤ Rh := by omega
   obtain ⟨jw, pcw, pw, acqw, scw, hjw, hww, hcw⟩ := MbarRing.Poll.exists_nth (X := X) (g := h)
-    (k := (X.tr h).length) (m := F) (n := Rh - 1) 
+    (k := (X.tr h).length) (m := F) (n := Rh - 1)
     (by rw [List.take_length, hpollh]; omega)
   have hww' : X.get (consumerOf L c j b, jw) =
       some ⟨pcw, .wait ((slot L c j).full ((slot L c j).owner b)) pw true acqw scw⟩ := by

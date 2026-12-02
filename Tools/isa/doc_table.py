@@ -35,7 +35,6 @@ sys.path.insert(0, str(HERE))
 import constraints  # noqa: E402
 
 COVERAGE = ROOT / "docs" / "core" / "isa-coverage.json"
-DRIVER = ROOT / "Tests" / "Source" / "IsaCoverage.lean"
 
 # ----------------------------------------------------------------------------- samples
 

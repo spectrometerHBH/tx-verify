@@ -29,9 +29,9 @@ def is_generated(rel: str, text: str) -> bool:
     head = "\n".join(text.splitlines()[:20])
     if GEN_HEAD_RE.search(head):
         return True
-    if rel == "Ptx.lean" or rel.startswith("Flow/") or rel == "Data/Decoded.lean":
+    if rel == "Ptx.lean" or rel == "Data/Decoded.lean":
         return True
-    if rel.startswith("Audit/Decode") or rel.startswith("Gen/") or rel.startswith("Cert/"):
+    if rel.startswith("Audit/Decode") or rel.startswith("Proof/Cert/"):
         return True
     return False
 

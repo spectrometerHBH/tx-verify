@@ -74,15 +74,10 @@ while :; do
 done
 [[ $waited == 1 ]] && echo "build.sh: got build slot $i" >&2
 
-# The SHA-1 of the sources and the 1-minute load average (and cores) at the start and the end go
-# to <log>.hashes.json: Tools/check_times.py takes a time as evidence only from a quiet log of the
-# module's current text.
-python3 Tools/check_times.py --record-start "$LOG" 2>/dev/null || true
 set +e
 run_lake "${FLAGS[@]}" build "$@" >"$LOG" 2>&1
 rc=$?
 set -e
-python3 Tools/check_times.py --record "$LOG" 2>/dev/null || true
 ln -sf "$(basename "$LOG")" .lake/build-logs/latest.log
 tail -n 40 "$LOG"
 echo "build.sh: rc=$rc log=$LOG"

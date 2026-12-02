@@ -272,7 +272,6 @@ private theorem allOkO_erealPick {op : Op} {t : TState} {d : Nat} {fmt : FloatFm
       exact allOkO_some (frame_set hpc hd)
     | cons c' cs' => exact allOkO_some trivial
 
-set_option maxHeartbeats 8000000 in
 private theorem execFloat_all {L : Launch} {g : Nat} {t : TState} {op : Op} :
     AllOkO (LocalFrame op t) (Assumption.execIdealFloat L g t op) := by
   cases op with

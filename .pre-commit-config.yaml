@@ -40,7 +40,7 @@ repos:
         pass_filenames: false
       - id: pytest-fast
         name: pytest (proof lint, PTX parser, contract tools)
-        entry: env -u PYTHONPATH python3 -m pytest -q -p no:cacheprovider tests/test_proof_lint.py tests/test_parse.py tests/test_check_tools.py tests/test_reading_uses.py tests/test_coredoc.py tests/test_contract_fields.py tests/test_contract_format.py
+        entry: env -u PYTHONPATH python3 -m pytest -q -p no:cacheprovider tests/test_proof_lint.py tests/test_parse.py tests/test_check_tools.py tests/test_reading_uses.py tests/test_coredoc.py tests/test_contract_fields.py tests/test_contract_format.py tests/test_v5_tools.py tests/test_modcost.py
         language: system
         files: ^(Assumption/.*\.lean|Kernels/.*\.(lean|py)|Lemmas/.*\.lean|Tools/.*\.py|tests/.*\.py)$
         pass_filenames: false

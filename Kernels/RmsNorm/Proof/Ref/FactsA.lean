@@ -16,7 +16,7 @@ noncomputable section
 
 variable {Pcs : SitePcs} {P : Params} {g : Nat}
 
-theorem rf_shfl0 {d d' : D} {pre : List Event} {e : Event}    
+theorem rf_shfl0 {d d' : D} {pre : List Event} {e : Event}
     (hJ : RunFacts P g d pre) (hs : d.site = .shfl0)
     (hev : SiteEvent Pcs P g d e) (hn : next P g d e = some (some d')) :
     RunFacts P g d' (pre ++ [e]) := by
@@ -103,7 +103,7 @@ theorem rf_shfl0 {d d' : D} {pre : List Event} {e : Event}
       rf_cond [hs]
     case i0 => intro h; cases h
 
-theorem rf_ldxa {d d' : D} {pre : List Event} {e : Event}    
+theorem rf_ldxa {d d' : D} {pre : List Event} {e : Event}
     (hJ : RunFacts P g d pre) (hs : d.site = .ldxa)
     (hev : SiteEvent Pcs P g d e) (hn : next P g d e = some (some d')) :
     RunFacts P g d' (pre ++ [e]) := by
@@ -198,7 +198,7 @@ theorem rf_ldxa {d d' : D} {pre : List Event} {e : Event}
     exact keep_rs1b hD hl rfl rfl (by rf_cond [hs])
   case i0 => intro h; cases h
 
-theorem rf_stxa0 {d d' : D} {pre : List Event} {e : Event}    
+theorem rf_stxa0 {d d' : D} {pre : List Event} {e : Event}
     (hJ : RunFacts P g d pre) (hs : d.site = .stxa0)
     (hev : SiteEvent Pcs P g d e) (hn : next P g d e = some (some d')) :
     RunFacts P g d' (pre ++ [e]) := by
@@ -284,7 +284,7 @@ theorem rf_stxa0 {d d' : D} {pre : List Event} {e : Event}
       exact keep_rs1b hD hl rfl rfl (by rf_cond [hs])
     case i0 => intro h; cases h
 
-theorem rf_stxa1 {d d' : D} {pre : List Event} {e : Event}    
+theorem rf_stxa1 {d d' : D} {pre : List Event} {e : Event}
     (hJ : RunFacts P g d pre) (hs : d.site = .stxa1)
     (hev : SiteEvent Pcs P g d e) (hn : next P g d e = some (some d')) :
     RunFacts P g d' (pre ++ [e]) := by
@@ -370,7 +370,7 @@ theorem rf_stxa1 {d d' : D} {pre : List Event} {e : Event}
       exact keep_rs1b hD hl rfl rfl (by rf_cond [hs])
     case i0 => intro h; cases h
 
-theorem rf_ldxb {d d' : D} {pre : List Event} {e : Event}    
+theorem rf_ldxb {d d' : D} {pre : List Event} {e : Event}
     (hJ : RunFacts P g d pre) (hs : d.site = .ldxb)
     (hev : SiteEvent Pcs P g d e) (hn : next P g d e = some (some d')) :
     RunFacts P g d' (pre ++ [e]) := by
@@ -465,7 +465,7 @@ theorem rf_ldxb {d d' : D} {pre : List Event} {e : Event}
     exact keep_rs1b hD hl rfl rfl (by rf_cond [hs])
   case i0 => intro h; cases h
 
-theorem rf_stxb0 {d d' : D} {pre : List Event} {e : Event}    
+theorem rf_stxb0 {d d' : D} {pre : List Event} {e : Event}
     (hJ : RunFacts P g d pre) (hs : d.site = .stxb0)
     (hev : SiteEvent Pcs P g d e) (hn : next P g d e = some (some d')) :
     RunFacts P g d' (pre ++ [e]) := by
@@ -551,7 +551,7 @@ theorem rf_stxb0 {d d' : D} {pre : List Event} {e : Event}
       exact keep_rs1b hD hl rfl rfl (by rf_cond [hs])
     case i0 => intro h; cases h
 
-theorem rf_stxb1 {d d' : D} {pre : List Event} {e : Event}    
+theorem rf_stxb1 {d d' : D} {pre : List Event} {e : Event}
     (hJ : RunFacts P g d pre) (hs : d.site = .stxb1)
     (hev : SiteEvent Pcs P g d e) (hn : next P g d e = some (some d')) :
     RunFacts P g d' (pre ++ [e]) := by

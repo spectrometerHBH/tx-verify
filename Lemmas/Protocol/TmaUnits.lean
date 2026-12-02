@@ -167,7 +167,6 @@ theorem noInc (o : Obj X m y n bytes) :
   incrementsBefore_length_of _ fun r hr hi => o.incr r hr hi
 
 open Classical in
-set_option maxHeartbeats 1000000 in
 /-- **The phase a poll observes holds `n + 1` counted items**: one arrival, and `n` completions
 since the phase's transaction updates cancel. -/
 theorem card_phase (hX : Consistent L K A mem0 X) (o : Obj X m y n bytes) (hn : 0 < n)

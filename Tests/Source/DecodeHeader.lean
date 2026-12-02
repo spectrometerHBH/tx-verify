@@ -1,7 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Core.Source.Decode
 public import Core.Assembly.Correctness
 import all Init.Data.ToString.Extra
 import all Core.Source.Decode
