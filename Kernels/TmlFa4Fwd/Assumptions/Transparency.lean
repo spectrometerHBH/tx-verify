@@ -2,14 +2,13 @@
 module
 
 public import Kernels.TmlFa4Fwd.Assumptions
-public import Lemmas.Flow.Run
-public import Lemmas.Flow.SegFree
+public import Lemmas.V5.Core.Exec
 
 @[expose] public section
 
 namespace PTX.Kernels.TmlFa4Fwd.Assumptions
 
-open PTX.Assumption
+open PTX.Assumption PTX.V5.Core
 
 /-- The instruction forms whose local rules are supplied entirely by Core. -/
 def coreOp : Op → Bool

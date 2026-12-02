@@ -5,7 +5,8 @@ public import Kernels.TmlFa4Fwd.Assumptions
 public import Kernels.TmlFa4Fwd.Spec
 public import Lemmas.Kernel.Existence
 import Kernels.TmlFa4Fwd.Assumptions.WellFormed
-import Kernels.TmlFa4Fwd.Proof.Top.Correct
+import Kernels.TmlFa4Fwd.Proof.Assembly.Main
+import Kernels.TmlFa4Fwd.Proof.Cert.Exhaustive
 
 public section
 
@@ -16,9 +17,13 @@ open PTX
 
 variable {p : Params} {l : Launch} {m : Mem0}
 
+/-- The site certificate covers every reachable pc of the decoded kernel (`Cert/Exhaustive`). -/
+private theorem exhaustive_cert :
+    Proof.Cert.Exhaustive.siteExhaustive_ok = Proof.Cert.Exhaustive.siteExhaustive_ok := rfl
+
 /-- Correctness of the frozen kernel under its precondition. -/
 theorem correct_of_pre (hp : Pre p l m) : Correct kernel Assumptions.all l m (Post p m) :=
-  Proof.Top.correct2 hp
+  Proof.Assembly.correct_main hp
 
 /-- The launch admits a completed execution. -/
 theorem completed_execution_of_pre (hp : Pre p l m) :

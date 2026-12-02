@@ -1,129 +1,109 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.Global
-public import Kernels.TmlFa4Fwd.Proof.SmWarp.Export.Follow
-public import Kernels.TmlFa4Fwd.Proof.Lib.Export
-import Kernels.TmlFa4Fwd.Proof.Top.Base
-public import Kernels.TmlFa4Fwd.Proof.Top.NoTma
-import Kernels.TmlFa4Fwd.Proof.Top.Safe
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Global
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Shared
+public import Kernels.TmlFa4Fwd.Proof.Protocol.SharedLife
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem
+public import Kernels.TmlFa4Fwd.Proof.Protocol.TmemOrder
 public import Lemmas.Kernel.Goals
-import Kernels.TmlFa4Fwd.Proof.Lib.PollSpin
-import Kernels.TmlFa4Fwd.Proof.Lib.StaticCode
-import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.InputSafe
-import Kernels.TmlFa4Fwd.Proof.Lib.StoreForm
-import Kernels.TmlFa4Fwd.Proof.Epilogue.Assign
-import Kernels.TmlFa4Fwd.Proof.Epilogue.NoUb
-import Kernels.TmlFa4Fwd.Proof.Protocol.Bar.Match
-import Kernels.TmlFa4Fwd.Proof.Loader.Export.NoUb
-import Kernels.TmlFa4Fwd.Proof.Protocol.Mbar.Init
-import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.MmaNoUb
-import Kernels.TmlFa4Fwd.Proof.Top.Register
-import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Access
-import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem.Word
-import Kernels.TmlFa4Fwd.Proof.Protocol.Shared.StoreWarp
-import Std.Tactic.BVDecide.Normalize.Prop
+import Kernels.TmlFa4Fwd.Proof.Lib.Static
+import Kernels.TmlFa4Fwd.Proof.Protocol.MbarSafe
+import Kernels.TmlFa4Fwd.Proof.Protocol.RingsTmemReach
 
 public section
 
-/-! # Safety by class (Proof top level)
+/-! # Safety by class, from the contract (milestone 2)
 
-`SafeGoal` for every consistent execution, split by the classes of Core's `Unsafe`. A class is
-proved here or in its own file (`Top/Safe/<Class>.lean`).
+`SafeGoal` for every consistent execution, split by the classes of Core's `Unsafe`:
 
-Proved here, by the decoded program alone (`Lib/StaticCode.lean`, `Lib/PollShape.lean`,
-`Lib/StoreForm.lean`, `Lib/GlobalWrites.lean`: static checks of the
-code): no CLC request (`ClcUnsafe`), no reduction
-without a rule (`TensorStoreUnsafe`: every tensor store is a plain tile write and every ordinary
-copy a whole vector), no cluster barrier (`ClusterFault`), no warp matrix instruction
-(`MatrixUnsafe`), every commit to the issuing CTA's group (`TcCommitUnsafe`), every poll in a
-canonical spin (`PollShapeUnsafe`), the uniform Tensor Core CTA group, and that only the read-only
-input assumption declares undefined behaviour (its condition, an input write, is proved as
-`noInputWrite`). ERR-UNDEFINED-INSTRUCTION is proved per role (`noUb`: the softmax, correction, MMA,
-output and loader warps). ERR-SETMAXNREG is proved on the role table (`Top/Register.lean`,
-`noRegister`), ERR-MBAR-UNINITIALIZED by the CTA barrier's hand-off of the startup's initializations
-(`Protocol/Mbar/Init.lean`, `noUninit`), ERR-TMEM-RESOURCE and ERR-TMEM-NOT-RELEASED by the MMA
-warp's three operations on column 0 (`Protocol/Tmem/Word.lean`), ERR-BARRIER-MISMATCH by a
-warp-uniform schedule of every role's barrier events (`Protocol/Bar/Match.lean`, `noBarMismatch`).
+* the classes one thread or one warp decides come from the thread layer (`Contract.locals`,
+  `Iface.LocalSafety`);
+* ERR-MBAR-UNINITIALIZED (`Protocol/Mbar.lean`, `noUninit`) and ERR-OBJECT-LIFETIME
+  (`Protocol/MbarSafe.lean`, `noTma`);
+* the Tensor Memory classes: the allocation's protocol (`Protocol/Tmem.lean`) and the orders of
+  the accesses (`Protocol/TmemOrder.lean`); the allocation's liveness (`accessLive`) is the
+  completion part of `Tmem.Access.no_access_unsafe`;
+* shared, local and global memory (`Protocol/Shared.lean`), shared-memory lifetimes
+  (`Protocol/SharedLife.lean`), and the CTA barriers and register requests
+  (`Protocol/Global.lean`).
 
-How each class is discharged on the role table (shape tables, `Ref`, ghost ledger, sources) is
-listed in `DECISIONS.md`, "Safety by class". -/
+The facts the current `Iface.Contract` does not give yet are collected in `OpenFacts` (change
+requests `WP8-*` in `/tmp/tml_v5_iface_cr.md`, WP7's ring lemmas, WP9's MMA values). Once those
+are interface fields or upper theorems, `safe_of_open` becomes `safe_of`. -/
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Top
-open PTX PTX.Proof PTX.Kernels.TmlFa4Fwd
+open PTX PTX.V5 PTX.Kernels.TmlFa4Fwd.Proof.Iface PTX.Kernels.TmlFa4Fwd.Proof.Protocol
 
-variable {p : Params} {l : Launch} {m : Mem0}
+noncomputable section
 
-/-- **No mbarrier object error** (ERR-OBJECT-LIFETIME): initialization and publication are
-proved (`noTma_of_rest`), the rest is the class `tmaRest`. -/
-theorem noTma (hp : Pre p l m) {X : Execution} (hX : Consistent l kernel Assumptions.all m X) :
-    ¬ TmaUnsafe l m X :=
-  noTma_of_rest hp hX (launchFollow hp hX) (Safe.tmaRest hp hX)
+variable {p : Params} {L : Launch} {m : Mem0} {X : Execution}
 
-/-- ERR-REDUCTION-NO-RULE: every tensor store of the code is a plain tile write and every ordinary
-copy writes a whole vector, so no reduction is performed. -/
-theorem noTensorStore {X : Execution} (hX : Consistent l kernel Assumptions.all m X) :
-    ¬ TensorStoreUnsafe Assumptions.all X := by
-  rintro (⟨i, o, red, _, _, ho, hRed, _⟩ | hCopy)
-  · obtain ⟨⟨address, hi⟩, _⟩ := hX.store i o ho
-    change o.spec.reduce = some red at hRed
-    rw [(actualTensorStoreForm hX hi).2.2] at hRed
-    cases hRed
-  · exact TensorStore.not_copyReduceNoRule_of_none
-      (fun i s hi red => by rw [(actualCopyShape hX hi).whole]; intro h; cases h) hCopy
+/-- **The facts the safety proof needs beyond the contract**, per consistent execution. -/
+structure OpenFacts (p : Params) (L : Launch) (m : Mem0) (X : Execution) : Prop where
+  /-- Tensor Memory access facts (change request `WP8-tmemorder`). -/
+  tc : TcExtra L X
+  /-- Memory orders. -/
+  orders : Orders p L X
+  /-- Ring observations at CTA exit. -/
+  lifeObs : LifeObs L X
 
-/-- ERR-TENSOR-FILL-VALUE: every tensor load is one of the loader's Q and Bias copies through
-its ABI map, which zero-fills `bf16` elements (`input_noTensorUnsafe`, a static check of the
-decoded copies and the ABI maps). -/
-theorem noTensor (hp : Pre p l m) {X : Execution}
-    (hX : Consistent l kernel Assumptions.all m X) (hFw : Follow p l X) : ¬ TensorUnsafe X :=
-  input_noTensorUnsafe hp hX hFw
+/-- **Every Tensor Memory access completes before each release of a covering allocation**: the
+completion part of `Tmem.Access.no_access_unsafe`. -/
+theorem accessLive (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
+    (ht : ThreadFacts L X) (hf : TmemFacts L X) (hq : TmemProto L X) : AccessLive L X := by
+  intro e cell ha cta r hr hcov d hrel
+  have h1 := tmem1Facts hp hX ht hf hq
+  have hl := life hp hX ht hf
+  obtain ⟨hacc, hno_cp, hno_shift⟩ := accessInfo hp hX ht hf
+  obtain ⟨-, hc, -, -⟩ := hacc ha
+  obtain ⟨⟨pc, grp, a, n, hd⟩, hdc⟩ := Tmem.Access.release_info hX h1.toTmem1Ops hr hrel
+  have hown := Tmem.Access.covers_owner hcov
+  obtain ⟨hlc, -⟩ := Tmem.One.record_info hX h1.toTmem1Ops hr
+  have hcell : d.1 / L.block = e.1 / L.block := by rw [hdc, ← hlc, ← hown, hc]
+  refine ⟨fun ⟨a', vals, sh, hld⟩ => ?_, fun ⟨a', vals, sh, hst⟩ => ?_, fun hasync => ?_⟩
+  · exact (hl.ldst_before_dealloc hd hcell).1 hld
+  · exact (hl.ldst_before_dealloc hd hcell).2 hst
+  · rcases hasync with hm | ⟨c, hcp⟩ | ⟨s, hsh⟩
+    · exact mmaDone hp hX ht hf hq hm hd hcell
+    · exact (hno_cp _ _ hcp).elim
+    · exact (hno_shift _ _ hsh).elim
 
-/-- ERR-TENSOR-LARGE-OOB: every tensor store is the output warp's through the launch's O map
-(`Epilogue.store_issue`), whose backing the ABI supplies; no tensor prefetch is issued; every
-tensor load is a Q or Bias copy through its ABI map, whose backing the ABI supplies
-(`input_backing`). -/
-theorem noTensorAllocation (hp : Pre p l m) {X : Execution}
-    (hX : Consistent l kernel Assumptions.all m X) (hFw : Follow p l X) :
-    ¬ TensorAllocationUnsafe l m X := by
-  rintro ⟨i, ⟨address, s, hi, hBad⟩ | ⟨address, s, hi, hBad⟩ | ⟨address, s, hi, _⟩⟩
-  · exact input_backing hp hX hFw hi hBad
-  · obtain ⟨-, b, -, st, bx, -, -, rfl⟩ := Proof.Epilogue.store_issue hp hX
-      (store_warp hp hX hFw hi) hi
-    exact hBad.2.2 ((hp.maps 10 p.oMapAddress ⟨3, p.oMap⟩ (by simp)).2.2.2.2.2 hBad.1)
-  · exact noTensorPrefetch hX hi
+/-- **No consistent execution is unsafe**, given the contract and the open facts. -/
+theorem unsafe_of (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
+    (ht : ThreadFacts L X) (hl : LocalSafety L m X) (ha : AsyncFacts L m X)
+    (he : MemEvents p L X) (hq : TmemProto L X) (ho : OpenFacts p L m X)
+    (hv : ∀ i d s acc mask, X.MmaIssue i d s acc mask →
+      TcMma.CompletedValues L Assumptions.all X i) :
+    ¬ Unsafe L kernel Assumptions.all m X := by
+  have hT := tmemFacts ht
+  have hm := memFacts ht he
+  have hh := tcHandoffs hp hX ht ha.spin
+  have hlive : AccessLive L X := accessLive hp hX ht hT hq
+  have hA : ¬ ∃ a ∈ Assumptions.all, a.ub L m X := fun ⟨a, ha, hu⟩ => hl.noAssume a ha hu
+  simp only [Unsafe, hl.noUb, hl.noUnalloc, noRace hp hX ht hl hm ho.orders,
+    noMixed hp hX ht hl hm ho.orders, noBarMismatch hp hX ht hl,
+    noTma hp hX ht ha hm (loadExtra ht), noSource hp hX ht hl ho.tc hh hlive hv,
+    hA, hl.noAligned, noSharedLifetime hp hX ht hl (lifeCr ht hl) ho.lifeObs,
+    hl.noClc, hl.noTensor, hl.noTensorStore, hl.noTensorAllocation,
+    noResource hp hX ht hl hT hq, noRelease hp hX ht hl hT hq, hl.noPollShape,
+    noAccess hp hX ht hl hT hq, hl.noTcCommit,
+    noWrites hp hX ht hl ho.tc hh, noInstruction_of hp hX ht hl ho.tc hv,
+    noReads hp hX ht hl ho.tc hh, noRegister hp hX ht hl,
+    noCtaBar hp hX ht hl (barFacts hp hX ht ha), hl.noCluster, hl.noWarpDivergent, hl.noMatrix,
+    noUninit hp hX ht, or_self, not_false_eq_true]
 
-/-- **No undefined-behaviour event**: the softmax and correction warps' lanes by `Safe.dataNoUb`,
-warp 12's by `Mma.mma_noUb`, warp 13's by `Epilogue.noUb`, warps 14 and 15 by `Loader.ld_noUb`. -/
-theorem noUb (hp : Pre p l m) {X : Execution}
-    (hX : Consistent l kernel Assumptions.all m X) : ¬ HasUb X := by
-  rintro ⟨⟨g, k⟩, pc, f, he⟩
-  by_cases hs : Prologue.warpIndex l g < 12
-  · exact Safe.dataNoUb hp hX hs he f rfl
-  by_cases hw : Prologue.warpIndex l g = 13
-  · exact Proof.Epilogue.noUb hp hX (Frame.lt_of_get hX he) hw he f rfl
-  by_cases hm : Prologue.warpIndex l g = 12
-  · exact Proof.Mma.mma_noUb hp hX (launchFollow hp hX)
-      (Frame.lt_of_get hX he) hm he f rfl
-  · have hl : Prologue.warpIndex l g = 14 ∨ Prologue.warpIndex l g = 15 := by
-      have hw16 := Prologue.warpIndex_lt hp g
-      omega
-    exact Proof.Loader.ld_noUb hp hX (Frame.lt_of_get hX he) hl he f rfl
+/-- **Safety from the contract**, given the open facts of every consistent execution. -/
+theorem safe_of_open (hp : Pre p L m) {T : TileMap} (hc : Contract p L m T)
+    (hq : ∀ X, Consistent L kernel Assumptions.all m X → TmemProto L X)
+    (ho : ∀ X, Consistent L kernel Assumptions.all m X → OpenFacts p L m X)
+    (hv : ∀ X, Consistent L kernel Assumptions.all m X → ∀ i d s acc mask,
+      X.MmaIssue i d s acc mask → TcMma.CompletedValues L Assumptions.all X i) :
+    SafeGoal kernel Assumptions.all L m :=
+  ⟨tcGroupUniform, fun X hX =>
+    unsafe_of hp hX (hc.facts X hX) (hc.locals X hX) (hc.async X hX) (hc.mem X hX)
+      (hq X hX) (ho X hX) (hv X hX)⟩
 
-/-- **Safety**: no consistent execution is unsafe, class by class. -/
-theorem safe (hp : Pre p l m) : SafeGoal kernel Assumptions.all l m := by
-  refine ⟨tcGroupUniform, fun X hX hBad => ?_⟩
-  have hAssume := noAssumptionUb (noInputWrite hp hX (launchFollow hp hX))
-  have hFw := launchFollow hp hX
-  simp only [Unsafe, noUb hp hX, Safe.noUnalloc hp hX, Safe.noRace hp hX, Safe.noMixed hp hX,
-    noBarMismatch hp hX hFw, noTma hp hX, Safe.noTmemSource hp hX, hAssume,
-    Safe.noAligned hp hX (noUb hp hX), Safe.noSharedLifetime hp hX, noClcUnsafe hX,
-    noTensor hp hX hFw, noTensorStore hX, noTensorAllocation hp hX hFw, noTmemResource hp hX hFw,
-    noTmemRelease hp hX hFw,
-    (show ¬ PollShapeUnsafe kernel X from
-      fun ⟨_, _, _, _, _, _, _, he, hn, _⟩ => hn (poll_canonical hX he)), noTmemAccess hp hX hFw,
-    noTcCommitUnsafe hp hX, Safe.noTmemWrites hp hX, Safe.noTmemInstruction hp hX,
-    Safe.noTmemReads hp hX, noRegister hp hX hFw, Safe.noCtaBar hp hX, noClusterFault hX,
-    Safe.noWarpDivergence hp hX, noMatrixUnsafe hX, noUninit hp hX hFw, or_self] at hBad
-
+end
 end PTX.Kernels.TmlFa4Fwd.Proof.Top

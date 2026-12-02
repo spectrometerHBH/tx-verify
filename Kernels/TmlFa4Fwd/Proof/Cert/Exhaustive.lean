@@ -7,7 +7,7 @@ public import Lemmas.V5.Cert.CodeCert
 
 @[expose] public section
 
-namespace PTX.Kernels.TmlFa4Fwd.Proof.Exhaustive
+namespace PTX.Kernels.TmlFa4Fwd.Proof.Cert.Exhaustive
 open PTX PTX.V5.Cert
 
 def sitePcs : List Nat := [25, 34, 35, 46, 50, 51, 56, 60, 61, 62, 66, 67, 68, 73, 77, 78, 79, 80,
@@ -90,4 +90,4 @@ theorem siteExhaustive_ok : checkSiteExhaustiveLinear PTX.Kernels.TmlFa4Fwd.Deco
 
 abbrev staticFlags : StaticFlags := scanStaticFlags PTX.Kernels.TmlFa4Fwd.Decoded.kernel.code
 
-end PTX.Kernels.TmlFa4Fwd.Proof.Exhaustive
+end PTX.Kernels.TmlFa4Fwd.Proof.Cert.Exhaustive
