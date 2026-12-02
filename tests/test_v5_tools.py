@@ -361,7 +361,7 @@ def test_repo_has_no_dead_proof_or_orphan_flow_files():
         m
         for m in all_lean
         if m.startswith("Tests.")
-        or (m.startswith("Kernels.") and m.endswith(".Theorem"))
+        or (m.startswith("Kernels.") and (m.endswith(".Theorem") or ".Audit." in m))
         or m in ("Lemmas.V5.All", "Tactics.ExecRun")
     ]
     visited: set[str] = set()

@@ -11,9 +11,9 @@ import Lemmas.Hw.Tmem.AllocResultDependency
 
 /-! # Observers of a guarded synchronization
 
-The guarded `baseCausality` lemmas are in `Lemmas.Exec.Order.GuardOrder`; the observations that name a
-group wait live in `Lemmas.Exec.Order.WaitOrderWaits`, so the two halves meet here. The observer of an
-asynchronous completion has two halves, kept apart: what the waiting event is
+The guarded `baseCausality` lemmas are in `Lemmas.Exec.Order.GuardOrder`; the observations that
+name a group wait live in `Lemmas.Exec.Order.WaitOrderWaits`, so the two halves meet here. The
+observer of an asynchronous completion has two halves, kept apart: what the waiting event is
 (`observer_guard_source`, proved from `SyncGuarded`) and how the completion is reached by
 dependency (`observer_path`, proved from the stage order and the effect validity). The guarded
 model causality is asymmetric. -/

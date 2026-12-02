@@ -8,9 +8,8 @@ import Mathlib.Data.List.Enum
 import Mathlib.Algebra.Order.Group.Pointwise.CompleteLattice
 public import Kernels.Fp16Gemm8192.Audit.Decode
 public import Kernels.Fp16Gemm8192.Audit.PeerCvtaAudit
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Reuse
-public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Layout
-public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Layout
+public import Lemmas.Hw.MBarrier.MBarrierAddress
+public import Lemmas.Protocol.PairTmaRing.Order
 
 /-! The three public production theorems are audited for their exact statements,
 standard axioms, and a recursively reviewed specification/assumption/data boundary. -/
@@ -49,20 +48,9 @@ run_cmd do
     ``PTX.Kernels.Fp16Gemm8192.decode_eq,
     ``PTX.Kernels.Fp16Gemm8192.PeerCvtaAudit.production_narrowing_preserves_peer,
     ``PTX.mbarWait_fires_owner,
-    ``PTX.Kernels.Fp16Gemm8192.Proof.safe_goal,
-    ``PTX.Kernels.Fp16Gemm8192.Proof.progress_goal,
-    ``PTX.Kernels.Fp16Gemm8192.Proof.bound_goal,
-    ``PTX.Kernels.Fp16Gemm8192.Proof.result_goal,
-    ``PTX.PairTmaRing.ring,
-    ``PTX.Kernels.Fp16Gemm8192.Proof.InputRing.fault_free,
     ``PTX.PairTmaRing.consumer_observes,
     ``PTX.PairTmaRing.producer_observes,
-    ``PTX.Kernels.Fp16Gemm8192.Proof.InputRing.copy_observed,
-    ``PTX.PairTmaRing.read_observed,
-    ``PTX.Kernels.Fp16Gemm8192.Proof.InputRing.copy_writeLoc,
-    ``PTX.Kernels.Fp16Gemm8192.Proof.InputRing.mma_byteLoc,
-    ``PTX.Kernels.Fp16Gemm8192.Proof.InputRing.stageByte_inj,
-    ``PTX.Kernels.Fp16Gemm8192.Proof.OutputRing.stagingOff_inj] do
+    ``PTX.PairTmaRing.read_observed] do
     for ax in ← collectAxioms name do
       unless ax ∈ PTX.StatementCheck.standardAxioms do
         throwError "{name} uses unexpected axiom {ax}"

@@ -24,7 +24,7 @@ races and mixed-size conflicts and orders the conflicts at the bytes that are re
 
 namespace PTX.Frame
 
-open PTX PTX.PCC
+open PTX
 
 variable {L : Launch} {X : Execution}
 
