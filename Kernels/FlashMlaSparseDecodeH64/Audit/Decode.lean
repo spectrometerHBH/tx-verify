@@ -18,7 +18,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodeCode04
 3612-instruction program `Decoded.kernel`. The Core decoder `Decode.kernelIn` is checked by
 kernel reduction in parts that build in parallel: `header_eq` and `source_*` for what
 `Decode.prepare` computes, and `code_*` for consecutive slices of the instruction list;
-`Audit/DecodeChunks.lean` assembles them. -/
+`Lemmas/Kernel/DecodeChunks.lean` assembles them. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64
 

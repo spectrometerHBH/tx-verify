@@ -323,12 +323,7 @@ def regenerate_audit(check):
         for path in audit.out.glob("Decode*.lean")
         if re.fullmatch(r"Decode(Prep|Header|Source\d+|Code\d+)?\.lean", path.name)
     ]
-    files = {
-        audit.out / name: text.replace(
-            "Lemmas.Kernel.DecodeChunks", f"{MODULE}.Audit.DecodeChunks"
-        ).replace("Lemmas/Kernel/DecodeChunks.lean", "Audit/DecodeChunks.lean")
-        for name, text in audit.render().items()
-    }
+    files = {audit.out / name: text for name, text in audit.render().items()}
     emit(files, check, previous_audit)
 
 

@@ -6,7 +6,7 @@ public meta import Core.Source.Decode
 public import Kernels.FlashMlaSparseDecodeH64.Ptx
 public meta import Kernels.FlashMlaSparseDecodeH64.Ptx
 public import Kernels.FlashMlaSparseDecodeH64.Data.Decoded
-public import Kernels.FlashMlaSparseDecodeH64.Audit.DecodeChunks
+public import Lemmas.Kernel.DecodeChunks
 public import Tactics.KernelRfl
 public meta import Lean.ToExpr
 public meta import Lean.Elab.Command

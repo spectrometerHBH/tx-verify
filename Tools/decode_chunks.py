@@ -45,7 +45,7 @@ ELAB = {"FlashAttn4Fwd": "fa4", "FlashMlaSparseDecodeH64": "flashmla", "TmlFa4Fw
 # Elaborator prefix of the `DecodeScope*` files, where it is not the one of `ELAB`.
 SCOPE_ELAB = {"TmlFa4Fwd": "tml"}
 # Per-kernel defaults of `--code-chunk` and `--heartbeats`.
-DEFAULTS = {"TmlFa4Fwd": (64, 0)}
+DEFAULTS = {"FlashAttn4Fwd": (512, 1000000), "TmlFa4Fwd": (512, 0)}
 # Per-kernel default of `--scope-ptx`.
 SCOPE_PTX = {"TmlFa4Fwd": "full_p16_s1.ptx"}
 
@@ -147,7 +147,6 @@ class Layout:
         self.out = self.kernel_dir / "Audit"
         self.mod = f"Kernels.{kernel}.Audit."
         self.ns = f"PTX.Kernels.{kernel}.DecodeAudit"
-        self.gen = f"PTX.Generated.{kernel}"
         self.gen_short = f"Generated.{kernel}"
         self.display = DISPLAY.get(kernel, kernel)
         self.elab = ELAB.get(kernel, kernel)
@@ -804,7 +803,9 @@ def main():
         f.name
         for f in layout.out.glob("Decode*.lean")
         if re.fullmatch(
-            r"Decode(Prep|Header|Source\d+|Code\d+|Scope(Setup|Names|\d+)|Resolved)?\.lean", f.name
+            r"Decode(Prep|Prepared|Header|Source\d*|Code[0-9A-Za-z]+"
+            r"|Scope(Setup|Names|\d*)|Resolved)?\.lean",
+            f.name,
         )
         and f.name not in files
     )

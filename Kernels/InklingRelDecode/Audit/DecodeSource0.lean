@@ -2,19 +2,20 @@
 module
 
 public import Kernels.InklingRelDecode.Audit.DecodePrep
--- Scope-qualified names reduce through Nat.repr.
+-- The kernel unfolds `Nat.repr` in the scope-qualified names, so its body is imported.
 import all Init.Data.ToString.Extra
 import all Init.Data.Repr
 
-/-! # Checking prepared source slice 1 -/
+/-! `Decode.prepare` computes the instructions of `instrs` from index 0, 714 of them. -/
 
-public section
+@[expose] public section
 
 namespace PTX.Kernels.InklingRelDecode.DecodeAudit
 
 open PTX PTX.Decode
 
 set_option maxRecDepth 100000
+
 
 theorem source_0 : (prepare Generated.InklingRelDecode.module.globals source).map
     (fun p => (p.instrs.drop 0).take 714) = .ok ((instrs.drop 0).take 714) := by

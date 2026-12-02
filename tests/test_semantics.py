@@ -348,8 +348,7 @@ def test_flashmla_regeneration_is_fresh():
 @pytest.mark.skipif(not os.environ.get("TXVERIFY_BUILD"), reason="set TXVERIFY_BUILD=1 (slow)")
 def test_flashkda_regeneration_is_fresh():
     """The FlashKDA regeneration command verifies all generated files from the frozen PTX: the
-    exported module, the decoder cache, the chunked decode audit, the flow and the code
-    lookups."""
+    exported module, the decoder cache, the chunked decode audit, and the V5 certificates."""
     if shutil.which("lake") is None:
         pytest.skip("lake unavailable")
     result = subprocess.run(
