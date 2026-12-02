@@ -4,7 +4,7 @@ module
 public import Lemmas.V5.Phase
 public import Kernels.FlashKdaFwd.Proof.Ref.Thread_DataLib
 public import Kernels.FlashKdaFwd.Spec
-public import Lemmas.Cluster.Unit
+public import Lemmas.Hw.Cluster.Unit
 public import Lemmas.V5.Arith
 public import Kernels.FlashKdaFwd.Proof.Ref.Thread_Code
 

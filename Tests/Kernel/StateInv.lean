@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.V5.Frame
-public import Lemmas.Step.ExitLast
+public import Lemmas.Hw.Step.ExitLast
 
 /-! # The ledger of the last followed state
 

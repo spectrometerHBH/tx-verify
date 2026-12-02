@@ -7,10 +7,10 @@ import Kernels.RmsNorm.Proof.Protocol.Pos
 import Kernels.RmsNorm.Proof.Accesses
 import Kernels.RmsNorm.Proof.NoStop
 import Kernels.RmsNorm.Proof.Arrivals
-import Lemmas.Execution.NoAsync
+import Lemmas.Exec.Execution.NoAsync
 import Lemmas.V5.SafetyKit
 import Lemmas.V5.Frame
-import Lemmas.MBarrier.BarrierOrdinal
+import Lemmas.Hw.MBarrier.BarrierOrdinal
 
 public section
 

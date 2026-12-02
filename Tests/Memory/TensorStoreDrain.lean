@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.Kernel.StoreDrain
-public import Lemmas.Execution.ExecutionGrowth
+public import Lemmas.Exec.Execution.ExecutionGrowth
 
 /-! # Scope of the opt-in store-source drain at thread exit -/
 

@@ -5,12 +5,12 @@ module
 public import Lemmas.V5.Machine
 import Lemmas.V5.Core.Tmpl
 import Mathlib.Tactic.IntervalCases
-import Lemmas.Register.EventRegFrame
+import Lemmas.Hw.Register.EventRegFrame
 public import Lemmas.V5.Step.OutRun
 public import Lemmas.V5.Core.Exec
 public import Lemmas.V5.Cert.SymExec
 import Tactics.KernelRfl
-public import Lemmas.Execution.EventFrameSource
+public import Lemmas.Exec.Execution.EventFrameSource
 public import Kernels.InklingRelDecode.Spec
 public import Kernels.InklingRelDecode.Assumptions
 

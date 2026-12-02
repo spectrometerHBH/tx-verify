@@ -2,7 +2,7 @@
 module
 
 public import Core.Assembly.Correctness
-public import Lemmas.Tmem.TmemPairHistory
+public import Lemmas.Hw.Tmem.TmemPairHistory
 
 namespace PTX.Tests.TmemPairCoverage
 open Tmem.Pair

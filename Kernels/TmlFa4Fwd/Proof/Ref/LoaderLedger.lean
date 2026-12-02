@@ -2,7 +2,7 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Ref.Trace
-public import Lemmas.Order.ElectSiteOrdinal
+public import Lemmas.Exec.Order.ElectSiteOrdinal
 import Kernels.TmlFa4Fwd.Proof.Ref.LoaderV5
 import Kernels.TmlFa4Fwd.Proof.Ref.TraceStart
 

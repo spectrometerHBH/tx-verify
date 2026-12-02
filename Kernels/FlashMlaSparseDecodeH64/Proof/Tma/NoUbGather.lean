@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefNext
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
-public import Lemmas.Tensor.LoadBox
+public import Lemmas.Hw.Tensor.LoadBox
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CertLookup
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Generic
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.SharedAccess
@@ -13,7 +13,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Regs
 import Lemmas.V5.SiteStep.Sync
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.BarrierAddr
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TensorIssue
-import Lemmas.Register.EventRegFrame
+import Lemmas.Hw.Register.EventRegFrame
 
 open scoped PTX.Kernels.FlashMlaSparseDecodeH64.Proof.CertLookup
 

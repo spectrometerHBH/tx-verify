@@ -4,7 +4,7 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Loader.Ref
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
-public import Lemmas.Order.ElectOrdinal
+public import Lemmas.Exec.Order.ElectOrdinal
 public import Lemmas.V5.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 public import Kernels.InklingRelDecode.Proof.Common.WorkerBalance

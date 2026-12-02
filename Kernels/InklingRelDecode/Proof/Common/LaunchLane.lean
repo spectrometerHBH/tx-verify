@@ -2,10 +2,10 @@
 -- domain: consistent
 module
 
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 public import Lemmas.V5.Core.Exec
 import Lemmas.V5.Domain.Ops
-public import Lemmas.Tmem.Tmem1Protocol
+public import Lemmas.Hw.Tmem.Tmem1Protocol
 import Lemmas.Protocol.CountNth
 import Lemmas.Protocol.NamedBarEarlyMember
 import Lemmas.V5.Arith

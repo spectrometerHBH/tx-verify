@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Execution.ExecutionGrowth
-public import Lemmas.TensorStore.TensorStore
+public import Lemmas.Exec.Execution.ExecutionGrowth
+public import Lemmas.Hw.TensorStore.TensorStore
 public import Core.Async.BulkExecution
 public import Core.Assembly.Correctness
 

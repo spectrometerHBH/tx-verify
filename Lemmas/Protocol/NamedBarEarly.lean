@@ -2,8 +2,8 @@
 module
 
 public import Lemmas.Protocol.NamedBarSync
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
-public import Lemmas.Order.DependencyWitness
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Exec.Order.DependencyWitness
 
 @[expose] public section
 

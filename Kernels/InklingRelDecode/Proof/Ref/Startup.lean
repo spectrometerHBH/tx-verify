@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.V5.Machine
-public import Lemmas.Register.RegisterFrame
+public import Lemmas.Hw.Register.RegisterFrame
 public import Lemmas.V5.Cert.SymExec
 import Lemmas.V5.Cert.ShardLookup
 public import Kernels.InklingRelDecode.Assumptions

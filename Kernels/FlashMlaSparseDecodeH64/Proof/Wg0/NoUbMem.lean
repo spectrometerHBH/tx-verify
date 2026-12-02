@@ -28,7 +28,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.SharedAccess
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.BarrierAddr
 import Lemmas.V5.Domain.Trace
 import Lemmas.V5.SiteStep.Sync
-import Lemmas.Tcgen05.TcGroup
+import Lemmas.Hw.Tcgen05.TcGroup
 import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard0
 import Lemmas.V5.Cert.ShardLookup
 import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard2

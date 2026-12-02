@@ -2,7 +2,7 @@
 module
 
 public import Core.Source.Decode
-public import Lemmas.Register.RegisterFrame
+public import Lemmas.Hw.Register.RegisterFrame
 
 /-! Integer and predicate forms of PROG-DECODE and THREAD-INT: `mul.hi` and `mul.wide` of
 16-bit types (§9.7.1.3), `min`/`max` (§9.7.1.13, §9.7.1.14), predicate `and`/`or`/`xor`/`not`

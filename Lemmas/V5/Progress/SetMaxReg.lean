@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.V5.Progress.Shfl
-public import Lemmas.Step.RegIssueAny
+public import Lemmas.Hw.Step.RegIssueAny
 
 @[expose] public section
 

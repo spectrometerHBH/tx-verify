@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Order.ReadLast
+public import Lemmas.Exec.Order.ReadLast
 
 @[expose] public section
 

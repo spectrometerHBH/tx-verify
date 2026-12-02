@@ -2,15 +2,15 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Ref.Next
-public import Lemmas.Step.CpAsyncIssueProgress
-public import Lemmas.Step.BarArrival
-public import Lemmas.Step.BulkWait
-public import Lemmas.Step.ReadSource
+public import Lemmas.Hw.Step.CpAsyncIssueProgress
+public import Lemmas.Hw.Step.BarArrival
+public import Lemmas.Hw.Step.BulkWait
+public import Lemmas.Hw.Step.ReadSource
 public import Lemmas.V5.NotEvent
-public import Lemmas.Order.GuardSnoc
-public import Lemmas.Isa.Tmpl
+public import Lemmas.Exec.Order.GuardSnoc
+public import Lemmas.Hw.Isa.Tmpl
 public import Lemmas.Kernel.PlainStep
-public import Lemmas.Execution.EventFrameBase
+public import Lemmas.Exec.Execution.EventFrameBase
 
 public section
 

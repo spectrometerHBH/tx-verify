@@ -3,8 +3,8 @@ module
 
 public import Lemmas.Kernel.Obligation
 public import Lemmas.V5.Kernel.Descent
-public import Lemmas.Step.Released
-public import Lemmas.Step.DrainInOrder
+public import Lemmas.Hw.Step.Released
+public import Lemmas.Hw.Step.DrainInOrder
 
 @[expose] public section
 

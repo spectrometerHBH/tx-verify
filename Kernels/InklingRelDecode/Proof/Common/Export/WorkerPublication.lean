@@ -2,8 +2,8 @@
 -- domain: consistent
 module
 
-import Lemmas.Step.RegIssueAny
-import Lemmas.Step.BarArrival
+import Lemmas.Hw.Step.RegIssueAny
+import Lemmas.Hw.Step.BarArrival
 public import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 public import Kernels.InklingRelDecode.Proof.Lib.TcDataEvent
 

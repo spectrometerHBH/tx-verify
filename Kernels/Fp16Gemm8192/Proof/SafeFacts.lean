@@ -5,7 +5,7 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Lemmas.Protocol.ClusterLaneCount
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst
 public import Kernels.Fp16Gemm8192.Proof.Support
-public import Lemmas.Order.GuardOrder
+public import Lemmas.Exec.Order.GuardOrder
 public import Lemmas.Protocol.RegionOrder
 public import Kernels.Fp16Gemm8192.Proof.Safety.TcInstr
 public import Kernels.Fp16Gemm8192.Spec
@@ -30,7 +30,7 @@ import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Sources
 import Kernels.Fp16Gemm8192.Proof.Safety.Sync
 import Kernels.Fp16Gemm8192.Proof.PollFacts
 import Kernels.Fp16Gemm8192.Proof.Ref.RingTrace
-import Lemmas.CtaBarrier.CtaBarrierFault
+import Lemmas.Hw.CtaBarrier.CtaBarrierFault
 import Kernels.Fp16Gemm8192.Proof.Ref.PrologueTrace
 
 public section

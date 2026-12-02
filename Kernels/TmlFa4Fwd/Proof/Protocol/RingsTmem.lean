@@ -8,7 +8,7 @@ public import Lemmas.Protocol.GatedFaults
 public import Lemmas.Kernel.ElectSource
 public import Lemmas.Protocol.ReachJoint
 public import Lemmas.Protocol.UnitNotifyWait
-public import Lemmas.Order.ElectOrdinal
+public import Lemmas.Exec.Order.ElectOrdinal
 public import Lemmas.Protocol.NamedBarArrive
 
 public section

@@ -3,9 +3,9 @@ module
 
 public import Kernels.TmlFa4Fwd.Assumptions
 public import Kernels.TmlFa4Fwd.Proof.Iface.Layout
-public import Lemmas.Tmem.Tmem1Protocol
-public import Lemmas.Tmem.AccessClass
-public import Lemmas.Order.WarpBarOrdinal
+public import Lemmas.Hw.Tmem.Tmem1Protocol
+public import Lemmas.Hw.Tmem.AccessClass
+public import Lemmas.Exec.Order.WarpBarOrdinal
 public import Lemmas.V5.Machine
 
 public section
@@ -316,7 +316,7 @@ structure MmaFacts (L : Launch) (X : Execution) : Prop where
   no_shift : ∀ {g k e} (s : TcShift.Spec), g < L.threads → At X g k e → e.kind ≠ .tc (.shift s)
   /-- The lane's Tensor Memory resource operations: one allocation of 512 columns, one
   relinquish and one deallocation of column 0, in that order (`Tmem1Facts` of
-  `Lemmas.Tmem.Tmem1Protocol`). -/
+  `Lemmas.Hw.Tmem.Tmem1Protocol`). -/
   tmem_ops : ∀ {g k e grp dst} {r : Tmem.Request}, g < L.threads → At X g k e →
     e.kind = .tc (.resource grp dst r) → IsMma L g
   /-- The resource operations of warp 12 in the shape of `Tmem.One.Tmem1Facts`: group one, the

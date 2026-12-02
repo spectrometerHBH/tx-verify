@@ -2,14 +2,14 @@
 module
 
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Generic
-import Lemmas.Async.AsyncOrigins
+import Lemmas.Hw.Async.AsyncOrigins
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantWords
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.Reads
 public import Lemmas.V5.Progress.Blocked
 import Lemmas.V5.Kernel.Next
-public import Lemmas.Step.StoreDone
+public import Lemmas.Hw.Step.StoreDone
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollWg1
@@ -25,7 +25,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Life
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.Operands
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Wg0
-public import Lemmas.Tmem.Tmem1Protocol
+public import Lemmas.Hw.Tmem.Tmem1Protocol
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.TcSteps
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.Inputs
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Collective
@@ -36,26 +36,26 @@ public import Kernels.FlashMlaSparseDecodeH64.Spec
 import Lemmas.Protocol.NamedBarArrive
 import Lemmas.Protocol.NamedBarSources
 public import Lemmas.Kernel.Goals
-public import Lemmas.Order.GuardOrder
-public import Lemmas.Step.TensorDrain
-import Lemmas.Quiet.Step.TensorDrainInOrder
-import Lemmas.Quiet.Step.MmaDrainTmemA
-public import Lemmas.Tcgen05.MmaSources
-public import Lemmas.Step.MmaVisible
-import Lemmas.Quiet.Step.MmaVisible
+public import Lemmas.Exec.Order.GuardOrder
+public import Lemmas.Hw.Step.TensorDrain
+import Lemmas.Exec.Quiet.Step.TensorDrainInOrder
+import Lemmas.Exec.Quiet.Step.MmaDrainTmemA
+public import Lemmas.Hw.Tcgen05.MmaSources
+public import Lemmas.Hw.Step.MmaVisible
+import Lemmas.Exec.Quiet.Step.MmaVisible
 import Lemmas.V5.Cert.StaticSafe
 import Lemmas.V5.Cert.StaticTc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Out
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
-import Lemmas.Tmem.AllocResult
-import Lemmas.Tmem.Tmem1Ready
-import Lemmas.Tmem.Tmem1ReadyG
-import Lemmas.Tmem.TmemPairHistory
-import Lemmas.Tcgen05.TcExtend
+import Lemmas.Hw.Tmem.AllocResult
+import Lemmas.Hw.Tmem.Tmem1Ready
+import Lemmas.Hw.Tmem.Tmem1ReadyG
+import Lemmas.Hw.Tmem.TmemPairHistory
+import Lemmas.Hw.Tcgen05.TcExtend
 import Lemmas.V5.Progress.BulkWait
 public import Core.Data.TmemPairTypes
 import Lemmas.V5.Progress.Rank
-import Lemmas.Tmem.Alloc512
+import Lemmas.Hw.Tmem.Alloc512
 
 public section
 

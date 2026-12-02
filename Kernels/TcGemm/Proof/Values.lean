@@ -11,9 +11,9 @@ import Kernels.TcGemm.Proof.Protocol.Mma
 import Kernels.TcGemm.Proof.Protocol.Objects
 import Kernels.TcGemm.Proof.Protocol.Mbar
 import Kernels.TcGemm.Proof.Protocol.Intents
-import Lemmas.Async.ReadSources
-import Lemmas.Async.AsyncExecution
-import Lemmas.Tcgen05.TcCommit
+import Lemmas.Hw.Async.ReadSources
+import Lemmas.Hw.Async.AsyncExecution
+import Lemmas.Hw.Tcgen05.TcCommit
 
 public section
 

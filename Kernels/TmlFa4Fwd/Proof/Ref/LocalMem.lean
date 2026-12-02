@@ -10,7 +10,7 @@ public import Kernels.TmlFa4Fwd.Proof.Ref.TraceMma
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceSoft
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceCorr
 public import Kernels.TmlFa4Fwd.Proof.Ref.ValuesLoader
-public import Lemmas.Tensor.LoadBox
+public import Lemmas.Hw.Tensor.LoadBox
 import Kernels.TmlFa4Fwd.Proof.Ref.TraceStart
 import Tactics.KernelRfl
 

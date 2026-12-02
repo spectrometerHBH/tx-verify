@@ -8,10 +8,10 @@ import Kernels.RmsNorm.Proof.Accesses
 import Kernels.RmsNorm.Proof.Readings
 import Kernels.RmsNorm.Proof.Values
 import Kernels.RmsNorm.Proof.Reduce
-import Lemmas.Execution.NoAsync
+import Lemmas.Exec.Execution.NoAsync
 import Lemmas.Kernel.Memory
 import Lemmas.V5.Core.Values
-import Lemmas.Tcgen05.MemFloat
+import Lemmas.Hw.Tcgen05.MemFloat
 import Mathlib.Tactic.IntervalCases
 
 public section

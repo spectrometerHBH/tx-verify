@@ -11,53 +11,53 @@ import Mathlib.Tactic.Ring
 import Mathlib.Algebra.BigOperators.Fin
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TensorIssue
-public import Lemmas.Tensor.TensorMulticast
-public import Lemmas.Tensor.TensorDescriptor
-public import Lemmas.Tensor.TensorTile
-public import Lemmas.Tensor.TensorSwizzle
+public import Lemmas.Hw.Tensor.TensorMulticast
+public import Lemmas.Hw.Tensor.TensorDescriptor
+public import Lemmas.Hw.Tensor.TensorTile
+public import Lemmas.Hw.Tensor.TensorSwizzle
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows
-public import Lemmas.Tcgen05.SharedRow
+public import Lemmas.Hw.Tcgen05.SharedRow
 public import Core.Tc.TcCopy
-import Lemmas.Tensor.BoxWrite
+import Lemmas.Hw.Tensor.BoxWrite
 public import Core.Tc.TcMmaSafety
-public import Lemmas.Tcgen05.MmaOperandObservations
-public import Lemmas.Tcgen05.TcMmaSingleLayout
-public import Lemmas.Tcgen05.TcMmaSource
-public import Lemmas.Tcgen05.TcMmaOperands
+public import Lemmas.Hw.Tcgen05.MmaOperandObservations
+public import Lemmas.Hw.Tcgen05.TcMmaSingleLayout
+public import Lemmas.Hw.Tcgen05.TcMmaSource
+public import Lemmas.Hw.Tcgen05.TcMmaOperands
 import Lemmas.V5.NotEvent
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Seg
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Generic
-public import Lemmas.Register.RegisterFrame
+public import Lemmas.Hw.Register.RegisterFrame
 public import Lemmas.V5.Core.Tmpl
-import Lemmas.Register.EventRegFrame
+import Lemmas.Hw.Register.EventRegFrame
 import Lemmas.V5.Domain.Trace
-public import Lemmas.Clc.ClcExecution
+public import Lemmas.Hw.Clc.ClcExecution
 public import Core.Sync.MatrixExec
 import Lemmas.V5.Cert.StaticSafe
 import Lemmas.V5.Domain.Ops
 import Lemmas.V5.Frame
 public import Lemmas.Protocol.Region
-public import Lemmas.Execution.NoBarArrive
+public import Lemmas.Exec.Execution.NoBarArrive
 public import Core.Tc.TcMmaCollector
 import Lemmas.V5.Cert.StaticTc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.PollV5
-public import Lemmas.Order.GuardSnoc
+public import Lemmas.Exec.Order.GuardSnoc
 import Lemmas.V5.SafetyKit
-import Lemmas.Isa.Tmpl
-public import Lemmas.Order.Order
+import Lemmas.Hw.Isa.Tmpl
+public import Lemmas.Exec.Order.Order
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.BarrierAddr
 public import Kernels.FlashMlaSparseDecodeH64.Data.TensorMaps
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Wg0
-public import Lemmas.Real.Exp2
+public import Lemmas.Arith.Real.Exp2
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import Lemmas.Real.BlockSums
+public import Lemmas.Arith.Real.BlockSums
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
-public import Lemmas.Isa.Rule
-public import Lemmas.Quiet.StoreDrain
-public import Lemmas.Step.CommitOrderExtend
+public import Lemmas.Hw.Isa.Rule
+public import Lemmas.Exec.Quiet.StoreDrain
+public import Lemmas.Hw.Step.CommitOrderExtend
 public import Lemmas.Kernel.PlainStep
 import Lemmas.V5.Kernel.Next
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Regs

@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.V5.Progress.Shfl
-public import Lemmas.Order.GuardSnoc
+public import Lemmas.Exec.Order.GuardSnoc
 
 @[expose] public section
 

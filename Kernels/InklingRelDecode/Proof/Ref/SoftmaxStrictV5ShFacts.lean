@@ -4,7 +4,7 @@ module
 import Lemmas.V5.Step.Combinators
 import Tactics.KernelRfl
 public import Lemmas.V5.Core.Tmpl
-public import Lemmas.Isa.Tmpl
+public import Lemmas.Hw.Isa.Tmpl
 public import Kernels.InklingRelDecode.Proof.Ref.EpiFloatExecV5
 public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxStrictV5Facts
 public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxStrictV5Lane

@@ -8,11 +8,11 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.Handoffs
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.Sources
 public import Kernels.FlashAttn4Fwd.Proof.Support
 public import Kernels.FlashAttn4Fwd.Spec
-public import Lemmas.Async.AsyncOrigins
+public import Lemmas.Hw.Async.AsyncOrigins
 public import Lemmas.Kernel.CommitNextExit
 public import Lemmas.Kernel.ExitChain
 public import Lemmas.Kernel.Goals
-public import Lemmas.Order.GuardOrder
+public import Lemmas.Exec.Order.GuardOrder
 public import Lemmas.Protocol.GatedFaults
 public import Lemmas.Protocol.MbarOneShot
 public import Lemmas.Protocol.NamedBarMember
@@ -29,7 +29,7 @@ public import Lemmas.Protocol.PollIndex
 public import Lemmas.Protocol.StagingHandoff
 public import Lemmas.Protocol.UnitHandoff
 public import Lemmas.Protocol.UnitItems
-public import Lemmas.Tcgen05.TcExtend
+public import Lemmas.Hw.Tcgen05.TcExtend
 public import Lemmas.V5.Frame
 
 public section

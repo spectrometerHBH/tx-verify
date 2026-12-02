@@ -4,9 +4,9 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Iface.Contract
 public import Kernels.TmlFa4Fwd.Proof.Lib.Static
 public import Lemmas.Protocol.RegionByte
-public import Lemmas.Order.Order
-import Lemmas.Tensor.BoxWrite
-import Lemmas.Tensor.TensorCopy
+public import Lemmas.Exec.Order.Order
+import Lemmas.Hw.Tensor.BoxWrite
+import Lemmas.Hw.Tensor.TensorCopy
 import Lemmas.Protocol.Region
 
 public section

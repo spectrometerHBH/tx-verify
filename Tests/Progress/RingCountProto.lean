@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Order.WaitOrderEnables
+public import Lemmas.Exec.Order.WaitOrderEnables
 
 /-! Prototype: round attribution for one slot of a GEMM input ring under `DepStepAcyclic`.
 

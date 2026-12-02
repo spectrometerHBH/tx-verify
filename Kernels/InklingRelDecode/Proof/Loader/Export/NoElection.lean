@@ -6,7 +6,7 @@ public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.V5.Core.Values
 public import Lemmas.V5.Machine
-public import Lemmas.Order.ElectOrdinal
+public import Lemmas.Exec.Order.ElectOrdinal
 import Kernels.InklingRelDecode.Proof.Lib.Frame5
 import Kernels.InklingRelDecode.Proof.Common.Export.V5Ops
 import Kernels.InklingRelDecode.Proof.Common.RoleView.Loader

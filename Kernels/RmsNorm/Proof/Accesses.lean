@@ -4,7 +4,7 @@ module
 public import Kernels.RmsNorm.Proof.Protocol.Events
 public import Lemmas.Protocol.RegionOrder
 import Kernels.RmsNorm.Proof.Protocol.Order
-import Lemmas.Execution.NoAsync
+import Lemmas.Exec.Execution.NoAsync
 
 public section
 

@@ -2,7 +2,7 @@
 module
 
 public import Core.Data.Events
-public import Lemmas.Tcgen05.TcMmaResultLayout
+public import Lemmas.Hw.Tcgen05.TcMmaResultLayout
 
 namespace PTX.Tests.TcMmaResultLayout
 open TcMma

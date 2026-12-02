@@ -20,8 +20,8 @@ public import Kernels.FlashKdaFwd.Proof.Ref.Store_Inv
 public import Kernels.FlashKdaFwd.Proof.Ref.Chain
 import Kernels.FlashKdaFwd.Proof.Ref.ParamBridge
 public import Kernels.FlashKdaFwd.Proof.Protocol.Layout
-public import Lemmas.Async.BulkCommitted
-import Lemmas.Step.ExitLast
+public import Lemmas.Hw.Async.BulkCommitted
+import Lemmas.Hw.Step.ExitLast
 public import Lemmas.V5.Progress.Warp
 public import Kernels.FlashKdaFwd.Proof.Protocol.UnionClass
 public import Kernels.FlashKdaFwd.Proof.Values.Ends.Defs

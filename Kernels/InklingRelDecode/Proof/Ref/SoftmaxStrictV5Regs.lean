@@ -4,9 +4,9 @@ module
 public import Lemmas.V5.Cert.TypedRun
 public import Lemmas.V5.Core.Values
 public import Lemmas.V5.Machine
-public import Lemmas.Register.EventRegFrame
+public import Lemmas.Hw.Register.EventRegFrame
 public import Lemmas.V5.Step.OutRun
-public import Lemmas.Assumption.Facts
+public import Lemmas.Exec.Assumption.Facts
 public import Kernels.InklingRelDecode.Assumptions
 
 /-! ## Ref.SoftmaxStrictV5Regs -/

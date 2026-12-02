@@ -5,15 +5,15 @@ public import Kernels.Fp16Gemm8192.Proof.Support
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Lemmas.Kernel.Obligation
 public import Lemmas.V5.Kernel.Next
-public import Lemmas.Step.Released
+public import Lemmas.Hw.Step.Released
 public import Lemmas.V5.Kernel.Descent
-public import Lemmas.Step.Drain
-public import Lemmas.Step.MmaDrain
-public import Lemmas.Step.TensorDrain
-public import Lemmas.Step.Cluster
-public import Lemmas.Step.Issue
+public import Lemmas.Hw.Step.Drain
+public import Lemmas.Hw.Step.MmaDrain
+public import Lemmas.Hw.Step.TensorDrain
+public import Lemmas.Hw.Step.Cluster
+public import Lemmas.Hw.Step.Issue
 public import Lemmas.Protocol.ClusterLaneCount
-public import Lemmas.Step.ClusterReady
+public import Lemmas.Hw.Step.ClusterReady
 import Kernels.Fp16Gemm8192.Proof.SafeFacts
 
 public section

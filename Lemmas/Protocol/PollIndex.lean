@@ -3,10 +3,10 @@ module
 
 public import Lemmas.V5.Machine
 public import Lemmas.Protocol.PollPhase
-public import Lemmas.Order.ObjectThreadWaitWindowCount
-public import Lemmas.Order.WaitOrderEnables
+public import Lemmas.Exec.Order.ObjectThreadWaitWindowCount
+public import Lemmas.Exec.Order.WaitOrderEnables
 public import Lemmas.Protocol.CountNth
-public import Lemmas.Order.CausalThreadCount
+public import Lemmas.Exec.Order.CausalThreadCount
 public import Lemmas.Protocol.MbarInit
 
 @[expose] public section

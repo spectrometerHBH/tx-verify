@@ -26,9 +26,9 @@ public import Kernels.FlashAttn4Fwd.Proof.Ref.Sites
 public import Kernels.FlashAttn4Fwd.Proof.Ref.Thread
 public import Kernels.FlashAttn4Fwd.Proof.Ref.TileDef
 public import Kernels.FlashAttn4Fwd.Proof.Support
-public import Lemmas.Step.ExitLast
-public import Lemmas.Tensor.BoxWrite
-public import Lemmas.TensorStore.StoreWrite
+public import Lemmas.Hw.Step.ExitLast
+public import Lemmas.Hw.Tensor.BoxWrite
+public import Lemmas.Hw.TensorStore.StoreWrite
 public import Lemmas.V5.Progress.Sched
 public import Mathlib.Tactic.FinCases
 

@@ -3,7 +3,7 @@ module
 
 public import Lemmas.V5.Domain.Ops
 public import Lemmas.V5.Step.OutRun
-public import Lemmas.Assumption.Facts
+public import Lemmas.Exec.Assumption.Facts
 
 public section
 

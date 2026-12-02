@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Async.AsyncExecution
-public import Lemmas.Async.AsyncOrigins
-public import Lemmas.Execution.NoTma
-public import Lemmas.MBarrier.MBarrierHistory
+public import Lemmas.Hw.Async.AsyncExecution
+public import Lemmas.Hw.Async.AsyncOrigins
+public import Lemmas.Exec.Execution.NoTma
+public import Lemmas.Hw.MBarrier.MBarrierHistory
 public import Tests.MBarrier.AsyncMBarrier
 public import Mathlib.Tactic.IntervalCases
 

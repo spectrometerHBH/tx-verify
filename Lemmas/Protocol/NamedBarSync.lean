@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.Protocol.NamedBarLedger
-public import Lemmas.CtaBarrier.CtaBarrierIdentity
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdentity
 
 @[expose] public section
 

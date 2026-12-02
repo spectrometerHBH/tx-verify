@@ -4,8 +4,8 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Support
 public import Lemmas.Kernel.ExitChain
-public import Lemmas.MBarrier.MBarrierInitOrder
-public import Lemmas.Order.ElectOrdinal
+public import Lemmas.Hw.MBarrier.MBarrierInitOrder
+public import Lemmas.Exec.Order.ElectOrdinal
 public import Lemmas.Protocol.ClusterTrace
 public import Lemmas.Protocol.MbarInit
 public import Lemmas.Protocol.ObjectSource

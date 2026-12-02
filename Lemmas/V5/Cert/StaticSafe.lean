@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.V5.NotEvent
-public import Lemmas.Execution.NoTma
+public import Lemmas.Exec.Execution.NoTma
 
 @[expose] public section
 

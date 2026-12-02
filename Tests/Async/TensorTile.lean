@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tensor.TensorTile
+public import Lemmas.Hw.Tensor.TensorTile
 
 namespace PTX.TensorTile
 

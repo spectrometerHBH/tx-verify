@@ -3,9 +3,9 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Rings
 public import Kernels.Fp16Gemm8192.Proof.Support
-public import Lemmas.Order.CausalThreadCount
+public import Lemmas.Exec.Order.CausalThreadCount
 public import Lemmas.Protocol.RingSlot
-public import Lemmas.Tensor.TensorSwizzle
+public import Lemmas.Hw.Tensor.TensorSwizzle
 
 public section
 

@@ -10,7 +10,7 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.Pcs
 public import Kernels.Fp16Gemm8192.Proof.Ref.Prologue
 public import Kernels.Fp16Gemm8192.Proof.Rings
 public import Kernels.Fp16Gemm8192.Proof.Support
-public import Lemmas.Order.CausalThreadCount
+public import Lemmas.Exec.Order.CausalThreadCount
 public import Lemmas.V5.Frame
 public import Lemmas.V5.NotEvent
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard0

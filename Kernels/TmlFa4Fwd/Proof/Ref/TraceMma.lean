@@ -5,8 +5,8 @@ public import Kernels.TmlFa4Fwd.Proof.Ref.Trace
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceMmaRef
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceMmaIssue
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceStart
-public import Lemmas.Order.ElectOrdinal
-public import Lemmas.Tmem.PairProtocol
+public import Lemmas.Exec.Order.ElectOrdinal
+public import Lemmas.Hw.Tmem.PairProtocol
 import Kernels.TmlFa4Fwd.Proof.Ref.MmaV5
 import Lemmas.V5.NotEvent
 public section

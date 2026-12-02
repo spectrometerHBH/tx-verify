@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Execution.NoAsync
-public import Lemmas.Order.WaitOrderWaits
+public import Lemmas.Exec.Execution.NoAsync
+public import Lemmas.Exec.Order.WaitOrderWaits
 
 @[expose] public section
 

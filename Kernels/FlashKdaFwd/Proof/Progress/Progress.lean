@@ -2,26 +2,26 @@
 module
 
 public import Kernels.FlashKdaFwd.Proof.Progress.Wf
-public import Lemmas.Step.TensorDrainInOrder
-public import Lemmas.Step.StoreDoneInOrder
-public import Lemmas.Step.BarArrival
-public import Lemmas.Step.Object
-public import Lemmas.Step.ReadSource
+public import Lemmas.Hw.Step.TensorDrainInOrder
+public import Lemmas.Hw.Step.StoreDoneInOrder
+public import Lemmas.Hw.Step.BarArrival
+public import Lemmas.Hw.Step.Object
+public import Lemmas.Hw.Step.ReadSource
 public import Lemmas.V5.Progress.Poll
 public import Lemmas.Protocol.NamedBarSources
-public import Lemmas.Step.CtaBarFinishExit
+public import Lemmas.Hw.Step.CtaBarFinishExit
 public import Lemmas.V5.Progress.Warp
-public import Lemmas.Step.WarpMatrix
+public import Lemmas.Hw.Step.WarpMatrix
 public import Lemmas.V5.Kernel.Descent
 public import Lemmas.Kernel.Progress.Blocked
-public import Lemmas.Step.BulkWaitReady
+public import Lemmas.Hw.Step.BulkWaitReady
 public import Kernels.FlashKdaFwd.Assumptions
-public import Lemmas.Snoc.PlainAsyncExtend
+public import Lemmas.Exec.Snoc.PlainAsyncExtend
 public import Kernels.FlashKdaFwd.Data.Decoded
-public import Lemmas.Execution.NoBarArrive
+public import Lemmas.Exec.Execution.NoBarArrive
 public import Lemmas.V5.Cert.StaticSafe
 public import Kernels.FlashKdaFwd.Spec
-public import Lemmas.Order.GuardSnoc
+public import Lemmas.Exec.Order.GuardSnoc
 public import Kernels.FlashKdaFwd.Proof.Top.Safety
 public import Lemmas.V5.Kernel.Bound
 

@@ -25,7 +25,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowStep
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollWg1
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 import Lemmas.Kernel.ElectSource
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.TcSteps
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.TcOrd

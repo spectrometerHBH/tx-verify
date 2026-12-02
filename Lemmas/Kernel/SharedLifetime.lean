@@ -2,8 +2,8 @@
 module
 
 public import Core.Assembly.Execution
-public import Lemmas.Order.StageCausalityThread
-public import Lemmas.Async.AsyncMBarrier
+public import Lemmas.Exec.Order.StageCausalityThread
+public import Lemmas.Hw.Async.AsyncMBarrier
 
 @[expose] public section
 

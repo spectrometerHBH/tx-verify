@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Async.AsyncCopy
+public import Lemmas.Hw.Async.AsyncCopy
 public import Core.Data.Events
 public import Core.Assembly.Waiting
 

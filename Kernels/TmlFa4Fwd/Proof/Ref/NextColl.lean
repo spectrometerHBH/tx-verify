@@ -7,14 +7,14 @@ public import Lemmas.V5.Progress.Bar
 public import Lemmas.V5.Progress.SetMaxReg
 public import Lemmas.V5.Progress.Tc1
 public import Lemmas.V5.NotEvent
-public import Lemmas.Step.RegIssueAny
-public import Lemmas.Execution.EventFrameBase
-public import Lemmas.Tmem.Tmem1ReadyG
-public import Lemmas.Tmem.Tmem1Ready
-public import Lemmas.Step.TmemPair
-public import Lemmas.Step.TcLoad
-public import Lemmas.Assumption.Facts
-public import Lemmas.Quiet.Base
+public import Lemmas.Hw.Step.RegIssueAny
+public import Lemmas.Exec.Execution.EventFrameBase
+public import Lemmas.Hw.Tmem.Tmem1ReadyG
+public import Lemmas.Hw.Tmem.Tmem1Ready
+public import Lemmas.Hw.Step.TmemPair
+public import Lemmas.Hw.Step.TcLoad
+public import Lemmas.Exec.Assumption.Facts
+public import Lemmas.Exec.Quiet.Base
 import Kernels.TmlFa4Fwd.Proof.Ref.TraceMma
 
 public section

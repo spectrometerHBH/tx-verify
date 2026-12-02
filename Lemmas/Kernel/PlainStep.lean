@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Snoc.PlainExtend
-public import Lemmas.Step.Issue
-public import Lemmas.Isa.Tmpl
+public import Lemmas.Exec.Snoc.PlainExtend
+public import Lemmas.Hw.Step.Issue
+public import Lemmas.Hw.Isa.Tmpl
 
 @[expose] public section
 

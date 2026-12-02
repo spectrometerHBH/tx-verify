@@ -2,9 +2,9 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
-public import Lemmas.CtaBarrier.CtaBarrierIdentity
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdentity
 public import Kernels.Fp16Gemm8192.Proof.Support
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 public import Lemmas.Protocol.NamedBarSources
 import Lemmas.V5.Cert.StaticSafe
 import Lemmas.V5.Cert.StaticTc

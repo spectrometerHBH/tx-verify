@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.CtaBarrier.CtaBarrierHistory
+public import Lemmas.Hw.CtaBarrier.CtaBarrierHistory
 
 namespace PTX.CtaBarrier.Tests
 

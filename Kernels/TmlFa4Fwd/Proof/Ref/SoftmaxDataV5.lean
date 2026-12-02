@@ -10,7 +10,7 @@ import Kernels.TmlFa4Fwd.Proof.Cert.Shard4
 import Kernels.TmlFa4Fwd.Proof.Cert.Shard5
 import Kernels.TmlFa4Fwd.Proof.Cert.Shard6
 import Kernels.TmlFa4Fwd.Proof.Cert.Regs
-import Lemmas.Register.RegisterFrame
+import Lemmas.Hw.Register.RegisterFrame
 import Lemmas.V5.Cert.ShardLookup
 import Lemmas.V5.SiteStep.Mem
 import Lemmas.V5.SiteStep.Sync

@@ -8,7 +8,7 @@ public import Kernels.TmlFa4Fwd.Data.Shard6Code
 import Kernels.TmlFa4Fwd.Proof.Cert.Paths6
 public import Kernels.TmlFa4Fwd.Data.Paths6Code
 import Kernels.TmlFa4Fwd.Proof.Cert.Regs
-public import Lemmas.Register.RegisterFrame
+public import Lemmas.Hw.Register.RegisterFrame
 public import Lemmas.V5.Cert.ShardLookup
 public import Lemmas.V5.SiteStep.Sync
 public import Lemmas.V5.SiteStep.Mem

@@ -5,12 +5,12 @@ public import Kernels.TmlFa4Fwd.Proof.Iface.Contract
 public import Kernels.TmlFa4Fwd.Proof.Lib.Static
 public import Lemmas.Kernel.ExitChain
 public import Lemmas.V5.Protocol.SharedLife
-import Lemmas.Async.AsyncMBarrier
-import Lemmas.Order.GuardOrder
+import Lemmas.Hw.Async.AsyncMBarrier
+import Lemmas.Exec.Order.GuardOrder
 import Lemmas.Protocol.LoadObserved
 import Lemmas.Protocol.ObjectSource
 import Lemmas.Protocol.Region
-import Lemmas.Step.BulkWaitReady
+import Lemmas.Hw.Step.BulkWaitReady
 import Lemmas.V5.Cert.StaticSafe
 
 public section

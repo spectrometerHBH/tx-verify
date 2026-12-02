@@ -3,9 +3,9 @@ module
 
 public import Core.Assembly.Execution
 public import Core.Source.Decode
-public import Lemmas.MBarrier.MBarrierHistory
+public import Lemmas.Hw.MBarrier.MBarrierHistory
 public import Mathlib.Tactic.IntervalCases
-public import Lemmas.Async.AsyncCopy
+public import Lemmas.Hw.Async.AsyncCopy
 
 /-! Litmus for `mbarrier.inval` and mbarrier object lifetimes (OBJ-MBAR-STATE,
 OBJ-MBAR-PHASES, OBJ-MBAR-HISTORY, ERR-OBJECT-LIFETIME).

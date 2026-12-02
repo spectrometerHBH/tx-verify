@@ -7,11 +7,11 @@ public import Kernels.TmlFa4Fwd.Proof.Protocol.TmemOrder
 public import Kernels.TmlFa4Fwd.Proof.Protocol.RingsLoadLife
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Staging
 import Lemmas.Protocol.CpAsync
-import Lemmas.Async.ReadReuse
-import Lemmas.Tensor.TensorReadSources
-import Lemmas.Tcgen05.MmaOperandObservations
-import Lemmas.Async.ReadSources
-import Lemmas.Tcgen05.TcMmaF16Pair
+import Lemmas.Hw.Async.ReadReuse
+import Lemmas.Hw.Tensor.TensorReadSources
+import Lemmas.Hw.Tcgen05.MmaOperandObservations
+import Lemmas.Hw.Async.ReadSources
+import Lemmas.Hw.Tcgen05.TcMmaF16Pair
 
 public section
 

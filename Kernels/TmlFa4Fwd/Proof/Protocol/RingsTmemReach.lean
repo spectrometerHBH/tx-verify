@@ -5,7 +5,7 @@ public import Kernels.TmlFa4Fwd.Proof.Protocol.RingsTmem
 public import Kernels.TmlFa4Fwd.Proof.Protocol.TmemOrder
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem
 public import Lemmas.Protocol.ElectCount
-import Lemmas.Tcgen05.TcDataCell
+import Lemmas.Hw.Tcgen05.TcDataCell
 
 public section
 

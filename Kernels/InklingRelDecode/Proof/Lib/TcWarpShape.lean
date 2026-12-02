@@ -5,7 +5,7 @@ module
 import Lemmas.V5.Step.Matrix
 public import Lemmas.V5.Progress.Warp
 public import Lemmas.V5.Domain.Trace
-public import Lemmas.Tmem.PairProtocol
+public import Lemmas.Hw.Tmem.PairProtocol
 public import Lemmas.V5.Step.OutRun
 public import Lemmas.V5.Kernel.Next
 public import Kernels.InklingRelDecode.Assumptions

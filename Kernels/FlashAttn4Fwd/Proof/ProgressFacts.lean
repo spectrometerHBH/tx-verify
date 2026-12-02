@@ -16,12 +16,12 @@ import Kernels.FlashAttn4Fwd.Proof.Ref.Follow
 public import Kernels.FlashAttn4Fwd.Proof.Safety.Kernel
 public import Kernels.FlashAttn4Fwd.Proof.Support
 public import Kernels.FlashAttn4Fwd.Spec
-public import Lemmas.Assumption.Facts
+public import Lemmas.Exec.Assumption.Facts
 public import Lemmas.Kernel.Goals
-public import Lemmas.Order.Order
+public import Lemmas.Exec.Order.Order
 public import Lemmas.Protocol.RegionOrder
-public import Lemmas.Step.CtaBarArrive
-public import Lemmas.Tmem.Alloc512
+public import Lemmas.Hw.Step.CtaBarArrive
+public import Lemmas.Hw.Tmem.Alloc512
 
 public section
 

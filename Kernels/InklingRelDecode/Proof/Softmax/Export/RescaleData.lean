@@ -12,17 +12,17 @@ public import Kernels.InklingRelDecode.Spec
 import Kernels.InklingRelDecode.Proof.Common.Export.V5Ops
 import Lemmas.V5.Domain.Ops
 import Kernels.InklingRelDecode.Proof.Cert.Shard4
-import Lemmas.Data.CountRank
+import Lemmas.Arith.Data.CountRank
 import Kernels.InklingRelDecode.Proof.Softmax.Export.ExitShuffles
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
-import Lemmas.Step.WarpShfl
+import Lemmas.Hw.Step.WarpShfl
 import Mathlib.Tactic.IntervalCases
-import Lemmas.Isa.Tmpl
+import Lemmas.Hw.Isa.Tmpl
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 import Kernels.InklingRelDecode.Proof.Softmax.Soft.RescaleState
 import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
-import Lemmas.Step.ExitLast
+import Lemmas.Hw.Step.ExitLast
 import Kernels.InklingRelDecode.Proof.Cert.Shard3
 public import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
 import Kernels.InklingRelDecode.Proof.Ref.EpiFloatExecV5

@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Order.JointWaits
+public import Lemmas.Exec.Order.JointWaits
 public import Mathlib.Tactic
 
 /-! Named CTA barrier IDs and generations are local to one CTA bank. These

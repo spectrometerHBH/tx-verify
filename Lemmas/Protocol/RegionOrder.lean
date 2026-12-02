@@ -3,7 +3,7 @@ module
 
 public import Lemmas.Protocol.Region
 public import Core.Assembly.Safety
-public import Lemmas.Order.Order
+public import Lemmas.Exec.Order.Order
 
 @[expose] public section
 

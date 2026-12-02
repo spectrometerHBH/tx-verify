@@ -3,14 +3,14 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Thread
 public import Kernels.FlashAttn4Fwd.Spec
-public import Lemmas.Tensor.TensorAddress
+public import Lemmas.Hw.Tensor.TensorAddress
 public import Lemmas.Arith.MixedRadix
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Tactic.FinCases
-public import Lemmas.TensorStore.StoreWrite
-public import Lemmas.Execution.ShapeExecution
+public import Lemmas.Hw.TensorStore.StoreWrite
+public import Lemmas.Exec.Execution.ShapeExecution
 public import Lemmas.Kernel.IdenticalWrites
-public import Lemmas.Tcgen05.MemFloat
+public import Lemmas.Hw.Tcgen05.MemFloat
 public import Lemmas.Kernel.Goals
 public import Kernels.FlashAttn4Fwd.Proof.Protocol.Handoffs
 

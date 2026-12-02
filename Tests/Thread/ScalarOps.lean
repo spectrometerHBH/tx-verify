@@ -3,7 +3,7 @@ module
 
 public import Core.Source.Decode
 public meta import Core.Source.Decode
-public import Lemmas.Register.RegisterFrame
+public import Lemmas.Hw.Register.RegisterFrame
 
 namespace PTX.Tests.ScalarOps
 noncomputable section

@@ -5,16 +5,16 @@ public import Kernels.TmlFa4Fwd.Proof.Iface.Contract
 public import Core.Tc.TcMmaSafety
 public import Core.Tc.TmemStore
 public import Lemmas.Protocol.UnitHandoff
-public import Lemmas.Tmem.AccessClass
-public import Lemmas.Order.WarpBarOrdinal
+public import Lemmas.Hw.Tmem.AccessClass
+public import Lemmas.Exec.Order.WarpBarOrdinal
 import Lemmas.V5.Frame
-import Lemmas.Order.OrderNotAccess
-import Lemmas.Order.OrderWaits
-import Lemmas.Order.WaitOrderEnables
-import Lemmas.Tcgen05.TcDataCell
-import Lemmas.Tcgen05.TcFence
-import Lemmas.Tcgen05.TcProgramOrder
-import Lemmas.Tcgen05.TmemWriters
+import Lemmas.Exec.Order.OrderNotAccess
+import Lemmas.Exec.Order.OrderWaits
+import Lemmas.Exec.Order.WaitOrderEnables
+import Lemmas.Hw.Tcgen05.TcDataCell
+import Lemmas.Hw.Tcgen05.TcFence
+import Lemmas.Hw.Tcgen05.TcProgramOrder
+import Lemmas.Hw.Tcgen05.TmemWriters
 
 public section
 

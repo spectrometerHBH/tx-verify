@@ -2,8 +2,8 @@
 module
 
 public import Lemmas.Protocol.NamedBarSources
-public import Lemmas.CtaBarrier.CtaBarrierFault
-public import Lemmas.Step.ExitLast
+public import Lemmas.Hw.CtaBarrier.CtaBarrierFault
+public import Lemmas.Hw.Step.ExitLast
 
 @[expose] public section
 

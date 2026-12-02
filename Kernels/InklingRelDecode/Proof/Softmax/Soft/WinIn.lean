@@ -8,7 +8,7 @@ public import Lemmas.V5.Cert.SymExec
 public import Lemmas.V5.Core.Tmpl
 public import Lemmas.V5.Step.OutRun
 import Lemmas.V5.Domain.Ops
-import Lemmas.Execution.TraceProjection
+import Lemmas.Exec.Execution.TraceProjection
 public import Kernels.InklingRelDecode.Proof.Common.BiasEntry
 public import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5

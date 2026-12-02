@@ -9,7 +9,7 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.Mma
 public import Kernels.Fp16Gemm8192.Proof.Ref.Prologue
 public import Kernels.Fp16Gemm8192.Proof.Rings
 public import Kernels.Fp16Gemm8192.Proof.Support
-public import Lemmas.Cluster.ClusterFirstPhase
+public import Lemmas.Hw.Cluster.ClusterFirstPhase
 public import Lemmas.V5.Cert.StaticSafe
 public import Mathlib.Tactic.FinCases
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard0

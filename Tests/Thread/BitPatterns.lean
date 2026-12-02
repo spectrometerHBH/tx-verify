@@ -2,7 +2,7 @@
 module
 
 public import Assumption.IdealReal
-public import Lemmas.Tcgen05.FloatBits
+public import Lemmas.Hw.Tcgen05.FloatBits
 
 /-!
 # Registers hold bit patterns (THREAD-BITS, THREAD-REG, THREAD-NUM, THREAD-BYTES)

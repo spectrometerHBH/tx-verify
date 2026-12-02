@@ -4,7 +4,7 @@ module
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
-import Lemmas.Step.Cluster
+import Lemmas.Hw.Step.Cluster
 import Lemmas.V5.Frame
 import Lemmas.V5.NotEvent
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
@@ -13,8 +13,8 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Generic
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantWords
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.RefNext
-import Lemmas.Tensor.LoadBox
-import Lemmas.Tensor.LoadBoxOnto
+import Lemmas.Hw.Tensor.LoadBox
+import Lemmas.Hw.Tensor.LoadBoxOnto
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
 import Lemmas.Protocol.CountNth

@@ -3,12 +3,12 @@ module
 
 public import Kernels.TmlFa4Fwd.Assumptions.WellFormed
 public import Kernels.TmlFa4Fwd.Spec
-public import Lemmas.Clc.ClcExecution
-public import Lemmas.Execution.ShapeExecution
+public import Lemmas.Hw.Clc.ClcExecution
+public import Lemmas.Exec.Execution.ShapeExecution
 public import Lemmas.Kernel.Memory
 public import Lemmas.Kernel.ReadValue
-public import Lemmas.Order.GuardSnoc
-public import Lemmas.Order.Order
+public import Lemmas.Exec.Order.GuardSnoc
+public import Lemmas.Exec.Order.Order
 public import Lemmas.Protocol.Region
 public import Lemmas.V5.Cert.StaticSafe
 public import Lemmas.V5.Cert.StaticTc

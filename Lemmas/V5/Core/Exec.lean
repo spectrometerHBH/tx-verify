@@ -11,8 +11,8 @@ public import Assumption.PollAgree
 public import Assumption.TcLdDataflow
 public import Assumption.NcReadOnly
 public import Assumption.SetMaxNRegSync
-public import Lemmas.Execution.EventFrameBase
-public import Lemmas.Isa.Rule
+public import Lemmas.Exec.Execution.EventFrameBase
+public import Lemmas.Hw.Isa.Rule
 public import Lemmas.V5.ArithAttr
 public meta import Lean
 public import Mathlib.Logic.Relation
@@ -33,8 +33,8 @@ local execution of by-value parameter loads (`paramNat`, `ParamSupplied`, `loadP
 symbol moves, `cvta`, `mapa`, `prefetch.tensormap`, generic shared pointer `add`, Swizzle<1,4,3>
 / SW128 address arithmetic and `mbarStateDest`, the generic trace-producing abstract machine
 (`Machine`, `Trace`, `Trace.prefix_induction`), and per-thread event ordinals (`nthEv`) directly on
-top of `Core/` with zero `Lemmas/Flow` imports. It does not import `Lemmas.Assumption.Facts`
-(which imports this module) or anything above it, such as `Lemmas.Register.RegisterFrame`. -/
+top of `Core/` with zero `Lemmas/Flow` imports. It does not import `Lemmas.Exec.Assumption.Facts`
+(which imports this module) or anything above it, such as `Lemmas.Hw.Register.RegisterFrame`. -/
 
 namespace PTX.V5.Core
 open PTX
@@ -1972,8 +1972,8 @@ macro "v5_seg_free" : tactic => `(tactic| first
   | (refine PTX.V5.Core.SegFreePc.of_eq (by assumption) ?_; v5_seg_free_pc)
   | (refine PTX.V5.Core.SegFreePc.of_eq (And.left (by assumption)) ?_; v5_seg_free_pc))
 
-/-! `PTX.Proof` was reached before through `Lemmas.Register.RegisterFrame`, which now sits above
-this module (it imports `Lemmas.Assumption.Facts`, which imports this one). Declaring the
+/-! `PTX.Proof` was reached before through `Lemmas.Hw.Register.RegisterFrame`, which now sits above
+this module (it imports `Lemmas.Exec.Assumption.Facts`, which imports this one). Declaring the
 template-position lemma there keeps `open PTX.Proof` valid in the modules that import only this
 one. -/
 namespace PTX.Proof

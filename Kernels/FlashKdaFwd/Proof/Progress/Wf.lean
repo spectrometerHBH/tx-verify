@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Step.WfInOrder
-public import Lemmas.Step.DrainInOrder
-public import Lemmas.Step.StoreDone
-public import Lemmas.Step.CtaBarAppendWarp
+public import Lemmas.Hw.Step.WfInOrder
+public import Lemmas.Hw.Step.DrainInOrder
+public import Lemmas.Hw.Step.StoreDone
+public import Lemmas.Hw.Step.CtaBarAppendWarp
 
 public section
 

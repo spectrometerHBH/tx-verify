@@ -2,7 +2,7 @@
 module
 
 public import Mathlib.Data.Fin.VecNotation
-public import Lemmas.Tensor.TensorAddress
+public import Lemmas.Hw.Tensor.TensorAddress
 
 namespace PTX.TensorAddress
 

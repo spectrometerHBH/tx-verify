@@ -3,7 +3,7 @@ module
 
 public import Core.Thread.Run
 public import Core.Source.Decode
-public import Lemmas.Tcgen05.TcMmaOperands
+public import Lemmas.Hw.Tcgen05.TcMmaOperands
 
 namespace PTX.Tests.TcMmaThread
 noncomputable section

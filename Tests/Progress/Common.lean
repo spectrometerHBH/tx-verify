@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.Kernel.Existence
-public import Lemmas.Execution.NoAsync
+public import Lemmas.Exec.Execution.NoAsync
 public import Lemmas.Kernel.Correct
 
 @[expose] public section

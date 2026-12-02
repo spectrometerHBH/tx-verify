@@ -3,7 +3,7 @@ module
 
 public import Lemmas.V5.Core.Exec
 public import Lemmas.V5.NotEvent
-public import Lemmas.Order.CausalThreadCount
+public import Lemmas.Exec.Order.CausalThreadCount
 
 @[expose] public section
 

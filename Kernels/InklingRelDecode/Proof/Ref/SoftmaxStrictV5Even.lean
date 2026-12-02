@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.V5.Arith
-import Lemmas.Cluster.Unit
+import Lemmas.Hw.Cluster.Unit
 public import Kernels.InklingRelDecode.Proof.Lib.PlainExec
 public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxStrictV5Tab
 

@@ -5,8 +5,8 @@ public import Kernels.FlashAttn4Fwd.Proof.Interface.Steps
 public import Kernels.FlashAttn4Fwd.Spec
 public import Lemmas.V5.Frame
 public import Lemmas.V5.Domain.WarpUniform
-public import Lemmas.CtaBarrier.CtaBarrierExecution
-public import Lemmas.Execution.ShapeExecution
+public import Lemmas.Hw.CtaBarrier.CtaBarrierExecution
+public import Lemmas.Exec.Execution.ShapeExecution
 public import Lemmas.Kernel.ExitChain
 public import Lemmas.Kernel.Goals
 public import Lemmas.Protocol.FirstPublished
@@ -15,11 +15,11 @@ public import Lemmas.Protocol.ObjectSource
 public import Lemmas.Protocol.PairTmaRing.Hyp
 public import Lemmas.Protocol.Region
 public import Lemmas.Protocol.RegionOrderExcept
-public import Lemmas.Step.BulkWaitReady
-public import Lemmas.Step.ExitLast
-public import Lemmas.Tcgen05.TcProgramOrder
-public import Lemmas.TensorStore.TensorStore
-public import Lemmas.Tmem.PairProtocol
+public import Lemmas.Hw.Step.BulkWaitReady
+public import Lemmas.Hw.Step.ExitLast
+public import Lemmas.Hw.Tcgen05.TcProgramOrder
+public import Lemmas.Hw.TensorStore.TensorStore
+public import Lemmas.Hw.Tmem.PairProtocol
 
 public section
 

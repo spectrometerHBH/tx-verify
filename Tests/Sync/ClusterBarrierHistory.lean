@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Cluster.ClusterRecordSnoc
+public import Lemmas.Hw.Cluster.ClusterRecordSnoc
 
 namespace PTX.ClusterBarrier.Tests
 

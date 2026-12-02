@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tensor.TensorSwizzle
+public import Lemmas.Hw.Tensor.TensorSwizzle
 
 /-!
 # The 32-byte swizzle: the kernel's address arithmetic against the model's tensor copy

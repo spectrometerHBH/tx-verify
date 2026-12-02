@@ -2,9 +2,9 @@
 module
 
 public import Kernels.RowSum.Proof.Contracts
-public import Lemmas.Execution.NoTma
+public import Lemmas.Exec.Execution.NoTma
 import Lemmas.Kernel.Memory
-import Lemmas.Execution.NoAsync
+import Lemmas.Exec.Execution.NoAsync
 import Lemmas.V5.Core.Values
 
 public section

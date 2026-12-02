@@ -3,7 +3,7 @@ module
 
 public import Core.Assembly.Correctness
 public import Core.Source.Decode
-public import Lemmas.Async.BulkExecution
+public import Lemmas.Hw.Async.BulkExecution
 public import Mathlib.Tactic
 
 namespace PTX.Tests.TensorStoreThread

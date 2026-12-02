@@ -2,12 +2,12 @@
 module
 
 public import Lemmas.Kernel.Progress.Blocked
-public import Lemmas.Step.CtaBarNamed
-import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.Step.CtaBarNamed
+import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 import Lemmas.Protocol.NamedBarArrive
-import Lemmas.CtaBarrier.CtaBarrierIdentity
-import Lemmas.Step.WarpLanes
-import Lemmas.Tcgen05.TcCollectiveOrdinaryWaiting
+import Lemmas.Hw.CtaBarrier.CtaBarrierIdentity
+import Lemmas.Hw.Step.WarpLanes
+import Lemmas.Hw.Tcgen05.TcCollectiveOrdinaryWaiting
 
 @[expose] public section
 

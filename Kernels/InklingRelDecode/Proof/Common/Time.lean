@@ -4,7 +4,7 @@ module
 
 public import Lemmas.V5.Progress.Blocked
 public import Lemmas.V5.Progress.Bar
-public import Lemmas.Step.WarpLanes
+public import Lemmas.Hw.Step.WarpLanes
 import Mathlib.Tactic.IntervalCases
 import Lemmas.V5.Progress.Warp
 public import Kernels.InklingRelDecode.Assumptions

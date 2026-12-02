@@ -4,7 +4,7 @@ module
 public import Kernels.TcGemm.Proof.Protocol.Wit
 public import Lemmas.Protocol.NamedBarSync
 import Kernels.TcGemm.Proof.Protocol.Events
-import Lemmas.Step.CtaBarNamed
+import Lemmas.Hw.Step.CtaBarNamed
 
 public section
 

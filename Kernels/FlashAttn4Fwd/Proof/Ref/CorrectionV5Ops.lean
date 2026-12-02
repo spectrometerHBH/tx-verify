@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Ref.CorrectionDef
 public import Lemmas.V5.Cert.SymExec
-public import Lemmas.Assumption.Facts
+public import Lemmas.Exec.Assumption.Facts
 public import Lemmas.V5.Core.Tmpl
 public import Lemmas.V5.Arith
 

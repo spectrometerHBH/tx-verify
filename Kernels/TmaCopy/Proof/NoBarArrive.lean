@@ -2,7 +2,7 @@
 module
 
 public import Kernels.TmaCopy.Spec
-public import Lemmas.Execution.NoBarArrive
+public import Lemmas.Exec.Execution.NoBarArrive
 
 public section
 

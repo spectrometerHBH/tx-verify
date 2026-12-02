@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.Protocol.NoIncRing
-public import Lemmas.Order.OrderWaits
+public import Lemmas.Exec.Order.OrderWaits
 
 @[expose] public section
 

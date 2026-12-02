@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tmem.TmemPairHistory
-public import Lemmas.Tmem.TmemPairOrder
+public import Lemmas.Hw.Tmem.TmemPairHistory
+public import Lemmas.Hw.Tmem.TmemPairOrder
 public import Lemmas.Kernel.Correct
-public import Lemmas.Tmem.TmemPairSize
-public import Lemmas.Execution.ExecutionGrowth
+public import Lemmas.Hw.Tmem.TmemPairSize
+public import Lemmas.Exec.Execution.ExecutionGrowth
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.IntervalCases
 

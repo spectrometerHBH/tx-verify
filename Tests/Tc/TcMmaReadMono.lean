@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tcgen05.TcExtend
-public import Lemmas.Tmem.TmemPairRecord
+public import Lemmas.Hw.Tcgen05.TcExtend
+public import Lemmas.Hw.Tmem.TmemPairRecord
 
 /-! Tensor Memory load values are fixed once read: extensions that add no evidence about
 old events keep every old load's constraint, and only a new load adds one. -/

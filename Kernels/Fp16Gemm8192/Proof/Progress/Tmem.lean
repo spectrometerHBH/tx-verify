@@ -3,9 +3,9 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Progress.Cluster
-public import Lemmas.Step.Issue
-public import Lemmas.Tmem.PairProtocol
-public import Lemmas.Tmem.TmemResourceReady
+public import Lemmas.Hw.Step.Issue
+public import Lemmas.Hw.Tmem.PairProtocol
+public import Lemmas.Hw.Tmem.TmemResourceReady
 import Kernels.Fp16Gemm8192.Proof.Progress.Input
 import Kernels.Fp16Gemm8192.Proof.Support
 import Kernels.Fp16Gemm8192.Proof.Progress.Bar

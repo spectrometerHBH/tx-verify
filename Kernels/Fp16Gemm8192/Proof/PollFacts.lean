@@ -7,7 +7,7 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.ClcTrace
 import Kernels.Fp16Gemm8192.Proof.Ref.Machine
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerOut
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Observes
-public import Lemmas.Register.RegisterFrame
+public import Lemmas.Hw.Register.RegisterFrame
 public import Lemmas.V5.Domain.WarpUniform
 public import Kernels.Fp16Gemm8192.Proof.Support
 public import Kernels.Fp16Gemm8192.Proof.Ref.CodeInst

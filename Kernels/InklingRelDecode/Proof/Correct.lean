@@ -4,17 +4,17 @@ module
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Spec
 public import Lemmas.V5.Kernel.Bound
-import Lemmas.Tmem.TmemPairCompletionGrowth
-import Lemmas.Tcgen05.MmaCompletionGrowth
-import Lemmas.Execution.ExecutionGrowth
-import Lemmas.CtaBarrier.CtaBarrierExecution
-import Lemmas.Async.AsyncOrder
-import Lemmas.Async.AsyncOrigins
-import Lemmas.Cluster.ClusterBarrierExecution
-import Lemmas.Execution.NoTma
+import Lemmas.Hw.Tmem.TmemPairCompletionGrowth
+import Lemmas.Hw.Tcgen05.MmaCompletionGrowth
+import Lemmas.Exec.Execution.ExecutionGrowth
+import Lemmas.Hw.CtaBarrier.CtaBarrierExecution
+import Lemmas.Hw.Async.AsyncOrder
+import Lemmas.Hw.Async.AsyncOrigins
+import Lemmas.Hw.Cluster.ClusterBarrierExecution
+import Lemmas.Exec.Execution.NoTma
 import Mathlib.Data.Nat.Find
 import Mathlib.Order.Extension.Linear
-import Lemmas.Order.Order
+import Lemmas.Exec.Order.Order
 import Kernels.InklingRelDecode.Proof.Common.RoleDecls
 import Kernels.InklingRelDecode.Proof.Top.Prog.Steps
 

@@ -3,15 +3,15 @@ module
 
 public import Lemmas.V5.Progress.Poll
 public import Lemmas.V5.Progress.Warp
-public import Lemmas.Tmem.Tmem1ReadyG
-public import Lemmas.Step.TmemPair
+public import Lemmas.Hw.Tmem.Tmem1ReadyG
+public import Lemmas.Hw.Step.TmemPair
 public import Lemmas.V5.Kernel.Next
-public import Lemmas.Step.TensorDrainInOrder
-import Lemmas.Step.CtaBarNamed
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.Step.TensorDrainInOrder
+import Lemmas.Hw.Step.CtaBarNamed
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 import Lemmas.Protocol.NamedBarArrive
-import Lemmas.CtaBarrier.CtaBarrierIdentity
-import Lemmas.Step.WarpLanes
+import Lemmas.Hw.CtaBarrier.CtaBarrierIdentity
+import Lemmas.Hw.Step.WarpLanes
 public import Kernels.InklingRelDecode.Spec
 public import Kernels.InklingRelDecode.Assumptions
 public import Lemmas.Protocol.SingleTmaRing.Order
@@ -22,14 +22,14 @@ public import Lemmas.V5.Domain.Trace
 public import Core.Tc.TcMmaValue
 public import Lemmas.Protocol.UnitReachBlocker
 public import Lemmas.Protocol.UnitsTrace
-public import Lemmas.Tcgen05.TcMmaF16Sum
+public import Lemmas.Hw.Tcgen05.TcMmaF16Sum
 import Lemmas.V5.Cert.StaticTc
 import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Lemmas.V5.Domain.Ops
-import Lemmas.Execution.ShapeExecution
+import Lemmas.Exec.Execution.ShapeExecution
 public import Lemmas.V5.Core.Exec
-public import Lemmas.Register.RegisterFrame
+public import Lemmas.Hw.Register.RegisterFrame
 
 /-! ## Lib.Progress5 -/
 

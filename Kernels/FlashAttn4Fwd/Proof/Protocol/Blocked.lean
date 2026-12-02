@@ -13,7 +13,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Support
 public import Kernels.FlashAttn4Fwd.Spec
 public import Lemmas.Kernel.Goals
 public import Lemmas.Kernel.Obligation
-public import Lemmas.Order.ElectOrdinal
+public import Lemmas.Exec.Order.ElectOrdinal
 public import Lemmas.Protocol.MbarPending
 public import Lemmas.Protocol.NotifyBlocker
 public import Lemmas.Protocol.PairTmaRing.CommitBound

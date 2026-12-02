@@ -2,7 +2,7 @@
 module
 
 public import Core.Assembly.Correctness
-public import Lemmas.Order.OrderNotAccess
+public import Lemmas.Exec.Order.OrderNotAccess
 
 /-!
 # Vector accesses are unordered among their elements (§8.2.4)

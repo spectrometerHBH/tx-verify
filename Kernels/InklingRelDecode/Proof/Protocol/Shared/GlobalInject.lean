@@ -18,7 +18,7 @@ import Lemmas.Protocol.CountNth
 public import Lemmas.V5.Domain.Trace
 public import Kernels.InklingRelDecode.Proof.Loader.Export.BarCap
 public import Lemmas.Protocol.SingleTmaRing.Hyp
-import Lemmas.Order.ElectOrdinal
+import Lemmas.Exec.Order.ElectOrdinal
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.FinalWitness
 import Lemmas.Protocol.NamedBarGenLedger
 public import Kernels.InklingRelDecode.Proof.Iface.Objects

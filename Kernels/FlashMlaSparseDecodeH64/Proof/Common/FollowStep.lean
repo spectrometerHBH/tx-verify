@@ -16,10 +16,10 @@ import Lemmas.V5.Frame
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Ref
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.Continuations
 
-public import Lemmas.Kit.CountAt
+public import Lemmas.Arith.Kit.CountAt
 public import Lemmas.Kernel.FullVote
-public import Lemmas.Step.WarpLanes
-public import Lemmas.Step.WarpShfl
+public import Lemmas.Hw.Step.WarpLanes
+public import Lemmas.Hw.Step.WarpShfl
 
 public section
 

@@ -9,32 +9,32 @@ public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 import Lemmas.Protocol.NamedBarGenExit
 import Lemmas.Protocol.NamedBarEarly
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
-import Lemmas.Step.ExitLast
-import Lemmas.Order.WaitOrderEnables
+import Lemmas.Hw.Step.ExitLast
+import Lemmas.Exec.Order.WaitOrderEnables
 import Mathlib.Tactic.IntervalCases
 import Kernels.InklingRelDecode.Proof.Prologue.ValueHist
 public import Lemmas.V5.Core.Exec
-import Lemmas.CtaBarrier.CtaBarrierRoundHistory
-import Lemmas.Order.OrderBaseCausality
+import Lemmas.Hw.CtaBarrier.CtaBarrierRoundHistory
+import Lemmas.Exec.Order.OrderBaseCausality
 public import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
-import Lemmas.Order.OrderWaits
+import Lemmas.Exec.Order.OrderWaits
 public import Kernels.InklingRelDecode.Spec
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
 import Kernels.InklingRelDecode.Proof.Startup.Export.AllocSteps
-import Lemmas.Order.ReadSame
+import Lemmas.Exec.Order.ReadSame
 import Kernels.InklingRelDecode.Proof.Dispatch.Export.Mbar
 import Kernels.InklingRelDecode.Proof.Loader.Export.BarCap
 import Kernels.InklingRelDecode.Proof.Epilogue.Export.BarCap
 public import Lemmas.Protocol.RegionByte
-public import Lemmas.Step.TensorDrain
+public import Lemmas.Hw.Step.TensorDrain
 import Lemmas.V5.Domain.Ops
 import Lemmas.Protocol.Region
 import Lemmas.V5.Domain.Trace
-import Lemmas.Tensor.TensorCompleteConsistentRead
+import Lemmas.Hw.Tensor.TensorCompleteConsistentRead
 public import Lemmas.V5.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
-import Lemmas.Order.Order
+import Lemmas.Exec.Order.Order
 public import Kernels.InklingRelDecode.Proof.Common.Export.BaseWord
 import Kernels.InklingRelDecode.Proof.Common.Export.EpiSupport
 public import Kernels.InklingRelDecode.Proof.Common.Export.FirstBarrier

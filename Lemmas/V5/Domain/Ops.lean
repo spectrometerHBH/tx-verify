@@ -3,14 +3,14 @@ module
 
 public import Core.Async.Tensor.TensorThread
 public import Core.Sync.Elect
-public import Lemmas.Assumption.Facts
-public import Lemmas.Execution.EventFrame
-public import Lemmas.Execution.EventFrameSource
-public import Lemmas.Execution.ShapeExecution
-public import Lemmas.Isa.Tmpl
-public import Lemmas.Tensor.TensorMap
-public import Lemmas.Tensor.TensorMulticast
-public import Lemmas.TensorStore.TensorStoreCompleteConsistentValidity
+public import Lemmas.Exec.Assumption.Facts
+public import Lemmas.Exec.Execution.EventFrame
+public import Lemmas.Exec.Execution.EventFrameSource
+public import Lemmas.Exec.Execution.ShapeExecution
+public import Lemmas.Hw.Isa.Tmpl
+public import Lemmas.Hw.Tensor.TensorMap
+public import Lemmas.Hw.Tensor.TensorMulticast
+public import Lemmas.Hw.TensorStore.TensorStoreCompleteConsistentValidity
 public import Lemmas.V5.Core.Exec
 public import Lemmas.V5.Core.Values
 public import Lemmas.V5.NotEvent

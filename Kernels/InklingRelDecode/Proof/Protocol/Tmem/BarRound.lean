@@ -6,33 +6,33 @@ public import Core.Assembly.SharedLifetime
 public import Lemmas.V5.Kernel.Next
 public import Kernels.InklingRelDecode.Spec
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
-public import Lemmas.Tcgen05.TcMmaZeroMask
+public import Lemmas.Hw.Tcgen05.TcMmaZeroMask
 public import Lemmas.V5.Machine
-public import Lemmas.Tmem.AccessCp
+public import Lemmas.Hw.Tmem.AccessCp
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 import Lemmas.Protocol.CountNth
 public import Lemmas.V5.Protocol.SharedLife
 import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
-import Lemmas.Async.AsyncOrigins
+import Lemmas.Hw.Async.AsyncOrigins
 import Mathlib.Tactic.SplitIfs
 public import Lemmas.V5.Core.Values
-public import Lemmas.Tcgen05.TmemRace
+public import Lemmas.Hw.Tcgen05.TmemRace
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.DataStatic
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.GlobalInject
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.FinalWitness
-public import Lemmas.Tcgen05.TcMmaIdealEval
+public import Lemmas.Hw.Tcgen05.TcMmaIdealEval
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Kernels.InklingRelDecode.Proof.Protocol.Bar.Groups
 public import Lemmas.Protocol.ObservedSync
 import Lemmas.Protocol.UnitNotifyWait
 import Lemmas.Protocol.ClusterTrace
-import Lemmas.Tcgen05.TcProgramOrder
+import Lemmas.Hw.Tcgen05.TcProgramOrder
 public import Kernels.InklingRelDecode.Proof.Common.Export.V5Ops
 import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
 public import Lemmas.V5.Domain.Trace
 import Lemmas.V5.Core.Exec
-import Lemmas.Cluster.Unit
+import Lemmas.Hw.Cluster.Unit
 import Lemmas.Protocol.ObjectSource
 import Kernels.InklingRelDecode.Proof.Loader.Export.BarCap
 import Kernels.InklingRelDecode.Proof.Prologue.ValueHist

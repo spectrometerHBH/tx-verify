@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Execution.ExecutionGrowth
+public import Lemmas.Exec.Execution.ExecutionGrowth
 public import Core.Async.Tensor.TensorStoreMemory
-public import Lemmas.Order.Order
+public import Lemmas.Exec.Order.Order
 
 namespace PTX.Tests.TensorStoreMemory
 noncomputable section

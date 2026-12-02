@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Register.EventRegFrame
+public import Lemmas.Hw.Register.EventRegFrame
 
 public section
 

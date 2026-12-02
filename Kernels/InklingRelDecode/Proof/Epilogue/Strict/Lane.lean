@@ -3,7 +3,7 @@
 module
 
 public import Lemmas.V5.Core.Exec
-import Lemmas.Assumption.Facts
+import Lemmas.Exec.Assumption.Facts
 import Lemmas.V5.Cert.ShardLookup
 import Lemmas.V5.Step.OutRun
 public import Kernels.InklingRelDecode.Assumptions

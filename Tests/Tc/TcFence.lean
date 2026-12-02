@@ -2,10 +2,10 @@
 module
 
 public import Core.Assembly.Correctness
-public import Lemmas.MBarrier.MBarrierHistory
-public import Lemmas.Tcgen05.TcCommit
-public import Lemmas.Tcgen05.TcFence
-public import Lemmas.Order.OrderNotAccess
+public import Lemmas.Hw.MBarrier.MBarrierHistory
+public import Lemmas.Hw.Tcgen05.TcCommit
+public import Lemmas.Hw.Tcgen05.TcFence
+public import Lemmas.Exec.Order.OrderNotAccess
 
 /-!
 # Litmus tests for the tcgen05 fences (DEP-TC-FENCE)

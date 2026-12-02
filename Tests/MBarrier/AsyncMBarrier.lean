@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Async.AsyncMBarrier
-public import Lemmas.MBarrier.MBarrierHistory
+public import Lemmas.Hw.Async.AsyncMBarrier
+public import Lemmas.Hw.MBarrier.MBarrierHistory
 
 @[expose] public section
 

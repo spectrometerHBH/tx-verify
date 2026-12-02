@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Async.AsyncOrder
-public import Lemmas.Clc.ClcReadSources
+public import Lemmas.Hw.Async.AsyncOrder
+public import Lemmas.Hw.Clc.ClcReadSources
 
 @[expose] public section
 

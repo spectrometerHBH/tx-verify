@@ -3,9 +3,9 @@ module
 
 public import Core.Assembly.Correctness
 public import Core.Source.Decode
-public import Lemmas.Order.OrderBaseCausality
-public import Lemmas.MBarrier.MBarrierHistory
-public import Lemmas.MBarrier.MBarrierInitOrder
+public import Lemmas.Exec.Order.OrderBaseCausality
+public import Lemmas.Hw.MBarrier.MBarrierHistory
+public import Lemmas.Hw.MBarrier.MBarrierInitOrder
 
 namespace PTX.Tests.InitPublication
 noncomputable section

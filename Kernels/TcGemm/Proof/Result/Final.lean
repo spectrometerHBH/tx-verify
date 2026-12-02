@@ -10,7 +10,7 @@ import Kernels.TcGemm.Proof.Protocol.Mbar
 import Kernels.TcGemm.Proof.Protocol.Intents
 import Kernels.TcGemm.Proof.Values
 import Lemmas.Kernel.Memory
-import Lemmas.Clc.ClcExecution
+import Lemmas.Hw.Clc.ClcExecution
 
 public section
 

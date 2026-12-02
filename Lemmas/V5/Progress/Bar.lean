@@ -3,8 +3,8 @@ module
 
 public import Lemmas.V5.Progress.Blocked
 public import Lemmas.V5.Progress.Rank
-public import Lemmas.Step.CtaBarFinishExit
-public import Lemmas.Step.CtaBarAppendWarp
+public import Lemmas.Hw.Step.CtaBarFinishExit
+public import Lemmas.Hw.Step.CtaBarAppendWarp
 
 @[expose] public section
 

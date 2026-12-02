@@ -27,7 +27,7 @@ import Kernels.TmlFa4Fwd.Proof.Ref.EpilogueV5
 import Kernels.TmlFa4Fwd.Proof.Ref.CorrectionControlV5
 import Kernels.TmlFa4Fwd.Proof.Ref.SoftmaxControlV5
 import Kernels.TmlFa4Fwd.Proof.Ref.MmaV5
-import Lemmas.Tensor.LoadBox
+import Lemmas.Hw.Tensor.LoadBox
 import Tactics.KernelRfl
 import Lemmas.Protocol.RegionOrder
 import Lemmas.Protocol.Region

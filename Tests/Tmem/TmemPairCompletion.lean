@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tmem.TmemPairCompletionGrowth
+public import Lemmas.Hw.Tmem.TmemPairCompletionGrowth
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.IntervalCases
 

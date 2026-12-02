@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.Protocol.NamedBarPhase
-public import Lemmas.Step.CtaBarFinishExit
+public import Lemmas.Hw.Step.CtaBarFinishExit
 
 @[expose] public section
 

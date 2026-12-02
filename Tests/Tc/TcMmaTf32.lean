@@ -3,11 +3,11 @@ module
 
 public import Core.Thread.Run
 public import Core.Source.Decode
-public import Lemmas.Tcgen05.TcMmaOperands
-public import Lemmas.Tcgen05.TcMmaResultLayout
-public import Lemmas.Tcgen05.TcMmaValue
+public import Lemmas.Hw.Tcgen05.TcMmaOperands
+public import Lemmas.Hw.Tcgen05.TcMmaResultLayout
+public import Lemmas.Hw.Tcgen05.TcMmaValue
 public import Assumption.IdealReal
-public import Lemmas.Tcgen05.FloatBits
+public import Lemmas.Hw.Tcgen05.FloatBits
 public import Mathlib.Tactic
 
 /-! `tcgen05.mma{.ws}.cta_group::{1,2}.kind::tf32`: decoding, operand geometry (eight 4-byte

@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tcgen05.TcSharedAddress
+public import Lemmas.Hw.Tcgen05.TcSharedAddress
 
 namespace PTX.Tests.TcSharedAddress
 open TcShared

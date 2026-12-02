@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Order.OrderBaseCausality
-public import Lemmas.MBarrier.MBarrierHistory
-public import Lemmas.Tcgen05.TcCommit
-public import Lemmas.Tcgen05.TcMmaResultLayout
-public import Lemmas.Tmem.TmemStore
+public import Lemmas.Exec.Order.OrderBaseCausality
+public import Lemmas.Hw.MBarrier.MBarrierHistory
+public import Lemmas.Hw.Tcgen05.TcCommit
+public import Lemmas.Hw.Tcgen05.TcMmaResultLayout
+public import Lemmas.Hw.Tmem.TmemStore
 
 namespace PTX.Tests.TmemWriters
 open TcMma (byteInt s32)

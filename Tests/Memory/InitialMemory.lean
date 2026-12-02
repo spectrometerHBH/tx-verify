@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Execution.InitialMemory
+public import Lemmas.Exec.Execution.InitialMemory
 
 @[expose] public section
 

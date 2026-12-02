@@ -4,8 +4,8 @@ module
 public import Lemmas.Protocol.StagingHandoff
 public import Lemmas.Protocol.UnitHandoff
 public import Lemmas.Kernel.Safety.Handoff
-public import Lemmas.Step.BulkWaitReady
-public import Lemmas.Order.OrderBaseCausality
+public import Lemmas.Hw.Step.BulkWaitReady
+public import Lemmas.Exec.Order.OrderBaseCausality
 
 @[expose] public section
 

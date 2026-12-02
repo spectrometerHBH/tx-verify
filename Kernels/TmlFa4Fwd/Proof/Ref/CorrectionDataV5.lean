@@ -12,8 +12,8 @@ import Lemmas.V5.Step.OutRun
 import Lemmas.V5.Step.Combinators
 import Lemmas.V5.SiteStep.Sync
 import Tactics.PccClose
-import Lemmas.Register.RegisterFrame
-import Lemmas.Assumption.Facts
+import Lemmas.Hw.Register.RegisterFrame
+import Lemmas.Exec.Assumption.Facts
 import Lemmas.V5.Cert.ShardLookup
 import Lemmas.V5.SiteStep.Mem
 

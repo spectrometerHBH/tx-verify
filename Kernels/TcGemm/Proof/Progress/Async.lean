@@ -2,8 +2,8 @@
 module
 
 public import Kernels.TcGemm.Proof.Progress.Rank
-public import Lemmas.Step.BulkDrain
-public import Lemmas.Step.MmaDrain
+public import Lemmas.Hw.Step.BulkDrain
+public import Lemmas.Hw.Step.MmaDrain
 import Kernels.TcGemm.Proof.Protocol.Events
 import Kernels.TcGemm.Proof.Protocol.Memory
 import Kernels.TcGemm.Proof.Protocol.Mma

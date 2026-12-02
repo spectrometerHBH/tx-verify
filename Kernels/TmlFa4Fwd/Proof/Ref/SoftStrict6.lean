@@ -12,7 +12,7 @@ public import Lemmas.V5.Step.TypedBlock
 public import Lemmas.V5.Core.Tmpl
 public import Lemmas.V5.SiteStep.Sync
 public import Lemmas.V5.SiteStep.Mem
-public import Lemmas.Assumption.Facts
+public import Lemmas.Exec.Assumption.Facts
 public import Kernels.TmlFa4Fwd.Proof.Ref.StrictEvent
 import Kernels.TmlFa4Fwd.Proof.Cert.Paths4
 import Kernels.TmlFa4Fwd.Proof.Cert.Shard0

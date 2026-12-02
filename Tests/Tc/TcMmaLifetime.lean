@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tcgen05.TcMmaRead
-public import Lemmas.Tmem.TmemRun
+public import Lemmas.Hw.Tcgen05.TcMmaRead
+public import Lemmas.Hw.Tmem.TmemRun
 
 namespace PTX.Tests.TcMmaLifetime
 open Tmem.Pair

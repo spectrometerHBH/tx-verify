@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Order.WaitOrderWaits
-public import Lemmas.Order.ObjectOrder
+public import Lemmas.Exec.Order.WaitOrderWaits
+public import Lemmas.Exec.Order.ObjectOrder
 public import Lemmas.Protocol.MbarInit
-public import Lemmas.Order.StageCausalityThread
-public import Lemmas.Async.AsyncOrigins
+public import Lemmas.Exec.Order.StageCausalityThread
+public import Lemmas.Hw.Async.AsyncOrigins
 
 @[expose] public section
 

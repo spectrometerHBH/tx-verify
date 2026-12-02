@@ -10,8 +10,8 @@ import Kernels.TcGemm.Proof.Values
 import Kernels.TcGemm.Proof.MemoryFacts
 import Kernels.TcGemm.Proof.Progress.Lag
 import Kernels.TcGemm.Proof.Progress.Async
-import Lemmas.Step.ReadSource
-import Lemmas.Step.TcLoad
+import Lemmas.Hw.Step.ReadSource
+import Lemmas.Hw.Step.TcLoad
 
 public section
 

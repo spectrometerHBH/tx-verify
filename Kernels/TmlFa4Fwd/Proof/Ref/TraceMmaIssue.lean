@@ -13,8 +13,8 @@ import Lemmas.V5.Core.Tmpl
 import Lemmas.V5.SiteStep.Tc
 import Lemmas.V5.SiteStep.Mem
 import Lemmas.V5.Step.Combinators
-import Lemmas.Tcgen05.MemFloat
-import Lemmas.Execution.EventFrameBase
+import Lemmas.Hw.Tcgen05.MemFloat
+import Lemmas.Exec.Execution.EventFrameBase
 import Tactics.KernelRfl
 import Mathlib.Tactic.FinCases
 

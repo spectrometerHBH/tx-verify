@@ -5,7 +5,7 @@ module
 public import Lemmas.V5.Machine
 import Tactics.KernelRfl
 public import Lemmas.V5.Step.OutRun
-public import Lemmas.Register.RegisterFrame
+public import Lemmas.Hw.Register.RegisterFrame
 public import Kernels.InklingRelDecode.Assumptions
 
 /-! ## Softmax.Data.Decline -/

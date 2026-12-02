@@ -5,10 +5,10 @@ public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Ring
 public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Order
 public import Kernels.Fp16Gemm8192.Proof.Support
-public import Lemmas.Clc.ClcReadSources
-public import Lemmas.CtaBarrier.CtaBarrierIdentity
+public import Lemmas.Hw.Clc.ClcReadSources
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdentity
 public import Lemmas.Kernel.ExitChain
-public import Lemmas.Order.DependencyWitness
+public import Lemmas.Exec.Order.DependencyWitness
 public import Lemmas.Protocol.NamedBarSync
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Values
 import Kernels.Fp16Gemm8192.Proof.Protocol.Core

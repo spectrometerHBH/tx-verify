@@ -3,13 +3,13 @@ module
 
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar
-public import Lemmas.Tmem.AccessCp
+public import Lemmas.Hw.Tmem.AccessCp
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollWg1
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.TcSteps
 import Lemmas.Protocol.CountNth
 import Lemmas.Protocol.NamedBarMember
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
-public import Lemmas.Tcgen05.MmaFinishTmemA
+public import Lemmas.Hw.Tcgen05.MmaFinishTmemA
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantWords
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Collective
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
@@ -21,24 +21,24 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync
 import Lemmas.Protocol.ClusterTrace
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 public import Kernels.FlashMlaSparseDecodeH64.Spec
-public import Lemmas.Order.GuardOrder
-public import Lemmas.Tmem.Tmem1Protocol
-public import Lemmas.Tcgen05.TmemLatestSource
+public import Lemmas.Exec.Order.GuardOrder
+public import Lemmas.Hw.Tmem.Tmem1Protocol
+public import Lemmas.Hw.Tcgen05.TmemLatestSource
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export
-import Lemmas.Tcgen05.TcMmaSource
-import Lemmas.Tcgen05.TcMmaIdealEval
-import Lemmas.Tcgen05.TcFence
-public import Lemmas.Tcgen05.TcProgramOrder
+import Lemmas.Hw.Tcgen05.TcMmaSource
+import Lemmas.Hw.Tcgen05.TcMmaIdealEval
+import Lemmas.Hw.Tcgen05.TcFence
+public import Lemmas.Hw.Tcgen05.TcProgramOrder
 public import Lemmas.Protocol.StagingHandoff
 public import Lemmas.Protocol.UnitHandoff
-public import Lemmas.Order.OrderWaits
+public import Lemmas.Exec.Order.OrderWaits
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export
-import Lemmas.Tcgen05.MmaObservedReads
-public import Lemmas.Tcgen05.MmaSources
+import Lemmas.Hw.Tcgen05.MmaObservedReads
+public import Lemmas.Hw.Tcgen05.MmaSources
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
-import Lemmas.Tensor.LoadWrittenZero
-import Lemmas.Async.ReadReuse
+import Lemmas.Hw.Tensor.LoadWrittenZero
+import Lemmas.Hw.Async.ReadReuse
 public import Core.Data.AsyncTypes
 public import Core.Data.Value
 public import Core.Source.Instr
@@ -47,21 +47,21 @@ public import Core.Tc.TcMmaOrder
 public import Core.Tc.TcMmaResultLayout
 public import Core.Tc.TmemStore
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows
-import Lemmas.Kit.CountAt
+import Lemmas.Arith.Kit.CountAt
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Store
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export
-import Lemmas.Order.ReadLast
+import Lemmas.Exec.Order.ReadLast
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Coord
-import Lemmas.Data.RebuildBits
+import Lemmas.Arith.Data.RebuildBits
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Gather
-import Lemmas.Tensor.TensorReadSources
+import Lemmas.Hw.Tensor.TensorReadSources
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Rows
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Wg0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.ValidCore
-import Lemmas.Tensor.LoadWritten
+import Lemmas.Hw.Tensor.LoadWritten
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Numeric.Dequant
-import Lemmas.Tcgen05.MmaOperandObservations
-public import Lemmas.Kit.IntBytes
+import Lemmas.Hw.Tcgen05.MmaOperandObservations
+public import Lemmas.Arith.Kit.IntBytes
 
 section
 

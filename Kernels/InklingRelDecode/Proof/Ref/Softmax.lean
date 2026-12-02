@@ -3,7 +3,7 @@ module
 
 public import Lemmas.V5.Core.Values
 public import Lemmas.V5.Machine
-public import Lemmas.Register.RegisterFrame
+public import Lemmas.Hw.Register.RegisterFrame
 public import Lemmas.V5.Cert.SymExec
 import Tactics.KernelRfl
 public import Lemmas.V5.Core.Exec

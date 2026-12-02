@@ -4,7 +4,7 @@ module
 public import Lemmas.V5.Cert.TypedRun
 public import Lemmas.V5.Step.Combinators
 import Tactics.PccClose
-public import Lemmas.Register.EventRegFrame
+public import Lemmas.Hw.Register.EventRegFrame
 import Lemmas.V5.SiteStep.Sync
 import Lemmas.V5.SiteStep.Tma
 import Lemmas.V5.SiteStep.Mem

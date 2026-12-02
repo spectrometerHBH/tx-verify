@@ -2,10 +2,10 @@
 module
 
 public import Kernels.AddOne.Proof.Contracts
-public import Lemmas.Execution.NoTma
+public import Lemmas.Exec.Execution.NoTma
 import Lemmas.Kernel.Memory
-import Lemmas.Execution.NoAsync
-import Lemmas.Order.Order
+import Lemmas.Exec.Execution.NoAsync
+import Lemmas.Exec.Order.Order
 import Lemmas.V5.Frame
 import Lemmas.V5.Core.Values
 

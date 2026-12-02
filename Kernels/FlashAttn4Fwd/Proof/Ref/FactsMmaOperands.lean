@@ -13,8 +13,8 @@ import Kernels.FlashAttn4Fwd.Proof.Cert.Shard8
 import Kernels.FlashAttn4Fwd.Proof.Cert.Shard9
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Steps
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Thread
-public import Lemmas.Tcgen05.MmaOperandObservations
-public import Lemmas.Tcgen05.TcMmaACell
+public import Lemmas.Hw.Tcgen05.MmaOperandObservations
+public import Lemmas.Hw.Tcgen05.TcMmaACell
 
 import Kernels.FlashAttn4Fwd.Proof.Ref.MmaV5Common
 import Kernels.FlashAttn4Fwd.Proof.Ref.CertifiedInstruction

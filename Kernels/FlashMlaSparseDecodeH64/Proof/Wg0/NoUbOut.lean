@@ -28,7 +28,7 @@ public import Lemmas.Protocol.UnitHandoff
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.SuccPc
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Events
 import Lemmas.V5.SiteStep.Tc
-import Lemmas.Tcgen05.TcGroup
+import Lemmas.Hw.Tcgen05.TcGroup
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CertLookup
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TensorIssue
 import Lemmas.V5.Core.Values

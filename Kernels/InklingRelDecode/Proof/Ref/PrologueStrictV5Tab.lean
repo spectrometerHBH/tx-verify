@@ -2,8 +2,8 @@
 module
 
 public import Lemmas.V5.Cert.TypedRun
-public import Lemmas.Register.EventRegFrame
-import Lemmas.Cluster.Unit
+public import Lemmas.Hw.Register.EventRegFrame
+import Lemmas.Hw.Cluster.Unit
 public import Kernels.InklingRelDecode.Proof.Ref.PrologueKit
 
 /-! ## Ref.PrologueStrictV5Tab -/

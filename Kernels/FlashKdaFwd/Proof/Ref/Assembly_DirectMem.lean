@@ -15,13 +15,13 @@ public import Kernels.FlashKdaFwd.Proof.Ref.Source_Address
 public import Kernels.FlashKdaFwd.Proof.Ref.Kinds_Fires
 public import Kernels.FlashKdaFwd.Proof.Protocol.UnionClass
 import Lemmas.V5.Core.Exec
-import Lemmas.Step.ExitLast
+import Lemmas.Hw.Step.ExitLast
 public import Kernels.FlashKdaFwd.Assumptions
 public import Kernels.FlashKdaFwd.Proof.Values.TileClaim
 import Kernels.FlashKdaFwd.Proof.Values.TileAlgebra
 public import Kernels.FlashKdaFwd.Proof.Values.Ends.Conversion
 public import Kernels.FlashKdaFwd.Proof.Ref.Chain
-public import Lemmas.Step.TensorDrain
+public import Lemmas.Hw.Step.TensorDrain
 import Kernels.FlashKdaFwd.Proof.Ref.Store_Direct
 import Kernels.FlashKdaFwd.Proof.Values.Ends.Defs
 

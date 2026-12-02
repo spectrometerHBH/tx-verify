@@ -2,17 +2,17 @@
 module
 
 public import Lemmas.V5.Progress.Rank
-public import Lemmas.Order.ElectOrdinal
-public import Lemmas.Order.WarpBarOrdinal
-public import Lemmas.Step.WarpShfl
-public import Lemmas.Step.WarpVote
-public import Lemmas.Step.WarpElect
-public import Lemmas.Step.WarpBar
-public import Lemmas.Step.SetMaxNReg
+public import Lemmas.Exec.Order.ElectOrdinal
+public import Lemmas.Exec.Order.WarpBarOrdinal
+public import Lemmas.Hw.Step.WarpShfl
+public import Lemmas.Hw.Step.WarpVote
+public import Lemmas.Hw.Step.WarpElect
+public import Lemmas.Hw.Step.WarpBar
+public import Lemmas.Hw.Step.SetMaxNReg
 public import Lemmas.V5.Progress.Blocked
-public import Lemmas.Step.ExitLast
+public import Lemmas.Hw.Step.ExitLast
 public import Lemmas.Protocol.CountNth
-public import Lemmas.MBarrier.BarWaiting
+public import Lemmas.Hw.MBarrier.BarWaiting
 
 @[expose] public section
 

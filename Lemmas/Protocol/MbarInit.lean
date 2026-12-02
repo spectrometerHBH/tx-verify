@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.MBarrier.MBarrierPhase
+public import Lemmas.Hw.MBarrier.MBarrierPhase
 
 @[expose] public section
 

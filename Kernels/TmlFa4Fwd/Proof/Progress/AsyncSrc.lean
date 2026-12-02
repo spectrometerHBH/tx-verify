@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Protocol.RingsCredit
 public import Kernels.TmlFa4Fwd.Proof.Lib.Static
-public import Lemmas.Step.StoreDone
+public import Lemmas.Hw.Step.StoreDone
 
 public section
 

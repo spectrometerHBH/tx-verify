@@ -5,9 +5,9 @@ public import Kernels.BlockSum.Proof.Contracts
 import Kernels.BlockSum.Proof.Protocol.Events
 import Kernels.BlockSum.Proof.Values
 import Lemmas.Kernel.Memory
-import Lemmas.Execution.NoAsync
+import Lemmas.Exec.Execution.NoAsync
 import Lemmas.V5.Core.Values
-import Lemmas.Tcgen05.MemFloat
+import Lemmas.Hw.Tcgen05.MemFloat
 
 public section
 

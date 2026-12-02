@@ -3,7 +3,7 @@ module
 
 public import Lemmas.Kernel.Progress.BarPhased
 public import Lemmas.Protocol.NamedBarGenLedger
-public import Lemmas.Step.CtaBarAppendWarp
+public import Lemmas.Hw.Step.CtaBarAppendWarp
 
 @[expose] public section
 

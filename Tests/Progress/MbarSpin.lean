@@ -3,9 +3,9 @@ module
 
 public import Tests.Progress.Common
 public import Lemmas.Kernel.Correct
-public import Lemmas.MBarrier.MBarrierPhase
-public import Lemmas.MBarrier.MBarrierInitOrder
-public import Lemmas.Clc.ClcExecution
+public import Lemmas.Hw.MBarrier.MBarrierPhase
+public import Lemmas.Hw.MBarrier.MBarrierInitOrder
+public import Lemmas.Hw.Clc.ClcExecution
 
 @[expose] public section
 

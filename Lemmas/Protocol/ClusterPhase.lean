@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Cluster.ClusterFirstPhase
-public import Lemmas.Cluster.ClusterBarrierExecution
-public import Lemmas.Order.DependencyWitness
+public import Lemmas.Hw.Cluster.ClusterFirstPhase
+public import Lemmas.Hw.Cluster.ClusterBarrierExecution
+public import Lemmas.Exec.Order.DependencyWitness
 public import Lemmas.Protocol.CountNth
 
 @[expose] public section

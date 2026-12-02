@@ -2,9 +2,9 @@
 module
 
 public import Core.MBarrier.AsyncMBarrier
-public import Lemmas.MBarrier.MBarrierHistory
+public import Lemmas.Hw.MBarrier.MBarrierHistory
 public import Mathlib.Tactic.SplitIfs
-public import Lemmas.Async.AsyncCopy
+public import Lemmas.Hw.Async.AsyncCopy
 
 @[expose] public section
 

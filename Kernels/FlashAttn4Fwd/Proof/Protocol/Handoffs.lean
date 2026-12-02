@@ -4,11 +4,11 @@ module
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Steps
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Thread
 public import Kernels.FlashAttn4Fwd.Proof.Support
-public import Lemmas.Assumption.Facts
-public import Lemmas.Cluster.ClusterStartAny
-public import Lemmas.Execution.ShapeExecution
-public import Lemmas.Order.OrderNotAccess
-public import Lemmas.Order.OrderWaits
+public import Lemmas.Exec.Assumption.Facts
+public import Lemmas.Hw.Cluster.ClusterStartAny
+public import Lemmas.Exec.Execution.ShapeExecution
+public import Lemmas.Exec.Order.OrderNotAccess
+public import Lemmas.Exec.Order.OrderWaits
 public import Lemmas.Protocol.ClusterLaneCount
 public import Lemmas.Protocol.MbarCommitObj
 public import Lemmas.Protocol.ObjectSource
@@ -19,11 +19,11 @@ public import Lemmas.Protocol.UnitHandoff
 public import Lemmas.Protocol.UnitNotify
 public import Lemmas.Protocol.UnitObjBlocker
 public import Lemmas.Protocol.UnitRingGate
-public import Lemmas.Step.BulkWaitReady
-public import Lemmas.Tcgen05.AccumulateStored
-public import Lemmas.Tcgen05.TmemWriters
-public import Lemmas.TensorStore.SourceBytes
-public import Lemmas.TensorStore.TensorStore
+public import Lemmas.Hw.Step.BulkWaitReady
+public import Lemmas.Hw.Tcgen05.AccumulateStored
+public import Lemmas.Hw.Tcgen05.TmemWriters
+public import Lemmas.Hw.TensorStore.SourceBytes
+public import Lemmas.Hw.TensorStore.TensorStore
 public import Lemmas.V5.Frame
 
 public section

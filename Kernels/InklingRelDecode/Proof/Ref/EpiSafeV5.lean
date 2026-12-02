@@ -3,7 +3,7 @@ module
 
 public import Lemmas.V5.Core.Values
 import Kernels.InklingRelDecode.Proof.Cert.Shard5
-import Lemmas.Isa.Tmpl
+import Lemmas.Hw.Isa.Tmpl
 public import Kernels.InklingRelDecode.Proof.Ref.EpiStrictV5Run
 public import Kernels.InklingRelDecode.Proof.Ref.Epilogue
 

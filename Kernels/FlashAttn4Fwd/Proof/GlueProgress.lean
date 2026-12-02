@@ -11,12 +11,12 @@ import Kernels.FlashAttn4Fwd.Proof.Protocol.Sources
 import Kernels.FlashAttn4Fwd.Proof.Result.All
 public import Kernels.FlashAttn4Fwd.Proof.Safety.Kernel
 public import Kernels.FlashAttn4Fwd.Spec
-public import Lemmas.Step.MmaDrainTmemA
-public import Lemmas.Step.TensorDrain
-public import Lemmas.Tcgen05.MmaFinishTmemA
-public import Lemmas.Tcgen05.TcMmaSource
-public import Lemmas.Tensor.LoadWritten
-public import Lemmas.TensorStore.TensorStoreCompleteConsistentWriteBytes
+public import Lemmas.Hw.Step.MmaDrainTmemA
+public import Lemmas.Hw.Step.TensorDrain
+public import Lemmas.Hw.Tcgen05.MmaFinishTmemA
+public import Lemmas.Hw.Tcgen05.TcMmaSource
+public import Lemmas.Hw.Tensor.LoadWritten
+public import Lemmas.Hw.TensorStore.TensorStoreCompleteConsistentWriteBytes
 
 public section
 

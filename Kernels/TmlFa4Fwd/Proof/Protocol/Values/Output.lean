@@ -6,8 +6,8 @@ import Kernels.TmlFa4Fwd.Proof.Lib.Geom
 public import Lemmas.Kernel.Goals
 public import Kernels.TmlFa4Fwd.Assumptions
 import Lemmas.Kernel.Memory
-import Lemmas.Step.ReadSource
-import Lemmas.Tcgen05.MemFloat
+import Lemmas.Hw.Step.ReadSource
+import Lemmas.Hw.Tcgen05.MemFloat
 
 public section
 

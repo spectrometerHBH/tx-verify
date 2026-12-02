@@ -6,13 +6,13 @@ public import Lemmas.V5.Core.Values
 public import Lemmas.V5.Arith
 public import Lemmas.V5.Step.OutRun
 public import Lemmas.V5.Cert.SymExec
-import Lemmas.Isa.Rule
+import Lemmas.Hw.Isa.Rule
 public import Lemmas.V5.Core.Exec
 public import Lemmas.V5.Machine
 public import Lemmas.Protocol.Poller
 public import Lemmas.Protocol.ReachJoint
-public import Lemmas.Execution.EventFrameSource
-public import Lemmas.Register.EventRegFrame
+public import Lemmas.Exec.Execution.EventFrameSource
+public import Lemmas.Hw.Register.EventRegFrame
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Kernels.InklingRelDecode.Proof.Ref.MmaV5Exec

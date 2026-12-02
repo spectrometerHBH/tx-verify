@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tcgen05.MmaSources
+public import Lemmas.Hw.Tcgen05.MmaSources
 
 namespace PTX.Tests.MmaCompletionClosure
 open PTX TcMma

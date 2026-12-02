@@ -2,18 +2,18 @@
 module
 
 public import Lemmas.V5.Kernel.Descent
-public import Lemmas.Step.Object
-public import Lemmas.Step.TcLoad
-public import Lemmas.Step.Drain
-public import Lemmas.Order.GuardSnoc
-public import Lemmas.Quiet.Base
-public import Lemmas.Quiet.StoreDrain
-public import Lemmas.Quiet.Step.DrainInOrder
-public import Lemmas.Quiet.Step.StoreDoneInOrder
-public import Lemmas.Step.DrainInOrder
-public import Lemmas.Step.CommitOrderExtend
-public import Lemmas.Step.WarpElect
-public import Lemmas.Step.Read
+public import Lemmas.Hw.Step.Object
+public import Lemmas.Hw.Step.TcLoad
+public import Lemmas.Hw.Step.Drain
+public import Lemmas.Exec.Order.GuardSnoc
+public import Lemmas.Exec.Quiet.Base
+public import Lemmas.Exec.Quiet.StoreDrain
+public import Lemmas.Exec.Quiet.Step.DrainInOrder
+public import Lemmas.Exec.Quiet.Step.StoreDoneInOrder
+public import Lemmas.Hw.Step.DrainInOrder
+public import Lemmas.Hw.Step.CommitOrderExtend
+public import Lemmas.Hw.Step.WarpElect
+public import Lemmas.Hw.Step.Read
 public import Assumption.NcReadOnly
 
 @[expose] public section

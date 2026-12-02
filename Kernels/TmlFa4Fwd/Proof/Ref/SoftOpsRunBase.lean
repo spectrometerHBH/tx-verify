@@ -3,8 +3,8 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Ref.SoftOps
 public import Kernels.TmlFa4Fwd.Assumptions.Transparency
-public import Lemmas.Register.RegisterFrame
-public import Lemmas.Isa.Rule
+public import Lemmas.Hw.Register.RegisterFrame
+public import Lemmas.Hw.Isa.Rule
 import Tactics.KernelRfl
 public import Kernels.TmlFa4Fwd.Proof.Ref.Softmax
 import Kernels.TmlFa4Fwd.Proof.Cert.Shard3

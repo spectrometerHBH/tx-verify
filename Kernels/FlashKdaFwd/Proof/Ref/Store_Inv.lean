@@ -10,7 +10,7 @@ import Lemmas.V5.Core.Values
 import Lemmas.V5.Domain.Ops
 import Lemmas.V5.Domain.Trace
 public import Kernels.FlashKdaFwd.Proof.Ref.Startup_Inv
-public import Lemmas.Cluster.Unit
+public import Lemmas.Hw.Cluster.Unit
 public import Kernels.FlashKdaFwd.Proof.Ref.StartupTransitions
 public import Kernels.FlashKdaFwd.Proof.Ref.StoreTransitions
 import Kernels.FlashKdaFwd.Proof.Ref.TransitionEquationsV5
@@ -26,7 +26,7 @@ import Kernels.FlashKdaFwd.Proof.Cert.Shard7
 import Kernels.FlashKdaFwd.Proof.Ref.Kinds_Fires
 import Lemmas.V5.Core.Exec
 public import Kernels.FlashKdaFwd.Proof.Protocol.UnionClass
-public import Lemmas.Async.BulkCommitted
+public import Lemmas.Hw.Async.BulkCommitted
 
 open PTX.V5 (okPoll arrivesOn arrivals okPoll_wait arrivesOn_arrive)
 open PTX.V5.Core (b32 readBits_b32 mbarLoc_b32 mbarClusterLoc_b32 effAddr_b32)

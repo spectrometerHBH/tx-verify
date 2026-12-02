@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Order.OrderBaseCausality
+public import Lemmas.Exec.Order.OrderBaseCausality
 public import Mathlib.Tactic
 
 /-!

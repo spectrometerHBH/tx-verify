@@ -12,7 +12,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.Inputs
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Out
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
-import Lemmas.Tcgen05.TcMmaResultLayout
+import Lemmas.Hw.Tcgen05.TcMmaResultLayout
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.Operands
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Rescale
@@ -23,11 +23,11 @@ public import Lemmas.Protocol.TmaUnitsFault
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MiscA
 public import Lemmas.Protocol.KindRingOffGate
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantWords
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Collective
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.TcSteps
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync
-import Lemmas.Tcgen05.MmaObservedReads
+import Lemmas.Hw.Tcgen05.MmaObservedReads
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
 public import Core.Assembly.SharedLifetime
 public import Lemmas.Kernel.ExitChain
@@ -37,7 +37,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 import Lemmas.Kernel.SharedLifetime
-import Lemmas.Async.AsyncOrigins
+import Lemmas.Hw.Async.AsyncOrigins
 import Lemmas.Kernel.StoreDrain
 import Lemmas.Protocol.UnitHandoff
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView

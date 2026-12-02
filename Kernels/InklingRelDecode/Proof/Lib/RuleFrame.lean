@@ -2,7 +2,7 @@
 module
 
 public import Kernels.InklingRelDecode.Assumptions
-public import Lemmas.Register.RegisterFrame
+public import Lemmas.Hw.Register.RegisterFrame
 
 /-! # Register frames for the kernel assumption rules -/
 

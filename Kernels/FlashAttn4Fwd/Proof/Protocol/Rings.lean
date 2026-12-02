@@ -11,21 +11,21 @@ public import Kernels.FlashAttn4Fwd.Proof.Protocol.Sources
 public import Kernels.FlashAttn4Fwd.Proof.Support
 public import Kernels.FlashAttn4Fwd.Spec
 public import Lemmas.Kernel.Goals
-public import Lemmas.Order.Order
+public import Lemmas.Exec.Order.Order
 public import Lemmas.Protocol.NamedBarMember
 public import Lemmas.Protocol.PairTmaRing.CopyExists
 public import Lemmas.Protocol.RegionOrder
 public import Lemmas.Protocol.RegionRead
-public import Lemmas.Real.Rescale
-public import Lemmas.Real.Softmax
-public import Lemmas.Tcgen05.MmaBytePair
-public import Lemmas.Tcgen05.MmaOperandObservations
-public import Lemmas.Tcgen05.MmaReadSources
-public import Lemmas.Tcgen05.TcSharedAddress
-public import Lemmas.Tensor.BoxWrite
-public import Lemmas.Tensor.LoadWritten
-public import Lemmas.Tensor.TensorAddress
-public import Lemmas.Tensor.TensorCopy
+public import Lemmas.Arith.Real.Rescale
+public import Lemmas.Arith.Real.Softmax
+public import Lemmas.Hw.Tcgen05.MmaBytePair
+public import Lemmas.Hw.Tcgen05.MmaOperandObservations
+public import Lemmas.Hw.Tcgen05.MmaReadSources
+public import Lemmas.Hw.Tcgen05.TcSharedAddress
+public import Lemmas.Hw.Tensor.BoxWrite
+public import Lemmas.Hw.Tensor.LoadWritten
+public import Lemmas.Hw.Tensor.TensorAddress
+public import Lemmas.Hw.Tensor.TensorCopy
 
 public section
 

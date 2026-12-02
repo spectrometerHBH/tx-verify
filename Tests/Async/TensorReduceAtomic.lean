@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.TensorStore.TensorReduce
-public import Lemmas.Order.OrderBaseCausality
-public import Lemmas.Tensor.TensorCompleteConsistentRead
+public import Lemmas.Hw.TensorStore.TensorReduce
+public import Lemmas.Exec.Order.OrderBaseCausality
+public import Lemmas.Hw.Tensor.TensorCompleteConsistentRead
 public import Assumption.IdealReal
 public import Mathlib.Tactic
 

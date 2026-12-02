@@ -12,7 +12,7 @@ public import Kernels.TmlFa4Fwd.Proof.Ref.LocalUb
 public import Kernels.TmlFa4Fwd.Proof.Ref.Agree
 public import Kernels.TmlFa4Fwd.Proof.Ref.Orders
 import Tactics.KernelRfl
-import Lemmas.Async.ReadReuse
+import Lemmas.Hw.Async.ReadReuse
 import Kernels.TmlFa4Fwd.Proof.Ref.LoaderV5
 import Kernels.TmlFa4Fwd.Proof.Ref.LocalWords
 

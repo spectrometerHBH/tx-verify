@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.Protocol.CpAsync
-public import Lemmas.Execution.ExecutionGrowth
+public import Lemmas.Exec.Execution.ExecutionGrowth
 
 @[expose] public section
 

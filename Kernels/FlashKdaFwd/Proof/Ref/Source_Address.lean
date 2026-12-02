@@ -3,13 +3,13 @@ module
 
 public import Kernels.FlashKdaFwd.Proof.Ref.TensorLoad
 public import Kernels.FlashKdaFwd.Proof.Ref.Swizzle
-public import Lemmas.Tensor.LoadWritten
+public import Lemmas.Hw.Tensor.LoadWritten
 public import Kernels.FlashKdaFwd.Proof.Ref.Startup_Shapes
 public import Kernels.FlashKdaFwd.Math.Batches
 public import Kernels.FlashKdaFwd.Proof.Values.Ends.Defs
 public import Kernels.FlashKdaFwd.Proof.Ref.Producer_Loads
 public import Kernels.FlashKdaFwd.Proof.Values.Contract
-public import Lemmas.Step.TensorDrain
+public import Lemmas.Hw.Step.TensorDrain
 public import Kernels.FlashKdaFwd.Proof.Protocol.UnionClass
 
 section

@@ -24,7 +24,7 @@ The runs of the epilogue are built from four kinds of steps:
 
 * `havoc_one`, `havoc_span`: unguarded local instructions that write none of the tracked
   registers. Their floating payload may fault (undefined behaviour); otherwise the instruction
-  advances and keeps the tracked registers (`Lemmas.Register.RegisterFrame`, with `rulesFrame`:
+  advances and keeps the tracked registers (`Lemmas.Hw.Register.RegisterFrame`, with `rulesFrame`:
   the kernel's assumptions only write the registers of their instruction).
 * `skip_one`: a guarded instruction whose guard is false.
 * `bra_one`: a branch whose guard holds.

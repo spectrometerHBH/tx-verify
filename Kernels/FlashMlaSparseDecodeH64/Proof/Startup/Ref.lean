@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Shape
-public import Lemmas.Tmem.PairProtocol
+public import Lemmas.Hw.Tmem.PairProtocol
 public import Lemmas.Kernel.FullVote
 public import Lemmas.V5.Progress.Warp
 import Lemmas.V5.Arith

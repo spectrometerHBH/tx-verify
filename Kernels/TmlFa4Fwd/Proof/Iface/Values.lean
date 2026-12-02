@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Iface.Thread
 public import Kernels.TmlFa4Fwd.Proof.Math.Lse
 public import Kernels.TmlFa4Fwd.Proof.Lib.Geom
-public import Lemmas.Real.OnlineFold
+public import Lemmas.Arith.Real.OnlineFold
 
 public section
 

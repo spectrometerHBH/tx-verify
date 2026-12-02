@@ -5,8 +5,8 @@ public import Kernels.BlockSum.Proof.Contracts
 import Kernels.BlockSum.Proof.Protocol.Events
 import Kernels.BlockSum.Proof.Protocol.Sync
 import Kernels.BlockSum.Proof.Values
-import Lemmas.Execution.NoAsync
-import Lemmas.Order.Order
+import Lemmas.Exec.Execution.NoAsync
+import Lemmas.Exec.Order.Order
 import Lemmas.V5.SafetyKit
 
 public section

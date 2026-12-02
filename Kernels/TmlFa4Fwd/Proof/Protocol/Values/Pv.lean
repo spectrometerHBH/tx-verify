@@ -2,10 +2,10 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Score
-import Lemmas.Tcgen05.TcMmaF16Sum
-import Lemmas.Tcgen05.TcMmaACell
-import Lemmas.Tcgen05.TcDataCell
-import Lemmas.Tcgen05.TcFence
+import Lemmas.Hw.Tcgen05.TcMmaF16Sum
+import Lemmas.Hw.Tcgen05.TcMmaACell
+import Lemmas.Hw.Tcgen05.TcDataCell
+import Lemmas.Hw.Tcgen05.TcFence
 
 public section
 

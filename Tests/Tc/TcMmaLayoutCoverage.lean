@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tcgen05.TcMmaResultLayout
+public import Lemmas.Hw.Tcgen05.TcMmaResultLayout
 
 /-! Whole-matrix checks of the D layouts (THREAD-TC-MMA-RESULT-LAYOUT): every row and column of a
 small instance against its closed form, Layout F's half-datapath lanes and alignments, and the

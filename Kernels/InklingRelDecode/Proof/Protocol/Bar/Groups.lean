@@ -2,7 +2,7 @@
 -- domain: consistent
 module
 
-public import Lemmas.MBarrier.BarrierOrdinal
+public import Lemmas.Hw.MBarrier.BarrierOrdinal
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 public import Lemmas.Protocol.NamedBarSources
 public import Lemmas.Protocol.NamedBarMember
@@ -24,7 +24,7 @@ import Lemmas.Protocol.PollLe
 public import Lemmas.Protocol.ReachJoint
 public import Lemmas.Protocol.NamedBarMulti
 import Lemmas.Protocol.NamedBarPhaseKeys
-import Lemmas.Order.DependencyWitness
+import Lemmas.Exec.Order.DependencyWitness
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
 public import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
 import Kernels.InklingRelDecode.Proof.Common.Export.RegLedger

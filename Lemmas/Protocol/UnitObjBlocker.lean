@@ -4,7 +4,7 @@ module
 public import Lemmas.Protocol.UnitObject
 public import Lemmas.Protocol.MbarRingBlocker
 public import Lemmas.Protocol.MbarUnitTx
-public import Lemmas.Order.CausalObjectWaitCount
+public import Lemmas.Exec.Order.CausalObjectWaitCount
 
 @[expose] public section
 

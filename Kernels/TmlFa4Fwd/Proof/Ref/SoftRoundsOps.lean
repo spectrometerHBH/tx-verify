@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Ref.Machine
 public import Kernels.TmlFa4Fwd.Proof.Ref.SoftOpsRunBase
 public import Kernels.TmlFa4Fwd.Assumptions.Transparency
-public import Lemmas.Register.RegisterFrame
+public import Lemmas.Hw.Register.RegisterFrame
 public import Lemmas.V5.Frame
 public import Lemmas.V5.Step.TypedBlock
 public import Lemmas.V5.Step.Combinators

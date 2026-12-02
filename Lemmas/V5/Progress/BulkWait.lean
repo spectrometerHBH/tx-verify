@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.V5.Progress.Shfl
-public import Lemmas.Step.BulkWaitReady
+public import Lemmas.Hw.Step.BulkWaitReady
 
 @[expose] public section
 

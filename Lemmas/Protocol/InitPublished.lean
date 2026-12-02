@@ -4,7 +4,7 @@ module
 public import Lemmas.Protocol.BarTable
 public import Lemmas.Protocol.PairTmaRing.Hyp
 public import Lemmas.Protocol.MbarOf
-public import Lemmas.MBarrier.MBarrierInitOrder
+public import Lemmas.Hw.MBarrier.MBarrierInitOrder
 
 @[expose] public section
 

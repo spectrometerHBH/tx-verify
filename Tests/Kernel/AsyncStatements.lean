@@ -2,13 +2,13 @@
 module
 
 public import Lemmas.Kernel.Correct
-public import Lemmas.Order.OrderBaseCausality
+public import Lemmas.Exec.Order.OrderBaseCausality
 public import Tests.Async.AsyncExecution
 public import Tests.Memory.InitialMemory
-public import Lemmas.Order.ObjectOrder
-public import Lemmas.Tcgen05.TcCollExtend
-public import Lemmas.Snoc.PlainAsyncExtend
-public import Lemmas.Snoc.ObjectAppend
+public import Lemmas.Exec.Order.ObjectOrder
+public import Lemmas.Hw.Tcgen05.TcCollExtend
+public import Lemmas.Exec.Snoc.PlainAsyncExtend
+public import Lemmas.Exec.Snoc.ObjectAppend
 
 -- Proof-kernel audit for the new interfaces while old kernel proofs are migrated.
 #print axioms PTX.Correct.exits

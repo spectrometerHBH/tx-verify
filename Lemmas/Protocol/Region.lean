@@ -2,9 +2,9 @@
 module
 
 public import Core.Memory.Order
-public import Lemmas.Async.AsyncCopy
-public import Lemmas.Tensor.TensorCopy
-public import Lemmas.Order.Order
+public import Lemmas.Hw.Async.AsyncCopy
+public import Lemmas.Hw.Tensor.TensorCopy
+public import Lemmas.Exec.Order.Order
 
 @[expose] public section
 

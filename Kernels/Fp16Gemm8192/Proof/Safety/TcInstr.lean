@@ -3,15 +3,15 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Lemmas.Protocol.Region
-public import Lemmas.Tcgen05.MmaReadSources
-public import Lemmas.Tensor.TensorReadSources
-public import Lemmas.Tcgen05.MmaOperandObservations
-public import Lemmas.Tensor.TensorAddress
+public import Lemmas.Hw.Tcgen05.MmaReadSources
+public import Lemmas.Hw.Tensor.TensorReadSources
+public import Lemmas.Hw.Tcgen05.MmaOperandObservations
+public import Lemmas.Hw.Tensor.TensorAddress
 import Kernels.Fp16Gemm8192.Proof.Safety.Tmem
 import Kernels.Fp16Gemm8192.Proof.Safety.Memory
 import Kernels.Fp16Gemm8192.Proof.Support
 import Lemmas.V5.Cert.StaticTc
-import Lemmas.Tcgen05.TcMmaResultLayout
+import Lemmas.Hw.Tcgen05.TcMmaResultLayout
 
 public section
 

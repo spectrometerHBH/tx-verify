@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tmem.TmemPairRecord
-import Lemmas.Tmem.AllocResult
+public import Lemmas.Hw.Tmem.TmemPairRecord
+import Lemmas.Hw.Tmem.AllocResult
 public import Mathlib.Tactic.FinCases
 
 /-! The allocation-result rule (OBJ-TMEM-ALLOC-RESULT): an allocation's column is selected when

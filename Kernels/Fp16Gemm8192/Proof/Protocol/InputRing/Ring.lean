@@ -13,7 +13,7 @@ public import Lemmas.Protocol.PairTmaRing.Order
 public import Lemmas.Protocol.Poller
 public import Lemmas.Protocol.RecordCount
 public import Lemmas.Protocol.RingSlot
-public import Lemmas.Tensor.TensorSwizzle
+public import Lemmas.Hw.Tensor.TensorSwizzle
 
 public section
 

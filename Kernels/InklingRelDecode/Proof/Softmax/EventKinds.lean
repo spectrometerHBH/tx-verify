@@ -2,7 +2,7 @@
 -- domain: consistent
 module
 
-import Lemmas.Register.EventRegFrame
+import Lemmas.Hw.Register.EventRegFrame
 public import Lemmas.V5.Step.OutRun
 import Tactics.KernelRfl
 public import Kernels.InklingRelDecode.Proof.Iface.Objects

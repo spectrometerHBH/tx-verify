@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.Protocol.CpAsync
-public import Lemmas.Snoc.ObjectAppend
+public import Lemmas.Exec.Snoc.ObjectAppend
 
 @[expose] public section
 

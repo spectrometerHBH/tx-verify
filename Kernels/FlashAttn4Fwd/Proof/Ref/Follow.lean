@@ -8,7 +8,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Ref.LoaderMmaTrace
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Thread
 public import Kernels.FlashAttn4Fwd.Proof.Support
 public import Lemmas.V5.Frame
-public import Lemmas.Step.WarpLanes
+public import Lemmas.Hw.Step.WarpLanes
 import Kernels.FlashAttn4Fwd.Proof.Ref.PrologueV5
 import Kernels.FlashAttn4Fwd.Proof.Ref.StoreV5
 import Kernels.FlashAttn4Fwd.Proof.Ref.LoaderV5

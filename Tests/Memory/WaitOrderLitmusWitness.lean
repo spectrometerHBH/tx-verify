@@ -1,13 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Order.WaitOrderWaits
-public import Lemmas.Order.WaitOrderObject
-public import Lemmas.MBarrier.MBarrierHistory
-public import Lemmas.TensorStore.TensorReduce
+public import Lemmas.Exec.Order.WaitOrderWaits
+public import Lemmas.Exec.Order.WaitOrderObject
+public import Lemmas.Hw.MBarrier.MBarrierHistory
+public import Lemmas.Hw.TensorStore.TensorReduce
 public import Lemmas.Kernel.SharedLifetime
-public import Lemmas.Order.OrderWaits
-public import Lemmas.Tcgen05.TcFence
+public import Lemmas.Exec.Order.OrderWaits
+public import Lemmas.Hw.Tcgen05.TcFence
 
 /-! Litmus C (load buffering through two mbarriers) as a full execution of a kernel
 (`lbFull_consistent`).

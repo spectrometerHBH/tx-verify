@@ -9,12 +9,12 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.SharedAccess
 import Lemmas.V5.Arith
 import Lemmas.V5.Core.Tmpl
 import Lemmas.V5.SiteStep.Sync
-import Lemmas.Isa.Tmpl
+import Lemmas.Hw.Isa.Tmpl
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CertLookup
 public import Lemmas.V5.Domain.Ops
-public import Lemmas.TensorStore.TensorStoreThread
+public import Lemmas.Hw.TensorStore.TensorStoreThread
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync
-public import Lemmas.Tmem.PairProtocol
+public import Lemmas.Hw.Tmem.PairProtocol
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions

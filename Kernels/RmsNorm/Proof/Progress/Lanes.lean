@@ -10,8 +10,8 @@ import Kernels.RmsNorm.Proof.Values
 import Kernels.RmsNorm.Proof.Reduce
 import Kernels.RmsNorm.Proof.NoStop
 import Kernels.RmsNorm.Proof.Arrivals
-import Lemmas.Execution.NoAsync
-import Lemmas.Step.WarpShfl
+import Lemmas.Exec.Execution.NoAsync
+import Lemmas.Hw.Step.WarpShfl
 
 public section
 

@@ -3,11 +3,11 @@ module
 
 public import Core.Assembly.PollShape
 public import Core.Async.BulkExecution
-public import Lemmas.Clc.ClcCompleteConsistentReadFrame
-public import Lemmas.Execution.EventFrame
-public import Lemmas.Execution.EventFrameBase
-public import Lemmas.Execution.EventFrameSource
-public import Lemmas.Isa.Tmpl
+public import Lemmas.Hw.Clc.ClcCompleteConsistentReadFrame
+public import Lemmas.Exec.Execution.EventFrame
+public import Lemmas.Exec.Execution.EventFrameBase
+public import Lemmas.Exec.Execution.EventFrameSource
+public import Lemmas.Hw.Isa.Tmpl
 public import Lemmas.V5.Core.Exec
 public import Lemmas.V5.Core.Tmpl
 public import Lemmas.V5.Core.Values

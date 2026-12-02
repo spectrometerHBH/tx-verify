@@ -3,12 +3,12 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Thread
 public import Kernels.FlashAttn4Fwd.Proof.Ref.TimeDef
-public import Lemmas.Order.Order
-public import Lemmas.Tcgen05.TcMmaSource
+public import Lemmas.Exec.Order.Order
+public import Lemmas.Hw.Tcgen05.TcMmaSource
 public import Lemmas.V5.Progress.Rank
 public import Lemmas.V5.Progress.Warp
-public import Lemmas.Tcgen05.TcSharedAddress
-public import Lemmas.Tensor.BoxWrite
+public import Lemmas.Hw.Tcgen05.TcSharedAddress
+public import Lemmas.Hw.Tensor.BoxWrite
 
 public section
 

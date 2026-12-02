@@ -22,7 +22,7 @@ public import Lemmas.V5.Progress.Shfl
 public import Lemmas.V5.Progress.BulkWait
 public import Lemmas.V5.Progress.Blocked
 public import Lemmas.V5.Cert.StaticSafe
-public import Lemmas.Quiet.Base
+public import Lemmas.Exec.Quiet.Base
 
 public section
 

@@ -7,7 +7,7 @@ public import Lemmas.Protocol.CountNth
 public import Lemmas.V5.Domain.Trace
 public import Lemmas.Protocol.PollLe
 public import Lemmas.Protocol.BarTable
-public import Lemmas.Order.WaitOrderEnables
+public import Lemmas.Exec.Order.WaitOrderEnables
 
 @[expose] public section
 

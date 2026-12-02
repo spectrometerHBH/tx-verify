@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.V5.Cert.CodeCert
-public import Lemmas.Assumption.Facts
+public import Lemmas.Exec.Assumption.Facts
 public import Lemmas.V5.Core.Exec
 public import Lemmas.V5.Core.Values
 

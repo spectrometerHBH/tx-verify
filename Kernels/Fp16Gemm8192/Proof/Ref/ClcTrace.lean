@@ -16,7 +16,7 @@ import Kernels.Fp16Gemm8192.Proof.Ref.MmaCounts
 import Kernels.Fp16Gemm8192.Proof.Ref.PrologueTrace
 import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerV5
 import Kernels.Fp16Gemm8192.Proof.Support
-import Lemmas.Isa.Tmpl
+import Lemmas.Hw.Isa.Tmpl
 
 public section
 

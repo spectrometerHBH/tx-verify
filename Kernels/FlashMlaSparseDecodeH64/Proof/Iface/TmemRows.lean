@@ -2,7 +2,7 @@
 module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync
-public import Lemmas.Tmem.PairProtocol
+public import Lemmas.Hw.Tmem.PairProtocol
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 
 section

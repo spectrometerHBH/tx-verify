@@ -4,9 +4,9 @@ module
 public import Core.Assembly.Correctness
 public import Core.Source.Decode
 public meta import Core.Source.Decode
-public import Lemmas.Async.AsyncOrder
-public import Lemmas.MBarrier.MBarrierHistory
-public import Lemmas.Tcgen05.TcCommit
+public import Lemmas.Hw.Async.AsyncOrder
+public import Lemmas.Hw.MBarrier.MBarrierHistory
+public import Lemmas.Hw.Tcgen05.TcCommit
 
 /-!
 # Regression tests for the `tcgen05` rules

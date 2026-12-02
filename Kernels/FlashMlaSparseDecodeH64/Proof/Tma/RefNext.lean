@@ -16,11 +16,11 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.ControlPath
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
 import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.ReturnV5
-public import Lemmas.Tensor.TensorMulticast
+public import Lemmas.Hw.Tensor.TensorMulticast
 import Lemmas.V5.SiteStep.Sync
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.TensorIssue
 public import Lemmas.V5.ThreadKit
-import Lemmas.Register.EventRegFrame
+import Lemmas.Hw.Register.EventRegFrame
 
 section
 

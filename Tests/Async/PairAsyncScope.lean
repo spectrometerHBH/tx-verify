@@ -2,7 +2,7 @@
 module
 
 public import Core.Assembly.Correctness
-public import Lemmas.Async.AsyncChain
+public import Lemmas.Hw.Async.AsyncChain
 
 /-!
 # Litmus test of EXT-PAIR-ASYNC without a `cta_group::2` operation

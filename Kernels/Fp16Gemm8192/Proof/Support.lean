@@ -2,23 +2,23 @@
 module
 
 public import Kernels.Fp16Gemm8192.Spec
-public import Lemmas.Execution.NoBarArrive
+public import Lemmas.Exec.Execution.NoBarArrive
 public import Mathlib.Data.Nat.Basic
 public import Mathlib.Tactic.Ring
 public import Kernels.Fp16Gemm8192.Data.TensorMaps
-public import Lemmas.Tensor.TensorMemory
-public import Lemmas.Tcgen05.TcSharedAddress
+public import Lemmas.Hw.Tensor.TensorMemory
+public import Lemmas.Hw.Tcgen05.TcSharedAddress
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Tactic.FinCases
-public import Lemmas.TensorStore.TensorStoreSize
-public import Lemmas.Tensor.TensorAddress
+public import Lemmas.Hw.TensorStore.TensorStoreSize
+public import Lemmas.Hw.Tensor.TensorAddress
 public import Kernels.Fp16Gemm8192.Assumptions
-public import Lemmas.Assumption.Facts
+public import Lemmas.Exec.Assumption.Facts
 public import Lemmas.V5.Domain.Trace
-public import Lemmas.Tcgen05.TcMmaValue
+public import Lemmas.Hw.Tcgen05.TcMmaValue
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Lemmas.Clc.ClcOwnership
-public import Lemmas.Clc.ClcExecution
+public import Lemmas.Hw.Clc.ClcOwnership
+public import Lemmas.Hw.Clc.ClcExecution
 public import Mathlib.Data.Finset.Card
 
 public section

@@ -2,7 +2,7 @@
 -- domain: consistent
 module
 
-import Lemmas.Cluster.Unit
+import Lemmas.Hw.Cluster.Unit
 import Kernels.InklingRelDecode.Proof.Common.RoleView.Mma
 public import Kernels.InklingRelDecode.Proof.Mma.Operands
 

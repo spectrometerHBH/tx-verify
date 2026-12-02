@@ -2,7 +2,7 @@
 module
 
 public import Kernels.TcGemm.Proof.Protocol.Wit
-public import Lemmas.Order.Order
+public import Lemmas.Exec.Order.Order
 import Kernels.TcGemm.Proof.Protocol.Events
 import Kernels.TcGemm.Proof.Protocol.Memory
 import Kernels.TcGemm.Proof.Protocol.Sync

@@ -10,7 +10,7 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.RingTrace
 public import Kernels.Fp16Gemm8192.Proof.Ref.SchedulerTrace
 public import Kernels.Fp16Gemm8192.Proof.Rings
 public import Kernels.Fp16Gemm8192.Proof.Support
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 public import Lemmas.V5.Frame
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard4
 import Kernels.Fp16Gemm8192.Proof.Ref.ConsumerV5Epilogue

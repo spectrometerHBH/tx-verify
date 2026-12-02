@@ -4,12 +4,12 @@ module
 
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 public import Kernels.InklingRelDecode.Assumptions
-public import Lemmas.Tensor.LoadBoxOnto
-public import Lemmas.Tensor.LoadWritten
-import Lemmas.Tcgen05.MmaBytePair
+public import Lemmas.Hw.Tensor.LoadBoxOnto
+public import Lemmas.Hw.Tensor.LoadWritten
+import Lemmas.Hw.Tcgen05.MmaBytePair
 public import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
 public import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
-public import Lemmas.Tmem.AccessCp
+public import Lemmas.Hw.Tmem.AccessCp
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.DataStatic
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.FinalWitness
@@ -17,8 +17,8 @@ import Kernels.InklingRelDecode.Proof.Prologue.ValueHist
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 import Mathlib.Tactic.IntervalCases
 import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
-import Lemmas.Tcgen05.MmaOperandObservations
-import Lemmas.Tcgen05.TcMmaF16Sum
+import Lemmas.Hw.Tcgen05.MmaOperandObservations
+import Lemmas.Hw.Tcgen05.TcMmaF16Sum
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.GlobalInject
 public import Kernels.InklingRelDecode.Proof.Protocol.Bar.Groups
 public import Lemmas.V5.Machine
@@ -26,15 +26,15 @@ import Lemmas.Protocol.PollLe
 import Lemmas.Protocol.NotifyBlocker
 import Lemmas.Protocol.SingleTmaRing.ItemCopy
 import Kernels.InklingRelDecode.Proof.Loader.Export.BarCap
-import Lemmas.Order.ReadSame
+import Lemmas.Exec.Order.ReadSame
 import Lemmas.Protocol.SingleTmaRing.RingFacts
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.BarRound
 public import Lemmas.V5.Domain.Trace
 public import Kernels.InklingRelDecode.Spec
-public import Lemmas.Tcgen05.TcMmaSource
-public import Lemmas.Tcgen05.TmemLatestSource
-import Lemmas.Tcgen05.TcMmaZeroMask
-import Lemmas.Tcgen05.TcProgramOrder
+public import Lemmas.Hw.Tcgen05.TcMmaSource
+public import Lemmas.Hw.Tcgen05.TmemLatestSource
+import Lemmas.Hw.Tcgen05.TcMmaZeroMask
+import Lemmas.Hw.Tcgen05.TcProgramOrder
 public import Kernels.InklingRelDecode.Proof.Common.Export.LdWait
 public import Kernels.InklingRelDecode.Proof.Common.Export.WorkerPoll
 public import Kernels.InklingRelDecode.Proof.Epilogue.Strict.Lse

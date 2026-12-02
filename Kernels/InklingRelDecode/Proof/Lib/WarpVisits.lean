@@ -3,7 +3,7 @@
 module
 
 public import Kernels.InklingRelDecode.Spec
-import Lemmas.Cluster.Unit
+import Lemmas.Hw.Cluster.Unit
 public import Lemmas.V5.Cert.ShardLookup
 public import Tactics.KernelRfl
 public meta import Lean
@@ -13,17 +13,17 @@ public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 public import Lemmas.V5.Domain.WarpUniform
 public import Lemmas.V5.Domain.Trace
 public import Lemmas.V5.Core.Exec
-public import Lemmas.Register.EventRegFrame
+public import Lemmas.Hw.Register.EventRegFrame
 import Kernels.InklingRelDecode.Proof.Cert.Shard0
 import Kernels.InklingRelDecode.Proof.Cert.Shard1
 import Kernels.InklingRelDecode.Proof.Cert.Shard4
-public import Lemmas.Execution.EventFrameSource
+public import Lemmas.Exec.Execution.EventFrameSource
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
-public import Lemmas.Snoc.PlainAsyncExtend
-public import Lemmas.Order.Order
+public import Lemmas.Exec.Snoc.PlainAsyncExtend
+public import Lemmas.Exec.Order.Order
 import Lemmas.V5.Cert.StaticSafe
-import Lemmas.Step.CommitOrderExtend
+import Lemmas.Hw.Step.CommitOrderExtend
 import Kernels.InklingRelDecode.Proof.Cert.Shard5
 import Kernels.InklingRelDecode.Proof.Lib.EventReturnFrame
 public import Kernels.InklingRelDecode.Proof.Lib.CodeLookup

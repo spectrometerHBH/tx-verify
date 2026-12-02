@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Top.Prog.Core
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.Operands
-import Lemmas.Tcgen05.AccumulateStored
+import Lemmas.Hw.Tcgen05.AccumulateStored
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.Scores
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
@@ -16,7 +16,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Rescale
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MiscA
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
-import Lemmas.Real.BlockSums
+import Lemmas.Arith.Real.BlockSums
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Life
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
@@ -24,24 +24,24 @@ public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
-public import Lemmas.Tcgen05.TcFence
+public import Lemmas.Hw.Tcgen05.TcFence
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Out
-import Lemmas.Order.OrderWaits
+import Lemmas.Exec.Order.OrderWaits
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Collective
 public import Lemmas.Kernel.Goals
 public import Lemmas.Kernel.Memory
-public import Lemmas.Tcgen05.MemFloat
+public import Lemmas.Hw.Tcgen05.MemFloat
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView
 import Lemmas.Kernel.Correct
-public import Lemmas.Order.OrderBaseCausality
-import Lemmas.Tcgen05.ValuesByTcOrder
+public import Lemmas.Exec.Order.OrderBaseCausality
+import Lemmas.Hw.Tcgen05.ValuesByTcOrder
 import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.Reads
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Rows
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Export.All
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export
-public import Lemmas.Tmem.Tmem1Protocol
+public import Lemmas.Hw.Tmem.Tmem1Protocol
 import Lemmas.V5.Kernel.Descent
 
 section

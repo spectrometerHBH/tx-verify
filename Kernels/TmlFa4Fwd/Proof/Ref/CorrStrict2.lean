@@ -12,9 +12,9 @@ public import Lemmas.V5.Step.Combinators
 public import Lemmas.V5.Core.Tmpl
 public import Lemmas.V5.SiteStep.Sync
 public import Lemmas.V5.SiteStep.Mem
-public import Lemmas.Assumption.Facts
-public import Lemmas.Execution.EventFrameSource
-public import Lemmas.Register.RegisterFrame
+public import Lemmas.Exec.Assumption.Facts
+public import Lemmas.Exec.Execution.EventFrameSource
+public import Lemmas.Hw.Register.RegisterFrame
 import Tactics.KernelRfl
 import Tactics.PccClose
 import Mathlib.Tactic.FinCases

@@ -8,7 +8,7 @@ public import Lemmas.V5.SiteStep.Sync
 public import Lemmas.V5.SiteStep.Tc
 public import Lemmas.V5.SiteStep.Mem
 public import Lemmas.V5.Domain.Trace
-public import Lemmas.Execution.EventFrameSource
+public import Lemmas.Exec.Execution.EventFrameSource
 public import Tactics.PccClose
 public import Kernels.FlashAttn4Fwd.Proof.Ref.MmaDef
 public import Kernels.FlashAttn4Fwd.Proof.Ref.MmaV5Common

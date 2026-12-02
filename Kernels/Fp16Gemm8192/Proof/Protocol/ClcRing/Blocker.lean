@@ -3,8 +3,8 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Ring
-public import Lemmas.MBarrier.MBarrierTransactions
-public import Lemmas.Order.CausalThreadCount
+public import Lemmas.Hw.MBarrier.MBarrierTransactions
+public import Lemmas.Exec.Order.CausalThreadCount
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Observes
 import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Values
 import Kernels.Fp16Gemm8192.Proof.Protocol.Core

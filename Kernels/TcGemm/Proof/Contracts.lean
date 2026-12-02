@@ -3,8 +3,8 @@ module
 
 public import Kernels.TcGemm.Spec
 public import Lemmas.Kernel.Goals
-public import Lemmas.Tcgen05.TcCommit
-public import Lemmas.Execution.NoBarArrive
+public import Lemmas.Hw.Tcgen05.TcCommit
+public import Lemmas.Exec.Execution.NoBarArrive
 public import Lemmas.V5.SafetyKit
 
 @[expose] public section

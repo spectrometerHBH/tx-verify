@@ -1,16 +1,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Order.CommitOperandFrame
-public import Lemmas.Tmem.AllocResult
+public import Lemmas.Exec.Order.CommitOperandFrame
+public import Lemmas.Hw.Tmem.AllocResult
 
 public import Lemmas.Protocol.CpAsyncCompletion
-public import Lemmas.Step.CopyFinishWaiting
-public import Lemmas.Async.AsyncChain
-public import Lemmas.Step.Drain
-public import Lemmas.Step.WfInOrder
-public import Lemmas.Tcgen05.MmaCompletionGrowth
-public import Lemmas.Tcgen05.TcMmaReadMono
+public import Lemmas.Hw.Step.CopyFinishWaiting
+public import Lemmas.Hw.Async.AsyncChain
+public import Lemmas.Hw.Step.Drain
+public import Lemmas.Hw.Step.WfInOrder
+public import Lemmas.Hw.Tcgen05.MmaCompletionGrowth
+public import Lemmas.Hw.Tcgen05.TcMmaReadMono
 
 @[expose] public section
 

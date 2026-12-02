@@ -3,8 +3,8 @@ module
 
 public import Lemmas.V5.Progress.Blocked
 public import Lemmas.V5.Progress.Rank
-public import Lemmas.Step.ClusterProgress
-public import Lemmas.Step.DrainInOrder
+public import Lemmas.Hw.Step.ClusterProgress
+public import Lemmas.Hw.Step.DrainInOrder
 public import Lemmas.Protocol.NamedBarLedger
 
 @[expose] public section

@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tcgen05.MmaCompletionFrame
+public import Lemmas.Hw.Tcgen05.MmaCompletionFrame
 
 namespace PTX.Tests.TcMmaReads
 noncomputable section

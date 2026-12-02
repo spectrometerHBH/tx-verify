@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Ref.LoaderLedger
 import Kernels.TmlFa4Fwd.Proof.Ref.LoaderV5
 import Kernels.TmlFa4Fwd.Proof.Ref.ValuesLoader
-import Lemmas.Tensor.LoadBox
+import Lemmas.Hw.Tensor.LoadBox
 import Tactics.KernelRfl
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceStart
 import Kernels.TmlFa4Fwd.Proof.Cert.Shard0

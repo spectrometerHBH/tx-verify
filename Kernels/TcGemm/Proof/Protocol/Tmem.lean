@@ -2,8 +2,8 @@
 module
 
 public import Kernels.TcGemm.Proof.Protocol.Wit
-public import Lemmas.Tmem.TmemPairHistory
-public import Lemmas.Tmem.TmemPairRecord
+public import Lemmas.Hw.Tmem.TmemPairHistory
+public import Lemmas.Hw.Tmem.TmemPairRecord
 import Kernels.TcGemm.Proof.Protocol.Events
 import Kernels.TcGemm.Proof.Protocol.Address
 

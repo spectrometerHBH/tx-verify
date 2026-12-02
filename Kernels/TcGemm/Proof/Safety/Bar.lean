@@ -5,8 +5,8 @@ public import Kernels.TcGemm.Proof.Protocol.Wit
 import Kernels.TcGemm.Proof.Protocol.Events
 import Kernels.TcGemm.Proof.Protocol.Sync
 import Kernels.TcGemm.Proof.Safety.Tmem
-import Lemmas.MBarrier.BarrierOrdinal
-import Lemmas.CtaBarrier.CtaBarrierFault
+import Lemmas.Hw.MBarrier.BarrierOrdinal
+import Lemmas.Hw.CtaBarrier.CtaBarrierFault
 
 public section
 

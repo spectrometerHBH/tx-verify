@@ -3,8 +3,8 @@ module
 
 public import Core.Thread.Run
 public import Core.Source.Decode
-public import Lemmas.TensorStore.TensorStore
-public import Lemmas.TensorStore.TensorStoreThread
+public import Lemmas.Hw.TensorStore.TensorStore
+public import Lemmas.Hw.TensorStore.TensorStoreThread
 public import Mathlib.Tactic
 
 /-! `cp.reduce.async.bulk.tensor` (EXT-TMA-REDUCE): decoding, the element-type table, the issue

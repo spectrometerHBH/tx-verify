@@ -2,7 +2,7 @@
 -- domain: consistent
 module
 
-import Lemmas.Cluster.Unit
+import Lemmas.Hw.Cluster.Unit
 public import Kernels.InklingRelDecode.Proof.Common.TimeHistory
 public import Kernels.InklingRelDecode.Proof.Mma.EventBalance
 public import Kernels.InklingRelDecode.Proof.Mma.Operands

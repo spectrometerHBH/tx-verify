@@ -7,8 +7,8 @@ public import Kernels.InklingRelDecode.Proof.Common.Export.V5Ops
 public import Lemmas.V5.Machine
 public import Lemmas.V5.Core.Values
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
-public import Lemmas.Tmem.AccessCp
-import Lemmas.Tcgen05.TcDataCell
+public import Lemmas.Hw.Tmem.AccessCp
+import Lemmas.Hw.Tcgen05.TcDataCell
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
@@ -20,28 +20,28 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Shared.GlobalInject
 public import Lemmas.Protocol.UnitObject
 public import Lemmas.Protocol.UnitNotify
 import Lemmas.Protocol.ObjectSource
-import Lemmas.Tcgen05.TcMmaZeroMask
+import Lemmas.Hw.Tcgen05.TcMmaZeroMask
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 public import Lemmas.V5.Domain.Trace
 public import Lemmas.Protocol.SingleTmaRing.Order
-import Lemmas.Tcgen05.MmaObservedReads
+import Lemmas.Hw.Tcgen05.MmaObservedReads
 public import Lemmas.Protocol.NotifyBlocker
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.FinalWitness
-import Lemmas.MBarrier.MBarrierInitOrder
+import Lemmas.Hw.MBarrier.MBarrierInitOrder
 import Lemmas.V5.Cert.StaticTc
-public import Lemmas.Tcgen05.TmemWriters
-public import Lemmas.Tcgen05.TcFence
+public import Lemmas.Hw.Tcgen05.TmemWriters
+public import Lemmas.Hw.Tcgen05.TcFence
 public import Lemmas.Protocol.SingleTmaRing.Faults
 import Kernels.InklingRelDecode.Proof.Loader.Export.BarCap
 public import Lemmas.Protocol.UnitReachBlocker
 public import Lemmas.Protocol.PairTmaRing.Blocker
 public import Lemmas.Protocol.SingleTmaRing.RingFacts
 import Lemmas.Protocol.SingleTmaRing.Ordered
-import Lemmas.Tensor.BoxInj
+import Lemmas.Hw.Tensor.BoxInj
 public import Lemmas.Protocol.RegionByte
 import Kernels.InklingRelDecode.Proof.Startup.Export.AllocSteps
-import Lemmas.Order.Order
-public import Lemmas.Order.ElectOrdinal
+import Lemmas.Exec.Order.Order
+public import Lemmas.Exec.Order.ElectOrdinal
 import Mathlib.Tactic.IntervalCases
 public import Kernels.InklingRelDecode.Proof.Common.Export.BaseStored
 public import Kernels.InklingRelDecode.Proof.Common.Time

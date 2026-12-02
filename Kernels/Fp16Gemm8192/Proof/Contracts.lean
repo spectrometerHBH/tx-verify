@@ -16,10 +16,10 @@ public import Lemmas.V5.Domain.Ops
 public import Lemmas.V5.Domain.Trace
 public import Lemmas.Kernel.Goals
 public import Lemmas.V5.Frame
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
-public import Lemmas.Step.StoreDone
-public import Lemmas.Tcgen05.TcMmaSource
-public import Lemmas.Tmem.PairProtocol
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.Step.StoreDone
+public import Lemmas.Hw.Tcgen05.TcMmaSource
+public import Lemmas.Hw.Tmem.PairProtocol
 public import Lemmas.Protocol.RegionOrder
 public import Lemmas.Protocol.ObjectSource
 

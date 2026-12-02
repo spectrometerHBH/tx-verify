@@ -23,22 +23,22 @@ public import Lemmas.Protocol.NotifyBlocker
 public import Lemmas.Protocol.RegionByte
 public import Lemmas.Protocol.SingleTmaRing.Faults
 public import Lemmas.Protocol.UnitReachBlocker
-public import Lemmas.Tensor.LoadBoxOnto
-public import Lemmas.Tensor.LoadWritten
+public import Lemmas.Hw.Tensor.LoadBoxOnto
+public import Lemmas.Hw.Tensor.LoadWritten
 import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.KvByte
 public import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
-import Lemmas.Tcgen05.MmaBytePair
-import Lemmas.Tcgen05.MmaOperandObservations
+import Lemmas.Hw.Tcgen05.MmaBytePair
+import Lemmas.Hw.Tcgen05.MmaOperandObservations
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.BarRound
-public import Lemmas.Tmem.AccessCp
-public import Lemmas.Tmem.Tmem1Protocol
-import Lemmas.Step.CtaBarNamed
+public import Lemmas.Hw.Tmem.AccessCp
+public import Lemmas.Hw.Tmem.Tmem1Protocol
+import Lemmas.Hw.Step.CtaBarNamed
 public import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.Results
 import Kernels.InklingRelDecode.Proof.Softmax.Export.BarPolls
-import Lemmas.Tcgen05.ValuesByTcOrder
+import Lemmas.Hw.Tcgen05.ValuesByTcOrder
 import Kernels.InklingRelDecode.Proof.Common.Export.BcastWord
 import Kernels.InklingRelDecode.Proof.Common.Export.RegLedger
 public import Kernels.InklingRelDecode.Proof.Common.Staged.DataNext

@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tcgen05.TcLoadSource
+public import Lemmas.Hw.Tcgen05.TcLoadSource
 
 namespace PTX.Tests.TcLoadSource
 noncomputable section

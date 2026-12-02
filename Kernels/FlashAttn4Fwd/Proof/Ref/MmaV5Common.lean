@@ -7,7 +7,7 @@ import Kernels.FlashAttn4Fwd.Proof.Cert.Shard1
 import Kernels.FlashAttn4Fwd.Proof.Cert.Shard2
 import Kernels.FlashAttn4Fwd.Proof.Cert.Shard7
 import Kernels.FlashAttn4Fwd.Proof.Cert.Shard9
-import Lemmas.Isa.Tmpl
+import Lemmas.Hw.Isa.Tmpl
 import Lemmas.V5.Core.Tmpl
 import Mathlib.Tactic.FinCases
 public import Lemmas.V5.Cert.ShardLookup
@@ -17,7 +17,7 @@ public import Lemmas.V5.SiteStep.Sync
 public import Lemmas.V5.SiteStep.Tc
 public import Lemmas.V5.SiteStep.Mem
 public import Lemmas.V5.Domain.Trace
-public import Lemmas.Execution.EventFrameSource
+public import Lemmas.Exec.Execution.EventFrameSource
 public import Tactics.PccClose
 public meta import Lean
 

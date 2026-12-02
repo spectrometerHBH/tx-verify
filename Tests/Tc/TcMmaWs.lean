@@ -3,8 +3,8 @@ module
 
 public import Core.Thread.Run
 public import Core.Source.Decode
-public import Lemmas.Tcgen05.TcMmaResultLayout
-public import Lemmas.Tcgen05.MmaOperandObservations
+public import Lemmas.Hw.Tcgen05.TcMmaResultLayout
+public import Lemmas.Hw.Tcgen05.MmaOperandObservations
 public import Core.Tc.TcGroup
 
 /-! `tcgen05.mma.ws`: Table 48 shapes, Layouts E and G, decoding and the shared issue rule. -/

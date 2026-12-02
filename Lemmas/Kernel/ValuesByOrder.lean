@@ -2,7 +2,7 @@
 module
 
 public import Core.Assembly.Correctness
-public import Lemmas.Order.OrderBaseCausality
+public import Lemmas.Exec.Order.OrderBaseCausality
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Sigma
 

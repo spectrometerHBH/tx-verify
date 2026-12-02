@@ -10,13 +10,13 @@ public import Lemmas.Protocol.NamedBarMember
 public import Lemmas.Protocol.NamedBarEarlyMember
 public import Lemmas.Protocol.NamedBarPhaseKeys
 public import Lemmas.V5.Domain.Trace
-public import Lemmas.Tensor.BoxWrite
+public import Lemmas.Hw.Tensor.BoxWrite
 public import Kernels.InklingRelDecode.Assumptions
 public import Lemmas.V5.Core.Values
 public import Lemmas.Protocol.NamedBarExitCycle
 public import Lemmas.Protocol.NamedBarLedger
 public import Lemmas.Protocol.NamedBarReleased
-public import Lemmas.Order.ReadSame
+public import Lemmas.Exec.Order.ReadSame
 public import Lemmas.Protocol.FirstPublished
 public import Lemmas.Protocol.PairTmaRing.Hyp
 public import Lemmas.Protocol.BarTable
@@ -25,17 +25,17 @@ public import Lemmas.V5.Machine
 import Kernels.InklingRelDecode.Proof.Cert.Shard1
 import Kernels.InklingRelDecode.Proof.Cert.Shard5
 import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
-public import Lemmas.Tensor.TensorAddress
-public import Lemmas.Tensor.TensorReadSources
-public import Lemmas.Tcgen05.TcSharedAddress
+public import Lemmas.Hw.Tensor.TensorAddress
+public import Lemmas.Hw.Tensor.TensorReadSources
+public import Lemmas.Hw.Tcgen05.TcSharedAddress
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 public import Core.Tc.TcMmaSafety
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
-import Lemmas.Cluster.Unit
-import Lemmas.Tensor.TensorMulticast
+import Lemmas.Hw.Cluster.Unit
+import Lemmas.Hw.Tensor.TensorMulticast
 import Lemmas.V5.Domain.Ops
 
 /-! ## Lib.BarSchedule -/

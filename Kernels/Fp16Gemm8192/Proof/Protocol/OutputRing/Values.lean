@@ -2,9 +2,9 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
-public import Lemmas.Async.ReadReuse
-public import Lemmas.Step.StoreDone
-public import Lemmas.TensorStore.TensorStoreCompleteConsistentWriteBytes
+public import Lemmas.Hw.Async.ReadReuse
+public import Lemmas.Hw.Step.StoreDone
+public import Lemmas.Hw.TensorStore.TensorStoreCompleteConsistentWriteBytes
 import Kernels.Fp16Gemm8192.Proof.Protocol.Core
 import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Order
 import Kernels.Fp16Gemm8192.Proof.Safety.Sync

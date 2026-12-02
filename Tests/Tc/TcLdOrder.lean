@@ -4,9 +4,9 @@ module
 public import Core.Assembly.Correctness
 public import Core.Source.Decode
 public import Lemmas.V5.Core.Exec
-public import Lemmas.MBarrier.MBarrierHistory
-public import Lemmas.Order.OrderNotAccess
-public import Lemmas.Tcgen05.TcFence
+public import Lemmas.Hw.MBarrier.MBarrierHistory
+public import Lemmas.Exec.Order.OrderNotAccess
+public import Lemmas.Hw.Tcgen05.TcFence
 public import Assumption.TcLdDataflow
 
 /-!

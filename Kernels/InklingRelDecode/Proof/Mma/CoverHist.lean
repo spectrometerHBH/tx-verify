@@ -5,8 +5,8 @@ module
 public import Lemmas.V5.Machine
 import Lemmas.V5.NotEvent
 public import Lemmas.V5.Core.Exec
-import Lemmas.Step.ExitLast
-import Lemmas.Cluster.Unit
+import Lemmas.Hw.Step.ExitLast
+import Lemmas.Hw.Cluster.Unit
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5

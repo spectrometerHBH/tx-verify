@@ -9,32 +9,32 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Shared.Reads
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Bar
-public import Lemmas.Order.GuardOrder
-public import Lemmas.Tmem.AccessCp
-public import Lemmas.Tmem.Tmem1Protocol
+public import Lemmas.Exec.Order.GuardOrder
+public import Lemmas.Hw.Tmem.AccessCp
+public import Lemmas.Hw.Tmem.Tmem1Protocol
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.Inputs
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Wg0
-import Lemmas.Tcgen05.AccumulateStored
-import Lemmas.Tcgen05.ValuesByTcOrder
-public import Lemmas.Tcgen05.TcFence
-import Lemmas.Order.OrderBaseCausality
-import Lemmas.Tcgen05.MmaOperandObservations
-import Lemmas.Tcgen05.TcMmaIdealEval
+import Lemmas.Hw.Tcgen05.AccumulateStored
+import Lemmas.Hw.Tcgen05.ValuesByTcOrder
+public import Lemmas.Hw.Tcgen05.TcFence
+import Lemmas.Exec.Order.OrderBaseCausality
+import Lemmas.Hw.Tcgen05.MmaOperandObservations
+import Lemmas.Hw.Tcgen05.TcMmaIdealEval
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
-public import Lemmas.Tcgen05.MmaSources
+public import Lemmas.Hw.Tcgen05.MmaSources
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Collective
-import Lemmas.Async.ReadReuse
-import Lemmas.Kit.CpWord
-import Lemmas.Tensor.TensorReadSources
+import Lemmas.Hw.Async.ReadReuse
+import Lemmas.Arith.Kit.CpWord
+import Lemmas.Hw.Tensor.TensorReadSources
 public import Core.Tc.TcMmaValue
 public import Core.Tc.TmemStore
 public import Core.Thread.Local
 public import Mathlib.Basic.Real.Basic
-import Lemmas.Tcgen05.TcMmaResultLayout
+import Lemmas.Hw.Tcgen05.TcMmaResultLayout
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Coord
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Numeric.Dequant

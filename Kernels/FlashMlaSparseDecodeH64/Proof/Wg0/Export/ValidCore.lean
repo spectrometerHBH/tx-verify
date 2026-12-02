@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantWords
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Wg0
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 public import Lemmas.Kernel.FullVote
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.IndexLive
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollWg1

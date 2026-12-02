@@ -1,18 +1,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tmem.TmemPairCompletionGrowth
-public import Lemmas.Tcgen05.MmaCompletionGrowth
+public import Lemmas.Hw.Tmem.TmemPairCompletionGrowth
+public import Lemmas.Hw.Tcgen05.MmaCompletionGrowth
 public import Lemmas.Kernel.Correct
-public import Lemmas.Execution.ExecutionGrowth
-public import Lemmas.CtaBarrier.CtaBarrierExecution
-public import Lemmas.Async.AsyncOrder
-public import Lemmas.Async.AsyncOrigins
-public import Lemmas.Cluster.ClusterBarrierExecution
-public import Lemmas.Execution.NoTma
+public import Lemmas.Exec.Execution.ExecutionGrowth
+public import Lemmas.Hw.CtaBarrier.CtaBarrierExecution
+public import Lemmas.Hw.Async.AsyncOrder
+public import Lemmas.Hw.Async.AsyncOrigins
+public import Lemmas.Hw.Cluster.ClusterBarrierExecution
+public import Lemmas.Exec.Execution.NoTma
 public import Mathlib.Data.Nat.Find
 public import Mathlib.Order.Extension.Linear
-public import Lemmas.Order.Order
+public import Lemmas.Exec.Order.Order
 
 @[expose] public section
 

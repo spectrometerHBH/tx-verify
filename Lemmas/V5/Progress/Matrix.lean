@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.V5.Progress.Shfl
-public import Lemmas.Step.WarpMatrix
+public import Lemmas.Hw.Step.WarpMatrix
 
 @[expose] public section
 

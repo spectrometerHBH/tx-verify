@@ -3,12 +3,12 @@
 module
 
 public import Lemmas.V5.Core.Tmpl
-public import Lemmas.Isa.Tmpl
-public import Lemmas.Tensor.TensorMulticast
+public import Lemmas.Hw.Isa.Tmpl
+public import Lemmas.Hw.Tensor.TensorMulticast
 public import Lemmas.V5.Core.Values
 public import Lemmas.V5.Frame
 public import Lemmas.V5.Machine
-public import Lemmas.Step.WarpLanes
+public import Lemmas.Hw.Step.WarpLanes
 public import Lemmas.V5.NotEvent
 public import Lemmas.V5.Domain.Trace
 public import Lemmas.V5.Domain.Ops

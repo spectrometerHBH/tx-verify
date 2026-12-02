@@ -18,7 +18,7 @@ import Kernels.FlashKdaFwd.Proof.Ref.Epilogue_Inv
 public import Kernels.FlashKdaFwd.Proof.Ref.Source_Address
 import Kernels.FlashKdaFwd.Proof.Ref.Assembly_DirectMem
 public import Kernels.FlashKdaFwd.Proof.Values.Ends.Defs
-public import Lemmas.Step.TensorDrain
+public import Lemmas.Hw.Step.TensorDrain
 public import Kernels.FlashKdaFwd.Proof.Contracts
 import Kernels.FlashKdaFwd.Proof.Top.Safety
 import Kernels.FlashKdaFwd.Proof.Schedule.Defs

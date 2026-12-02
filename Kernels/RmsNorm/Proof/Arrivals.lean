@@ -5,7 +5,7 @@ public import Kernels.RmsNorm.Proof.Protocol.Events
 import Kernels.RmsNorm.Proof.Protocol.Pos
 import Kernels.RmsNorm.Proof.Protocol.Sync
 import Kernels.RmsNorm.Proof.Reduce
-import Lemmas.CtaBarrier.CtaBarrierIdentity
+import Lemmas.Hw.CtaBarrier.CtaBarrierIdentity
 
 public section
 

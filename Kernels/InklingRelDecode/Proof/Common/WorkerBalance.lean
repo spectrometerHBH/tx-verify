@@ -13,12 +13,12 @@ public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 import Lemmas.V5.Kernel.Bound
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 import Lemmas.V5.Domain.Trace
 public import Lemmas.V5.Progress.Blocked
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Lemmas.V5.Core.Exec
-import Lemmas.Cluster.Unit
+import Lemmas.Hw.Cluster.Unit
 import Lemmas.V5.Core.Tmpl
 import Tactics.KernelRfl
 import Kernels.InklingRelDecode.Proof.Cert.Shard4

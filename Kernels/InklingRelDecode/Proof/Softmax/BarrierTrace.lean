@@ -4,10 +4,10 @@ module
 
 import Lemmas.V5.Core.Tmpl
 import Mathlib.Tactic.IntervalCases
-import Lemmas.Register.EventRegFrame
+import Lemmas.Hw.Register.EventRegFrame
 public import Lemmas.V5.Step.OutRun
 import Tactics.KernelRfl
-public import Lemmas.Execution.EventFrameSource
+public import Lemmas.Exec.Execution.EventFrameSource
 public import Kernels.InklingRelDecode.Proof.Ref.Softmax
 
 /-! ## Softmax.Export.PredBar -/

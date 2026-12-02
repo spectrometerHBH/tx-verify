@@ -9,7 +9,7 @@ public import Lemmas.V5.Machine
 import Lemmas.V5.Core.Tmpl
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.BarrierAddr
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.SharedAccess
-import Lemmas.Tensor.LoadBox
+import Lemmas.Hw.Tensor.LoadBox
 import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.ReturnV5
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync

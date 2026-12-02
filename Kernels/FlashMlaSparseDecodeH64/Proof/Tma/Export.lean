@@ -15,10 +15,10 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Common.IndexLive
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.DequantWords
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefNext
-import Lemmas.Step.ExitLast
+import Lemmas.Hw.Step.ExitLast
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.NoUbGather
-import Lemmas.Tensor.BoxNone
+import Lemmas.Hw.Tensor.BoxNone
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows
 import Lemmas.Kernel.ElectSource

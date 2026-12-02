@@ -6,9 +6,9 @@ public import Kernels.RmsNorm.Assumptions
 public import Kernels.RmsNorm.Proof.Math
 public import Lemmas.Kernel.Goals
 public import Kernels.RmsNorm.Proof.Ref.FloatOutcome
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
-public import Lemmas.Execution.NoBarArrive
-public import Lemmas.Execution.NoTma
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Exec.Execution.NoBarArrive
+public import Lemmas.Exec.Execution.NoTma
 
 @[expose] public section
 

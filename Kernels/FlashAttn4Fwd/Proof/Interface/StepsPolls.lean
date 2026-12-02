@@ -3,7 +3,7 @@ module
 
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Steps
 public import Lemmas.V5.Progress.Poll
-public import Lemmas.Order.ElectOrdinal
+public import Lemmas.Exec.Order.ElectOrdinal
 
 public section
 

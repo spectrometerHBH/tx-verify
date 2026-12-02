@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Clc.ClcOwnership
+public import Lemmas.Hw.Clc.ClcOwnership
 
 namespace PTX.Tests.ClcOwnership
 open PTX.Clc

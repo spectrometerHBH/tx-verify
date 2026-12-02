@@ -4,8 +4,8 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Pv
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Output
 import Kernels.TmlFa4Fwd.Proof.Protocol.RingsTmem
-import Lemmas.Tcgen05.TcDataCell
-import Lemmas.Tcgen05.TcFence
+import Lemmas.Hw.Tcgen05.TcDataCell
+import Lemmas.Hw.Tcgen05.TcFence
 
 public section
 

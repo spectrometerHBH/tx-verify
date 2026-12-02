@@ -25,7 +25,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollWg1
-import Lemmas.Order.WaitOrderEnables
+import Lemmas.Exec.Order.WaitOrderEnables
 
 open scoped PTX.Kernels.FlashMlaSparseDecodeH64.Proof.CertLookup
 

@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tensor.TensorGrowth
+public import Lemmas.Hw.Tensor.TensorGrowth
 
 namespace PTX.Tests.TensorStoreSize
 noncomputable section

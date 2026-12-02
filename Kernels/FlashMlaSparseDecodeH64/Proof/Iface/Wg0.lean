@@ -7,7 +7,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.AssumptionRules
 public import Lemmas.V5.Core.Values
-public import Lemmas.Tcgen05.TmemWriters
+public import Lemmas.Hw.Tcgen05.TmemWriters
 
 section
 -- iface: W0Words producer=W1 status=proved domain=consistent

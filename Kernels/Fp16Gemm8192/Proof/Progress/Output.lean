@@ -3,8 +3,8 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Progress.Cluster
-public import Lemmas.Step.BulkWait
-public import Lemmas.Step.BulkWaitReady
+public import Lemmas.Hw.Step.BulkWait
+public import Lemmas.Hw.Step.BulkWaitReady
 public import Kernels.Fp16Gemm8192.Proof.Progress.Input
 public import Kernels.Fp16Gemm8192.Proof.Progress.Tmem
 public import Kernels.Fp16Gemm8192.Proof.Progress.Clc

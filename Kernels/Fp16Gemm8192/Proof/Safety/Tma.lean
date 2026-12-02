@@ -2,14 +2,14 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
-public import Lemmas.Async.BulkGroup
-public import Lemmas.TensorStore.TensorStore
-public import Lemmas.Order.OrderBaseCausality
+public import Lemmas.Hw.Async.BulkGroup
+public import Lemmas.Hw.TensorStore.TensorStore
+public import Lemmas.Exec.Order.OrderBaseCausality
 public import Lemmas.Kernel.SharedLifetime
 public import Lemmas.Kernel.ExitChain
 public import Lemmas.Protocol.ObjectSource
 public import Lemmas.Protocol.BarTable
-public import Lemmas.Order.GuardSnoc
+public import Lemmas.Exec.Order.GuardSnoc
 import Kernels.Fp16Gemm8192.Proof.Safety.Sync
 import Kernels.Fp16Gemm8192.Proof.Support
 import Lemmas.V5.Cert.StaticTc

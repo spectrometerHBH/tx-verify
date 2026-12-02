@@ -6,9 +6,9 @@ import Kernels.BlockSum.Proof.Protocol.Events
 import Kernels.BlockSum.Proof.Protocol.Sync
 import Lemmas.V5.Core.Values
 import Lemmas.Kernel.Memory
-import Lemmas.Execution.NoAsync
-import Lemmas.Order.Order
-import Lemmas.Step.ExitLast
+import Lemmas.Exec.Execution.NoAsync
+import Lemmas.Exec.Order.Order
+import Lemmas.Hw.Step.ExitLast
 
 public section
 

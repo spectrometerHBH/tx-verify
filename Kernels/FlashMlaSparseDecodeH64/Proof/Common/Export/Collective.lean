@@ -24,15 +24,15 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export
 import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Rows
-public import Lemmas.Quiet.StoreDrain
+public import Lemmas.Exec.Quiet.StoreDrain
 import Lemmas.V5.NotEvent
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Generic
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Roles
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Time
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.NoUbMem
-import Lemmas.Order.Order
-import Lemmas.Tensor.TensorCompleteConsistentRead
-import Lemmas.Tensor.TensorCopy
+import Lemmas.Exec.Order.Order
+import Lemmas.Hw.Tensor.TensorCompleteConsistentRead
+import Lemmas.Hw.Tensor.TensorCopy
 import Lemmas.Kernel.ElectSource
 import Lemmas.V5.Domain.Ops
 

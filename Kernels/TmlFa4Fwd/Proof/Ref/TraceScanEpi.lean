@@ -3,8 +3,8 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceScan
 public import Kernels.TmlFa4Fwd.Proof.Ref.Facts
-import Lemmas.Step.WarpShfl
-import Lemmas.Step.WarpLanes
+import Lemmas.Hw.Step.WarpShfl
+import Lemmas.Hw.Step.WarpLanes
 import Kernels.TmlFa4Fwd.Proof.Ref.TraceStart
 import Kernels.TmlFa4Fwd.Proof.Ref.EpilogueV5
 import Std.Tactic.BVDecide.Normalize.BitVec

@@ -6,8 +6,8 @@ public import Lemmas.V5.Machine
 public import Lemmas.V5.Core.Tmpl
 public import Lemmas.V5.Core.Values
 public import Lemmas.V5.Domain.LocalMem
-public import Lemmas.Order.JointWaits
-public import Lemmas.Isa.Tmpl
+public import Lemmas.Exec.Order.JointWaits
+public import Lemmas.Hw.Isa.Tmpl
 public import Core.Sync.Vote
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.List.Nodup

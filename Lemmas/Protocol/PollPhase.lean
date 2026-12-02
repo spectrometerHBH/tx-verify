@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.MBarrier.MBarrierAddress
+public import Lemmas.Hw.MBarrier.MBarrierAddress
 public import Mathlib.Data.Fintype.Card
 
 @[expose] public section

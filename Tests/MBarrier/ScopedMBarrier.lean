@@ -3,7 +3,7 @@ module
 
 public import Core.Assembly.Correctness
 public import Core.Source.Decode
-public import Lemmas.MBarrier.MBarrierHistory
+public import Lemmas.Hw.MBarrier.MBarrierHistory
 
 namespace PTX.Tests.ScopedMBarrier
 noncomputable section

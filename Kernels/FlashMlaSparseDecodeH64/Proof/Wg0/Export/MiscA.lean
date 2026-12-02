@@ -23,19 +23,19 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.NoUbMem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.LocalRules
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 public import Kernels.FlashMlaSparseDecodeH64.Spec
-public import Lemmas.Tcgen05.TcFence
+public import Lemmas.Hw.Tcgen05.TcFence
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowStep
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.TcOrd
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.Kinds
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows
-public import Lemmas.Tmem.PairProtocol
+public import Lemmas.Hw.Tmem.PairProtocol
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.ProbabilityWindow
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Data.StepAll
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.RefNext
 import Lemmas.V5.SiteStep.Sync
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CertLookup
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.SuccPc
 
 open scoped PTX.Kernels.FlashMlaSparseDecodeH64.Proof.CertLookup

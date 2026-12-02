@@ -3,8 +3,8 @@
 module
 
 public import Lemmas.V5.Progress.BarPhased
-import Lemmas.Step.BarArrival
-import Lemmas.Step.BulkWait
+import Lemmas.Hw.Step.BarArrival
+import Lemmas.Hw.Step.BulkWait
 public import Kernels.InklingRelDecode.Proof.Dispatch.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.Word32
 import Kernels.InklingRelDecode.Proof.Ref.DispatchV5

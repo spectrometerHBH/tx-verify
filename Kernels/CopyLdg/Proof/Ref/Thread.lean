@@ -6,7 +6,7 @@ import Kernels.CopyLdg.Proof.Cert
 import Tactics.ExecRun
 import Lemmas.V5.SiteStep
 import Lemmas.V5.ThreadKit
-import Lemmas.Async.NcReadOnly
+import Lemmas.Hw.Async.NcReadOnly
 
 public section
 

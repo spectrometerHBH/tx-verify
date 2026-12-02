@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Async.AsyncChain
+public import Lemmas.Hw.Async.AsyncChain
 public import Core.Assembly.Safety
-public import Lemmas.MBarrier.MBarrierHistory
-public import Lemmas.Async.AsyncMBarrier
+public import Lemmas.Hw.MBarrier.MBarrierHistory
+public import Lemmas.Hw.Async.AsyncMBarrier
 public import Mathlib.Data.Fin.VecNotation
 
 /-! Concrete input-slot reuse: the loader and MMA issuer are different threads.

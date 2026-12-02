@@ -2,8 +2,8 @@
 module
 
 public import Lemmas.Protocol.PairTmaRing.ItemFacts
-public import Lemmas.MBarrier.MBarrierRound
-public import Lemmas.MBarrier.MBarrierTransactions
+public import Lemmas.Hw.MBarrier.MBarrierRound
+public import Lemmas.Hw.MBarrier.MBarrierTransactions
 
 @[expose] public section
 

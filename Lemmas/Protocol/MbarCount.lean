@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.MBarrier.MBarrierTransactions
+public import Lemmas.Hw.MBarrier.MBarrierTransactions
 public import Lemmas.Protocol.MbarInit
 public import Lemmas.Protocol.MbarPending
 

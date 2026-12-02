@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Spec
 public import Kernels.TmlFa4Fwd.Proof.Lib.Fold
-public import Lemmas.Real.OnlineFold
+public import Lemmas.Arith.Real.OnlineFold
 public import Assumption.IdealReal
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.FieldSimp

@@ -7,7 +7,7 @@ public import Lemmas.V5.Frame
 public import Lemmas.V5.Domain.Trace
 public import Lemmas.V5.Kernel.Descent
 public import Lemmas.V5.Kernel.Bound
-public import Lemmas.Execution.NoTma
+public import Lemmas.Exec.Execution.NoTma
 public import Lemmas.V5.SafetyKit
 
 @[expose] public section

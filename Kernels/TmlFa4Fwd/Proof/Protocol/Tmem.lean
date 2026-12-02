@@ -2,13 +2,13 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Iface.Contract
-public import Lemmas.Tmem.AccessClass
+public import Lemmas.Hw.Tmem.AccessClass
 import Kernels.TmlFa4Fwd.Proof.Lib.Static
 public import Lemmas.Kernel.Safety.Handoff
 import Lemmas.Protocol.NamedBarMember
 import Lemmas.Protocol.CountNth
-import Lemmas.Tmem.AllocWordOrder
-import Lemmas.Order.OrderBaseCausality
+import Lemmas.Hw.Tmem.AllocWordOrder
+import Lemmas.Exec.Order.OrderBaseCausality
 
 public section
 

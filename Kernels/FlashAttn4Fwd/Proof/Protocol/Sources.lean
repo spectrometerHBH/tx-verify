@@ -9,20 +9,20 @@ public import Kernels.FlashAttn4Fwd.Proof.Safety.Kernel
 public import Kernels.FlashAttn4Fwd.Proof.Support
 public import Kernels.FlashAttn4Fwd.Spec
 public import Lemmas.Kernel.Goals
-public import Lemmas.Order.ElectOrdinal
-public import Lemmas.Order.ReadLast
+public import Lemmas.Exec.Order.ElectOrdinal
+public import Lemmas.Exec.Order.ReadLast
 public import Lemmas.Protocol.BarTable
 public import Lemmas.Protocol.MultiObs
 public import Lemmas.Protocol.NamedBarMember
 public import Lemmas.Protocol.ObjectSource
 public import Lemmas.Protocol.PairTmaRing.Hyp
 public import Lemmas.Protocol.RegionOrder
-public import Lemmas.Tcgen05.TcFence
-public import Lemmas.Tcgen05.TcMmaACell
-public import Lemmas.Tcgen05.TcMmaIdealEval
-public import Lemmas.Tcgen05.TcMmaIdealSum
-public import Lemmas.Tcgen05.TcMmaPairLayout
-public import Lemmas.Tmem.Alloc512
+public import Lemmas.Hw.Tcgen05.TcFence
+public import Lemmas.Hw.Tcgen05.TcMmaACell
+public import Lemmas.Hw.Tcgen05.TcMmaIdealEval
+public import Lemmas.Hw.Tcgen05.TcMmaIdealSum
+public import Lemmas.Hw.Tcgen05.TcMmaPairLayout
+public import Lemmas.Hw.Tmem.Alloc512
 public import Lemmas.V5.Frame
 
 public section

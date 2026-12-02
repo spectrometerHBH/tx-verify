@@ -2,8 +2,8 @@
 -- domain: consistent
 module
 
-import Lemmas.Step.BarArrival
-import Lemmas.Step.BulkWait
+import Lemmas.Hw.Step.BarArrival
+import Lemmas.Hw.Step.BulkWait
 public import Kernels.InklingRelDecode.Proof.Common.ControlSound
 import Kernels.InklingRelDecode.Proof.Cert.Shard2
 import Kernels.InklingRelDecode.Proof.Cert.Shard5

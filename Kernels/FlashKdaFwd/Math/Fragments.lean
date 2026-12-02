@@ -2,7 +2,7 @@
 module
 
 public import Kernels.FlashKdaFwd.Math.Run
-public import Lemmas.Matrix.Mma
+public import Lemmas.Arith.Matrix.Mma
 
 @[expose] public section
 

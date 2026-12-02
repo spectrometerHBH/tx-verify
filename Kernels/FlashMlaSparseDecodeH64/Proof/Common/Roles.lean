@@ -13,7 +13,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.RefNext
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Events
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.SuccPc
 public import Kernels.FlashMlaSparseDecodeH64.Spec
-public import Lemmas.Tmem.PairProtocol
+public import Lemmas.Hw.Tmem.PairProtocol
 public import Lemmas.V5.Frame
 public import Lemmas.V5.Glue
 public import Lemmas.V5.ThreadKit

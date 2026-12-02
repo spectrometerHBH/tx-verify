@@ -5,7 +5,7 @@ public import Kernels.FlashKdaFwd.Proof.Ref.Chain
 public import Kernels.FlashKdaFwd.Proof.Ref.StartupTransitions
 import Lemmas.V5.Core.Values
 import Lemmas.V5.Core.Tmpl
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 
 section
 

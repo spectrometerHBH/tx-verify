@@ -4,10 +4,10 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Iface.Time
 public import Kernels.TmlFa4Fwd.Proof.Iface.Values
 public import Lemmas.Kernel.Goals
-public import Lemmas.Step.Released
-public import Lemmas.Step.TensorDrain
-public import Lemmas.Tcgen05.MmaFinishTmemA
-public import Lemmas.Tcgen05.TcMmaSource
+public import Lemmas.Hw.Step.Released
+public import Lemmas.Hw.Step.TensorDrain
+public import Lemmas.Hw.Tcgen05.MmaFinishTmemA
+public import Lemmas.Hw.Tcgen05.TcMmaSource
 
 public section
 

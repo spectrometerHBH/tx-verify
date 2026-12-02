@@ -6,8 +6,8 @@ public import Lemmas.V5.Kernel.Descent
 import Kernels.BlockSum.Proof.Protocol.Events
 import Kernels.BlockSum.Proof.Protocol.Sync
 import Kernels.BlockSum.Proof.Values
-import Lemmas.Execution.NoAsync
-import Lemmas.Execution.ExecutionGrowth
+import Lemmas.Exec.Execution.NoAsync
+import Lemmas.Exec.Execution.ExecutionGrowth
 
 public section
 

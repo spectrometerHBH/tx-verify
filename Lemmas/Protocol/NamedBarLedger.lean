@@ -1,12 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
-public import Lemmas.CtaBarrier.CtaBarrierGeneration
-public import Lemmas.CtaBarrier.CtaBarrierExecution
-public import Lemmas.CtaBarrier.CtaBarrierTraceHistory
-public import Lemmas.Execution.NoBarArrive
-public import Lemmas.Order.DependencyWitness
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierGeneration
+public import Lemmas.Hw.CtaBarrier.CtaBarrierExecution
+public import Lemmas.Hw.CtaBarrier.CtaBarrierTraceHistory
+public import Lemmas.Exec.Execution.NoBarArrive
+public import Lemmas.Exec.Order.DependencyWitness
 
 @[expose] public section
 

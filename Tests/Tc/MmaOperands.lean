@@ -2,7 +2,7 @@
 module
 
 public import Core.Assembly.Correctness
-public import Lemmas.Tcgen05.MmaComplete
+public import Lemmas.Hw.Tcgen05.MmaComplete
 
 /-! Regression: an MMA issue never commits to future operand-read outcomes.
 Observed operands belong to the async snapshot and must survive extension unchanged. -/

@@ -20,9 +20,9 @@ import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Sources
 import Kernels.Fp16Gemm8192.Proof.Safety.TcInstr
 import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Ring
 import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Sources
-import Lemmas.Tcgen05.MmaOperandObservations
+import Lemmas.Hw.Tcgen05.MmaOperandObservations
 import Kernels.Fp16Gemm8192.Proof.Support
-import Lemmas.Tcgen05.MmaReadSources
+import Lemmas.Hw.Tcgen05.MmaReadSources
 import Kernels.Fp16Gemm8192.Proof.ProgressFacts
 
 public section

@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tensor.TensorCopy
+public import Lemmas.Hw.Tensor.TensorCopy
 
 namespace PTX.TensorCopy
 noncomputable section

@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Protocol.Values.KvByte
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.BarRound
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.DataStatic
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.FinalWitness
-import Lemmas.Tcgen05.TcFence
+import Lemmas.Hw.Tcgen05.TcFence
 public import Lemmas.V5.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 import Kernels.InklingRelDecode.Proof.Protocol.Bar.Groups
@@ -15,10 +15,10 @@ import Kernels.InklingRelDecode.Proof.Protocol.Shared.GlobalInject
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 import Kernels.InklingRelDecode.Proof.Prologue.ValueHist
 import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
-import Lemmas.Tcgen05.TcMmaF16Sum
-import Lemmas.Tcgen05.TcMmaZeroMask
-import Lemmas.Tcgen05.TcMmaRead
-import Lemmas.Tcgen05.TcMmaResultLayout
+import Lemmas.Hw.Tcgen05.TcMmaF16Sum
+import Lemmas.Hw.Tcgen05.TcMmaZeroMask
+import Lemmas.Hw.Tcgen05.TcMmaRead
+import Lemmas.Hw.Tcgen05.TcMmaResultLayout
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
 public import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
 public import Lemmas.V5.Core.Exec

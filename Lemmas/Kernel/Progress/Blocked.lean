@@ -2,11 +2,11 @@
 module
 
 public import Lemmas.Kernel.Unreleased
-public import Lemmas.Step.ClusterReady
-public import Lemmas.Step.CtaBarNamed
+public import Lemmas.Hw.Step.ClusterReady
+public import Lemmas.Hw.Step.CtaBarNamed
 public import Lemmas.Protocol.NamedBarArrive
-public import Lemmas.Tmem.TmemResourceReady
-public import Lemmas.Tcgen05.TcCollectiveOrdinaryWaiting
+public import Lemmas.Hw.Tmem.TmemResourceReady
+public import Lemmas.Hw.Tcgen05.TcCollectiveOrdinaryWaiting
 
 @[expose] public section
 

@@ -5,8 +5,8 @@ public import Kernels.FlashAttn4Fwd.Proof.Contracts
 public import Kernels.FlashAttn4Fwd.Proof.Interface.Thread
 public import Kernels.FlashAttn4Fwd.Proof.Ref.Sites
 public import Kernels.FlashAttn4Fwd.Proof.Support
-public import Lemmas.Clc.ClcExecution
-public import Lemmas.Execution.NoTcCp
+public import Lemmas.Hw.Clc.ClcExecution
+public import Lemmas.Exec.Execution.NoTcCp
 public import Kernels.FlashAttn4Fwd.Proof.Ref.CertifiedInstruction
 
 import Kernels.FlashAttn4Fwd.Proof.Ref.FactsWaitLoopsFirst

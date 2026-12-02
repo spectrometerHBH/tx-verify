@@ -2,7 +2,7 @@
 module
 
 public import Kernels.RmsNorm.Proof.Protocol.Pos
-public import Lemmas.Step.CtaBarNamed
+public import Lemmas.Hw.Step.CtaBarNamed
 import Lemmas.V5.Frame
 import Mathlib.Tactic.IntervalCases
 

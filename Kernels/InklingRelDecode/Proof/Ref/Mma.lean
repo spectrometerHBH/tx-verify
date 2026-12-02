@@ -4,13 +4,13 @@ module
 public import Lemmas.V5.Core.Values
 public import Lemmas.V5.Machine
 public import Lemmas.V5.Arith
-public import Lemmas.Isa.Rule
-public import Lemmas.Execution.EventFrameSource
+public import Lemmas.Hw.Isa.Rule
+public import Lemmas.Exec.Execution.EventFrameSource
 public import Lemmas.V5.Cert.SymExec
 public import Lemmas.V5.Cert.TypedRun
-public import Lemmas.Register.EventRegFrame
+public import Lemmas.Hw.Register.EventRegFrame
 import Mathlib.Tactic.FinCases
-import Lemmas.Cluster.Unit
+import Lemmas.Hw.Cluster.Unit
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Proof.Contracts
 public import Kernels.InklingRelDecode.Spec

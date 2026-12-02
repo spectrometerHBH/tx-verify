@@ -3,8 +3,8 @@ module
 
 public import Mathlib.Data.Fin.VecNotation
 public import Core.Assembly.Correctness
-public import Lemmas.Order.OrderBaseCausality
-public import Lemmas.MBarrier.MBarrierHistory
+public import Lemmas.Exec.Order.OrderBaseCausality
+public import Lemmas.Hw.MBarrier.MBarrierHistory
 public import Lemmas.V5.Protocol.SharedLife
 
 namespace PTX.Tests.SharedLifetime

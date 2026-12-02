@@ -3,7 +3,7 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Ref.Correction
 public import Kernels.TmlFa4Fwd.Proof.Iface.Values
-public import Lemmas.Tcgen05.TcDataCell
+public import Lemmas.Hw.Tcgen05.TcDataCell
 import Kernels.TmlFa4Fwd.Proof.Ref.CorrectionControlV5
 import Kernels.TmlFa4Fwd.Assumptions.Transparency
 import Kernels.TmlFa4Fwd.Proof.Cert.Shard6

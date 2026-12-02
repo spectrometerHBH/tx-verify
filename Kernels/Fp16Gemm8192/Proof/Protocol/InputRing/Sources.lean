@@ -4,9 +4,9 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Ring
 public import Lemmas.Protocol.PairTmaRing.Ordered
-public import Lemmas.Step.MmaDrain
-public import Lemmas.Step.TensorDrain
-public import Lemmas.Tensor.TensorAddress
+public import Lemmas.Hw.Step.MmaDrain
+public import Lemmas.Hw.Step.TensorDrain
+public import Lemmas.Hw.Tensor.TensorAddress
 public import Mathlib.Algebra.BigOperators.Fin
 import Kernels.Fp16Gemm8192.Proof.Protocol.Core
 import Kernels.Fp16Gemm8192.Proof.Safety.Sync

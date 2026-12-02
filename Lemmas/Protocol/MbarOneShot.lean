@@ -3,7 +3,7 @@ module
 
 public import Lemmas.Protocol.ObjectSource
 public import Lemmas.Protocol.BulkObserve
-public import Lemmas.MBarrier.MBarrierInitOrder
+public import Lemmas.Hw.MBarrier.MBarrierInitOrder
 public import Lemmas.Protocol.PairTmaRing.Hyp
 
 @[expose] public section

@@ -8,7 +8,7 @@ public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Lemmas.V5.Core.Values
 public import Lemmas.V5.Machine
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 public import Lemmas.V5.Cert.TypedRun
 public import Kernels.InklingRelDecode.Proof.Ref.Prologue
 

@@ -3,23 +3,23 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Progress.Cluster
-public import Lemmas.Step.Issue
-public import Lemmas.Step.WarpElect
-public import Lemmas.Step.WarpBar
-public import Lemmas.Step.ExitLast
-public import Lemmas.Step.WarpShfl
-public import Lemmas.Step.SetMaxNReg
-public import Lemmas.Order.ElectOrdinal
-public import Lemmas.Order.WarpBarOrdinal
-public import Lemmas.Order.GuardSnoc
-public import Lemmas.Step.Clc
-public import Lemmas.Step.Object
-public import Lemmas.Tcgen05.TcLoadSource
-public import Lemmas.Step.TcLoad
+public import Lemmas.Hw.Step.Issue
+public import Lemmas.Hw.Step.WarpElect
+public import Lemmas.Hw.Step.WarpBar
+public import Lemmas.Hw.Step.ExitLast
+public import Lemmas.Hw.Step.WarpShfl
+public import Lemmas.Hw.Step.SetMaxNReg
+public import Lemmas.Exec.Order.ElectOrdinal
+public import Lemmas.Exec.Order.WarpBarOrdinal
+public import Lemmas.Exec.Order.GuardSnoc
+public import Lemmas.Hw.Step.Clc
+public import Lemmas.Hw.Step.Object
+public import Lemmas.Hw.Tcgen05.TcLoadSource
+public import Lemmas.Hw.Step.TcLoad
 import Kernels.Fp16Gemm8192.Proof.Progress.Tmem
 import Kernels.Fp16Gemm8192.Proof.SafeFacts
 import Kernels.Fp16Gemm8192.Proof.Safety.Sync
-import Lemmas.Step.ReadSource
+import Lemmas.Hw.Step.ReadSource
 import Kernels.Fp16Gemm8192.Proof.Support
 
 public section

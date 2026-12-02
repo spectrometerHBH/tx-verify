@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tmem.TmemLifetime
-public import Lemmas.Tmem.TmemPairHistory
+public import Lemmas.Hw.Tmem.TmemLifetime
+public import Lemmas.Hw.Tmem.TmemPairHistory
 
 namespace PTX.Tests.TmemPairAllocation
 open Tmem.Pair

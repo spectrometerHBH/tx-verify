@@ -4,7 +4,7 @@ module
 public import Core.Assembly.Correctness
 public import Core.Thread.Run
 public import Core.Source.Decode
-public import Lemmas.Tcgen05.TcCommit
+public import Lemmas.Hw.Tcgen05.TcCommit
 
 namespace PTX.Tests.TcCommit
 noncomputable section

@@ -4,10 +4,10 @@ module
 public import Kernels.FlashKdaFwd.Proof.Ref.Thread_DataLib
 public import Kernels.FlashKdaFwd.Data.Recurrence
 public import Lemmas.V5.Core.Values
-import Lemmas.Tcgen05.FloatBits
-public import Lemmas.Matrix.Move
+import Lemmas.Hw.Tcgen05.FloatBits
+public import Lemmas.Arith.Matrix.Move
 public import Kernels.FlashKdaFwd.Math.FragmentsLayout
-public import Lemmas.Matrix.Vals
+public import Lemmas.Arith.Matrix.Vals
 
 section
 

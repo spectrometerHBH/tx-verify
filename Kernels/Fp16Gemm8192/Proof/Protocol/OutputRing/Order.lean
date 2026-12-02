@@ -3,11 +3,11 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Support
-public import Lemmas.CtaBarrier.CtaBarrierIdentity
-public import Lemmas.CtaBarrier.CtaBarrierTraceHistory
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdentity
+public import Lemmas.Hw.CtaBarrier.CtaBarrierTraceHistory
 public import Lemmas.Protocol.ClusterPhase
 public import Lemmas.Protocol.NamedBarSources
-public import Lemmas.Step.BulkWaitReady
+public import Lemmas.Hw.Step.BulkWaitReady
 import Kernels.Fp16Gemm8192.Proof.Protocol.Core
 
 public section

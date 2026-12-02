@@ -3,8 +3,8 @@ module
 
 public import Lemmas.Protocol.ObjectSource
 public import Lemmas.Protocol.UnitGate
-public import Lemmas.Order.OrderWaits
-public import Lemmas.Order.OrderBaseCausality
+public import Lemmas.Exec.Order.OrderWaits
+public import Lemmas.Exec.Order.OrderBaseCausality
 public import Lemmas.Kernel.ExitChain
 
 @[expose] public section

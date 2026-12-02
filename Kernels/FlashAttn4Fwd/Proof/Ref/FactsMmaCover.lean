@@ -23,9 +23,9 @@ public import Kernels.FlashAttn4Fwd.Proof.Ref.Sites
 public import Kernels.FlashAttn4Fwd.Proof.Safety.Kernel
 public import Kernels.FlashAttn4Fwd.Proof.Support
 public import Lemmas.Protocol.Region
-public import Lemmas.Tcgen05.MmaObservedReads
-public import Lemmas.Tensor.BoxWrite
-public import Lemmas.Tensor.TensorSwizzle
+public import Lemmas.Hw.Tcgen05.MmaObservedReads
+public import Lemmas.Hw.Tensor.BoxWrite
+public import Lemmas.Hw.Tensor.TensorSwizzle
 
 public section
 

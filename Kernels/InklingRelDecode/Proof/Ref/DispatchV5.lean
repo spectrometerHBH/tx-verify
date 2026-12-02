@@ -11,7 +11,7 @@ import Lemmas.V5.SiteStep.Mem
 import Lemmas.V5.SiteStep.Sync
 import Lemmas.V5.Core.Tmpl
 import Lemmas.V5.Cert.SymExec
-import Lemmas.Isa.Rule
+import Lemmas.Hw.Isa.Rule
 public import Kernels.InklingRelDecode.Proof.Ref.Dispatch
 
 public section

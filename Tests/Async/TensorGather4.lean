@@ -3,8 +3,8 @@ module
 
 public import Core.Thread.Run
 public import Core.Source.Decode
-public import Lemmas.Tensor.TensorTransfer
-public import Lemmas.Tensor.TensorMulticast
+public import Lemmas.Hw.Tensor.TensorTransfer
+public import Lemmas.Hw.Tensor.TensorMulticast
 public import Core.Async.Tensor.TensorAllocation
 public import Mathlib.Tactic
 

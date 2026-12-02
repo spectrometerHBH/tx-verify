@@ -6,7 +6,7 @@ public import Lemmas.V5.Core.Exec
 import Tactics.KernelRfl
 public import Lemmas.V5.Machine
 import Mathlib.Tactic.FinCases
-public import Lemmas.Order.ElectOrdinal
+public import Lemmas.Exec.Order.ElectOrdinal
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 public import Kernels.InklingRelDecode.Proof.Common.Staged.PrologueEvent

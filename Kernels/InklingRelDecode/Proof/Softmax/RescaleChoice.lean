@@ -5,7 +5,7 @@ module
 public import Lemmas.V5.Core.Exec
 public import Lemmas.V5.Step.OutRun
 public import Lemmas.V5.Cert.SymExec
-public import Lemmas.Register.EventRegFrame
+public import Lemmas.Hw.Register.EventRegFrame
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleWord
 public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxV5Havoc

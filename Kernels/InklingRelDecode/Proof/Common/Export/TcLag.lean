@@ -7,7 +7,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 import Kernels.InklingRelDecode.Proof.Epilogue.Export.BarCap
 import Kernels.InklingRelDecode.Proof.Prologue.ValueHist
 import Kernels.InklingRelDecode.Proof.Loader.Export.BarCap
-import Lemmas.Step.CtaBarNamed
+import Lemmas.Hw.Step.CtaBarNamed
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
 public import Lemmas.V5.Progress.Blocked
 import Kernels.InklingRelDecode.Proof.Prologue.Export.RegBand

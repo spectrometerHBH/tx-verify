@@ -5,8 +5,8 @@ public import Kernels.TmaCopy.Proof.Contracts
 public import Lemmas.Kernel.Obligation
 public import Lemmas.V5.Kernel.Descent
 public import Lemmas.V5.Kernel.Next
-public import Lemmas.Step.BulkDrain
-public import Lemmas.Step.ReadSource
+public import Lemmas.Hw.Step.BulkDrain
+public import Lemmas.Hw.Step.ReadSource
 import Kernels.TmaCopy.Proof.Protocol.Events
 import Kernels.TmaCopy.Proof.Protocol.Mbar
 import Kernels.TmaCopy.Proof.Values

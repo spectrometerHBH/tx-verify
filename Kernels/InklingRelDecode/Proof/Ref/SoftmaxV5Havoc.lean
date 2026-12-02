@@ -7,7 +7,7 @@ import Kernels.InklingRelDecode.Proof.Cert.Shard4
 import Kernels.InklingRelDecode.Proof.Cert.Shard1
 import Kernels.InklingRelDecode.Proof.Cert.Shard2
 import Kernels.InklingRelDecode.Proof.Cert.Shard3
-import Lemmas.Execution.EventFrame
+import Lemmas.Exec.Execution.EventFrame
 import Kernels.InklingRelDecode.Proof.Cert.Shard5
 public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxV5Ev
 public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxV5Num

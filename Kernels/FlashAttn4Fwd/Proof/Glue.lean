@@ -16,8 +16,8 @@ public import Kernels.FlashAttn4Fwd.Proof.Safety.Kernel
 public import Kernels.FlashAttn4Fwd.Proof.Support
 public import Kernels.FlashAttn4Fwd.Spec
 public import Lemmas.Kernel.Goals
-public import Lemmas.Tensor.BoxRead
-import Lemmas.TensorStore.StoreWrite
+public import Lemmas.Hw.Tensor.BoxRead
+import Lemmas.Hw.TensorStore.StoreWrite
 
 public section
 

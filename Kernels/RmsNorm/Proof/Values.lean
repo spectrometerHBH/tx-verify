@@ -6,7 +6,7 @@ public import Kernels.RmsNorm.Proof.Readings
 import Kernels.RmsNorm.Proof.Protocol.Pos
 import Kernels.RmsNorm.Proof.Protocol.Sync
 import Kernels.RmsNorm.Proof.Protocol.Order
-import Lemmas.Execution.NoAsync
+import Lemmas.Exec.Execution.NoAsync
 import Lemmas.Protocol.CountNth
 import Lemmas.Kernel.Memory
 import Lemmas.V5.Frame
@@ -304,7 +304,6 @@ theorem read_last {r w : EvId} {a a0 : Acc} {bs : List (Option Byte)} {ws : List
 
 /-- **The words a row's input load read.** -/
 theorem xwords_eq {g k t q : Nat} {d : D} {e : Event} (he : X.get (g, k) = some e)
-   
     (hA : At Pcs P L X g k d e) (hr : d.site.inRow = true)
     (htq : (t = 0 ∧ q = 0) ∨ (t = 1 ∧ q = 12))
     (hp : q + 3 ≤ d.pos g) : rv4 (X.tr g) (rowBase g d.i + q) = xwords P g d.i t := by

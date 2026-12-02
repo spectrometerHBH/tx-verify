@@ -12,11 +12,11 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.TcSteps
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
 import Lemmas.Protocol.UnitHandoff
-public import Lemmas.Tcgen05.CpIncomplete
+public import Lemmas.Hw.Tcgen05.CpIncomplete
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Generic
 public import Lemmas.Protocol.NotifyBlocker
 public import Lemmas.Protocol.UnitReachBlocker
-import Lemmas.MBarrier.MBarrierInitOrder
+import Lemmas.Hw.MBarrier.MBarrierInitOrder
 public import Lemmas.Protocol.TmaUnitsBlock
 public import Lemmas.Protocol.MbarUnitTx
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
@@ -40,17 +40,17 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Index.Export.Rows
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Out
 import Lemmas.Protocol.UnitGate
-import Lemmas.Tensor.BoxNone
-import Lemmas.Tensor.BoxNoneInj
+import Lemmas.Hw.Tensor.BoxNone
+import Lemmas.Hw.Tensor.BoxNoneInj
 import Lemmas.Protocol.UnitNotifyWait
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
-public import Lemmas.Tmem.Tmem1Protocol
-import Lemmas.Tmem.AllocResultDependency
-import Lemmas.Tmem.AllocWordOrder
-import Lemmas.Tensor.BoxInj
-import Lemmas.Tcgen05.MmaObservedReads
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.Tmem.Tmem1Protocol
+import Lemmas.Hw.Tmem.AllocResultDependency
+import Lemmas.Hw.Tmem.AllocWordOrder
+import Lemmas.Hw.Tensor.BoxInj
+import Lemmas.Hw.Tcgen05.MmaObservedReads
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Chain
 
 open PTX.V5.Domain (commitsTo issuesTo_tensorIssue)

@@ -4,7 +4,7 @@ module
 public import Core.Thread.Run
 public import Core.Assembly.Correctness
 public import Core.Source.Decode
-public import Lemmas.Tensor.TensorTransfer
+public import Lemmas.Hw.Tensor.TensorTransfer
 public import Mathlib.Tactic
 
 /-! Tensor copies of rank 1 to 5 (`cp.async.bulk.tensor.<n>d`): decoding, issue rules,

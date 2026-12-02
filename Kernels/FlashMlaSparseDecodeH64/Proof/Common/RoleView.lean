@@ -15,7 +15,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.TcOrd
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.NoUbMem
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Machine
-import Lemmas.Step.ExitLast
+import Lemmas.Hw.Step.ExitLast
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg1.Core
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Roles
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Data.Continuations
@@ -34,7 +34,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Coord
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Machine
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Shape
-public import Lemmas.Tmem.PairProtocol
+public import Lemmas.Hw.Tmem.PairProtocol
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Events
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Control.SuccPc
 

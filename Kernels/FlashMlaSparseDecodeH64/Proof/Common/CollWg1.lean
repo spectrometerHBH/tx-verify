@@ -18,7 +18,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.NoUbMem
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Ref
 public import Lemmas.Protocol.NamedBarArrive
-import Lemmas.Step.CtaBarNamed
+import Lemmas.Hw.Step.CtaBarNamed
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.FollowView
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Roles
 

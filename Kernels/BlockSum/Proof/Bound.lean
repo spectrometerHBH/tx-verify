@@ -3,7 +3,7 @@ module
 
 public import Kernels.BlockSum.Proof.Contracts
 import Lemmas.Kernel.Correct
-import Lemmas.Execution.NoTma
+import Lemmas.Exec.Execution.NoTma
 
 public section
 

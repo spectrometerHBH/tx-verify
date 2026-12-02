@@ -2,10 +2,10 @@
 module
 
 public import Lemmas.Protocol.PairTmaRing.Faults
-public import Lemmas.Async.AsyncOrder
-public import Lemmas.Async.AsyncOrigins
-public import Lemmas.Order.OrderNotAccess
-public import Lemmas.Order.OrderWaits
+public import Lemmas.Hw.Async.AsyncOrder
+public import Lemmas.Hw.Async.AsyncOrigins
+public import Lemmas.Exec.Order.OrderNotAccess
+public import Lemmas.Exec.Order.OrderWaits
 public import Lemmas.V5.Frame
 
 @[expose] public section

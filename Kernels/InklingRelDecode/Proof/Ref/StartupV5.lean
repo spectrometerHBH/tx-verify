@@ -7,7 +7,7 @@ import Kernels.InklingRelDecode.Proof.Cert.Shard0
 import Kernels.InklingRelDecode.Proof.Cert.Shard4
 import Kernels.InklingRelDecode.Proof.Cert.Paths0
 import Kernels.InklingRelDecode.Proof.Cert.Paths4
-import Lemmas.Assumption.Facts
+import Lemmas.Exec.Assumption.Facts
 import Lemmas.V5.Step.Combinators
 import Lemmas.V5.SiteStep.Sync
 import Lemmas.V5.SiteStep.Tc

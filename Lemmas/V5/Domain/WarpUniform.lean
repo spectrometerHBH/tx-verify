@@ -2,14 +2,14 @@
 module
 
 public import Core.Assembly.Execution
-public import Lemmas.Register.RegisterFrame
+public import Lemmas.Hw.Register.RegisterFrame
 public import Lemmas.V5.Domain.Trace
 public import Lemmas.V5.Kernel.Next
 public import Lemmas.V5.NotEvent
 public import Lemmas.V5.Machine
-public import Lemmas.Order.ElectOrdinal
-public import Lemmas.Step.WarpShfl
-public import Lemmas.Step.ExitLast
+public import Lemmas.Exec.Order.ElectOrdinal
+public import Lemmas.Hw.Step.WarpShfl
+public import Lemmas.Hw.Step.ExitLast
 public import Assumption.SegmentExact
 public import Assumption.PairEven
 

@@ -3,17 +3,17 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Order
-public import Lemmas.Step.Released
+public import Lemmas.Hw.Step.Released
 public import Kernels.Fp16Gemm8192.Proof.Progress.Cluster
-public import Lemmas.Clc.ClcCompleteConsistentLaunch
+public import Lemmas.Hw.Clc.ClcCompleteConsistentLaunch
 import Kernels.Fp16Gemm8192.Proof.Progress.Next
-import Lemmas.Tmem.AllocResultDependency
+import Lemmas.Hw.Tmem.AllocResultDependency
 import Kernels.Fp16Gemm8192.Proof.Progress.Tmem
-import Lemmas.Tmem.TmemResourceReady
+import Lemmas.Hw.Tmem.TmemResourceReady
 import Kernels.Fp16Gemm8192.Proof.Support
-import Lemmas.Step.WarpElect
-import Lemmas.Step.WarpShfl
-import Lemmas.Step.WarpBar
+import Lemmas.Hw.Step.WarpElect
+import Lemmas.Hw.Step.WarpShfl
+import Lemmas.Hw.Step.WarpBar
 
 public section
 

@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.Protocol.MbarRingRound
-public import Lemmas.Order.DependencyWitness
+public import Lemmas.Exec.Order.DependencyWitness
 
 @[expose] public section
 

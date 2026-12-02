@@ -15,7 +15,7 @@ import Lemmas.V5.Cert.ShardLookup
 import Mathlib.Tactic.IntervalCases
 public import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
-import Lemmas.Tensor.TensorMulticast
+import Lemmas.Hw.Tensor.TensorMulticast
 import Lemmas.V5.Core.Values
 public import Lemmas.V5.Domain.Trace
 public import Lemmas.V5.Machine

@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tensor.TensorSwizzle
+public import Lemmas.Hw.Tensor.TensorSwizzle
 
 namespace PTX.TensorSwizzle
 

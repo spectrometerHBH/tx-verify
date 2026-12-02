@@ -6,7 +6,7 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows
-public import Lemmas.Tmem.PairProtocol
+public import Lemmas.Hw.Tmem.PairProtocol
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Generic
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.IndexLive

@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Final
 public import Kernels.TmlFa4Fwd.Proof.Protocol.RingsCredit
 public import Kernels.TmlFa4Fwd.Proof.Protocol.KvOrder
-import Lemmas.Order.ReadSame
+import Lemmas.Exec.Order.ReadSame
 
 public section
 

@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Clc.ClcEffects
+public import Lemmas.Hw.Clc.ClcEffects
 public import Mathlib.Tactic.NormNum
 
 namespace PTX.Tests.ClcEffects

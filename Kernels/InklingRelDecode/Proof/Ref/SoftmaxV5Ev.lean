@@ -4,8 +4,8 @@ module
 public import Lemmas.V5.Core.Values
 public import Lemmas.V5.Machine
 import Tactics.KernelRfl
-public import Lemmas.Execution.EventFrameBase
-public import Lemmas.Execution.EventFrameSource
+public import Lemmas.Exec.Execution.EventFrameBase
+public import Lemmas.Exec.Execution.EventFrameSource
 import Mathlib.Tactic.FinCases
 public import Tactics.PccClose
 public import Lemmas.V5.Cert.ShardLookup

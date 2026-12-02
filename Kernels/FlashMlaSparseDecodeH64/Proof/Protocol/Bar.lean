@@ -20,23 +20,23 @@ public import Lemmas.V5.Domain.Ops
 import Lemmas.V5.Step.Matrix
 public import Lemmas.Protocol.InitFirst
 public import Lemmas.Protocol.UnitReachBlocker
-import Lemmas.MBarrier.MBarrierInitOrder
+import Lemmas.Hw.MBarrier.MBarrierInitOrder
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.TcSteps
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
-public import Lemmas.Tcgen05.TcReadFinishMma
+public import Lemmas.Hw.Tcgen05.TcReadFinishMma
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.MemRows
 public import Lemmas.Protocol.RegionByte
-import Lemmas.Order.Order
+import Lemmas.Exec.Order.Order
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Collective
-public import Lemmas.Tmem.AccessCp
+public import Lemmas.Hw.Tmem.AccessCp
 import Lemmas.Arith.MixedRadix
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView
 import Lemmas.Protocol.NamedBarMemberDone
-import Lemmas.Order.DependencyWitness
+import Lemmas.Exec.Order.DependencyWitness
 import Kernels.FlashMlaSparseDecodeH64.Proof.Mma.Export
-public import Lemmas.Tcgen05.TcProgramOrder
+public import Lemmas.Hw.Tcgen05.TcProgramOrder
 import Kernels.FlashMlaSparseDecodeH64.Proof.Tma.Export
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.CollWg1
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Rescale
@@ -44,14 +44,14 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MiscA
 public import Lemmas.Protocol.UnitHandoff
 import Lemmas.Protocol.UnitGate
 import Lemmas.Protocol.NoIncRingOrder
-public import Lemmas.Order.WaitOrderEnables
+public import Lemmas.Exec.Order.WaitOrderEnables
 public import Lemmas.Protocol.KindRing
 public import Lemmas.Protocol.UnitCounted
 public import Lemmas.Protocol.UnitItems
 public import Lemmas.Protocol.PairTmaRing.Order
 public import Lemmas.Protocol.TmaUnitsReach
 import Kernels.FlashMlaSparseDecodeH64.Proof.Dequant.Export
-public import Lemmas.TensorStore.TensorStoreCompleteConsistentReadSource
+public import Lemmas.Hw.TensorStore.TensorStoreCompleteConsistentReadSource
 import Lemmas.Protocol.ClusterTrace
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Out
 

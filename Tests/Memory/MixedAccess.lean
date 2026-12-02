@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Order.OrderBaseCausality
-public import Lemmas.Execution.NoAsync
+public import Lemmas.Exec.Order.OrderBaseCausality
+public import Lemmas.Exec.Execution.NoAsync
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.NormNum
 

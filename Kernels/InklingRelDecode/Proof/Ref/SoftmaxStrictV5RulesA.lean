@@ -3,7 +3,7 @@ module
 
 public import Lemmas.V5.Cert.TypedRun
 public import Lemmas.V5.Machine
-public import Lemmas.Register.EventRegFrame
+public import Lemmas.Hw.Register.EventRegFrame
 public import Lemmas.V5.Step.OutRun
 public import Kernels.InklingRelDecode.Assumptions
 

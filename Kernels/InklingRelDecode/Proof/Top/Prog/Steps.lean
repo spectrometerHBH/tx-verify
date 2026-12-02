@@ -6,16 +6,16 @@ import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 public import Kernels.InklingRelDecode.Proof.Protocol.Shared.FinalWitness
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.KvByte
-import Lemmas.Tcgen05.MemFloat
+import Lemmas.Hw.Tcgen05.MemFloat
 public import Lemmas.V5.Core.Exec
 import Lemmas.V5.Core.Values
 import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Kernels.InklingRelDecode.Proof.Top.Result.Frame
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
-public import Lemmas.Tcgen05.MmaFinishTmemA
-public import Lemmas.Tcgen05.TcReadFinishMma
-import Lemmas.Step.MmaVisible
+public import Lemmas.Hw.Tcgen05.MmaFinishTmemA
+public import Lemmas.Hw.Tcgen05.TcReadFinishMma
+import Lemmas.Hw.Step.MmaVisible
 import Kernels.InklingRelDecode.Proof.Common.Export.TcLag
 import Kernels.InklingRelDecode.Proof.Dispatch.Export.Mbar
 import Kernels.InklingRelDecode.Proof.Epilogue.Export.BarCap
@@ -29,19 +29,19 @@ import Kernels.InklingRelDecode.Proof.Softmax.Export.BarPolls
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
 import Kernels.InklingRelDecode.Proof.Startup.Export.AllocSteps
 import Lemmas.V5.NotEvent
-import Lemmas.Snoc.SnocAsync
-import Lemmas.Tcgen05.TcCollectiveOrdinaryWaiting
-import Lemmas.Tcgen05.TcExtend
-import Lemmas.Tcgen05.TcMmaSingleLayout
-import Lemmas.Tmem.AllocResult
-import Lemmas.Tmem.Tmem1Ready
-import Lemmas.Tmem.Tmem1ReadyG
-import Lemmas.Tmem.TmemPairHistory
+import Lemmas.Exec.Snoc.SnocAsync
+import Lemmas.Hw.Tcgen05.TcCollectiveOrdinaryWaiting
+import Lemmas.Hw.Tcgen05.TcExtend
+import Lemmas.Hw.Tcgen05.TcMmaSingleLayout
+import Lemmas.Hw.Tmem.AllocResult
+import Lemmas.Hw.Tmem.Tmem1Ready
+import Lemmas.Hw.Tmem.Tmem1ReadyG
+import Lemmas.Hw.Tmem.TmemPairHistory
 import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
 import Kernels.InklingRelDecode.Proof.Common.Export.V5Ops
 import Lemmas.Protocol.ObjectSource
 import Lemmas.Protocol.UnitReachBlocker
-import Lemmas.Step.ReadSource
+import Lemmas.Hw.Step.ReadSource
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Spec
 public import Kernels.InklingRelDecode.Proof.Protocol.Values.LdSrc

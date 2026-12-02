@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Order.Order
-public import Lemmas.Order.OrderNotAccess
+public import Lemmas.Exec.Order.Order
+public import Lemmas.Exec.Order.OrderNotAccess
 
 /-!
 # The address store of `tcgen05.alloc` is an ordinary generic-proxy write (§9.7.18.7.1)

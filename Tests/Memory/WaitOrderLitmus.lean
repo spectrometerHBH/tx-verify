@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Order.WaitOrderEnables
-public import Lemmas.Order.WaitOrderWaits
-public import Lemmas.Order.WaitOrderObject
-public import Lemmas.MBarrier.MBarrierHistory
-public import Lemmas.Order.DependencyWitness
+public import Lemmas.Exec.Order.WaitOrderEnables
+public import Lemmas.Exec.Order.WaitOrderWaits
+public import Lemmas.Exec.Order.WaitOrderObject
+public import Lemmas.Hw.MBarrier.MBarrierHistory
+public import Lemmas.Exec.Order.DependencyWitness
 import Tests.Memory.WaitOrderLitmusWitness
 
 /-! Litmus tests for the proposed execution-order axioms (MEM-OBJECT-ORDER-CAUSALITY):

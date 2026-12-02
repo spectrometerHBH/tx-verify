@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tmem.TmemPairHistory
+public import Lemmas.Hw.Tmem.TmemPairHistory
 public import Core.Assembly.Waiting
 
 namespace PTX.Tests.TmemPairWarp

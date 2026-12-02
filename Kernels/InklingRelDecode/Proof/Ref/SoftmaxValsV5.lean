@@ -4,7 +4,7 @@ module
 public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxV5
 public import Kernels.InklingRelDecode.Proof.Ref.SoftmaxV5Havoc
 public import Lemmas.V5.Step.OutRun
-public import Lemmas.Register.EventRegFrame
+public import Lemmas.Hw.Register.EventRegFrame
 public import Lemmas.V5.Core.Tmpl
 import Tactics.KernelRfl
 import Mathlib.Tactic.FinCases

@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-import Lemmas.Cluster.Unit
+import Lemmas.Hw.Cluster.Unit
 public import Kernels.InklingRelDecode.Proof.Ref.PrologueStrictV5Tab
 
 /-! ## Ref.PrologueStrictV5Typed -/

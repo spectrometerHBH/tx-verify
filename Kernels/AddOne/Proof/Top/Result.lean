@@ -4,7 +4,7 @@ module
 public import Kernels.AddOne.Proof.Contracts
 import Kernels.AddOne.Proof.Top.Values
 import Lemmas.Kernel.Memory
-import Lemmas.Execution.NoAsync
+import Lemmas.Exec.Execution.NoAsync
 import Lemmas.V5.Frame
 
 public section

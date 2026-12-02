@@ -2,8 +2,8 @@
 module
 
 public import Lemmas.Protocol.MbarRingRound
-public import Lemmas.Async.AsyncExecution
-public import Lemmas.Order.Order
+public import Lemmas.Hw.Async.AsyncExecution
+public import Lemmas.Exec.Order.Order
 public import Lemmas.Protocol.ObjectSource
 
 @[expose] public section

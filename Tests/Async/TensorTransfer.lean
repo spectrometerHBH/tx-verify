@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tensor.TensorTransfer
+public import Lemmas.Hw.Tensor.TensorTransfer
 public import Core.Async.Tensor.TensorCopy
 
 namespace PTX.TensorTransfer

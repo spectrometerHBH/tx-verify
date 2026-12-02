@@ -3,15 +3,15 @@ module
 
 public import Kernels.TmlFa4Fwd.Proof.Iface.Contract
 public import Kernels.TmlFa4Fwd.Assumptions.WellFormed
-public import Lemmas.Tmem.Tmem1Ready
-public import Lemmas.Step.TmemPair
-public import Lemmas.Step.DrainInOrder
-public import Lemmas.Step.CtaBarNamed
+public import Lemmas.Hw.Tmem.Tmem1Ready
+public import Lemmas.Hw.Step.TmemPair
+public import Lemmas.Hw.Step.DrainInOrder
+public import Lemmas.Hw.Step.CtaBarNamed
 public import Kernels.TmlFa4Fwd.Proof.Progress.AsyncSrc
-public import Lemmas.Step.TensorDrainInOrder
-public import Lemmas.Step.StoreDoneInOrder
-public import Lemmas.Step.MmaVisible
-public import Lemmas.Order.GuardSnoc
+public import Lemmas.Hw.Step.TensorDrainInOrder
+public import Lemmas.Hw.Step.StoreDoneInOrder
+public import Lemmas.Hw.Step.MmaVisible
+public import Lemmas.Exec.Order.GuardSnoc
 public import Lemmas.Protocol.CpAsyncArriveOrder
 public import Lemmas.Protocol.CpAsyncCompletionOrder
 
@@ -19,8 +19,8 @@ public section
 
 /-! # The Tensor Memory obligation steps
 
-The V5 port of `Lemmas.Quiet.Progress.TmemOne` for this kernel (`tmem_steps`). The paired Tensor
-Memory operations are warp 12's, `cta_group::1` (`MmaFacts.tmem1`). An operation that is not
+The V5 port of `Lemmas.Exec.Quiet.Progress.TmemOne` for this kernel (`tmem_steps`). The paired
+Tensor Memory operations are warp 12's, `cta_group::1` (`MmaFacts.tmem1`). An operation that is not
 covered is its lane's last event. If every lane of the warp has made the collective, the
 allocator performs it (`Tmem.One.entry_ready`), a counted extension; otherwise a lane of the warp
 has not, it has not exited (an exit short of a collective of its warp is an aligned mismatch,

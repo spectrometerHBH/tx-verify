@@ -10,8 +10,8 @@ import Kernels.RmsNorm.Proof.Accesses
 import Kernels.RmsNorm.Proof.NoStop
 import Kernels.RmsNorm.Proof.Arrivals
 import Lemmas.Protocol.CountNth
-import Lemmas.Execution.NoAsync
-import Lemmas.Execution.ExecutionGrowth
+import Lemmas.Exec.Execution.NoAsync
+import Lemmas.Exec.Execution.ExecutionGrowth
 
 public section
 

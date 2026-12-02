@@ -8,7 +8,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
 public import Lemmas.V5.Machine
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
-public import Lemmas.Tmem.PairProtocol
+public import Lemmas.Hw.Tmem.PairProtocol
 public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 public import Kernels.InklingRelDecode.Proof.Ref.Epilogue
 public import Kernels.InklingRelDecode.Proof.Lib.Word32

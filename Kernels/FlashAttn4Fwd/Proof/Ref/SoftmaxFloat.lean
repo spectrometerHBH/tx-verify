@@ -9,8 +9,8 @@ public import Lemmas.Arith.CeilDiv
 public import Lemmas.V5.ThreadKit
 public import Kernels.FlashAttn4Fwd.Proof.Support
 public import Lemmas.V5.Step.OutRun
-public import Lemmas.Real.Rescale
-public import Lemmas.Order.WarpBarOrdinal
+public import Lemmas.Arith.Real.Rescale
+public import Lemmas.Exec.Order.WarpBarOrdinal
 public import Mathlib.Algebra.BigOperators.Intervals
 
 import Kernels.FlashAttn4Fwd.Proof.Ref.SoftmaxV5Common

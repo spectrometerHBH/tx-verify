@@ -13,19 +13,19 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.MiscA
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.Inputs
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.TcSteps
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Export.Collective
-import Lemmas.Order.ReadLast
-import Lemmas.Tcgen05.MmaOperandObservations
+import Lemmas.Exec.Order.ReadLast
+import Lemmas.Hw.Tcgen05.MmaOperandObservations
 public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Common.Follow
 public import Core.Tc.TcMmaOperands
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Static
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
-public import Lemmas.Tcgen05.TcFence
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.Tcgen05.TcFence
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Wg0
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Protocol.Values.Operands
-import Lemmas.Tcgen05.TcMmaIdealEval
+import Lemmas.Hw.Tcgen05.TcMmaIdealEval
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 public import Assumption.IdealReal
 public import Core.Data.AsyncTypes
@@ -33,10 +33,10 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows
 public import Mathlib.Basic.Real.Basic
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Index
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.ValidCore
-public import Lemmas.Order.GuardOrder
-public import Lemmas.Tmem.AccessCp
-public import Lemmas.Tmem.Tmem1Protocol
-import Lemmas.Tcgen05.TcMmaResultLayout
+public import Lemmas.Exec.Order.GuardOrder
+public import Lemmas.Hw.Tmem.AccessCp
+public import Lemmas.Hw.Tmem.Tmem1Protocol
+import Lemmas.Hw.Tcgen05.TcMmaResultLayout
 public import Core.Tc.TcMmaResultLayout
 public import Core.Data.Value
 public import Core.Source.Instr
@@ -46,12 +46,12 @@ public import Core.Tc.TcMmaValue
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 import Kernels.FlashMlaSparseDecodeH64.Proof.Wg0.Export.Out
 import Lemmas.Protocol.ClusterTrace
-import Lemmas.Order.ReadLastAll
+import Lemmas.Exec.Order.ReadLastAll
 import Kernels.FlashMlaSparseDecodeH64.Proof.Common.RoleView
 import Kernels.FlashMlaSparseDecodeH64.Proof.Startup.Export
 public import Lemmas.Kernel.FullVote
-import Lemmas.TensorStore.SourceBytes
-import Lemmas.TensorStore.StoreWrite
+import Lemmas.Hw.TensorStore.SourceBytes
+import Lemmas.Hw.TensorStore.StoreWrite
 public import Mathlib.Order.Notation
 
 section

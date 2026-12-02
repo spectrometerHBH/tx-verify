@@ -9,7 +9,7 @@ import Kernels.FlashKdaFwd.Proof.Cert.Shard3
 import Kernels.FlashKdaFwd.Proof.Cert.Shard4
 import Kernels.FlashKdaFwd.Proof.Cert.Shard5
 import Core.Assembly.PollShape
-import Lemmas.Register.RegisterFrame
+import Lemmas.Hw.Register.RegisterFrame
 import Std.Data.HashSet
 public import Lean.Elab.Command
 meta import Lean

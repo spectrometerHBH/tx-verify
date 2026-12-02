@@ -7,12 +7,12 @@ public import Kernels.FlashMlaSparseDecodeH64.Assumptions
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.TmemRows
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.Launch
 public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Sync
-public import Lemmas.Cluster.Unit
-public import Lemmas.Tcgen05.TcMmaResultLayout
+public import Lemmas.Hw.Cluster.Unit
+public import Lemmas.Hw.Tcgen05.TcMmaResultLayout
 import Lemmas.V5.Domain.Ops
 public import Kernels.FlashMlaSparseDecodeH64.Spec
 public import Core.Tc.TcMmaValue
-import Lemmas.Execution.ShapeExecution
+import Lemmas.Exec.Execution.ShapeExecution
 public import Lemmas.V5.Cert.StaticTc
 public import Kernels.FlashMlaSparseDecodeH64.Data.TensorMaps
 public import Core.Async.Tensor.TensorCopy
@@ -27,8 +27,8 @@ public import Kernels.FlashMlaSparseDecodeH64.Proof.Iface.Gather
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.CertLookup
 import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard4
 public import Core.Data.Events
-public import Lemmas.Kit.CountAt
-public import Lemmas.Quiet.StoreDrainAppend
+public import Lemmas.Arith.Kit.CountAt
+public import Lemmas.Exec.Quiet.StoreDrainAppend
 import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.ReturnV5
 import Kernels.FlashMlaSparseDecodeH64.Proof.Ref.Wg1V5
 public import Lemmas.Protocol.ClusterTrace

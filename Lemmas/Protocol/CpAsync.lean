@@ -3,10 +3,10 @@ module
 
 public import Core.Memory.Order
 public import Core.Async.CpAsync
-public import Lemmas.Async.AsyncMBarrier
-public import Lemmas.Async.ReadSources
-public import Lemmas.Execution.ExecutionCountedPrefixSize
-public import Lemmas.Snoc.Snoc
+public import Lemmas.Hw.Async.AsyncMBarrier
+public import Lemmas.Hw.Async.ReadSources
+public import Lemmas.Exec.Execution.ExecutionCountedPrefixSize
+public import Lemmas.Exec.Snoc.Snoc
 
 @[expose] public section
 

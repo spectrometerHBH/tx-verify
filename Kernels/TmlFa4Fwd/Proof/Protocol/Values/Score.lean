@@ -4,12 +4,12 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Operands
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Final
 public import Kernels.TmlFa4Fwd.Proof.Protocol.TmemOrder
-import Lemmas.Tcgen05.TcMmaF16Sum
-import Lemmas.Tcgen05.TcMmaResultLayout
-import Lemmas.Tcgen05.TcMmaIdealEval
-import Lemmas.Tcgen05.MmaOperandObservations
-import Lemmas.Tcgen05.TcDataCell
-import Lemmas.Tcgen05.TcFence
+import Lemmas.Hw.Tcgen05.TcMmaF16Sum
+import Lemmas.Hw.Tcgen05.TcMmaResultLayout
+import Lemmas.Hw.Tcgen05.TcMmaIdealEval
+import Lemmas.Hw.Tcgen05.MmaOperandObservations
+import Lemmas.Hw.Tcgen05.TcDataCell
+import Lemmas.Hw.Tcgen05.TcFence
 
 public section
 

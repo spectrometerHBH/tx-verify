@@ -4,9 +4,9 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Progress.Cluster
 public import Lemmas.Protocol.MbarPending
-public import Lemmas.MBarrier.MBarrierInitOrder
+public import Lemmas.Hw.MBarrier.MBarrierInitOrder
 public import Lemmas.Protocol.CountNth
-public import Lemmas.Order.ElectOrdinal
+public import Lemmas.Exec.Order.ElectOrdinal
 import Kernels.Fp16Gemm8192.Proof.Support
 
 public section

@@ -14,8 +14,8 @@ public import Kernels.Fp16Gemm8192.Proof.Ref.Prologue
 public import Kernels.Fp16Gemm8192.Proof.Ref.PrologueTrace
 public import Kernels.Fp16Gemm8192.Proof.Rings
 public import Kernels.Fp16Gemm8192.Proof.Support
-public import Lemmas.Snoc.ObjectAppend
-public import Lemmas.Snoc.SnocObjectOrder
+public import Lemmas.Exec.Snoc.ObjectAppend
+public import Lemmas.Exec.Snoc.SnocObjectOrder
 public import Lemmas.V5.Frame
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard1
 import Kernels.Fp16Gemm8192.Proof.Cert.Shard2

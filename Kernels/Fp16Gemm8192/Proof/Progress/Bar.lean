@@ -3,11 +3,11 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Progress.Cluster
-public import Lemmas.Step.CtaBarNamed
-public import Lemmas.Step.ExitLast
+public import Lemmas.Hw.Step.CtaBarNamed
+public import Lemmas.Hw.Step.ExitLast
 public import Kernels.Fp16Gemm8192.Proof.Support
-public import Lemmas.Step.SetMaxNReg
-public import Lemmas.Step.RegIssue
+public import Lemmas.Hw.Step.SetMaxNReg
+public import Lemmas.Hw.Step.RegIssue
 
 public section
 

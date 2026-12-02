@@ -8,7 +8,7 @@ import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard5
 import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Regs
 import Kernels.FlashMlaSparseDecodeH64.Proof.Cert.Shard7
 import Kernels.FlashMlaSparseDecodeH64.Proof.Lib.AssumptionRules
-import Lemmas.Execution.EventFrameSource
+import Lemmas.Exec.Execution.EventFrameSource
 import Lemmas.V5.Cert.SymExec
 import Lemmas.V5.SiteStep.Sync
 

@@ -2,9 +2,9 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
-public import Lemmas.Tcgen05.MemFloat
+public import Lemmas.Hw.Tcgen05.MemFloat
 public import Lemmas.Kernel.Memory
-public import Lemmas.Tcgen05.MmaOperandObservations
+public import Lemmas.Hw.Tcgen05.MmaOperandObservations
 import Kernels.Fp16Gemm8192.Proof.Support
 
 public section

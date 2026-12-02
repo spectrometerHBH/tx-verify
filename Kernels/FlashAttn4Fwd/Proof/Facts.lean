@@ -41,7 +41,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Support
 public import Kernels.FlashAttn4Fwd.Spec
 public import Lemmas.Kernel.Goals
 public import Lemmas.Protocol.NamedBarArrive
-public import Lemmas.Tcgen05.MmaBytePair
+public import Lemmas.Hw.Tcgen05.MmaBytePair
 
 public section
 

@@ -18,7 +18,7 @@ public import Kernels.FlashAttn4Fwd.Proof.Ref.FactsSoftRegs
 public import Kernels.FlashAttn4Fwd.Proof.Ref.FactsStoreCorr
 public import Kernels.FlashAttn4Fwd.Proof.Ref.FactsWarps
 public import Kernels.FlashAttn4Fwd.Proof.Support
-public import Lemmas.Tensor.TensorMulticast
+public import Lemmas.Hw.Tensor.TensorMulticast
 
 public section
 

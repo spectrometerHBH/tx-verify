@@ -3,7 +3,7 @@ module
 
 public import Lemmas.V5.Core.Exec
 public import Lemmas.V5.Core.Values
-public import Lemmas.Execution.EventFrame
+public import Lemmas.Exec.Execution.EventFrame
 
 @[expose] public section
 

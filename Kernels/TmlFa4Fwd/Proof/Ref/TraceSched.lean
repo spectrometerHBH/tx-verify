@@ -2,9 +2,9 @@
 module
 
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceStart
-import Lemmas.Step.WarpShfl
-import Lemmas.Step.WarpLanes
-import Lemmas.Step.WarpVote
+import Lemmas.Hw.Step.WarpShfl
+import Lemmas.Hw.Step.WarpLanes
+import Lemmas.Hw.Step.WarpVote
 import Lemmas.Protocol.CountNth
 
 public section

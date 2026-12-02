@@ -2,7 +2,7 @@
 module
 
 public import Core.Assembly.Correctness
-public import Lemmas.Order.Order
+public import Lemmas.Exec.Order.Order
 
 /-! # Final memory follows the coherence order (CORRECT-FINAL)
 

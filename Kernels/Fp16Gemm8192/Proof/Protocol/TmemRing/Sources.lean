@@ -4,9 +4,9 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Ring
 public import Kernels.Fp16Gemm8192.Proof.Protocol.TmemRing.Ring
-public import Lemmas.Assumption.Facts
-public import Lemmas.Tcgen05.TcMmaResultLayout
-public import Lemmas.Tcgen05.TcMmaSource
+public import Lemmas.Exec.Assumption.Facts
+public import Lemmas.Hw.Tcgen05.TcMmaResultLayout
+public import Lemmas.Hw.Tcgen05.TcMmaSource
 import Kernels.Fp16Gemm8192.Proof.Protocol.Core
 import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Cover
 import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Order

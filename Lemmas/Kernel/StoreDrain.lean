@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.Kernel.ExitChain
-public import Lemmas.Snoc.Snoc
+public import Lemmas.Exec.Snoc.Snoc
 
 @[expose] public section
 

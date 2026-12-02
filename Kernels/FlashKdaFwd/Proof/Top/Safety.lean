@@ -3,13 +3,13 @@ module
 
 public import Kernels.FlashKdaFwd.Assumptions
 public import Kernels.FlashKdaFwd.Spec
-public import Lemmas.Execution.NoBarArrive
-public import Lemmas.Execution.NoTma
+public import Lemmas.Exec.Execution.NoBarArrive
+public import Lemmas.Exec.Execution.NoTma
 import Lemmas.V5.Cert.StaticSafe
 import Lemmas.V5.Domain.Ops
 import Lemmas.V5.Domain.Trace
 import Lemmas.V5.SafetyKit
-public import Lemmas.CtaBarrier.CtaBarrierFault
+public import Lemmas.Hw.CtaBarrier.CtaBarrierFault
 public import Lemmas.Kernel.Goals
 public import Lemmas.Kernel.SharedLifetime
 import Lemmas.V5.Protocol.SharedLife
@@ -17,11 +17,11 @@ public import Lemmas.Protocol.PairTmaRing.Hyp
 import Lemmas.Protocol.FirstPublished
 import Kernels.FlashKdaFwd.Proof.Protocol.Layout
 public import Core.Sync.Aligned
-public import Lemmas.Matrix.Mma
+public import Lemmas.Arith.Matrix.Mma
 public import Lemmas.Protocol.RegionOrder
-public import Lemmas.Order.Order
+public import Lemmas.Exec.Order.Order
 public import Lemmas.Kernel.Memory
-public import Lemmas.Tcgen05.MemFloat
+public import Lemmas.Hw.Tcgen05.MemFloat
 public import Lemmas.Kernel.Existence
 
 public section

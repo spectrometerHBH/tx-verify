@@ -6,10 +6,10 @@ public import Lemmas.V5.Core.Values
 public import Lemmas.V5.Machine
 import Tactics.KernelRfl
 public import Lemmas.V5.Step.Combinators
-public import Lemmas.Register.RegisterFrame
+public import Lemmas.Hw.Register.RegisterFrame
 import Tactics.PccClose
-import Lemmas.Isa.Rule
-public import Lemmas.Register.EventRegFrame
+import Lemmas.Hw.Isa.Rule
+public import Lemmas.Hw.Register.EventRegFrame
 import Lemmas.V5.SiteStep.Sync
 import Lemmas.V5.SiteStep.Tma
 import Lemmas.V5.SiteStep.Mem

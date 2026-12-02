@@ -3,7 +3,7 @@ module
 
 public import Core.Async.Tensor.TensorSafety
 public import Lemmas.Kernel.SharedLifetime
-public import Lemmas.Order.WaitOrderWaits
+public import Lemmas.Exec.Order.WaitOrderWaits
 public import Mathlib.Data.Fin.VecNotation
 
 namespace PTX.Tests.TensorStoreLifetime

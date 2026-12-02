@@ -8,9 +8,9 @@ public import Kernels.TmlFa4Fwd.Proof.Ref.TraceScanMma
 import Kernels.TmlFa4Fwd.Proof.Ref.TraceMma
 import Kernels.TmlFa4Fwd.Proof.Ref.SoftmaxControlV5
 import Kernels.TmlFa4Fwd.Proof.Ref.LocalWords
-import Lemmas.Step.CtaBar
-import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
-import Lemmas.Step.WarpLanes
+import Lemmas.Hw.Step.CtaBar
+import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
+import Lemmas.Hw.Step.WarpLanes
 
 public section
 

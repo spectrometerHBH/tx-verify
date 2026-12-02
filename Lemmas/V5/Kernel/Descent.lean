@@ -5,8 +5,8 @@ public import Lemmas.V5.Frame
 public import Lemmas.Kernel.PlainStep
 public import Lemmas.Kernel.Goals
 public import Lemmas.Kernel.ProgressDescent
-public import Lemmas.Execution.NoAsync
-public import Lemmas.Execution.NoBarArrive
+public import Lemmas.Exec.Execution.NoAsync
+public import Lemmas.Exec.Execution.NoBarArrive
 
 @[expose] public section
 

@@ -3,7 +3,7 @@ module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Lemmas.Kernel.SharedLifetime
-public import Lemmas.TensorStore.TensorExecution
+public import Lemmas.Hw.TensorStore.TensorExecution
 import Kernels.Fp16Gemm8192.Proof.Protocol.Core
 import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Ring
 import Kernels.Fp16Gemm8192.Proof.Support

@@ -3,7 +3,7 @@ module
 
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Data.Fintype.Basic
-public import Lemmas.Tcgen05.MmaOperandObservations
+public import Lemmas.Hw.Tcgen05.MmaOperandObservations
 
 namespace PTX.Tests.TcMmaDescriptor
 open TcMma

@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.V5.Machine
-public import Lemmas.Execution.EventFrameSource
+public import Lemmas.Exec.Execution.EventFrameSource
 public import Core.Assembly.Correctness
 
 @[expose] public section

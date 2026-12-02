@@ -3,8 +3,8 @@ module
 
 public import Kernels.TmlFa4Fwd.Assumptions
 public import Lemmas.Kernel.Existence
-public import Lemmas.Step.CommitOrderExtend
-public import Lemmas.Snoc.PlainAsyncExtend
+public import Lemmas.Hw.Step.CommitOrderExtend
+public import Lemmas.Exec.Snoc.PlainAsyncExtend
 
 @[expose] public section
 

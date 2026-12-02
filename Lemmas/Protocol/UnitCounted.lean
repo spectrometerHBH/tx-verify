@@ -3,7 +3,7 @@ module
 
 public import Lemmas.Protocol.UnitItems
 public import Lemmas.Protocol.KindRing
-public import Lemmas.Order.WaitOrderEnables
+public import Lemmas.Exec.Order.WaitOrderEnables
 
 @[expose] public section
 

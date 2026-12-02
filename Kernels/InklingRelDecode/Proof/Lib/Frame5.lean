@@ -3,37 +3,37 @@
 module
 
 public import Lemmas.V5.Frame
-public import Lemmas.Order.OrderBaseCausality
+public import Lemmas.Exec.Order.OrderBaseCausality
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Sigma
 public import Kernels.InklingRelDecode.Spec
 public import Kernels.InklingRelDecode.Assumptions
 public import Lemmas.V5.Core.Exec
-import Lemmas.Isa.Tmpl
-import Lemmas.Execution.NoTcCp
+import Lemmas.Hw.Isa.Tmpl
+import Lemmas.Exec.Execution.NoTcCp
 public import Lemmas.V5.Cert.StaticSafe
 public import Lemmas.V5.Domain.Ops
-public import Lemmas.Tensor.TensorMulticast
+public import Lemmas.Hw.Tensor.TensorMulticast
 public import Lemmas.V5.Core.Values
 public import Lemmas.V5.NotEvent
 public import Lemmas.V5.Kernel.Descent
 public import Lemmas.V5.Glue
-public import Lemmas.Order.ElectOrdinal
+public import Lemmas.Exec.Order.ElectOrdinal
 public import Lemmas.Protocol.NamedBarPhaseKeys
 public import Lemmas.V5.Kernel.Bound
-import Lemmas.Execution.ShapeExecution
-import Lemmas.Cluster.Unit
+import Lemmas.Exec.Execution.ShapeExecution
+import Lemmas.Hw.Cluster.Unit
 public import Kernels.InklingRelDecode.Proof.Lib.RescaleSkip
-public import Lemmas.Register.RegisterFrame
+public import Lemmas.Hw.Register.RegisterFrame
 public import Lemmas.V5.Domain.WarpUniform
 public import Lemmas.V5.Cert.SymExec
 import Lemmas.V5.Domain.Trace
 import Kernels.InklingRelDecode.Proof.Common.Export.V5Ops
-public import Lemmas.Order.GuardSnoc
-public import Lemmas.Order.Order
+public import Lemmas.Exec.Order.GuardSnoc
+public import Lemmas.Exec.Order.Order
 public import Lemmas.Protocol.CountNth
 import Lemmas.V5.Cert.StaticTc
-public import Lemmas.Step.ExitLast
+public import Lemmas.Hw.Step.ExitLast
 public import Kernels.InklingRelDecode.Proof.Lib.RuleFrame
 
 /-! ## Lib.Frame5 -/

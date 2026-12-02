@@ -2,8 +2,8 @@
 module
 
 public import Core.Assembly.Safety
-public import Lemmas.Tensor.TensorCopy
-public import Lemmas.Async.AsyncCopy
+public import Lemmas.Hw.Tensor.TensorCopy
+public import Lemmas.Hw.Async.AsyncCopy
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic
 

@@ -2,14 +2,14 @@
 -- domain: consistent
 module
 
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 public import Lemmas.V5.Progress.BarPhased
 public import Lemmas.V5.Frame
 public import Lemmas.V5.Kernel.Next
 public import Lemmas.V5.Domain.Trace
-import Lemmas.Step.BarArrival
-import Lemmas.Step.BulkWait
-import Lemmas.Step.Issue
+import Lemmas.Hw.Step.BarArrival
+import Lemmas.Hw.Step.BulkWait
+import Lemmas.Hw.Step.Issue
 public import Lemmas.V5.Cert.StaticSafe
 public import Tactics.KernelRfl
 public import Lemmas.V5.Glue

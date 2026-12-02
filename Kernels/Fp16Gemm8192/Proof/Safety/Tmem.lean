@@ -2,10 +2,10 @@
 module
 
 public import Kernels.Fp16Gemm8192.Proof.Contracts
-public import Lemmas.Tcgen05.TcMmaResultLayout
-public import Lemmas.Tmem.PairProtocol
-public import Lemmas.Order.OrderBaseCausality
-public import Lemmas.Cluster.ClusterBarrierExecution
+public import Lemmas.Hw.Tcgen05.TcMmaResultLayout
+public import Lemmas.Hw.Tmem.PairProtocol
+public import Lemmas.Exec.Order.OrderBaseCausality
+public import Lemmas.Hw.Cluster.ClusterBarrierExecution
 public import Lemmas.Kernel.SharedLifetime
 import Lemmas.V5.Cert.StaticSafe
 import Kernels.Fp16Gemm8192.Proof.Safety.Sync

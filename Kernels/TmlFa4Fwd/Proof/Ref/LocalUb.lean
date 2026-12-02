@@ -12,7 +12,7 @@ public import Kernels.TmlFa4Fwd.Proof.Ref.StartupV5
 public import Kernels.TmlFa4Fwd.Proof.Ref.ValuesLoader
 public import Kernels.TmlFa4Fwd.Proof.Protocol.TmemOrder
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Tmem
-public import Lemmas.Tensor.TensorCopy
+public import Lemmas.Hw.Tensor.TensorCopy
 public import Kernels.TmlFa4Fwd.Proof.Ref.Tiles
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceSoft
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceCorr

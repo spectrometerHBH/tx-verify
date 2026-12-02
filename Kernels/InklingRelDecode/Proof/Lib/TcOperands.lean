@@ -9,9 +9,9 @@ public import Lemmas.V5.Progress.Warp
 public import Lemmas.V5.Domain.Trace
 public import Lemmas.V5.NotEvent
 public import Lemmas.V5.Machine
-public import Lemmas.Isa.Tmpl
+public import Lemmas.Hw.Isa.Tmpl
 public import Lemmas.V5.Kernel.Descent
-public import Lemmas.Tmem.PairProtocol
+public import Lemmas.Hw.Tmem.PairProtocol
 public import Lemmas.V5.Core.Exec
 public import Lemmas.V5.Frame
 public import Lemmas.V5.Step.OutRun
@@ -20,7 +20,7 @@ public import Core.Async.Tensor.TensorSwizzle
 public import Lemmas.Protocol.CountNth
 public import Lemmas.V5.Kernel.Next
 import Mathlib.Tactic.IntervalCases
-import Lemmas.Step.CommitOrderExtend
+import Lemmas.Hw.Step.CommitOrderExtend
 public import Core.Thread.Access
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Spec

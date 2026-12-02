@@ -15,7 +15,7 @@ public import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
 import Mathlib.Tactic.IntervalCases
 import Kernels.InklingRelDecode.Proof.Cert.Shard1
 import Kernels.InklingRelDecode.Proof.Cert.Shard4
-import Lemmas.Execution.TraceProjection
+import Lemmas.Exec.Execution.TraceProjection
 import Kernels.InklingRelDecode.Proof.Common.LaunchLane
 import Kernels.InklingRelDecode.Proof.Common.SoftmaxEvent
 public import Kernels.InklingRelDecode.Proof.Lib.TcOperands

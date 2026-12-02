@@ -15,20 +15,20 @@ public import Kernels.InklingRelDecode.Proof.Iface.Objects
 import Kernels.InklingRelDecode.Proof.Lib.WarpVisits
 public import Kernels.InklingRelDecode.Proof.Common.WorkerBalance
 public import Kernels.InklingRelDecode.Assumptions
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 import Kernels.InklingRelDecode.Proof.Cert.Shard0
 import Lemmas.V5.Cert.ShardLookup
-import Lemmas.Step.ExitLast
+import Lemmas.Hw.Step.ExitLast
 import Kernels.InklingRelDecode.Proof.Cert.Shard1
 import Lemmas.V5.Core.Values
 import Kernels.InklingRelDecode.Proof.Ref.StartupV5
-import Lemmas.Isa.Tmpl
+import Lemmas.Hw.Isa.Tmpl
 import Lemmas.V5.Glue
 import Kernels.InklingRelDecode.Proof.Ref.PrologueValsV5
 import Lemmas.V5.SiteStep.Sync
-import Lemmas.Execution.EventFrameSource
+import Lemmas.Exec.Execution.EventFrameSource
 import Lemmas.Protocol.NamedBarSources
-import Lemmas.Step.CtaBarNamed
+import Lemmas.Hw.Step.CtaBarNamed
 public import Kernels.InklingRelDecode.Proof.Ref.Epilogue
 import Kernels.InklingRelDecode.Proof.Ref.PrologueKit
 public import Kernels.InklingRelDecode.Proof.Ref.PrologueStrictV5Safe

@@ -4,13 +4,13 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Protocol.RingsOut
 public import Kernels.TmlFa4Fwd.Proof.Iface.Contract
 public import Kernels.TmlFa4Fwd.Proof.Protocol.RingsTmem
-public import Lemmas.Order.OrderWaits
+public import Lemmas.Exec.Order.OrderWaits
 public import Lemmas.Protocol.UnitBlocker
 public import Lemmas.Protocol.NamedBarArrive
 public import Lemmas.Protocol.NamedBarMember
 public import Lemmas.Protocol.NamedBarLedger
 public import Lemmas.Protocol.PollIndex
-public import Lemmas.Order.DependencyWitness
+public import Lemmas.Exec.Order.DependencyWitness
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Staging
 
 public section

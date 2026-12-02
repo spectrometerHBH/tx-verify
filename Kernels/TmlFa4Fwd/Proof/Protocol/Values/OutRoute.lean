@@ -4,9 +4,9 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Output
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.Stats
 public import Kernels.TmlFa4Fwd.Proof.Protocol.Shared
-public import Lemmas.TensorStore.SourceBytes
-import Lemmas.TensorStore.StoreWrite
-import Lemmas.Tensor.TensorSwizzle
+public import Lemmas.Hw.TensorStore.SourceBytes
+import Lemmas.Hw.TensorStore.StoreWrite
+import Lemmas.Hw.Tensor.TensorSwizzle
 import Mathlib.Tactic.FinCases
 
 public section

@@ -3,11 +3,11 @@ module
 
 public import Core.Assembly.Correctness
 public import Lemmas.Kernel.Existence
-public import Lemmas.Execution.NoAsync
+public import Lemmas.Exec.Execution.NoAsync
 public import Tests.Async.AsyncExecution
-public import Lemmas.Order.Order
-public import Lemmas.Order.OrderNotAccess
-import Lemmas.Tmem.AllocResult
+public import Lemmas.Exec.Order.Order
+public import Lemmas.Exec.Order.OrderNotAccess
+import Lemmas.Hw.Tmem.AllocResult
 
 /-!
 # Semantic regression checks

@@ -4,7 +4,7 @@ module
 public import Kernels.TmlFa4Fwd.Proof.Contracts
 public import Kernels.TmlFa4Fwd.Proof.Lib.Tmem
 public import Lemmas.Protocol.NoIncRing
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 
 public section
 

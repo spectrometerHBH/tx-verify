@@ -1,12 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.TensorStore.TensorExecution
-public import Lemmas.Tensor.TensorCopySize
-public import Lemmas.Tensor.TensorGrowth
+public import Lemmas.Hw.TensorStore.TensorExecution
+public import Lemmas.Hw.Tensor.TensorCopySize
+public import Lemmas.Hw.Tensor.TensorGrowth
 public import Core.Memory.Order
 public import Core.Assembly.Waiting
-public import Lemmas.MBarrier.MBarrierHistory
+public import Lemmas.Hw.MBarrier.MBarrierHistory
 
 namespace PTX.Tests.TensorNotification
 noncomputable section

@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.Protocol.ObjectSource
-public import Lemmas.MBarrier.MBarrierInitOrder
+public import Lemmas.Hw.MBarrier.MBarrierInitOrder
 
 @[expose] public section
 

@@ -2,7 +2,7 @@
 module
 
 public import Core.Assembly.Execution
-public import Lemmas.Tensor.TensorMemory
+public import Lemmas.Hw.Tensor.TensorMemory
 
 namespace PTX.Tests.TensorMemory
 noncomputable section

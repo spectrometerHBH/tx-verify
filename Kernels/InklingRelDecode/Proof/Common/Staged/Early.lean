@@ -2,15 +2,15 @@
 -- domain: consistent
 module
 
-import Lemmas.Step.ExitLast
+import Lemmas.Hw.Step.ExitLast
 public import Lemmas.V5.Core.Exec
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 import Tactics.KernelRfl
 import Lemmas.V5.Core.Values
-public import Lemmas.Tmem.TmemPairOrder
-public import Lemmas.Tmem.TmemPairHistory
-public import Lemmas.Tmem.TmemRun
-public import Lemmas.Tmem.TmemPairRecord
+public import Lemmas.Hw.Tmem.TmemPairOrder
+public import Lemmas.Hw.Tmem.TmemPairHistory
+public import Lemmas.Hw.Tmem.TmemRun
+public import Lemmas.Hw.Tmem.TmemPairRecord
 public import Kernels.InklingRelDecode.Assumptions
 public import Kernels.InklingRelDecode.Proof.Common.BarPhasedW
 public import Kernels.InklingRelDecode.Proof.Common.StartupFacts

@@ -3,8 +3,8 @@ module
 
 public import Core.Assembly.Correctness
 public import Core.Source.Decode
-public import Lemmas.Tmem.TmemStore
-public import Lemmas.Order.OrderBaseCausality
+public import Lemmas.Hw.Tmem.TmemStore
+public import Lemmas.Exec.Order.OrderBaseCausality
 
 /-! The access shapes of `tcgen05.ld` and `tcgen05.st` (THREAD-TC-DATA-ADDRESS, EXT-TCFIG,
 EXT-TMEM-LANE-FIELD): decoding of every shape in both operand orders, the cells of each shape's

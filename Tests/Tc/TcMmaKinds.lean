@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tcgen05.TcMmaOperands
-public import Lemmas.Tcgen05.TcMmaResultLayout
-public import Lemmas.Tcgen05.TcMmaValue
+public import Lemmas.Hw.Tcgen05.TcMmaOperands
+public import Lemmas.Hw.Tcgen05.TcMmaResultLayout
+public import Lemmas.Hw.Tcgen05.TcMmaValue
 
 /-! One MMA rule family for both CTA groups and both kinds: operand placement, result
 cells, exact integer results and the issue checks, across the four combinations. -/

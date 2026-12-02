@@ -4,7 +4,7 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Protocol.Slots
 public import Kernels.Fp16Gemm8192.Proof.Protocol.Core
 public import Kernels.Fp16Gemm8192.Proof.Rings
-public import Lemmas.Order.CausalThreadCount
+public import Lemmas.Exec.Order.CausalThreadCount
 public import Lemmas.Protocol.MbarCount
 public import Lemmas.Protocol.MbarRingItems
 public import Lemmas.Protocol.PollIndex

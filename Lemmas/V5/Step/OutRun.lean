@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.V5.Cert.SymExec
-public import Lemmas.Isa.Rule
+public import Lemmas.Hw.Isa.Rule
 
 @[expose] public section
 

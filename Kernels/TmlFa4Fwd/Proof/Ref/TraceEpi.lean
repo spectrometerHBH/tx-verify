@@ -11,8 +11,8 @@ import Kernels.TmlFa4Fwd.Proof.Cert.Shard3
 import Lemmas.V5.SiteStep.Sync
 import Lemmas.V5.Core.Tmpl
 import Lemmas.V5.Domain.Ops
-import Lemmas.Async.BulkCommitted
-import Lemmas.Tensor.TensorSwizzle
+import Lemmas.Hw.Async.BulkCommitted
+import Lemmas.Hw.Tensor.TensorSwizzle
 import Tactics.KernelRfl
 
 public section

@@ -9,17 +9,17 @@ public import Kernels.InklingRelDecode.Proof.Lib.Frame5
 public import Kernels.InklingRelDecode.Proof.Protocol.Tmem.BarRound
 import Kernels.InklingRelDecode.Proof.Protocol.Tmem.DataStatic
 import Kernels.InklingRelDecode.Proof.Protocol.Shared.FinalWitness
-import Lemmas.Tcgen05.TcProgramOrder
-import Lemmas.Tcgen05.TcFence
-import Lemmas.Tcgen05.TcMmaSource
+import Lemmas.Hw.Tcgen05.TcProgramOrder
+import Lemmas.Hw.Tcgen05.TcFence
+import Lemmas.Hw.Tcgen05.TcMmaSource
 import Kernels.InklingRelDecode.Proof.Softmax.Export.RescaleData
 public import Kernels.InklingRelDecode.Proof.Iface.Objects
-import Lemmas.Tcgen05.TcMmaF16Sum
+import Lemmas.Hw.Tcgen05.TcMmaF16Sum
 import Mathlib.Tactic.IntervalCases
-import Lemmas.Tcgen05.TcMmaACell
+import Lemmas.Hw.Tcgen05.TcMmaACell
 public import Kernels.InklingRelDecode.Proof.Lib.Strict5
 public import Kernels.InklingRelDecode.Proof.Lib.FloatKinds
-import Lemmas.Tcgen05.TcMmaRead
+import Lemmas.Hw.Tcgen05.TcMmaRead
 import Kernels.InklingRelDecode.Proof.Mma.Cover
 
 /-! ## Protocol.Values.PvB -/

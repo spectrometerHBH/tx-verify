@@ -11,7 +11,7 @@ public import Kernels.FlashKdaFwd.Proof.Protocol.UnionClass
 public import Kernels.FlashKdaFwd.Proof.Ref.ParamBridge
 public import Lemmas.Protocol.NamedBarReady
 public import Lemmas.Protocol.NamedBarArrive
-public import Lemmas.Step.CtaBarNamed
+public import Lemmas.Hw.Step.CtaBarNamed
 public import Lemmas.Protocol.UnitsTrace
 public import Lemmas.Protocol.MbarUnitTx
 public import Lemmas.Kernel.Goals

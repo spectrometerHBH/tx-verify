@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tcgen05.TmemRace
+public import Lemmas.Hw.Tcgen05.TmemRace
 
 /-! # ERR-TMEM-RACE's write half for one MMA thread and one store thread per cell
 

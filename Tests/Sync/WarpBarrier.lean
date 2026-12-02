@@ -3,8 +3,8 @@ module
 
 public import Core.Source.Decode
 public import Mathlib.Tactic
-public import Lemmas.Order.OrderWaits
-public import Lemmas.Order.DependencyWitness
+public import Lemmas.Exec.Order.OrderWaits
+public import Lemmas.Exec.Order.DependencyWitness
 
 namespace PTX.Tests.WarpBarrier
 noncomputable section

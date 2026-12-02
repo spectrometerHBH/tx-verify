@@ -3,7 +3,7 @@ module
 
 public import Core.Thread.Run
 public import Core.Source.Decode
-public import Lemmas.Tensor.TensorMulticast
+public import Lemmas.Hw.Tensor.TensorMulticast
 public import Mathlib.Tactic
 
 /-! `.multicast::cluster` tensor loads (THREAD-TENSOR-ISSUE `tensorMulticast`): one copy per

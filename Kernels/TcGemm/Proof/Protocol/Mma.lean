@@ -7,8 +7,8 @@ import Kernels.TcGemm.Proof.Protocol.Memory
 import Kernels.TcGemm.Proof.Protocol.Sync
 import Kernels.TcGemm.Proof.Protocol.Address
 import Kernels.TcGemm.Proof.Protocol.Tmem
-import Lemmas.Tcgen05.TcMmaResultLayout
-import Lemmas.Tcgen05.TcSharedAddress
+import Lemmas.Hw.Tcgen05.TcMmaResultLayout
+import Lemmas.Hw.Tcgen05.TcSharedAddress
 
 public section
 

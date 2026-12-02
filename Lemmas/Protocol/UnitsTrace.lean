@@ -2,8 +2,8 @@
 module
 
 public import Lemmas.Protocol.UnitBlocker
-public import Lemmas.Order.CausalThreadCount
-public import Lemmas.Async.AsyncOrigins
+public import Lemmas.Exec.Order.CausalThreadCount
+public import Lemmas.Hw.Async.AsyncOrigins
 
 @[expose] public section
 

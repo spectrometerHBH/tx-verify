@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.TensorStore.TensorStore
+public import Lemmas.Hw.TensorStore.TensorStore
 
 namespace PTX.Tests.TensorStore
 open PTX.TensorStore

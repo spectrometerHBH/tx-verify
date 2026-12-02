@@ -3,7 +3,7 @@ module
 
 public import Core.Source.Decode
 public import Mathlib.Tactic
-public import Lemmas.Order.Order
+public import Lemmas.Exec.Order.Order
 
 namespace PTX.Tests.Acquire
 noncomputable section

@@ -6,7 +6,7 @@ public import Kernels.RmsNorm.Proof.Protocol.Shfl
 import Kernels.RmsNorm.Proof.Protocol.Pos
 import Kernels.RmsNorm.Proof.Protocol.Sync
 import Lemmas.V5.Core.Values
-import Lemmas.Step.WarpShfl
+import Lemmas.Hw.Step.WarpShfl
 
 public section
 

@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.MBarrier.MBarrierHistory
+public import Lemmas.Hw.MBarrier.MBarrierHistory
 
 namespace PTX.Tests.MBarrierHistory
 open PTX.MBarrier

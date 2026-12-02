@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Clc.ClcExecution
+public import Lemmas.Hw.Clc.ClcExecution
 public import Core.Source.Decode
 public import Mathlib.Tactic.NormNum
 

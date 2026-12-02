@@ -8,11 +8,11 @@ public import Lemmas.V5.Step.OutRun
 public import Lemmas.V5.Cert.SymExec
 public import Lemmas.V5.Arith
 public import Lemmas.V5.Machine
-public import Lemmas.Execution.EventFrame
-public import Lemmas.Execution.EventFrameSource
-public import Lemmas.Register.RegisterFrame
-public import Lemmas.Assumption.Facts
-public import Lemmas.Isa.Tmpl
+public import Lemmas.Exec.Execution.EventFrame
+public import Lemmas.Exec.Execution.EventFrameSource
+public import Lemmas.Hw.Register.RegisterFrame
+public import Lemmas.Exec.Assumption.Facts
+public import Lemmas.Hw.Isa.Tmpl
 public import Core.Data.Value
 public import Kernels.FlashKdaFwd.Assumptions
 public import Mathlib.Tactic.FinCases
@@ -23,7 +23,7 @@ public meta import Lean
 public import Kernels.FlashKdaFwd.Spec
 public import Tactics.KernelRfl
 public meta import Tactics.ExecRun
-public import Lemmas.Isa.Rule
+public import Lemmas.Hw.Isa.Rule
 import Kernels.FlashKdaFwd.Proof.Cert.Exhaustive
 public import Kernels.FlashKdaFwd.Proof.Ref.InstructionLookup
 public import Kernels.FlashKdaFwd.Proof.Ref.RegisterFacts

@@ -2,8 +2,8 @@
 module
 
 public import Core.Assembly.Execution
-public import Lemmas.Tensor.TensorCopy
-public import Lemmas.Execution.ExecutionGrowth
+public import Lemmas.Hw.Tensor.TensorCopy
+public import Lemmas.Exec.Execution.ExecutionGrowth
 
 namespace PTX.Tests.TensorExecution
 noncomputable section

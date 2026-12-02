@@ -6,7 +6,7 @@ import Kernels.TmaCopy.Proof.Protocol.Events
 import Kernels.TmaCopy.Proof.Protocol.Mbar
 import Kernels.TmaCopy.Proof.Values
 import Lemmas.Kernel.Memory
-import Lemmas.Clc.ClcExecution
+import Lemmas.Hw.Clc.ClcExecution
 
 public section
 

@@ -5,13 +5,13 @@ public import Lemmas.V5.Cert.CodeCert
 public import Lemmas.V5.Cert.StaticSafe
 public import Lemmas.V5.Cert.StaticTc
 public import Lemmas.V5.Domain.WarpUniform
-public import Lemmas.Execution.NoAsync
+public import Lemmas.Exec.Execution.NoAsync
 public import Lemmas.Kernel.SharedLifetime
-public import Lemmas.CtaBarrier.CtaBarrierFault
-public import Lemmas.MBarrier.BarrierOrdinal
+public import Lemmas.Hw.CtaBarrier.CtaBarrierFault
+public import Lemmas.Hw.MBarrier.BarrierOrdinal
 public import Lemmas.Protocol.RegionOrder
 public import Lemmas.Kernel.Obligation
-public import Lemmas.Step.Released
+public import Lemmas.Hw.Step.Released
 public import Lemmas.V5.NotEvent
 
 @[expose] public section

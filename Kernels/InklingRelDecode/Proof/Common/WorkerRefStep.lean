@@ -3,11 +3,11 @@
 module
 
 public import Lemmas.Protocol.NamedBarPhaseKeys
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 public import Lemmas.V5.Core.Exec
-import Lemmas.CtaBarrier.CtaBarrierRoundHistory
-import Lemmas.Step.RegIssueAny
-import Lemmas.Step.BarArrival
+import Lemmas.Hw.CtaBarrier.CtaBarrierRoundHistory
+import Lemmas.Hw.Step.RegIssueAny
+import Lemmas.Hw.Step.BarArrival
 import Lemmas.V5.Cert.StaticSafe
 import Lemmas.V5.Kernel.Next
 import Lemmas.V5.Core.Values

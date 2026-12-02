@@ -4,21 +4,21 @@ module
 public import Kernels.FlashKdaFwd.Proof.Protocol.Layout
 public import Lemmas.Kernel.SharedLifetime
 import Lemmas.Kernel.ExitChain
-import Lemmas.Step.BulkWaitReady
+import Lemmas.Hw.Step.BulkWaitReady
 import Lemmas.Protocol.ObjectSource
 import Lemmas.Protocol.Region
-import Lemmas.Tensor.TensorTransfer
-import Lemmas.Tensor.TensorCompleteConsistentRead
-public import Lemmas.Step.StoreDone
+import Lemmas.Hw.Tensor.TensorTransfer
+import Lemmas.Hw.Tensor.TensorCompleteConsistentRead
+public import Lemmas.Hw.Step.StoreDone
 public import Kernels.FlashKdaFwd.Proof.Top.Safety
 public import Lemmas.Protocol.UnitReachBlocker
 import Lemmas.V5.Cert.StaticSafe
 import Lemmas.V5.Domain.LocalMem
-public import Lemmas.Order.GuardObserver
+public import Lemmas.Exec.Order.GuardObserver
 public import Lemmas.Protocol.RegionOrder
-public import Lemmas.TensorStore.SourceBytes
-public import Lemmas.TensorStore.StoreWrite
-public import Lemmas.Order.GuardOrder
+public import Lemmas.Hw.TensorStore.SourceBytes
+public import Lemmas.Hw.TensorStore.StoreWrite
+public import Lemmas.Exec.Order.GuardOrder
 import Kernels.FlashKdaFwd.Proof.Progress.Progress
 
 open PTX.Kernels.FlashKdaFwd.Protocol (MbarOf usesMbar_mbarOf)

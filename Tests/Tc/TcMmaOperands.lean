@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tcgen05.TcMmaOperands
+public import Lemmas.Hw.Tcgen05.TcMmaOperands
 
 namespace PTX.Tests.TcMmaOperands
 open TcMma

@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Tensor.TensorDescriptor
+public import Lemmas.Hw.Tensor.TensorDescriptor
 
 namespace PTX.TensorDescriptor
 

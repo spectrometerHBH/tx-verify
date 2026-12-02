@@ -2,8 +2,8 @@
 module
 
 public import Lemmas.Protocol.MultiObs
-public import Lemmas.Order.WaitOrderObject
-public import Lemmas.Execution.ShapeExecution
+public import Lemmas.Exec.Order.WaitOrderObject
+public import Lemmas.Exec.Execution.ShapeExecution
 
 @[expose] public section
 

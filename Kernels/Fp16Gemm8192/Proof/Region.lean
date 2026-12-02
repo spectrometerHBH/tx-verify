@@ -4,7 +4,7 @@ module
 public import Kernels.Fp16Gemm8192.Proof.Contracts
 public import Lemmas.Protocol.Region
 public import Kernels.Fp16Gemm8192.Proof.Protocol.ClcRing.Ring
-public import Lemmas.Order.OrderNotAccess
+public import Lemmas.Exec.Order.OrderNotAccess
 import Kernels.Fp16Gemm8192.Proof.Protocol.InputRing.Sources
 import Kernels.Fp16Gemm8192.Proof.Protocol.OutputRing.Values
 import Kernels.Fp16Gemm8192.Proof.Safety.Sync

@@ -8,11 +8,11 @@ public import Lemmas.V5.Progress.Cluster
 public import Lemmas.V5.Machine
 public import Lemmas.V5.Domain.Trace
 public import Lemmas.V5.Core.Values
-public import Lemmas.Tmem.PairProtocol
+public import Lemmas.Hw.Tmem.PairProtocol
 public import Lemmas.Protocol.NamedBarWarp
-public import Lemmas.Order.WarpBarOrdinal
-public import Lemmas.Order.ElectOrdinal
-public import Lemmas.Real.Softmax
+public import Lemmas.Exec.Order.WarpBarOrdinal
+public import Lemmas.Exec.Order.ElectOrdinal
+public import Lemmas.Arith.Real.Softmax
 
 public section
 

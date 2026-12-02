@@ -2,7 +2,7 @@
 module
 
 public import Lemmas.V5.Domain.WarpUniform
-public import Lemmas.Order.OrderBaseCausality
+public import Lemmas.Exec.Order.OrderBaseCausality
 public import Assumption.PollAgree
 
 /-! Litmus tests for ERR-NONUNIFORM-GUARD (may-coincide executions, the execution-dependency order

@@ -2,8 +2,8 @@
 module
 
 public import Tests.Progress.Common
-public import Lemmas.Order.WaitOrderWaits
-public import Lemmas.Execution.NoAsync
+public import Lemmas.Exec.Order.WaitOrderWaits
+public import Lemmas.Exec.Execution.NoAsync
 
 @[expose] public section
 

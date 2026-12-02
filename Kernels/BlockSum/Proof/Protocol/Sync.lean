@@ -2,7 +2,7 @@
 module
 
 public import Kernels.BlockSum.Proof.Contracts
-public import Lemmas.Step.CtaBarNamed
+public import Lemmas.Hw.Step.CtaBarNamed
 import Kernels.BlockSum.Proof.Protocol.Events
 
 public section

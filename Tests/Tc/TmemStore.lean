@@ -3,9 +3,9 @@ module
 
 public import Core.Thread.Run
 public import Core.Source.Decode
-public import Lemmas.Tmem.TmemStore
-public import Lemmas.Tcgen05.TcGroup
-public import Lemmas.Order.OrderBaseCausality
+public import Lemmas.Hw.Tmem.TmemStore
+public import Lemmas.Hw.Tcgen05.TcGroup
+public import Lemmas.Exec.Order.OrderBaseCausality
 
 /-! `tcgen05.st` (DEP-TMEM-STORE-VALUE): decoding, the warp lane rule, the cells and values a
 store writes, completion by `wait::st` or by the st→ld/st→st pipeline, and stores as

@@ -10,7 +10,7 @@ public import Kernels.FlashKdaFwd.Proof.Ref.Chain
 import Kernels.FlashKdaFwd.Proof.Ref.ParamBridge
 public import Kernels.FlashKdaFwd.Proof.Protocol.Layout
 import Lemmas.V5.Core.Tmpl
-public import Lemmas.CtaBarrier.CtaBarrierIdSourceCount
+public import Lemmas.Hw.CtaBarrier.CtaBarrierIdSourceCount
 public import Lemmas.V5.Domain.Trace
 
 section

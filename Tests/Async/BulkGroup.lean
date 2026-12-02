@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Async.BulkGroup
+public import Lemmas.Hw.Async.BulkGroup
 
 namespace PTX.Tests.BulkGroup
 open PTX.BulkGroup

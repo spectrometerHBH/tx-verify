@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Order.WaitOrderEnables
-public import Lemmas.Order.WaitOrderObject
-public import Lemmas.Async.AsyncOrigins
+public import Lemmas.Exec.Order.WaitOrderEnables
+public import Lemmas.Exec.Order.WaitOrderObject
+public import Lemmas.Hw.Async.AsyncOrigins
 public import Lemmas.Protocol.PollPhase
-public import Lemmas.Order.CausalObjectWaitCount
+public import Lemmas.Exec.Order.CausalObjectWaitCount
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 @[expose] public section

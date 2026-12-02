@@ -7,12 +7,12 @@ public import Kernels.TmlFa4Fwd.Proof.Iface.Contract
 public import Kernels.TmlFa4Fwd.Proof.Lib.Static
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceScanEpi
 public import Kernels.TmlFa4Fwd.Proof.Ref.TraceSoftScan
-public import Lemmas.Tensor.TensorMulticast
+public import Lemmas.Hw.Tensor.TensorMulticast
 public import Lemmas.V5.Domain.Ops
 public import Lemmas.Protocol.ObjectSource
 public import Lemmas.Protocol.Region
 public import Lemmas.Protocol.RegionOrder
-public import Lemmas.Tensor.TensorCopy
+public import Lemmas.Hw.Tensor.TensorCopy
 public import Kernels.TmlFa4Fwd.Proof.Ref.LocalMem
 public import Kernels.TmlFa4Fwd.Proof.Ref.LocalUb
 public import Kernels.TmlFa4Fwd.Proof.Ref.Tiles
@@ -20,7 +20,7 @@ public import Kernels.TmlFa4Fwd.Proof.Protocol.Values.OutRoute
 import Kernels.TmlFa4Fwd.Proof.Cert.Shard6
 import Tactics.KernelRfl
 import Kernels.TmlFa4Fwd.Assumptions.Transparency
-public import Lemmas.Register.RegisterFrame
+public import Lemmas.Hw.Register.RegisterFrame
 public import Lemmas.V5.Domain.WarpUniform
 
 public section

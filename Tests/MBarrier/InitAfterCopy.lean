@@ -2,7 +2,7 @@
 module
 
 public import Core.Assembly.Execution
-public import Lemmas.Async.AsyncCopy
+public import Lemmas.Hw.Async.AsyncCopy
 
 /-! Litmus for ERR-OBJECT-LIFETIME: initializing an mbarrier on bytes an asynchronous copy wrote.
 

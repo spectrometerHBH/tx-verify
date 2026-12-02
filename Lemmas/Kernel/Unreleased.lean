@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Step.Released
+public import Lemmas.Hw.Step.Released
 
 @[expose] public section
 

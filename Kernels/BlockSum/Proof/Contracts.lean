@@ -6,7 +6,7 @@ public import Kernels.BlockSum.Assumptions
 public import Lemmas.V5.Kernel.Descent
 public import Lemmas.V5.Core.Values
 public import Lemmas.Kernel.Goals
-public import Lemmas.Execution.NoBarArrive
+public import Lemmas.Exec.Execution.NoBarArrive
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 @[expose] public section

@@ -2,7 +2,7 @@
 module
 
 public import Kernels.TcGemm.Proof.Progress.Rank
-public import Lemmas.Step.TmemPair
+public import Lemmas.Hw.Step.TmemPair
 import Kernels.TcGemm.Proof.Protocol.Events
 import Kernels.TcGemm.Proof.Protocol.Sync
 import Kernels.TcGemm.Proof.Protocol.Address
@@ -14,8 +14,8 @@ import Kernels.TcGemm.Proof.MemoryFacts
 import Kernels.TcGemm.Proof.Progress.Lag
 import Kernels.TcGemm.Proof.Progress.Async
 import Kernels.TcGemm.Proof.Progress.Steps
-import Lemmas.Step.CtaBarNamed
-import Lemmas.Tmem.AllocResult
+import Lemmas.Hw.Step.CtaBarNamed
+import Lemmas.Hw.Tmem.AllocResult
 
 public section
 
