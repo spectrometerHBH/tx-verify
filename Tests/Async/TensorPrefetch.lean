@@ -2,8 +2,7 @@
 module
 
 public import Core.Source.Decode
-public import Lemmas.Flow.Run
-public import Core.Thread.Run
+public import Lemmas.V5.Core.Exec
 public import Core.Async.Tensor.TensorAllocation
 public import Mathlib.Data.Fin.VecNotation
 
@@ -48,7 +47,7 @@ example : Decode.kernel source = .ok K := rfl
 private def moved := next (setReg ({} : TState) 0 (.ptr 64 false (.param "map") 0))
 private def converted := next (setReg moved 1 (.ptr 64 true (.param "map") 0))
 -- The entire source prefix computes only addresses; prefetch preserves them.
-example : run K [] L 0 3 {} = some (next converted) := rfl
+example : V5.Core.run K [] L 0 3 {} = some (next converted) := rfl
 example : out K [] L 0 (next converted) = .ev .exit := rfl
 
 /-! ## `cp.async.bulk.prefetch.tensor` -/

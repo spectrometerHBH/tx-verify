@@ -1,11 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Flow.WarpUniform
-public import Lemmas.Flow.Determinism
+public import Lemmas.V5.Domain.WarpUniform
 public import Lemmas.Order.OrderBaseCausality
 public import Assumption.PollAgree
-public import Lemmas.Flow.PollSynced
 
 /-! Litmus tests for ERR-NONUNIFORM-GUARD (may-coincide executions, the execution-dependency order
 EXT-DEPENDENCY-ORDER, the poll exemption ASM-POLL-AGREE), on one warp of two lanes.
@@ -69,7 +67,7 @@ nothing ordering them.
   parities: not flagged (`phasePoll_not_flagged`, through `not_warpDivergent_synced`). -/
 
 namespace PTX.Tests.WarpUniformLitmus
-open PTX
+open PTX PTX.V5.Domain
 
 /-- One CTA of two threads: one warp. -/
 def L2 : Launch := { grid := 1, block := 2, params := fun _ => none }
@@ -100,17 +98,17 @@ theorem Walk.prefix_of_exit {t : TState} {es es' : List Event} {vs vs' : List Vi
     cases h' with
     | stop => simp at hfin
     | tau ht' hw' =>
-      obtain rfl := PTX.tau_det ht ht'
+      obtain rfl := PTX.V5.Core.tau_det ht ht'
       exact List.cons_prefix_cons.mpr ⟨rfl, ih hw' hes hfin⟩
-    | ev he' _ => exact absurd ht (PTX.not_tau_of_stops (PTX.stops_of_estep he'))
-    | last he' => exact absurd ht (PTX.not_tau_of_stops (PTX.stops_of_estep he'))
+    | ev he' _ => exact absurd ht (PTX.V5.Core.not_tau_of_stops (PTX.V5.Core.stops_of_estep he'))
+    | last he' => exact absurd ht (PTX.V5.Core.not_tau_of_stops (PTX.V5.Core.stops_of_estep he'))
   | @ev t t1 e es vs he hw ih =>
     cases h' with
     | stop => simp at hes
-    | tau ht' _ => exact absurd ht' (PTX.not_tau_of_stops (PTX.stops_of_estep he))
+    | tau ht' _ => exact absurd ht' (PTX.V5.Core.not_tau_of_stops (PTX.V5.Core.stops_of_estep he))
     | @ev _ t2 e' es'' vs'' he' hw' =>
       obtain ⟨rfl, hes'⟩ := List.cons_prefix_cons.mp hes
-      have := PTX.estep_det he he'
+      have := PTX.V5.Core.estep_det he he'
       cases this
       refine List.cons_prefix_cons.mpr ⟨rfl, ih hw' hes' ?_⟩
       obtain ⟨pc, hl⟩ := hfin
@@ -123,14 +121,14 @@ theorem Walk.prefix_of_exit {t : TState} {es es' : List Event} {vs vs' : List Vi
       | cons x xs => exact ⟨pc, by simpa [List.getLast?_cons] using hl⟩
     | last he' =>
       obtain ⟨rfl, -⟩ := List.cons_prefix_cons.mp hes
-      cases PTX.estep_det he he'
+      cases PTX.V5.Core.estep_det he he'
   | @last t e he =>
     cases h' with
     | stop => simp at hes
-    | tau ht' _ => exact absurd ht' (PTX.not_tau_of_stops (PTX.stops_of_estep he))
+    | tau ht' _ => exact absurd ht' (PTX.V5.Core.not_tau_of_stops (PTX.V5.Core.stops_of_estep he))
     | ev he' _ =>
       obtain ⟨rfl, -⟩ := List.cons_prefix_cons.mp hes
-      cases PTX.estep_det he he'
+      cases PTX.V5.Core.estep_det he he'
     | last he' =>
       obtain ⟨rfl, -⟩ := List.cons_prefix_cons.mp hes
       exact List.prefix_refl _
@@ -569,7 +567,7 @@ def ownX : Execution where
   objects _ := []
 
 /-- The static check passes: the only guarded uniform instruction is the poll's branch. -/
-theorem ownPoll_static : ownPoll.pollGuardsOk = true := by decide
+theorem ownPoll_static : pollGuardsOk ownPoll = true := by decide
 
 def own0 : List Visit :=
   [lv 0, lv 1, lv 2, fv 3 (.mbInit mA 1),
@@ -946,7 +944,7 @@ def phaseX : Execution where
   objects _ := []
 
 /-- The static check passes: the only guarded uniform instruction is the poll's branch. -/
-theorem phasePoll_static : phasePoll.pollGuardsOk = true := by decide
+theorem phasePoll_static : pollGuardsOk phasePoll = true := by decide
 
 def ph0 : List Visit :=
   [lv 0, lv 1, fv 2 (.wait mA 0 false false .cta), gv 3 false]
@@ -976,7 +974,7 @@ theorem phasePoll_flagged : WarpDivergent L2 phasePoll [] phaseX := by
 parities: not flagged.** -/
 theorem phasePoll_not_flagged : ¬ WarpDivergent L2 phasePoll [phaseHook] phaseX := by
   refine not_warpDivergent_synced phasePoll_static
-    (LocalLands.of_rules (RulesFrame.cons_none (fun _ _ _ _ => rfl) Proof.RulesFrame.nil)
+    (LocalLands.of_rules (by simp [Proof.RulesFrame, phaseHook, Assumption.pollAgreeAt])
       (.cons (.of_none fun _ _ _ => rfl) .nil)) ?_
   intro g h k k' pc m m' p p' ok ok' acq acq' sc sc' hg hh _ _ he he' _ hd
   have obj : ∀ {x j pcx mx px okx acqx scx}, x < L2.threads →

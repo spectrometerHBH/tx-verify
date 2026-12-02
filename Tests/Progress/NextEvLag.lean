@@ -1,8 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Kernel.Progress.NextEv
-public import Kernels.TmlFa4Fwd.Proof.Protocol.Ld.Blk
+public import Lemmas.V5.Progress.Poll
+public import Lemmas.V5.Domain.Trace
+public import Kernels.TmlFa4Fwd.Proof.Lib.LdKvWait
+public import Kernels.TmlFa4Fwd.Proof.Protocol.Block.Channels
 import Kernels.TmlFa4Fwd.Proof.Lib.RoundsBound
 import Kernels.TmlFa4Fwd.Proof.Mma.Export.CommitLag
 import Kernels.TmlFa4Fwd.Proof.Progress.Order
@@ -15,30 +17,82 @@ import Std.Tactic.BVDecide.Normalize.Prop
 
 /-! # A channel blocker without the waiter's state: tml-fa4's empty K/V slots
 
-tml-fa4's `kvE_lag` (`Protocol/Ld/Blk.lean`) states the blocker of a loader lane at an empty-slot
-wait with the lane's machine state (`Frame.stateAt … = some (some (.inr ⟨.loader b, d⟩, n))`),
-which it uses for two things: the lane's trace is not empty, and the lane's time
-(`Progress.time p L g σ`). `kvE_blkN` states the same blocker on the trace: the lane's trace is not
-empty, and the wait's counts and lateness (`KvWait`) are taken at the lane's `threadTime`. The
-proof is `kvE_lag`'s with `Sched.blk_of_lagsN` for `Sched.blk_of_lags`. `kvE_waitBlk` is the
-channel's export in the shape `Sched.wait_site_stepsN` consumes, and `kvE_lag_of_N` recovers the
-old statement. -/
+The empty-slot handoff of tml-fa4 gives either an open commit notification or an earlier MMA
+lane. The trace-level statement needs the waiter's time and a nonempty trace. The state-level
+statement recovers both from the loader state at the end of the trace. -/
 
 namespace PTX.Tests.NextEvLag
-open PTX PTX.Flow PTX.Kernels.TmlFa4Fwd PTX.Kernels.TmlFa4Fwd.Proof
+open PTX PTX.V5.Domain PTX.Kernels.TmlFa4Fwd PTX.Kernels.TmlFa4Fwd.Proof
+open PTX.V5 (okPolls)
+open PTX.V5.Progress (Timed Blk threadTime threadTime_of pending_of_noExit)
 
 noncomputable section
 
 variable {p : Params} {L : Launch} {m : Mem0} {X : Execution} {g : Nat}
+
+/-- Reuse tml-fa4's protocol states and transitions in the V5 time table. -/
+def timed (p : Params) (L : Launch) : Timed .inline kernel Assumptions.all L where
+  code g :=
+    let C := thread p L g
+    { D := C.D
+      init := C.init
+      pc := C.pc
+      sub := C.sub
+      acc := C.acc
+      AtD := C.AtD
+      atD_pc := fun h => h.1
+      atD_fault := fun h => h.2.2.2.1
+      guardOk := fun d gd => ∀ t, C.AtD d t → guardHolds t gd = .ok true
+      guardOk_sound := fun h hguard => hguard _ h
+      inv := C.inv
+      next := C.next }
+  time := Progress.time p L
+
+/-- The kernel's scheduling bounds apply to the V5 table because it replays the same trace. -/
+private theorem threadTime_eq (p : Params) (L : Launch) (X : Execution) (g : Nat) :
+    threadTime (timed p L) X g = PTX.Sched.threadTime (Progress.timed p L) X g := by
+  let C := thread p L g
+  let D := (timed p L).code g
+  have after_eq (events : List Event) (st : Option C.D) :
+      D.toMachine.after st events = C.toMachine.after st events := by
+    induction events generalizing st with
+    | nil => rfl
+    | cons e rest ih =>
+      change (D.toMachine.next st e).bind _ = (C.toMachine.next st e).bind _
+      rw [show D.toMachine.next st e = C.toMachine.next st e from by cases st <;> rfl]
+      cases C.toMachine.next st e with
+      | none => rfl
+      | some st' => exact ih st'
+  have state_eq (k : Nat) :
+      V5.Frame.stateAt (timed p L).code X g k = PTX.Frame.stateAt (thread p L) X g k :=
+    after_eq _ _
+  unfold V5.Progress.threadTime PTX.Sched.threadTime
+  simp only [state_eq, Progress.timed]
+  generalize PTX.Frame.stateAt (thread p L) X g (X.tr g).length = last
+  generalize PTX.Frame.stateAt (thread p L) X g ((X.tr g).length - 1) = prev
+  rcases last with _ | (_ | _)
+  · rcases prev with _ | (_ | _) <;> rfl
+  · rfl
+  · rfl
+
+/-- A consistent execution extends the lane's trace by the given event. -/
+def NextEv (L : Launch) (K : Kernel) (A : List Assumption) (m : Mem0) (X : Execution)
+    (g : Nat) (e : Event) : Prop :=
+  ∃ Y, Consistent L K A m Y ∧ (Y.tr g).take (X.tr g).length = X.tr g ∧
+    Y.get (g, (X.tr g).length) = some e
+
+/-- The channel has a final state, and matching its parity leaves a blocker. -/
+def WaitBlk (p : Params) (L : Launch) (X : Execution) (g : Nat) (m : Loc) (q : Nat) : Prop :=
+  ∃ f, Final X m f ∧ (f.phase % 2 = q % 2 → Blk (timed p L) X g)
 
 /-- **A blocked wait for empty K/V slot `i % 3` has an earlier blocker**, stated on the trace. -/
 theorem kvE_blkN (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) (hff : ∀ l, ∀ r ∈ X.objects l, r.fault = none) (hub : ¬ HasUb X)
     (hg : g < L.threads) (hne : X.tr g ≠ [])
     (hw : Prologue.warpIndex L g = 14 ∨ Prologue.warpIndex L g = 15) {i : Nat}
-    (hi : KvWait p L X g (Sched.threadTime (Progress.timed p L) X g) i) {f : MBarrier.State}
+    (hi : KvWait p L X g (threadTime (timed p L) X g) i) {f : MBarrier.State}
     (hst : Final X (obj L g (56 + 8 * (i % 3))) f)
-    (hpar : f.phase % 2 = (i / 3 + 1) % 2) : Sched.Blk (Progress.timed p L) X g := by
+    (hpar : f.phase % 2 = (i / 3 + 1) % 2) : Blk (timed p L) X g := by
   obtain ⟨hok, hlate⟩ := hi
   have hmod := Nat.mod_lt i (show 0 < 3 by decide)
   obtain ⟨hph, hcm⟩ := kvE_blocked hp hX hFw hff g hg ⟨i % 3, hmod⟩ ⟨rfl, hw⟩ hst
@@ -47,7 +101,7 @@ theorem kvE_blkN (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
   obtain ⟨R, hR, hi5, htime⟩ := hlate (by omega)
   rcases hcm with h | h
   swap
-  · exact .inl ⟨.commit, .inl rfl, h⟩
+  · exact .inl ⟨.commit, by simp [V5.Progress.AsyncObl], h⟩
   obtain ⟨z, hzt, hzc, hzw, hwin⟩ := warp_winner hp hX hg (w := 12) (by omega)
   have hRz := hR.cta hzc.symm
   have hcnt : (X.tr z).countP (commitsTo (obj L z (56 + 8 * (i % 3)))) + 1 ≤ i / 3 := by
@@ -73,11 +127,13 @@ theorem kvE_blkN (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     · cases hea
   have hbm := mma_rounds_bmax hp hg hR
   have h3 : 3 ≤ i := by omega
-  refine Sched.blk_of_lagsN hX hub hg hne hzt (by rw [hzc]) fun _ => ⟨fun k pc hx => ?_, ?_⟩
+  refine .inr ⟨z, pending_of_noExit hX hg hne hzt (by rw [hzc]) (fun k pc hx => ?_), ?_⟩
   · have h1 := mma_exit_commits hp hX hFw hub hzt hzw hwin hRz hx (56 + 8 * (i % 3))
     have h2 := commitAt_kv_total h3 hi5
     omega
-  · refine (kv_commit_early hp hX hFw hub hzt hzw hwin hRz h3 hi5 hcnt).trans_le ?_
+  · have hearly := kv_commit_early hp hX hFw hub hzt hzw hwin hRz h3 hi5 hcnt
+    rw [← threadTime_eq p L X z] at hearly
+    refine hearly.trans_le ?_
     rcases htime with ht | ⟨hi2, ht⟩
     · refine le_trans (le_of_lt (Progress.drain_order p ?_ (by decide))) ht
       omega
@@ -89,36 +145,41 @@ theorem kvE_blkN (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
       omega
 
 /-- **The channel's export in the consumer's shape**: a lane whose next event is a failed poll of
-empty slot `i % 3` with the parity of `i / 3 + 1` is blocked as `Sched.WaitBlk` states it, given
+empty slot `i % 3` with the parity of `i / 3 + 1` is blocked as `WaitBlk` states it, given
 the slot's final state and the wait's counts at the lane's time. -/
 theorem kvE_waitBlk (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) (hff : ∀ l, ∀ r ∈ X.objects l, r.fault = none) (hub : ¬ HasUb X)
     (hne : X.tr g ≠ []) (hw : Prologue.warpIndex L g = 14 ∨ Prologue.warpIndex L g = 15)
     {i pc q : Nat} {sc : MbarScope}
-    (hN : Sched.NextEv L kernel Assumptions.all m X g
+    (hN : NextEv L kernel Assumptions.all m X g
       ⟨pc, .wait (obj L g (56 + 8 * (i % 3))) q false true sc⟩)
     (hq : q % 2 = (i / 3 + 1) % 2)
-    (hi : KvWait p L X g (Sched.threadTime (Progress.timed p L) X g) i) {f : MBarrier.State}
+    (hi : KvWait p L X g (threadTime (timed p L) X g) i) {f : MBarrier.State}
     (hst : Final X (obj L g (56 + 8 * (i % 3))) f) :
-    Sched.WaitBlk (Progress.timed p L) X g (obj L g (56 + 8 * (i % 3))) q :=
-  ⟨f, hst, fun hpar => kvE_blkN hp hX hFw hff hub hN.lt hne hw hi hst (hpar.trans hq)⟩
+    WaitBlk p L X g (obj L g (56 + 8 * (i % 3))) q := by
+  obtain ⟨Y, hY, -, he⟩ := hN
+  have hg := V5.Frame.lt_of_get hY he
+  exact ⟨f, hst, fun hpar => kvE_blkN hp hX hFw hff hub hg hne hw hi hst (hpar.trans hq)⟩
 
 /-- The state-level statement follows: the lane's time is its state's time. -/
 theorem kvE_lag_of_N (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m X)
     (hFw : Follow p L X) (hff : ∀ l, ∀ r ∈ X.objects l, r.fault = none) (hub : ¬ HasUb X)
     (hg : g < L.threads) {b : Bool} {d : Loader.D} {n : Cls → Nat}
-    (hσ : Frame.stateAt (thread p L) X g (X.tr g).length = some (some (.inr ⟨.loader b, d⟩, n)))
+    (hσ : V5.Frame.stateAt (timed p L).code X g (X.tr g).length =
+      some (some (.inr ⟨.loader b, d⟩, n)))
     (hw : Prologue.warpIndex L g = 14 ∨ Prologue.warpIndex L g = 15) {i : Nat}
     (hi : KvWait p L X g (Progress.time p L g (.inr ⟨.loader b, d⟩, n)) i) {f : MBarrier.State}
     (hst : Final X (obj L g (56 + 8 * (i % 3))) f)
-    (hpar : f.phase % 2 = (i / 3 + 1) % 2) : Sched.Blk (Progress.timed p L) X g := by
+    (hpar : f.phase % 2 = (i / 3 + 1) % 2) : Blk (timed p L) X g := by
   have hne : X.tr g ≠ [] := by
     intro h0
-    rw [show (X.tr g).length = 0 by rw [h0]; rfl, Frame.stateAt_zero] at hσ
-    simp [thread, glued, Code.glue, Code.counted, Code.enter, Startup.code, exit] at hσ
-  have ht : Sched.threadTime (Progress.timed p L) X g =
+    rw [show (X.tr g).length = 0 by rw [h0]; rfl, V5.Frame.stateAt_zero] at hσ
+    have hinit : ((timed p L).code g).init = (.inl (Startup.code p L g).init, fun _ => 0) := rfl
+    rw [hinit] at hσ
+    cases hσ
+  have ht : threadTime (timed p L) X g =
       Progress.time p L g (.inr ⟨.loader b, d⟩, n) :=
-    Sched.threadTime_of (M := Progress.timed p L) hσ
+    threadTime_of (M := timed p L) hσ
   exact kvE_blkN hp hX hFw hff hub hg hne hw (ht ▸ hi) hst hpar
 
 end

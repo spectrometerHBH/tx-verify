@@ -5,8 +5,7 @@ public import Mathlib.Data.Fin.VecNotation
 public import Core.Assembly.Correctness
 public import Lemmas.Order.OrderBaseCausality
 public import Lemmas.MBarrier.MBarrierHistory
-public import Lemmas.Kernel.SharedLifetime
-public import Lemmas.Flow.SpinsAtLoop
+public import Lemmas.V5.Protocol.SharedLife
 
 namespace PTX.Tests.SharedLifetime
 noncomputable section
@@ -55,7 +54,7 @@ private def finished : Execution := {
 }
 
 -- All owner threads have exited, but just one is sufficient as the final lifetime witness.
-example : CtaExited launch finished 0 := by
+private theorem ownerExited : CtaExited launch finished 0 := by
   intro g hg hc
   have hlt : g < 384 := by change g / 384 = 0 at hc; omega
   by_cases hz : g = 0
@@ -66,7 +65,6 @@ example : CtaExited launch finished 0 := by
 -- The remote arrival is recorded before the owner's successful poll, which enables the owner's
 -- exit.
 example : SharedFinished launch K [] finished (.thread (384, 0)) 0 := by
-  refine ⟨⟨_, rfl⟩, (0, 2), 4, by decide, rfl, rfl, ?_⟩
   have hbefore : MBarrier.Before (finished.objects m) (.thread (384, 0)) (.thread (0, 1)) :=
     ⟨1, 2, _, _, rfl, rfl, rfl, rfl, by decide⟩
   have hspin : K.CanonicalSpin 1 4 := ⟨rfl, 5, rfl, rfl⟩
@@ -76,7 +74,8 @@ example : SharedFinished launch K [] finished (.thread (384, 0)) 0 := by
     simp only [Execution.get, finished, ↓reduceIte, List.getElem?_cons_succ,
       List.getElem?_cons_zero, Option.map_some, Kind.resume]
     exact ⟨1, 4, m, 0, true, .cta, by simp [Execution.get], hspin, htrace⟩
-  exact CompletedBefore.of_before hbefore (.single (DepStep.of_resumes (L := launch) hres))
+  exact V5.sharedFinished_of_before_exit (g := 0) ⟨_, rfl⟩ (by decide) rfl ownerExited
+    hbefore (.single (DepStep.of_resumes (L := launch) hres))
 
 /-! The rule also covers the issuer's own CTA: a tensor store whose source CTA is the issuer's
 own, issued by its only thread, which exits before the source reads complete. -/

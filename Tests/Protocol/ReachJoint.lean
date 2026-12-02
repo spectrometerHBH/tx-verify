@@ -2,6 +2,7 @@
 module
 
 public import Lemmas.Protocol.ReachJoint
+public import Lemmas.V5.Protocol.MbarRing
 
 /-! # Two objects that gate each other, by the joint induction
 
@@ -13,7 +14,7 @@ objects' reuse paths follow from these two route facts alone, by `Reach.joint` o
 induction (`unit_content`, `notify_content`). -/
 
 namespace PTX.Tests.ReachJoint
-open PTX PTX.Flow PTX.MbarRing PTX.MbarRing.Reach AsyncCopy
+open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain PTX.MbarRing PTX.MbarRing.Reach AsyncCopy
 
 example {L : Launch} {K : Kernel} {A : List Assumption} {mem0 : Mem0} {X : Execution}
     (hX : Consistent L K A mem0 X)

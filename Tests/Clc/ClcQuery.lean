@@ -3,7 +3,7 @@ module
 
 public import Core.Thread.Run
 public import Core.Source.Decode
-public import Lemmas.Flow.MemTmpl
+public import Lemmas.V5.Core.Values
 
 namespace PTX.Tests.ClcQuery
 noncomputable section
@@ -51,7 +51,7 @@ example : EStep K [] L 0 (t failure) ⟨0, .clcQuery .isCanceled failure⟩
 -- A complete 16-byte store/load preserves the opaque response, including request identity.
 example (r : ClcResponse) :
     rebuild 3 ((Value.clc r).toBytes.map some) = .ok (.clc r) := by
-  exact PTX.Proof.rebuild_scalar (v := .clc r) (by change 0 < 16; decide) rfl
+  exact PTX.V5.Core.rebuild_scalar (v := .clc r) (by change 0 < 16; decide) rfl
 
 -- An arbitrary raw integer is not silently decoded as a forged response.
 example : clcTmpl L 0 {} (.clcQuery .isCanceled 0 (.imm 0)) = .ub .typeMismatch := rfl

@@ -2,7 +2,7 @@
 module
 
 public import Kernels.FlashKdaFwd.Spec
-public import Lemmas.Flow.Bf16Widen
+public import Lemmas.V5.Core.Values
 
 @[expose] public section
 
@@ -416,12 +416,15 @@ theorem offsets_stored (i : ℕ) (hi : i ≤ 1) (k : ℕ) (hk : k < 8) :
   · exact memory_offset0 (by address) hk
   · exact memory_offset1 (by address) hk
 
+private theorem bf16_decode_zero : FloatFmt.bf16.decode 0 = some 0 := by
+  simp [FloatFmt.decode, FloatFmt.layout, Layout.decode, Layout.fieldVal, FVal.num]
+
 /-- The 128 values of the token are stored as the bfloat16 pattern 0, the number 0. -/
 theorem values_stored (v : Fin 128) :
     bf16Bits memory (params.valueLoc (firstToken params.length 0 + 0) 0 v)
       (params.value 0 0 0 v) := by
   unfold bf16Bits
-  exact ⟨0, by decide, 0, Flow.bf16_decode_zero, Rat.cast_zero, fun k hk =>
+  exact ⟨0, by decide, 0, bf16_decode_zero, Rat.cast_zero, fun k hk =>
     memory_values (o := 2 * v + k) (by address) (by omega) (by omega)⟩
 
 /-- The gate logit of the token is stored as the bfloat16 pattern 0, the number 0. -/
@@ -429,7 +432,7 @@ theorem logits_stored :
     bf16Bits memory (params.logitLoc 0 (firstToken params.length 0 + 0))
       (params.betaLogit 0 0 0) := by
   unfold bf16Bits
-  exact ⟨0, by decide, 0, Flow.bf16_decode_zero, Rat.cast_zero, fun k hk =>
+  exact ⟨0, by decide, 0, bf16_decode_zero, Rat.cast_zero, fun k hk =>
     memory_logits (by address) hk⟩
 
 /-- The workspace slot 0 holds the numbers of `tile`. -/

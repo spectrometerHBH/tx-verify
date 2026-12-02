@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Flow.Elect
+public import Lemmas.V5.Domain.Ops
 public import Core.Source.Decode
-public import Mathlib.Tactic
+public import Mathlib.Tactic.IntervalCases
 
 namespace PTX.Tests.Elect
 noncomputable section
@@ -64,15 +64,16 @@ example {Y : Execution} (he : Y.Elect (0, 0) 10 3 7 0)
 example {Y : Execution} (ha : Y.Elect (0, 0) 10 3 7 0)
     (hb : Y.Elect (0, 1) 10 3 8 1) : ¬ ElectOk L Y := by
   intro hy
-  have h := hy.deterministic ha hb (show SameWarp L 0 0 from ⟨⟨by decide, by decide, rfl⟩, rfl⟩)
+  have hw : SameWarp L 0 0 := ⟨⟨by decide, by decide, rfl⟩, rfl⟩
+  have h := hy.2.2 (0, 0) (0, 1) 10 10 3 7 8 0 1 ha hb hw
   cases h
 
 -- One label cannot merge two loop iterations from the same lane.
 example {Y : Execution} (ha : Y.Elect (0, 0) 10 1 7 0)
     (hb : Y.Elect (0, 1) 10 1 7 0) : ¬ ElectOk L Y := by
   intro hy
-  have he := hy.instance_unique ha hb (show SameWarp L 0 0 from
-    ⟨⟨by decide, by decide, rfl⟩, rfl⟩) rfl
+  have hw : SameWarp L 0 0 := ⟨⟨by decide, by decide, rfl⟩, rfl⟩
+  have he := (hy.2.1 (0, 0) (0, 1) 10 10 1 1 7 0 0 ha hb hw).2.2.2 rfl
   cases he
 
 -- Election rendezvous participates in realizability: a participant's arrival fills a need of the

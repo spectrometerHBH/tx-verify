@@ -3,7 +3,7 @@ module
 
 public import Core.Assembly.Correctness
 public import Core.Source.Decode
-public import Lemmas.Flow.Run
+public import Lemmas.V5.Core.Exec
 public import Lemmas.MBarrier.MBarrierHistory
 public import Lemmas.Order.OrderNotAccess
 public import Lemmas.Tcgen05.TcFence
@@ -45,7 +45,7 @@ and the statements about stability do not depend on allocation.
 -/
 
 namespace PTX.Tests.TcLdOrder
-open PTX PTX.AsyncCopy
+open PTX PTX.AsyncCopy PTX.V5.Core
 
 noncomputable section
 
