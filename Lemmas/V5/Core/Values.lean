@@ -13,7 +13,7 @@ import Mathlib.Tactic.Ring
 Consolidates scalar constructors (`b32`, `b64`, `s32`, `f32`), `truncBits` normalization,
 float/byte rebuilding, shared/global/local/param pointer & address offset lemmas,
 vector-store byte extraction (`fires_stv32_bytes`), and tensor-copy coordinate extraction
-(`fires_cpTensor_origin2`) directly on top of `Core/` with zero `Lemmas.Flow` imports. -/
+(`fires_cpTensor_origin2`) directly on top of `Core/` with zero `Lemmas/Flow` imports. -/
 
 namespace PTX.V5.Core
 open PTX

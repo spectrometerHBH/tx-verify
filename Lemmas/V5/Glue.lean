@@ -8,7 +8,7 @@ public import Lemmas.V5.Machine
 /-! # Orthogonal V5 Machine Composition Combinators (`Glue`)
 
 Four orthogonal combinators over `PTX.V5.SiteMachine mode K A L g`, working uniformly for both
-`SafetyMode.inline` and `SafetyMode.deferred` with zero `Lemmas.Flow` imports:
+`SafetyMode.inline` and `SafetyMode.deferred` with zero `Lemmas/Flow` imports:
 
 1. `SiteMachine.branch` (`branch_steps`, `branch_sound`): prologue `P` handing off at
    `exit : P.D → Option ι` to role machines `R i` (replaces `Lemmas/Flow/Glue.lean`).

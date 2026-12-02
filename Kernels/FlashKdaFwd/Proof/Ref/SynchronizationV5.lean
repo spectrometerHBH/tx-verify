@@ -22,7 +22,7 @@ variable {L : Launch} {g : Nat} {d0 : D}
 /-- A synchronization with no local instructions before the next site. -/
 private theorem adjacent_sync {d d' : D} {ins : Instr}
     (hc : kernel.code[d.site.pc]? = some ins) (hloc : ins.op.isLocal = false)
-    (hguard : Flow.Code.GuardTrue (facts d) ins.guard)
+    (hguard : PCC.Code.GuardTrue (facts d) ins.guard)
     (hpc : d.site.pc + 1 = d'.site.pc) (hsub : d.site.sub = d'.site.sub)
     (hacc : d.site.acc = d'.site.acc)
     (hregs : ∀ R, PTX.Proof.Holds R (facts d) → PTX.Proof.Holds R (facts d'))

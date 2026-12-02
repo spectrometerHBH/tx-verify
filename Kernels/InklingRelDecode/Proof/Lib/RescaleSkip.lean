@@ -41,7 +41,7 @@ public section
 
 The facts of `Lemmas/Kernel/Progress/{NextEv,WarpCollPair,WarpCls}.lean` and of the quiet
 asynchronous steps (`Lemmas/Quiet/Progress/{Async,AsyncCp,TmemOne}.lean`) that the kernel uses,
-over a V5 time table (`V5.Progress.Timed`) instead of a `Flow.Code` one.
+over a V5 time table (`V5.Progress.Timed`) for the epilogue machine.
 
 * `NextEv`, `timeAt`: a lane's next event and its time after `k` events; `WaitBlk`, `LagN`: the
   blocker shape of a channel at a wait and the hand-off schedule that gives it.

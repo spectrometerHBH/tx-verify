@@ -39,7 +39,7 @@ of the invariant and concludes the event in closed form by `ev_tile` (`Shapes.le
 successor (`next_tensorCopy_<site>`), the step lemma of the site and the ledger. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -1623,7 +1623,7 @@ of the invariant and concludes the event in closed form by `ev_tile` (`Shapes.le
 successor (`next_tensorCopy_<site>`), the step lemma of the site and the ledger. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -3213,7 +3213,7 @@ of the invariant and concludes the event in closed form by `ev_tile` (`Shapes.le
 successor (`next_tensorCopy_<site>`), the step lemma of the site and the ledger. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -4816,7 +4816,7 @@ induction along the trace (`phase_from`, the variant of `phase_inv` of `Ref/Lib.
 starts at a given trace position). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -4834,7 +4834,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : Nat}
 before event `k0`, and every step from a state with `I` leads to a state with `I` or to the
 exit condition `E`, then before every later event `I` holds or `E` held at an earlier
 position. -/
-theorem phase_from {K : Kernel} {A : List Assumption} {C : (g : Nat) → Flow.Code K A L g}
+theorem phase_from {K : Kernel} {A : List Assumption} {C : (g : Nat) → PCC.Code K A L g}
     (hC : ∀ g < L.threads, (C g).Sound) (hX : Consistent L K A mem0 X)
     (I E : Nat → (C g).D → Prop) {k0 : Nat} {s0 : (C g).D}
     (h0 : Frame.stateAt C X g k0 = some (some s0)) (hI0 : I k0 s0)
@@ -5029,7 +5029,7 @@ their tensor) and `tileLoad_ok` (routing, validity and a non-empty box: the firs
 of the progress premise `TensorSources`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar uses loadLeader bar0Before loadBytes InInput)
@@ -5836,7 +5836,7 @@ precondition's layout of the inputs; the source side of the tensor loads is the 
 `Ref/Source/` files. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame
+open PTX PTX.Proof PTX.PCC PTX.Kernels.FlashKdaFwd.Frame
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (loadBytes)
@@ -6065,7 +6065,7 @@ phase invariant `Inv` or, where it matters, the exit condition `Out`.
 epilogue. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar uses loadLeader bar0Before bar0Pcs)

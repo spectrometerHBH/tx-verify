@@ -245,7 +245,7 @@ It is sound (`roleThread_sound`) from the start of `P`, the steps of `P` at its 
 not exits, the steps of every role, that every entry's first instruction is an unguarded event
 instruction (`StubSite`), that an exit state sits at its entry's first pc (`hstub`) and one
 hand-off per role (`hrole`). The states, successors and invariants are those of the register-table
-`Flow.Code.roleThread`, so the two machines have the same frame. -/
+the original role machine, so the two machines have the same frame. -/
 
 namespace PTX.Kernels.InklingRelDecode.Proof.T5
 open PTX PTX.V5

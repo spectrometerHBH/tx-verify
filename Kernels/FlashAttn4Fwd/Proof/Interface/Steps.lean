@@ -39,7 +39,7 @@ public section
   lane 0 broadcasts). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -144,11 +144,10 @@ invariants (the per-site event counts of `Mma.Counts`, `Loader`, `Store`, `Softm
   a lane that the elections do not return executes only `elect.sync`, `shfl.sync` and local
   instructions. Their collectives order the lanes not in `hb` but in the execution-dependency
   order (`DepStep`, DEP-ORDER), so at their loop poll branches (`rdvSites`) the rounds are met
-  through a full-mask collective. `PollRounds.of_collectives`
-  (`Lemmas.Flow.PollRendezvous`) reduces this to facts of each lane's own events: after its poll of
-  a round, and before each poll of a later round, a lane performs the collective (`CollAt`: its
-  `n`-th shuffle, or a full-mask election with `n` elections before it) of an ordinal fixed by the
-  warp, the position and the round;
+  through a full-mask collective. `PollRounds.of_collectives` uses the events of each lane:
+  after its poll of one round and before each poll of a later round, the lane performs the
+  collective (`CollAt`: its `n`-th shuffle, or a full-mask election with `n` elections before
+  it) at an ordinal fixed by the warp, the position and the round;
 * the correction warps (8-11) arrive on mbarriers on every lane; an order between their rounds
   runs through the phases of other roles, some completed by `tcgen05.commit`, whose arrivals are
   not thread releases (`MbarRelease`);
@@ -250,7 +249,7 @@ and loader roles and the sites of their barrier operations:
   and the MMA thread's commit to `qEmpty 1` of the same use is its next commit (`q_next`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -373,7 +372,7 @@ its MMA sites (`Mma.asmVals`):
   column `128 st + 64 + 8 j` (`[tmem_a + 8 j]`, `tmem_a` = 64 or 192). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -446,7 +445,7 @@ asm blocks of the S and PV MMAs and the commits between them, per item and trip)
 accumulator addresses of the MMA sites. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -501,7 +500,7 @@ facts of the role machines:
 the lane-independence of each role's control flow and source registers. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -585,7 +584,7 @@ Each computed value is an exact real (assumptions `fa4-fwd-ideal-arith`, `fa4-fw
 and `fa4-fwd-sw-exp2`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -730,7 +729,7 @@ and value table, `Mma.qk_isMma`, `Mma.pv_isMma`); which stage and slot an MMA na
 use of it, is the rings' business (`Rings.read_source`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -797,7 +796,7 @@ constants of its MMA sites (`Mma.qVals`, `Mma.asmVals`):
   `6 c + sl = 2 u + 1`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -856,7 +855,7 @@ MMA blocks) and of the softmax and correction (`Softmax.Counts`, `Correction.Cou
 registers and the stores of a tile), and the constants of the MMA sites. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -930,7 +929,7 @@ single threads that no structure holds yet (`ProgressAsyncFacts`):
 
 * **Issue checks.** A tensor load is routed from its CTA and reads a map with a valid descriptor
   (`copy_route`); a tensor store's specification is valid (`store_valid`). The instructions issue
-  only then (`Flow.fires_cpTensor_route`, `Flow.fires_cpTensorStore_form`).
+  only then (the tensor issue and store template lemmas).
 * **Writes.** A thread's write carries as many bytes as its footprint (`write_length`) and does
   not release (`no_release`).
 * **MMA operands in shared memory.** An MMA's read of a shared byte reads a Q or KV ring region
@@ -992,7 +991,7 @@ or of the B operand of a PV MMA (MN-major) is a byte of a 128-byte-swizzled box
 (`box_inRegion`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma TensorDescriptor PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma TensorDescriptor PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1241,7 +1240,7 @@ thread facts: `Progress.NextSafe` states them, and the root proves them from the
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
 
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

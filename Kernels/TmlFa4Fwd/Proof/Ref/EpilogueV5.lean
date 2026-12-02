@@ -24,7 +24,7 @@ public section
 
 Proves `shape` (`Ev` event shapes) and `stepAt` (all Epilogue sites) over `Cert.Shard2`,
 `Cert.Paths2`, `Cert.Shard3`, `Cert.Paths3`, `Cert.Paths5`, `Cert.Shard6`, and `Cert.Regs`,
-with zero `Lemmas.Flow` imports and zero `sorry`. -/
+with zero `Lemmas/Flow` imports. -/
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Epilogue
 open PTX PTX.V5 PTX.V5.Core PTX.V5.Cert PTX.V5.Arith PTX.V5.Step

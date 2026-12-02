@@ -34,7 +34,7 @@ the thread's word and the source register the rescale factor or the row sum. Rea
 state's register table (`regTbl`, through `atD_reg`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -254,7 +254,7 @@ single-precision numbers, these are the half-precision values of `p0` in the fir
 `p1` in a loop tile (`p0V_read`, `p1V_read`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -457,7 +457,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
 
 -- ===== from FactsSoftF16 =====
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -565,7 +565,7 @@ theorem ev_exit {L : Launch} {g : Nat} {d : D} {e : Event} (hev : Ev L g d e)
 end PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -743,7 +743,7 @@ its successful polls of it (`%r3600`, the score tile index) (`soft_wait`). It ar
 without transaction bytes, on the leader's P-ready barriers of its stage (`soft_arrive`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -942,7 +942,7 @@ O-full, free and the last free barrier and arrive on credit, staged and the lead
 barriers (`corr_wait`, `corr_arrive`); the idle warp has no poll or arrival site. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1212,7 +1212,7 @@ barriers, the store warp the staged barriers, the correction warps the O-full an
 barriers, the idle warp nothing). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1607,7 +1607,7 @@ tile `T` of item `i` has `n i + T + 1` successful S-full polls before it, the lo
 come before its stores, and each store site is passed once per tile. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1747,7 +1747,7 @@ A `tcgen05.st` stores its source registers' values (`fires_tcSt_vals`), and at a
 source register holds a packed pair of half-precision values (`Softmax.pst_pairs_*`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1862,7 +1862,7 @@ end
 end PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 /-- **The softmax part of `Cross.SitesTmplOk`**: at a softmax state of the composed machine, the
 site's instruction has no undefined-behaviour template. -/
@@ -1886,7 +1886,7 @@ No store site has an undefined-behaviour template (`Cross.SitesTmplOk_store`): n
 store warp's table is undefined behaviour (`Code.Shape.not_ub`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1995,7 +1995,7 @@ The role parts are `Cross.SitesTmplOk_loader`, `_mma`, `_store`, `_soft`, `_corr
 * the assembly over the thread's machine (`Cross.sitesTmplOk`), by the state's role. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2145,7 +2145,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof
   request. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2358,7 +2358,7 @@ A thread's events on named barrier `id` before a state are a function of the sta
 * the prologue and the other roles make none. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2548,7 +2548,7 @@ softmax and correction roles name their barrier (`Softmax.Ev`, `Correction.Ev`),
 barrier events are on barrier 2 (`mma_event_class`), and no other site is a barrier. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2679,7 +2679,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof.Sched
   `mmaTail … 10` (`b2M`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2808,7 +2808,7 @@ polls and the loads, after it (in a later slot of the schedule) the stores, the 
 election (`gen_time`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000

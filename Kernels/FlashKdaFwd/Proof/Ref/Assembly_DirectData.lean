@@ -78,7 +78,7 @@ successor of the event at `k` whenever the thread has an event at `k + 1`.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Flow
+open PTX PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 
 noncomputable section
@@ -278,7 +278,7 @@ open PTX
 /-! ### A phase's theorem at every followed state -/
 
 section Generic
-variable {K : Kernel} {A : List Assumption} {L : Launch} {C : (g : Nat) → Flow.Code K A L g}
+variable {K : Kernel} {A : List Assumption} {L : Launch} {C : (g : Nat) → PCC.Code K A L g}
   {X : Execution} {g : Nat}
 
 /-- **None of the first `k` events of thread `g` is undefined behaviour.** -/
@@ -449,7 +449,7 @@ theorem _root_.PTX.V5.Phase.Runs.after {Φ : Phase C g} {H : Nat → (C g).D →
 end Generic
 
 namespace Assembly
-open PTX.Proof PTX.Flow
+open PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 
 noncomputable section
@@ -838,7 +838,7 @@ guard.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 
 noncomputable section
@@ -1041,7 +1041,7 @@ the `ret`).
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Protocol (bar0Pcs)
 
@@ -1652,7 +1652,7 @@ or the event was the thread's `ret`).
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 
 noncomputable section
@@ -1835,7 +1835,7 @@ progress contract, from one `bar0` lemma per phase).
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly.Example
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
 
@@ -1935,7 +1935,7 @@ Everything but `nums` and `bound` is in the sub-namespace `Assembly.Progress`.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (ctaTiles)
@@ -2191,7 +2191,7 @@ also takes the conclusion of the induction, `Values.TileClaim P L mem0 X`.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly.TileEnds
-open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
+open PTX PTX.Proof PTX.PCC PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Proof.Values (Followed TileClaim tableAt blockInputs)
@@ -2657,7 +2657,7 @@ end
 end PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly.TileEnds
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
+open PTX PTX.Proof PTX.PCC PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref
 
@@ -2750,7 +2750,7 @@ no matrix instance.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref
 
@@ -2853,7 +2853,7 @@ Helpers are in the namespace `Assembly.ValuesEnds`; the final theorems are in `A
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Protocol (bar0Before storeLeader Facts UnionFacts StoreCover Owners
   ctaTiles noEvents InStateAcc)
@@ -3395,7 +3395,7 @@ undefined-behaviour event. The lemmas that do not need it say so (`omit hub`).
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly.Progress
-open PTX PTX.Proof PTX.Flow PTX.V5.Progress
+open PTX PTX.Proof PTX.PCC PTX.V5.Progress
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar uses loadLeader storeLeader bar0Pcs ctaTiles)
@@ -4115,7 +4115,7 @@ Everything is in the sub-namespace `Assembly.Progress`; `hub` is as in `Progress
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly.Progress
-open PTX PTX.Proof PTX.Flow PTX.V5.Progress
+open PTX PTX.Proof PTX.PCC PTX.V5.Progress
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar uses bar0Pcs ctaTiles)
@@ -4379,7 +4379,7 @@ Everything is in the sub-namespace `Assembly.Progress`; `hub` is as in `Progress
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly.Progress
-open PTX PTX.Proof PTX.Flow PTX.V5.Progress
+open PTX PTX.Proof PTX.PCC PTX.V5.Progress
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Proof.Progress (siteCls coll_pc matrix_pc_range wkey)
@@ -4659,7 +4659,7 @@ the last position, `Progress.clamp`):
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow PTX.V5.Progress
+open PTX PTX.Proof PTX.PCC PTX.V5.Progress
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (ctaTiles)

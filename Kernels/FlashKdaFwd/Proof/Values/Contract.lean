@@ -11927,7 +11927,7 @@ file states, as one structure each, exactly what it uses from them.
   (`stageByte`: what the tile's tensor loads wrote); the bytes of a row of `state_acc` as those
   of the lane's own last write of that row, or of the conversion loop before any such write
   (`accInitByte`). The tile of a read of the input stage is tied to the read by the lane's
-  successful polls of the stage's "full" mbarrier (`Flow.okPolls` of `Protocol.Bar.loadFull`):
+  successful polls of the stage's "full" mbarrier (`PCC.okPolls` of `Protocol.Bar.loadFull`):
   the same addresses are also read before the tile loop (the FP32 state buffer shares them), so
   the matrix ordinal alone does not identify the tile's loads. `ComputeRef.polled` gives that
   number of polls at the reads of the tile loop.
@@ -11940,7 +11940,7 @@ its block, `g % L.block` its index in the block (`tid`). The *input stage* of ti
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values
-open PTX PTX.Flow PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
+open PTX PTX.PCC PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Recurrence (tiles firstToken)
 

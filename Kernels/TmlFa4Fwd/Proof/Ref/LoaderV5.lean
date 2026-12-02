@@ -26,8 +26,8 @@ public section
 
 Proves `shape` (`Ev` event shapes for all 539 Loader sites), `.local` spill framing via
 `Lemmas.V5.Domain.LocalMem`, and `stepAt` (all Loader sites spanning `Cert.Shard0` pcs 179..191,
-`Cert.Shard1` pcs 192..1906, and `Cert.Shard6` pc 9205), with zero `Lemmas.Flow` imports and
-zero `sorry`. -/
+`Cert.Shard1` pcs 192..1906, and `Cert.Shard6` pc 9205), with zero `Lemmas/Flow` imports and
+fully checked proofs. -/
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Loader
 open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain PTX.V5.Cert PTX.V5.Arith PTX.V5.Step

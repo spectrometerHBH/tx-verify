@@ -53,7 +53,7 @@ elab "cache_certified_steps " first:num last:num : command =>
     for pc in [first.getNat:last.getNat + 1] do
       let n := Syntax.mkNumLit (toString pc)
       let value ← Term.elabTerm (← `(fun (L : PTX.Launch) (g : Nat) =>
-        PTX.Flow.PcLocal.of_code (K := PTX.Kernels.FlashKdaFwd.kernel) (L := L) (g := g)
+        PTX.PCC.PcLocal.of_code (K := PTX.Kernels.FlashKdaFwd.kernel) (L := L) (g := g)
           (cert_code% $n) rfl
           (PTX.Kernels.FlashKdaFwd.Proof.Thread.Rules.segFree_range $n 1 0 (by decide)))) none
       let type ← inferType value
@@ -73,7 +73,7 @@ open Lean Meta Elab Tactic in
 /-- Replay a straight-line segment using the decoded instructions at its literal endpoints. -/
 elab "replay_segment" : tactic => withMainContext do
   let target ← instantiateMVars (← getMainTarget)
-  unless target.isAppOfArity ``PTX.Flow.Seg 9 do
+  unless target.isAppOfArity ``PTX.PCC.Seg 9 do
     throwError "Expected a straight-line segment, got {target}"
   let #[_, _, _, _, count, pc, _, _, _] := target.getAppArgs |
     throwError "Expected a straight-line segment, got {target}"
@@ -107,7 +107,7 @@ macro "replay_issue " steps:num " [" ls:Lean.Parser.Tactic.simpLemma,* "]" : tac
 end PTX.Kernels.FlashKdaFwd.Proof.Thread
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 
 noncomputable section
 

@@ -10,7 +10,7 @@ public import Lemmas.Step.CtaBarAppendWarp
 
 /-! # Progress at a named barrier (V5)
 
-Zero-`Lemmas.Flow` port of `Lemmas/Kernel/Progress/Bar.lean` over the V5 time tables
+Zero-`Lemmas/Flow` port of `Lemmas/Kernel/Progress/Bar.lean` over the V5 time tables
 (`PTX.V5.Progress.Timed`), uniformly in `mode : SafetyMode`.
 
 A pending thread whose last event is a named-barrier event that cannot return steps, given the

@@ -530,7 +530,7 @@ open PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Word
 it is no vote. -/
 theorem ev_tc {L : Launch} {g : Nat} {d : D} {e : Event} (hx : ∀ r, d.site ≠ .enter r)
     (hev : Ev L g d e) :
-    isTcColl e = Tmem.Pair.isTmemOp e ∧ Flow.voteWith (2 ^ 32 - 1) e = false := by
+    isTcColl e = Tmem.Pair.isTmemOp e ∧ PCC.voteWith (2 ^ 32 - 1) e = false := by
   obtain ⟨site, x1, x2⟩ := d
   obtain ⟨pc, kd⟩ := e
   cases site

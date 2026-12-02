@@ -1,42 +1,36 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Kernel.Safety.TableUse
+import Lemmas.Protocol.MbarRowKind
+import Lemmas.Protocol.MbarRowSource
 
-/-! # Classifying an object family by one evaluated check
+/-! # Classifying mbarrier events from a checked instruction table
 
-Two sites: site 0's events may arrive on offset 32 or poll offset 56, site 1's may commit to
-offset 56. The family `[56]` is used only by polls and commits (`ok`), checked by `decide` over
-the table, so every event of a followed thread naming offset 56 is a poll or a commit. -/
+The two sites in the region may only poll or commit. Every event in the region naming
+an mbarrier is classified by the table and must be one of those two kinds. -/
 
 namespace PTX.Tests.TableUse
-open PTX PTX.Frame
+open PTX MbarRow
 
-/-- Use kinds of the example. -/
-inductive U | arrive | poll | commit
-  deriving DecidableEq
+private def sites : List Site :=
+  [⟨0, none, .wait (.imm 0)⟩, ⟨1, none, .commit⟩]
 
-def uses : Nat → List (Nat × U)
-  | 0 => [(32, .arrive), (56, .poll)]
-  | _ => [(56, .commit)]
+private def code : List Instr :=
+  [⟨none, .mbarWait 1 2 0 (.imm 0) true .cta⟩, ⟨none, .tcCommit .one 2 0 none⟩]
 
-def ok : U → Bool
-  | .arrive => false
-  | _ => true
+example : regionOk code 0 2 sites = true := by decide
 
 example {K : Kernel} {A : List Assumption} {L : Launch} {mem0 : Mem0} {X : Execution}
-    {C : (g : Nat) → Flow.Code K A L g} {T : RoleTable C} {S : Nat → Prop}
-    (hC : ∀ g < L.threads, (C g).Sound) (hX : Consistent L K A mem0 X) (hT : T.ShapeOk S)
-    (hF : T.Followed X S) (site : ∀ g, (C g).D → Nat) (useOf : Event → U)
-    (obj : Nat → Nat → Loc) (hsite : ∀ g, S g → ∀ d, T.J g d → site g d ∈ [0, 1])
-    (hev : ∀ g, S g → ∀ d e o, T.J g d → (C g).inv d → T.Ev g d e → MbarOf e (obj g o) →
-      (o, useOf e) ∈ uses (site g d))
-    {g k : Nat} {e : Event} (hg : S g) (he : X.get (g, k) = some e)
-    (hub : ∀ f, e.kind ≠ .ub f) (hm : MbarOf e (obj g 56)) :
-    useOf e = .poll ∨ useOf e = .commit := by
-  have h := RoleTable.table_use hC hX hT hF site [0, 1] uses useOf obj hsite hev [56] ok
-    (by decide) hg he hub hm (by simp)
-  revert h
-  cases useOf e <;> simp [ok]
+    (hX : Consistent L K A mem0 X) (hc : K.code = code)
+    {g k : Nat} {e : Event} {l : Loc} (he : X.get (g, k) = some e)
+    (hm : Frame.MbarOf e l) (hr : e.pc < 2) : Emits (.wait (.imm 0)) e ∨ Emits .commit e := by
+  have check : regionOk K.code 0 2 sites = true := by rw [hc]; decide
+  obtain ⟨s, hs, _, t, ins, u, ht, _, hok, hf⟩ :=
+    region_source check hX he hm (Nat.zero_le _) hr
+  rw [← ht] at hf
+  simp only [sites, List.mem_cons, List.not_mem_nil, or_false] at hs
+  rcases hs with rfl | rfl
+  · exact .inl (emits_wait hok hf)
+  · exact .inr (emits_commit hok hf)
 
 end PTX.Tests.TableUse

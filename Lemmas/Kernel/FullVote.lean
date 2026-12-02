@@ -13,7 +13,7 @@ any mask (`voteWith_vote`, `voteWith_voteMode`), so a kernel never evaluates it 
 mask such as `2 ^ 32 - 1` (a kernel evaluation that timed out on the tml-fa4 MMA warp); on any
 other event kind it is false (`voteWith_of_none`). -/
 
-namespace PTX.Flow
+namespace PTX.PCC
 open PTX
 
 /-- A ballot or mode vote whose member mask is `m`. -/
@@ -37,4 +37,4 @@ theorem voteWith_of_none {m : Nat} {e : Event} (h : voteClass e.kind = none) :
     voteWith m e = false := by
   simp [voteWith, h]
 
-end PTX.Flow
+end PTX.PCC

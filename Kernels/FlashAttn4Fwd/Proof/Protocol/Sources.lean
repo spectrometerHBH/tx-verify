@@ -44,7 +44,7 @@ enable the producers' later arrivals (`P2Reach`, a premise as `PReadyReach`, who
 cross the S-full objects). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 open AsyncCopy
 
 noncomputable section
@@ -221,7 +221,7 @@ these edges, under the premises gathered in `RouteCtx`:
 * **commit records** (`notify_rec`): a record of a notification is a commit's, present. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof CtaBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof CtaBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 open AsyncCopy
 
 noncomputable section
@@ -474,7 +474,7 @@ a final pass's (`RouteFacts.corr_ld`).
   commits before it. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -553,7 +553,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof
   the `wait::st` happens before (the warp part). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -673,7 +673,7 @@ operand's source (Core `ReadSource .a`, EXT-TCFIG):
   stores each cell once per tile. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -803,7 +803,7 @@ before `x`, `w` is done before `x` (`scoreDonePv`, the premise `Safety.ScoreDone
   them (`Score.sfull_observes`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -926,7 +926,7 @@ every release of an allocation covering a cell an MMA accesses follows the MMA's
 the cell's allocation record). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1140,7 +1140,7 @@ An accumulating MMA `i` reads the old value of each of its cells. Its source (`a
 Every source is live until `i` (`MmaLive`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1449,7 +1449,7 @@ Exports: `mmaValues` (`Safety.MmaValues`), `accSources` (`Safety.AccSources`), `
 (`Safety.PvAStores`), `softLoads_f32` and `corrStore_f32`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1900,7 +1900,7 @@ links that say which value a read returns, each the value chain of one handoff:
   of the tile. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1979,7 +1979,7 @@ The lemmas here are the parts both chains share: counting K steps (`count_succ`,
 MMA (`eval_mma`) and the tile coordinates shared by the threads of a pair (`pair_tile`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2328,7 +2328,7 @@ block of tile `q - 1`. They imply `Floats.SoftCover` and `Floats.CorrCover` (`so
   before `n (I + 1)` (`OFullHandoff`, `CoverFacts.pv_ofull`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2505,7 +2505,7 @@ proxy touches a statistics word is the premise `hasync`, proved in `OutputRegion
 (`statsAsync`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof CtaBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof CtaBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2720,7 +2720,7 @@ after the load (`Stats.stats_war`). So the load returns those bytes, which rebui
 (`stats_floats`, `F32Read`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2896,7 +2896,7 @@ The protocols' premises follow (`ringInit`, `statsInit`, `outputInit`, `pReadyIn
 `sFullInit`, `oFullInit`, `deallocInit`; each statement is the premise's definition). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.InitFirst
-open PTX PTX.Flow PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

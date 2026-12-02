@@ -13,7 +13,7 @@ public section
 
 Control and Data site machines for the four correction warps (warps 8..11, pcs 7746..9205),
 using `PTX.V5.SiteMachine .deferred` with semantic register anchors extracted from `Decoded.kernel`
-(zero `Lemmas.Flow` imports, zero `Cert` public imports, zero raw numeric register tuples, zero
+(zero `Lemmas/Flow` imports, zero `Cert` public imports, zero raw numeric register tuples, zero
 `factsFrom`/`Ref.Live`). `Data.code` lies over `Control.code` via `SiteMachine.Over` and
 `SiteMachine.Erases`. -/
 

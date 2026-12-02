@@ -47,7 +47,7 @@ exports.
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
 
-open PTX PTX.Proof PTX.Flow AsyncCopy Result PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC AsyncCopy Result PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

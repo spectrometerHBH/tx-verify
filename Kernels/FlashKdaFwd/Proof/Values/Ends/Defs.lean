@@ -52,7 +52,7 @@ says the two descriptions of the address agree.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values.Ends
-open PTX PTX.Flow PTX.WarpMatrix
+open PTX PTX.PCC PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Math.Fragments (halfBase)
 
@@ -454,7 +454,7 @@ the stores, a field speaks about an event that *is* a write).
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values.Ends
-open PTX PTX.Flow PTX.Kernels.FlashKdaFwd.Frame
+open PTX PTX.PCC PTX.Kernels.FlashKdaFwd.Frame
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Protocol (bar0Before Bar loadLeader storeLeader UnionFacts
   LifeFacts LoadFacts StoreFacts StateFacts InitFacts BarFacts NoEvents Owners blockOf stageOf
@@ -708,7 +708,7 @@ What the four stretches share; nothing here names a site.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values.Ends
-open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame
+open PTX PTX.Proof PTX.PCC PTX.Kernels.FlashKdaFwd.Frame
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 
 noncomputable section

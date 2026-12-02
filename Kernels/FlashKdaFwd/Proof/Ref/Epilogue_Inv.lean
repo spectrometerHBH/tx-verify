@@ -65,7 +65,7 @@ and each export that needs one takes it as a hypothesis about the first `k0` eve
 the three tile-loop phases have at their exits. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Epilogue
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref
 
@@ -280,7 +280,7 @@ kernel's shared memory in the block's window; registers by their id in the gener
   other classes; it is what holds at the state after the thread's last event. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Epilogue
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -677,7 +677,7 @@ public section
 `Pre.sharedRange` are the two launch facts used. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Epilogue
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -1051,7 +1051,7 @@ block of the grid); the address is a multiple of 4 (`stAddr_bounds`), so the foo
 four bytes there (`st_acc`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Epilogue
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -1305,7 +1305,7 @@ of the store is byte `k < 4` of the element in column `x < 8` of row `y < 128` o
 `Ref.swzAbs`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Epilogue
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence TensorDescriptor
 
@@ -1524,7 +1524,7 @@ continue), and it satisfies the reference invariant at `nxt g pos`.
 role's sequence, and the ordinal names a position of the role. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Epilogue
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 

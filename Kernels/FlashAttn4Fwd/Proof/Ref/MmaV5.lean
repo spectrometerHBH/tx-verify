@@ -2384,11 +2384,11 @@ theorem pPar_mod (L : Launch) (i t : Nat) : pPar L i t % 2 = pPar L i t := by
 
 /-- An event that uses no mbarrier object is no poll, arrival, commit, copy or cancellation
 request on any object. -/
-theorem quiet_of_kind {e : Event} (h : ¬ PTX.Flow.ObjectKind e.kind) (m : Loc) :
+theorem quiet_of_kind {e : Event} (h : ¬ PTX.PCC.ObjectKind e.kind) (m : Loc) :
     okPoll m e = false ∧ arrivesOn m e = false ∧ commitsTo m e = false ∧
       issuesTo m e = false ∧ clcIssuesTo m e = false := by
   obtain ⟨pc, k⟩ := e
-  cases k <;> simp_all [PTX.Flow.ObjectKind, okPoll, sourceWaitSuccess, arrivesOn, sourceArrive,
+  cases k <;> simp_all [PTX.PCC.ObjectKind, okPoll, sourceWaitSuccess, arrivesOn, sourceArrive,
     commitsTo, issuesTo, clcIssuesTo]
   rename_i tk
   cases tk <;> simp_all
@@ -2416,18 +2416,18 @@ private theorem quiet_at {pc : Nat} {t : TState} {ins : Instr} {e : Event} {o : 
       !tcMmaOp (lkCode mlook pc).op) = true)
     (hc : kernel.code[pc]? = some ins)
     (hf : Fires pc (eventTmpl asms L g t ins.op) e o) :
-    ¬ PTX.Flow.ObjectKind e.kind ∧ isMma e = false := by
+    ¬ PTX.PCC.ObjectKind e.kind ∧ isMma e = false := by
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at hq
   obtain ⟨⟨hs, ho⟩, hm⟩ := hq
   obtain rfl := code_eq hs hc
-  refine ⟨PTX.Flow.notObject_of_op ho hf, ?_⟩
+  refine ⟨PTX.PCC.notObject_of_op ho hf, ?_⟩
   cases hk : isMma e
   · rfl
   · exfalso
     unfold isMma at hk
     split at hk
     · rename_i heq
-      have := PTX.Flow.fires_tcMma_op hf heq
+      have := PTX.PCC.fires_tcMma_op hf heq
       rw [hm] at this
       cases this
     · cases hk

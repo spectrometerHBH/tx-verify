@@ -8,7 +8,7 @@ public import Lemmas.Order.GuardSnoc
 
 /-! # Progress at a TMA issue (V5)
 
-Zero-`Lemmas.Flow` descent steppers over `PTX.V5.SiteMachine mode` for the issue of a tensor copy
+Zero-`Lemmas/Flow` descent steppers over `PTX.V5.SiteMachine mode` for the issue of a tensor copy
 (`cp.async.bulk.tensor` load), a tensor store (`cp.async.bulk.tensor` store) or a linear bulk copy
 (`cp.async.bulk`). The copy's effects are independent observations, none at issue, so the issue is
 appended alone in a safe prefix (`Step.issue_counted_extension`); its effects are separate steps.

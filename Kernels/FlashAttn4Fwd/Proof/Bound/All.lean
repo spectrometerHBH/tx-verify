@@ -515,7 +515,7 @@ its count (`rank_step`; the MMA warp's rank needs at least one cluster), and the
 the uniform bound `N P` (`rank_init`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Bound
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -654,7 +654,7 @@ size.
 The machine follows every thread of every consistent execution (`tracked`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

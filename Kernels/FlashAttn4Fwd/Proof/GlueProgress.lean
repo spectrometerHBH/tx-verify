@@ -52,7 +52,7 @@ the protocols' facts, from the thread layer's exports (`AsyncInputs`).
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
 
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

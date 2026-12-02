@@ -37,7 +37,7 @@ holds once every role is composed) and that no role initializes a barrier or use
 barrier (`init_site`, `cluster_ops`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -176,7 +176,7 @@ its loader's earlier copies on the slot: copy `j` of use `u` loads, for the use'
 launch's maps, D-TMAP-BOX). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -537,7 +537,7 @@ The fields are proved from the roles' run invariants (the sites of their barrier
 copies, MMAs and stores). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -608,7 +608,7 @@ ordinal is counted in the thread's own trace: `barOrd X g i id` is the number of
 named barrier `id` before its event `i`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -750,7 +750,7 @@ number of its staged arrivals of the stage before it, the item of a tensor store
 lane's free arrivals of the stage before it. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -902,7 +902,7 @@ The fields are the facts the result layer needs from the roles that are not yet 
   which an online softmax over the item's key blocks built (`SoftmaxRun`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1026,7 +1026,7 @@ facts of the MMA warp: one lane issues every MMA and commit (DEP-WARP-ELECT, as 
 accumulators of one region agree (the instruction descriptors and `tmem_acc` constants). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1292,7 +1292,7 @@ Which barrier an initialization names, with which count, and that it is fenced b
 cluster arrival, are `ClusterFacts.init_site` and `ClusterFacts.fence`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1338,7 +1338,7 @@ The fields are event-level facts of single threads from the correction's run inv
 (`Correction.Counts`) and its sites' Tensor Memory addresses. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1422,7 +1422,7 @@ The fields are event-level facts of single threads, from the run invariants of t
 (`Mma.Counts`: its polls), and the commit targets and copy barriers of the kernel's sites. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1501,7 +1501,7 @@ The fields are event-level facts of single threads from the run invariants of th
 `mma_elect` compares lanes of one warp running the same counts. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1610,7 +1610,7 @@ The fields are facts of single threads' events, to be proved from the run invari
 softmax, correction and MMA roles. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1687,7 +1687,7 @@ protocols of the base word, the rings, the output and the statistics barriers ta
   `bar.sync` on a statistics barrier is of such an item. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

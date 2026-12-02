@@ -40,7 +40,7 @@ build perform no commit arrive-on, so FA4's assumptions keep their constraints
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Progress
 
-open PTX PTX.Flow MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -190,7 +190,7 @@ proves them from the safety goal (`ProgressNextGlue.lean`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Progress
 
-open PTX PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1369,7 +1369,7 @@ theorem kernel_noThreadFence : kernel.code.all (fun ins => !threadFenceOp ins.op
 theorem no_threadFence (hX : Consistent L kernel asms mem0 X) (e : EvId) (sem : FenceSem)
     (s : MbarScope) : ¬ X.ThreadFence e sem s := fun ⟨_, he⟩ =>
   no_kind_of_code hX threadFenceOp (fun k => ∃ sem s, k = .fence sem s)
-    (fun _ ⟨_, _, h⟩ => by cases h) (fun hf ⟨_, _, hk⟩ => Flow.fires_threadFence_op hf hk)
+    (fun _ ⟨_, _, h⟩ => by cases h) (fun hf ⟨_, _, hk⟩ => PCC.fires_threadFence_op hf hk)
     kernel_noThreadFence he ⟨_, _, rfl⟩
 
 /-- **Synchronization is guarded** when the successful polls spin, the writes and atomics do not

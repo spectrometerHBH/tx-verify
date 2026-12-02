@@ -44,7 +44,7 @@ with a successor state (`event_cont`, `prior_cont`), which is what the roles' si
 role of a state follows from the thread's warp (`role_of_warp`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -117,7 +117,7 @@ These facts need only that every event fires from its site's instruction (`event
   cluster addressing, of the thread's own CTA (`AsyncFacts_access_own`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -212,7 +212,7 @@ of `RingFacts` and `TcFacts`, from the thread's machine:
 Each fact takes the machine's tracking of every thread (`V5.Frame.Tracked`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -697,7 +697,7 @@ copy site and the warp's election dichotomy, `Static.elect_dichotomy_take`), so 
 before it on its barrier number `CopyId.before`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1168,7 +1168,7 @@ copy's round names the item the loader is at (`Loader.use_item`): the facts `Rin
 `RingFacts.issue_use` and `AsyncFacts.copy_started` follow. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow Work PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Work PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1331,7 +1331,7 @@ A copy writes its box (64 FP16 columns per row, 128-byte swizzle) at its destina
 long, inside the region (`RingFacts.write`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1575,7 +1575,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof
   `Safety.SpareUnused`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1855,7 +1855,7 @@ and the loader and store warps' part of `peer_bar2` are premises here, to be sup
 role packages' run invariants (`MmaExitBar2`, `PeerBar2High`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2261,7 +2261,7 @@ lag fields of `TcWaitFacts`, `TmemWaitFacts` and `BarWaitFacts`, and, with the w
 schedule and its strictness clauses (`WarpSched`), the lag of `WarpCollFacts`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow Tmem.Pair PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Tmem.Pair PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2434,7 +2434,7 @@ Both premises are per-site facts of the role machines (one per role package); th
 stated here as the functions' facts and listed in the assembly. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2507,7 +2507,7 @@ allocation instruction fires the request at the MMA warp's allocation site (sub-
 store of its address at the write site (sub-step 1) (`alloc_site`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2788,7 +2788,7 @@ the same count): an item below the count passes the loop test (`Work.workOf_lt`,
 `Work.mma_work_lt`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2819,7 +2819,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof
 A role state at the exit's position is its role's exit site. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 theorem Facts.store_site_ret (s : Store.Site) (h : s.pc ∈ [Ref.Sites.exit_0]) : s = .exit := by
   cases s <;> first | rfl | (exfalso; revert h; site_decide)
@@ -2858,7 +2858,7 @@ that credit. `Lags` therefore assumes `¬ HasUb X`; `lags_of` proves its conclus
 (`LagsOk`) under it. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000

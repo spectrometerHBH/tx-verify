@@ -25,7 +25,7 @@ public import Mathlib.Order.Basic
 
 Consolidates thread determinism, local runs, undefined-behaviour stopping, extensible assumption
 dispatch (`PlainNonFloat`, `noSeg_of_pc_not_mem`, `execLocalA_cons_skip`, `step_segmentRule`),
-the segment-free API of `Lemmas.Flow.SegFree` / `Lemmas.Flow.Hooks` (`SegFreeAt`, `SegFreePc`,
+the segment-free API (`SegFreeAt`, `SegFreePc`,
 `SegSites`, `NoSegments`, `NoCommitOrder` and the `v5_seg_free` / `v5_hooks_off` tactics),
 `PlainNonFloatOffSeg` (plain dispatch at every `pc` off the segment sites,
 `execLocalA_eq_execLocal_of_not_mem`), the `pairEvenAt` peer-bit step (`step_pairEvenAt`),
@@ -33,7 +33,7 @@ local execution of by-value parameter loads (`paramNat`, `ParamSupplied`, `loadP
 symbol moves, `cvta`, `mapa`, `prefetch.tensormap`, generic shared pointer `add`, Swizzle<1,4,3>
 / SW128 address arithmetic and `mbarStateDest`, the generic trace-producing abstract machine
 (`Machine`, `Trace`, `Trace.prefix_induction`), and per-thread event ordinals (`nthEv`) directly on
-top of `Core/` with zero `Lemmas.Flow` imports. It does not import `Lemmas.Assumption.Facts`
+top of `Core/` with zero `Lemmas/Flow` imports. It does not import `Lemmas.Assumption.Facts`
 (which imports this module) or anything above it, such as `Lemmas.Register.RegisterFrame`. -/
 
 namespace PTX.V5.Core
@@ -544,7 +544,7 @@ theorem execLocalA_eq_execLocal_of_plainNonFloat {A : List Assumption} [hA : Pla
   execLocalA_of_noSeg_noRule (fun a ha => hA.noSeg a ha L g t)
     (fun a ha => hA.noNonFloatLocal a ha L g t op hnf)
 
-/-! ### Segment-free positions (the `Lemmas.Flow.SegFree` / `Lemmas.Flow.Hooks` API, Flow-free) -/
+/-! ### Segment-free positions -/
 
 /-- Every segment an assumption of `A` takes starts at a pc of `S`. -/
 def SegSites (A : List Assumption) (S : List Nat) : Prop :=
@@ -1898,8 +1898,7 @@ element by `rfl`; `v5_seg_free_elem` proves that one assumption takes no segment
 (or off a literal site list): a `segmentExact` or `pairEvenAt` by evaluating its site list, any
 other assumption by `rfl`; `v5_no_segments`, `v5_seg_free_pc`, `v5_seg_sites` and `v5_seg_free`
 lift it to lists (`NoSegments`, `SegFreePc`, `SegSites`, and `SegFreePc A t.pc` from `t.pc = n`
-or `At t n F`). They prove the `PTX.V5.Core` predicates; the `PTX.Assumption` ones of
-`Lemmas.Flow.SegFree` are definitionally equal, so a hypothesis of either closes either goal. -/
+or `At t n F`). They prove the `PTX.V5.Core` predicates. -/
 
 /-- Proves that an assumption list written out in the goal selects no site of a hook: each
 element by `rfl`. -/

@@ -47,7 +47,7 @@ run invariant (`Store.Counts`):
   barrier than its earlier free arrivals of the stage (`Counts.staged`, `Counts.freed`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -192,7 +192,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof
   ASM-POLL-AGREE; `store_wait_pollAgree`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -331,7 +331,7 @@ needs only the other positions' order (`PollRest`); the store warp's polls are e
 `PollAgreeRest` (softmax WP5, correction WP6, store WP1). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -391,7 +391,7 @@ loads of the statistics words follow one more sync of the stage than credits of 
 (`Counts.sync`, `Counts.credit` at the sites `credit a`, `ldA st`, `ldL st`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -930,7 +930,7 @@ item (`Counts.oFree` is monotone); at the tail it is the item count. Hence two l
 one position in one round poll one object with one parity (`Cross.pollAgree_corr`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1281,7 +1281,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof
   `Cross.BarNoExit`: a correction lane with fewer events on a barrier has not exited). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1376,7 +1376,7 @@ barrier than staged arrivals of the stage (`Counts.oFree`, `Counts.staged`), and
 proxy fence follows them before its staged arrival. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1541,7 +1541,7 @@ barriers, the leader's P-ready barriers) and its polls (the O-full and free barr
   CTA of the thread's pair (`Cross.syncNamed_corr`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1622,7 +1622,7 @@ byte `b` of word `q` is byte `b % 2` of the product of value `2 q + b / 2` of th
 `1 / l'` (`fw_byte`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1792,7 +1792,7 @@ statistics sync of ordinal `(n + 1) I + 1 + t` (`Counts.sync`), a final part of 
 `CorrFinal` name those events (`exists_nthEv`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2308,7 +2308,7 @@ after the item's last statistics sync of the stage), so, when the loaded values 
 the half-precision product of the value and `1 / l'` (`fw_byte`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2469,7 +2469,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof
   `off / 16 ^^^ lane % 8` (`OutputFacts_corr_cover`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2654,7 +2654,7 @@ its implicit wait, a rescale store, the rescale's `wait::st`) it is at a later s
 stopped at a load's wait whose chunk the products reject (`Cross.tcStepUp_corr`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2794,7 +2794,7 @@ The generic part of every `ProgressPolls` class's `poll` field (`PollsOn`):
   of `m` plus `δ`, the thread's next event polls `m` with that parity (`pollsOn_of_site`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -3005,7 +3005,7 @@ the chunk with `α` (`rs d (p / 2) (p % 2)`), so value `p` of the store is that 
 (`rst_store`, from the decoded instruction and the site's register facts). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000

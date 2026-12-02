@@ -10,7 +10,7 @@ public import Lemmas.Step.DrainInOrder
 
 /-! # Ranks by the time of a thread's V5 machine state
 
-Zero-`Lemmas.Flow` port of `Lemmas/Kernel/Progress/Rank.lean` over the V5 site machines
+Zero-`Lemmas/Flow` port of `Lemmas/Kernel/Progress/Rank.lean` over the V5 site machines
 `C : (g : Nat) → PTX.V5.SiteMachine mode K A L g` and `PTX.V5.Frame`, uniformly in
 `mode : SafetyMode`.
 

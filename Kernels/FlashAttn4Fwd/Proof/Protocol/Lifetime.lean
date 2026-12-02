@@ -282,7 +282,7 @@ The hypotheses of every slot follow from the declaration and its events by the l
 (`PairTmaRing.Decl.hyp`, `hyp`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -581,7 +581,7 @@ pair TMA ring library under `hyp`; `QRing` and `KvRing` state them per stage and
   (`drain_observes`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -857,7 +857,7 @@ Barrier 2's group is warps 0–12 counting 416 (`bar2_shape`, `bar2_sources`: `S
 and `ExitFacts.bar2_warp`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Lifetime
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier TmemAlloc PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC AsyncCopy MBarrier TmemAlloc PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1084,7 +1084,7 @@ completion (`ofull_observes`). The poll is a canonical spin, so the thread's exi
 `CompletedBefore.of_observesMma`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Lifetime
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC AsyncCopy MBarrier TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1203,7 +1203,7 @@ once that CTA exited. A commit notifies a ring empty barrier, an S-full or an O-
   premise `SelectedPerformed`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Lifetime
-open PTX PTX.Proof PTX.Flow AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1612,7 +1612,7 @@ the exit. The writes precede the completion (`AsyncWaits`), and a notified copy 
 of its box (`EffectValidity`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Lifetime
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier TmemAlloc PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC AsyncCopy MBarrier TmemAlloc PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1738,7 +1738,7 @@ pair (`AsyncFacts.mbar_pair`, the commit's CTA group):
   an exit of the other CTA (`reach_bar2`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Lifetime
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier TmemAlloc PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC AsyncCopy MBarrier TmemAlloc PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1860,7 +1860,7 @@ softmax threads of the pair led by `c`, the polls are the leader's, and no copy 
 (`P2Facts`). The generic `InitFirst.init_first` gives the rest, as for `InitFirst.pReadyInit`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.InitFirst
-open PTX PTX.Flow PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2010,7 +2010,7 @@ Barrier 2 is a named barrier of the warps 0-12 of each CTA with the operand 416 
   the cluster scope of the assumption `clusterMbar`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2160,7 +2160,7 @@ by their bodies (`Safety.AllocBefore`, `Safety.MmaDoneDealloc`, `Safety.WaitDeal
   accumulators) is covered through the paired allocation instead (`Protocol/PairAlloc`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma Tmem.Pair PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma Tmem.Pair PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2363,7 +2363,7 @@ phase `j` of both objects (`RouteFacts.mma_commit`), and the lane takes part in 
 the same P-ready counts (`lane_to_commit`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 open AsyncCopy
 
 noncomputable section
@@ -2574,7 +2574,7 @@ Exports: `pReadyReach` (`PReadyReach`), `p2Reach` (`P2Reach`), `sFullReach` (`SF
 `oFullReach` (`OAcc.OFullReach`), under the premises `RouteCtx`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 open AsyncCopy
 
 noncomputable section
@@ -2834,7 +2834,7 @@ not use that the arrival is counted, and `TmemReachGates` restates it for every 
 (`Faults.otherFaultFree_of_route`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

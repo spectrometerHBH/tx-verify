@@ -20,7 +20,7 @@ open PTX
 
 section
 
-open PTX.Flow.Arith32
+open PTX.PCC.Arith32
 
 /-- A word below `2 ^ 31`. -/
 abbrev W (n : Nat) : BitVec 64 := BitVec.ofNat 64 n
@@ -265,7 +265,7 @@ variable {K : Kernel} {A : List Assumption} {L : Launch}
 
 /-- The V5 view of a thread machine while its site proofs are being migrated. -/
 @[expose, reducible]
-def siteMachine {g : Nat} (C : Flow.Code K A L g) : V5.SiteMachine .inline K A L g where
+def siteMachine {g : Nat} (C : PCC.Code K A L g) : V5.SiteMachine .inline K A L g where
   D := C.D
   init := C.init
   pc := C.pc
@@ -274,18 +274,18 @@ def siteMachine {g : Nat} (C : Flow.Code K A L g) : V5.SiteMachine .inline K A L
   AtD := C.AtD
   atD_pc h := h.1
   atD_fault h := h.2.2.2.1
-  guardOk d := Flow.Code.GuardTrue (C.facts d)
-  guardOk_sound h hg := Flow.Code.guardHolds_of h.2.2.2.2 hg
+  guardOk d := PCC.Code.GuardTrue (C.facts d)
+  guardOk_sound h hg := PCC.Code.guardHolds_of h.2.2.2.2 hg
   inv := C.inv
   next := C.next
 
-theorem flowStepAt {g : Nat} {M : Flow.Code K A L g} {d : M.D}
+theorem flowStepAt {g : Nat} {M : PCC.Code K A L g} {d : M.D}
     (h : (siteMachine M).StepAt d) : M.StepAt d where
   site := h.site
   step := h.step
 
 /-- Soundness transfers to the V5 view of the same sites. -/
-theorem siteMachine_sound {g : Nat} {C : Flow.Code K A L g} (h : C.Sound) :
+theorem siteMachine_sound {g : Nat} {C : PCC.Code K A L g} (h : C.Sound) :
     (siteMachine C).Sound where
   start := h.start
   steps d := ⟨(h.steps d).site, (h.steps d).step⟩
@@ -293,20 +293,20 @@ theorem siteMachine_sound {g : Nat} {C : Flow.Code K A L g} (h : C.Sound) :
 end PTX.Kernels.FlashKdaFwd.Proof.Ref
 
 namespace PTX.Kernels.FlashKdaFwd.Frame
-open PTX PTX.Flow PTX.Kernels.FlashKdaFwd.Proof
+open PTX PTX.PCC PTX.Kernels.FlashKdaFwd.Proof
 
 variable {K : Kernel} {A : List Assumption} {L : Launch}
 
-noncomputable abbrev stateAt (C : (g : Nat) → Flow.Code K A L g) (X : Execution) (g k : Nat) :
+noncomputable abbrev stateAt (C : (g : Nat) → PCC.Code K A L g) (X : Execution) (g k : Nat) :
     Option (Option (C g).D) :=
   V5.Frame.stateAt (fun g => Ref.siteMachine (C g)) X g k
 
-abbrev Tracked (C : (g : Nat) → Flow.Code K A L g) (X : Execution) : Prop :=
+abbrev Tracked (C : (g : Nat) → PCC.Code K A L g) (X : Execution) : Prop :=
   V5.Frame.Tracked (fun g => Ref.siteMachine (C g)) X
 
 export PTX.V5.Frame (Pending lt_of_get run_some)
 
-variable {C : (g : Nat) → Flow.Code K A L g} {X : Execution} {g k : Nat}
+variable {C : (g : Nat) → PCC.Code K A L g} {X : Execution} {g k : Nat}
 
 theorem stateAt_zero : stateAt C X g 0 = some (some (C g).init) :=
   V5.Frame.stateAt_zero
@@ -415,13 +415,13 @@ namespace PTX.Kernels.FlashKdaFwd.Proof.Ref
 open PTX
 
 variable {K : Kernel} {A : List Assumption} {L : Launch}
-  {C : (g : Nat) → Flow.Code K A L g} {X : Execution} {g : Nat}
+  {C : (g : Nat) → PCC.Code K A L g} {X : Execution} {g : Nat}
 
-abbrev At (C : (g : Nat) → Flow.Code K A L g) (X : Execution) (g k : Nat)
+abbrev At (C : (g : Nat) → PCC.Code K A L g) (X : Execution) (g k : Nat)
     (s : (C g).D) : Prop :=
   Frame.stateAt C X g k = some (some s)
 
-abbrev Phase (C : (g : Nat) → Flow.Code K A L g) (g : Nat) :=
+abbrev Phase (C : (g : Nat) → PCC.Code K A L g) (g : Nat) :=
   V5.Phase (fun g => siteMachine (C g)) g
 
 theorem at_iff {k : Nat} {s : (C g).D} :
@@ -493,7 +493,7 @@ Every lemma takes the precondition `Pre P L mem0` and reads only its launch fiel
 the ranges); none reads the memory. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 
 noncomputable section
@@ -728,7 +728,7 @@ section
 public section
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 
 noncomputable section
 
@@ -740,7 +740,7 @@ last sites). At the second event of an `ldmatrix` or `stmatrix` the thread is at
 sub-step 1 with the bytes of the first event in its accumulator. -/
 @[expose, reducible]
 def codeFrom (L : Launch) (g : Nat) (d0 : D) :
-    Flow.Code kernel Assumptions.all L g where
+    PCC.Code kernel Assumptions.all L g where
   D := D
   init := d0
   pc := (·.site.pc)
@@ -762,7 +762,7 @@ section
 public section
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 
 noncomputable section
 
@@ -842,7 +842,7 @@ def init (L : Launch) (g : Nat) : D :=
 
 /-- The thread machine. -/
 @[expose, reducible]
-def code (L : Launch) (g : Nat) : Flow.Code kernel Assumptions.all L g :=
+def code (L : Launch) (g : Nat) : PCC.Code kernel Assumptions.all L g :=
   codeFrom L g (init L g)
 
 end

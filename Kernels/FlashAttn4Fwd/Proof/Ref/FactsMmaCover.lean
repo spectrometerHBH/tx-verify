@@ -40,7 +40,7 @@ has not yet released that use (`Counts.qFull`, `Counts.kvFull`, `Counts.qEmpty`,
 `Counts.kvEmpty`; `RingFacts.read`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -146,7 +146,7 @@ a V slot, in either CTA of the pair, is read by some step `j < 8` at some operan
 (`Mma.k_cover`, `Mma.q_cover`, `Mma.v_cover`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -264,7 +264,7 @@ commit (`MmaSt.kvEmpty`, `MmaSt.qEmpty` against `Counts.kvEmpty`, `Counts.qEmpty
 `commit_use`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -423,7 +423,7 @@ partner full barrier's region, in either CTA of the pair, is the operand byte of
 read performed (`observed_mmaRead`; `RingFacts.cover`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -529,7 +529,7 @@ leader CTA that led every election of its trace (`lead_of_site`), and one lane o
 (`electLead_unique`; `ScoreFacts.tc_one`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -706,7 +706,7 @@ kernel issues no cancellation request and no bulk copy (`kernel_no_clc`, `kernel
 write of a ring byte is a tensor copy's. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -786,7 +786,7 @@ bytes of a value as wide as its footprint, and the allocation's address store fo
 releases (`fires_write_release`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -846,7 +846,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof.Cross
   other than 8-11. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -954,7 +954,7 @@ No thread arrives on an S-full, O-full, ring empty or spare barrier: those compl
 only. The other roles' parts of the per-warp poll and arrival fields follow (`*_other`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1300,7 +1300,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof
   the thread has made a request before it (`Cross.reg_made`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1482,7 +1482,7 @@ follows:
   the warp makes one. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1578,7 +1578,7 @@ into item, tile and site), so it comes before the arrival when `c < 3` and befor
 barrier when `c = 3`, with `n i + T + 1` S-full polls before it. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1735,7 +1735,7 @@ trip's store of the rescale factor or the item's store of the row sum (the only 
 them), of the same generation (`FloatFacts_soft_arrive_store`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1986,7 +1986,7 @@ reading precedes (`Counts.lastWait`); that wait follows `2 n + 2` commits, so it
 store (`observes_of_commits`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2260,7 +2260,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof
   the map's (`Schedule.coords_lt`; `Safety.tile_in_bounds`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2366,7 +2366,7 @@ deallocation instructions request no allocation. From there the machine continue
 store on lane 0 and at the start barrier on the other lanes (`Mma.next`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2565,7 +2565,7 @@ the arrival and the wait, every role state at least the register requests' time)
 the fields. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2784,7 +2784,7 @@ state fires a template of that shape at the state's position (`out_shape`), and 
 from a followed state carries the shape of the state's position (`fired_shape`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2951,7 +2951,7 @@ the warp collective at the state, so the position is a function of the time (`co
 its position is `collPc (Work.n L) (stateTime L g d)`. The tables are checked by `decide`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -3217,7 +3217,7 @@ neither (`corr_pred`). The loader reaches its first broadcast only from its requ
 (`loader_base`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000

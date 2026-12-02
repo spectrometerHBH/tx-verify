@@ -18,7 +18,7 @@ Warps 0 to 7 (two stages of 128 rows, one row per thread) run from `setmaxnreg` 
 `PTX.V5.SiteMachine .deferred kernel Assumptions.all L g`, with semantic register anchors extracted
 from `Decoded.kernel` (`AtD`), `SiteMachine.Over` and `SiteMachine.Erases` between `Data.code`
 and `Control.code`, the event-shape table `Ev`, and the ghost ledger `cls` / `MC`. Zero
-`Lemmas.Flow` imports, zero `Cert` imports, zero `factsFrom` / `Ref.Live`, zero raw numeric
+`Lemmas/Flow` imports, zero `Cert` imports, zero `factsFrom` / `Ref.Live`, zero raw numeric
 register tuples. -/
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax

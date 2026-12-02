@@ -44,7 +44,7 @@ places (`pred_blocking`), each recognized from the warp and the time:
 Every other last event never blocks. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow Cross Sched Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Sched Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -317,7 +317,7 @@ clause for the state at the trace's end). Its position is the position of that t
 `S key n` with the static part of that position. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow Cross Sched PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Sched PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -375,7 +375,7 @@ its `free st` site of item `i - 1` (`store_free_le`), in slot `n` of an earlier 
 poll. Neither producer is at its exit, which comes after all its arrivals. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow Progress PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Progress PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -576,7 +576,7 @@ slot `t + 1`, a stage-1 credit of trip `t` in band C 0 of slot `t + 1`, the item
 in slot `n`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow Progress PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Progress PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -745,7 +745,7 @@ item of the cluster (`Mma.Counts.done`).
   stage's first sites, before the waiter's `waitDealloc`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow Progress PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Progress PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1097,7 +1097,7 @@ in an earlier item or in slot 0 of item `i` (`loader_q_lt`). After the items eac
 of all the cluster's items, above the waiter's. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow Progress PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Progress PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1426,7 +1426,7 @@ L of slot `u / 2` (`mma_kv_lt`). After the items the MMA lane has released every
 of the cluster's items. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow Progress PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Progress PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1703,7 +1703,7 @@ the loop) has made `n i + t` successful polls of the polled object (`Mma.Counts.
   (`corr_free_lt`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow Progress PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Progress PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1982,7 +1982,7 @@ its successful polls of the barrier (`Mma.Counts`: `qFull`, `kvFull`, `pReady`, 
 leader CTA's (`Mma.Inv.i`), after the warp's `bar.sync 2` (`Mma.Counts.bar2`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2157,7 +2157,7 @@ program order (`q_gap`, `kv_gap`), so `y` made more elections before the commit 
 made in all (`Mma.Counts.elects`), against the premise. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2327,7 +2327,7 @@ The address and parity registers of each correction poll site (`oWait st`, `fWai
 imports only, so that the table lookups stay quick. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2368,7 +2368,7 @@ of its successful polls of the barrier, plus one for the free barrier (`Correcti
 `Correction.Counts.oFree`), as in `Facts.Corr.o_poll` and `Facts.Corr.free_poll`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2498,7 +2498,7 @@ register is the use's slot, `Loader.Counts.ring`), with the parity of its succes
 plus one; the site's template is never undefined behaviour (`Cross.SitesTmplOk_loader`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2555,7 +2555,7 @@ one for the credit (`Softmax.Counts.stats`, `Softmax.Counts.score`, with `Softma
 `Softmax.Inv.tail`), as in `soft_wait`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2702,7 +2702,7 @@ barrier of its CTA with the parity `i % 2` (`Store.Ev`), which is that of its
 successful polls of the barrier, one per earlier item (`Store.Counts.staged`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2746,11 +2746,11 @@ through a cluster address, with or without a cache policy, issues its copy only 
 routed from the issuing CTA, and the map it reads has a valid descriptor
 (`fires_cpTensor_route_policy`). Every tensor load of the kernel is such a tile-mode load
 (`kernel_copy_form`), so every copy is routed and has a valid descriptor. A tile-mode tensor
-store fired by its instruction has a valid specification (`Flow.fires_cpTensorStore_form`), and
+store fired by its instruction has a valid specification (`PCC.fires_cpTensorStore_form`), and
 every tensor store of the kernel is in tile mode (`kernel_store_form`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2862,7 +2862,7 @@ CTA and those of the copies up to it, so more than `g` at the poll (`lane_elects
 in the round of a drain poll, since every copy belongs to an item before the drain. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Loader
-open PTX PTX.Proof PTX.Flow Work PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Work PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -3046,7 +3046,7 @@ round `P` of the barrier: a copy of the use `g` waits for. At the copy `y` has m
 elections than `g` at its poll (`Loader.lane_elects`), and it has made no fewer since. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

@@ -130,7 +130,7 @@ This file hides the two shapes behind two predicates and proves what the data pa
   number (`ldLogit_bits_widen`, `ldLogit_zero_widen`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values
-open PTX PTX.Proof PTX.Flow PTX.WarpMatrix PTX.Kernels.FlashKdaFwd.Proof.Thread
+open PTX PTX.Proof PTX.PCC PTX.WarpMatrix PTX.Kernels.FlashKdaFwd.Proof.Thread
 
 noncomputable section
 
@@ -405,7 +405,7 @@ Register numbers are the machine's register ids (`%rN` is `306 + N`, `%rsN` is `
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values
-open PTX PTX.Flow PTX.WarpMatrix
+open PTX PTX.PCC PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd.Math.Fragments
 open PTX.Kernels.FlashKdaFwd.Recurrence (multiplier)
 
@@ -757,7 +757,7 @@ The output form of `fma` is `regC (nextState bi q m) r`. The constants `0fBFB8AA
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values.Fx
-open PTX PTX.Proof PTX.Flow PTX.WarpMatrix PTX.Kernels.FlashKdaFwd.Proof.Thread
+open PTX PTX.Proof PTX.PCC PTX.WarpMatrix PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Math.Fragments
 open PTX.Kernels.FlashKdaFwd.Recurrence (multiplier)
 
@@ -974,7 +974,7 @@ what the lane receives when every lane contributes its row, and what the machine
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values
-open PTX PTX.Flow PTX.WarpMatrix
+open PTX PTX.PCC PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd.Math.Fragments
 
 noncomputable section

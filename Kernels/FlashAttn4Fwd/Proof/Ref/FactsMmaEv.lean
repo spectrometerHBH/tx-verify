@@ -34,7 +34,7 @@ single-precision number (no `BadRead`), the words are such numbers, so are the r
 and the row sum (`Counts.refs`), and the runs accept them (`FactsSoftAccept*`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -223,7 +223,7 @@ the loads `ld lp c` and their waits `ldW lp c` (offsets `2 c`, `2 c + 1`), the s
 items, more than the ordinal of any of them. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -455,7 +455,7 @@ from the template lemmas `tc_mma_en` and `tc_mmaTs`); the per-site instances are
 `FactsMmaEvQk.lean` and `FactsMmaEvPv.lean`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -740,7 +740,7 @@ Each MMA site of a PV block `b` fires the MMA `MmaEv` names: the instruction at 
 `pv_ev`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -988,7 +988,7 @@ Each MMA site of a QK block `b` fires the MMA `MmaEv` names: the instruction at 
 `qk_ev`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1187,7 +1187,7 @@ all use the full mask (`elect_full`), so it led all or none (`electLead_or_nonLe
 thread that led none never reaches an MMA site (`Counts.nonLead`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1320,7 +1320,7 @@ same stage region of their own pairs. The theorems below add the hypotheses `st 
 use in the protocol layer has. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1679,7 +1679,7 @@ Distinct MMAs of a thread have distinct MMA counts, and the count decodes the it
 site (`mma_num_inj`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1966,7 +1966,7 @@ No thread commits to the P-ready objects, which `sCommits` names for the stages 
 object. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2146,7 +2146,7 @@ are the `j` MMAs before it in its block: `qkStep` is `j` (`qkStep_eq`); the PV M
 many P-ready polls likewise (`pvStep_eq`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2421,7 +2421,7 @@ PV block from trip 1 on, step 7 of the stage's PV block of the trip before (`pre
 -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2702,7 +2702,7 @@ the thread made every MMA of a smaller number before it (`mma_at_val`):
   step 7 of every PV block of the stage of the items up to `i` (`CoverFacts_pv_ofull`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2965,7 +2965,7 @@ item are even, and the item's first use `2 n i` is even), a PV MMA (A in Tensor 
 ones, both `kind::f16` with FP16 inputs and an FP32 accumulator, and the lane masks are zero. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -3057,7 +3057,7 @@ memory. The box arithmetic is that of `Thread/MmaBox` (`qk_a_byteLoc`, `qk_b_byt
 `pv_b_byteLoc`, `box_inRegion`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -3179,7 +3179,7 @@ it committed once per earlier item to each Q stage's empty barrier (`Counts.qEmp
 `n = kvBlocks P` (`kvBlocks_eq`) these are the fields of `MmaUseFacts`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000

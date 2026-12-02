@@ -599,18 +599,18 @@ syntax "w32_norm" (" [" Lean.Parser.Tactic.simpLemma,* "]")? (Lean.Parser.Tactic
 macro_rules
   | `(tactic| w32_norm $[$loc]?) => `(tactic| w32_norm [] $[$loc]?)
   | `(tactic| w32_norm [$ls,*] $[$loc]?) => `(tactic|
-      simp (disch := omega) only [PTX.Flow.Arith32.add32_W, PTX.Flow.Arith32.addi_W,
-        PTX.Flow.Arith32.addi_int, PTX.Flow.Arith32.sub32_W,
-        PTX.Flow.Arith32.mul32_W, PTX.Flow.Arith32.mad32_W, PTX.Flow.Arith32.min32_W,
-        PTX.Flow.Arith32.shrs_int, PTX.Flow.Arith32.shru_int, PTX.Flow.Arith32.shl8_W,
-        PTX.Flow.Arith32.not32_add_W, PTX.Flow.Arith32.scmpi_s_W,
-        PTX.Flow.Arith32.scmp_lt_W, PTX.Flow.Arith32.scmp_le_W, PTX.Flow.Arith32.scmp_gt_W,
-        PTX.Flow.Arith32.scmp_ge_W, PTX.Flow.Arith32.scmp_ne_b_W, PTX.Flow.Arith32.scmp_eq_b_W,
-        PTX.Flow.Arith32.scmpi_eq_b_W, PTX.Flow.Arith32.scmpi_ne_b_W,
-        PTX.Flow.Arith32.scmpi_lt_u_W, PTX.Flow.Arith32.scmpi_le_u_W,
-        PTX.Flow.Arith32.scmpi_gt_u_W, PTX.Flow.Arith32.scmpi_ge_u_W,
-        PTX.Flow.Arith32.scmpi_gt_neg1_W, PTX.Flow.Arith32.i32_int, PTX.Flow.Arith32.r32_W,
-        PTX.Flow.Arith32.toNat_W, Int.reduceToNat, Int.toNat_natCast, Nat.reducePow,
+      simp (disch := omega) only [PTX.PCC.Arith32.add32_W, PTX.PCC.Arith32.addi_W,
+        PTX.PCC.Arith32.addi_int, PTX.PCC.Arith32.sub32_W,
+        PTX.PCC.Arith32.mul32_W, PTX.PCC.Arith32.mad32_W, PTX.PCC.Arith32.min32_W,
+        PTX.PCC.Arith32.shrs_int, PTX.PCC.Arith32.shru_int, PTX.PCC.Arith32.shl8_W,
+        PTX.PCC.Arith32.not32_add_W, PTX.PCC.Arith32.scmpi_s_W,
+        PTX.PCC.Arith32.scmp_lt_W, PTX.PCC.Arith32.scmp_le_W, PTX.PCC.Arith32.scmp_gt_W,
+        PTX.PCC.Arith32.scmp_ge_W, PTX.PCC.Arith32.scmp_ne_b_W, PTX.PCC.Arith32.scmp_eq_b_W,
+        PTX.PCC.Arith32.scmpi_eq_b_W, PTX.PCC.Arith32.scmpi_ne_b_W,
+        PTX.PCC.Arith32.scmpi_lt_u_W, PTX.PCC.Arith32.scmpi_le_u_W,
+        PTX.PCC.Arith32.scmpi_gt_u_W, PTX.PCC.Arith32.scmpi_ge_u_W,
+        PTX.PCC.Arith32.scmpi_gt_neg1_W, PTX.PCC.Arith32.i32_int, PTX.PCC.Arith32.r32_W,
+        PTX.PCC.Arith32.toNat_W, Int.reduceToNat, Int.toNat_natCast, Nat.reducePow,
         Nat.reduceDiv, Nat.div_eq_of_lt, Nat.zero_div, Nat.add_zero, Nat.zero_add,
         Bool.true_and, Bool.and_true, $ls,*] $[$loc]?)
 
@@ -768,8 +768,8 @@ syntax "w32k_norm" (" [" Lean.Parser.Tactic.simpLemma,* "]")? (Lean.Parser.Tacti
 macro_rules
   | `(tactic| w32k_norm $[$loc]?) => `(tactic| w32k_norm [] $[$loc]?)
   | `(tactic| w32k_norm [$ls,*] $[$loc]?) => `(tactic|
-      w32_norm [PTX.Flow.Arith32.andi_W_neg64, PTX.Flow.Arith32.andi_W_neg4,
-        PTX.Flow.Arith32.max32_W, PTX.Flow.Arith32.neg32_W, $ls,*] $[$loc]?)
+      w32_norm [PTX.PCC.Arith32.andi_W_neg64, PTX.PCC.Arith32.andi_W_neg4,
+        PTX.PCC.Arith32.max32_W, PTX.PCC.Arith32.neg32_W, $ls,*] $[$loc]?)
 
 /-- Close an equation of words by `w32k_norm`, then by the equation of their numbers. -/
 macro "w32k_close" : tactic => `(tactic| first

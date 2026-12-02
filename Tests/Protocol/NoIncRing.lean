@@ -17,7 +17,7 @@ example {L : Launch} {K : Kernel} {A : List Assumption} {mem0 : Mem0} {X : Execu
     {F E : Loc} {c d : Nat} (hX : Consistent L K A mem0 X) (o : NoIncObject X F 64)
     (prod : Fin 64 → Nat) (hinj : Function.Injective prod)
     (hsrc : ∀ i, X.AsyncArrive i F true → ∃ a, i.1 = prod a)
-    (hlane : ∀ a, (X.tr (prod a)).countP (arriveOnTo F) ≤ Flow.okPolls E (X.tr (prod a)) + d)
+    (hlane : ∀ a, (X.tr (prod a)).countP (arriveOnTo F) ≤ V5.okPolls E (X.tr (prod a)) + d)
     (hu : UnitTx (X.objects E) 0) (hni : NoInval (X.objects E))
     (harr : ∀ {g i pc tx cnt : Nat} {rel : Bool} {sc : MbarScope},
       X.get (g, i) ≠ some ⟨pc, .arrive E tx cnt rel sc⟩)
@@ -27,9 +27,9 @@ example {L : Launch} {K : Kernel} {A : List Assumption} {mem0 : Mem0} {X : Execu
       X.get i = some ⟨pc, .tc (.commit sp)⟩ → TcCommit.target sp rank = some E →
         i.1 = c ∧ sp.mbar = E ∧ ∀ rank', TcCommit.target sp rank' = some E → rank' = rank)
     {stE : State} (hstE : stateBefore (X.objects E) (X.objects E).length = some stE)
-    (hpoll : ∀ a, Flow.okPolls E (X.tr (prod a)) ≤ stE.phase + 1)
+    (hpoll : ∀ a, V5.okPolls E (X.tr (prod a)) ≤ stE.phase + 1)
     {stF : State} (hstF : stateBefore (X.objects F) (X.objects F).length = some stF) :
-    stF.phase ≤ (X.tr c).countP (Flow.commitsTo E) + 1 + d :=
+    stF.phase ≤ (X.tr c).countP (V5.Domain.commitsTo E) + 1 + d :=
   full_phase_le_commits hX o (by decide) prod hinj hsrc hlane hpoll
     (commitObj_phase_le_commits hX hu hni harr hcpa c hby hstE) hstF
 

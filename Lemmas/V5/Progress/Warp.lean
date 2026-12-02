@@ -18,7 +18,7 @@ public import Lemmas.MBarrier.BarWaiting
 
 /-! # Progress at the warp collectives (V5)
 
-Zero-`Lemmas.Flow` port of `Lemmas/Kernel/Progress/Warp.lean` over the V5 site machines
+Zero-`Lemmas/Flow` port of `Lemmas/Kernel/Progress/Warp.lean` over the V5 site machines
 (`C : (g : Nat) → PTX.V5.SiteMachine mode K A L g`, `PTX.V5.Frame`), uniformly in
 `mode : SafetyMode`. A mode-vote instruction is recognized by its V5 event class
 (`voteModeOp op = (opEventClass op == .voteMode)`), so `no_voteMode` follows from

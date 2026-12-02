@@ -44,7 +44,7 @@ The roles are named by thread (`corrIn`, `softIn`), and the CTA's lane-0 correct
 warp `8 + k` (`corrLead`) is a producer of every credit barrier of the CTA. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -122,7 +122,7 @@ every access of another proxy to a staging byte is a tensor store's source read 
 `hasync`, proved in `OutputRegion` (`stagingAsync`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -391,7 +391,7 @@ stores of one item with one specification read the same byte at a slot and write
 which ERR-DATA-RACE does not count as a race (`SameValueWrites`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -598,7 +598,7 @@ last event of its thread on barrier 2, is accounted for (`Bar2ArriveLast`, a fac
 Memory protocol). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof CtaBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof CtaBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -806,7 +806,7 @@ blocked at its credit wait is one use ahead of the barrier's phase, which some c
 has not yet completed (`creditBlocked`, `MbarRing.Unit.Gate.blocked`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof CtaBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof CtaBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 open AsyncCopy
 
 noncomputable section
@@ -1067,7 +1067,7 @@ correction thread blocked at a free wait are one use ahead of a phase some produ
 completed (`StoreBlocked`, `storeBlocked`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 open AsyncCopy
 
 noncomputable section
@@ -1252,7 +1252,7 @@ So no access of another proxy touches a statistics byte (`statsAsync`, the premi
 source reads (`stagingAsync`, the premise `hasync` of `Output.staging_ordered`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 open AsyncCopy
 
 noncomputable section
@@ -1340,7 +1340,7 @@ Every role of both CTAs of cluster `c` (but the odd CTA's MMA warp) walks the it
   (`work_of_cluster`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Schedule
-open PTX PTX.Proof PTX.Flow StaticSchedule PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC StaticSchedule PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1602,7 +1602,7 @@ synchronizing count after a non-arrival (`count_succ_not`), and the thread of a 
 (`soft_cell_thread`, `corr_cell_thread`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1913,7 +1913,7 @@ These are the hooks of the max-agnostic value invariant `O = Σ_t 2^(x_t − m_r
 layer: each PV MMA accumulates onto either the previous tile's result or its rescaled copy. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2248,7 +2248,7 @@ premise here (derived in `ScoreSFull`, `sFullHandoff`, from the object's attribu
   Memory allocation protocol), this is the load's read source (`s_readSource`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2456,7 +2456,7 @@ count is the tile's. The values and the release order are premises of the value 
 protocols (`hv`, `TmemLive`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2624,7 +2624,7 @@ tile and credit counts; the O-full commit after the item's PV MMAs) and the O-fu
 are the premises `ORoute` and `OFullHandoff`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2774,7 +2774,7 @@ objects (a correction arrival of credit `t`); their joint induction is the premi
 `PReadyReach`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 open AsyncCopy
 
 noncomputable section
@@ -2956,7 +2956,7 @@ softmax poll for a tile before `t`, through the P-ready object), which it shares
 `PReadyReach`; it is the premise. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -3030,7 +3030,7 @@ enabled by every softmax poll for a tile before `t`, through the P-ready object)
 premise `SFullReach`, shared with `PReadyReach`'s joint induction. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -3163,7 +3163,7 @@ commit of an item is enabled by the correction's polls for the earlier items) ar
 `oFullHandoff_of_facts`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

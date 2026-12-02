@@ -41,7 +41,7 @@ Generated: one statement per site, each proved from the site's transition equati
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values.Ends.Gen
-open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame
+open PTX PTX.Proof PTX.PCC PTX.Kernels.FlashKdaFwd.Frame
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Values
 

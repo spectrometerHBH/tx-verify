@@ -89,7 +89,7 @@ Everything except the two final theorems is in the namespace `Assembly.TileNoUb`
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly.TileNoUb
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
 
@@ -301,7 +301,7 @@ end
 end PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly.TileNoUb
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Flow
+open PTX PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution}
@@ -406,7 +406,7 @@ Everything here but `owners` is in the namespace `Assembly.Buffers`.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Protocol (Owners Bar bar0Before bar0Pcs InUnion InInput InOutput
   InShared ThreadClass LoadClass StoreClass UnionFacts StoreCover StoresIssued storeLeader
@@ -1042,7 +1042,7 @@ theorems of the single fields and is proved in `BuffersCompute.lean` (`Buffers.c
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Protocol (Owners Bar bar0Before bar0Pcs InUnion InInput InOutput
   InShared ThreadClass LoadClass StoreClass UnionFacts StoreCover StoresIssued storeLeader
@@ -1663,7 +1663,7 @@ are in `Assembly`.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref
 open PTX.Kernels.FlashKdaFwd.Protocol (Facts UnionFacts StoreCover Owners ctaTiles noEvents Bar
@@ -2221,7 +2221,7 @@ are in `Assembly`.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Protocol (Facts UnionFacts StoreCover Owners ctaTiles OutContent)
 

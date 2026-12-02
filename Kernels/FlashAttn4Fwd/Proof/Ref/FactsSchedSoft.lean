@@ -23,7 +23,7 @@ collective: earlier in its slot, or the next tile is in a later slot (`role_time
 times are even (`wS_even`, `soft_even`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -373,7 +373,7 @@ index and one item count, so they agree (`softWarpExitAgree`), and a lane at a w
 has made fewer (`softWarpExitAbove`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -663,7 +663,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof.Sched
   `Cross.WarpExitAbove_corr`): `warpSched_all`, `warpExitAgree_all`, `warpExitAbove_all`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 open PTX.Kernels.FlashAttn4Fwd.Proof.Cross
 
 noncomputable section
@@ -822,7 +822,7 @@ The reference exponent and row sum of tile `u` for the scores `S` are the recurr
 tile (`soft_tsc_S`), hence so are the recurrence's values (`soft_refM_S`, `soft_rowL_S`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -983,7 +983,7 @@ loaded scores (`words_scores`), and those are `S` on loaded tiles (`soft_tsc_S`)
   `(n + 1) j + n`) is the row sum after the item's last tile. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000

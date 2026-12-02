@@ -66,7 +66,7 @@ Abbreviations: `S` is the shared base `P.sharedBase`; `W n` is the 64-bit word o
 `n`; a register is named by its id in the generated thread machine. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Conversion
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -218,7 +218,7 @@ returned).
 Abbreviations: `S` is the shared base `P.sharedBase`, `W n` the 64-bit word of `n`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Conversion
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -449,7 +449,7 @@ is).
   pointer it leaves, `sptr g (swzN …)`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Conversion
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -464,7 +464,7 @@ variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g : Nat}
 before the thread's event `k0` satisfies `I`; each step from a state with `I` leads to a state
 with `I` or with the exit condition `E`. Then `I` holds before every later event until `E` held
 at an earlier position. -/
-theorem phase_inv_from {K : Kernel} {A : List Assumption} {C : (g : Nat) → Flow.Code K A L g}
+theorem phase_inv_from {K : Kernel} {A : List Assumption} {C : (g : Nat) → PCC.Code K A L g}
     (hC : ∀ g < L.threads, (C g).Sound) (hX : Consistent L K A mem0 X) {k0 : Nat}
     {s0 : (C g).D} (hσ0 : Frame.stateAt C X g k0 = some (some s0))
     (I E : Nat → (C g).D → Prop) (h0 : I k0 s0)
@@ -855,7 +855,7 @@ The last part is about the elements themselves: every element of a thread is bel
 converted by exactly one thread, once. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Conversion
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -1172,7 +1172,7 @@ The element at a position is `slotOf g (elemIx j u)`; `elem_lt` bounds it by 163
 one). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Conversion
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -1377,7 +1377,7 @@ exit condition (`st_bar_1`).
   first carry load. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Conversion
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -2217,7 +2217,7 @@ machine is `Thread.sound`; tracking is not assumed.
 The file ends with the phase in the form of `Ref/Chain.lean` (`phase`, `traces`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Conversion
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -2581,7 +2581,7 @@ statements to all events through the chain of the phases.
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Conversion
 open PTX.V5.Domain (isCommit isTensorStore)
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32 PTX.Kernels.FlashKdaFwd.Frame
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32 PTX.Kernels.FlashKdaFwd.Frame
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (bar0Before bar0Pcs InStateAcc InUnion InShared Bar)

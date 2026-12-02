@@ -49,7 +49,7 @@ products; the staging stores write 4-byte words of a 16-aligned vector; the impl
 the waits. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -149,7 +149,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof
 * The correction machine never returns to its register request (`Cross.NoRegReentry_corr`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -273,7 +273,7 @@ both read as `α` (`rcPair_split`), so value `p` is `o · α` for the loaded val
 (`rs_val_f32`, `CorrValues_rescale`), a single-precision float (`TcMmaThreadFacts_corr_f32`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -484,7 +484,7 @@ is a single-precision product (`rst_operands`, `rs_f32`). With the rescale and f
 is the correction part of `ValueFacts` (`ValueFacts_corr`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -761,7 +761,7 @@ the site, hence the position and the static operands, which name the warp's Tens
 At its exit a lane has made `25 S (V T) + 32 T` of them, more than the ordinal of any. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1240,7 +1240,7 @@ The barrier's group and sources are a premise (`StatsGroup`: the statistics barr
 sources, `Stats.shape` and `Stats.sources`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1521,7 +1521,7 @@ not a site of the rescale but the wait (whose event is a `tcgen05` event), so th
 `wait::st` is before it, in the same credit (`OAccFacts_corr_st`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1737,7 +1737,7 @@ faults:
   the reciprocal of a canonical row sum `l` is the payload `1 / l'` (`split_fcPair`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1964,7 +1964,7 @@ of warp 14 makes no `tcgen05` event (`Cross.loader_no_tc`), and no named-barrier
 two lanes of warp 14 vacuously or with both counts zero. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2070,7 +2070,7 @@ site and outcome (`check_noReg`). This is the MMA warp's part of `Cross.NoRegRee
 (`Cross.NoRegReentry_mma`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2130,7 +2130,7 @@ At every site of the MMA warp, the instruction's event is not undefined behaviou
   (`tcDealloc_regBits_ok`; the machine's `BaseOk`, part of its state invariant). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2148,7 +2148,7 @@ end
 end PTX.Kernels.FlashAttn4Fwd.Proof.Mma
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 /-- **The MMA warp's part of `Cross.SitesTmplOk`**: at an MMA state of the composed machine,
 the site's instruction has no undefined-behaviour template. -/
@@ -2176,7 +2176,7 @@ followed MMA state fires from its site's instruction (`V5.Frame.fired_site`):
   (`Mma.Counts.baseRead`), so that read is one. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2346,7 +2346,7 @@ is lane 0's address store when the base-word protocol gives the read value
 (`TmemAlloc.BaseRead`; `Cross.TcAgree_mma`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2630,7 +2630,7 @@ thread of warp 13 or 15:
 * `Cross.PollAgree_idle`, `Cross.PollRest_idle`: the idle warp has no poll. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2813,7 +2813,7 @@ is in round 0 (`loader_round_zero`), and no lane of the warp polls there in an e
 the premise of `PollRest` that asks for an order fails (`Cross.PollRest_loader`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2976,7 +2976,7 @@ At every site of the loader, the instruction's event is not undefined behaviour
 site's shape (`Loader.site_event`), and no shape is undefined behaviour. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Loader
-open PTX PTX.Proof PTX.Flow Work PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Work PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2993,7 +2993,7 @@ end
 end PTX.Kernels.FlashAttn4Fwd.Proof.Loader
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 /-- **The loader's part of `Cross.SitesTmplOk`**: at a loader state of the composed machine,
 the site's instruction has no undefined-behaviour template. -/

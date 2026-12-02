@@ -19,7 +19,6 @@ namespace PTX
 def Kernel.NoTcCp (K : Kernel) : Bool :=
   K.code.all fun ins => PTX.V5.opEventClass ins.op != .tcCp
 
-namespace Flow
 
 variable {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat}
 
@@ -54,7 +53,7 @@ private theorem estep_notTcCp (hK : K.NoTcCp = true) {t : TState} {e : Event}
           exact fires_notTcCp_op hop hf
 
 /-- No event of a run of a kernel without copy instructions is a copy. -/
-theorem run_notTcCp (hK : K.NoTcCp = true) {t : TState} {l : List Event} {o : Option TState}
+private theorem run_notTcCp (hK : K.NoTcCp = true) {t : TState} {l : List Event} {o : Option TState}
     (h : Run K A L g t l o) :
     ∀ e ∈ l, ∀ spec, e.kind ≠ .tc (.cp spec) := by
   induction h with
@@ -69,7 +68,6 @@ theorem run_notTcCp (hK : K.NoTcCp = true) {t : TState} {l : List Event} {o : Op
     rcases List.mem_singleton.mp h' with rfl
     exact fun _ => estep_notTcCp hK he
 
-end Flow
 
 /-- **A kernel without copy instructions issues no Tensor Core copy.** -/
 theorem noCp_of_consistent {K : Kernel} {A : List Assumption} {L : Launch} {mem0 : Mem0}
@@ -83,6 +81,6 @@ theorem noCp_of_consistent {K : Kernel} {A : List Assumption} {L : Launch} {mem0
   obtain ⟨o, hr⟩ := hX.thr v.1 hg
   have hmem : (⟨pc, .tc (.cp spec)⟩ : Event) ∈ X.tr v.1 := by
     unfold Execution.get at hv; exact List.mem_of_getElem? hv
-  exact Flow.run_notTcCp hK hr _ hmem spec rfl
+  exact run_notTcCp hK hr _ hmem spec rfl
 
 end PTX

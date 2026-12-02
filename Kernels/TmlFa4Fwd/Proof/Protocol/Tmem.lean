@@ -448,7 +448,7 @@ theorem accessInfo (hp : Pre p L m) (hX : Consistent L kernel Assumptions.all m 
 /-! ## Barrier 2 -/
 
 /-- `Frame.Handoff.of_bar_upTo_ord` of `Lemmas/Kernel/BarUpTo.lean` (that module does not build
-at HEAD: it opens the removed namespace `PTX.Flow`). -/
+at HEAD: it opens the removed namespace `PTX.PCC`). -/
 private theorem bar_handoff {K : Kernel} {A : List Assumption} {mem0 : Mem0}
     (hX : Consistent L K A mem0 X) {count : Option Nat} {p : Finset Nat}
     {id : Nat}

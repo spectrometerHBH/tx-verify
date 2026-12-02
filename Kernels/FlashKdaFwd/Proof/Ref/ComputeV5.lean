@@ -12,9 +12,9 @@ public section
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute
 open PTX PTX.Kernels.FlashKdaFwd.Proof.Thread
-open PTX.Flow (matrixVals matrixDstBits fires_matrix_recv afterMatrix_ok afterMatrix_fault
+open PTX.PCC (matrixVals matrixDstBits fires_matrix_recv afterMatrix_ok afterMatrix_fault
   matrixVals_length factsFrom valueEx)
-open PTX.Flow.Code (at_afterMatrix)
+open PTX.PCC.Code (at_afterMatrix)
 
 noncomputable section
 set_option maxRecDepth 4096

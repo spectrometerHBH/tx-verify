@@ -52,19 +52,19 @@ private theorem coll_le {S V : Event → Bool} {h s v : Nat} {Good : Nat → Pro
 
 /-- The warp collectives: shuffles and full-mask ballots. -/
 @[expose]
-def isColl (e : Event) : Bool := Execution.isShfl e || PTX.Flow.voteWith (2 ^ 32 - 1) e
+def isColl (e : Event) : Bool := Execution.isShfl e || PTX.PCC.voteWith (2 ^ 32 - 1) e
 
 /-- The warp collectives up to and including an event: the measure of the induction. -/
 @[expose]
 def collUpTo (X : Execution) (i : EvId) : Nat := ((X.tr i.1).take (i.2 + 1)).countP isColl
 
 private theorem isShfl_not_vote {e : Event} (h : Execution.isShfl e = true) :
-    PTX.Flow.voteWith (2 ^ 32 - 1) e = false := by
+    PTX.PCC.voteWith (2 ^ 32 - 1) e = false := by
   obtain ⟨pc, k⟩ := e
-  cases k <;> simp_all [Execution.isShfl, PTX.Flow.voteWith, voteClass]
+  cases k <;> simp_all [Execution.isShfl, PTX.PCC.voteWith, voteClass]
 
 theorem countColl (es : List Event) :
-    es.countP isColl = es.countP Execution.isShfl + es.countP (PTX.Flow.voteWith (2 ^ 32 - 1)) := by
+    es.countP isColl = es.countP Execution.isShfl + es.countP (PTX.PCC.voteWith (2 ^ 32 - 1)) := by
   induction es with
   | nil => rfl
   | cons e es ih =>
@@ -74,7 +74,7 @@ theorem countColl (es : List Event) :
     · simp only [hs, hx hs, Bool.or_false, ↓reduceIte, Bool.false_eq_true]
       omega
     · simp only [Bool.not_eq_true] at hs
-      by_cases hv : PTX.Flow.voteWith (2 ^ 32 - 1) e = true
+      by_cases hv : PTX.PCC.voteWith (2 ^ 32 - 1) e = true
       · simp only [hs, hv, Bool.false_or, ↓reduceIte, Bool.false_eq_true]
         omega
       · simp only [Bool.not_eq_true] at hv
@@ -130,18 +130,18 @@ theorem shfl_src {J : ∀ g, (C g).D → Prop} {w : Nat}
     (he : X.get (g, k) = some ⟨pc, .shfl mode a b c recv ok⟩)
     (hcs : ((X.tr g).take k).countP Execution.isShfl = ns) (IH : GoodUpTo C J X w (ns + nv))
     (hV : ∀ h j e, InWarp L w h → h / L.block = g / L.block → X.get (h, j) = some e →
-      PTX.Flow.voteWith (2 ^ 32 - 1) e = true → FollowedAt C J X h j →
-      cnt X Execution.isShfl h j ≤ ns → cnt X (PTX.Flow.voteWith (2 ^ 32 - 1)) h j = nv → False)
+      PTX.PCC.voteWith (2 ^ 32 - 1) e = true → FollowedAt C J X h j →
+      cnt X Execution.isShfl h j ≤ ns → cnt X (PTX.PCC.voteWith (2 ^ 32 - 1)) h j = nv → False)
     (hE : ∀ h j pc, InWarp L w h → h / L.block = g / L.block → X.get (h, j) = some ⟨pc, .exit⟩ →
       FollowedAt C J X h j →
-      cnt X Execution.isShfl h j ≤ ns → cnt X (PTX.Flow.voteWith (2 ^ 32 - 1)) h j ≤ nv → False) :
+      cnt X Execution.isShfl h j ≤ ns → cnt X (PTX.PCC.voteWith (2 ^ 32 - 1)) h j ≤ nv → False) :
     ∃ j pc' b' c' r' o',
       X.get (g - PTX.laneOf L g + (shflSource mode (PTX.laneOf L g) b c).1, j) =
         some ⟨pc', .shfl mode recv b' c' r' o'⟩ ∧
       FollowedAt C J X (g - PTX.laneOf L g + (shflSource mode (PTX.laneOf L g) b c).1) j ∧
       cnt X Execution.isShfl
         (g - PTX.laneOf L g + (shflSource mode (PTX.laneOf L g) b c).1) j = ns ∧
-      cnt X (PTX.Flow.voteWith (2 ^ 32 - 1))
+      cnt X (PTX.PCC.voteWith (2 ^ 32 - 1))
         (g - PTX.laneOf L g + (shflSource mode (PTX.laneOf L g) b c).1) j ≤
         nv := by
   have hK : X.ShflK (g, k) ns := ⟨⟨pc, mode, a, b, c, recv, ok, he⟩, hcs⟩
@@ -150,7 +150,7 @@ theorem shfl_src {J : ∀ g, (C g).D → Prop} {w : Nat}
   obtain ⟨hsT, hsW, hsC, -, -⟩ := lane_facts hb hg hw hsl
   have votes : ∀ i, cnt X Execution.isShfl
       (g - PTX.laneOf L g + (shflSource mode (PTX.laneOf L g) b c).1) i ≤ ns →
-      cnt X (PTX.Flow.voteWith (2 ^ 32 - 1))
+      cnt X (PTX.PCC.voteWith (2 ^ 32 - 1))
         (g - PTX.laneOf L g + (shflSource mode (PTX.laneOf L g) b c).1) i ≤
         nv :=
     fun i hi => coll_le (S := Execution.isShfl)
@@ -190,7 +190,7 @@ undefined behaviour (`ix_take_noUb`). For the index warp's trace-level exports, 
 file privately. -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof
-export PTX.Flow (voteWith)
+export PTX.PCC (voteWith)
 open PTX PTX.Proof MbarRow
 
 noncomputable section

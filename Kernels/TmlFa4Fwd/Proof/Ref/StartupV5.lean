@@ -25,7 +25,7 @@ public section
 
 Proves `start_atD` (ABI prefix pcs 0..24), `stepAt` (all 56 non-exit sites of Startup), and
 `shape` (`Ev` event shapes) over `Cert.Shard0`, `Cert.Paths0`, and the 5 role-dispatch paths,
-with zero `Lemmas.Flow` imports and zero external `public_rdeps`. -/
+with zero `Lemmas/Flow` imports and zero external `public_rdeps`. -/
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Startup
 open PTX PTX.V5 PTX.V5.Core PTX.V5.Cert PTX.V5.Arith PTX.V5.Step

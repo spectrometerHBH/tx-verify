@@ -106,7 +106,7 @@ in it names a site.
   the phase", and the concrete state and firing fact of the event. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -191,7 +191,7 @@ theorem le_ub_index {K : Kernel} {A : List Assumption} {mem0 : Mem0} {X : Execut
 /-! ### The induction of one phase -/
 
 /-- **A phase invariant along a thread's states.** -/
-theorem phase_inv {K : Kernel} {A : List Assumption} {C : (g : Nat) → Flow.Code K A L g}
+theorem phase_inv {K : Kernel} {A : List Assumption} {C : (g : Nat) → PCC.Code K A L g}
     (hC : ∀ g < L.threads, (C g).Sound) (hX : Consistent L K A mem0 X)
     (I E : Nat → (C g).D → Prop) (h0 : I 0 (C g).init)
     (hs : ∀ (k : Nat) (e : Event) (s s' : (C g).D) (t : TState) (ins : Instr)
@@ -228,7 +228,7 @@ theorem phase_inv {K : Kernel} {A : List Assumption} {C : (g : Nat) → Flow.Cod
 /-- **An event of a phase**: the state before an event of a launched thread satisfies the
 phase invariant, with the concrete state and the firing fact of the event, or the thread left
 the phase (`hinv` is the phase's theorem, e.g. `startup_inv`). -/
-theorem phase_event {K : Kernel} {A : List Assumption} {C : (g : Nat) → Flow.Code K A L g}
+theorem phase_event {K : Kernel} {A : List Assumption} {C : (g : Nat) → PCC.Code K A L g}
     (hC : ∀ g < L.threads, (C g).Sound) (hX : Consistent L K A mem0 X)
     {I : Nat → (C g).D → Prop} {Past : Nat → Prop}
     (hinv : ∀ k s, k < (X.tr g).length → Frame.stateAt C X g k = some (some s) → I k s ∨ Past k)
@@ -514,7 +514,7 @@ and two fields of by-value parameter objects) follow from the specification's pr
 (`Launched.of_pre`), so the step obligations and the entry need the precondition only. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 
 noncomputable section
 set_option linter.unusedTactic false
@@ -562,7 +562,7 @@ theorem init_acc (L : Launch) (g : Nat) : (init L g).site.acc = [] := by
   split_ifs <;> rfl
 
 section EntryPath
-open PTX.Flow.Arith32 PTX.V5.Cert
+open PTX.PCC.Arith32 PTX.V5.Cert
 
 set_option maxRecDepth 100000
 
@@ -732,7 +732,7 @@ one lemma per form says what a successor means for the event and the next state:
 the generated definition. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 
 noncomputable section
@@ -952,7 +952,7 @@ section
 public section
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 
 noncomputable section
 
@@ -4583,7 +4583,7 @@ which is what Core does. The bound `g < L.threads` is a hypothesis of `start` th
 does not use; it is kept in the statements so that they do not change if it becomes needed. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 
 variable {L : Launch} {g : Nat}
 

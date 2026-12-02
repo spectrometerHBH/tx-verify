@@ -42,7 +42,7 @@ The shape of each site's event (`Ev`: its kind, object and program counter) is a
 invariant's step needs; it is a fact of the site machine's step (`Fires` at the site). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -387,7 +387,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof.Correction
 
 -- ===== from CorrectionCountsSync =====
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option linter.unusedTactic false
@@ -559,7 +559,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof.Correction
 
 -- ===== from CorrectionCountsCredit =====
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option linter.unusedTactic false
@@ -731,7 +731,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof.Correction
 
 -- ===== from CorrectionCountsFree =====
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option linter.unusedTactic false
@@ -903,7 +903,7 @@ A step adds one successful poll of stage stage final-accumulator barrier exactly
 `oWait st`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option linter.unusedTactic false
@@ -1035,7 +1035,7 @@ A step adds one successful poll of stage stage staging-free barrier exactly at a
 st` (or, for stage 1, the tail wait). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option linter.unusedTactic false
@@ -1166,7 +1166,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof.Correction
 A step adds one staged arrival of stage `st` exactly at `staged st`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1210,7 +1210,7 @@ The start barrier (`bar.sync 2, 416`) is passed at `bar0`, the end barrier (`bar
 `barEnd`; no other event of the role is on barrier 2. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1253,7 +1253,7 @@ Per stage, a rescale (a vote with a nonzero ballot) is followed by eight loads o
 columns, and the final part of each item by eight more. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1300,7 +1300,7 @@ Per stage, a rescale is followed by eight stores to the stage's output columns; 
 the role stores to Tensor Memory. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1346,7 +1346,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof.Correction
 Every rescale ends with one `tcgen05.wait::st`; no other event of the role waits for stores. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1387,7 +1387,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof.Correction
 
 -- ===== from CorrectionCountsVotes =====
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option linter.unusedTactic false
@@ -1562,7 +1562,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof.Correction
 
 -- ===== from CorrectionCountsVoteN =====
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option linter.unusedTactic false
@@ -1739,7 +1739,7 @@ events (per chunk a load, its wait and a store; then the wait for the stores), a
 an item's final part by sixteen (per chunk a load and its wait). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1786,7 +1786,7 @@ store; every other step keeps the values and the item (`pre_finChunk`, `pre_fst`
 `corr_cases` splits a step on the site and the transition. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1861,7 +1861,7 @@ with a nonzero ballot (`pre_rsNz`), and its steps make no ballot event (`rs_not_
 ballot event before such a site is nonzero (`step_rsNz`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1920,7 +1920,7 @@ the credit (which sets `1 / l'`) or each other; every other step keeps the word,
 the item (`pre_finStat`; the reading: `CorrectionCountsDataRecip`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1948,7 +1948,7 @@ the credit (which sets `1 / l'`) or each other; every other step keeps the word,
 the item (`pre_finStat`; the reading: `CorrectionCountsDataRecip`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1976,7 +1976,7 @@ the credit (which sets `1 / l'`) or each other; every other step keeps the word,
 the item (`pre_finStat`; the reading: `CorrectionCountsDataRecip`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1999,7 +1999,7 @@ A staging store is done before the sites after its step, and every step into suc
 the item (`pre_wDone`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2027,7 +2027,7 @@ the item (`pre_finRecip`).
 -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2057,7 +2057,7 @@ the item (`pre_finRecip`).
 -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2087,7 +2087,7 @@ the item (`pre_finRecip`).
 -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2112,7 +2112,7 @@ A rescale chunk's wait follows its load (which sets the chunk's values) and its 
 follow the vote or each other (`pre_rsSite0`); every such step keeps the item and the trip. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2152,7 +2152,7 @@ A rescale chunk's wait follows its load (which sets the chunk's values) and its 
 follow the vote or each other (`pre_rsSite1`); every such step keeps the item and the trip. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2193,7 +2193,7 @@ the O-free arrival otherwise) or each other, the O-free arrival after the rescal
 (`pre_rsAfterVote0`); every such step keeps the item, the trip, the word and its reading. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2235,7 +2235,7 @@ the O-free arrival otherwise) or each other, the O-free arrival after the rescal
 (`pre_rsAfterVote1`); every such step keeps the item, the trip, the word and its reading. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2277,7 +2277,7 @@ prefix, an old one keeps its index and its counts (`step_finLd`, `step_finOk`, `
 `step_rsVote`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2591,7 +2591,7 @@ It holds at the role's first state for a trace prefix with none of the counted e
 prologue's), and every step of the machine keeps it (`counts_step`, from the step of each count). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Correction
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

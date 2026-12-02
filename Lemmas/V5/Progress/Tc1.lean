@@ -9,7 +9,7 @@ public import Lemmas.Order.GuardSnoc
 
 /-! # Progress at a `tcgen05` instruction (V5)
 
-Zero-`Lemmas.Flow` descent steppers over `PTX.V5.SiteMachine mode` for the `tcgen05` events of
+Zero-`Lemmas/Flow` descent steppers over `PTX.V5.SiteMachine mode` for the `tcgen05` events of
 one thread: the event is appended alone, the warp's rendezvous of a warp-collective event being
 the readiness of the event as the thread's last event.
 

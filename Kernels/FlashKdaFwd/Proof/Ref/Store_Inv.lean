@@ -62,7 +62,7 @@ This file states what the phase needs from the phases before it:
 * `In`: the two together, before the thread's event `k`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Store
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -201,7 +201,7 @@ is the entry of the phase (the site `bar_5`), which every thread of the store wa
   (the site `bar_7`, instruction 3113) and the exit condition with its ledger. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Store
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -526,7 +526,7 @@ The bulk group a store joins is the issuing thread's open group: the event carri
 operand, and the group commit and wait events of the same thread delimit it. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Recurrence TensorDescriptor
 
@@ -798,7 +798,7 @@ file has what the step lemmas need to go from one to the other (`W n` is the wor
   the output row of a token ends inside the output array (`out_le`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Store
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -1028,7 +1028,7 @@ then normalized from the code's 32-bit and 64-bit operations to words of numbers
 equalities of words are closed by `omega` on the numbers (`wfin`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Store
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -1511,7 +1511,7 @@ stores of a chunk (`st_gst_<j>`: nothing is computed between them). The irregula
 `next_gst`: at these sites the machine has a successor state for every event. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Store
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -1908,7 +1908,7 @@ it writes feature `8 c + j`: the two bytes of `P.outLoc seq head (16 t + row) ‚ü
 (`wrAcc_loc`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Store
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -2449,7 +2449,7 @@ public section
   give up), for every event. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Store
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -2825,7 +2825,7 @@ ledger; tracking (`Frame.Tracked`) is not assumed anywhere.
   behaviour. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Store
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -3379,7 +3379,7 @@ A full tile is stored by sixteen tensor stores; store `i` copies the 256 bytes a
 feature `8 i + x` of row `y`). A partial tile is stored by element stores (`wrAcc`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Store
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar uses storeLeader bar0Before stageOf blockOf outByte
@@ -4332,7 +4332,7 @@ docstring), for a state that satisfies the phase invariant `Inv`.
   counts of the other roles' mbarriers. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Store
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar uses storeLeader bar0Before bar0Pcs stageOf)

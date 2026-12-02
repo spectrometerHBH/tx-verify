@@ -38,7 +38,7 @@ Abbreviations: `S` is the shared base `P.sharedBase`, `B` the address of the off
 sequences before `i`. `W n` is the 64-bit word of the number `n`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -593,7 +593,7 @@ The bounds come from `Pre`: `tokensRange` (`P.total + 15 < 2 ^ 31`), `slotsRange
 `headsPos` (`P.totalTiles < 2 ^ 31`), `tilesFit`, `offsetsRange`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -800,7 +800,7 @@ transition function are rewritten to `true` or `false` first, so that the `if`s 
 the file is read. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 

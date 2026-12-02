@@ -479,7 +479,7 @@ no mbarrier object and is no MMA. -/
   | .arrivePeer => ∃ rel sc, e.kind = .arrive (FBar.loc L (peer L g) .dealloc) 0 1 rel sc
   | .commit c => e.kind = .tc (.commit (cSpec L g (bar L g (cBar L d c))))
   | .mma _ _ => isMma e = true
-  | _ => ¬ PTX.Flow.ObjectKind e.kind ∧ isMma e = false
+  | _ => ¬ PTX.PCC.ObjectKind e.kind ∧ isMma e = false
 
 /-! ### Registers
 

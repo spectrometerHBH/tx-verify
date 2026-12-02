@@ -2027,7 +2027,7 @@ has observed of it so far, *notified* once it has signalled its mbarrier (only t
 written every byte); the *window* of a block is its shared memory from `shared_mem`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Source
-open PTX PTX.Flow
+open PTX PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref
 open PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup (stateSpec StateSource)
@@ -2268,7 +2268,7 @@ the precondition, consistency, and the three hypotheses of this directory (`Tile
 `StateIssues`, and `WriteFrame`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Source
-open PTX PTX.Flow
+open PTX PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Ref
 open PTX.Kernels.FlashKdaFwd.Protocol
 open PTX.Kernels.FlashKdaFwd.Proof.Values (stageByte)

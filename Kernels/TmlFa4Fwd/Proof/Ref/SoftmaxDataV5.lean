@@ -34,7 +34,7 @@ public section
 
 Proves `Data.shape` (`Ev`), `Data.stepAt` and `Data.warpCode_stepAt` for `Softmax.Data.code` by
 layering `DataAt` over `Control.code` through `Data.over` (`SiteMachine.Over.stepAt`), with zero
-`Lemmas.Flow` imports and zero `sorry`. Each `DataStep` follows the data registers through a
+`Lemmas/Flow` imports. Each `DataStep` follows the data registers through a
 statically closed code region (`regionOk`, `rtg_keep`): the score-pair packs, the bias unpacks and
 the negated scale are run explicitly, everything else is preserved. Section 0 restates the
 control file's private helpers (shard frames, register anchors, event continuations). -/

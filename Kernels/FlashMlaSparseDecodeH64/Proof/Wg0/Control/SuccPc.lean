@@ -93,7 +93,7 @@ startup records it, and the glue passes it.
 Everything else is havocked: the data registers (`Live.lean`) are not stated, so the score words,
 the peer reads, the row maxima and sums, the sink and the output words are free. The data loads
 continue on any payload (bytes that do not rebuild fault in the concrete continuation, which the
-UB-tolerant soundness `Flow.CodeU` admits); the length loads decide control and are followed on
+machine's deferred safety); the length loads decide control and are followed on
 their word. The one data branch (pc 1191: a zero row sum skips the normalization; both sides meet
 at pc 1197 and write only data registers) is not a transition: the epilogue's segment over it is
 a joined havoc segment.

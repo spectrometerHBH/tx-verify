@@ -297,7 +297,7 @@ branches take.
   (`Lifetime.peerThreadFinished`, `copyFinished`, `mmaFinished`, `commitFinished`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow TcMma Tmem.Pair PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TcMma Tmem.Pair PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -472,7 +472,7 @@ the memory and Tensor Memory load branches.
   load has a source with a written value, by `Floats.LoadSources`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow AsyncCopy Result PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC AsyncCopy Result PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -716,7 +716,7 @@ computations (`ValueFacts`) and the value links between the roles (`ScoreLoads`,
 `PvChain`), collected per consistent complete execution in `ValueInputs`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -859,7 +859,7 @@ theorem poll_spins (hX : Consistent L kernel asms mem0 X) {e : EvId} {pc : Nat} 
     · obtain ⟨q, b, off, par, a, s, hop⟩ := hw
       exact V5.Domain.canonicalSpin_of_waitLoopPcs kernel_poll_pcs kernel_wait_loops hc hop
     · push Not at hw
-      exact absurd rfl (Flow.fires_notWait (Flow.eventTmpl_notWait hw) hf m p ok acq sc)
+      exact absurd rfl (PCC.fires_notWait (PCC.eventTmpl_notWait hw) hf m p ok acq sc)
 
 /-- **The lanes of a warp make their register request at one position**: the request's
 position is its warp's (`RegFacts.request`). -/
@@ -928,7 +928,7 @@ theorem no_mbarUninit (hpre : Pre P L mem0) (hX : Consistent L kernel asms mem0 
   · exact (htm.no_clc he).elim
   · exact (hni count ⟨pc, he⟩).elim
 
-export PTX.Flow (NotMatrix widen_notMatrix ofExec_notMatrix eventTmpl_notMatrix
+export PTX.PCC (NotMatrix widen_notMatrix ofExec_notMatrix eventTmpl_notMatrix
   fires_matrix_op)
 
 theorem kernel_noMatrix : kernel.code.all (fun ins => !matrixOp ins.op) = true := by
@@ -937,7 +937,7 @@ theorem kernel_noMatrix : kernel.code.all (fun ins => !matrixOp ins.op) = true :
 /-- **The kernel performs no warp matrix instruction.** -/
 theorem no_matrix_ev (hX : Consistent L kernel asms mem0 X) {e : EvId} {ev : Event}
     (he : X.get e = some ev) : isMatrix ev = false := by
-  exact Flow.no_matrix_of_code hX kernel_noMatrix he
+  exact PCC.no_matrix_of_code hX kernel_noMatrix he
 
 /-- No event of the kernel is a warp matrix event. -/
 theorem no_matrix (hX : Consistent L kernel asms mem0 X) {e : EvId} {pc : Nat} {op : MatrixOp}

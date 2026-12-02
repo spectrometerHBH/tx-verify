@@ -141,6 +141,20 @@ def test_v5_lint_and_lightweight_cert_graph():
     assert len(g.upstream(["Lemmas.V5.Cert.CodeCert"])) <= 30
 
 
+def test_legacy_flow_is_absent():
+    for directory in ("Lemmas/Flow", "Tests/Flow"):
+        assert not (ROOT / directory).exists(), directory
+
+    legacy = re.compile(r"Lemmas\.Flow|PTX\.Flow")
+    references = []
+    for top in ("Core", "Assumption", "Lemmas", "Tactics", "Kernels", "Tests"):
+        for path in sorted((ROOT / top).rglob("*")):
+            if path.is_file():
+                for match in legacy.finditer(path.read_text(errors="replace")):
+                    references.append((str(path.relative_to(ROOT)), match.group()))
+    assert not references, references
+
+
 def test_ptx_perturbation_invariance(tmp_path):
     """Criterion 6 gate: shift all PCs (+2/+3) and renumber all PTX registers in add_one.ptx,
     regenerate Cert.lean, and prove the semantic path + site verification compiles in Lean

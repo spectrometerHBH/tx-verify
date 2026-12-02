@@ -52,7 +52,7 @@ packages prove it for their warps. Here each premise is assembled by cases on th
 from the role parts. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -238,7 +238,7 @@ The field `bar2ArriveLast` of `ThreadInputs`.
   two earlier ones (`Stats.barOrd_lt`), which no barrier-2 event has. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -380,7 +380,7 @@ the thread layer's structures:
   the kernel (no reduction, prefetch, CLC request or bulk copy). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -662,7 +662,7 @@ every consistent execution, from its field theorems (`Ref/Facts*.lean`). A field
 role by role is assembled by cases on the thread's warp. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1066,7 +1066,7 @@ The bundles `Progress.Remaining` takes (`NextFacts`, `ProgressPolls`, `PollInput
 consistent execution, from their field theorems. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1091,7 +1091,7 @@ theorem kernel_noAsyncWait : kernel.code.all (fun ins => !asyncWaitOp ins.op) = 
 theorem no_asyncWait (hX : Consistent L kernel asms mem0 X) {i : EvId} {pc n : Nat} :
     X.get i ≠ some ⟨pc, .asyncWait n⟩ := fun he =>
   no_kind_of_code hX asyncWaitOp (fun k => ∃ n, k = .asyncWait n)
-    (fun _ ⟨_, h⟩ => by cases h) (fun hf ⟨_, hk⟩ => Flow.fires_asyncWait_op hf hk)
+    (fun _ ⟨_, h⟩ => by cases h) (fun hf ⟨_, hk⟩ => PCC.fires_asyncWait_op hf hk)
     kernel_noAsyncWait he ⟨_, rfl⟩
 
 section
@@ -1245,7 +1245,7 @@ roles (`ValuesScore.scoreLoads`, `Floats.stats_reads`, `ValuesPv.pvChain`), from
 the values (`ValuesOps.Ctx`) assembled from the handoffs as in `safe_goal`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

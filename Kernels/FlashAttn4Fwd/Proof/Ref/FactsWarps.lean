@@ -52,7 +52,7 @@ equal counts agree):
   masks, `elect_full`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -268,7 +268,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof.Cross
   a lane at its `n`-th; the positivity of that time is `WarpLagPos`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -417,7 +417,7 @@ continues after its last event (`state_facts`), and a fired event has its site's
 assembles the schedule. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -591,7 +591,7 @@ The two CTAs of a cluster run the same items, so the schedule of the warps 12 of
 function of the cluster (`Tk`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -752,7 +752,7 @@ the next event: earlier in its slot, or the next tile is in a later slot (`next_
 The count is the softmax package's (`SoftTcCount`, `Softmax.tcColl_sched`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1038,7 +1038,7 @@ the schedule's offset table `Sched.Soft.tcPos` (at the item's end the trip is th
 `Inv.last`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1091,7 +1091,7 @@ The prologue makes none, before every role's schedule. The four schedules join i
 (`V5.Progress.collSched_union`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1348,7 +1348,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof.Sched
   (`regT_lt_role`), and the request is at it (`regT_le_role`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1749,7 +1749,7 @@ those of one use (`Loader.ring_eq`). The barrier and the parity of a poll are th
 the ring use (`Loader.wait_fact`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1892,7 +1892,7 @@ The tools of the MMA warp's thread facts:
   ordinal below the site's count (`bar2_nth`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2075,7 +2075,7 @@ The facts that hold of every thread because only warp 12 makes the event are sta
 those whose other roles' part is another package's are stated for warp 12 (`Facts.Mma.*`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2233,7 +2233,7 @@ The MMA warp's barrier-2 events, hand-off and base word:
 Only the MMA warp issues MMAs (`kernel_issue_pcs`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2528,7 +2528,7 @@ parity of the poll are functions of the site, the item and the trip, so two lane
 position in one round poll one barrier with one parity (`Cross.PollAgree_mma`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2719,7 +2719,7 @@ item and the trip. The P-ready polls before it are a function of the site, the i
 (`Counts.pReady`, `Counts.pReady2`; `RouteFacts.mma_elect`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2939,7 +2939,7 @@ The commit's count follows the run invariant: the S-full and O-full commits of i
 thread is commit site 8, to `qEmpty 1`, of the same item (`Counts.commits`, all commits). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -3090,7 +3090,7 @@ A commit fires at a site of the elected lane, so its thread led every election o
   commits; `ExitFacts.q_next`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000

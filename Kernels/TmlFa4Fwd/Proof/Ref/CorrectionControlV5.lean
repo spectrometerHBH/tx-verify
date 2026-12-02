@@ -22,7 +22,7 @@ public section
 /-! # Pure-PCC v5.3 correction control refinement (`Ref/CorrectionControlV5.lean`)
 
 Proves `Control.stepAt` and `Control.shape` for all sites of the four correction warps
-(pcs 7746..9205, all inside `Cert.Shard6`), with zero `Lemmas.Flow` imports and zero `sorry`. -/
+(pcs 7746..9205, all inside `Cert.Shard6`), with zero `Lemmas/Flow` imports. -/
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Correction.Control
 open PTX PTX.V5 PTX.V5.Core PTX.V5.Cert PTX.V5.Arith PTX.V5.Step

@@ -8,7 +8,7 @@ public import Lemmas.Step.WarpMatrix
 
 /-! # Progress at a warp-level matrix instruction (V5)
 
-Zero-`Lemmas.Flow` descent stepper over `PTX.V5.SiteMachine mode` for the warp-level matrix
+Zero-`Lemmas/Flow` descent stepper over `PTX.V5.SiteMachine mode` for the warp-level matrix
 instructions (`mma.sync`, `ldmatrix`, `stmatrix`, `movmatrix`): the instance of the generic
 warp-collective step `Descent.warp_site_steps` for matrix templates of one operation at one
 position (`MatrixAt`). The warp performs one instance (`Step.matrix_counted_extension`); a

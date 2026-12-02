@@ -332,7 +332,7 @@ theorem RunInv.holds_of (hC : ∀ g < L.threads, (code L g).Sound)
     {J : ThreadD → List Event → Prop} (hJ : RunInv L g J) {d : ThreadD}
     (hk : k < (X.tr g).length) (hσ : St L X g k = some (some d)) :
     J d ((X.tr g).take k) :=
-  PTX.Flow.Code.run_inv_live (hC g hg) (PTX.V5.Frame.trace (C := code L) hC hX hg) J hJ.init
+  PTX.PCC.Code.run_inv_live (hC g hg) (PTX.V5.Frame.trace (C := code L) hC hX hg) J hJ.init
     hJ.step k hk d hσ
 
 /-- **The origin of an event** (given the machine's soundness): in an execution whose threads
@@ -360,7 +360,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof
 /-! ### The prologue's run invariant -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Prologue
-open PTX PTX.Proof PTX.Flow PTX.V5.Core
+open PTX PTX.Proof PTX.PCC PTX.V5.Core
 
 noncomputable section
 

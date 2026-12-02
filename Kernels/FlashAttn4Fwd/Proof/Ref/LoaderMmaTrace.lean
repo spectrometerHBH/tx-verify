@@ -509,7 +509,7 @@ issued before it on its barrier number `copies` per earlier round of the barrier
 (`CopyId.before`), so its position among the barrier's copies names its use. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Loader
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain Work
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain Work
 
 noncomputable section
 
@@ -784,7 +784,7 @@ arithmetic (`cnt_arith`). A copy's position among its barrier's copies is the co
 copies of its use's barrier so far (`copy_fact`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Loader
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain Work
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain Work
 
 noncomputable section
 
@@ -1017,7 +1017,7 @@ the event of a state there are `electOf` of them (none in the prologue): `E` per
 and those of the state's use before it (`elects_step`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Loader
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain Work
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain Work
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1227,7 +1227,7 @@ an item's last copy completes its trips (`round_itemEnd`), so the rounds pass co
 the next item and into the drain (`rounds_step`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Loader
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain Work
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain Work
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1496,7 +1496,7 @@ outcome of `next`, closed by arithmetic on the count formulas, `ledger_by`), the
 likewise (`elects_step`); the rounds move at their own poll positions (`rounds_step`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Loader
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain Work
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain Work
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2135,7 +2135,7 @@ poll's or an election's) and the site's branch condition; `MmaCountsGen` checks 
 formula along it by evaluation. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2644,7 +2644,7 @@ these into the formula's step (`cnt_next`). Steps an invariant does not follow (
 that skips the elected lane's part) are left out by `valid`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2957,7 +2957,7 @@ commits by its commit barrier (`commitsTo_ev`), the MMAs at the MMA sites (`isMm
 KV ring's slot is the count of ring uses so far, modulo six (`kv_cnt`, `rel_cnt`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -3143,7 +3143,7 @@ an election with the member mask `0xffffffff` that returned the thread's lane
 elected lane (`Counts.elected`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -3207,7 +3207,7 @@ state):
 * only the exit site exits (`exit_site`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -3624,7 +3624,7 @@ of `MmaCountsSite` and the site checks `check_start`, `check_done`; the carried 
 only at the read-back (`next_base`, `next_ldBase`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -4045,7 +4045,7 @@ thread's of warp 12 of `c`'s pair leader, after a full-mask election that return
 names `b` of its own CTA. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Mma
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

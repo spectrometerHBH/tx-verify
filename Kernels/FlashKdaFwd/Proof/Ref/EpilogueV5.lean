@@ -12,7 +12,7 @@ public section
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Epilogue
 open PTX PTX.Kernels.FlashKdaFwd.Proof.Thread PTX.V5.Cert
-open PTX.Flow.Arith32
+open PTX.PCC.Arith32
 
 variable {L : Launch} {g : Nat} {d0 : D}
   {w : Nat → BitVec 64} {p : Nat → Bool} {x : Nat → Value}

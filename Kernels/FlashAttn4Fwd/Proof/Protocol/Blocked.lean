@@ -43,7 +43,7 @@ lane is self-elected (`leadOf_selfElected`: the lane an election returned is the
 thread; every election names the full mask, a premise `elect_full` discharges). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -208,7 +208,7 @@ consumer's commits:
   after the cluster start (its initialization precedes the start, `InitFirst.init_exists`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -335,7 +335,7 @@ that phase (`pReady_blocked`, by `MbarRing.Unit.Obj.reach_short`, when no record
 or of the correction warps. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 open AsyncCopy MBarrier
 
 noncomputable section
@@ -405,7 +405,7 @@ of one of them is the leader of all of them (`selfElected_of_elect`):
   else (it made no election), is such a thread. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 open AsyncCopy MBarrier
 
 noncomputable section
@@ -538,7 +538,7 @@ a correction thread of its CTA with one credit arrival on the stage fewer than i
 polls of the barrier (`credit_short`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -579,7 +579,7 @@ with one free arrival on the stage fewer than its own successful polls of the ba
 (`free_short`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -634,7 +634,7 @@ threads of stage `st` of `c` with the parity of their earlier successful polls.
   `SFullReach` (the context of the routes, `RouteCtx`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -796,7 +796,7 @@ of a family completed by commits alone (`Score.full_blocked`), with its premises
 `oFull_blocked`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -846,7 +846,7 @@ correction thread of its CTA with as many staged arrivals on the stage as its ow
 polls of the barrier (`staged_short`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -890,7 +890,7 @@ Two facts the progress of the mbarrier polls uses for every wait class.
   (`TmaUnsafe`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.InitFirst
-open PTX PTX.Flow PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

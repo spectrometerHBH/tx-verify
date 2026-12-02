@@ -45,7 +45,7 @@ layer's lemma `r<pc>_ptr` of the pointer run that follows it). The four theorems
 cases. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Epilogue
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -2968,7 +2968,7 @@ the phase's exit ledger. These are the `hlink` hypotheses of `Ref/Chain.lean:
 Phase.Traces.seq` for the pairs (tile loop, epilogue). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Epilogue
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref
 
@@ -3045,7 +3045,7 @@ mem0 X`; `hg : g < L.threads`. The soundness of the machine is the thread layer'
 `Thread.sound hpre hg`; tracking (`Frame.Tracked`) is not assumed. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Epilogue
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -3342,7 +3342,7 @@ and uses the facts of this file for the events of the epilogue.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Epilogue
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (bar0Before bar0Pcs)
@@ -3779,7 +3779,7 @@ barrier event leads to a later instruction, at sub-step 0), `exit_pc` (an exit i
 instruction 3835). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Epilogue
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol
@@ -4155,7 +4155,7 @@ byte `swzAddr (shared_mem + 32768 + 4 * elemOf v k) + b` of the block of `(s, h)
 4` of the block (`finalOwner`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Epilogue
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32 PTX.Kernels.FlashKdaFwd.Frame
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32 PTX.Kernels.FlashKdaFwd.Frame
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol

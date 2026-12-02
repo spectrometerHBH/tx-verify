@@ -11,7 +11,7 @@ public import Lemmas.Protocol.NamedBarLedger
 
 /-! # Progress at a cluster start barrier (V5)
 
-Zero-`Lemmas.Flow` port of `Lemmas/Kernel/Progress/Cluster.lean` over the V5 time tables
+Zero-`Lemmas/Flow` port of `Lemmas/Kernel/Progress/Cluster.lean` over the V5 time tables
 (`PTX.V5.Progress.Timed`), uniformly in `mode : SafetyMode`.
 
 A kernel whose threads synchronize their cluster once, by one relaxed arrival on the cluster

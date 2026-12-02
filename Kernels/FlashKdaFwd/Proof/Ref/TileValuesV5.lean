@@ -35,7 +35,7 @@ instruction faults: the lane is alive after the run) and the registers it leaves
 order, as found by executing the run on forms in `Gen/values.py`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values.Gen
-open PTX PTX.Flow
+open PTX PTX.PCC
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Math.Fragments
 
@@ -3822,7 +3822,7 @@ operands at an `mma.sync`, no instance at the other matrix instructions). `mstep
 `mops` dispatch on the ordinal. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values.Gen
-open PTX PTX.Flow PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
+open PTX PTX.PCC PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Math.Fragments
 

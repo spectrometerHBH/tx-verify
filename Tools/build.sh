@@ -18,6 +18,10 @@ mkdir -p .lake/build-logs
 LOG="${TXVERIFY_BUILD_LOG:-.lake/build-logs/$(date +%Y%m%d-%H%M%S)-$$.log}"
 FLAGS=(--wfail)
 [[ "${TXVERIFY_BUILD_NOWFAIL:-0}" == 1 ]] && FLAGS=()
+if [[ "${1:-}" == --wfail ]]; then
+  FLAGS=(--wfail)
+  shift
+fi
 
 # Lean asks for 2 MiB huge pages. On a host whose memory is too fragmented to supply them the
 # kernel spends its time in memory compaction instead, and a module that takes seconds takes

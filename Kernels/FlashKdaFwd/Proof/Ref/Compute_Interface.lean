@@ -77,7 +77,7 @@ name in the PTX. An *mbarrier* is one of the eleven 8-byte synchronization objec
 (`Protocol.Bar`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar uses)
@@ -264,7 +264,7 @@ Vocabulary for the tables of the phase (`Tables.lean`, generated) and its invari
   depend on the tile). `gateOff P g` is the byte offset of the lane's logit pair (`%r1641`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -838,7 +838,7 @@ Abbreviations: `T = tilesOf P g`, `S = P.sharedBase`, `W n` the 64-bit word of t
 Register ids are those of the generated thread machine (`%rN` is `306 + N`, `%pN` is `N`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -1000,7 +1000,7 @@ equation between the term of the generated thread machine (in the 32-bit vocabul
 `W n` is the 64-bit word of the number `n`; `T = tilesOf P g`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -1301,7 +1301,7 @@ file has the parts of such a step that do not depend on the position.
   parameter, so that one inversion lemma serves a family of sites. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -1563,7 +1563,7 @@ In every case the successor is not one of the five breakpoint sites of the phase
 2916, 2922, 2930): the flags that guard them hold by the invariant. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -1896,7 +1896,7 @@ The first events of `ldmatrix` and `stmatrix` have no transition function: the m
 the register file and moves to the second event's site. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -3503,7 +3503,7 @@ consecutive positions (`led_*`).
 indices of the mbarriers of `Protocol.Bar`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar uses)
@@ -3730,7 +3730,7 @@ public section
 when `t % n = s` (`uses_succ2`, `uses_succ3`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar uses)
@@ -4007,7 +4007,7 @@ compares them for the simulated threads); `Exports.lean` states them in the valu
 (`loadOff`, `storeOff`, `scalarForms`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 

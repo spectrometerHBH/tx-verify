@@ -78,7 +78,7 @@ elab "code_at " h:ident : tactic => withMainContext do
 /-! # The thread facts decided on the code
 
 Facts of every consistent execution that need no machine, only that each event is fired by the
-instruction at its position (`Flow.get_source`):
+instruction at its position (`PCC.get_source`):
 
 * **Elections.** Every election has the full mask (`elect_full`), so each thread either led
   every election of its trace or none (`Static.elect_dichotomy`, by `ElectOk.deterministic`); a
@@ -93,7 +93,7 @@ instruction at its position (`Flow.get_source`):
   (`Static.wait_attr`, `Static.arrive_attr`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

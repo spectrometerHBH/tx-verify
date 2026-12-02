@@ -3,7 +3,7 @@ module
 
 public import Lemmas.Protocol.BarTable
 public import Lemmas.Protocol.PairTmaRing.Hyp
-public import Lemmas.Kernel.Safety.Classes
+public import Lemmas.Protocol.MbarOf
 public import Lemmas.MBarrier.MBarrierInitOrder
 
 @[expose] public section

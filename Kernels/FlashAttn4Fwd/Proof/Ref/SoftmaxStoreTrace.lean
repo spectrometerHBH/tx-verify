@@ -233,7 +233,7 @@ theorem counts_step {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : Pr
     (h : AtD L g d t) (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl asms L g t ins.op) e o)
     (hn : next L g d e = some (some d')) : Counts L g d' (pre ++ [e]) :=
-  counts_ev hJ hi (site_event hpre hg (d := d) h hi hc hf) (PTX.Flow.fires_pc hf) hn
+  counts_ev hJ hi (site_event hpre hg (d := d) h hi hc hf) (PTX.PCC.fires_pc hf) hn
 
 end
 end PTX.Kernels.FlashAttn4Fwd.Proof.Store
@@ -410,7 +410,7 @@ The value table's terms (`SoftmaxReals`) in the form the value facts state them
   row sum in a loop tile (`lsum0_eq`, `lsum1_eq`): the `add.rn.f32x2` trees reassociated. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -462,7 +462,7 @@ The scores of a thread's trace prefix `es` (`tsc`) are the words its loads retur
 ordinal `4 u + c` holding columns `32 c …` of tile `u` (`loadValsAt`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -599,7 +599,7 @@ the loaded words have in a consistent execution (`Safety.LoadFloats`, `StatsFloa
 scale word reads as `sc L` (`scale_ok`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -843,7 +843,7 @@ The shape of each site's event (`Ev`: its kind and object) is all the invariant'
 it is a fact of the site machine's step (`Fires` at the site). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1137,7 +1137,7 @@ barriers at `bar0` and `barEnd`; the position formulas follow the item, the trip
 site. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1222,7 +1222,7 @@ returned this lane (`lead`). The warp barrier, before the election, is counted h
 (`warpBar`), and so are the elections (`elects`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1318,7 +1318,7 @@ the statistics word at `alphaSt` and `lSt`; with the implicit waits, fourteen wa
 `tcgen05` events per tile. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1396,7 +1396,7 @@ A step of the softmax machine adds one successful poll at poll site `s` exactly 
 `s` with `ok = true`, and `roundOf L d s` moves by one there (`counts_step_rounds`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option linter.unusedTactic false
@@ -1552,7 +1552,7 @@ halving, the item and the tile. Each keeps `Counts.words` (`counts_step_words`):
 thread's load of ordinal `4 (n i + T) + c` by its load count (`Counts.tcLd`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1696,7 +1696,7 @@ reference, the row sum, the item and the trip are kept, and the loaded tiles' sc
 change as the trace grows (`tsc_snoc`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1964,7 +1964,7 @@ counted events but its elections (fourteen in warp 0, none in the other softmax 
 step of the machine keeps it (`counts_step`, from the step of each count). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2067,6 +2067,6 @@ theorem counts_fired {P : Params} {L : Launch} {mem0 : Mem0} {g : Nat} (hpre : P
     (hc : kernel.code[d.site.pc]? = some ins)
     (hf : Fires d.site.pc (eventTmpl asms L g t ins.op) e o)
     (hn : next L g d e = some (some d')) : Counts L g d' (es ++ [e]) :=
-  counts_step hi (site_event hpre hg (d := d) h hi hc hf) (PTX.Flow.fires_pc hf) hn hJ
+  counts_step hi (site_event hpre hg (d := d) h hi hc hf) (PTX.PCC.fires_pc hf) hn hJ
 
 end PTX.Kernels.FlashAttn4Fwd.Proof.Softmax

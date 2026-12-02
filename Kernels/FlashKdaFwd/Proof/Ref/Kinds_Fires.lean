@@ -40,7 +40,7 @@ no event sites. A matrix load is classified only when every lane supplies a row
 (`32 ≤ num * rows`, the `x4.m8n8` forms): only then is its first event always the read. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref
-open PTX PTX.Flow
+open PTX PTX.PCC
 
 /-- The kinds of event sites: the constructors of `Thread.Site`. `matrixLoadMx` and
 `matrixStoreWr` are the second events of an `ldmatrix` and a `stmatrix`; `loadEl1` to `loadEl3`
@@ -436,7 +436,7 @@ more scans, `pcs_tensorLoad` and `pcs_tensorStore`, give the instruction class o
 (`tensorCopy_load`, `tensorCopy_store`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof
-open PTX PTX.Flow
+open PTX PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref
 
@@ -710,7 +710,7 @@ execution is consistent. Tracking (`Frame.Tracked`) is not used.
 An undefined-behaviour event (`.ub`) can be fired at any site and has no lemma. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 
 variable {P : Params} {L : Launch} {mem0 : Mem0} {X : Execution} {g k : Nat} {e : Event} {d : D}
@@ -1088,13 +1088,13 @@ Part of `Ref/Kinds.lean` (read its header first). A *class* of events is a Boole
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref
 open PTX.V5.Domain (isCommit isTensorStore)
 open PTX.V5 (okPoll arrivesOn arrivals)
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 
 /-! ### Followed states, without tracking -/
 
 section Frame
-variable {K : Kernel} {A : List Assumption} {L : Launch} {C : (g : Nat) → Flow.Code K A L g}
+variable {K : Kernel} {A : List Assumption} {L : Launch} {C : (g : Nat) → PCC.Code K A L g}
   {X : Execution} {g k n : Nat}
 
 /-- A machine that gave up has given up at every later position. -/

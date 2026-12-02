@@ -51,7 +51,7 @@ multiple of 32 (`Pre.sharedAlignment` and `Pre.sharedBase`).
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values.Ends
-open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame
+open PTX PTX.Proof PTX.PCC PTX.Kernels.FlashKdaFwd.Frame
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Protocol (bar0Before InStateAcc)
 
@@ -171,7 +171,7 @@ no other data slot changes.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values.Ends
-open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame
+open PTX PTX.Proof PTX.PCC PTX.Kernels.FlashKdaFwd.Frame
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Protocol (bar0Before)
 
@@ -306,7 +306,7 @@ leader then copies the buffer to the final-state array with sixteen tensor store
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values.Ends
-open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame
+open PTX PTX.Proof PTX.PCC PTX.Kernels.FlashKdaFwd.Frame
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Protocol (bar0Before storeLeader computeThread blockOf FinalLast
   Owners thr_mod thr_div)
@@ -494,7 +494,7 @@ read events of four bytes each, the sites `load 177`, `loadEl1`, `loadEl2`, `loa
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values.Ends
-open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
+open PTX PTX.Proof PTX.PCC PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Protocol (storeLeader blockOf stageOf outByte outStage Bar
   storeLeader_div)
@@ -977,7 +977,7 @@ write of its bytes").
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values.Ends
-open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
+open PTX PTX.Proof PTX.PCC PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Protocol (storeLeader blockOf stageOf outByte outStage Bar
   storeLeader_div cta_lt)
@@ -1214,7 +1214,7 @@ public section
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values.Ends
-open PTX PTX.Flow PTX.WarpMatrix
+open PTX PTX.PCC PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd.Math.Fragments (Inputs halfBase)
 
 noncomputable section

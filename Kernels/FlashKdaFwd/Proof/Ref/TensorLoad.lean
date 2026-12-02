@@ -74,7 +74,7 @@ Words: a *slot* `(x, y, k)` of a copy is byte `k` of the element in column `x` (
 dimension) of row `y` of its box. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Recurrence TensorDescriptor
 
@@ -546,7 +546,7 @@ Abbreviations: `T` is the number of tiles of the sequence of the thread's block 
 machine; the comments give its name in the PTX. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar)
@@ -723,7 +723,7 @@ first coordinate of the loads of a 16-row array, written by `mov` before the loa
 copy `c`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -900,7 +900,7 @@ the number `n`. Register ids are those of the generated thread machine (`%rN` is
 `%rdN` is `2246 + N`, `%pN` is `N`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup (cu ft)
@@ -1135,7 +1135,7 @@ Every proof is the same: unfold, split the fourteen fields, and decide each by l
 arithmetic with division by 3 and 70. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -1265,7 +1265,7 @@ Each computation of the tile loop of the load leader, proved once: the code's te
 * ranges: the tiles of a sequence, its tokens and its workspace slots fit 31 bits. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup (cu ft cu_succ ft_succ cu_le ft_mono total_lt)
@@ -1543,7 +1543,7 @@ The per-site lemmas that read the registers of the 210 load sites off the concre
 generated (`ShapesA.lean`, `ShapesB.lean`, `ShapesC.lean`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup (cu ft)
@@ -1817,7 +1817,7 @@ arithmetic). No breakpoint site is a successor: in each proof the conditions in 
 breakpoints are decided (`%p1 = false`, `%p2 = true`, `%p87 = false`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup (cu ft)
@@ -2191,7 +2191,7 @@ The ledger of an event in closed form: `ledEv_bar`, `ledEv_poll` (a successful p
 distinct), `ledEv_fail`, `ledEv_arrive`, `ledEv_issue`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup (cu ft)
@@ -2449,7 +2449,7 @@ of `k_decayed`, the register of the next constant). Every proof is `load_step`
 coordinate (`beta_word`). The ledger of the step is `led_load` (`Ledger.lean`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -2839,7 +2839,7 @@ of `k_decayed`, the register of the next constant). Every proof is `load_step`
 coordinate (`beta_word`). The ledger of the step is `led_load` (`Ledger.lean`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -3229,7 +3229,7 @@ of `k_decayed`, the register of the next constant). Every proof is `load_step`
 coordinate (`beta_word`). The ledger of the step is `led_load` (`Ledger.lean`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 

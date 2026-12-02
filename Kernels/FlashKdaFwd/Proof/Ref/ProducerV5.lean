@@ -15,7 +15,7 @@ The certified local path prepares the destination and coordinates of the next is
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Producer
 
 open PTX PTX.V5.Cert PTX.Kernels.FlashKdaFwd.Proof.Thread
-open PTX.Flow (holds_of_pointwise mem_factsFrom)
+open PTX.PCC (holds_of_pointwise mem_factsFrom)
 
 noncomputable section
 set_option maxRecDepth 4096

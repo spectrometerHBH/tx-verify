@@ -2539,18 +2539,18 @@ variable {P : Params} {L : Launch} {g : Nat} {w : BitVec 64}
 
 /-- **A vote of the full mask is fired exactly at the vote site.** -/
 theorem evK_vote {d : D} {e : Event} (hu : ∀ f, e.kind ≠ .ub f) (hev : EvK P L g w d e) :
-    PTX.Flow.voteWith (2 ^ 32 - 1) e = decide (d.site = .vote) := by
+    PTX.PCC.voteWith (2 ^ 32 - 1) e = decide (d.site = .vote) := by
   obtain ⟨s, el, a0, l0, l1, cnt, bi, vs, pv, sl, ps, vt⟩ := d
   obtain ⟨pc, kd⟩ := e
   have hu' : ∀ f, kd ≠ .ub f := hu
-  cases hc : PTX.Flow.voteWith (2 ^ 32 - 1) ⟨pc, kd⟩
+  cases hc : PTX.PCC.voteWith (2 ^ 32 - 1) ⟨pc, kd⟩
   · cases s <;> simp only [decide_true] <;> try rfl
     simp only [EvK] at hev
     rcases hev with ⟨_, _, rfl⟩ | ⟨f, rfl⟩
     · simp at hc
     · exact absurd rfl (hu' _)
   · have hk : ∃ m q a b, kd = .voteMode q m a b ∨ ∃ c, kd = .vote m a c := by
-      cases kd <;> simp [PTX.Flow.voteWith, voteClass] at hc ⊢
+      cases kd <;> simp [PTX.PCC.voteWith, voteClass] at hc ⊢
       exact ⟨.any⟩
     obtain ⟨m, q, a, b, hk | ⟨c, hk⟩⟩ := hk <;> subst hk <;>
       cases s <;>

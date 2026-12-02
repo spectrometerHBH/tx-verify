@@ -60,7 +60,7 @@ register files).
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Progress
 
-open PTX PTX.V5.Progress PTX.Flow PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Protocol
+open PTX PTX.V5.Progress PTX.PCC PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Protocol
 
 noncomputable section
 
@@ -260,7 +260,7 @@ The fields, by use:
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Progress
 
-open PTX PTX.V5.Progress PTX.Flow PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Protocol
+open PTX PTX.V5.Progress PTX.PCC PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Protocol
 
 noncomputable section
 
@@ -477,7 +477,7 @@ tables. None of them mentions an execution.
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Progress
 
-open PTX PTX.V5.Progress PTX.Flow PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Protocol
+open PTX PTX.V5.Progress PTX.PCC PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Protocol
 open PTX.Kernels.FlashKdaFwd.Proof.Thread (Site)
 open PTX.Kernels.FlashKdaFwd.Proof.Ref (SiteKind)
 
@@ -819,7 +819,7 @@ The remaining premises are derived in `Free.lean` (`freeTmpl`), `Lag.lean` (`bar
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Progress
 
-open PTX PTX.V5.Progress PTX.Flow PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Protocol
+open PTX PTX.V5.Progress PTX.PCC PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Protocol
 
 noncomputable section
 
@@ -1052,7 +1052,7 @@ block (`Protocol.ctaTiles`): the times of two threads of a block are compared.
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Progress
 
-open PTX PTX.V5.Progress PTX.Flow PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Protocol
+open PTX PTX.V5.Progress PTX.PCC PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Protocol
 open PTX.Kernels.FlashKdaFwd.Proof.Thread (Site)
 
 noncomputable section
@@ -1574,7 +1574,7 @@ state is undefined behaviour or one of the ten "free" templates, which the dispa
 without looking at another thread (`FreeTmpl`, `Proof/Progress/Progress.lean`).
 
 The proof has no case per site. A sound machine's template at a state is the template of the
-instruction at the state's site (`Flow.Code.site_out`); the kind of that instruction at the
+instruction at the state's site (`PCC.Code.site_out`); the kind of that instruction at the
 state's sub-step is the kind of the site (`Ref.site_op`, an evaluated scan of the program,
 `Proof/Ref/Kinds/Table.lean`); and `tmpl_free` shows, for every instruction, that a free kind
 has a free template:
@@ -1591,7 +1591,7 @@ has a free template:
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Progress
 
-open PTX PTX.V5.Progress PTX.Flow PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Protocol
+open PTX PTX.V5.Progress PTX.PCC PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Protocol
 open PTX.Kernels.FlashKdaFwd.Proof.Thread (Site)
 open PTX.Kernels.FlashKdaFwd.Proof.Ref (SiteKind)
 
@@ -1789,7 +1789,7 @@ count), and one whose machine has stopped by `live_of_maximal`.
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Progress
 
-open PTX PTX.V5.Progress PTX.Flow PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Protocol
+open PTX PTX.V5.Progress PTX.PCC PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Protocol
 open PTX.Kernels.FlashKdaFwd.Proof.Thread (Site)
 open MBarrier
 
@@ -2065,7 +2065,7 @@ theorem prem_pollBlk (hpre : Pre P L mem0)
       have h2 := issues_take_le ((Bar.loadFull s).loc L (g / L.block))
         (X.tr (loadLeader L (g / L.block))) k
       refine tile_le_of_uses3 hstg ?_
-      simp only [arrivals, Flow.okPolls, V5.okPolls] at *
+      simp only [arrivals, PCC.okPolls, V5.okPolls] at *
       rcases hshort with h | h <;> omega
     have hpc : 2105 < d.site.pc := by
       by_contra hle
@@ -2117,7 +2117,7 @@ theorem prem_pollBlk (hpre : Pre P L mem0)
       have h1 := arrivals_take_le ((Bar.loadEmpty s).loc L (g / L.block))
         (X.tr (computeThread L (g / L.block) a)) k
       exact tile_lt_of_uses (n := 3) (s := s.val)
-        (by simp only [arrivals, Flow.okPolls, V5.okPolls] at *; omega)
+        (by simp only [arrivals, PCC.okPolls, V5.okPolls] at *; omega)
     have hpc : 1402 < d.site.pc := by
       by_contra hle
       cases hstart (by omega)
@@ -2159,7 +2159,7 @@ theorem prem_pollBlk (hpre : Pre P L mem0)
       have h1 := arrivals_take_le ((Bar.storeFull s).loc L (g / L.block))
         (X.tr (computeThread L (g / L.block) a)) k
       exact tile_le_of_uses2 hstg
-        (by simp only [arrivals, Flow.okPolls, V5.okPolls] at *; omega)
+        (by simp only [arrivals, PCC.okPolls, V5.okPolls] at *; omega)
     have hgm : g % L.block = 160 := by rw [hgl]; exact hsm
     have hpc : 2944 < d.site.pc := by
       by_contra hle
@@ -2206,7 +2206,7 @@ theorem prem_pollBlk (hpre : Pre P L mem0)
       have h1 := arrivals_take_le ((Bar.storeEmpty s).loc L (g / L.block))
         (X.tr (storeLeader L (g / L.block))) k
       exact tile_lt_of_uses (n := 2) (s := s.val)
-        (by simp only [arrivals, Flow.okPolls, V5.okPolls] at *; omega)
+        (by simp only [arrivals, PCC.okPolls, V5.okPolls] at *; omega)
     have hpc : 1402 < d.site.pc := by
       by_contra hle
       cases hstart (by omega)

@@ -12,7 +12,7 @@ public section
 /-! # Flow-free `Not*` wrappers for `FlashAttn4Fwd`
 
 The FA4 upper layers name instruction classifiers and their firing lemmas after the retired
-`Lemmas/Flow/Not*.lean` files. This file keeps those names in `PTX.Flow`, proved over the V5
+`Lemmas/Flow/Not*.lean` files. This file keeps those names in `PTX.PCC`, proved over the V5
 event classification (`PTX.V5.opEventClass`, `PTX.V5.fires_eventClass`): an event of a kind fires
 only from an instruction of the kind's class (`ClassEq` relates each classifier to its classes).
 
@@ -31,7 +31,7 @@ Old -> new differences (statements otherwise unchanged):
   isTcData commitsTo_of_kind` (`PTX.V5.Domain`), `fires_clcIssue_op fires_asyncArrive_op
   fires_bulkPrefetch_op fires_not_nc no_kind_of_code get_source` (`PTX`). -/
 
-namespace PTX.Flow
+namespace PTX.PCC
 open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
@@ -498,4 +498,4 @@ theorem no_matrix_of_code {K : Kernel} {mem0 : Mem0} {X : Execution}
     (fun hf ⟨_, _, _, hk⟩ => fires_matrix_op hf hk) hCode he)
 
 end
-end PTX.Flow
+end PTX.PCC

@@ -70,7 +70,7 @@ the 128 rows of plane `H * seq + head`, 4096 bytes, to the `j`-th 4096-byte bloc
 buffer, completing on the state barrier. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -426,7 +426,7 @@ four parts of the successor's invariant with the facts of the position, the equa
 `tiles_word`) and `omega` for the index arithmetic. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -812,7 +812,7 @@ closed form (`ev_at`), what it returned (`RetEv`), the transition equation `next
 the site's lemma of `Steps` or `Scan`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -1465,7 +1465,7 @@ of `Ref/Kinds/Event.lean` "an event of kind shuffle is fired only at a shuffle s
 this complete form). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -1813,7 +1813,7 @@ Roles (which thread can be where) are the `tid g = …` and `warp g = …` conju
 what the shuffles return (`Shfl.lean`) and on the assumption `electZero`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -2035,7 +2035,7 @@ whose word is the thread's warp index: the complete form of the hypothesis `Shfl
 shuffles, `Shfl.lean: shfl_first`); it is stated for the record. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref
 
@@ -2146,7 +2146,7 @@ on that barrier it writes block `q`; `stateBlock P l` is the owner function for 
 `stateSpec P L g q` (for the layer that derives the content of the state buffer). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup
-open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame
+open PTX PTX.Proof PTX.PCC PTX.Kernels.FlashKdaFwd.Frame
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Protocol
 open PTX.Kernels.FlashKdaFwd.Recurrence
@@ -2719,7 +2719,7 @@ coordinates `(8 j, 0, H * seq + head)`, announced as a generic lemma of `Ref/Ten
 (the Producer phase's file). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup
-open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame
+open PTX PTX.Proof PTX.PCC PTX.Kernels.FlashKdaFwd.Frame
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Protocol
 open PTX.Kernels.FlashKdaFwd.Recurrence
@@ -2978,7 +2978,7 @@ gives the values of those counts over the thread's events before its exit from t
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup
 open PTX.V5.Domain (isCommit isTensorStore)
-open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame
+open PTX PTX.Proof PTX.PCC PTX.Kernels.FlashKdaFwd.Frame
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Protocol
 open PTX.Kernels.FlashKdaFwd.Recurrence
@@ -3388,7 +3388,7 @@ satisfies the phase invariant `Inv` or, where it matters, the exit condition `Ou
   `startup_invE_le` gives the extended invariant at a thread's last state too. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Startup
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32 PTX.Kernels.FlashKdaFwd.Frame
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32 PTX.Kernels.FlashKdaFwd.Frame
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Protocol
 open PTX.Kernels.FlashKdaFwd.Recurrence
@@ -3850,7 +3850,7 @@ theorem elect_tmplShape {t : TState} {r pr : Nat} {dst : Option Nat} {ty : Optio
 is undefined behaviour or a shuffle with that static part. (The library's `V5.Progress.warpOp_tmpl`
 says this for every warp instruction with immediate operands, but its file cannot be imported
 next to the thread layer: `Lemmas/Flow/NotWarpColl.lean` and `Lemmas/Flow/WordRead.lean` both
-declare `PTX.Flow.readBits_imm`.) -/
+declare `PTX.PCC.readBits_imm`.) -/
 theorem shfl_tmplShape {t : TState} {d pr ar : Nat} :
     (∃ f, eventTmpl Assumptions.all L g t (.warp ⟨.shfl .idx, some (.int .b 32),
         [some d, some pr], [.reg ar, .imm 0, .imm 31], some (.imm (-1))⟩) = .ub f) ∨

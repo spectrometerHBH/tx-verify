@@ -28,7 +28,7 @@ of the Tensor Memory objects and of the statistics credit read (the routes' fact
 facts, as the safety glue reads them). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

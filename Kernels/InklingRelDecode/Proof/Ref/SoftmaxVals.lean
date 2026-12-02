@@ -20,7 +20,7 @@ public section
 /-! # The softmax value machine: Flow-free definitions (`Ref/SoftmaxVals.lean`)
 
 The words the softmax value machine carries over the control machine (`Ref/Softmax.lean`), with
-no `Lemmas.Flow` import:
+no `Lemmas/Flow` import:
 
 * **Outcomes** (`Ref.Vals`): the outcomes of the floating instructions of the rescale factor on
   any source values (`maxE`, `setpE`, `subE`, `mulE`, `ex2E`, `floatE`), restated verbatim from

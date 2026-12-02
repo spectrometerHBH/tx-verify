@@ -41,7 +41,7 @@ with its form) across one event. This file adds what the later phases of a tile 
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values
-open PTX PTX.Flow PTX.WarpMatrix
+open PTX PTX.PCC PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Math.Fragments
 
@@ -542,7 +542,7 @@ bytes rebuild into values (`matrixVals`), which the closed forms do
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values
-open PTX PTX.Flow PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
+open PTX PTX.PCC PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Math.Fragments
 
@@ -1032,7 +1032,7 @@ The file also names the generated lists as functions: `storeSrc`, `scalarSrc`, `
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values
-open PTX PTX.Flow PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
+open PTX PTX.PCC PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Math.Fragments
 
@@ -1154,7 +1154,7 @@ file `Gen/Steps.lean` applies the steps to each ordinal.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values
-open PTX PTX.Flow PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
+open PTX PTX.PCC PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Math.Fragments
 
@@ -2281,7 +2281,7 @@ tokens of the next head, and payload zeros only past the end of the whole array.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values
-open PTX PTX.Flow PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
+open PTX PTX.PCC PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Math.Fragments
 open PTX.Kernels.FlashKdaFwd.Recurrence (tiles firstToken)

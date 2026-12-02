@@ -24,8 +24,7 @@ open PTX PTX.Proof PTX.V5.Core
 
 /-! ## 1. Site-Certificate Bridges to Guard Facts -/
 
-/-- The guard of a site holds under register facts `F` (same body as `Flow.Code.GuardTrue`,
-so results unfold to it definitionally). -/
+/-- The guard of a site holds under register facts `F`. -/
 def SiteGuardTrue (F : List (Nat × Value)) : Option (Nat × Bool) → Prop
   | none => True
   | some (p, neg) => (p, Value.pred (!neg)) ∈ F

@@ -7,7 +7,7 @@ public import Core.Source.Instr
 
 /-! # Lightweight O(N) reflective code, site, chunk, and static-safety certificates
 
-Depends **only** on `Core.Source.Instr` (zero `Lemmas.Flow.*`, zero Mathlib), so every generated
+Depends **only** on `Core.Source.Instr` (zero `Lemmas/Flow.*`, zero Mathlib), so every generated
 `Cert.lean` / `Cert/<Role>.lean` deserializes ~10× fewer `.olean` modules and compiles in < 1.5s.
 All whole-kernel scans use single-pass linear cursors (`O(N)` kernel reduction on `List Instr`),
 replacing `O(N²)` repeated `K.code[pc]?` lookups. -/

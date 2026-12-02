@@ -425,12 +425,12 @@ protocol declarations. Each entry states the decision and its reason.
 - **Promotions (fourth round).** From `p4b-epilogue-wire`: `Code.glue_fired`, `glue_next_inr`
   (`Lemmas/Flow/Glue.lean`), `Code.counted_fired` (`Lemmas/Flow/Counted.lean`),
   `Frame.followedOn`, `followedAtOn_of_lex` (`Lemmas/Kernel/Followed.lean`), and the word lemmas
-  of `Proof2/Lib/Word.lean` as `Lemmas/Flow/Arith32Word.lean` in namespace `PTX.Flow.Arith32` (a
+  of `Proof2/Lib/Word.lean` as `Lemmas/Flow/Arith32Word.lean` in namespace `Flow.Arith32` (a
   module of its own: it needs `Flow.divQ` from `Step/SegSym.lean`, which `Arith32` does not
   import). From `tmlfa4-mma-proof2`: `elect_leader`, `elect_winner` as
   `Lemmas/Kernel/ElectSource.lean`. All unchanged in statement. The branches delete their
   `Proof2/Lib` copies when they take lane-L (the names clash); `p4b-epilogue-wire` imports
-  `Lemmas.Flow.Arith32Word` where it imported `Proof2.Lib.Word`.
+  `Lemmas/Flow/Arith32Word.lean` where it imported `Proof2.Lib.Word`.
 - The correction and softmax branches' `Proof2/Lib/TcSteps.lean` is the third round's promoted
   file; nothing new to promote there.
 
@@ -835,7 +835,7 @@ protocol declarations. Each entry states the decision and its reason.
   name none beyond those promoted before):
   - `Frame.pollsOn_of_shapeAt`, `Frame.pollsOn_of_shape` (`tmlfa4-t4` `Proof2/Lib/PollsOn.lean`)
     → `Lemmas/Kernel/Progress/PollsOn.lean`, a module of its own rather than `Poll.lean`, which
-    would otherwise import the site-machine layer (`Lemmas.Kernel.Frame`, `Lemmas.Flow.Ledger`).
+    would otherwise import the site-machine layer (`Lemmas.Kernel.Frame`, `Lemmas/Flow/Ledger.lean`).
   - `fires_wait_reg_al` (`tmlfa4-t4` `Proof2/Lib/WaitReg.lean`) → `Lemmas/Flow/Step/ShapeRegs.lean`;
     `fires_wait_reg` is now its weakening.
   - `Frame.exists_of_count` (generic form of `tmlfa4-t4`'s `Common/Frame.lean` lemma, over any
@@ -844,8 +844,8 @@ protocol declarations. Each entry states the decision and its reason.
     `simp` arguments dropped).
   - `holds_setRegs_frame` (`tmlfa4-softmax-proof2` `Proof2/Lib/SetRegsFrame.lean`) →
     `Lemmas/Flow/Step/TcSteps.lean`, beside `holds_setRegs_live`.
-- The branches delete their copies when they take lane L (same names in `PTX.Frame`/`PTX.Flow`;
-  `allocT` would be ambiguous under `open PTX.Flow`). `isColl_vote` is not promoted: `voteWith`
+- The branches delete their copies when they take lane L (same names in `PTX.Frame`/`Flow`;
+  `allocT` would be ambiguous under `open Flow`). `isColl_vote` is not promoted: `voteWith`
   (`Lemmas/Kernel/FullVote.lean`, round 6) replaces it.
 
 ## Reads of the thread's own local memory (seventh round, coordinator request for lane T1)
@@ -944,15 +944,15 @@ protocol declarations. Each entry states the decision and its reason.
     `Lemmas/Flow/Step/ShapeAsync.lean`, unchanged.
   - FlashMLA (`flashmla-f3`, D-F3) `Proof/Lib/WordRead.lean`: the generic part
     (`wordOf`, `readBits_word`, `readBits_noWord`, `readBits_imm`, `not_ptr_of_word`) →
-    `Lemmas/Flow/WordRead.lean` in `PTX.Flow`; the dequantizer's step lemmas (`execLocalA_prmt_*`,
+    `Lemmas/Flow/WordRead.lean` in `Flow`; the dequantizer's step lemmas (`execLocalA_prmt_*`,
     `_cvtLow_*`, `_shr_*`, the `mul.bf16x2` facts) read the kernel's assumptions and stay. The
     named `holds_of_mem` is the library's `holds_mem`.
   - Inkling (`ink-iface`) `Proof/Lib/Count.lean` (`stateAt_inv`, `count_closed`) →
     `Lemmas/Kernel/CountClosed.lean`; its helper `countP_take_succ` is `countP_take_succ_ite`
     here (the name `countP_take_succ` is used unqualified by the ring files under another
     namespace).
-- The branches delete their copies when they take lane L (same names in `PTX.Flow`/`PTX.Frame`;
-  FlashMLA's names are in its own namespace but would be ambiguous under `open PTX.Flow`).
+- The branches delete their copies when they take lane L (same names in `Flow`/`PTX.Frame`;
+  FlashMLA's names are in its own namespace but would be ambiguous under `open Flow`).
 - Second part (modules many kernels import, so in a commit of their own):
   - `tmlfa4-softmax-proof2` `Proof2/Lib/ShapeTcWait.lean` (`shape_tcStWait`, `shape_tcStStore`,
     `shape_barArriveR`) → `Lemmas/Flow/Step/ShapeTc.lean`; `site_shape` tries `shape_barArriveR`
@@ -1051,7 +1051,7 @@ protocol declarations. Each entry states the decision and its reason.
   Main's `Kernels/TmlFa4Fwd/Proof2/Lib/ShapeInit.lean` (`shape_mbInitAny` with a `shape_inv` rule)
   is deleted in the merge and `Proof2/Startup/Shape.lean` no longer imports it: 731ce134d promoted
   the lemma to `Lemmas/Flow/Step/ShapeClasses.lean` and `site_shape` tries it after `shape_mbInit`
-  (same name in `PTX.Flow`, so keeping both would not build). Strict build of the merge rc=0
+  (same name in `Flow`, so keeping both would not build). Strict build of the merge rc=0
   (9876 jobs, 39 statement and axiom checks).
 
 ## Reading a launch word as its float in packs and rule steps (Phase 2, softmax request (a), item 4)
@@ -1097,7 +1097,7 @@ protocol declarations. Each entry states the decision and its reason.
   walk (`classify_word hS h0 h32`), and `0 < (s : ℝ)` where a product with an infinite score is
   taken (the masked lanes).
 - **Migration.** The softmax branch deletes its `Proof2/Lib/FloatWord.lean` when it takes lane L
-  (same name `classify_word` in `PTX.Flow`); its `neg_scale` (pc 4398 by hand) can be one `seg_sym`
+  (same name `classify_word` in `Flow`); its `neg_scale` (pc 4398 by hand) can be one `seg_sym`
   call with the `classify` hypothesis in context.
 
 ## A return kind for packed pairs (Phase 2, softmax request (b))
@@ -1232,16 +1232,16 @@ protocol declarations. Each entry states the decision and its reason.
   - tml-fa4 softmax `Proof2/Lib/Counter32.lean` (loop counters on 32-bit words: `i32_addi`,
     `toSigned_r32`, `i32_toSigned`, `ne_m1`, `ne_0`, `scmpi_lt1`, `neg_eq`, the `toNat` forms,
     `sub32_swap`, the parity flip `xor_par`) → `Lemmas/Flow/Counter32.lean`, unchanged, namespace
-    `PTX.Flow.Arith32`. No library module imports it: the MMA warp (`Mma/Ref.lean`) and the
+    `Flow.Arith32`. No library module imports it: the MMA warp (`Mma/Ref.lean`) and the
     correction warps (`Correction/RefStep.lean`) on main keep private copies of `i32_addi`,
-    `toSigned_r32`, `ne_m1` and the MMA file opens `PTX.Flow.Arith32`, so importing it there would
+    `toSigned_r32`, `ne_m1` and the MMA file opens `Flow.Arith32`, so importing it there would
     make those names ambiguous. Each of those files switches by deleting its copies and importing
     the module; the softmax branch deletes its `Lib` copy.
   - Inkling pilot (worktree of `inkling-proof2`, not committed yet) `Proof2/Lib/Transfer.lean`
     (`Code.stepAt_map`: the step obligation along a map of states between two machines of one
     thread, for a machine whose sites are regrouped into families) → `Lemmas/Flow/Transfer.lean`,
     unchanged apart from its header. The pilot deletes its copy when it takes lane L (same name in
-    `PTX.Flow`).
+    `Flow`).
   - tml-fa4 lane T1's `migrated_fires` for any role table: `RoleTable.sites` (section "Safety by
     class over a role table").
 
@@ -1251,7 +1251,7 @@ protocol declarations. Each entry states the decision and its reason.
   import `Lemmas/Flow/Counter32.lean` and no longer keep their copies of `i32_addi`, `toSigned_r32`
   and `ne_m1`. `neg32_eq` stays in each file under its kernel name (it states the lemma for the
   kernel's abbreviation `neg32`) and is proved by the library's `neg_eq`. The correction file opens
-  only the three names it uses (`open PTX.Flow.Arith32 (…)`), since it does not open the
+  only the three names it uses (`open Flow.Arith32 (…)`), since it does not open the
   namespace; `CorrWarp/Fits.lean` opens the namespace and now resolves the names to the library.
 - Branches that carry other copies (the softmax lane's `Proof2/Lib/Counter32.lean`) delete them
   when they merge main.
@@ -1378,7 +1378,7 @@ protocol declarations. Each entry states the decision and its reason.
   `explicitObject L (param "0") (scalarsParam, P.param0Base) (p0fields P)` and `p0fields_ok` is
   the premise of `explicitObject_eq`.
 - **FlashMLA G4 (wide and 64-bit forms): `Lemmas/Flow/Arith32Wide.lean`** (namespace
-  `PTX.Flow.Arith32`, the pilot's `Lib/Arith.lean` plus tml-fa4's loader forms `mul64`, `zext`,
+  `Flow.Arith32`, the pilot's `Lib/Arith.lean` plus tml-fa4's loader forms `mul64`, `zext`,
   `shrur`). Imported by no library module, as `Counter32`: tml-fa4's MMA warp has its own `neg32`
   (the `sub.s32 0, x` form, while this `neg32` is `neg.s32`'s) and its loader machine its own
   `r64`, `add64`, `sext`, `mulhi`, `mulWide`; a kernel that imports the module deletes its copies.
@@ -1636,10 +1636,10 @@ protocol declarations. Each entry states the decision and its reason.
     `plainLoad`, `dead_of_load_error`); `Proof2/Lib/SharedSym.lean` →
     `Lemmas/Flow/SharedSym.lean` (`memTmpl_sharedSym`, `fires_ldv_sharedSym`);
     `Proof2/Lib/NotVote.lean` → `Lemmas/Flow/NotVote.lean` (`fires_vote_op`, beside
-    `NotShfl.lean`); `Proof2/Lib/SegPieces.lean` → `Lemmas/Flow/SegPieces.lean` in `PTX.Flow`
+    `NotShfl.lean`); `Proof2/Lib/SegPieces.lean` → `Lemmas/Flow/SegPieces.lean` in `Flow`
     with the names `run_guardSkip`, `run_braNot`, `run_brxIdx`, `Seg.guardSkip`, `Seg.braNot`,
     `Seg.brxIdx`: the old tree's `WorkerBase` declares `Seg.skip`, `Seg.bra_neg`, `Seg.brx` in
-    `PTX.Flow`, so the promoted names differ and a module may import both.
+    `Flow`, so the promoted names differ and a module may import both.
   * tml-fa4 `Proof2/Lib/LocalSrc.lean` → `Lemmas/Kernel/Source/LocalSrc.lean`
     (`Frame.local_read_src`, `WordByte`, `rebuild_word4`); lane T1's `Proof2/Lib/NoUb.lean` →
     `Lemmas/Kernel/Safety/NoUb.lean` (`Frame.noUb_of_followed`); `Proof2/Lib/WordBound.lean` →
@@ -2296,7 +2296,7 @@ terms the kernels' tables are written with) — the FlashMLA lane already works 
 ## Round 14: Softmax and Inkling promotions (frame regions on a slice, `seg_jmp`, poll meeting)
 
 From tml-fa4's Softmax lane (branch `tmlfa4-softmax-proof2` bf0ef646d), promoted as they are, with
-the same names in `PTX.Flow`:
+the same names in `Flow`:
 
 - `Lemmas/Flow/RunFrame.lean` (`noJump`, `frameB`, `tau_frame`, `run_frame`, `SegD.frame`) and
   `Lemmas/Flow/RegionFrame.lean` (`regionB`, `regionB_at`, `tau_region`, `region_frame`,
@@ -2312,7 +2312,7 @@ the same names in `PTX.Flow`:
 - The kernel copies are on the lane's branch, not yet on main; when main has them, the lane's
   files import these modules and the copies are deleted (the names are the same, so a module must
   not import both meanwhile).
-- From Inkling (branch `inkling-proof2` 7d9e62f09), in `PTX.Flow` with the same names:
+- From Inkling (branch `inkling-proof2` 7d9e62f09), in `Flow` with the same names:
   `Lemmas/Flow/PollMeet.lean` (`count_after`, `pos_before`, `meet_shfl`, `meet_elect`: of two
   lanes of a warp, the one with fewer collectives of a kind before its event reaches the next one
   after it, which is one instance with the other's, so `PollBefore`; this is what

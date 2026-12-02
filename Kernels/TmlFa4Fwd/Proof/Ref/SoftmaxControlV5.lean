@@ -30,9 +30,9 @@ public section
 /-! # Pure-PCC v5.3 softmax control refinement (`Ref/SoftmaxControlV5.lean`)
 
 Proves `Control.shape` (`Control.Ev`), `Control.stepAt`, and `Control.warpCode_stepAt` over
-`Cert.Shard3..6` and `Cert.Paths4..6`, with zero `Lemmas.Flow` imports, zero `sorry`, and zero
-external `public_rdeps`. Floating-point stretches that do not write control registers are crossed
-in O(1) via `ctlSkip_shard` (deferred-mode frame preservation + `execSwExp2` segment frame). -/
+`Cert.Shard3..6` and `Cert.Paths4..6`, with zero external `public_rdeps`. Floating-point
+stretches that do not write control registers are crossed in O(1) via `ctlSkip_shard`
+(deferred-mode frame preservation + `execSwExp2` segment frame). -/
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Softmax.Control
 open PTX PTX.V5 PTX.V5.Core PTX.V5.Cert PTX.V5.Arith PTX.V5.Step

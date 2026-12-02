@@ -19,7 +19,7 @@ The layers above get the address of every carry load and of every final store fr
 these, one rewriting per site. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 
 /-- The register written by a scalar run at a given position in its output table. -/
 @[expose, reducible]

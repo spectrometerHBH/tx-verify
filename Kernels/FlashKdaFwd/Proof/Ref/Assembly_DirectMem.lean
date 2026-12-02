@@ -74,7 +74,7 @@ footprint and which stage it is; `intent_thread` is the same for a thread access
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly.Direct
-open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame
+open PTX PTX.Proof PTX.PCC PTX.Kernels.FlashKdaFwd.Frame
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
 open PTX.Kernels.FlashKdaFwd.Recurrence
@@ -609,7 +609,7 @@ here is in the namespace `Assembly.FactsA`.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly.FactsA
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Protocol
 
@@ -1270,7 +1270,7 @@ with `ev_*_inv`, `full_poll_store`, `empty_arrive_store`, `no_issue_store`, `sto
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly.FactsB
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier
+open PTX PTX.Proof PTX.PCC AsyncCopy MBarrier
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Protocol
 
@@ -2040,7 +2040,7 @@ that cover one byte are one operation. The identification behind the second:
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly.Direct
-open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame
+open PTX PTX.Proof PTX.PCC PTX.Kernels.FlashKdaFwd.Frame
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
 open PTX.Kernels.FlashKdaFwd.Recurrence
@@ -2515,7 +2515,7 @@ No other hypothesis remains. `ctaTiles P c` is the number of 16-token tiles of t
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Protocol
 
@@ -2585,7 +2585,7 @@ No other hypothesis remains.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Protocol
 
@@ -2683,7 +2683,7 @@ closed-form event of each phase:
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref
 
@@ -2915,7 +2915,7 @@ The layout facts used are closed checks on the generated tables (`TileOut.storeO
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar uses Owners OutLast outByte outStage blockOf stageOf
@@ -3293,7 +3293,7 @@ Everything is in the namespace `Assembly.ValuesEnds`; the final `readBack_acc` i
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Protocol (bar0Before Facts UnionFacts StoreCover Owners ctaTiles
   InStateAcc BarFacts no_rmw write_length)
@@ -3707,7 +3707,7 @@ other layers: every position that an event follows has a followed state.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly.Direct
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
 
@@ -4025,7 +4025,7 @@ count stays below 182 per tile of the thread's sequence.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame
+open PTX PTX.Proof PTX.PCC PTX.Kernels.FlashKdaFwd.Frame
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref
 open PTX.Kernels.FlashKdaFwd.Recurrence
@@ -4379,7 +4379,7 @@ and `ValuesEnds.finalSlots` need nothing besides `hpre` and `hX`.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Assembly
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Protocol (bar0Before storeLeader Facts UnionFacts StoreCover Owners
   ctaTiles noEvents no_rmw blockOf blockOf_lt stageOf outByte outStage OutLast FinalLast Bar)

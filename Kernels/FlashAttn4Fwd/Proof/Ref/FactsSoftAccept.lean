@@ -30,7 +30,7 @@ is before the next sync in the schedule, a site before it is earlier in its slot
 (`sync_time`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -236,7 +236,7 @@ of the end barrier); on a statistics barrier the correction warp's syncs, after 
 warp's arrivals of the same ordinal (band `S st` before band `C st`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -379,7 +379,7 @@ and a thread's `bar.sync` is no earlier than the other participants' events of i
 (`barSync`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -660,7 +660,7 @@ After a named-barrier event a thread's machine is at a later state, or has stopp
 * no other site is a named barrier (`barIdOf`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -871,7 +871,7 @@ before its stores, since at a load the thread has made the stores of the earlier
 one tile are one event (`ScoreFacts_soft_st_one`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1044,7 +1044,7 @@ counts of its state: `n i + T + 1` S-full polls, `n i + T` warp barriers, and `n
 arrivals before the stores of columns below `112`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1252,7 +1252,7 @@ lanes of a warp make the same `N`-th named-barrier event. No step of the softmax
 its register request. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1440,7 +1440,7 @@ the free barriers, the correction warps on the credit, staged and first P-ready 
 (`ScoreFacts_tc_role`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1631,7 +1631,7 @@ softmax part of `StatsFacts.stats_access`. The stores of an item are of distinct
 of the barrier, and each store site is passed once per trip (`FloatFacts_soft_store_one`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1834,7 +1834,7 @@ arrivals name the leader's P-ready barriers of its stage and its polls its CTA's
 barriers of its stage (`SyncNamed`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Cross
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1917,7 +1917,7 @@ the site's round formula of their states (`Counts.rounds`), which fixes the item
 trip, by `tile_inj`); so their successful polls of the barrier, and the parities, agree. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2031,7 +2031,7 @@ of the return of `h`'s, which precedes `h`'s poll in the execution-dependency or
 (`WarpBar.depStep`, `WarpBar.resumes`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2219,7 +2219,7 @@ simproc_decl softLookupLit (List.lookup _ _) := fun e => do
   return .done { expr := res }
 
 end PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
--- ===== local copy of Lemmas.Flow.ReadRunTy / ReadRunTyMore over Ref/ValueOps =====
+-- ===== local copy of ReadRunTy and ReadRunTyMore over Ref/ValueOps =====
 /-! # Accepting a read run by its operand types
 
 A proof tool (copied from the Flow layer's `ReadRunTy` and `ReadRunTyMore`, over `Ref/ValueOps`'s
@@ -2483,7 +2483,7 @@ When the words of a state are single-precision numbers, their packs are pairs of
 softmax need (`ReadRunTy`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2514,7 +2514,7 @@ numbers (`rCond_of_rTy`): the shapes of the registers it reads first (`tys_*`) h
 shape check succeeds. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2587,7 +2587,7 @@ end PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
 The last read run of the first tile's row maximum, as `FactsSoftAccept0`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2644,7 +2644,7 @@ The loop tile's read run (`accept_2796`) and the packs after each load (`packs_o
 accepted when the words are single-precision numbers. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2859,7 +2859,7 @@ outcome: `mulE_fin`, `fma2E_fin`, …); `chainTy` runs the pieces. When the shap
 (`chainCond_of_chainTy`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -3399,7 +3399,7 @@ row sums (`SumOk0`, `SumOk1`). Each is a shape check (`FactsSoftShape`) from the
 registers the run reads first. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Softmax
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000

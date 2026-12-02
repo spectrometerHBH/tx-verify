@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """TxVerify v5.2 architecture, encapsulation, blast-radius, and PTX-invariance linter.
 
-Checks any kernel opted into v5 (marked by `Proof/Contracts.lean`) for:
+Runs strict Pure-PCC checks on kernels marked by `Proof/Contracts.lean`:
   1. Dependency inversion: `Protocol/`, `Progress/`, `Top/`, `Math/` never import `Ref/` or `Cert/`.
   2. Zero cross-phase rebuild leakage: `modcost.Graph.downstream` of any `Ref/<Phase>` internal
      module contains 0 modules in `Protocol/`, `Progress/`, `Top/`, or any other `Ref/<Phase'>`.
@@ -15,7 +15,7 @@ Checks any kernel opted into v5 (marked by `Proof/Contracts.lean`) for:
        zero `Cert` imports.
      - `Proof/Ref/**/*.lean`: zero raw PTX register names (`reg_r3`, `reg_rd6`, `reg_p1`),
        zero hand-written `{ guard := ... }` `Instr` AST literals.
-     - `Proof/Cert*.lean`: lightweight `CodeCert`-only imports (never `SymExec` or `Lemmas.Flow`),
+     - `Proof/Cert*.lean`: lightweight `CodeCert`-only imports (without `SymExec`),
        and sharded `Proof/Cert/` required when > 1,500 lines.
 
 Usage:
@@ -45,15 +45,6 @@ STRICT_RAW_PC_ARR_RE = re.compile(r"#\[\s*\d+\s*,\s*\d+\s*,\s*\d+")
 STRICT_RAW_REG_TUPLE_RE = re.compile(r"\(\s*\d{2,4}\s*,\s*(?:b32|b64|\.pred|\.ptr|\.old)\b")
 STRICT_CONTRACTS_FACTS_RE = re.compile(r"\bfacts\s*:\s*.*List\s*\(\s*Nat\s*×\s*Value\s*\)")
 STRICT_ALLOWED_CERT_RE = re.compile(r"^(?:Exhaustive|Regs|Shard\d+|Paths\d+)\.lean$")
-STRICT_FORBIDDEN_FLOW_PREFIXES = (
-    "Lemmas.Flow.Live",
-    "Lemmas.Flow.Seg",
-    "Lemmas.Flow.Footprint",
-    "Lemmas.Flow.Step",
-    "Lemmas.Flow.Tmpl",
-    "Lemmas.Flow.Out",
-    "Lemmas.Flow.Typed",
-)
 UPPER_DIRS = {"Protocol", "Progress", "Top", "Math"}
 
 
@@ -65,7 +56,7 @@ def v5_kernels() -> list[str]:
     return out
 
 
-def check_kernel(kernel: str, graph: modcost.Graph, strict: bool = False) -> list[str]:
+def check_kernel(kernel: str, graph: modcost.Graph) -> list[str]:
     errs: list[str] = []
     kroot = ROOT / "Kernels" / kernel
     proot = kroot / "Proof"
@@ -80,6 +71,12 @@ def check_kernel(kernel: str, graph: modcost.Graph, strict: bool = False) -> lis
         top = parts[0]
         mod = f"{prefix}{rel[:-5].replace('/', '.')}"
         txt = p.read_text(errors="replace")
+
+        # Inspect the source imports because the graph omits missing modules.
+        _, imports = modcost.parse_header(txt.splitlines())
+        for imp in imports:
+            if imp.module.split(".", 2)[:2] == ["Lemmas", "Flow"]:
+                errs.append(f"{kernel}: strict Pure-PCC forbids `{imp.module}` in {rel}")
 
         if top in UPPER_DIRS:
             for imp in graph.imports.get(mod, []):
@@ -143,9 +140,7 @@ def check_kernel(kernel: str, graph: modcost.Graph, strict: bool = False) -> lis
                             f"{kernel}: {rel} imports heavy {imp.module} "
                             f"(use Kernels.{kernel}.Data.Decoded instead)"
                         )
-                    if imp.module == "Lemmas.V5.Cert.SymExec" or imp.module.startswith(
-                        "Lemmas.Flow."
-                    ):
+                    if imp.module == "Lemmas.V5.Cert.SymExec":
                         errs.append(
                             f"{kernel}: {rel} imports heavy {imp.module} (use CodeCert only)"
                         )
@@ -154,43 +149,29 @@ def check_kernel(kernel: str, graph: modcost.Graph, strict: bool = False) -> lis
                         f"{kernel}: monolithic Cert.lean exceeds 1500 lines "
                         f"(use zero-hub Proof/Cert/Exhaustive.lean + Proof/Cert/Shard*.lean)"
                     )
-                if strict and top == "Cert" and not STRICT_ALLOWED_CERT_RE.match(p.name):
+                if top == "Cert" and not STRICT_ALLOWED_CERT_RE.match(p.name):
                     errs.append(
                         f"{kernel}: strict Pure-PCC forbids compatibility cert {rel} "
                         f"(only Exhaustive, Regs, Shard*, Paths* allowed)"
                     )
 
-            if strict:
-                if rel == "Contracts.lean" and STRICT_CONTRACTS_FACTS_RE.search(txt):
+            if rel == "Contracts.lean" and STRICT_CONTRACTS_FACTS_RE.search(txt):
+                errs.append(
+                    f"{kernel}: strict Pure-PCC forbids register-table `facts` in Contracts.lean"
+                )
+            if rel != "Cert.lean" and top != "Cert":
+                if "Gen" in parts[:-1]:
+                    errs.append(f"{kernel}: strict Pure-PCC forbids hidden Gen/ file {rel}")
+                if p.name.startswith("Live") or p.name == "SiteCode.lean" or "GenRules" in p.name:
+                    errs.append(f"{kernel}: strict Pure-PCC forbids legacy shim {rel}")
+                if STRICT_LIVE_RE.search(txt):
+                    errs.append(f"{kernel}: strict Pure-PCC forbids `seg_fp`/`factsFrom` in {rel}")
+                if STRICT_RAW_PC_ARR_RE.search(txt):
+                    errs.append(f"{kernel}: strict Pure-PCC forbids hardcoded PC array in {rel}")
+                if STRICT_RAW_REG_TUPLE_RE.search(txt):
                     errs.append(
-                        f"{kernel}: strict Pure-PCC forbids register-table `facts` in Contracts.lean"
+                        f"{kernel}: strict Pure-PCC forbids raw numeric register tuple in {rel}"
                     )
-                if rel != "Cert.lean" and top != "Cert":
-                    if "Gen" in parts[:-1]:
-                        errs.append(f"{kernel}: strict Pure-PCC forbids hidden Gen/ file {rel}")
-                    if (
-                        p.name.startswith("Live")
-                        or p.name == "SiteCode.lean"
-                        or "GenRules" in p.name
-                    ):
-                        errs.append(f"{kernel}: strict Pure-PCC forbids legacy shim {rel}")
-                    if STRICT_LIVE_RE.search(txt):
-                        errs.append(
-                            f"{kernel}: strict Pure-PCC forbids `seg_fp`/`factsFrom` in {rel}"
-                        )
-                    if STRICT_RAW_PC_ARR_RE.search(txt):
-                        errs.append(
-                            f"{kernel}: strict Pure-PCC forbids hardcoded PC array in {rel}"
-                        )
-                    if STRICT_RAW_REG_TUPLE_RE.search(txt):
-                        errs.append(
-                            f"{kernel}: strict Pure-PCC forbids raw numeric register tuple in {rel}"
-                        )
-                    for imp in graph.imports.get(mod, []):
-                        if imp.module.startswith(STRICT_FORBIDDEN_FLOW_PREFIXES):
-                            errs.append(
-                                f"{kernel}: strict Pure-PCC forbids `{imp.module}` in {rel}"
-                            )
 
     # 2. Zero cross-phase / upper rebuild leakage for Ref/<Phase> internals
     ref_root = proot / "Ref"
@@ -231,7 +212,7 @@ def main() -> int:
     cli.add_argument(
         "--strict",
         action="store_true",
-        help="Enforce anti-compatibility-shim Pure-PCC rules (no Cert/Code*, Ref/Live*, seg_fp)",
+        help="Compatibility flag. Strict Pure-PCC checks are always enabled.",
     )
     args = cli.parse_args()
     targets = args.kernels or v5_kernels()
@@ -241,7 +222,7 @@ def main() -> int:
     graph = modcost.Graph.from_tree(ROOT)
     all_errs: list[str] = []
     for k in targets:
-        all_errs.extend(check_kernel(k, graph, strict=args.strict))
+        all_errs.extend(check_kernel(k, graph))
     if all_errs:
         for e in all_errs[:50]:
             print(f"FAIL: {e}")

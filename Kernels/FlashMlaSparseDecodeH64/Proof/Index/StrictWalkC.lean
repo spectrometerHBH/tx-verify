@@ -48,7 +48,7 @@ the index arrays' addresses and everything computed from them (the coordinates, 
 bits, the shuffles' words; `ixData`) are not stated: the loads continue on any payload, the
 shuffles on any word. No branch, wait, arrival or store ADDRESS reads them, so the shapes of all
 events but the loads' addresses are exact. The values matter only to the protocol of the
-coordinate ring's contents; the UB-tolerant soundness (`Flow.CodeU`) admits the concrete
+coordinate ring's contents; deferred safety admits the concrete
 continuation's faults on them (a `div.u32` by a zero page size). -/
 
 namespace PTX.Kernels.FlashMlaSparseDecodeH64.Proof.Index

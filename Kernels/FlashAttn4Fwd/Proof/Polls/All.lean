@@ -44,7 +44,7 @@ and deallocation-handshake mbarrier polls. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Progress
 
-open PTX PTX.Flow MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -357,7 +357,7 @@ mbarrier polls. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Progress
 
-open PTX PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

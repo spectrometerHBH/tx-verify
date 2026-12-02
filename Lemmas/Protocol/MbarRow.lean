@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 
-public import Lemmas.Kernel.Safety.Classes
+public import Lemmas.Protocol.MbarOf
 public import Lemmas.V5.Domain.Trace
 
 @[expose] public section

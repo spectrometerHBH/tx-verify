@@ -1683,7 +1683,7 @@ Every tensor load is a loader lane's copy on a ring full barrier of its pair's e
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Safety
 
-open PTX PTX.Proof PTX.Flow TensorDescriptor PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC TensorDescriptor PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1786,7 +1786,7 @@ exited. The kernel's uses, by the table's rows (`use_ok`):
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Safety
 
-open PTX PTX.Proof PTX.Flow AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

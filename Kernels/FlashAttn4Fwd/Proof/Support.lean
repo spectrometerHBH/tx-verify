@@ -20,11 +20,11 @@ public section
 
 The FA4 upper layers use generic helpers of the retired `Lemmas/Flow/*` modules that have no
 drop-in analogue in `Lemmas/V5`. This file keeps them, under their old names, without importing
-`Lemmas.Flow` (`Lemmas/` is read-only): generic lemmas are copied verbatim, the rest re-proved
+`Lemmas/Flow` (`Lemmas/` is read-only): generic lemmas are copied verbatim, the rest re-proved
 over the V5 machine (`PTX.V5.SiteMachine`, `PTX.V5.Core.Machine`). The `Not*` family is in
 `Proof/SupportNot.lean`.
 
-Old module -> where the names live now (`PTX.Flow` unless stated; `open PTX.Flow` as before):
+Old module -> where the names live now (`PTX.PCC` unless stated; `open PTX.PCC` as before):
 * `Flow.Elect`: `PTX.ElectOk.deterministic`.
 * `Flow.ElectLead`, `EventCount`, `CountFirst`, `CountTake`, `CountSplit`, `CountWindow`,
   `NodupIdx`, `SplitJoin`, `WarpAgree`, `RegBits` (`PTX.Value.regBits`), `VoteMask`, `VoteSeq`
@@ -32,7 +32,7 @@ Old module -> where the names live now (`PTX.Flow` unless stated; `open PTX.Flow
 * `Flow.UbStop`: `Machine.Trace.fired_some` -> `PTX.V5.Core.Machine.Trace.fired_some` (dot
   notation on V5 traces).
 * `Flow.EventCont`: `fires_pc`.
-* `Flow.Compose`: `Code.run_inv_live` -> `PTX.Flow.Code.run_inv_live` over a `SiteMachine` (no
+* `Flow.Compose`: `Code.run_inv_live` -> `PTX.PCC.Code.run_inv_live` over a `SiteMachine` (no
   `hUb` argument: only continuing events are followed); `Machine.Trace.live_induction` ->
   `PTX.V5.Core.Machine.Trace.live_induction`.
 * `Flow.CommitTarget`: `commit_resolves`, `target_cta`, `Code.fired_op` (over a `SiteMachine`);
@@ -64,7 +64,7 @@ end PTX
 
 /-! ## `Flow.ElectLead` -/
 
-namespace PTX.Flow
+namespace PTX.PCC
 open PTX
 
 noncomputable section
@@ -231,11 +231,11 @@ theorem electLead_unique (hok : ElectOk L X) {h m ld ld' : Nat} (hw : SameWarp L
   exact sameWarp_eq_of_lane_eq hw (hlg.trans hlh.symm)
 
 end
-end PTX.Flow
+end PTX.PCC
 
 /-! ## `Flow.EventCount` -/
 
-namespace PTX.Flow
+namespace PTX.PCC
 open PTX
 
 /-- Whether `e` is a named-barrier event on barrier `id` with count `cnt` in mode `m`. -/
@@ -284,11 +284,11 @@ open PTX
 /-- The writes at location `l` among `es`. -/
 @[expose] def writesAt (l : Loc) (es : List Event) : Nat := es.countP (writeAt l)
 
-end PTX.Flow
+end PTX.PCC
 
 /-! ## `Flow.CountFirst`, `CountTake`, `CountSplit`, `CountWindow`, `NodupIdx` -/
 
-namespace PTX.Flow
+namespace PTX.PCC
 
 /-- **A count splits** along a disjoint cover of the selected entries. -/
 theorem countP_split {α : Type} {p q r : α → Bool} {l : List α}
@@ -460,11 +460,11 @@ theorem nodup_filter_map_idx {α β : Type} {p : α → Bool} {f : α → β} :
         exact congrArg (· + 1)
           (nodup_filter_map_idx htail (by simp at hi; omega) (by simp at hj; omega) hpi hpj hf)
 
-end PTX.Flow
+end PTX.PCC
 
 /-! ## `Flow.SplitJoin`, `Flow.WarpAgree`, `Flow.RegBits` -/
 
-namespace PTX.Flow
+namespace PTX.PCC
 open PTX
 
 /-- **A 32-bit pattern packed with itself splits back into two copies.** -/
@@ -591,11 +591,11 @@ theorem readBits_regBits_none {w r : Nat} {v : Value} (hr : t.regs r = some v)
     rfl
 
 end
-end PTX.Flow
+end PTX.PCC
 
 /-! ## `Flow.VoteMask`, `Flow.VoteSeq` -/
 
-namespace PTX.Flow
+namespace PTX.PCC
 open PTX PTX.V5.Core
 
 
@@ -743,7 +743,7 @@ theorem ballot_eq (hv : VoteOk L X) (hblk : L.block % 32 = 0) {g h j j' k pc pc'
   rw [hbg, hbh]
 
 end
-end PTX.Flow
+end PTX.PCC
 
 /-! ## V5 traces: `fired_some`, `live_induction` (`Flow.UbStop`, `Flow.Compose`) -/
 
@@ -813,7 +813,7 @@ end PTX.V5.Core.Machine.Trace
 
 /-! ## Site machines: `Code.run_inv_live`, `Code.fired_op` (`Flow.Compose`, `Flow.CommitTarget`) -/
 
-namespace PTX.Flow.Code
+namespace PTX.PCC.Code
 open PTX PTX.V5 PTX.V5.Core
 
 variable {mode : SafetyMode} {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat}
@@ -880,11 +880,11 @@ theorem fired_op {C : SiteMachine mode K A L g} {σ : Option C.D} {e : Event} {o
         exact hout m hm hfire
       · exact .inl (hub _ hfire)
 
-end PTX.Flow.Code
+end PTX.PCC.Code
 
 /-! ## Event facts (`Flow.EventCont`, `Flow.CommitTarget`, `Flow.WaitTmpl`) -/
 
-namespace PTX.Flow
+namespace PTX.PCC
 open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
@@ -1002,12 +1002,12 @@ theorem Run.no_end {K : Kernel} {A : List Assumption} {L : Launch} {g : Nat} {t 
   | last hl hs => cases ho
 
 end
-end PTX.Flow
+end PTX.PCC
 
 /-! ## Footprints and values of accesses (`Flow.ElemAccess`, `StoreValue`, `TcStBytes`,
 `TensorStoreBase`, `TensorLoadFacts`, `BarRegAny`) -/
 
-namespace PTX.Flow
+namespace PTX.PCC
 open PTX PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
@@ -1360,11 +1360,11 @@ theorem fires_barArrive_reg_any {A : List Assumption} {L : Launch} {g : Nat} {t 
   exact hf.1
 
 end
-end PTX.Flow
+end PTX.PCC
 
 /-! ## Where accesses are (`Flow.AccessLocal`) -/
 
-namespace PTX.Flow
+namespace PTX.PCC
 open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
@@ -1638,11 +1638,11 @@ theorem globalMemOp_dynamic {op : Op} (hg : globalMemOp op = false) :
   exact hg.2
 
 end
-end PTX.Flow
+end PTX.PCC
 
 /-! ## Fields of a tensor load (`Flow.TensorLoadFacts`) -/
 
-namespace PTX.Flow
+namespace PTX.PCC
 open PTX PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
@@ -1725,4 +1725,4 @@ theorem sharedEffAddr_ptr {L : Launch} {g : Nat} {t : TState} {base cta a o : Na
   simp only [sharedEffAddr, readReg, hr, hl, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h64, bind,
     Except.bind, pure, Except.pure, hv]
 end
-end PTX.Flow
+end PTX.PCC

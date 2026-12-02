@@ -7,7 +7,7 @@ public import Lemmas.V5.Progress.Rank
 
 /-! # Collective schedules (V5)
 
-Zero-`Lemmas.Flow` port of `Lemmas/Kernel/Progress/Sched.lean` over the V5 time tables
+Zero-`Lemmas/Flow` port of `Lemmas/Kernel/Progress/Sched.lean` over the V5 time tables
 (`PTX.V5.Progress.Timed`), uniformly in `mode : SafetyMode`.
 
 A collective (the events `p` selects: warp collectives, warp-collective `tcgen05` events, the

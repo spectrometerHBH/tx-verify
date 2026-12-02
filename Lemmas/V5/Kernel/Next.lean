@@ -20,7 +20,7 @@ public import Assumption.NcReadOnly
 
 /-! # The descent step of a thread's next event (V5)
 
-Zero-`Lemmas.Flow` port of `Lemmas/Kernel/Next.lean` over `PTX.V5.SiteMachine mode` and
+Zero-`Lemmas/Flow` port of `Lemmas/Kernel/Next.lean` over `PTX.V5.SiteMachine mode` and
 `PTX.V5.Frame` / `PTX.V5.Descent`. Each stepper takes the assumptions' constraints as
 `Assumption.WfQuiet` (`_q`) or, for an event that is not quiet (an exit, a read), the constraints
 of its own extension; the `Assumption.WfFree` steppers are their corollaries. Also: exits under a

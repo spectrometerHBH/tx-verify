@@ -12,7 +12,7 @@ import Lemmas.V5.Step.OutRun
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread.Run
 
-open PTX PTX.Flow
+open PTX PTX.PCC
 
 noncomputable section
 

@@ -16,7 +16,7 @@ shuffles (`sh 0..2`), warp 0's 16 elections and 34 mbarrier initializations (`el
 `init 0..33`), the initialization fence (`fence`), CTA barrier 0 (`bar`), and the role dispatch
 (`enter r`). Uses `PTX.V5.SiteMachine .deferred` with semantic register anchors extracted from
 `Decoded.kernel` (zero `Ref.Live`, zero `factsFrom`, zero raw numeric register tuples, zero
-`Lemmas.Flow` imports). -/
+`Lemmas/Flow` imports). -/
 
 namespace PTX.Kernels.TmlFa4Fwd.Proof.Startup
 open PTX PTX.V5 PTX.V5.Core PTX.Kernels.TmlFa4Fwd.Proof.Arith32

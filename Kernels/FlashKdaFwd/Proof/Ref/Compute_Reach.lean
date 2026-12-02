@@ -44,7 +44,7 @@ and the closed forms of the events (`Events.lean`, `Access.lean`):
   instruction `.matrix i` has `op = i.op`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar uses)
@@ -253,7 +253,7 @@ the straight line of the 268 events of a tile, whose site is of the kind `skOf n
   never blocks its thread (`V5.Progress.Unblocking`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute
-open PTX PTX.Proof PTX.Flow PTX.V5.Progress
+open PTX PTX.Proof PTX.PCC PTX.V5.Progress
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref
 open PTX.Kernels.FlashKdaFwd.Proof.Progress (siteCls kindCls siteCls_kind matBefore
@@ -521,7 +521,7 @@ tile (`Inv.lean`). Everything here is in the namespace `Compute.Proto`, the name
 phase's exports for the protocol contracts (`ExportsProtocol.lean`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute.Proto
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -995,7 +995,7 @@ declarations are in the namespace `Ref.Compute.Vals`, apart from those of the ot
 files of the phase. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute.Vals
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 
@@ -1479,7 +1479,7 @@ a *followed state* at trace index `k` is `Frame.stateAt (code L) X g k = some (s
 (`At (code L) X g k s`); `c = g / L.block` is the thread's block. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.V5.Progress (Unblocking isWarpColl)
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
@@ -2660,7 +2660,7 @@ failed poll; a *followed state* at `k` is the state of the thread's machine befo
 event `k` (`At (code L) X g k s`). Everything is in the namespace `Compute.Proto`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute.Proto
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar uses)
@@ -3167,7 +3167,7 @@ The declarations are in the namespace `Ref.Compute.Vals` (the other export files
 have theorems of the same names for their own contracts). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute.Vals
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar uses)
@@ -4170,7 +4170,7 @@ compute thread that reads and rewrites the byte `l` of the bfloat16 state copy i
 Everything is in the namespace `Compute.Proto`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Compute.Proto
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar uses computeThread loadLeader storeLeader bar0Before

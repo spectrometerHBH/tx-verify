@@ -45,7 +45,7 @@ an O-full object. So `Safety.OtherFaultFree` follows from the reuse context
 (`Faults.otherFaultFree_of_route`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof PTX.V5 PTX.V5.Core PTX.V5.Domain
 open AsyncCopy
 
 noncomputable section
@@ -366,7 +366,7 @@ read, and it is the only write of the word (a thread allocates once, `TmemFacts.
 the read's latest visible write at each byte (`ConflictsOrdered.read_byte`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC AsyncCopy PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -701,7 +701,7 @@ below the second's they are ordered through an MMA read of the byte in the first
   (`RingFacts.cover`), after the first copy and before the second. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -778,7 +778,7 @@ loader of `cta` (`read_source`):
   `copy_box`, `TensorCopy.box_offset_inj`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -962,7 +962,7 @@ the ring regions (`OlderFacts.access_low`), a tensor store reads a staging buffe
 * two MMA reads do not conflict. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof AsyncCopy MBarrier PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1402,7 +1402,7 @@ element** (`smem_element`). So every element a completed MMA reads from shared m
 FP16 value (`smemElements`, the premise `TcMmaSources.SmemElements`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1631,7 +1631,7 @@ of the copy of its use (`qk_b_element`), of A the Q value at row `copyRow + row 
 `copyCol + row % 64` (`pv_b_element`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1769,7 +1769,7 @@ made that many (`OlderFacts.soft_stats_exit`); the items of two threads of one C
 same. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1839,7 +1839,7 @@ The final load returned `R (n j + n - 1) d` and the statistics load the row sum 
 the half-precision ratio of the run's final accumulator and row sum (`outputValues`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC TcMma PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2058,7 +2058,7 @@ MMA thread's facts of the uses it reads (`MmaUseFacts`) the premise `SmemInputs`
   rank `r` places the rows `128 r` (Q) or `64 r` (K) and the V columns `64 r`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma SmemElements PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma SmemElements PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2301,7 +2301,7 @@ A correction load of credit `q` reads the last PV MMA of tile `q - 1` writing th
 (`OAcc.o_readSource`), step 7 (`CorrCoverLast`), so it returns `accR (q - 1) d`. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma ValuesOps PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma ValuesOps PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2813,7 +2813,7 @@ returns the full dot product, which is the score of the thread's row (`cell_row`
 with the visit's key of the cell's column (`col0_qk`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Flow PTX.Proof TcMma ValuesOps PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.PCC PTX.Proof TcMma ValuesOps PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2987,7 +2987,7 @@ the launch precondition `Pre`, `Consistent`, `StatsFacts`, `FloatFacts`, `StatsC
 `SoftArrives`, and that no asynchronous access reaches the statistics words. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

@@ -48,7 +48,7 @@ block is one thread (`leader_at`). Against the final-state stores of the epilogu
 `P.StateByte`s, which are apart from the output bytes by `Pre.outputApartFinal`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Store
-open PTX PTX.Proof PTX.Flow PTX.Kernels.FlashKdaFwd.Frame PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.Kernels.FlashKdaFwd.Frame PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar storeLeader bar0Before covers_one)
@@ -511,7 +511,7 @@ four loaded words unpack into pairs of 16-bit halves (the machine's run after th
 layer's. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Store
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar uses storeLeader bar0Before stageOf)
@@ -910,7 +910,7 @@ facts, or it is the exit state) and `NoUb X g k` (no undefined-behaviour event a
 `k` events of the thread) unfold to the hypotheses of `owes_chunk`. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.Store
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref
 

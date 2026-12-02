@@ -8,7 +8,7 @@ public import Lemmas.Step.RegIssueAny
 
 /-! # Progress at a register request (V5)
 
-Zero-`Lemmas.Flow` descent steppers over `PTX.V5.SiteMachine mode` for `setmaxnreg`.
+Zero-`Lemmas/Flow` descent steppers over `PTX.V5.SiteMachine mode` for `setmaxnreg`.
 
 * `setMaxReg_steps`: a released thread that has started and reaches a register request by local
   steps issues it (`Step.reg_issue_extension_any`): the request is appended alone, its warp

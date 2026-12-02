@@ -2139,7 +2139,7 @@ state by `site_cases` (176 states at 172 program counters).
   warp's scan state `Epilogue.D`, which lost its counts `ns`/`nv` when the counts became ghost
   classes of the thread machine, and the 32-bit vocabulary moved to `Lemmas/Flow/Arith32.lean`;
   `Mma/Machine.lean`, `Mma/Ref.lean` and `Mma/Shape.lean` follow both (the scan's count updates
-  are dropped, the vocabulary is opened from `PTX.Flow.Arith32`). No statement changed.
+  are dropped, the vocabulary is opened from `Flow.Arith32`). No statement changed.
 - `Common/Roles.lean` has the constructor `Role.mma`, `frag … .mma := Mma.M p L g`, the gate
   (`x1` the shared base, `x3 = 12`) and the case of `exit`; `Common/Sound.lean` has
   `frag_steps … .mma := Mma.stepAt_G` and the hand-off from the startup's facts at `enter .mma`
@@ -2157,7 +2157,7 @@ state by `site_cases` (176 states at 172 program counters).
 - Merged lane L at c292de7d2. Lane L promoted the kernel's library candidates: `glue_fired` and
   `glue_next_inr` (`Lemmas/Flow/Glue.lean`), `counted_fired` (`Lemmas/Flow/Counted.lean`),
   `followedOn` and `followedAtOn_of_lex` (`Lemmas/Kernel/Followed.lean`), the word lemmas
-  (`Lemmas/Flow/Arith32Word.lean`, namespace `PTX.Flow.Arith32`, re-exported in `Epilogue` with the
+  (`Lemmas/Flow/Arith32Word.lean`, namespace `Flow.Arith32`, re-exported in `Epilogue` with the
   vocabulary) and `elect_leader`/`elect_winner` (`Lemmas/Kernel/ElectSource.lean`). The copies
   `Proof2/Lib/Glue.lean`, `Followed.lean`, `Word.lean` and `Elect.lean` are deleted; the kernel's
   side of lane L's merge (its copy of this branch's older Epilogue commits) is this branch's.
@@ -2501,7 +2501,7 @@ state by `site_cases` (176 states at 172 program counters).
 - Lane L round 7 merged (`lane-L` at 76f288d60). Its promotions replace kernel copies:
   `Proof2/Lib/PollsOn.lean` and `Proof2/Lib/WaitReg.lean` (lane T4's) are deleted, and
   `Progress/OutputPoll.lean` and `Progress/MmaPoll.lean` import `Lemmas.Kernel.Progress.PollsOn`
-  and `Lemmas.Flow.Step.ShapeRegs` instead (import lines only); `Mma/Warp.lean`'s `AllocT`,
+  and `Lemmas/Flow/Step/ShapeRegs.lean` instead (import lines only); `Mma/Warp.lean`'s `AllocT`,
   `allocT` are deleted for `Lemmas/Flow/Step/Alloc.lean`'s; `Common/Frame.lean`
   `exists_of_count` is the library's `Frame.exists_of_count` instantiated to the thread machine.
 - The local-memory source the loader's pointer loops need is lane L's
@@ -3183,7 +3183,7 @@ Axioms of `Top.correct2`, `Progress.warp0Lag`, `Progress.corr_coll`: `propext`,
 - Merged: the loader lane (`tmlfa4-loader-proof2` at 39505f2b3: `ref_next`, local-store counts;
   then b2356fffa: split step files) and lane L (`lane-L` at 731ce134d: `LocalOwned` derived from
   consistency, `shape_mbInitAny` promoted; `Proof2/Lib/ShapeInit.lean` deleted, the startup's
-  shape table imports `Lemmas.Flow.Step.ShapeClasses`). Full strict build after the merges passes.
+  shape table imports `Lemmas/Flow/Step/ShapeClasses.lean`). Full strict build after the merges passes.
 - **Why following the loader warps needs more than `Loader.Ref`.** `Loader.Expect` asks only for
   the kind of a returned value, so the sources a loader lane needs are kinds: the launch words,
   the local words (lane L's local source), and the shuffles. A shuffle receives the source lane's
@@ -5172,7 +5172,7 @@ after the implicit waits of the first P stores of the first and the biased round
   origin/main, and the merge conflicts in four library files (`Counter32`, `Safety/Classes`,
   `Safety/Table`, `Lemmas/DECISIONS.md`) that only lane L can resolve. Decided: take it with
   origin/main's next batch; this lane's `UbFree` copy is deleted then (`Align.lean` imports
-  `Lemmas.Flow.UbFree`; the library names `effAddr_global` `effAddr_global_bits`, used only
+  `Lemmas/Flow/UbFree.lean`; the library names `effAddr_global` `effAddr_global_bits`, used only
   inside the file).
 
 - **Data plane, step 1: the score reals and the data machine** (`Data.lean`, `StepsScore.lean`).
@@ -5300,8 +5300,8 @@ after the implicit waits of the first P stores of the first and the biased round
 
 - **Merge of origin/main 693bc5a5b** (batch 28: lane L's `UbFree` lemmas in the library, the
   masked `bf16` return kind `RetKind.packedWith fmt (maskedElem fmt m)`): this lane's
-  `Proof2/Lib/UbFree.lean` is deleted; `Align.lean` imports `Lemmas.Flow.UbFree` and
-  `Lemmas.Flow.TmplOkSync` (`elect_imm_ok`). An earlier merge of fce3eb8fe was superseded by this
+  `Proof2/Lib/UbFree.lean` is deleted; `Align.lean` imports `Lemmas/Flow/UbFree.lean` and
+  `Lemmas/Flow/TmplOkSync.lean` (`elect_imm_ok`). An earlier merge of fce3eb8fe was superseded by this
   one before its full build finished.
 - **A wrong control fact** (found while preparing the plain exponent stretch): the plain rounds'
   table stated register 8692 (`%rd1404`, the exponent stretch's multiplier) as `.bits 64 0`; the

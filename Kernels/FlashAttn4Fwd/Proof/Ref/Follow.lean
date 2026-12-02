@@ -43,7 +43,7 @@ The first two take the machine's tracking of every thread (`Frame.Tracked`, a fi
 `ThreadFacts`) and `Role.NoInitSite`, which each composed role's sites decide. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -305,7 +305,7 @@ the premise `Mma.CommitRun`). No role site is a barrier initialization (`Role.no
 site's position is outside the initializations' (`kernel_init_pcs`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -664,7 +664,7 @@ at a shuffle site (`kernel_shfl_pcs`), and a step from a shuffle site is a shuff
 of the thread's shuffles is the state's (`shflJ_run`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1028,7 +1028,7 @@ words a Tensor Memory load returns, whatever they are, and stops only at a dead 
 (`Softmax.next_ne`). The barrier initializations' facts follow (`initFacts'`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof
-open PTX PTX.Proof PTX.Flow PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000

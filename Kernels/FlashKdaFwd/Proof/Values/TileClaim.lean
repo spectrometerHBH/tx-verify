@@ -68,7 +68,7 @@ before (`AccRows.lean: acc_rows`).
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values
-open PTX PTX.Flow PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
+open PTX PTX.PCC PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Math.Fragments
 
@@ -260,7 +260,7 @@ absence of such writes in the first tile.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values
-open PTX PTX.Flow PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
+open PTX PTX.PCC PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Math.Fragments
 open PTX.Kernels.FlashKdaFwd.Recurrence (tiles)
@@ -803,7 +803,7 @@ next and assembles the induction.
 -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Values
-open PTX PTX.Flow PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
+open PTX PTX.PCC PTX.Kernels.FlashKdaFwd.Frame PTX.WarpMatrix
 open PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Math.Fragments
 open PTX.Kernels.FlashKdaFwd.Recurrence (tiles)

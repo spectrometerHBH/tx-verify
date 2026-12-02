@@ -66,7 +66,7 @@ Abbreviations: `W n` is the 64-bit word of the number `n`; a register is named b
 the generated thread machine (`%rdN` is `2246 + N`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.CarryLoad
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Proof.Ref.Conversion (Keep sptr swzN carryBase)
@@ -208,7 +208,7 @@ address (bit 4 is flipped when bit 7 is set); `carryBase P g` is the address the
 (all three from `Conversion/Interface.lean`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.CarryLoad
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Proof.Ref.Conversion (Keep sptr swzN carryBase)
@@ -346,7 +346,7 @@ Abbreviations: `S` is the shared base `P.sharedBase`; `sptr g a` is the generic 
 address `a` of the shared window of the thread's own block; `swzN` is the swizzle. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.CarryLoad
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Proof.Ref.Conversion
@@ -542,7 +542,7 @@ proofs are case analyses over `j` that apply the lemma of the site; that the fun
 values of the program at each `j` is checked there, by evaluation. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.CarryLoad
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Proof.Ref.Conversion
@@ -3432,7 +3432,7 @@ constrained here; that they have a value is the data condition of `Trace.lean`.
 it is a read of shared memory or a proxy fence (for the count transport of `Links.lean`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.CarryLoad
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Proof.Ref.Conversion
@@ -3540,7 +3540,7 @@ satisfies the invariant of the next position, or the exit condition:
 only rewrites opaque slots keeps them. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.CarryLoad
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Proof.Ref.Conversion
@@ -3639,7 +3639,7 @@ machine is `Thread.sound`; tracking is not assumed.
 The file ends with the phase in the form of `Ref/Chain.lean` (`phase`, `traces`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.CarryLoad
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Proof.Ref.Conversion
@@ -3855,7 +3855,7 @@ same instructions), `swzAddr` is `Conversion.swzN`, and the base pointer
 `L.sharedBase + 4 * laneOff (g % L.block)` is `Conversion.carryBase P g` (`ldAddr_eq`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.CarryLoad
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Proof.Ref.Conversion (swzN carryBase)
@@ -4024,7 +4024,7 @@ So the links take the history of the thread as a hypothesis:
 Hypotheses everywhere: the precondition `Pre`, consistency, the thread is launched. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.CarryLoad
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar)
@@ -4457,7 +4457,7 @@ unfold to:
   entry (compute thread or not), 1 at the exit state. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Ref.CarryLoad
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32 PTX.Kernels.FlashKdaFwd.Frame
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32 PTX.Kernels.FlashKdaFwd.Frame
 open PTX.Kernels.FlashKdaFwd PTX.Kernels.FlashKdaFwd.Proof.Thread
 open PTX.Kernels.FlashKdaFwd.Proof.Ref PTX.Kernels.FlashKdaFwd.Recurrence
 open PTX.Kernels.FlashKdaFwd.Protocol (Bar bar0Before bar0Pcs)

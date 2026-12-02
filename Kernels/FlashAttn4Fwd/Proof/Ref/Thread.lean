@@ -29,7 +29,7 @@ runs it on a warp of that role (`role_warp_run`), and every run invariant holds 
 /-! ### The prologue's run invariant -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Prologue
-open PTX PTX.Proof PTX.Flow PTX.V5.Core
+open PTX PTX.Proof PTX.PCC PTX.V5.Core
 
 noncomputable section
 set_option maxRecDepth 100000

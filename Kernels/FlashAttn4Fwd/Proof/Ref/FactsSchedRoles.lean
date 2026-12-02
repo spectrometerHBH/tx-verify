@@ -34,7 +34,7 @@ least `q` with `N < blkB (q + 1)`) and to the event `N - blkB q` of it. It incre
 time of every event of a block that starts at or before `N` (`le_sch`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -304,7 +304,7 @@ and every other state before it, or, when the final part is complete (`oOf d = 3
 first event of the next item (`site_ok`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -460,7 +460,7 @@ places each state against the schedule (`site_ok`, `sch_at_rs`, `sch_at_fin`, `l
 `lt_sch_next`). The prologue makes no such event and is before every slot. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time CorrTc PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time CorrTc PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -637,7 +637,7 @@ against `S`) with the collective sites the warp-collective kinds (`nextKind d = 
 `warpSched_of` assembles it. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -839,7 +839,7 @@ at a warp collective has no event either (its first event, from the first state,
 shuffle) and is then at the first state, a warp collective. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -968,7 +968,7 @@ tail. All their times are even (`even_time`), so a state before a collective is 
 before it. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1159,7 +1159,7 @@ item when the item's votes are done, before every slot (the role's entry), or in
 the schedule's tail (`SiteOkW`, `siteW_ok`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time CorrTc PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time CorrTc PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1374,7 +1374,7 @@ The warp collectives' schedule of all threads joins the schedules of the warps o
 `warpSched` until their counts' inversions to the site tables are written (`WarpRoleSched`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -1429,7 +1429,7 @@ the lanes of a warp (one cluster, one `T`), and more than a lane of its warp at 
 (`Cross.WarpExitAgree_corr`, `Cross.WarpExitAbove_corr`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time CorrTc CorrW PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time CorrTc CorrW PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1663,7 +1663,7 @@ second `bar.sync`) its second; a statistics event of item `i < T` has ordinal
 has not exited. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -1856,7 +1856,7 @@ even, and so is every loader time but the polls', the arrivals' and the copies' 
 which the machine never stops (`loader_tight`); hence the strict clause of a stopped machine. -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2132,7 +2132,7 @@ election and the exit at the tail's offsets. With the even times and `loader_tig
 role's `WarpRoleSched` (`loaderWarpSched`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2343,7 +2343,7 @@ For warp 14 the exit is at `tailTime … 18`, after the prologue, the items' slo
 election at `+14` (`loaderWarpExitAgree`, `loaderWarpExitAbove`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -2554,7 +2554,7 @@ election is the table's entry, every other site is before it or past the region'
 MMAs' offsets are odd (one per MMA after the election), the others even (`check_evenM`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2725,7 +2725,7 @@ MMAs', at which the machine never stops (`Mma.next` continues on every event); h
 clause of a stopped machine (`mmaWarpSched`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 set_option maxRecDepth 100000
@@ -2926,7 +2926,7 @@ prologue, its `shflQ` and every item site (`Mma.time_item`), so its schedule (`m
 gives both premises for warp 12 (`exitAgree_of`, `exitAbove_of`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross Progress.Time PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 
@@ -3005,7 +3005,7 @@ warp 0, then one per tile) and `Softmax.Counts.warpBar` (one per tile). So befor
 are `cnt L g d` of them (`soft_warp_cnt`). -/
 
 namespace PTX.Kernels.FlashAttn4Fwd.Proof.Sched
-open PTX PTX.Proof PTX.Flow Cross PTX.V5 PTX.V5.Core PTX.V5.Domain
+open PTX PTX.Proof PTX.PCC Cross PTX.V5 PTX.V5.Core PTX.V5.Domain
 
 noncomputable section
 

@@ -168,7 +168,7 @@ macro "holds_facts" : tactic => `(tactic| repeat' (first
 
 end PTX.Proof
 
-namespace PTX.Flow.Arith32
+namespace PTX.PCC.Arith32
 open PTX
 
 abbrev r32 (x : BitVec 64) : BitVec 64 := truncBits 32 x
@@ -241,9 +241,9 @@ theorem zext16_eq_zext16w {x : BitVec 64} (h : x.toNat < 2 ^ 16) : zext16 x = ze
   simp only [zext16, zext16w, truncBits, BitVec.toNat_ofNat]
   rw [Nat.mod_eq_of_lt (a := x.toNat % 2 ^ 16) (by omega), Nat.mod_eq_of_lt (a := x.toNat) h]
 
-end PTX.Flow.Arith32
+end PTX.PCC.Arith32
 
-namespace PTX.Flow
+namespace PTX.PCC
 open PTX PTX.Proof PTX.Assumption
 
 noncomputable section
@@ -1859,7 +1859,7 @@ meta def subsetProof (l m : List Nat) : MetaM Expr := do
   let P ← withLocalDeclD `r (mkConst ``Nat) fun r => do
     mkLambdaFVars #[r] (← mkAppM ``Membership.mem #[mE, r])
   let all ← allPProof l (fun x => memProof x m)
-  mkAppOptM ``PTX.Flow.forall_mem_of_allP #[some P, some lE, some all]
+  mkAppOptM ``PTX.PCC.forall_mem_of_allP #[some P, some lE, some all]
 
 elab "lit_mem" : tactic => withMainContext do
   let goal ← getMainGoal
@@ -1883,7 +1883,7 @@ macro_rules
   | `(tactic| fact_mem) => `(tactic| first
     | exact List.mem_cons_self ..
     | (refine List.mem_cons_of_mem _ ?_; fact_mem)
-    | exact PTX.Flow.mem_factsFrom (by lit_mem))
+    | exact PTX.PCC.mem_factsFrom (by lit_mem))
 
 meta partial def lookupWalkRaw (key : Nat) (l : Expr) : MetaM (Option (Option Expr)) := do
   let l ← whnfD l
@@ -1931,15 +1931,15 @@ elab "vec_facts_norm" : tactic => withMainContext do
   let goal ← getMainGoal
   let ty ← instantiateMVars (← goal.getType)
   let ty' ← Meta.transform ty (pre := fun e => do
-    unless e.isAppOfArity ``PTX.Flow.Code.vecFacts 3 do return .continue
-    let rs ← PTX.Flow.regList (e.getArg! 0)
+    unless e.isAppOfArity ``PTX.PCC.Code.vecFacts 3 do return .continue
+    let rs ← PTX.PCC.regList (e.getArg! 0)
     let some vs ← listElemsOpt (e.getArg! 1) | return .continue
     let pairTy ← mkAppM ``Prod #[mkConst ``Nat, mkConst ``PTX.Value]
     let mut cells := #[]
     let mut F := e.getArg! 2
     for (r, v) in rs.toList.zip vs do
       cells := cells.push (← mkAppM ``Prod.mk #[mkNatLit r, v])
-      F ← mkAppM ``PTX.Flow.Code.dropReg #[mkNatLit r, F]
+      F ← mkAppM ``PTX.PCC.Code.dropReg #[mkNatLit r, F]
     let out := cells.foldr (fun c acc => mkApp3 (mkConst ``List.cons [.zero]) pairTy c acc) F
     return .done out)
   if ty' != ty then replaceMainGoal [← goal.change ty']
@@ -2014,7 +2014,7 @@ elab_rules : tactic
     let some (_, body) := ty.consumeMData.app2? ``Exists |
       throwError "seg_auto: expected ∃ n, Seg …, got {ty}"
     let .lam _ _ seg _ := body.consumeMData | throwError "seg_auto: expected ∃ n, Seg …"
-    unless seg.isAppOfArity ``PTX.Flow.Seg 9 do throwError "seg_auto: expected ∃ n, Seg …"
+    unless seg.isAppOfArity ``PTX.PCC.Seg 9 do throwError "seg_auto: expected ∃ n, Seg …"
     let K := seg.getArg! 0
     let s ← natValue (seg.getArg! 5)
     if ((seg.getArg! 7).find? fun e => e.isAppOf ``ite || e.isAppOf ``dite).isSome then
@@ -2049,13 +2049,13 @@ meta partial def segSymRun (fuel : Nat) (tac : TSyntax ``Lean.Parser.Tactic.tact
     let ty ← instantiateMVars (← getMainTarget)
     if let some (_, body) := ty.consumeMData.app2? ``Exists then
       if let .lam _ _ seg _ := body.consumeMData then
-        if seg.isAppOfArity ``PTX.Flow.Seg 9 then
+        if seg.isAppOfArity ``PTX.PCC.Seg 9 then
           let b := seg.getArg! 7
           let gFacts := seg.getArg! 8
           let findCond (e : Expr) : MetaM (Option Expr) := do
             if let some it := e.find? fun x => x.isAppOfArity ``ite 5 && !x.hasLooseBVars then
               return some (it.getArg! 1)
-            if let some s := e.find? fun x => x.isAppOfArity ``PTX.Flow.Arith32.sel 3 &&
+            if let some s := e.find? fun x => x.isAppOfArity ``PTX.PCC.Arith32.sel 3 &&
                 !x.hasLooseBVars then
               return some (← mkEq (s.getArg! 0) (mkConst ``Bool.true))
             return none
@@ -2072,7 +2072,7 @@ meta partial def segSymRun (fuel : Nat) (tac : TSyntax ``Lean.Parser.Tactic.tact
                 for g in gs do
                   setGoals [g]
                   evalTactic (← `(tactic| (
-                    try simp only [$hb:ident, PTX.Flow.Arith32.sel,
+                    try simp only [$hb:ident, PTX.PCC.Arith32.sel,
                       Bool.false_eq_true, ↓reduceIte])))
                   segSymRun (fuel - 1) tac
                 return
@@ -2092,10 +2092,10 @@ elab_rules : tactic
 end MetaTools
 
 end
-end PTX.Flow
+end PTX.PCC
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread.Run
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 
 noncomputable section
 
@@ -2286,7 +2286,7 @@ elab_rules : tactic
 public section
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
 open Lean Meta Elab Tactic
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 
 /-- An inductive type without parameters whose constructors take no arguments: a finite
 enumeration. -/
@@ -2402,7 +2402,7 @@ elab "drop_norm" : tactic => withMainContext do
   let goal ← getMainGoal
   let ty ← instantiateMVars (← goal.getType)
   let ty' ← Meta.transform ty (pre := fun e => do
-    unless e.isAppOfArity ``PTX.Flow.Code.dropReg 2 do return .continue
+    unless e.isAppOfArity ``PTX.PCC.Code.dropReg 2 do return .continue
     let mut f := e.getArg! 1
     for _ in [0:16] do
       if f.isAppOfArity ``factsFrom 2 then break
@@ -2410,10 +2410,10 @@ elab "drop_norm" : tactic => withMainContext do
       | some f' => f := f'.headBeta
       | none => break
     unless f.isAppOfArity ``factsFrom 2 do return .continue
-    return .done (← mkAppM ``PTX.Flow.Code.dropReg #[e.getArg! 0, f]))
-  unless (ty'.find? fun e => e.isAppOfArity ``PTX.Flow.Code.dropReg 2).isSome do return
+    return .done (← mkAppM ``PTX.PCC.Code.dropReg #[e.getArg! 0, f]))
+  unless (ty'.find? fun e => e.isAppOfArity ``PTX.PCC.Code.dropReg 2).isSome do return
   if ty' != ty then replaceMainGoal [← goal.change ty']
-  evalTactic (← `(tactic| simp only [PTX.Flow.Code.dropReg_factsFrom]))
+  evalTactic (← `(tactic| simp only [PTX.PCC.Code.dropReg_factsFrom]))
 
 /-- The successor obligations of a combinator: the segment (`seg`), sub-step and accumulator,
 and the invariant (`inv`). -/
@@ -2427,7 +2427,7 @@ macro_rules
       case seg =>
         intro _
         site_norm
-        try dsimp only [PTX.Flow.Code.electFacts]
+        try dsimp only [PTX.PCC.Code.electFacts]
         try drop_norm
         -- the walk decides the segment's length, or where it must be cut, before any
         -- evaluation: no evaluation is started that a symbolic branch would stop
@@ -2460,7 +2460,7 @@ elab "lit_not_mem" : tactic => withMainContext do
 
 /-- A register outside the live set of the site's facts. -/
 macro "fact_free" : tactic =>
-  `(tactic| (site_norm; exact PTX.Flow.not_mem_factsFrom (by lit_not_mem)))
+  `(tactic| (site_norm; exact PTX.PCC.not_mem_factsFrom (by lit_not_mem)))
 
 /-- The event instruction of a site and its guard: `guard` closes the value equation of a
 guard predicate in the site's table. -/
@@ -2468,7 +2468,7 @@ syntax "site_guard " "(" tacticSeq ")" : tactic
 macro_rules
   | `(tactic| site_guard ($gd)) => `(tactic| first
       | trivial
-      | exact PTX.Flow.Code.guardTrue_factsFrom (by lit_mem) (by $gd))
+      | exact PTX.PCC.Code.guardTrue_factsFrom (by lit_mem) (by $gd))
 
 /-- The `site` field of `StepAt`: the site is an event instruction whose guard holds. -/
 syntax "site_event " "(" tacticSeq ")" : tactic
@@ -2482,8 +2482,8 @@ macro_rules
 
 /-- A continuing issue at a FlashKDA site advances to its next instruction. -/
 macro "advances" : tactic => `(tactic| first
-  | exact fun hf => PTX.Flow.fires_barSyncN_next hf
-  | exact fun hf => PTX.Flow.fires_next (by exact trivial) hf
+  | exact fun hf => PTX.PCC.fires_barSyncN_next hf
+  | exact fun hf => PTX.PCC.fires_next (by exact trivial) hf
   | exact fun hf => PTX.V5.Core.fires_async_next (by exact trivial) hf)
 
 end PTX.Kernels.FlashKdaFwd.Proof.Thread
@@ -2523,7 +2523,7 @@ unconditional segment), with a dead branch only for scalar loads and shuffles. H
   unpack). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
-open PTX PTX.Proof PTX.Flow PTX.Flow.Code
+open PTX PTX.Proof PTX.PCC PTX.PCC.Code
 
 noncomputable section
 
@@ -3286,7 +3286,7 @@ The last section proves, for this kernel's assumption list, that no assumption t
 (`segFree`) and gives `seg_sym` its two side-goal tactics (`sym_local_none`, `sym_seg_free`). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
-open PTX PTX.Proof PTX.Flow
+open PTX PTX.Proof PTX.PCC
 
 noncomputable section
 
@@ -3470,7 +3470,7 @@ macro_rules
   | `(tactic| elect_step $q $H trans [$ls,*] seg_by ($seg) inv_by ($inv)
       guard_by ($gd)) =>
     `(tactic| (
-      refine PTX.Flow.Code.StepAt.of ?site ?_
+      refine PTX.PCC.Code.StepAt.of ?site ?_
       case site => site_event ($gd)
       refine' (PTX.Kernels.FlashKdaFwd.Proof.Thread.step_elect_rec (dl := ?dl) (ds := ?ds)
         ?hc ?hp ?hd ?hnl ?hns ?hs ?ha ?hll ?hls)
@@ -3487,14 +3487,14 @@ macro_rules
         intro ld
         refine PTX.Kernels.FlashKdaFwd.Proof.Thread.lands_cut (q := $q) (H := $H ld true) ?_ ?_
         · site_norm
-          dsimp only [PTX.Flow.Code.electFacts]
+          dsimp only [PTX.PCC.Code.electFacts]
           seg_sym using $seg
         · lands_auto ($seg) ($inv)
       case hls =>
         intro ld
         refine PTX.Kernels.FlashKdaFwd.Proof.Thread.lands_cut (q := $q) (H := $H ld false) ?_ ?_
         · site_norm
-          dsimp only [PTX.Flow.Code.electFacts]
+          dsimp only [PTX.PCC.Code.electFacts]
           seg_sym using $seg
         · lands_auto ($seg) ($inv)))
 
@@ -3553,7 +3553,7 @@ syntax "shfl_word_step " "trans " "[" Lean.Parser.Tactic.simpLemma,* "]"
 macro_rules
   | `(tactic| shfl_word_step trans [$ls,*] seg_by ($seg) inv_by ($inv) guard_by ($gd)) =>
     `(tactic| (
-      refine PTX.Flow.Code.StepAt.of ?site ?_
+      refine PTX.PCC.Code.StepAt.of ?site ?_
       case site => site_event ($gd)
       refine' (PTX.Kernels.FlashKdaFwd.Proof.Thread.step_recorded_shuffle (nv := ?nv)
         ?hc ?hr ?hp ?hrp ?hn ?hs ?ha ?hdead ?hl)
@@ -3569,7 +3569,7 @@ macro_rules
         beta_reduce at hv
         split at hv
         · cases hv
-        · refine (show PTX.Flow.DeadFrom _ _ _ _ _ _ from ?_) u
+        · refine (show PTX.PCC.DeadFrom _ _ _ _ _ _ from ?_) u
           exact PTX.Kernels.FlashKdaFwd.Proof.Thread.dead_setp_noWord (by code_lookup)
             (List.mem_cons_of_mem _ List.mem_cons_self) (by assumption) (by sym_local_none)
             (by sym_seg_free)
@@ -3951,7 +3951,7 @@ a segment close by `rfl`. This file adds the forms this kernel uses and those fi
 64-bit immediate, `cvt.u32.u64` of a word, `max`, `min`, `mul.lo` and `mad.lo` with an immediate,
 `and.b32` of two registers, and the 16-bit instructions of the conversion loop's block count. -/
 
-namespace PTX.Flow.Arith32
+namespace PTX.PCC.Arith32
 open PTX
 
 /-- The bits of a 64-bit immediate. -/
@@ -3995,7 +3995,7 @@ abbrev shrui16 (x : BitVec 64) (n : Int) : BitVec 64 :=
   if (i32 n).toNat ≥ 16 then 0 else r16 x >>> (i32 n).toNat
 abbrev scmpi16 (c : Cmp) (x : BitVec 64) (n : Int) : Bool := compare c .b 16 (r16 x) (i16 n)
 
-end PTX.Flow.Arith32
+end PTX.PCC.Arith32
 
 end
 end
@@ -4033,7 +4033,7 @@ values. Such a path is cut into pieces, and each piece is proved on its own.
   site. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
-open PTX PTX.Proof PTX.Flow PTX.Flow.Code
+open PTX PTX.Proof PTX.PCC PTX.PCC.Code
 
 noncomputable section
 
@@ -4613,7 +4613,7 @@ theorem min_beq_max (a b : Bool) : (IntOp.min a == IntOp.max b) = false := by
 theorem some_u_beq_s : (some IType.u == some IType.s) = false := rfl
 
 theorem shl_4 (x : BitVec 64) :
-    PTX.Flow.Arith32.shl x 4 = truncBits 32 (truncBits 32 x <<< 4) := rfl
+    PTX.PCC.Arith32.shl x 4 = truncBits 32 (truncBits 32 x <<< 4) := rfl
 
 theorem checkCodeTable_nil (K : Kernel) : V5.Cert.checkCodeTable K [] := rfl
 
@@ -4629,7 +4629,7 @@ theorem replaySegment {K : Kernel} {A : List Assumption} {L : Launch} {g a b : N
     (he : ∀ regs cf, ∃ u,
       V5.Cert.execPath A L g path ⟨a, V5.Cert.toRegsOver F regs, cf, 0, [], none⟩ = some u ∧
       At u b G) :
-    PTX.Flow.Seg K A L g path.length a F b G := by
+    PTX.PCC.Seg K A L g path.length a F b G := by
   intro t ht
   obtain ⟨pc, regs, cf, sub, acc, fault⟩ := t
   obtain ⟨hpc, hsub, hacc, hf, hregs⟩ := ht
@@ -4703,15 +4703,15 @@ open Lean Meta Elab Tactic in
 /-- Replay a local segment along a certified path of the requested length. -/
 elab "replay_path" : tactic => withMainContext do
   let target ← instantiateMVars (← getMainTarget)
-  unless target.isAppOfArity ``PTX.Flow.Seg 9 do
+  unless target.isAppOfArity ``PTX.PCC.Seg 9 do
     throwError "Expected a local segment, got {target}"
   let #[K, _, _, _, count, startExpr, _, stopExpr, _] := target.getAppArgs |
     throwError "Expected a local segment, got {target}"
-  let count ← PTX.Flow.natValue count
-  let start ← PTX.Flow.natValue startExpr
-  let stop ← PTX.Flow.natValue stopExpr
+  let count ← PTX.PCC.natValue count
+  let start ← PTX.PCC.natValue startExpr
+  let stop ← PTX.PCC.natValue stopExpr
   let code ← mkAppM ``PTX.Kernel.code #[K]
-  let paths ← (PTX.Flow.segPaths K code start count stop).run' {}
+  let paths ← (PTX.PCC.segPaths K code start count stop).run' {}
   -- Normalize inaccessible, negated, and `!e` Bool hypotheses into accessible `e = true/false`.
   let mut extraIdx : Nat := 0
   let assertEq (lhs : Expr) (b : Bool) (prf : Expr) (idx : Nat) : TacticM Nat := do
@@ -4756,7 +4756,7 @@ elab "replay_path" : tactic => withMainContext do
           if lhs.isApp && lhs.appFn!.isFVar then
             let pDecl := (← getLCtx).getFVar! lhs.appFn!
             if !pDecl.userName.hasMacroScopes then
-              if let some k := PTX.Flow.regLit? (← whnfD lhs.appArg!) then
+              if let some k := PTX.PCC.regLit? (← whnfD lhs.appArg!) then
                 let pId := mkIdent pDecl.userName
                 let hId := mkIdent d.userName
                 let kLit := Syntax.mkNumLit (toString k)
@@ -4784,14 +4784,14 @@ elab "replay_path" : tactic => withMainContext do
           let sN ← saveState
           try
             evalTactic (← `(tactic|
-              simp only [PTX.Flow.Arith32.scmpi, PTX.Flow.Arith32.scmp, PTX.Flow.Arith32.r32,
-                PTX.Flow.Arith32.i32, PTX.Flow.Arith32.andi, PTX.Flow.Arith32.addi,
-                PTX.Flow.Arith32.add32, PTX.Flow.Arith32.sub32, PTX.Flow.Arith32.mul32,
-                PTX.Flow.Arith32.mad32, PTX.Flow.Arith32.min32, PTX.Flow.Arith32.max32,
-                PTX.Flow.Arith32.shrs, PTX.Flow.Arith32.shru, shl_4, PTX.Flow.Arith32.shl,
-                PTX.Flow.Arith32.xor32, PTX.Flow.Arith32.not32, PTX.Flow.Arith32.or32,
-                PTX.Flow.Arith32.sel, PTX.Flow.Arith32.sreg, setW_apply, setP_apply,
-                PTX.Flow.lookupLit, Option.getD_some, Option.getD_none, truncBits_ite,
+              simp only [PTX.PCC.Arith32.scmpi, PTX.PCC.Arith32.scmp, PTX.PCC.Arith32.r32,
+                PTX.PCC.Arith32.i32, PTX.PCC.Arith32.andi, PTX.PCC.Arith32.addi,
+                PTX.PCC.Arith32.add32, PTX.PCC.Arith32.sub32, PTX.PCC.Arith32.mul32,
+                PTX.PCC.Arith32.mad32, PTX.PCC.Arith32.min32, PTX.PCC.Arith32.max32,
+                PTX.PCC.Arith32.shrs, PTX.PCC.Arith32.shru, shl_4, PTX.PCC.Arith32.shl,
+                PTX.PCC.Arith32.xor32, PTX.PCC.Arith32.not32, PTX.PCC.Arith32.or32,
+                PTX.PCC.Arith32.sel, PTX.PCC.Arith32.sreg, setW_apply, setP_apply,
+                PTX.PCC.lookupLit, Option.getD_some, Option.getD_none, truncBits_ite,
                 PTX.V5.Core.truncBits_idem, Bool.not_true, Bool.not_false] at $id:ident))
           catch _ => sN.restore (restoreInfo := true)
     let curTarget ← instantiateMVars (← getMainTarget)
@@ -4828,16 +4828,16 @@ elab "replay_path" : tactic => withMainContext do
                 break
             evalTactic (← `(tactic|
               try simp only [PTX.DType.width, PTX.DType.kind?, Option.getD,
-                PTX.Flow.Arith32.scmpi, PTX.Flow.Arith32.scmp, PTX.Flow.Arith32.r32,
-                PTX.Flow.Arith32.i32, PTX.Flow.Arith32.andi, PTX.Flow.Arith32.addi,
-                PTX.Flow.Arith32.add32, PTX.Flow.Arith32.sub32, PTX.Flow.Arith32.mul32,
-                PTX.Flow.Arith32.mad32, PTX.Flow.Arith32.min32, PTX.Flow.Arith32.max32,
-                PTX.Flow.Arith32.shrs, PTX.Flow.Arith32.shru, shl_4, PTX.Flow.Arith32.shl,
-                PTX.Flow.Arith32.xor32, PTX.Flow.Arith32.not32, PTX.Flow.Arith32.or32,
-                PTX.Flow.Arith32.sel, PTX.Flow.Arith32.sreg,
+                PTX.PCC.Arith32.scmpi, PTX.PCC.Arith32.scmp, PTX.PCC.Arith32.r32,
+                PTX.PCC.Arith32.i32, PTX.PCC.Arith32.andi, PTX.PCC.Arith32.addi,
+                PTX.PCC.Arith32.add32, PTX.PCC.Arith32.sub32, PTX.PCC.Arith32.mul32,
+                PTX.PCC.Arith32.mad32, PTX.PCC.Arith32.min32, PTX.PCC.Arith32.max32,
+                PTX.PCC.Arith32.shrs, PTX.PCC.Arith32.shru, shl_4, PTX.PCC.Arith32.shl,
+                PTX.PCC.Arith32.xor32, PTX.PCC.Arith32.not32, PTX.PCC.Arith32.or32,
+                PTX.PCC.Arith32.sel, PTX.PCC.Arith32.sreg,
                 truncBits_ite, PTX.V5.Core.truncBits_idem, min_beq_max, some_u_beq_s,
                 beq_self_eq_true, Bool.false_eq_true, ↓reduceIte, setW_apply, setP_apply,
-                PTX.Flow.lookupLit, Option.getD_some, Option.getD_none, Bool.not_true,
+                PTX.PCC.lookupLit, Option.getD_some, Option.getD_none, Bool.not_true,
                 Bool.not_false, Bool.true_or, Bool.or_true, Bool.false_or, Bool.or_false,
                 Bool.true_and, Bool.and_true, Bool.false_and, Bool.and_false]))
             let mut rewrote := false
@@ -4855,14 +4855,14 @@ elab "replay_path" : tactic => withMainContext do
             holds_facts <;> first
               | rfl
               | ((conv => lhs; whnf)
-                 simp only [$boolSimp,*, PTX.Flow.Arith32.scmpi, PTX.Flow.Arith32.scmp,
-                  PTX.Flow.Arith32.r32, PTX.Flow.Arith32.i32, PTX.Flow.Arith32.andi,
-                  PTX.Flow.Arith32.addi, PTX.Flow.Arith32.add32, PTX.Flow.Arith32.sub32,
-                  PTX.Flow.Arith32.mul32, PTX.Flow.Arith32.mad32, PTX.Flow.Arith32.min32,
-                  PTX.Flow.Arith32.max32, PTX.Flow.Arith32.shrs, PTX.Flow.Arith32.shru,
-                  shl_4, PTX.Flow.Arith32.shl, PTX.Flow.Arith32.xor32, PTX.Flow.Arith32.not32,
-                  PTX.Flow.Arith32.or32, PTX.Flow.Arith32.sel, PTX.Flow.Arith32.sreg,
-                  setW_apply, setP_apply, PTX.Flow.lookupLit, Option.getD_some,
+                 simp only [$boolSimp,*, PTX.PCC.Arith32.scmpi, PTX.PCC.Arith32.scmp,
+                  PTX.PCC.Arith32.r32, PTX.PCC.Arith32.i32, PTX.PCC.Arith32.andi,
+                  PTX.PCC.Arith32.addi, PTX.PCC.Arith32.add32, PTX.PCC.Arith32.sub32,
+                  PTX.PCC.Arith32.mul32, PTX.PCC.Arith32.mad32, PTX.PCC.Arith32.min32,
+                  PTX.PCC.Arith32.max32, PTX.PCC.Arith32.shrs, PTX.PCC.Arith32.shru,
+                  shl_4, PTX.PCC.Arith32.shl, PTX.PCC.Arith32.xor32, PTX.PCC.Arith32.not32,
+                  PTX.PCC.Arith32.or32, PTX.PCC.Arith32.sel, PTX.PCC.Arith32.sreg,
+                  setW_apply, setP_apply, PTX.PCC.lookupLit, Option.getD_some,
                   Option.getD_none, truncBits_ite, PTX.V5.Core.truncBits_idem,
                   min_beq_max, some_u_beq_s, beq_self_eq_true, Bool.not_true,
                   Bool.not_false, Bool.false_eq_true, ↓reduceIte]; rfl)
@@ -4885,7 +4885,7 @@ macro "lseg" : tactic => `(tactic| (
 macro "fresh_key" : tactic => `(tactic| (
   site_norm
   repeat (first
-    | exact PTX.Flow.not_mem_factsFrom (by lit_not_mem)
+    | exact PTX.PCC.not_mem_factsFrom (by lit_not_mem)
     | refine PTX.Kernels.FlashKdaFwd.Proof.Thread.keys_cons (by decide) ?_)))
 
 /-- `ev_issue o hl trans [lemmas]`: the obligation `C.StepAt d` of a literal site whose event
@@ -4895,7 +4895,7 @@ proved by `hl : Local C (pc + 1) (C.facts d) o`. -/
 syntax "ev_issue " term:max term:max " trans " "[" Lean.Parser.Tactic.simpLemma,* "]" : tactic
 macro_rules
   | `(tactic| ev_issue $o $hl trans [$ls,*]) => `(tactic| (
-      refine PTX.Flow.Code.StepAt.of ?site ?_
+      refine PTX.PCC.Code.StepAt.of ?site ?_
       case site => site_event (trivial)
       refine' (PTX.Kernels.FlashKdaFwd.Proof.Thread.step_issue_o (o := $o)
         ?hc ?hadv ?hn ?hs ?ha ?hl)
@@ -4911,7 +4911,7 @@ register. -/
 syntax "ev_arrive " term:max term:max " trans " "[" Lean.Parser.Tactic.simpLemma,* "]" : tactic
 macro_rules
   | `(tactic| ev_arrive $o $hl trans [$ls,*]) => `(tactic| (
-      refine PTX.Flow.Code.StepAt.of ?site ?_
+      refine PTX.PCC.Code.StepAt.of ?site ?_
       case site => site_event (trivial)
       refine' (PTX.Kernels.FlashKdaFwd.Proof.Thread.step_arrive_o (o := $o)
         ?hc ?hn ?hs ?ha ?hl)
@@ -4925,7 +4925,7 @@ macro_rules
 syntax "ev_store " term:max term:max " trans " "[" Lean.Parser.Tactic.simpLemma,* "]" : tactic
 macro_rules
   | `(tactic| ev_store $o $hl trans [$ls,*]) => `(tactic| (
-      refine PTX.Flow.Code.StepAt.of ?site ?_
+      refine PTX.PCC.Code.StepAt.of ?site ?_
       case site => site_event (trivial)
       refine' (PTX.Kernels.FlashKdaFwd.Proof.Thread.step_store_o (o := $o)
         ?hc ?hk ?hsub ?hn ?ha ?hl)
@@ -4942,7 +4942,7 @@ successor is the function `ov` of the poll's outcome, with
 syntax "ev_wait " term:max term:max " trans " "[" Lean.Parser.Tactic.simpLemma,* "]" : tactic
 macro_rules
   | `(tactic| ev_wait $ov $hl trans [$ls,*]) => `(tactic| (
-      refine PTX.Flow.Code.StepAt.of ?site ?_
+      refine PTX.PCC.Code.StepAt.of ?site ?_
       case site => site_event (trivial)
       refine' (PTX.Kernels.FlashKdaFwd.Proof.Thread.step_wait_o (ov := $ov)
         ?hc ?hp ?hn ?hs ?ha ?hl)
@@ -4959,7 +4959,7 @@ is the function `ov` of the elected lane and of whether this lane is it, with
 syntax "ev_elect " term:max term:max " trans " "[" Lean.Parser.Tactic.simpLemma,* "]" : tactic
 macro_rules
   | `(tactic| ev_elect $ov $hl trans [$ls,*]) => `(tactic| (
-      refine PTX.Flow.Code.StepAt.of ?site ?_
+      refine PTX.PCC.Code.StepAt.of ?site ?_
       case site => site_event (trivial)
       refine' (PTX.Kernels.FlashKdaFwd.Proof.Thread.step_elect_o (ov := $ov)
         ?hc ?hp ?hr ?hrp ?hn ?hs ?ha ?hl)
@@ -4978,7 +4978,7 @@ successor is the function `nv` of the value read, with
 syntax "ev_load " term:max term:max " trans " "[" Lean.Parser.Tactic.simpLemma,* "]" : tactic
 macro_rules
   | `(tactic| ev_load $nv $hl trans [$ls,*]) => `(tactic| (
-      refine PTX.Flow.Code.StepAt.of ?site ?_
+      refine PTX.PCC.Code.StepAt.of ?site ?_
       case site => site_event (trivial)
       refine' (PTX.Kernels.FlashKdaFwd.Proof.Thread.step_load_o (nv := $nv)
         ?hc ?hk ?hnc ?he ?hregs ?hr ?hok ?herr ?hs ?ha ?hl)
@@ -4999,7 +4999,7 @@ vector load other than the last; `dok v` is the state one sub-step later. -/
 syntax "ev_ldv_mid " term:max " trans " "[" Lean.Parser.Tactic.simpLemma,* "]" : tactic
 macro_rules
   | `(tactic| ev_ldv_mid $dok trans [$ls,*]) => `(tactic| (
-      refine PTX.Flow.Code.StepAt.of ?site ?_
+      refine PTX.PCC.Code.StepAt.of ?site ?_
       case site => site_event (trivial)
       refine' (PTX.Kernels.FlashKdaFwd.Proof.Thread.step_ldv_mid_o (dok := $dok)
         ?hc ?hk ?hnc ?he ?hsub ?hok ?herr ?hpc ?hs ?ha ?hF ?hinv)
@@ -5022,7 +5022,7 @@ of the local code from the facts after the load (`vecFacts`, written out by `vec
 syntax "ev_ldv_last " term:max term:max " trans " "[" Lean.Parser.Tactic.simpLemma,* "]" : tactic
 macro_rules
   | `(tactic| ev_ldv_last $nv $hl trans [$ls,*]) => `(tactic| (
-      refine PTX.Flow.Code.StepAt.of ?site ?_
+      refine PTX.PCC.Code.StepAt.of ?site ?_
       case site => site_event (trivial)
       refine' (PTX.Kernels.FlashKdaFwd.Proof.Thread.step_ldv_last_o (nv := $nv)
         ?hc ?hk ?hnc ?he ?hsub ?hnd ?hok ?herr ?hl)
@@ -5038,7 +5038,7 @@ macro_rules
 
 /-- `ev_trap`: the obligation of a literal state at a `trap` (no event continues). -/
 macro "ev_trap" : tactic => `(tactic| (
-  refine PTX.Flow.Code.StepAt.of ?site ?_
+  refine PTX.PCC.Code.StepAt.of ?site ?_
   case site => site_event (trivial)
   refine' (PTX.Kernels.FlashKdaFwd.Proof.Thread.step_trap ?hc)
   case hc => code_lookup))
@@ -5090,7 +5090,7 @@ that are numbers (`valFloat … = .ok x`), which is what the layer above uses on
 loaded data. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread.Rules
-open PTX PTX.Proof PTX.Flow PTX.Assumption PTX.Kernels.FlashKdaFwd
+open PTX PTX.Proof PTX.PCC PTX.Assumption PTX.Kernels.FlashKdaFwd
 
 noncomputable section
 
@@ -6158,7 +6158,7 @@ Core faults, with one exception: at the 21 loads of the read-only offsets array 
 (`loadWord`; `Never.lean` states that this is the only case). -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread
-open PTX PTX.Proof PTX.Flow PTX.Flow.Arith32
+open PTX PTX.Proof PTX.PCC PTX.PCC.Arith32
 
 noncomputable section
 
@@ -6261,7 +6261,7 @@ abbrev factsAt (pc : Nat) (d : D) : List (Nat × Value) :=
 abbrev facts (d : D) : List (Nat × Value) := factsAt d.site.pc d
 
 -- A special register's word, as `mov.u32` reads it.
-export PTX.Flow.Arith32 (sreg)
+export PTX.PCC.Arith32 (sreg)
 
 /-- The bits of the scalar parameter `i` (0 when the launch does not pass it). -/
 @[expose]
@@ -6321,7 +6321,7 @@ syntax "th_load64 " term:max term:max " [" Lean.Parser.Tactic.simpLemma,* "]" : 
 
 macro_rules
   | `(tactic| th_load64 $k $hl [$ls,*]) => `(tactic| (
-      refine PTX.Flow.Code.StepAt.of ?site ?_
+      refine PTX.PCC.Code.StepAt.of ?site ?_
       case site => site_event (trivial)
       refine' (PTX.Kernels.FlashKdaFwd.Proof.Thread.step_load_o
         (nv := fun v => PTX.Kernels.FlashKdaFwd.Proof.Thread.onWord64 v $k)
@@ -6392,7 +6392,7 @@ the thread's own shared window (`…_ptr`, `swizzle_eval`), which is what the la
 compute addresses with. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread.Rules
-open PTX PTX.Proof PTX.Flow PTX.Assumption PTX.Kernels.FlashKdaFwd
+open PTX PTX.Proof PTX.PCC PTX.Assumption PTX.Kernels.FlashKdaFwd
 
 noncomputable section
 
@@ -6950,7 +6950,7 @@ pointer of the same window with the swizzled offset `swz (movedOff off k)`. The 
 end facts. -/
 
 namespace PTX.Kernels.FlashKdaFwd.Proof.Thread.Rules
-open PTX PTX.Proof PTX.Flow PTX.Assumption PTX.Kernels.FlashKdaFwd
+open PTX PTX.Proof PTX.PCC PTX.Assumption PTX.Kernels.FlashKdaFwd
 
 /-- The offset of a pointer with offset `off` moved by the bits `delta` (read as a signed
 64-bit integer), as `add.s64` computes it. -/

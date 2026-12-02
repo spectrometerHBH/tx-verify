@@ -205,7 +205,7 @@ One machine for the whole role (pcs 2606–3610 and the `ret`), from its first e
 Everything else is havocked: the data registers (`Live.lean`) are not stated, so the scale
 bytes, the raw words and the dequantized chunks are free (their values: `Dequant/Data`). The data
 loads continue on any payload (bytes that do not rebuild fault in the concrete continuation, which
-the UB-tolerant soundness `Flow.CodeU` admits); the length loads decide control and are followed on
+the machine's deferred safety); the length loads decide control and are followed on
 their word.
 
 The warp word `w` is a parameter, as for every warpgroup's fragment; this role does not read it.
